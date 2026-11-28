@@ -56,7 +56,7 @@ type Behavior = "allow" | "deny" | "answer";
 export interface BotMessageRouteDeps {
   store: Pick<Store,
     | "activeLeaf" | "appendMessage" | "bot" | "botByThread" | "bots" | "groupByThread" | "messagesFor"
-    | "patchMessage" | "patchTask" | "projectBotForTask" | "setActiveLeaf" | "setTaskAskedAt" | "taskByThread" | "tasks">;
+    | "patchMessage" | "patchTask" | "projectBotForTask" | "setActiveLeaf" | "truncateFrom" | "setTaskAskedAt" | "taskByThread" | "tasks">;
   registry: Pick<ProviderRegistry, "get">;
   /** On a team: the words for a turn with no AI to answer with, having told who can connect one. */
   noAiRefusal?(threadId: string, sender: ResolvedSender | undefined, instanceId?: string): Error | null;
@@ -600,6 +600,23 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (!leaf) return json(res, 404, { error: "no such message" });
       store.patchTask(bot.id, bot.threadId, { rewound: true });
       return json(res, 200, { activeLeafId: leaf });
+    }
+    m = path.match(/^\/api\/bots\/([\w-]+)\/messages\/([\w-]+)\/truncate$/);
+    if (m && method === "POST") {
+      const messageId = m[2]!;
+      const body = await readBody(req);
+      requirePinnedClientThread(m[1], body?.threadId);
+      const bot = requestedTaskBot(m[1], body?.threadId);
+      const notYours = cloudThreadRefusal(auth, bot.threadId);
+      if (notYours) return json(res, 403, { error: notYours });
+      if (threadBusy(bot.id, bot.threadId)) return json(res, 409, { error: "the thread is working: stop it before deleting messages" });
+      if (phoneSecretSubmissions.hasThread(bot.threadId)) {
+        return json(res, 409, { error: "this task is securely saving a credential: try again when it finishes" });
+      }
+      const truncated = store.truncateFrom(bot.threadId, messageId);
+      if (!truncated) return json(res, 404, { error: "no such message on this branch" });
+      store.patchTask(bot.id, bot.threadId, { rewound: true });
+      return json(res, 200, { ok: true, activeLeafId: truncated.activeLeafId });
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/respond$/);
     if (m && method === "POST") {

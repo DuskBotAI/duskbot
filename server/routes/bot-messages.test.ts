@@ -164,6 +164,45 @@ async function fixture(over: Partial<Record<keyof BotMessageRouteDeps, unknown>>
   return { store, bot, threadId, state, post, edit, cancelQueued, show, row, sent, patches: vi.spyOn(store, "patchMessage") };
 }
 
+describe("truncating from a message", () => {
+  async function truncateAt(
+    botId: string,
+    messageId: string,
+    body: unknown,
+    port: number,
+  ) {
+    const response = await fetch(`http://127.0.0.1:${port}/api/bots/${botId}/messages/${messageId}/truncate`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    });
+    return { status: response.status, body: await response.json() as Record<string, any> };
+  }
+
+  it("cuts the visible branch and marks the task rewound", async () => {
+    const { store, bot, threadId } = await fixture();
+    store.replaceTranscript(threadId, [], null);
+    const first = store.appendMessage(threadId, { role: "user", kind: "text", text: "keep" });
+    const answer = store.appendMessage(threadId, { role: "bot", kind: "text", text: "kept" });
+    const drop = store.appendMessage(threadId, { role: "user", kind: "text", text: "drop" });
+    store.appendMessage(threadId, { role: "bot", kind: "text", text: "gone" });
+    const port = (servers.at(-1)!.address() as AddressInfo).port;
+
+    expect(await truncateAt(bot.id, drop.id, { threadId }, port)).toEqual({ status: 200, body: { ok: true, activeLeafId: answer.id } });
+    expect(store.activePath(threadId).map((message) => message.id)).toEqual([first.id, answer.id]);
+    expect(store.taskByThread(bot.id, threadId)?.rewound).toBe(true);
+    expect(await truncateAt(bot.id, "missing", { threadId }, port)).toMatchObject({ status: 404 });
+  });
+
+  it("refuses while the thread is working", async () => {
+    const { store, bot, threadId } = await fixture({ threadBusy: () => true });
+    const line = store.appendMessage(threadId, { role: "user", kind: "text", text: "hi" });
+    const port = (servers.at(-1)!.address() as AddressInfo).port;
+    expect(await truncateAt(bot.id, line.id, { threadId }, port)).toMatchObject({
+      status: 409,
+      body: { error: expect.stringMatching(/stop it before deleting/i) },
+    });
+  });
+});
+
 describe("editing a message with no AI", () => {
   it("says what a Send says on a team, and starts no turn", async () => {
     const line = "Olive needs to connect an AI before bots can answer. I've told them.";

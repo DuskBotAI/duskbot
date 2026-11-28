@@ -22,6 +22,7 @@ export function trailForAction(action: Action): { ev: string; fields: TrailField
     case "send": return { ev: "chat.send", fields: { bot: str(action.botId), thread: str(action.threadId), sendId: str(action.sendId), len: len(action.text), mode: str(action.mode), followUp: action.followUp ? true : undefined } };
     case "sendGroup": return { ev: "chat.send", fields: { group: str(action.groupId), thread: str(action.threadId), sendId: str(action.sendId), len: len(action.text) } };
     case "editMessage": return { ev: "chat.edit", fields: { bot: str(action.botId), len: len(action.text) } };
+    case "truncateFrom": return { ev: "chat.truncate", fields: { bot: str(action.botId) } };
     case "decideRequest": return { ev: "approval.decide", fields: { bot: str(action.botId), thread: str(action.threadId), request: str(action.requestId), behavior: str(action.behavior), scope: str(action.scope) } };
     case "answerCard": return { ev: "card.answer", fields: { bot: str(action.botId), group: str(action.groupId), len: len(action.answer) } };
     case "dismissCard": return { ev: "card.dismiss", fields: { bot: str(action.botId) } };

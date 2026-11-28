@@ -1379,6 +1379,7 @@ describe("optimistic sent messages", () => {
       expect(visibleMessages({ messages: shown.messages, activeLeafId: question.id }).map((message) => message.id)).toEqual([root.id, question.id]);
       expect(visibleMessages({ messages: [...shown.messages], activeLeafId: answer.id })).not.toBe(branch);
     });
+
   });
 
   it("uses the same immediate reconciliation for a channel", () => {

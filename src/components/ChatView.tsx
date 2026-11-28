@@ -381,6 +381,10 @@ const Bubble = memo(function Bubble({
   const speaking = speech.messageId === message.id && speech.status !== "idle";
   const rawText = peer ? peer.body : (message.text ?? "");
   const text = user ? rawText : botTextForDisplay(rawText);
+  const canTruncate = canReact && message.kind === "text" && !message.id.startsWith("optimistic-");
+  const truncate = canTruncate
+    ? () => dispatch({ type: "truncateFrom", botId, threadId, messageId: message.id })
+    : undefined;
   const botMenu = useBotMessageMenu({
     text,
     botId,
@@ -390,6 +394,7 @@ const Bubble = memo(function Bubble({
     localVoice,
     canSpeak: message.kind === "text" && !peer,
     onRegenerate: !busy ? onRegenerate : undefined,
+    onTruncate: peer ? undefined : truncate,
     pin: remoteClient ? undefined : {
       pinned,
       onToggle: () => dispatch({ type: "updateTask", botId, threadId, patch: { pinnedMessageId: pinned ? "" : message.id } }),
@@ -490,6 +495,7 @@ const Bubble = memo(function Bubble({
               ...userMessageMenu({
                 onEdit: !speaker && message.kind === "text" && !webhookView && !hasAttachments && !message.id.startsWith("optimistic-")
                   ? () => onStartEdit(message.id) : undefined,
+                onTruncate: !speaker ? truncate : undefined,
                 pin: remoteClient ? undefined : { pinned, onToggle: togglePin },
               }),
             ]}

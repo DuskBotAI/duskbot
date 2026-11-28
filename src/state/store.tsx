@@ -703,7 +703,8 @@ export type Action =
   | { type: "steerGroupQueued"; groupId: string; queueId: string; threadId?: string; onError?: () => void; onSettled?: () => void }
   | { type: "editMessage"; botId: string; messageId: string; text: string; threadId?: string; sendId?: string }
   | { type: "switchBranch"; botId: string; messageId: string; threadId?: string }
-  | { type: "threadActive"; threadId: string; activeLeafId: string }
+  | { type: "truncateFrom"; botId: string; messageId: string; threadId?: string }
+  | { type: "threadActive"; threadId: string; activeLeafId: string | null }
   | { type: "loadOlderMessages"; threadId: string }
   | { type: "olderMessages"; threadId: string; generation: number; messages: Message[]; hasMore: boolean }
   | { type: "answerCard"; botId: string; messageId: string; answer: string; threadId?: string; groupId?: string }
@@ -797,7 +798,7 @@ function reconcileModelVariantSessions(state: AppState): AppState {
 
 export function pinBotThreadAction(action: Action, bots: Bot[]): Action {
   if (!("botId" in action) || ("threadId" in action && action.threadId) ||
-      !["send", "interrupt", "editMessage", "switchBranch", "answerCard", "dismissCard", "cancelQueued", "steerQueued"].includes(action.type)) return action;
+      !["send", "interrupt", "editMessage", "switchBranch", "truncateFrom", "answerCard", "dismissCard", "cancelQueued", "steerQueued"].includes(action.type)) return action;
   const botId = action.botId;
   const threadId = bots.find((bot) => bot.id === botId)?.threadId;
   return { ...action, threadId } as Action;
@@ -1600,6 +1601,20 @@ export function reducer(state: AppState, action: Action): AppState {
         cur = children.reduce((a, b) => (b.at >= a.at ? b : a)).id;
       }
       return updateBot(bumpTranscriptGeneration(state, bot.threadId), action.botId, (b) => ({ ...b, activeLeafId: cur }));
+    }
+    case "truncateFrom": {
+      const bot = state.bots.find((b) => b.id === action.botId);
+      if (!bot) return state;
+      const path = visibleMessages(bot);
+      const index = path.findIndex((message) => message.id === action.messageId);
+      if (index < 0) return state;
+      const leaf = path[index]!.parentId ?? null;
+      const removed = path.slice(index);
+      return updateBot(bumpTranscriptGeneration(state, bot.threadId), action.botId, (b) => ({
+        ...b,
+        activeLeafId: leaf,
+        ...(b.pinnedMessageId && removed.some((message) => message.id === b.pinnedMessageId) ? { pinnedMessageId: "" } : {}),
+      }));
     }
     case "patchGroup":
       return {
@@ -2544,6 +2559,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           api(`/api/bots/${action.botId}/active-branch`, {
             method: "POST",
             body: JSON.stringify({ messageId: action.messageId, threadId: action.threadId }),
+          }).catch(showError);
+          break;
+        case "truncateFrom":
+          api(`/api/bots/${action.botId}/messages/${action.messageId}/truncate`, {
+            method: "POST",
+            body: JSON.stringify({ threadId: action.threadId }),
           }).catch(showError);
           break;
         case "decideRequest": {

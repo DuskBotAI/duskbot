@@ -8,7 +8,8 @@ const branches = new WeakMap<readonly Message[], { leafId: string; path: Message
 
 export function visibleMessages(bot: Pick<Bot, "messages" | "activeLeafId">): Message[] {
   const leafId = bot.activeLeafId;
-  if (!leafId) return bot.messages;
+  // No leaf means an empty branch (a truncate that cleared the thread), matching the server's activePath.
+  if (!leafId) return [];
   const cached = branches.get(bot.messages);
   if (cached?.leafId === leafId) return cached.path;
   const byId = new Map(bot.messages.map((m) => [m.id, m]));

@@ -1003,7 +1003,7 @@ export type ServerFrame =
   | { kind: "bot.queued"; queues: BotQueuedMessages }
   | { kind: "message"; threadId: string; message: WireMessage }
   | { kind: "message.patch"; threadId: string; message: WireMessage }
-  | { kind: "thread"; threadId: string; activeLeafId: string }
+  | { kind: "thread"; threadId: string; activeLeafId: string | null }
   | { kind: "bot"; bot: WireBot }
   | { kind: "group"; group: WireGroup }
   | { kind: "notify"; notification: NotificationLogEntry }

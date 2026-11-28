@@ -124,7 +124,7 @@ export type StoreChange =
   | { type: "sections" }
   | { type: "message"; threadId: string; message: Message }
   | { type: "message.patch"; threadId: string; message: Message }
-  | { type: "thread"; threadId: string; activeLeafId: string }
+  | { type: "thread"; threadId: string; activeLeafId: string | null }
   | { type: "thread.deleted"; threadId: string }
   | { type: "bot"; botId: string }
   | { type: "bot.deleted"; botId: string }
@@ -1293,6 +1293,26 @@ export class Store {
     mdb.setActiveLeaf(threadId, cur);
     this.emit({ type: "thread", threadId, activeLeafId: cur });
     return cur;
+  }
+
+  /** Drop this message and everything after it from the visible branch, without descending into siblings. */
+  truncateFrom(threadId: string, messageId: string): { activeLeafId: string | null } | null {
+    threadId = this.roomThreadOf(threadId);
+    const t = this.thread(threadId);
+    const path = this.activePath(threadId);
+    const index = path.findIndex((message) => message.id === messageId);
+    if (index < 0) return null;
+    const leaf = path[index]!.parentId ?? null;
+    const removed = new Set(path.slice(index).map((message) => message.id));
+    t.activeLeafId = leaf;
+    mdb.setActiveLeaf(threadId, leaf);
+    this.emit({ type: "thread", threadId, activeLeafId: leaf });
+    const bot = this.botByThread(threadId);
+    if (bot) {
+      const pin = this.taskByThread(bot.id, threadId)?.pinnedMessageId;
+      if (pin && removed.has(pin)) this.patchTask(bot.id, threadId, { pinnedMessageId: "" });
+    }
+    return { activeLeafId: leaf };
   }
 
   patchMessage(threadId: string, messageId: string, patch: Partial<Message>, command?: Command): Message | null {

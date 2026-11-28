@@ -6,6 +6,7 @@ const SURFACES = [
   "src/components/bot-panel/modals/use-skill-actions.ts",
   "src/components/bot-settings/SkillsSection.tsx",
   "src/components/keys/KeyRow.tsx",
+  "src/components/message-menu.tsx",
 ];
 
 for (const file of SURFACES) {

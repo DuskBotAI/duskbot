@@ -1,12 +1,13 @@
-// What server/index.ts needs from a bot's own chat-app accounts (Telegram, Discord), in one object: the owner routes,
-// the chat_app_bots tool's internal route, the public webhook door, log redaction and the background work.
+// What server/index.ts needs from a bot's own chat-app accounts (Telegram, Discord, SMS), in one object: the owner
+// routes, the chat_app_bots tool's internal route, the public webhook door, log redaction and the background work.
 // Security: tokens stay in this process and the encrypted store. Only the person who sends the pairing code, people
-// they let in and group chats they let in reach the bot; everyone else is turned away and listed for the owner. Turns
-// from anyone but the owner in a direct chat run as outside work. A messenger conversation never manages messengers.
+// they let in and group chats they let in reach the bot; everyone else is turned away and listed for the owner. SMS
+// defaults to the owner's verified number only and never replies to strangers. Turns from anyone but the owner in a
+// direct chat run as outside work. A messenger conversation never manages messengers.
 import { randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
-import { MESSENGER_LABELS, isMessengerPlatform, type MessengerPlatform, type MessengerStatus, type MessengersStatus } from "../../shared/messengers.ts";
+import { MESSENGER_LABELS, MESSENGER_PLATFORMS, isMessengerPlatform, type MessengerPlatform, type MessengerStatus, type MessengersStatus } from "../../shared/messengers.ts";
 import { MESSENGER_TOOL_PATH } from "../drivers/agents-messenger-tool.ts";
 import type { json as sendJson } from "../harness/http.ts";
 import { HELD_SECRET_MASK } from "../redact.ts";
@@ -16,6 +17,10 @@ import type { SavedSecretsKey } from "../saved-secrets.ts";
 import { createMessengerBridge, personLetIn, type MessengerBridgeDeps, type MessengerTransport } from "./bridge.ts";
 import { createDiscordApi, createDiscordGateway, createDiscordTransport, deferDiscordChoice, readDiscordInteraction, readDiscordReaction, discordInviteUrl, discordMe, DiscordError, DISCORD_TOKEN, readDiscordMessage, type DiscordApi } from "./discord.ts";
 import { MessengerSecretStore, MessengerSecretsUnavailable, type MessengerLink } from "./secrets.ts";
+import {
+  createSmsTransport, createTwilioApi, normalizeE164, parseTwilioForm, readHookBody, readSmsWebhook, smsHookAnswer, smsMe,
+  SmsError, E164_PHONE, SMS_HOOK_PATH, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, twilioSignatureMatches, type TwilioApi,
+} from "./sms.ts";
 import { MessengerState } from "./state.ts";
 import {
   createTelegramApi, createTelegramPoller, createTelegramTransport, hookAnswer, readTelegramUpdate, telegramHookSecretMatches, telegramMe,
@@ -49,9 +54,18 @@ export interface MessengerHostDeps extends Pick<MessengerBridgeDeps, "createThre
   env?: NodeJS.ProcessEnv;
   telegramApi?: TelegramApi;
   discordApi?: DiscordApi;
+  twilioApi?: TwilioApi;
   WebSocket?: typeof WebSocket;
   log?: (line: string) => void;
   settleMs?: number;
+}
+
+export interface SmsConnectInput {
+  accountSid: string;
+  authToken: string;
+  phoneNumber: string;
+  /** The owner's own phone; immediately the only allowed sender until they let others in. */
+  ownerPhone: string;
 }
 
 export class MessengerError extends Error {
@@ -69,11 +83,15 @@ function platformError(platform: MessengerPlatform, error: unknown): MessengerEr
   if (error instanceof MessengerError) return error;
   if (error instanceof MessengerSecretsUnavailable) return new MessengerError(503, error.message);
   const label = MESSENGER_LABELS[platform];
-  const code = error instanceof TelegramError || error instanceof DiscordError ? error.code : -1;
-  if (code === 401 || code === 404) return new MessengerError(422, `${label} didn't accept that token. Copy it again and paste the whole thing.`);
+  const code = error instanceof TelegramError || error instanceof DiscordError || error instanceof SmsError ? error.code : -1;
+  if (code === 401 || code === 404) {
+    return new MessengerError(422, platform === "sms"
+      ? "Twilio didn't accept those credentials. Check the Account SID and Auth Token in the Twilio Console."
+      : `${label} didn't accept that token. Copy it again and paste the whole thing.`);
+  }
   if (code === 0) return new MessengerError(502, `${label} couldn't be reached. Try again in a moment.`);
   if (code === 429) return new MessengerError(429, `${label} is busy. Try again in a minute.`);
-  if (code === 400 && error instanceof Error) return new MessengerError(422, error.message);
+  if ((code === 400 || code === 422) && error instanceof Error) return new MessengerError(422, error.message);
   return new MessengerError(502, `${label} refused that. Try again in a moment.`);
 }
 
@@ -88,6 +106,7 @@ export function createMessengerHost(deps: MessengerHostDeps) {
   const env = deps.env ?? process.env;
   const telegram = deps.telegramApi ?? createTelegramApi({ env });
   const discord = deps.discordApi ?? createDiscordApi({ env });
+  const twilio = deps.twilioApi ?? createTwilioApi({ env });
   const secrets = new MessengerSecretStore({ dataDir: deps.dataDir, key: deps.key });
   const state = new MessengerState(deps.dataDir);
   const runners = new Map<string, Runner>();
@@ -95,9 +114,15 @@ export function createMessengerHost(deps: MessengerHostDeps) {
   const channelNames = new Map<string, string>();
   const link = (botId: string, platform: MessengerPlatform): MessengerLink | null => (secrets.ready() ? secrets.link(botId, platform) : null);
   const token = (platform: MessengerPlatform) => (botId: string) => link(botId, platform)?.token ?? null;
+  const smsCredentials = (botId: string) => {
+    const one = link(botId, "sms");
+    if (!one?.accountSid || !one.phoneNumber) return null;
+    return { accountSid: one.accountSid, authToken: one.token, phoneNumber: one.phoneNumber };
+  };
   const transports: Record<MessengerPlatform, MessengerTransport> = {
     telegram: createTelegramTransport(telegram, token("telegram")),
     discord: createDiscordTransport(discord, token("discord")),
+    sms: createSmsTransport(twilio, smsCredentials),
   };
 
   const bridge = createMessengerBridge({
@@ -245,28 +270,66 @@ export function createMessengerHost(deps: MessengerHostDeps) {
     gateway.start();
   }
 
+  async function startSms(botId: string, explicit: boolean): Promise<void> {
+    stopRunner(botId, "sms");
+    const one = link(botId, "sms");
+    if (!one?.accountSid || !one.phoneNumber) return;
+    const base = deps.hookBase();
+    if (!base) {
+      setRuntime(botId, "sms", {
+        state: "error",
+        delivery: "webhook",
+        error: "SMS needs a public https address so Twilio can post inbound texts. On a Cloud home that is automatic; self-host with a public URL, or set the webhook in Twilio to your https /hooks/sms/… door.",
+      });
+      return;
+    }
+    const smsUrl = `${base}/hooks/sms/${botId}`;
+    try {
+      await twilio.setSmsWebhook(one.accountSid, one.token, one.phoneNumber, smsUrl);
+      setRuntime(botId, "sms", { state: "online", delivery: "webhook" });
+    } catch (error) {
+      // Credentials already validated on connect; webhook URL can still be pasted in Twilio Console.
+      setRuntime(botId, "sms", {
+        state: "online",
+        delivery: "webhook",
+        error: explicit
+          ? `Connected. Set this number's SMS webhook in Twilio to ${smsUrl} (Twilio could not set it: ${platformError("sms", error).message}).`
+          : undefined,
+      });
+      if (explicit && error instanceof SmsError && (error.code === 401 || error.code === 404)) throw platformError("sms", error);
+    }
+  }
+
   async function start(botId: string, platform: MessengerPlatform, explicit: boolean): Promise<void> {
     if (platform === "telegram") await startTelegram(botId, explicit);
-    else startDiscord(botId);
+    else if (platform === "discord") startDiscord(botId);
+    else await startSms(botId, explicit);
   }
 
   function status(botId: string, platform: MessengerPlatform): MessengerStatus {
     const one = link(botId, platform);
     if (!one) return { platform, state: "not_connected", allowed: [], knocked: [] };
     const run = runtime.get(runKey(botId, platform)) ?? { state: "connecting" as const };
-    const handle = platform === "telegram" ? `@${one.account.username}` : one.account.name;
-    const openUrl = platform === "telegram" ? `https://t.me/${one.account.username}` : discordInviteUrl(one.account.appId ?? one.account.id);
-    const pairing = one.pairCode && !one.owner ? (platform === "telegram" ? { pairUrl: `https://t.me/${one.account.username}?start=${one.pairCode}`, pairCode: one.pairCode } : { pairCode: one.pairCode }) : {};
+    const handle = platform === "telegram" ? `@${one.account.username}` : platform === "sms" ? (one.phoneNumber ?? one.account.username) : one.account.name;
+    const openUrl = platform === "telegram"
+      ? `https://t.me/${one.account.username}`
+      : platform === "sms"
+        ? `sms:${one.phoneNumber ?? one.account.id}`
+        : discordInviteUrl(one.account.appId ?? one.account.id);
+    const pairing = one.pairCode && !one.owner
+      ? (platform === "telegram" ? { pairUrl: `https://t.me/${one.account.username}?start=${one.pairCode}`, pairCode: one.pairCode } : platform === "discord" ? { pairCode: one.pairCode } : {})
+      : {};
     return {
       platform, state: run.state, handle, openUrl, ...pairing,
       ...(one.owner ? { owner: one.owner } : {}), allowed: one.allowed,
       knocked: state.knocks(botId, platform).map(({ id, kind, name, at }) => ({ id, kind, name, at })).sort((a, b) => b.at - a.at),
-      ...(run.delivery ? { delivery: run.delivery } : {}), ...(run.state === "error" && run.error ? { error: run.error } : {}),
+      ...(run.delivery ? { delivery: run.delivery } : {}), ...(run.error ? { error: run.error } : {}),
     };
   }
-  const statuses = (botId: string): MessengersStatus => ({ botId, platforms: (["telegram", "discord"] as const).map((platform) => status(botId, platform)) });
+  const statuses = (botId: string): MessengersStatus => ({ botId, platforms: MESSENGER_PLATFORMS.map((platform) => status(botId, platform)) });
 
   async function connect(botId: string, platform: MessengerPlatform, raw: string, carried: { allowed?: MessengerLink["allowed"] } = {}): Promise<MessengerStatus> {
+    if (platform === "sms") throw new MessengerError(400, "SMS connect needs accountSid, authToken, phoneNumber and ownerPhone.");
     if (!deps.bot(botId)) throw new MessengerError(404, "No such bot.");
     const value = raw.trim();
     const shape = platform === "telegram" ? TELEGRAM_TOKEN : DISCORD_TOKEN;
@@ -299,6 +362,36 @@ export function createMessengerHost(deps: MessengerHostDeps) {
     return status(botId, platform);
   }
 
+  async function connectSms(botId: string, input: SmsConnectInput): Promise<MessengerStatus> {
+    if (!deps.bot(botId)) throw new MessengerError(404, "No such bot.");
+    const accountSid = input.accountSid.trim();
+    const authToken = input.authToken.trim();
+    const phoneNumber = normalizeE164(input.phoneNumber);
+    const ownerPhone = normalizeE164(input.ownerPhone);
+    if (!TWILIO_ACCOUNT_SID.test(accountSid)) throw new MessengerError(400, "That isn't a Twilio Account SID. It looks like AC… from the Twilio Console.");
+    if (!TWILIO_AUTH_TOKEN.test(authToken)) throw new MessengerError(400, "That isn't a Twilio Auth Token. Copy the 32-character token from the Twilio Console.");
+    if (!phoneNumber) throw new MessengerError(400, "phoneNumber must be the Twilio number in E.164, like +15551234567.");
+    if (!ownerPhone) throw new MessengerError(400, "ownerPhone must be your own number in E.164, like +15557654321. Only that number may text the bot until you let others in.");
+    if (ownerPhone === phoneNumber) throw new MessengerError(400, "ownerPhone is your phone, not the Twilio number.");
+    let account;
+    try { account = await smsMe(twilio, accountSid, authToken, phoneNumber); }
+    catch (error) { throw platformError("sms", error); }
+    const taken = secrets.links().find((one) => one.platform === "sms" && one.phoneNumber === phoneNumber && one.botId !== botId);
+    if (taken) throw new MessengerError(409, `That Twilio number already answers for ${deps.bot(taken.botId)?.name ?? "another bot"}. Disconnect it there first.`);
+    const old = link(botId, "sms");
+    stopRunner(botId, "sms");
+    if (old && old.phoneNumber !== phoneNumber) bridge.forgetBot(botId, "sms");
+    secrets.put({
+      botId, platform: "sms", token: authToken, account, accountSid, phoneNumber, allowed: [],
+      owner: { id: ownerPhone, kind: "person", name: ownerPhone },
+      connectedAt: Date.now(),
+    });
+    setRuntime(botId, "sms", { state: "connecting" });
+    try { await start(botId, "sms", true); }
+    catch (error) { throw platformError("sms", error); }
+    return status(botId, "sms");
+  }
+
   async function disconnect(botId: string, platform: MessengerPlatform): Promise<MessengerStatus> {
     const one = link(botId, platform);
     stopRunner(botId, platform);
@@ -313,12 +406,17 @@ export function createMessengerHost(deps: MessengerHostDeps) {
     const one = link(botId, platform);
     if (!one) throw new MessengerError(409, `This bot has no ${MESSENGER_LABELS[platform]} bot connected.`);
     const wanted = who.trim().replace(/^@/, "").toLowerCase();
-    const knocked = state.knocks(botId, platform).find((entry) => entry.id === who.trim() || entry.name.toLowerCase() === wanted || entry.name.toLowerCase().replace(/^#/, "") === wanted);
-    const id = knocked?.id ?? who.trim();
-    if (!/^-?\d{1,24}$/.test(id)) throw new MessengerError(400, `No one called "${who}" has messaged the bot yet. Ask them to message it once, then let them in by name, or give their numeric ${MESSENGER_LABELS[platform]} id.`);
+    const phone = platform === "sms" ? normalizeE164(who) : null;
+    const knocked = state.knocks(botId, platform).find((entry) => entry.id === who.trim() || entry.id === (phone ?? "") || entry.name.toLowerCase() === wanted || entry.name.toLowerCase().replace(/^#/, "") === wanted);
+    const id = knocked?.id ?? phone ?? who.trim();
+    if (platform === "sms") {
+      if (!E164_PHONE.test(id)) throw new MessengerError(400, `No one called "${who}" has texted the bot yet. Ask them to text it once, then let them in, or give their number in E.164 (+1…).`);
+    } else if (!/^-?\d{1,24}$/.test(id)) {
+      throw new MessengerError(400, `No one called "${who}" has messaged the bot yet. Ask them to message it once, then let them in by name, or give their numeric ${MESSENGER_LABELS[platform]} id.`);
+    }
     const entryKind = knocked?.kind ?? kind ?? (platform === "telegram" && id.startsWith("-") ? "chat" : "person");
     if (!one.allowed.some((entry) => entry.id === id)) {
-      secrets.patch(botId, platform, { allowed: [...one.allowed, { id, kind: entryKind, ...(knocked ? { name: knocked.name } : {}) }].slice(-200) });
+      secrets.patch(botId, platform, { allowed: [...one.allowed, { id, kind: entryKind, ...(knocked ? { name: knocked.name } : { name: id }) }].slice(-200) });
     }
     state.forgetKnock(botId, platform, id);
     return status(botId, platform);
@@ -336,7 +434,7 @@ export function createMessengerHost(deps: MessengerHostDeps) {
     return status(botId, platform);
   }
 
-  async function hookDoor(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
+  async function telegramDoor(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
     const match = TELEGRAM_HOOK_PATH.exec(url.pathname);
     if (!match) return false;
     if (req.method !== "POST") { hookAnswer(res, 405); return true; }
@@ -358,9 +456,45 @@ export function createMessengerHost(deps: MessengerHostDeps) {
     return true;
   }
 
+  async function smsDoor(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
+    const match = SMS_HOOK_PATH.exec(url.pathname);
+    if (!match) return false;
+    if (req.method !== "POST") { smsHookAnswer(res, 405); return true; }
+    const botId = match[1]!;
+    const one = link(botId, "sms");
+    if (!one?.accountSid || !one.phoneNumber) { req.resume(); smsHookAnswer(res, 401); return true; }
+    const base = deps.hookBase();
+    // Signature is checked against the public https URL Twilio was given, never the Host header.
+    const signedUrl = base ? `${base}/hooks/sms/${botId}` : "";
+    const raw = await readHookBody(req);
+    if (!raw) { smsHookAnswer(res, 413); return true; }
+    const params = parseTwilioForm(raw, req.headers["content-type"]);
+    if (!params) { smsHookAnswer(res, 400); return true; }
+    const signature = typeof req.headers["x-twilio-signature"] === "string" ? req.headers["x-twilio-signature"] : undefined;
+    if (!twilioSignatureMatches(one.token, signedUrl, params, signature)) { smsHookAnswer(res, 401); return true; }
+    deps.arrived?.();
+    const message = readSmsWebhook(params, { botId, twilioNumber: one.phoneNumber });
+    // Empty 200 / no TwiML: replies go out asynchronously through the Messages API after the bot turns.
+    if (message) {
+      try { await bridge.receive(message); } catch { log("An SMS could not be handled."); }
+    }
+    smsHookAnswer(res, 200);
+    return true;
+  }
+
+  async function hookDoor(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
+    return await telegramDoor(req, res, url) || await smsDoor(req, res, url);
+  }
+
   const tokenBody = z.strictObject({ token: z.string().min(1).max(400) });
+  const smsBody = z.strictObject({
+    accountSid: z.string().min(1).max(64),
+    authToken: z.string().min(1).max(64),
+    phoneNumber: z.string().min(1).max(20),
+    ownerPhone: z.string().min(1).max(20),
+  });
   const allowBody = z.strictObject({ id: z.string().min(1).max(200), kind: z.enum(["person", "chat"]).optional() });
-  const ROUTE = /^\/api\/bots\/([\w-]{1,128})\/messengers(?:\/(telegram|discord)(?:\/allowed(?:\/([^/]{1,200}))?)?)?$/;
+  const ROUTE = /^\/api\/bots\/([\w-]{1,128})\/messengers(?:\/(telegram|discord|sms)(?:\/allowed(?:\/([^/]{1,200}))?)?)?$/;
 
   const routes: RouteHandler = async ({ req, res, path, method, auth, json, readBody }) => {
     const match = ROUTE.exec(path);
@@ -385,6 +519,11 @@ export function createMessengerHost(deps: MessengerHostDeps) {
       if (method === "GET") return json(res, 200, status(botId, platform));
       if (method === "DELETE") return json(res, 200, await disconnect(botId, platform));
       if (method !== "PUT") return json(res, 405, { error: "method not allowed" });
+      if (platform === "sms") {
+        const body = smsBody.safeParse(await readBody(req, 8192));
+        if (!body.success) return json(res, 400, { error: "Send accountSid, authToken, phoneNumber and ownerPhone." });
+        return json(res, 200, await connectSms(botId, body.data));
+      }
       const body = tokenBody.safeParse(await readBody(req, 4096));
       if (!body.success) return json(res, 400, { error: "Paste the bot token." });
       return json(res, 200, await connect(botId, platform, body.data.token));
@@ -400,11 +539,15 @@ export function createMessengerHost(deps: MessengerHostDeps) {
     token: z.string().max(400).optional(),
     who: z.string().max(200).optional(),
     text: z.string().max(4000).optional(),
+    accountSid: z.string().max(64).optional(),
+    authToken: z.string().max(64).optional(),
+    phoneNumber: z.string().max(20).optional(),
+    ownerPhone: z.string().max(20).optional(),
   });
 
   /** The owner's own direct chat with this chat-app bot. */
   async function ownerChat(platform: MessengerPlatform, one: MessengerLink & { owner: NonNullable<MessengerLink["owner"]> }): Promise<string> {
-    if (platform === "telegram") return one.owner.id;
+    if (platform === "telegram" || platform === "sms") return one.owner.id;
     const channel = await discord.call<{ id?: string }>(one.token, "POST", "/users/@me/channels", { recipient_id: one.owner.id });
     if (!channel?.id) throw new DiscordError(502, "Discord did not open a direct message with the owner.");
     return channel.id;
@@ -415,11 +558,15 @@ export function createMessengerHost(deps: MessengerHostDeps) {
       ? "This conversation already is a chat-app chat: answer here and it reaches them."
       : deps.sendRefusal?.(ctx.botId, ctx.threadId) ?? null;
     if (refused) return ctx.json(ctx.res, 403, { error: refused });
-    if (!isMessengerPlatform(platform)) return ctx.json(ctx.res, 400, { error: "platform is telegram or discord." });
+    if (!isMessengerPlatform(platform)) return ctx.json(ctx.res, 400, { error: "platform is telegram, discord or sms." });
     if (!text?.trim()) return ctx.json(ctx.res, 400, { error: "send needs text: the message for the person." });
     const label = MESSENGER_LABELS[platform];
     const one = link(ctx.botId, platform);
-    if (!one) return ctx.json(ctx.res, 409, { error: `No ${label} bot is connected. Ask the person for its token, then connect it.` });
+    if (!one) {
+      return ctx.json(ctx.res, 409, { error: platform === "sms"
+        ? "No SMS channel is connected. Ask the person for their Twilio Account SID, Auth Token, Twilio number and their own phone number, then connect."
+        : `No ${label} bot is connected. Ask the person for its token, then connect it.` });
+    }
     if (!one.owner) return ctx.json(ctx.res, 409, { error: `Not sent: the person has not claimed the ${label} bot yet, so it has no chat with them. ${describe(ctx.botId)}` });
     try {
       await transports[platform].sendText(ctx.botId, await ownerChat(platform, { ...one, owner: one.owner }), text.trim());
@@ -448,7 +595,12 @@ export function createMessengerHost(deps: MessengerHostDeps) {
       const lines = [`${label}: ${one.handle}, ${one.state === "error" ? `not working: ${one.error}` : one.state === "online" ? "working" : "starting"}.`];
       if (one.pairUrl) lines.push(`Not claimed yet. Give the person this link to open on the phone or computer they use ${label} on: ${one.pairUrl}`);
       else if (one.pairCode) lines.push(`Not claimed yet. The person sends this code to the bot in a direct message on ${label}: ${one.pairCode}. Add it to a server with ${one.openUrl}`);
-      else lines.push(`Owner: ${one.owner?.name ?? "someone"}. Open: ${one.openUrl}`);
+      else if (one.platform === "sms") {
+        lines.push(`Owner phone: ${one.owner?.name ?? "someone"}. Text the Twilio number: ${one.handle}.`);
+        const base = deps.hookBase();
+        if (base) lines.push(`Inbound webhook: ${base}/hooks/sms/${botId}`);
+        if (one.error) lines.push(one.error);
+      } else lines.push(`Owner: ${one.owner?.name ?? "someone"}. Open: ${one.openUrl}`);
       if (one.allowed.length) lines.push(`Also let in: ${one.allowed.map((entry) => `${entry.name ?? entry.id} (${entry.kind}, ${entry.id})`).join("; ")}.`);
       if (one.knocked.length) lines.push(`Turned away recently: ${one.knocked.map((entry) => `${entry.name} (${entry.kind}, ${entry.id})`).join("; ")}.`);
       return lines.join("\n");
@@ -460,16 +612,23 @@ export function createMessengerHost(deps: MessengerHostDeps) {
     if (ctx.method !== "POST") return ctx.json(ctx.res, 405, { error: "method not allowed" });
     const parsed = toolBody.safeParse(await ctx.readBody());
     if (!parsed.success) return ctx.json(ctx.res, 400, { error: "Use chat_app_bots with action and the fields it lists." });
-    const { action, platform, token: raw, who, text } = parsed.data;
+    const { action, platform, token: raw, who, text, accountSid, authToken, phoneNumber, ownerPhone } = parsed.data;
     if (action === "status") return ctx.json(ctx.res, 200, { text: describe(ctx.botId) });
     if (action === "send") return sendToOwner(ctx, platform, text);
     const refused = state.isMessengerThread(ctx.threadId)
       ? "A conversation that came in from a chat app can't change the bot's chat apps. The owner does it in dusk bot."
       : deps.toolRefusal?.(ctx.botId, ctx.threadId) ?? null;
     if (refused) return ctx.json(ctx.res, 403, { error: refused });
-    if (!isMessengerPlatform(platform)) return ctx.json(ctx.res, 400, { error: "platform is telegram or discord." });
+    if (!isMessengerPlatform(platform)) return ctx.json(ctx.res, 400, { error: "platform is telegram, discord or sms." });
     try {
       if (action === "connect") {
+        if (platform === "sms") {
+          if (!accountSid || !authToken || !phoneNumber || !ownerPhone) {
+            return ctx.json(ctx.res, 400, { error: "SMS connect needs accountSid, authToken, phoneNumber and ownerPhone." });
+          }
+          await connectSms(ctx.botId, { accountSid, authToken, phoneNumber, ownerPhone });
+          return ctx.json(ctx.res, 200, { text: `Connected. Never repeat the Auth Token. ${describe(ctx.botId)}` });
+        }
         const pasted = raw ?? pastedToken(ctx.threadId, platform);
         if (!pasted) return ctx.json(ctx.res, 400, { error: `No ${MESSENGER_LABELS[platform]} bot token is in the person's messages here. Ask them to paste it.` });
         await connect(ctx.botId, platform, pasted);
@@ -519,6 +678,8 @@ export function createMessengerHost(deps: MessengerHostDeps) {
     isMessengerThread: (threadId: string) => state.isMessengerThread(threadId),
     platformOf: (threadId: string) => state.platformOf(threadId),
     connect,
+    connectSms,
+    allow,
     disconnect,
     status: statuses,
     scrub(text: string): string {
@@ -532,7 +693,7 @@ export function createMessengerHost(deps: MessengerHostDeps) {
       stopWatching = deps.onStoreChange((change) => {
         if (change.type === "thread.deleted" && change.threadId) bridge.forgetThread(change.threadId);
         if (change.type === "bot.deleted" && change.botId) {
-          for (const platform of ["telegram", "discord"] as const) if (secrets.ready() && link(change.botId, platform)) void disconnect(change.botId, platform);
+          for (const platform of MESSENGER_PLATFORMS) if (secrets.ready() && link(change.botId, platform)) void disconnect(change.botId, platform);
         }
       });
       begin();

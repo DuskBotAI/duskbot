@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { MESSENGER_LABELS, type MessengerPlatform } from "../../shared/messengers.ts";
+import { MESSENGER_LABELS, MESSENGER_PLATFORMS, type MessengerPlatform } from "../../shared/messengers.ts";
 import { isErrorDump } from "../../shared/failed-turn.ts";
 import { parseChatCommand } from "../../shared/chat-commands.ts";
 import { liveCardKind } from "../../shared/live-approval.ts";
@@ -99,7 +99,8 @@ function escapeAttribute(value: string): string {
 }
 
 export function messengerSendId(platform: MessengerPlatform, botId: string, chatId: string, messageId: string): string {
-  return `${platform === "telegram" ? "tg" : "dc"}-${createHash("sha256").update(`${botId}|${chatId}|${messageId}`).digest("hex").slice(0, 40)}`;
+  const prefix = platform === "telegram" ? "tg" : platform === "discord" ? "dc" : "sms";
+  return `${prefix}-${createHash("sha256").update(`${botId}|${chatId}|${messageId}`).digest("hex").slice(0, 40)}`;
 }
 
 export function conversationKey(platform: MessengerPlatform, botId: string, chatId: string): string {
@@ -383,9 +384,11 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
     }
     if (!personIn && !chatIn) {
       const group = message.chatKind === "group";
+      // SMS: never reply to strangers (cost + spam). Still knock so the owner can allow the number.
+      const quiet = platform === "sms";
       const told = deps.state.knock(
         { botId, platform, id: group ? chatId : message.sender.id, kind: group ? "chat" : "person", name: (group ? message.chatTitle : message.sender.name) || (group ? chatId : message.sender.id), at: now() },
-        (last) => last === undefined || now() - last >= TELL_STRANGER_EVERY_MS,
+        (last) => !quiet && (last === undefined || now() - last >= TELL_STRANGER_EVERY_MS),
       );
       if (told) await say(platform, botId, chatId, group
         ? `${botName} only answers here once its owner lets this group in from dusk bot.`
@@ -488,11 +491,11 @@ export function createMessengerBridge(deps: MessengerBridgeDeps) {
       for (const threadId of threads) evaluate(threadId);
     },
     forgetBot(botId: string, platform?: MessengerPlatform): void {
-      for (const one of platform ? [platform] : (["telegram", "discord"] as const)) generations.set(generationKey(botId, one), generation(botId, one) + 1);
+      for (const one of platform ? [platform] : MESSENGER_PLATFORMS) generations.set(generationKey(botId, one), generation(botId, one) + 1);
       const gone = deps.state.pending().filter((p) => p.botId === botId && (!platform || p.platform === platform));
       drop(gone);
       deps.state.removeBot(botId, platform);
-      for (const one of platform ? [platform] : (["telegram", "discord"] as const)) groupContext.drop(`${one}:${botId}:`);
+      for (const one of platform ? [platform] : MESSENGER_PLATFORMS) groupContext.drop(`${one}:${botId}:`);
     },
     forgetThread(threadId: string): void {
       drop(deps.state.pending().filter((p) => p.threadId === threadId));

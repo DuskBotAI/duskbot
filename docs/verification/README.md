@@ -75,6 +75,7 @@ Use only mapped, tested commands:
 - [The Inbox on every plan](inbox.md)
 - [Reactions](reactions.md)
 - [Slack bots: own apps, Socket Mode, threaded replies](slack-bots.md)
+- [SMS (Twilio) chat channel](sms.md)
 - [Task fidelity: right place, right route, draft first](task-fidelity.md)
 - [Browser bench: hard real-world pages through the real browser](browser-bench.md)
 - [Chat widgets: prompts to try with a real bot](widget-prompts.md)

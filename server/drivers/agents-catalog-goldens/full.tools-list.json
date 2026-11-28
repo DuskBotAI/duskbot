@@ -1548,7 +1548,7 @@
     },
     {
       "name": "chat_app_bots",
-      "description": "Telegram and Discord bot accounts for this bot, set up from a BotFather or Discord bot token the person pasted. status: what is connected, who may reach it, who was turned away. connect: link that token (leave token out; dusk bot takes it from what the person pasted). allow / remove_access: a person or group by name from status, or by id. disconnect: stop using that Telegram or Discord bot. send: text to the person's own chat with it once claimed; automations and job wake-ups alert them with it. Getting a token: Telegram, message @BotFather with /newbot; Discord, Developer Portal, their app, Bot, Reset Token.",
+      "description": "Telegram, Discord and SMS (Twilio) for this bot. status: what is connected, who may reach it, who was turned away. connect: Telegram/Discord — bot token the person pasted (leave token out). SMS — accountSid, authToken, phoneNumber (Twilio E.164) and ownerPhone (their E.164; only sender allowed by default). allow / remove_access: name from status, or id (E.164 for SMS). disconnect. send: text to their own chat once claimed; automations alert them with it. Tokens: @BotFather /newbot; Discord Developer Portal → Bot → Reset Token; SMS: Twilio Console SID, Auth Token, number.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1568,16 +1568,37 @@
             "type": "string",
             "enum": [
               "telegram",
-              "discord"
+              "discord",
+              "sms"
             ]
           },
           "who": {
             "type": "string",
-            "description": "allow / remove_access: a name from status, or a numeric id."
+            "description": "allow / remove_access: a name from status, or a numeric id (E.164 for SMS)."
           },
           "text": {
             "type": "string",
             "description": "send: the message."
+          },
+          "accountSid": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "SMS connect: Twilio Account SID (AC…)."
+          },
+          "authToken": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "SMS connect: Twilio Auth Token."
+          },
+          "phoneNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "SMS connect: Twilio number in E.164 (+1…)."
+          },
+          "ownerPhone": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "SMS connect: owner's phone in E.164; only this number may text until others are allowed."
           }
         },
         "required": [

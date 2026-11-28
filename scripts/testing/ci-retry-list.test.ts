@@ -149,7 +149,7 @@ describe("the runner", () => {
     const directory = mkdtempSync(join(ROOT, ".dusk-ci-retry-"));
     scratch.push(directory);
     writeFileSync(join(directory, "dom.test.mjs"), 'it("runs in a DOM", () => { expect(typeof document).toBe("object"); });\n');
-    writeFileSync(join(directory, "vitest.config.mjs"), `export default { test: { globals: true, environment: "happy-dom", include: ["dom.test.mjs"], runner: ${JSON.stringify(RUNNER)} } };\n`);
+    writeFileSync(join(directory, "vitest.config.mjs"), `export default { environments: { client: { consumer: "server" } }, test: { globals: true, environment: "happy-dom", include: ["dom.test.mjs"], runner: ${JSON.stringify(RUNNER)} } };\n`);
     const { code, output } = await vitest(directory, { CI: "true", DUSK_VITEST_RETRY_LIST: undefined });
     expect(output).not.toContain("Unhandled");
     expect(results(output)).toEqual({ "runs in a DOM": "passed" });

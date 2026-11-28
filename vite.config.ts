@@ -116,6 +116,8 @@ function preloadApp(): Plugin {
 }
 
 export default defineConfig({
+  // happy-dom runs in Node even though Vitest 4.1 uses Vite's client environment for its modules.
+  environments: process.env.VITEST === "true" ? { client: { consumer: "server" } } : undefined,
   plugins: [react(), tailwindcss(), windowPages(), preloadApp(), thirdPartyNotices()],
   worker: { format: "es" },
   build: {

@@ -882,6 +882,39 @@
       }
     },
     {
+      "name": "ingest_statement",
+      "description": "Read a PDF bank statement: parse the transaction table (text layer, or scanned pages via optional local OCR), extract embedded check images, run the check OCR pipeline on each, link image↔line by check number/amount/date, and reconcile beginning vs ending balances. Synthetic/test PDFs only in fixtures. Does not write a spreadsheet; call confirm_check per check to append. Flags unmatched checks and balance variance — never guesses.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "PDF statement in your working folder or attached to this chat."
+          },
+          "out_dir": {
+            "type": "string",
+            "description": "Folder under your working directory for extracted check images (default statements/<name>-checks)."
+          },
+          "run_checks": {
+            "type": "boolean",
+            "description": "Run extract_check on each embedded image (default true)."
+          },
+          "ocr": {
+            "type": "boolean",
+            "description": "Force local OCR sidecar on/off for scanned pages and checks. Default follows DUSK_CHECK_OCR."
+          },
+          "today": {
+            "type": "string",
+            "description": "Person's today as YYYY-MM-DD for check date sanity."
+          }
+        },
+        "required": [
+          "file"
+        ]
+      }
+    },
+    {
       "name": "post_to_room",
       "description": "Put one message into a shared room you belong to, for example when the user asks you to tell the team something. Get group_id from list_rooms. This posts and returns: no room member's turn starts, nobody replies, and nothing comes back except confirmation, so never use it to ask a question or hand out work (use coordinate_bots for those). Post once, say it in full, and tell the user what you posted. Set attach_voice_note true to attach this turn's voice note. If a post is refused, do not retry it unless the refusal says how: say what you wanted to post in your reply instead.",
       "inputSchema": {

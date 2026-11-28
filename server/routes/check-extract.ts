@@ -1,7 +1,7 @@
-// extract_check + confirm_check: vision (optional OCR sidecar) → validate → person confirms before ledger write.
-import { extname } from "node:path";
+// extract_check + confirm_check + ingest_statement: check OCR and PDF statement reconcile.
+import { basename, extname, join } from "node:path";
 import type { ServerResponse } from "node:http";
-import { stat } from "node:fs/promises";
+import { mkdir, stat } from "node:fs/promises";
 
 import {
   applyCheckEdits,
@@ -22,6 +22,7 @@ import { botFileSource, PageBundleError, type BotFolders } from "../pages/bundle
 import { openMessageFile, type OpenedMessageFile } from "../message-file.ts";
 import { extractCheckFields } from "../check-extract/pipeline.ts";
 import { appendCheckLedgerCsv, readCheckNumbersFromCsv } from "../check-extract/ledger.ts";
+import { ingestBankStatement } from "../bank-statement/pipeline.ts";
 import type { OutboundHold, OutboundHoldBot } from "../outbound-hold.ts";
 import type { json as sendJson } from "../harness/http.ts";
 import { PASS } from "./table.ts";
@@ -29,6 +30,7 @@ import { HELPER_TOOL_TIMEOUT_MS } from "./helper-tools.ts";
 
 export const EXTRACT_CHECK_PATH = "/api/internal/helpers/extract_check";
 export const CONFIRM_CHECK_PATH = "/api/internal/check/confirm";
+export const INGEST_STATEMENT_PATH = "/api/internal/helpers/ingest_statement";
 
 const IMAGE_TYPES: Record<string, ExtractImage["mime"]> = {
   ".png": "image/png",
@@ -121,7 +123,88 @@ function chatPayload(value: Awaited<ReturnType<typeof extractCheckFields>>) {
 
 export function createCheckExtractRoutes(deps: CheckExtractRouteDeps) {
   return async (ctx: CheckExtractContext): Promise<typeof PASS | void> => {
-    if (ctx.method !== "POST" || (ctx.path !== EXTRACT_CHECK_PATH && ctx.path !== CONFIRM_CHECK_PATH)) return PASS;
+    if (
+      ctx.method !== "POST"
+      || (ctx.path !== EXTRACT_CHECK_PATH && ctx.path !== CONFIRM_CHECK_PATH && ctx.path !== INGEST_STATEMENT_PATH)
+    ) {
+      return PASS;
+    }
+
+    if (ctx.path === INGEST_STATEMENT_PATH) {
+      const body = await ctx.readBody();
+      if (!isRecord(body)) return void ctx.json(ctx.res, 400, { error: "Send a JSON object." });
+      const file = text(body.file);
+      if (!file) return void ctx.json(ctx.res, 400, { error: "file: path to a PDF bank statement in your working folder or attached to this chat." });
+      let opened = await ctx.openAttachment?.(file) ?? null;
+      let target = opened?.name ?? "";
+      if (!opened) {
+        try {
+          target = await botFileSource(file, ctx.folders);
+        } catch (error) {
+          if (!(error instanceof PageBundleError)) throw error;
+          return void ctx.json(ctx.res, 400, {
+            error: error.status === 403
+              ? "Only files in your working folder or attached to this conversation can be read."
+              : `Nothing was found at ${file.slice(0, 200)}.`,
+          });
+        }
+      }
+      if (!opened) {
+        const info = await stat(target);
+        if (!info.isFile()) return void ctx.json(ctx.res, 400, { error: "file must be a file, not a folder." });
+        if (info.size > FILE_MAX_BYTES) return void ctx.json(ctx.res, 400, { error: "The file is over 25 MB. Make it smaller first." });
+        const { roots, vmWorkspace } = await ctx.folders();
+        opened = await openMessageFile(target, vmWorkspace ? [vmWorkspace, ...roots] : roots);
+      }
+      if (extname(target).toLowerCase() !== ".pdf") {
+        await opened.handle.close();
+        return void ctx.json(ctx.res, 400, { error: "file must be a PDF bank statement." });
+      }
+      const folders = await ctx.folders();
+      const workRoot = folders.vmWorkspace ?? folders.roots[0];
+      if (!workRoot) {
+        await opened.handle.close();
+        return void ctx.json(ctx.res, 400, { error: "No working folder is available for extracted check images." });
+      }
+      const outRel = text(body.out_dir) ?? text(body.images_dir) ?? `statements/${basename(target, ".pdf")}-checks`;
+      let imagesDir: string;
+      try {
+        imagesDir = await botFileSource(outRel, ctx.folders);
+      } catch {
+        imagesDir = join(workRoot, outRel);
+      }
+      await mkdir(imagesDir, { recursive: true });
+      const abort = new AbortController();
+      const disconnected = () => { if (!ctx.res.writableEnded) abort.abort(); };
+      ctx.res.once("close", disconnected);
+      try {
+        // openMessageFile already read metadata; re-open via path for ingest (bytes on disk).
+        await opened.handle.close();
+        const result = await ingestBankStatement(deps.extractor, {
+          pdfPath: target,
+          sourcePdf: file,
+          imagesDir,
+          imagesRel: outRel.replaceAll("\\", "/"),
+          runChecks: body.run_checks === false ? false : true,
+          ocr: body.ocr === true ? true : body.ocr === false ? false : undefined,
+          today: typeof body.today === "string" ? body.today : undefined,
+        }, { timeoutMs: HELPER_TOOL_TIMEOUT_MS, signal: abort.signal });
+        if (abort.signal.aborted) return;
+        if (!result.ok) return void ctx.json(ctx.res, result.status, { error: result.error });
+        return void ctx.json(ctx.res, 200, {
+          text: `${JSON.stringify({
+            ...result.value.summary,
+            images: result.value.images,
+            checks: result.value.checks,
+            scanned: result.value.scanned,
+            source_pdf: file,
+            images_dir: outRel.replaceAll("\\", "/"),
+          })}\nFor each extracted check that needs a spreadsheet row, call confirm_check with its fields and source_image. Do not invent links when ambiguous; report unmatched checks and reconcile variance to the person.`,
+        });
+      } finally {
+        ctx.res.removeListener("close", disconnected);
+      }
+    }
 
     if (ctx.path === EXTRACT_CHECK_PATH) {
       const body = await ctx.readBody();

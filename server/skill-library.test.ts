@@ -173,6 +173,28 @@ describe("bundled check-ledger skill", () => {
   });
 });
 
+describe("bundled bank-statement skill", () => {
+  const skills = loadBundledSkills(join(process.cwd(), "skills"));
+  const guide = skills.find((skill) => skill.manifest.id === "bank-statement")?.instructions ?? "";
+  const ids = (text: string) => selectBundledSkills(text, [], skills).map((skill) => skill.manifest.id);
+
+  it("mounts for statement PDF / reconcile asks", () => {
+    for (const text of ["Reconcile this bank statement PDF", "ingest statement transactions", "monthly checking statement"]) {
+      expect(ids(text), text).toContain("bank-statement");
+    }
+    for (const text of ["what's 18% of 2450?", "book a call for Friday"]) {
+      expect(ids(text), text).not.toContain("bank-statement");
+    }
+  });
+
+  it("routes through ingest_statement and confirm_check without inventing links", () => {
+    expect(guide).toContain("ingest_statement");
+    expect(guide).toContain("confirm_check");
+    expect(guide).toContain("synthetic");
+    expect(guide).toContain("Never invent");
+  });
+});
+
 describe("the business workflows skill", () => {
   const bundled = loadBundledSkills(join(import.meta.dirname, "..", "skills"));
   const picked = (text: string) => selectBundledSkills(text, [], bundled).map((skill) => skill.manifest.id);

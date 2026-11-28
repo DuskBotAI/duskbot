@@ -26,6 +26,13 @@ describe("ToolActivity", () => {
     expect(render(false)).toContain("No output was recorded");
     expect(render(true)).toContain("No output was recorded");
   });
+  it("offers Stop this tool only while a live cancel handler is wired", () => {
+    const live = renderToStaticMarkup(createElement(ToolActivity, { tool: { name: "Bash", itemId: "call_1" }, live: true, onCancel: () => {} }));
+    expect(live).toContain('data-testid="tool-cancel"');
+    expect(live).toContain("Stop this tool");
+    const idle = renderToStaticMarkup(createElement(ToolActivity, { tool: { name: "Bash", itemId: "call_1" }, live: true }));
+    expect(idle).not.toContain('data-testid="tool-cancel"');
+  });
   it("translates unverified status in active locale", () => {
     try {
       setLocale("es");

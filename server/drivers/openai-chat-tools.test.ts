@@ -329,6 +329,36 @@ describe("independent read-only tool batches", () => {
       expect(f.effects()).toEqual([]);
     } finally { release.forEach((done) => done()); }
   });
+
+  it("cancels one hung tool, feeds the cancel to the model, and leaves the turn running", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 1) {
+        sse(response, [chunk({ tool_calls: [toolCall("audit_wait", '{"name":"held","value":"1"}', "call_wait")] }, "tool_calls")]);
+        return;
+      }
+      answer(response, "Took another route after the cancel.");
+    });
+    expect(f.instance.adapter.capabilities.cancelActiveTool).toBe(true);
+    const release = f.holdRpc("held");
+    try {
+      const { turnId } = await f.start({ approvalMode: "full" });
+      await f.rpcStarted.promise;
+      await expect.poll(() => f.recorder.events.some((event) =>
+        event.type === "item.started" && event.itemId === "call_wait")).toBe(true);
+      expect(await f.instance.adapter.cancelTool!(f.threadId, "call_wait", turnId)).toBe("cancelled");
+      expect(f.instance.adapter.hasSession(f.threadId)).toBe(true);
+      await expect.poll(() => f.recorder.events.some((event) =>
+        event.type === "item.completed" && event.itemType === "tool" && event.itemId === "call_wait" && event.ok === false)).toBe(true);
+      expect(await f.completed()).toMatchObject({ ok: true, stopReason: null });
+      expect(await f.instance.adapter.cancelTool!(f.threadId, "call_wait", turnId)).toBe("not-running");
+      expect(f.requests).toHaveLength(2);
+      const toolMessage = f.requests[1]!.messages.find((message) => message.role === "tool" && message.tool_call_id === "call_wait");
+      expect(toolMessage?.content).toMatch(/Tool cancelled/);
+      expect(f.recorder.events.filter((event) => event.type === "turn.completed")).toHaveLength(1);
+      expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
+      expect(f.effects()).toEqual([]);
+    } finally { release(); }
+  });
 });
 
 describe("bounded action announcement recovery", () => {

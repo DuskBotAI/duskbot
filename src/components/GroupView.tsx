@@ -26,6 +26,7 @@ import { noteMediaSizes } from "@/lib/image-cache";
 import { RoomHoldsBanner } from "./RoomHoldsBanner";
 import { ThreadChip } from "./ThreadChip";
 import { ToolActivity } from "./ToolActivity";
+import { canCancelLiveTool, sendCancelTool } from "@/lib/cancel-tool";
 import { ThreadRefText } from "./ThreadRefs";
 import { handoffWorkIds, RoomWorkingLines, roomWorkingIds } from "./RoomWorkingLines";
 import { roomRetryRequest, roomRetryText } from "@/lib/room-retry";
@@ -129,7 +130,15 @@ export function RoomToolChip({ message, roomId, threadId, live = false }: { mess
   if (comm && comm.groupId !== roomId) {
     return <HandoffChip message={message} bots={state.bots} title={t("room.openBot", { name: comm.withName })} onClick={() => openRoomThread(dispatch, comm, state.groups)} />;
   }
-  if (!comm) return <ToolActivity tool={tool} live={live} source={threadId ? { threadId, messageId: message.id } : undefined} />;
+  if (!comm) {
+    const botId = message.from?.botId;
+    const bot = botId ? state.bots.find((entry) => entry.id === botId) : undefined;
+    const instance = state.instances.find((entry) => entry.instanceId === bot?.modelSelection.instanceId);
+    const onCancel = botId && threadId && canCancelLiveTool(live, tool.itemId, instance?.capabilities)
+      ? () => sendCancelTool(api, { botId, threadId, itemId: tool.itemId! }, (error) => dispatch({ type: "error", message: friendlyError(error) }))
+      : undefined;
+    return <ToolActivity tool={tool} live={live} source={threadId ? { threadId, messageId: message.id } : undefined} onCancel={onCancel} />;
+  }
   return (
     <div className="flex justify-start">
       <div

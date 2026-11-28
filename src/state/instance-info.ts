@@ -43,6 +43,7 @@ export interface InstanceInfo {
     modelVariants?: boolean;
     queueing?: boolean;
     localComputerMcp?: boolean;
+    cancelActiveTool?: boolean;
     approvalReview?: boolean;
     backgroundText?: boolean;
   };

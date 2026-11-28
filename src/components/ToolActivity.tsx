@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Circle, X } from "../icons";
+import { Check, ChevronRight, Circle, Square, X } from "../icons";
 import { useEffect, useState } from "react";
 import { api } from "@/state/api";
 import type { Message } from "@/state/store";
@@ -11,7 +11,7 @@ import { PlaceIcon } from "./PlaceIcon";
 import { WorkingDots } from "./WorkingIndicator";
 
 /** Which stored message a step is: a clipped step (its output cut short in conversation pages) loads the rest from it. */
-export function ToolActivity({ tool, place = null, live = false, source }: { tool: NonNullable<Message["tool"]>; place?: Place | null; live?: boolean; source?: MessageAttachmentContext }) {
+export function ToolActivity({ tool, place = null, live = false, source, onCancel }: { tool: NonNullable<Message["tool"]>; place?: Place | null; live?: boolean; source?: MessageAttachmentContext; onCancel?: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const full = useFullOutput(expanded && tool.clipped ? source : undefined, tool.output);
   const output = full.output ?? tool.output;
@@ -29,7 +29,23 @@ export function ToolActivity({ tool, place = null, live = false, source }: { too
         <span className="shrink-0" aria-hidden="true">{tool.ok === undefined ? (live ? <WorkingDots size={3.5} /> : <Circle size={13} />) : failed ? <X size={13} /> : <Check size={13} className="text-success" />}</span>
         {place && <PlaceIcon place={place} size={13} className="shrink-0 opacity-70" role="img" aria-label={t(placeLabelKey(place))} data-testid="tool-place" />}
         <span className="min-w-0 max-w-[30rem] truncate font-medium leading-5">{label}</span>
-        <ChevronRight size={13} className="ml-auto shrink-0 group-open/tool:rotate-90" aria-hidden="true" />
+        {live && onCancel && (
+          <button
+            type="button"
+            data-testid="tool-cancel"
+            aria-label={t("toolDetail.stopTool")}
+            title={t("toolDetail.stopTool")}
+            className="ml-auto shrink-0 rounded-md p-1 text-ink-secondary hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onCancel();
+            }}
+          >
+            <Square size={11} className="fill-current" aria-hidden="true" />
+          </button>
+        )}
+        <ChevronRight size={13} className={cn("shrink-0 group-open/tool:rotate-90", !(live && onCancel) && "ml-auto")} aria-hidden="true" />
       </summary>
       <div className="space-y-3 border-t border-transparent p-3 text-ink-secondary">
         <div className={cn("text-[11px] font-medium", failed && "text-danger")}>{status}</div>

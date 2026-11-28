@@ -871,6 +871,54 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       await stopThreadForPerson(bot.id, expectedThreadId ?? bot.threadId, said);
       return json(res, 200, { ok: true });
     }
+    m = path.match(/^\/api\/bots\/([\w-]+)\/cancel-tool$/);
+    if (m && method === "POST") {
+      const bot = store.bot(m[1]);
+      if (!bot) return json(res, 404, { error: "no such bot" });
+      const rawBody = await readBody(req);
+      if (rawBody === null || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+        return json(res, 400, { error: "body must be a JSON object" });
+      }
+      const body = rawBody as Record<string, unknown>;
+      requirePinnedClientThread(bot.id, body.threadId);
+      const threadId = typeof body.threadId === "string" ? body.threadId : undefined;
+      if (threadId !== undefined && !/^[\w-]+$/.test(threadId)) {
+        return json(res, 400, { error: "threadId must be a task id" });
+      }
+      const itemId = typeof body.itemId === "string" ? body.itemId : undefined;
+      if (!itemId || itemId.length > 200) {
+        return json(res, 400, { error: "itemId must name a running tool" });
+      }
+      const turnId = typeof body.turnId === "string" ? body.turnId : undefined;
+      if (body.turnId !== undefined && (!turnId || turnId.length > 200)) {
+        return json(res, 400, { error: "turnId must name a turn" });
+      }
+      const busyGroup = activeGroupTurnForBot(bot.id);
+      const directClaim = directTurnDispatchClaims.get(bot.threadId);
+      const targetThread = threadId
+        ?? busyGroup?.threadId
+        ?? bot.threadId;
+      if (
+        threadId !== undefined
+        && busyGroup?.threadId !== threadId
+        && bot.threadId !== threadId
+        && !store.taskByThread(bot.id, threadId)
+        && directClaim?.threadId !== threadId
+      ) {
+        return json(res, 409, { error: "this bot is working in another conversation" });
+      }
+      if (!stopReachesLiveTurn(turnId, liveTurn(targetThread))) {
+        return json(res, 200, { ok: true, outcome: "already-stopped" });
+      }
+      const owner = botForThread(bot.id, targetThread) ?? bot;
+      const instance = runningTurnInstance(owner, targetThread);
+      const cancel = instance?.adapter.cancelTool;
+      if (!cancel || instance.adapter.capabilities.cancelActiveTool !== true) {
+        return json(res, 200, { ok: true, outcome: "unsupported" });
+      }
+      const outcome = await cancel(targetThread, itemId, turnId);
+      return json(res, 200, { ok: true, outcome });
+    }
     return PASS;
   };
   return route;

@@ -898,6 +898,7 @@
   "toolDetail.partial": "Showing the start of the result only: the rest could not be loaded.",
   "toolDetail.previewHint": "Shortened, automatically redacted preview. Review before sharing.",
   "toolDetail.tool": "Tool",
+  "toolDetail.stopTool": "Stop this tool",
   "toolStep.runCommand": "Run a command",
   "toolStep.waitForBackgroundTask": "Waiting for a background task",
   "toolStep.checkBackgroundTask": "Checking a background task",

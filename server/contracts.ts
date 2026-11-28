@@ -298,11 +298,15 @@ export interface ProviderAdapter {
     engineAdmission?: boolean;
     /** The tool the model asks the person with: its question and choices become a card they answer with a tap. */
     askTool?: ToolIdentity;
+    /** The person can cancel one in-flight tool of the live turn; the turn keeps running and the model sees the cancel. */
+    cancelActiveTool?: true;
   };
   sendTurn(input: SendTurnInput): Promise<TurnStartResult>;
   /** A chat-completions engine's one streamed request, for another chat engine's turn to fall back to. */
   chatCompletion?: ChatCompletion;
   interruptTurn(threadId: ThreadId, turnId?: TurnId): Promise<void>;
+  /** Abort one in-flight tool/command of the live turn; leave the turn running. Absent when the engine cannot. */
+  cancelTool?(threadId: ThreadId, itemId: string, turnId?: TurnId): Promise<"cancelled" | "not-running">;
   /** Never throws for a vanished ask: `unavailable` means nobody could take the answer, and the caller treats it as a deny. */
   respondToRequest(
     threadId: ThreadId,

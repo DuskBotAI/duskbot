@@ -53,9 +53,7 @@ import { isProviderSafetyBlock, PROVIDER_SAFETY_GUIDANCE, PROVIDER_SAFETY_HELP_U
 import { isCancelledTranscriptRow, isStoppedTurnName, PERSON_STOPPED_TURN_NAME } from "../../shared/client-cancel";
 import { isThisComputerNotGranted, isThisComputerNotReady } from "../../shared/your-computer";
 import { BotAvatar } from "./Avatar";
-import type { MarkState } from "./mascot-engine";
 import { poolWords } from "@/lib/friendly-activity";
-import type { LiveStatus } from "@/state/turn-status";
 import { STATUS_EXIT_MS, TurnPresence, TYPING_PHASE } from "./TurnPresence";
 import { TranscriptCardSlot } from "./TranscriptCardSlot";
 import { workingMood } from "@/lib/working-mood";
@@ -81,6 +79,8 @@ import { followSentTurn, sentTurn, useSentTurn } from "@/state/sent-turn";
 import { waitsForNetwork } from "@/state/network-wait";
 import { useOffline } from "@/mobile/network";
 import { forgetLateRow, isLateRow, isSettledRow, noteLateRow, noteSettledRow, useStopPress, type StopPress } from "@/lib/stop-turn";
+import { canCancelLiveTool, sendCancelTool } from "@/lib/cancel-tool";
+import { friendlyError } from "@/lib/plain-error";
 import { shownReplyText } from "@/state/live-reply";
 import { ChatMarkdown } from "./ChatMarkdown";
 import { TranscriptStaging } from "./transcript-staging";
@@ -98,6 +98,8 @@ import { optionsCardRow, settledCardGoes } from "./OptionsCardRow";
 import { MessageBoundary } from "./MessageBoundary";
 import { RichMessageRow, UserLineNote, richRowKind } from "./RichMessageRow"; import { SetupOffer } from "./SetupOffer";
 import { Composer } from "./Composer"; import { ComposerSignInNotice } from "./ComposerSignInNotice"; import { FailedReplyCard, FoldedNoticesContext, foldedNoticeIds, useTrailingRows } from "./FailedReplyCard";
+import { statusMarkFor } from "./status-mark";
+export { statusMarkFor } from "./status-mark";
 import { CARD_ACTION, ChatErrorBanner, ChatErrorCard, ChatNotice } from "./ChatErrorBanner";
 import { ThreadContextWarning } from "./ContextWarning"; import { CompactionNote, compactionShown } from "./CompactionNote"; import { isAutoSummaryRow } from "@/lib/auto-summary";
 import { UsageAlert, useLimitResetContinue } from "./EngineUsage";
@@ -637,31 +639,23 @@ function PeerLabel({ peer }: { peer: PeerLine }) {
 }
 
 const ActivityChip = memo(function ActivityChip({ message, place = "auto" }: { message: Message; place?: EffectivePlace }) {
-  const { bots, dispatch, threadId } = useChatRows(), liveTools = use(LiveToolsContext);
+  const { bots, botId, dispatch, threadId } = useChatRows(), liveTools = use(LiveToolsContext);
+  const { state } = useStore();
   const tool = message.tool;
   if (!tool) return null;
   if (message.threadRef) return <ThreadChip message={message} />; if (message.relay) return <TeammateChip message={message} />;
   const comm = message.comm;
   if (comm) return <RoomHandoffChip message={message} comm={comm} bots={bots} dispatch={dispatch} />;
-  return <ToolActivity tool={tool} live={liveTools.has(message.id)} place={toolPlace(tool.name, place)} source={{ threadId, messageId: message.id }} />;
+  const live = liveTools.has(message.id);
+  const bot = bots.find((entry) => entry.id === botId);
+  const instance = state.instances.find((entry) => entry.instanceId === bot?.modelSelection.instanceId);
+  const onCancel = canCancelLiveTool(live, tool.itemId, instance?.capabilities)
+    ? () => sendCancelTool(api, { botId, threadId, itemId: tool.itemId! }, (error) => dispatch({ type: "error", message: friendlyError(error) }))
+    : undefined;
+  return <ToolActivity tool={tool} live={live} place={toolPlace(tool.name, place)} source={{ threadId, messageId: message.id }} onCancel={onCancel} />;
 });
 
 const RoomHandoffChip = ({ message, comm, bots, dispatch }: { message: Message; comm: NonNullable<Message["comm"]>; bots: readonly Bot[]; dispatch: Dispatch<Action> }) => { const store = useStoreRef(); return <HandoffChip message={message} bots={bots} title={t("chat.openConversationWith", { name: comm.withName })} onClick={() => openRoomThread(dispatch, comm, store.state().groups)} />; };
-
-/** What grok's status-line mark plays: the live step while the turn runs, its outcome once it ends. */
-export function statusMarkFor({ busy, waitingOnYou, answering, live, failed }: { busy: boolean; waitingOnYou: boolean; answering: boolean; live: LiveStatus["activity"] | undefined; failed: boolean }): MarkState {
-  if (waitingOnYou) return "blocked";
-  if (answering || live === "reply") return "streaming";
-  if (!busy) return failed ? "failed" : "finished";
-  switch (live) {
-    case "thinking": return "thinking";
-    case "read": case "fetch": return "reading";
-    case "command": return "running";
-    case "write": case "edit": return "coding";
-    case "search": case "web": return "searching";
-    default: return "working";
-  }
-}
 
 /** True while `on`, and for `ms` after it goes false: what is still on screen while it leaves. */
 /** The turn the person stopped, as the chat shows it from the press: what the bot had said stays, the words that had

@@ -91,6 +91,9 @@ function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 function aborted(): Error { return new Error("MCP operation cancelled"); }
+function isCancelled(error: unknown): boolean {
+  return error instanceof Error && error.message === "MCP operation cancelled";
+}
 class McpRequestRefused extends Error {}
 
 // The server's own error text never reaches the model: it may hold a credential.
@@ -251,7 +254,8 @@ export class ChatMcpClient extends McpPeer {
   }
 
   async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false): Promise<unknown> {
-    if (signal.aborted) { await this.close(); throw aborted(); }
+    // A cancelled call must leave the session up: cancel-one-tool aborts this signal without ending the turn.
+    if (signal.aborted) throw aborted();
     if (this.closed) throw new Error("MCP session closed");
     const id = this.nextId++;
     try {
@@ -275,7 +279,7 @@ export class ChatMcpClient extends McpPeer {
         catch { finish(new Error("MCP request could not be sent")); }
       });
     } catch (error) {
-      if (!(keepOnRefusal && error instanceof McpRequestRefused)) await this.close();
+      if (!isCancelled(error) && !(keepOnRefusal && error instanceof McpRequestRefused)) await this.close();
       throw error;
     }
   }
@@ -334,7 +338,7 @@ export class InProcessMcpClient extends McpPeer {
   }
 
   async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false): Promise<unknown> {
-    if (signal.aborted) { await this.close(); throw aborted(); }
+    if (signal.aborted) throw aborted();
     if (this.closed) throw new Error("MCP session closed");
     const id = this.nextId++;
     try {
@@ -360,7 +364,7 @@ export class InProcessMcpClient extends McpPeer {
       if (!("result" in reply)) throw new Error("MCP response has no result");
       return reply.result;
     } catch (error) {
-      if (!(keepOnRefusal && error instanceof McpRequestRefused)) await this.close();
+      if (!isCancelled(error) && !(keepOnRefusal && error instanceof McpRequestRefused)) await this.close();
       throw error;
     }
   }
@@ -787,7 +791,9 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       return { text: await savedOrBounded(parts.join("\n") || (images.length ? "Screenshot captured." : "(empty result)"), chatToolName(tool.server, tool.name), resultFolder, scrub), ok: result.isError !== true && unsupported === 0,
         ...(images.length ? { images } : {}) };
     } catch (error) {
-      if (signal.aborted || callSignal.aborted || closed) {
+      // One cancelled call must not tear down the session: the turn keeps running for the model.
+      if (callSignal.aborted && !signal.aborted && !closed) throw aborted();
+      if (signal.aborted || closed) {
         await close();
         throw new ChatToolSessionError(error instanceof Error ? error.message : "MCP transport failed; execution outcome may be uncertain", { cause: error });
       }
@@ -815,7 +821,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     },
     async execute(calledName, calledArgs, callSignal) {
       validate(calledName, calledArgs);
-      if (callSignal.aborted) { await close(); throw aborted(); }
+      if (signal.aborted) { await close(); throw aborted(); }
+      if (callSignal.aborted) throw aborted();
       const { name, args } = onShell(calledName, calledArgs);
       if (name !== calledName) {
         const result = await run(registered.get(name)!, args, callSignal);

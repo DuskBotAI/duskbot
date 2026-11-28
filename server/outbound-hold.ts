@@ -4,10 +4,12 @@ import { DECLINED_BEFORE, declinedBefore, sendKey } from "../shared/declined-sen
 
 import { draftSent, editedEmailArguments, editedEmailReview, emailReviewOf, type EmailEdits, type EmailReview } from "../shared/email-review.ts";
 import { editedMessageArguments, editedMessageReview, messageReviewOf, type MessageEdits, type MessageReview } from "../shared/message-review.ts";
+import type { CheckEdits, CheckFields, CheckReview } from "../shared/check-extract.ts";
 import type { ConnectorCall, OutboundPolicy } from "../shared/outbound.ts";
 import { DEFAULT_OUTBOUND_POLICY, OUTBOUND_DEFAULT_CAP } from "../shared/outbound.ts";
 import type { Notification } from "../shared/notification.ts";
 import { isPurchaseTool, type PurchaseSummary } from "../shared/purchase.ts";
+import { qboReviewText, type QboReview } from "../shared/qbo.ts";
 import type { OptionCardData } from "../shared/wire.ts";
 import { HELD_NOTE } from "./auto-approve.ts";
 import { appendDecision } from "./decision-log.ts";
@@ -38,10 +40,19 @@ export interface OutboundHoldDeps {
 }
 
 export type OutboundHoldAnswer = { ok: true; approved: boolean } | { ok: false; text: string };
+export type CheckHoldAnswer =
+  | { ok: true; approved: boolean; edits: CheckEdits | null }
+  | { ok: false; text: string };
 
 export const CONFIRM_PURCHASE_TOOL = "confirm_purchase";
+export const CONFIRM_CHECK_TOOL = "confirm_check";
+export const CONFIRM_QBO_TOOL = "qbo_post_approved";
 const PURCHASE_TITLE = serverLine(undefined, "server.purchase.title");
 const PURCHASE_OPTIONS = ["Confirm purchase", "Cancel"];
+const CHECK_TITLE = "Confirm check";
+const CHECK_OPTIONS = ["Approve check", "Cancel"];
+const QBO_TITLE = "Post to QuickBooks?";
+const QBO_OPTIONS = ["Post to QuickBooks", "Cancel"];
 const EMAIL_TITLE = serverLine(undefined, "server.emailReview.title");
 const EMAIL_OPTIONS = ["Send email", "Don't send"];
 const MESSAGE_TITLE = serverLine(undefined, "server.messageReview.title");
@@ -49,6 +60,20 @@ const POST_TITLE = serverLine(undefined, "server.messageReview.postTitle");
 const MESSAGE_OPTIONS = ["Send", "Don't send"];
 const POST_OPTIONS = ["Post", "Don't send"];
 const SEND_TITLE = "Send on your behalf?";
+
+function checkText(review: CheckReview): string {
+  const f = review.fields;
+  const flags = review.flags.length ? `Flags: ${review.flags.map((flag) => flag.code).join(", ")}` : "No validation flags";
+  return [
+    f.payee ? `Payee ${f.payee}` : "",
+    f.amount_numeric != null ? `Amount ${f.amount_numeric}` : "",
+    f.amount_written ? `Written ${f.amount_written}` : "",
+    f.date ? `Date ${f.date}` : "",
+    f.check_number ? `Check # ${f.check_number}` : "",
+    f.memo ? `Memo ${f.memo}` : "",
+    flags,
+  ].filter(Boolean).join("\n");
+}
 
 /** What the card asks: a purchase to confirm, an email or a message to review, or any other send. */
 type CardAsk = { kind: "purchase" } | { kind: "email"; email: EmailReview } | { kind: "draft"; draftId: string } | { kind: "message"; message: MessageReview } | { kind: "send" };
@@ -89,7 +114,7 @@ function messageText(message: MessageReview): string {
   return `${message.to ? `To ${message.to}\n\n` : ""}${message.text}`;
 }
 
-type CardInput = Pick<OptionCardData, "title" | "subtitle" | "options" | "email" | "messageReview" | "purchase" | "send"> & { outboundRequest: NonNullable<OptionCardData["outboundRequest"]> };
+type CardInput = Pick<OptionCardData, "title" | "subtitle" | "options" | "email" | "messageReview" | "purchase" | "checkReview" | "qboReview" | "send"> & { outboundRequest: NonNullable<OptionCardData["outboundRequest"]> };
 type Asked = { ok: true; messageId: string; edits: CardEdits | null } | { ok: false; text: string };
 
 export interface OutboundHold {
@@ -103,6 +128,22 @@ export interface OutboundHold {
   /** The "Confirm purchase" card for a purchase the bot makes in its browser. `recorded`: the person said to buy without
    * asking, so the card is posted as the receipt and nothing waits. */
   confirmPurchase(input: { bot: OutboundHoldBot; threadId: string; summary: PurchaseSummary; recorded: boolean; active: () => boolean }): Promise<OutboundHoldAnswer>;
+  /** Side-by-side check review: image + editable fields; approve before any ledger write. */
+  confirmCheck(input: {
+    bot: OutboundHoldBot;
+    threadId: string;
+    review: CheckReview;
+    /** Full fields including account number for edit application; never placed on the card. */
+    privateFields: CheckFields;
+    active: () => boolean;
+  }): Promise<CheckHoldAnswer>;
+  /** QBO posting preview: Purchase/Deposit lines; approve before any Intuit write. */
+  confirmQboPost(input: {
+    bot: OutboundHoldBot;
+    threadId: string;
+    review: QboReview;
+    active: () => boolean;
+  }): Promise<OutboundHoldAnswer>;
 }
 
 export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
@@ -114,7 +155,8 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
 
   async function askOnCard(bot: OutboundHoldBot, threadId: string, tool: string, summary: string, active: () => boolean, input: CardInput): Promise<Asked> {
     const owner = connectorThread(bot.id, threadId);
-    const held = outboundRequests.open({ botId: bot.id, threadId, tool, timeoutMs: holdMs, reviews: input.messageReview ? "message" : "email" });
+    const reviews = input.checkReview ? "check" as const : input.messageReview ? "message" as const : "email" as const;
+    const held = outboundRequests.open({ botId: bot.id, threadId, tool, timeoutMs: holdMs, reviews });
     const card = store.appendMessage(threadId, {
       role: "bot",
       kind: "options",
@@ -153,7 +195,7 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
         store.patchMessage(threadId, stale.id, { card: { ...stale.card, answered: "unavailable", dismissed: true } });
       }
     }
-    const what = input.title === PURCHASE_TITLE ? "buy this" : "send this";
+    const what = input.title === PURCHASE_TITLE ? "buy this" : input.title === CHECK_TITLE ? "approve this check" : "send this";
     return {
       ok: false,
       text: answer === "replied"
@@ -255,6 +297,59 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
       }
       const asked = await askOnCard(bot, threadId, CONFIRM_PURCHASE_TOOL, text, active, {
         title: PURCHASE_TITLE, subtitle: text, options: PURCHASE_OPTIONS, purchase: summary, outboundRequest: { tool: CONFIRM_PURCHASE_TOOL, app: null, purchase: true },
+      });
+      return asked.ok ? { ok: true, approved: true } : { ok: false, text: asked.text };
+    },
+    async confirmCheck({ bot, threadId, review, privateFields: _privateFields, active }) {
+      const summary = checkText(review);
+      const asked = await askOnCard(bot, threadId, CONFIRM_CHECK_TOOL, summary, active, {
+        title: CHECK_TITLE,
+        subtitle: summary,
+        options: CHECK_OPTIONS,
+        checkReview: review,
+        outboundRequest: { tool: CONFIRM_CHECK_TOOL, app: null },
+      });
+      if (!asked.ok) {
+        return {
+          ok: false,
+          text: asked.text
+            .replace("buy this", "approve this check")
+            .replace("send this", "approve this check"),
+        };
+      }
+      const checkEdits = asked.edits && ("payee" in asked.edits || "amount_numeric" in asked.edits || "amount_written" in asked.edits
+        || "date" in asked.edits || "memo" in asked.edits || "check_number" in asked.edits || "payer_bank" in asked.edits
+        || "routing_number" in asked.edits || "account_number" in asked.edits || "micr_line" in asked.edits)
+        ? asked.edits as CheckEdits
+        : null;
+      if (asked.messageId && checkEdits) {
+        const card = store.messagesFor(threadId).find((message) => message.id === asked.messageId)?.card;
+        if (card?.checkReview) {
+          const nextFields = {
+            ...card.checkReview.fields,
+            ...checkEdits,
+            account_number: card.checkReview.fields.account_number_masked,
+            account_number_masked: card.checkReview.fields.account_number_masked,
+          };
+          store.patchMessage(threadId, asked.messageId, {
+            card: {
+              ...card,
+              checkReview: { ...card.checkReview, fields: nextFields },
+              subtitle: checkText({ ...card.checkReview, fields: nextFields }),
+            },
+          });
+        }
+      }
+      return { ok: true, approved: true, edits: checkEdits };
+    },
+    async confirmQboPost({ bot, threadId, review, active }) {
+      const summary = qboReviewText(review);
+      const asked = await askOnCard(bot, threadId, CONFIRM_QBO_TOOL, summary, active, {
+        title: QBO_TITLE,
+        subtitle: summary,
+        options: QBO_OPTIONS,
+        qboReview: review,
+        outboundRequest: { tool: CONFIRM_QBO_TOOL, app: "qbo" },
       });
       return asked.ok ? { ok: true, approved: true } : { ok: false, text: asked.text };
     },

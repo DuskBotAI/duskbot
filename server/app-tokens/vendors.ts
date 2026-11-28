@@ -169,6 +169,32 @@ export const VENDORS: Record<string, Vendor> = {
     // Cloudflare's API MCP server takes user and account API tokens as a bearer
     mcp: (fields) => ({ url: "https://mcp.cloudflare.com/mcp", headers: bearer(fields.token!) }),
   },
+  qbo: {
+    async check(fields, fetchImpl, signal) {
+      const realmId = need(fields, "site", "QuickBooks company (realm) id");
+      if (!/^\d{1,20}$/u.test(realmId)) throw new TokenCheckError("input", "Reconnect QuickBooks so dusk bot can keep the company id from Intuit.");
+      const base = (process.env.DUSK_QBO_API_BASE?.trim() || (process.env.DUSK_QBO_PRODUCTION === "1"
+        ? "https://quickbooks.api.intuit.com"
+        : "https://sandbox-quickbooks.api.intuit.com")).replace(/\/$/u, "");
+      const body = await read(
+        fetchImpl,
+        `${base}/v3/company/${encodeURIComponent(realmId)}/companyinfo/${encodeURIComponent(realmId)}?minorversion=65`,
+        { headers: { ...bearer(need(fields, "token", "token")), accept: "application/json", "user-agent": "dusk-bot" } },
+        signal,
+      );
+      return text(body.CompanyInfo?.CompanyName) ?? `QuickBooks ${realmId}`;
+    },
+    api: (fields) => {
+      const base = (process.env.DUSK_QBO_API_BASE?.trim() || (process.env.DUSK_QBO_PRODUCTION === "1"
+        ? "https://quickbooks.api.intuit.com"
+        : "https://sandbox-quickbooks.api.intuit.com")).replace(/\/$/u, "");
+      return {
+        origin: base,
+        headers: bearer(fields.token!),
+        docs: "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/purchase",
+      };
+    },
+  },
 };
 
 const at = (body: unknown, path: string): unknown => path.split(".").reduce<unknown>((value, key) => (value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined), body);

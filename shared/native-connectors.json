@@ -201,6 +201,28 @@
         "api": "https://api.dropboxapi.com",
         "docs": "https://www.dropbox.com/developers/documentation/http/documentation"
       }
+    },
+    {
+      "id": "qbo",
+      "label": "QuickBooks Online",
+      "domain": "quickbooks.intuit.com",
+      "flow": "code",
+      "clientIdEnv": "DUSK_OAUTH_QBO_CLIENT_ID",
+      "clientSecretEnv": "DUSK_OAUTH_QBO_CLIENT_SECRET",
+      "authorizeUrl": "https://appcenter.intuit.com/connect/oauth2",
+      "tokenUrl": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+      "scopes": [
+        "com.intuit.quickbooks.accounting"
+      ],
+      "tokenAuth": "basic",
+      "check": {
+        "url": "https://sandbox-quickbooks.api.intuit.com/v3/company/0/companyinfo/0",
+        "label": "CompanyInfo.CompanyName"
+      },
+      "use": {
+        "api": "https://sandbox-quickbooks.api.intuit.com",
+        "docs": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/purchase"
+      }
     }
   ]
 }

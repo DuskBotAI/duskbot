@@ -151,6 +151,73 @@ describe("bundled data-dashboards skill", () => {
   });
 });
 
+describe("bundled check-ledger skill", () => {
+  const skills = loadBundledSkills(join(process.cwd(), "skills"));
+  const guide = skills.find((skill) => skill.manifest.id === "check-ledger")?.instructions ?? "";
+  const ids = (text: string) => selectBundledSkills(text, [], skills).map((skill) => skill.manifest.id);
+
+  it("mounts for check photo / ledger asks and stays out of unrelated turns", () => {
+    for (const text of ["Scan this check into a spreadsheet", "read this check photo", "log these handwritten checks to csv"]) {
+      expect(ids(text), text).toContain("check-ledger");
+    }
+    for (const text of ["what's 18% of 2450?", "summarize this email", "book a call for Friday"]) {
+      expect(ids(text), text).not.toContain("check-ledger");
+    }
+  });
+
+  it("requires confirm_check before writing and keeps account numbers local", () => {
+    expect(guide).toContain("extract_check");
+    expect(guide).toContain("confirm_check");
+    expect(guide).toContain("Never put full account numbers in chat");
+    expect(guide).toContain("synthetic");
+  });
+});
+
+describe("bundled bank-statement skill", () => {
+  const skills = loadBundledSkills(join(process.cwd(), "skills"));
+  const guide = skills.find((skill) => skill.manifest.id === "bank-statement")?.instructions ?? "";
+  const ids = (text: string) => selectBundledSkills(text, [], skills).map((skill) => skill.manifest.id);
+
+  it("mounts for statement PDF / reconcile asks", () => {
+    for (const text of ["Reconcile this bank statement PDF", "ingest statement transactions", "monthly checking statement"]) {
+      expect(ids(text), text).toContain("bank-statement");
+    }
+    for (const text of ["what's 18% of 2450?", "book a call for Friday"]) {
+      expect(ids(text), text).not.toContain("bank-statement");
+    }
+  });
+
+  it("routes through ingest_statement and confirm_check without inventing links", () => {
+    expect(guide).toContain("ingest_statement");
+    expect(guide).toContain("confirm_check");
+    expect(guide).toContain("synthetic");
+    expect(guide).toContain("Never invent");
+  });
+});
+
+describe("bundled qbo-posting skill", () => {
+  const skills = loadBundledSkills(join(process.cwd(), "skills"));
+  const guide = skills.find((skill) => skill.manifest.id === "qbo-posting")?.instructions ?? "";
+  const ids = (text: string) => selectBundledSkills(text, [], skills).map((skill) => skill.manifest.id);
+
+  it("mounts for QuickBooks / QBO asks", () => {
+    for (const text of ["Post these checks to QuickBooks", "send deposits to qbo", "QuickBooks Online purchase"]) {
+      expect(ids(text), text).toContain("qbo-posting");
+    }
+    for (const text of ["what's 18% of 2450?", "book a call for Friday"]) {
+      expect(ids(text), text).not.toContain("qbo-posting");
+    }
+  });
+
+  it("requires qbo_post_approved and keeps auto-post / attach off by default", () => {
+    expect(guide).toContain("qbo_preview_postings");
+    expect(guide).toContain("qbo_post_approved");
+    expect(guide).toContain("review-first");
+    expect(guide).toContain("OFF");
+    expect(guide).toContain("mocked");
+  });
+});
+
 describe("the business workflows skill", () => {
   const bundled = loadBundledSkills(join(import.meta.dirname, "..", "skills"));
   const picked = (text: string) => selectBundledSkills(text, [], bundled).map((skill) => skill.manifest.id);

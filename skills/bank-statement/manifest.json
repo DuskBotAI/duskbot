@@ -1,0 +1,20 @@
+{
+  "id": "bank-statement",
+  "name": "Bank statement",
+  "version": "1.0.0",
+  "description": "Ingest PDF bank statements, link check images, and reconcile balances.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "bank statement",
+    "statement pdf",
+    "reconcile statement",
+    "reconcile bank",
+    "statement reconcile",
+    "ingest statement",
+    "pdf statement",
+    "checking statement",
+    "monthly statement",
+    "statement transactions"
+  ],
+  "requiredCapabilities": []
+}

@@ -78,25 +78,25 @@ const FULL = "skills+voice+x+team";
  * either: lock a saving in by lowering the number. A Chief's list is longer
  * than another bot's only by the Chief-only names in find_tool's description. */
 const BUDGET_BASELINE: Record<string, number> = {
-  "default": 36866,
-  "voice": 37644,
-  "skills": 36893,
-  "skills+voice": 37671,
-  "non-chief": 36780,
-  "voice+non-chief": 37558,
-  "skills+non-chief": 36807,
-  "skills+voice+non-chief": 37585,
-  "skills+voice+cloud-home": 37688,
-  "skills+voice+non-chief+cloud-home": 37602,
-  "skills+voice+x": 37749,
-  "skills+voice+x+team": 38165,
-  "skills+skill-reader": 37309,
-  "default+legacy-switches": 36866,
-  "default+dusk": 36918,
-  "skills+voice+dusk": 37723,
-  "default+no-computer-pick": 35659,
-  "default+room": 35560,
-  "non-chief+room": 35474,
+  "default": 38449,
+  "voice": 39227,
+  "skills": 38476,
+  "skills+voice": 39254,
+  "non-chief": 38363,
+  "voice+non-chief": 39141,
+  "skills+non-chief": 38390,
+  "skills+voice+non-chief": 39168,
+  "skills+voice+cloud-home": 39271,
+  "skills+voice+non-chief+cloud-home": 39185,
+  "skills+voice+x": 39332,
+  "skills+voice+x+team": 39748,
+  "skills+skill-reader": 38892,
+  "default+legacy-switches": 38449,
+  "default+dusk": 38501,
+  "skills+voice+dusk": 39306,
+  "default+no-computer-pick": 37242,
+  "default+room": 37143,
+  "non-chief+room": 37057,
 };
 
 type RpcAnswer = { id: number; result?: { tools?: unknown[]; content?: Array<{ text: string }>; isError?: boolean }; error?: { code: number; message: string } };
@@ -265,7 +265,7 @@ describe("agents proxy tools/list golden with the tool bridge on", () => {
   it("keeps the same hot tools whatever the role and features, except the ones a profile does not have", () => {
     const hotOf = (name: string) => toolsOf(wires[name]!).slice(0, -2).map((tool) => tool.name);
     const base = hotOf("default");
-    expect(base).toEqual(["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger"]);
+    expect(base).toEqual(["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "qbo_post_approved", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger"]);
     for (const name of Object.keys(PROFILES)) {
       const selects = PROFILES[name]!.DUSK_COMPUTER_SELECTION === "1";
       expect(hotOf(name).filter((tool) => tool !== "send_voice_note" && tool !== "read_skill"), name).toEqual(selects ? base : base.filter((tool) => tool !== "select_computer"));

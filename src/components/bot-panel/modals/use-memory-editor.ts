@@ -25,9 +25,11 @@ export function useMemoryEditor(bot: Bot) {
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
   const memoryOn = bot.memoryEnabled !== false;
   const notes = memory.docs ? panelMemoryNotes(memory.docs) : null;
   const index = memory.docs?.find((doc) => doc.path === MEMORY_INDEX) ?? null;
+  const bump = () => setRevision((n) => n + 1);
 
   const change = async (save: () => Promise<string | null>): Promise<string | null> => {
     if (saving) return t("botPanel.library.memoryError");
@@ -48,10 +50,13 @@ export function useMemoryEditor(bot: Bot) {
     const result = await saveMemoryDoc(bot.id, doc.path, text, doc.exists ? doc.hash : undefined, memory.mine);
     if (result.ok) {
       memory.setDoc(result.doc);
+      if (result.overview?.index) memory.setCapacity(result.overview.index);
+      bump();
       onSaved?.(result.doc);
       return null;
     }
     await memory.reload();
+    bump();
     const message = t("memory.conflict.title", { name: bot.name });
     setError(message);
     return message;
@@ -60,6 +65,7 @@ export function useMemoryEditor(bot: Bot) {
   const restoreOver = async (doc: MemoryDoc, expectedHash: string) => {
     const result = await saveMemoryDoc(bot.id, doc.path, doc.text, expectedHash, memory.mine);
     await memory.reload();
+    bump();
     if (!result.ok) throw new Error("memory changed since");
   };
   const forget = (note: PanelMemoryNote) => {
@@ -70,6 +76,7 @@ export function useMemoryEditor(bot: Bot) {
     else void change(async () => {
       await deleteMemoryDoc(bot.id, doc.path, memory.mine);
       await memory.reload();
+      bump();
       forgot(async () => {
         const now = await fetchMemoryDoc(bot.id, doc.path, memory.mine);
         if (now.exists) throw new Error("memory changed since");
@@ -87,5 +94,8 @@ export function useMemoryEditor(bot: Bot) {
   };
 
   const settleForgotten = () => setForgotten(null);
-  return { memoryOn, readError: memory.error, readAgain: memory.reload, notes, index, draft, setDraft, saving, error, forget, add, forgotten, settleForgotten };
+  return {
+    memoryOn, readError: memory.error, readAgain: memory.reload, notes, index, capacity: memory.capacity,
+    draft, setDraft, saving, error, forget, add, forgotten, settleForgotten, revision, applyOverview: memory.setCapacity,
+  };
 }

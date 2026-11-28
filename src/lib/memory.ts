@@ -96,6 +96,14 @@ export function deleteMemoryDoc(botId: string, path: string, mine = false): Prom
   return api(`${memoryRoute(botId, mine)}/file?path=${encodeURIComponent(path)}`, { method: "DELETE" });
 }
 
+export function fetchMemoryJournal(botId: string, limit = 50): Promise<{ entries: MemoryJournalRow[] }> {
+  return api(`/api/bots/${botId}/memory/journal?limit=${limit}`);
+}
+
+export function revertMemoryJournal(botId: string, entryId: string): Promise<{ overview: MemoryOverview }> {
+  return api(`/api/bots/${botId}/memory/journal/${encodeURIComponent(entryId)}/revert`, { method: "POST" });
+}
+
 export interface TidyReport {
   at: number;
   expired: number;

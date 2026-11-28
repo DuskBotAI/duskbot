@@ -29,9 +29,18 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
     const url = new URL(input, "http://x");
     const method = init?.method ?? "GET";
+    if (url.pathname.endsWith("/memory/journal")) return reply(200, { entries: [] });
     const body = init?.body ? JSON.parse(String(init.body)) as { path: string; text: string; expectedHash?: string } : null;
     const path = body?.path ?? url.searchParams.get("path") ?? "MEMORY.md";
     const current = files[path] ?? "";
+    if (url.pathname.endsWith("/memory") && method === "GET") {
+      const text = files["MEMORY.md"] ?? "";
+      return reply(200, {
+        index: { lines: 2, bytes: 40, maxLines: 200, maxBytes: 24_576, loadedLines: 2, loadedBytes: 40, truncated: false, hash: hash(text) },
+        topics: [], logs: [],
+        ...(url.searchParams.has("notes") ? { notes: [{ path: "MEMORY.md", text, hash: hash(text), exists: true }] } : {}),
+      });
+    }
     if (method === "PUT" && body) {
       puts.push({ text: body.text, expectedHash: body.expectedHash });
       if (body.expectedHash !== undefined && body.expectedHash !== hash(current)) return reply(409, { error: "changed", current, currentHash: hash(current) });

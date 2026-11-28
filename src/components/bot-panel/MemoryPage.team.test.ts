@@ -30,9 +30,13 @@ beforeEach(() => {
     const url = new URL(input, "http://x");
     const method = init?.method ?? "GET";
     calls.push([method, url.pathname]);
+    if (url.pathname.endsWith("/memory/journal")) return reply(200, { entries: [] });
     if (!url.pathname.includes("/memory/mine")) return reply(403, { error: "forbidden: this session lacks the admin scope" });
     const path = url.searchParams.get("path") ?? (init?.body ? JSON.parse(String(init.body)).path : "MEMORY.md");
-    if (url.pathname.endsWith("/mine")) return reply(200, { topics: Object.keys(files).filter((file) => file.startsWith("memory/")).map((file) => ({ path: file })) });
+    if (url.pathname.endsWith("/mine")) {
+      const index = { lines: 0, bytes: 0, maxLines: 200, maxBytes: 24_576, loadedLines: 0, loadedBytes: 0, truncated: false, hash: "h" };
+      return reply(200, { index, topics: Object.keys(files).filter((file) => file.startsWith("memory/")).map((file) => ({ path: file })) });
+    }
     if (method === "PUT") files[path] = JSON.parse(String(init!.body)).text;
     if (method === "DELETE") delete files[path];
     const text = files[path] ?? "";
@@ -55,7 +59,8 @@ it("on a Team Cloud shows what the bot remembers about the person, from their ow
   await settle();
   expect(host.textContent).toContain("Ada's favourite fruit is durian");
   expect(host.textContent).not.toContain("Couldn't read the memory file");
-  expect(calls.every(([, path]) => path.includes("/memory/mine"))).toBe(true);
+  expect(calls.filter(([, path]) => !path.includes("/memory/journal")).every(([, path]) => path.includes("/memory/mine"))).toBe(true);
+  expect(calls.some(([, path]) => path.endsWith("/memory/journal"))).toBe(true);
   const forget = host.querySelector<HTMLButtonElement>("[data-memory-note] button")!;
   await act(async () => forget.click());
   await settle();

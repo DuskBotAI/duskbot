@@ -34,10 +34,12 @@ beforeEach(() => {
     const url = new URL(input, "http://x");
     if (url.pathname.includes("/memory/mine")) return reply(403, { error: "not a team" });
     const doc = (path: string) => ({ path, text: files[path] ?? "", hash: `h${(files[path] ?? "").length}`, exists: path in files });
+    if (url.pathname.endsWith("/memory/journal")) return reply(200, { entries: [] });
     if (url.pathname.endsWith("/memory")) {
       const topics = Object.keys(files).filter((file) => file.startsWith("memory/")).map((path) => ({ path, name: path.slice(7) }));
       const notes = ["MEMORY.md", ...topics.filter((topic) => topic.name !== "archive.md").map((topic) => topic.path)].map(doc);
-      return reply(200, { topics, logs: [], ...(serverHasNotes && url.searchParams.has("notes") ? { notes } : {}) });
+      const index = { lines: 1, bytes: 20, maxLines: 200, maxBytes: 24_576, loadedLines: 1, loadedBytes: 20, truncated: false, hash: "h" };
+      return reply(200, { index, topics, logs: [], ...(serverHasNotes && url.searchParams.has("notes") ? { notes } : {}) });
     }
     const body = init?.body ? JSON.parse(String(init.body)) as { path: string; text: string } : null;
     const path = body?.path ?? url.searchParams.get("path") ?? "MEMORY.md";
@@ -87,12 +89,13 @@ it("reads a bot's 40 topic files in one request as it opens and as a turn starts
   await settle();
   expect(host.querySelectorAll("[data-memory-topic]")).toHaveLength(41);
   const opened = requests.mock.calls.length;
-  expect(opened).toBe(1);
+  expect(opened).toBe(2);
+  expect(requests.mock.calls.every(([input]) => String(input).includes("/memory"))).toBe(true);
   await act(async () => root.render(createElement(MemoryPage, { bot: { ...bot, busy: true }, derived: {} as never })));
   await settle();
   await act(async () => root.render(createElement(MemoryPage, { bot: { ...bot, busy: false }, derived: {} as never })));
   await settle();
-  expect(requests.mock.calls.length - opened).toBe(2);
+  expect(requests.mock.calls.length - opened).toBe(4);
 });
 
 it("still lists topic notes from a server that sends the overview without them", async () => {

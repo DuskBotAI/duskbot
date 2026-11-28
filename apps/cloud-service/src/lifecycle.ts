@@ -179,6 +179,9 @@ export class StartHeldError extends RetryableCloudError {
 
 /** how long a start the provider accepted may still read as stopped before it is asked again */
 export const WAKE_SETTLE_MS = 60_000;
+/** a woken home not answering yet is looked at again this soon, for up to WAKE_PATIENCE_MS after its start */
+export const WAKE_LOOK_MS = 3_000;
+export const WAKE_PATIENCE_MS = 10 * MINUTE;
 
 export function createLifecycle(deps: LifecycleDeps) {
   const { provider, image, settings, audit, now } = deps;
@@ -1278,6 +1281,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       if (error instanceof ProviderPausedError) return now() + 2 * MINUTE;
       if (!(error instanceof ProviderLimitError)) {
         if (b.limitStreak) { b.limitStreak = 0; deps.save(c); }
+        // a home still coming up after its wake is waited for, looked at every few seconds: never the doubling backoff,
+        // which left a person's wake that missed the first 90 s waiting minutes for the next look
+        if (b.wakeStartedAt !== null && now() - b.wakeStartedAt < WAKE_PATIENCE_MS && c.status !== "provisioning") return now() + WAKE_LOOK_MS;
         // a provider outage during a first setup waits it out (30 s doubling to 15 minutes) for up to SETUP_PATIENCE_MS
         if (c.status === "provisioning" && error instanceof RetryableCloudError && now() - (b.setupSince ?? c.provisionedAt ?? c.createdAt) < SETUP_PATIENCE_MS) {
           b.setupRetries = (b.setupRetries ?? 0) + 1; deps.save(c);

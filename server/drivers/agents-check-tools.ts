@@ -1,9 +1,18 @@
-// Check photo + PDF statement tools: extract_check, confirm_check, ingest_statement.
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
-import { CONFIRM_CHECK_PATH, EXTRACT_CHECK_PATH, INGEST_STATEMENT_PATH } from "../routes/check-extract.ts";
+import {
+  CONFIRM_CHECK_PATH,
+  EXTRACT_CHECK_PATH,
+  GET_STATEMENT_LINES_PATH,
+  INGEST_STATEMENT_PATH,
+} from "../routes/check-extract.ts";
 
-export const CHECK_TOOL_NAMES: ReadonlySet<string> = new Set(["extract_check", "confirm_check", "ingest_statement"]);
+export const CHECK_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "extract_check",
+  "confirm_check",
+  "ingest_statement",
+  "get_statement_lines",
+]);
 
 const str = { type: "string" };
 const num = { type: "number" };
@@ -60,18 +69,35 @@ export const CHECK_TOOL_DEFINITIONS = [
   {
     name: "ingest_statement",
     description:
-      "Read a PDF bank statement: parse the transaction table (text layer, or scanned pages via optional local OCR), extract embedded check images, run the check OCR pipeline on each, link image↔line by check number/amount/date, and reconcile beginning vs ending balances. Synthetic/test PDFs only in fixtures. Does not write a spreadsheet; call confirm_check per check to append. Flags unmatched checks and balance variance — never guesses.",
+      "Parse a PDF bank statement (layout-aware table, check images via pdf.js, global best-score links, begin/end + running-balance reconcile). Returns statement_id + summary — page rows with get_statement_lines. Exceeding default max_pages/max_images fails unless those args are set. Does not write a spreadsheet; use confirm_check. Synthetic fixtures only.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
         file: { type: "string", description: "PDF statement in your working folder or attached to this chat." },
-        out_dir: { type: "string", description: "Folder under your working directory for extracted check images (default statements/<name>-checks)." },
+        out_dir: { type: "string", description: "Folder for extracted check images (default statements/<name>-checks)." },
         run_checks: { type: "boolean", description: "Run extract_check on each embedded image (default true)." },
-        ocr: { type: "boolean", description: "Force local OCR sidecar on/off for scanned pages and checks. Default follows DUSK_CHECK_OCR." },
-        today: { type: "string", description: "Person's today as YYYY-MM-DD for check date sanity." },
+        ocr: { type: "boolean", description: "Force local OCR on/off. Default follows DUSK_CHECK_OCR." },
+        today: { type: "string", description: "Person's today as YYYY-MM-DD." },
+        max_pages: { type: "number", description: "OCR page cap (default 8; overage fails unless set)." },
+        max_images: { type: "number", description: "Check-image cap (default 40; overage fails unless set)." },
       },
       required: ["file"],
+    },
+  },
+  {
+    name: "get_statement_lines",
+    description:
+      "Page lines for a prior ingest_statement statement_id (bot+thread TTL). offset/limit (default 50, max 200).",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        statement_id: { type: "string", description: "Opaque id from ingest_statement." },
+        offset: { type: "number", description: "0-based offset (default 0)." },
+        limit: { type: "number", description: "Page size (default 50, max 200)." },
+      },
+      required: ["statement_id"],
     },
   },
 ];
@@ -90,6 +116,13 @@ export async function callCheckTool(name: string, args: Json, context: ToolCallC
       body: JSON.stringify(args),
     });
     return ok ? { text: String(body.text ?? "") } : { text: String(body.error ?? "Could not read that statement."), isError: true };
+  }
+  if (name === "get_statement_lines") {
+    const { ok, body } = await context.client.apiResponse(GET_STATEMENT_LINES_PATH, {
+      method: "POST",
+      body: JSON.stringify(args),
+    });
+    return ok ? { text: String(body.text ?? "") } : { text: String(body.error ?? "Could not load statement lines."), isError: true };
   }
   const { ok, body } = await context.client.apiResponse(CONFIRM_CHECK_PATH, {
     method: "POST",

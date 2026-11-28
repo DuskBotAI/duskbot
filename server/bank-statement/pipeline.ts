@@ -1,4 +1,3 @@
-// PDF statement → parse table, extract check images, run check OCR pipeline, link, reconcile.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { createHash } from "node:crypto";
@@ -21,7 +20,9 @@ import type { ExtractImage } from "../extractor/types.ts";
 import { documentText, DocumentTextError, pdfPagePictures } from "../document-text.ts";
 import { extractCheckFields, type CheckExtractResult } from "../check-extract/pipeline.ts";
 import { checkOcrConfigFromEnv, runCheckOcrSidecar } from "../check-extract/ocr-sidecar.ts";
-import { extractEmbeddedPdfImages } from "./pdf-images.ts";
+import { extractEmbeddedPdfImages, PdfImagesError } from "./pdf-images.ts";
+import { PDF_IMAGE_LIMITS } from "./pdf-images-contract.ts";
+import { putStatement } from "./store.ts";
 
 export interface IngestStatementInput {
   /** Absolute path to the PDF on disk. */
@@ -32,9 +33,17 @@ export interface IngestStatementInput {
   imagesDir: string;
   /** Relative prefix for image paths returned to the model. */
   imagesRel: string;
+  botId: string;
+  threadId: string;
   runChecks?: boolean;
   ocr?: boolean;
   today?: string;
+  /** Soft defaults; exceeding without an explicit raise fails (no silent truncate). */
+  maxPages?: number;
+  maxImages?: number;
+  /** True when the caller explicitly set max_pages / max_images. */
+  maxPagesExplicit?: boolean;
+  maxImagesExplicit?: boolean;
   /** Injected check fields for tests (skips vision when provided per image path). */
   stubChecks?: ReadonlyMap<string, ExtractedCheckForLink>;
 }
@@ -50,23 +59,41 @@ export interface IngestedCheckRow {
 }
 
 export interface IngestStatementResult {
+  statement_id: string;
+  sha256: string;
   parse: StatementParse;
   images: CheckImageRef[];
   checks: IngestedCheckRow[];
   links: LinkResult;
   reconcile: ReconcileResult;
   scanned: boolean;
+  skipped_images: number;
+  page_count: number;
   summary: Record<string, unknown>;
+}
+
+const DEFAULT_MAX_PAGES = 8;
+
+function pdfPageCount(pdfBytes: Buffer): number | null {
+  const latin = pdfBytes.toString("latin1");
+  const m = /\/Type\s*\/Pages\b[^>]*\/Count\s+(\d+)/.exec(latin) ?? /\/Count\s+(\d+)[^>]*\/Type\s*\/Pages\b/.exec(latin);
+  return m ? Number(m[1]) : null;
 }
 
 async function statementTextFromPdf(
   pdfPath: string,
   pdfBytes: Buffer,
-  options: { ocr?: boolean; signal?: AbortSignal; cacheDir: string },
-): Promise<{ text: string; scanned: boolean }> {
+  options: {
+    ocr?: boolean;
+    signal?: AbortSignal;
+    cacheDir: string;
+    maxPages: number;
+    maxPagesExplicit: boolean;
+  },
+): Promise<{ text: string; scanned: boolean; pageCount: number | null }> {
   try {
     const text = await documentText(pdfBytes, ".pdf", options.signal);
-    if (text.trim()) return { text, scanned: false };
+    if (text.trim()) return { text, scanned: false, pageCount: pdfPageCount(pdfBytes) };
   } catch (error) {
     if (!(error instanceof DocumentTextError) || !error.scanned) {
       if (error instanceof DocumentTextError) throw error;
@@ -74,10 +101,24 @@ async function statementTextFromPdf(
     }
   }
 
-  const pages = await pdfPagePictures(pdfPath, join(options.cacheDir, "pages"), 8);
+  const totalPages = pdfPageCount(pdfBytes);
+  if (totalPages != null && totalPages > options.maxPages && !options.maxPagesExplicit) {
+    throw new DocumentTextError(
+      `This scanned statement has ${totalPages} pages; the default OCR limit is ${options.maxPages}. Pass max_pages explicitly (or split the PDF). Refusing silent page truncate.`,
+      true,
+    );
+  }
+
+  const pages = await pdfPagePictures(pdfPath, join(options.cacheDir, "pages"), options.maxPages);
   if (!pages.length) {
     throw new DocumentTextError(
       "The PDF has no readable text layer, and page images could not be made (install Poppler pdftoppm) or OCR is unavailable. Use a text PDF or configure DUSK_CHECK_OCR.",
+      true,
+    );
+  }
+  if (totalPages != null && pages.length < totalPages && !options.maxPagesExplicit) {
+    throw new DocumentTextError(
+      `OCR would only cover ${pages.length} of ${totalPages} pages. Pass max_pages=${totalPages} explicitly (or split the PDF). Refusing silent page truncate.`,
       true,
     );
   }
@@ -100,7 +141,7 @@ async function statementTextFromPdf(
   if (!text) {
     throw new DocumentTextError("OCR produced no text from the scanned statement pages.", true);
   }
-  return { text, scanned: true };
+  return { text, scanned: true, pageCount: totalPages ?? pages.length };
 }
 
 function mimeOf(path: string): ExtractImage["mime"] | null {
@@ -121,17 +162,23 @@ export async function ingestBankStatement(
     return { ok: false, status: 400, error: "file must be a PDF bank statement." };
   }
 
-  const hash = createHash("sha256").update(pdfBytes.subarray(0, 64 * 1024)).digest("hex").slice(0, 12);
-  const cacheDir = join(dirname(input.imagesDir), `.statement-cache-${hash}`);
+  const sha256 = createHash("sha256").update(pdfBytes).digest("hex");
+  const cacheDir = join(dirname(input.imagesDir), `.statement-cache-${sha256}`);
   await mkdir(input.imagesDir, { recursive: true });
+
+  const maxPages = input.maxPages ?? DEFAULT_MAX_PAGES;
+  const maxImages = input.maxImages ?? PDF_IMAGE_LIMITS.defaultMaxImages;
 
   let text: string;
   let scanned: boolean;
+  let pageCount: number | null;
   try {
-    ({ text, scanned } = await statementTextFromPdf(input.pdfPath, pdfBytes, {
+    ({ text, scanned, pageCount } = await statementTextFromPdf(input.pdfPath, pdfBytes, {
       ocr: input.ocr,
       signal: options.signal,
       cacheDir,
+      maxPages,
+      maxPagesExplicit: input.maxPagesExplicit === true,
     }));
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not read that PDF.";
@@ -139,18 +186,38 @@ export async function ingestBankStatement(
   }
 
   const parse = parseStatementText(text);
-  const embedded = await extractEmbeddedPdfImages(pdfBytes, input.imagesDir);
-  const images: CheckImageRef[] = embedded.map((img) => ({
+
+  let embedded;
+  try {
+    embedded = await extractEmbeddedPdfImages(pdfBytes, input.imagesDir, {
+      maxImages,
+      signal: options.signal,
+      allowTruncate: input.maxImagesExplicit === true,
+    });
+  } catch (error) {
+    if (error instanceof PdfImagesError) {
+      return { ok: false, status: 400, error: error.message };
+    }
+    throw error;
+  }
+
+  const images: CheckImageRef[] = embedded.images.map((img) => ({
     path: join(input.imagesRel, basename(img.path)).replaceAll("\\", "/"),
     page: img.page,
     width: img.width,
     height: img.height,
   }));
 
-  // Persist a small sidecar index so bots can re-open extracted images later.
   await writeFile(
     join(input.imagesDir, "index.json"),
-    JSON.stringify({ source_pdf: input.sourcePdf, images, scanned }, null, 2),
+    JSON.stringify({
+      source_pdf: input.sourcePdf,
+      sha256,
+      images,
+      scanned,
+      skipped: embedded.skipped,
+      page_count: embedded.pageCount,
+    }, null, 2),
     "utf8",
   );
 
@@ -158,7 +225,7 @@ export async function ingestBankStatement(
   const checks: IngestedCheckRow[] = [];
   const forLink: ExtractedCheckForLink[] = [];
 
-  for (const img of embedded) {
+  for (const img of embedded.images) {
     const rel = join(input.imagesRel, basename(img.path)).replaceAll("\\", "/");
     const stub = input.stubChecks?.get(rel) ?? input.stubChecks?.get(img.path);
     if (stub) {
@@ -204,16 +271,48 @@ export async function ingestBankStatement(
   }
 
   const links = linkChecksToLines(forLink, parse.lines);
-  const reconcile = reconcileBalances(parse.header, parse.lines);
+  const reconcile = reconcileBalances(parse.header, parse.lines, parse);
+  const stored = putStatement({
+    botId: input.botId,
+    threadId: input.threadId,
+    sha256,
+    sourcePdf: input.sourcePdf,
+    imagesDir: input.imagesDir,
+    imagesRel: input.imagesRel,
+    scanned,
+    parse,
+    images,
+    checks,
+    links,
+    reconcile,
+    skipped_images: embedded.skipped.length,
+  });
+
   const summary = statementSummaryForChat({
+    statement_id: stored.id,
+    sha256,
     parse,
     links,
     reconcile,
     checks_run: checks.filter((c) => c.fields).length,
+    images_count: images.length,
+    skipped_images: embedded.skipped.length,
   });
 
   return {
     ok: true,
-    value: { parse, images, checks, links, reconcile, scanned, summary },
+    value: {
+      statement_id: stored.id,
+      sha256,
+      parse,
+      images,
+      checks,
+      links,
+      reconcile,
+      scanned,
+      skipped_images: embedded.skipped.length,
+      page_count: pageCount ?? embedded.pageCount,
+      summary,
+    },
   };
 }

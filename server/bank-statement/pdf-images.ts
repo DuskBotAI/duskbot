@@ -1,8 +1,8 @@
-// Pull embedded Image XObjects out of a PDF without rendering pages (no canvas).
-// Supports DCTDecode (JPEG) and FlateDecode DeviceRGB/Gray raw streams → PNG.
-import { deflateSync, inflateSync } from "node:zlib";
+import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { Worker } from "node:worker_threads";
+import { PDF_IMAGE_LIMITS, type PdfImageWorkerReply } from "./pdf-images-contract.ts";
 
 export interface ExtractedPdfImage {
   path: string;
@@ -12,157 +12,146 @@ export interface ExtractedPdfImage {
   mime: "image/jpeg" | "image/png";
 }
 
-function crc32(buf: Buffer): number {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i]!;
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return ~c >>> 0;
+export interface ExtractPdfImagesResult {
+  images: ExtractedPdfImage[];
+  skipped: { name: string; page: number; width: number; height: number; reason: string }[];
+  pageCount: number;
+  /** True when candidate check-like images exceeded maxImages (none were silently dropped without counting). */
+  truncated: boolean;
 }
 
-function pngChunk(type: string, data: Buffer): Buffer {
-  const typeBuf = Buffer.from(type, "ascii");
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])));
-  return Buffer.concat([len, typeBuf, data, crc]);
+export class PdfImagesError extends Error {
+  code: "corrupt" | "password" | "pages" | "busy" | "limit" | "truncated";
+  constructor(message: string, code: "corrupt" | "password" | "pages" | "busy" | "limit" | "truncated" = "corrupt") {
+    super(message);
+    this.code = code;
+  }
 }
 
-/** Encode raw 8-bit RGB or Gray samples as a PNG. */
-export function rawToPng(width: number, height: number, samples: Buffer, gray = false): Buffer {
-  const bpp = gray ? 1 : 3;
-  if (samples.length < width * height * bpp) {
-    throw new Error("Image sample buffer shorter than width×height.");
-  }
-  const rows: Buffer[] = [];
-  for (let y = 0; y < height; y++) {
-    const row = Buffer.alloc(1 + width * bpp);
-    samples.copy(row, 1, y * width * bpp, (y + 1) * width * bpp);
-    rows.push(row);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = gray ? 0 : 2;
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    pngChunk("IHDR", ihdr),
-    pngChunk("IDAT", deflateSync(Buffer.concat(rows), { level: 9 })),
-    pngChunk("IEND", Buffer.alloc(0)),
-  ]);
-}
+let active = 0;
 
-interface ImageObj {
-  id: number;
-  dict: string;
-  stream: Buffer;
-}
-
-/** Naive PDF object scanner for /Subtype /Image streams (synthetic and common text+image statements). */
-export function findPdfImageObjects(bytes: Buffer): ImageObj[] {
-  const latin = bytes.toString("latin1");
-  const out: ImageObj[] = [];
-  const objRe = /(\d+)\s+0\s+obj\b/g;
-  let match: RegExpExecArray | null;
-  while ((match = objRe.exec(latin))) {
-    const id = Number(match[1]);
-    const start = match.index + match[0].length;
-    const endMarker = latin.indexOf("endobj", start);
-    if (endMarker < 0) continue;
-    const body = latin.slice(start, endMarker);
-    if (!/\/Subtype\s*\/Image\b/.test(body)) continue;
-    const streamAt = body.indexOf("stream");
-    if (streamAt < 0) continue;
-    const dict = body.slice(0, streamAt);
-    let dataStart = start + streamAt + "stream".length;
-    if (latin[dataStart] === "\r") dataStart++;
-    if (latin[dataStart] === "\n") dataStart++;
-    const endstream = latin.indexOf("endstream", dataStart);
-    if (endstream < 0) continue;
-    let dataEnd = endstream;
-    if (latin[dataEnd - 1] === "\n") dataEnd--;
-    if (latin[dataEnd - 1] === "\r") dataEnd--;
-    out.push({ id, dict, stream: bytes.subarray(dataStart, dataEnd) });
+async function runWorker(pdfBytes: Buffer, maxImages: number, signal?: AbortSignal): Promise<Extract<PdfImageWorkerReply, { ok: true }>> {
+  if (pdfBytes.length > PDF_IMAGE_LIMITS.fileBytes) {
+    throw new PdfImagesError("The PDF is over 25 MB. Split it into smaller PDFs.", "limit");
   }
-  return out;
-}
-
-function dictInt(dict: string, key: string): number | null {
-  const m = new RegExp(`/${key}\\s+(\\d+)\\b`).exec(dict);
-  return m ? Number(m[1]) : null;
-}
-
-function decodeImage(obj: ImageObj): { mime: "image/jpeg" | "image/png"; bytes: Buffer; width: number; height: number } | null {
-  const width = dictInt(obj.dict, "Width");
-  const height = dictInt(obj.dict, "Height");
-  if (!width || !height) return null;
-  const filter = /\/Filter\s*\/(\w+)/.exec(obj.dict)?.[1] ?? /\/Filter\s*\[\s*\/(\w+)/.exec(obj.dict)?.[1] ?? "";
-  if (filter === "DCTDecode") {
-    return { mime: "image/jpeg", bytes: Buffer.from(obj.stream), width, height };
-  }
-  let samples = Buffer.from(obj.stream);
-  if (filter === "FlateDecode") {
-    try {
-      samples = inflateSync(samples);
-    } catch {
-      return null;
-    }
-  } else if (filter) {
-    return null;
-  }
-  const gray = /\/ColorSpace\s*\/DeviceGray\b/.test(obj.dict);
-  const rgb = /\/ColorSpace\s*\/DeviceRGB\b/.test(obj.dict) || !gray;
+  if (signal?.aborted) throw new PdfImagesError("PDF image extraction was cancelled.");
+  if (active >= 2) throw new PdfImagesError("PDF image extraction is busy. Try again shortly.", "busy");
+  active++;
+  let worker: Worker | undefined;
   try {
-    return { mime: "image/png", bytes: rawToPng(width, height, samples, !rgb && gray), width, height };
-  } catch {
-    return null;
+    const data = Uint8Array.from(pdfBytes);
+    const source = new URL("./pdf-images.worker.ts", import.meta.url);
+    worker = new Worker(existsSync(source) ? source : new URL("./pdf-images.worker.js", import.meta.url), {
+      workerData: {
+        bytes: data,
+        maxImages,
+        filters: {
+          minWidth: PDF_IMAGE_LIMITS.minWidth,
+          minHeight: PDF_IMAGE_LIMITS.minHeight,
+          minAspect: PDF_IMAGE_LIMITS.minAspect,
+          maxAspect: PDF_IMAGE_LIMITS.maxAspect,
+        },
+      },
+      transferList: [data.buffer],
+      execArgv: [],
+      resourceLimits: { maxOldGenerationSizeMb: 192, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 },
+      stdout: true,
+      stderr: true,
+    });
+    worker.stdout.resume();
+    worker.stderr.resume();
+    const parser = worker;
+    return await new Promise<Extract<PdfImageWorkerReply, { ok: true }>>((resolve, reject) => {
+      let settled = false;
+      const finish = (error?: Error, value?: Extract<PdfImageWorkerReply, { ok: true }>) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", cancelled);
+        if (error) reject(error);
+        else resolve(value!);
+      };
+      const cancelled = () => finish(new PdfImagesError("PDF image extraction was cancelled."));
+      const tooLong = () => finish(new PdfImagesError("Reading PDF images took too long. Split it into smaller PDFs."));
+      let timer = setTimeout(tooLong, PDF_IMAGE_LIMITS.startMs);
+      signal?.addEventListener("abort", cancelled, { once: true });
+      parser.on("message", (reply: PdfImageWorkerReply) => {
+        if ("ready" in reply) {
+          clearTimeout(timer);
+          timer = setTimeout(tooLong, PDF_IMAGE_LIMITS.timeoutMs);
+        } else if ("error" in reply) {
+          const messages = {
+            corrupt: "That PDF could not be read for embedded images.",
+            password: "The PDF is password protected. Save an unlocked copy first.",
+            pages: "The PDF has more than 500 pages. Split it into smaller PDFs.",
+            busy: "PDF image extraction is busy. Try again shortly.",
+            limit: "PDF image extraction hit a size limit.",
+          } as const;
+          finish(new PdfImagesError(messages[reply.error], reply.error));
+        } else if (reply.ok) {
+          finish(undefined, reply);
+        }
+      });
+      parser.once("error", () => finish(new PdfImagesError("Reading PDF images exceeded its memory limit or could not finish.")));
+      parser.once("exit", () => finish(new PdfImagesError("That PDF could not be read for embedded images.")));
+      if (signal?.aborted) cancelled();
+    });
+  } finally {
+    if (worker) await worker.terminate();
+    active--;
   }
 }
 
-/** Infer page number from which page content stream references the image object id (best-effort). */
-function pageOfImage(latin: string, objectId: number): number {
-  const pages = [...latin.matchAll(/\/Type\s*\/Page\b/g)];
-  if (!pages.length) return 1;
-  let best = 1;
-  const needle = new RegExp(`\\b${objectId}\\s+0\\s+R\\b`);
-  // Search content streams / XObject maps near each page for a reference.
-  for (let i = 0; i < pages.length; i++) {
-    const from = pages[i]!.index;
-    const to = i + 1 < pages.length ? pages[i + 1]!.index : latin.length;
-    if (needle.test(latin.slice(from, to))) best = i + 1;
-  }
-  return best;
-}
-
+/**
+ * Extract check-sized embedded images via pdf.js in a limited worker.
+ * Tiny logos and wrong-aspect images are skipped with reasons (not silent).
+ * When more than `maxImages` candidates pass filters, `truncated` is true — callers must not silently vision-process a partial set.
+ */
 export async function extractEmbeddedPdfImages(
   pdfBytes: Buffer,
   outDir: string,
-  options: { maxImages?: number } = {},
-): Promise<ExtractedPdfImage[]> {
-  const max = options.maxImages ?? 40;
+  options: { maxImages?: number; signal?: AbortSignal; allowTruncate?: boolean } = {},
+): Promise<ExtractPdfImagesResult> {
+  const maxImages = options.maxImages ?? PDF_IMAGE_LIMITS.defaultMaxImages;
+  if (maxImages < 1 && !options.allowTruncate) {
+    throw new PdfImagesError(
+      "max_images must be at least 1, or pass allowTruncate only in tests. Refusing silent partial vision.",
+      "truncated",
+    );
+  }
   await mkdir(outDir, { recursive: true });
-  const latin = pdfBytes.toString("latin1");
-  const objects = findPdfImageObjects(pdfBytes).slice(0, max);
-  const out: ExtractedPdfImage[] = [];
+  const reply = await runWorker(pdfBytes, Math.max(maxImages, 1) + 1, options.signal);
+  const over = reply.images.length > maxImages || reply.skipped.some((s) => s.reason === "over_max_images");
+  const keep = reply.images.slice(0, Math.max(0, maxImages));
+  const truncated = over || (maxImages < 1 && reply.images.length > 0);
+  if (truncated && !options.allowTruncate) {
+    throw new PdfImagesError(
+      `This statement has more than ${maxImages} check-sized embedded images. Pass max_images explicitly (or split the PDF). Refusing silent partial vision.`,
+      "truncated",
+    );
+  }
+
+  const images: ExtractedPdfImage[] = [];
   let n = 0;
-  for (const obj of objects) {
-    const decoded = decodeImage(obj);
-    if (!decoded) continue;
+  for (const hit of keep) {
     n += 1;
-    const ext = decoded.mime === "image/jpeg" ? "jpg" : "png";
+    const ext = hit.mime === "image/jpeg" ? "jpg" : "png";
     const name = `check-${String(n).padStart(2, "0")}.${ext}`;
     const path = join(outDir, name);
-    await writeFile(path, decoded.bytes);
-    out.push({
+    await writeFile(path, Buffer.from(hit.data, "base64"));
+    images.push({
       path,
-      page: pageOfImage(latin, obj.id),
-      width: decoded.width,
-      height: decoded.height,
-      mime: decoded.mime,
+      page: hit.page,
+      width: hit.width,
+      height: hit.height,
+      mime: hit.mime,
     });
   }
-  return out;
+
+  return {
+    images,
+    skipped: reply.skipped,
+    pageCount: reply.pageCount,
+    truncated,
+  };
 }

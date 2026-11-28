@@ -656,6 +656,7 @@ describe("agents-proxy MCP surface", () => {
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "get_statement_lines",
       "post_to_room",
       "create_bot",
       "list_team_setup",

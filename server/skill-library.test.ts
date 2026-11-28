@@ -187,8 +187,9 @@ describe("bundled bank-statement skill", () => {
     }
   });
 
-  it("routes through ingest_statement and confirm_check without inventing links", () => {
+  it("routes through ingest_statement, get_statement_lines, and confirm_check without inventing links", () => {
     expect(guide).toContain("ingest_statement");
+    expect(guide).toContain("get_statement_lines");
     expect(guide).toContain("confirm_check");
     expect(guide).toContain("synthetic");
     expect(guide).toContain("Never invent");

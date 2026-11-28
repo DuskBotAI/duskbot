@@ -11,10 +11,12 @@ Never invent transaction amounts or force a check↔line match. Never put full a
 
 1. Keep the statement PDF in the working folder / chat attachment.
 2. Call `ingest_statement` with `file` (and optional `out_dir` for extracted check images).
-3. Read `lines`, `links`, `reconcile`, `checks`, and `warnings`.
-4. If `reconcile.ok` is false, report the variance plainly before any ledger write.
-5. For each extracted check the person wants in a spreadsheet, call `confirm_check` with its fields and `source_image` (reuse the check-ledger confirm path). One check → one confirm.
-6. Leave unmatched or ambiguous links for the person; do not pick a winner silently.
+3. Read `statement_id`, `header`, `line_count`, `links`, `reconcile`, `checks`, and `warnings` — full rows are not inlined.
+4. Call `get_statement_lines` with `statement_id` (and `offset` / `limit`) to page transaction rows.
+5. If `reconcile.ok` is false (totals or running-balance breaks), report that plainly before any ledger write.
+6. For each extracted check the person wants in a spreadsheet, call `confirm_check` with its fields and `source_image` (reuse the check-ledger confirm path). One check → one confirm.
+7. Leave unmatched or ambiguous links for the person; do not pick a winner silently.
+8. If the tool refuses because the PDF exceeds default `max_pages` / `max_images`, ask the person before raising those caps explicitly — never assume a silent partial read is OK.
 
 ## Privacy
 

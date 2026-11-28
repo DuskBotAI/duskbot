@@ -1,44 +1,59 @@
-// Synthetic bank-statement PDFs for tests only (text layer + optional embedded RGB check image).
 import { deflateSync } from "node:zlib";
 
 export interface SyntheticStatementSpec {
   pages: string[];
   /** Optional raw RGB check image (8-bit) embedded on the last page. */
   checkImage?: { width: number; height: number; rgb: Buffer; gray?: boolean };
+  /** Extra images (e.g. tiny logos) embedded on the last page. */
+  extraImages?: { width: number; height: number; rgb: Buffer; gray?: boolean }[];
 }
 
-/** Build a minimal PDF 1.4 with Helvetica text and optional DeviceRGB FlateDecode image. */
+/** Build a minimal PDF 1.4 with Helvetica text and optional DeviceRGB FlateDecode images. */
 export function syntheticStatementPdf(spec: SyntheticStatementSpec): Buffer {
   const objects: string[] = ["", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"];
   const kids: string[] = [];
   const streams: Buffer[] = [];
-  let imageId: number | null = null;
+  const imageIds: number[] = [];
 
-  if (spec.checkImage) {
-    const { width, height, rgb, gray } = spec.checkImage;
-    const packed = deflateSync(rgb, { level: 9 });
+  const embedImage = (img: { width: number; height: number; rgb: Buffer; gray?: boolean }) => {
+    const packed = deflateSync(img.rgb, { level: 9 });
     streams.push(packed);
     const streamIdx = streams.length - 1;
-    imageId = objects.length + 1;
+    const id = objects.length + 1;
     objects.push(
-      `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /${gray ? "DeviceGray" : "DeviceRGB"} /BitsPerComponent 8 /Filter /FlateDecode /Length STREAM:${streamIdx} >>`,
+      `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /${img.gray ? "DeviceGray" : "DeviceRGB"} /BitsPerComponent 8 /Filter /FlateDecode /Length STREAM:${streamIdx} >>`,
     );
-  }
+    imageIds.push(id);
+  };
+
+  if (spec.checkImage) embedImage(spec.checkImage);
+  for (const extra of spec.extraImages ?? []) embedImage(extra);
 
   for (const [pageIndex, text] of spec.pages.entries()) {
     const page = objects.length + 1;
     kids.push(`${page} 0 R`);
     const encoded = text.replace(/€/g, "\x80").replace(/[()\\]/g, "\\$&");
     const lines = encoded.split("\n").map((line) => `(${line}) Tj T*`).join(" ");
-    const drawImage =
-      imageId != null && pageIndex === spec.pages.length - 1
-        ? `\nq 120 0 0 40 400 80 cm /Im1 Do Q\n`
-        : "";
+    let drawImage = "";
+    let xobjects = "";
+    if (imageIds.length && pageIndex === spec.pages.length - 1) {
+      const parts: string[] = [];
+      const xparts: string[] = [];
+      imageIds.forEach((id, i) => {
+        const name = `Im${i + 1}`;
+        const y = 80 + i * 50;
+        const w = i === 0 && spec.checkImage ? 240 : 40;
+        const h = i === 0 && spec.checkImage ? 100 : 40;
+        parts.push(`q ${w} 0 0 ${h} ${400 - i * 20} ${y} cm /${name} Do Q`);
+        xparts.push(`/${name} ${id} 0 R`);
+      });
+      drawImage = `\n${parts.join("\n")}\n`;
+      xobjects = ` /XObject << ${xparts.join(" ")} >>`;
+    }
     const content = `BT /F1 10 Tf 12 TL 36 756 Td ${lines} ET${drawImage}`;
     const packed = Buffer.from(content, "latin1");
     streams.push(packed);
     const contentId = objects.length + 2;
-    const xobjects = imageId != null && pageIndex === spec.pages.length - 1 ? ` /XObject << /Im1 ${imageId} 0 R >>` : "";
     objects.push(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >>${xobjects} >> /Contents ${contentId} 0 R >>`,
     );
@@ -48,7 +63,6 @@ export function syntheticStatementPdf(spec: SyntheticStatementSpec): Buffer {
   objects[0] = "<< /Type /Catalog /Pages 2 0 R >>";
   objects[1] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${kids.length} >>`;
 
-  // Resolve STREAM:n placeholders into real stream objects with lengths.
   const resolved = objects.map((body) => {
     const m = /^STREAM:(\d+)$/.exec(body);
     if (!m) {
@@ -107,14 +121,56 @@ export function sampleReconciledStatementText(): string {
   ].join("\n");
 }
 
+/** Balance-column layout with continuous running balances. */
+export function sampleBalanceColumnStatementText(): string {
+  return [
+    "River Credit Union Statement",
+    "Account Number: ****4321",
+    "Statement Period: 2026-04-01 to 2026-04-30",
+    "Beginning Balance: 200.00",
+    "Ending Balance: 275.00",
+    "",
+    "Date       Description                         Amount      Balance",
+    "04/02/2026 Deposit Payroll                      100.00     300.00",
+    "04/05/2026 Check 2001 Landlord                   50.00     250.00",
+    "04/09/2026 POS PURCHASE Market                   25.00     225.00",
+    "04/15/2026 Interest Credit                       50.00     275.00",
+  ].join("\n");
+}
+
+/** Same as balance-column but with a mid-statement running-balance break. */
+export function sampleBrokenRunningBalanceText(): string {
+  return [
+    "River Credit Union Statement",
+    "Account Number: ****4321",
+    "Statement Period: 2026-04-01 to 2026-04-30",
+    "Beginning Balance: 200.00",
+    "Ending Balance: 275.00",
+    "",
+    "Date       Description                         Amount      Balance",
+    "04/02/2026 Deposit Payroll                      100.00     300.00",
+    "04/05/2026 Check 2001 Landlord                   50.00     999.00",
+    "04/09/2026 POS PURCHASE Market                   25.00     225.00",
+  ].join("\n");
+}
+
+/** Check-sized RGB bitmap (≥120×40, aspect in filter band). */
 export function sampleCheckRgb(): { width: number; height: number; rgb: Buffer } {
-  const width = 24;
-  const height = 12;
+  const width = 240;
+  const height = 100;
   const rgb = Buffer.alloc(width * height * 3);
   for (let i = 0; i < rgb.length; i += 3) {
     rgb[i] = 220;
     rgb[i + 1] = 40;
     rgb[i + 2] = 40;
   }
+  return { width, height, rgb };
+}
+
+/** Tiny logo that must be filtered out (too small / wrong aspect). */
+export function sampleLogoRgb(): { width: number; height: number; rgb: Buffer } {
+  const width = 32;
+  const height = 32;
+  const rgb = Buffer.alloc(width * height * 3, 180);
   return { width, height, rgb };
 }

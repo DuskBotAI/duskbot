@@ -9,7 +9,7 @@ import { createDashboardApp } from "./app.ts";
 import { providersFromEnv } from "./auth/providers.ts";
 import { createTestMailbox, mailerFromEnv } from "./auth/mail.ts";
 import { mongoMailUsage } from "./auth/mail-router.ts";
-import { persisted, useStateBackend } from "./persistence/backend.ts";
+import { createDropLog, inRequest, persisted, useStateBackend } from "./persistence/backend.ts";
 import { openMongoBackend } from "./persistence/mongo.ts";
 import { mongoSink } from "./analytics/sink.ts";
 import { mongoUsageStore } from "./analytics/usage.ts";
@@ -127,15 +127,15 @@ function traced(req: IncomingMessage, res: ServerResponse) {
   }
   return durable(req, res);
 }
+const dropped = createDropLog(line => console.error(`persistence: ${line}`));
 function durable(req: IncomingMessage, res: ServerResponse) {
-  if (database && req.url?.split("?")[0] !== "/v1/health") {
-    const end = res.end.bind(res) as (...args: unknown[]) => ServerResponse;
-    res.end = ((...args: unknown[]) => {
-      persisted().then(() => end(...args), () => { console.error("persistence: a response was dropped because its changes were not written"); res.destroy(); });
-      return res;
-    }) as ServerResponse["end"];
-  }
-  return app.handle(req, res);
+  if (!database || req.url?.split("?")[0] === "/v1/health") return app.handle(req, res);
+  const end = res.end.bind(res) as (...args: unknown[]) => ServerResponse;
+  res.end = ((...args: unknown[]) => {
+    persisted().then(() => end(...args), error => { dropped(error); res.destroy(); });
+    return res;
+  }) as ServerResponse["end"];
+  return inRequest(() => app.handle(req, res));
 }
 closers.push(() => app.close(), () => void incidents.close());
 gate.open(traced);

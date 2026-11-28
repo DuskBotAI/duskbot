@@ -1,3 +1,4 @@
+import { NotWrittenError, storesChangedByRequest } from "./backend.ts";
 import type { StateBackend, StateHandle } from "./backend.ts";
 import { STORE_LAYOUTS } from "./layouts.ts";
 import type { StoreLayout } from "./layouts.ts";
@@ -26,13 +27,29 @@ const CHANGED_DELAY_MS = 100;
 /** a store written only row by row is still diffed whole this often, so a change nobody named is never kept back long */
 const FULL_EVERY_MS = 60_000;
 
+type Taken = { store: OpenStore; seq: number; ops: Array<{ collection: string; upserts: Array<{ _id: string; doc: Doc }>; deletes: string[]; seen: Map<string, string> }>; rootJson: string; rootChanged: boolean };
+interface Part { units: Map<string, number>; taken: Taken[]; appends: WriteBatch["appends"] }
+interface Waiter { need: Map<string, number>; changed: Set<string> | undefined; resolve: () => void }
+
+/** what a failed write is, for a log line: no row data, only the error's name, code and collection */
+export function describeWriteError(error: unknown) {
+  if (!(error instanceof Error)) return "error";
+  const { code, codeName, collection } = error as Error & { code?: unknown; codeName?: unknown; collection?: unknown };
+  return [error.name, typeof codeName === "string" ? codeName : null, typeof code === "number" || typeof code === "string" ? `code ${code}` : null,
+    typeof collection === "string" ? `in ${collection}` : null].filter(Boolean).join(" ");
+}
+
 /**
  * Keeps each store's rows as documents and writes only what changed since the last successful write. The diff runs
  * against what was last written, so a failed write is simply retried with everything changed since.
  * `next` hands out insertion numbers, so rows load back in the order they were first written.
+ * Every change gets a number; a waiter needs only the changes numbered before it, so steady traffic never holds it.
+ * After a failed write each store (and each log) is written on its own until writes land again, so a store that cannot
+ * be written (`permanent` says the error will not pass) holds back only itself.
  */
-export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWriter; layouts?: Record<string, StoreLayout>; log?: (line: string) => void; nextOrder?: number }): StateBackend & { flush(timeoutMs?: number): Promise<void> } {
+export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWriter; layouts?: Record<string, StoreLayout>; log?: (line: string) => void; nextOrder?: number; permanent?: (error: unknown) => boolean }): StateBackend & { flush(timeoutMs?: number): Promise<void> } {
   const layouts = options.layouts ?? STORE_LAYOUTS, log = options.log ?? (line => console.error(`persistence: ${line}`));
+  const permanent = options.permanent ?? (() => false);
   const stores = new Map<string, OpenStore>();
   const dirty = new Set<OpenStore>();
   let appends: WriteBatch["appends"] = [];
@@ -44,11 +61,23 @@ export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWr
   // a snapshot stringifies every row of the stores it writes (about 190 ms for 2000 busy workspaces on the contabo box):
   // the next one waits twice as long as the last took, so writing never holds more than a third of the event loop
   let snapshotMs = 0, snapshotAt = 0;
-  let failures = 0, lastError: string | null = null;
-  let waiters: Array<() => void> = [];
+  let failures = 0, lastError: string | null = null, writingSince = 0, isolate = false;
+  let seq = 0;
+  const changedAt = new Map<string, number>(), writtenAt = new Map<string, number>();
+  /** stores whose own write failed with an error that will not pass, and why */
+  const broken = new Map<string, string>();
+  let waiters: Waiter[] = [];
 
-  const idle = () => !dirty.size && !appends.length && !running;
-  function wake() { if (idle()) { const done = waiters; waiters = []; for (const resolve of done) resolve(); } }
+  const logUnit = (name: string) => `log:${name}`;
+  function touch(unit: string) { changedAt.set(unit, ++seq); storesChangedByRequest()?.add(unit); }
+  const pending = (unit: string) => (changedAt.get(unit) ?? 0) > (writtenAt.get(unit) ?? 0);
+  const met = (waiter: Waiter) => [...waiter.need].every(([unit, at]) => (writtenAt.get(unit) ?? 0) >= at || (broken.has(unit) && !waiter.changed?.has(unit)));
+  function wake() { const done = waiters.filter(met); if (!done.length) return; waiters = waiters.filter(waiter => !done.includes(waiter)); for (const waiter of done) waiter.resolve(); }
+  function reason(need: Map<string, number>) {
+    const units = [...need.keys()].filter(pending), bad = units.filter(unit => broken.has(unit)).map(unit => `${unit}: ${broken.get(unit)}`);
+    const state = bad.length ? `cannot write ${bad.join(", ")}` : lastError ? `writes failing (${lastError})` : running ? `a write has run ${Math.round(Date.now() - writingSince)} ms` : "write not started";
+    return `${state}; waiting on ${units.join(", ") || "nothing"}`;
+  }
   function schedule(delay: number) {
     const at = Math.max(Date.now() + delay, snapshotAt + 3 * snapshotMs);
     if (timer && timerAt <= at) return;
@@ -106,6 +135,22 @@ export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWr
     return { ops, rootJson, rootChanged: rootJson !== store.rootJson };
   }
 
+  function batchOf(taken: Taken[], batchAppends: WriteBatch["appends"]): WriteBatch {
+    const batch: WriteBatch = { collections: new Map(), roots: [], appends: batchAppends };
+    for (const { store, ops, rootJson, rootChanged } of taken) {
+      for (const op of ops) if (op.upserts.length || op.deletes.length) batch.collections.set(op.collection, { upserts: op.upserts.map(({ _id, doc }) => ({ _id, doc })), deletes: op.deletes });
+      if (rootChanged) batch.roots.push({ _id: store.name, doc: JSON.parse(rootJson) as Doc });
+    }
+    return batch;
+  }
+  function landed(part: Part) {
+    for (const { store, ops, rootJson } of part.taken) {
+      for (const op of ops) store.rowJson.set(op.collection, op.seen);
+      store.rootJson = rootJson;
+    }
+    for (const [unit, at] of part.units) { if ((writtenAt.get(unit) ?? 0) < at) writtenAt.set(unit, at); broken.delete(unit); }
+  }
+
   async function run(): Promise<void> {
     if (running) return;
     if (!dirty.size && !appends.length) { wake(); return; }
@@ -113,37 +158,60 @@ export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWr
     const batchAppends = appends; appends = [];
     snapshotAt = Date.now();
     const started = performance.now();
-    const taken = batchStores.map(store => {
+    const taken: Taken[] = batchStores.map(store => {
       const hinted = !store.full && Date.now() - store.fullAt < FULL_EVERY_MS ? store.hinted : null;
       store.full = false; store.hinted = new Map();
       if (!hinted) store.fullAt = Date.now();
-      return { store, ...snapshot(store, hinted) };
+      return { store, seq: changedAt.get(store.name) ?? 0, ...snapshot(store, hinted) };
     });
     snapshotMs = performance.now() - started;
-    const batch: WriteBatch = { collections: new Map(), roots: [], appends: batchAppends };
-    for (const { store, ops, rootJson, rootChanged } of taken) {
-      for (const op of ops) if (op.upserts.length || op.deletes.length) batch.collections.set(op.collection, { upserts: op.upserts.map(({ _id, doc }) => ({ _id, doc })), deletes: op.deletes });
-      if (rootChanged) batch.roots.push({ _id: store.name, doc: JSON.parse(rootJson) as Doc });
+    let parts: Part[] = taken.map(item => ({ units: new Map([[item.store.name, item.seq]]), taken: [item], appends: [] }));
+    for (const name of new Set(batchAppends.map(item => item.log))) {
+      parts.push({ units: new Map([[logUnit(name), changedAt.get(logUnit(name)) ?? 0]]), taken: [], appends: batchAppends.filter(item => item.log === name) });
     }
-    if (!batch.collections.size && !batch.roots.length && !batch.appends.length) { wake(); return; }
-    running = options.writer.write(batch);
-    try {
-      await running;
-      for (const { store, ops, rootJson } of taken) {
-        for (const op of ops) store.rowJson.set(op.collection, op.seen);
-        store.rootJson = rootJson;
+    if (!isolate && parts.length > 1) parts = [{ units: new Map(parts.flatMap(part => [...part.units])), taken: parts.flatMap(part => part.taken), appends: batchAppends }];
+    const failed: Array<{ part: Part; error: unknown }> = [];
+    writingSince = Date.now();
+    running = (async () => {
+      for (const part of parts) {
+        const batch = batchOf(part.taken, part.appends);
+        if (!batch.collections.size && !batch.roots.length && !batch.appends.length) { landed(part); continue; }
+        try { await options.writer.write(batch); landed(part); }
+        catch (error) { failed.push({ part, error }); }
       }
-      failures = 0; lastError = null;
-    } catch (error) {
-      for (const { store } of taken) { dirty.add(store); store.full = true; }
-      appends = [...batchAppends, ...appends];
-      lastError = error instanceof Error ? error.name : "error";
-      log(`write failed (${lastError}: ${error instanceof Error ? error.message.slice(0, 200) : ""}), retrying`);
+    })();
+    try { await running; } finally { running = null; }
+    if (failed.length) {
+      for (const { part, error } of failed) {
+        for (const { store } of part.taken) { dirty.add(store); store.full = true; }
+        appends = [...part.appends, ...appends];
+        if (part.units.size === 1 && permanent(error)) for (const unit of part.units.keys()) broken.set(unit, describeWriteError(error));
+      }
+      const cause = describeWriteError(failed[0]!.error), message = failed[0]!.error instanceof Error ? failed[0]!.error.message.slice(0, 200) : "";
+      if (cause !== lastError) log(`write failed (${cause}${message ? `: ${message}` : ""})${isolate ? ` for ${failed.flatMap(item => [...item.part.units.keys()]).join(", ")}` : ""}, retrying${parts.length === 1 && parts[0]!.units.size > 1 ? " store by store" : ""}`);
+      lastError = cause;
+      if (parts.length === 1 && parts[0]!.units.size > 1) isolate = true;
       schedule(RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)]!);
-    } finally {
-      running = null;
+    } else {
+      if (failures) log(`writes landed again after ${failures} failed attempt${failures === 1 ? "" : "s"}`);
+      failures = 0; lastError = null; isolate = false;
     }
-    if (dirty.size || appends.length) { if (!timer) schedule(0); } else wake();
+    wake();
+    if ((dirty.size || appends.length) && !timer) schedule(0);
+  }
+
+  function wait(timeoutMs: number, all: boolean) {
+    const changed = all ? undefined : storesChangedByRequest();
+    const need = new Map<string, number>();
+    for (const [unit, at] of changedAt) if (pending(unit) && (all || !broken.has(unit) || changed?.has(unit))) need.set(unit, at);
+    if (!need.size) return Promise.resolve();
+    return new Promise<void>((resolve, reject) => {
+      const waiter: Waiter = { need, changed: all ? new Set(need.keys()) : changed, resolve: () => { clearTimeout(timeout); resolve(); } };
+      const timeout = setTimeout(() => { waiters = waiters.filter(item => item !== waiter); reject(new NotWrittenError(reason(need), [...need.keys()].filter(pending))); }, timeoutMs);
+      timeout.unref?.();
+      waiters.push(waiter);
+      schedule(0);
+    });
   }
 
   return {
@@ -173,33 +241,25 @@ export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWr
       stores.set(name, store);
       return {
         state: state as T,
-        commit() { dirty.add(store); store.full = true; schedule(0); },
-        changed() { dirty.add(store); store.full = true; schedule(CHANGED_DELAY_MS); },
+        commit() { touch(name); dirty.add(store); store.full = true; schedule(0); },
+        changed() { touch(name); dirty.add(store); store.full = true; schedule(CHANGED_DELAY_MS); },
         changedRow(field, row) {
+          touch(name);
           if (!(field in store.layout)) store.full = true;
           else if (!store.full) { const set = store.hinted.get(field) ?? new Set<Doc>(); set.add(row as Doc); store.hinted.set(field, set); }
           dirty.add(store); schedule(CHANGED_DELAY_MS);
         },
-        close() { dirty.add(store); store.full = true; schedule(0); },
+        close() { touch(name); dirty.add(store); store.full = true; schedule(0); },
       };
     },
-    append(log, entry) { appends.push({ log, entry: JSON.parse(JSON.stringify(entry)) as Doc }); schedule(0); },
-    settled(timeoutMs = 10_000) {
-      if (idle() && !timer) return Promise.resolve();
-      return new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => { waiters = waiters.filter(item => item !== done); reject(new Error("State not written in time.")); }, timeoutMs);
-        timeout.unref?.();
-        const done = () => { clearTimeout(timeout); resolve(); };
-        waiters.push(done);
-        schedule(0);
-      });
-    },
+    append(name, entry) { touch(logUnit(name)); appends.push({ log: name, entry: JSON.parse(JSON.stringify(entry)) as Doc }); schedule(0); },
+    settled(timeoutMs = 10_000) { return wait(timeoutMs, false); },
     written(name, field, key) {
       const store = stores.get(name), spec = store?.layout[field];
       const json = spec ? store!.rowJson.get(spec.collection)?.get(key) : undefined;
       return json === undefined ? null : JSON.parse(json);
     },
-    health: () => ({ ok: failures === 0, detail: lastError ? `last write failed: ${lastError}` : "ok" }),
-    flush(timeoutMs = 30_000) { return this.settled(timeoutMs); },
+    health: () => ({ ok: failures === 0 && !broken.size, detail: broken.size ? `cannot write ${[...broken].map(([unit, why]) => `${unit} (${why})`).join(", ")}` : lastError ? `last write failed: ${lastError}` : "ok" }),
+    flush(timeoutMs = 30_000) { return wait(timeoutMs, true); },
   };
 }

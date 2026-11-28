@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createDropLog, inRequest, NotWrittenError } from "./backend.ts";
 import { createDiffBackend } from "./diff-backend.ts";
 import type { LoadedData, WriteBatch } from "./diff-backend.ts";
 
@@ -152,5 +153,80 @@ describe("written", () => {
     store.commit(); await backend.settled();
     expect(backend.written("shop", "items", "a")).toEqual({ id: "a", hold: true });
     expect(backend.written("shop", "nothing", "a")).toBeNull();
+  });
+});
+
+describe("waiting on writes", () => {
+  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+  it("settles a waiter once what changed before it lands, while changes keep coming in", async () => {
+    const m = memory();
+    const slow = { async write(batch: WriteBatch) { await sleep(40); await m.writer.write(batch); } };
+    const backend = createDiffBackend({ loaded: m.loaded(), writer: slow, layouts, log: () => {} });
+    const store = backend.open("shop", initial, valid);
+    let n = 0, busy = true;
+    const traffic = (async () => { while (busy) { store.state.items.push({ id: `r${n++}` }); store.changed(); await sleep(5); } })();
+    await sleep(30);
+    const started = Date.now();
+    await backend.settled(2000);
+    expect(Date.now() - started).toBeLessThan(500);
+    busy = false;
+    await traffic;
+    await backend.flush(2000);
+    expect(m.db.items.size).toBe(n);
+  });
+
+  it("holds back only the requests that changed a store that cannot be written", async () => {
+    const m = memory(), lines: string[] = [];
+    const duplicate = Object.assign(new Error("E11000 duplicate key"), { name: "MongoServerError", code: 11000, collection: "items" });
+    const writer = { async write(batch: WriteBatch) {
+      if (batch.collections.get("items")?.upserts.some(row => row.doc.bad)) throw duplicate;
+      await m.writer.write(batch);
+    } };
+    const backend = createDiffBackend({ loaded: m.loaded(), writer, layouts, log: line => lines.push(line), permanent: error => (error as { code?: number }).code === 11000 });
+    const shop = backend.open("shop", initial, valid), cart = backend.open("cart", () => ({ n: 0 }), (value): value is { n: number } => !!value);
+    const bad = inRequest(() => { shop.state.items.push({ id: "x", bad: true }); shop.commit(); return backend.settled(1500); });
+    const good = inRequest(() => { cart.state.n = 1; cart.commit(); return backend.settled(1500); });
+    const read = inRequest(() => backend.settled(1500));
+    await expect(good).resolves.toBeUndefined();
+    await expect(read).resolves.toBeUndefined();
+    expect(m.db.roots.get("cart")).toMatchObject({ n: 1 });
+    const error = await bad.catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(NotWrittenError);
+    expect((error as NotWrittenError).reason).toContain("shop: MongoServerError code 11000 in items");
+    expect(backend.health()).toMatchObject({ ok: false });
+    expect(lines[0]).toMatch(/write failed \(MongoServerError code 11000 in items: E11000 duplicate key\), retrying store by store/);
+    // later requests that do not touch the broken store go on
+    const later = inRequest(() => { cart.state.n = 2; cart.commit(); return backend.settled(1500); });
+    await expect(later).resolves.toBeUndefined();
+    await expect(backend.flush(200)).rejects.toBeInstanceOf(NotWrittenError);
+  });
+
+  it("retries through a short database outage instead of failing the waiter", async () => {
+    const m = memory(), lines: string[] = [];
+    const backend = createDiffBackend({ loaded: m.loaded(), writer: m.writer, layouts, log: line => lines.push(line) });
+    const store = backend.open("shop", initial, valid);
+    m.failNext(2);
+    store.state.items.push({ id: "x" });
+    store.commit();
+    await backend.settled(5000);
+    expect(m.db.items.has("x")).toBe(true);
+    expect(lines).toEqual(["write failed (Error: down), retrying", "writes landed again after 2 failed attempts"]);
+    expect(backend.health().ok).toBe(true);
+  });
+});
+
+describe("the drop log", () => {
+  it("writes one line with the cause per burst, then how many more followed", () => {
+    vi.useFakeTimers();
+    try {
+      const lines: string[] = [], drop = createDropLog(line => lines.push(line), 30_000);
+      for (let i = 0; i < 120; i++) drop(new NotWrittenError("a write has run 10012 ms; waiting on auth", ["auth"]));
+      expect(lines).toEqual(["a response was dropped because its changes were not written (a write has run 10012 ms; waiting on auth)"]);
+      vi.advanceTimersByTime(30_000);
+      expect(lines[1]).toBe("119 more responses were dropped in the 30 s after (a write has run 10012 ms; waiting on auth)");
+      drop(new Error("x"));
+      expect(lines).toHaveLength(3);
+    } finally { vi.useRealTimers(); }
   });
 });

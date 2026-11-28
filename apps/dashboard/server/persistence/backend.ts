@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 // Where the account service's state lives. Every module keeps its state in memory and says when it changed; a backend
 // makes that durable. Without one (tests, local fixtures) each store is a JSON file in the data folder; production sets
 // the MongoDB backend once at start (main.ts), before any store opens.
@@ -18,7 +20,9 @@ export interface StateBackend {
   open<T extends object>(name: string, initial: () => T, valid: (value: unknown) => value is T): StateHandle<T>;
   /** one append-only log line (the managed cloud's audit), written with the next flush */
   append(log: string, entry: object): void;
-  /** resolves once everything changed so far is durable; rejects when that does not happen within `timeoutMs` */
+  /** resolves once everything changed so far is durable (changes made later are not waited for); rejects with a
+   *  NotWrittenError when that does not happen within `timeoutMs`. a store whose write fails for good holds back only
+   *  the requests that changed it */
   settled(timeoutMs?: number): Promise<void>;
   health(): { ok: boolean; detail: string };
   /** a row as last written to the database (not as held in memory), or null: what a check before an irreversible step
@@ -26,9 +30,33 @@ export interface StateBackend {
   written(store: string, field: string, key: string): unknown;
 }
 
+export class NotWrittenError extends Error {
+  constructor(readonly reason: string, readonly stores: string[]) { super(`State not written in time (${reason}).`); this.name = "NotWrittenError"; }
+}
+
 let current: StateBackend | null = null;
+const request = new AsyncLocalStorage<Set<string>>();
 
 export function useStateBackend(backend: StateBackend | null) { current = backend; }
 export function stateBackend(): StateBackend | null { return current; }
+/** runs one request's work: the stores it changes are remembered, so its answer waits on them even while another
+ *  store cannot be written */
+export function inRequest<R>(work: () => R): R { return request.run(new Set(), work); }
+export function storesChangedByRequest(): Set<string> | undefined { return request.getStore(); }
 /** what a response waits for before the client hears it: nothing without a backend */
 export function persisted(timeoutMs?: number): Promise<void> { return current ? current.settled(timeoutMs) : Promise.resolve(); }
+
+/** one log line per burst of responses dropped for `cause`, then how many more followed within `windowMs` */
+export function createDropLog(log: (line: string) => void, windowMs = 30_000) {
+  let burst: { more: number; reasons: Set<string> } | null = null;
+  return (error: unknown) => {
+    const reason = error instanceof NotWrittenError ? error.reason : error instanceof Error ? error.name : "error";
+    if (burst) { burst.more++; burst.reasons.add(reason); return; }
+    log(`a response was dropped because its changes were not written (${reason})`);
+    const current = burst = { more: 0, reasons: new Set<string>() };
+    setTimeout(() => {
+      burst = null;
+      if (current.more) log(`${current.more} more response${current.more === 1 ? " was" : "s were"} dropped in the ${Math.round(windowMs / 1000)} s after (${[...current.reasons].join("; ").slice(0, 400)})`);
+    }, windowMs).unref?.();
+  };
+}

@@ -9,6 +9,7 @@ import type { ConnectorCall, OutboundPolicy } from "../shared/outbound.ts";
 import { DEFAULT_OUTBOUND_POLICY, OUTBOUND_DEFAULT_CAP } from "../shared/outbound.ts";
 import type { Notification } from "../shared/notification.ts";
 import { isPurchaseTool, type PurchaseSummary } from "../shared/purchase.ts";
+import { qboReviewText, type QboReview } from "../shared/qbo.ts";
 import type { OptionCardData } from "../shared/wire.ts";
 import { HELD_NOTE } from "./auto-approve.ts";
 import { appendDecision } from "./decision-log.ts";
@@ -45,10 +46,13 @@ export type CheckHoldAnswer =
 
 export const CONFIRM_PURCHASE_TOOL = "confirm_purchase";
 export const CONFIRM_CHECK_TOOL = "confirm_check";
+export const CONFIRM_QBO_TOOL = "qbo_post_approved";
 const PURCHASE_TITLE = serverLine(undefined, "server.purchase.title");
 const PURCHASE_OPTIONS = ["Confirm purchase", "Cancel"];
 const CHECK_TITLE = "Confirm check";
 const CHECK_OPTIONS = ["Approve check", "Cancel"];
+const QBO_TITLE = "Post to QuickBooks?";
+const QBO_OPTIONS = ["Post to QuickBooks", "Cancel"];
 const EMAIL_TITLE = serverLine(undefined, "server.emailReview.title");
 const EMAIL_OPTIONS = ["Send email", "Don't send"];
 const MESSAGE_TITLE = serverLine(undefined, "server.messageReview.title");
@@ -110,7 +114,7 @@ function messageText(message: MessageReview): string {
   return `${message.to ? `To ${message.to}\n\n` : ""}${message.text}`;
 }
 
-type CardInput = Pick<OptionCardData, "title" | "subtitle" | "options" | "email" | "messageReview" | "purchase" | "checkReview" | "send"> & { outboundRequest: NonNullable<OptionCardData["outboundRequest"]> };
+type CardInput = Pick<OptionCardData, "title" | "subtitle" | "options" | "email" | "messageReview" | "purchase" | "checkReview" | "qboReview" | "send"> & { outboundRequest: NonNullable<OptionCardData["outboundRequest"]> };
 type Asked = { ok: true; messageId: string; edits: CardEdits | null } | { ok: false; text: string };
 
 export interface OutboundHold {
@@ -133,6 +137,13 @@ export interface OutboundHold {
     privateFields: CheckFields;
     active: () => boolean;
   }): Promise<CheckHoldAnswer>;
+  /** QBO posting preview: Purchase/Deposit lines; approve before any Intuit write. */
+  confirmQboPost(input: {
+    bot: OutboundHoldBot;
+    threadId: string;
+    review: QboReview;
+    active: () => boolean;
+  }): Promise<OutboundHoldAnswer>;
 }
 
 export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
@@ -330,6 +341,17 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
         }
       }
       return { ok: true, approved: true, edits: checkEdits };
+    },
+    async confirmQboPost({ bot, threadId, review, active }) {
+      const summary = qboReviewText(review);
+      const asked = await askOnCard(bot, threadId, CONFIRM_QBO_TOOL, summary, active, {
+        title: QBO_TITLE,
+        subtitle: summary,
+        options: QBO_OPTIONS,
+        qboReview: review,
+        outboundRequest: { tool: CONFIRM_QBO_TOOL, app: "qbo" },
+      });
+      return asked.ok ? { ok: true, approved: true } : { ok: false, text: asked.text };
     },
   };
 }

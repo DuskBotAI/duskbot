@@ -204,6 +204,8 @@ jobs:
           DUSK_OAUTH_CLICKUP_CLIENT_SECRET: ${{ secrets.DUSK_OAUTH_CLICKUP_CLIENT_SECRET }}
           DUSK_OAUTH_TRELLO_API_KEY: ${{ secrets.DUSK_OAUTH_TRELLO_API_KEY }}
           DUSK_OAUTH_DROPBOX_CLIENT_ID: ${{ secrets.DUSK_OAUTH_DROPBOX_CLIENT_ID }}
+          DUSK_OAUTH_QBO_CLIENT_ID: ${{ secrets.DUSK_OAUTH_QBO_CLIENT_ID }}
+          DUSK_OAUTH_QBO_CLIENT_SECRET: ${{ secrets.DUSK_OAUTH_QBO_CLIENT_SECRET }}
         run: pnpm package:mac
 
       - name: "Gate: the signature must verify BEFORE notarization"
@@ -415,6 +417,8 @@ jobs:
           DUSK_OAUTH_CLICKUP_CLIENT_SECRET: ${{ secrets.DUSK_OAUTH_CLICKUP_CLIENT_SECRET }}
           DUSK_OAUTH_TRELLO_API_KEY: ${{ secrets.DUSK_OAUTH_TRELLO_API_KEY }}
           DUSK_OAUTH_DROPBOX_CLIENT_ID: ${{ secrets.DUSK_OAUTH_DROPBOX_CLIENT_ID }}
+          DUSK_OAUTH_QBO_CLIENT_ID: ${{ secrets.DUSK_OAUTH_QBO_CLIENT_ID }}
+          DUSK_OAUTH_QBO_CLIENT_SECRET: ${{ secrets.DUSK_OAUTH_QBO_CLIENT_SECRET }}
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
@@ -539,6 +543,8 @@ jobs:
           DUSK_OAUTH_CLICKUP_CLIENT_SECRET: ${{ secrets.DUSK_OAUTH_CLICKUP_CLIENT_SECRET }}
           DUSK_OAUTH_TRELLO_API_KEY: ${{ secrets.DUSK_OAUTH_TRELLO_API_KEY }}
           DUSK_OAUTH_DROPBOX_CLIENT_ID: ${{ secrets.DUSK_OAUTH_DROPBOX_CLIENT_ID }}
+          DUSK_OAUTH_QBO_CLIENT_ID: ${{ secrets.DUSK_OAUTH_QBO_CLIENT_ID }}
+          DUSK_OAUTH_QBO_CLIENT_SECRET: ${{ secrets.DUSK_OAUTH_QBO_CLIENT_SECRET }}
         run: pnpm package:linux
       - name: Verify package contents and metadata
         run: node scripts/verify-linux-package.mjs

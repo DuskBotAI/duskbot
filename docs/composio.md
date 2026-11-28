@@ -42,6 +42,7 @@ names the rows list. Today:
 | Todoist | code | same | `DUSK_OAUTH_TODOIST_*` | |
 | ClickUp | code | same | `DUSK_OAUTH_CLICKUP_*` | |
 | Dropbox | code | same | `DUSK_OAUTH_DROPBOX_CLIENT_ID` | PKCE only, no secret; Dropbox's own MCP refuses unreviewed clients |
+| QuickBooks Online | code | same | `DUSK_OAUTH_QBO_*` | Accounting scope; realmId kept as `site`; sandbox API by default ([qbo-posting.md](qbo-posting.md)) |
 | Trello | fragment | same | `DUSK_OAUTH_TRELLO_API_KEY` | the API key is public |
 
 Not native, on purpose: Slack and Calendly accept no loopback redirect, Spotify's app is capped at 5 allowlisted

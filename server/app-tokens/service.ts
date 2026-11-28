@@ -213,7 +213,13 @@ export function createTokenApps(deps: TokenAppsDeps) {
     if (!code) { entry.result = { status: "failed", message: "The sign-in was cancelled." }; return { ok: false, text: "The sign-in was cancelled. You can close this tab." }; }
     try {
       const tokens = await exchangeCode(entry.connector, clients[entry.connector.id]!, code, entry.code.verifier, entry.code.redirect, fetchImpl, now());
-      const result = await finish(entry, tokens);
+      // Intuit returns realmId on the callback; keep it as `site` for the QBO vendor check / company API path.
+      const realmId = query.get("realmId");
+      const fields: TokenFields = {
+        token: tokens.token,
+        ...(entry.connector.id === "qbo" && realmId && /^\d{1,20}$/u.test(realmId) ? { site: realmId } : {}),
+      };
+      const result = await finish(entry, tokens, fields);
       return result.status === "connected" ? { ok: true, text: `${label} is connected. You can close this tab.` } : { ok: false, text: "The sign-in didn't finish. Go back to dusk bot and try again." };
     } catch {
       entry.result = { status: "failed", message: "The sign-in didn't finish. Start again." };

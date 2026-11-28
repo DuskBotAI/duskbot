@@ -77,6 +77,7 @@ Import a data folder of JSON files once: `node apps/dashboard/scripts/import-jso
 | Data | Store | Status |
 | --- | --- | --- |
 | dusk.bot waitlist | `dusk.waitlist` + `dusk.counters` (`apps/site`) | live |
+| QBO posting idempotency ledger | `dusk.qbo_postings` when `MONGODB_URI` is set; else local `qbo-posting-ledger.json` under the harness data dir ([qbo-posting.md](qbo-posting.md)) | landing with QBO slice |
 | composio broker installs, triggers, events | Cloudflare D1 `duskbot-composio` | stays (runs on Workers, cannot reach a loopback DB) |
 | link-service sessions and tunnels | `link-service/src/store.mjs` JSON | stays for now (ephemeral) |
 | companion, self-hosted bot | local files on the user's machine | stays (user-side data) |

@@ -382,6 +382,85 @@
       }
     },
     {
+      "name": "qbo_post_approved",
+      "description": "Show a QBO posting preview card (outbound-hold) and wait for Approve before creating Purchases (Check) or Deposits. Writes qbo_txn_id to an optional ledger CSV and records an idempotent Mongo/local posting-ledger row. create_missing_entities creates vendors/customers only after Approve — never on auto-post. attach_images OFF by default. auto_post:true posts only high-confidence reconciled non-duplicate matched-entity items when qbo_prefs.auto_post is on (default review-first).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "purchase_check (debit/check) or deposit (credit)."
+                },
+                "date": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "payee": {
+                  "type": "string"
+                },
+                "memo": {
+                  "type": "string"
+                },
+                "check_number": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number"
+                },
+                "reconciled": {
+                  "type": "boolean"
+                },
+                "source_image": {
+                  "type": "string"
+                },
+                "ledger_row_key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "date",
+                "amount",
+                "payee"
+              ]
+            }
+          },
+          "bank_account_id": {
+            "type": "string"
+          },
+          "category_account_id": {
+            "type": "string"
+          },
+          "create_missing_entities": {
+            "type": "boolean"
+          },
+          "attach_images": {
+            "type": "boolean"
+          },
+          "ledger": {
+            "type": "string",
+            "description": "CSV path to write qbo_txn_id on success."
+          },
+          "auto_post": {
+            "type": "boolean",
+            "description": "When true and qbo_prefs.auto_post is on, post eligible items without a card. Default false."
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      }
+    },
+    {
       "name": "post_to_room",
       "description": "Put one message into a shared room you belong to, for example when the user asks you to tell the team something. Get group_id from list_rooms. This posts and returns: no room member's turn starts, nobody replies, and nothing comes back except confirmation, so never use it to ask a question or hand out work (use coordinate_bots for those). Post once, say it in full, and tell the user what you posted. Set attach_voice_note true to attach this turn's voice note. If a post is refused, do not retry it unless the refusal says how: say what you wanted to post in your reply instead.",
       "inputSchema": {
@@ -1058,7 +1137,7 @@
     },
     {
       "name": "find_tool",
-      "description": "Find a dusk bot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with use_tool. Tools reached this way: assignment_status, usage_limits, checklist, react, update_document, list_documents, list_threads, close_thread, start_thread, vm_exec, show_widget, show_html, unpublish_page, show_products, extract_check, confirm_check, ingest_statement, create_bot, list_team_setup, list_team_library, propose_team_setup, propose_bot_deletion, manage_room, web_search_many, x_search, research_search, research_endpoint, research_call, decide, extract, report_bug, app_settings, chat_app_bots, retry_thread, memory_log, session_search, delete_trigger, wait_until, list_waits, cancel_wait, background_job, propose_profile, propose_model, skills_list, skill_manage, mcp_server.",
+      "description": "Find a dusk bot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with use_tool. Tools reached this way: assignment_status, usage_limits, checklist, react, update_document, list_documents, list_threads, close_thread, start_thread, vm_exec, show_widget, show_html, unpublish_page, show_products, extract_check, confirm_check, ingest_statement, qbo_preview_postings, qbo_prefs, create_bot, list_team_setup, list_team_library, propose_team_setup, propose_bot_deletion, manage_room, web_search_many, x_search, research_search, research_endpoint, research_call, decide, extract, report_bug, app_settings, chat_app_bots, retry_thread, memory_log, session_search, delete_trigger, wait_until, list_waits, cancel_wait, background_job, propose_profile, propose_model, skills_list, skill_manage, mcp_server.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

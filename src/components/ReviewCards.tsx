@@ -9,6 +9,7 @@ import type { MessageEdits, MessageReview } from "../../shared/message-review";
 import type { PurchaseSummary } from "../../shared/purchase";
 import type { ProductsCard } from "../../shared/products";
 import type { CheckEdits, CheckReview } from "../../shared/check-extract";
+import type { QboReview } from "../../shared/qbo";
 
 const FIELD = "w-full min-w-0 rounded-[10px] bg-(--card-fill) px-2.5 py-1.5 text-[14px] leading-5 text-ink placeholder:text-ink-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 const ADDRESS = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/u;
@@ -157,6 +158,48 @@ export function MessageReviewView({ message, requestId, editable }: { message: M
   );
 }
 
+export function QboReviewView({ review }: { review: QboReview }) {
+  return (
+    <div data-qbo-review="" className="space-y-2.5 rounded-[14px] bg-(--card-code-fill) px-3.5 py-3">
+      <p className="text-[13px] text-ink-secondary">{review.summary}</p>
+      <ul className="max-h-48 space-y-2 overflow-y-auto overscroll-contain">
+        {review.items.map((item, index) => (
+          <li key={index} className="space-y-0.5 border-t border-ink/10 pt-2 first:border-t-0 first:pt-0">
+            <p className="text-[14px] font-medium leading-5 text-ink">
+              {item.kind === "purchase_check" ? `Check ${item.check_number ?? "—"}` : "Deposit"}
+              {" · "}
+              {item.payee}
+              {" · "}
+              <span className="tabular-nums">${item.amount.toFixed(2)}</span>
+            </p>
+            <p className="text-[13px] text-ink-secondary">
+              {item.date}
+              {" · "}
+              {item.entity_action === "match"
+                ? item.entity_name
+                : item.entity_action === "create"
+                  ? `Create ${item.entity_name}`
+                  : "No match"}
+              {" · "}
+              {item.bank_account}
+              {" / "}
+              {item.category_account}
+            </p>
+            {(item.duplicate || item.blockers.length > 0) && (
+              <p className="text-[12px] text-warning">
+                {[item.duplicate ? "Duplicate" : "", ...item.blockers].filter(Boolean).join(" · ")}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="text-[12px] text-ink-tertiary">
+        {[review.attach_images ? "Attach images on" : "Attach images off", review.create_missing_entities ? "may create vendors/customers" : "no auto-create entities"].join(" · ")}
+      </p>
+    </div>
+  );
+}
+
 export function PurchaseSummaryView({ purchase }: { purchase: PurchaseSummary }) {
   return (
     <div data-purchase-summary="" className="space-y-2.5 rounded-[14px] bg-(--card-code-fill) px-3.5 py-3">
@@ -271,6 +314,7 @@ function reviewOutcome(card: OptionCardData): { done: boolean; line: string } {
 
 function recordTitle(card: OptionCardData): string {
   if (card.purchase) return t("purchase.recordTitle", { merchant: card.purchase.merchant });
+  if (card.qboReview) return "QuickBooks posting";
   if (card.checkReview) return t("checkReview.recordTitle", { payee: card.checkReview.fields.payee ?? "" });
   if (card.messageReview) return t(card.messageReview.post ? "messageReview.postRecordTitle" : "messageReview.recordTitle", { app: card.messageReview.app });
   return t("emailReview.recordTitle", { app: card.email?.app ?? "" });
@@ -280,9 +324,9 @@ function recordTitle(card: OptionCardData): string {
 export function ReviewRecord({ card }: { card: OptionCardData }) {
   const outcome = reviewOutcome(card);
   return (
-    <div data-review-record={card.purchase ? "purchase" : card.checkReview ? "check" : card.messageReview ? "message" : "email"} className="w-full max-w-[460px] space-y-2 rounded-[20px] bg-panel p-3">
+    <div data-review-record={card.purchase ? "purchase" : card.qboReview ? "qbo" : card.checkReview ? "check" : card.messageReview ? "message" : "email"} className="w-full max-w-[460px] space-y-2 rounded-[20px] bg-panel p-3">
       <p className="px-1 text-[14px] font-semibold leading-5 text-ink">{recordTitle(card)}</p>
-      {card.purchase ? <PurchaseSummaryView purchase={card.purchase} /> : card.checkReview ? <CheckReviewView review={card.checkReview} /> : card.email ? <EmailReviewView email={card.email} /> : card.messageReview ? <MessageReviewView message={card.messageReview} /> : null}
+      {card.purchase ? <PurchaseSummaryView purchase={card.purchase} /> : card.qboReview ? <QboReviewView review={card.qboReview} /> : card.checkReview ? <CheckReviewView review={card.checkReview} /> : card.email ? <EmailReviewView email={card.email} /> : card.messageReview ? <MessageReviewView message={card.messageReview} /> : null}
       <p className="flex items-center gap-1.5 px-1 text-[13px] text-ink-secondary">
         {outcome.done ? <Check size={14} className="text-success" aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
         {outcome.line}
@@ -292,7 +336,7 @@ export function ReviewRecord({ card }: { card: OptionCardData }) {
 }
 
 export const showsReviewRecord = (card: OptionCardData | undefined): boolean =>
-  Boolean(card && (card.purchase || card.email || card.messageReview || card.checkReview) && (card.answered || card.expired || card.dismissed));
+  Boolean(card && (card.purchase || card.email || card.messageReview || card.checkReview || card.qboReview) && (card.answered || card.expired || card.dismissed));
 
 /** Products a bot found, side by side: photo, name, price, shop and a link. Photos load once the person asks. */
 export function ProductsMessage({ message }: { message: Message }) {

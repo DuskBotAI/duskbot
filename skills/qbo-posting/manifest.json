@@ -1,0 +1,19 @@
+{
+  "id": "qbo-posting",
+  "name": "QuickBooks posting",
+  "version": "1.0.0",
+  "description": "Post confirmed bank/check ledger rows to QuickBooks Online with review-first approval.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "quickbooks",
+    "qbo",
+    "post to quickbooks",
+    "quickbooks online",
+    "qbo post",
+    "post checks to qbo",
+    "quickbooks deposit",
+    "quickbooks purchase",
+    "intuit quickbooks"
+  ],
+  "requiredCapabilities": []
+}

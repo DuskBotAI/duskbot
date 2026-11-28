@@ -78,3 +78,4 @@ export async function callPurchaseTool(name: string, args: Json, context: ToolCa
   return ok ? { text: String(body.text ?? "Confirmed.") } : { text: String(body.error ?? "The purchase was not confirmed. Do not buy."), isError: true };
 }
 export { CHECK_TOOL_DEFINITIONS, CHECK_TOOL_NAMES, callCheckTool } from "./agents-check-tools.ts";
+export { QBO_TOOL_DEFINITIONS, QBO_TOOL_NAMES, callQboTool } from "./agents-qbo-tools.ts";

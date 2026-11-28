@@ -14,7 +14,7 @@ import { HELPER_TOOL_DEFINITIONS } from "./agents-helper-tools.ts";
 import { USAGE_LIMITS_TOOL_DEFINITION } from "./agents-usage-tool.ts";
 import { CHECKLIST_TOOL_DEFINITION } from "./agents-checklist-tool.ts";
 import { REACT_TOOL, REACT_TOOL_DEFINITION } from "./agents-react-tool.ts";
-import { PURCHASE_TOOL_DEFINITIONS, CHECK_TOOL_DEFINITIONS } from "./agents-purchase-tools.ts";
+import { PURCHASE_TOOL_DEFINITIONS, CHECK_TOOL_DEFINITIONS, QBO_TOOL_DEFINITIONS } from "./agents-purchase-tools.ts";
 import { DOCUMENT_TOOL_DEFINITIONS } from "./agents-document-tools.ts";
 import { WAIT_TOOL_DEFINITIONS, WAIT_TOOL_NAMES } from "./agents-wait-tools.ts";
 import { JOB_TOOL, JOB_TOOL_DEFINITION } from "./agents-job-tools.ts";
@@ -370,7 +370,7 @@ const TOOL_DEFINITIONS = [
     },
   },
   ...CHAT_CARD_TOOL_DEFINITIONS,
-  ...PURCHASE_TOOL_DEFINITIONS, ...CHECK_TOOL_DEFINITIONS,
+  ...PURCHASE_TOOL_DEFINITIONS, ...CHECK_TOOL_DEFINITIONS, ...QBO_TOOL_DEFINITIONS,
   {
     name: "post_to_room",
     description:

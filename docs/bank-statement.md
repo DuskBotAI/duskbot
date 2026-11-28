@@ -33,4 +33,5 @@ Bundled skill: `bank-statement` (trigger phrases like “bank statement PDF”, 
 ## Related
 
 - Check photo path: [check-ledger.md](check-ledger.md)
+- QuickBooks posting: [qbo-posting.md](qbo-posting.md)
 - Extraction setup: [decision-model.md](decision-model.md)

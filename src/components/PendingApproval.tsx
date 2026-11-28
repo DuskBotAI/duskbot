@@ -17,7 +17,7 @@ import { routineSetsScript } from "../../shared/routine-request";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useInboxOrigin } from "./InboxLine";
 import { yourComputerAsk } from "@/lib/your-computer";
-import { checkDraftEdits, checkDraftOf, CheckReviewView, draftEdits, draftOf, EmailReviewView, MessageReviewView, messageDraftEdits, messageDraftOf, PurchaseSummaryView, useCheckDraft, useEmailDraft } from "./ReviewCards";
+import { checkDraftEdits, checkDraftOf, CheckReviewView, draftEdits, draftOf, EmailReviewView, MessageReviewView, messageDraftEdits, messageDraftOf, PurchaseSummaryView, QboReviewView, useCheckDraft, useEmailDraft } from "./ReviewCards";
 import type { EmailEdits, EmailReview } from "../../shared/email-review";
 import type { MessageEdits, MessageReview } from "../../shared/message-review";
 import type { CheckEdits, CheckReview } from "../../shared/check-extract";
@@ -156,6 +156,7 @@ function approvalWords(pending: Pending, botName?: string): { line: string; summ
   const ask = yourComputerAsk(card, botName ?? t("approval.someone"));
   const detail = (pending.commandAllowlist?.command ?? ask?.detail ?? pending.detail).trim();
   if (card?.purchase) return { line: t("purchase.title"), detail: "" };
+  if (card?.qboReview) return { line: "Post to QuickBooks?", detail: "" };
   if (card?.outboundRequest?.purchase) return { line: t("purchase.title"), ...(outbound?.summary ? { summary: outbound.summary } : {}), inline: detail, detail: "" };
   if (card?.email) return { line: t("emailReview.title"), detail: "" };
   if (card?.messageReview) return { line: t(card.messageReview.post ? "messageReview.postTitle" : "messageReview.title"), detail: "" };
@@ -206,7 +207,7 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
 }) {
   const [open, setOpen] = useState(false);
   const outbound = pending.message.card ? outboundSummary(pending.message.card) : undefined;
-  const review = pending.message.card?.purchase || pending.message.card?.email || pending.message.card?.messageReview || pending.message.card?.checkReview;
+  const review = pending.message.card?.purchase || pending.message.card?.qboReview || pending.message.card?.email || pending.message.card?.messageReview || pending.message.card?.checkReview;
   const buys = Boolean(review || pending.message.card?.outboundRequest?.purchase);
   const heldNote = buys ? undefined : outbound?.opaque && pending.heldCode === "approval.held.outbound"
     ? t("approval.opaqueCode")
@@ -268,6 +269,8 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
         <div className="px-4 pt-2">
           {pending.message.card?.purchase
             ? <PurchaseSummaryView purchase={pending.message.card.purchase} />
+            : pending.message.card?.qboReview
+              ? <QboReviewView review={pending.message.card.qboReview} />
             : pending.message.card?.checkReview
               ? <CheckReviewView review={pending.message.card.checkReview} requestId={pending.requestId} editable />
             : pending.message.card?.email ? <EmailReviewView email={pending.message.card.email} requestId={pending.requestId} editable />
@@ -334,6 +337,7 @@ export function PendingApprovalActions({
     ? reviewedSkillSha256(pending.message.card.skillRequest)
     : undefined;
   const purchase = pending.message.card?.purchase ?? pending.message.card?.outboundRequest?.purchase;
+  const qbo = pending.message.card?.qboReview;
   const email = pending.message.card?.email;
   const message = pending.message.card?.messageReview;
   const check = pending.message.card?.checkReview;
@@ -356,7 +360,7 @@ export function PendingApprovalActions({
   const marked = (action: string) => (tag ? { [`data-${tag}-action`]: action } : {});
   const showPrimary = part !== "more";
   const showMore = part !== "primary";
-  const always = (durableRequest && !(titled && pending.allowTask)) || purchase || email || message || check ? null
+  const always = (durableRequest && !(titled && pending.allowTask)) || purchase || qbo || email || message || check ? null
     : bot && pending.allowKey
       ? { name: t("approval.action.alwaysAllow"), hint: t("approval.action.stopAsking", { name: bot.name, key: pending.allowKey }), run: () => decide("allow", true) }
       : canRememberCommand && pending.commandAllowlist
@@ -366,7 +370,7 @@ export function PendingApprovalActions({
         : !pending.allowKey && pending.allowSession
           ? { name: t("approval.action.alwaysAllowSession"), hint: t("approval.action.alwaysAllowSessionHint"), run: () => decide("allow", true) }
           : null;
-  if ((purchase || email || message || check) && part !== "more") return <ReviewActions requestId={pending.requestId} purchase={Boolean(purchase)} email={email} message={message} check={check} marked={marked} decide={decide} />;
+  if ((purchase || qbo || email || message || check) && part !== "more") return <ReviewActions requestId={pending.requestId} purchase={Boolean(purchase)} qbo={Boolean(qbo)} email={email} message={message} check={check} marked={marked} decide={decide} />;
   const more = showMore && !durableRequest ? [
     <button key="cancel" type="button" onClick={onCancelTurn} className={cardTertiary(CARD_BUTTON_MD)}>
       {t("approval.action.cancelTurn")}
@@ -425,10 +429,11 @@ export function PendingApprovalActions({
   );
 }
 
-/** A purchase's, check's, email's or message's answers: Cancel / Don't send, Edit when applicable, and the go-ahead. */
-function ReviewActions({ requestId, purchase, email, message, check, marked, decide }: {
+/** A purchase's, QBO's, check's, email's or message's answers: Cancel / Don't send, Edit when applicable, and the go-ahead. */
+function ReviewActions({ requestId, purchase, qbo, email, message, check, marked, decide }: {
   requestId: string;
   purchase: boolean;
+  qbo?: boolean;
   email?: EmailReview;
   message?: MessageReview;
   check?: CheckReview;
@@ -440,12 +445,12 @@ function ReviewActions({ requestId, purchase, email, message, check, marked, dec
   const edits = check
     ? (checkDraft ? checkDraftEdits(checkDraft) : null)
     : draft ? email ? draftEdits(email, draft) : message ? messageDraftEdits(draft) : null : null;
-  const editable = check ? true : email ? !email.draft : Boolean(message && !message.fixed);
+  const editable = qbo || purchase ? false : check ? true : email ? !email.draft : Boolean(message && !message.fixed);
   const allow = cardPrimary(CARD_BUTTON_MD);
   return (
     <>
       <button type="button" {...marked("deny")} data-approval-deny="" onClick={() => { setDraft(null); setCheckDraft(null); decide("deny"); }} className={cardTertiary(CARD_BUTTON_MD)}>
-        {purchase || check ? t("approval.action.cancel") : t("emailReview.dontSend")}
+        {purchase || qbo || check ? t("approval.action.cancel") : t("emailReview.dontSend")}
       </button>
       {editable && (
         <button
@@ -462,7 +467,7 @@ function ReviewActions({ requestId, purchase, email, message, check, marked, dec
       )}
       <button type="button" {...marked("allow")} data-approval-allow="" onClick={() => { decide("allow", false, false, edits ?? undefined); setDraft(null); setCheckDraft(null); }}
         disabled={Boolean((check ? checkDraft : draft) && !edits)} className={allow.className} style={allow.style}>
-        {purchase ? t("purchase.confirm") : check ? t("checkReview.approve") : message ? t(message.post ? "messageReview.post" : "messageReview.send") : t("emailReview.send")}
+        {qbo ? "Post to QuickBooks" : purchase ? t("purchase.confirm") : check ? t("checkReview.approve") : message ? t(message.post ? "messageReview.post" : "messageReview.send") : t("emailReview.send")}
       </button>
     </>
   );

@@ -26,6 +26,7 @@ import { callChecklistTool, CHECKLIST_TOOL } from "./agents-checklist-tool.ts";
 import { callReactTool, REACT_TOOL } from "./agents-react-tool.ts";
 import { callPurchaseTool, PURCHASE_TOOL_NAMES } from "./agents-purchase-tools.ts";
 import { callCheckTool, CHECK_TOOL_NAMES } from "./agents-check-tools.ts";
+import { callQboTool, QBO_TOOL_NAMES } from "./agents-qbo-tools.ts";
 import { callDocumentTool, DOCUMENT_TOOL_NAMES } from "./agents-document-tools.ts";
 import { callWaitTool, WAIT_TOOL_NAMES } from "./agents-wait-tools.ts";
 import { callJobTool, JOB_TOOL } from "./agents-job-tools.ts";
@@ -262,6 +263,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
   if (name === REACT_TOOL) return callReactTool(args, context);
   if (PURCHASE_TOOL_NAMES.has(name)) return callPurchaseTool(name, args, context);
   if (CHECK_TOOL_NAMES.has(name)) return callCheckTool(name, args, context);
+  if (QBO_TOOL_NAMES.has(name)) return callQboTool(name, args, context);
   if (DOCUMENT_TOOL_NAMES.has(name)) return callDocumentTool(name, args, context);
   if (name === STATUS_TOOL) return callStatusTool();
   if (name === SEND_MESSAGE_TOOL) return callSendMessageTool();

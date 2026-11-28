@@ -915,6 +915,178 @@
       }
     },
     {
+      "name": "qbo_preview_postings",
+      "description": "Build a QuickBooks Online posting preview for confirmed ledger/statement lines via the AccountingProvider: fuzzy vendor/customer match (never auto-creates), remembered categories, duplicate + idempotency guards, auto-post eligibility. Does not write to QBO. Call qbo_post_approved next. Requires QBO connected in Settings → Connect apps.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "purchase_check (debit/check) or deposit (credit)."
+                },
+                "date": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "payee": {
+                  "type": "string"
+                },
+                "memo": {
+                  "type": "string"
+                },
+                "check_number": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number"
+                },
+                "reconciled": {
+                  "type": "boolean"
+                },
+                "source_image": {
+                  "type": "string"
+                },
+                "ledger_row_key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "date",
+                "amount",
+                "payee"
+              ]
+            },
+            "description": "Transactions to preview (max 100)."
+          },
+          "bank_account_id": {
+            "type": "string"
+          },
+          "category_account_id": {
+            "type": "string"
+          },
+          "create_missing_entities": {
+            "type": "boolean",
+            "description": "Propose creating missing vendors/customers after Approve on the card. Never on auto-post. Default false."
+          },
+          "attach_images": {
+            "type": "boolean",
+            "description": "Propose attaching check images on post. Default false (off)."
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      }
+    },
+    {
+      "name": "qbo_post_approved",
+      "description": "Show a QBO posting preview card (outbound-hold) and wait for Approve before creating Purchases (Check) or Deposits. Writes qbo_txn_id to an optional ledger CSV and records an idempotent Mongo/local posting-ledger row. create_missing_entities creates vendors/customers only after Approve — never on auto-post. attach_images OFF by default. auto_post:true posts only high-confidence reconciled non-duplicate matched-entity items when qbo_prefs.auto_post is on (default review-first).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "purchase_check (debit/check) or deposit (credit)."
+                },
+                "date": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "payee": {
+                  "type": "string"
+                },
+                "memo": {
+                  "type": "string"
+                },
+                "check_number": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number"
+                },
+                "reconciled": {
+                  "type": "boolean"
+                },
+                "source_image": {
+                  "type": "string"
+                },
+                "ledger_row_key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "date",
+                "amount",
+                "payee"
+              ]
+            }
+          },
+          "bank_account_id": {
+            "type": "string"
+          },
+          "category_account_id": {
+            "type": "string"
+          },
+          "create_missing_entities": {
+            "type": "boolean"
+          },
+          "attach_images": {
+            "type": "boolean"
+          },
+          "ledger": {
+            "type": "string",
+            "description": "CSV path to write qbo_txn_id on success."
+          },
+          "auto_post": {
+            "type": "boolean",
+            "description": "When true and qbo_prefs.auto_post is on, post eligible items without a card. Default false."
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      }
+    },
+    {
+      "name": "qbo_prefs",
+      "description": "Read or update QBO posting prefs: auto_post (default false / review-first), attach_images (default false), optional default bank_account_id. Never enable auto_post unless the person clearly opts in.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "auto_post": {
+            "type": "boolean"
+          },
+          "attach_images": {
+            "type": "boolean"
+          },
+          "bank_account_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
       "name": "post_to_room",
       "description": "Put one message into a shared room you belong to, for example when the user asks you to tell the team something. Get group_id from list_rooms. This posts and returns: no room member's turn starts, nobody replies, and nothing comes back except confirmation, so never use it to ask a question or hand out work (use coordinate_bots for those). Post once, say it in full, and tell the user what you posted. Set attach_voice_note true to attach this turn's voice note. If a post is refused, do not retry it unless the refusal says how: say what you wanted to post in your reply instead.",
       "inputSchema": {

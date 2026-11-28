@@ -1,7 +1,7 @@
 {
   "default": {
-    "bytes": 79139,
-    "sha256": "3808a6fd799cc2d9a27c77a564869c50dc025e31025983861bf16245a3d54ed5",
+    "bytes": 82442,
+    "sha256": "3733886928d30cc4521196254f72c8d9c27f5aec164a3fb680b2b1e5d9381784",
     "tools": [
       "set_status",
       "send_message",
@@ -32,6 +32,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -65,8 +68,8 @@
     ]
   },
   "voice": {
-    "bytes": 79917,
-    "sha256": "a6a6553de4063367e22ce307c1dea03b299c0d64fbcd1faf4b0b9ad8b8baff98",
+    "bytes": 83220,
+    "sha256": "b1a90ece7e7ff4169d05797ce7ee98221e82874abbcb8a5d1aadcb59f95cb2fe",
     "tools": [
       "set_status",
       "send_message",
@@ -97,6 +100,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -131,8 +137,8 @@
     ]
   },
   "skills": {
-    "bytes": 82245,
-    "sha256": "378fc6885c9f249eb230a85ce3fe37c9e0e5a21c09943755ff254697b05f670f",
+    "bytes": 85548,
+    "sha256": "28ec3098214ee227e0b88a46ea0fcda527a2014acc1ac383aa83649444fc4feb",
     "tools": [
       "set_status",
       "send_message",
@@ -163,6 +169,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -198,8 +207,8 @@
     ]
   },
   "skills+voice": {
-    "bytes": 83023,
-    "sha256": "b314c05ce8770938abdd29af5200d029bb850499dc0d9c6b3a9f27b6f30940c2",
+    "bytes": 86326,
+    "sha256": "98a46f9d9e583f7592edb8e96778e51f653788a58351607b3a2007cff3a1c3e0",
     "tools": [
       "set_status",
       "send_message",
@@ -230,6 +239,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -266,8 +278,8 @@
     ]
   },
   "non-chief": {
-    "bytes": 71121,
-    "sha256": "1c9d6376f9f7841a21a8a03d1d0a17f12f683b41213d07bf86a6ba64a1872aa1",
+    "bytes": 74424,
+    "sha256": "26540a56eedd8a530f354be81c8da180d5da4bbf54bfa4e7f5ad1677d530e3dd",
     "tools": [
       "set_status",
       "send_message",
@@ -298,6 +310,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_library",
@@ -326,8 +341,8 @@
     ]
   },
   "voice+non-chief": {
-    "bytes": 71899,
-    "sha256": "c140dd46085103ac161e67fac458c5056381278242f8f6935873790e90c74ddd",
+    "bytes": 75202,
+    "sha256": "89441833dd4f91303751acdd442d724d35909d6a2c40a889439027aff8dec23d",
     "tools": [
       "set_status",
       "send_message",
@@ -358,6 +373,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_library",
@@ -387,8 +405,8 @@
     ]
   },
   "skills+non-chief": {
-    "bytes": 74227,
-    "sha256": "567ae52d20c1884ea88a6f6b862b9c89386b4124c255a4e611df3270818a8852",
+    "bytes": 77530,
+    "sha256": "5e8c3627f365204f0d3f9fd763bcdd95310ecfdedf9580296a344b1fae5c95b4",
     "tools": [
       "set_status",
       "send_message",
@@ -419,6 +437,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_library",
@@ -449,8 +470,8 @@
     ]
   },
   "skills+voice+non-chief": {
-    "bytes": 75005,
-    "sha256": "c283971fede630071c3f0c6e7f879878a51f92f9f8f6ffe0f6d1d5f0accc40b9",
+    "bytes": 78308,
+    "sha256": "b4b14c16b6f0f541ed4a281a875549593b0cff0630b19952cbd007fa43ffc9e5",
     "tools": [
       "set_status",
       "send_message",
@@ -481,6 +502,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_library",
@@ -512,8 +536,8 @@
     ]
   },
   "skills+voice+cloud-home": {
-    "bytes": 81999,
-    "sha256": "37512dffcac35908e427895f064e22ccf0ed53e3bf09a68415f02d335ba5c209",
+    "bytes": 85302,
+    "sha256": "a9ad1fe627806c5556ba7a3348e673be94e41596a5340bbc90bd7ec8ab46982c",
     "tools": [
       "set_status",
       "send_message",
@@ -543,6 +567,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -579,8 +606,8 @@
     ]
   },
   "skills+voice+non-chief+cloud-home": {
-    "bytes": 73981,
-    "sha256": "65aa0e789843cd05a48f3fab14f3122b276d241e34c550d4df132ad43eb66a5e",
+    "bytes": 77284,
+    "sha256": "a08767ffed0e884b8a47491228490522e6c307669406cd2c34fa766fedc1032e",
     "tools": [
       "set_status",
       "send_message",
@@ -610,6 +637,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_library",
@@ -641,8 +671,8 @@
     ]
   },
   "skills+voice+x": {
-    "bytes": 88457,
-    "sha256": "84eee969a3502370b434e921335632f36bdbd51aa57eb13dbca1171bb4bd5b15",
+    "bytes": 91760,
+    "sha256": "d194100c6c5d155291227146b5eed652816231ab14e6902934cb6a645a6a90bf",
     "tools": [
       "set_status",
       "send_message",
@@ -673,6 +703,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -714,8 +747,8 @@
     ]
   },
   "skills+voice+x+team": {
-    "bytes": 88873,
-    "sha256": "8a753cd8a0858d8ed1923b4a8f09a0433b797836287c9eb3b3351b897889fa84",
+    "bytes": 92176,
+    "sha256": "1b9ded217e0ab1f6818aa31a2d8052ec6118ebf9eafa7a1727062a84c87b8372",
     "tools": [
       "set_status",
       "send_message",
@@ -746,6 +779,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -788,8 +824,8 @@
     ]
   },
   "skills+skill-reader": {
-    "bytes": 82661,
-    "sha256": "fedf0242ee590cb6df420f329804412b6a1106d4d8e192aa3bb091873acac798",
+    "bytes": 85964,
+    "sha256": "5e70907cdb124d973770b8db565f26a12493e0b1c6085928f174152e78ca5d4b",
     "tools": [
       "set_status",
       "send_message",
@@ -820,6 +856,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -856,8 +895,8 @@
     ]
   },
   "default+legacy-switches": {
-    "bytes": 79139,
-    "sha256": "3808a6fd799cc2d9a27c77a564869c50dc025e31025983861bf16245a3d54ed5",
+    "bytes": 82442,
+    "sha256": "3733886928d30cc4521196254f72c8d9c27f5aec164a3fb680b2b1e5d9381784",
     "tools": [
       "set_status",
       "send_message",
@@ -888,6 +927,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -921,8 +963,8 @@
     ]
   },
   "default+dusk": {
-    "bytes": 79790,
-    "sha256": "5ec0b2a229f6a1fdf82e1a3b9e7f31d7322f04671d780f0ab4d9bfa64569d0ed",
+    "bytes": 83093,
+    "sha256": "ae02af233b1009ad7010e140e1e84609cd0ea0a0416fddc83e460bac90277767",
     "tools": [
       "set_status",
       "send_message",
@@ -953,6 +995,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -988,8 +1033,8 @@
     ]
   },
   "skills+voice+dusk": {
-    "bytes": 83674,
-    "sha256": "34ef4a648f8dadfe2c75db3eb0c80bad859fd912a166e092ab5172adfaea27c0",
+    "bytes": 86977,
+    "sha256": "e71215d476b3f55ab0ad10577776139fdd2e2a449b38ec9423a89216cf9db2a3",
     "tools": [
       "set_status",
       "send_message",
@@ -1020,6 +1065,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -1058,8 +1106,8 @@
     ]
   },
   "default+no-computer-pick": {
-    "bytes": 77932,
-    "sha256": "b3baf256ac2fb360f5828861c8677e6d115e97bc9f83140dbd99109739b68411",
+    "bytes": 81235,
+    "sha256": "c685a85ffc0afb5652ab9e7fd562ccfadb5da060568c78a0796bbe4a668fe493",
     "tools": [
       "set_status",
       "send_message",
@@ -1089,6 +1137,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -1122,8 +1173,8 @@
     ]
   },
   "default+room": {
-    "bytes": 68242,
-    "sha256": "8e7039925484215d14aaba15dfbbebd7b1a4d3ee01911fff808e05d5eadfe5d9",
+    "bytes": 71545,
+    "sha256": "5b9bd95de6e373502c86b18f54602e8e3f85105f3c51a060f610cef86e8cb33f",
     "tools": [
       "set_status",
       "send_message",
@@ -1149,6 +1200,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_setup",
@@ -1178,8 +1232,8 @@
     ]
   },
   "non-chief+room": {
-    "bytes": 60224,
-    "sha256": "c99a015a445c3be7e4fd14c1f439904142688d5384a70aa8ac7378fb8ecdde16",
+    "bytes": 63527,
+    "sha256": "c333b02f4921707aaf055eed82508a89129cd93295c2fae72f9d27d9a3681b78",
     "tools": [
       "set_status",
       "send_message",
@@ -1205,6 +1259,9 @@
       "extract_check",
       "confirm_check",
       "ingest_statement",
+      "qbo_preview_postings",
+      "qbo_post_approved",
+      "qbo_prefs",
       "post_to_room",
       "create_bot",
       "list_team_library",

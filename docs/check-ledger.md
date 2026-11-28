@@ -44,6 +44,7 @@ Ledger columns (CSV header order): `date`, `check_number`, `payee`, `amount_nume
 ## Related
 
 - PDF bank statement ingest + reconcile: [bank-statement.md](bank-statement.md)
+- QuickBooks posting: [qbo-posting.md](qbo-posting.md)
 - Extraction setup: [decision-model.md](decision-model.md)
 - Data tools: skill `data-dashboards` / `data_export`
 - OCR landscape notes live outside this tree when researching self-host options; product path is vision + confirm first.

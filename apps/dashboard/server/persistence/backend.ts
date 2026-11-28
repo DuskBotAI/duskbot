@@ -31,7 +31,9 @@ export interface StateBackend {
 }
 
 export class NotWrittenError extends Error {
-  constructor(readonly reason: string, readonly stores: string[]) { super(`State not written in time (${reason}).`); this.name = "NotWrittenError"; }
+  readonly reason: string;
+  readonly stores: string[];
+  constructor(reason: string, stores: string[]) { super(`State not written in time (${reason}).`); this.name = "NotWrittenError"; this.reason = reason; this.stores = stores; }
 }
 
 let current: StateBackend | null = null;

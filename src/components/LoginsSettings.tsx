@@ -150,6 +150,8 @@ export function LoginsSettings() {
   const [openSecret, setOpenSecret] = useState<SavedSecretSummary | null>(null);
   const [removingSecret, setRemovingSecret] = useState<string | null>(null);
   const [connectNonce, setConnectNonce] = useState(0);
+  const [copyOpen, setCopyOpen] = useState(false);
+  const canCopy = typeof window !== "undefined" && Boolean(window.duskDesktop?.vaultCopy);
   const request = useSyncExternalStore(subscribeVault, () => vaultRequest, () => vaultRequest);
   const [seen, setSeen] = useState(request?.nonce ?? 0);
   if (request && request.nonce !== seen) {
@@ -238,11 +240,19 @@ export function LoginsSettings() {
               </button>
             ))}
           </div>
-          <label className="flex h-8 w-[160px] max-w-full items-center gap-2 rounded-full border border-transparent bg-ink/[0.04] ps-[7px] pe-2 text-ink-secondary">
-            <Icon name="search" size={14} />
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label={t("settings.vault.search")} placeholder={t("settings.vault.search")}
-              className="h-full min-w-0 flex-1 border-0! bg-transparent p-0 text-[13px] leading-[18px] text-ink outline-none placeholder:text-ink-secondary [&::-webkit-search-cancel-button]:hidden" />
-          </label>
+          <div className="flex items-center gap-2">
+            {canCopy && !nothing && (
+              <button type="button" data-vault-copy="" disabled={busy} onClick={() => setCopyOpen(true)}
+                className="inline-flex h-7 cursor-pointer items-center rounded-full px-2.5 text-[13px] leading-[18px] text-ink-secondary hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-default">
+                {t("settings.vault.copyTo")}
+              </button>
+            )}
+            <label className="flex h-8 w-[160px] max-w-full items-center gap-2 rounded-full border border-transparent bg-ink/[0.04] ps-[7px] pe-2 text-ink-secondary">
+              <Icon name="search" size={14} />
+              <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label={t("settings.vault.search")} placeholder={t("settings.vault.search")}
+                className="h-full min-w-0 flex-1 border-0! bg-transparent p-0 text-[13px] leading-[18px] text-ink outline-none placeholder:text-ink-secondary [&::-webkit-search-cancel-button]:hidden" />
+            </label>
+          </div>
         </div>
         {nothing ? <ArtState data-art-state="vault" art="key" title={t("settings.docs.vault.empty")}>{t("settings.docs.vault.emptyBody")}</ArtState> : <>
           <div aria-busy={!ready || busy} className={SIMPLE_CARD}>
@@ -332,7 +342,139 @@ export function LoginsSettings() {
       )}</AnimatePresence>
       <OnePasswordConnection status={onePassword} disabled={logins === null} bots={bots} botNames={botNames} openNonce={connectNonce}
         onChange={async (next) => { setOnePassword(next); await load(); }} />
+      <AnimatePresence>{copyOpen && (
+        <VaultCopyDialog
+          logins={saved}
+          secrets={secrets}
+          onePassword={onePassword.connected}
+          onClose={() => setCopyOpen(false)}
+        />
+      )}</AnimatePresence>
     </>
+  );
+}
+
+type VaultCopyPlace = { key: string; kind: string; label: string };
+
+/** Copy chosen Vault items to another of the person's own places without moving bots. Values stay in the desktop main process. */
+function VaultCopyDialog({
+  logins, secrets, onePassword, onClose,
+}: {
+  logins: LoginSummary[];
+  secrets: SavedSecretSummary[];
+  onePassword: boolean;
+  onClose: () => void;
+}) {
+  const [places, setPlaces] = useState<VaultCopyPlace[] | null>(null);
+  const [dest, setDest] = useState("");
+  const [pickedLogins, setPickedLogins] = useState<Set<string>>(() => new Set(logins.map((login) => login.id)));
+  const [pickedSecrets, setPickedSecrets] = useState<Set<string>>(() => new Set(secrets.map((secret) => secret.id)));
+  const [pickedOnePassword, setPickedOnePassword] = useState(onePassword);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void window.duskDesktop?.vaultCopy?.places().then((answer) => {
+      if (!alive) return;
+      setPlaces(answer.places);
+      if (answer.places[0]) setDest(answer.places[0].key);
+    }).catch((cause) => {
+      if (alive) setError(friendlyError(cause, t("settings.vault.copyNone")));
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const toggle = (set: Set<string>, id: string, on: boolean) => {
+    const next = new Set(set);
+    if (on) next.add(id); else next.delete(id);
+    return next;
+  };
+
+  const run = async () => {
+    if (!dest) { setError(t("settings.vault.copySelectPlace")); return; }
+    if (!pickedLogins.size && !pickedSecrets.size && !pickedOnePassword) { setError(t("settings.vault.copySelect")); return; }
+    setBusy(true);
+    setError(null);
+    setDone(null);
+    try {
+      const secretIds = [...pickedSecrets];
+      const secretLabels = secrets.filter((secret) => pickedSecrets.has(secret.id)).map((secret) => secret.label);
+      const result = await window.duskDesktop!.vaultCopy!.run({
+        dest,
+        logins: [...pickedLogins],
+        secrets: secretIds,
+        secretLabels,
+        onePassword: pickedOnePassword,
+      });
+      const place = places?.find((entry) => entry.key === dest)?.label ?? dest;
+      if (!result.kept.length) setError(result.failed[0]?.error ?? t("settings.vault.copyNone"));
+      else if (result.failed.length) {
+        setDone(t("settings.vault.copyPartial", { kept: String(result.kept.length), place, failed: String(result.failed.length) }));
+      } else setDone(t("settings.vault.copyDone", { count: String(result.kept.length), place }));
+    } catch (cause) {
+      setError(friendlyError(cause, t("settings.vault.copyNone")));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <DialogPane.Provider value={false}>
+      <GrokDialog data-panel-modal="vault-copy" title={t("settings.vault.copyTitle")} description={t("settings.vault.copyHint")} onClose={onClose}>
+        <div className="flex flex-col gap-3" data-vault-copy-dialog="">
+          {places === null ? <p className="m-0 text-[13px] text-ink-secondary">{t("settings.logins.loading")}</p> : !places.length ? (
+            <p className="m-0 text-[13px] text-ink-secondary">{t("settings.vault.copyNoPlaces")}</p>
+          ) : (
+            <>
+              <label className="flex flex-col gap-1 text-[13px] text-ink">
+                <span className="text-ink-secondary">{t("settings.vault.copyWhere")}</span>
+                <select value={dest} onChange={(event) => setDest(event.target.value)} disabled={busy}
+                  className={cn(textFieldCls, "cursor-pointer")} data-vault-copy-dest="">
+                  {places.map((place) => <option key={place.key} value={place.key}>{place.label}</option>)}
+                </select>
+              </label>
+              <fieldset className="m-0 flex flex-col gap-1 border-0 p-0" data-vault-copy-items="">
+                <legend className="px-0 text-[13px] text-ink-secondary">{t("settings.vault.copyItems")}</legend>
+                {logins.map((login) => (
+                  <label key={login.id} className="flex items-center gap-2 text-[13px] text-ink">
+                    <input type="checkbox" checked={pickedLogins.has(login.id)} disabled={busy}
+                      onChange={(event) => setPickedLogins(toggle(pickedLogins, login.id, event.target.checked))} />
+                    <span className="min-w-0 truncate" dir="ltr">{login.site}</span>
+                    <span className="truncate text-ink-secondary" dir="auto">{login.username || t("settings.logins.noUsername")}</span>
+                  </label>
+                ))}
+                {secrets.map((secret) => (
+                  <label key={secret.id} className="flex items-center gap-2 text-[13px] text-ink">
+                    <input type="checkbox" checked={pickedSecrets.has(secret.id)} disabled={busy}
+                      onChange={(event) => setPickedSecrets(toggle(pickedSecrets, secret.id, event.target.checked))} />
+                    <span className="min-w-0 truncate">{secret.label}</span>
+                  </label>
+                ))}
+                {onePassword && (
+                  <label className="flex items-center gap-2 text-[13px] text-ink">
+                    <input type="checkbox" checked={pickedOnePassword} disabled={busy}
+                      onChange={(event) => setPickedOnePassword(event.target.checked)} />
+                    <span>{t("settings.vault.copyOnePassword")}</span>
+                  </label>
+                )}
+              </fieldset>
+            </>
+          )}
+          {error && <p role="alert" className="m-0 text-[12px] leading-4 text-danger">{error}</p>}
+          {done && <p role="status" className="m-0 text-[12px] leading-4 text-ink-secondary" data-vault-copy-done="">{done}</p>}
+          <div className="flex justify-end gap-2">
+            <button type="button" className={mdSecondaryCls} onClick={onClose}>{done ? t("common.done") : t("common.cancel")}</button>
+            {places && places.length > 0 && !done && (
+              <button type="button" className={mdPrimaryCls} disabled={busy} data-vault-copy-run="" onClick={() => void run()}>
+                {busy ? <><Loader2 size={13} className="animate-spin" />{t("settings.vault.copying")}</> : t("settings.vault.copyAction")}
+              </button>
+            )}
+          </div>
+        </div>
+      </GrokDialog>
+    </DialogPane.Provider>
   );
 }
 

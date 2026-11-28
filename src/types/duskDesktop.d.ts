@@ -203,6 +203,17 @@ const __APP_VERSION__: string;
       cloudMac?: CloudMacBridge;
       /** A VPS's own page: its bots straight to dusk cloud. Absent on an older app. */
       vpsCloudMove?: import("../lib/vps-cloud-move").VpsCloudMoveBridge;
+      /** Settings → Vault: copy chosen items to another of the person's own places. Absent on older builds. */
+      vaultCopy?: {
+        places(): Promise<{ here: string; places: Array<{ key: string; kind: string; label: string }> }>;
+        run(items: {
+          dest: string;
+          logins?: string[];
+          secrets?: string[];
+          secretLabels?: string[];
+          onePassword?: boolean;
+        }): Promise<{ kept: Array<{ kind: string; label: string }>; failed: Array<{ kind: string; label: string; error: string }> }>;
+      };
       /** This computer's page only: Add your VPS, its install, sign-in, move, and the Transfer pane (electron/vps-link.mjs). */
       vpsLink?: import("../lib/vps-link").VpsLinkBridge;
       /** The bot panel's Start fresh: deletes everything this person has with dusk bot (electron/start-fresh.mjs). Absent on an older app. */

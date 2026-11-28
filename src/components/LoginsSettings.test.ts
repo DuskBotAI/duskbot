@@ -238,3 +238,37 @@ describe("Settings → Logins with My Cloud", () => {
     expect(document.body.querySelector("[data-also-cloud]")).toBeNull();
   });
 });
+
+describe("Settings → Vault copy", () => {
+  afterEach(() => { delete (window as { duskDesktop?: unknown }).duskDesktop; });
+
+  it("hides Copy to… without the desktop bridge", async () => {
+    fixture.api.mockResolvedValueOnce({ logins: [SHARED_LOGIN], onePassword: OFF });
+    await render();
+    expect(document.body.querySelector("[data-vault-copy]")).toBeNull();
+  });
+
+  it("opens the copy dialog, lists destinations, and runs a copy of the chosen login", async () => {
+    const places = vi.fn().mockResolvedValue({ here: "local", places: [{ key: "server:https://vps.test", kind: "server", label: "Ubuntu VPS" }] });
+    const run = vi.fn().mockResolvedValue({ kept: [{ kind: "login", label: "example.org" }], failed: [] });
+    (window as { duskDesktop?: unknown }).duskDesktop = { vaultCopy: { places, run } };
+    fixture.api.mockResolvedValueOnce({ logins: [SHARED_LOGIN], onePassword: OFF });
+    await render();
+    expect(document.body.querySelector("[data-vault-copy]")).not.toBeNull();
+    await act(async () => { document.body.querySelector<HTMLButtonElement>("[data-vault-copy]")!.click(); });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(places).toHaveBeenCalled();
+    expect(document.body.querySelector("[data-vault-copy-dialog]")).not.toBeNull();
+    expect(document.body.querySelector("[data-vault-copy-dest]")!.textContent).toContain("Ubuntu VPS");
+    await act(async () => { document.body.querySelector<HTMLButtonElement>("[data-vault-copy-run]")!.click(); });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(run).toHaveBeenCalledWith({
+      dest: "server:https://vps.test",
+      logins: ["l2"],
+      secrets: [],
+      secretLabels: [],
+      onePassword: false,
+    });
+    expect(document.body.querySelector("[data-vault-copy-done]")!.textContent).toContain("Ubuntu VPS");
+  });
+});

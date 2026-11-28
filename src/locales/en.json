@@ -10248,5 +10248,20 @@
   "mobile.updates.copied": "Copied",
   "mobile.updates.apkLine": "{app} {version} is out.",
   "mobile.updates.notNow": "Not now",
-  "settings.updates.server": "Server"
+  "settings.updates.server": "Server",
+  "settings.vault.copyTo": "Copy to…",
+  "settings.vault.copyTitle": "Copy to another place",
+  "settings.vault.copyHint": "Chosen items are copied as they are. Bots are not moved. The other place keeps its own copy.",
+  "settings.vault.copyWhere": "Copy to",
+  "settings.vault.copyItems": "Items to copy",
+  "settings.vault.copyAction": "Copy",
+  "settings.vault.copying": "Copying…",
+  "settings.vault.copyDone": "Copied {count} to {place}.",
+  "settings.vault.copyPartial": "Copied {kept} to {place}. {failed} could not be copied.",
+  "settings.vault.copyNone": "Nothing was copied.",
+  "settings.vault.copyNoPlaces": "Add another place of your own to copy Vault items there.",
+  "settings.vault.copySelect": "Choose at least one item.",
+  "settings.vault.copySelectPlace": "Choose a place.",
+  "settings.vault.placeOnly": "Items stay here unless you copy them to another place.",
+  "settings.vault.copyOnePassword": "1Password connection"
 }

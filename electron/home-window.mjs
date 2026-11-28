@@ -22,6 +22,9 @@ export const LOOK_MS = 2_500;
 /** A place whose page hasn't loaded this long after the window went there (it answered the look, then nothing) is the
  * offline screen, with Try again: never an endless spinner. */
 export const OPEN_MS = 30_000;
+/** A page left drawing past OPEN_MS (it is there, just slow) is looked at again this much later: still not loaded, the
+ * offline screen, which opens it again by itself and has Try again. Never a window left hanging on a page that never loads. */
+export const DRAW_RECHECK_MS = 45_000;
 /** the look is one small request: a Cloud back from an outage opens within 10 s of answering, never 30 */
 export const RETRY_MS = Object.freeze([2_000, 4_000, 6_000, 10_000]);
 /** A place that hasn't answered since the window set out to open it (a launch, a wake, a switch) may still be connecting:
@@ -263,6 +266,8 @@ export function createHomeWindow(deps) {
      * (paint-hold.mjs); false when it didn't draw in time */
     holdPaint = (load) => Promise.resolve(load()).then(() => true, () => true) } = deps;
   let home = { kind: "computer" }, screen = null, status = null, opens = 0, retry = null, tries = 0, loaded = null, newer = false, repairing = null;
+  /** the page left drawing past OPEN_MS: its recheck timer */
+  let drawCheck = null;
   /** My Cloud asked for before the move made it home (`{ open }`), until its page loads or the person goes elsewhere;
    * `naming`: since when, and how often, a brand-new My Cloud's name was not found. */
   let asked = null, naming = null;
@@ -625,13 +630,27 @@ export function createHomeWindow(deps) {
       let slow = null;
       const fromHere = place.kind === "cloud" && !blank && leaving !== "offline" && originOf(win.webContents.getURL()) === originOf(localOrigin());
       const load = () => go(cloudHomeConnectUrl({ origin, grant }, now(), open === "phone" ? "phone" : null, place.kind === "cloud" && open !== "phone" ? cloudRoute : null), origin, place);
-      let loaded = await Promise.race([fromHere ? holdPaint(load) : Promise.resolve(load()).then(() => true, () => true),
-        new Promise((done) => { slow = timers.set(() => done(false), OPEN_MS); })]);
+      // settled: the load came back (drawn or not); one that never comes back is a page left hanging
+      let settled = false;
+      const loading = (fromHere ? holdPaint(load) : Promise.resolve(load()).then(() => true, () => true)).finally(() => { settled = true; });
+      if (drawCheck) timers.clear(drawCheck);
+      drawCheck = null;
+      let loaded = await Promise.race([loading, new Promise((done) => { slow = timers.set(() => done(false), OPEN_MS); })]);
       timers.clear(slow);
       // a load that failed went through failed() (a newer open); one whose page is there but hadn't drawn yet is loading,
       // never "can't reach": a just-woken Cloud can take longer than the picture's 20 s to draw its first frame, and taking
       // the window back to the offline screen then left the person there until they restarted the app (2026-11-26)
-      if (!loaded && asHome && wanted(token) && shows(origin)) { log(`home: ${otherPlace(place) ? place.name : "My Cloud"} is still drawing; its page stays`); loaded = true; }
+      if (!loaded && asHome && wanted(token) && shows(origin)) {
+        const name = otherPlace(place) ? place.name : "My Cloud";
+        log(`home: ${name} is still drawing; its page stays`);
+        loaded = true;
+        drawCheck = timers.set(() => {
+          drawCheck = null;
+          if (settled || !wanted(token) || !shows(origin)) return;
+          log(`home: ${name} still hadn't loaded ${Math.round((OPEN_MS + DRAW_RECHECK_MS) / 1000)} s after opening; opening it again`);
+          offline(token, true);
+        }, DRAW_RECHECK_MS);
+      }
       // opened from this computer's own page before any move: that page comes back, with its own Try again
       if (!loaded && fromHere && !asHome) {
         log("home: My Cloud didn't draw in time; this computer's page is back");

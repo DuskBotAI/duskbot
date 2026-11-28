@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cloudScreen, HOME_SCREEN_PATH, installHomeWindowIpc, OPEN_MS, WELCOMED_ROUTE } from "./home-window.mjs";
+import { cloudScreen, DRAW_RECHECK_MS, HOME_SCREEN_PATH, installHomeWindowIpc, OPEN_MS, WELCOMED_ROUTE } from "./home-window.mjs";
 import { CLIENT, CLIENT_A, CLOUD, connected, LOCAL, world } from "./fixtures/home-window-world.mjs";
 
 const ENDED_HOME = { ...CLIENT_A, id: "c-home", name: "My Cloud", color: null, origin: CLOUD, primary: true, status: "ended", deleteAfter: 1_900_000_000_000, removable: true };
@@ -78,6 +78,36 @@ test("a Cloud that answers the look but whose page never loads is the offline sc
   for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
   assert.equal(mine.home.view().screen, "offline");
   await opening;
+});
+
+test("My Cloud's page that is there but never finishes loading is the offline screen DRAW_RECHECK_MS later, which opens it again by itself: the window never hangs on it", async () => {
+  const flush = async () => { for (let i = 0; i < 50; i++) await new Promise((resolve) => setImmediate(resolve)); };
+  const lines = [];
+  const w = world({ deps: { log: (line) => lines.push(line) } });
+  w.drawing = (url) => url.startsWith(CLOUD);
+  const opening = w.home.show();
+  await flush();
+  await w.later(OPEN_MS);
+  await flush();
+  await opening;
+  assert.equal(new URL(w.url).origin, CLOUD, "its page stays while it draws");
+  assert.ok(lines.includes("home: My Cloud is still drawing; its page stays"));
+  await w.later(DRAW_RECHECK_MS - 1);
+  await flush();
+  assert.equal(new URL(w.url).origin, CLOUD, "given its time first");
+  await w.later(1);
+  await flush();
+  assert.equal(w.home.view().screen, "offline", "still not loaded: the offline screen, with Try again");
+  assert.deepEqual(w.went.at(-1), [`${LOCAL}${HOME_SCREEN_PATH}`, null]);
+  w.drawing = () => false;
+  await w.later(10_000);
+  await flush();
+  assert.equal(new URL(w.url).origin, CLOUD, "and it opens again by itself");
+  assert.equal(w.home.view().screen, "opening");
+  const goes = w.went.length;
+  await w.later(DRAW_RECHECK_MS);
+  await flush();
+  assert.equal(w.went.length, goes, "a page that loaded is left alone");
 });
 
 test("Remove from list on this computer's screen: the Admin first, then the window goes on without that Cloud; the Admin's no keeps the screen", async () => {

@@ -10104,6 +10104,7 @@
   "mobile.settings.liveActivityDetail": "Shows a bot's progress on the lock screen. Reply notifications still come when it's off.",
   "mobile.settings.allowNotifications": "Turn on notifications",
   "mobile.settings.allowNotificationsDetail": "Get a notification when a bot replies.",
+  "mobile.settings.push.enrollmentFailed": "Couldn’t open notification permissions. Try again or turn them on in your phone settings.",
   "mobile.settings.allowNotificationsDenied": "Notifications are off for dusk bot. Turn them on in settings.",
   "mobile.settings.push.notPaired.title": "Notifications can't reach this phone",
   "mobile.settings.push.notPaired.body": "This phone signed in with a link but isn't paired, so the server can't send it notifications.",

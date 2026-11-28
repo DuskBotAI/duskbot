@@ -1268,6 +1268,11 @@ export async function nativePlatform(): Promise<MobilePlatform> {
         return "prompt";
       }
     } : undefined,
+    requestPushPermission: pushOn ? async () => {
+      const { receive } = await PushNotifications.requestPermissions();
+      return receive === "granted" || receive === "denied" ? receive : "prompt";
+    } : undefined,
+    openPushSettings: pushOn ? (kind === "ios" ? iosScanner : androidScanner).openSettings : undefined,
     setViewingThread: notificationsOn ? (threadId) => { void DuskNotifications.setViewing({ threadId }).catch(() => {}); } : undefined,
     async deliveredNotifications() {
       try {

@@ -87,6 +87,34 @@ describe("push on a phone that only signed in", () => {
     host.remove();
   });
 
+  it("requests permission when tapped even if the workspace is unavailable", async () => {
+    const { platform, registerPush, prefs } = phone();
+    prefs.delete("dusk.mobile.active.v1");
+    await ensurePairedPhone(platform);
+    platform.pushPermission = async () => "prompt";
+    const request = vi.fn(async () => "denied" as const);
+    const openSettings = vi.fn(async () => {});
+    platform.requestPushPermission = request;
+    platform.openPushSettings = openSettings;
+
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => { root.render(createElement(PlatformContext.Provider, { value: platform }, createElement(NotificationSettings))); });
+      const button = () => [...host.querySelectorAll("button")].find((row) => row.textContent?.includes("Turn on notifications"));
+      await act(async () => { button()!.click(); });
+      expect(request).toHaveBeenCalledOnce();
+      expect(registerPush).not.toHaveBeenCalled();
+      expect(button()?.textContent).toContain("Turn them on in settings");
+      await act(async () => { button()!.click(); });
+      expect(openSettings).toHaveBeenCalledOnce();
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
   // QA A5: a paired phone on a server that cannot send pushes said nothing
   it("says when the server cannot send notifications, instead of a test row that cannot work", async () => {
     const { platform } = phone({ deviceId: "dev-1" });

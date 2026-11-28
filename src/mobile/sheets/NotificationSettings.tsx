@@ -17,10 +17,20 @@ export function NotificationSettings() {
   const pairing = usePushPairing(platform);
   const delivering = usePushDelivering();
   const [permission, setPermission] = useState<Permission | null>(() => lastPermission.get(platform) ?? null);
+  const [enrolling, setEnrolling] = useState(false);
+  const [enrollmentError, setEnrollmentError] = useState(false);
+  const rememberPermission = useCallback((answer: Permission) => {
+    lastPermission.set(platform, answer);
+    setPermission(answer);
+  }, [platform]);
   const [test, setTest] = useState<PushTestResult | "sending" | null>(null);
   const check = useCallback(() => {
-    void platform.pushPermission?.().then((answer) => { lastPermission.set(platform, answer); setPermission(answer); });
-  }, [platform]);
+    void platform.pushPermission?.().then((answer) => {
+      const previous = lastPermission.get(platform);
+      rememberPermission(answer);
+      if (previous === "denied" && answer === "granted") void registerPushForConnection(platform);
+    }).catch(() => {});
+  }, [platform, rememberPermission]);
   useEffect(() => {
     check();
     return platform.onResume?.(check);
@@ -28,9 +38,24 @@ export function NotificationSettings() {
 
   const allow = async () => {
     haptic("pick");
-    if (permission === "denied") { await platform.camera?.openSettings?.(); return; }
-    await registerPushForConnection(platform, { prompt: true });
-    check();
+    setEnrolling(true);
+    setEnrollmentError(false);
+    try {
+      if (permission === "denied") {
+        if (!platform.openPushSettings) { setEnrollmentError(true); return; }
+        await platform.openPushSettings();
+        return;
+      }
+      if (!platform.requestPushPermission) { setEnrollmentError(true); return; }
+      const answer = await platform.requestPushPermission();
+      rememberPermission(answer);
+      if (answer === "granted") await registerPushForConnection(platform);
+      if (answer === "prompt") setEnrollmentError(true);
+    } catch {
+      setEnrollmentError(true);
+    } finally {
+      setEnrolling(false);
+    }
   };
   const sendTest = async () => {
     haptic("pick");
@@ -42,8 +67,9 @@ export function NotificationSettings() {
   if (pairing === "not-paired" || pairing === "old-server") return <NotPairedCard platform={platform} pairing={pairing} />;
   return <>
     {permission && permission !== "granted" && (
-      <SettingsRow icon={<BellOff />} label={t("mobile.settings.allowNotifications")} detail={t(permission === "denied" ? "mobile.settings.allowNotificationsDenied" : "mobile.settings.allowNotificationsDetail")} onClick={() => { void allow(); }} />
+      <SettingsRow icon={<BellOff />} label={t("mobile.settings.allowNotifications")} detail={t(permission === "denied" ? "mobile.settings.allowNotificationsDenied" : "mobile.settings.allowNotificationsDetail")} onClick={enrolling ? undefined : () => { void allow(); }} />
     )}
+    {enrollmentError && permission !== "granted" && <p role="alert" className="px-4 pb-2 text-[13px] text-danger">{t("mobile.settings.push.enrollmentFailed")}</p>}
     {permission === "granted" && pairing === "paired" && delivering === false && <UndeliverableCard platform={platform} />}
     {permission === "granted" && pairing === "paired" && delivering !== false && (
       <SettingsRow icon={<Bell />} label={t("mobile.settings.push.test")} detail={test ? t(`mobile.settings.push.test.${test}`) : undefined} onClick={test === "sending" ? undefined : () => { void sendTest(); }} chevron={false} />

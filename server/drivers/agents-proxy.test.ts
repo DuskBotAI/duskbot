@@ -653,6 +653,8 @@ describe("agents-proxy MCP surface", () => {
       "unpublish_page",
       "confirm_purchase",
       "show_products",
+      "extract_check",
+      "confirm_check",
       "post_to_room",
       "create_bot",
       "list_team_setup",

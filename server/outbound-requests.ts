@@ -3,9 +3,10 @@ import type { ConnectorCall } from "../shared/outbound.ts";
 import { describeTool } from "./activity.ts";
 import { normalizeEmailEdits, type EmailEdits } from "../shared/email-review.ts";
 import { normalizeMessageEdits, type MessageEdits } from "../shared/message-review.ts";
+import { normalizeCheckEdits, type CheckEdits } from "../shared/check-extract.ts";
 
-/** What a card's Edit changes: an email's fields or a message's text. */
-export type CardEdits = EmailEdits | MessageEdits;
+/** What a card's Edit changes: an email's fields, a message's text, or check ledger fields. */
+export type CardEdits = EmailEdits | MessageEdits | CheckEdits;
 
 /** replied: the person wrote in the chat while the card waited, so the turn reads their words instead of waiting on. */
 export type OutboundAnswer = "allow" | "deny" | "timeout" | "replied";
@@ -16,7 +17,7 @@ interface Held {
   tool: string;
   settle: (answer: OutboundAnswer) => void;
   answered?: OutboundAnswer;
-  reviews: "email" | "message";
+  reviews: "email" | "message" | "check";
   edits?: CardEdits;
   timer: ReturnType<typeof setTimeout>;
 }
@@ -29,8 +30,8 @@ export type OutboundResolution =
 export class OutboundRequestService {
   private held = new Map<string, Held>();
 
-  /** `reviews`: which card's edits the answer may carry; an email card's unless it holds a message. */
-  open(input: { botId: string; threadId: string; tool: string; timeoutMs: number; reviews?: "email" | "message" }): {
+  /** `reviews`: which card's edits the answer may carry; an email card's unless it holds a message or check. */
+  open(input: { botId: string; threadId: string; tool: string; timeoutMs: number; reviews?: "email" | "message" | "check" }): {
     requestId: string;
     answer: Promise<OutboundAnswer>;
   } {
@@ -59,7 +60,11 @@ export class OutboundRequestService {
     if (!entry || entry.threadId !== input.threadId) return { claimed: false };
     if (entry.answered) return { claimed: true, state: "already_settled", behavior: entry.answered };
     const edits = input.behavior === "allow" && input.edits !== undefined
-      ? entry.reviews === "message" ? normalizeMessageEdits(input.edits) : normalizeEmailEdits(input.edits)
+      ? entry.reviews === "message"
+        ? normalizeMessageEdits(input.edits)
+        : entry.reviews === "check"
+          ? normalizeCheckEdits(input.edits)
+          : normalizeEmailEdits(input.edits)
       : null;
     const answer: OutboundAnswer = input.behavior === "allow" && (input.edits === undefined || edits) ? "allow" : "deny";
     if (edits) entry.edits = edits;

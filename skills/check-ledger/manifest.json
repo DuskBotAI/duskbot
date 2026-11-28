@@ -1,0 +1,21 @@
+{
+  "id": "check-ledger",
+  "name": "Check ledger",
+  "version": "1.0.0",
+  "description": "Turn check photos into a validated spreadsheet ledger with human confirmation.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "check photo",
+    "check image",
+    "handwritten check",
+    "deposit check",
+    "check to spreadsheet",
+    "check to csv",
+    "check ledger",
+    "scan this check",
+    "read this check",
+    "checks into a sheet",
+    "checks into a spreadsheet"
+  ],
+  "requiredCapabilities": []
+}

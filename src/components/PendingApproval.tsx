@@ -17,9 +17,10 @@ import { routineSetsScript } from "../../shared/routine-request";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useInboxOrigin } from "./InboxLine";
 import { yourComputerAsk } from "@/lib/your-computer";
-import { draftEdits, draftOf, EmailReviewView, MessageReviewView, messageDraftEdits, messageDraftOf, PurchaseSummaryView, useEmailDraft } from "./ReviewCards";
+import { checkDraftEdits, checkDraftOf, CheckReviewView, draftEdits, draftOf, EmailReviewView, MessageReviewView, messageDraftEdits, messageDraftOf, PurchaseSummaryView, useCheckDraft, useEmailDraft } from "./ReviewCards";
 import type { EmailEdits, EmailReview } from "../../shared/email-review";
 import type { MessageEdits, MessageReview } from "../../shared/message-review";
+import type { CheckEdits, CheckReview } from "../../shared/check-extract";
 
 interface ApprovalLabels {
   [tool: string]: LocaleKey;
@@ -205,7 +206,7 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
 }) {
   const [open, setOpen] = useState(false);
   const outbound = pending.message.card ? outboundSummary(pending.message.card) : undefined;
-  const review = pending.message.card?.purchase || pending.message.card?.email || pending.message.card?.messageReview;
+  const review = pending.message.card?.purchase || pending.message.card?.email || pending.message.card?.messageReview || pending.message.card?.checkReview;
   const buys = Boolean(review || pending.message.card?.outboundRequest?.purchase);
   const heldNote = buys ? undefined : outbound?.opaque && pending.heldCode === "approval.held.outbound"
     ? t("approval.opaqueCode")
@@ -267,6 +268,8 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
         <div className="px-4 pt-2">
           {pending.message.card?.purchase
             ? <PurchaseSummaryView purchase={pending.message.card.purchase} />
+            : pending.message.card?.checkReview
+              ? <CheckReviewView review={pending.message.card.checkReview} requestId={pending.requestId} editable />
             : pending.message.card?.email ? <EmailReviewView email={pending.message.card.email} requestId={pending.requestId} editable />
             : pending.message.card?.messageReview && <MessageReviewView message={pending.message.card.messageReview} requestId={pending.requestId} editable />}
         </div>
@@ -333,7 +336,8 @@ export function PendingApprovalActions({
   const purchase = pending.message.card?.purchase ?? pending.message.card?.outboundRequest?.purchase;
   const email = pending.message.card?.email;
   const message = pending.message.card?.messageReview;
-  const decide = (behavior: "allow" | "deny", always = false, rememberCommand = false, edits?: EmailEdits | MessageEdits) =>
+  const check = pending.message.card?.checkReview;
+  const decide = (behavior: "allow" | "deny", always = false, rememberCommand = false, edits?: EmailEdits | MessageEdits | CheckEdits) =>
     dispatch({
       type: "decideRequest",
       threadId,
@@ -352,7 +356,7 @@ export function PendingApprovalActions({
   const marked = (action: string) => (tag ? { [`data-${tag}-action`]: action } : {});
   const showPrimary = part !== "more";
   const showMore = part !== "primary";
-  const always = (durableRequest && !(titled && pending.allowTask)) || purchase || email || message ? null
+  const always = (durableRequest && !(titled && pending.allowTask)) || purchase || email || message || check ? null
     : bot && pending.allowKey
       ? { name: t("approval.action.alwaysAllow"), hint: t("approval.action.stopAsking", { name: bot.name, key: pending.allowKey }), run: () => decide("allow", true) }
       : canRememberCommand && pending.commandAllowlist
@@ -362,7 +366,7 @@ export function PendingApprovalActions({
         : !pending.allowKey && pending.allowSession
           ? { name: t("approval.action.alwaysAllowSession"), hint: t("approval.action.alwaysAllowSessionHint"), run: () => decide("allow", true) }
           : null;
-  if ((purchase || email || message) && part !== "more") return <ReviewActions requestId={pending.requestId} purchase={Boolean(purchase)} email={email} message={message} marked={marked} decide={decide} />;
+  if ((purchase || email || message || check) && part !== "more") return <ReviewActions requestId={pending.requestId} purchase={Boolean(purchase)} email={email} message={message} check={check} marked={marked} decide={decide} />;
   const more = showMore && !durableRequest ? [
     <button key="cancel" type="button" onClick={onCancelTurn} className={cardTertiary(CARD_BUTTON_MD)}>
       {t("approval.action.cancelTurn")}
@@ -421,33 +425,44 @@ export function PendingApprovalActions({
   );
 }
 
-/** A purchase's, an email's or a message's answers: Cancel or Don't send, Edit for an email or a message, and the one
- * button that goes ahead. */
-function ReviewActions({ requestId, purchase, email, message, marked, decide }: {
+/** A purchase's, check's, email's or message's answers: Cancel / Don't send, Edit when applicable, and the go-ahead. */
+function ReviewActions({ requestId, purchase, email, message, check, marked, decide }: {
   requestId: string;
   purchase: boolean;
   email?: EmailReview;
   message?: MessageReview;
+  check?: CheckReview;
   marked: (action: string) => Record<string, string>;
-  decide: (behavior: "allow" | "deny", always?: boolean, rememberCommand?: boolean, edits?: EmailEdits | MessageEdits) => void;
+  decide: (behavior: "allow" | "deny", always?: boolean, rememberCommand?: boolean, edits?: EmailEdits | MessageEdits | CheckEdits) => void;
 }) {
   const [draft, setDraft] = useEmailDraft(requestId);
-  const edits = draft ? email ? draftEdits(email, draft) : message ? messageDraftEdits(draft) : null : null;
-  const editable = email ? !email.draft : Boolean(message && !message.fixed);
+  const [checkDraft, setCheckDraft] = useCheckDraft(requestId);
+  const edits = check
+    ? (checkDraft ? checkDraftEdits(checkDraft) : null)
+    : draft ? email ? draftEdits(email, draft) : message ? messageDraftEdits(draft) : null : null;
+  const editable = check ? true : email ? !email.draft : Boolean(message && !message.fixed);
   const allow = cardPrimary(CARD_BUTTON_MD);
   return (
     <>
-      <button type="button" {...marked("deny")} data-approval-deny="" onClick={() => { setDraft(null); decide("deny"); }} className={cardTertiary(CARD_BUTTON_MD)}>
-        {purchase ? t("approval.action.cancel") : t("emailReview.dontSend")}
+      <button type="button" {...marked("deny")} data-approval-deny="" onClick={() => { setDraft(null); setCheckDraft(null); decide("deny"); }} className={cardTertiary(CARD_BUTTON_MD)}>
+        {purchase || check ? t("approval.action.cancel") : t("emailReview.dontSend")}
       </button>
       {editable && (
-        <button type="button" aria-pressed={Boolean(draft)} onClick={() => setDraft(draft ? null : email ? draftOf(email) : messageDraftOf(message!))} className={cardSecondary(CARD_BUTTON_MD)}>
-          {draft ? t("emailReview.undoEdits") : t("emailReview.edit")}
+        <button
+          type="button"
+          aria-pressed={Boolean(check ? checkDraft : draft)}
+          onClick={() => {
+            if (check) setCheckDraft(checkDraft ? null : checkDraftOf(check));
+            else setDraft(draft ? null : email ? draftOf(email) : messageDraftOf(message!));
+          }}
+          className={cardSecondary(CARD_BUTTON_MD)}
+        >
+          {(check ? checkDraft : draft) ? t("emailReview.undoEdits") : t("emailReview.edit")}
         </button>
       )}
-      <button type="button" {...marked("allow")} data-approval-allow="" onClick={() => { decide("allow", false, false, edits ?? undefined); setDraft(null); }}
-        disabled={Boolean(draft && !edits)} className={allow.className} style={allow.style}>
-        {purchase ? t("purchase.confirm") : message ? t(message.post ? "messageReview.post" : "messageReview.send") : t("emailReview.send")}
+      <button type="button" {...marked("allow")} data-approval-allow="" onClick={() => { decide("allow", false, false, edits ?? undefined); setDraft(null); setCheckDraft(null); }}
+        disabled={Boolean((check ? checkDraft : draft) && !edits)} className={allow.className} style={allow.style}>
+        {purchase ? t("purchase.confirm") : check ? t("checkReview.approve") : message ? t(message.post ? "messageReview.post" : "messageReview.send") : t("emailReview.send")}
       </button>
     </>
   );

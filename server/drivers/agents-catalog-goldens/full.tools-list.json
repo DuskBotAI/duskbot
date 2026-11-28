@@ -784,6 +784,104 @@
       }
     },
     {
+      "name": "extract_check",
+      "description": "Read a US check photo into fixed ledger fields (payee, numeric and written amounts, date, memo, check number, payer/bank, MICR routing/account) with per-field confidence. Optional local OCR sidecar cross-check. Validates amounts, date, ABA routing checksum and duplicate check numbers. Flags mismatches — never guesses. Does not write a spreadsheet; call confirm_check next.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "PNG, JPEG or WebP of the check in your working folder or attached to this chat."
+          },
+          "ledger": {
+            "type": "string",
+            "description": "Optional existing CSV ledger path to detect duplicate check numbers."
+          },
+          "ocr": {
+            "type": "boolean",
+            "description": "Force local OCR sidecar on (true) or off (false). Default follows DUSK_CHECK_OCR."
+          },
+          "today": {
+            "type": "string",
+            "description": "Person's today as YYYY-MM-DD for date sanity."
+          }
+        },
+        "required": [
+          "file"
+        ]
+      }
+    },
+    {
+      "name": "confirm_check",
+      "description": "Show a side-by-side check review card (image + editable fields) and wait for Approve before any ledger write. Pass fields and source_image from extract_check. Optional ledger CSV path appends one masked row on approve. Batch: one confirm_check per check.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "payee": {
+                "type": "string"
+              },
+              "amount_numeric": {
+                "type": "number"
+              },
+              "amount_written": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "memo": {
+                "type": "string"
+              },
+              "check_number": {
+                "type": "string"
+              },
+              "payer_bank": {
+                "type": "string"
+              },
+              "micr_line": {
+                "type": "string"
+              },
+              "routing_number": {
+                "type": "string"
+              },
+              "account_number": {
+                "type": "string"
+              }
+            }
+          },
+          "source_image": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "ledger": {
+            "type": "string",
+            "description": "CSV path in your working folder to append one row on approve."
+          }
+        },
+        "required": [
+          "fields",
+          "source_image"
+        ]
+      }
+    },
+    {
       "name": "post_to_room",
       "description": "Put one message into a shared room you belong to, for example when the user asks you to tell the team something. Get group_id from list_rooms. This posts and returns: no room member's turn starts, nobody replies, and nothing comes back except confirmation, so never use it to ask a question or hand out work (use coordinate_bots for those). Post once, say it in full, and tell the user what you posted. Set attach_voice_note true to attach this turn's voice note. If a post is refused, do not retry it unless the refusal says how: say what you wanted to post in your reply instead.",
       "inputSchema": {

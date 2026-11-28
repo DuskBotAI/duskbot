@@ -8,13 +8,28 @@ import type { EmailEdits, EmailReview } from "../../shared/email-review";
 import type { MessageEdits, MessageReview } from "../../shared/message-review";
 import type { PurchaseSummary } from "../../shared/purchase";
 import type { ProductsCard } from "../../shared/products";
+import type { CheckEdits, CheckReview } from "../../shared/check-extract";
 
 const FIELD = "w-full min-w-0 rounded-[10px] bg-(--card-fill) px-2.5 py-1.5 text-[14px] leading-5 text-ink placeholder:text-ink-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 const ADDRESS = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/u;
 
 export interface EmailDraft { to: string; subject: string; body: string }
 
+export interface CheckDraft {
+  payee: string;
+  amount_numeric: string;
+  amount_written: string;
+  date: string;
+  memo: string;
+  check_number: string;
+  payer_bank: string;
+  routing_number: string;
+  account_number: string;
+  micr_line: string;
+}
+
 const drafts = new Map<string, EmailDraft>();
+const checkDrafts = new Map<string, CheckDraft>();
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -31,6 +46,48 @@ export function useEmailDraft(requestId: string): [EmailDraft | null, (next: Ema
     for (const listener of listeners) listener();
   };
   return [draft, set];
+}
+
+export function useCheckDraft(requestId: string): [CheckDraft | null, (next: CheckDraft | null) => void] {
+  const read = () => checkDrafts.get(requestId) ?? null;
+  const draft = useSyncExternalStore(subscribe, read, read);
+  const set = (next: CheckDraft | null) => {
+    if (next) checkDrafts.set(requestId, next);
+    else checkDrafts.delete(requestId);
+    for (const listener of listeners) listener();
+  };
+  return [draft, set];
+}
+
+export const checkDraftOf = (review: CheckReview): CheckDraft => ({
+  payee: review.fields.payee ?? "",
+  amount_numeric: review.fields.amount_numeric == null ? "" : String(review.fields.amount_numeric),
+  amount_written: review.fields.amount_written ?? "",
+  date: review.fields.date ?? "",
+  memo: review.fields.memo ?? "",
+  check_number: review.fields.check_number ?? "",
+  payer_bank: review.fields.payer_bank ?? "",
+  routing_number: review.fields.routing_number ?? "",
+  account_number: review.fields.account_number_masked ?? "",
+  micr_line: review.fields.micr_line ?? "",
+});
+
+export function checkDraftEdits(draft: CheckDraft): CheckEdits | null {
+  const payee = draft.payee.trim();
+  const amountRaw = draft.amount_numeric.trim();
+  const amount = amountRaw ? Number(amountRaw) : NaN;
+  if (!payee || !draft.date.trim() || (amountRaw && !Number.isFinite(amount))) return null;
+  return {
+    payee,
+    ...(amountRaw ? { amount_numeric: amount } : {}),
+    ...(draft.amount_written.trim() ? { amount_written: draft.amount_written.trim() } : {}),
+    date: draft.date.trim(),
+    ...(draft.memo.trim() ? { memo: draft.memo.trim() } : {}),
+    ...(draft.check_number.trim() ? { check_number: draft.check_number.trim() } : {}),
+    ...(draft.payer_bank.trim() ? { payer_bank: draft.payer_bank.trim() } : {}),
+    ...(draft.routing_number.trim() ? { routing_number: draft.routing_number.trim() } : {}),
+    ...(draft.micr_line.trim() ? { micr_line: draft.micr_line.trim() } : {}),
+  };
 }
 
 export const draftOf = (email: EmailReview): EmailDraft => ({ to: email.to.join(", "), subject: email.subject, body: email.body });
@@ -134,29 +191,98 @@ export function PurchaseSummaryView({ purchase }: { purchase: PurchaseSummary })
   );
 }
 
-/** What a settled purchase, email or message card says happened. */
+function checkImageSrc(source: string): string | null {
+  if (source.startsWith("/api/") || /^https?:\/\//iu.test(source) || source.startsWith("data:image/")) return source;
+  return null;
+}
+
+export function CheckReviewView({ review, requestId, editable }: { review: CheckReview; requestId?: string; editable?: boolean }) {
+  const [draft, setDraft] = useCheckDraft(requestId ?? "");
+  const editing = editable && draft;
+  const img = checkImageSrc(review.source_image);
+  const fields = editing ? draft : checkDraftOf(review);
+  const set = (patch: Partial<CheckDraft>) => setDraft({ ...fields, ...patch });
+  return (
+    <div data-check-review="" className="grid gap-3 rounded-[14px] bg-(--card-code-fill) px-3.5 py-3 md:grid-cols-2">
+      <div className="flex min-h-40 items-center justify-center overflow-hidden rounded-[12px] bg-(--card-fill)">
+        {img
+          ? <img src={img} alt={t("checkReview.imageAlt")} className="max-h-72 w-full object-contain" />
+          : (
+            <div className="space-y-1 px-3 text-center text-[13px] text-ink-tertiary">
+              <ImageIcon size={22} aria-hidden="true" className="mx-auto" />
+              <p className="break-all">{review.source_image}</p>
+            </div>
+          )}
+      </div>
+      <div className="space-y-1.5">
+        {editing ? (
+          <>
+            {([
+              ["payee", t("checkReview.payee")],
+              ["amount_numeric", t("checkReview.amount")],
+              ["amount_written", t("checkReview.written")],
+              ["date", t("checkReview.date")],
+              ["check_number", t("checkReview.checkNumber")],
+              ["memo", t("checkReview.memo")],
+              ["payer_bank", t("checkReview.bank")],
+              ["routing_number", t("checkReview.routing")],
+            ] as const).map(([key, label]) => (
+              <label key={key} className="block space-y-0.5">
+                <span className="text-[12px] text-ink-tertiary">{label}</span>
+                <input aria-label={label} value={fields[key]} onChange={(event) => set({ [key]: event.target.value })} className={FIELD} />
+              </label>
+            ))}
+          </>
+        ) : (
+          <>
+            {review.fields.payee && <Row label={t("checkReview.payee")}>{review.fields.payee}</Row>}
+            {review.fields.amount_numeric != null && <Row label={t("checkReview.amount")}>{review.fields.amount_numeric}</Row>}
+            {review.fields.amount_written && <Row label={t("checkReview.written")}>{review.fields.amount_written}</Row>}
+            {review.fields.date && <Row label={t("checkReview.date")}>{review.fields.date}</Row>}
+            {review.fields.check_number && <Row label={t("checkReview.checkNumber")}>{review.fields.check_number}</Row>}
+            {review.fields.memo && <Row label={t("checkReview.memo")}>{review.fields.memo}</Row>}
+            {review.fields.payer_bank && <Row label={t("checkReview.bank")}>{review.fields.payer_bank}</Row>}
+            {review.fields.routing_number && <Row label={t("checkReview.routing")}>{review.fields.routing_number}</Row>}
+            {review.fields.account_number_masked && <Row label={t("checkReview.account")}>{review.fields.account_number_masked}</Row>}
+          </>
+        )}
+        {review.flags.length > 0 && (
+          <ul data-check-flags="" className="space-y-1 pt-1 text-[12px] leading-4 text-warning">
+            {review.flags.map((flag) => <li key={flag.code}>{flag.message}</li>)}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** What a settled purchase, email, message or check card says happened. */
 function reviewOutcome(card: OptionCardData): { done: boolean; line: string } {
   const allowed = card.answered === "allow" && !card.expired;
   if (card.purchase) {
     if (card.purchase.recorded) return { done: true, line: t("purchase.recorded") };
     return { done: allowed, line: t(allowed ? "purchase.confirmed" : card.answered === "unavailable" || card.expired ? "purchase.expired" : "purchase.cancelled") };
   }
+  if (card.checkReview) {
+    return { done: allowed, line: t(allowed ? "checkReview.approved" : card.answered === "unavailable" || card.expired ? "checkReview.expired" : "checkReview.cancelled") };
+  }
   return { done: allowed, line: t(allowed ? "emailReview.sent" : card.answered === "unavailable" || card.expired ? "emailReview.expired" : "emailReview.notSent") };
 }
 
 function recordTitle(card: OptionCardData): string {
   if (card.purchase) return t("purchase.recordTitle", { merchant: card.purchase.merchant });
+  if (card.checkReview) return t("checkReview.recordTitle", { payee: card.checkReview.fields.payee ?? "" });
   if (card.messageReview) return t(card.messageReview.post ? "messageReview.postRecordTitle" : "messageReview.recordTitle", { app: card.messageReview.app });
   return t("emailReview.recordTitle", { app: card.email?.app ?? "" });
 }
 
-/** A purchase, email or message card once answered: what was bought or sent, kept in the chat as the record. */
+/** A purchase, email, message or check card once answered: kept in the chat as the record. */
 export function ReviewRecord({ card }: { card: OptionCardData }) {
   const outcome = reviewOutcome(card);
   return (
-    <div data-review-record={card.purchase ? "purchase" : card.messageReview ? "message" : "email"} className="w-full max-w-[460px] space-y-2 rounded-[20px] bg-panel p-3">
+    <div data-review-record={card.purchase ? "purchase" : card.checkReview ? "check" : card.messageReview ? "message" : "email"} className="w-full max-w-[460px] space-y-2 rounded-[20px] bg-panel p-3">
       <p className="px-1 text-[14px] font-semibold leading-5 text-ink">{recordTitle(card)}</p>
-      {card.purchase ? <PurchaseSummaryView purchase={card.purchase} /> : card.email ? <EmailReviewView email={card.email} /> : card.messageReview ? <MessageReviewView message={card.messageReview} /> : null}
+      {card.purchase ? <PurchaseSummaryView purchase={card.purchase} /> : card.checkReview ? <CheckReviewView review={card.checkReview} /> : card.email ? <EmailReviewView email={card.email} /> : card.messageReview ? <MessageReviewView message={card.messageReview} /> : null}
       <p className="flex items-center gap-1.5 px-1 text-[13px] text-ink-secondary">
         {outcome.done ? <Check size={14} className="text-success" aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
         {outcome.line}
@@ -166,7 +292,7 @@ export function ReviewRecord({ card }: { card: OptionCardData }) {
 }
 
 export const showsReviewRecord = (card: OptionCardData | undefined): boolean =>
-  Boolean(card && (card.purchase || card.email || card.messageReview) && (card.answered || card.expired || card.dismissed));
+  Boolean(card && (card.purchase || card.email || card.messageReview || card.checkReview) && (card.answered || card.expired || card.dismissed));
 
 /** Products a bot found, side by side: photo, name, price, shop and a link. Photos load once the person asks. */
 export function ProductsMessage({ message }: { message: Message }) {

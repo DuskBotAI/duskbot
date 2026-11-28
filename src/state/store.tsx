@@ -26,6 +26,7 @@ import { dropSentTurn, followSendReceipt, noteSentTurn } from "./sent-turn";
 import { applySendReceipt } from "./send-receipt";
 import { foldSnapshotOntoStreamed, patchedGroups, roomAnswers, snapshotPatch } from "./room-frames";
 import { savedStateAction, type SavedOwner, type SavedSnapshot } from "./saved-state";
+import { reduceSwitchBranch, reduceTruncateFrom } from "./branch-actions";
 import { firstLivePage, heldTranscript, keepBotNavigation, keepGroupNavigation, navigatedSince, openElsewhere, pendingSendFollows, visibleMessages } from "./snapshot-navigation";
 import { createTranscriptCache, indexedDbShelf, reconcileTranscript, type CachedTranscript } from "./transcript-cache";
 import { TranscriptShelfScope } from "./transcript-scope";
@@ -1591,31 +1592,10 @@ export function reducer(state: AppState, action: Action): AppState {
         activeLeafId: action.activeLeafId,
       }));
     }
-    case "switchBranch": {
-      const bot = state.bots.find((b) => b.id === action.botId);
-      if (!bot) return state;
-      let cur = action.messageId;
-      for (;;) {
-        const children = bot.messages.filter((m) => m.parentId === cur);
-        if (!children.length) break;
-        cur = children.reduce((a, b) => (b.at >= a.at ? b : a)).id;
-      }
-      return updateBot(bumpTranscriptGeneration(state, bot.threadId), action.botId, (b) => ({ ...b, activeLeafId: cur }));
-    }
-    case "truncateFrom": {
-      const bot = state.bots.find((b) => b.id === action.botId);
-      if (!bot) return state;
-      const path = visibleMessages(bot);
-      const index = path.findIndex((message) => message.id === action.messageId);
-      if (index < 0) return state;
-      const leaf = path[index]!.parentId ?? null;
-      const removed = path.slice(index);
-      return updateBot(bumpTranscriptGeneration(state, bot.threadId), action.botId, (b) => ({
-        ...b,
-        activeLeafId: leaf,
-        ...(b.pinnedMessageId && removed.some((message) => message.id === b.pinnedMessageId) ? { pinnedMessageId: "" } : {}),
-      }));
-    }
+    case "switchBranch":
+      return reduceSwitchBranch(state, action, bumpTranscriptGeneration);
+    case "truncateFrom":
+      return reduceTruncateFrom(state, action, bumpTranscriptGeneration);
     case "patchGroup":
       return {
         ...state,
@@ -2556,16 +2536,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           break;
         }
         case "switchBranch":
-          api(`/api/bots/${action.botId}/active-branch`, {
-            method: "POST",
-            body: JSON.stringify({ messageId: action.messageId, threadId: action.threadId }),
-          }).catch(showError);
+          api(`/api/bots/${action.botId}/active-branch`, { method: "POST", body: JSON.stringify({ messageId: action.messageId, threadId: action.threadId }) }).catch(showError);
           break;
         case "truncateFrom":
-          api(`/api/bots/${action.botId}/messages/${action.messageId}/truncate`, {
-            method: "POST",
-            body: JSON.stringify({ threadId: action.threadId }),
-          }).catch(showError);
+          api(`/api/bots/${action.botId}/messages/${action.messageId}/truncate`, { method: "POST", body: JSON.stringify({ threadId: action.threadId }) }).catch(showError);
           break;
         case "decideRequest": {
           const respond = () =>

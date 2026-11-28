@@ -1,44 +1,72 @@
-// Optional local OCR sidecar for check photos. Off by default; never uploads images.
-// Engines: rapidocr | paddleocr | ollama (DeepSeek-OCR / similar via a local HTTP endpoint).
 import { spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 export type CheckOcrEngine = "off" | "rapidocr" | "paddleocr" | "ollama";
 
-export interface CheckOcrResult {
-  engine: string;
-  text: string;
-}
+export type CheckOcrOutcome =
+  | { ran: true; engine: string; text: string }
+  | { ran: false; reason: string };
 
 export interface CheckOcrConfig {
   engine: CheckOcrEngine;
-  /** Command template for rapidocr/paddleocr; `{image}` is replaced with the absolute path. */
-  command?: string;
-  /** Ollama (or compatible) base URL; default http://127.0.0.1:11434. */
+  /** Argv template; use `{image}` as a standalone argument for the absolute path. Never a shell string. */
+  argv?: string[];
   ollamaUrl?: string;
-  /** Ollama model name; default deepseek-ocr. */
   ollamaModel?: string;
   timeoutMs?: number;
+  /** Cap sidecar stdout kept for compare (characters). */
+  maxTextChars?: number;
 }
+
+const ALLOWED: ReadonlySet<CheckOcrEngine> = new Set(["off", "rapidocr", "paddleocr", "ollama"]);
+const DEFAULT_MAX_TEXT = 8_000;
+
+const DEFAULT_ARGV: Record<"rapidocr" | "paddleocr", string[]> = {
+  rapidocr: ["rapidocr_onnxruntime", "{image}"],
+  paddleocr: ["paddleocr", "ocr", "-i", "{image}", "--use_angle_cls", "true"],
+};
 
 export function checkOcrConfigFromEnv(env: NodeJS.ProcessEnv = process.env): CheckOcrConfig {
   const raw = (env.DUSK_CHECK_OCR ?? "off").trim().toLowerCase();
-  const engine: CheckOcrEngine =
-    raw === "rapidocr" || raw === "paddleocr" || raw === "ollama" ? raw : "off";
+  const engine: CheckOcrEngine = ALLOWED.has(raw as CheckOcrEngine) ? raw as CheckOcrEngine : "off";
+  const argvRaw = env.DUSK_CHECK_OCR_ARGV?.trim();
+  let argv: string[] | undefined;
+  if (argvRaw) {
+    try {
+      const parsed = JSON.parse(argvRaw) as unknown;
+      if (Array.isArray(parsed) && parsed.every((part) => typeof part === "string") && parsed.includes("{image}")) {
+        argv = parsed;
+      }
+    } catch {
+      argv = undefined;
+    }
+  }
   return {
     engine,
-    command: env.DUSK_CHECK_OCR_COMMAND?.trim() || undefined,
+    argv,
     ollamaUrl: env.DUSK_CHECK_OCR_URL?.trim() || "http://127.0.0.1:11434",
     ollamaModel: env.DUSK_CHECK_OCR_MODEL?.trim() || "deepseek-ocr",
     timeoutMs: Number(env.DUSK_CHECK_OCR_TIMEOUT_MS) > 0 ? Number(env.DUSK_CHECK_OCR_TIMEOUT_MS) : 20_000,
+    maxTextChars: Number(env.DUSK_CHECK_OCR_MAX_CHARS) > 0 ? Number(env.DUSK_CHECK_OCR_MAX_CHARS) : DEFAULT_MAX_TEXT,
   };
 }
 
-function runCommand(command: string, timeoutMs: number): Promise<string> {
+function runArgv(argv: string[], timeoutMs: number, signal?: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, { shell: true, stdio: ["ignore", "pipe", "pipe"] });
+    if (!argv.length) {
+      reject(new Error("OCR argv empty."));
+      return;
+    }
+    const child = spawn(argv[0]!, argv.slice(1), { shell: false, stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
+    const onAbort = () => {
+      child.kill("SIGKILL");
+      reject(new Error("OCR sidecar aborted."));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
       reject(new Error("OCR sidecar timed out."));
@@ -47,10 +75,12 @@ function runCommand(command: string, timeoutMs: number): Promise<string> {
     child.stderr.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
     child.on("error", (error) => {
       clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
       reject(error);
     });
     child.on("close", (code) => {
       clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
       if (code === 0) resolve(stdout.trim());
       else reject(new Error(stderr.trim() || `OCR sidecar exited ${code ?? "?"}.`));
     });
@@ -76,29 +106,47 @@ async function runOllama(imagePath: string, cfg: CheckOcrConfig, signal?: AbortS
   return typeof body.response === "string" ? body.response.trim() : "";
 }
 
-const DEFAULT_COMMANDS: Record<"rapidocr" | "paddleocr", string> = {
-  rapidocr: "rapidocr_onnxruntime '{image}'",
-  paddleocr: "paddleocr ocr -i '{image}' --use_angle_cls true",
-};
+function expandArgv(template: string[], imagePath: string): string[] {
+  return template.map((part) => (part === "{image}" ? imagePath : part));
+}
 
-/** Run the configured sidecar; returns null when off or when the sidecar fails (caller keeps vision-only). */
+/** Independent OCR reader. Never shells; returns `{ran,reason}` when skipped or failed. */
 export async function runCheckOcrSidecar(
   imagePath: string,
   cfg: CheckOcrConfig = checkOcrConfigFromEnv(),
   signal?: AbortSignal,
-): Promise<CheckOcrResult | null> {
-  if (cfg.engine === "off") return null;
+): Promise<CheckOcrOutcome> {
+  if (!ALLOWED.has(cfg.engine) || cfg.engine === "off") {
+    return { ran: false, reason: cfg.engine === "off" ? "ocr_off" : "engine_not_allowlisted" };
+  }
   const timeoutMs = cfg.timeoutMs ?? 20_000;
+  const maxChars = cfg.maxTextChars ?? DEFAULT_MAX_TEXT;
+  let tempDir: string | null = null;
   try {
+    let text: string;
     if (cfg.engine === "ollama") {
-      const text = await runOllama(imagePath, cfg, signal);
-      return text ? { engine: `ollama:${cfg.ollamaModel ?? "deepseek-ocr"}`, text } : null;
+      text = await runOllama(imagePath, cfg, signal);
+    } else {
+      const template = cfg.argv ?? DEFAULT_ARGV[cfg.engine];
+      if (!template.includes("{image}")) {
+        return { ran: false, reason: "argv_missing_image_placeholder" };
+      }
+      // Copy into a temp path so the allowlisted binary never needs a shell-escaped user path.
+      tempDir = await mkdtemp(join(tmpdir(), "dusk-check-ocr-"));
+      const safePath = join(tempDir, `check${imagePath.includes(".") ? imagePath.slice(imagePath.lastIndexOf(".")) : ".img"}`);
+      await writeFile(safePath, await readFile(imagePath));
+      text = await runArgv(expandArgv(template, safePath), timeoutMs, signal);
     }
-    const template = cfg.command ?? DEFAULT_COMMANDS[cfg.engine];
-    const command = template.replaceAll("{image}", imagePath.replace(/'/gu, `'\\''`));
-    const text = await runCommand(command, timeoutMs);
-    return text ? { engine: cfg.engine, text } : null;
-  } catch {
-    return null;
+    if (!text) return { ran: false, reason: "empty_ocr_text" };
+    return {
+      ran: true,
+      engine: cfg.engine === "ollama" ? `ollama:${cfg.ollamaModel ?? "deepseek-ocr"}` : cfg.engine,
+      text: text.slice(0, maxChars),
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "ocr_failed";
+    return { ran: false, reason: message.slice(0, 200) };
+  } finally {
+    if (tempDir) await rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
   }
 }

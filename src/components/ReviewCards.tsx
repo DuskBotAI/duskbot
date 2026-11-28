@@ -68,7 +68,8 @@ export const checkDraftOf = (review: CheckReview): CheckDraft => ({
   check_number: review.fields.check_number ?? "",
   payer_bank: review.fields.payer_bank ?? "",
   routing_number: review.fields.routing_number ?? "",
-  account_number: review.fields.account_number_masked ?? "",
+  // Never round-trip a masked account into the editable account field.
+  account_number: "",
   micr_line: review.fields.micr_line ?? "",
 });
 
@@ -77,6 +78,7 @@ export function checkDraftEdits(draft: CheckDraft): CheckEdits | null {
   const amountRaw = draft.amount_numeric.trim();
   const amount = amountRaw ? Number(amountRaw) : NaN;
   if (!payee || !draft.date.trim() || (amountRaw && !Number.isFinite(amount))) return null;
+  const account = draft.account_number.trim();
   return {
     payee,
     ...(amountRaw ? { amount_numeric: amount } : {}),
@@ -87,6 +89,7 @@ export function checkDraftEdits(draft: CheckDraft): CheckEdits | null {
     ...(draft.payer_bank.trim() ? { payer_bank: draft.payer_bank.trim() } : {}),
     ...(draft.routing_number.trim() ? { routing_number: draft.routing_number.trim() } : {}),
     ...(draft.micr_line.trim() ? { micr_line: draft.micr_line.trim() } : {}),
+    ...(account && !account.startsWith("•") ? { account_number: account } : {}),
   };
 }
 
@@ -250,6 +253,11 @@ export function CheckReviewView({ review, requestId, editable }: { review: Check
           <ul data-check-flags="" className="space-y-1 pt-1 text-[12px] leading-4 text-warning">
             {review.flags.map((flag) => <li key={flag.code}>{flag.message}</li>)}
           </ul>
+        )}
+        {review.privacy?.disclosure && (
+          <p data-check-privacy="" className="pt-1 text-[12px] leading-4 text-ink-tertiary">
+            {review.privacy.disclosure}
+          </p>
         )}
       </div>
     </div>

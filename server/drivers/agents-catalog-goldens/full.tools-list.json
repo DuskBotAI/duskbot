@@ -785,18 +785,18 @@
     },
     {
       "name": "extract_check",
-      "description": "Read a US check photo into fixed ledger fields (payee, numeric and written amounts, date, memo, check number, payer/bank, MICR routing/account) with per-field confidence. Optional local OCR sidecar cross-check. Validates amounts, date, ABA routing checksum and duplicate check numbers. Flags mismatches — never guesses. Does not write a spreadsheet; call confirm_check next.",
+      "description": "Read a US check photo into fixed ledger fields (payee, numeric and written amounts, date, memo, check number, payer/bank, MICR routing/account) with per-field confidence. Optional local OCR sidecar runs as an independent second reader. Validates amounts, date, ABA routing checksum and duplicates. Flags mismatches — never guesses. Returns an opaque extraction_id; call confirm_check with that id next. Does not write a spreadsheet.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "file": {
             "type": "string",
-            "description": "PNG, JPEG or WebP of the check in your working folder or attached to this chat."
+            "description": "PNG, JPEG, WebP, or HEIC of the check in your working folder or attached to this chat."
           },
           "ledger": {
             "type": "string",
-            "description": "Optional existing CSV ledger path to detect duplicate check numbers."
+            "description": "Optional existing CSV ledger path to detect duplicate check numbers (scoped by routing + account last4)."
           },
           "ocr": {
             "type": "boolean",
@@ -814,61 +814,14 @@
     },
     {
       "name": "confirm_check",
-      "description": "Show a side-by-side check review card (image + editable fields) and wait for Approve before any ledger write. Pass fields and source_image from extract_check. Optional ledger CSV path appends one masked row on approve. Batch: one confirm_check per check.",
+      "description": "Show a side-by-side check review card (image + editable fields + privacy disclosure) and wait for Approve before any ledger write. Pass only extraction_id from extract_check (and optional ledger). Server loads stored fields and always recomputes validation; caller-supplied fields/flags are rejected. Batch: one confirm_check per check until a batch card ships.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "fields": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "payee": {
-                "type": "string"
-              },
-              "amount_numeric": {
-                "type": "number"
-              },
-              "amount_written": {
-                "type": "string"
-              },
-              "date": {
-                "type": "string"
-              },
-              "memo": {
-                "type": "string"
-              },
-              "check_number": {
-                "type": "string"
-              },
-              "payer_bank": {
-                "type": "string"
-              },
-              "micr_line": {
-                "type": "string"
-              },
-              "routing_number": {
-                "type": "string"
-              },
-              "account_number": {
-                "type": "string"
-              }
-            }
-          },
-          "source_image": {
-            "type": "string"
-          },
-          "confidence": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "number"
-            }
-          },
-          "flags": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
+          "extraction_id": {
+            "type": "string",
+            "description": "Opaque id returned by extract_check for this bot and chat."
           },
           "ledger": {
             "type": "string",
@@ -876,8 +829,7 @@
           }
         },
         "required": [
-          "fields",
-          "source_image"
+          "extraction_id"
         ]
       }
     },

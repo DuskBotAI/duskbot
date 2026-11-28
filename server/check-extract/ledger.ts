@@ -1,54 +1,52 @@
-// Append approved check rows to a local CSV ledger. Account numbers are masked; images stay as path references.
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { writeFileAtomic } from "../atomic.ts";
 import {
   checkLedgerCsvHeader,
   checkLedgerCsvLine,
   checkLedgerRow,
+  parseCheckLedgerCsv,
+  splitCsvLine,
   type CheckFieldConfidence,
   type CheckFields,
   type CheckFlag,
+  type CheckLedgerEntry,
 } from "../../shared/check-extract.ts";
 
-export async function readCheckNumbersFromCsv(path: string): Promise<Set<string>> {
+const locks = new Map<string, Promise<unknown>>();
+
+async function withLedgerLock<T>(path: string, work: () => Promise<T>): Promise<T> {
+  const prior = locks.get(path) ?? Promise.resolve();
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const chained = prior.then(() => gate);
+  locks.set(path, chained);
+  await prior.catch(() => undefined);
+  try {
+    return await work();
+  } finally {
+    release();
+    if (locks.get(path) === chained) locks.delete(path);
+  }
+}
+
+export async function readCheckLedgerEntries(path: string): Promise<CheckLedgerEntry[]> {
   try {
     await access(path);
   } catch {
-    return new Set();
+    return [];
   }
   const text = await readFile(path, "utf8");
-  const lines = text.split(/\r?\n/u).filter(Boolean);
-  if (lines.length < 2) return new Set();
-  const header = lines[0]!.split(",");
-  const idx = header.indexOf("check_number");
-  if (idx < 0) return new Set();
-  const out = new Set<string>();
-  for (const line of lines.slice(1)) {
-    const cols = splitCsvLine(line);
-    const value = cols[idx]?.trim();
-    if (value) out.add(value);
-  }
-  return out;
+  return parseCheckLedgerCsv(text);
 }
 
-function splitCsvLine(line: string): string[] {
-  const cols: string[] = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i]!;
-    if (inQuotes) {
-      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; continue; }
-      if (ch === '"') { inQuotes = false; continue; }
-      cur += ch;
-      continue;
-    }
-    if (ch === '"') { inQuotes = true; continue; }
-    if (ch === ",") { cols.push(cur); cur = ""; continue; }
-    cur += ch;
+export async function readCheckNumbersFromCsv(path: string): Promise<Set<string>> {
+  const entries = await readCheckLedgerEntries(path);
+  const out = new Set<string>();
+  for (const entry of entries) {
+    if (entry.check_number) out.add(entry.check_number);
   }
-  cols.push(cur);
-  return cols;
+  return out;
 }
 
 export async function appendCheckLedgerCsv(
@@ -56,15 +54,27 @@ export async function appendCheckLedgerCsv(
   fields: CheckFields,
   meta: { source_image: string; confidence?: CheckFieldConfidence; flags?: readonly CheckFlag[] },
 ): Promise<{ path: string; created: boolean }> {
-  let created = false;
-  try {
-    await access(path);
-  } catch {
-    created = true;
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, `${checkLedgerCsvHeader()}\n`, "utf8");
-  }
-  const row = checkLedgerRow(fields, meta);
-  await writeFile(path, `${checkLedgerCsvLine(row)}\n`, { encoding: "utf8", flag: "a" });
-  return { path, created };
+  return withLedgerLock(path, async () => {
+    let existing = "";
+    let created = false;
+    try {
+      existing = await readFile(path, "utf8");
+    } catch {
+      created = true;
+      await mkdir(dirname(path), { recursive: true });
+      existing = `${checkLedgerCsvHeader()}\n`;
+    }
+    if (!created) {
+      const first = existing.split(/\r?\n/u)[0] ?? "";
+      const headerCols = splitCsvLine(first);
+      if (!headerCols.includes("check_number")) {
+        throw new Error("ledger CSV is missing a check_number column.");
+      }
+      if (!existing.endsWith("\n") && existing.length > 0) existing += "\n";
+    }
+    const row = checkLedgerRow(fields, meta);
+    const next = `${existing}${checkLedgerCsvLine(row)}\n`;
+    writeFileAtomic(path, next, { mode: 0o600, durable: true });
+    return { path, created };
+  });
 }

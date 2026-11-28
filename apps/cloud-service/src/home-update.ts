@@ -4,7 +4,8 @@
 // when its signature verifies, it is newer than what the home runs, at or above the signed floor and not blocked, and
 // only while the home is idle: no turn, routine run, upload or backup. The home self-tests on the new version
 // (server/update-state.ts); a failed self-test, or the next two runs failing in a row, rolls it back to the version
-// before (`omb-home rollback`, never below the floor). The home itself tells its owner, in one line.
+// before (`omb-home rollback`, never below the floor). The home itself tells its owner, in one line. A managed home also
+// waits while its person is on it (PERSON_HOLDS): an install restarts the home and reloads their window.
 import { readFileSync, statSync } from "node:fs";
 import { acceptPolicy, forgive, freshUpdateRecord, idleForUpdate, refusal, review, rolledBack, sawRun, selfTested, settle, startTrial, TRIAL_MS, type Release, type UpdatePolicy, type UpdateRecord, type Verdict } from "../../../shared/update-guard.ts";
 import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
@@ -17,7 +18,8 @@ import { verifyRelease, type ReleaseKey } from "./release-signing.ts";
 /** a home package on offer: its signature names its version; an unsigned one (loopback and the e2e harness only) may say it */
 export interface HomeRelease { sha256: string; url?: string; file?: string; signature?: string; version?: string; clouds?: readonly string[] }
 /** `forgiven`: rollbacks (version@at) already cleared from failed_here as the computer's, never twice */
-export interface HomeUpdateState { guard: UpdateRecord; refused: string | null; stuck: boolean; retryAt: number | null; forgiven?: string[] }
+/** `personHeld`: since when the person on the home has held this install or rollback (`key`), for PERSON_HOLD_MAX_MS */
+export interface HomeUpdateState { guard: UpdateRecord; refused: string | null; stuck: boolean; retryAt: number | null; forgiven?: string[]; personHeld?: { key: string; since: number } | null }
 
 /** known open risk: a home on these versions exits at every start once phone-relay.json holds a tunnel (its bundled link
  *  agent runs as a command), so it gets no link grant and its saved tunnel is moved aside before it starts */
@@ -31,6 +33,11 @@ export const takesLinkGrant = (c: StoredCloud) => { const version = homeVersion(
 /** how long a new version gets to answer and pass its self-test */
 export const SELF_TEST_WAIT_MS = 5 * 60_000;
 const INSTALL_RETRY_MS = 60 * 60_000;
+/** busy hints (server/cloud-power.ts) that a person is on the home: a wake they wait on, the app in use or focused. An
+ *  install there restarted the home 2 minutes after its owner woke it and left their window loading (2026-11-28) */
+export const PERSON_HOLDS: readonly string[] = ["just-woke", "recent-activity", "focus"];
+/** a release a person alone has held this long installs at the next moment with no work running */
+export const PERSON_HOLD_MAX_MS = 12 * 3_600_000;
 /** an install restarts the home: never this close to a scheduled run, which the busy list read earlier in the pass
  *  cannot show yet once it starts */
 export const DUE_RUN_GUARD_MS = 3 * 60_000;
@@ -111,6 +118,14 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
     // a fresh machine (a recovery, a rebuild) runs whatever its setup installed: that is the version now, with nothing before it
     if (!u.guard.trial && b.installed && u.guard.current?.sha256 !== b.installed) { u.guard.current = known(b.installed); u.guard.previous = null; }
     return u;
+  }
+
+  /** true while the person on the home holds this restart (`key`), up to PERSON_HOLD_MAX_MS from the first hold */
+  function personWaits(c: StoredCloud, u: HomeUpdateState, busy: readonly string[], key: string, version: string | null): boolean {
+    if (!busy.some(code => PERSON_HOLDS.includes(code))) return false;
+    const now = deps.now();
+    if (u.personHeld?.key !== key) { u.personHeld = { key, since: now }; log(c, "update_waiting", "in_use", { version }); deps.save(c); }
+    return now - u.personHeld.since < PERSON_HOLD_MAX_MS;
   }
 
   async function rollback(c: StoredCloud, x: HomeUpdateContext, u: HomeUpdateState, verdict: Extract<Verdict, { action: "rollback" }>) {
@@ -202,6 +217,8 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
     if (verdict.action === "rollback") {
       // a failed self-test follows an install at an idle moment; anything later waits for one, so no run is cut short
       if (verdict.reason !== "self_test" && !(x.busy && idleForUpdate(x.busy))) return false;
+      if (verdict.reason !== "self_test" && personWaits(c, u, x.busy!, `rollback:${verdict.to.sha256}`, verdict.to.version)) return false;
+      u.personHeld = null;
       await rollback(c, x, u, verdict);
       return true;
     }
@@ -218,7 +235,9 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
     if (!idleForUpdate(x.busy) || (u.retryAt !== null && u.retryAt > now)) return false;
     if (x.nextDueAt != null && Math.abs(x.nextDueAt - now) < DUE_RUN_GUARD_MS) return false;
     // a home whose computer is down is repaired first: a trial there would blame the release for it
-    if (deps.computer?.downRecently(c) || (await deps.computer?.check(c, "before_update", now - 2 * 60_000, true))?.health === "down") return false;
+    if (deps.computer?.downRecently(c)) return false;
+    if (personWaits(c, u, x.busy, `install:${pkg.sha256}`, offer!.version)) return false;
+    if ((await deps.computer?.check(c, "before_update", now - 2 * 60_000, true))?.health === "down") return false;
     if (pkg.file) await deps.provider.upload(c.serverId, deps.image.packagePath, readFileSync(pkg.file));
     const floor = pkg.signature ? u.guard.policy.floor : null;
     const done = await deps.provider.run(c.serverId, deps.image.installCommand(pkg.sha256, pkg.url, pkg.signature, floor), 600);
@@ -229,7 +248,7 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
       return true;
     }
     const from = u.guard.current?.version ?? null;
-    startTrial(u.guard, offer!, now); u.retryAt = null; u.refused = null; c.managed.installed = pkg.sha256;
+    startTrial(u.guard, offer!, now); u.retryAt = null; u.refused = null; u.personHeld = null; c.managed.installed = pkg.sha256;
     log(c, "update_applied", "idle", { from, to: offer!.version });
     deps.save(c);
     const started = await deps.provider.run(c.serverId, deps.image.startCommand(x.origin, x.upstream), 120);

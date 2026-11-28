@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COMPUTER_CHECK_MARK, DESKTOP_IMAGE_STATUS, homeControlScript, homeSetupScript, HOME_CONTROL, HOME_SCREEN_DIRECT_PORTS } from "./home.ts";
-import { createReleaseFile, DUE_RUN_GUARD_MS, MISBLAMED, type HomeRelease } from "./home-update.ts";
+import { createReleaseFile, DUE_RUN_GUARD_MS, MISBLAMED, PERSON_HOLD_MAX_MS, type HomeRelease } from "./home-update.ts";
 import { COMPUTER_CHECK_MS } from "./computer-health.ts";
 import { signRelease, type ReleaseKey } from "./release-signing.ts";
 import { createPolicySource, signPolicy, verifyPolicy } from "./update-policy.ts";
@@ -28,6 +28,8 @@ async function updating(options: { policy?: { serial: number; floor: string | nu
   if (options.policy) writeFileSync(policyFile, JSON.stringify(signPolicy(options.policy, signing)));
   const f = await homeFixture({ releaseKeys: keys, settings: { package: release("1.0.0") }, release: () => offered, updatePolicy: createPolicySource(policyFile, keys, () => {}) });
   const { c } = await f.paid();
+  // a quiet home: nobody on it, nothing running
+  f.power.busy = [];
   const commands = () => f.api.requests.filter(r => r.path.endsWith("/exec")).map(r => (r.body as { cmd: string }).cmd);
   const actions = () => f.audit.entries(c.id).filter(e => e.action.startsWith("update_") && e.action !== "update_policy").map(e => `${e.action}:${e.reason}`);
   /** one reconcile with the home's power read due */
@@ -48,7 +50,7 @@ describe("staged home updates", () => {
     t.f.power.busy = ["run"]; await t.pass();
     t.f.power.busy = ["maintenance"]; await t.pass();
     expect(t.c.managed!.update!.guard.trial).toBeNull();
-    t.f.power.busy = ["recent-activity"];
+    t.f.power.busy = [];
     await t.pass();
     const install = t.commands().filter(x => x.includes("omb-home install")).at(-1)!;
     expect(install).toContain(sha("1.1.0"));
@@ -68,10 +70,55 @@ describe("staged home updates", () => {
     expect(t.actions()).toEqual(["update_applied:idle", "update_settled:trial_passed"]);
   });
 
+  it("waits while a person is on the home (just woke it, using it, the app focused), and installs once they go quiet", async () => {
+    const t = await updating();
+    t.offer(release("1.1.0"));
+    const installs = () => t.commands().filter(x => x.includes("omb-home install") && x.includes(sha("1.1.0")));
+    for (const busy of [["just-woke"], ["recent-activity"], ["focus"], ["recent-activity", "due-soon"]]) { t.f.power.busy = busy; await t.pass(); }
+    expect(installs()).toHaveLength(0);
+    expect(t.c.managed!.update!.guard.trial).toBeNull();
+    expect(t.actions()).toEqual(["update_waiting:in_use"]);
+    t.f.power.busy = ["recent-work"];
+    await t.pass();
+    expect(installs()).toHaveLength(1);
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    expect(t.c.managed!.update!.personHeld).toBeNull();
+    expect(t.actions()).toEqual(["update_waiting:in_use", "update_applied:idle"]);
+  });
+
+  it("a person who never goes quiet holds a release at most PERSON_HOLD_MAX_MS, never one with work running", async () => {
+    const t = await updating();
+    t.offer(release("1.1.0"));
+    t.f.power.busy = ["focus"];
+    await t.pass();
+    t.f.advance(PERSON_HOLD_MAX_MS);
+    t.f.power.busy = ["focus", "turn"];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    t.f.power.busy = ["focus"];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+  });
+
+  it("a rollback for failed runs waits for the person too", async () => {
+    const t = await updating();
+    t.offer(release("1.1.0"));
+    await t.pass();
+    const at = t.f.now();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [{ id: "a", ok: false, at }, { id: "b", ok: false, at: at + 1 }] });
+    t.f.power.busy = ["recent-activity"];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    t.f.power.busy = [];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    expect(t.actions().slice(-2)).toEqual(["update_waiting:in_use", "update_rolled_back:runs_failed"]);
+  });
+
   it("a release that lists cloud ids installs on those clouds only; the rest stay on the package the service started with", async () => {
     const other = await updating();
     other.offer({ ...release("1.1.0"), clouds: ["some-other-cloud"] });
-    other.f.power.busy = ["recent-activity"];
+    other.f.power.busy = [];
     await other.pass();
     expect(other.commands().filter(x => x.includes("omb-home install") && x.includes(sha("1.1.0")))).toHaveLength(0);
     expect(other.c.managed!.installed).toBe(sha("1.0.0"));
@@ -79,7 +126,7 @@ describe("staged home updates", () => {
 
     const canary = await updating();
     canary.offer({ ...release("1.1.0"), clouds: [canary.c.id] });
-    canary.f.power.busy = ["recent-activity"];
+    canary.f.power.busy = [];
     await canary.pass();
     expect(canary.commands().filter(x => x.includes("omb-home install")).at(-1)).toContain(sha("1.1.0"));
     expect(canary.c.managed!.installed).toBe(sha("1.1.0"));
@@ -99,7 +146,6 @@ describe("staged home updates", () => {
   it("the operator can end a trial early once its self-test passed, so the next release installs at the next idle moment", async () => {
     const t = await updating();
     t.offer(release("1.1.0"));
-    t.f.power.busy = ["recent-activity"];
     await t.pass();
     const managed = t.f.service.managed!;
     expect(managed.endTrial!(t.c, "test_cloud")).toEqual({ refused: "self_test_pending" });
@@ -235,7 +281,7 @@ describe("staged home updates", () => {
     u.guard.failed = ["0.2.26", "1.1.0"];
     u.guard.last = { kind: "rolled_back", version: "1.1.0", at: MISBLAMED.from + 23 * 3_600_000, reason: "runs_failed" };
     t.offer(release("1.1.0"));
-    t.f.power.busy = ["recent-activity"];
+    t.f.power.busy = [];
     await t.pass();
     expect(t.f.audit.entries(t.c.id).find(e => e.action === "update_forgiven")).toMatchObject({ reason: "computer_down_2026_11", detail: { versions: "1.1.0:0.2.26" } });
     expect(u.guard.failed).toEqual([]);

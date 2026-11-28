@@ -57,6 +57,7 @@ describe("homes whose phone relay exits them at start", () => {
   it("moves the saved tunnel aside when a fixed version is rolled back to 0.2.26, before the home starts", async () => {
     const t = await homeOn("0.2.26");
     t.offer(release("0.2.27"));
+    t.f.power.busy = [];
     await t.pass();
     expect(t.c.managed!.installed).toBe(sha("0.2.27"));
     Object.assign(t.f.update, { version: "0.2.27", selfTest: "failed" });

@@ -14,6 +14,11 @@ function openAsk(rows: readonly Message[]): TurnActivityState["ask"] {
   return card?.requestId ? { kind: card.requestType === "permission" ? "approve" : "answer", requestId: card.requestId } : undefined;
 }
 
+export function hasTurnCompletion(bot: Bot, startedAt: number): boolean {
+  return turnRows(bot.messages).some((message) => message.role === "bot" && message.turnTerminal &&
+    (message.turnCompletedAt ?? message.at) >= startedAt);
+}
+
 /** Whether the bot is on this turn at all: the app has seen it busy, or the turn's live status. */
 export function turnUnderway(bot: Bot, live: TurnLive): boolean {
   return Boolean(bot.busy) || bot.activity === "working" || bot.activity === "waiting-on-you" || (live.status !== null && !live.ended);
@@ -21,12 +26,12 @@ export function turnUnderway(bot: Bot, live: TurnLive): boolean {
 
 /** The Live Activity as the open app sees the turn: the same shape the bot host pushes, plus the reply's first line once
  * it is done. Steps never count down below what a push already showed. */
-export function localTurnActivity(prev: TurnActivityState, bot: Bot, live: TurnLive): TurnActivityState {
+export function localTurnActivity(prev: TurnActivityState, bot: Bot, live: TurnLive, ended = false): TurnActivityState {
   if (turnActivityEnded(prev)) return prev;
   const rows = turnRows(bot.messages);
   const steps = Math.max(prev.steps, rows.filter((message) => message.kind === "activity" && message.tool && !message.tool.setup).length);
   const base = { startedAt: prev.startedAt, steps };
-  if (!turnUnderway(bot, live)) {
+  if (ended || !turnUnderway(bot, live)) {
     const reply = rows.findLast((message) => message.role === "bot" && message.kind === "text" && message.text?.trim())?.text ?? "";
     const line = replyFirstLine(reply);
     return { ...base, phase: "done", ...(line ? { line } : {}) };

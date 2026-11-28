@@ -157,6 +157,7 @@ interface DialogPlugin {
   dismissForm(): Promise<void>;
   addListener(event: "formSubmit", listener: (event: { id?: string; values?: Record<string, string> }) => void): Promise<PluginListenerHandle>;
 }
+const DuskBrowser = registerPlugin<{ open(options: { url: string }): Promise<void>; close(): Promise<void> }>("DuskBrowser");
 const DuskDialog = registerPlugin<DialogPlugin>("DuskDialog");
 
 let nextNativeFormId = 0;
@@ -1223,8 +1224,12 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     },
     // Capacitor 8 hands a top-level navigation off the app's own origin to the system (Mail for mailto:); the in-app
     // browser view takes web pages only
-    openExternal: async (url) => { if (/^https?:/i.test(url)) await Browser.open({ url, presentationStyle: "popover" }); else window.location.href = url; },
-    closeBrowser() { void Browser.close().catch(() => {}); },
+    async openExternal(url) {
+      if (!/^https?:/i.test(url)) { window.location.href = url; return; }
+      if (kind === "ios") await DuskBrowser.open({ url });
+      else await Browser.open({ url, presentationStyle: "popover" });
+    },
+    closeBrowser() { void (kind === "ios" ? DuskBrowser : Browser).close().catch(() => {}); },
     share: async (data) => { await Share.share(data); },
     shareFile: Capacitor.isPluginAvailable("Filesystem") ? shareFileNatively : undefined,
     appleSignIn: kind === "ios" && Capacitor.isPluginAvailable("AppleSignIn") ? async (nonceHash) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { UsageReport, UsageTurn } from "../../../../shared/usage-signals.ts";
-import { createUsage, latencyBucket, memoryUsageStore } from "./usage.ts";
+import { createUsage, latencyBucket, memoryUsageStore, ttlIndex } from "./usage.ts";
 import { focusRules, summarize, themesOf, type UsageAnswer } from "./usage-summary.ts";
 import { dayOf } from "./events.ts";
 
@@ -143,5 +143,25 @@ describe("usage answer and focus", () => {
       adoption: [], categories: [], themes: [], people: { topShare: null } } as unknown as UsageAnswer;
     expect(focusRules(empty)).toEqual([]);
     expect(themesOf([])).toEqual([]);
+  });
+});
+
+describe("the usage_events TTL", () => {
+  it("changes the TTL of an index made with another one, and leaves a matching one alone", async () => {
+    const commands: unknown[] = [];
+    const run = async (command: Record<string, unknown>) => { commands.push(command); };
+    const events = (expire: number) => ({ indexes: async () => [{ key: { _id: 1 } }, { key: { at: 1 }, expireAfterSeconds: expire }], collectionName: "usage_events" });
+    expect(await ttlIndex(events(90 * 86_400) as never, 30 * 86_400, run)).toBe("changed");
+    expect(await ttlIndex(events(30 * 86_400) as never, 30 * 86_400, run)).toBe("ok");
+    expect(await ttlIndex({ indexes: async () => { throw Object.assign(new Error("ns"), { codeName: "NamespaceNotFound" }); } } as never, 30 * 86_400, run)).toBe("ok");
+    expect(commands).toEqual([{ collMod: "usage_events", index: { keyPattern: { at: 1 }, expireAfterSeconds: 30 * 86_400 } }]);
+  });
+  it("is made again when collMod is refused, and swept by hand when that is refused too", async () => {
+    const refuse = async () => { throw Object.assign(new Error("unauthorized"), { codeName: "Unauthorized" }); };
+    const made: unknown[] = [];
+    const events = { collectionName: "usage_events", indexes: async () => [{ name: "at_1", key: { at: 1 }, expireAfterSeconds: 90 * 86_400 }], dropIndex: async () => {}, createIndex: async (...args: unknown[]) => { made.push(args); return "at_1"; } };
+    expect(await ttlIndex(events as never, 30 * 86_400, refuse)).toBe("rebuilt");
+    expect(made).toEqual([[{ at: 1 }, { expireAfterSeconds: 30 * 86_400 }]]);
+    expect(await ttlIndex({ ...events, dropIndex: refuse } as never, 30 * 86_400, refuse)).toBe("sweep");
   });
 });

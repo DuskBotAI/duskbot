@@ -47,7 +47,7 @@ const RELEASES = new Map<string, AgentBrowserReleaseAsset>([
       target: "win32-x64", version: "0.36.0-omb.3",
       asset: "agent-browser-win32-x64-0.36.0-omb.3.exe",
       url: "https://github.com/DuskBotAI/duskbot/releases/download/browser-engine-v0.36.0-omb.3/agent-browser-win32-x64-0.36.0-omb.3.exe",
-      sha256: "PENDING", bytes: 0,
+      sha256: "015a819110e00108342fe7a2242c85e40eac169b4b0a933b0281564f695c5cb1", bytes: 13806080,
     },
   ],
 ]);

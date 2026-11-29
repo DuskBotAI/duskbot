@@ -23,7 +23,8 @@ This uses the verification launcher with a temporary home, the fake engine,
 and a disposable browser profile. Set `AGENT_BROWSER_EXECUTABLE_PATH` to use
 an existing test Chromium; otherwise the usual verification browser installer
 is used. The test submits a wrong password and then the correct password through
-the rendered form and verifies the resulting cookie session. Light and dark
+the rendered form and verifies the resulting cookie session. It then signs out through the profile
+menu and confirms the old cookie can no longer access the server. Light and dark
 screenshots of password, email-code and pairing forms go to
 `.dusk-scratch/password-signin/` (override with `DUSK_UI_EVIDENCE_DIR`).
 `DUSK_AUTH_BASELINE=<git ref>` captures the original pairing component at that

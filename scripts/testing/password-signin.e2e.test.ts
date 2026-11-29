@@ -24,7 +24,7 @@ it.skipIf(process.env.DUSK_UI_E2E !== "1")("signs in with a local password throu
     fixture = await launchVerificationServer(process.env);
     await fixtureApi(fixture.info.url)("PATCH", "/api/config", { signIn: { admins: ["owner@example.test"] }, computerName: "Fixture server" });
     await new PasswordStore(fixture.info.dataDir).set("owner@example.test", "a fixture password");
-    preview = await mountPreview(fixture, { entry: "/scripts/testing/password-signin-preview.tsx", route: "/__password.html", title: "Local sign-in fixture", hmr: false, logLevel: "warn", proxyHeaders: { host: "fixture.test", "x-forwarded-for": "203.0.113.7" }, extraRoutes: [{ path: "/.well-known/duskbot/environment", handler: async (_req, res) => { const descriptor = await (await fetch(fixture!.info.url + "/.well-known/duskbot/environment")).json(); res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ ...descriptor, label: "Fixture server" })); } }] });
+    preview = await mountPreview(fixture, { entry: "/scripts/testing/password-signin-preview.tsx", route: "/__password.html", title: "Local sign-in fixture", hmr: false, logLevel: "warn", proxyHeaders: { host: "fixture.test", origin: "http://fixture.test", "x-forwarded-for": "203.0.113.7" }, extraRoutes: [{ path: "/.well-known/duskbot/environment", handler: async (_req, res) => { const descriptor = await (await fetch(fixture!.info.url + "/.well-known/duskbot/environment")).json(); res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ ...descriptor, label: "Fixture server" })); } }] });
     const profile = join(fixture.info.dataDir, "chrome"); mkdirSync(profile);
     const browser = process.env.AGENT_BROWSER_EXECUTABLE_PATH || (await ensureUiBrowser()).chrome;
     if (!browser) throw new Error("Set AGENT_BROWSER_EXECUTABLE_PATH to a test browser.");
@@ -71,7 +71,21 @@ it.skipIf(process.env.DUSK_UI_E2E !== "1")("signs in with a local password throu
       await expect.poll(() => evaluate("location.pathname"), { timeout: 10_000 }).toBe("/");
       const session = await evaluate(`fetch('/api/auth/session').then(r => r.json())`);
       expect(session).toMatchObject({ kind: "session", email: "owner@example.test", scopes: ["admin", "client"] });
-      writeFileSync(join(evidence, "verified.json"), JSON.stringify({ passwordLogin: true, wrongPasswordRefused: true, cookieSession: session.kind, fixtureLog: fixture.info.logPath }, null, 2));
+      await request("Network.enable");
+      const cookies = (await request("Network.getCookies", { urls: [preview.previewUrl] })).cookies;
+      const signedCookie = cookies.find((cookie: { httpOnly: boolean }) => cookie.httpOnly);
+      expect(signedCookie).toBeDefined();
+      await expect.poll(() => evaluate("!!document.querySelector('button[aria-label=You]')"), { timeout: 60_000 }).toBe(true);
+      await click("Get started");
+      await evaluate("document.querySelector('button[aria-label=You]').click()");
+      await click("Sign out");
+      await expect.poll(() => evaluate("document.body.innerText.includes('Sign out of this server?')")).toBe(true);
+      await evaluate("[...document.querySelectorAll('[role=alertdialog] button')].find(b=>b.textContent.trim()==='Sign out').click()");
+      await expect.poll(() => evaluate("location.pathname"), { timeout: 10_000 }).toBe("/pair");
+      expect([401, 403]).toContain(await evaluate("fetch('/api/config').then(r=>r.status)"));
+      const replay = await fetch(new URL("/api/auth/session", preview.previewUrl), { headers: { cookie: `${signedCookie.name}=${signedCookie.value}` } });
+      expect([401, 403]).toContain(replay.status);
+      writeFileSync(join(evidence, "verified.json"), JSON.stringify({ passwordLogin: true, wrongPasswordRefused: true, cookieSession: session.kind, browserLogout: true, revokedCookieRefused: true, fixtureLog: fixture.info.logPath }, null, 2));
     }
   } finally {
     cdp?.close(); if (chrome && chrome.exitCode === null) { chrome.kill(); await waitForExit(chrome); }

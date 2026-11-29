@@ -82,6 +82,11 @@ function teamSessionOf(value: unknown): TeamSession | null {
 
 export const SERVICE_TRUST_REASON = "this server does not treat this computer as its owner. sign in or pair this browser to continue.";
 
+export async function signOutServerSession(fetchImpl: typeof fetch = fetch): Promise<void> {
+  const response = await fetchImpl("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+  if (!response.ok) throw new Error(`Sign out failed (${response.status})`);
+}
+
 export function isConnected(state: SessionState | null): boolean {
   return state?.kind === "session" || (state?.kind === "loopback" && state.trust !== "service");
 }

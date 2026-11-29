@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DesktopWorkspaceSwitcher } from "../components/DesktopWorkspaceSwitcher";
+import { isSelfHosted } from "../lib/use-self-hosted";
 import { productName } from "../lib/brand";
 
 import {
@@ -41,6 +42,7 @@ export function inIphoneTab(nav: { userAgent: string; standalone?: boolean } | u
 export const IPHONE_HOME_SCREEN_HINT = `On iPhone, the ${productName()} app from the App Store is the easy way. To use this page from your Home Screen instead, add it first (Share, then Add to Home Screen), open it from there and enter the code. The Home Screen copy keeps its own sign-in, so a code used in this tab won't carry over.`;
 
 export function pairTitle(environment: EnvironmentDescriptor | null, mode: "email" | "code" | "password" | null): string {
+  if (isSelfHosted(environment)) return `Sign in to ${environment!.label}`;
   if (environment?.capabilities.cloudTeam) return environment.label;
   if (environment?.capabilities.cloudHome) return "My cloud";
   return `${mode !== "code" ? "Sign in to" : "Connect to"} ${environment?.label ?? `this ${productName()}`}`;
@@ -144,6 +146,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
           {environment && !cloudHome ? `Version ${environment.version} on ${environment.platform}. ` : ""}
           {pairIntro({ mode, sent, email, cloudHome })}
         </p>
+        {isSelfHosted(environment) && !connected && <p className="mt-3 text-[13px] leading-relaxed text-ink-secondary">This signs you into this server. Optional dusk bot accounts and AI provider connections are managed after sign-in.</p>}
         {inIphoneTab() && !connected ? <p data-pair-home-screen="" className="mt-3 text-[13px] leading-relaxed text-ink-secondary">{IPHONE_HOME_SCREEN_HINT}</p> : null}
         {reasonWorthShowing(reason) && !connected ? <p className="mt-3 text-[13px] text-ink-secondary">{reasonWorthShowing(reason)}</p> : null}
         {error && cloudHome && initialCode ? <p className="mt-3 text-[13px] text-ink-secondary">This link has expired or was already used. In the {productName()} app on your computer, open Settings → dusk cloud and choose Open the cloud.</p> : null}

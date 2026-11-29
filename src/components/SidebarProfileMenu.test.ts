@@ -440,6 +440,22 @@ describe("grok's profile menu", () => {
     accounts: { view: null, openSheet: undefined, signOut: vi.fn(), add: vi.fn() } as never,
   };
 
+  it("hides irrelevant hosted account access on a self-hosted browser", () => {
+    const items = grokProfileMenuItems({ ...base, selfHosted: true, onDashboard: vi.fn() });
+    expect(items.map(item => item.key)).not.toContain("sign-in");
+    expect(items.map(item => item.key)).not.toContain("dashboard");
+    expect(items.map(item => item.key)).toContain("settings");
+  });
+
+  it("keeps an available dusk bot account connection explicitly optional", () => {
+    const add = vi.fn();
+    const items = grokProfileMenuItems({ ...base, selfHosted: true, accounts: { view: { active: null, others: [] }, openSheet: null, signOut: vi.fn(), add } as never });
+    const signIn = items.find(item => item.key === "sign-in")!;
+    expect(signIn.label).toBe("dusk bot account (optional)");
+    signIn.onSelect();
+    expect(add).toHaveBeenCalledOnce();
+  });
+
   it("signs out the browser session without a hosted account bridge", () => {
     const onServerSignOut = vi.fn();
     const items = grokProfileMenuItems({ ...base, onServerSignOut });

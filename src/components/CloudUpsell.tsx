@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useSelfHosted } from "@/lib/use-self-hosted";
 import { storeApp } from "@/lib/store-app";
 import type { CloudSource } from "@/lib/cloud-plan";
 import { investedBy, type InvestedFacts } from "../../shared/cloud-upsell";
@@ -18,6 +19,7 @@ import { deviceWord } from "./vps-link/parts";
 export function useCloudUpsell(): { allowed: boolean | null; open: (source: CloudSource) => void } {
   const { state, dispatch } = useStore();
   const plan = useCloudPlan();
+  const selfHosted = useSelfHosted();
   const organization = window.duskDesktop?.organization;
   const [managed, setManaged] = useState<boolean | null>(organization ? null : false);
   useEffect(() => {
@@ -30,7 +32,7 @@ export function useCloudUpsell(): { allowed: boolean | null; open: (source: Clou
     void organization.state().then(next => { if (!updated) accept(next); }).catch(() => {});
     return () => { active = false; unsubscribe(); };
   }, [organization]);
-  const here = !storeApp() && localDesktopPage() && window.duskDesktop?.remoteClient?.active !== true && Boolean(state.config)
+  const here = selfHosted === false && !storeApp() && localDesktopPage() && window.duskDesktop?.remoteClient?.active !== true && Boolean(state.config)
     && !state.config?.cloudHome && !state.config?.managedPolicy;
   const allowed = cloudUpsellAllowed({ here, view: plan?.view ?? null, managed });
   const signedOut = plan?.view.kind === "signed-out";

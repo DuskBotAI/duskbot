@@ -65,6 +65,7 @@ it("a team's Cloud is called by the team's name, a person's own Cloud My Cloud",
   const descriptor = (capabilities: Record<string, unknown>) => ({ environmentId: "e", label: "Acme Labs", platform: "linux", version: "1", capabilities: { remoteSessions: true as const, selfUpdate: "operator" as const, ...capabilities } });
   expect(pairTitle(descriptor({ cloudHome: true, cloudTeam: true }), "code")).toBe("Acme Labs");
   expect(pairTitle(descriptor({ cloudHome: true }), "code")).toBe("My cloud");
+  expect(pairTitle(descriptor({}), "code")).toBe("Sign in to Acme Labs");
   expect(pairTitle(descriptor({}), "email")).toBe("Sign in to Acme Labs");
   expect(pairTitle(null, "code")).toBe("Connect to this dusk bot");
 });

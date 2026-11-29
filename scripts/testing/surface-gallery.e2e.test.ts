@@ -121,7 +121,7 @@ const SMALL: Record<string, { open: string | null; run?: string; hover?: string;
   "slash-menu": { open: SELECT, run: TYPE("/"), scope: POPOVER },
   "reaction-picker": { open: SELECT, run: CLICK('[aria-label="Add reaction"]'), scope: POPOVER },
   "message-actions": { open: SELECT, run: CLICK('[aria-label="Message actions"]'), scope: POPOVER },
-  "account-menu": { open: SELECT, run: CLICK('[data-sidebar-footer] button'), scope: POPOVER },
+  "account-menu": { open: SELECT, run: CLICK('button:has([data-sidebar-account])'), scope: POPOVER },
   "sidebar-search": { open: SELECT, run: CLICK("[data-sidebar-search-toggle]"), scope: "#root" },
   "panel-share": { open: `{ type: "toggleSettings", open: true, section: "overview", botId: window.__surfaceGallery.botId }`, run: CLICK("[data-panel-share]"), scope: POPOVER },
   "panel-computer": { open: `{ type: "toggleSettings", open: true, section: "overview", botId: window.__surfaceGallery.botId }`, run: CLICK('[data-panel-tab]', 1), scope: "#root" },
@@ -276,6 +276,24 @@ const SURFACES: Surface[] = [
           if (scrolled) {
             await evaluate(`new Promise((done) => setTimeout(done, 300))`);
             writeFileSync(join(evidence, `${shot}-end.png`), Buffer.from((await request("Page.captureScreenshot", { format: "png" })).data, "base64"));
+          }
+        }
+        if (process.env.DUSK_SELF_HOSTED_CHECK === "1") {
+          expect(opened, surface.id).toBe(true);
+          const text = await evaluate(`document.body.innerText`);
+          if (surface.id === "settings:usage") {
+            expect(text).toContain("Optional managed hosting. This server is already self-hosted.");
+            expect(await evaluate(`document.querySelector('[data-cloud-offer]') === null`)).toBe(true);
+          }
+          if (surface.id === "settings:engines") {
+            expect(text).toContain("AI provider connections (optional)");
+            expect(text).toContain("These accounts do not sign you into this server.");
+          }
+          if (surface.id === "small:account-menu") {
+            const menu = await evaluate(`document.querySelector('[role=menu]')?.textContent`);
+            expect(menu).toBeTruthy();
+            expect(menu).not.toContain("Sign in");
+            expect(menu).not.toContain("Account dashboard");
           }
         }
         const probe = process.env.DUSK_GALLERY_PROBE ? await evaluate(process.env.DUSK_GALLERY_PROBE) : undefined;

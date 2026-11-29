@@ -145,8 +145,12 @@ describe("an agent-browser page a person watches in a narrow panel", () => {
     expect(image?.mimeType).toBe("image/jpeg");
     expect(jpegSize(Buffer.from(image!.data!, "base64"))).toEqual({ width: 1280, height: 2400 });
 
-    // The bot's call holds the browser: the person's resize lands only after it.
-    const waited = call("wait_ms", { ms: 1_500 }).then(() => Date.now());
+    // The bot's call holds the browser: the person's resize lands only after it. A page script that runs 1.5 s is a
+    // command the engine runs; wait_ms is answered beside the browser, so it holds nothing.
+    const waited = call("eval", { script: "(() => { const end = Date.now() + 1500; while (Date.now() < end); return 1; })()" }).then((result) => {
+      expect(result.isError, text(result)).not.toBe(true);
+      return Date.now();
+    });
     await sleep(300);
     expect(await live.action({ viewerId, botId: "bot-e2e", owner: "local-owner", body: { type: "resize", width: 900, height: 700 } })).toEqual({ ok: true });
     const ended = await waited;

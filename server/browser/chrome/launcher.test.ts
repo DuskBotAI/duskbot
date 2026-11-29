@@ -3,6 +3,7 @@ import { tmpdir, userInfo } from "node:os";
 import { dirname, join, posix } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
+import { keepsLaunchArgCommas } from "../../browser-engine-release.ts";
 import { removeTempDir } from "../../testing/cleanup.ts";
 import type { ChromeIdentity } from "./identity.ts";
 import { chromeForTestingExecutable, chromeForTestingPin, type installChromeForTesting } from "./install.ts";
@@ -251,5 +252,35 @@ describe("the Chrome launcher", () => {
     expect(started.ensure).toHaveBeenCalledOnce();
     await chrome.started("bot-2", { command: "/engine/agent-browser", env: { AGENT_BROWSER_EXECUTABLE_PATH: chromeExe, AGENT_BROWSER_HEADLESS: "1" } });
     expect(started.ensure, "a Chrome someone else named, without this launcher's identity, is not ours").toHaveBeenCalledOnce();
+  });
+
+  it("on Windows gives Chrome its own --user-agent when the engine keeps commas inside launch args, so a service worker has it too", async () => {
+    const machine = mac();
+    const chromeExe = join(machine.root, "chrome.exe");
+    writeFileSync(chromeExe, "");
+    const host = { ...chromeHost({ dataDir: machine.dataDir, env: { DUSK_CHROME_PATH: chromeExe }, platform: "win32", arch: "x64" }), exists: (path: string) => path === chromeExe };
+    const versions: Record<string, string | null> = { "/engine/new/agent-browser.exe": "0.36.0-omb.3", "/engine/old/agent-browser.exe": "0.36.0-omb.1", "/engine/odd/agent-browser.exe": null };
+    const chrome = launcher(machine, { platform: "win32", arch: "x64", host, env: { DUSK_CHROME_PATH: chromeExe }, engineVersion: async (binary) => versions[binary] ?? null, checkLauncher: async () => {} });
+    const ua = identity("155").userAgent;
+    const flags = ["--disable-blink-features=AutomationControlled", "--screen-info={1440x900}"];
+    const early = { command: "/engine/new/agent-browser.exe", env: { ...chrome.env(), AGENT_BROWSER_HEADLESS: "1", AGENT_BROWSER_ARGS: "--user-agent=stale" } };
+    await chrome.ready(early);
+    expect(early.env.AGENT_BROWSER_ARGS.split("\n")).toEqual([...flags, `--user-agent=${ua}`]);
+    expect(early.env.AGENT_BROWSER_USER_AGENT, "the per-page override stays").toBe(ua);
+    const later = { command: "/engine/new/agent-browser.exe", env: { ...chrome.env(), AGENT_BROWSER_HEADLESS: "1" } };
+    await chrome.ready(later);
+    expect(later.env.AGENT_BROWSER_ARGS.split("\n")).toEqual([...flags, `--user-agent=${ua}`]);
+    for (const command of ["/engine/old/agent-browser.exe", "/engine/odd/agent-browser.exe"]) {
+      const spec = { command, env: { ...chrome.env(), AGENT_BROWSER_HEADLESS: "1" } };
+      await chrome.ready(spec);
+      expect(spec.env.AGENT_BROWSER_ARGS, `${command} cuts the user agent at its comma`).toBe(flags.join("\n"));
+    }
+  });
+});
+
+describe("which engines keep commas inside launch args", () => {
+  it("is the Windows build from omb.3 and upstream from 0.39.2", () => {
+    for (const version of ["0.36.0-omb.3", "0.36.0-omb.12", "0.39.2", "0.45.0", "1.0.0"]) expect(keepsLaunchArgCommas(version), version).toBe(true);
+    for (const version of ["0.36.0-omb.1", "0.36.0-omb.2", "0.36.0", "0.37.0", "0.39.1", "unknown", null, undefined]) expect(keepsLaunchArgCommas(version), String(version)).toBe(false);
   });
 });

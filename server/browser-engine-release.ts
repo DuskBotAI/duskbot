@@ -42,12 +42,12 @@ const RELEASES = new Map<string, AgentBrowserReleaseAsset>([
   [
     "win32-x64",
     {
-      // Upstream 0.37.0 still lacks vercel-labs/agent-browser#1781's Windows cold-start fix.
-      // Retain the native-verified revision until its replacement is tested.
-      target: "win32-x64", version: "0.36.0-omb.1",
-      asset: "agent-browser-win32-x64-0.36.0-omb.1.exe",
-      url: "https://github.com/DuskBotAI/duskbot/releases/download/browser-engine-v0.36.0-omb.1/agent-browser-win32-x64-0.36.0-omb.1.exe",
-      sha256: "33bee834f6a6072ec8688b0914726e0262874d758f69f27e8baf7eaac6b5ed15", bytes: 13806080,
+      // Upstream 0.37.0 still lacks vercel-labs/agent-browser#1781's Windows cold-start fix; omb.3 adds #2141 so
+      // AGENT_BROWSER_ARGS can carry Chrome's --user-agent.
+      target: "win32-x64", version: "0.36.0-omb.3",
+      asset: "agent-browser-win32-x64-0.36.0-omb.3.exe",
+      url: "https://github.com/DuskBotAI/duskbot/releases/download/browser-engine-v0.36.0-omb.3/agent-browser-win32-x64-0.36.0-omb.3.exe",
+      sha256: "PENDING", bytes: 0,
     },
   ],
 ]);
@@ -68,4 +68,14 @@ export function resolveAgentBrowserReleaseAsset(
 ): AgentBrowserReleaseAsset | null {
   const key = platform === "linux" && musl ? `linux-musl-${arch}` : `${platform}-${arch}`;
   return RELEASES.get(key) ?? null;
+}
+
+/** agent-browser splits AGENT_BROWSER_ARGS at every comma before 0.39.2 (vercel-labs/agent-browser#2141), which cuts a
+ * user agent at "(KHTML,"; dusk bot's Windows build 0.36.0-omb.3 carries the fix. An unknown version counts as old. */
+export function keepsLaunchArgCommas(version: string | null | undefined): boolean {
+  const match = /^(\d+)\.(\d+)\.(\d+)(?:-omb\.(\d+))?/u.exec(version ?? "");
+  if (!match) return false;
+  const [major, minor, patch, revision] = match.slice(1).map((part) => part === undefined ? undefined : Number(part));
+  if (revision !== undefined && major === 0 && minor === 36 && patch === 0) return revision >= 3;
+  return major! > 0 || minor! > 39 || (minor === 39 && patch! >= 2);
 }

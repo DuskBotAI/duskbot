@@ -36,7 +36,9 @@ endpoint, persistence store, dependency, account flow or consent mechanism is
 introduced.
 
 This UI branch is stacked on the local-password branch. Review its diff against
-that branch; land local passwords first and retarget to main after it lands.
+that branch; land local passwords first, then rebase this branch onto updated
+main and retarget it. This also keeps password changes out of the UI diff if the
+password change is squash-merged.
 Usage auto-refresh and self-service credential changes/recovery are outside this
 change.
 
@@ -50,7 +52,7 @@ pnpm exec vitest run src/lib/use-self-hosted.test.ts src/components/WorkspacesSe
 Capture the affected existing pages and menu in both themes:
 
 ```sh
-DUSK_UI_E2E=1 DUSK_SELF_HOSTED_CHECK=1 \
+DUSK_UI_E2E=1 DUSK_SELF_HOSTED_CHECK=1 DUSK_SURFACES_ENDS=1 \
 DUSK_SURFACES_ONLY=settings:computer,settings:computer-advanced,settings:computer-computers,settings:computer-elsewhere,settings:general,settings:usage,settings:engines,settings:texting,settings:updates,small:account-menu \
 DUSK_SURFACES_SKINS=grok,grok-dark DUSK_SURFACES_VIEWPORTS=desktop \
 DUSK_GALLERY_DIR=.dusk-scratch/selfhost-after \

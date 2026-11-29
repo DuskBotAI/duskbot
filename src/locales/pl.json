@@ -5897,7 +5897,6 @@
   "call.pickVoice": "Wybierz głos w profilu agenta, aby wykonywać połączenia",
   "call.callWith": "Zadzwoń do {name}",
   "call.checkingReason": "Sprawdzanie, czy to urządzenie obsługuje połączenia.",
-  "call.setupVoiceReason": "Skonfiguruj ElevenLabs, Fish Audio, Chatterbox lub wbudowany głos Maca, aby bot mógł mówić podczas połączeń.",
   "call.pickVoiceReason": "Wybierz głos przed rozpoczęciem połączenia.",
   "call.pushToTalkFailed": "Nie udało się uruchomić trybu „naciśnij i mów”. Sprawdź dostęp do mikrofonu i rozpoznawania mowy.",
   "call.microphoneFailed": "Nie udało się uruchomić mikrofonu. Sprawdź dostęp do mikrofonu i rozpoznawania mowy.",

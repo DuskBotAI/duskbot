@@ -60,7 +60,10 @@ export function voiceProvider(cfg: AppConfig, platform: string = process.platfor
 }
 
 export function providerConfigured(cfg: AppConfig): boolean {
-  const provider = voiceProvider(cfg);
+  return configuredFor(cfg, voiceProvider(cfg));
+}
+
+function configuredFor(cfg: AppConfig, provider: VoiceProvider): boolean {
   if (isKeyedVoice(provider)) return Boolean(keyFor(cfg, provider));
   if (provider === "gemini") return Boolean(cfg.tts?.geminiKey);
   if (provider === "xai") return Boolean(cfg.xai?.key);
@@ -68,6 +71,17 @@ export function providerConfigured(cfg: AppConfig): boolean {
   if (provider === "chatterbox") return Boolean(cfg.tts?.baseUrl?.trim());
   if (provider === "fish") return Boolean(cfg.tts?.fishKey);
   return Boolean(elevenLabs(cfg));
+}
+
+/** A provider picked in Settings whose key or server address is not there yet cannot speak: the computer's own voice
+ * speaks instead, where this host has one, so a call never waits on setup. */
+export function systemStandsIn(cfg: AppConfig, platform: string = process.platform): boolean {
+  const provider = voiceProvider(cfg, platform);
+  return provider !== "system" && systemVoices.systemVoicesAvailable(platform) && !configuredFor(cfg, provider);
+}
+
+function speechLanguage(cfg: AppConfig): string {
+  return cfg.language?.trim() || Intl.DateTimeFormat().resolvedOptions().locale || "en-US";
 }
 
 export function voiceConfigured(cfg: AppConfig): boolean {
@@ -82,6 +96,7 @@ export function voiceConfigured(cfg: AppConfig): boolean {
 }
 
 export function voiceReady(cfg: AppConfig, voiceId?: string): boolean {
+  if (systemStandsIn(cfg)) return true;
   const provider = voiceProvider(cfg);
   if (isKeyedVoice(provider)) return Boolean(keyFor(cfg, provider) && KEYED_VOICES[provider].module.isSupportedVoice(voiceId || cfg.tts?.voice));
   if (provider === "gemini") return Boolean(cfg.tts?.geminiKey && gemini.isSupportedVoice(voiceId || cfg.tts?.voice));
@@ -105,6 +120,7 @@ export function describeVoice(cfg: AppConfig) {
     model: provider === "gemini" ? (cfg.tts?.model || gemini.DEFAULT_GEMINI_MODEL) : provider === "chatterbox" ? (cfg.tts?.model ?? "") : "",
     ...(provider === "fish" ? { fishModel: cfg.tts?.fishModel ?? fish.DEFAULT_FISH_MODEL } : {}),
     ...(included ? { included: true as const } : {}),
+    ...(systemStandsIn(cfg) ? { standIn: "system" as const } : {}),
     listen: describeListen(cfg),
   };
 }
@@ -154,6 +170,8 @@ export async function addSharedVoice(cfg: AppConfig, publicOwnerId: string, voic
 }
 
 export function speak(cfg: AppConfig, text: string, voiceId?: string, run?: systemVoices.Runner) {
+  // the voice ids are the picked provider's, never the computer's
+  if (systemStandsIn(cfg)) return speakSystem(cfg, text, undefined, run);
   const provider = voiceProvider(cfg);
   if (isKeyedVoice(provider)) {
     const key = keyFor(cfg, provider);
@@ -178,7 +196,7 @@ export function speak(cfg: AppConfig, text: string, voiceId?: string, run?: syst
   }
   if (provider === "system") {
     if (!systemVoices.systemVoicesAvailable() && !run) throw new NoVoiceConfigured("key");
-    return systemVoices.synthesizeSystem(text, voiceId || cfg.tts?.voice, run);
+    return speakSystem(cfg, text, voiceId || cfg.tts?.voice, run);
   }
   if (provider === "chatterbox") {
     const baseUrl = cfg.tts?.baseUrl?.trim();
@@ -209,6 +227,11 @@ export function speak(cfg: AppConfig, text: string, voiceId?: string, run?: syst
   const voice = voiceId || cfg.tts?.voice;
   if (!voice) throw new NoVoiceConfigured("voice");
   return elevenlabs.synthesize(text, voice, credential.token, credential.api).audio;
+}
+
+async function speakSystem(cfg: AppConfig, text: string, voiceId: string | undefined, run?: systemVoices.Runner) {
+  const voice = await systemVoices.systemVoiceFor(voiceId, speechLanguage(cfg), run);
+  return systemVoices.synthesizeSystem(text, voice, run);
 }
 
 export type { Voice } from "./elevenlabs.ts";

@@ -6471,7 +6471,6 @@
   "call.pickVoice": "在代理资料中选择语音以进行通话",
   "call.callWith": "呼叫 {name}",
   "call.checkingReason": "正在检查此设备能否进行通话。",
-  "call.setupVoiceReason": "设置 ElevenLabs、Fish Audio、Chatterbox 或 Mac 内置语音，让机器人能在通话中说话。",
   "call.pickVoiceReason": "开始通话前请选择语音。",
   "call.pushToTalkFailed": "无法启动按键说话。请检查麦克风和语音识别权限。",
   "call.microphoneFailed": "无法启动麦克风。请检查麦克风和语音识别权限。",

@@ -5737,7 +5737,6 @@
   "call.pickVoice": "Scegli una voce nel profilo di un agente per effettuare chiamate",
   "call.callWith": "Chiama {name}",
   "call.checkingReason": "Verifica della possibilità di effettuare chiamate da questo dispositivo.",
-  "call.setupVoiceReason": "Configura ElevenLabs, Fish Audio, Chatterbox o una voce integrata del Mac per consentire al bot di parlare durante le chiamate.",
   "call.pickVoiceReason": "Scegli una voce prima di avviare una chiamata.",
   "call.pushToTalkFailed": "Impossibile avviare la modalità premi per parlare. Controlla l’accesso al microfono e al riconoscimento vocale.",
   "call.microphoneFailed": "Impossibile avviare il microfono. Controlla l’accesso al microfono e al riconoscimento vocale.",

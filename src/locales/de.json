@@ -8421,7 +8421,6 @@
   "call.pickVoice": "Wähle eine Stimme im Agentenprofil, um Anrufe zu tätigen",
   "call.callWith": "{name} anrufen",
   "call.checkingReason": "Es wird geprüft, ob dieses Gerät Anrufe tätigen kann.",
-  "call.setupVoiceReason": "Richte ElevenLabs, Fish Audio, Chatterbox oder eine integrierte Mac-Stimme ein, damit der Bot bei Anrufen sprechen kann.",
   "call.pickVoiceReason": "Wähle vor einem Anruf eine Stimme aus.",
   "call.pushToTalkFailed": "Sprechen per Tastendruck konnte nicht gestartet werden. Prüfe den Zugriff auf Mikrofon und Spracherkennung.",
   "call.microphoneFailed": "Das Mikrofon konnte nicht gestartet werden. Prüfe den Zugriff auf Mikrofon und Spracherkennung.",

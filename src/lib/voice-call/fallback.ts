@@ -1,20 +1,12 @@
 // What a call uses until the built-in voice's models are on this computer: the computer's own voice and recognizer.
 // Neither goes through the page's echo canceller, so while they are in use the call takes turns.
+import { bestSystemVoice } from "../local-voice";
 import { speechBridge } from "../speech";
+
+export { bestSystemVoice };
 
 function synth(): SpeechSynthesis | null {
   return typeof window !== "undefined" && typeof window.speechSynthesis !== "undefined" ? window.speechSynthesis : null;
-}
-
-/** The most natural English voice installed: a Premium or Enhanced macOS voice when there is one. */
-export function bestSystemVoice(voices: readonly SpeechSynthesisVoice[], language = globalThis.navigator?.language ?? "en-US"): SpeechSynthesisVoice | null {
-  const base = language.split("-")[0]!.toLowerCase();
-  const matching = voices.filter((voice) => voice.lang.toLowerCase().startsWith(base));
-  const pool = matching.length ? matching : voices.filter((voice) => voice.lang.toLowerCase().startsWith("en"));
-  const score = (voice: SpeechSynthesisVoice) =>
-    (/premium/i.test(voice.name) ? 40 : 0) + (/enhanced/i.test(voice.name) ? 30 : 0) + (/siri/i.test(voice.name) ? 20 : 0)
-    + (voice.lang === language ? 5 : 0) + (voice.localService ? 2 : 0) + (voice.default ? 1 : 0);
-  return [...pool].sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
 export function systemVoiceAvailable(): boolean {

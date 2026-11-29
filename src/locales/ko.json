@@ -6313,7 +6313,6 @@
   "call.pickVoice": "통화하려면 에이전트 프로필에서 음성을 선택하세요",
   "call.callWith": "{name} 님에게 전화",
   "call.checkingReason": "이 기기에서 통화할 수 있는지 확인 중입니다.",
-  "call.setupVoiceReason": "봇이 통화 중에 말할 수 있도록 ElevenLabs, Fish Audio, Chatterbox 또는 Mac 내장 음성을 설정하세요.",
   "call.pickVoiceReason": "통화를 시작하기 전에 음성을 선택하세요.",
   "call.pushToTalkFailed": "눌러서 말하기를 시작할 수 없습니다. 마이크 및 음성 인식 접근 권한을 확인하세요.",
   "call.microphoneFailed": "마이크를 시작할 수 없습니다. 마이크 및 음성 인식 접근 권한을 확인하세요.",

@@ -152,6 +152,24 @@ describe("setting up a voice from the call button", () => {
     expect(fixture.dispatch).not.toHaveBeenCalled();
   });
 
+  it("starts the call at once when a provider was picked without its key: the computer's own voice stands in", () => {
+    fixture.config = { tts: { configured: false, ready: false, provider: "elevenlabs", standIn: "system" } };
+    const button = render();
+    expect(find(button, "data-call-button").props["aria-label"]).toBe("Call Pepper");
+    click(find(button, "data-call-button"));
+    expect(render().html).not.toContain("Call unavailable");
+    expect(fixture.startCall).toHaveBeenCalledWith("pepper");
+  });
+
+  it("says plainly what a dusk cloud with no voice of its own can do", () => {
+    fixture.config = { cloudHome: true, tts: { configured: false, ready: false } };
+    click(find(render(), "data-call-button"));
+    const help = render();
+    expect(help.html).toContain("Your dusk cloud has no voice of its own. Call from the dusk bot app on a Mac or PC, or add a voice service like ElevenLabs.");
+    expect(help.html).toContain("Set up voice");
+    expect(fixture.startCall).not.toHaveBeenCalled();
+  });
+
   it("closes the pop-up and leaves the call button as it was", () => {
     openVoiceSetup();
     (fixture.dialog!.onClose as () => void)();

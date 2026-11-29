@@ -4886,7 +4886,6 @@
   "call.pickVoice": "Arama yapmak için bir ajan profilinde ses seçin",
   "call.callWith": "{name} adlı botu ara",
   "call.checkingReason": "Bu cihazın arama yapıp yapamadığı kontrol ediliyor.",
-  "call.setupVoiceReason": "Botun aramalarda konuşabilmesi için ElevenLabs, Fish Audio, Chatterbox veya yerleşik bir Mac sesi ayarlayın.",
   "call.pickVoiceReason": "Aramayı başlatmadan önce bir ses seçin.",
   "call.pushToTalkFailed": "Bas konuş başlatılamadı. Mikrofon ve Konuşma Tanıma erişimini kontrol edin.",
   "call.microphoneFailed": "Mikrofon başlatılamadı. Mikrofon ve Konuşma Tanıma erişimini kontrol edin.",

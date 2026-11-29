@@ -142,7 +142,7 @@ export class Speaker {
     const live = () => this.token === mine && !controller.signal.aborted;
 
     this.set({ status: "preparing", botId: opts.botId, messageId: opts.messageId });
-    return localSystemVoiceActive()
+    return localSystemVoiceActive(undefined, opts.voiceId)
       ? this.localStream(opts, live, controller)
       : this.networkStream(opts, live, controller);
   }
@@ -347,12 +347,12 @@ export class Speaker {
       utterance.onend = () => finish(true);
       utterance.onerror = (event) => {
         const interrupted = event.error === "canceled" || event.error === "interrupted";
-        finish(false, interrupted ? undefined : "this Mac could not play its selected voice.");
+        finish(false, interrupted ? undefined : "This computer could not play its voice.");
       };
       try {
         synth.speak(utterance);
       } catch {
-        finish(false, "This Mac could not start its selected voice.");
+        finish(false, "This computer could not start its voice.");
       }
     });
   }

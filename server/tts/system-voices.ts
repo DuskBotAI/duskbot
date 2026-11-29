@@ -40,6 +40,43 @@ export async function listSystemVoices(run: Runner = defaultRun): Promise<Voice[
   }
 }
 
+/** The best voice installed for a language: a Premium voice, else an Enhanced one, in that language. None means the
+ * system's own default, which is the voice the person picked in System Settings. */
+export function preferredSystemVoice(voices: readonly Voice[], language: string): string | undefined {
+  const tag = language.replace("-", "_").toLowerCase();
+  const base = tag.split("_")[0];
+  if (!base) return undefined;
+  const score = (voice: Voice) => {
+    const locale = (voice.description?.split(":")[0] ?? "").toLowerCase();
+    if (locale.split("_")[0] !== base) return 0;
+    const quality = /\(premium\)/i.test(voice.id) ? 20 : /\(enhanced\)/i.test(voice.id) ? 10 : 0;
+    return quality && quality + (locale === tag ? 1 : 0);
+  };
+  let best: Voice | undefined;
+  for (const voice of voices) if (score(voice) > (best ? score(best) : 0)) best = voice;
+  return best?.id;
+}
+
+let installed: { at: number; voices: Voice[] } | null = null;
+const INSTALLED_TTL_MS = 60_000;
+
+async function installedVoices(run: Runner): Promise<Voice[]> {
+  if (run !== defaultRun) return listSystemVoices(run);
+  if (installed && Date.now() - installed.at < INSTALLED_TTL_MS) return installed.voices;
+  const voices = await listSystemVoices(run);
+  if (voices.length) installed = { at: Date.now(), voices };
+  return voices;
+}
+
+/** The voice `say` is given: the picked one while it is installed (a voice id saved for another provider is not), else
+ * the best one for the language, else none. */
+export async function systemVoiceFor(voiceId: string | undefined, language: string, run: Runner = defaultRun): Promise<string | undefined> {
+  const voices = await installedVoices(run);
+  const picked = voiceId?.trim();
+  if (picked && (!voices.length || voices.some((voice) => voice.id === picked))) return picked;
+  return preferredSystemVoice(voices, language);
+}
+
 /** 22 kHz mono WAV, written by `say` itself; an empty voice id is the system's own default. */
 export async function synthesizeSystem(text: string, voiceId: string | undefined, run: Runner = defaultRun): Promise<Audio> {
   const trimmed = text.trim();

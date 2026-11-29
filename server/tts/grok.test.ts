@@ -1,6 +1,8 @@
 import { createServer, type Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppConfig } from "../config.ts";
+// the computer's voice standing in for a missing key has its own cases in tts.test.ts
+vi.mock("./system-voices.ts", async (importOriginal) => ({ ...(await importOriginal<typeof import("./system-voices.ts")>()), systemVoicesAvailable: () => false }));
 
 let server: Server;
 let status = 200;

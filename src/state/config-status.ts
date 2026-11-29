@@ -88,6 +88,8 @@ export interface ConfigStatus {
     fishModel?: "s2.1-pro" | "s2.1-pro-free";
     /** ElevenLabs voice comes with Cloud Pro; no key is saved. */
     included?: boolean;
+    /** The provider picked has no key or server address yet, so the computer's own voice speaks for it. */
+    standIn?: "system";
     /** Whether POST /api/tts/transcribe can hear speech, and the service name it would use. */
     listen?: { ready: boolean; provider?: string };
   };

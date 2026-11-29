@@ -5923,7 +5923,6 @@
   "call.pickVoice": "通話するにはエージェントのプロフィールで音声を選んでください",
   "call.callWith": "{name} に電話",
   "call.checkingReason": "このデバイスで通話できるか確認しています。",
-  "call.setupVoiceReason": "ボットが通話中に話せるように、ElevenLabs、Fish Audio、Chatterbox、または Mac 内蔵の音声を設定してください。",
   "call.pickVoiceReason": "通話を始める前に音声を選んでください。",
   "call.pushToTalkFailed": "プッシュトゥトークを開始できませんでした。マイクと音声認識へのアクセスを確認してください。",
   "call.microphoneFailed": "マイクを起動できませんでした。マイクと音声認識へのアクセスを確認してください。",

@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  bestSystemVoice,
+  hostSpeaks,
   listLocalSystemVoices,
+  noteHostVoice,
   localSystemVoiceActive,
   localSystemVoicesAvailable,
   remoteSystemVoice,
@@ -39,7 +42,10 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  noteHostVoice(undefined);
+});
 
 describe("paired desktop voice preferences", () => {
   it("defaults a paired Mac to its local installed voices", () => {
@@ -71,5 +77,61 @@ describe("paired desktop voice preferences", () => {
     });
     expect(localSystemVoicesAvailable()).toBe(false);
     expect(listLocalSystemVoices()).toEqual([]);
+  });
+});
+
+describe("the computer's voice when the window's server has none", () => {
+  const desktop = (platform: string) => vi.stubGlobal("window", {
+    duskDesktop: { platform },
+    SpeechSynthesisUtterance: class {},
+    speechSynthesis: { getVoices: () => voices },
+  });
+  const silent = { configured: false, ready: false };
+
+  it.each(["darwin", "win32"])("speaks with the %s desktop app's own voice when the server cannot", (platform) => {
+    desktop(platform);
+    expect(localSystemVoiceActive(silent)).toBe(true);
+    // what the speaker reads once the config has come in
+    noteHostVoice(silent);
+    expect(localSystemVoiceActive()).toBe(true);
+  });
+
+  it("leaves speaking to a server that can, or whose computer voice stands in for a missing key", () => {
+    desktop("darwin");
+    expect(localSystemVoiceActive({ configured: true, ready: true })).toBe(false);
+    expect(localSystemVoiceActive({ configured: false, ready: false, standIn: "system" })).toBe(false);
+    // a voice picked for this bot is enough for a server with a key
+    expect(localSystemVoiceActive({ configured: true, ready: false }, "voice-1")).toBe(false);
+    expect(localSystemVoiceActive({ configured: true, ready: false })).toBe(true);
+    // nothing is assumed before the server has said
+    expect(hostSpeaks(undefined)).toBe(true);
+    expect(localSystemVoiceActive()).toBe(false);
+  });
+
+  it("is never used outside the desktop app or on Linux", () => {
+    desktop("linux");
+    expect(localSystemVoiceActive(silent)).toBe(false);
+    vi.stubGlobal("window", { SpeechSynthesisUtterance: class {}, speechSynthesis: { getVoices: () => voices } });
+    expect(localSystemVoiceActive(silent)).toBe(false);
+  });
+
+  it("picks the best installed voice when none was chosen, and keeps a chosen one", () => {
+    const installed = [
+      { voiceURI: "a", name: "Samantha", lang: "en-US", localService: true, default: true },
+      { voiceURI: "b", name: "Ava (Premium)", lang: "en-US", localService: true, default: false },
+      { voiceURI: "c", name: "Anna", lang: "de-DE", localService: true, default: false },
+    ] as SpeechSynthesisVoice[];
+    vi.stubGlobal("window", { duskDesktop: { platform: "darwin" }, SpeechSynthesisUtterance: class {}, speechSynthesis: { getVoices: () => installed } });
+    expect(bestSystemVoice(installed, "en-US")?.name).toBe("Ava (Premium)");
+    expect(resolveLocalSystemVoice("", "en-US")?.name).toBe("Ava (Premium)");
+    expect(resolveLocalSystemVoice("", "de-DE")?.name).toBe("Anna");
+    expect(resolveLocalSystemVoice("a", "en-US")?.name).toBe("Samantha");
+    // with no Premium or Enhanced voice, the person's own system voice beats a closer region
+    const plain = [
+      { voiceURI: "r", name: "Rishi", lang: "en-IN", localService: true, default: true },
+      { voiceURI: "d", name: "Daniel", lang: "en-GB", localService: true, default: false },
+    ] as SpeechSynthesisVoice[];
+    expect(bestSystemVoice(plain, "en-GB")?.name).toBe("Rishi");
+    expect(bestSystemVoice([...plain, installed[1]!], "en-GB")?.name).toBe("Ava (Premium)");
   });
 });

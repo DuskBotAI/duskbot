@@ -4465,7 +4465,6 @@
   "call.pickVoice": "在代理程式個人資料中選擇語音以進行通話",
   "call.callWith": "撥打給 {name}",
   "call.checkingReason": "正在檢查此裝置能否進行通話。",
-  "call.setupVoiceReason": "設定 ElevenLabs、Fish Audio、Chatterbox 或 Mac 內建語音，讓機器人能在通話中說話。",
   "call.pickVoiceReason": "開始通話前請先選擇語音。",
   "call.pushToTalkFailed": "無法啟動按鍵說話。請檢查麥克風與語音辨識權限。",
   "call.microphoneFailed": "無法啟動麥克風。請檢查麥克風與語音辨識權限。",

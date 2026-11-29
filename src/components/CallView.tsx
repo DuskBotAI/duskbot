@@ -106,9 +106,10 @@ export function CallTargetButton({
     : null;
   const builtInVoice = useLocalVoiceCall() === true;
   const supported = builtInVoice || (capabilitiesReady && !capabilityHelp);
-  const localVoice = builtInVoice || localSystemVoiceActive();
-  const configured = localVoice || Boolean(state.config?.tts?.configured);
   const everyTargetHasVoice = voices.length > 0 && voices.every((voice) => Boolean(voice));
+  // a provider picked without its key, or a server with no voice (a dusk cloud, a Windows PC): this computer's voice speaks
+  const localVoice = builtInVoice || state.config?.tts?.standIn === "system" || localSystemVoiceActive(state.config?.tts, everyTargetHasVoice ? voices[0] : undefined);
+  const configured = localVoice || Boolean(state.config?.tts?.configured);
   const voiceReady =
     localVoice ||
     (configured && (requireExplicitVoices ? everyTargetHasVoice : Boolean(state.config?.tts?.ready || everyTargetHasVoice)));
@@ -164,7 +165,7 @@ export function CallTargetButton({
     : capabilityHelp
       ? capabilityHelp.reason
         : !configured
-          ? t("call.setupVoiceReason")
+          ? t(cloudHome ? "call.setupVoiceReasonCloud" : "call.setupVoiceReason")
           : !voiceReady
             ? t("call.pickVoiceReason")
             : "";

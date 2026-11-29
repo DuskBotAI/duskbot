@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AppConfig } from "../config.ts";
 import { describeVoice, listVoices, providerConfigured, speak, voiceReady } from "./index.ts";
+// the computer's voice standing in for a missing key has its own cases in tts.test.ts
+vi.mock("./system-voices.ts", async (importOriginal) => ({ ...(await importOriginal<typeof import("./system-voices.ts")>()), systemVoicesAvailable: () => false }));
 
 afterEach(() => vi.unstubAllGlobals());
 

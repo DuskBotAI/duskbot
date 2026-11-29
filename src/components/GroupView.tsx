@@ -198,7 +198,7 @@ function RoomTextMessage({
     messageId: m.id,
     voiceId: speakerBot?.voice,
     tts: state.config?.tts,
-    localVoice: localSystemVoiceActive(),
+    localVoice: localSystemVoiceActive(state.config?.tts, speakerBot?.voice),
     canSpeak: true,
     pin,
   });
@@ -212,7 +212,7 @@ function RoomTextMessage({
       <ReplyAction onReply={() => onReply(m)} />
       {canReact && m.from && <ReactAction threadId={group.threadId} message={m} />}
       {botText && <CopyButton text={botText} className={messageActionClass} />}
-      {botText && speaking && <SpeakButton text={botText} botId={speakerBot?.id} messageId={m.id} voiceId={speakerBot?.voice} tts={state.config?.tts} localVoice={localSystemVoiceActive()} className={cn(messageActionClass, "text-accent")} />}
+      {botText && speaking && <SpeakButton text={botText} botId={speakerBot?.id} messageId={m.id} voiceId={speakerBot?.voice} tts={state.config?.tts} localVoice={localSystemVoiceActive(state.config?.tts, speakerBot?.voice)} className={cn(messageActionClass, "text-accent")} />}
     </MessageActions>
   );
   return (

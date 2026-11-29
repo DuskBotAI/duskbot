@@ -3031,7 +3031,6 @@
   "call.pickVoice": "Choisissez une voix dans le profil d’un agent pour passer des appels",
   "call.callWith": "Appeler {name}",
   "call.checkingReason": "Vérification de la capacité de cet appareil à passer des appels.",
-  "call.setupVoiceReason": "Configurez ElevenLabs, Fish Audio, Chatterbox ou une voix intégrée au Mac pour que le bot puisse parler pendant les appels.",
   "call.pickVoiceReason": "Choisissez une voix avant de lancer un appel.",
   "call.pushToTalkFailed": "Impossible de démarrer le mode appuyer pour parler. Vérifiez l’accès au microphone et à la reconnaissance vocale.",
   "call.microphoneFailed": "Impossible de démarrer le microphone. Vérifiez l’accès au microphone et à la reconnaissance vocale.",

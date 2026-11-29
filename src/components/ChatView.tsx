@@ -1086,7 +1086,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const bots = useDrawnBots(state.bots);
   const teammates = useTeammates(); const mentionPeers = useMemo(() => [...bots.filter((peer) => peer.id !== bot.id), ...teammates.peers], [bots, bot.id, teammates]);
   const tts = state.config?.tts;
-  const localVoice = localSystemVoiceActive();
+  const localVoice = localSystemVoiceActive(tts, bot.voice);
   const locale = activeLocale();
   const busy = Boolean(bot.busy);
   const openedAt = useThreadOpenedAt(bot.threadId);

@@ -8390,7 +8390,6 @@
   "call.pickVoice": "Elige una voz en el perfil de un agente para hacer llamadas",
   "call.callWith": "Llamar a {name}",
   "call.checkingReason": "Comprobando si este dispositivo puede hacer llamadas.",
-  "call.setupVoiceReason": "Configura ElevenLabs, Fish Audio, Chatterbox o una voz integrada de Mac para que el bot pueda hablar durante las llamadas.",
   "call.pickVoiceReason": "Elige una voz antes de iniciar una llamada.",
   "call.pushToTalkFailed": "No se pudo iniciar pulsar para hablar. Comprueba el acceso al micrófono y al reconocimiento de voz.",
   "call.microphoneFailed": "No se pudo iniciar el micrófono. Comprueba el acceso al micrófono y al reconocimiento de voz.",

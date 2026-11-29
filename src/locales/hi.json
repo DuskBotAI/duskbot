@@ -3029,7 +3029,6 @@
   "call.pickVoice": "कॉल करने के लिए एजेंट की प्रोफ़ाइल में आवाज़ चुनें",
   "call.callWith": "{name} को कॉल करें",
   "call.checkingReason": "जाँचा जा रहा है कि यह डिवाइस कॉल कर सकता है या नहीं।",
-  "call.setupVoiceReason": "ElevenLabs, Fish Audio, Chatterbox या Mac की अंतर्निहित आवाज़ सेट करें ताकि बॉट कॉल के दौरान बोल सके।",
   "call.pickVoiceReason": "कॉल शुरू करने से पहले आवाज़ चुनें।",
   "call.pushToTalkFailed": "दबाकर बोलना शुरू नहीं हो सका। माइक्रोफ़ोन और वाक् पहचान की अनुमति जाँचें।",
   "call.microphoneFailed": "माइक्रोफ़ोन शुरू नहीं हो सका। माइक्रोफ़ोन और वाक् पहचान की अनुमति जाँचें।",

@@ -476,6 +476,7 @@ export type { EngineInstall } from "./engine-install";
 
 export type { InstanceInfo } from "./instance-info";
 import type { InstanceInfo } from "./instance-info";
+import { noteHostVoice } from "@/lib/local-voice";
 
 export type AppSettingsSection =
   | "general"
@@ -2104,6 +2105,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, rawDispatch] = useReducer(reducer, initialState, restoreBotSettingsSection);
   const stateRef = useRef(state), selectionRevision = useRef(0);
   stateRef.current = state;
+  const hostTts = state.config?.tts;
+  useEffect(() => noteHostVoice(hostTts), [hostTts]);
   const shelfScope = useContext(TranscriptShelfScope);
   const [transcriptCache] = useState(() => createTranscriptCache(indexedDbShelf(globalThis.indexedDB, shelfScope)));
   const invalidateTranscripts = useSelectedTranscript(state, rawDispatch, MESSAGE_PAGE_SIZE, transcriptCache);

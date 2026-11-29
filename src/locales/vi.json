@@ -4886,7 +4886,6 @@
   "call.pickVoice": "Chọn giọng nói trong hồ sơ tác tử để gọi",
   "call.callWith": "Gọi {name}",
   "call.checkingReason": "Đang kiểm tra xem thiết bị này có thể thực hiện cuộc gọi không.",
-  "call.setupVoiceReason": "Thiết lập ElevenLabs, Fish Audio, Chatterbox hoặc giọng nói tích hợp của Mac để bot có thể nói trong cuộc gọi.",
   "call.pickVoiceReason": "Chọn giọng nói trước khi bắt đầu cuộc gọi.",
   "call.pushToTalkFailed": "Không thể bắt đầu chế độ nhấn để nói. Kiểm tra quyền truy cập micrô và nhận dạng giọng nói.",
   "call.microphoneFailed": "Không thể khởi động micrô. Kiểm tra quyền truy cập micrô và nhận dạng giọng nói.",

@@ -296,6 +296,10 @@ const SURFACES: Surface[] = [
           }
         }
         if (process.env.DUSK_SELF_HOSTED_CHECK === "1") {
+          if (surface.id === "settings:general") {
+            const privacy = await evaluate(`(() => ({ improve: !!document.querySelector('[data-help-improve]'), notes: !!document.querySelector('[data-session-notes]'), shared: !!document.querySelector('[data-panel-page="shared-data"]') }))()`);
+            expect(privacy).toEqual({ improve: false, notes: true, shared: true });
+          }
           expect(opened, surface.id).toBe(true);
           const text = await evaluate(`document.body.innerText`);
           if (surface.id === "settings:computer") {

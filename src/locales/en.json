@@ -1,4 +1,6 @@
 {
+  "selfHosted.computer.title": "This server",
+  "selfHosted.pairing.code": "This server's code",
   "selfHosted.workspace.hint": "Your bots run on this server.",
   "serverSignOut.title": "Sign out of this server?",
   "serverSignOut.body": "This browser will need to sign in again. Your bots and connected AI providers will keep running.",
@@ -3597,7 +3599,7 @@
   "settings.w6a.browser.windows": "Not available on Windows yet",
   "settings.w6a.browser.hint": "Lets your bots open websites in a browser of their own.",
   "settings.w6a.browser.notInstalled": "Not installed yet. Install it from a bot's browser.",
-  "settings.w6a.browser.serverSitesDetail": "Includes your local network",
+  "settings.w6a.browser.serverSitesDetail": "Includes this server’s local network",
   "settings.w6a.connect": "Connect",
   "settings.w6a.setUp": "Set up",
   "settings.w6a.vps.title": "Your VPS",

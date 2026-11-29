@@ -138,6 +138,17 @@ const SMALL: Record<string, { open: string | null; run?: string; hover?: string;
 
 type Surface = { id: string; open: string | null; onboarding?: string; scope: string; run?: string; query?: string; hover?: string };
 const SURFACES: Surface[] = [
+  ...["advanced", "computers", "elsewhere"].map((page) => ({
+    id: `settings:computer-${page}`,
+    open: `{ type: "toggleAppSettings", open: true, section: "computer" }`,
+    scope: DIALOG_SCOPE,
+    run: `(async () => {
+      document.querySelector('[data-settings-block="advanced-fold"] button[aria-expanded="false"]')?.click();
+      await new Promise(done => setTimeout(done, 300));
+      if (${JSON.stringify(page)} !== "advanced") document.querySelector('[data-panel-page="${page}"]')?.click();
+      return true;
+    })()`,
+  })),
   ...SETTINGS.map((section) => ({ id: `settings:${section}`, open: `{ type: "toggleAppSettings", open: true, section: "${section}" }`, scope: DIALOG_SCOPE })),
   ...PANEL.map((section) => ({ id: `panel:${section}`, open: `{ type: "toggleSettings", open: true, section: "${section}", botId: window.__surfaceGallery.botId }`, scope: DIALOG_SCOPE })),
   ...Object.entries(DIALOGS).map(([id, action]) => ({ id: `dialog:${id}`, open: action, scope: id === "computer" ? "#root" : DIALOG_SCOPE })),
@@ -294,6 +305,18 @@ const SURFACES: Surface[] = [
             expect(await evaluate(`document.querySelector('[data-workspace="server"]') !== null`)).toBe(true);
             expect(await evaluate(`document.querySelector('[data-settings-open="add-workspace"]') === null`)).toBe(true);
             expect(text).not.toContain("This computer");
+          }
+          if (surface.id === "settings:computer-computers") {
+            expect(text).toContain("This server");
+            expect(text).toContain("Private desktop");
+            expect(text).not.toContain("Your computer");
+            expect(text).not.toContain("Add your own server");
+          }
+          if (surface.id === "settings:computer-elsewhere") {
+            expect(text).toContain("This server's code");
+            expect(text).toContain("Create code");
+            expect(text).toContain("Access");
+            expect(text).not.toContain("This computer's code");
           }
           if (surface.id === "settings:usage") {
             expect(text).toContain("Optional managed hosting. This server is already self-hosted.");

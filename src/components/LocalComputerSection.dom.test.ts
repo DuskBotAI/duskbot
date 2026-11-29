@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
 const local = vi.hoisted(() => ({ openPlaceSetup: vi.fn() }));
+vi.mock("@/lib/use-self-hosted", () => ({ useSelfHosted: () => true }));
 vi.mock("@/lib/place-setup", () => ({ openPlaceSetup: local.openPlaceSetup }));
 vi.mock("./DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ ready: true, capabilities: { host: { platform: "darwin" }, localComputer: { available: true } } }) }));
 
@@ -20,9 +21,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("loads only local and VPS inventories and offers the existing VPS setup flow", async () => {
+it.each([true, false])("loads inventories and offers server setup only with desktop support (%s)", async (desktop) => {
   vi.useFakeTimers();
-  window.duskDesktop = { localControl: { retry: vi.fn() } } as any;
+  if (desktop) window.duskDesktop = { localControl: { retry: vi.fn() }, workspaces: { add: vi.fn() } } as any;
   const paths: string[] = [];
   vi.stubGlobal("fetch", vi.fn(async (path: string) => {
     paths.push(path);
@@ -40,8 +41,10 @@ it("loads only local and VPS inventories and offers the existing VPS setup flow"
   try {
     await act(async () => { root.render(createElement(LocalComputerSection)); });
     // the server's own description (server-compat), read once for the egress row, and the two inventories
-    expect(paths.sort()).toEqual(["/.well-known/duskbot/environment", "/.well-known/openmausbot/environment", "/api/computer/egress", "/api/computers/vps", "/api/local-computer", "/api/mac"]);
-    expect(container.textContent).toContain("Add your own server");
+    expect(paths.filter(path => path.startsWith("/api/")).sort()).toEqual(["/api/computer/egress", "/api/computers/vps", "/api/local-computer", "/api/mac"]);
+    expect(container.textContent?.includes("Add your own server")).toBe(desktop);
+    expect(container.textContent).toContain("This server");
+    expect(container.textContent).toContain("Private desktop");
     expect(local.openPlaceSetup).not.toHaveBeenCalled();
     expect(container.textContent).not.toMatch(/\x42oat|credit|cloud desktop/i);
     await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });

@@ -560,7 +560,9 @@ winOnly("resolveCli (Windows)", () => {
     expect(resolved.command.toLowerCase()).toBe(join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe").toLowerCase());
     expect(resolved.args).toEqual(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "--version"]);
     const stdout = await new Promise<string>((resolve, reject) => {
-      execFile(resolved.command, resolved.args, (err, out) => (err ? reject(err) : resolve(out)));
+      // windows powershell can sit on an open stdin pipe after its script ends; close it so the run always exits
+      const child = execFile(resolved.command, resolved.args, { timeout: 30_000, windowsHide: true }, (err, out) => (err ? reject(err) : resolve(out)));
+      child.stdin?.end();
     });
     expect(stdout.trim()).toBe("cursor --version");
   });

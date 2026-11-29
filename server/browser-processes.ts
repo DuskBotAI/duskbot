@@ -34,7 +34,9 @@ const PS = process.platform === "darwin" ? "/bin/ps" : "ps";
 /** The C locale keeps `ps` start times in one fixed five-word form. */
 function execText(file: string, args: string[], env: NodeJS.ProcessEnv = {}, timeout = 5_000): Promise<string | null> {
   return new Promise((done) => {
-    execFile(file, args, { encoding: "utf8", timeout, windowsHide: true, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, LC_ALL: "C", ...env } }, (error, stdout) => done(error ? null : stdout));
+    const child = execFile(file, args, { encoding: "utf8", timeout, windowsHide: true, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, LC_ALL: "C", ...env } }, (error, stdout) => done(error ? null : stdout));
+    // nothing is ever written to it; windows powershell can wait on an open stdin before it exits
+    child?.stdin?.end();
   });
 }
 

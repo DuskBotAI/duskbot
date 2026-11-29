@@ -463,7 +463,7 @@ describe("a browser on Windows", () => {
       // a busy runner can take longer than a read's limit; the product then lists every process again, by design
       let missed = 0;
       vi.mocked(execFile).mockImplementation(((file: string, args: string[], options: object, done: (error: Error | null, stdout: string, stderr: string) => void) =>
-        actualExecFile(file, args, options, (error: Error | null, stdout: string, stderr: string) => {
+        (actualExecFile as unknown as (...args: unknown[]) => ChildProcess)(file, args, options, (error: Error | null, stdout: string, stderr: string) => {
           if (error) missed++;
           done(error, stdout, stderr);
         })) as unknown as typeof execFile);

@@ -236,6 +236,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
     writeFileSync(
       join(home, ".duskbot", "config.json"),
       JSON.stringify({
+        features: { llmThreadTitles: false },
         threads: { maxConcurrentPerBot: 3 },
         openaiCompat: { key: "comms-compat-key", url: compatUrl },
         instances: {
@@ -1099,8 +1100,8 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
     "reports a hand-off whose turn could not start as a failed chip",
     async () => {
       await hideAll();
-      // no such instance, startTurn rejects, so B's turn never starts
-      const helper = await named("Helper", { modelSelection: { instanceId: "missing-instance", model: "fake-model" } });
+      // no such instance and No backup (one with a backup moves to it), so startTurn rejects and B's turn never starts
+      const helper = await named("Helper", { modelSelection: { instanceId: "missing-instance", model: "fake-model" }, fallback: [] });
       const asker = await named("Asker", { modelSelection: DELEGATOR });
 
       expect((await startRoutine(asker.id, "hey @Helper please pick this up")).status).toBe(201);

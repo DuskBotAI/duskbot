@@ -334,8 +334,9 @@ export async function launchVerificationServer(
     writeFileSync(join(dataDir, "hermes-servable.txt"), "openrouter:fixture/first,openrouter:fixture/second");
   }
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
-    // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns.
-    features: { smartSetupChoices: false },
+    // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns;
+    // a generated title is one more at every first message. A test about either turns it on.
+    features: { smartSetupChoices: false, llmThreadTitles: false },
     instances: {
       // the engines every server lists by default, off unless a fixture stands in below: never the real CLIs on PATH
       ...Object.fromEntries(["codex", "cursor", "githubCopilot", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),

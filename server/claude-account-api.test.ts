@@ -80,6 +80,7 @@ if (process.argv[2] !== "--version") {
 await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-claude-cli.ts")).href)});
 `, { mode: 0o755 });
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
+    features: { llmThreadTitles: false },
     instances: {
       ghost: { driver: "not-a-real-driver", displayName: "Preserved shadow" },
       // The `claude` product fleet auto-adds these IDs unless configured.

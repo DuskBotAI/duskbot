@@ -26,6 +26,7 @@ function freshHome(more: Record<string, unknown> = {}): string {
   homes.push(home);
   mkdirSync(join(home, "tmp"), { recursive: true });
   writeFileSync(join(home, "config.json"), JSON.stringify({
+    features: { llmThreadTitles: false },
     instances: { claude: { driver: "claudeAgent", displayName: "Verification fixture", config: { cli: FAKE_CLI } }, ...more },
   }));
   return home;

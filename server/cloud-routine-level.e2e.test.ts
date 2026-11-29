@@ -77,6 +77,7 @@ process.env.FAKE_CODEX_DUMP_TURNS_ONLY = "1";
 await import(${JSON.stringify(pathToFileURL(join(SERVER_DIR, "testing", "fake-codex-app-server.ts")).href)});
 `, { mode: 0o755 });
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
+    features: { llmThreadTitles: false },
     instances: {
       ...Object.fromEntries(["cursor", "githubCopilot", "openaiCompat", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),
       claude: { driver: "claudeAgent", displayName: "Claude", config: { cli: claude } },

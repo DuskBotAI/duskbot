@@ -81,6 +81,7 @@ posixOnly("usage attribution e2e", () => {
     writeFileSync(
       join(home, ".duskbot", "config.json"),
       JSON.stringify({
+        features: { llmThreadTitles: false },
         instances: {
           claude: { driver: "claudeAgent", config: { cli: FAKE_CLAUDE, permissionMode: "bypassPermissions" } },
           // restores a session's running cost on --resume, like the real CLI

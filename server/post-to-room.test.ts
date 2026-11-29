@@ -191,6 +191,7 @@ beforeAll(async () => {
   writeFileSync(
     join(home, ".duskbot", "config.json"),
     JSON.stringify({
+      features: { llmThreadTitles: false },
       instances: {
         claude: { driver: "claudeAgent", displayName: "Fixture Claude", config: { cli: FAKE_CLAUDE_CLI } },
         mentioner: {

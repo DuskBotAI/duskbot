@@ -65,7 +65,7 @@ beforeAll(async () => {
     { name: "screenshot", inputSchema: { type: "object", properties: {} } },
     { name: "launch_app", inputSchema: { type: "object", properties: { url: { type: "string" } } } },
   ] }));
-  writeFileSync(join(data, "config.json"), JSON.stringify({ vps: { sshAlias: "fixture-vps", mode: "per-bot" }, instances: { claude: {
+  writeFileSync(join(data, "config.json"), JSON.stringify({ features: { llmThreadTitles: false }, vps: { sshAlias: "fixture-vps", mode: "per-bot" }, instances: { claude: {
     driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
     environment: { FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_TOOL_CALLS_FILE: callsFile },
   } } }));

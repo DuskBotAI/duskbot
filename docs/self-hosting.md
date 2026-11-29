@@ -601,6 +601,37 @@ have Full access. Files the server's user owns (`config.json`, the engine's
 environment) are also still readable from a bot's shell; that needs a
 second user for engines, a separate change.
 
+## Sign in with a local password
+
+On a self-hosted server, an operator can set a password from the server's own interactive terminal:
+
+```sh
+duskbot access add owner@example.com --password
+duskbot access add member@example.com --chat-only --password
+duskbot access password owner@example.com
+```
+
+The last command resets an existing allowed person's password without changing their role.
+For Docker, run the same command with an interactive terminal as the server's user, for example
+`docker compose exec dusk node dist-server/duskbot.js access password owner@example.com`.
+Passwords are entered twice in a hidden prompt, never as command arguments. Use at least 12
+characters; passwords may be up to 1 KB in UTF-8, including spaces. There is no self-registration
+or email reset. Shell access to the server is the owner's recovery path.
+
+Once a password is set, `/pair` offers email and password sign-in. Pairing and email codes
+remain available. Password sign-in makes no request to dusk.bot or an email service. The
+allow-list still controls access and roles, including environment-variable overrides. A
+password reset revokes that address's existing local account sessions (including email-code
+sessions) on the next membership check; removing its access does the same. Independently
+paired devices remain managed through Remote access. Removing an individual with `duskbot access remove EMAIL` also deletes their password.
+Editing the allow-list directly revokes access but retains the stored credential; reset it before
+re-granting access if a new password is needed.
+
+Only a random salt, scrypt hash and credential generation are saved in owner-readable files
+(mode 0600) under `<data dir>/passwords/`. Keep that directory private. Existing session expiry
+and revocation apply. Passwords are available only on self-hosted servers, not desktop-managed
+servers or dusk cloud.
+
 ## Sign in with your email
 
 A pairing code is fine for the owner's own devices. For a workspace other

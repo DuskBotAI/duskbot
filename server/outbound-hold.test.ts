@@ -14,9 +14,13 @@ import { OutboundRequestService } from "./outbound-requests.ts";
 type HoldBot = Parameters<OutboundHold["hold"]>[0]["bot"];
 
 const dirs: string[] = [];
-afterEach(() => {
+afterEach(async () => {
   vi.useRealTimers();
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  // a held send logs its decision in the background; let it land before the folder goes
+  for (const dir of dirs.splice(0)) {
+    await flushDecisionLog(dir);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 const calls = [{ slug: "GMAIL_SEND_EMAIL", arguments: { to: "ana@example.com", subject: "Hello" } }];

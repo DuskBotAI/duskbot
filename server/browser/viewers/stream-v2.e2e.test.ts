@@ -161,7 +161,13 @@ suite("the v2 stream on real Chrome", () => {
     await until(() => client.frames.at(-1), (frame) => frame?.width === 2560 && frame.height === 1920);
     // A narrow, tall panel: a desktop page of its shape, taller than the screen, in frames as tall as the viewer takes.
     client.send({ type: "resize", width: 400, height: 750 });
-    await until(pageSize, same([1280, 2400, 2]));
+    await until(pageSize, same([1280, 2400, 2])).catch(async (error: Error) => {
+      // seen once in ~20 macOS runs: whether the hub finished applying the emulated page tells a stuck apply from a lost override
+      const profile = real.service.profiles().find((entry) => entry.key === target.key);
+      const tab = profile?.active();
+      const state = { hub: profile?.hub.viewport(), tabs: profile?.tabs.list().length, emulated: tab?.page.emulated ?? null, mainWorld: await tab?.page.evaluate("[innerWidth, innerHeight]").catch((cause: unknown) => String(cause)), viewport: client.messages.filter((message) => message.type === "viewport").at(-1) };
+      throw new Error(`${error.message}; ${JSON.stringify(state)}`);
+    });
     await until(() => client.frames.at(-1), (frame) => frame?.height === 2000 && Math.abs(frame.width - 1067) <= 1);
     expect(client.messages.filter((message) => message.type === "viewport").at(-1)).toMatchObject({ width: 1280, height: 2400 });
     await client.close();

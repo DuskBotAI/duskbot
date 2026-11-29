@@ -318,8 +318,18 @@ const SURFACES: Surface[] = [
             expect(text).toContain("Access");
             expect(text).not.toContain("This computer's code");
           }
+          if (surface.id === "settings:texting") {
+            expect(text).toContain("dusk bot on your phone talks to the bots on this server.");
+            expect(text).toContain("iPhone");
+            expect(text).toContain("Android");
+          }
+          if (surface.id === "settings:updates") {
+            expect(text).not.toContain("Diagnostics");
+            expect(text).toContain("Check for updates");
+          }
           if (surface.id === "settings:usage") {
-            expect(text).toContain("Optional managed hosting. This server is already self-hosted.");
+            expect(text).not.toContain("Optional managed hosting. This server is already self-hosted.");
+            expect(text).not.toContain("dusk cloud");
             expect(await evaluate(`document.querySelector('[data-cloud-offer]') === null`)).toBe(true);
           }
           if (surface.id === "settings:engines") {

@@ -9,7 +9,7 @@ import { ChevronRight } from "../icons";
 import { useStore, type AppSettingsSection } from "@/state/store";
 import { ADVANCED_PAGES, type AdvancedPage } from "@/lib/open-settings";
 import { t, tPreferred, tOptional } from "@/lib/i18n";
-import { HELP_CENTER_URL, RELEASES_URL, CLOUD_PLAN_URL, appVersion, openExternalLink } from "@/lib/app-links";
+import { HELP_CENTER_URL, RELEASES_URL, appVersion, openExternalLink } from "@/lib/app-links";
 import { DESKTOP_AREAS, useReleases } from "@/lib/release-notes";
 import { openFeedback } from "@/lib/feedback-sheet";
 import { skillsLibraryEnabled } from "@/lib/feature-flags";
@@ -415,7 +415,7 @@ function HelpGroup() {
       <NavRow data-settings-open="shortcuts" title={t("settings.advanced.about.shortcuts")} onClick={() => setShortcuts(true)} />
       <NavRow data-settings-open="help" title={t("settings.advanced.about.help")} external onClick={() => void openExternalLink(HELP_CENTER_URL)} />
       <NavRow data-settings-open="feedback" title={t("settings.advanced.about.feedback")} onClick={openFeedback} />
-      <PageRow data-settings-open="diagnostics" page="diagnostics" title={t("settings.diagnostics.title")} hint={t("settings.hint.diagnostics")} />
+      {window.duskDesktop?.exportDiagnostics && <PageRow data-settings-open="diagnostics" page="diagnostics" title={t("settings.diagnostics.title")} hint={t("settings.hint.diagnostics")} />}
       <AboutDialog open={about} onClose={() => setAbout(false)} />
       <KeyboardShortcutsModal open={shortcuts} onClose={() => setShortcuts(false)} />
     </RowsCard>
@@ -510,7 +510,6 @@ export function UsagePane({ has, cloudAccount }: { has: Has; cloudAccount: React
         {(usage || has("usage")) && <PageRow page="breakdown" title={t("settings.usage.breakdown")} hint={t("settings.hint.breakdown")} />}
       </RowsCard>
       {usage && <div data-settings-block="cloudUsage" className="scroll-mt-4"><CloudUsageSummaryView usage={usage} upgrade={upgrade}>{dialog}</CloudUsageSummaryView></div>}
-      {selfHosted && <RowsCard><NavRow title="dusk cloud" hint={t("selfHosted.cloud.hint")} onClick={() => void openExternalLink(CLOUD_PLAN_URL)} /></RowsCard>}
       {selfHosted === false && has("cloudAccount") && (
         <SettingsGroup label={t("settings.simple.billing.plan")} block="cloudAccount">
           <SettingsRows>

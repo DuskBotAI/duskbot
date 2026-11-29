@@ -1,3 +1,4 @@
+import { useSelfHosted } from "@/lib/use-self-hosted";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Apple, ChevronLeft } from "../icons";
 import { PairingQr } from "./PairingQr";
@@ -120,6 +121,7 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
   /** the code at once, for either phone, with no linked phones or phone picker around it; Done after a link calls onDone */
   direct?: { onDone(): void };
 }) {
+  const selfHosted = useSelfHosted();
   const [devices, setDevices] = useState<MobileDevice[] | null>(null);
   const [cloudSignIns, setCloudSignIns] = useState<PairedDevice[] | null>(null);
   const signInsSeen = useRef(cloudSignIns);
@@ -532,7 +534,7 @@ export function MobilePairingCard({ remote, cloudHome = false, email, direct, ch
 
   const platformStep = (live: boolean) => (
     <div data-phone-choose="" className="flex flex-col items-center gap-6">
-      {heading(live, t("settings.phone.whichTitle"), t(cloudHome ? "settings.phone.whichSubCloud" : "settings.phone.whichSub"))}
+      {heading(live, t("settings.phone.whichTitle"), t(cloudHome ? "settings.phone.whichSubCloud" : selfHosted ? "selfHosted.phone.hint" : "settings.phone.whichSub"))}
       {signInAsk && <p role="status" data-phone-log-in-first="" className="m-0 text-center text-[14px] leading-5 text-ink">{t("settings.phone.logInToConnect")}</p>}
       <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">{phoneCard("ios")}{phoneCard("android")}</div>
     </div>

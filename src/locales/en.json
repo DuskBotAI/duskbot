@@ -1,4 +1,5 @@
 {
+  "selfHosted.phone.hint": "dusk bot on your phone talks to the bots on this server.",
   "selfHosted.computer.title": "This server",
   "selfHosted.pairing.code": "This server's code",
   "selfHosted.workspace.hint": "Your bots run on this server.",

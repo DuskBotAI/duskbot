@@ -1,3 +1,4 @@
+import { useSelfHosted } from "@/lib/use-self-hosted";
 import { cn } from "@/lib/cn";
 import { textFieldCls } from "./ui/GrokDialog";
 import { useEffect, useId, useRef, useState } from "react";
@@ -158,6 +159,7 @@ function ProfilePhoto({ face }: { face?: PersonFace | null }) {
 
 /** `face` is the signed-in account's (its photo or chosen avatar), shown while this place has no photo of its own. */
 export function ProfileFields({ face }: { face?: PersonFace | null }) {
+  const showEmail = useSelfHosted() === false;
   const { state, dispatch } = useStore();
   const [name, setName] = useState(state.config?.profile?.name ?? "");
   const [email, setEmail] = useState(state.config?.profile?.email ?? "");
@@ -177,8 +179,8 @@ export function ProfileFields({ face }: { face?: PersonFace | null }) {
         .catch(() => {});
       return;
     }
-    const emailOk = isProfileEmail(email);
-    setEmailInvalid(!emailOk);
+    const emailOk = showEmail && isProfileEmail(email);
+    setEmailInvalid(showEmail && !emailOk);
     void fetch("/api/config", {
       method: "PUT",
       headers: { "content-type": "application/json" },
@@ -201,7 +203,7 @@ export function ProfileFields({ face }: { face?: PersonFace | null }) {
         <span className={label}>{t("settings.profile.name")}</span>
         <input aria-label={t("settings.profile.name")} maxLength={PROFILE_NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} onBlur={save} placeholder={t("settings.profile.name")} className={inputClass} />
       </div>
-      <div className={row}>
+      {showEmail && <div className={row}>
         <span className={label}>{t("phone.signIn.email")}</span>
         <input
           type="text"
@@ -220,7 +222,7 @@ export function ProfileFields({ face }: { face?: PersonFace | null }) {
           className={inputClass}
         />
         {emailInvalid && <p id={emailErrorId} role="alert" className="m-0 w-full text-end text-[12px] leading-4 text-danger">{t("settings.profile.emailInvalid")}</p>}
-      </div>
+      </div>}
       <div className="px-3.5 py-2.5"><AboutMeSettings /></div>
     </div>
   );

@@ -5,12 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ConfigStatus } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ config: {} as Partial<ConfigStatus>, dispatch: vi.fn(), api: vi.fn() }));
+const fixture = vi.hoisted(() => ({ selfHosted: false as boolean | null, config: {} as Partial<ConfigStatus>, dispatch: vi.fn(), api: vi.fn() }));
 vi.mock("@/state/store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/state/store")>()),
   api: fixture.api,
   useStore: () => ({ state: { config: fixture.config }, dispatch: fixture.dispatch }),
 }));
+vi.mock("@/lib/use-self-hosted", () => ({ useSelfHosted: () => fixture.selfHosted }));
 vi.mock("./AboutMeSettings", () => ({ AboutMeSettings: () => null }));
 
 const { ProfileFields, profilePhotoFileProblem, profilePhotoSizeProblem } = await import("./ProfileSettings");
@@ -22,6 +23,7 @@ let root: Root;
 const photo = "/api/attachments/5f0c2b1e-8a43-4c1d-9e7a-2b6f1d3c4e5a.webp";
 
 beforeEach(() => {
+  fixture.selfHosted = false;
   fixture.dispatch.mockReset();
   fixture.api.mockReset();
   host = document.createElement("div");
@@ -143,6 +145,17 @@ describe("name and email", () => {
     expect(host.querySelector('[role="alert"]')).toBeNull();
     await blur(email);
     expect(put).toHaveBeenLastCalledWith({ profile: { name: "Ada", email: "ada@example.com" } });
+  });
+
+  it.each([true, null])("hides the email on a self-hosted or unresolved server and leaves it untouched when saving a name (%s)", async (selfHosted) => {
+    fixture.selfHosted = selfHosted;
+    fixture.config = { profile: { name: "Ada", email: "saved@example.test" } };
+    await act(async () => root.render(createElement(ProfileFields)));
+    expect(input("Email")).toBeNull();
+    type(input("Your name"), "Ada Updated");
+    await blur(input("Your name"));
+    expect(put).toHaveBeenCalledWith({ profile: { name: "Ada Updated" } });
+    expect(host.querySelector('[role="alert"]')).toBeNull();
   });
 
   it("caps the name at a bot name's length", async () => {

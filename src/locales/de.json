@@ -229,6 +229,8 @@
   "server.freeModel.emptyNext": "Noch dran: ein anderes kostenloses Modell übernimmt, damit du eine Antwort bekommst.",
   "server.freeModel.limit": "Das kostenlose Ersatzmodell hat seine kostenlosen Antworten vorerst aufgebraucht, deshalb hat diese Nachricht keine Antwort bekommen. Verbinde deine eigene KI, etwa Claude oder ChatGPT, um weiterzumachen, oder sende sie später noch einmal.",
   "server.freeModel.noReply": "Gerade hat kein kostenloses Ersatzmodell geantwortet, deshalb hat diese Nachricht keine Antwort bekommen. Sende sie in einer Minute noch einmal, oder verbinde deine eigene KI, etwa Claude oder ChatGPT, für Antworten, auf die du dich verlassen kannst.",
+  "server.model.goneMoved": "{model} ist nicht mehr verfügbar, daher nutzt {bot} jetzt {next}.",
+  "server.model.goneMovedUnnamed": "Das Modell von {bot} ist nicht mehr verfügbar, daher nutzt {bot} jetzt {next}.",
   "server.hermes.modelGone": "Hermes kann {model} nicht mehr ausführen, deshalb nutzt dieser Chat jetzt {running}. Wähle ein anderes Modell, damit dieser Hinweis verschwindet.",
   "server.hermes.modelGoneStays": "Hermes kann {model} nicht mehr ausführen, deshalb bleibt dieser Chat bei {running}. Wähle ein anderes Modell, damit dieser Hinweis verschwindet.",
   "server.hermes.modelGoneDefault": "Hermes kann {model} nicht mehr ausführen, deshalb nutzt dieser Chat das Standardmodell von Hermes. Wähle ein anderes Modell, damit dieser Hinweis verschwindet.",

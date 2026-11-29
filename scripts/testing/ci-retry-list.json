@@ -52,7 +52,7 @@
     },
     {
       "file": "server/chat-commands.e2e.test.ts",
-      "test": "New chat from /new in the app says so too; the bot's fresh session setting starts its context over silently",
+      "test": "New chat from /new in the app opens with the bot's greeting and keeps a chat nothing was said in; the bot's fresh session setting starts its context over silently",
       "owner": "siddharth",
       "reason": "Failed once in the 0.2.33 release CI (run 45993068105, ubuntu shard 5 or parallel-threads, a different test each attempt); passes locally on a quiet machine.",
       "since": "2026-11-27"

@@ -3,6 +3,7 @@ import type { ModelSelection } from "../../shared/wire.ts";
 import { goneModelBackup } from "../automatic-recovery.ts";
 import type { DefaultSelectionContext, SelectableInstance } from "../default-model-selection.ts";
 import type { ProviderRegistry } from "../harness/registry.ts";
+import { conversationLanguage, serverLine } from "../server-lines.ts";
 import type { Store } from "../store.ts";
 
 type Backup = Pick<ModelSelection, "instanceId" | "model">;
@@ -46,8 +47,11 @@ export function createGoneModel(deps: GoneModelDeps) {
     const onIt = store.tasks(botId).filter((task) => task.modelSelection?.instanceId === from.instanceId).map((task) => task.threadId);
     if (onIt.length) store.followBotModel(botId, onIt);
     console.log(`[model] bot ${botId}: provider instance "${from.instanceId}" is gone, moved to its backup ${next.instanceId} / ${next.model}`);
+    const language = conversationLanguage(threadId);
     store.appendMessage(threadId, { role: "bot", kind: "activity", tool: {
-      name: `notice: ${from.model ? `${from.model} isn't` : `${bot.name}'s model isn't`} available anymore, so ${bot.name} now uses ${deps.modelName(next)}.`,
+      name: `notice: ${from.model
+        ? serverLine(language, "server.model.goneMoved", { model: from.model, bot: bot.name, next: deps.modelName(next) })
+        : serverLine(language, "server.model.goneMovedUnnamed", { bot: bot.name, next: deps.modelName(next) })}`,
       ok: true, pickModel: true,
     } });
   }

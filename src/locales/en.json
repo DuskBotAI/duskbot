@@ -233,6 +233,8 @@
   "server.freeModel.emptyNext": "Still on it: another free model is picking this up so you get a reply.",
   "server.freeModel.limit": "The free backup model has used up its free replies for now, so this message got no reply. Connect your own AI, like Claude or ChatGPT, to keep going, or send it again later.",
   "server.freeModel.noReply": "No free backup model answered just now, so this message got no reply. Send it again in a minute, or connect your own AI, like Claude or ChatGPT, for replies you can count on.",
+  "server.model.goneMoved": "{model} isn't available anymore, so {bot} now uses {next}.",
+  "server.model.goneMovedUnnamed": "{bot}'s model isn't available anymore, so {bot} now uses {next}.",
   "server.hermes.modelGone": "Hermes can't run {model} anymore, so this chat uses {running}. Pick another model to stop seeing this.",
   "server.hermes.modelGoneStays": "Hermes can't run {model} anymore, so this chat stays on {running}. Pick another model to stop seeing this.",
   "server.hermes.modelGoneDefault": "Hermes can't run {model} anymore, so this chat uses Hermes' own default model. Pick another model to stop seeing this.",

@@ -74,7 +74,7 @@ async function fixture(transcripts?: (path: string) => unknown) {
   };
 }
 
-it("shares rapid sidebar loads, caches visited bots and rooms, and keeps messages and edits streamed during the load", async () => {
+it("shares rapid sidebar loads, caches visited rooms, and keeps messages and edits streamed during the load", async () => {
   const app = await fixture();
   expect(app.request.mock.calls.some(([path]) => path === "/api/bots?messages=200&selected=one")).toBe(true);
   await app.select("two");
@@ -98,7 +98,7 @@ it("shares rapid sidebar loads, caches visited bots and rooms, and keeps message
   await app.select("two");
   await app.select("three");
   await app.select("room");
-  expect(app.request.mock.calls.filter(([path]) => path.startsWith("/api/threads/"))).toHaveLength(reads);
+  expect(app.request.mock.calls.filter(([path]) => path.startsWith("/api/threads/"))).toHaveLength(reads + 3);
 });
 
 it("discards a delayed preview load when a full thread replacement has already arrived", async () => {
@@ -194,7 +194,7 @@ it("opens a chat from the device's cache at once and confirms it with the newest
   expect(confirmed.transcriptStale).toBeUndefined();
 });
 
-it("loads every chat in one read once the snapshot lands, so opening any of them reads nothing more", async () => {
+it("warms every chat in one bulk read and refreshes a bot when opened", async () => {
   const page = (thread: string, ids: string[]) => ({ threadId: thread, messages: ids.map((id) => line(id)), hasMore: false, activeLeafId: ids.at(-1) });
   const app = await fixture(() => ({ threads: [page("two-thread", ["two-history", "two-preview"]), page("three-thread", ["three-history", "three-preview"]), page("room-thread", ["room-history", "room-preview"])] }));
   await vi.waitFor(() => expect(app.state().bots.find((owner) => owner.id === "three")!.transcriptLoaded).toBe(true));
@@ -204,8 +204,11 @@ it("loads every chat in one read once the snapshot lands, so opening any of them
   expect(app.state().bots.find((owner) => owner.id === "two")!.messages.map((message) => message.id)).toEqual(["two-history", "two-preview"]);
   expect(app.state().groups[0]!.messages.map((message) => message.id)).toEqual(["room-history", "room-preview"]);
   await app.select("two");
+  expect(app.state().bots.find((owner) => owner.id === "two")!.messages.map((message) => message.id)).toEqual(["two-history", "two-preview"]);
+  await app.answer("two-thread", [line("two-history"), line("two-preview"), line("two-missed")]);
+  expect(app.state().bots.find((owner) => owner.id === "two")!.messages.map((message) => message.id)).toEqual(["two-history", "two-preview", "two-missed"]);
   await app.select("room");
-  expect(app.request.mock.calls.filter(([path]) => path.startsWith("/api/threads/"))).toHaveLength(0);
+  expect(app.request.mock.calls.filter(([path]) => path.startsWith("/api/threads/"))).toHaveLength(1);
 });
 
 it("reports a failing bulk read once, then retries further apart instead of every three seconds", async () => {

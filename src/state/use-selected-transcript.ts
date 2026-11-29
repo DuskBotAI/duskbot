@@ -112,7 +112,9 @@ export function useSelectedTranscript(state: AppState, dispatch: Dispatch<Action
   useEffect(() => {
     if (!missingThreads) return;
     if (asked.current.epoch !== epoch.current) asked.current = { epoch: epoch.current, threads: new Set() };
-    const wanted = missingThreads.split(",").filter((threadId) => !asked.current.threads.has(threadId));
+    const wanted = missingThreads.split(",").filter((threadId) =>
+      !asked.current.threads.has(threadId) && !reads.current.has(`${epoch.current}:${threadId}`),
+    );
     if (!wanted.length) return;
     for (const threadId of wanted) asked.current.threads.add(threadId);
     const starts = new Map(wanted.flatMap((threadId) => { const start = fence(threadId); return start ? [[threadId, start] as const] : []; }));

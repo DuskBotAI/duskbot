@@ -1102,6 +1102,9 @@ export function reducer(state: AppState, action: Action): AppState {
         };
       }
       const opened = state.bots.find((b) => b.id === action.id);
+      const reopening = state.activeView !== "chat" || state.selectedId !== action.id;
+      const unreadDividerPending = opened && (reopening || opened.transcriptLoaded === false || opened.transcriptStale)
+        && threadOpensUnread(opened) && awayFromChat(opened.threadId) ? opened.threadId : undefined;
       return updateBot(
         withMascotMotion(
           {
@@ -1109,7 +1112,7 @@ export function reducer(state: AppState, action: Action): AppState {
             unreadDivider: opened
               ? openedUnreadDivider(state, opened.threadId, threadOpensUnread(opened), visibleMessages(opened), threadReadCursor(opened))
               : state.unreadDivider,
-            unreadDividerPending: (opened?.transcriptLoaded === false || opened?.transcriptStale) && threadOpensUnread(opened) && awayFromChat(opened.threadId) ? opened.threadId : undefined,
+            unreadDividerPending,
             activeView: "chat",
             selectedId: action.id,
           },
@@ -1117,7 +1120,12 @@ export function reducer(state: AppState, action: Action): AppState {
           "switch",
         ),
         action.id,
-        (b) => ({ ...b, unread: Boolean(b.tasks?.some((task) => task.threadId !== b.threadId && task.unread)), tasks: b.tasks?.map((task) => task.threadId === b.threadId ? { ...task, unread: false } : task) }),
+        (b) => ({
+          ...b,
+          transcriptStale: reopening && b.transcriptLoaded !== false ? true : b.transcriptStale,
+          unread: Boolean(b.tasks?.some((task) => task.threadId !== b.threadId && task.unread)),
+          tasks: b.tasks?.map((task) => task.threadId === b.threadId ? { ...task, unread: false } : task),
+        }),
       );
     }
     case "answerCard": {

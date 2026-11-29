@@ -134,7 +134,7 @@ export function UsageBanner({ engine, onSeeUsage }: { engine: string | undefined
   const reset = limit.resetsAt !== null && limit.resetsAt > now ? resetsIn(limit.resetsAt, now) : null;
   return (
     <div role="status" data-usage-banner={out ? "danger" : "warning"}
-      className={cn("flex items-center gap-2.5 rounded-[14px] py-2 pe-2 ps-3", out ? "bg-danger/[0.07]" : "bg-ink/[0.04]")}>
+      className={cn("flex items-center gap-2.5 rounded-[14px] py-2 pe-2 ps-3 backdrop-blur-md", out ? "bg-[color-mix(in_srgb,color-mix(in_srgb,var(--color-danger)_7%,var(--color-app))_85%,transparent)]" : "bg-[color-mix(in_srgb,color-mix(in_srgb,var(--color-ink)_4%,var(--color-app))_85%,transparent)]")}>
       <PixelIcon name={out ? "batteryFull" : "battery"} />
       <div className="min-w-0 flex-1">
         <div className="text-[13px] leading-[18px] tracking-[-0.08px] text-ink">

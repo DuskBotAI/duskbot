@@ -1,3 +1,4 @@
+import { signOutServerSession } from "./session";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -181,5 +182,17 @@ describe("an SSH tunnel to a server that treats local requests as a service", ()
     expect(isConnected({ kind: "unauthenticated", error: "pair" })).toBe(false);
     expect(isConnected(null)).toBe(false);
     expect(reasonWorthShowing(SERVICE_TRUST_REASON)).toBe(SERVICE_TRUST_REASON);
+  });
+});
+
+describe("server session sign-out", () => {
+  it("revokes the current cookie session through the server", async () => {
+    const request = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
+    await signOutServerSession(request);
+    expect(request).toHaveBeenCalledWith("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+  });
+  it("does not report success when the server refuses or cannot be reached", async () => {
+    await expect(signOutServerSession(vi.fn(async () => new Response(null, { status: 503 })))).rejects.toThrow("503");
+    await expect(signOutServerSession(vi.fn(async () => { throw new Error("offline"); }))).rejects.toThrow("offline");
   });
 });

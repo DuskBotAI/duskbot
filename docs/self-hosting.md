@@ -627,6 +627,11 @@ paired devices remain managed through Remote access. Removing an individual with
 Editing the allow-list directly revokes access but retains the stored credential; reset it before
 re-granting access if a new password is needed.
 
+In a signed-in browser, open the profile menu and choose **Sign out**. Confirming
+ends only that browser's server session and returns to the sign-in page. Bots,
+other signed-in browsers and connected AI providers keep running. The menu works
+for password, email-code and paired browser sessions, including chat-only users.
+
 Only a random salt, scrypt hash and credential generation are saved in owner-readable files
 (mode 0600) under `<data dir>/passwords/`. Keep that directory private. Existing session expiry
 and revocation apply. Passwords are available only on self-hosted servers, not desktop-managed

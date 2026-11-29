@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { WebhookTrigger } from "../../shared/webhooks.ts";
 import { __resetAttachmentAccountingForTests, ATTACHMENTS_DIR } from "../attachments.ts";
@@ -7,6 +7,9 @@ import type { BotRecord, GroupRecord, Store } from "../store.ts";
 import type { RoomTalksVerdict } from "./room-access.ts";
 import { createWebhookRoomPost } from "./webhook-room-deps.ts";
 import { parseRoomPostPayload, postWebhookToRoom, type RoomPostDeps, type RoomPostRoom } from "./webhook-room-post.ts";
+
+// a mac's own voice stands in for a provider with no key or address (tts.test.ts covers it); these cases are about the provider
+vi.mock("../tts/system-voices.ts", async (importOriginal) => ({ ...(await importOriginal<typeof import("../tts/system-voices.ts")>()), systemVoicesAvailable: () => false }));
 
 const limits = { maxTextChars: 200, maxVoiceChars: 1_000, maxImages: 4, maxImageBytes: 64 };
 

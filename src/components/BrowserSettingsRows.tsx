@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { browserAvailable, browserUnavailableReason, builtInBrowserEnabled } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
+import { useSelfHosted } from "@/lib/use-self-hosted";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { api, useStore, type ConfigStatus } from "@/state/store";
 import { SettingRow, Switch } from "./SettingsPrimitives";
@@ -67,6 +68,7 @@ export function BuiltInBrowserRow() {
 export function ServerSitesRow() {
   const { state } = useStore();
   const owner = useOwnerOrAdmin();
+  const selfHosted = useSelfHosted();
   const on = state.config?.browserEngine?.serverSites;
   const { saving, error, save } = useConfigSave();
   if (on === undefined || owner !== true || !builtInBrowserEnabled(state.config)) return null;
@@ -74,7 +76,7 @@ export function ServerSitesRow() {
   return (
     <SettingRow
       title={t("settings.browser.serverSites")}
-      subtitle={t("settings.w6a.browser.serverSitesDetail")}
+      subtitle={t(selfHosted ? "selfHosted.browser.serverSitesDetail" : "settings.w6a.browser.serverSitesDetail")}
       message={error ? <p role="alert" className="text-danger">{error}</p> : null}
     >
       <Switch

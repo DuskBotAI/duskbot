@@ -18,8 +18,8 @@ export function DataSharingRows() {
   useEffect(() => {
     if (selfHosted !== true) return;
     let current = true;
-    void api<{ connected: boolean }>("/api/dashboard/link")
-      .then(answer => { if (current) setAccountLinked(answer.connected === true); })
+    void api<{ accountLinked?: boolean }>("/api/dashboard/link")
+      .then(answer => { if (current) setAccountLinked(answer.accountLinked === true); })
       .catch(() => { if (current) setAccountLinked(false); });
     return () => { current = false; };
   }, [selfHosted]);

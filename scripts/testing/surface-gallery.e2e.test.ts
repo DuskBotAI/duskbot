@@ -138,6 +138,7 @@ const SMALL: Record<string, { open: string | null; run?: string; hover?: string;
 
 type Surface = { id: string; open: string | null; onboarding?: string; scope: string; run?: string; query?: string; hover?: string };
 const SURFACES: Surface[] = [
+  { id: "settings:profile", open: `{ type: "toggleAppSettings", open: true, section: "general" }`, run: CLICK('[data-settings-open="profile"]'), scope: '[data-panel-modal="profile"]' },
   ...["advanced", "computers", "elsewhere"].map((page) => ({
     id: `settings:computer-${page}`,
     open: `{ type: "toggleAppSettings", open: true, section: "computer" }`,
@@ -296,6 +297,12 @@ const SURFACES: Surface[] = [
           }
         }
         if (process.env.DUSK_SELF_HOSTED_CHECK === "1") {
+          if (surface.id === "settings:profile") {
+            expect(await evaluate(`document.querySelector('input[aria-label="Email"]') === null`)).toBe(true);
+          }
+          if (surface.id === "settings:computer-advanced") {
+            expect(await evaluate(`document.body.innerText`)).toContain("Includes this server’s local network");
+          }
           if (surface.id === "settings:general") {
             const privacy = await evaluate(`(() => ({ improve: !!document.querySelector('[data-help-improve]'), notes: !!document.querySelector('[data-session-notes]'), shared: !!document.querySelector('[data-panel-page="shared-data"]') }))()`);
             expect(privacy).toEqual({ improve: false, notes: true, shared: true });

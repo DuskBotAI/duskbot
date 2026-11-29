@@ -14,7 +14,7 @@ const { DataSharingRows } = await import("./DataSharingRows");
 let host: HTMLDivElement;
 let root: Root;
 let enabled: boolean;
-let link: () => Promise<{ connected: boolean }>;
+let link: () => Promise<{ connected: boolean; accountLinked?: boolean }>;
 
 beforeEach(() => {
   setLocale("en");
@@ -50,16 +50,24 @@ describe("self-hosted help improve visibility", () => {
   });
 
   it("waits for a confirmed link, then preserves the working switch", async () => {
-    let finish!: (value: { connected: boolean }) => void;
+    let finish!: (value: { connected: boolean; accountLinked?: boolean }) => void;
     link = () => new Promise(resolve => { finish = resolve; });
     await render();
     expect(toggle()).toBeNull();
-    await act(async () => finish({ connected: true }));
+    await act(async () => finish({ connected: true, accountLinked: true }));
     expect(toggle()?.getAttribute("aria-checked")).toBe("true");
     await act(async () => toggle()!.click());
     expect(enabled).toBe(false);
     expect(toggle()?.getAttribute("aria-checked")).toBe("false");
     expect(fixture.api).toHaveBeenCalledWith("/api/dashboard/usage-signals", { method: "PUT", body: '{"enabled":false}' });
+  });
+
+  it.each([false, undefined])("hides connected enrollment without a confirmed account (%s)", async (accountLinked) => {
+    link = async () => ({ connected: true, accountLinked });
+    await render();
+    expect(toggle()).toBeNull();
+    expect(enabled).toBe(true);
+    expect(fixture.api.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
   });
 
   it("keeps the option hidden when link status cannot be read", async () => {

@@ -51,7 +51,7 @@ async function listen(server: Server) {
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }
 async function routes(overrides: Partial<DashboardRouteDeps> = {}, auth = ADMIN) {
-  const reporter = { status: vi.fn(() => ({ connected: false, url: null, workspaceId: null, lastReportAt: null, lastError: null, watching: false })),
+  const reporter = { status: vi.fn(() => ({ connected: false, accountLinked: false, url: null, workspaceId: null, lastReportAt: null, lastError: null, watching: false })),
     link: vi.fn(async (url: string) => ({ v: 1 as const, workspaceId: "workspace", claimUrl: `${url}/claim`, dashboardUrl: url, claimExpiresAt: 0 })), forget: vi.fn(async () => {}), start() {}, stop() {} };
   const deps = { reporter, linkAgentBase: () => "https://link.test", env: {}, ...overrides };
   const handlers = [createDashboardRoutes(deps)];
@@ -110,7 +110,7 @@ describe("dashboard link routes", () => {
   });
   it("requires JSON mutations and exposes status and forget", async () => {
     const { call, reporter } = await routes();
-    expect((await call()).status).toBe(200);
+    expect(await (await call()).json()).toMatchObject({ connected: false, accountLinked: false });
     for (const method of ["POST", "DELETE"]) expect((await call(method, undefined, "text/plain")).status).toBe(415);
     expect(await (await call("DELETE")).json()).toEqual({ ok: true }); expect(reporter.forget).toHaveBeenCalledOnce();
   });

@@ -138,6 +138,11 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
     } finally { clearTimeout(timeout); requests.delete(controller); }
   }
   function accept(answer: ReportAnswer, run: number) {
+    if (state && !state.claimed && typeof answer.usageOptOut === "boolean") {
+      const claimed = { ...state, claimed: true };
+      save(claimed);
+      state = claimed;
+    }
     const beganWatching = !watching && answer.watching;
     watching = answer.watching;
     if (beganWatching) requestReport();
@@ -305,7 +310,7 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
     try { unlinkSync(file); } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
   }
   return {
-    status: () => ({ connected: state !== null && !removed, url: state?.url ?? null, workspaceId: state?.workspaceId ?? null, lastReportAt, lastError, watching }),
+    status: () => ({ connected: state !== null && !removed, accountLinked: state?.claimed === true && !removed, url: state?.url ?? null, workspaceId: state?.workspaceId ?? null, lastReportAt, lastError, watching }),
     link, forget, start, stop,
     /** the person changed the switch: tell the account now, not at the next report */
     syncChoice: requestReport,

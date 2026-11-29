@@ -339,6 +339,9 @@ desktop routing, cancellation, and computer authority cleanup.
 The [local password recipe](local-passwords.md) checks operator-managed credentials,
 sign-in, revocation and browser sign-out in disposable fixtures.
 
+The [self-hosted interface recipe](self-hosted-interface.md) checks server-specific
+copy, capability visibility and confirmed account-link status in both themes.
+
 ## Evidence
 
 The [Gemini speech fixture](gemini-speech.md) checks write-only credentials,

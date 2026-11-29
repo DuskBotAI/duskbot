@@ -1,5 +1,5 @@
 import { createHash, createPublicKey, verify } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -31,7 +31,7 @@ function collector(): ReturnType<typeof createDashboardCollector> {
 async function fixture(prefix = "") {
   const dir = mkdtempSync(join(tmpdir(), "dashboard-reporter-")); dirs.push(dir);
   const reports: WorkspaceReport[] = [], signatures: boolean[] = [], enrollKeys: string[] = [], enrollTokens: unknown[] = [], enrollSignatures: (boolean | null)[] = [];
-  let publicKey = "", nextCommand: DashboardCommand | null = null, removed = false, unknown = 0, watching = false, waits = 0, hold = false;
+  let publicKey = "", nextCommand: DashboardCommand | null = null, removed = false, unknown = 0, watching = false, waits = 0, hold = false, claimed = true, accountAnswer = false;
   const server = createServer(async (req, res) => {
     const chunks: Buffer[] = []; for await (const chunk of req) chunks.push(Buffer.from(chunk));
     const bytes = Buffer.concat(chunks);
@@ -44,7 +44,7 @@ async function fixture(prefix = "") {
         createPublicKey({ key: Buffer.from(publicKey, "base64"), format: "der", type: "spki" }), Buffer.from(String(signature), "base64")));
       expect(body).toMatchObject({ v: 1, name: "Fixture", kind: "linux", version: "1" });
       // a workspace the dashboard really removed comes back as a new one
-      reply(200, { v: 1, workspaceId: removed ? "workspace-new" : "workspace", claimUrl: `${base}/claim`, dashboardUrl: base, claimExpiresAt: removed ? 1 : 0 }); return;
+      reply(200, { v: 1, workspaceId: removed ? "workspace-new" : "workspace", claimUrl: `${base}/claim`, dashboardUrl: base, claimExpiresAt: removed || !claimed ? 1 : 0 }); return;
     }
     const time = Number(req.headers[SIGNATURE_HEADERS.time]);
     signatures.push(req.headers[SIGNATURE_HEADERS.workspace] === "workspace" && verify(null,
@@ -55,17 +55,73 @@ async function fixture(prefix = "") {
     let commands: DashboardCommand[] = [];
     if (req.url === `${prefix}/v1/report`) reports.push(JSON.parse(bytes.toString()));
     if (req.url === `${prefix}/v1/wait?wait=25`) { waits++; if (hold) return; if (nextCommand) { commands = [nextCommand]; nextCommand = null; } }
-    reply(200, { v: 1, watching, nextReportMs: 600_000, commands });
+    reply(200, { v: 1, watching, nextReportMs: 600_000, commands, ...(accountAnswer ? { usageOptOut: true } : {}) });
   });
   servers.push(server); await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}${prefix}`;
   const execute = vi.fn(async (command: DashboardCommand) => ({ id: command.id, ok: true, message: "Paused Morning brief.", at: Date.now() }));
   const make = (collect = collector(), pulse?: { since(after: number): Array<{ t: number; cpu: number; mem: number }> }, clock?: { now?: () => number; tickMs?: number; goneGraceMs?: number }) => { const reporter = createDashboardReporter({ dataDir: dir, collect, execute, pulse, ...clock }); reporters.push(reporter); return reporter; };
-  return { dir, base, reports, signatures, enrollKeys, enrollTokens, enrollSignatures, execute, make, queue: (command: DashboardCommand) => { nextCommand = command; }, remove: () => { removed = true; }, forgetFor: (requests: number) => { unknown = requests; }, watch: () => { watching = true; }, waits: () => waits, hold: (on: boolean) => { hold = on; } };
+  return { claim: (value: boolean) => { claimed = value; }, confirmAccount: () => { accountAnswer = true; }, dir, base, reports, signatures, enrollKeys, enrollTokens, enrollSignatures, execute, make, queue: (command: DashboardCommand) => { nextCommand = command; }, remove: () => { removed = true; }, forgetFor: (requests: number) => { unknown = requests; }, watch: () => { watching = true; }, waits: () => waits, hold: (on: boolean) => { hold = on; } };
 }
 const command: DashboardCommand = { id: "command", kind: "routine.pause", target: "routine", issuedAt: Date.now(), expiresAt: Date.now() + 60_000 };
 
 describe("dashboard reporter", () => {
+  it("distinguishes pending enrollment from an account, persists claim confirmation and clears it on unlink", async () => {
+    const f = await fixture(), reporter = f.make();
+    expect(reporter.status().accountLinked).toBe(false);
+    f.claim(false);
+    await reporter.link(f.base);
+    await vi.waitFor(() => expect(f.reports.length).toBeGreaterThan(0));
+    expect(reporter.status()).toMatchObject({ connected: true, accountLinked: false });
+    f.confirmAccount();
+    reporter.syncChoice();
+    await vi.waitFor(() => expect(reporter.status().accountLinked).toBe(true));
+    expect(JSON.parse(readFileSync(join(f.dir, "dashboard-link.json"), "utf8")).claimed).toBe(true);
+    reporter.stop();
+    const restored = f.make();
+    expect(restored.status().accountLinked).toBe(true);
+    await restored.forget();
+    expect(restored.status()).toMatchObject({ connected: false, accountLinked: false });
+  });
+
+  it("hides old unconfirmed records and resets claim status on a new enrollment", async () => {
+    const f = await fixture(), reporter = f.make();
+    await reporter.link(f.base);
+    expect(reporter.status().accountLinked).toBe(true);
+    reporter.stop();
+    const file = join(f.dir, "dashboard-link.json");
+    const saved = JSON.parse(readFileSync(file, "utf8"));
+    delete saved.claimed;
+    writeFileSync(file, JSON.stringify(saved));
+    const restored = f.make();
+    expect(restored.status()).toMatchObject({ connected: true, accountLinked: false });
+    f.claim(false);
+    await reporter.link(f.base);
+    expect(reporter.status()).toMatchObject({ connected: true, accountLinked: false });
+  });
+
+  it("ignores account confirmation arriving after the link was forgotten", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dashboard-stale-")); dirs.push(dir);
+    let finishReport!: (response: Response) => void;
+    let finishWait!: (response: Response) => void;
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/v1/enroll")) return Response.json({ v: 1, workspaceId: "workspace", claimUrl: "http://127.0.0.1/claim", dashboardUrl: "http://127.0.0.1", claimExpiresAt: 1 });
+      if (url.endsWith("/v1/report")) return new Promise<Response>(resolve => { finishReport = resolve; });
+      return new Promise<Response>(resolve => { finishWait = resolve; });
+    });
+    const reporter = createDashboardReporter({ dataDir: dir, collect: collector(), execute: vi.fn(), fetch: fetcher });
+    reporters.push(reporter);
+    await reporter.link("http://127.0.0.1");
+    await vi.waitFor(() => expect(finishReport).toBeTypeOf("function"));
+    await reporter.forget();
+    const response = () => Response.json({ v: 1, watching: false, nextReportMs: 600_000, commands: [], usageOptOut: false });
+    finishReport(response()); finishWait(response());
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(reporter.status()).toMatchObject({ connected: false, accountLinked: false });
+    expect(existsSync(join(dir, "dashboard-link.json"))).toBe(false);
+  });
+
   it("reports apps at start and again after an app command, carrying the sign-in link", async () => {
     const f = await fixture(), collect = collector();
     let services: Array<{ slug: string; connected: boolean; pending: boolean }> = [];
@@ -93,7 +149,7 @@ describe("dashboard reporter", () => {
   it("enrolls, signs exact requests, executes a waited command and immediately delivers its result", async () => {
     const f = await fixture(), collect = collector(), activity = vi.spyOn(collect, "activity"), devices = vi.spyOn(collect, "devices"), plans = vi.spyOn(collect, "plans");
     const reporter = f.make(collect);
-    expect(reporter.status().connected).toBe(false); reporter.start(); expect(f.reports).toHaveLength(0);
+    expect(reporter.status()).toMatchObject({ connected: false, accountLinked: false }); reporter.start(); expect(f.reports).toHaveLength(0);
     await reporter.link(f.base);
     await vi.waitFor(() => expect(f.reports.length).toBeGreaterThan(0));
     f.queue(command);
@@ -109,7 +165,7 @@ describe("dashboard reporter", () => {
     const saved = JSON.parse(readFileSync(file, "utf8")); expect(saved).toMatchObject({ v: 1, url: f.base, workspaceId: "workspace", claimed: true });
     expect(createPublicKey({ key: Buffer.from(saved.publicKey, "base64"), format: "der", type: "spki" }).asymmetricKeyType).toBe("ed25519");
     await reporter.link(f.base); expect(f.enrollKeys[1]).toBe(f.enrollKeys[0]);
-    await reporter.forget(); expect(existsSync(file)).toBe(false); expect(reporter.status().connected).toBe(false);
+    await reporter.forget(); expect(existsSync(file)).toBe(false); expect(reporter.status()).toMatchObject({ connected: false, accountLinked: false });
   });
   it("pushes immediately when watching starts and keeps seq increasing across recreated reporters", async () => {
     const f = await fixture(), first = f.make(); await first.link(f.base);
@@ -148,7 +204,7 @@ describe("dashboard reporter", () => {
     await vi.waitFor(() => expect(f.reports).toHaveLength(1)); f.remove();
     await vi.waitFor(() => expect(reporter.status().lastError).toBe("This workspace was removed from the dashboard. Connect it again from the app."));
     const count = f.signatures.length; await new Promise((resolve) => setTimeout(resolve, 250));
-    expect(f.signatures).toHaveLength(count); expect(reporter.status().connected).toBe(false);
+    expect(f.signatures).toHaveLength(count); expect(reporter.status()).toMatchObject({ connected: false, accountLinked: false });
     reporter.start(); expect(f.signatures).toHaveLength(count); expect(existsSync(join(f.dir, "dashboard-link.json"))).toBe(true);
     expect(f.enrollKeys).toEqual([f.enrollKeys[0], f.enrollKeys[0]]);
   });

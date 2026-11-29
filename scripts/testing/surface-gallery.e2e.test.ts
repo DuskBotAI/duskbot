@@ -187,7 +187,13 @@ const SURFACES: Surface[] = [
     await runControlDusk(["new-bot", "--name", "Pepper", "--url", fixture.info.url]);
     // one colour every run, so screenshots compare (scripts/testing/visual-baseline.ts); a new bot's colour is picked at random
     for (const one of (await api("GET", "/api/bots")).bots) await api("PATCH", `/api/bots/${one.id}`, { color: one.name === "Pepper" ? "orange" : "silver" });
-    preview = await mountPreview(fixture, { entry: "/scripts/testing/surface-gallery-preview.tsx", route: "/__surface-gallery.html", title: "Surfaces gallery", logLevel: "warn", hmr: false });
+    preview = await mountPreview(fixture, { entry: "/scripts/testing/surface-gallery-preview.tsx", route: "/__surface-gallery.html", title: "Surfaces gallery", logLevel: "warn", hmr: false,
+      ...(process.env.DUSK_SELF_HOSTED_CHECK === "1" ? { extraRoutes: [{ path: "/.well-known/duskbot/environment", handler: async (_req, res) => {
+        const environment = await (await fetch(fixture!.info.url + "/.well-known/duskbot/environment")).json();
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ ...environment, label: "Fixture server" }));
+      } }] } : {}),
+    });
     if (SURFACES.some((surface) => surface.onboarding)) {
       fresh = await launchVerificationServer(process.env);
       await fixtureApi(fresh.info.url)("PATCH", "/api/config", { language: "en" });
@@ -281,6 +287,14 @@ const SURFACES: Surface[] = [
         if (process.env.DUSK_SELF_HOSTED_CHECK === "1") {
           expect(opened, surface.id).toBe(true);
           const text = await evaluate(`document.body.innerText`);
+          if (surface.id === "settings:computer") {
+            const environment = await evaluate(`fetch('/.well-known/duskbot/environment').then(r => r.json())`);
+            expect(text).toContain(environment.label);
+            expect(text).toContain("Your bots run on this server.");
+            expect(await evaluate(`document.querySelector('[data-workspace="server"]') !== null`)).toBe(true);
+            expect(await evaluate(`document.querySelector('[data-settings-open="add-workspace"]') === null`)).toBe(true);
+            expect(text).not.toContain("This computer");
+          }
           if (surface.id === "settings:usage") {
             expect(text).toContain("Optional managed hosting. This server is already self-hosted.");
             expect(await evaluate(`document.querySelector('[data-cloud-offer]') === null`)).toBe(true);

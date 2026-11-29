@@ -5,7 +5,7 @@ export function isSelfHosted(environment: EnvironmentDescriptor | null): boolean
   return environment?.capabilities.selfUpdate === "operator" && !environment.capabilities.cloudHome;
 }
 
-let known: boolean | null = null;
+let known: EnvironmentDescriptor | null = null;
 let looking = false;
 let retry: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
@@ -16,7 +16,7 @@ function lookUp() {
   looking = true;
   void fetch("/.well-known/duskbot/environment")
     .then(async response => response.ok ? await response.json() as EnvironmentDescriptor : null)
-    .then(environment => { if (environment) known = isSelfHosted(environment); })
+    .then(environment => { if (environment) known = environment; })
     .catch(() => {})
     .finally(() => {
       looking = false;
@@ -34,6 +34,11 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useSelfHosted(): boolean | null {
+export function useServerEnvironment(): EnvironmentDescriptor | null {
   return useSyncExternalStore(subscribe, () => known, () => null);
+}
+
+export function useSelfHosted(): boolean | null {
+  const environment = useServerEnvironment();
+  return environment === null ? null : isSelfHosted(environment);
 }

@@ -1,3 +1,4 @@
+import { useServerEnvironment } from "@/lib/use-self-hosted";
 import { useState } from "react";
 import { useStore } from "@/state/store";
 import { t } from "@/lib/i18n";
@@ -104,14 +105,17 @@ function WorkspaceRow({ place, onOpen, onRemove, busy }: { place: RailPlace; onO
 export function WorkspacesGroup({ onAdd }: { onAdd: () => void }) {
   const { state, dispatch } = useStore();
   const rail = usePlaces();
+  const environment = useServerEnvironment();
+  const browser = !window.duskDesktop;
   const here = useWorkspacePlace({ cloudHome: state.config?.cloudHome === true });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const mine = rail.places[0]?.group;
   const listed = rail.places.filter((place) => place.kind !== "account" && place.group === mine);
-  const places: RailPlace[] = listed.length ? listed : [{
-    id: "local", name: here.current?.name || kindWord(currentKind(here.current)), color: null, opens: true, active: true,
-    kind: currentKind(here.current),
+  const kind = browser ? (environment?.capabilities.cloudHome || state.config?.cloudHome ? "cloud" : "server") : currentKind(here.current);
+  const name = browser ? environment?.label?.trim() || window.location.hostname : here.current?.name || kindWord(kind);
+  const places: RailPlace[] = !browser && listed.length ? listed : [{
+    id: "local", name, color: null, opens: true, active: true, kind,
   }];
   const hasCloud = places.some((place) => place.kind === "cloud" || place.kind === "team");
   const canBuy = Boolean(window.duskDesktop?.cloudAccount) && window.duskDesktop?.remoteClient?.active !== true;
@@ -134,7 +138,7 @@ export function WorkspacesGroup({ onAdd }: { onAdd: () => void }) {
   };
 
   return (
-    <SettingsGroup label={t("settings.docs.ws.title")} hint={t("settings.docs.ws.hint")} block="workspaces">
+    <SettingsGroup label={t("settings.docs.ws.title")} hint={t(browser ? "selfHosted.workspace.hint" : "settings.docs.ws.hint")} block="workspaces">
       <SettingsRows>
         {places.map((place) => (
           <WorkspaceRow key={place.id} place={place} busy={busy} onOpen={() => open(place)}
@@ -145,7 +149,7 @@ export function WorkspacesGroup({ onAdd }: { onAdd: () => void }) {
               onClick={() => dispatch({ type: "openCloudAdd", source: "app_settings" })} />
           : serverMove ? <NavRow data-settings-open="server-cloud-move" pixel={<PixelIcon name="cloud" size={24} />} title={t("vpsMove.title")} hint={t("vpsMove.perk.server")} onClick={moveServer} />
           : null} />
-        {thisComputerPage() && <NavRow data-settings-open="add-workspace" pixel={<PixelIcon name="plus" size={24} />} title={t("settings.docs.ws.add")} hint={t("settings.docs.ws.addHint")} onClick={onAdd} />}
+        {thisComputerPage() && window.duskDesktop?.workspaces?.add && <NavRow data-settings-open="add-workspace" pixel={<PixelIcon name="plus" size={24} />} title={t("settings.docs.ws.add")} hint={t("settings.docs.ws.addHint")} onClick={onAdd} />}
         {(error || here.error) && <NoteRow tone="danger">{error || here.error}</NoteRow>}
       </SettingsRows>
     </SettingsGroup>

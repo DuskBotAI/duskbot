@@ -11,6 +11,8 @@ credentials, password bounds, hidden CLI confirmation, live allow-list roles,
 JSON-only requests, shared per-address lockout, secure cookies, password reset
 revoking password and email sessions and SSE streams, revoked stream tickets,
 access removal, pairing continuity, and the disabled-until-configured state.
+The password branch can be verified independently of the self-hosted interface
+changes; those changes are stacked on this branch for conflict-free review.
 No test sends a real email or connects a real provider.
 
 For the real browser form:
@@ -30,3 +32,15 @@ screenshots of password, email-code and pairing forms go to
 `DUSK_AUTH_BASELINE=<git ref>` captures the original pairing component at that
 ref for comparison, with synthetic names and no personal data. All fixture
 processes and data are removed on exit. This does not test a production upgrade.
+
+Browser sign-out is a related session-lifecycle follow-up: it calls the existing
+logout endpoint through the existing confirmation dialog, revokes the browser
+session and returns to sign-in. It does not add password or email editing,
+sign-up, recovery mail, or another authentication mechanism. Password changes
+and recovery remain operator CLI actions described in [self-hosting](../self-hosting.md).
+
+Run the sign-out and session component checks as well:
+
+```sh
+pnpm exec vitest run src/components/ServerSignOut.dom.test.ts src/components/SidebarProfileMenu.test.ts src/lib/session.test.ts
+```

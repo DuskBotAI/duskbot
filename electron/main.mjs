@@ -1741,6 +1741,8 @@ function servePlaceFrom(url) {
 }
 
 const mainWindowAlive = () => (mainWindow && !mainWindow.isDestroyed() ? mainWindow : null);
+/** Once the main window is on screen; at once when there is none, and after `ms` when it does not show. */
+const mainWindowShown = ms => new Promise((resolve) => { const win = mainWindowAlive(); if (!win || win.isVisible()) return resolve(); const timer = setTimeout(resolve, ms); for (const event of ["show", "closed"]) win.once(event, () => { clearTimeout(timer); resolve(); }); });
 const workspaceSwitch = createWorkspaceSwitch({ window: mainWindowAlive, log: slog });
 installWorkspaceSwitchIpc({ ipcMain, workspaceSwitch, window: mainWindowAlive });
 
@@ -2278,16 +2280,17 @@ function showContextMenu(win, params) {
 }
 
 const windowsWithoutPage = new WeakSet();
-function createWindow({ deferNavigation = false } = {}) {
-  const waitsForSkinSync = process.platform === "win32";
-  const primary = screen.getPrimaryDisplay();
-  const displays = [primary, ...screen.getAllDisplays().filter((display) => display.id !== primary.id)];
-  const restored = resolveWindowState(windowStateFile.read(), displays.map((display) => display.workArea));
-  const win = new BrowserWindow({
+/** The main window made hidden behind the splash while the server starts; the next createWindow() takes it. */
+let preparedMainWindow = null;
+function prepareMainWindow() { if (startupScreen && !mainWindow && !preparedMainWindow) { preparedMainWindow = newMainWindow(restoredWindowState()); startupTrace.mark("window-made"); } }
+function discardPreparedMainWindow() { if (preparedMainWindow?.isDestroyed() === false) preparedMainWindow.destroy(); preparedMainWindow = null; }
+const restoredWindowState = () => { const primary = screen.getPrimaryDisplay(); return resolveWindowState(windowStateFile.read(), [primary, ...screen.getAllDisplays().filter((display) => display.id !== primary.id)].map((display) => display.workArea)); };
+function newMainWindow(restored) {
+  return new BrowserWindow({
     ...restored.bounds,
     minWidth: MIN_BOUNDS.width,
     minHeight: MIN_BOUNDS.height,
-    show: !waitsForSkinSync && !startupScreen,
+    show: process.platform !== "win32" && !startupScreen,
     icon: APP_ICON,
     backgroundColor: windowBackground(nativeTheme.shouldUseDarkColors),
     autoHideMenuBar: process.platform !== "darwin",
@@ -2303,6 +2306,11 @@ function createWindow({ deferNavigation = false } = {}) {
         ...(accountApp() ? ["--dusk-company-desktop=1"] : []), ...(accountApp() || accountGateNeeded() ? ["--dusk-account-gate=1"] : []), `--dusk-app-version=${app.getVersion()}`],
     },
   });
+}
+function createWindow({ deferNavigation = false } = {}) {
+  const waitsForSkinSync = process.platform === "win32";
+  const restored = restoredWindowState(), prepared = preparedMainWindow?.isDestroyed() === false ? preparedMainWindow : null;
+  preparedMainWindow = null; const win = prepared ?? newMainWindow(restored);
   mainWindow = win; hiddenStart = false; chromeRail.attach(win);
   // a place's page never waits long on this: without it the server's own page shows, as before
   const localUiReady = Promise.race([localUi?.attach(win.webContents), new Promise((resolve) => setTimeout(resolve, 2_000).unref?.())]);
@@ -2337,6 +2345,7 @@ function createWindow({ deferNavigation = false } = {}) {
   windowStateFile.install(win);
   applyUnreadBadge(win);
   if (restored.maximized && !startupScreen) win.maximize();
+  if (prepared && !startupScreen && !waitsForSkinSync) win.show();
   win.once("closed", () => {
     if (mainWindow === win) mainWindow = null;
   });
@@ -3365,14 +3374,7 @@ app.whenReady().then(async () => {
   void startupScreen?.ready.then(() => startupTrace.mark("splash"));
   if (process.platform === "win32" && app.isPackaged && !await startAfterWindowsInstall({ dir: path.join(app.getPath("userData"), "app-update"), resourcesPath: process.resourcesPath,
     current: app.getVersion(), screen: startupScreen, Notification, isQuitting: () => desktopShutdownStarted, log: slog })) return void app.quit();
-  const credentialsLoading = evictStartupCacheOnce({
-    userData: app.getPath("userData"),
-    currentVersion: app.getVersion(),
-    clearCache: () => session.defaultSession.clearCache(),
-    log: slog,
-  }).then(() => credentialFile.load());
-  credentialsLoading.catch(() => {});
-  secureCredentials = await credentialsLoading;
+  secureCredentials = (await Promise.all([evictStartupCacheOnce({ userData: app.getPath("userData"), currentVersion: app.getVersion(), clearCache: () => session.defaultSession.clearCache(), log: slog }), credentialFile.load()]))[1];
   if (desktopShutdownStarted) return;
   session.defaultSession.on("will-download", (_event, item) => {
     item.setSavePath(collisionFreeDownloadPath(app.getPath("downloads"), item.getFilename()));
@@ -3515,14 +3517,11 @@ app.whenReady().then(async () => {
   }); startDesktopErrorReporting({ app, prefs: desktopPrefs }); if (app.isPackaged) appImageMenuEntry.sync(); if (!app.isPackaged) startDemoUpdates(); else startAppUpdates(createUpdateNotice({ request: localServerRequest, open: url => void shell.openExternal(url), memory: jsonFile(path.join(app.getPath("userData"), "update-notice.json")), held: noticePolicy().held, log: slog, notify: ({ title, body, click }) => { if (!Notification.isSupported()) return; const note = new Notification({ title, body }); note.on("click", click); note.show(); } }));
   session.defaultSession.setPermissionRequestHandler(appPermissions.request);
   session.defaultSession.setPermissionCheckHandler(appPermissions.check);
-  // Before the window, so the harness has the CUA descriptor on first render.
-  cuaReady =
-    !desktopRemoteAccess && (process.platform === "darwin" || process.platform === "linux" || process.platform === "win32")
-      ? startCua().catch((e) => {
-          console.error("[cua] start failed:", e);
-          return { mode: "unavailable", reason: String(e) };
-        })
-      : Promise.resolve({ mode: "unavailable", reason: "unsupported-platform" });
+  // The driver starts once the window shows, so it does not slow the server's start; capabilities wait for it meanwhile.
+  const cuaWanted = Promise.withResolvers(); cuaReady = !desktopRemoteAccess && (process.platform === "darwin" || process.platform === "linux" || process.platform === "win32")
+    ? cuaWanted.promise.then(() => startCua()).catch((e) => { console.error("[cua] start failed:", e); return { mode: "unavailable", reason: String(e) }; })
+    : Promise.resolve({ mode: "unavailable", reason: "unsupported-platform" });
+  if (app.isPackaged && !desktopRemoteAccess) prepareMainWindow();
   if (desktopRemoteAccess) {
     try {
       desktopCompanionRelay = await startDesktopCompanionRelay({
@@ -3634,6 +3633,7 @@ app.whenReady().then(async () => {
   const deliveredOrganizationEntry = await deliverOrganizationEntry();
   const deliveredCloudEntry = await cloudEntry.ready();
   if (!hiddenStart && !restoredOrganizationEntry && !deliveredOrganizationEntry && !deliveredCloudEntry) await showHome();
+  discardPreparedMainWindow(); void mainWindowShown(10_000).then(cuaWanted.resolve);
   // Reconcile incomplete setup and resume interrupted sign-out only once the local app is usable.
   if (hostedAccount) void hostedAccount.restore().catch(() => {});
   // Registering from an unreadable store would mint a second installation identity.

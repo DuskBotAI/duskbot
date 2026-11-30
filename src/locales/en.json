@@ -2048,6 +2048,7 @@
   "sidebar.new": "New",
   "sidebar.newOrShare": "New or share",
   "sidebar.servers": "Servers",
+  "sidebar.syncing": "Syncing",
   "sidebar.switchServer": "Switch server: {name}",
   "sidebar.switchServerError": "Could not open the server list. Try the server menu.",
   "sidebar.newBotSimple": "New bot",

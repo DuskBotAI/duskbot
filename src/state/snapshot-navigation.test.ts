@@ -94,7 +94,10 @@ beforeEach(async () => {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
+  const previous = FixtureEventSource.current;
   flushSync(() => root.render(createElement(StoreProvider, null, createElement(Probe))));
+  // the stream opens once the start-up read settles; this fixture's has no chat, so the snapshot is read after hello
+  await vi.waitFor(() => expect(FixtureEventSource.current).not.toBe(previous));
   FixtureEventSource.current.send({ kind: "hello", resumed: false, cursor: "fixture:0" });
   await vi.waitFor(() => expect(state.hydrated).toBe(true));
 });

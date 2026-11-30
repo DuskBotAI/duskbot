@@ -4,10 +4,10 @@ import type { Action, AppState, Bot, Group, Message } from "./store";
 import type { TranscriptCache } from "./transcript-cache";
 import { friendlyError } from "@/lib/plain-error";
 
-/** How many of each conversation's newest messages the one startup read brings. */
+/** How many of each conversation's newest messages the background reads bring. */
 export const BULK_PAGE = 50;
-/** Past this many conversations the read asks for all of them rather than naming each in its URL. */
-const NAMED_THREADS = 40;
+/** How many conversations one background read asks for. */
+export const BULK_CHUNK = 20;
 const BULK_RETRY_MS = 3_000;
 /** After this many failures the person is told, once; the reads keep trying, further apart, so a late server still lands. */
 const BULK_REPORT_AFTER = 3;
@@ -26,6 +26,17 @@ export function threadsNeedingPages(state: Pick<AppState, "bots" | "groups">): s
   return [...state.bots, ...state.groups].filter(needsPage).map((owner) => owner.threadId).sort();
 }
 
+/** `threadIds` with the most recently active first, by their newest task stamp or message. */
+export function recentFirst(state: Pick<AppState, "bots" | "groups">, threadIds: readonly string[]): string[] {
+  const at = new Map<string, number>();
+  const note = (threadId: string, stamp = 0) => at.set(threadId, Math.max(at.get(threadId) ?? 0, stamp));
+  for (const owner of [...state.bots, ...state.groups]) {
+    note(owner.threadId, owner.messages.at(-1)?.at);
+    for (const task of owner.tasks ?? []) note(task.threadId, task.updatedAt);
+  }
+  return [...threadIds].sort((a, b) => (at.get(b) ?? 0) - (at.get(a) ?? 0) || a.localeCompare(b));
+}
+
 /** The main threads a bot's chat opens to while another of its threads is current, that the cache does not hold current. */
 export function mainThreadsNeedingPages(bots: readonly Bot[], cache: Pick<TranscriptCache, "current"> | undefined): string[] {
   if (!cache) return [];
@@ -33,8 +44,9 @@ export function mainThreadsNeedingPages(bots: readonly Bot[], cache: Pick<Transc
     !cache.current(bot.mainThreadId) ? [bot.mainThreadId] : []).sort();
 }
 
-/** Loads every conversation without a current transcript in one read once the snapshot lands, so any chat opens with
- * its messages already there; the open one also reads its own page at once if that read has not brought it yet. */
+/** Loads every conversation without a current transcript in the background once the open chat shows, so any chat opens
+ * with its messages already there: BULK_CHUNK of them per read, most recent first, one read at a time. The open one
+ * reads its own page at once if the snapshot has not brought it, never waiting on a background read. */
 export function useSelectedTranscript(state: AppState, dispatch: Dispatch<Action>, pageSize: number, cache?: TranscriptCache): () => void {
   const current = useRef(state);
   current.current = state;
@@ -103,29 +115,35 @@ export function useSelectedTranscript(state: AppState, dispatch: Dispatch<Action
     return () => { stopped = true; clearTimeout(retry); };
   }, [state.hydrated, state.activeView, state.selectedId, state.transcriptGeneration, threadId, missing, read, dispatch]);
 
-  // one read for every conversation still without a current transcript; a conversation already asked for in this
-  // snapshot's read is not asked for again, and a failed read is tried again a moment later
+  // a conversation already asked for in this snapshot's reads is not asked for again, and a failed read is tried again
+  // a moment later
   const asked = useRef({ epoch: -1, threads: new Set<string>() });
-  const [retry, setRetry] = useState(0);
+  const bulk = useRef<Promise<void> | null>(null);
+  const [next, setNext] = useState(0);
   const bulkFailures = useRef(0);
-  const missingThreads = state.hydrated ? [...threadsNeedingPages(state), ...mainThreadsNeedingPages(state.bots, cache)].join(",") : "";
+  const missingThreads = state.hydrated ? recentFirst(state, [...threadsNeedingPages(state), ...mainThreadsNeedingPages(state.bots, cache)]).join(",") : "";
+  const openChatLoading = state.activeView === "chat" && Boolean(threadId) && missing;
   useEffect(() => {
-    if (!missingThreads) return;
+    if (!state.hydrated || bulk.current) return;
     if (asked.current.epoch !== epoch.current) asked.current = { epoch: epoch.current, threads: new Set() };
     const wanted = missingThreads.split(",").filter((threadId) =>
-      !asked.current.threads.has(threadId) && !reads.current.has(`${epoch.current}:${threadId}`),
+      threadId && !asked.current.threads.has(threadId) && !reads.current.has(`${epoch.current}:${threadId}`),
     );
-    if (!wanted.length) return;
-    for (const threadId of wanted) asked.current.threads.add(threadId);
-    const starts = new Map(wanted.flatMap((threadId) => { const start = fence(threadId); return start ? [[threadId, start] as const] : []; }));
-    const cachedAtStart = new Map(wanted.map((threadId) => [threadId, cache?.get(threadId)?.messages ?? []]));
+    dispatch({ type: "sync", part: "transcripts", sync: wanted.length ? "syncing" : "idle" });
+    if (!wanted.length || openChatLoading) return;
+    const chunk = wanted.slice(0, BULK_CHUNK);
+    for (const threadId of chunk) asked.current.threads.add(threadId);
+    const starts = new Map(chunk.flatMap((threadId) => { const start = fence(threadId); return start ? [[threadId, start] as const] : []; }));
+    const cachedAtStart = new Map(chunk.map((threadId) => [threadId, cache?.get(threadId)?.messages ?? []]));
     const startedEpoch = epoch.current;
     const controller = new AbortController();
-    const key = `${startedEpoch}:bulk:${wanted.join(",")}`;
-    const named = wanted.length <= NAMED_THREADS ? `&threads=${wanted.join(",")}` : "";
-    const result = api<{ threads: Array<Page & { threadId: string }> }>(`/api/transcripts?limit=${BULK_PAGE}${named}`, { signal: controller.signal, timeoutMs: 60_000 })
+    const key = `${startedEpoch}:bulk:${chunk.join(",")}`;
+    const result = api<{ threads: Array<Page & { threadId: string }> }>(`/api/transcripts?limit=${BULK_PAGE}&threads=${chunk.join(",")}`, { signal: controller.signal, timeoutMs: 60_000 })
       .then(({ threads }) => {
-        if (!mounted.current || epoch.current !== startedEpoch || !Array.isArray(threads)) return;
+        settle();
+        if (!mounted.current) return;
+        setNext((count) => count + 1);
+        if (epoch.current !== startedEpoch || !Array.isArray(threads)) return;
         bulkFailures.current = 0;
         for (const page of threads) {
           const start = starts.get(page.threadId);
@@ -133,16 +151,23 @@ export function useSelectedTranscript(state: AppState, dispatch: Dispatch<Action
           else if (cache && Array.isArray(page.messages) && !current.current.bots.some((bot) => bot.threadId === page.threadId)) cache.confirm(page.threadId, page.messages, page.hasMore, page.activeLeafId, cachedAtStart.get(page.threadId));
         }
       })
-      .catch((error) => {
-        if (!mounted.current || epoch.current !== startedEpoch) return;
-        for (const threadId of wanted) asked.current.threads.delete(threadId);
+      .catch((error: unknown) => {
+        settle();
+        if (!mounted.current) return;
+        if (epoch.current !== startedEpoch) return setNext((count) => count + 1);
+        for (const threadId of chunk) asked.current.threads.delete(threadId);
         bulkFailures.current += 1;
         if (bulkFailures.current === BULK_REPORT_AFTER) dispatch({ type: "error", message: friendlyError(error) });
-        setTimeout(() => setRetry((count) => count + 1), bulkRetryDelay(bulkFailures.current));
-      })
-      .finally(() => { if (reads.current.get(key)?.result === result) reads.current.delete(key); });
+        dispatch({ type: "sync", part: "transcripts", sync: "idle" });
+        setTimeout(() => setNext((count) => count + 1), bulkRetryDelay(bulkFailures.current));
+      });
+    const settle = () => {
+      bulk.current = null;
+      if (reads.current.get(key)?.result === result) reads.current.delete(key);
+    };
+    bulk.current = result;
     reads.current.set(key, { controller, result });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fence reads the latest state through a ref
-  }, [missingThreads, retry, deliver, cache, dispatch]);
+  }, [state.hydrated, missingThreads, openChatLoading, next, deliver, cache, dispatch]);
   return invalidate;
 }

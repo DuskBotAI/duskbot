@@ -1,6 +1,7 @@
 // The reads the app needs before it can draw a chat start as the page loads (src/main.tsx), so they cross a slow link
 // to the server while the app's code is still arriving. Each is taken once; one nobody takes soon is dropped.
 import { readLastConversation } from "@/lib/last-conversation";
+import { ROUTINE_RUNS_WINDOW_MS } from "./routine-runs";
 
 export const MESSAGE_PAGE_SIZE = 200;
 export const SESSION_PATH = "/api/auth/session";
@@ -11,6 +12,11 @@ export const BOOT_READ_MS = 30_000;
 
 export function chatSnapshotPath(selected: string): string {
   return `/api/bots?messages=${MESSAGE_PAGE_SIZE}&selected=${encodeURIComponent(selected)}`;
+}
+
+/** `GET /api/boot` for the open chat, with routine runs from `since` on. */
+export function bootPath(selected: string, since: number): string {
+  return `/api/boot?messages=${MESSAGE_PAGE_SIZE}&selected=${encodeURIComponent(selected)}&since=${since}`;
 }
 
 const reads = new Map<string, { at: number; response: Promise<Response> }>();
@@ -24,10 +30,22 @@ function startRead(path: string, init: RequestInit, fetchImpl: typeof fetch, now
   reads.set(path, { at: now, response });
 }
 
-/** The session and the open chat's snapshot, as src/lib/session.ts and the store would ask for them. */
+let boot: { selected: string; since: number } | undefined;
+
+/** The session and `GET /api/boot` for the open chat, as src/lib/session.ts and the store would ask for them. */
 export function startBootReads(fetchImpl: typeof fetch = fetch, now = Date.now()): void {
   startRead(SESSION_PATH, { credentials: "same-origin" }, fetchImpl, now);
-  startRead(chatSnapshotPath(readLastConversation() ?? ""), { headers: { "content-type": "application/json" } }, fetchImpl, now);
+  boot = { selected: readLastConversation() ?? "", since: now - ROUTINE_RUNS_WINDOW_MS };
+  startRead(bootPath(boot.selected, boot.since), { headers: { "content-type": "application/json" } }, fetchImpl, now);
+}
+
+/** The page's `GET /api/boot` when it was for `selected`, with the `since` it asked for; handed out once. */
+export function takeBootReply(selected: string, now = Date.now()): { since: number; response: Promise<Response> } | undefined {
+  const started = boot;
+  if (!started || started.selected !== selected) return undefined;
+  boot = undefined;
+  const response = takeBootRead(bootPath(started.selected, started.since), now);
+  return response && { since: started.since, response };
 }
 
 export function takeBootRead(path: string, now = Date.now()): Promise<Response> | undefined {

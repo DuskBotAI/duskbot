@@ -45,7 +45,7 @@ export function useTranscriptCache(state: AppState, dispatch: Dispatch<Action>, 
     if (selected) own.touch(selected);
   }, [own, selected]);
 
-  const usable = (state.hydrated || source === "saved") && !shared && shelfRead;
+  const usable = (source === "saved" || (state.hydrated && known)) && !shared && shelfRead;
   const missing = usable
     ? [...state.bots, ...state.groups].filter((owner) => owner.transcriptLoaded === false && own.get(owner.threadId)).map((owner) => owner.threadId).join("\n")
     : "";

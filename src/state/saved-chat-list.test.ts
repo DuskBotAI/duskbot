@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { backgroundSyncing, initialState, reducer, StoreProvider, useStore, type AppState, type Bot, type Message } from "./store";
 import { canMove, dataShown, savedChatListOf, SOURCE_MOVES, type DataSource, type SavedChatList } from "./saved-chat-list";
-import { cacheEntry, forgetTranscriptShelf, indexedDbShelf, type SavedStart } from "./transcript-cache";
+import { cacheEntry, createTranscriptCache, forgetTranscriptShelf, indexedDbShelf, transcriptShelfName, type SavedStart } from "./transcript-cache";
 import { TranscriptShelfScope } from "./transcript-scope";
 import { forgetChatsInFront } from "../lib/chat-in-front";
 import { LAST_CONVERSATION_KEY } from "../lib/last-conversation";
@@ -13,9 +13,11 @@ import { LAST_CONVERSATION_KEY } from "../lib/last-conversation";
 
 type Rows = Map<IDBValidKey, unknown>;
 
-/** Just enough of IndexedDB for the shelf: databases of key-value stores, every request answered on a later tick. */
-function memoryIndexedDb() {
+/** Just enough of IndexedDB for the shelf: databases of key-value stores, every request answered on a later tick, a
+ * transaction done after its requests. An open of a name in `blocked` waits on an older tab and never succeeds. */
+function memoryIndexedDb(blocked = new Set<string>()) {
   const databases = new Map<string, Map<string, { keyPath?: string; rows: Rows }>>();
+  const opened: Array<{ onversionchange: null | (() => void); closed: boolean }> = [];
   const answer = <T,>(run: () => T) => {
     const req = { result: undefined as T | undefined, error: null, onsuccess: null as null | (() => void), onerror: null };
     setTimeout(() => { req.result = run(); req.onsuccess?.(); });
@@ -23,11 +25,15 @@ function memoryIndexedDb() {
   };
   const factory = {
     open(name: string) {
-      const req = { result: undefined as unknown, error: null, onsuccess: null as null | (() => void), onerror: null, onupgradeneeded: null as null | (() => void) };
+      const req = { result: undefined as unknown, error: null, onsuccess: null as null | (() => void), onerror: null, onupgradeneeded: null as null | (() => void), onblocked: null as null | (() => void) };
       setTimeout(() => {
+        if (blocked.has(name)) return req.onblocked?.();
         const stores = databases.get(name) ?? new Map();
         databases.set(name, stores);
-        req.result = {
+        const db = {
+          onversionchange: null as null | (() => void),
+          closed: false,
+          close: () => { db.closed = true; },
           objectStoreNames: { contains: (store: string) => stores.has(store) },
           createObjectStore: (store: string, options?: { keyPath?: string }) => stores.set(store, { keyPath: options?.keyPath, rows: new Map() }),
           transaction: () => {
@@ -39,12 +45,15 @@ function memoryIndexedDb() {
                   getAll: () => answer(() => [...rows.values()].map((row) => structuredClone(row))),
                   put: (value: Record<string, IDBValidKey>, key?: IDBValidKey) => rows.set(keyPath ? value[keyPath]! : key!, structuredClone(value)),
                   delete: (key: IDBValidKey) => rows.delete(key),
+                  clear: () => rows.clear(),
                 };
               } };
-            setTimeout(() => tx.oncomplete?.());
+            setTimeout(() => setTimeout(() => tx.oncomplete?.()));
             return tx;
           },
         };
+        opened.push(db);
+        req.result = db;
         req.onupgradeneeded?.();
         req.onsuccess?.();
       });
@@ -54,7 +63,7 @@ function memoryIndexedDb() {
       return answer(() => databases.delete(name));
     },
   };
-  return factory as unknown as IDBFactory;
+  return Object.assign(factory as unknown as IDBFactory, { opened });
 }
 
 const line = (id: string, text = id): Message => ({ id, role: "bot", kind: "text", text, at: 1 });
@@ -95,9 +104,35 @@ it("keeps a place's saved list to that place, and forgets it with the place", as
   await indexedDbShelf(factory, "place-a")!.write([], [], savedList());
   expect(await indexedDbShelf(factory, "place-a")!.readList()).toMatchObject({ bots: [{ id: "one" }, { id: "two" }] });
   expect(await indexedDbShelf(factory, "place-b")!.readList()).toBeUndefined();
-  expect(await indexedDbShelf(factory, null)!.readList()).toBeUndefined();
+  expect(await indexedDbShelf(factory, null, async () => "env-a")!.readList()).toBeUndefined();
   await forgetTranscriptShelf("place-a", factory);
   expect(await indexedDbShelf(factory, "place-a")!.readList()).toBeUndefined();
+});
+
+it("keeps the page's own shelf to the server that wrote it, and off while the server does not say who it is", async () => {
+  const factory = memoryIndexedDb();
+  const server = (id: string | null) => async () => id;
+  await indexedDbShelf(factory, null, server("env-a"))!.write([cacheEntry("one-thread", [line("one-old")], false, null, 1)], [], savedList());
+  expect(await indexedDbShelf(factory, null, server("env-a"))!.readList()).toMatchObject({ bots: [{ id: "one" }, { id: "two" }] });
+  await expect(indexedDbShelf(factory, null, server(null))!.readList()).rejects.toThrow();
+  const other = indexedDbShelf(factory, null, server("env-b"))!;
+  expect(await other.readList()).toBeUndefined();
+  expect(await other.read()).toEqual([]);
+  expect(await indexedDbShelf(factory, null, server("env-a"))!.readList()).toBeUndefined();
+});
+
+it("turns the shelf off when an older tab holds it open, and closes for a newer tab", async () => {
+  const cache = createTranscriptCache(indexedDbShelf(memoryIndexedDb(new Set([transcriptShelfName("place-a")])), "place-a"), { delayMs: 0, opensOn: () => "one" });
+  expect(await cache.started).toBeNull();
+  await cache.loaded;
+  cache.setEnabled(true);
+  cache.remember("one-thread", [line("one-old")], false, null);
+  await cache.flush();
+
+  const factory = memoryIndexedDb();
+  await indexedDbShelf(factory, "place-a")!.readList();
+  factory.opened[0]!.onversionchange?.();
+  expect(factory.opened[0]!.closed).toBe(true);
 });
 
 class FixtureEventSource {
@@ -121,14 +156,16 @@ afterEach(() => {
 
 /** A store over a device that saved `place`'s list and the open chat, with a server whose boot read answers only when
  * told and whose other reads fail. */
-async function savedDevice(place: string | null, scope: string | null = place) {
+async function savedDevice(place: string | null, { scope = place, server = "env-a" }: { scope?: string | null; server?: string } = {}) {
   const factory = memoryIndexedDb();
   const saved = new Map<string, string>([[LAST_CONVERSATION_KEY, "one"]]);
   vi.stubGlobal("localStorage", { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => saved.set(key, value), removeItem: () => {} });
-  await indexedDbShelf(factory, place)!.write([cacheEntry("one-thread", [line("one-old"), line("one-preview")], false, "one-preview", 1)], [], savedList());
+  await indexedDbShelf(factory, place, place === null ? async () => "env-a" : null)!.write([cacheEntry("one-thread", [line("one-old"), line("one-preview")], false, "one-preview", 1)], [], savedList());
   vi.stubGlobal("indexedDB", factory);
   let boot!: (answer: Response) => void;
-  const request = vi.fn((path: string) => path.startsWith("/api/boot?")
+  const request = vi.fn((path: string) => path === "/.well-known/duskbot/environment"
+    ? Promise.resolve(new Response(JSON.stringify({ environmentId: server })))
+    : path.startsWith("/api/boot?")
     ? new Promise<Response>((resolve) => { boot = resolve; })
     : Promise.resolve(new Response(JSON.stringify({ error: "down" }), { status: 500 })));
   vi.stubGlobal("fetch", request);
@@ -173,8 +210,20 @@ it("keeps the saved list on screen with the load error when the fresh read fails
 });
 
 it("never shows another place's saved list", async () => {
-  const app = await savedDevice("place-a", "place-b");
+  const app = await savedDevice("place-a", { scope: "place-b" });
   await act(async () => { await new Promise((done) => setTimeout(done, 20)); });
   expect(app.state().source).toBe("none");
   expect(app.state().bots).toEqual([]);
+});
+
+it("on the page's own shelf, shows a saved list only to the local workspace that saved it", async () => {
+  const same = await savedDevice(null);
+  await vi.waitFor(() => expect(same.state().source).toBe("saved"));
+  act(() => root!.unmount());
+  root = undefined;
+
+  const other = await savedDevice(null, { server: "env-b" });
+  await act(async () => { await new Promise((done) => setTimeout(done, 20)); });
+  expect(other.state().source).toBe("none");
+  expect(other.state().bots).toEqual([]);
 });

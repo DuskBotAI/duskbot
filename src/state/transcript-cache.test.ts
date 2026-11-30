@@ -86,6 +86,15 @@ it("reads the shelf back on the next launch, and empties it on a shared workspac
   expect(stored.size).toBe(0);
 });
 
+it("empties the shelf the first time the workspace turns out to be shared", async () => {
+  const { stored, box, shelf } = memoryShelf([cacheEntry("kept", [line("a")], false, "a", 5)], listOf("kept"));
+  const cache = createTranscriptCache(shelf, { delayMs: 0 });
+  cache.setEnabled(false);
+  await cache.flush();
+  expect(stored.size).toBe(0);
+  expect(box.list).toBeUndefined();
+});
+
 it("keeps a transcript's newest messages within a size budget and clips long tool output", () => {
   const huge = "x".repeat(4_000);
   const rows: Message[] = Array.from({ length: 260 }, (_, index) => index === 259

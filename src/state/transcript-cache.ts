@@ -94,6 +94,7 @@ const DB = "dusk-transcripts";
 const STORE = "threads";
 const START = "start";
 const LIST_KEY = "chat-list";
+const SERVER_KEY = "server";
 
 function isCachedTranscript(entry: unknown): entry is CachedTranscript {
   return typeof entry === "object" && entry !== null && typeof (entry as CachedTranscript).threadId === "string" && Array.isArray((entry as CachedTranscript).messages);
@@ -121,17 +122,63 @@ function request<T>(req: IDBRequest<T>): Promise<T> {
   });
 }
 
-export function indexedDbShelf(factory: IDBFactory | undefined = globalThis.indexedDB, scope: string | null = null): TranscriptShelf | null {
+function committed(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+/** The id of the server this page talks to, or null when it does not say. */
+export async function pageServerId(fetchImpl: typeof fetch = fetch): Promise<string | null> {
+  const answer: unknown = await fetchImpl("/.well-known/duskbot/environment", { cache: "no-store" }).then((res) => (res.ok ? res.json() : null)).catch(() => null);
+  const id = typeof answer === "object" && answer !== null ? (answer as { environmentId?: unknown }).environmentId : undefined;
+  return typeof id === "string" && id ? id : null;
+}
+
+/** Keeps the shelf to one server: what another server left on it goes before anything is read. */
+async function claim(db: IDBDatabase, server: string): Promise<void> {
+  const tx = db.transaction([STORE, START], "readwrite");
+  const start = tx.objectStore(START);
+  const held = start.get(SERVER_KEY);
+  held.onsuccess = () => {
+    if (held.result === server) return;
+    tx.objectStore(STORE).clear();
+    start.clear();
+    start.put(server, SERVER_KEY);
+  };
+  await committed(tx);
+}
+
+/** The shelf in IndexedDB. The page's own shelf (`scope` null) sits on an origin that several local workspaces share
+ * one at a time, so it holds only what `serverId` names and is off while that is unknown; a scoped shelf already
+ * belongs to one connection. Another tab holding an older version blocks the open: the shelf is then off. */
+export function indexedDbShelf(
+  factory: IDBFactory | undefined = globalThis.indexedDB,
+  scope: string | null = null,
+  serverId: (() => Promise<string | null>) | null = scope === null ? () => pageServerId() : null,
+): TranscriptShelf | null {
   if (!factory) return null;
   let opened: Promise<IDBDatabase> | null = null;
-  const open = () => opened ??= new Promise<IDBDatabase>((resolve, reject) => {
+  const openDb = () => new Promise<IDBDatabase>((resolve, reject) => {
     const req = factory.open(transcriptShelfName(scope), 2);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: "threadId" });
       if (!req.result.objectStoreNames.contains(START)) req.result.createObjectStore(START);
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      req.result.onversionchange = () => req.result.close();
+      resolve(req.result);
+    };
     req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error("transcript shelf blocked by an older tab"));
+  });
+  const open = () => opened ??= Promise.all([openDb(), serverId?.()]).then(async ([db, server]) => {
+    if (!serverId) return db;
+    if (!server) throw new Error("server unknown");
+    await claim(db, server);
+    return db;
   });
   return {
     async read() {
@@ -154,11 +201,7 @@ export function indexedDbShelf(factory: IDBFactory | undefined = globalThis.inde
       for (const threadId of remove) store.delete(threadId);
       if (list === null) tx.objectStore(START).delete(LIST_KEY);
       else if (list) tx.objectStore(START).put(list, LIST_KEY);
-      await new Promise<void>((resolve, reject) => {
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-        tx.onabort = () => reject(tx.error);
-      });
+      await committed(tx);
     },
   };
 }
@@ -187,7 +230,7 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
   const dirty = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let writing: Promise<void> = Promise.resolve();
-  let enabled = false;
+  let saving: "unknown" | "on" | "off" = "unknown";
   let listDue: (() => SavedChatList) | undefined;
   let listBytes = 0;
   // the first list of a run is saved at once: an app closed a moment after it opens still starts from it next time
@@ -206,7 +249,7 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
 
   const flush = (): Promise<void> => {
     timer = undefined;
-    if (!shelf || !enabled) return writing;
+    if (!shelf || saving !== "on") return writing;
     let list: SavedChatList | null | undefined;
     if (listDue) {
       const built = listDue();
@@ -242,7 +285,7 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
     return writing;
   };
   const schedule = () => {
-    if (!shelf || !enabled) return;
+    if (!shelf || saving !== "on") return;
     const soon = listDue !== undefined && !listSavedThisRun;
     if (timer !== undefined && !soon) return;
     clearTimeout(timer);
@@ -313,8 +356,9 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
     /** Off on a shared workspace, where what one person was shown must never wait on disk for the next: that also
      * empties the shelf. */
     setEnabled(next: boolean) {
-      if (next === enabled) return;
-      enabled = next;
+      const to = next ? "on" : "off";
+      if (to === saving) return;
+      saving = to;
       if (next) {
         schedule();
         return;
@@ -323,9 +367,12 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
       timer = undefined;
       listDue = undefined;
       listBytes = 0;
-      const remove = [...saved.keys()];
-      saved.clear();
-      if (shelf) writing = writing.then(() => shelf.write([], remove, null)).catch(() => {});
+      if (!shelf) return;
+      writing = writing.then(() => loaded).then(() => {
+        const remove = [...saved.keys()];
+        saved.clear();
+        return shelf.write([], remove, null);
+      }).catch(() => {});
     },
     flush,
   };

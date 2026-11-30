@@ -105,7 +105,11 @@ export interface RelayChannel {
 
 /** One run of posts and polls. A failed post or poll ends it, and the next request starts another under a new epoch,
  * which the relay reads as the writer restarting. */
-type Link = { abort: AbortController; epoch: string; seq: number; posts: Promise<void>; polling: boolean };
+type Link = { abort: AbortController; epoch: string; seq: number; posts: Promise<void>; polling: boolean; outbox: Outbox | null };
+type Outbox = { frames: RelayFrame[]; size: number; waiters: Array<{ resolve(): void; reject(error: unknown): void }> };
+/** The link service takes 1-256 frames and 4 MiB per POST; a batch stays well under both. `size` counts the `d` text. */
+const MAX_POST_FRAMES = 64;
+const MAX_POST_SIZE = 1024 * 1024;
 type Pending = { link: Link; at: number; head(frame: RelayFrame): void; data(bytes: Uint8Array): void; end(): void; fail(error: unknown): void; ctl?(frame: RelayFrame): void };
 
 /** `guard`: the channel's replay guard, shared with its direct path (direct.ts) */
@@ -189,12 +193,30 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
   };
   // learn the other nodes now, while the one it was given answers: after that node dies is too late to ask it
   void relocate();
-  const post = (on: Link, frames: RelayFrame[]) => {
-    const next = on.posts.then(async () => {
+  const startLink = (): Link => ({ abort: new AbortController(), epoch: randomId(), seq: 0, posts: Promise.resolve(), polling: false, outbox: null });
+  const post = (on: Link, frames: RelayFrame[]) => new Promise<void>((resolve, reject) => {
+    const waiter = { resolve, reject };
+    const size = frames.reduce((sum, frame) => sum + (frame.d?.length ?? 0), 0);
+    const waiting = on.outbox;
+    if (waiting && waiting.frames.length + frames.length <= MAX_POST_FRAMES && waiting.size + size <= MAX_POST_SIZE) {
+      waiting.frames.push(...frames);
+      waiting.size += size;
+      waiting.waiters.push(waiter);
+      return;
+    }
+    const box: Outbox = { frames: [...frames], size, waiters: [waiter] };
+    on.outbox = box;
+    const next = sendBox(on, box);
+    on.posts = next.catch((error) => { if (!(error instanceof RelayGoneError) && !on.abort.signal.aborted) void relocate(); drop(on, error instanceof RelayGoneError ? error : undefined); });
+    next.then(() => { for (const one of box.waiters) one.resolve(); }, (error) => { for (const one of box.waiters) one.reject(error); });
+  });
+  const sendBox = (on: Link, box: Outbox): Promise<void> => {
+    return on.posts.then(async () => {
+      if (on.outbox === box) on.outbox = null;
       if (on.abort.signal.aborted) throw new Error("relay closed");
-      const sealed = await Promise.all(frames.map((frame) => sealFrame(key, channel, "to-vps", frame)));
+      const sealed = await Promise.all(box.frames.map((frame) => sealFrame(key, channel, "to-vps", frame)));
       const body = JSON.stringify({ frames: sealed, epoch: on.epoch, seq: on.seq++ });
-      const send = async () => {
+      const attempt = async () => {
         const used = route;
         const response = await postFetch(`${used}/to-vps`, {
           method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -203,14 +225,12 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         });
         return { response, used, text: await response.text() };
       };
-      let sent = await send();
+      let sent = await attempt();
       // dropping the link on a move would fail this very request, so it is kept: the post goes again to the node it lives on
-      if (sent.response.status === 409 && follow(sent.text, sent.used)) sent = await send();
+      if (sent.response.status === 409 && follow(sent.text, sent.used)) sent = await attempt();
       noteRelayDate(sent.response.headers.get("date"));
       if (!sent.response.ok) throw refused(sent.response.status);
     });
-    on.posts = next.catch((error) => { if (!(error instanceof RelayGoneError) && !on.abort.signal.aborted) void relocate(); drop(on, error instanceof RelayGoneError ? error : undefined); });
-    return next;
   };
   const poll = async (on: Link) => {
     if (on.polling) return;
@@ -265,7 +285,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
       if (gone) return Promise.reject(new RelayGoneError());
       if (closed || signal?.aborted) return Promise.reject(signal?.reason ?? new Error("relay closed"));
       const r = randomId();
-      const on = link ??= { abort: new AbortController(), epoch: randomId(), seq: 0, posts: Promise.resolve(), polling: false };
+      const on = link ??= startLink();
       return new Promise<RelayFrame>((resolve, reject) => {
         const finish = (error: unknown, frame?: RelayFrame) => {
           clearTimeout(timer);
@@ -288,7 +308,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
       if (closed || signal?.aborted) return Promise.reject(signal?.reason ?? new Error("relay closed"));
       if (!path.startsWith("/") || path.startsWith("//")) return Promise.reject(new Error("invalid relay path"));
       const r = randomId();
-      const on = link ??= { abort: new AbortController(), epoch: randomId(), seq: 0, posts: Promise.resolve(), polling: false };
+      const on = link ??= startLink();
       return new Promise<Response>((resolve, reject) => {
         let controller: ReadableStreamDefaultController<Uint8Array>;
         let headed = false, finished = false, empty = false;

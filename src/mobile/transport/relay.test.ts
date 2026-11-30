@@ -185,6 +185,53 @@ describe("relay channel", () => {
     } finally { client.close(); }
   });
 
+  function holdFirstPost(fixture: ReturnType<typeof relayFixture>, failFrom = Infinity) {
+    const base = fixture.fetcher.getMockImplementation()!;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let posted = 0;
+    fixture.fetcher.mockImplementation(async (input, init) => {
+      if (!String(input).endsWith("/to-vps")) return base(input, init);
+      const nth = ++posted;
+      if (nth === 1) await gate;
+      if (nth >= failFrom) throw new TypeError("offline");
+      return base(input, init);
+    });
+    return { release, posted: () => posted };
+  }
+
+  it("sends requests made while a post is in flight together in the next post, in seq order", async () => {
+    const fixture = relayFixture();
+    const hold = holdFirstPost(fixture);
+    const client = open("https://relay.test", channel, "channel-secret", key);
+    try {
+      const requests = [client.request("GET", "/api/bots/0")];
+      await vi.waitFor(() => expect(hold.posted()).toBe(1));
+      for (let at = 1; at < 10; at += 1) requests.push(client.request("GET", `/api/bots/${at}`));
+      hold.release();
+      const responses = await Promise.all(requests);
+      expect(responses.map((response) => response.status)).toEqual(Array(10).fill(200));
+      expect(fixture.controls.filter((frame) => frame.t === "req")).toHaveLength(10);
+      expect(fixture.posts.map((batch) => batch.seq)).toEqual([0, 1]);
+      expect(new Set(fixture.posts.map((batch) => batch.epoch)).size).toBe(1);
+    } finally { client.close(); }
+  });
+
+  it("fails every request in a post the relay never took", async () => {
+    const fixture = relayFixture();
+    const hold = holdFirstPost(fixture, 2);
+    const client = open("https://relay.test", channel, "channel-secret", key);
+    try {
+      const first = client.request("GET", "/api/bots/0");
+      await vi.waitFor(() => expect(hold.posted()).toBe(1));
+      const batched = Array.from({ length: 9 }, (_, at) => client.request("GET", `/api/bots/${at + 1}`));
+      hold.release();
+      const settled = await Promise.allSettled(batched);
+      expect(settled.map((one) => one.status)).toEqual(Array(9).fill("rejected"));
+      await first.catch(() => {});
+    } finally { client.close(); }
+  });
+
   it("a post the relay never took drops the link, and the next request posts on a new one", async () => {
     const fixture = relayFixture();
     const client = open("https://relay.test", channel, "channel-secret", key);

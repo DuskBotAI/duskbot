@@ -329,6 +329,32 @@ describe("live events supervisor", () => {
     stop();
   });
 
+  it("starts the backoff over once a stream has heard its hello", () => {
+    const test = harness();
+    const stop = openLiveEvents(
+      {
+        onFrame: vi.fn(),
+        onSnapshotRequired: async () => true,
+        retryMinMs: 100,
+        retryMaxMs: 400,
+        staleMs: 10_000,
+      },
+      test.platform,
+    );
+
+    test.sources[0].error();
+    vi.advanceTimersByTime(100);
+    test.sources[1].error();
+    vi.advanceTimersByTime(200);
+    test.sources[2].message({ kind: "hello", resumed: true, cursor: "run00000:1" });
+    test.sources[2].error();
+    vi.advanceTimersByTime(99);
+    expect(test.sources).toHaveLength(3);
+    vi.advanceTimersByTime(1);
+    expect(test.sources).toHaveLength(4);
+    stop();
+  });
+
   it("does not churn a suspended hidden stream and recovers once visible", () => {
     const test = harness({ visible: false });
     const stop = openLiveEvents(

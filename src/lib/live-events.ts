@@ -379,6 +379,7 @@ export function openLiveEvents(
       }
 
       if (frame.kind === "hello") {
+        retryAttempt = 0;
         // Replay frames follow `resumed:true`: advancing to hello's cursor now could skip one if the socket dies mid-replay.
         if (frame.resumed === false) {
           const generation = ++snapshotGeneration;

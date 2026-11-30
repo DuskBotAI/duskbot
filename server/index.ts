@@ -641,7 +641,7 @@ import { endedTurnActivity } from "../shared/phone-activity.ts";
 import { createComputerPreviews } from "./computer-previews.ts";
 import { createAntigravityLeftoverRoutes } from "./routes/antigravity-leftovers.ts";
 import { createAntigravityAccountRoutes } from "./routes/antigravity-accounts.ts";
-import { createConfigRoutes } from "./routes/config.ts";
+import { createConfigRoutes } from "./routes/config.ts"; import { createBootRoutes } from "./routes/boot.ts";
 import { createInstanceRoutes } from "./routes/instances.ts";
 import { createModelProviderRoutes } from "./routes/model-providers.ts";
 import { ModelCatalogStore } from "./model-catalog/catalog.ts";
@@ -13504,7 +13504,7 @@ ROUTES.push(createThreadModelRoutes({
 ROUTES.push(createUndoRoutes({
   refusal: (auth, threadId, requestId) => cardAnswerRefusal(auth, threadId, requestId, "allow"),
   undo: (auth, res, threadId, requestId) => withDecisionActor(decisionActorFor(auth), () => undoAppliedChange(res, threadId, requestId)),
-}));
+})); ROUTES.push(createBootRoutes((req, res) => handleRequest(req, res)));
 ROUTES.push(createAntigravityLeftoverRoutes({
   isAntigravity: (instanceId) => registry.get(instanceId)?.driverKind === "antigravityAgent",
   find: () => findAntigravityLeftovers(),

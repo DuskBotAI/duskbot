@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
 import { MascotLoader } from "@/components/MascotLoader";
 import { readSessionState } from "@/lib/session";
@@ -13,10 +13,9 @@ import { linkedHere } from "../account/CloudPicker";
 import { placeKind } from "./connection-notice";
 import { followSignInService, takeHeldSignIn } from "../account/environment";
 import { installTransport, type PhoneTransport } from "../transport/transport";
-import { Onboarding, type OnboardingStart } from "../onboarding/Onboarding";
+import type { OnboardingStart } from "../onboarding/Onboarding";
 import { SignInOffer } from "../account/SignInOffer";
-import { Success } from "../onboarding/Success";
-import { connectToWorkspace, createConnectionStore, PlaceGoneError } from "./connections";
+import { connectToWorkspace, createConnectionStore, openLastRoute, PlaceGoneError } from "./connections";
 import { LINK_DEADLINE_MS, linkDeadline, PairError, parseTypedPairing, relaySecrets, type TypedPairing } from "./pair";
 import { ActiveConnection } from "./active";
 import { TranscriptShelfScope } from "@/state/transcript-scope";
@@ -30,6 +29,13 @@ import { phoneOffline } from "../network";
 import { workspaceAnsweredAt } from "./reachability";
 import { sameRoute, watchRoute } from "./route-watch";
 import { learnRoutes } from "./learn-routes";
+
+const loadSuccess = () => import("../onboarding/Success");
+const Success = lazy(() => loadSuccess().then((module) => ({ default: module.Success })));
+const Onboarding = lazy(() => {
+  void loadSuccess();
+  return import("../onboarding/Onboarding").then((module) => ({ default: module.Onboarding }));
+});
 
 type GateState = { kind: "loading" } | { kind: "pair"; reason?: "revoked" } | { kind: "ready"; id: string }
   | { kind: "offline"; record: MobileConnectionRecord; others: MobileConnectionRecord[]; attempts: number; trying: boolean; gone?: true; refused?: true };
@@ -109,17 +115,32 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
       }
       if (stopped) return;
       if (active) {
+        // at launch the route that worked last time carries the app at once, and the session check runs beside it; a
+        // retry (a refused request, Try again) always checks first, so a session that ended never mounts the app again
+        const early = attempt === 0 ? await openLastRoute(active.record, active.token, platform) : null;
+        if (stopped) { if (early?.kind === "relay") early.channel.close(); return; }
+        const ready = () => setState((s) => s.kind === "ready" && s.id === active.record.id ? s : { kind: "ready", id: active.record.id });
+        if (early) {
+          uninstall.current = installTransport(early, retry);
+          route.current = early;
+          ready();
+        }
         try {
-          const transport = await connectToWorkspace(active.record, active.token, platform, controller.signal);
-          if (stopped) { if (transport.kind === "relay") transport.channel.close(); return; }
-          uninstall.current = installTransport(transport, retry);
-          route.current = transport;
+          const transport = await connectToWorkspace(active.record, active.token, platform, controller.signal, early ?? undefined);
+          if (stopped) { if (transport !== early && transport.kind === "relay") transport.channel.close(); return; }
+          if (!early || !sameRoute(transport, early)) {
+            uninstall.current?.();
+            uninstall.current = installTransport(transport, retry);
+            route.current = transport;
+            if (early) retryLiveEventsNow({ redial: true });
+          }
           if (transport.asleep) markCloudAsleep();
-          setState({ kind: "ready", id: active.record.id });
+          ready();
           void store.touch(active.record.id).catch(() => {});
           void learnRoutes(active.record, transport, store.setRoutes, fetch, () => relaySecrets(platform, active.record.id));
         } catch (error) {
           if (stopped) return;
+          if (early) { uninstall.current?.(); uninstall.current = null; route.current = null; }
           if (error instanceof PairError && error.code === "refused") {
             // a refusal is not a removal (a server starting up, a relay that lost its channels): the link stays, the phone
             // opens another saved place it has not seen refused, and only the person removes a link
@@ -304,9 +325,11 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
   }, [store, retry]);
 
   const success = (
-    <AnimatePresence>
-      {celebrate && <Success key={celebrate.sequence} name={celebrate.name} onDone={() => { setCelebrate(null); platform.setStatusBar?.(document.documentElement.dataset.skin === THEME_SKINS.dark ? "light" : "dark"); }} />}
-    </AnimatePresence>
+    <Suspense fallback={null}>
+      <AnimatePresence>
+        {celebrate && <Success key={celebrate.sequence} name={celebrate.name} onDone={() => { setCelebrate(null); platform.setStatusBar?.(document.documentElement.dataset.skin === THEME_SKINS.dark ? "light" : "dark"); }} />}
+      </AnimatePresence>
+    </Suspense>
   );
   const onboarding = state.kind !== "ready" || (forcePair && !entered);
   if (state.kind === "loading" && !incoming && !forcePair) return <div className="dusk-mobile flex size-full items-center justify-center bg-app"><MascotLoader naps={false} /></div>;
@@ -314,20 +337,20 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
     if (!incoming && adding === 0) return <>{success}<Unreachable record={state.record} others={state.others} attempts={state.attempts} trying={state.trying} gone={state.gone === true} refused={state.refused === true} onRetry={retry} onSwitch={switchTo} onRemove={() => removeGone(state.record.id, state.others[0]?.id)}
       onLinkAgain={() => { setAddingStep("welcome"); setAdding((n) => n + 1); }}
       onAddPlace={() => { setAddingStep(account?.account ? "signin" : "welcome"); setAdding((n) => n + 1); }} /></>;
-    return <>{success}<Onboarding key={incoming ? `in-${incoming.sequence}` : `add-${adding}`} initial={incoming?.payload} initialSignIn={incoming?.signIn} startAtLink startAt={incoming ? undefined : addingStep} email={addingStep === "addAccount" ? undefined : signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept} onLinked={linked} onKept={keep} onCancel={() => { cancel(); setAdding(0); }} /></>;
+    return <>{success}<Suspense fallback={null}><Onboarding key={incoming ? `in-${incoming.sequence}` : `add-${adding}`} initial={incoming?.payload} initialSignIn={incoming?.signIn} startAtLink startAt={incoming ? undefined : addingStep} email={addingStep === "addAccount" ? undefined : signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept} onLinked={linked} onKept={keep} onCancel={() => { cancel(); setAdding(0); }} /></Suspense></>;
   }
   if (onboarding) {
-    return <>{success}<Onboarding key={incoming?.sequence ?? signInEmail?.sequence ?? 0} initial={incoming?.payload} initialSignIn={incoming?.signIn} reason={state.kind === "pair" ? state.reason : null}
-      startAt={!incoming && signInEmail ? "signin" : undefined} email={signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept} onLinked={linked} onKept={keep} onCancel={cancel} /></>;
+    return <>{success}<Suspense fallback={null}><Onboarding key={incoming?.sequence ?? signInEmail?.sequence ?? 0} initial={incoming?.payload} initialSignIn={incoming?.signIn} reason={state.kind === "pair" ? state.reason : null}
+      startAt={!incoming && signInEmail ? "signin" : undefined} email={signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept} onLinked={linked} onKept={keep} onCancel={cancel} /></Suspense></>;
   }
   return (
     <>
       <ActiveConnection value={state.id}><TranscriptShelfScope value={state.id === "same-origin" ? null : state.id}><Fragment key={state.id}>{children}</Fragment></TranscriptShelfScope></ActiveConnection>
       {(incoming || adding > 0) && (
-        <div className="fixed inset-0 z-50">
+        <Suspense fallback={null}><div className="fixed inset-0 z-50">
           <Onboarding key={incoming ? `in-${incoming.sequence}` : `add-${adding}`} initial={incoming?.payload} initialSignIn={incoming?.signIn} startAtLink startAt={incoming ? undefined : addingStep} email={addingStep === "addAccount" ? undefined : signInEmail?.email} signInCode={incoming ? undefined : signInEmail?.code} signInCloud={incoming ? undefined : signInEmail?.cloud} onOpen={openKept}
             onLinked={linked} onKept={keep} onCancel={() => { cancel(); setAdding(0); }} />
-        </div>
+        </div></Suspense>
       )}
       <SignInOffer paused={Boolean(celebrate || incoming || adding > 0)} />
       {success}

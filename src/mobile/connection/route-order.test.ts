@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { MobileTransport } from "../../../shared/mobile-link";
 import {
   COMPANION_HEAD_START_MS, DIRECT_TRY_MS, HTTPS_BEFORE_RELAY_MS, HTTPS_HEAD_START_MS, raceRoutes, RELAY_HEAD_START_MS, routeHeadStart,
-  routeOrder, routeTimeout, type RouteOutcome,
+  routeKey, routeOrder, routeTimeout, type RouteOutcome,
 } from "./route-order";
 
 const relay: MobileTransport = { kind: "relay", base: "https://link.dusk.bot", channel: "abcdefghij", token: "t", key: "k".repeat(43) };
@@ -29,6 +29,19 @@ describe("route order", () => {
     for (const os of ["ios", "android"]) expect(routeTimeout(https, [https, relay], 15_000, os)).toBe(HTTPS_BEFORE_RELAY_MS);
     expect(routeTimeout(https, [https], 15_000)).toBe(15_000);
     expect(HTTPS_BEFORE_RELAY_MS + 5_000).toBeLessThanOrEqual(15_000);
+  });
+});
+
+describe("the route that worked last", () => {
+  it("goes first with nothing ahead of it, and the rest keep their order behind it", () => {
+    expect(routeOrder([relay, tailnet, lan], "ios", routeKey(relay))).toEqual([relay, tailnet, lan]);
+    expect(routeOrder([relay, tailnet, lan], "ios", routeKey(lan))).toEqual([lan, tailnet, relay]);
+    expect(routeOrder([https, relay], "ios", "https://gone.example.com")).toEqual([https, relay]);
+  });
+
+  it("never puts an Android companion ahead of its relay", () => {
+    expect(routeOrder([lan, relay], "android", routeKey(lan))).toEqual([relay, lan]);
+    expect(routeOrder([lan], "android", routeKey(lan))).toEqual([lan]);
   });
 });
 

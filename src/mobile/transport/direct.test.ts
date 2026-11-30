@@ -109,6 +109,19 @@ describe("the phone's direct link", () => {
     expect(seen.map((entry) => entry.url)).toEqual(["/fast", "/big", "/up"]);
   });
 
+  it("waits before its first dial, so the app's first requests have the relay to themselves", async () => {
+    const { port } = await app();
+    const relay = fakeRelay();
+    const connect = vi.fn(async () => pipe(port).conn);
+    const started = Date.now();
+    const phone = linked(relay, connect, { dialAfterMs: 300 });
+    expect(await (await phone.request("GET", "/first")).text()).toBe("relay GET /first");
+    expect(connect).not.toHaveBeenCalled();
+    await until(() => phone.direct!.ready());
+    expect(Date.now() - started).toBeGreaterThanOrEqual(300);
+    expect(connect).toHaveBeenCalledTimes(1);
+  });
+
   it("sends an unanswered GET again over the relay when the link is cut, and never a POST", async () => {
     const { seen, port } = await app();
     const relay = fakeRelay();

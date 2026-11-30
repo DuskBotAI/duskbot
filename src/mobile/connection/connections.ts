@@ -3,13 +3,13 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { MobileConnectionRecord, MobileRelayChannel, MobileTransport } from "../../../shared/mobile-link";
 import { usePlatform, type MobilePlatform } from "../platform";
 import { deviceChannelKey, type RelaySecrets } from "../transport/link-crypto";
-import { withDirect } from "../transport/direct";
+import { DIAL_AFTER_START_MS, withDirect } from "../transport/direct";
 import { frameGuard, open as openRelay, RelayGoneError } from "../transport/relay";
 import type { PhoneTransport } from "../transport/transport";
 import { forgetTranscriptShelf } from "@/state/transcript-cache";
 import { outboxKey } from "./active";
 import { PairError } from "./pair";
-import { RACED_COMPANION_TRY_MS, raceRoutes, routeHeadStart, routeOrder, type RouteOutcome } from "./route-order";
+import { RACED_COMPANION_TRY_MS, raceRoutes, routeHeadStart, routeKey, routeOrder, type RouteOutcome } from "./route-order";
 import { asleepAnswer, goneAnswer, wakingAnswer } from "@/lib/cloud-power";
 
 /** `asleep`: the place's edge said its dusk cloud sleeps (or is waking). It is still the place: the app opens on it and
@@ -24,39 +24,63 @@ export class PlaceGoneError extends Error {
   }
 }
 
-export async function connectToWorkspace(record: MobileConnectionRecord, token: string, platform: MobilePlatform, signal: AbortSignal): Promise<WorkspaceTransport> {
+/** where a phone keeps the `routeKey` of the route that last reached a place */
+const lastRouteKey = (id: string) => `dusk.mobile.route.${id}`;
+
+/** every route a place is walked over: the saved ones (an older pairing's one address), and a relay opened after pairing */
+function placeRoutes(record: MobileConnectionRecord): MobileTransport[] {
   const saved: MobileTransport[] = record.via ?? (record.origin ? [record.transport === "companion"
     ? { kind: "companion", url: record.origin, net: "lan", priority: 0 }
     : { kind: "https", url: record.origin }] : []);
-  const routes = record.relayLate && record.relay?.agentPub && !saved.some((route) => route.kind === "relay")
+  return record.relayLate && record.relay?.agentPub && !saved.some((route) => route.kind === "relay")
     ? [...saved, { kind: "relay" as const, base: record.relay.base, channel: record.relay.channel, token: "", key: "" }] : saved;
-  const ordered = routeOrder(routes, platform.kind);
+}
+
+/** The transport over one route, nothing asked over it yet; null when this phone cannot take that route. */
+async function openRoute(record: MobileConnectionRecord, token: string, platform: MobilePlatform, route: MobileTransport): Promise<PhoneTransport | null> {
+  if (route.kind === "relay") {
+    const relay = record.relay;
+    const saved = await platform.secrets.get(`relay.${record.id}`);
+    if (!relay?.agentPub || !saved) return null;
+    const keys = JSON.parse(saved) as RelaySecrets;
+    const key = await deviceChannelKey(keys.priv, relay.agentPub, relay.channel);
+    // direct first: a webrtc link to the server takes requests once it is up, the relay stays underneath
+    const guard = frameGuard();
+    const channel = withDirect(openRelay(relay.base, relay.channel, keys.token, key, guard), { channel: relay.channel, key, guard, lifecycle: platform, dialAfterMs: DIAL_AFTER_START_MS });
+    return { kind: "relay", channel, token };
+  }
+  if (route.kind === "companion" && !platform.native) return null;
+  return { kind: "bearer", origin: route.url, token };
+}
+
+/** The route that reached this place last time, opened with nothing asked over it yet, when the walk tries it first
+ * anyway: the app can show on it at once while `connectToWorkspace` checks the session. Null when there is none. */
+export async function openLastRoute(record: MobileConnectionRecord, token: string, platform: MobilePlatform): Promise<PhoneTransport | null> {
+  const last = await platform.prefs.get(lastRouteKey(record.id)).catch(() => null);
+  const first = last ? routeOrder(placeRoutes(record), platform.kind, last)[0] : undefined;
+  if (!first || routeKey(first) !== last) return null;
+  return openRoute(record, token, platform, first).catch(() => null);
+}
+
+/** `opened`: a transport the caller already uses (from `openLastRoute`); its route is asked over it, and the walk never
+ * closes it. */
+export async function connectToWorkspace(record: MobileConnectionRecord, token: string, platform: MobilePlatform, signal: AbortSignal, opened?: PhoneTransport): Promise<WorkspaceTransport> {
+  const routes = placeRoutes(record);
+  const ordered = routeOrder(routes, platform.kind, await platform.prefs.get(lastRouteKey(record.id)).catch(() => null));
   let gone = false, refused = false, deleted = false;
   const sleeping: WorkspaceTransport[] = [];
-  const close = (transport: PhoneTransport) => { if (transport.kind === "relay") transport.channel.close(); };
+  const close = (transport: PhoneTransport) => { if (transport !== opened && transport.kind === "relay") transport.channel.close(); };
   const attempt = async (route: MobileTransport, raced: AbortSignal): Promise<RouteOutcome<PhoneTransport>> => {
-    let transport: PhoneTransport | undefined;
+    let transport: PhoneTransport | null = null;
     let response: Response;
     try {
       const timed = AbortSignal.any([raced, AbortSignal.timeout(route.kind === "companion" ? RACED_COMPANION_TRY_MS : 15_000)]);
       const headers = { Authorization: `Bearer ${token}` };
-      if (route.kind === "relay") {
-        const relay = record.relay;
-        const saved = await platform.secrets.get(`relay.${record.id}`);
-        if (!relay?.agentPub || !saved) return { kind: "failed" };
-        const keys = JSON.parse(saved) as RelaySecrets;
-        const key = await deviceChannelKey(keys.priv, relay.agentPub, relay.channel);
-        raced.throwIfAborted();
-        // direct first: a webrtc link to the server takes requests once it is up, the relay stays underneath
-        const guard = frameGuard();
-        const channel = withDirect(openRelay(relay.base, relay.channel, keys.token, key, guard), { channel: relay.channel, key, guard, lifecycle: platform });
-        transport = { kind: "relay", channel, token };
-        response = await channel.request("GET", "/api/auth/session", headers, null, timed);
-      } else {
-        if (route.kind === "companion" && !platform.native) return { kind: "failed" };
-        transport = { kind: "bearer", origin: route.url, token };
-        response = await fetch(`${route.url}/api/auth/session`, { headers, credentials: "omit", redirect: "error", signal: timed });
-      }
+      transport = opened && routeKey(opened) === routeKey(route) ? opened : await openRoute(record, token, platform, route);
+      if (!transport) return { kind: "failed" };
+      raced.throwIfAborted();
+      response = transport.kind === "relay" ? await transport.channel.request("GET", "/api/auth/session", headers, null, timed)
+        : await fetch(`${transport.origin}/api/auth/session`, { headers, credentials: "omit", redirect: "error", signal: timed });
       await response.body?.cancel().catch(() => {});
     } catch (error) {
       if (transport) close(transport);
@@ -77,7 +101,10 @@ export async function connectToWorkspace(record: MobileConnectionRecord, token: 
     return { kind: "ok", value: transport };
   };
   const result = await raceRoutes(ordered, { headStart: (route) => routeHeadStart(route, routes, platform.kind), attempt, discard: close, signal });
-  if ("won" in result) return result.won;
+  if ("won" in result) {
+    void platform.prefs.set(lastRouteKey(record.id), routeKey(result.won)).catch(() => {});
+    return result.won;
+  }
   if (refused) throw new PairError("refused");
   const asleep = sleeping.find(Boolean);
   if (asleep) return asleep;
@@ -165,6 +192,7 @@ export function createConnectionStore(platform: MobilePlatform): ConnectionStore
           await platform.secrets.remove(old.sessionRef);
           await platform.secrets.remove(`relay.${old.id}`);
           await platform.prefs.remove(`dusk.mobile.push.${old.id}`);
+          await platform.prefs.remove(lastRouteKey(old.id));
           await moveOutbox(platform, old.id, saved.id);
           // IndexedDB can stall in WKWebView; the saved list never waits on it
           void forgetTranscriptShelf(old.id).catch(() => {});
@@ -188,6 +216,7 @@ export function createConnectionStore(platform: MobilePlatform): ConnectionStore
         await platform.secrets.remove(`relay.${id}`);
         await platform.prefs.remove(`dusk.mobile.push.${id}`);
         await platform.prefs.remove(outboxKey(id));
+        await platform.prefs.remove(lastRouteKey(id));
         void forgetTranscriptShelf(id).catch(() => {});
         await write(records.filter((entry) => entry.id !== id));
       });

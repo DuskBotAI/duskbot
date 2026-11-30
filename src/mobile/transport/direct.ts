@@ -16,6 +16,8 @@ const STABLE_MS = 60_000;
 export const REFUSED_MS = 30 * 60_000;
 /** a relay event stream still open this long after the direct link came up moves over (it reconnects by itself) */
 export const MOVE_AFTER_MS = 3000;
+/** how long a phone at start waits before it dials: the app's first requests have the relay to themselves meanwhile */
+export const DIAL_AFTER_START_MS = 2500;
 const HEAD_TIMEOUT_MS = 15_000;
 const BODY_PIECE = 128 * 1024;
 const RECEIVE_HIGH = 8 * 1024 * 1024;
@@ -234,13 +236,15 @@ export type DirectStats = { direct: number; relay: number; replayed: number };
  * the relay channel with a direct link in front of it. without RTCPeerConnection, or a relay that cannot carry the offer,
  * it is the relay channel as it was.
  */
-export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = peerClass(), connect, rtc = {}, tap, lifecycle, log = () => {}, start = true, linkOptions = {} }: {
+export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = peerClass(), connect, rtc = {}, tap, lifecycle, log = () => {}, start = true, dialAfterMs = 0, linkOptions = {} }: {
   channel: string; key: Uint8Array; guard: FrameGuard; Peer?: typeof RTCPeerConnection | null; connect?: Connect;
   /** stun, turn and gathering for the webrtc connector (tests use none) */
   rtc?: { stun?: string[]; turn?: () => Promise<IceServer[]>; gatherMs?: number };
   /** sees each connection the direct link makes (diagnostics and the chaos test) */
   tap?(conn: DirectConn): void;
   lifecycle?: Lifecycle; log?(line: string): void; start?: boolean;
+  /** the first dial waits this long; the app coming back in front dials at once all the same */
+  dialAfterMs?: number;
   linkOptions?: Partial<Pick<Parameters<typeof createDirectLink>[0], "pingMs" | "helloMs" | "connectMs" | "backoff">>;
 }): RelayChannel & { direct: DirectLink | null; stats: DirectStats } {
   const stats: DirectStats = { direct: 0, relay: 0, replayed: 0 };
@@ -404,7 +408,9 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
   const stopPause = lifecycle?.onPause?.(() => link.pause());
   if (stopResume) unlisten.push(stopResume);
   if (stopPause) unlisten.push(stopPause);
-  if (start && visible()) link.start();
+  const begin = () => { if (visible()) link.start(); };
+  const startTimer = start && dialAfterMs > 0 ? setTimeout(begin, dialAfterMs) : undefined;
+  if (start && !startTimer) begin();
 
   return {
     direct: link,
@@ -415,6 +421,7 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
     },
     close() {
       for (const stop of unlisten.splice(0)) stop();
+      clearTimeout(startTimer);
       clearTimeout(moveTimer);
       link.close();
       relay.close();

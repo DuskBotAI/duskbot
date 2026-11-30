@@ -1,4 +1,5 @@
 import type { MobileTransport } from "../../../shared/mobile-link";
+import type { PhoneTransport } from "../transport/transport";
 
 /** a computer's companion on the phone's own network answers well within this */
 export const DIRECT_TRY_MS = 2_500;
@@ -11,13 +12,19 @@ const relayed = (routes: readonly MobileTransport[]) => routes.some((route) => r
  * content), so there the relay carries the phone and the companion is the fallback. */
 const relayFirst = (os: string | undefined, routes: readonly MobileTransport[]) => os === "android" && relayed(routes);
 
+/** what a phone remembers a route that worked by: its address, or "relay" (a place has one relay channel per phone) */
+export const routeKey = (route: MobileTransport | PhoneTransport): string => route.kind === "relay" ? "relay" : "url" in route ? route.url : route.origin;
+
 /** The order a phone tries a workspace's routes: where a relay is there too, a computer's wi-fi and tailnet addresses go
  * first, so the relay carries the phone only while no direct route answers (on Android the relay goes first). Otherwise
- * the order stays as given. */
-export function routeOrder(routes: readonly MobileTransport[], os?: string): MobileTransport[] {
-  if (!relayed(routes)) return [...routes];
+ * the order stays as given. `last`: the `routeKey` of the route that worked last time, tried before all the others,
+ * except an Android companion while a relay is there. */
+export function routeOrder(routes: readonly MobileTransport[], os?: string, last?: string | null): MobileTransport[] {
   const direct = routes.filter((route) => route.kind === "companion"), rest = routes.filter((route) => route.kind !== "companion");
-  return relayFirst(os, routes) ? [...rest, ...direct] : [...direct, ...rest];
+  const ordered = !relayed(routes) ? [...routes] : relayFirst(os, routes) ? [...rest, ...direct] : [...direct, ...rest];
+  const known = last ? ordered.find((route) => routeKey(route) === last) : undefined;
+  if (!known || (known.kind === "companion" && relayFirst(os, routes))) return ordered;
+  return [known, ...ordered.filter((route) => route !== known)];
 }
 
 /** how long one route gets: a companion or https address ahead of a relay only briefly, everything else `fullMs` */

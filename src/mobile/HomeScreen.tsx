@@ -4,6 +4,7 @@ import { PhoneUpdateLine } from "./connection/PhoneUpdateLine";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { BellDot, Check, ChevronDown, Loader2, MonitorSmartphone, Pin, PinOff, Plus, RotateCcw, Search, Star, UserRound } from "../icons";
 import { api, backgroundSyncing, retryLoad, useStore, type Bot, type Group } from "@/state/store";
+import { dataShown } from "@/state/saved-chat-list";
 import { BotAvatar, MausAvatar } from "@/components/Avatar";
 import { MascotLoader, loaderRecentlyShown } from "@/components/MascotLoader";
 import { GroupAvatar, useGroupYou } from "@/components/GroupAvatar";
@@ -151,9 +152,10 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
   const folding = useCollapsedFolders();
   useListFlip(listRef, `${pinned.length}|${folders.map((folder) => `${folder.name}:${folding.collapsed(folder.name) ? "-" : folder.entries.map((entry) => entry.id).join(",")}`).join("|")}|${loose.map((entry) => entry.id).join(",")}`);
   // the loader hops away as the chats arrive under it; it never comes back once gone
-  const [listIn, setListIn] = useState(state.hydrated === true);
-  const [loaderGone, setLoaderGone] = useState(state.hydrated === true);
-  const sawLoader = useRef(!state.hydrated);
+  const shown = dataShown(state);
+  const [listIn, setListIn] = useState(shown);
+  const [loaderGone, setLoaderGone] = useState(shown);
+  const sawLoader = useRef(!shown);
   const [loaderResumed] = useState(loaderRecentlyShown);
   const reveal = useCallback((el: HTMLDivElement | null) => {
     if (el && sawLoader.current) { sawLoader.current = false; revealOnce(el); }
@@ -216,10 +218,9 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
           <div ref={listRef} style={{ paddingTop: listTop }} className="pb-[calc(var(--m-safe-bottom)+24px)]">
             {state.hydrated && <ConnectionProblemCard notice={live.notice} place={live.place} trying={live.trying} onRetry={live.retry} />}
             {state.hydrated && <PhoneUpdateLine connection={connection} />}
-            {!state.hydrated || !listIn ? (state.loadFailed ? (
-              <EmptyState tone="error" art="signpost" className="pt-16" title={t("mobile.home.loadFailedTitle")} body={t(offline ? "mobile.home.loadFailedOffline" : "mobile.home.loadFailedBody")}
-                action={{ label: t("mobile.home.retry"), icon: <RotateCcw size={17} aria-hidden />, onClick: retryLoad }} />
-            ) : null) : pinned.length + entries.length === 0 ? (
+            {state.loadFailed && <EmptyState tone="error" art="signpost" className={shown ? "pb-4 pt-2" : "pt-16"} title={t("mobile.home.loadFailedTitle")} body={t(offline ? "mobile.home.loadFailedOffline" : "mobile.home.loadFailedBody")}
+              action={{ label: t("mobile.home.retry"), icon: <RotateCcw size={17} aria-hidden />, onClick: retryLoad }} />}
+            {!shown || !listIn ? null : pinned.length + entries.length === 0 ? (
               <EmptyState mascot="blue" className="pt-20" title={t("mobile.home.emptyTitle")} body={t("mobile.home.emptyBody")}
                 action={{ label: t("mobile.home.emptyAction"), icon: <Plus size={18} aria-hidden />, onClick: () => onOpenSheet({ kind: "create" }) }} />
             ) : (
@@ -286,7 +287,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
 
       {!loaderGone && !state.loadFailed && (
         <div data-home-loader="" className="pointer-events-none absolute inset-0 z-[4] flex items-center justify-center">
-          <MascotLoader naps={false} resumed={loaderResumed} leaving={state.hydrated === true} waking={state.loadWaking === true} onExit={() => setListIn(true)} onGone={() => setLoaderGone(true)} />
+          <MascotLoader naps={false} resumed={loaderResumed} leaving={shown} waking={state.loadWaking === true} onExit={() => setListIn(true)} onGone={() => setLoaderGone(true)} />
         </div>
       )}
       <div aria-hidden className={cn("mobile-edge pointer-events-none absolute inset-x-0 top-0 z-[5] bg-gradient-to-b", systemBar ? "h-[calc(var(--m-safe-top)+16px)]" : "h-[calc(var(--m-safe-top)+72px)]", "from-app from-60% to-transparent transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />

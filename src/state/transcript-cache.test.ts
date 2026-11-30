@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { shownTranscript } from "./snapshot-navigation";
-import { CACHED_THREAD_BYTES, CACHED_THREADS, cacheEntry, createTranscriptCache, reconcileTranscript, reuseMessages, type CachedTranscript, type TranscriptShelf } from "./transcript-cache";
+import { CACHED_THREAD_BYTES, CACHED_THREADS, SAVED_LIST_BYTES, cacheEntry, createTranscriptCache, reconcileTranscript, reuseMessages, type CachedTranscript, type TranscriptShelf } from "./transcript-cache";
+import type { SavedChatList } from "./saved-chat-list";
 import type { Message } from "./store";
 
 const line = (id: string, text = id): Message => ({ id, role: "bot", kind: "text", text, at: 1 });
@@ -37,15 +38,20 @@ it("takes the page alone when it is the whole conversation or no longer reaches 
   expect(gap.hasMore).toBe(true);
 });
 
-function memoryShelf(initial: Array<CachedTranscript & { bytes: number }> = []) {
+function memoryShelf(initial: Array<CachedTranscript & { bytes: number }> = [], savedList?: SavedChatList) {
   const stored = new Map(initial.map((entry) => [entry.threadId, entry]));
+  const box: { list: SavedChatList | undefined } = { list: savedList };
+  const reads: string[] = [];
   return {
-    stored,
+    stored, box, reads,
     shelf: {
-      read: async () => [...stored.values()],
-      write: async (put: ReadonlyArray<CachedTranscript & { bytes: number }>, remove: readonly string[]) => {
+      read: async () => { reads.push("all"); return [...stored.values()]; },
+      readList: async () => { reads.push("list"); return box.list; },
+      readOne: async (threadId: string) => { reads.push(threadId); return stored.get(threadId); },
+      write: async (put: ReadonlyArray<CachedTranscript & { bytes: number }>, remove: readonly string[], list?: SavedChatList | null) => {
         for (const entry of put) stored.set(entry.threadId, entry);
         for (const threadId of remove) stored.delete(threadId);
+        if (list !== undefined) box.list = list ?? undefined;
       },
     } satisfies TranscriptShelf,
   };
@@ -118,4 +124,44 @@ it("takes a sent message in place of its optimistic copy, and keeps unchanged ob
   cache.confirm("t", [line("a"), { ...line("u1"), role: "user", sendId: "s1" }], false, null);
   expect(cache.current("t")!.messages[0]).toBe(held[0]);
   expect(cache.current("t")!.messages[1]).toBe(held[1]);
+});
+
+const listOf = (...threads: string[]): SavedChatList => ({
+  bots: threads.map((threadId) => ({ id: threadId, threadId, name: threadId, title: "", description: "", color: "green", notifications: true, unread: false,
+    modelSelection: { instanceId: "fake", model: "fake" }, messages: [], transcriptLoaded: false })),
+  groups: [], sections: [], savedAt: 1,
+});
+
+it("reads the saved list and only the open chat's transcript first, the rest of the shelf after them", async () => {
+  const { shelf, reads } = memoryShelf([cacheEntry("a", [line("a1")], false, "a1", 1), cacheEntry("b", [line("b1")], false, "b1", 2)], listOf("a", "b"));
+  const cache = createTranscriptCache(shelf, { opensOn: () => "b" });
+  const start = await cache.started;
+  expect(start?.selectedId).toBe("b");
+  expect(start?.list.bots.map((bot) => bot.id)).toEqual(["a", "b"]);
+  expect(start?.transcript?.messages.map((message) => message.id)).toEqual(["b1"]);
+  await cache.loaded;
+  expect(reads).toEqual(["list", "b", "all"]);
+  expect(await createTranscriptCache(memoryShelf().shelf, { opensOn: () => "b" }).started).toBeNull();
+});
+
+it("saves the chat list only on the person's own workspace, within the shelf's budget, and drops it on a shared one", async () => {
+  const { shelf, box } = memoryShelf();
+  const cache = createTranscriptCache(shelf, { delayMs: 0 });
+  cache.keepChatList(() => listOf("a"));
+  await cache.flush();
+  expect(box.list).toBeUndefined();
+  cache.setEnabled(true);
+  cache.keepChatList(() => listOf("a"));
+  await cache.flush();
+  expect(box.list?.bots.map((bot) => bot.id)).toEqual(["a"]);
+  const huge = listOf("a");
+  huge.bots[0]!.soul = "x".repeat(SAVED_LIST_BYTES);
+  cache.keepChatList(() => huge);
+  await cache.flush();
+  expect(box.list, "a list over its budget is not kept, old or new").toBeUndefined();
+  cache.keepChatList(() => listOf("a"));
+  await cache.flush();
+  cache.setEnabled(false);
+  await cache.flush();
+  expect(box.list).toBeUndefined();
 });

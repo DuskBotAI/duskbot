@@ -30,7 +30,8 @@ import { foldSnapshotOntoStreamed, patchedGroups, roomAnswers, snapshotPatch } f
 import { savedStateAction, type SavedOwner, type SavedSnapshot } from "./saved-state";
 import { reduceSwitchBranch, reduceTruncateFrom } from "./branch-actions";
 import { firstLivePage, heldTranscript, keepBotNavigation, keepGroupNavigation, navigatedSince, openElsewhere, pendingSendFollows, visibleMessages } from "./snapshot-navigation";
-import { createTranscriptCache, indexedDbShelf, reconcileTranscript, type CachedTranscript } from "./transcript-cache";
+import { createTranscriptCache, indexedDbShelf, reconcileTranscript, type CachedTranscript, type SavedStart } from "./transcript-cache";
+import { savedSelection, showSaved, type DataSource } from "./saved-chat-list";
 import { TranscriptShelfScope } from "./transcript-scope";
 export { shownTranscript, visibleMessages } from "./snapshot-navigation";
 export { awayFromMainThread, botOpensTo, markedThread, openBot, openBotRow, openBotThread, openRoomThread, openThread, visibleNotificationThread, type ThreadTarget } from "./thread-navigation";
@@ -588,6 +589,8 @@ export interface AppState {
   /** what still loads after the open chat is drawn: the side data (engines, settings, routines, notifications,
    *  webhooks) and the other chats' messages; a loading mark shows beside the name while either is syncing */
   sync: Record<SyncPart, SyncState>;
+  /** where the list and open chat on screen came from; `hydrated` is set with "fresh" only */
+  source: DataSource;
   error: string | null;
   notice: { kind: "thread-gone" | "bot-gone" | "steer-images" | "note"; botName: string | null; text?: string;
     /** an AI found on this computer the note offers to turn on; `connect`: none, so the note opens the connect flow */
@@ -623,6 +626,7 @@ export type Action =
       loadedThreads?: string[];
     }
   | { type: "transcriptsCached"; transcripts: readonly CachedTranscript[] }
+  | { type: "savedChatList"; start: SavedStart }
   | { type: "transcriptSnapshot"; threadId: string; messages: Message[]; hasMore: boolean; activeLeafId?: string | null; generation: number; heldAtStart: Message[]; leafAtStart?: string | null }
   | { type: "botQueues"; queues: AppState["pendingQueued"] }
   | { type: "sections"; sections: string[] }
@@ -913,7 +917,7 @@ export function reducer(state: AppState, action: Action): AppState {
         sections: action.sections ?? [],
         computerControl: action.computerControl,
         selectedId,
-        hydrated: true as const,
+        hydrated: true as const, source: "fresh" as const,
         loadFailed: undefined,
         loadWaking: undefined,
         backgroundThreadEvents: {},
@@ -955,6 +959,8 @@ export function reducer(state: AppState, action: Action): AppState {
       }
       return owner ? reconcileSnapshotQueues(loaded, [owner]) : loaded;
     }
+    case "savedChatList":
+      return showSaved(state, action.start);
     case "transcriptsCached": {
       const cached = new Map(action.transcripts.map((entry) => [entry.threadId, entry]));
       const seed = <T extends Bot | Group>(owner: T): T => {
@@ -1896,6 +1902,7 @@ export const initialState: AppState = {
   unreadDivider: null,
   connected: false,
   sync: { peripherals: "syncing", transcripts: "syncing" },
+  source: "none",
   error: null,
   notice: null,
   revealThread: null,
@@ -2088,7 +2095,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const stateRef = useRef(state), selectionRevision = useRef(0);
   stateRef.current = state; const hostTts = state.config?.tts; useEffect(() => noteHostVoice(hostTts), [hostTts]);
   const shelfScope = useContext(TranscriptShelfScope);
-  const [transcriptCache] = useState(() => createTranscriptCache(indexedDbShelf(globalThis.indexedDB, shelfScope)));
+  const [transcriptCache] = useState(() => createTranscriptCache(indexedDbShelf(globalThis.indexedDB, shelfScope), { opensOn: (saved) => savedSelection(saved, readLastConversation()) }));
   const invalidateTranscripts = useSelectedTranscript(state, rawDispatch, MESSAGE_PAGE_SIZE, transcriptCache);
   useTranscriptCache(state, rawDispatch, transcriptCache);
   const clearChatError = useCallback(() => {

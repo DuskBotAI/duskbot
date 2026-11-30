@@ -7,9 +7,10 @@ import type { AppState } from "./store";
 export type SyncPart = "peripherals" | "transcripts";
 export type SyncState = "idle" | "syncing";
 
-/** Whether anything still loads in the background after the first draw (`AppState.sync`). */
-export function backgroundSyncing(state: Pick<AppState, "hydrated" | "sync">): boolean {
-  return state.hydrated === true && Object.values(state.sync).includes("syncing");
+/** Whether anything still loads in the background after the first draw (`AppState.sync`), or the saved list is on
+ * screen until the server's own answers. */
+export function backgroundSyncing(state: Pick<AppState, "hydrated" | "sync" | "source">): boolean {
+  return state.source === "saved" || (state.hydrated === true && Object.values(state.sync).includes("syncing"));
 }
 
 /** A part of `GET /api/boot` as its own route's answer, unchecked as `api<T>` is: a refused part throws the `ApiError`

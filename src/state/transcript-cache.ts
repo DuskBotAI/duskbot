@@ -1,5 +1,6 @@
 import { optimisticMessageId } from "./optimistic-send";
 import { foldSnapshotOntoStreamed } from "./room-frames";
+import { isSavedChatList, type SavedChatList } from "./saved-chat-list";
 import type { Message } from "./store";
 
 /** A conversation's messages as this device last saw them. */
@@ -15,6 +16,7 @@ export const CACHED_THREADS = 200;
 export const CACHED_BYTES = 32 * 1024 * 1024;
 export const CACHED_THREAD_BYTES = 512 * 1024;
 export const CACHED_MESSAGES = 200;
+export const SAVED_LIST_BYTES = 2 * 1024 * 1024;
 const CACHED_TOOL_OUTPUT = 1_000;
 
 const sameMessage = (a: Message, b: Message) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -53,7 +55,8 @@ export function reconcileTranscript(
   };
 }
 
-function storable(message: Message): Message {
+/** A message as the shelf keeps it: long tool output clipped. */
+export function storableMessage(message: Message): Message {
   const output = message.tool?.output;
   if (message.kind !== "activity" || output === undefined || output.length <= CACHED_TOOL_OUTPUT || message.relay || message.roomRequest || message.comm || message.threadRef) return message;
   return { ...message, tool: { ...message.tool!, output: output.slice(0, CACHED_TOOL_OUTPUT), clipped: true } };
@@ -61,7 +64,7 @@ function storable(message: Message): Message {
 
 /** What of a transcript is worth keeping on disk: its newest messages, within a size budget. */
 export function cacheEntry(threadId: string, messages: readonly Message[], hasMore: boolean | undefined, activeLeafId: string | null | undefined, savedAt: number): CachedTranscript & { bytes: number } {
-  let kept = messages.slice(-CACHED_MESSAGES).filter((message) => !message.id.startsWith("optimistic-")).map(storable);
+  let kept = messages.slice(-CACHED_MESSAGES).filter((message) => !message.id.startsWith("optimistic-")).map(storableMessage);
   let bytes = JSON.stringify(kept).length;
   while (bytes > CACHED_THREAD_BYTES && kept.length > 1) {
     kept = kept.slice(Math.ceil(kept.length / 4));
@@ -70,14 +73,31 @@ export function cacheEntry(threadId: string, messages: readonly Message[], hasMo
   return { threadId, messages: kept, hasMore: Boolean(hasMore) || kept.length < messages.length, activeLeafId: activeLeafId ?? null, savedAt, bytes };
 }
 
-/** Where cached transcripts live between launches. */
+/** Where cached transcripts and the saved chat list live between launches. */
 export interface TranscriptShelf {
   read(): Promise<Array<CachedTranscript & { bytes: number }>>;
-  write(put: ReadonlyArray<CachedTranscript & { bytes: number }>, remove: readonly string[]): Promise<void>;
+  readList(): Promise<unknown>;
+  readOne(threadId: string): Promise<unknown>;
+  /** `list`: saved in place of the last one; null removes it; undefined leaves it as it is. */
+  write(put: ReadonlyArray<CachedTranscript & { bytes: number }>, remove: readonly string[], list?: SavedChatList | null): Promise<void>;
+}
+
+/** The saved list and the transcript of the chat it opens on, read alone so the first draw waits on nothing else. */
+export interface SavedStart {
+  list: SavedChatList;
+  /** the chat it opens on */
+  selectedId: string;
+  transcript?: CachedTranscript;
 }
 
 const DB = "dusk-transcripts";
 const STORE = "threads";
+const START = "start";
+const LIST_KEY = "chat-list";
+
+function isCachedTranscript(entry: unknown): entry is CachedTranscript {
+  return typeof entry === "object" && entry !== null && typeof (entry as CachedTranscript).threadId === "string" && Array.isArray((entry as CachedTranscript).messages);
+}
 
 /** One shelf per workspace connection on a device that holds several (the phone app); `null` is the page's own
  * workspace. */
@@ -105,8 +125,11 @@ export function indexedDbShelf(factory: IDBFactory | undefined = globalThis.inde
   if (!factory) return null;
   let opened: Promise<IDBDatabase> | null = null;
   const open = () => opened ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const req = factory.open(transcriptShelfName(scope), 1);
-    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: "threadId" }); };
+    const req = factory.open(transcriptShelfName(scope), 2);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: "threadId" });
+      if (!req.result.objectStoreNames.contains(START)) req.result.createObjectStore(START);
+    };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
@@ -115,12 +138,22 @@ export function indexedDbShelf(factory: IDBFactory | undefined = globalThis.inde
       const db = await open();
       return request(db.transaction(STORE, "readonly").objectStore(STORE).getAll()) as Promise<Array<CachedTranscript & { bytes: number }>>;
     },
-    async write(put, remove) {
+    async readList() {
       const db = await open();
-      const tx = db.transaction(STORE, "readwrite");
+      return request(db.transaction(START, "readonly").objectStore(START).get(LIST_KEY));
+    },
+    async readOne(threadId) {
+      const db = await open();
+      return request(db.transaction(STORE, "readonly").objectStore(STORE).get(threadId));
+    },
+    async write(put, remove, list) {
+      const db = await open();
+      const tx = db.transaction([STORE, START], "readwrite");
       const store = tx.objectStore(STORE);
       for (const entry of put) store.put(entry);
       for (const threadId of remove) store.delete(threadId);
+      if (list === null) tx.objectStore(START).delete(LIST_KEY);
+      else if (list) tx.objectStore(START).put(list, LIST_KEY);
       await new Promise<void>((resolve, reject) => {
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
@@ -130,10 +163,22 @@ export function indexedDbShelf(factory: IDBFactory | undefined = globalThis.inde
   };
 }
 
+async function readStart(shelf: TranscriptShelf, opensOn: (list: SavedChatList) => string): Promise<SavedStart | null> {
+  const list = await shelf.readList();
+  if (!isSavedChatList(list)) return null;
+  const selectedId = opensOn(list);
+  const threadId = [...list.bots, ...list.groups].find((owner) => owner.id === selectedId)?.threadId;
+  const transcript = threadId ? await shelf.readOne(threadId) : undefined;
+  return isCachedTranscript(transcript) ? { list, selectedId, transcript } : { list, selectedId };
+}
+
 /** The device's transcript cache: what each conversation last showed, kept current by the store, and the newest
- * {@link CACHED_THREADS} of them saved to the shelf a moment after they change. Saving starts once
- * {@link setEnabled} says the workspace is this person's own. */
-export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs = 1_500, now = Date.now }: { delayMs?: number; now?: () => number } = {}) {
+ * {@link CACHED_THREADS} of them saved to the shelf a moment after they change, with the chat list. Saving starts once
+ * {@link setEnabled} says the workspace is this person's own. `opensOn` picks the chat a saved list opens on: that
+ * list and that chat's transcript are read first, the rest of the shelf after them. */
+export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs = 1_500, now = Date.now, opensOn }: {
+  delayMs?: number; now?: () => number; opensOn?: (list: SavedChatList) => string;
+} = {}) {
   const memory = new Map<string, CachedTranscript>();
   // conversations this device has followed since the server last confirmed them: what is here is what the server has
   const fresh = new Set<string>();
@@ -143,11 +188,14 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
   let timer: ReturnType<typeof setTimeout> | undefined;
   let writing: Promise<void> = Promise.resolve();
   let enabled = false;
+  let listDue: (() => SavedChatList) | undefined;
+  let listBytes = 0;
 
+  const started: Promise<SavedStart | null> = shelf && opensOn ? readStart(shelf, opensOn).catch(() => null) : Promise.resolve(null);
   const loaded: Promise<void> = shelf
-    ? shelf.read().then((entries) => {
+    ? started.then(() => shelf.read()).then((entries) => {
       for (const entry of entries) {
-        if (!entry || typeof entry.threadId !== "string" || !Array.isArray(entry.messages)) continue;
+        if (!isCachedTranscript(entry)) continue;
         saved.set(entry.threadId, entry);
         if (!memory.has(entry.threadId)) memory.set(entry.threadId, entry);
       }
@@ -157,8 +205,16 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
   const flush = (): Promise<void> => {
     timer = undefined;
     if (!shelf || !enabled) return writing;
+    let list: SavedChatList | null | undefined;
+    if (listDue) {
+      const built = listDue();
+      listDue = undefined;
+      const bytes = JSON.stringify(built).length;
+      list = bytes <= SAVED_LIST_BYTES ? built : null;
+      listBytes = list ? bytes : 0;
+    }
     const candidates: Array<CachedTranscript & { bytes: number }> = [];
-    let used = 0;
+    let used = listBytes;
     for (const entry of [...memory.values()].sort((a, b) => b.savedAt - a.savedAt)) {
       if (candidates.length >= CACHED_THREADS) break;
       let stored = sized.get(entry);
@@ -178,8 +234,8 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
     dirty.clear();
     for (const threadId of remove) saved.delete(threadId);
     for (const entry of put) saved.set(entry.threadId, memory.get(entry.threadId) ?? entry);
-    if (!put.length && !remove.length) return writing;
-    writing = writing.then(() => shelf.write(put, remove)).catch(() => {});
+    if (!put.length && !remove.length && list === undefined) return writing;
+    writing = writing.then(() => shelf.write(put, remove, list)).catch(() => {});
     return writing;
   };
   const schedule = () => {
@@ -196,6 +252,8 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
   };
 
   return {
+    /** The saved list and the transcript of the chat it opens on, or null when none is saved. */
+    started,
     /** Resolves once the shelf has been read; what it held is then in {@link get}. */
     loaded,
     get(threadId: string): CachedTranscript | undefined {
@@ -241,6 +299,11 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
       dirty.add(threadId);
       schedule();
     },
+    /** The chat list as the server last sent it, built and saved with the next write. */
+    keepChatList(build: () => SavedChatList) {
+      listDue = build;
+      schedule();
+    },
     /** Off on a shared workspace, where what one person was shown must never wait on disk for the next: that also
      * empties the shelf. */
     setEnabled(next: boolean) {
@@ -252,9 +315,11 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
       }
       if (timer !== undefined) clearTimeout(timer);
       timer = undefined;
+      listDue = undefined;
+      listBytes = 0;
       const remove = [...saved.keys()];
       saved.clear();
-      if (shelf && remove.length) writing = writing.then(() => shelf.write([], remove)).catch(() => {});
+      if (shelf) writing = writing.then(() => shelf.write([], remove, null)).catch(() => {});
     },
     flush,
   };

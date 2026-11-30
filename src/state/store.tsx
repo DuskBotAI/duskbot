@@ -80,6 +80,7 @@ import { createBotPatchQueue, flushWhenLeaving, keepaliveFits, type BotUpdatePat
 import { liveCallFromFrame, nextLiveCallLookup } from "./live-call";
 import { isNoAiRefusal, refusalConnects, refusalFoundAi, useChatErrorClear } from "./chat-error";
 import { openLiveEvents, publishLiveFrame, publishMissedFrames, withoutScreenPixels } from "@/lib/live-events";
+import { readOnCurrentRoute } from "@/lib/route-change";
 import { unlessRefused } from "@/lib/admin-scope";
 import { olderRunsSince, ROUTINE_RUNS_WINDOW_MS, trimRoutineRuns, withOlderRoutineRuns } from "./routine-runs";
 import { reconcileSnapshotQueues, rememberConsumedQueueId, replaceBotQueues } from "./queue-receipts";
@@ -2948,7 +2949,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     const lifecycle = new AbortController();
-    const readSnapshot = <T,>(path: string) => api<T>(path, { signal: lifecycle.signal, timeoutMs: 30_000 });
+    const readSnapshot = <T,>(path: string, signal = lifecycle.signal) => api<T>(path, { signal, timeoutMs: 30_000 });
     type PeripheralKey = "instances" | "config" | "routines" | "webhooks" | "notifications";
     type PartSource = { since: number; read: <T>(path: string) => Promise<T> };
     type PeripheralPart = {
@@ -3354,7 +3355,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }); };
     retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); void hydrate(); } };
     rereadSnapshot = () => { if (!hydrationPromise) void hydrate(); };
-    void readFirstChat<ChatSnapshot>(selectedChat(), readSnapshot).then((first) => {
+    void readOnCurrentRoute((signal) => readFirstChat<ChatSnapshot>(selectedChat(), <T,>(path: string) => readSnapshot<T>(path, signal)), lifecycle.signal).then((first) => {
       if (!alive) return;
       // the stream resumes after the snapshot's own cursor, so nothing between the two is lost; a server that cannot
       // replay that far says so in its hello and the store reads a snapshot as it always did

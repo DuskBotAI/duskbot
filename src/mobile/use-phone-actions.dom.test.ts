@@ -108,6 +108,19 @@ describe("notification actions before the live stream is open", () => {
     expect(home.dispatch).toHaveBeenCalledWith({ type: "send", botId: "home-bot", text: "On my way", threadId: "home-thread" });
   });
 
+  it("keeps the chat tapped last on screen when an earlier approve runs after it", () => {
+    const home = mount("home", { connected: false } as AppState);
+    act(() => fire({ actionId: "dusk.approve", data: { kind: "approval", environmentId: "env-home", botId: "bot-a", threadId: "thread-a", requestId: "ask-a" } }));
+    act(() => fire({ actionId: "tap", data: { kind: "done", environmentId: "env-home", botId: "bot-b", threadId: "thread-b" } }));
+
+    home.render({ hydrated: true, connected: false } as AppState);
+    expect(home.openTarget.mock.calls).toEqual([[{ environmentId: "env-home", botId: "bot-b", threadId: "thread-b" }]]);
+
+    home.render({ hydrated: true, connected: true } as AppState);
+    expect(home.dispatch).toHaveBeenCalledWith({ type: "decideRequest", threadId: "thread-a", requestId: "ask-a", behavior: "allow" });
+    expect(home.openTarget.mock.calls).toEqual([[{ environmentId: "env-home", botId: "bot-b", threadId: "thread-b" }]]);
+  });
+
   it("makes a tap that comes before the first snapshot the conversation that snapshot reads", () => {
     localStorage.setItem(LAST_CONVERSATION_KEY, "older-bot");
     mount("home", { connected: false } as AppState);

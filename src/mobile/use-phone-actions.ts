@@ -44,7 +44,8 @@ function due(ready: { opens: boolean; acts: boolean }, action: PhoneAction): boo
 
 /** Approve, Deny, Reply and Answer from a notification or a Live Activity: the app opens on the exact chat and does what
  * was pressed once the workspace is connected. A plain tap opens its chat as soon as the first snapshot is in; one that
- * comes before that snapshot is read makes its chat the one the snapshot carries. */
+ * comes before that snapshot is read makes its chat the one the snapshot carries. The chat on screen is the one pressed
+ * last: an action that waited for the stream still does what was pressed, but never opens its chat over a later tap. */
 export function usePhoneActions(platform: MobilePlatform, state: AppState, dispatch: (action: Action) => void, openTarget: (target: MobileOpenTarget) => void, routing: {
   place: string | null;
   connections: readonly Pick<MobileConnectionRecord, "id" | "environmentId">[];
@@ -52,7 +53,9 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
   switchTo: (id: string) => Promise<void>;
 }) {
   const { place, connections, loaded, switchTo } = routing;
-  const queue = useRef<Array<{ action: PhoneAction; resumed: boolean }>>([]);
+  const queue = useRef<Array<{ action: PhoneAction; order: number; resumed: boolean }>>([]);
+  const arrived = useRef(0);
+  const shown = useRef(0);
   const opens = Boolean(state.hydrated) && loaded;
   const acts = opens && state.connected;
   const readyRef = useRef({ opens, acts });
@@ -63,7 +66,7 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
     return !source || source === connections.find((one) => one.id === place)?.environmentId;
   }, [connections, place]);
 
-  const run = useCallback((action: PhoneAction, resumed = false) => {
+  const run = useCallback((action: PhoneAction, order: number, resumed = false) => {
     if (!here(action)) {
       if (resumed) return;
       const other = connections.find((one) => one.environmentId === action.target.environmentId);
@@ -72,7 +75,7 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
       if (saved) void switchTo(other.id).catch(() => discard(saved));
       return;
     }
-    openTarget(action.target);
+    if (order > shown.current) { shown.current = order; openTarget(action.target); }
     const threadId = action.target.threadId!;
     if (action.kind === "decide") dispatch({ type: "decideRequest", threadId, requestId: action.requestId, behavior: action.behavior });
     else if (action.kind === "reply" && action.target.botId) dispatch({ type: "send", botId: action.target.botId, text: action.text, threadId });
@@ -93,15 +96,17 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
   useEffect(() => {
     const held = takeHeld();
     if (!held) return;
-    if (due(readyRef.current, held)) runRef.current(held, true);
-    else { queue.current.unshift({ action: held, resumed: true }); primeRef.current(); }
+    const order = ++arrived.current;
+    if (due(readyRef.current, held)) runRef.current(held, order, true);
+    else { queue.current.unshift({ action: held, order, resumed: true }); primeRef.current(); }
   }, []);
 
   useEffect(() => platform.onPhoneAction?.((raw) => {
     const action = phoneActionFrom(raw);
     if (!action) return;
-    if (due(readyRef.current, action)) run(action);
-    else { queue.current.push({ action, resumed: false }); primeRef.current(); }
+    const order = ++arrived.current;
+    if (due(readyRef.current, action)) run(action, order);
+    else { queue.current.push({ action, order, resumed: false }); primeRef.current(); }
   }), [platform, run]);
 
   useEffect(prime, [prime]);
@@ -109,7 +114,7 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
   useEffect(() => {
     if (!opens) return;
     for (const item of queue.current.splice(0)) {
-      if (due({ opens, acts }, item.action)) run(item.action, item.resumed);
+      if (due({ opens, acts }, item.action)) run(item.action, item.order, item.resumed);
       else queue.current.push(item);
     }
   }, [opens, acts, run]);

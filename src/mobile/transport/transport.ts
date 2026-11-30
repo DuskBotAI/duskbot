@@ -5,6 +5,7 @@ import { setUploadRoute } from "@/lib/upload-request";
 import { forgetLocalVoiceCall } from "@/lib/voice-call/availability";
 import { limitSendAttempts } from "@/state/optimistic-send";
 import { forgetWorkspaceAnswers, noteWorkspaceAnswer, placeAnswered } from "../connection/reachability";
+import { noteRouteChanged } from "@/lib/route-change";
 
 export type PhoneTransport =
   | { kind: "same-origin" | "bearer"; origin: string; token?: string }
@@ -395,6 +396,7 @@ export function installTransport(transport: PhoneTransport, onGone?: () => void)
   }) : () => {};
   const stopMedia = installMedia();
   const stopSendLimit = limitSendAttempts(PHONE_SEND_ATTEMPT_MS);
+  noteRouteChanged();
   let stopped = false;
   return () => {
     if (stopped) return;

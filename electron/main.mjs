@@ -3517,8 +3517,8 @@ app.whenReady().then(async () => {
   }); startDesktopErrorReporting({ app, prefs: desktopPrefs }); if (app.isPackaged) appImageMenuEntry.sync(); if (!app.isPackaged) startDemoUpdates(); else startAppUpdates(createUpdateNotice({ request: localServerRequest, open: url => void shell.openExternal(url), memory: jsonFile(path.join(app.getPath("userData"), "update-notice.json")), held: noticePolicy().held, log: slog, notify: ({ title, body, click }) => { if (!Notification.isSupported()) return; const note = new Notification({ title, body }); note.on("click", click); note.show(); } }));
   session.defaultSession.setPermissionRequestHandler(appPermissions.request);
   session.defaultSession.setPermissionCheckHandler(appPermissions.check);
-  // The driver starts once the window shows, so it does not slow the server's start; capabilities wait for it meanwhile.
-  const cuaWanted = Promise.withResolvers(); cuaReady = !desktopRemoteAccess && (process.platform === "darwin" || process.platform === "linux" || process.platform === "win32")
+  // The driver starts once the window shows (30 s at the latest, whatever startup does), so it does not slow the server's start; capabilities wait for it meanwhile.
+  const cuaWanted = Promise.withResolvers(); setTimeout(cuaWanted.resolve, 30_000); cuaReady = !desktopRemoteAccess && (process.platform === "darwin" || process.platform === "linux" || process.platform === "win32")
     ? cuaWanted.promise.then(() => startCua()).catch((e) => { console.error("[cua] start failed:", e); return { mode: "unavailable", reason: String(e) }; })
     : Promise.resolve({ mode: "unavailable", reason: "unsupported-platform" });
   if (app.isPackaged && !desktopRemoteAccess) prepareMainWindow();
@@ -3633,7 +3633,7 @@ app.whenReady().then(async () => {
   const deliveredOrganizationEntry = await deliverOrganizationEntry();
   const deliveredCloudEntry = await cloudEntry.ready();
   if (!hiddenStart && !restoredOrganizationEntry && !deliveredOrganizationEntry && !deliveredCloudEntry) await showHome();
-  discardPreparedMainWindow(); void mainWindowShown(10_000).then(cuaWanted.resolve);
+  void mainWindowShown(10_000).then(cuaWanted.resolve);
   // Reconcile incomplete setup and resume interrupted sign-out only once the local app is usable.
   if (hostedAccount) void hostedAccount.restore().catch(() => {});
   // Registering from an unreadable store would mint a second installation identity.
@@ -3661,7 +3661,7 @@ app.whenReady().then(async () => {
   slog(`startup failed: ${error?.stack ?? error}`);
   if (!startupScreen) throw error;
   startupScreen.fail(error);
-}).finally(() => allWindowsClosedQuit.settleStartup());
+}).finally(() => { discardPreparedMainWindow(); allWindowsClosedQuit.settleStartup(); });
 
 const allWindowsClosedQuit = createAllWindowsClosedQuit({
   app,

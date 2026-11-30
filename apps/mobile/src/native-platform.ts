@@ -1008,19 +1008,22 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     const timer = setTimeout(() => { console.warn(`startup: ${label} did not answer`); resolve(undefined); }, 2000);
     work.then(resolve, () => resolve(undefined)).finally(() => clearTimeout(timer));
   });
-  const [info, launch, chrome, , , , glass, menu, pushSetup] = await Promise.all([
+  // only what the first render reads waits (the app's version, the status bar, the system chrome's mode, glass, menu,
+  // push); the launch link and a scan left running by a reloaded page finish behind it
+  const launchRead = bounded(App.getLaunchUrl(), "launch url");
+  if (kind === "ios" && Capacitor.isPluginAvailable("QrScanner")) void bounded(QrScanner.stopScan(), "scanner");
+  const [info, chrome, , , glass, menu, pushSetup] = await Promise.all([
     bounded(App.getInfo(), "app info"),
-    bounded(App.getLaunchUrl(), "launch url"),
     bounded(kind === "ios" && Capacitor.isPluginAvailable("DuskChrome") ? DuskChrome.reset().then(() => DuskChrome.info()) : Promise.resolve(undefined), "chrome"),
     bounded(kind === "ios" && Capacitor.isPluginAvailable("DuskControls") ? DuskControls.reset() : Promise.resolve(), "controls"),
     bounded(overlayReady ?? Promise.resolve(), "status bar"),
-    kind === "ios" && Capacitor.isPluginAvailable("QrScanner") ? bounded(QrScanner.stopScan(), "scanner") : undefined,
     kind === "ios" && Capacitor.isPluginAvailable("DuskGlass") ? bounded(DuskGlass.clear().then(() => DuskGlass.supported(), () => DuskGlass.supported()), "glass") : undefined,
     kind === "ios" && Capacitor.isPluginAvailable("DuskMenu") ? bounded(DuskMenu.supported(), "menu") : undefined,
     kind === "android" && Capacitor.isPluginAvailable("DuskPushSetup") ? bounded(DuskPushSetup.configured(), "push setup") : undefined,
   ]);
   const pushOn = kind === "ios" || Boolean(pushSetup?.configured);
-  let pendingLaunchUrl = launch?.url;
+  let pendingLaunchUrl: string | undefined;
+  void launchRead.then((launch) => { pendingLaunchUrl = launch?.url; });
   const prefs: MobilePlatform["prefs"] = {
     get: async (key) => (await Preferences.get({ key })).value,
     set: (key, value) => Preferences.set({ key, value }),
@@ -1191,8 +1194,11 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     onAppUrl(listener) {
       // a universal link (https://dusk.bot/m/...) arrives as the app link it stands for
       const stop = unsubscribe([App.addListener("appUrlOpen", ({ url }) => listener(appLinkFromUniversal(url) ?? url))]);
-      if (pendingLaunchUrl && listener(appLinkFromUniversal(pendingLaunchUrl) ?? pendingLaunchUrl)) pendingLaunchUrl = undefined;
-      return stop;
+      let stopped = false;
+      void launchRead.then(() => {
+        if (!stopped && pendingLaunchUrl && listener(appLinkFromUniversal(pendingLaunchUrl) ?? pendingLaunchUrl)) pendingLaunchUrl = undefined;
+      });
+      return () => { stopped = true; stop(); };
     },
     onResume(listener) {
       return unsubscribe([App.addListener("resume", listener)]);

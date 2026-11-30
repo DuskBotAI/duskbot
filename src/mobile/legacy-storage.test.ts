@@ -1,7 +1,7 @@
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import type { MobileConnectionRecord } from "../../shared/mobile-link";
 import { createConnectionStore } from "./connection/connections";
-import { moveLegacyStorage } from "./legacy-storage";
+import { LEGACY_MOVED_KEY, moveLegacyStorage } from "./legacy-storage";
 import type { MobilePlatform } from "./platform";
 
 let prefs: Map<string, string>, secrets: Map<string, string>, legacy: Map<string, string>, locked: Set<string>;
@@ -59,8 +59,29 @@ it("a Keychain item it cannot read now stays for the next launch, and its place 
   expect(prefs.has("omb.mobile.connections.v1")).toBe(false);
 });
 
-it("a phone with nothing old is left alone", async () => {
+it("a phone with nothing old is left alone, and the empty check is recorded", async () => {
   prefs.set("dusk.mobile.installed", "1");
   await moveLegacyStorage(platform());
-  expect([...prefs.entries()]).toEqual([["dusk.mobile.installed", "1"]]);
+  expect([...prefs.entries()]).toEqual([["dusk.mobile.installed", "1"], [LEGACY_MOVED_KEY, "1"]]);
+});
+
+it("once recorded as moved, a launch lists nothing", async () => {
+  prefs.set(LEGACY_MOVED_KEY, "1");
+  const phone = platform();
+  const listed = vi.spyOn(phone.legacySecrets!, "keys");
+  const listedPrefs = vi.spyOn(phone.prefs, "keys");
+  await moveLegacyStorage(phone);
+  expect(listed).not.toHaveBeenCalled();
+  expect(listedPrefs).not.toHaveBeenCalled();
+});
+
+it("an item left behind is not recorded, so the next launch tries again", async () => {
+  legacy.set("token.mac", "session-mac");
+  locked.add("token.mac");
+  await moveLegacyStorage(platform());
+  expect(prefs.has(LEGACY_MOVED_KEY)).toBe(false);
+  locked.clear();
+  await moveLegacyStorage(platform());
+  expect(secrets.get("token.mac")).toBe("session-mac");
+  expect(prefs.get(LEGACY_MOVED_KEY)).toBe("1");
 });

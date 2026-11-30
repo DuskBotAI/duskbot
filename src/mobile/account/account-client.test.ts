@@ -66,6 +66,25 @@ describe("restore", () => {
     secrets.set("dusk.account", JSON.stringify(stored({ origin: "https://other.example" })));
     expect(await createMobileAccount({ platform, origin, fetch: fetcher }).cached()).toBeNull();
   });
+  it("a launch reads the sign-in and the other accounts from the Keychain once each", async () => {
+    secrets.set("dusk.account", JSON.stringify(stored())); fetcher.mockResolvedValue(response({}));
+    const get = vi.spyOn(platform.secrets, "get");
+    expect(await client.keptOrigin()).toBe(origin);
+    await client.cached();
+    await client.restore();
+    expect(get.mock.calls.map(([key]) => key).sort()).toEqual(["dusk.account", "dusk.account.others"]);
+    await client.restore();
+    expect(get).toHaveBeenCalledTimes(4);
+  });
+  it("a Keychain that could not be read is read again, not remembered as empty", async () => {
+    secrets.set("dusk.account", JSON.stringify(stored()));
+    const read = platform.secrets.get;
+    let locked = true;
+    platform.secrets.get = async (key) => { if (locked) throw new Error("locked"); return read(key); };
+    await expect(client.cached()).rejects.toThrow("locked");
+    locked = false;
+    expect(await client.cached()).toEqual(grant().account);
+  });
   it("rejects malformed stored tokens", async () => {
     secrets.set("dusk.account", JSON.stringify(stored({ token: "bad" })));
     expect(await client.restore()).toBeNull(); expect(fetcher).not.toHaveBeenCalled();

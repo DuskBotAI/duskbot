@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { productName } from "@/lib/brand";
 import { loadPageLanguage } from "@/lib/language-preference";
@@ -38,7 +38,14 @@ function phoneSkin(params: URLSearchParams): SkinChoice {
   return PHONE_SKINS.includes(stored) ? stored : "system";
 }
 
-export function mountMobile(platform: MobilePlatform): void {
+/** Runs `done` once the first render has been committed and painted. */
+function FirstPaint({ done }: { done: () => void }): null {
+  useEffect(() => { requestAnimationFrame(() => requestAnimationFrame(done)); }, [done]);
+  return null;
+}
+
+/** `firstPaint` runs once the app has drawn its first screen (the native splash goes away then). */
+export function mountMobile(platform: MobilePlatform, firstPaint?: () => void): void {
   // the preview page's switches (?frame, ?scheme, ?pair) are for the browser preview: the installed app reads none of them
   const params = new URLSearchParams(platform.native ? "" : location.search);
   if (params.has("frame")) document.documentElement.dataset.phoneFrame = "";
@@ -67,6 +74,7 @@ export function mountMobile(platform: MobilePlatform): void {
   void Promise.all([storage, loadPageLanguage(), installHaptics(platform), installLiveActivitySetting(platform)]).then(() => {
     createRoot(document.getElementById("root")!).render(
       <StrictMode>
+        {firstPaint ? <FirstPaint done={firstPaint} /> : null}
         <PageBoundary>
           <PlatformContext value={platform}>
             <AccountGate>

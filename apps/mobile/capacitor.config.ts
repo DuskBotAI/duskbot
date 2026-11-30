@@ -13,7 +13,7 @@ const config: CapacitorConfig = {
   android: { backgroundColor: "#fcfcfc", allowMixedContent: false },
   plugins: {
     Keyboard: { resize: "none" as KeyboardResize, resizeOnFullScreen: false },
-    SplashScreen: { launchShowDuration: 0, launchAutoHide: true },
+    SplashScreen: { launchAutoHide: false },
     StatusBar: { overlaysWebView: true, style: "DEFAULT" },
     // on Android the window's insets and the keyboard's are the app's own (android/.../InsetsPlugin.java)
     SystemBars: { insetsHandling: "disable" },

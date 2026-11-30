@@ -7,7 +7,7 @@ import type { CloudSignInStart } from "../../../electron/cloud-account.mjs";
 import type { OAuthProvider } from "../../../shared/account-api";
 import type { UserAvatarChoice } from "../../../shared/user-avatar";
 import { SecretsLocked, usePlatform, waitForFront, type MobilePlatform } from "../platform";
-import { createMobileAccount, isAccountAuthUrl, keptSignInOrigin, type AppleProblem, type AccountPlaces, type AuthResult, type CloudPairResult, type ComputerActionResult, type ComputerPairResult, type MobileAccount, type MobileComputer, type MobileCloud, type MobileTeamCloud, type PhoneCodeResult } from "./account-client";
+import { createMobileAccount, isAccountAuthUrl, type AppleProblem, type AccountPlaces, type AuthResult, type CloudPairResult, type ComputerActionResult, type ComputerPairResult, type MobileAccount, type MobileComputer, type MobileCloud, type MobileTeamCloud, type PhoneCodeResult } from "./account-client";
 import { setTurnSource } from "../transport/direct-rtc";
 import { chooseAccountOrigin, chosenAccountOrigin, PREVIEW_ORIGIN, PRODUCTION_ORIGIN } from "./environment";
 import { claimFreshInstall } from "./install";
@@ -136,7 +136,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
     // a new install waits for the check, so a sign-in left from before the app was deleted shows only while it works
     let stopWaiting: (() => void) | undefined;
     const load = async () => {
-      const kept = follows ? await keptSignInOrigin(platform) : null;
+      const kept = follows ? await client.keptOrigin() : null;
       if (kept && kept !== origin && (kept === PRODUCTION_ORIGIN || kept === PREVIEW_ORIGIN)) {
         chooseAccountOrigin(kept);
         if (active) setFollowed(kept);

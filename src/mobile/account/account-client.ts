@@ -69,11 +69,6 @@ const savedGrant = (value: unknown): StoredGrant | null =>
 const parse = (value: string | null): unknown => { try { return value ? JSON.parse(value) : null; } catch { return null; } };
 const savedOthers = (value: unknown): StoredGrant[] => Array.isArray(value) ? value.map(savedGrant).filter((one): one is StoredGrant => one !== null).slice(0, MAX_OTHERS) : [];
 
-/** The account service the sign-in kept in the Keychain was made on, whatever this launch would sign in to. */
-export async function keptSignInOrigin(platform: Pick<MobilePlatform, "secrets">): Promise<string | null> {
-  const saved = savedGrant(parse(await platform.secrets.get(SECRET).catch(() => null)));
-  return saved?.origin ?? null;
-}
 const CLOUD_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const GRANT_CODE = /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 const MAX_GRANT_MS = 10 * 60_000;
@@ -208,12 +203,30 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
     if (!response.ok) throw new AccountRequestError(response.status, object(result) ? typeof result.code === "string" ? result.code : typeof result.error === "string" ? result.error : undefined : undefined);
     return result;
   };
+  // The launch asks for the same Keychain items in a row (the origin check, `cached`, `restore`): each is read once and
+  // shared until `restore` has read it or a write changes it. A failed read is not kept, so a locked Keychain is read again.
+  const launchReads = new Map<string, Promise<string | null>>();
+  const readForLaunch = (key: string): Promise<string | null> => {
+    let read = launchReads.get(key);
+    if (!read) {
+      const fresh = platform.secrets.get(key);
+      read = fresh;
+      launchReads.set(key, fresh);
+      fresh.catch(() => { if (launchReads.get(key) === fresh) launchReads.delete(key); });
+    }
+    return read;
+  };
+  const secrets: Pick<MobilePlatform["secrets"], "set" | "remove"> = {
+    set: (key, value) => { launchReads.delete(key); return platform.secrets.set(key, value); },
+    remove: (key) => { launchReads.delete(key); return platform.secrets.remove(key); },
+  };
   // a Keychain that cannot be read now throws here, so nothing is written back over the accounts it holds
   const readOthers = async () => savedOthers(parse(await platform.secrets.get(OTHERS)));
+  const readOthersForLaunch = async () => savedOthers(parse(await readForLaunch(OTHERS)));
   const writeOthers = async (next: StoredGrant[]) => {
     others = next.slice(0, MAX_OTHERS);
-    if (others.length) await platform.secrets.set(OTHERS, JSON.stringify(others));
-    else await platform.secrets.remove(OTHERS);
+    if (others.length) await secrets.set(OTHERS, JSON.stringify(others));
+    else await secrets.remove(OTHERS);
   };
   const endSession = (token: string) => request(ACCOUNT_ROUTES.appSession, "DELETE", {}, token).then(() => {}, () => {});
   /** `next` becomes the account in use; the one it replaces stays signed in beside it, unless it is the same account */
@@ -221,8 +234,8 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
     const before = grant;
     const kept = (await readOthers()).filter((one) => one.account.id !== next?.account.id && one.account.id !== before?.account.id);
     const keepBefore = before && next && before.account.id !== next.account.id ? [before] : [];
-    if (next) await platform.secrets.set(SECRET, JSON.stringify(next));
-    else await platform.secrets.remove(SECRET);
+    if (next) await secrets.set(SECRET, JSON.stringify(next));
+    else await secrets.remove(SECRET);
     await writeOthers([...keepBefore, ...kept]);
     grant = next; iceCache = null; analytics();
     if (before && next && before.account.id === next.account.id && before.token !== next.token) void endSession(before.token);
@@ -235,7 +248,7 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
   };
   /** each kept session is checked, which slides its end on the service; one the service no longer knows is forgotten */
   const refreshOthers = async () => {
-    const kept = (await readOthers()).filter((one) => one.origin === origin);
+    const kept = others.filter((one) => one.origin === origin);
     const answers = await Promise.all(kept.map(async (one): Promise<StoredGrant | null> => {
       try {
         const session = await request(ACCOUNT_ROUTES.appSession, "GET", undefined, one.token);
@@ -266,7 +279,7 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
       || !expiry(value.expiresAt) || value.expiresAt <= Date.now() || !object(value.device) || typeof value.device.id !== "string" || !value.device.id || !identity(value.account)) return false;
     const next = { origin, token: value.accessToken, expiresAt: value.expiresAt, account: { id: value.account.id, email: value.account.email, ...mobileProfile(value.account) }, deviceId: value.device.id };
     await take(next);
-    if (stamp !== generation) { await platform.secrets.remove(SECRET); grant = null; analytics(); return false; }
+    if (stamp !== generation) { await secrets.remove(SECRET); grant = null; analytics(); return false; }
     attempt = null;
     return true;
   };
@@ -298,21 +311,28 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
       await take(target);
       return target.account;
     },
+    /** The account service the sign-in kept in the Keychain was made on, whatever this launch would sign in to. */
+    async keptOrigin(): Promise<string | null> {
+      return savedGrant(parse(await readForLaunch(SECRET).catch(() => null)))?.origin ?? null;
+    },
     /** The saved sign-in as the Keychain has it, at once and without the network, so a launch never waits on it. */
     async cached(): Promise<MobileAccount | null> {
-      const saved = savedGrant(parse(await platform.secrets.get(SECRET)));
-      others = await readOthers();
+      const saved = savedGrant(parse(await readForLaunch(SECRET)));
+      others = await readOthersForLaunch();
       if (saved && saved.origin === origin && saved.expiresAt > Date.now()) { grant = saved; analytics(); }
       return grant?.account ?? null;
     },
     async restore(): Promise<MobileAccount | null> {
       const stamp = generation;
-      others = await readOthers();
-      if (others.length) void refreshOthers().catch(() => {});
-      const value = parse(await platform.secrets.get(SECRET));
+      let value: unknown;
+      try {
+        others = await readOthersForLaunch();
+        if (others.length) void refreshOthers().catch(() => {});
+        value = parse(await readForLaunch(SECRET));
+      } finally { launchReads.delete(SECRET); launchReads.delete(OTHERS); }
       if (!object(value) || value.origin !== origin) { grant = null; analytics(); return (await promote())?.account ?? null; }
       const saved = savedGrant(value);
-      if (!saved) { grant = null; analytics(); await platform.secrets.remove(SECRET); return (await promote())?.account ?? null; }
+      if (!saved) { grant = null; analytics(); await secrets.remove(SECRET); return (await promote())?.account ?? null; }
       try {
         const session = await request(ACCOUNT_ROUTES.appSession, "GET", undefined, saved.token);
         if (stamp !== generation) return null;
@@ -323,12 +343,12 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
           : saved.account;
         const profileChanged = refreshed.name !== saved.account.name || refreshed.avatarUrl !== saved.account.avatarUrl || refreshed.avatar !== saved.account.avatar;
         grant = { ...saved, expiresAt: renewed, account: refreshed };
-        if (renewed !== saved.expiresAt || profileChanged) await platform.secrets.set(SECRET, JSON.stringify(grant));
+        if (renewed !== saved.expiresAt || profileChanged) await secrets.set(SECRET, JSON.stringify(grant));
       } catch (error) {
         if (stamp !== generation) return null;
         // only the service saying the session is gone signs the phone out; an outage, a rate limit or a captive
         // portal's page keeps a session that has not run out
-        if (error instanceof AccountRequestError && error.status === 401 && error.code === "invalid_token") { grant = null; await platform.secrets.remove(SECRET); await promote(); }
+        if (error instanceof AccountRequestError && error.status === 401 && error.code === "invalid_token") { grant = null; await secrets.remove(SECRET); await promote(); }
         else grant = saved.expiresAt > Date.now() ? saved : null;
       }
       analytics();
@@ -392,10 +412,10 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
       const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
       const state = base64url(crypto.getRandomValues(new Uint8Array(24)));
       const challenge = base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
-      await platform.secrets.set(PENDING, JSON.stringify({ verifier, state, provider, at: Date.now(), origin }));
+      await secrets.set(PENDING, JSON.stringify({ verifier, state, provider, at: Date.now(), origin }));
       try {
         await platform.openExternal(`${origin}${ACCOUNT_ROUTES.appStart}?${new URLSearchParams({ provider, code_challenge: challenge, code_challenge_method: "S256", state, redirect_uri: APP_AUTH_REDIRECT, landing: "page" })}`);
-      } catch (error) { await platform.secrets.remove(PENDING); throw error; }
+      } catch (error) { await secrets.remove(PENDING); throw error; }
     },
     /** Sign in with Apple in the system sheet, then the account service's native sign-in; the session is kept as the
      * email code's is. Closing the sheet is "canceled", said to no one. */
@@ -421,7 +441,7 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
       const url = new URL(value);
       const stamp = ++generation;
       const pending = parse(await platform.secrets.get(PENDING));
-      await platform.secrets.remove(PENDING);
+      await secrets.remove(PENDING);
       if (!object(pending) || pending.origin !== origin || typeof pending.state !== "string" || url.searchParams.get("state") !== pending.state
         || typeof pending.verifier !== "string" || !OPAQUE.test(pending.verifier) || typeof pending.at !== "number" || pending.at > Date.now() || Date.now() - pending.at >= 15 * 60_000) return { outcome: "invalid-state" };
       const error = url.searchParams.get("error");
@@ -438,7 +458,7 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
       ++generation;
       const token = grant?.token;
       grant = null; attempt = null; analytics();
-      await Promise.all([platform.secrets.remove(SECRET), platform.secrets.remove(PENDING)]);
+      await Promise.all([secrets.remove(SECRET), secrets.remove(PENDING)]);
       const next = await promote();
       if (token) await endSession(token);
       return next?.account ?? null;
@@ -464,7 +484,7 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
       }
       ++generation;
       grant = null; attempt = null; iceCache = null; analytics();
-      await Promise.all([platform.secrets.remove(SECRET), platform.secrets.remove(PENDING)]);
+      await Promise.all([secrets.remove(SECRET), secrets.remove(PENDING)]);
       await promote();
       return outcome;
     },
@@ -567,12 +587,12 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
         const { avatar: _old, ...rest } = signedIn.account;
         const nextAccount: MobileAccount = { ...rest, ...(choice ? { avatar: choice } : {}) };
         grant = { ...signedIn, account: nextAccount };
-        await platform.secrets.set(SECRET, JSON.stringify(grant));
+        await secrets.set(SECRET, JSON.stringify(grant));
         return "saved";
       } catch (error) {
         if (error instanceof AccountRequestError && error.status === 401 && error.code === "invalid_token") {
           grant = null;
-          await platform.secrets.remove(SECRET);
+          await secrets.remove(SECRET);
           await promote();
           return "signed-out";
         }

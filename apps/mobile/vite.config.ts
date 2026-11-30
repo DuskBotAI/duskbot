@@ -4,6 +4,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { licenseFiles } from "../../scripts/license-files.ts";
+import { manualChunks, treeshake } from "../../scripts/manual-chunks.ts";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -35,6 +36,8 @@ export default defineConfig({
     rollupOptions: {
       // phone.html is the development preview frame: the dev server serves it, a build never carries it
       input: { index: fileURLToPath(new URL("./index.html", import.meta.url)) },
+      treeshake,
+      output: { manualChunks },
     },
   },
 });

@@ -195,7 +195,7 @@ import {
   openCodeProviderKeys, configFileProblem,
 } from "./config.ts";
 import { serveStatic } from "./static-files.ts";
-import { startUpkeep } from "./host/start-upkeep.ts";
+import { startUpkeep } from "./host/start-upkeep.ts"; import { afterFirstPaint, whenFirstSnapshotServed } from "./after-first-paint.ts";
 import { CONTROL_SILENCE_MS, ComputerControl, createControlSilenceSweeper } from "./computer-control.ts"; import { answerBotPointer } from "./bot-pointer.ts";
 import { resetPathCache } from "./env-path.ts";
 import { registerEnginesBinDir } from "./engine-install.ts";
@@ -16743,7 +16743,7 @@ server.on("error", (error: NodeJS.ErrnoException) => {
     : `dusk bot's server failed to listen on 127.0.0.1:${PORT}: ${error.message}`);
   process.exit(1);
 });
-server.listen(PORT, "127.0.0.1", async () => {
+const firstSnapshot = whenFirstSnapshotServed(server); server.listen(PORT, "127.0.0.1", async () => {
   engineProgressReady = true;
   companyRuntimeReady();
   console.log(`duskbot server on http://127.0.0.1:${PORT}`);
@@ -16755,28 +16755,26 @@ server.listen(PORT, "127.0.0.1", async () => {
   drainQueuedSends();
   drainQueuedChannelSends();
   try { const folded = oneChat.fold({ inUse: (threadId) => coordinator.active().some((node) => node.threadId === threadId && !ENDED.has(node.status)) || Boolean(store.botByThread(threadId) && threadBusy(store.botByThread(threadId)!.id, threadId)), apart: cloudGuestDriven }); if (folded) console.log(`[chats] folded ${folded} teammate work thread(s) into their bots' chats`); } catch (error) { console.warn("[chats] folding teammate work threads failed:", error); }
-  startUpkeep({ bots: () => store.bots, retentionDays: () => threadEventLogRetentionDays(cfg), busy: threadBusy, openDirectHandoff: (threadId) => coordinator.activeDirect(threadId) });
   setTimeout(() => void store.backfillMediaSizes().then((filled) => { if (filled) console.log(`[media] measured pictures on ${filled} stored message(s)`); }, (error) => console.warn("[media] picture size backfill failed:", error)), 5_000).unref();
   if (enginesRead) {
     await enginesRead;
     if (companyShutdown) return;
   }
   // Only once every registry is initialized and the endpoint listens: earlier dispatch can hit uninitialized bindings.
-  moveFreeze.hold(() => { routines!.start(); botWaits.start(); proactive.start(); offers.start(); }, () => { routines!.stop(); botWaits.stop(); proactive.stop(); offers.stop(); });
-  limitClock.start(); limitHold.start(); slackHost.start(); messengerHost.start(); jobs.start();
-  moveFreeze.hold(() => { memoryUpkeep.start(); importDistill.start(); }, () => { memoryUpkeep.stop(); importDistill.stop(); });
+  limitClock.start(); limitHold.start();
   try {
     const migrated = migrateMemory(DATA_DIR, { botIds: store.bots.map((bot) => bot.id), aboutMe: CLOUD_TEAM ? null : cfg.profile?.aboutMe ?? "" });
     if (migrated) console.log(`memory: fact store built from ${migrated.lines} lines in ${migrated.files} files (${migrated.facts} facts); the files as they were are kept in ${migrated.backup}`);
   } catch (error) {
     console.warn(`memory: could not build the fact store now; recall builds it as it goes: ${(error as Error).message}`);
   }
-  if (store.bots.some((bot) => bot.memoryEnabled !== false) && hasPendingFactsToEmbed()) {
-    warmEmbedder();
-    void embedderSettled().then(async (ready) => {
-      while (ready && (await embedPendingFacts(undefined, 400)) > 0);
-    }).catch((error: unknown) => console.warn(`memory: embedding stored facts stopped: ${(error as Error).message}`));
-  }
+  void afterFirstPaint([
+    () => startUpkeep({ bots: () => store.bots, retentionDays: () => threadEventLogRetentionDays(cfg), busy: threadBusy, openDirectHandoff: (threadId) => coordinator.activeDirect(threadId) }),
+    () => moveFreeze.hold(() => { routines!.start(); botWaits.start(); proactive.start(); offers.start(); }, () => { routines!.stop(); botWaits.stop(); proactive.stop(); offers.stop(); }),
+    () => { slackHost.start(); messengerHost.start(); jobs.start(); },
+    () => moveFreeze.hold(() => { memoryUpkeep.start(); importDistill.start(); }, () => { memoryUpkeep.stop(); importDistill.stop(); }),
+    () => { if (store.bots.some((bot) => bot.memoryEnabled !== false) && hasPendingFactsToEmbed()) { warmEmbedder(); void embedderSettled().then(async (ready) => { while (ready && (await embedPendingFacts(undefined, 400)) > 0); }).catch((error: unknown) => console.warn(`memory: embedding stored facts stopped: ${(error as Error).message}`)); } },
+  ], { served: firstSnapshot, stopped: () => companyShutdown });
 });
 
 // Tunnel requests have no peer address, which request-auth treats as proxied: a session is required, never loopback trust.

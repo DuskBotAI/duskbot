@@ -17,6 +17,7 @@ function fixture(messages: Array<Partial<Message> & { id: string }>, activeLeafI
     insert.run("thread", message.id, message.role, message.kind, JSON.stringify(message));
   }
   database.prepare("INSERT INTO thread_state VALUES (?, ?)").run("thread", activeLeafId);
+  for (let index = 0; index < 30; index += 1) insert.run("other", `other-${index}`, "bot", "text", JSON.stringify({ id: `other-${index}`, role: "bot", kind: "text", at: index, parentId: index ? `other-${index - 1}` : null }));
   return (limit = 200) => threadPreviewRows(database, "thread", limit);
 }
 
@@ -81,5 +82,54 @@ describe("bounded sidebar database rows", () => {
     expect(preview().map((message) => message.id)).toEqual(["reply"]);
     expect(preview(2)).toEqual([]);
     expect(preview(0)).toEqual([]);
+  });
+});
+
+describe("preview picks across card, skipped and branched rows", () => {
+  const ids = (preview: Message[]) => preview.map((message) => message.id);
+  const closing: Array<Partial<Message> & { id: string }> = [{ id: "reply", text: "Done." }, { id: "step", kind: "activity", tool: { name: "Read", ok: true } }];
+  const option = (fields: object) => ({ title: "Question", subtitle: "Which one?", options: [], requestId: "request", ...fields }) as Message["card"];
+
+  it.each([
+    ["an open question", { id: "wait", kind: "options", card: option({}) }, true],
+    ["an answered question", { id: "wait", kind: "options", card: option({ answered: "yes" }) }, false],
+    ["a dismissed question", { id: "wait", kind: "options", card: option({ dismissed: true }) }, false],
+    ["an expired question", { id: "wait", kind: "options", card: option({ expired: true }) }, false],
+    ["a password nobody gave yet", { id: "wait", kind: "secret", secret: { label: "API key" } as Message["secret"] }, true],
+    ["a password that was given", { id: "wait", kind: "secret", secret: { label: "API key", provided: true } as Message["secret"] }, false],
+    ["a sign-in still open", { id: "wait", kind: "signin", signIn: { site: "example.com" } as Message["signIn"] }, true],
+    ["a sign-in that is done", { id: "wait", kind: "signin", signIn: { site: "example.com", done: true } as Message["signIn"] }, false],
+    ["a connection offer still open", { id: "wait", kind: "connector", connector: { label: "Calendar", resumeKey: "connect-1" } as Message["connector"] }, true],
+    ["a connection that was made", { id: "wait", kind: "connector", connector: { label: "Calendar", resumeKey: "connect-1", status: "connected" } as Message["connector"] }, false],
+  ] as Array<[string, Partial<Message> & { id: string }, boolean]>)("keeps %s only while the person is still waited on", (_name, row, waiting) => {
+    const preview = fixture([{ id: "person", role: "user", text: "Go" }, row, ...closing]);
+    expect(ids(preview())).toEqual(waiting ? ["person", "wait", "reply", "step"] : ["person", "reply", "step"]);
+  });
+
+  it("keeps only the newest of several open waits", () => {
+    const preview = fixture([
+      { id: "person", role: "user", text: "Go" }, { id: "question", kind: "options", card: option({}) },
+      { id: "password", kind: "secret", secret: { label: "API key" } as Message["secret"] }, ...closing,
+    ]);
+    expect(ids(preview())).toEqual(["person", "password", "reply", "step"]);
+  });
+
+  it("skips screen, digest, compaction and call rows and every auto-approval chip, whatever follows them", () => {
+    const preview = fixture([
+      { id: "person", role: "user", text: "Go" }, { id: "reply", text: "Done." },
+      { id: "screen", kind: "screen" }, { id: "digest", kind: "digest" }, { id: "compaction", kind: "compaction" }, { id: "call", kind: "call" },
+      ...AUTO_APPROVAL_REASONS.map((reason) => ({ id: `chip-${reason}`, kind: "activity" as const, tool: { name: `${autoApprovalChip("Bash", reason)}: ls`, ok: true } })),
+    ]);
+    expect(ids(preview())).toEqual(["person", "reply"]);
+  });
+
+  it("follows the branch the leaf is on, not the newest rows", () => {
+    const rows: Array<Partial<Message> & { id: string }> = [
+      { id: "person", role: "user", text: "Go", parentId: null },
+      { id: "a1", text: "Branch A", parentId: "person" }, { id: "stepA", kind: "activity", tool: { name: "Read", ok: true }, parentId: "a1" },
+      { id: "b1", text: "Branch B", parentId: "person" }, { id: "stepB", kind: "activity", tool: { name: "Read", ok: true }, parentId: "b1" },
+    ];
+    expect(ids(fixture(rows, "stepB")())).toEqual(["person", "b1", "stepB"]);
+    expect(ids(fixture(rows, "stepA")())).toEqual(["person", "a1", "stepA"]);
   });
 });

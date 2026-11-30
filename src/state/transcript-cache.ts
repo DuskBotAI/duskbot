@@ -190,6 +190,8 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
   let enabled = false;
   let listDue: (() => SavedChatList) | undefined;
   let listBytes = 0;
+  // the first list of a run is saved at once: an app closed a moment after it opens still starts from it next time
+  let listSavedThisRun = false;
 
   const started: Promise<SavedStart | null> = shelf && opensOn ? readStart(shelf, opensOn).catch(() => null) : Promise.resolve(null);
   const loaded: Promise<void> = shelf
@@ -209,6 +211,7 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
     if (listDue) {
       const built = listDue();
       listDue = undefined;
+      listSavedThisRun = true;
       const bytes = JSON.stringify(built).length;
       list = bytes <= SAVED_LIST_BYTES ? built : null;
       listBytes = list ? bytes : 0;
@@ -239,8 +242,11 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
     return writing;
   };
   const schedule = () => {
-    if (!shelf || !enabled || timer !== undefined) return;
-    timer = setTimeout(flush, delayMs);
+    if (!shelf || !enabled) return;
+    const soon = listDue !== undefined && !listSavedThisRun;
+    if (timer !== undefined && !soon) return;
+    clearTimeout(timer);
+    timer = setTimeout(flush, soon ? 0 : delayMs);
   };
   const put = (threadId: string, messages: Message[], hasMore: boolean | undefined, activeLeafId: string | null | undefined) => {
     const before = memory.get(threadId);

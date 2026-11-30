@@ -144,6 +144,20 @@ it("reads the saved list and only the open chat's transcript first, the rest of 
   expect(await createTranscriptCache(memoryShelf().shelf, { opensOn: () => "b" }).started).toBeNull();
 });
 
+it("saves the first chat list of a run at once and later ones after the usual pause", async () => {
+  const { shelf, box } = memoryShelf();
+  const cache = createTranscriptCache(shelf, { delayMs: 60_000 });
+  cache.setEnabled(true);
+  cache.keepChatList(() => listOf("a"));
+  await new Promise((done) => setTimeout(done, 5));
+  await cache.flush();
+  expect(box.list?.bots.map((bot) => bot.id)).toEqual(["a"]);
+  cache.keepChatList(() => listOf("b"));
+  await new Promise((done) => setTimeout(done, 5));
+  expect(box.list?.bots.map((bot) => bot.id)).toEqual(["a"]);
+  cache.setEnabled(false);
+});
+
 it("saves the chat list only on the person's own workspace, within the shelf's budget, and drops it on a shared one", async () => {
   const { shelf, box } = memoryShelf();
   const cache = createTranscriptCache(shelf, { delayMs: 0 });

@@ -15,7 +15,8 @@ function withQuery(path: string, query: URLSearchParams, names: readonly string[
 }
 
 /** `path` read through the whole request handler as this request's own GET, so it passes the same sign-in, visibility
- * and refusals as when the client asks for it alone. */
+ * and refusals as when the client asks for it alone. Its response ends as a real one does ("finish", then "close"), so
+ * what the handler holds open until then (the Cloud home's in-flight count) is let go. */
 async function readPart(req: IncomingMessage, path: string, handle: RequestHandler): Promise<unknown> {
   try {
     const sub: IncomingMessage = Object.create(req);
@@ -27,7 +28,12 @@ async function readPart(req: IncomingMessage, path: string, handle: RequestHandl
       body = typeof chunk === "string" ? chunk : Buffer.from(chunk ?? []).toString("utf8");
       return res;
     }) as ServerResponse["end"];
-    await handle(sub, res);
+    try {
+      await handle(sub, res);
+    } finally {
+      if (body !== undefined) res.emit("finish");
+      res.emit("close");
+    }
     if (body === undefined) return { refused: 500, error: `${path} sent no reply` } satisfies BootRefusal;
     const answer: unknown = JSON.parse(body);
     if (res.statusCode >= 200 && res.statusCode < 300) return answer;

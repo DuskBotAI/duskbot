@@ -141,6 +141,13 @@ describe("scopes", () => {
     expect(requiredScope("GET", "/api/attachments/a1b2.png")).toBe("client");
   });
 
+  it("lets a client read GET /api/boot, whose admin-only part (/api/instances) is still refused on its own", () => {
+    expect(requiredScope("GET", "/api/boot")).toBe("client");
+    for (const method of ["POST", "PUT", "DELETE"]) expect(requiredScope(method, "/api/boot"), method).toBe("admin");
+    expect(requiredScope("GET", "/api/boot/extra")).toBe("admin");
+    expect(requiredScope("GET", "/api/instances")).toBe("admin");
+  });
+
   it("allows clients to list and read notifications with exactly the feed's methods and paths", () => {
     for (const [method, path] of [
       ["GET", "/api/notifications"],
@@ -660,6 +667,15 @@ describe("loopback trust: owner on one person's machine, service on a shared wor
       expect(denied.auth, `${method} ${path}`).toBeNull();
       expect(denied.status).toBe(403);
       expect(denied.error).toMatch(/shared server.*sign in/);
+    }
+  });
+
+  it("lets a service read GET /api/boot, while each part it reads past /api/bots is still refused on its own", () => {
+    expect(check("GET", "/api/boot?messages=200&selected=bot-1", { trust: "service" }).auth).toEqual({ kind: "loopback", scopes: ["client"], trust: "service" });
+    expect(check("POST", "/api/boot", { trust: "service" }).status).toBe(403);
+    expect(check("GET", "/api/bots?messages=200&selected=bot-1", { trust: "service" }).auth?.kind).toBe("loopback");
+    for (const part of ["/api/instances", "/api/config", "/api/routines", "/api/notifications", "/api/webhooks"]) {
+      expect(check("GET", part, { trust: "service" }).status, part).toBe(403);
     }
   });
 

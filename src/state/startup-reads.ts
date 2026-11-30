@@ -24,8 +24,8 @@ export function bootPart<T>(part: unknown): T {
 }
 
 /** The open chat from one `GET /api/boot` (the page may have asked for it as it loaded), with the rest of that reply and
- * the `since` its routine runs start at. A server without that route answers 404; then the chat snapshot is read alone.
- * Null when neither answered with a chat. */
+ * the `since` its routine runs start at. A server without that route answers 404, or 403 to a client-scope caller (an
+ * unknown route is admin-only there); then the chat snapshot is read alone. Null when neither answered with a chat. */
 export async function readFirstChat<Chat extends { bots: unknown[] }>(selected: string, read: <T>(path: string) => Promise<T>):
   Promise<{ chat: Chat; boot?: { reply: BootReply; since: number } } | null> {
   const taken = takeBootReply(selected);
@@ -34,7 +34,7 @@ export async function readFirstChat<Chat extends { bots: unknown[] }>(selected: 
     const reply = await (taken ? taken.response.then((res) => answerOf<BootReply>(res)) : read<BootReply>(bootPath(selected, since)));
     return { chat: snapshotArrays(bootPart<Chat>(reply.chat), "bots"), boot: { reply, since } };
   } catch (error) {
-    if (!(error instanceof ApiError && error.status === 404)) return null;
+    if (!(error instanceof ApiError && (error.status === 404 || error.status === 403))) return null;
     return read<Chat>(chatSnapshotPath(selected)).then((chat) => ({ chat: snapshotArrays(chat, "bots") }), () => null);
   }
 }

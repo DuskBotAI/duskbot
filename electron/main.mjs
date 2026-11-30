@@ -3517,9 +3517,9 @@ app.whenReady().then(async () => {
   }); startDesktopErrorReporting({ app, prefs: desktopPrefs }); if (app.isPackaged) appImageMenuEntry.sync(); if (!app.isPackaged) startDemoUpdates(); else startAppUpdates(createUpdateNotice({ request: localServerRequest, open: url => void shell.openExternal(url), memory: jsonFile(path.join(app.getPath("userData"), "update-notice.json")), held: noticePolicy().held, log: slog, notify: ({ title, body, click }) => { if (!Notification.isSupported()) return; const note = new Notification({ title, body }); note.on("click", click); note.show(); } }));
   session.defaultSession.setPermissionRequestHandler(appPermissions.request);
   session.defaultSession.setPermissionCheckHandler(appPermissions.check);
-  // The driver starts once the window shows (30 s at the latest, whatever startup does), so it does not slow the server's start; capabilities wait for it meanwhile.
-  const cuaWanted = Promise.withResolvers(); setTimeout(cuaWanted.resolve, 30_000); cuaReady = !desktopRemoteAccess && (process.platform === "darwin" || process.platform === "linux" || process.platform === "win32")
-    ? cuaWanted.promise.then(() => startCua()).catch((e) => { console.error("[cua] start failed:", e); return { mode: "unavailable", reason: String(e) }; })
+  // The driver starts once the window shows (30 s at the latest), so it does not slow the server's start; capabilities wait for it meanwhile. A failed start never starts it.
+  const cuaWanted = Promise.withResolvers(), cuaLatest = setTimeout(() => cuaWanted.resolve(true), 30_000), skipCua = () => { clearTimeout(cuaLatest); cuaWanted.resolve(false); }; cuaReady = !desktopRemoteAccess && (process.platform === "darwin" || process.platform === "linux" || process.platform === "win32")
+    ? cuaWanted.promise.then((wanted) => wanted ? startCua() : { mode: "unavailable", reason: "startup-failed" }).catch((e) => { console.error("[cua] start failed:", e); return { mode: "unavailable", reason: String(e) }; })
     : Promise.resolve({ mode: "unavailable", reason: "unsupported-platform" });
   if (app.isPackaged && !desktopRemoteAccess) prepareMainWindow();
   if (desktopRemoteAccess) {
@@ -3538,7 +3538,7 @@ app.whenReady().then(async () => {
     }
   } else if (devOwnServerWanted(process.env, app.isPackaged)) {
     if (!(await startDevServer())) {
-      app.quit();
+      skipCua(); app.quit();
       return;
     }
   } else if (app.isPackaged) {
@@ -3605,11 +3605,11 @@ app.whenReady().then(async () => {
     localRuntimeStarting = startup.local;
     try { await startup.local; }
     catch (error) {
-      if (!(await startup.remote) || activeRemote(environmentsState)?.id !== earlyVpsOpened) throw error;
+      if (!(await startup.remote) || activeRemote(environmentsState)?.id !== earlyVpsOpened) { skipCua(); throw error; }
       slog(`local background server did not start: ${error?.message ?? error}`);
     } finally { localRuntimeStarting = null; }
   }
-  startupTrace.mark(serverReady ? "server" : "server-failed");
+  startupTrace.mark(serverReady ? "server" : "server-failed"); if (!serverReady) skipCua();
   if (desktopShutdownStarted) return;
   if (app.isPackaged && !desktopRemoteAccess) void ensureManagedDesktop().start().then(() => companyBackupSchedule.start()).catch(() => {});
   // Fresh local use never makes a Cloud request; start only restores an existing grant.
@@ -3633,7 +3633,7 @@ app.whenReady().then(async () => {
   const deliveredOrganizationEntry = await deliverOrganizationEntry();
   const deliveredCloudEntry = await cloudEntry.ready();
   if (!hiddenStart && !restoredOrganizationEntry && !deliveredOrganizationEntry && !deliveredCloudEntry) await showHome();
-  void mainWindowShown(10_000).then(cuaWanted.resolve);
+  void mainWindowShown(10_000).then(() => cuaWanted.resolve(true));
   // Reconcile incomplete setup and resume interrupted sign-out only once the local app is usable.
   if (hostedAccount) void hostedAccount.restore().catch(() => {});
   // Registering from an unreadable store would mint a second installation identity.

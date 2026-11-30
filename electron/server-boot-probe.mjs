@@ -57,7 +57,7 @@ export async function pollServerIdentity({
   pid,
   bootTimeoutMs,
   isExited = () => false,
-  isListening = () => false,
+  isListening,
   listeningGraceMs = 0,
   isStarting = () => false,
   startingGraceMs = 0,
@@ -66,7 +66,15 @@ export async function pollServerIdentity({
   fetchImpl = globalThis.fetch,
 }) {
   const startedAt = now();
-  const deadline = () => startedAt + bootTimeoutMs + (isListening() ? listeningGraceMs : isStarting() ? startingGraceMs : 0);
+  const listening = isListening ?? (() => false);
+  const deadline = () => startedAt + bootTimeoutMs + (listening() ? listeningGraceMs : isStarting() ? startingGraceMs : 0);
+  // The listening line is the best sign a probe will succeed: cut a wait short the moment it arrives.
+  const sleepUnlessListening = async (ms) => {
+    if (!isListening || listening()) return sleep(ms);
+    for (let left = ms; left > 0 && !listening(); left -= BOOT_PROBE_FAST_INTERVAL_MS) {
+      await sleep(Math.min(BOOT_PROBE_FAST_INTERVAL_MS, left));
+    }
+  };
   for (;;) {
     if (isExited()) return { outcome: "exited" };
     const remainingMs = Math.max(0, deadline() - now());
@@ -80,7 +88,7 @@ export async function pollServerIdentity({
     } catch {
       const intervalMs =
         now() - startedAt < BOOT_PROBE_FAST_WINDOW_MS ? BOOT_PROBE_FAST_INTERVAL_MS : BOOT_PROBE_INTERVAL_MS;
-      await sleep(Math.min(intervalMs, Math.max(1, deadline() - now())));
+      await sleepUnlessListening(Math.min(intervalMs, Math.max(1, deadline() - now())));
       continue;
     }
     const body = await res.json().catch(() => null);

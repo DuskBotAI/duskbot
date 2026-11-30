@@ -194,10 +194,14 @@ test("the loading screen says what the app waits on, before its page has loaded 
   assert.equal(ran.length, 2, "nothing after it is gone");
 });
 
-test("the workspace fades in over the splash", async () => {
+test("the workspace is shown at once and the splash is gone within 300 ms of the first draw, whatever the mascots do", async () => {
   const ran = [];
   class Fading extends Window {
-    constructor(options) { super(options); this.webContents.executeJavaScript = async code => { ran.push(code); }; }
+    constructor(options) {
+      super(options);
+      // the card never answers `ready()`, as when its mascots are mid-animation
+      this.webContents.executeJavaScript = code => { ran.push(code); return code === "window.card?.ready()" ? new Promise(() => {}) : Promise.resolve(); };
+    }
     setOpacity(value) { this.opacity = value; }
     isVisible() { return this.visible; }
   }
@@ -206,11 +210,21 @@ test("the workspace fades in over the splash", async () => {
   const win = new Fading();
   splash.attach(win);
   win.webContents.emit("did-finish-load");
-  await new Promise(resolve => setTimeout(resolve, 100));
+  await flush();
+  const drawnAt = Date.now();
   assert.ok(ran.includes("window.card?.ready()"));
-  assert.equal(win.visible, false, "the crew cheers before the app fades in");
-  while (!splash.window.destroyed) await new Promise(resolve => setTimeout(resolve, 20));
-  assert.equal(win.visible, true); assert.equal(win.opacity, 1); assert.equal(splash.window.opacity, 0);
+  assert.equal(win.visible, true, "no cheer is waited for");
+  while (!splash.window.destroyed) await new Promise(resolve => setTimeout(resolve, 5));
+  assert.ok(Date.now() - drawnAt <= 300, `splash gone after ${Date.now() - drawnAt} ms`);
+  assert.equal(win.opacity, 1); assert.equal(splash.window.opacity, 0);
+  assert.deepEqual(calls, ["finished"]);
+});
+
+test("on Linux the workspace just appears, with no fade", async () => {
+  const { splash, win, calls } = fixture({ platform: "linux" });
+  await splash.ready; splash.attach(win);
+  win.webContents.emit("did-finish-load"); await flush();
+  assert.equal(win.visible, true); assert.equal(splash.window.destroyed, true);
   assert.deepEqual(calls, ["finished"]);
 });
 

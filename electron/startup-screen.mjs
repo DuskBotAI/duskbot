@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 /** How long a page that shows its own waiting mascot keeps the splash up before it takes over. */
 export const BOOT_SHELL_HANDOFF_MS = 600;
-export const CROSSFADE_MS = 280;
+/** From the page's first draw, the splash is gone after this long: the whole handoff is this one crossfade. */
+export const CROSSFADE_MS = 240;
 export const STUCK_AFTER_MS = 45_000;
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -44,11 +45,6 @@ export const STEPS = Object.freeze([
 /** One mascot turns up per step, in this order; kit is drawn in ink so it follows the theme. */
 export const CREW = Object.freeze(["goo", "kit", "pip", "mochi", "boxo"]);
 const CREW_COLORS = { goo: "#f75e51", pip: "#286ef9", mochi: "#f12b93", boxo: "#fb7c01" };
-
-/** How long the crew cheers once the app is ready, before the app fades in over them. */
-export const CHEER_MS = 520;
-/** The longest the app waits for late mascots to finish arriving before the cheer. */
-export const CATCH_UP_MAX_MS = 1_800;
 
 /**
  * The card paces itself by time, not by the launch marks (they land almost together, then the page load takes the rest).
@@ -305,23 +301,16 @@ const pageScript = ({ crew, ghost, shadow, track, expectedMs }) => `(() => {
     // only the last mark (the page loaded) changes the plan; the earlier ones land together and would rush the crew
     step: n => { if (!over && n >= total) loaded(); },
     fail: why => { clearTimeout(stuck); trouble('failed', "Couldn't start", why || ''); },
-    // returns how long until everyone has landed and the cheer starts, so the app waits for it
+    // the app is on screen: everyone is simply there and cheers while the app fades in over them
     ready: () => {
-      if (over || ready) return 0;
+      if (over || ready) return;
       ready = true; clearTimeout(stuck); loaded();
       body.classList.remove('stuck'); if (mood === 'stuck') mood = 'idle';
-      const last = Math.max(0, ...plan().filter(at => at !== null)) + t0;
-      const lead = Math.min(${CATCH_UP_MAX_MS}, Math.max(0, last - performance.now() + (still.matches ? 0 : HOP_MS)));
-      setTimeout(() => {
-        if (over) return;
-        clearInterval(pacer);
-        // anyone the cap cut short is simply there
-        for (let k = 0; k < total; k++) if (arrivals[k] === null || arrivals[k] > performance.now() - HOP_MS) arrivals[k] = -Infinity;
-        value = 100; show(); mood = 'cheer'; cheerAt = performance.now();
-        if (!pinned) write("Everyone's here");
-        wake();
-      }, lead);
-      return lead;
+      clearInterval(pacer);
+      for (let k = 0; k < total; k++) arrivals[k] = -Infinity;
+      value = 100; show(); mood = 'cheer'; cheerAt = performance.now();
+      if (!pinned) write("Everyone's here");
+      wake();
     },
   };
   pace();
@@ -417,10 +406,7 @@ export function createStartupScreen({
       dispose();
     };
     const fadeIn = async (win) => {
-      // late mascots finish landing first; the card says how long that takes
-      const lead = Number(await page("window.card?.ready()")) || 0;
-      await wait(Math.min(CATCH_UP_MAX_MS, Math.max(0, lead)) + CHEER_MS);
-      if (win.isDestroyed() || isQuitting()) { dispose(); return; }
+      void page("window.card?.ready()");
       win.setOpacity(0); win.show(); win.focus();
       await crossfade(win, splash);
       if (!win.isDestroyed()) win.setOpacity(1);

@@ -58,6 +58,32 @@ test("every gate channel is guarded, accepts plain strings only, and strips iden
   assert.equal(f.guarded.length, 18); assert.ok(!JSON.stringify(f.sent).includes("private"));
 });
 
+test("the state answers at once while a kept sign-in is restored, unless the gate is required", async () => {
+  const f = fixture();
+  f.state = { status: "connecting", message: "restoring" };
+  let release;
+  const restoring = new Promise(resolve => { release = resolve; });
+  let restoredCalls = 0;
+  const handlers = new Map();
+  installAccountGate({ ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) }, guard: (_channel, handler) => handler,
+    client: () => ({ state: () => f.state }), required: () => f.required, window: () => null, restored: () => { restoredCalls += 1; return restoring; } });
+  const state = () => handlers.get("account-gate:state")({});
+
+  f.required = false;
+  assert.deepEqual(await state(), { required: false, blocked: false, status: "connecting", message: "restoring" });
+  assert.equal(restoredCalls, 0);
+
+  f.required = true;
+  let answered = false;
+  const pending = state().then(value => { answered = true; return value; });
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(answered, false, "required: waits for the restore");
+  f.state = { status: "connected", account: { id: "a" } };
+  release();
+  assert.equal((await pending).blocked, false);
+  assert.equal(restoredCalls, 1);
+});
+
 function preload({ enabled = true, remote = false } = {}) {
   let bridge; const calls = [], listeners = new Map();
   vm.runInNewContext(readFileSync(new URL("./preload.cjs", import.meta.url), "utf8"), {

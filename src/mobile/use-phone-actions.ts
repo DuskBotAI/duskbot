@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 
+import { rememberConversation } from "@/lib/last-conversation";
 import type { Action, AppState } from "@/state/store";
 import type { MobileConnectionRecord, MobileOpenTarget } from "../../shared/mobile-link";
 import { PHONE_ACTION } from "../../shared/phone-activity";
@@ -36,8 +37,14 @@ function takeHeld(): PhoneAction | null {
   } catch { return null; }
 }
 
+/** A plain tap only opens a chat, so the first snapshot is enough; what changes something waits for the live stream. */
+function due(ready: { opens: boolean; acts: boolean }, action: PhoneAction): boolean {
+  return action.kind === "open" ? ready.opens : ready.acts;
+}
+
 /** Approve, Deny, Reply and Answer from a notification or a Live Activity: the app opens on the exact chat and does what
- * was pressed once the workspace is connected. */
+ * was pressed once the workspace is connected. A plain tap opens its chat as soon as the first snapshot is in; one that
+ * comes before that snapshot is read makes its chat the one the snapshot carries. */
 export function usePhoneActions(platform: MobilePlatform, state: AppState, dispatch: (action: Action) => void, openTarget: (target: MobileOpenTarget) => void, routing: {
   place: string | null;
   connections: readonly Pick<MobileConnectionRecord, "id" | "environmentId">[];
@@ -46,16 +53,20 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
 }) {
   const { place, connections, loaded, switchTo } = routing;
   const queue = useRef<Array<{ action: PhoneAction; resumed: boolean }>>([]);
-  const ready = state.hydrated && state.connected && loaded;
-  const readyRef = useRef(ready);
-  readyRef.current = ready;
+  const opens = Boolean(state.hydrated) && loaded;
+  const acts = opens && state.connected;
+  const readyRef = useRef({ opens, acts });
+  readyRef.current = { opens, acts };
+
+  const here = useCallback((action: PhoneAction) => {
+    const source = action.target.environmentId;
+    return !source || source === connections.find((one) => one.id === place)?.environmentId;
+  }, [connections, place]);
 
   const run = useCallback((action: PhoneAction, resumed = false) => {
-    const source = action.target.environmentId;
-    const current = connections.find((one) => one.id === place)?.environmentId;
-    if (source && source !== current) {
+    if (!here(action)) {
       if (resumed) return;
-      const other = connections.find((one) => one.environmentId === source);
+      const other = connections.find((one) => one.environmentId === action.target.environmentId);
       if (!other) return;
       const saved = hold(action);
       if (saved) void switchTo(other.id).catch(() => discard(saved));
@@ -65,26 +76,41 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
     const threadId = action.target.threadId!;
     if (action.kind === "decide") dispatch({ type: "decideRequest", threadId, requestId: action.requestId, behavior: action.behavior });
     else if (action.kind === "reply" && action.target.botId) dispatch({ type: "send", botId: action.target.botId, text: action.text, threadId });
-  }, [connections, dispatch, openTarget, place, switchTo]);
+  }, [connections, dispatch, here, openTarget, switchTo]);
   const runRef = useRef(run);
   runRef.current = run;
+
+  const firstRead = !state.hydrated;
+  const prime = useCallback(() => {
+    if (!firstRead || !loaded) return;
+    const tapped = [...queue.current].reverse().find(({ action }) => here(action))?.action.target;
+    const id = tapped?.botId ?? tapped?.groupId;
+    if (id) rememberConversation(id);
+  }, [firstRead, here, loaded]);
+  const primeRef = useRef(prime);
+  primeRef.current = prime;
 
   useEffect(() => {
     const held = takeHeld();
     if (!held) return;
-    if (readyRef.current) runRef.current(held, true);
-    else queue.current.unshift({ action: held, resumed: true });
+    if (due(readyRef.current, held)) runRef.current(held, true);
+    else { queue.current.unshift({ action: held, resumed: true }); primeRef.current(); }
   }, []);
 
   useEffect(() => platform.onPhoneAction?.((raw) => {
     const action = phoneActionFrom(raw);
     if (!action) return;
-    if (readyRef.current) run(action);
-    else queue.current.push({ action, resumed: false });
+    if (due(readyRef.current, action)) run(action);
+    else { queue.current.push({ action, resumed: false }); primeRef.current(); }
   }), [platform, run]);
 
+  useEffect(prime, [prime]);
+
   useEffect(() => {
-    if (!ready) return;
-    for (const { action, resumed } of queue.current.splice(0)) run(action, resumed);
-  }, [ready, run]);
+    if (!opens) return;
+    for (const item of queue.current.splice(0)) {
+      if (due({ opens, acts }, item.action)) run(item.action, item.resumed);
+      else queue.current.push(item);
+    }
+  }, [opens, acts, run]);
 }

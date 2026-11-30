@@ -1,6 +1,6 @@
 import { useProductScreen } from "@/lib/product-analytics-app";
 import { PhoneUpdatedLine } from "./PhoneUpdatedLine";
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { MotionConfig } from "motion/react";
 import { openBot, openBotThread, openRoomThread, rereadWithoutStream, StoreProvider, useStore } from "@/state/store";
 import { useTeamChats } from "@/state/team-chats";
@@ -57,11 +57,14 @@ const SHEET_WARM_MS = 600;
 /** While the live stream is down the open chat is read again this often, so a reply still shows without a reopen. */
 export const STREAM_DOWN_READ_MS = 4000;
 
+type Entrance = NonNullable<ComponentProps<typeof NavStack>["entrance"]>;
+
 function Shell() {
   const platform = usePlatform();
   const { state, dispatch } = useStore();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [chatId, setChatId] = useState<string | null>(null);
+  const [chat, setChat] = useState<{ id: string; entrance: Entrance } | null>(null);
+  const chatId = chat?.id ?? null;
   const place = useContext(ActiveConnection);
   const places = useConnections();
   const saved = useRef(places);
@@ -123,26 +126,15 @@ function Shell() {
   useEffect(() => { setPresenceThread(viewingThread); return () => setPresenceThread(null); }, [viewingThread]);
   useSeenNotifications(platform, state.notifications, viewingThread);
 
-  const openChat = useCallback((id: string) => {
+  const openChat = useCallback((id: string, entrance: Entrance = "slide") => {
     const current = latest.current;
     const bot = current.bots.find((b) => b.id === id);
     if (bot) openBot(dispatch, bot);
     else dispatch({ type: "select", id });
-    setChatId(id);
+    setChat({ id, entrance });
   }, [dispatch]);
   const tapChat = useCallback((id: string) => { haptic("openChat"); openChat(id); }, [openChat]);
-  const backToList = useCallback(() => { haptic("back"); setChatId(null); }, []);
-
-  // a reload comes back to the chat that was open, opened as a tap would once the snapshot shows it is still here
-  useEffect(() => {
-    const id = restoring.current;
-    if (!id) return;
-    const restored = restoredChat(id, latest.current);
-    if (restored === "wait") return;
-    restoring.current = null;
-    if (restored && shownChat.current === null) openChat(restored);
-    else rememberOpenChat(shownChat.current, place);
-  }, [state.hydrated, state.bots, state.groups, openChat, place]);
+  const backToList = useCallback(() => { haptic("back"); setChat(null); }, []);
 
   const openSheet = useCallback((next: MobileSheet) => {
     const panel = panelOpenAction(next);
@@ -220,15 +212,17 @@ function Shell() {
     wasSheetOpen.current = sheetOpen;
   }, [sheetOpen]);
 
+  // a notification or a link opens its chat at once, and in place of the one a reload would bring back
   const openTarget = useCallback((target: MobileOpenTarget) => {
     const id = target.botId ?? target.groupId;
     const elsewhere = id ? placeForTarget(target.environmentId, saved.current.connections, place) : null;
     if (id && elsewhere) { rememberOpenChat(id, elsewhere); void saved.current.switchTo(elsewhere); return; }
     if (id) {
+      restoring.current = null;
       const bot = latest.current.bots.find((b) => b.id === id);
-      if (bot && target.threadId) { openBotThread(dispatch, bot, target.threadId, true); setChatId(bot.id); }
-      else if (target.groupId && target.threadId) { openRoomThread(dispatch, { groupId: target.groupId, threadId: target.threadId }, latest.current.groups); setChatId(target.groupId); }
-      else openChat(id);
+      if (bot && target.threadId) { openBotThread(dispatch, bot, target.threadId, true); setChat({ id: bot.id, entrance: "instant" }); }
+      else if (target.groupId && target.threadId) { openRoomThread(dispatch, { groupId: target.groupId, threadId: target.threadId }, latest.current.groups); setChat({ id: target.groupId, entrance: "instant" }); }
+      else openChat(id, "instant");
       if (target.messageId && target.threadId) dispatch({ type: "focusMessage", threadId: target.threadId, messageId: target.messageId });
     }
     if (target.view === "computer" && target.botId) {
@@ -253,12 +247,23 @@ function Shell() {
     if (openChatLink(dispatch, url, latest.current, true)) {
       const owner = bot?.botId ?? thread?.botId ?? latest.current.groups.find((g) => g.threadId === thread?.threadId || g.tasks?.some((task) => task.threadId === thread?.threadId))?.id
         ?? latest.current.bots.find((b) => b.threadId === thread?.threadId || b.tasks?.some((task) => task.threadId === thread?.threadId))?.id;
-      if (owner) setChatId(owner);
+      if (owner) setChat({ id: owner, entrance: "slide" });
     }
     return true;
   }), [platform, openTarget, dispatch]);
   useEffect(() => platform.onNotificationOpen?.(openTarget), [platform, openTarget]);
   usePhoneActions(platform, state, dispatch, openTarget, { place, connections: places.connections, loaded: places.loaded, switchTo: places.switchTo });
+  // a reload comes back to the chat that was open, opened with no slide once the snapshot shows it is still here
+  useEffect(() => {
+    const id = restoring.current;
+    if (!id) return;
+    const restored = restoredChat(id, latest.current);
+    if (restored === "wait") return;
+    restoring.current = null;
+    if (restored && shownChat.current === null) openChat(restored, "instant");
+    else rememberOpenChat(shownChat.current, place);
+  }, [state.hydrated, state.bots, state.groups, openChat, place]);
+
   useShortcuts({ platform, state, dispatch, place, connections: places.connections, loaded: places.loaded, switchTo: places.switchTo, openChat });
 
   // registered once, so a layer that opens later (a full screen computer, adding a place) is asked before it
@@ -266,7 +271,7 @@ function Shell() {
   openChatId.current = chatId;
   const back = useRef(() => {
     if (closeTopSheet()) return true;
-    if (openChatId.current) { setChatId(null); return true; }
+    if (openChatId.current) { setChat(null); return true; }
     return false;
   });
   useEffect(() => platform.onBack?.(back.current), [platform]);
@@ -299,7 +304,7 @@ function Shell() {
   const group = chatId ? state.groups.find((g) => g.id === chatId) : undefined;
   const bot = chatId && !group ? state.bots.find((b) => b.id === chatId) : undefined;
   const members = useMemo(() => group ? state.bots.filter((b) => group.memberIds.includes(b.id)) : [], [group, state.bots]);
-  useEffect(() => { if (chatId && state.hydrated && !group && !bot) setChatId(null); }, [chatId, state.hydrated, group, bot]);
+  useEffect(() => { if (chatId && state.hydrated && !group && !bot) setChat(null); }, [chatId, state.hydrated, group, bot]);
 
   // the native chrome stays with a chat until its page has slid away, so the page never draws its own on the way out
   const [glassHeld, setGlassHeld] = useState(false);
@@ -334,6 +339,7 @@ function Shell() {
         base={<HomeScreen onOpenChat={tapChat} onOpenSheet={openSheet} />}
         page={page}
         pageKey={page ? chatId : null}
+        entrance={chat?.entrance}
         onBack={backToList}
         onSettled={pageSettled}
         onSlide={slideGlass}

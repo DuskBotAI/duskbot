@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MobileConnectionRecord, MobileOpenTarget } from "../../shared/mobile-link";
 import type { Action, AppState } from "@/state/store";
+import { LAST_CONVERSATION_KEY } from "@/lib/last-conversation";
 import type { MobilePlatform } from "./platform";
 import { usePhoneActions } from "./use-phone-actions";
 
@@ -20,23 +21,25 @@ let fire: (action: { actionId: string; inputValue?: string; data: Record<string,
 
 beforeEach(() => {
   sessionStorage.clear();
+  localStorage.clear();
   host = document.createElement("div");
   root = createRoot(host);
   fire = () => {};
 });
 afterEach(() => { act(() => root.unmount()); });
 
-function mount(place: string) {
+function mount(place: string, initial: AppState = state) {
   const dispatch = vi.fn<(action: Action) => void>();
   const openTarget = vi.fn<(target: MobileOpenTarget) => void>();
   const switchTo = vi.fn(async (_id: string) => {});
   const platform = { onPhoneAction: (listener: typeof fire) => { fire = listener; return () => {}; } } as MobilePlatform;
-  function Probe() {
-    usePhoneActions(platform, state, dispatch, openTarget, { place, connections, loaded: true, switchTo });
+  function Probe({ app }: { app: AppState }) {
+    usePhoneActions(platform, app, dispatch, openTarget, { place, connections, loaded: true, switchTo });
     return null;
   }
-  act(() => root.render(createElement(StrictMode, null, createElement(Probe))));
-  return { dispatch, openTarget, switchTo };
+  const render = (app: AppState) => act(() => root.render(createElement(StrictMode, null, createElement(Probe, { app }))));
+  render(initial);
+  return { dispatch, openTarget, switchTo, render };
 }
 
 function reload() {
@@ -79,5 +82,43 @@ describe("notification actions from another linked place", () => {
     const stillHome = mount("home");
     expect(stillHome.switchTo).not.toHaveBeenCalled();
     expect(stillHome.dispatch).not.toHaveBeenCalled();
+  });
+});
+
+describe("notification actions before the live stream is open", () => {
+  const tap = { actionId: "tap", data: { kind: "done", environmentId: "env-home", botId: "home-bot", threadId: "home-thread" } };
+  const target = { environmentId: "env-home", botId: "home-bot", threadId: "home-thread" };
+
+  it("opens a tapped chat once the first snapshot is in, with the stream still down", () => {
+    const home = mount("home", { connected: false } as AppState);
+    act(() => fire(tap));
+    expect(home.openTarget).not.toHaveBeenCalled();
+
+    home.render({ hydrated: true, connected: false } as AppState);
+    expect(home.openTarget).toHaveBeenCalledWith(target);
+  });
+
+  it("sends a reply only once the stream is open", () => {
+    const home = mount("home", { hydrated: true, connected: false } as AppState);
+    act(() => fire({ ...tap, actionId: "dusk.reply", inputValue: "On my way" }));
+    expect(home.openTarget).not.toHaveBeenCalled();
+    expect(home.dispatch).not.toHaveBeenCalled();
+
+    home.render({ hydrated: true, connected: true } as AppState);
+    expect(home.dispatch).toHaveBeenCalledWith({ type: "send", botId: "home-bot", text: "On my way", threadId: "home-thread" });
+  });
+
+  it("makes a tap that comes before the first snapshot the conversation that snapshot reads", () => {
+    localStorage.setItem(LAST_CONVERSATION_KEY, "older-bot");
+    mount("home", { connected: false } as AppState);
+    act(() => fire(tap));
+    expect(localStorage.getItem(LAST_CONVERSATION_KEY)).toBe("home-bot");
+  });
+
+  it("keeps the last conversation when the tap is for another place", () => {
+    localStorage.setItem(LAST_CONVERSATION_KEY, "older-bot");
+    mount("home", { connected: false } as AppState);
+    act(() => fire({ ...tap, data: { ...tap.data, environmentId: "env-cloud", botId: "cloud-bot" } }));
+    expect(localStorage.getItem(LAST_CONVERSATION_KEY)).toBe("older-bot");
   });
 });

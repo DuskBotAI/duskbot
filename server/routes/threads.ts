@@ -21,6 +21,7 @@ import {
 import { resolveRequestAuth, type RequestAuth, type ResolveOptions } from "../request-auth.ts";
 import type { queuedSteerSnapshot } from "../steer-queue.ts";
 import type { BotRecord, GroupRecord, Message, Store } from "../store.ts";
+import type { ThreadPage } from "../thread-pages.ts";
 import { createJobRoutes } from "./jobs.ts";
 import { PASS, type RouteContext, type RouteHandler } from "./table.ts";
 
@@ -57,7 +58,7 @@ export type MessagePage = { messages: Array<Message | Record<string, unknown>>; 
 export interface ThreadRouteDeps {
   store: Pick<Store,
     | "activeLeaf" | "activePath" | "bot" | "botByThread" | "bots" | "groupByThread" | "groupTaskByThread" | "groups" | "messagesFor"
-    | "onChange" | "sections" | "taskByThread" | "tasks" | "messagesPreview" | "withMediaSizes">;
+    | "onChange" | "sections" | "taskByThread" | "tasks" | "threadPreviews" | "withMediaSizes">;
   coordinator: Pick<Coordinator, "job">;
   groupThreadIsWorking(groupId: string, threadId: string): boolean;
   /** What people's lines are called in this conversation (replies.ts PersonName). */
@@ -125,23 +126,31 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
       const selected = shownBots.some((bot) => bot.id === requested) || shownGroups.some((group) => group.id === requested)
         ? requested : shownBots[0]?.id ?? shownGroups[0]?.id;
       const loadedThreads: string[] = [];
+      const botViews = shownBots.map((bot) => {
+        const wired = wireBot(bot);
+        // Narrowed first: on a Team Cloud the selected conversation may be someone else's, and its words never go out.
+        return { bot, shown: memberBot({ ...wired, tasks: wired.tasks ?? [] }, visible) };
+      });
+      const previews = selective
+        ? store.threadPreviews([
+          ...botViews.flatMap(({ bot, shown }) => bot.id !== selected && typeof shown.threadId === "string" ? [shown.threadId] : []),
+          ...shownGroups.filter((group) => group.id !== selected).map((group) => group.threadId),
+        ], limit ?? DEFAULT_PAGE)
+        : new Map<string, ThreadPage>();
       const snapshotPage = (ownerId: string, threadId: string): MessagePage & { previewMessages?: Array<Message | Record<string, unknown>> } => {
         if (!selective || ownerId === selected) {
           loadedThreads.push(threadId);
           return messagePage(threadId, limit);
         }
-        const page = messagePage(threadId, Math.min(limit ?? DEFAULT_PAGE, 1));
-        const previewMessages = store.withMediaSizes(threadId, store.messagesPreview(threadId, limit ?? DEFAULT_PAGE)).map(pageMessage);
-        return { ...page, messages: previewMessages.length ? [previewMessages.at(-1)!] : [], previewMessages };
+        const preview = previews.get(threadId);
+        if (!preview) throw new Error(`no preview read for ${threadId}`);
+        const previewMessages = store.withMediaSizes(threadId, preview.messages).map(pageMessage);
+        return { messages: previewMessages.length ? [previewMessages.at(-1)!] : [], hasMore: preview.hasMore, activeLeafId: preview.activeLeafId, previewMessages };
       };
       const queued = publicBotQueuedMessages();
       return json(res, 200, {
-        bots: shownBots.map((bot) => {
-          const wired = wireBot(bot);
-          // Narrowed first: on a Team Cloud the selected conversation may be someone else's, and its words never go out.
-          const shown = memberBot({ ...wired, tasks: wired.tasks ?? [] }, visible);
-          return { ...shown, ...(typeof shown.threadId === "string" ? snapshotPage(bot.id, shown.threadId) : { messages: [], hasMore: false, activeLeafId: null }) };
-        }),
+        bots: botViews.map(({ bot, shown }) =>
+          ({ ...shown, ...(typeof shown.threadId === "string" ? snapshotPage(bot.id, shown.threadId) : { messages: [], hasMore: false, activeLeafId: null }) })),
         botQueuedMessages: visible.everything ? queued : Object.fromEntries(Object.entries(queued).filter(([threadId]) => visible.thread(threadId))),
         sections: visible.sections(store.sections),
         groups: shownGroups.map((g) => {

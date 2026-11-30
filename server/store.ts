@@ -47,6 +47,7 @@ import { initialGreetingMessage } from "./initial-greeting.ts"; import { createD
 import { appsFromCreator } from "./inherited-apps.ts";
 import { ThreadCache, type ThreadState } from "./thread-cache.ts";
 import { pageBefore, tailPage, type ThreadPage } from "./thread-pages.ts";
+import { threadPreviewPages } from "./thread-previews.ts";
 import { parseMemberRun } from "./room-member-runs.ts";
 import { isProjectEmoji } from "./project-emoji.ts";
 export { isProjectEmoji };
@@ -1113,9 +1114,8 @@ export class Store {
     }
   }
 
-  messagesPreview(threadId: string, limit: number): Message[] {
-    this.messagesTail(threadId, 1);
-    return mdb.readThreadPreview(this.roomThreadOf(threadId), limit);
+  threadPreviews(threadIds: readonly string[], limit: number): Map<string, ThreadPage> {
+    return threadPreviewPages(mdb.conversationsDb(), threadIds, limit, { roomOf: (id) => this.roomThreadOf(id), loaded: (room) => Boolean(this.threads.get(room)), tail: (room, n) => this.messagesTail(room, n) });
   }
 
   messagesTail(threadId: string, limit: number): ThreadPage {

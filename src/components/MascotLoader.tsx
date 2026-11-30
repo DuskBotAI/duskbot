@@ -11,10 +11,16 @@ import type { LocaleKey } from "@/locales";
 import CREW_SPRITES from "../../electron/resources/startup-crew.json";
 
 const TICK_MS = 200;
-const HAPPY_MS = 300;
+const HAPPY_MS = 160;
 const EXIT_MS = 240;
 /** what comes next starts arriving once the mascot is mostly gone, so the two never sit on top of each other */
 const HANDOFF_MS = 110;
+/** Ready content never waits longer than this behind the mascot's goodbye. */
+export const MAX_HOLD_MS = HAPPY_MS + HANDOFF_MS;
+/** A mascot seen for less than its own arrival just fades: no cheer and no hop for a wait that was over almost at once. */
+const SHORT_STAY_MS = ARRIVE_MS;
+/** How long after a loader is gone the next one still counts as the same wait. */
+const SAME_WAIT_MS = 1000;
 const EASE_OUT = "cubic-bezier(.22, 1, .36, 1)";
 // the canvas around the 16-pixel sprite, in sprite pixels: room to hop in from the right, to jump, and for the z's
 const PAD_X = 24, PAD_TOP = 12, PAD_BOTTOM = 2;
@@ -28,6 +34,13 @@ const cells = (d: string): Array<[number, number]> => {
   for (const m of d.matchAll(/M(\d+) (\d+)h(\d+)v1/g)) for (let i = 0; i < Number(m[3]); i++) out.push([Number(m[1]) + i, Number(m[2])]);
   return out;
 };
+
+let mounted = 0;
+let lastGoneAt = Number.NEGATIVE_INFINITY;
+/** A loader is on screen, or left a moment ago: the loader that follows continues the wait instead of arriving again. */
+export function loaderRecentlyShown(now = performance.now()): boolean {
+  return mounted > 0 || now - lastGoneAt < SAME_WAIT_MS;
+}
 
 const tiles = new Map<string, HTMLCanvasElement>();
 /** One pose of one crew member painted once into a 16-pixel tile, then drawn up with nearest-neighbour scaling. */
@@ -53,13 +66,15 @@ function tile(crew: LoadingCrew, eyes: LoaderEyes, look: number, body: string): 
  * once `leaving`, after which `onGone` runs. A wait shorter than a moment never shows it. `waking`: the computer is
  * still starting, so the mascot naps first and wakes up. `naps` false keeps it awake however long the wait runs.
  */
-export function MascotLoader({ leaving = false, onExit, onGone, waking = false, naps = true, size = 80, first, className, lineClassName }: {
+export function MascotLoader({ leaving = false, onExit, onGone, waking = false, naps = true, resumed = false, size = 80, first, className, lineClassName }: {
   leaving?: boolean;
   /** the hop away starts: what comes next can arrive under it */
   onExit?: () => void;
   onGone?: () => void;
   waking?: boolean;
   naps?: boolean;
+  /** another loader was just on screen (see `loaderRecentlyShown`): this one is there at once, without arriving */
+  resumed?: boolean;
   /** the mascot's box in CSS pixels; drawn at the nearest whole multiple of its 16-pixel grid */
   size?: number;
   /** a line said before any of the playful ones, while it is still true */
@@ -75,8 +90,9 @@ export function MascotLoader({ leaving = false, onExit, onGone, waking = false, 
   const exit = useRef(onExit);
   exit.current = onExit;
   const dozeFrom = useRef<number | null>(null);
-  const [shown, setShown] = useState(look.seen && !leaving);
-  const [phase, setPhase] = useState<"waiting" | "happy" | "exit">("waiting");
+  const [shown, setShown] = useState((look.seen || resumed) && !leaving);
+  const shownAt = useRef<number | null>(shown ? performance.now() : null);
+  const [phase, setPhase] = useState<"waiting" | "happy" | "exit" | "fade">("waiting");
   const read = (): { face: LoadingFace; line: LocaleKey } => {
     const elapsed = performance.now() - look.start;
     const face = naps ? loadingFace(elapsed, look.mood, dozeFrom.current) : look.mood;
@@ -90,6 +106,11 @@ export function MascotLoader({ leaving = false, onExit, onGone, waking = false, 
   if (scene.current.phase !== phase) Object.assign(scene.current, { phase, phaseAt: performance.now() });
 
   useEffect(() => {
+    mounted += 1;
+    return () => { mounted -= 1; lastGoneAt = performance.now(); };
+  }, []);
+
+  useEffect(() => {
     if (!waking || dozeFrom.current !== null) return;
     dozeFrom.current = performance.now() - look.start;
     setNow(read());
@@ -99,7 +120,7 @@ export function MascotLoader({ leaving = false, onExit, onGone, waking = false, 
     if (shown) return;
     const timer = setTimeout(() => {
       look.seen = true;
-      scene.current.arriveAt = performance.now();
+      scene.current.arriveAt = shownAt.current = performance.now();
       setShown(true);
     }, APPEAR_AFTER_MS);
     return () => clearTimeout(timer);
@@ -117,9 +138,15 @@ export function MascotLoader({ leaving = false, onExit, onGone, waking = false, 
   useEffect(() => {
     if (!leaving) return;
     if (!shown) { exit.current?.(); gone.current?.(); return; }
+    if (performance.now() - (shownAt.current ?? 0) < SHORT_STAY_MS) {
+      setPhase("fade");
+      exit.current?.();
+      const done = setTimeout(() => gone.current?.(), EXIT_MS);
+      return () => clearTimeout(done);
+    }
     setPhase("happy");
     const hop = setTimeout(() => setPhase("exit"), HAPPY_MS);
-    const next = setTimeout(() => exit.current?.(), HAPPY_MS + HANDOFF_MS);
+    const next = setTimeout(() => exit.current?.(), MAX_HOLD_MS);
     const done = setTimeout(() => gone.current?.(), HAPPY_MS + EXIT_MS);
     return () => { clearTimeout(hop); clearTimeout(next); clearTimeout(done); };
   }, [leaving]);
@@ -143,6 +170,7 @@ export function MascotLoader({ leaving = false, onExit, onGone, waking = false, 
     const pose = (at: number): LoaderPose => {
       const s = scene.current;
       if (s.phase === "happy") return cheerPose(at - s.phaseAt);
+      if (s.phase === "fade") return still(beatPose("look", 2000));
       if (s.phase === "exit") return beatPose("hop", at - s.phaseAt + 60, "happy");
       if (s.arriveAt !== null && at - s.arriveAt < ARRIVE_MS + 140) {
         const ms = at - s.arriveAt;
@@ -191,7 +219,7 @@ export function MascotLoader({ leaving = false, onExit, onGone, waking = false, 
   }, [unit, look]);
 
   const line = first && now.line === "loading.line.loading" ? first : t(now.line);
-  const exiting = phase === "exit";
+  const exiting = phase === "exit" || phase === "fade";
   const box = unit * 16;
 
   return (

@@ -5,7 +5,7 @@ import { motion, useTransform, type MotionValue } from "motion/react";
 import { BellDot, Check, ChevronDown, MonitorSmartphone, Pin, PinOff, Plus, RotateCcw, Search, Star, UserRound } from "../icons";
 import { api, retryLoad, useStore, type Bot, type Group } from "@/state/store";
 import { BotAvatar, MausAvatar } from "@/components/Avatar";
-import { MascotLoader } from "@/components/MascotLoader";
+import { MascotLoader, loaderRecentlyShown } from "@/components/MascotLoader";
 import { GroupAvatar, useGroupYou } from "@/components/GroupAvatar";
 import { UserFace } from "@/components/UserAvatar";
 import { useMobileAccount } from "./account/AccountGate";
@@ -154,6 +154,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
   const [listIn, setListIn] = useState(state.hydrated === true);
   const [loaderGone, setLoaderGone] = useState(state.hydrated === true);
   const sawLoader = useRef(!state.hydrated);
+  const [loaderResumed] = useState(loaderRecentlyShown);
   const reveal = useCallback((el: HTMLDivElement | null) => {
     if (el && sawLoader.current) { sawLoader.current = false; revealOnce(el); }
   }, []);
@@ -285,7 +286,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
 
       {!loaderGone && !state.loadFailed && (
         <div data-home-loader="" className="pointer-events-none absolute inset-0 z-[4] flex items-center justify-center">
-          <MascotLoader naps={false} leaving={state.hydrated === true} waking={state.loadWaking === true} onExit={() => setListIn(true)} onGone={() => setLoaderGone(true)} />
+          <MascotLoader naps={false} resumed={loaderResumed} leaving={state.hydrated === true} waking={state.loadWaking === true} onExit={() => setListIn(true)} onGone={() => setLoaderGone(true)} />
         </div>
       )}
       <div aria-hidden className={cn("mobile-edge pointer-events-none absolute inset-x-0 top-0 z-[5] bg-gradient-to-b", systemBar ? "h-[calc(var(--m-safe-top)+16px)]" : "h-[calc(var(--m-safe-top)+72px)]", "from-app from-60% to-transparent transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />

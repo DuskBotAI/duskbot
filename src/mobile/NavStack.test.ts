@@ -15,12 +15,13 @@ let log: string[];
 let frames: FrameRequestCallback[] | null;
 let slides: Array<{ el: Element; to: string; animation: { onfinish: (() => void) | null } }>;
 
-function render(open: boolean | string) {
+function render(open: boolean | string, entrance?: "instant") {
   const key = open === true ? "chat" : open || null;
   act(() => root.render(createElement(PlatformContext.Provider, { value: gesturePlatform }, createElement(NavStack, {
     base: createElement("p", null, "home"),
     page: key ? createElement("div", { id: key }, createElement("textarea", { id: "field" })) : null,
     pageKey: key,
+    entrance,
     onBack: () => log.push("back"),
     onSettled: (shown) => log.push(shown ? "in" : "out"),
     onSlide: (path) => { if (path) log.push(`slide ${path.points.at(-1)}`); },
@@ -68,6 +69,33 @@ afterEach(() => {
   host.remove();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+describe("opening a page", () => {
+  it("slides a normal push in from the right", async () => {
+    render(true);
+    await act(async () => {});
+    expect(log).toEqual(["slide 0"]);
+    expect(pageSlide().to).toBe("translateX(0px)");
+  });
+
+  it("puts an instant page in its final place at once: no slide, and no wait for its transcript", async () => {
+    frames = [];
+    render("busy", "instant");
+    expect(log).toEqual(["in"]);
+    expect(slides.filter((slide) => slide.el.classList.contains("mobile-page"))).toHaveLength(0);
+    expect(shown()).toBe("busy");
+    expect(host.querySelector<HTMLElement>(".mobile-page")!.style.transform).not.toContain(String(innerWidth));
+    expect(frames).toHaveLength(0);
+    expect(host.querySelector(".mobile-nav")!.firstElementChild!.hasAttribute("inert")).toBe(true);
+  });
+
+  it("still slides back out from an instant page", async () => {
+    render(true, "instant");
+    log = [];
+    render(false);
+    expect(log).toEqual(["leave", `slide ${innerWidth}`]);
+  });
 });
 
 describe("leaving a page", () => {

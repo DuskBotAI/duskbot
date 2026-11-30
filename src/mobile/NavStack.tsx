@@ -101,11 +101,14 @@ function slideLayers(layers: { page: HTMLElement; base: HTMLElement | null; dim:
 
 /** Two layers: the list, and a page pushed over it. The page follows the finger back to the list from anywhere on it
  * (a horizontal scroller inside keeps its own drag), and a release finishes or returns by where the flick would land. */
-export function NavStack({ base, page, pageKey, onBack, onSettled, onSlide, onLeave, snappy = false }: {
+export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSettled, onSlide, onLeave, snappy = false }: {
   base: ReactNode;
   /** The pushed page, or null for the list alone. */
   page: ReactNode | null;
   pageKey: string | null;
+  /** How a page that opens now comes in. "instant" shows it in its final place at once, with no slide and no wait for its
+   * transcript: for a chat a notification tap opened or the app restored. Read when `pageKey` changes. */
+  entrance?: "slide" | "instant";
   onBack: () => void;
   /** The pushed page is fully in (true) or gone (false). */
   onSettled?: (shown: boolean) => void;
@@ -204,6 +207,7 @@ export function NavStack({ base, page, pageKey, onBack, onSettled, onSlide, onLe
   }, [x, pageOpacity, width, snappy]);
 
   const preparing = useRef<{ cancelled: boolean } | null>(null);
+  const popping = useRef(false);
   const push = useCallback(() => {
     if (preparing.current) preparing.current.cancelled = true;
     const signal = { cancelled: false };
@@ -229,7 +233,20 @@ export function NavStack({ base, page, pageKey, onBack, onSettled, onSlide, onLe
     });
   }, [go, landed, unlockSafeTop, x, pageOpacity, width]);
 
-  const popping = useRef(false);
+  const pushInstantly = useCallback(() => {
+    if (preparing.current) preparing.current.cancelled = true;
+    preparing.current = null;
+    popping.current = false;
+    setLeavingPage(false);
+    unlockSafeTop();
+    run.current?.stop();
+    setMoving(false);
+    x.set(0);
+    pageOpacity.set(1);
+    landed();
+    settled.current?.(true);
+  }, [landed, unlockSafeTop, x, pageOpacity]);
+
   const popped = useCallback(() => {
     popping.current = false;
     setLeavingPage(false);
@@ -270,12 +287,12 @@ export function NavStack({ base, page, pageKey, onBack, onSettled, onSlide, onLe
   useLayoutEffect(() => {
     if (pageKey && page) {
       // opened again while it leaves (the same chat or another): the leaving page turns around with what is asked for
-      if (popping.current) { setShownKey(pageKey); unpop(); return; }
+      if (popping.current) { setShownKey(pageKey); if (entrance === "instant") pushInstantly(); else unpop(); return; }
       if (shownKey === pageKey) return;
       // a page swapped for another (a notification opening a different chat) cuts over; only list to page slides
       if (shownKey && x.get() < width / 2) { setShownKey(pageKey); return; }
       setShownKey(pageKey);
-      push();
+      if (entrance === "instant") pushInstantly(); else push();
     } else if (shownKey && !popping.current) {
       pop();
     }

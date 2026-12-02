@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { antigravityProfileAuthenticated, prepareAntigravityProfile, removeAntigravitySignIn } from "./antigravity-acp.ts";
+import { antigravityProfileAuthenticated, antigravityUsageTokenPath, prepareAntigravityProfile, removeAntigravitySignIn } from "./antigravity-acp.ts";
 import {
   acceptNewAntigravitySignIn,
   antigravityKeepPath,
@@ -91,11 +91,15 @@ describe("the Google sign-in survives what happens to its file", () => {
   it("removeAntigravitySignIn takes the copy too", async () => {
     const base = temp();
     const profile = await prepareAntigravityProfile({ instanceId: "acct", runtime: { executablePath: "agy", version: "1.5.0" } as never, baseDir: base, baseEnv: { PATH: process.env.PATH } });
+    const usageToken = antigravityUsageTokenPath(profile.directory);
     writeFileSync(profile.tokenPath, token("r1"));
+    mkdirSync(join(usageToken, ".."), { recursive: true });
+    writeFileSync(usageToken, token("r1"));
     await ensureAntigravitySignIn(profile);
     await removeAntigravitySignIn("acct", base);
     expect(existsSync(profile.tokenPath)).toBe(false);
     expect(existsSync(antigravityKeepPath(profile.tokenPath))).toBe(false);
+    expect(existsSync(usageToken)).toBe(false);
   });
 });
 

@@ -38,13 +38,7 @@ export interface ClaudeRenewalTarget {
   account?: string;
 }
 
-export interface AntigravityRenewalTarget {
-  kind: "antigravity-memory";
-  clientId?: string;
-  clientSecret?: string;
-}
-
-export type CredentialStoreTarget = ClaudeRenewalTarget | AntigravityRenewalTarget;
+export type CredentialStoreTarget = ClaudeRenewalTarget;
 
 export const CLAUDE_USER_AGENT = "claude-cli/2.1.294 (external, cli)";
 const CLAUDE_TOKEN_URL = "https://platform.claude.com/v1/oauth/token";
@@ -58,12 +52,6 @@ const CLAUDE_DEFAULT_SCOPES = [
   "user:plugins",
 ];
 
-const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
-// Installed desktop/CLI OAuth client shipped in Antigravity and `agy`; Google treats installed-app secrets as non-confidential.
-const ANTIGRAVITY_CLIENT_ID = "1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com";
-const ANTIGRAVITY_CLIENT_SECRET = ["GOCSPX", "K58FWR486LdLJ1mLB8sXC4z6qDAf"].join("-");
-const ANTIGRAVITY_DEFAULT_VERSION = "2.33.0";
-
 const KEYCHAIN_TIMEOUT_MS = 4_000;
 const KEYCHAIN_MAX_BUFFER = 1_000_000;
 const KEYCHAIN_REFUSAL_TTL_MS = 5 * 60_000;
@@ -72,15 +60,11 @@ const SECURITY_INTERACTIVE_MAX_LINE = 4032;
 const RENEWAL_TIMEOUT_MS = 10_000;
 
 const rejectedRefreshes = new Set<string>();
-const antigravityMemoryTokens = new Map<string, { token: string; expiresAt: number }>();
 const keychainRefusals = new Map<string, number>();
-let cachedAntigravityAgent: string | null = null;
 
 export function clearPlanUsageRenewalState(): void {
   rejectedRefreshes.clear();
-  antigravityMemoryTokens.clear();
   keychainRefusals.clear();
-  cachedAntigravityAgent = null;
 }
 
 function sha256Prefix(value: string, hexChars = 16): string {
@@ -302,46 +286,6 @@ export function readOpenCodeGoDbKey(opencodeDataDir: string): string | null {
   return null;
 }
 
-function versionNewerThan(candidate: string, baseline: string): boolean {
-  const parts = (raw: string): number[] | null => {
-    const split = raw.split(".");
-    if (split.length < 2) return null;
-    const out: number[] = [];
-    for (const part of split) {
-      if (!/^\d+$/.test(part)) return null;
-      out.push(Number(part));
-    }
-    return out;
-  };
-  const left = parts(candidate);
-  const right = parts(baseline);
-  if (!left || !right) return false;
-  const len = Math.max(left.length, right.length);
-  for (let i = 0; i < len; i += 1) {
-    const a = left[i] ?? 0;
-    const b = right[i] ?? 0;
-    if (a !== b) return a > b;
-  }
-  return false;
-}
-
-/** Google drops paid tier and Gemini quota pools when the User-Agent does not match a recent Antigravity build. */
-export function antigravityUserAgent(): string {
-  if (cachedAntigravityAgent) return cachedAntigravityAgent;
-  let version = ANTIGRAVITY_DEFAULT_VERSION;
-  if (process.platform === "darwin") {
-    try {
-      const plist = readFileSync("/Applications/Antigravity.app/Contents/Info.plist", "utf8");
-      const match = /<key>CFBundleShortVersionString<\/key>\s*<string>([^<]+)<\/string>/.exec(plist);
-      if (match?.[1] && versionNewerThan(match[1].trim(), version)) version = match[1].trim();
-    } catch {}
-  }
-  const osType = process.platform === "darwin" ? "darwin" : process.platform === "win32" ? "windows" : "linux";
-  const arch = process.arch === "arm64" ? "arm64" : "amd64";
-  cachedAntigravityAgent = `antigravity/${version} (aidev_client; os_type=${osType}; arch=${arch})`;
-  return cachedAntigravityAgent;
-}
-
 /** Directory lock matching proper-lockfile semantics used by Claude Code 2.1. */
 class FolderLock {
   readonly path: string;
@@ -412,21 +356,6 @@ async function postJson(fetchImpl: PlanFetchFn, url: string, headers: Record<str
       method: "POST",
       headers: { "Content-Type": "application/json", ...headers },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    const text = await response.text().catch(() => "");
-    return { ok: response.ok, status: response.status, body: parseJsonObject(text) };
-  } catch {
-    return null;
-  }
-}
-
-async function postForm(fetchImpl: PlanFetchFn, url: string, form: Record<string, string>, timeoutMs: number) {
-  try {
-    const response = await fetchImpl(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-      body: new URLSearchParams(form).toString(),
       signal: AbortSignal.timeout(timeoutMs),
     });
     const text = await response.text().catch(() => "");
@@ -574,45 +503,4 @@ export async function renewClaudeToken(input: {
   } finally {
     for (const lock of locks.reverse()) lock.release();
   }
-}
-
-/** Renews a Google OAuth token in memory only: Google does not rotate refresh tokens, so disk files stay untouched. */
-export async function renewAntigravityToken(input: {
-  refreshToken: string;
-  target?: AntigravityRenewalTarget;
-  force?: boolean;
-  fetch: PlanFetchFn;
-  now?: () => number;
-  timeoutMs?: number;
-}): Promise<RenewalOutcome> {
-  const now = input.now ?? Date.now;
-  const hash = `antigravity:${sha256Prefix(input.refreshToken)}`;
-  if (rejectedRefreshes.has(hash)) return { status: "rejected" };
-  const cached = antigravityMemoryTokens.get(hash);
-  if (!input.force && cached && cached.expiresAt > now() + 60_000) {
-    return { status: "renewed", token: cached.token, expiresAt: cached.expiresAt };
-  }
-  const response = await postForm(
-    input.fetch,
-    GOOGLE_TOKEN_URL,
-    {
-      client_id: input.target?.clientId || ANTIGRAVITY_CLIENT_ID,
-      client_secret: input.target?.clientSecret || ANTIGRAVITY_CLIENT_SECRET,
-      refresh_token: input.refreshToken,
-      grant_type: "refresh_token",
-    },
-    input.timeoutMs ?? RENEWAL_TIMEOUT_MS,
-  );
-  if (!response) return { status: "unchanged" };
-  if (response.status === 400 || response.status === 401) {
-    rejectedRefreshes.add(hash);
-    antigravityMemoryTokens.delete(hash);
-    return { status: "rejected" };
-  }
-  const token = response.ok ? nonEmptySecret(response.body?.access_token) : null;
-  if (!token) return { status: "unchanged" };
-  const lifetime = numericSeconds(response.body?.expires_in) ?? 3600;
-  const expiresAt = Math.round(now() + lifetime * 1000);
-  antigravityMemoryTokens.set(hash, { token, expiresAt });
-  return { status: "renewed", token, expiresAt };
 }

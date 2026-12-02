@@ -12,6 +12,7 @@ const MAX_TOKEN_BYTES = 1024 * 1024;
 export interface AntigravityTokenPaths {
   tokenPath: string;
   legacyTokenPath?: string;
+  usageTokenPath?: string;
 }
 
 export type TokenState = "durable" | "short-lived" | "missing" | "corrupt";
@@ -94,6 +95,7 @@ export async function forgetAntigravitySignIn(paths: AntigravityTokenPaths): Pro
       rm(antigravityKeepPath(paths.tokenPath), { force: true, maxRetries: 4, retryDelay: 250 }),
       rm(paths.tokenPath, { force: true, maxRetries: 4, retryDelay: 250 }),
       ...(paths.legacyTokenPath ? [rm(paths.legacyTokenPath, { force: true, maxRetries: 4, retryDelay: 250 })] : []),
+      ...(paths.usageTokenPath ? [rm(paths.usageTokenPath, { force: true, maxRetries: 4, retryDelay: 250 })] : []),
     ]);
   });
 }

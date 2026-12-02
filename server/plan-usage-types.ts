@@ -69,6 +69,7 @@ export interface PlanAccount {
   driver: PlanDriver;
   environment: Record<string, string | undefined>;
   configDir?: string;
+  cli?: string;
   /** Signed in through dusk bot (ChatGPT plan), not a CLI login on disk, so it has no usage reading. */
   noUsage?: true;
 }
@@ -90,9 +91,23 @@ export type PlanResponse = PlanHttpResponse;
 
 export type PlanFetch = (url: string, init: PlanFetchInit) => Promise<PlanResponse>;
 
+export type AntigravityUsageOutcome =
+  | { kind: "ok"; windows: PlanWindows }
+  | { kind: "auth"; error: string }
+  | { kind: "rate_limit"; error: string; retryAfterMs?: number | null }
+  | { kind: "transient"; error: string }
+  | { kind: "other"; error: string };
+
+export type AntigravityUsageProbe = (
+  account: PlanAccount,
+  options?: { timeoutMs?: number },
+) => Promise<AntigravityUsageOutcome>;
+
 export interface PlanUsageDeps {
   fetch: PlanFetch;
   credentials: CredentialReader;
+  antigravityUsage?: AntigravityUsageProbe;
+  refresh?: boolean;
   now?: () => number;
   timeoutMs?: number;
 }

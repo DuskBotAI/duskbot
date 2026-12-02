@@ -136,7 +136,7 @@ async function bringUp() {
  */
 function createProbe(world) {
   const pings = [], gaps = [];
-  let live = null, lastEventAt = 0, stopped = false, timer = null, inFlight = 0, liveReq = null;
+  let live = null, lastEventAt = 0, openedAt = 0, stopped = false, timer = null, inFlight = 0, liveReq = null;
   const port = () => Number(new URL(world.app.origin()).port);
   const host = () => world.app.host();
   function call(path, { method = "GET", body = null, timeoutMs = 8000, port: at = port(), host: name = host() } = {}) {
@@ -180,6 +180,7 @@ function createProbe(world) {
       res.on("close", () => closed("closed"));
     });
     liveReq = req;
+    openedAt = Date.now();
     let done = false;
     function closed() {
       if (done) return;
@@ -198,7 +199,10 @@ function createProbe(world) {
     const up = now - lastEventAt < 5000;
     if (!up && downSince === null) downSince = Math.max(lastEventAt, now - 5000);
     if (up && downSince !== null) { gaps.push({ from: downSince, to: now }); downSince = null; }
-    if (liveReq && now - lastEventAt > 20_000 && live) { liveReq.destroy(); }
+    // as the app does (src/lib/live-events.ts): a dial that sends nothing in LIVE_EVENTS_OPEN_MS (8 s) is dialled again,
+    // and a stream that went quiet after it sent something is dialled again after 20 s
+    const quietFor = now - Math.max(lastEventAt, openedAt);
+    if (liveReq && quietFor > (live ? 20_000 : 8_000)) { liveReq.destroy(); }
   }, 250);
   return {
     start() { timer = setInterval(tick, 500); openLive(); },

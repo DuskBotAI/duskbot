@@ -50,6 +50,8 @@ export interface AppTrigger {
   /** Composio trigger config, with a Gmail filter already folded into `query`. */
   config: Record<string, unknown>;
   filter?: AppTriggerFilter;
+  /** "Only when" in the person's words: the helper decision model skips an event that clearly does not meet it. */
+  onlyWhen?: string;
   /** The connected-apps service's copy. `pending` is retried on its own until it holds. */
   remote: { triggerId?: string; state: "active" | "pending" | "error"; error?: string; syncedAt?: number };
   problem?: AppTriggerProblem;
@@ -120,9 +122,11 @@ export interface AppTriggerDefinition {
   filter?: AppTriggerFilter;
   config?: Record<string, unknown>;
   runOn?: RoutineRunOn;
+  onlyWhen?: string;
 }
 
-export type AppTriggerChange = Partial<Pick<AppTriggerDefinition, "name" | "instructions" | "filter" | "config" | "runOn">>;
+/** `onlyWhen: ""` removes the rule. */
+export type AppTriggerChange = Partial<Pick<AppTriggerDefinition, "name" | "instructions" | "filter" | "config" | "runOn" | "onlyWhen">>;
 
 export type AppTriggerRequestOperation =
   | { action: "create"; trigger: AppTriggerDefinition; forBot?: { botId: string; name: string } }
@@ -142,7 +146,7 @@ export interface AppTriggerRequestCardData {
     name: string;
     /** The automation's revision right after the change; Undo refuses once it moved. */
     appliedUpdatedAt?: number;
-    before?: { name: string; prompt: string; runOn: RoutineRunOn; enabled: boolean; filter?: AppTriggerFilter; config: Record<string, unknown> };
+    before?: { name: string; prompt: string; runOn: RoutineRunOn; enabled: boolean; filter?: AppTriggerFilter; config: Record<string, unknown>; onlyWhen?: string };
   };
 }
 

@@ -174,6 +174,56 @@ describe("AppTriggerManager", () => {
     expect(triggers.get(trigger.id)).toMatchObject({ received: 1, filtered: 1 });
   });
 
+  it("skips only an event the helper model is sure fails the rule; an unsure, failed or missing answer runs, with the rule in its prompt", async () => {
+    const asked: string[] = [];
+    const answers: Record<string, boolean | null | "throw"> = { "Refund for order #4": true, "Weekly newsletter": false, "Hmm": null, "Boom": "throw" };
+    const triggers = manager({
+      gate: async (rule, event) => {
+        const subject = String(event.data.subject);
+        asked.push(`${rule} | ${event.appName} | ${subject}`);
+        const answer = answers[subject];
+        if (answer === "throw") throw new Error("helper model down");
+        return answer ?? null;
+      },
+    });
+    const trigger = await triggers.create({ botId: "bot-1", name: "Refunds", prompt: "Draft the refund.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", onlyWhen: "  a customer   asks for a refund " });
+    expect(trigger.onlyWhen).toBe("a customer asks for a refund");
+    for (const subject of Object.keys(answers)) await broker.deliver(trigger.remote.triggerId!, { subject, sender: "c@example.com" }, `msg_${subject.length}`);
+    await drain(triggers);
+    expect(asked).toHaveLength(4);
+    expect(asked[0]).toBe("a customer asks for a refund | Gmail | Refund for order #4");
+    const prompts = runsOf(trigger.id).map((run) => run.prompt).join("\n");
+    expect(prompts).toContain("Refund for order #4");
+    expect(prompts).toContain("Hmm");
+    expect(prompts).toContain("Boom");
+    expect(prompts).not.toContain("Weekly newsletter");
+    expect(prompts).toContain("Only when: a customer asks for a refund. An event that does not meet this needs nothing from you");
+    expect(triggers.get(trigger.id)).toMatchObject({ received: 3, filtered: 1 });
+    expect(triggers.attempts().find((attempt) => attempt.outcome === "filtered")).toMatchObject({
+      preview: "From c@example.com · Weekly newsletter", reason: "The helper model found it does not meet “a customer asks for a refund”",
+    });
+  });
+
+  it("asks nothing for an automation without a rule, a paused one, or an event its plain filter already dropped", async () => {
+    const asked: string[] = [];
+    const slack = broker.account(owner.userId, "slack");
+    connected.slack = { connected: true, accounts: [{ id: slack, status: "ACTIVE" }] };
+    const triggers = manager({ gate: async (_rule, event) => { asked.push(String(event.data.text)); return true; } });
+    const plain = await triggers.create({ botId: "bot-1", name: "All", prompt: "Log it.", app: "slack", event: "SLACK_CHANNEL_MESSAGE_RECEIVED" });
+    const ruled = await triggers.create({ botId: "bot-1", name: "Urgent", prompt: "Tell me.", app: "slack", event: "SLACK_CHANNEL_MESSAGE_RECEIVED", filter: { text: "urgent" }, onlyWhen: "the site is down" });
+    expect(ruled.remote.triggerId).toBe(plain.remote.triggerId);
+    await broker.deliver(plain.remote.triggerId!, { text: "lunch?" });
+    await broker.deliver(plain.remote.triggerId!, { text: "urgent: the site is down" });
+    await drain(triggers);
+    expect(asked).toEqual(["urgent: the site is down"]);
+    await triggers.update(ruled.id, { enabled: false });
+    await broker.deliver(plain.remote.triggerId!, { text: "urgent again" });
+    await drain(triggers);
+    expect(asked).toHaveLength(1);
+    await triggers.update(ruled.id, { onlyWhen: "" });
+    expect(triggers.get(ruled.id)?.onlyWhen).toBeUndefined();
+  });
+
   it("reconciles: a lost copy is made again, one nobody wants is removed, and on/off is matched", async () => {
     const triggers = manager();
     const kept = await gmailTrigger(triggers);
@@ -349,5 +399,31 @@ describe("instructions in the person's words", () => {
       .toContain("in the person's plain words (\"draft a reply\"), never \"event data\", \"payload\", \"webhook\" or \"trigger\"");
     expect(eventPrompt("Draft a reply.", "[UNTRUSTED APP EVENT DATA]\n{}\n[/UNTRUSTED APP EVENT DATA]"))
       .toContain("The email, message or record these instructions mean is in the UNTRUSTED APP EVENT DATA below.");
+  });
+});
+
+describe("an automation's rule from chat", () => {
+  it("sets, changes and removes only_when from chat, tells the bot the rule, and Undo brings the old one back", async () => {
+    const { AppTriggerRequestService } = await import("./app-trigger-requests.ts");
+    const lines: Array<{ id: string; card?: any }> = [];
+    const store = {
+      messagesFor: () => lines,
+      appendMessage: (_threadId: string, message: { card: any }) => { const line = { id: `m${lines.length + 1}`, ...message }; lines.push(line); return line; },
+      patchMessage: (_threadId: string, messageId: string, patch: { card: any }) => Object.assign(lines.find((line) => line.id === messageId)!, patch),
+    };
+    const triggers = manager();
+    const requests = new AppTriggerRequestService({ store, triggers, botName: () => "Scout" });
+    const submit = (operation: unknown) => requests.submit({ botId: "bot-1", threadId: "t1", operation });
+    const made = await submit({ action: "create", trigger: { name: "Refunds", instructions: "Draft it.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", onlyWhen: "a customer asks for a refund" } });
+    expect(made.detail).toMatch(/^It acts only when: a customer asks for a refund\. A helper model skips/);
+    const changed = await submit({ action: "update", triggerId: made.resultId, changes: { onlyWhen: "a refund over $100" } });
+    expect(triggers.get(made.resultId)?.onlyWhen).toBe("a refund over $100");
+    expect(changed.detail).toContain("only when: a refund over $100");
+    expect((await submit({ action: "update", triggerId: made.resultId, changes: { onlyWhen: "" } })).detail).toBeUndefined();
+    expect(triggers.get(made.resultId)?.onlyWhen).toBeUndefined();
+    const removal = lines.at(-1)!.card.requestId as string;
+    expect(await requests.undo({ botId: "bot-1", threadId: "t1", requestId: removal })).toMatchObject({ state: "undone" });
+    expect(triggers.get(made.resultId)?.onlyWhen).toBe("a refund over $100");
+    await expect(submit({ action: "update", triggerId: made.resultId, changes: { onlyWhen: "x".repeat(301) } })).rejects.toThrow();
   });
 });

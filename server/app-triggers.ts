@@ -18,6 +18,7 @@ import {
   type AppTriggersSnapshot,
 } from "../shared/app-triggers.ts";
 import { appLabel } from "./app-event-catalog.ts";
+import { instructionsWithRule, ONLY_WHEN_MAX, type EventGate } from "./app-event-gate.ts";
 import { eventBlock, eventPreview, eventPrompt, matchesFilter, mergeEventBlock } from "./app-events.ts";
 import { BrokerError, type AppTriggerBroker, type BrokerEvent, type BrokerInventory, type BrokerTriggerType } from "./app-trigger-broker.ts";
 import { writeFileAtomic } from "./atomic.ts";
@@ -37,6 +38,8 @@ const RECONCILE_ACTIVE_MS = 15 * 60_000;
 const RECONCILE_IDLE_MS = 60 * 60_000;
 const NAME_MAX = 80;
 const PROMPT_MAX = 20_000;
+/** Helper-model checks of one poll's events that run at once. */
+const GATES_AT_ONCE = 4;
 
 class RunStoreFailure extends Error {
   readonly original: unknown;
@@ -83,7 +86,18 @@ export interface AppTriggerManagerOptions {
   emit?: (frame: Frame) => void;
   log?: (line: string) => void;
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
+  /** Checks an automation's "only when" rule with the helper decision model. */
+  gate?: EventGate;
 }
+
+/** The rule as stored: trimmed, or undefined when empty. */
+function cleanRule(rule: string | null | undefined): string | undefined {
+  const kept = rule?.replace(/\s+/g, " ").trim();
+  if (kept && kept.length > ONLY_WHEN_MAX) throw new AppTriggerError(`"Only when" can be at most ${ONLY_WHEN_MAX} characters.`);
+  return kept || undefined;
+}
+
+const gateKey = (triggerId: string, eventId: string) => `${triggerId}\n${eventId}`;
 
 const filterSchema = z.object({
   from: z.string().trim().max(APP_FILTER_MAX).optional(),
@@ -109,6 +123,7 @@ const storedSchema = z.object({
   accountLabel: z.string().optional(),
   config: z.record(z.string(), z.unknown()),
   filter: filterSchema.optional().catch(undefined),
+  onlyWhen: z.string().max(ONLY_WHEN_MAX).optional().catch(undefined),
   remote: z.object({ triggerId: z.string().optional(), state: z.enum(["active", "pending", "error"]), error: z.string().optional(), syncedAt: z.number().optional() }),
   problem: z.union([
     z.object({ kind: z.literal("reconnect"), at: z.number() }),
@@ -157,6 +172,7 @@ export interface AppTriggerInput {
   runOn?: RoutineRunOn;
   enabled?: boolean;
   sourceThreadId?: string;
+  onlyWhen?: string;
   /** Another server's automation, made here under its own id. */
   id?: string;
 }
@@ -166,6 +182,8 @@ export interface AppTriggerPatch {
   prompt?: string;
   runOn?: RoutineRunOn;
   filter?: AppTriggerFilter | null;
+  /** null or empty removes the rule. */
+  onlyWhen?: string | null;
   config?: Record<string, unknown>;
   enabled?: boolean;
   /** Undo: the config exactly as it was saved, filter already folded in. */
@@ -284,6 +302,7 @@ export class AppTriggerManager {
     if (type.toolkit !== app) throw new AppTriggerError(`${type.slug} is a ${appLabel(type.toolkit)} event, not ${appLabel(app)}.`);
     const account = await this.resolveAccount(app, input.account);
     const filter = cleanFilter(input.filter);
+    const onlyWhen = cleanRule(input.onlyWhen);
     const config = triggerConfig(type, input.config ?? {}, filter);
     const duplicate = this.triggers.find((trigger) => trigger.enabled && trigger.botId === input.botId && trigger.event === type.slug &&
       trigger.accountId === account.id && trigger.prompt === prompt && JSON.stringify(trigger.config) === JSON.stringify(config));
@@ -292,7 +311,7 @@ export class AppTriggerManager {
     const trigger: StoredTrigger = {
       id: input.id ?? randomUUID(), name, prompt, botId: input.botId, runOn: input.runOn ?? "maus", enabled: input.enabled ?? true,
       app, appName: appLabel(app), event: type.slug, eventName: type.name || type.slug, delivery: type.type === "poll" ? "poll" : "instant",
-      accountId: account.id, ...(account.alias ? { accountLabel: account.alias } : {}), config, ...(filter ? { filter } : {}),
+      accountId: account.id, ...(account.alias ? { accountLabel: account.alias } : {}), config, ...(filter ? { filter } : {}), ...(onlyWhen ? { onlyWhen } : {}),
       remote: { state: "pending" }, ...(input.sourceThreadId ? { sourceThreadId: input.sourceThreadId } : {}),
       received: 0, filtered: 0, createdAt: now, updatedAt: now,
     };
@@ -318,10 +337,11 @@ export class AppTriggerManager {
   async adopt(record: AppTrigger): Promise<AppTrigger> {
     const config = Object.fromEntries(Object.entries(record.config).filter(([key, value]) => value !== undefined && !(record.app === GMAIL_APP && key === "query")));
     if (this.triggers.some((candidate) => candidate.id === record.id)) {
-      return (await this.update(record.id, { name: record.name, prompt: record.prompt, runOn: record.runOn, filter: record.filter ?? null, config }))!;
+      return (await this.update(record.id, { name: record.name, prompt: record.prompt, runOn: record.runOn, filter: record.filter ?? null, config, onlyWhen: record.onlyWhen ?? null }))!;
     }
     return this.create({ id: record.id, botId: record.botId, name: record.name, prompt: record.prompt, app: record.app, event: record.event, account: record.accountId,
-      ...(record.filter ? { filter: record.filter } : {}), config, runOn: record.runOn, enabled: false, ...(record.sourceThreadId ? { sourceThreadId: record.sourceThreadId } : {}) });
+      ...(record.filter ? { filter: record.filter } : {}), config, runOn: record.runOn, enabled: false, ...(record.sourceThreadId ? { sourceThreadId: record.sourceThreadId } : {}),
+      ...(record.onlyWhen ? { onlyWhen: record.onlyWhen } : {}) });
   }
 
   async update(id: string, patch: AppTriggerPatch): Promise<AppTrigger | null> {
@@ -332,6 +352,7 @@ export class AppTriggerManager {
     if (!name) throw new AppTriggerError("An automation needs a name.");
     if (patch.prompt !== undefined && patch.prompt.trim().length > PROMPT_MAX) throw new AppTriggerError(`Instructions can be at most ${PROMPT_MAX} characters.`);
     const filter = patch.filter === undefined ? trigger.filter : cleanFilter(patch.filter);
+    const onlyWhen = patch.onlyWhen === undefined ? trigger.onlyWhen : cleanRule(patch.onlyWhen);
     const reconfigure = patch.filter !== undefined || patch.config !== undefined || patch.restoreConfig !== undefined;
     let config = patch.restoreConfig ?? trigger.config;
     if (reconfigure && !patch.restoreConfig) {
@@ -354,6 +375,8 @@ export class AppTriggerManager {
       });
       if (filter) trigger.filter = filter;
       else delete trigger.filter;
+      if (onlyWhen) trigger.onlyWhen = onlyWhen;
+      else delete trigger.onlyWhen;
       if (patch.enabled === false) this.options.runs.cancelQueued(trigger.id, "The automation was paused before this event's run started");
       try {
         if (reconfigure && (!previous || JSON.stringify(config) !== previousConfig)) {
@@ -422,7 +445,7 @@ export class AppTriggerManager {
       const eventId = `sample_${randomUUID()}`;
       const run = this.options.runs.enqueue({
         webhookId: trigger.id, webhookName: trigger.name, botId: trigger.botId, runOn: trigger.runOn, deliveryId: eventId, receivedAt: this.now(),
-        eventSource: "app", prompt: eventPrompt(trigger.prompt, eventBlock(trigger, { id: eventId, receivedAt: this.now(), test: false, data: sample })),
+        eventSource: "app", prompt: eventPrompt(instructionsWithRule(trigger.prompt, trigger.onlyWhen),eventBlock(trigger, { id: eventId, receivedAt: this.now(), test: false, data: sample })),
       });
       return { via: "here", runId: run.id };
     }
@@ -439,7 +462,7 @@ export class AppTriggerManager {
     const eventId = `test_${randomUUID()}`;
     const run = this.options.runs.enqueue({
       webhookId: trigger.id, webhookName: trigger.name, botId: trigger.botId, runOn: trigger.runOn, deliveryId: eventId, receivedAt: this.now(),
-      eventSource: "app", prompt: eventPrompt(trigger.prompt, eventBlock(trigger, { id: eventId, receivedAt: this.now(), test: true, data })),
+      eventSource: "app", prompt: eventPrompt(instructionsWithRule(trigger.prompt, trigger.onlyWhen),eventBlock(trigger, { id: eventId, receivedAt: this.now(), test: true, data })),
     });
     return { via: "here", runId: run.id };
   }
@@ -474,12 +497,12 @@ export class AppTriggerManager {
 
   /** Handles one batch in order. The cursor (the service's ack) moves only after the runs and this file are saved:
    *  a crash before that brings the same events back, and each event's run receipt stops a second run. */
-  receive(events: BrokerEvent[], cursor: number): void {
+  receive(events: BrokerEvent[], cursor: number, skips: ReadonlyMap<string, string> = new Map()): void {
     let next = this.cursor;
     try {
       for (const event of events) {
         try {
-          this.handle(event);
+          this.handle(event, skips);
         } catch (error) {
           if (error instanceof RunStoreFailure) {
             this.log(`event ${event.id} waits: its run could not be saved: ${error.message}`);
@@ -502,7 +525,8 @@ export class AppTriggerManager {
     }
   }
 
-  private handle(event: BrokerEvent): void {
+  /** `skips`: the events the helper model judged against an automation's rule and found not to meet it, with why. */
+  private handle(event: BrokerEvent, skips: ReadonlyMap<string, string>): void {
     if (event.kind === "account_expired") {
       const accountId = event.event.data?.connected_account_id;
       for (const trigger of this.triggers.filter((candidate) => candidate.accountId === accountId)) this.setProblem(trigger, { kind: "reconnect", at: this.now() });
@@ -532,6 +556,12 @@ export class AppTriggerManager {
         this.record(trigger, event, "duplicate", { runId: seen.id });
         continue;
       }
+      const skip = skips.get(gateKey(trigger.id, event.id));
+      if (skip) {
+        trigger.filtered += 1;
+        this.record(trigger, event, "filtered", { reason: skip });
+        continue;
+      }
       const block = eventBlock(trigger, { id: event.id, receivedAt: event.receivedAt, test: event.kind === "test", data });
       const joined = runStore(() => this.options.runs.merge(trigger.id, event.id, (prompt) => mergeEventBlock(prompt, block)));
       let runId = joined?.id;
@@ -541,7 +571,7 @@ export class AppTriggerManager {
           this.record(trigger, event, "skipped", { reason: `it already had ${DEFAULT_MAX_PENDING_RUNS} runs waiting` });
           continue;
         }
-        const prompt = eventPrompt(trigger.prompt, block);
+        const prompt = eventPrompt(instructionsWithRule(trigger.prompt, trigger.onlyWhen),block);
         runId = runStore(() => this.options.runs.enqueue({
           webhookId: trigger.id, webhookName: trigger.name, prompt, botId: trigger.botId,
           runOn: trigger.runOn, deliveryId: event.id, receivedAt: event.receivedAt, eventSource: "app",
@@ -586,8 +616,29 @@ export class AppTriggerManager {
   /** One long-poll: acks everything handled so far (the cursor) and handles what comes back. */
   async pollOnce(signal?: AbortSignal, waitS = POLL_WAIT_S): Promise<number> {
     const { events, cursor } = await this.options.broker.poll({ after: this.cursor, waitS, poller: this.pollerId, signal });
-    if (events.length || cursor > this.cursor) this.receive(events, cursor);
+    if (events.length || cursor > this.cursor) this.receive(events, cursor, await this.judge(events, signal));
     return events.length;
+  }
+
+  /** Asks the helper model about each real event an automation with a rule would take, before any is handled, so
+   *  `receive` stays in order and its cursor moves as before. A failed or unsure answer is no skip. */
+  private async judge(events: BrokerEvent[], signal?: AbortSignal): Promise<Map<string, string>> {
+    const gate = this.options.gate;
+    const skips = new Map<string, string>();
+    if (!gate) return skips;
+    const asks = events.filter((event) => event.kind === "message").flatMap((event) => {
+      const data = event.event.data ?? {};
+      return this.bound(event.triggerId)
+        .filter((trigger) => trigger.enabled && trigger.onlyWhen && matchesFilter(trigger.app, trigger.filter, data))
+        .map((trigger) => ({ trigger, event, data, rule: trigger.onlyWhen! }));
+    });
+    for (let start = 0; start < asks.length; start += GATES_AT_ONCE) {
+      await Promise.all(asks.slice(start, start + GATES_AT_ONCE).map(async ({ trigger, event, data, rule }) => {
+        const meets = await gate(rule, { appName: trigger.appName, eventName: trigger.eventName, data }, signal).catch(() => null);
+        if (meets === false) skips.set(gateKey(trigger.id, event.id), `The helper model found it does not meet “${rule.slice(0, 120)}”`);
+      }));
+    }
+    return skips;
   }
 
   private pollable(): boolean {

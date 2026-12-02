@@ -7,8 +7,9 @@ export type OpenRouterApi = "chat" | "decisions";
 export type DeciderJob = "roomRouting" | "inboxTriage";
 export const DECIDER_JOBS: readonly DeciderJob[] = ["roomRouting", "inboxTriage"];
 
-/** botDecide: a bot's own `decide` tool call. */
-export type DeciderSeam = DeciderJob | "keyCheck" | "botDecide";
+/** botDecide: a bot's own `decide` tool call. eventGate: an app-event automation's "only when" rule
+ *  (server/app-event-gate.ts); Cloud's included relay does not take it yet, so it needs the person's own key. */
+export type DeciderSeam = DeciderJob | "keyCheck" | "botDecide" | "eventGate";
 
 /** Every failure means "use today's rule". */
 export type DeciderFailure =

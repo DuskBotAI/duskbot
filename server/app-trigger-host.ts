@@ -5,10 +5,12 @@ import type { ServerResponse } from "node:http";
 import { botMayWatchApp, type AppEventCatalog } from "../shared/app-triggers.ts";
 import type { ConnectorToolGrant } from "../shared/wire.ts";
 import { appEventCatalog, appLabel } from "./app-event-catalog.ts";
+import { createEventGate } from "./app-event-gate.ts";
 import { brokerClient, type AppTriggerBroker, type BrokerAccess } from "./app-trigger-broker.ts";
 import { AppTriggerRequestService, type AppTriggerRequestStore } from "./app-trigger-requests.ts";
 import { AppTriggerError, AppTriggerManager, type AppTriggerPatch } from "./app-triggers.ts";
 import { canManage, type RosterMember } from "./peer-roster.ts";
+import type { Decider } from "./decider/index.ts";
 import type { RequestAuth } from "./request-auth.ts";
 import type { RoutineManager } from "./routines.ts";
 import { PASS, type RouteContext, type RouteHandler } from "./routes/table.ts";
@@ -45,6 +47,8 @@ export interface AppTriggerHostDeps {
   bots?: () => readonly Bot[];
   /** Each automation's runs and use over 7 and 30 days, from the usage ledger. */
   routineUsage?: () => UsageReportInput["rows"];
+  /** The helper decision model, which checks an automation's "only when" rule before an event starts a run. */
+  decider?: Pick<Decider, "yesNo">;
 }
 
 export interface InternalTriggerContext {
@@ -87,6 +91,7 @@ export function createAppTriggerHost(deps: AppTriggerHostDeps) {
       cancelQueued: (triggerId, message) => deps.routines().cancelQueuedWebhook(triggerId, message),
     },
     emit: deps.emit,
+    ...(deps.decider ? { gate: createEventGate(deps.decider) } : {}),
   });
   const requests = new AppTriggerRequestService({ store: deps.store, triggers: manager, botName: (botId) => deps.store.bot(botId)?.name ?? "the bot" });
 

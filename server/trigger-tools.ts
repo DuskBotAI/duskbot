@@ -115,6 +115,7 @@ export function agentAppTrigger(trigger: AppTrigger, latestRun?: RoutineRun) {
     event: trigger.event,
     account: trigger.accountLabel ?? trigger.accountId,
     filter: trigger.filter ?? {},
+    ...(trigger.onlyWhen ? { only_when: trigger.onlyWhen } : {}),
     event_config: trigger.config,
     enabled: trigger.enabled,
     runOn: trigger.runOn,
@@ -198,7 +199,7 @@ const SAMPLE_NEEDED = {
 } as const;
 
 const WEBHOOK_FIELDS = new Set(["name", "instructions", "runOn", "eventTypes"]);
-const APP_FIELDS = new Set(["name", "instructions", "runOn", "filter", "config"]);
+const APP_FIELDS = new Set(["name", "instructions", "runOn", "filter", "config", "onlyWhen"]);
 
 export type ParsedTriggerRequest =
   | { ok: false; error: string }
@@ -248,12 +249,12 @@ export function parseTriggerRequest(body: unknown, kindOf: (id: string) => "sche
   }
   if (kind === "app") {
     const misplaced = changes && Object.keys(changes).find((key) => !APP_FIELDS.has(key));
-    if (misplaced) return { ok: false, error: `An app-event trigger has no ${misplaced} to change. Change name, instructions, run_on, filter or event_config; to watch another app, event or account, delete it and create a new one.` };
+    if (misplaced) return { ok: false, error: `An app-event trigger has no ${misplaced} to change. Change name, instructions, run_on, filter, event_config or only_when; to watch another app, event or account, delete it and create a new one.` };
     return { ok: true, kind: "app", forBotId: request.forBotId, operation: { action: request.action, triggerId: request.triggerId, ...(changes ? { changes } : {}) }, ...(payload !== undefined ? { payload: payload as JsonValue } : {}) };
   }
   if (kind === "schedule") {
     if (changes && "eventTypes" in changes) return { ok: false, error: "webhook_event_types applies only to webhook triggers" };
-    if (changes && ("filter" in changes || "config" in changes)) return { ok: false, error: "filter and event_config apply only to app-event triggers" };
+    if (changes && ("filter" in changes || "config" in changes || "onlyWhen" in changes)) return { ok: false, error: "filter, event_config and only_when apply only to app-event triggers" };
     const test = request.action === "run_now" && request.test ? { test: true } : {};
     return { ok: true, kind: "schedule", forBotId: request.forBotId, proposal: { action: request.action, routineId: request.triggerId, ...(changes ? { changes } : {}), ...test } };
   }

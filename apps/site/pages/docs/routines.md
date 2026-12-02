@@ -27,6 +27,8 @@ a routine can start from an event instead of a clock:
 
 this needs the app to be [connected](/docs/files-and-apps#connected-apps). gmail is checked every 15 minutes; slack, github and most others arrive at once.
 
+say which events need work: "when a support email arrives, only when a customer asks for a refund, draft it." with a decision model set up (settings → decision and extraction, with your own key), the others start no AI run at all, and the automation's history says why each was skipped. without one, the bot still follows the rule when it runs.
+
 ## good routines
 
 - **small and specific beats big and vague.** "flag invoices over €500" works better than "handle my finances".

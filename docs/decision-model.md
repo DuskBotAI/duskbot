@@ -67,6 +67,20 @@ New rooms start on Auto while the decider and its room job are on. Existing
 rooms keep their mode. With Jev off, an Auto room shows a one-line hint and
 answers like lead mode.
 
+**Which app events need work.** An app-event automation can carry a rule in
+the person's words, "only when a customer asks for a refund" (`only_when` on
+the `trigger` tool, `server/app-event-gate.ts`). Before an event starts a run,
+the decision model reads the rule and the event, cleaned and clipped to 6,000
+characters, and answers yes or no on the `eventGate` seam within 3 seconds.
+Only a probability of yes under 0.15 skips the event: it starts no AI run, and
+the automation's history lists it as filtered, with the rule as the reason.
+Anything else runs, and the run's instructions carry the rule, so the AI still
+applies it to an event the model did not judge. The plain filter (from,
+subject, label, words) is checked first and costs nothing. Cloud's included
+relay does not take this seam yet, so it needs the person's own key. Jev and
+Clef return a calibrated probability; an OpenRouter or AI Gateway chat model
+writes its own estimate, so with one of those the line is that model's word.
+
 Browser clicks, tool selection and where work runs are listed as "Coming
 soon" and have no switch yet.
 
@@ -160,6 +174,11 @@ selected provider. With OpenRouter that is OpenRouter and the host it routes
 the model to, under OpenRouter's privacy settings and your account's data
 policy; dusk bot does not set a data-collection preference. Use Jev, or
 leave the job off, for rooms that must not leave the machine.
+
+An app-event automation with an "only when" rule sends each of its events
+(cleaned, at most 6,000 characters) and the rule to the same provider. An
+automation without a rule sends nothing; removing the rule, or turning the
+decision model off, stops it.
 
 ## Turning it off
 

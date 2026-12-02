@@ -102,7 +102,9 @@ message in a channel, a HubSpot deal changing stage. It uses Composio triggers t
 3. The server long-polls the queue (`GET /v1/events`, 25 seconds at a time) while it has an automation switched
    on. Each event becomes a routine run, with the event fenced as untrusted data. A burst shares runs: at most 3
    waiting runs per automation, up to 20 events each. The cursor that acknowledges events moves only after the
-   run is saved, and a redelivered event is recognised by its id, so each event runs once.
+   run is saved, and a redelivered event is recognised by its id, so each event runs once. An automation with an
+   "only when" rule asks the decision model about each event first; only a confident no skips one
+   (docs/decision-model.md).
 4. The server compares its automations with the service at start and every 15 minutes (hourly while all are
    paused) and fixes any difference by itself: a lost copy is made again, an unwanted one is removed, on/off is
    matched. An expired connection shows as **Needs you** with **Reconnect**.

@@ -27,6 +27,8 @@ a routine can start from an event instead of a clock:
 
 this needs the app to be [connected](/docs/files-and-apps#connected-apps). gmail is checked every 15 minutes; slack, github and most others arrive at once.
 
+already have a routine that checks an app every few minutes? ask the bot to switch it to the app's event: "switch my applicant check to new emails." it then runs only when something happens. the old schedule is paused, not deleted, and **Undo** turns it back on.
+
 ## good routines
 
 - **small and specific beats big and vague.** "flag invoices over €500" works better than "handle my finances".

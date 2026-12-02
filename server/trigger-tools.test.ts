@@ -58,6 +58,10 @@ describe("parseTriggerRequest", () => {
       .toMatchObject({ ok: true, kind: "webhook", operation: { action: "update", webhookId: "w1", changes: { name: "y" } } });
     expect(parseTriggerRequest({ ...source, action: "create", kind: "app", trigger: { name: "x" } }, isSchedule))
       .toMatchObject({ ok: true, kind: "app", operation: { action: "create", trigger: { name: "x" } } });
+    expect(parseTriggerRequest({ ...source, action: "create", kind: "app", trigger: { name: "x" }, replaces: "r1" }, isSchedule))
+      .toMatchObject({ ok: true, kind: "app", operation: { action: "create", trigger: { name: "x" }, replaces: "r1" } });
+    // only an app event takes over a schedule
+    expect(parseTriggerRequest({ ...source, action: "create", kind: "webhook", webhook: { name: "x" }, replaces: "r1" }, isSchedule)).toMatchObject({ ok: false });
     expect(parseTriggerRequest({ ...source, action: "update", triggerId: "a1", changes: { filter: { from: "acme" } } }, isSchedule))
       .toMatchObject({ ok: true, kind: "app", operation: { action: "update", triggerId: "a1", changes: { filter: { from: "acme" } } } });
   });

@@ -107,6 +107,13 @@ message in a channel, a HubSpot deal changing stage. It uses Composio triggers t
    paused) and fixes any difference by itself: a lost copy is made again, an unwanted one is removed, on/off is
    matched. An expired connection shows as **Needs you** with **Reconnect**.
 
+A schedule that kept checking an app can move onto that app's event: `trigger` create with `replaces`, the
+schedule's id (`server/routine-event-switch.ts`). The schedule is paused, never deleted, and only once the service
+confirms the event; until then it keeps running and the bot is told to pause it later. The receipt's Undo deletes the
+automation and turns the schedule back on, unless the schedule changed after the pause. A schedule that must keep its
+clock is refused: a room goal, a one-time or limit-reset schedule, the daily brief, one with checks or a page, feed,
+price or script check, one in a chain, and one with an address.
+
 | | Desktop | Paid Cloud |
 | --- | --- | --- |
 | Events kept per day (UTC) | 2,000 | 10,000 |

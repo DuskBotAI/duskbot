@@ -88,7 +88,14 @@ export function createAppTriggerHost(deps: AppTriggerHostDeps) {
     },
     emit: deps.emit,
   });
-  const requests = new AppTriggerRequestService({ store: deps.store, triggers: manager, botName: (botId) => deps.store.bot(botId)?.name ?? "the bot" });
+  const requests = new AppTriggerRequestService({
+    store: deps.store, triggers: manager, botName: (botId) => deps.store.bot(botId)?.name ?? "the bot",
+    schedules: {
+      get: (id) => deps.routines().listRoutines().find((routine) => routine.id === id) ?? null,
+      hasAddress: (id) => deps.webhooks.list().some((webhook) => webhook.routineId === id),
+      setEnabled: (id, enabled) => deps.routines().update(id, { enabled }),
+    },
+  });
 
   const unavailableText = (_reason: "self-hosted" | "unavailable") => POLL_INSTEAD;
 

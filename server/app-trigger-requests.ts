@@ -8,6 +8,8 @@ import { AppTriggerError, type AppTriggerManager } from "./app-triggers.ts";
 import { newId } from "./contracts.ts";
 import { UNDO_STALE } from "./direct-apply.ts";
 import { redactSecretsInText } from "./redact.ts";
+import { whyScheduleStays, type ReplacedSchedules } from "./routine-event-switch.ts";
+import type { Routine } from "./routines.ts";
 import type { JsonValue } from "./schema.ts";
 
 export interface AppTriggerRequestCard {
@@ -53,7 +55,7 @@ const changesSchema = definitionSchema.pick({ name: true, instructions: true, fi
 const idSchema = z.string().trim().min(1).max(200);
 const targetSchema = z.object({ botId: z.string(), name: z.string() }).optional();
 const operationSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("create"), trigger: definitionSchema, forBot: targetSchema }),
+  z.object({ action: z.literal("create"), trigger: definitionSchema, replaces: idSchema.optional(), forBot: targetSchema }),
   z.object({ action: z.literal("update"), triggerId: idSchema, changes: changesSchema, forBot: targetSchema }),
   ...(["pause", "resume", "run_now", "delete"] as const).map((action) => z.object({ action: z.literal(action), triggerId: idSchema, forBot: targetSchema })),
 ]);
@@ -87,7 +89,8 @@ export function appTriggerSentence(trigger: Described & Pick<AppTrigger, "prompt
   return `${appWhenText(trigger)}, ${botName} ${instructions ? `follows: ${instructions.slice(0, 400)}` : "reviews the event"}`;
 }
 
-export type AppTriggerRequestResult = { requestId: string; messageId: string; state: "applied"; action: AppTriggerRequestOperation["action"]; resultId: string; summary: string; runId?: string };
+/** `detail`: what happened to the schedule a create replaces, for the bot to pass on. */
+export type AppTriggerRequestResult = { requestId: string; messageId: string; state: "applied"; action: AppTriggerRequestOperation["action"]; resultId: string; summary: string; runId?: string; detail?: string };
 
 export type UndoAppTriggerRequestResult =
   | { claimed: false }
@@ -99,7 +102,17 @@ interface AppTriggerRequestServiceOptions {
   store: AppTriggerRequestStore;
   triggers: AppTriggerManager;
   botName: (botId: string) => string;
+  /** The routine engine's schedules, for a create that replaces one. */
+  schedules?: ReplacedSchedules;
   now?: () => number;
+}
+
+/** What became of the schedule a create replaces, for the bot to pass on. */
+function replacedDetail(schedule: Routine, paused: boolean, live: boolean): string {
+  const name = `“${redactSecretsInText(schedule.name)}”`;
+  if (paused) return `The schedule ${name} is paused: from now on this event starts the work. Its Undo turns the schedule back on. Tell the person it now runs only when the event happens, not on a clock.`;
+  if (!schedule.enabled) return `The schedule ${name} was already paused, so nothing else changed.`;
+  return live ? "" : `The schedule ${name} stays on until the event is live (the connected-apps service did not confirm it yet). Call trigger_info for this automation later; once it is active, pause ${name} with trigger action=pause.`;
 }
 
 export class AppTriggerRequestService {
@@ -115,6 +128,17 @@ export class AppTriggerRequestService {
     return trigger;
   }
 
+  /** The schedule a create takes over, checked before anything is made. */
+  private replaceable(routineId: string, owner: string): Routine {
+    const schedules = this.options.schedules;
+    if (!schedules) throw new AppTriggerError("A schedule can't be switched to an app event here.");
+    const routine = schedules.get(routineId);
+    if (!routine || routine.botId !== owner) throw new AppTriggerError("replaces must be the trigger_id of one of this bot's schedules, from trigger_info.", 404);
+    const stays = whyScheduleStays(routine, schedules.hasAddress(routineId));
+    if (stays) throw new AppTriggerError(`${stays} Leave out replaces, or keep the schedule as it is.`, 409);
+    return routine;
+  }
+
   async submit(args: { botId: string; threadId: string; operation: unknown; from?: { botId: string; name: string; color: string }; canCommit?: () => boolean; payload?: JsonValue }): Promise<AppTriggerRequestResult> {
     const parsed = operationSchema.safeParse(args.operation);
     if (!parsed.success) throw new AppTriggerError(parsed.error.issues[0]?.message ?? "Invalid automation request");
@@ -122,13 +146,17 @@ export class AppTriggerRequestService {
     const owner = operation.forBot?.botId ?? args.botId;
     const triggers = this.options.triggers;
     const before = operation.action === "create" ? undefined : this.owned(operation.triggerId, owner);
+    const schedule = operation.action === "create" && operation.replaces ? this.replaceable(operation.replaces, owner) : undefined;
     if (args.canCommit && !args.canCommit()) throw new AppTriggerError("The requesting turn ended before this change could be saved", 401);
     let after: AppTrigger | null = null;
     let runId: string | undefined;
+    let paused: Routine | null = null;
     switch (operation.action) {
       case "create": {
         const { instructions, ...definition } = operation.trigger;
         after = await triggers.create({ ...definition, prompt: instructions, botId: owner, sourceThreadId: args.threadId });
+        // Only a live event may take the work over: until the service confirms it, the schedule keeps running.
+        if (schedule?.enabled && after.remote.state === "active") paused = this.options.schedules!.setEnabled(schedule.id, false);
         break;
       }
       case "update": {
@@ -150,6 +178,7 @@ export class AppTriggerRequestService {
     }
     const subject = after ?? before!;
     const summary = appTriggerSentence(subject, this.options.botName(owner));
+    const detail = schedule ? replacedDetail(schedule, paused !== null, after?.remote.state === "active") : "";
     const requestId = newId();
     const payload: AppTriggerRequestCardData = {
       version: 1,
@@ -165,6 +194,7 @@ export class AppTriggerRequestService {
         ...(before && (operation.action === "update" || operation.action === "delete")
           ? { before: { name: before.name, prompt: before.prompt, runOn: before.runOn, enabled: before.enabled, config: before.config, ...(before.filter ? { filter: before.filter } : {}) } }
           : {}),
+        ...(paused ? { replaced: { routineId: paused.id, name: redactSecretsInText(paused.name), pausedUpdatedAt: paused.updatedAt } } : {}),
       },
     };
     const message = this.options.store.appendMessage(args.threadId, {
@@ -183,7 +213,7 @@ export class AppTriggerRequestService {
       },
       ...(args.from ? { from: args.from } : {}),
     });
-    return { requestId, messageId: message.id, state: "applied", action: operation.action, resultId: subject.id, summary, ...(runId ? { runId } : {}) };
+    return { requestId, messageId: message.id, state: "applied", action: operation.action, resultId: subject.id, summary, ...(runId ? { runId } : {}), ...(detail ? { detail } : {}) };
   }
 
   async undo(args: { botId: string; threadId: string; requestId: string }): Promise<UndoAppTriggerRequestResult> {
@@ -205,9 +235,14 @@ export class AppTriggerRequestService {
       switch (operation.action) {
         case "run_now":
           return cannot("A test run can't be undone.");
-        case "create":
+        case "create": {
           if (!mine || !await triggers.remove(triggerId)) return stale;
+          // the schedule it replaced comes back, unless the person changed it after it was paused
+          const replaced = payload.undo?.replaced;
+          const schedule = replaced ? this.options.schedules?.get(replaced.routineId) : null;
+          if (replaced && schedule && !schedule.enabled && schedule.updatedAt === replaced.pausedUpdatedAt) this.options.schedules!.setEnabled(replaced.routineId, true);
           break;
+        }
         case "update":
         case "pause":
         case "resume": {

@@ -49,7 +49,7 @@ export function routineUsageReport(input: UsageReportInput) {
     basis: priced ? "usd" : "tokens",
     automations: ranked,
     note: ranked.length
-      ? "Most used first. A frequent schedule that keeps checking for something is usually the cause: offer to run it less often, or give the routine an address (trigger_info include_address) so the app or a phone shortcut wakes it only when something happens. A person's own chats are not listed here."
+      ? "Most used first. A frequent schedule that keeps checking for something is usually the cause: offer to move it onto the event of the connected app it checks (trigger_info action=events, then trigger action=create when=app_event with replaces: its trigger_id), so it runs only when something happens; with no such event, run it less often or give it an address (trigger_info include_address) the app or a phone shortcut calls. A person's own chats are not listed here."
       : "No automation of these bots used anything in the last 30 days; the usage is from chats.",
   };
 }

@@ -3,14 +3,15 @@ import { createHash } from "node:crypto";
 
 import type { InstanceConfigMap } from "./contracts.ts";
 import {
+  ANTIGRAVITY_USAGE_CACHE_MS,
+  createAntigravityUsageProbe,
+} from "./drivers/antigravity-usage.ts";
+import {
   defaultCredentialReader,
   fileCredentialReader,
 } from "./plan-usage-credentials.ts";
 import {
-  antigravityWeeklyResets,
-  parseAntigravityModels,
-  parseAntigravityPlan,
-  parseAntigravitySummary,
+  parseAntigravityCliUsage,
   parseClaudeUsage,
   parseCodexUsage,
   parseCursorDashboardUsage,
@@ -19,11 +20,9 @@ import {
   parseOpenCodeUsage,
 } from "./plan-usage-parsers.ts";
 import {
-  antigravityUserAgent,
   CLAUDE_USER_AGENT,
   clearPlanUsageRenewalState,
   jwtSubject,
-  renewAntigravityToken,
   renewClaudeToken,
   type PlanFetchInit,
   type PlanHttpResponse,
@@ -31,7 +30,8 @@ import {
 import {
   asRecord,
   closedWindow,
-  timeMs,
+  type AntigravityUsageOutcome,
+  type AntigravityUsageProbe,
   type CredentialReader,
   type CredentialSource,
   type PlanAccount,
@@ -50,17 +50,18 @@ import {
 } from "./plan-usage-types.ts";
 
 export {
+  ANTIGRAVITY_USAGE_CACHE_MS,
   defaultCredentialReader,
   fileCredentialReader,
-  parseAntigravityModels,
-  parseAntigravityPlan,
-  parseAntigravitySummary,
+  parseAntigravityCliUsage,
   parseClaudeUsage,
   parseCodexUsage,
   parseCursorDashboardUsage,
   parseCursorUsage,
   parseGrokUsage,
   parseOpenCodeUsage,
+  type AntigravityUsageOutcome,
+  type AntigravityUsageProbe,
   type CredentialReader,
   type CredentialSource,
   type PlanAccount,
@@ -87,10 +88,6 @@ const CODEX_USAGE_URL = "https://chatgpt.com/backend-api/wham/usage";
 const GROK_CREDITS_URL = "https://cli-chat-proxy.grok.com/v1/billing?format=credits";
 const GROK_BILLING_URL = "https://cli-chat-proxy.grok.com/v1/billing";
 const GROK_SETTINGS_URL = "https://cli-chat-proxy.grok.com/v1/settings";
-const ANTIGRAVITY_HOSTS = [
-  "https://daily-cloudcode-pa.googleapis.com",
-  "https://cloudcode-pa.googleapis.com",
-] as const;
 const CURSOR_API_BASE = "https://api2.cursor.sh/aiserver.v1.DashboardService/";
 const CURSOR_DASHBOARD_SUMMARY_URL = "https://cursor.com/api/usage-summary";
 const CURSOR_DASHBOARD_USAGE_URL = "https://cursor.com/api/usage";
@@ -120,7 +117,7 @@ const PRODUCT_NAME: Record<PlanDriver, string> = {
 
 const rateLimitCooldowns = new Map<string, { until: number; streak: number }>();
 const lastGoodRows = new Map<string, PlanProviderRow>();
-const antigravityPlanCache = new Map<string, string>();
+const antigravityFreshRows = new Map<string, { at: number; row: PlanProviderRow }>();
 const cursorPlanInfoCache = new Map<string, Record<string, unknown>>();
 const inFlightReports = new Map<string, Promise<PlanUsageReport>>();
 
@@ -131,12 +128,14 @@ export function planAccountsFromInstances(instances: InstanceConfigMap): PlanAcc
     if (!driver) continue;
     const config = asRecord(entry.config);
     const configDir = typeof config?.configDir === "string" ? config.configDir : undefined;
+    const cli = typeof config?.cli === "string" ? config.cli : undefined;
     accounts.push({
       id,
       name: entry.displayName?.trim() || PRODUCT_NAME[driver],
       driver,
       environment: { ...entry.environment },
       ...(configDir ? { configDir } : {}),
+      ...(cli ? { cli } : {}),
       // a ChatGPT-plan provider or an API-key instance shares the signed-in account's folder: its limits are not this instance's
       ...(config?.authMode === "chatgpt-plan" || entry.access === "api" || config?.requireApiKey === true ? { noUsage: true as const } : {}),
     });
@@ -157,8 +156,7 @@ export function clearPlanUsageCache(): void {
   cachedReport = null;
   rateLimitCooldowns.clear();
   lastGoodRows.clear();
-  antigravityPlanCache.clear();
-  antigravityWeeklyResets.clear();
+  antigravityFreshRows.clear();
   cursorPlanInfoCache.clear();
   inFlightReports.clear();
   clearPlanUsageRenewalState();
@@ -170,6 +168,7 @@ export async function loadPlanUsage(input: {
   now?: number;
   fetch?: PlanFetch;
   credentials?: CredentialReader;
+  antigravityUsage?: AntigravityUsageProbe;
   env?: NodeJS.ProcessEnv;
   dataDir?: string;
   timeoutMs?: number;
@@ -185,6 +184,8 @@ export async function loadPlanUsage(input: {
   const request = fetchPlanUsage(input.accounts, {
     fetch: input.fetch ?? ((url, init) => globalThis.fetch(url, init)),
     credentials: input.credentials ?? defaultCredentialReader(input.env, input.dataDir),
+    antigravityUsage: input.antigravityUsage ?? createAntigravityUsageProbe({ env: input.env, dataDir: input.dataDir }),
+    refresh: Boolean(input.refresh),
     now: () => now,
     timeoutMs: input.timeoutMs,
   }).then((report) => {
@@ -220,7 +221,7 @@ function planUsageCacheKey(accounts: PlanAccount[]): string {
       .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
       .map(([name, value]) => `${name}=${value}`)
       .join("\n");
-    return [account.id, account.driver, account.name, account.configDir ?? "", environment].join("\u0000");
+    return [account.id, account.driver, account.name, account.configDir ?? "", account.cli ?? "", environment].join("\u0000");
   }).join("\n");
 }
 
@@ -315,20 +316,79 @@ async function tryRenewCredential(
 ): Promise<{ status: "renewed"; token: string } | { status: "rejected" } | { status: "unchanged" }> {
   const store = credential.store;
   const timeoutMs = deps.timeoutMs ?? PROVIDER_TIMEOUT_MS;
-  if (!store || !credential.refreshToken) return { status: "unchanged" };
-  if (store.kind === "antigravity-memory") {
-    return renewAntigravityToken({
-      refreshToken: credential.refreshToken,
-      target: store,
-      force: turnedAway,
-      fetch: deps.fetch,
-      now: deps.now,
-      timeoutMs,
-    });
+  if (!store || !credential.refreshToken || !credential.token) return { status: "unchanged" };
+  return renewClaudeToken({
+    target: store,
+    token: credential.token,
+    turnedAway,
+    fetch: deps.fetch,
+    now: deps.now,
+    timeoutMs,
+  });
+}
+
+function antigravityProfileKey(account: PlanAccount): string {
+  const customHome = account.environment.GEMINI_HOME?.trim() ?? "";
+  return createHash("sha256")
+    .update(`antigravity\0${account.id}\0${customHome}\0${account.cli ?? ""}`)
+    .digest("hex");
+}
+
+async function fetchAntigravityProvider(
+  account: PlanAccount,
+  deps: PlanUsageDeps,
+  sameLogin: Map<string, Promise<PlanProviderRow | null>>,
+  now: number,
+): Promise<PlanProviderRow | null> {
+  const loginKey = antigravityProfileKey(account);
+  const cachedRowOr = (fallback: PlanProviderRow): PlanProviderRow => {
+    const cached = lastGoodRows.get(loginKey);
+    return (cached ? pruneLastGoodRow(cached, account, now) : null) ?? fallback;
+  };
+  if (deps.refresh === false) {
+    const fresh = antigravityFreshRows.get(loginKey);
+    if (fresh && now - fresh.at < ANTIGRAVITY_USAGE_CACHE_MS) {
+      const valid = pruneLastGoodRow(fresh.row, account, now);
+      if (valid) return valid;
+    }
   }
-  if (!credential.token) return { status: "unchanged" };
-  const common = { token: credential.token, turnedAway, fetch: deps.fetch, now: deps.now, timeoutMs };
-  return renewClaudeToken({ target: store, ...common });
+  const cooldown = rateLimitCooldowns.get(loginKey);
+  if (cooldown && cooldown.until > now) return cachedRowOr(errorRow(account, rateLimitedError("antigravity")));
+
+  let read = sameLogin.get(loginKey);
+  if (!read) {
+    const probe = deps.antigravityUsage ?? createAntigravityUsageProbe();
+    read = (async (): Promise<PlanProviderRow> => {
+      let outcome: AntigravityUsageOutcome;
+      try {
+        outcome = await probe(account, deps.timeoutMs !== undefined ? { timeoutMs: deps.timeoutMs } : undefined);
+      } catch {
+        outcome = { kind: "transient", error: couldNotReach("antigravity") };
+      }
+      if (outcome.kind === "ok") {
+        const row = okRow(account, outcome.windows);
+        rateLimitCooldowns.delete(loginKey);
+        lastGoodRows.set(loginKey, row);
+        antigravityFreshRows.set(loginKey, { at: now, row });
+        return row;
+      }
+      if (outcome.kind === "auth") {
+        rateLimitCooldowns.delete(loginKey);
+        lastGoodRows.delete(loginKey);
+        antigravityFreshRows.delete(loginKey);
+        return errorRow(account, outcome.error);
+      }
+      if (outcome.kind === "rate_limit") {
+        recordRateLimit(loginKey, outcome.retryAfterMs ?? null, now);
+        return cachedRowOr(errorRow(account, outcome.error));
+      }
+      if (outcome.kind === "transient") return cachedRowOr(errorRow(account, outcome.error));
+      return errorRow(account, outcome.error);
+    })();
+    sameLogin.set(loginKey, read);
+  }
+  const result = await read;
+  return result ? { ...result, id: account.id, name: account.name } : null;
 }
 
 /** Accounts on one sign-in (two Claude engines on the same login) share one read: Claude's usage endpoint answers 429 to
@@ -339,6 +399,9 @@ async function fetchProvider(
   sameLogin: Map<string, Promise<PlanProviderRow | null>>,
 ): Promise<PlanProviderRow | null> {
   const now = deps.now?.() ?? Date.now();
+  if (account.driver === "antigravity") {
+    return fetchAntigravityProvider(account, deps, sameLogin, now);
+  }
   let credential: PlanCredential;
   try {
     credential = await deps.credentials.read(account);
@@ -388,7 +451,7 @@ async function fetchProviderForLogin(
       rateLimitCooldowns.delete(loginKey);
       return errorRow(account, signInAgain(account.driver));
     } else if (credential.expired || !token) {
-      return cachedRowOr(errorRow(account, account.driver === "antigravity" ? couldNotReach("antigravity") : signInAgain(account.driver)));
+      return cachedRowOr(errorRow(account, signInAgain(account.driver)));
     }
   } else if (credential.expired && credential.refreshToken) {
     // the CLI renews its own login the next time it runs; until then the last reading stands
@@ -428,7 +491,7 @@ async function fetchProviderForLogin(
 async function fetchSignedIn(
   account: PlanAccount,
   credential: PlanCredential & { token: string },
-  loginKey: string,
+  _loginKey: string,
   now: number,
   deps: PlanUsageDeps,
 ): Promise<ProviderOutcome> {
@@ -436,7 +499,6 @@ async function fetchSignedIn(
     if (account.driver === "claude") return await fetchClaude(account, credential.token, credential.planHint ?? null, now, deps);
     if (account.driver === "codex") return await fetchCodex(account, credential.token, credential.accountId, now, deps);
     if (account.driver === "grok") return await fetchGrok(account, credential.token, now, deps);
-    if (account.driver === "antigravity") return await fetchAntigravity(account, credential.token, loginKey, now, deps);
     if (account.driver === "cursor") return await fetchCursor(account, credential.token, credential.planHint ?? null, now, deps);
     return await fetchOpenCode(account, credential.token, now, deps);
   } catch {
@@ -573,127 +635,6 @@ async function fetchGrok(
   }
   const windows = parseGrokUsage(creditsBody, billingBody ?? undefined, settings.ok ? settings.body : undefined);
   return { kind: "ok", row: okRow(account, windows) };
-}
-
-function recordAntigravityWeeklyResets(modelsNode: unknown, now: number): void {
-  for (const stamp of antigravityWeeklyResets) {
-    if (stamp <= now) antigravityWeeklyResets.delete(stamp);
-  }
-  const record = asRecord(modelsNode);
-  if (!record) return;
-  for (const [key, rawModel] of Object.entries(record)) {
-    const model = asRecord(rawModel);
-    if (!model || model.isInternal === true) continue;
-    const name = typeof model.displayName === "string" ? model.displayName : typeof model.label === "string" ? model.label : "";
-    if (!name || name.toLowerCase().includes("argon") || key.toLowerCase().includes("argon")) continue;
-    const resetMs = timeMs(asRecord(model.quotaInfo)?.resetTime);
-    if (resetMs != null && resetMs - now > 5 * 3600_000 + 600_000) antigravityWeeklyResets.add(resetMs);
-  }
-}
-
-async function fetchAntigravityPlan(
-  cacheKey: string,
-  headers: Record<string, string>,
-  timeoutMs: number,
-  deps: PlanUsageDeps,
-): Promise<string | null> {
-  const cached = antigravityPlanCache.get(cacheKey);
-  if (cached) return cached;
-  const body = JSON.stringify({
-    metadata: { ideType: "ANTIGRAVITY", platform: "PLATFORM_UNSPECIFIED", pluginType: "GEMINI" },
-  });
-  for (const host of ANTIGRAVITY_HOSTS) {
-    const result = await fetchJson(deps.fetch, `${host}/v1internal:loadCodeAssist`, headers, timeoutMs, {
-      method: "POST",
-      body,
-    });
-    if (!result.ok) continue;
-    const plan = parseAntigravityPlan(result.body);
-    if (plan) {
-      antigravityPlanCache.set(cacheKey, plan);
-      return plan;
-    }
-  }
-  return null;
-}
-
-function antigravityHasUsage(windows: PlanWindows): boolean {
-  return (windows.fiveHour.available && (windows.fiveHour.usedPercent ?? 0) > 0) ||
-    (windows.weekly.available && (windows.weekly.usedPercent ?? 0) > 0) ||
-    windows.models.some((model) => model.windows.some((entry) => entry.usedPercent > 0));
-}
-
-async function fetchAntigravity(
-  account: PlanAccount,
-  token: string,
-  loginKey: string,
-  now: number,
-  deps: PlanUsageDeps,
-): Promise<ProviderOutcome> {
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    Accept: "application/json",
-    "Content-Type": "application/json",
-    "User-Agent": antigravityUserAgent(),
-  };
-  const timeout = deps.timeoutMs ?? PROVIDER_TIMEOUT_MS;
-  const summaryResponses = await Promise.all(
-    ANTIGRAVITY_HOSTS.map((host) =>
-      fetchJson(deps.fetch, `${host}/v1internal:retrieveUserQuotaSummary`, headers, timeout, {
-        method: "POST",
-        body: "{}",
-        now,
-      })),
-  );
-  const summaryBodies: unknown[] = [];
-  let rejected = false;
-  let rateLimited: HttpResult | null = null;
-  for (const response of summaryResponses) {
-    const groups = asRecord(response.body)?.groups;
-    if (response.ok && Array.isArray(groups) && groups.length > 0) summaryBodies.push(response.body);
-    else if (response.status === 401) rejected = true;
-    else if (response.status === 429) rateLimited = response;
-  }
-  const fromSummary = parseAntigravitySummary(summaryBodies);
-  if (fromSummary) {
-    const plan = await fetchAntigravityPlan(loginKey, headers, timeout, deps);
-    return { kind: "ok", row: okRow(account, { ...fromSummary, plan }) };
-  }
-  if (rejected) return { kind: "auth", row: errorRow(account, signInAgain("antigravity")) };
-
-  let fallback: PlanWindows | null = null;
-  for (const host of ANTIGRAVITY_HOSTS) {
-    const response = await fetchJson(deps.fetch, `${host}/v1internal:fetchAvailableModels`, headers, timeout, {
-      method: "POST",
-      body: "{}",
-      now,
-    });
-    if (response.ok) {
-      const modelsNode = asRecord(response.body)?.models;
-      if (!modelsNode) continue;
-      recordAntigravityWeeklyResets(modelsNode, now);
-      const parsed = parseAntigravityModels(modelsNode, now, antigravityWeeklyResets);
-      if (!parsed) continue;
-      if (antigravityHasUsage(parsed)) {
-        const plan = await fetchAntigravityPlan(loginKey, headers, timeout, deps);
-        return { kind: "ok", row: okRow(account, { ...parsed, plan }) };
-      }
-      if (!fallback) fallback = parsed;
-    } else if (authRejected(response.status)) {
-      rejected = true;
-    } else if (response.status === 429) {
-      rateLimited = response;
-    }
-  }
-  if (fallback) {
-    const plan = await fetchAntigravityPlan(loginKey, headers, timeout, deps);
-    return { kind: "ok", row: okRow(account, { ...fallback, plan }) };
-  }
-  if (rejected) return { kind: "auth", row: errorRow(account, signInAgain("antigravity")) };
-  if (rateLimited) {
-    return { kind: "rate_limit", retryAfterMs: rateLimited.retryAfterMs, row: errorRow(account, rateLimitedError("antigravity")) };
-  }
-  return { kind: "transient", row: errorRow(account, couldNotReach("antigravity")) };
 }
 
 function cursorDashboardSession(token: string): { user: string; cookie: string } {

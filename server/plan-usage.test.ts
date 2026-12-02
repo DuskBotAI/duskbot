@@ -4,13 +4,12 @@ import { tmpdir } from "node:os";
 import { join, normalize } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  ANTIGRAVITY_USAGE_CACHE_MS,
   clearPlanUsageCache,
   fetchPlanUsage,
   fileCredentialReader,
   loadPlanUsage,
-  parseAntigravityModels,
-  parseAntigravityPlan,
-  parseAntigravitySummary,
+  parseAntigravityCliUsage,
   parseClaudeUsage,
   parseCodexUsage,
   parseCursorDashboardUsage,
@@ -18,11 +17,11 @@ import {
   parseGrokUsage,
   parseOpenCodeUsage,
   planAccountsFromInstances,
+  type AntigravityUsageProbe,
   type PlanAccount,
   type PlanFetch,
   type PlanResponse,
 } from "./plan-usage.ts";
-import { antigravityProfileDirectory } from "./drivers/antigravity-acp.ts";
 import { asciiJson, codexKeychainItem, codexUsesKeyring, readCursorStateDb, readOpenCodeGoDbKey, renewClaudeToken } from "./plan-usage-renewal.ts";
 import { DatabaseSync } from "node:sqlite";
 
@@ -518,7 +517,7 @@ describe("plan usage fetcher", () => {
       claude: { driver: "claudeAgent", displayName: "  Personal Claude  ", config: { configDir: "/tmp/claude" } },
       codex: { driver: "codex" },
       grok: { driver: "grokAgent", environment: { GROK_HOME: "/tmp/grok" } },
-      antigravity: { driver: "antigravityAgent" },
+      antigravity: { driver: "antigravityAgent", config: { cli: "/opt/agy" } },
       cursor: { driver: "cursorAgent", displayName: "Cursor" },
       opencodeGo: { driver: "opencodeGo" },
       mistral: { driver: "mistral", displayName: "Mistral" },
@@ -527,7 +526,7 @@ describe("plan usage fetcher", () => {
       { id: "claude", name: "Personal Claude", driver: "claude", environment: {}, configDir: "/tmp/claude" },
       { id: "codex", name: "Codex", driver: "codex", environment: {} },
       { id: "grok", name: "Grok", driver: "grok", environment: { GROK_HOME: "/tmp/grok" } },
-      { id: "antigravity", name: "Antigravity", driver: "antigravity", environment: {} },
+      { id: "antigravity", name: "Antigravity", driver: "antigravity", environment: {}, cli: "/opt/agy" },
       { id: "cursor", name: "Cursor", driver: "cursor", environment: {} },
       { id: "opencodeGo", name: "OpenCode Go", driver: "opencode", environment: {} },
     ]);
@@ -746,95 +745,115 @@ describe("plan usage fetcher", () => {
     expect(parsed.weekly).toMatchObject({ available: true, usedPercent: 0, remainingPercent: 100, resetsAt: "2026-10-08T00:00:00.000Z" });
   });
 
-  it("fetches Antigravity limits across both hosts with in-memory Google OAuth renewal and model fallback", async () => {
-    const dataDir = makeTempDir("dusk-ag-data-");
-    const profileDir = antigravityProfileDirectory("antigravity", dataDir);
-    const tokenPath = join(profileDir, "antigravity-acp", "antigravity-oauth-token");
-    const refreshSecret = "ag-refresh-secret";
-    const freshAccess = "ag-fresh-access-secret";
-
-    const fetchImpl = vi.fn<PlanFetch>(async (url, init) => {
-      if (url === "https://oauth2.googleapis.com/token") {
-        expect(init.body).toContain(`refresh_token=${refreshSecret}`);
-        return jsonResponse({ access_token: freshAccess, expires_in: 3600 });
-      }
-      expect(init.headers["User-Agent"]).toMatch(/^antigravity\//);
-      expect(init.headers.Authorization).toBe(`Bearer ${freshAccess}`);
-      if (url === "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary") {
-        return jsonResponse({
+  it("reads Antigravity limits through the CLI probe with 5-minute caching and zero internal HTTP calls", async () => {
+    const cliPayload = {
+      status: "SUCCESS",
+      command: {
+        name: "usage",
+        data: {
           groups: [
             {
-              displayName: "Gemini",
+              name: "Gemini",
               buckets: [
-                { bucketId: "gemini-5h", remainingFraction: 1, resetTime: "2026-10-26T15:00:00Z" },
-                { bucketId: "gemini-weekly", remainingFraction: 0.7, resetTime: "2026-11-01T00:00:00Z" },
+                { id: "gemini-5h", window: "5h", remaining_fraction: 0.8, reset_time: new Date(NOW + 2 * 3600_000).toISOString() },
+                { id: "gemini-weekly", window: "weekly", remaining_fraction: 0.7, reset_time: new Date(NOW + 5 * 86_400_000).toISOString() },
               ],
             },
             {
-              displayName: "Gemini 4 Argon",
-              buckets: [{ window: "weekly", remainingFraction: 0.5, resetTime: "2026-11-01T00:00:00Z" }],
-            },
-          ],
-        });
-      }
-      if (url === "https://cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary") {
-        return jsonResponse({
-          groups: [
-            {
-              displayName: "Gemini",
+              name: "Claude & GPT",
               buckets: [
-                { bucketId: "gemini-5h", remainingFraction: 0.8, resetTime: "2026-10-26T14:00:00Z" },
-                { bucketId: "3p-weekly", remainingFraction: 0.6, resetTime: "2026-11-01T00:00:00Z" },
+                { id: "3p-5h", window: "5h", remaining_fraction: 1, reset_time: "1970-01-01T00:00:00Z" },
+                { id: "3p-weekly", window: "weekly", remaining_fraction: 0.6, reset_time: new Date(NOW + 5 * 86_400_000).toISOString() },
               ],
             },
+            {
+              name: "Gemini 4 Argon",
+              buckets: [{ id: "argon-weekly", window: "weekly", remaining_fraction: 0.5, reset_time: new Date(NOW + 5 * 86_400_000).toISOString() }],
+            },
           ],
-        });
-      }
-      if (url.endsWith("/v1internal:loadCodeAssist")) {
-        return jsonResponse({ paidTier: { id: "g1-pro-tier", name: "Google AI Pro" } });
-      }
-      return jsonResponse({}, 404);
+        },
+      },
+    };
+    const parsed = parseAntigravityCliUsage(cliPayload);
+    expect(parsed).toMatchObject({
+      plan: null,
+      fiveHour: { available: true, usedPercent: 20, remainingPercent: 80 },
+      weekly: { available: true, usedPercent: 30, remainingPercent: 70 },
+    });
+    expect(parsed?.models).toEqual([
+      {
+        name: "Claude & GPT",
+        windows: [
+          expect.objectContaining({ label: "5-hour", usedPercent: 0, resetsAt: null }),
+          expect.objectContaining({ label: "Weekly", usedPercent: 40 }),
+        ],
+      },
+      { name: "Gemini 4 Argon", windows: [expect.objectContaining({ label: "Weekly", usedPercent: 50 })] },
+    ]);
+    expect(parseAntigravityCliUsage({ status: "ERROR", command: { name: "usage", data: { groups: [] } } })).toBeNull();
+    expect(parseAntigravityCliUsage({ status: "SUCCESS", command: { name: "usage", data: { groups: [] } } })).toBeNull();
+
+    const fetchImpl = vi.fn<PlanFetch>(async () => jsonResponse({}, 500));
+    let usedFraction = 0.8;
+    const probe = vi.fn<AntigravityUsageProbe>(async () => {
+      const windows = parseAntigravityCliUsage({
+        ...cliPayload,
+        command: {
+          name: "usage",
+          data: {
+            groups: [
+              {
+                name: "Gemini",
+                buckets: [
+                  { id: "gemini-5h", window: "5h", remaining_fraction: usedFraction, reset_time: new Date(NOW + 2 * 3600_000).toISOString() },
+                  { id: "gemini-weekly", window: "weekly", remaining_fraction: 0.7, reset_time: new Date(NOW + 5 * 86_400_000).toISOString() },
+                ],
+              },
+            ],
+          },
+        },
+      })!;
+      return { kind: "ok", windows };
     });
 
-    const report = await fetchPlanUsage([account("antigravity")], {
-      fetch: fetchImpl,
-      now: () => NOW,
-      credentials: fileCredentialReader({
-        now: () => NOW,
-        dataDir,
-        readText: (path) => (path === tokenPath
-          ? JSON.stringify({ token: { access_token: "expired-ag", refresh_token: refreshSecret, expiry: new Date(NOW - 60_000).toISOString() } })
-          : null),
-      }),
-    });
-
-    expect(report.providers[0]).toMatchObject({
+    const accounts = [account("antigravity")];
+    const first = await loadPlanUsage({ accounts, now: NOW, fetch: fetchImpl, antigravityUsage: probe });
+    expect(first.providers[0]).toMatchObject({
       id: "antigravity",
       driver: "antigravity",
       ok: true,
-      plan: "Pro",
-      fiveHour: { available: true, usedPercent: 20, remainingPercent: 80, resetsAt: "2026-10-26T14:00:00.000Z" },
-      weekly: { available: true, usedPercent: 30, remainingPercent: 70, resetsAt: "2026-11-01T00:00:00.000Z" },
+      fiveHour: { available: true, usedPercent: 20, remainingPercent: 80 },
+      weekly: { available: true, usedPercent: 30, remainingPercent: 70 },
     });
-    expect(report.providers[0]?.models).toEqual([
-      { name: "Claude & GPT", windows: [expect.objectContaining({ label: "Weekly", usedPercent: 40 })] },
-      { name: "Gemini 4 Argon", windows: [expect.objectContaining({ label: "Weekly", usedPercent: 50 })] },
-    ]);
-    expect(JSON.stringify(report)).not.toContain(refreshSecret);
-    expect(JSON.stringify(report)).not.toContain(freshAccess);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(probe).toHaveBeenCalledTimes(1);
 
-    // Fallback model parser treats missing remainingFraction as 100% used and classifies by reset distance.
-    const fromModels = parseAntigravityModels({
-      "gemini-3-pro": { displayName: "Gemini 3 Pro", quotaInfo: { resetTime: new Date(NOW + 2 * 3600_000).toISOString() } },
-      "claude-sonnet": { displayName: "Claude Sonnet", quotaInfo: { remainingFraction: 0.25, resetTime: new Date(NOW + 4 * 86_400_000).toISOString() } },
-      internal: { displayName: "Gemini Internal", isInternal: true, quotaInfo: { remainingFraction: 0 } },
-    }, NOW, new Set());
-    expect(fromModels?.fiveHour).toMatchObject({ available: true, usedPercent: 100 });
-    expect(fromModels?.models).toEqual([
-      { name: "Claude & GPT", windows: [expect.objectContaining({ label: "Weekly", usedPercent: 75 })] },
-    ]);
-    expect(parseAntigravityPlan({ currentTier: { name: "Google AI Ultra" } })).toBe("Ultra");
-    expect(parseAntigravitySummary([])).toBeNull();
+    // Past the 45s report cache but within Antigravity's 5-minute window: reuses the cached CLI reading.
+    usedFraction = 0.5;
+    const cached = await loadPlanUsage({ accounts, now: NOW + 60_000, fetch: fetchImpl, antigravityUsage: probe });
+    expect(probe).toHaveBeenCalledTimes(1);
+    expect(cached.providers[0]?.fiveHour.usedPercent).toBe(20);
+
+    // Explicit refresh bypasses the 5-minute cache and spawns a fresh probe.
+    const refreshed = await loadPlanUsage({ accounts, refresh: true, now: NOW + 61_000, fetch: fetchImpl, antigravityUsage: probe });
+    expect(probe).toHaveBeenCalledTimes(2);
+    expect(refreshed.providers[0]?.fiveHour.usedPercent).toBe(50);
+
+    // Past the 5-minute cache window, a normal read refreshes again.
+    usedFraction = 0.4;
+    const aged = await loadPlanUsage({ accounts, now: NOW + 61_000 + ANTIGRAVITY_USAGE_CACHE_MS, fetch: fetchImpl, antigravityUsage: probe });
+    expect(probe).toHaveBeenCalledTimes(3);
+    expect(aged.providers[0]?.fiveHour.usedPercent).toBe(60);
+
+    // Transient failure falls back to last-good windows; auth failure clears them.
+    probe.mockResolvedValueOnce({ kind: "transient", error: "Could not reach Antigravity" });
+    const transient = await loadPlanUsage({ accounts, refresh: true, now: NOW + 62_000 + ANTIGRAVITY_USAGE_CACHE_MS, fetch: fetchImpl, antigravityUsage: probe });
+    expect(transient.providers[0]).toMatchObject({ ok: true, fiveHour: { usedPercent: 60 } });
+
+    probe.mockResolvedValueOnce({ kind: "auth", error: "Sign in again in Antigravity" });
+    const signedOut = await loadPlanUsage({ accounts, refresh: true, now: NOW + 63_000 + ANTIGRAVITY_USAGE_CACHE_MS, fetch: fetchImpl, antigravityUsage: probe });
+    expect(signedOut.providers[0]).toMatchObject({ ok: false, error: "Sign in again in Antigravity" });
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("fetches Cursor Connect-RPC monthly and weekly plans, plus Team dashboard fallback and isolated CURSOR_CONFIG_DIR", async () => {

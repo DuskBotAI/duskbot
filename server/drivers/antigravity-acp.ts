@@ -55,6 +55,7 @@ export interface AntigravityProfile {
   directory: string;
   tokenPath: string;
   legacyTokenPath: string;
+  usageTokenPath?: string;
   environment: NodeJS.ProcessEnv;
   tempDirectory?: string;
 }
@@ -87,7 +88,7 @@ const REMOVED_ENVIRONMENT_KEYS = new Set([
 // Another Antigravity host (IDE, T3 Code, CLI) exports ANTIGRAVITY_LS_ADDRESS, CSRF tokens, and app-data dirs into child shells.
 const REMOVED_ENVIRONMENT_PREFIXES = ["ANTIGRAVITY_", "AGY_", "JETSKI_"] as const;
 
-function isRemovedAntigravityEnvKey(key: string): boolean {
+export function isRemovedAntigravityEnvKey(key: string): boolean {
   const upper = key.toUpperCase();
   return REMOVED_ENVIRONMENT_KEYS.has(upper)
     || REMOVED_ENVIRONMENT_PREFIXES.some((prefix) => upper.startsWith(prefix));
@@ -168,16 +169,26 @@ export async function removeAntigravityProfile(instanceId: string, baseDir = DAT
     });
 }
 
+export function antigravityUsageHome(profileDirectory: string): string {
+  return join(profileDirectory, "usage-home");
+}
+
+export function antigravityUsageTokenPath(profileDirectory: string): string {
+  return join(antigravityUsageHome(profileDirectory), ".gemini", "antigravity-cli", ANTIGRAVITY_CLI_TOKEN_FILE);
+}
+
 /** Signing out forgets only this account's stored Google sign-in; its profile stays for the next sign-in. */
 export async function removeAntigravitySignIn(instanceId: string, baseDir = DATA_DIR): Promise<void> {
-  const acpDirectory = join(antigravityProfileDirectory(instanceId, baseDir), ANTIGRAVITY_APP_DATA_DIR);
+  const profileDir = antigravityProfileDirectory(instanceId, baseDir);
+  const acpDirectory = join(profileDir, ANTIGRAVITY_APP_DATA_DIR);
   await forgetAntigravitySignIn({
     tokenPath: join(acpDirectory, ANTIGRAVITY_CLI_TOKEN_FILE),
     legacyTokenPath: join(acpDirectory, ANTIGRAVITY_LEGACY_TOKEN_FILE),
+    usageTokenPath: antigravityUsageTokenPath(profileDir),
   });
 }
 
-function resolveLinuxCaBundle(baseEnv: NodeJS.ProcessEnv, platform: NodeJS.Platform): string | undefined {
+export function resolveLinuxCaBundle(baseEnv: NodeJS.ProcessEnv, platform: NodeJS.Platform): string | undefined {
   if (platform !== "linux" || baseEnv.SSL_CERT_FILE !== undefined || baseEnv.SSL_CERT_DIR !== undefined) {
     return undefined;
   }
@@ -259,6 +270,7 @@ export async function prepareAntigravityProfile(input: {
     directory,
     tokenPath: join(acpDirectory, ANTIGRAVITY_CLI_TOKEN_FILE),
     legacyTokenPath: join(acpDirectory, ANTIGRAVITY_LEGACY_TOKEN_FILE),
+    usageTokenPath: antigravityUsageTokenPath(directory),
     environment,
     ...(tempDirectory ? { tempDirectory } : {}),
   };

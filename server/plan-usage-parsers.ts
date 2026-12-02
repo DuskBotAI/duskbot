@@ -30,8 +30,6 @@ const MONTH_MIN_SECONDS = 27 * 86400;
 const MONTH_MAX_SECONDS = 32 * 86400;
 const WEEK_MS = 7 * 86_400_000;
 
-export const antigravityWeeklyResets = new Set<number>();
-
 export function parseClaudeUsage(body: unknown, fallbackPlan: string | null = null): PlanWindows {
   const root = claudeRoot(body);
   let fiveHour = closedWindow();
@@ -144,100 +142,85 @@ interface AntigravityBucket {
   resetsAt: string | null;
 }
 
-export function parseAntigravitySummary(bodies: readonly unknown[]): PlanWindows | null {
+const ANTIGRAVITY_BUCKET_IDS = new Set<AntigravityBucket["id"]>([
+  "gemini-5h",
+  "gemini-weekly",
+  "3p-5h",
+  "3p-weekly",
+  "argon-weekly",
+]);
+
+function antigravityResetIso(value: unknown): string | null {
+  const ms = timeMs(value);
+  // Antigravity CLI 1.5.22+ reports the Unix epoch for untouched buckets whose window has not started.
+  if (ms == null || ms <= 0) return null;
+  const date = new Date(ms);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function antigravityWindowLabel(windowKind: string, fallbackName: string): string {
+  if (windowKind === "5h") return "5-hour";
+  if (windowKind === "weekly") return "Weekly";
+  return fallbackName || "Quota";
+}
+
+/** Parses `agy usage --json` output (Antigravity CLI 1.5.22+). */
+export function parseAntigravityCliUsage(body: unknown): PlanWindows | null {
+  const root = asRecord(body);
+  if (!root || root.status !== "SUCCESS") return null;
+  const command = asRecord(root.command);
+  if (!command || command.name !== "usage") return null;
+  const data = asRecord(command.data);
+  const groups = Array.isArray(data?.groups) ? data.groups : null;
+  if (!groups) return null;
+
   const found = new Map<AntigravityBucket["id"], AntigravityBucket>();
+  const extraModels: PlanModelUsage[] = [];
   const recordBucket = (id: AntigravityBucket["id"], left: number, resetsAt: string | null) => {
     const existing = found.get(id);
     if (existing && !(existing.remaining >= 1 && left < 1)) return;
     found.set(id, { id, used: Math.round((1 - left) * 100), remaining: left, resetsAt });
   };
-  for (const rawBody of bodies) {
-    const body = asRecord(rawBody);
-    const groups = Array.isArray(body?.groups) ? body.groups : [];
-    for (const rawGroup of groups) {
-      const group = asRecord(rawGroup);
-      if (!group) continue;
-      const isArgon = group.displayName === "Gemini 4 Argon";
-      const buckets = Array.isArray(group.buckets) ? group.buckets : [];
-      for (const rawBucket of buckets) {
-        const bucket = asRecord(rawBucket);
-        if (!bucket || bucket.disabled === true) continue;
-        const rawLeft = numericValue(bucket.remainingFraction);
-        if (rawLeft == null) continue;
-        const left = Math.min(Math.max(rawLeft, 0), 1);
-        const resetsAt = isoOrNull(bucket.resetTime);
-        if (isArgon) {
-          if (bucket.window === "weekly") recordBucket("argon-weekly", left, resetsAt);
-        } else if (
-          bucket.bucketId === "gemini-5h" ||
-          bucket.bucketId === "gemini-weekly" ||
-          bucket.bucketId === "3p-5h" ||
-          bucket.bucketId === "3p-weekly"
-        ) {
-          recordBucket(bucket.bucketId, left, resetsAt);
-        }
+
+  for (const rawGroup of groups) {
+    const group = asRecord(rawGroup);
+    if (!group) continue;
+    const groupName = typeof group.name === "string" && group.name.trim()
+      ? group.name.trim()
+      : typeof group.displayName === "string" ? group.displayName.trim() : "";
+    const isArgon = groupName.toLowerCase().includes("argon");
+    const buckets = Array.isArray(group.buckets) ? group.buckets : [];
+    for (const rawBucket of buckets) {
+      const bucket = asRecord(rawBucket);
+      if (!bucket || bucket.disabled === true) continue;
+      const rawLeft = numericValue(bucket.remaining_fraction ?? bucket.remainingFraction);
+      if (rawLeft == null) continue;
+      const left = Math.min(Math.max(rawLeft, 0), 1);
+      const resetsAt = antigravityResetIso(bucket.reset_time ?? bucket.resetTime);
+      const rawId = typeof bucket.id === "string" && bucket.id.trim()
+        ? bucket.id.trim()
+        : typeof bucket.bucketId === "string" ? bucket.bucketId.trim() : "";
+      const windowKind = typeof bucket.window === "string" ? bucket.window.trim().toLowerCase() : "";
+      if ((isArgon || rawId.toLowerCase().includes("argon")) && (windowKind === "weekly" || rawId === "argon-weekly")) {
+        recordBucket("argon-weekly", left, resetsAt);
+      } else if (ANTIGRAVITY_BUCKET_IDS.has(rawId as AntigravityBucket["id"])) {
+        recordBucket(rawId as AntigravityBucket["id"], left, resetsAt);
+      } else {
+        const bucketName = typeof bucket.name === "string" ? bucket.name.trim() : "";
+        const label = antigravityWindowLabel(windowKind, bucketName);
+        addModelWindow(extraModels, groupName || "Antigravity", extraLine(label, openWindow(Math.round((1 - left) * 100), resetsAt)));
       }
     }
   }
-  if (!found.size) return null;
-  return antigravityWindowsFromBuckets(found, null);
-}
 
-export function parseAntigravityModels(
-  modelsNode: unknown,
-  now = Date.now(),
-  rememberedWeekly: ReadonlySet<number> = antigravityWeeklyResets,
-): PlanWindows | null {
-  const modelsRecord = asRecord(modelsNode);
-  if (!modelsRecord) return null;
-  const found = new Map<AntigravityBucket["id"], AntigravityBucket>();
-  for (const [key, rawModel] of Object.entries(modelsRecord)) {
-    const model = asRecord(rawModel);
-    if (!model || model.isInternal === true) continue;
-    const name = typeof model.displayName === "string" && model.displayName.trim()
-      ? model.displayName.trim()
-      : typeof model.label === "string" && model.label.trim() ? model.label.trim() : "";
-    const quota = asRecord(model.quotaInfo);
-    if (!name || !quota) continue;
-    if (name.toLowerCase().includes("argon") || key.toLowerCase().includes("argon")) continue;
-    // Protobuf omits zero remainingFraction, so a quotaInfo block without remainingFraction is 100% used.
-    const left = Math.min(Math.max(numericValue(quota.remainingFraction) ?? 0, 0), 1);
-    const resetMs = timeMs(quota.resetTime);
-    const resetsAt = resetMs != null ? new Date(resetMs).toISOString() : null;
-    const weekly = resetMs != null && (resetMs - now > 5 * 3600_000 + 600_000 || rememberedWeekly.has(resetMs));
-    const gemini = name.toLowerCase().includes("gemini");
-    const id: AntigravityBucket["id"] = gemini
-      ? (weekly ? "gemini-weekly" : "gemini-5h")
-      : (weekly ? "3p-weekly" : "3p-5h");
-    const used = Math.round((1 - left) * 100);
-    const existing = found.get(id);
-    if (existing && existing.used >= used) continue;
-    found.set(id, { id, used, remaining: left, resetsAt });
+  if (!found.size && !extraModels.length) return null;
+  const plan = planLabel(data?.plan ?? data?.tier);
+  const windows = antigravityWindowsFromBuckets(found, plan);
+  for (const model of extraModels) {
+    for (const entry of model.windows) addModelWindow(windows.models, model.name, entry);
   }
-  if (!found.size) return null;
-  return antigravityWindowsFromBuckets(found, null);
-}
-
-export function parseAntigravityPlan(body: unknown): string | null {
-  const root = asRecord(body);
-  if (!root) return null;
-  const known: Record<string, string> = {
-    "g1-pro-tier": "Pro",
-    "g1-ultra-tier": "Ultra",
-    "g1-ultra-lite-tier": "Ultra Lite",
-    "free-tier": "Free",
-  };
-  const paid = asRecord(root.paidTier);
-  const current = asRecord(root.currentTier);
-  for (const tier of [paid, current]) {
-    const id = typeof tier?.id === "string" ? tier.id.trim() : "";
-    if (id && known[id]) return known[id];
-  }
-  const rawName = typeof paid?.name === "string" && paid.name.trim()
-    ? paid.name.trim()
-    : typeof current?.name === "string" && current.name.trim() ? current.name.trim() : "";
-  if (!rawName) return null;
-  return planLabel(rawName.startsWith("Google AI ") ? rawName.slice("Google AI ".length) : rawName);
+  sortModelWindows(windows.models);
+  return windows;
 }
 
 function antigravityWindowsFromBuckets(

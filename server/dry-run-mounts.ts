@@ -1,5 +1,5 @@
 import type { McpServerSpec } from "./contracts.ts";
-import { DRY_RUN_UPSTREAM_ENV } from "./dry-run-mcp.ts";
+import { DRY_RUN_NAME_ENV, DRY_RUN_UPSTREAM_ENV } from "./dry-run-mcp.ts";
 import { mcpStdioServer } from "./mcp-gate-config.ts";
 import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 
@@ -13,7 +13,7 @@ export function testRunMounts(custom: Record<string, McpServerSpec>, nodeEnv: Re
     out[name] = {
       command: process.execPath,
       args: [SPAWNED_PROXIES.dryRunMcp],
-      env: { ...nodeEnv, DUSK_DRY_RUN_NAME: name, [DRY_RUN_UPSTREAM_ENV]: JSON.stringify({ command: upstream.command, args: upstream.args ?? [], env: upstream.env ?? {} }) },
+      env: { ...nodeEnv, [DRY_RUN_NAME_ENV]: name, [DRY_RUN_UPSTREAM_ENV]: JSON.stringify({ command: upstream.command, args: upstream.args ?? [], env: upstream.env ?? {} }) },
     } as McpServerSpec;
   }
   return out;

@@ -1044,6 +1044,20 @@ describe("the Where it works page", () => {
     (warning.props.onConfirm as () => void)();
     expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "updateBot", botId: "scout", patch: { computer: "local", acknowledgeLocalAuto: true } });
   });
+
+  it("on Windows offers the bot's own server field even when no default server is set up", () => {
+    fixture.capabilities = { host: { platform: "win32" } };
+    fixture.storeState = { ...fixture.storeState, config: { vps: { configured: false, sshAlias: "" } } };
+    try {
+      const rendered = where(makeBot({ computer: "local" }));
+      expect(rendered.html).toContain('aria-label="Server (SSH alias)"');
+      expect(rendered.html).toContain('placeholder="My-vps"');
+      expect(rendered.html).toContain("Type an SSH alias from your SSH config. Only this bot uses it.");
+      expect(where(makeBot({ vpsAlias: "studio-vps" })).html).toContain('value="studio-vps"');
+    } finally {
+      fixture.capabilities = undefined;
+    }
+  });
 });
 
 
@@ -1060,6 +1074,14 @@ describe("the Where it works sheet", () => {
     click(find(sheet(makeBot()), "data-panel-choice", "vm"));
     expect(patch).toHaveBeenLastCalledWith({ computer: "vm" });
     expect(find(sheet(makeBot({ computer: "vm" })), "data-panel-choice", "vm").props.checked).toBe(true);
+  });
+
+  it("carries the same per-bot server field on the bot panel's Computer tab", () => {
+    fixture.storeState = { ...fixture.storeState, config: { vps: { configured: false, sshAlias: "" } } };
+    const rendered = sheet(makeBot({ computer: "local", vpsAlias: "studio-vps" }));
+    expect(rendered.html).toContain('aria-label="Server (SSH alias)"');
+    expect(rendered.html).toContain('value="studio-vps"');
+    expect(rendered.html).toContain("Type an SSH alias from your SSH config. Only this bot uses it.");
   });
 });
 describe("the drill-in pages", () => {

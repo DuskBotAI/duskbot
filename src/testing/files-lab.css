@@ -1,0 +1,144 @@
+/* Files lab: three directions on the app's own tokens. Type: 20px title, 13px body, 12px labels. */
+.fl-root {
+  /* taste-ok: the duration scale itself (quick 150, fast 250, medium 350; press 160 and change 220 from the feel table) */
+  --fl-quick: 150ms; --fl-press: 160ms; --fl-change: 220ms; --fl-fast: 250ms; --fl-medium: 350ms; --fl-collapse: 200ms; --fl-out: 90ms; --fl-wait: 60ms; --fl-stagger: 60ms;
+  position: relative; height: 100%; --fl-ease: cubic-bezier(0.22, 1, 0.36, 1); --fl-paper: var(--color-composer); --fl-tone: var(--color-card); }
+:root[data-scheme="dark"] .fl-root { --fl-paper: var(--color-raised); }
+:root[data-scheme="dark"] .fl-chips-thumb { background: var(--color-raised-hover); box-shadow: none; }
+
+.fl-scroll { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
+.fl-title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; }
+.fl-day, .fl-label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--color-ink-tertiary); }
+.fl-dim { color: var(--color-ink-tertiary); }
+.fl-name { font-weight: 500; color: var(--color-ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-count { font-variant-numeric: tabular-nums; color: var(--color-ink-tertiary); }
+
+/* arrive: three beats, fade and rise 6px */
+@keyframes fl-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fl-fade { from { opacity: 0; } }
+.fl-arrive { animation: fl-rise var(--fl-fast) var(--fl-ease) both; animation-delay: calc(var(--i, 0) * var(--fl-stagger)); }
+@media (prefers-reduced-motion: reduce) {
+  .fl-arrive { animation-name: fl-fade; }
+}
+
+/* buttons */
+.fl-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; transition: background-color var(--fl-quick) ease, filter var(--fl-quick) ease, transform var(--fl-press) var(--fl-ease); }
+.fl-btn:active, .fl-icon:active, .fl-chip:active, .fl-card-button:active { transform: scale(0.96); }
+.fl-btn-ink { background: var(--color-ink); color: var(--color-app); }
+.fl-btn-tone { background: var(--color-inset); color: var(--color-ink); }
+.fl-btn-danger { background: var(--color-danger); color: var(--color-danger-ink); }
+.fl-btn-quiet { background: transparent; color: var(--color-ink-secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .fl-btn-ink:hover, .fl-btn-danger:hover { filter: brightness(1.18); }
+  .fl-btn-tone:hover { background: var(--color-control); }
+  .fl-btn-quiet:hover { background: var(--color-menu-hover); color: var(--color-ink); }
+  .fl-icon:hover { background: var(--color-menu-hover); color: var(--color-ink); }
+}
+:is(.fl-btn, .fl-icon, .fl-chip, .fl-card-button, .fl-row, .fl-pile, .fl-tile, .fl-side-item, .fl-sort):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.fl-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--color-ink-secondary); cursor: pointer; transition: background-color var(--fl-quick) ease, color var(--fl-quick) ease, transform var(--fl-press) var(--fl-ease); flex-shrink: 0; }
+.fl-icon-small { width: 22px; height: 22px; }
+
+/* a label that swaps in place; the box holds the longer face */
+.fl-swap { display: inline-grid; }
+.fl-swap > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; justify-content: center; transition: opacity var(--fl-press) ease, transform var(--fl-change) var(--fl-ease), filter var(--fl-change) ease; }
+.fl-swap[data-on="a"] > [data-face="b"], .fl-swap[data-on="b"] > [data-face="a"] { opacity: 0; transform: translateY(8px); filter: blur(2px); }
+.fl-swap[data-on="b"] > [data-face="a"] { transform: translateY(-8px); }
+
+/* the bot chips and their thumb */
+.fl-chips { position: relative; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--color-inset); width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.fl-chips::-webkit-scrollbar { display: none; }
+.fl-chips-thumb { position: absolute; top: 3px; left: 0; height: 30px; border-radius: 999px; background: var(--fl-paper); box-shadow: 0 1px 2px rgb(28 28 28 / 0.08); }
+.fl-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--color-ink-secondary); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; transition: color var(--fl-quick) ease, transform var(--fl-press) var(--fl-ease); }
+.fl-chip[aria-checked="true"] { color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) { .fl-chip:hover { color: var(--color-ink); } }
+
+/* search */
+.fl-search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 12px; border-radius: 999px; background: var(--color-inset); color: var(--color-ink-tertiary); width: 240px; transition: background-color var(--fl-quick) ease; }
+.fl-search:focus-within { background: var(--color-control); box-shadow: 0 0 0 2px var(--color-focus); }
+.fl-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: 13px; outline: none; }
+.fl-search input::placeholder { color: var(--color-ink-tertiary); }
+
+/* collapse in place when a filter hides an entry */
+.fl-collapse { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows var(--fl-collapse) var(--fl-ease), opacity var(--fl-quick) ease; }
+.fl-collapse[data-hidden] { grid-template-rows: 0fr; opacity: 0; }
+.fl-collapse-inner { min-height: 0; overflow: hidden; }
+
+/* what just happened */
+.fl-said { position: absolute; left: 50%; bottom: 76px; margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--color-ink); color: var(--color-app); font-size: 13px; line-height: 18px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, 8px) scale(0.97); transition: opacity var(--fl-fast) ease, transform var(--fl-fast) var(--fl-ease); }
+.fl-said[data-on] { opacity: 1; transform: translate(-50%, 0); transition-duration: var(--fl-medium); }
+
+/* previews: the file drawn as itself on paper */
+.fl-preview { position: relative; overflow: hidden; border-radius: 8px; background: var(--fl-paper); color: var(--color-ink); font-size: 12px; line-height: 16px; }
+.fl-preview[data-size="card"] { height: 132px; }
+.fl-preview[data-size="card"]:is([data-kind="document"], [data-kind="page"]) { height: auto; max-height: 132px; }
+.fl-preview[data-size="card"]:is([data-kind="document"])::after { display: none; }
+.fl-preview[data-size="card"]::after { content: ""; position: absolute; inset: auto 0 0; height: 28px; background: linear-gradient(to bottom, transparent, var(--fl-paper)); pointer-events: none; }
+.fl-preview[data-kind="image"]::after, .fl-preview[data-kind="app"]::after { display: none; }
+.fl-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.fl-grid th { text-align: left; font-weight: 500; color: var(--color-ink-secondary); padding: 8px 12px 6px; white-space: nowrap; }
+.fl-grid td { padding: 5px 12px; white-space: nowrap; border-top: 1px solid var(--color-edge); }
+.fl-grid td[data-number] { color: var(--color-ink-secondary); }
+.fl-grid[data-size="large"] { font-size: 13px; line-height: 18px; }
+.fl-grid[data-size="large"] td { padding: 8px 12px; }
+.fl-grid[data-size="large"] td[data-number] { text-align: right; color: var(--color-ink); }
+.fl-grid[data-size="large"] th:not(:first-child) { text-align: right; }
+.fl-grid[data-size="large"] th:nth-child(n+2):is(:nth-last-child(-n+1)) { text-align: right; }
+.fl-lines { padding: 12px 14px; display: grid; gap: 6px; }
+.fl-lines p { margin: 0; color: var(--color-ink-secondary); text-wrap: pretty; }
+.fl-lines p[data-first] { color: var(--color-ink); font-weight: 500; }
+.fl-lines[data-page] { margin: 12px auto 0; width: min(78%, 360px); padding: 14px 16px; background: var(--fl-paper); border-radius: 3px; box-shadow: 0 0 0 1px var(--color-edge), 0 1px 2px rgb(28 28 28 / 0.06); }
+.fl-preview[data-kind="pdf"], .fl-preview[data-kind="export"]:has(.fl-lines) { background: var(--color-inset); }
+.fl-preview[data-kind="pdf"]::after { background: linear-gradient(to bottom, transparent, var(--color-inset)); }
+.fl-preview[data-size="large"] .fl-lines { gap: 10px; padding: 18px 20px; font-size: 13px; line-height: 20px; }
+.fl-preview[data-size="large"] .fl-lines[data-page] { margin: 20px auto; width: min(86%, 420px); padding: 28px 30px; min-height: 260px; }
+.fl-preview[data-size="large"][data-kind="pdf"] { background: var(--color-inset); }
+.fl-still { display: block; width: 100%; height: 100%; }
+.fl-preview[data-size="large"] .fl-still { aspect-ratio: 16 / 10; height: auto; }
+.fl-window { height: 100%; display: flex; flex-direction: column; background: var(--color-inset); }
+.fl-window-bar { display: flex; gap: 5px; padding: 8px 10px; }
+.fl-window-bar i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--color-hairline); }
+.fl-window-body { flex: 1; margin: 0 8px; border-radius: 6px 6px 0 0; background: var(--fl-paper); padding: 10px 12px; display: grid; align-content: start; gap: 6px; }
+.fl-window-body .fl-lines { padding: 0; }
+.fl-window-head { margin: 0; font-weight: 500; }
+.fl-window-chart { width: 100%; height: 64px; }
+.fl-rule { stroke: var(--color-edge); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fl-them { fill: none; stroke: var(--color-ink-tertiary); stroke-width: 1.4; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.fl-ours { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.fl-preview[data-size="large"] .fl-window { min-height: 300px; }
+.fl-preview[data-size="large"] .fl-window-body { padding: 18px 20px; gap: 10px; font-size: 13px; line-height: 20px; }
+.fl-preview[data-size="large"] .fl-window-chart { height: 180px; }
+
+/* ---------- 1 Day book ---------- */
+.fl-daybook { max-width: 680px; margin: 0 auto; padding: 40px 24px 140px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.fl-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.fl-daybook .fl-day { padding: 28px 0 10px 40px; }
+.fl-entry { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 16px; padding: 10px 0; }
+.fl-entry > :first-child { margin-top: 1px; }
+.fl-entry-body { min-width: 0; display: grid; gap: 4px; }
+.fl-entry-meta { margin: 0; display: flex; gap: 8px; align-items: baseline; font-size: 13px; line-height: 18px; }
+.fl-entry-meta .fl-dim { font-size: 12px; font-variant-numeric: tabular-nums; }
+.fl-source { margin: 0 0 6px; font-size: 13px; line-height: 19px; color: var(--color-ink); text-wrap: pretty; }
+.fl-source q { quotes: "\201C" "\201D"; }
+.fl-card { width: min(100%, 440px); border-radius: 14px; background: var(--fl-tone); overflow: hidden; }
+.fl-card[data-open] { width: 100%; }
+.fl-card-button { display: grid; gap: 0; width: 100%; padding: 6px; border: 0; background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer; border-radius: 14px; transition: background-color var(--fl-quick) ease, transform var(--fl-press) var(--fl-ease); }
+@media (hover: hover) and (pointer: fine) { .fl-card-button:hover { background: var(--color-raised); } }
+.fl-card-foot { display: flex; align-items: baseline; gap: 10px; min-width: 0; padding: 9px 8px 5px; font-size: 13px; line-height: 18px; }
+.fl-card-foot .fl-dim { font-size: 12px; white-space: nowrap; }
+.fl-reader { padding: 6px; animation: fl-fade var(--fl-change) ease var(--fl-wait) both; }
+.fl-reader-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 0 4px; }
+.fl-reader-top .fl-card-foot { padding: 6px 8px; }
+.fl-reader-body .fl-preview { border-radius: 8px; overflow-x: auto; }
+.fl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 2px 2px; }
+.fl-version { margin-left: auto; padding-right: 8px; font-size: 12px; }
+.fl-empty { margin: 32px 0 0 40px; font-size: 13px; line-height: 20px; }
+
+@media (max-width: 720px) {
+  .fl-daybook { padding: 20px 16px 120px; }
+  .fl-head { flex-wrap: wrap; }
+  .fl-search { width: 100%; }
+  .fl-entry { grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
+  .fl-daybook .fl-day { padding-left: 30px; }
+  .fl-empty { margin-left: 0; }
+  .fl-said { bottom: 24px; }
+}

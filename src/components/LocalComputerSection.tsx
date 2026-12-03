@@ -13,6 +13,8 @@ import { SettingsSelect } from "./SettingsSelect";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/state/store";
+import { useSelfHosted } from "@/lib/use-self-hosted";
+import { thisComputerPage, vpsLinkAvailable } from "@/lib/vps-link";
 import { openPlaceSetup } from "@/lib/place-setup";
 import { VpsComputersCard } from "./VpsComputersCard";
 import { DirectLinkRow } from "./DirectLinkRow";
@@ -454,6 +456,8 @@ export function LocalVmIdleTimeoutSetting({
 }
 
 export function LocalComputerSection() {
+  const selfHosted = useSelfHosted();
+  const canAddServer = thisComputerPage() && (vpsLinkAvailable() || Boolean(window.duskDesktop?.workspaces?.add));
   const cloudHome = useStore().state.config?.cloudHome === true;
   const [status, setStatus] = useState<Status | null>(null);
   const [loading, setLoading] = useState(true);
@@ -870,8 +874,8 @@ export function LocalComputerSection() {
   return (
     <>
       {announcer}
-      <RowsCard label={t("settings.w6.group.cloudDesktop")} data-settings-block="vps-desktops">
-        {vpsConfigured === false && !vpsLoading && !vpsUnavailableReason && (typeof window === "undefined" || window.duskDesktop?.remoteClient?.active !== true) && <NavRow title={t("vpsLink.add")} hint={t("vpsLink.addHint")} onClick={() => openPlaceSetup("server")} />}
+      {(canAddServer || vpsConfigured !== false || vpsLoading || vpsUnavailableReason) && <RowsCard label={t("settings.w6.group.cloudDesktop")} data-settings-block="vps-desktops">
+        {vpsConfigured === false && !vpsLoading && !vpsUnavailableReason && canAddServer && <NavRow title={t("vpsLink.add")} hint={t("vpsLink.addHint")} onClick={() => openPlaceSetup("server")} />}
         <VpsComputersCard
           instances={vpsInventory}
           configured={vpsConfigured}
@@ -885,7 +889,7 @@ export function LocalComputerSection() {
           onRemove={(instance) => void removeVpsComputer(instance)}
           onRestart={(instance) => void restartVpsComputer(instance)}
         />
-      </RowsCard>
+      </RowsCard>}
 
       {cloudHome && (
         <RowsCard label={t("settings.grok.group.yourComputer")} data-settings-block="cloud-home-connection">
@@ -894,7 +898,7 @@ export function LocalComputerSection() {
         </RowsCard>
       )}
       {!cloudHome && (
-        <RowsCard label={t("settings.grok.group.yourComputer")} data-settings-block="private-desktop">
+        <RowsCard label={t(selfHosted ? "selfHosted.computer.title" : "settings.grok.group.yourComputer")} data-settings-block="private-desktop">
           <DirectLinkRow />
           <RouteTrafficRow />
           <MacControlRow />

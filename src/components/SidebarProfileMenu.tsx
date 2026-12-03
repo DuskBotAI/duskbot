@@ -1,3 +1,5 @@
+import { useServerSignOut } from "./ServerSignOut";
+import { useSelfHosted } from "@/lib/use-self-hosted";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
 import {
@@ -654,9 +656,11 @@ export interface MenuAccountHeader {
 
 /** Grok's profile menu: the account (address and plan) first, then the phone app, the account dashboard, Support (help,
  * shortcuts, about), Give feedback and Settings, and Sign out on its own last row. Everything else the menu once held is in Settings. */
-export function grokProfileMenuItems({ onGetApp, onHelp, onShortcuts, onFeedback, onAbout, onSettings, onAddAccount, onNeedsYou, onDashboard, accounts, header = null }: {
+export function grokProfileMenuItems({ onGetApp, onHelp, onShortcuts, onFeedback, onAbout, onSettings, onAddAccount, onNeedsYou, onDashboard, onServerSignOut, accounts, header = null, selfHosted = false }: {
   /** the account block; this app's own page draws it from the account in use when none is given */
   header?: MenuAccountHeader | null;
+  onServerSignOut?: () => void;
+  selfHosted?: boolean;
   onAddAccount: () => void;
   /** opens the hosted account dashboard for this workspace */
   onDashboard?: () => void;
@@ -673,19 +677,20 @@ export function grokProfileMenuItems({ onGetApp, onHelp, onShortcuts, onFeedback
 }): SidebarMenuItem[] {
   const icon = (name: IconName) => <Icon name={name} size={14} />;
   const active = accounts.view?.active;
-  // signing out works here on this app's own page; anywhere else the sheet on the rail's page does it
-  const signOut = active ? () => accounts.signOut(active.id) : accounts.openSheet;
+  const signOut = onServerSignOut ?? (active ? () => accounts.signOut(active.id) : accounts.openSheet);
   const who: MenuAccountHeader | null = header ?? (active ? { name: active.name, email: active.email, plan: accountPlanText(active.plan), face: <UserFace account={active} size={32} /> } : null);
   const named = who?.name?.trim();
+  const accountAvailable = Boolean(accounts.view || accounts.openSheet || (typeof window !== "undefined" && window.duskDesktop?.cloudAccount));
+  const dashboard = !selfHosted || accountAvailable ? onDashboard : undefined;
   const top: SidebarMenuItem[] = who
-    ? [{ key: "who", label: named || who.email, ...(who.plan ? { labelNote: who.plan.replace(/^dusk cloud · /, "").replace(/ free trial$/, " trial") } : {}), title: who.email, ...(named ? { subtitle: who.email } : {}), icon: who.face, large: true, onSelect: onDashboard ?? accounts.openSheet ?? onSettings }]
+    ? [{ key: "who", label: named || who.email, ...(who.plan ? { labelNote: who.plan.replace(/^dusk cloud · /, "").replace(/ free trial$/, " trial") } : {}), title: who.email, ...(named ? { subtitle: who.email } : {}), icon: who.face, large: true, onSelect: dashboard ?? accounts.openSheet ?? onSettings }]
     // nobody signed in here: Sign in, first, where the account would be; it continues in the browser for its context (the
     // account context redirect), where this app can; otherwise the sheet that signs in right there
-    : signOut ? [] : [{ key: "sign-in", label: t("accounts.signIn"), icon: icon("person"), onSelect: typeof window !== "undefined" && window.duskDesktop?.cloudAccount?.continueInBrowser ? () => openSignIn() : accounts.view ? () => accounts.add() : onAddAccount }];
+    : signOut || (selfHosted && !accountAvailable) ? [] : [{ key: "sign-in", label: t(selfHosted ? "selfHosted.account.optional" : "accounts.signIn"), icon: icon("person"), onSelect: typeof window !== "undefined" && window.duskDesktop?.cloudAccount?.continueInBrowser ? () => openSignIn() : accounts.view ? () => accounts.add() : onAddAccount }];
   const last: SidebarMenuItem[] = signOut ? [{ key: "log-out", label: t("accounts.signOut"), icon: icon("arrow-bracket-from-left"), onSelect: signOut }] : [];
   const menu: SidebarMenuItem[] = [
     ...(onGetApp ? [{ key: "mobile", label: t("sidebar.menu.connectPhone"), icon: icon("device-mobile"), onSelect: onGetApp } satisfies SidebarMenuItem] : []),
-    ...(onDashboard ? [{ key: "dashboard", label: t("sidebar.menu.accountDashboard"), icon: icon("chart-bars"), onSelect: onDashboard } satisfies SidebarMenuItem] : []),
+    ...(dashboard ? [{ key: "dashboard", label: t("sidebar.menu.accountDashboard"), icon: icon("chart-bars"), onSelect: dashboard } satisfies SidebarMenuItem] : []),
     { key: "support", label: t("sidebar.grok.support"), icon: icon("book"), onSelect: () => {}, submenu: [
       { key: "help", label: t("sidebar.menu.help"), icon: icon("question-circle"), onSelect: onHelp },
       { key: "shortcuts", label: t("sidebar.menu.shortcuts"), icon: icon("keyboard"), onSelect: onShortcuts },
@@ -728,6 +733,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   /** grok folds the name away while the Connect apps pill widens beside it */
   nameHidden?: boolean;
 } = {}) {
+  const selfHosted = useSelfHosted();
   const { state, dispatch } = useStore();
   const simple = account !== undefined;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -752,6 +758,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   }, []);
 
   const accounts = useAccounts();
+  const serverSignOut = useServerSignOut(session);
   const sessionProfile = profileForSession(state.config?.profile, session);
   const syncOwnAccount = localDesktopPage() && window.duskDesktop?.remoteClient?.active !== true && !state.config?.cloudHome && !state.config?.team;
   useAccountName(syncOwnAccount, state.config?.profile, accounts.view?.active ?? null, dispatch);
@@ -783,6 +790,8 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     face: <ProfileFace face={face} initials={profileInitials(profile)} size={32} fontSize={13} />,
   } : null;
   const grokItems = simple ? grokProfileMenuItems({
+    onServerSignOut: serverSignOut.request,
+    selfHosted: selfHosted !== false,
     header,
     onGetApp: phoneApp ? getApp : undefined,
     onHelp: () => void openExternalLink(HELP_CENTER_URL),
@@ -816,7 +825,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     updateTop: simple ? simpleUpdateTop(update) : null,
     move: move.items,
     account: cloudAccount ? cloudRowLabel(accounts.view) : null,
-    accounts: accountMenuItems(accounts),
+    accounts: serverSignOut.request ? [{ key: "server-sign-out", label: t("accounts.signOut"), icon: <Icon name="arrow-bracket-from-left" size={18} />, onSelect: serverSignOut.request }] : accountMenuItems(accounts),
     ...(account ? { simple: {
       tools: toolMenuItems({ archived: account.archived }),
       places: placeMenuItems(account.place, { owner: account.owner, name: state.config?.team?.name, onCloudSettings: openCloudAccount }),
@@ -912,6 +921,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <AnimatePresence>{accounts.sheet && <AccountsSheet key="accounts" adding={accounts.sheet.email} note={accounts.sheet.note} onClose={accounts.closeSheet} />}</AnimatePresence>
       {accounts.signOutConfirm}
+      {serverSignOut.dialog}
       {accounts.picking && accounts.view?.active && <AvatarPicker account={accounts.view.active} anchor={triggerRef.current?.closest("button") ?? null} onClose={accounts.closeAvatar} />}
       <AnimatePresence>{phoneAppOpen && <PhoneAppDialog
         key="phone"

@@ -5,7 +5,8 @@ import { setLocale } from "@/lib/i18n";
 import { EMPTY_ONBOARDING } from "@/lib/onboarding";
 import { dayKey, NUDGE_KEY } from "@/lib/cloud-nudge";
 
-const f = vi.hoisted(() => ({ values: [] as unknown[], index: 0, effects: [] as EffectCallback[], refs: [] as { current: unknown }[], ref: 0, state: {} as any, dispatch: null as any }));
+const f = vi.hoisted(() => ({ selfHosted: false as boolean | null, values: [] as unknown[], index: 0, effects: [] as EffectCallback[], refs: [] as { current: unknown }[], ref: 0, state: {} as any, dispatch: null as any }));
+vi.mock("@/lib/use-self-hosted", () => ({ useSelfHosted: () => f.selfHosted }));
 vi.mock("react", async original => ({ ...await original<typeof import("react")>(),
   useState: (initial: unknown) => { const index = f.index++; if (!(index in f.values)) f.values[index] = typeof initial === "function" ? initial() : initial;
     return [f.values[index], (next: unknown) => { f.values[index] = typeof next === "function" ? (next as (value: unknown) => unknown)(f.values[index]) : next; }]; },
@@ -36,6 +37,7 @@ const today = (messages = 1, over: { shown?: number; lastShownAt?: number } = {}
   storage.set(NUDGE_KEY, JSON.stringify({ day: dayKey(Date.now()), sessions: 1, messages, shown: 0, lastShownAt: 0, ...over }));
 
 beforeEach(() => {
+  f.selfHosted = false;
   vi.clearAllMocks(); setLocale("en"); storage = new Map(); f.dispatch = vi.fn(); today();
   vi.stubGlobal("localStorage", { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value) });
   vi.stubGlobal("sessionStorage", { getItem: () => null, setItem: () => {} });
@@ -138,4 +140,8 @@ describe("the dusk cloud offer in the sidebar's spot", () => {
     f.state.bots = [...bots(1, 25), ...bots(1, 24)];
     expect(await launch()).not.toContain("cloud-invested");
   });
+});
+
+it("does not offer managed hosting on an operator-managed server or while detection is pending", async () => {
+  for (const value of [true, null]) { f.selfHosted = value; expect(await launch()).not.toContain('data-spot-card'); }
 });

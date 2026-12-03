@@ -5,7 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CloudAccountState } from "../../electron/cloud-account.mjs";
 import type { CloudOffer } from "../../electron/cloud-home.mjs";
 
-const f = vi.hoisted(() => ({ values: [] as unknown[], index: 0, effects: [] as EffectCallback[], dispatch: null as any }));
+const f = vi.hoisted(() => ({ selfHosted: false as boolean | null, values: [] as unknown[], index: 0, effects: [] as EffectCallback[], dispatch: null as any }));
+vi.mock("@/lib/use-self-hosted", () => ({ useSelfHosted: () => f.selfHosted }));
 vi.mock("react", async original => ({ ...await original<typeof import("react")>(),
   useState: (initial: unknown) => { const index = f.index++; if (!(index in f.values)) f.values[index] = typeof initial === "function" ? initial() : initial;
     return [f.values[index], (next: unknown) => { f.values[index] = next; }]; },
@@ -26,6 +27,7 @@ let offer: CloudOffer | null;
 let openExternal: ReturnType<typeof vi.fn>;
 let bridge: Record<string, ReturnType<typeof vi.fn>>;
 beforeEach(() => {
+  f.selfHosted = false;
   vi.clearAllMocks(); f.values = []; f.index = 0; f.effects = []; f.dispatch = vi.fn(); offer = TRIAL;
   openExternal = vi.fn().mockResolvedValue(true);
   bridge = { state: vi.fn(async () => signedOut), onState: vi.fn(() => () => {}), offer: vi.fn(async () => offer) };
@@ -108,4 +110,8 @@ it("never offers a plan to anyone who pays, may pay, or whose state is unknown; 
   expect(await card(signedOut)).toBe("");
   vi.stubGlobal("window", {});
   expect(await card(signedOut)).toBe("");
+});
+
+it("does not show plan offers on a self-hosted server or while detection is pending", async () => {
+  for (const value of [true, null]) { f.selfHosted = value; expect(await card(signedOut)).toBe(""); expect(bridge.offer).not.toHaveBeenCalled(); }
 });

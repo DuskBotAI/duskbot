@@ -121,7 +121,7 @@ const SMALL: Record<string, { open: string | null; run?: string; hover?: string;
   "slash-menu": { open: SELECT, run: TYPE("/"), scope: POPOVER },
   "reaction-picker": { open: SELECT, run: CLICK('[aria-label="Add reaction"]'), scope: POPOVER },
   "message-actions": { open: SELECT, run: CLICK('[aria-label="Message actions"]'), scope: POPOVER },
-  "account-menu": { open: SELECT, run: CLICK('[data-sidebar-footer] button'), scope: POPOVER },
+  "account-menu": { open: SELECT, run: CLICK('button:has([data-sidebar-account])'), scope: POPOVER },
   "sidebar-search": { open: SELECT, run: CLICK("[data-sidebar-search-toggle]"), scope: "#root" },
   "panel-share": { open: `{ type: "toggleSettings", open: true, section: "overview", botId: window.__surfaceGallery.botId }`, run: CLICK("[data-panel-share]"), scope: POPOVER },
   "panel-computer": { open: `{ type: "toggleSettings", open: true, section: "overview", botId: window.__surfaceGallery.botId }`, run: CLICK('[data-panel-tab]', 1), scope: "#root" },
@@ -138,6 +138,18 @@ const SMALL: Record<string, { open: string | null; run?: string; hover?: string;
 
 type Surface = { id: string; open: string | null; onboarding?: string; scope: string; run?: string; query?: string; hover?: string };
 const SURFACES: Surface[] = [
+  { id: "settings:profile", open: `{ type: "toggleAppSettings", open: true, section: "general" }`, run: CLICK('[data-settings-open="profile"]'), scope: '[data-panel-modal="profile"]' },
+  ...["advanced", "computers", "elsewhere"].map((page) => ({
+    id: `settings:computer-${page}`,
+    open: `{ type: "toggleAppSettings", open: true, section: "computer" }`,
+    scope: DIALOG_SCOPE,
+    run: `(async () => {
+      document.querySelector('[data-settings-block="advanced-fold"] button[aria-expanded="false"]')?.click();
+      await new Promise(done => setTimeout(done, 300));
+      if (${JSON.stringify(page)} !== "advanced") document.querySelector('[data-panel-page="${page}"]')?.click();
+      return true;
+    })()`,
+  })),
   ...SETTINGS.map((section) => ({ id: `settings:${section}`, open: `{ type: "toggleAppSettings", open: true, section: "${section}" }`, scope: DIALOG_SCOPE })),
   ...PANEL.map((section) => ({ id: `panel:${section}`, open: `{ type: "toggleSettings", open: true, section: "${section}", botId: window.__surfaceGallery.botId }`, scope: DIALOG_SCOPE })),
   ...Object.entries(DIALOGS).map(([id, action]) => ({ id: `dialog:${id}`, open: action, scope: id === "computer" ? "#root" : DIALOG_SCOPE })),
@@ -187,7 +199,13 @@ const SURFACES: Surface[] = [
     await runControlDusk(["new-bot", "--name", "Pepper", "--url", fixture.info.url]);
     // one colour every run, so screenshots compare (scripts/testing/visual-baseline.ts); a new bot's colour is picked at random
     for (const one of (await api("GET", "/api/bots")).bots) await api("PATCH", `/api/bots/${one.id}`, { color: one.name === "Pepper" ? "orange" : "silver" });
-    preview = await mountPreview(fixture, { entry: "/scripts/testing/surface-gallery-preview.tsx", route: "/__surface-gallery.html", title: "Surfaces gallery", logLevel: "warn", hmr: false });
+    preview = await mountPreview(fixture, { entry: "/scripts/testing/surface-gallery-preview.tsx", route: "/__surface-gallery.html", title: "Surfaces gallery", logLevel: "warn", hmr: false,
+      ...(process.env.DUSK_SELF_HOSTED_CHECK === "1" ? { extraRoutes: [{ path: "/.well-known/duskbot/environment", handler: async (_req, res) => {
+        const environment = await (await fetch(fixture!.info.url + "/.well-known/duskbot/environment")).json();
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ ...environment, label: "Fixture server" }));
+      } }] } : {}),
+    });
     if (SURFACES.some((surface) => surface.onboarding)) {
       fresh = await launchVerificationServer(process.env);
       await fixtureApi(fresh.info.url)("PATCH", "/api/config", { language: "en" });
@@ -276,6 +294,64 @@ const SURFACES: Surface[] = [
           if (scrolled) {
             await evaluate(`new Promise((done) => setTimeout(done, 300))`);
             writeFileSync(join(evidence, `${shot}-end.png`), Buffer.from((await request("Page.captureScreenshot", { format: "png" })).data, "base64"));
+          }
+        }
+        if (process.env.DUSK_SELF_HOSTED_CHECK === "1") {
+          if (surface.id === "settings:profile") {
+            expect(await evaluate(`document.querySelector('input[aria-label="Email"]') === null`)).toBe(true);
+          }
+          if (surface.id === "settings:computer-advanced") {
+            expect(await evaluate(`document.body.innerText`)).toContain("Includes this server’s local network");
+          }
+          if (surface.id === "settings:general") {
+            const privacy = await evaluate(`(() => ({ improve: !!document.querySelector('[data-help-improve]'), notes: !!document.querySelector('[data-session-notes]'), shared: !!document.querySelector('[data-panel-page="shared-data"]') }))()`);
+            expect(privacy).toEqual({ improve: false, notes: true, shared: true });
+          }
+          expect(opened, surface.id).toBe(true);
+          const text = await evaluate(`document.body.innerText`);
+          if (surface.id === "settings:computer") {
+            const environment = await evaluate(`fetch('/.well-known/duskbot/environment').then(r => r.json())`);
+            expect(text).toContain(environment.label);
+            expect(text).toContain("Your bots run on this server.");
+            expect(await evaluate(`document.querySelector('[data-workspace="server"]') !== null`)).toBe(true);
+            expect(await evaluate(`document.querySelector('[data-settings-open="add-workspace"]') === null`)).toBe(true);
+            expect(text).not.toContain("This computer");
+          }
+          if (surface.id === "settings:computer-computers") {
+            expect(text).toContain("This server");
+            expect(text).toContain("Private desktop");
+            expect(text).not.toContain("Your computer");
+            expect(text).not.toContain("Add your own server");
+          }
+          if (surface.id === "settings:computer-elsewhere") {
+            expect(text).toContain("This server's code");
+            expect(text).toContain("Create code");
+            expect(text).toContain("Access");
+            expect(text).not.toContain("This computer's code");
+          }
+          if (surface.id === "settings:texting") {
+            expect(text).toContain("dusk bot on your phone talks to the bots on this server.");
+            expect(text).toContain("iPhone");
+            expect(text).toContain("Android");
+          }
+          if (surface.id === "settings:updates") {
+            expect(text).not.toContain("Diagnostics");
+            expect(text).toContain("Check for updates");
+          }
+          if (surface.id === "settings:usage") {
+            expect(text).not.toContain("Optional managed hosting. This server is already self-hosted.");
+            expect(text).not.toContain("dusk cloud");
+            expect(await evaluate(`document.querySelector('[data-cloud-offer]') === null`)).toBe(true);
+          }
+          if (surface.id === "settings:engines") {
+            expect(text).toContain("AI provider connections (optional)");
+            expect(text).toContain("These accounts do not sign you into this server.");
+          }
+          if (surface.id === "small:account-menu") {
+            const menu = await evaluate(`document.querySelector('[role=menu]')?.textContent`);
+            expect(menu).toBeTruthy();
+            expect(menu).not.toContain("Sign in");
+            expect(menu).not.toContain("Account dashboard");
           }
         }
         const probe = process.env.DUSK_GALLERY_PROBE ? await evaluate(process.env.DUSK_GALLERY_PROBE) : undefined;

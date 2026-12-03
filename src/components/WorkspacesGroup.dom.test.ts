@@ -31,7 +31,7 @@ async function addRow(desktop: unknown) {
 }
 
 it("offers adding a cloud or a server of one's own on this computer's own page, as before", async () => {
-  const { shown, onAdd } = await addRow({ app: { version: "1", ownPage: true }, workspaces: {} });
+  const { shown, onAdd } = await addRow({ app: { version: "1", ownPage: true }, workspaces: { add: vi.fn() } });
   expect(shown).toBe(true);
   expect(onAdd).toHaveBeenCalledTimes(1);
 });

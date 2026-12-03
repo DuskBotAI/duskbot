@@ -1,3 +1,4 @@
+import { useSelfHosted } from "@/lib/use-self-hosted";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useSettledReveal } from "./settled-reveal";
 import { cn } from "@/lib/cn";
@@ -107,6 +108,7 @@ function PageRow({ page, title, value, hint, ...rest }: { page: string; title: s
 /** Grok's account card: the person's initials or photo, their name and the account they are signed in with, then Add
  * account and Sign Out as pills (or Add, for a name, where nobody signs in); the name opens a small form. */
 export function AccountRows() {
+  const selfHosted = useSelfHosted();
   const { state } = useStore();
   const accounts = useAccounts();
   const [editing, setEditing] = useState(false);
@@ -150,7 +152,7 @@ export function AccountRows() {
         </div>
       )}
       {/* signed out: sign in continues in the browser for its context (the account context redirect), never an in-app form */}
-      {!active && window.duskDesktop?.accounts && <NavRow data-settings-open="sign-in" title={t("accounts.signIn")} onClick={() => window.duskDesktop?.cloudAccount?.continueInBrowser ? openSignIn() : setAdding(true)} />}
+      {!active && window.duskDesktop?.accounts && <NavRow data-settings-open="sign-in" title={t(selfHosted ? "selfHosted.account.optional" : "accounts.signIn")} hint={selfHosted ? t("selfHosted.account.hint") : undefined} onClick={() => window.duskDesktop?.cloudAccount?.continueInBrowser ? openSignIn() : setAdding(true)} />}
       <AnimatePresence>{editing && (
         <FormDialog key="profile" data-panel-modal="profile" title={t("settings.w6.group.aboutYou")} width={460} onClose={() => setEditing(false)}>
           <div data-settings-look="simple" className="-mx-2 flex flex-col"><ProfileFields face={face} /></div>
@@ -413,7 +415,7 @@ function HelpGroup() {
       <NavRow data-settings-open="shortcuts" title={t("settings.advanced.about.shortcuts")} onClick={() => setShortcuts(true)} />
       <NavRow data-settings-open="help" title={t("settings.advanced.about.help")} external onClick={() => void openExternalLink(HELP_CENTER_URL)} />
       <NavRow data-settings-open="feedback" title={t("settings.advanced.about.feedback")} onClick={openFeedback} />
-      <PageRow data-settings-open="diagnostics" page="diagnostics" title={t("settings.diagnostics.title")} hint={t("settings.hint.diagnostics")} />
+      {window.duskDesktop?.exportDiagnostics && <PageRow data-settings-open="diagnostics" page="diagnostics" title={t("settings.diagnostics.title")} hint={t("settings.hint.diagnostics")} />}
       <AboutDialog open={about} onClose={() => setAbout(false)} />
       <KeyboardShortcutsModal open={shortcuts} onClose={() => setShortcuts(false)} />
     </RowsCard>
@@ -480,6 +482,7 @@ function AppsPage({ has }: { has: Has }) {
 
 /** Grok's Usage & Billing pane: a card per engine limit, the Cloud's meters, then the breakdown and the plan as rows. */
 export function UsagePane({ has, cloudAccount }: { has: Has; cloudAccount: ReactNode }) {
+  const selfHosted = useSelfHosted();
   const { at } = useSubPage();
   const { usage, upgrade, dialog } = useCloudUsageSettings();
   const plan = useCloudPlan();
@@ -507,7 +510,7 @@ export function UsagePane({ has, cloudAccount }: { has: Has; cloudAccount: React
         {(usage || has("usage")) && <PageRow page="breakdown" title={t("settings.usage.breakdown")} hint={t("settings.hint.breakdown")} />}
       </RowsCard>
       {usage && <div data-settings-block="cloudUsage" className="scroll-mt-4"><CloudUsageSummaryView usage={usage} upgrade={upgrade}>{dialog}</CloudUsageSummaryView></div>}
-      {has("cloudAccount") && (
+      {selfHosted === false && has("cloudAccount") && (
         <SettingsGroup label={t("settings.simple.billing.plan")} block="cloudAccount">
           <SettingsRows>
             <CloudPlanRow place="plan" usage={usage} upgrade={upgrade} />
@@ -550,6 +553,7 @@ function DataPage({ has }: { has: Has }) {
 /** Models' top: the same grid of popular AIs as the first run and the Connect an AI dialog; its link goes to the
  * directory just under it, and a connected AI's card to its accounts. */
 function ConnectAiCards() {
+  const selfHosted = useSelfHosted();
   const { state } = useStore();
   const { open } = useSubPage();
   const toDirectory = () => {
@@ -558,7 +562,8 @@ function ConnectAiCards() {
     search?.focus({ preventScroll: true });
   };
   return (
-    <RowsCard label={t("onboarding.meet.connectAi")} data-settings-block="connect-ai">
+    <RowsCard label={t(selfHosted ? "selfHosted.providers.optional" : "onboarding.meet.connectAi")} data-settings-block="connect-ai">
+      {selfHosted && <p className="px-2 pt-2 text-[13px] text-ink-secondary">{t("selfHosted.providers.hint")}</p>}
       <div className="p-2"><AiCards tested={null} onMore={toDirectory}
         onManage={(instance) => { const { page, title } = enginePageOf(state.instances, instance); open(page, title); }} /></div>
     </RowsCard>

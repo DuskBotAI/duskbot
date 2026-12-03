@@ -4,6 +4,7 @@ import { requireUserPresence } from "@/lib/user-presence";
 import { KeyRound } from "../icons";
 
 import { t } from "@/lib/i18n";
+import { useSelfHosted } from "@/lib/use-self-hosted";
 import { copyText, type CopyFeedback } from "@/lib/copy-text";
 import { api, ApiError } from "@/state/store";
 import { isOwnerOrAdmin, readSessionState, type SessionState } from "../lib/session";
@@ -57,6 +58,7 @@ export function ServerPairingCard({ initialSession = null, cloudHome = false, fo
   /** Settings > Computer > Connect from elsewhere: this computer's code, the row that connects to another computer, and
    * who a code lets in */
   elsewhere?: { connect: ReactNode } }) {
+  const selfHosted = useSelfHosted();
   const [session, setSession] = useState<SessionState | null>(initialSession);
   const [computerName, setComputerName] = useState<string | null>(null);
   const [scope, setScope] = useState<"admin" | "client">("admin");
@@ -257,7 +259,7 @@ export function ServerPairingCard({ initialSession = null, cloudHome = false, fo
     return (
       <div ref={root} tabIndex={-1} data-phone-pairing="server" data-settings-elsewhere="" className="flex scroll-mt-4 flex-col gap-5 focus:outline-none">
         <p className="m-0 px-2.5 text-[13px] leading-[18px] text-ink-secondary">{t("settings.elsewhere.intro")}</p>
-        <RowsCard label={t("settings.elsewhere.code")} data-settings-block="pair-code">
+        <RowsCard label={t(selfHosted ? "selfHosted.pairing.code" : "settings.elsewhere.code")} data-settings-block="pair-code">
           <div data-pairing-offer={live ? "" : undefined} className="flex flex-col items-start gap-2 px-2.5 py-2">
             {live && <code aria-label={t("settings.w6.pairing.code")} className="select-all whitespace-nowrap font-mono text-[22px] leading-8 tracking-[0.1em] text-ink">{live.code}</code>}
             <p className="m-0 text-[13px] leading-[18px] text-ink-secondary">

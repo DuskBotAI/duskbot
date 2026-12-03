@@ -288,3 +288,9 @@ describe("where every section lives now", () => {
     expect(openSettings()).toEqual({ type: "toggleAppSettings", open: true, section: "general" });
   });
 });
+
+it("offers diagnostics only when this client can export them", () => {
+  expect(open("updates")).not.toContain('data-settings-open="diagnostics"');
+  Object.assign(window.duskDesktop!, { exportDiagnostics: vi.fn() });
+  expect(open("updates")).toContain('data-settings-open="diagnostics"');
+});

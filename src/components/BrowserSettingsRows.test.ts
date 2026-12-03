@@ -8,10 +8,12 @@ import { setLocale } from "@/lib/i18n";
 import { ServerSitesRow } from "./BrowserSettingsRows";
 
 const fixture = vi.hoisted(() => ({
+  selfHosted: true,
   config: undefined as Record<string, unknown> | undefined,
   api: vi.fn(),
   dispatch: vi.fn(),
 }));
+vi.mock("@/lib/use-self-hosted", () => ({ useSelfHosted: () => fixture.selfHosted }));
 const owner = vi.hoisted(() => ({ value: true as boolean | null }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => owner.value }));
 vi.mock("@/state/store", () => ({
@@ -24,6 +26,7 @@ let root: Root;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fixture.selfHosted = true;
   setLocale("en");
   fixture.config = { browserEngine: { kind: "engine", engine: "agent-browser" } };
   fixture.dispatch.mockImplementation((action: { type: string; config?: Record<string, unknown> }) => {
@@ -56,6 +59,13 @@ describe("Open sites on this server", () => {
     owner.value = true;
     show();
     expect(sites()?.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it.each([true, false])("uses server-specific copy only for self-hosting (%s)", (selfHosted) => {
+    fixture.selfHosted = selfHosted;
+    fixture.config = { features: { browser: true }, browserEngine: { kind: "engine", serverSites: false } };
+    show();
+    expect(host.textContent).toContain(selfHosted ? "Includes this server’s local network" : "Includes your local network");
   });
 
   it("turns it on as browserEngine.egress.localNetwork and shows the server's answer", async () => {

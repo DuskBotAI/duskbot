@@ -544,6 +544,15 @@ describe("quota switch", () => {
         expect(holds).toEqual([]);
       });
 
+      it("set to ask: switching from the card records the takeover so the conversation goes back after reset", async () => {
+        mode = "ask";
+        free = CURSOR;
+        flags = { limit: "engine", limitResetsAt: 1_900_000_000_000 };
+        await limited({ messageId: said("Draft the reply") });
+        expect(await answer(pending()!, "Cursor")).toBe("answered");
+        expect(moves).toEqual([{ threadId: bot.threadId, from: defaultSelection(), to: CURSOR, resetsAt: 1_900_000_000_000 }]);
+      });
+
       it("set to ask: the free model on the card picks the limited turn up where it was cut off", async () => {
         mode = "ask";
         free = CURSOR;

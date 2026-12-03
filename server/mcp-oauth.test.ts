@@ -813,6 +813,18 @@ describe("McpOAuthManager sign-in from a browser on another computer", () => {
     expect(oauth.counts.register).toBe(0);
   });
 
+  it("uses dusk bot's client metadata document on its loopback redirect when a server registers nobody", async () => {
+    await setup({ noRegistration: true, metadataDocument: true, preRegistered: { [MCP_CLIENT_ID]: null } });
+    const started = await manager.start("docs", mcp.url, undefined, "alice", elsewhere);
+    const authorize = new URL(started.authorizationUrl!);
+    expect(authorize.searchParams.get("client_id")).toBe(MCP_CLIENT_ID);
+    expect(authorize.searchParams.get("redirect_uri")).toBe(MCP_CLIENT_METADATA_REDIRECT);
+    expect(started.pasteBack).toBe(true);
+    expect(oauth.counts.register).toBe(0);
+    const callback = await returnAddress(started);
+    expect((await manager.completeCallback("docs", started.flowId, callback.href, "alice")).phase).toBe("succeeded");
+  });
+
   it("asks a browser on this machine to paste nothing", async () => {
     await setup();
     const started = await manager.start("docs", mcp.url, undefined, "loopback", { remote: false, origin: "https://cloud.example" });

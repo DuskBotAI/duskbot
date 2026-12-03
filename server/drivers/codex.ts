@@ -28,7 +28,6 @@ import { codexLaunch, codexLaunchSlot, codexRpcTimeoutMs, keepStopping, RELAUNCH
 import { isReservedMcpEnvEntry } from "../mcp-registry.ts";
 import { MCP_RESTART_ENV } from "../mcp-app-catalog.ts";
 import { DRY_RUN_NAME_ENV, DRY_RUN_UPSTREAM_ENV } from "../dry-run-mcp.ts";
-
 import type {
   DriverCreateInput,
   McpServerSpec,
@@ -77,7 +76,6 @@ import { CALL_TOOL, DESCRIBE_TOOL, SEARCH_TOOL, directoryCallTarget } from "../m
 export { decodeCodexSelection, readCodexModelCatalog, STATIC_CODEX_MODELS } from "./codex-catalog.ts";
 
 const DRIVER_KIND = "codex";
-const HARNESS_SET_MCP_ENV = new Set([MCP_RESTART_ENV, DRY_RUN_NAME_ENV, DRY_RUN_UPSTREAM_ENV]);
 
 /** A warm app-server holds the turn's thread under other settings than this turn asks for. */
 class StaleWarmThread extends Error {}
@@ -537,7 +535,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       for (const [name, server] of Object.entries(turn.integrations?.custom ?? {})) {
         if ("url" in server) continue;
         // Saving a server refuses every DUSK_ name, so only the harness itself puts the restart count and the test-run wrapper here.
-        const reserved = Object.entries(server.env).find(([key, value]) => !HARNESS_SET_MCP_ENV.has(key) && isReservedMcpEnvEntry(key, value));
+        const reserved = Object.entries(server.env).find(([key, value]) => key !== MCP_RESTART_ENV && key !== DRY_RUN_NAME_ENV && key !== DRY_RUN_UPSTREAM_ENV && isReservedMcpEnvEntry(key, value));
         if (reserved) {
           throw new Error(`Custom MCP server “${name}” cannot set reserved environment variable “${reserved[0]}”`);
         }

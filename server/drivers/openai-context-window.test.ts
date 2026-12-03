@@ -7,7 +7,7 @@ const KEY = "fixture-key";
 const MODEL = "local-qwen";
 afterEach(() => { vi.unstubAllGlobals(); });
 
-it.each(["context_length", "context_window", "max_model_len", "max_context_length", "contextWindow"])("accepts advertised %s but ignores output budgets and malformed limits", key => {
+it.each(["context_length", "context_window", "max_model_len", "max_context_length", "max_input_tokens", "contextWindow"])("accepts advertised %s but ignores output budgets and malformed limits", key => {
   expect(advertisedContextWindow({ [key]: 262144 })).toBe(262144);
   for (const value of [0, -1, 3.2, "262144", null, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
     expect(advertisedContextWindow({ [key]: value, max_tokens: 1000 })).toBeUndefined();
@@ -40,6 +40,15 @@ it("carries discovered capacity into compaction and reported turn usage", async 
     expect(recorder.events.find(event => event.type === "thread.token-usage.updated")).toMatchObject({ contextWindow: window, contextTokens: 102 });
     expect(contextWindowFor("small", inst.models)).toBe(8192);
   } finally { recorder.stop(); await inst.dispose(); }
+});
+
+it("detects LiteLLM's max_input_tokens from /models for compaction budgeting", async () => {
+  const inst = await instance([{ id: MODEL, max_input_tokens: 131072 }]);
+  try {
+    const window = contextWindowFor(MODEL, inst.models);
+    expect(window).toBe(131072);
+    expect(compactBudget(window)).toBe(Math.min(Math.floor(131072 * 0.8), 200_000));
+  } finally { await inst.dispose(); }
 });
 
 it("uses llama.cpp's slot size rather than its training window, without autoload", async () => {

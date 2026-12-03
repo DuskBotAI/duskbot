@@ -154,9 +154,9 @@ function positiveTokens(value: unknown): number | undefined {
 }
 
 /** The window a /models row advertises: OpenRouter's context_length and top_provider.context_length, vLLM's
- * max_model_len and the like. A serving provider may cap the usable window below the model's nominal one. */
+ * max_model_len, LiteLLM's max_input_tokens, and the like. A serving provider may cap the usable window below the model's nominal one. */
 export function advertisedContextWindow(row: Record<string, unknown>): number | undefined {
-  const limits = ["context_length", "context_window", "max_model_len", "max_context_length", "contextWindow"].map((key) => positiveTokens(row[key]));
+  const limits = ["context_length", "context_window", "max_model_len", "max_context_length", "max_input_tokens", "contextWindow"].map((key) => positiveTokens(row[key]));
   const provider = row.top_provider;
   if (provider && typeof provider === "object") limits.push(positiveTokens((provider as Record<string, unknown>).context_length));
   const valid = limits.filter((value): value is number => value !== undefined);

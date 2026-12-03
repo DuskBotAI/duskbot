@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RelayGoneError } from "./relay";
-import { ASLEEP_PROBE_GAP_MS, asleepProbe, BearerEventSource, createSseParser, installTransport, mediaUrl, rewriteApiUrl } from "./transport";
+import { answersWithBytes, ASLEEP_PROBE_GAP_MS, asleepProbe, BearerEventSource, createSseParser, installTransport, mediaUrl, rewriteApiUrl } from "./transport";
 import { cloudAsleep, cloudGone, noteCloudPageActivity, resetCloudPowerForTests } from "@/lib/cloud-power";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -62,6 +62,21 @@ describe("API URL routing", () => {
     expect(rewriteApiUrl("/api/events", "capacitor://localhost", "https://workspace.test")).toBe("https://workspace.test/api/events");
     expect(rewriteApiUrl("capacitor://localhost/api/events", "capacitor://localhost", "https://workspace.test")).toBe("https://workspace.test/api/events");
     expect(rewriteApiUrl("other://localhost/api/events", "capacitor://localhost", "https://workspace.test")).toBeNull();
+  });
+});
+
+describe("native byte routes", () => {
+  it.each([
+    ["POST", "/api/threads/thread-1/messages/message-1/file", true],
+    ["post", "/api/threads/t%201/messages/m%2F1/file", true],
+    ["POST", "/api/tts/speak", true],
+    ["GET", "/api/threads/thread-1/messages/message-1/file", false],
+    ["HEAD", "/api/tts/speak", false],
+    ["POST", "/api/threads/thread-1/messages/message-1/file/extra", false],
+    ["POST", "/api/tts/speak/extra", false],
+    ["POST", "/api/chat", false],
+  ])("classifies %s %s as byte-exact: %s", (method, path, expected) => {
+    expect(answersWithBytes(method, path)).toBe(expected);
   });
 });
 

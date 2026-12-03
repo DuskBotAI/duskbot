@@ -35,10 +35,11 @@ UI hides the option when the field is missing or the request fails. No new
 endpoint, persistence store, dependency, account flow or consent mechanism is
 introduced.
 
-This UI branch is stacked on the local-password branch. Review its diff against
-that branch; land local passwords first, then rebase this branch onto updated
-main and retarget it. This also keeps password changes out of the UI diff if the
-password change is squash-merged.
+This UI branch is stacked on the local-password branch. Both pull requests target
+`dev`; `main` is reserved for releases. Review the UI diff against the password
+branch; land local passwords first, then rebase this branch onto updated `dev`.
+This also keeps password changes out of the UI diff if the password change is
+squash-merged.
 Usage auto-refresh and self-service credential changes/recovery are outside this
 change.
 

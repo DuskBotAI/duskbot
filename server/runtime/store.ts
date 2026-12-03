@@ -208,6 +208,10 @@ export function openRuntimeStore(path: string): RuntimeStore {
     db.exec("PRAGMA journal_mode = WAL");
     db.exec("PRAGMA synchronous = NORMAL");
   }
+  // node:sqlite is built with SQLITE_TEMP_STORE=1, so a sort or statement journal larger than the page cache goes to a
+  // temp file in /var/tmp; a managed home's root disk past its root-only reserve refused it and this store threw
+  // SQLITE_FULL at every start (2026-12-03). The store is small enough to keep that work in memory.
+  db.exec("PRAGMA temp_store = MEMORY");
   db.exec(SCHEMA);
 
   const statements = {

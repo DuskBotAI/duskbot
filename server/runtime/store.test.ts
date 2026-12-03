@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -157,6 +158,28 @@ describe("runtime store", () => {
     } finally {
       await removeTempDir(dir);
     }
+  });
+
+  // a home with 40 bots and a month of delegated work: the start's read of the open roots sorts more than the page cache
+  it.skipIf(process.platform === "win32")("reads and ends work on a big store when no temp file can be written, as on a home whose root disk is full", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dusk-runtime-big-"));
+    try {
+      const path = join(dir, "runtime.db"), store = openRuntimeStore(path), long = "brief ".repeat(900);
+      for (let bot = 0; bot < 40; bot++) for (let n = 0; n < 20; n++) {
+        const id = `b${bot}-r${n}`, running = n % 4 === 0;
+        store.insert(assignment(id, { brief: long, createdAt: 1_000 + n * 40 + bot, assignee: { botId: `bot-${bot}`, destination: { kind: "standing_thread", threadId: `t-${bot}` } },
+          ...(running ? { status: "running", startedAt: 1_000 } : { status: "completed", finishedAt: 2_000, result: long }) }), { kind: "enqueued", at: 1_000 });
+      }
+      store.close();
+      expect(statSync(path).size).toBeGreaterThan(4 * 1024 * 1024);
+      const script = `import { openRuntimeStore } from ${JSON.stringify(new URL("./store.ts", import.meta.url).href)};
+        const s = openRuntimeStore(process.argv[1]); const open = s.all({ roots: true, openSince: 1_500 });
+        const one = open.find(a => a.status === "running"); s.update({ ...one, status: "failed", finishedAt: 3_000, version: one.version + 1 }, { kind: "settled", at: 3_000 });
+        console.log(open.length + " " + s.all({ roots: true, nonTerminal: true }).length); s.close();`;
+      // no file may grow past 1 MiB: SQLite's temp sort or statement journal would fail as the full disk failed it
+      const out = execFileSync("bash", ["-c", `trap "" XFSZ; ulimit -f 1024; exec "${process.execPath}" --input-type=module -e "$0" "$1"`, script, path], { encoding: "utf8" });
+      expect(out.trim()).toBe("800 199");
+    } finally { await removeTempDir(dir); }
   });
 
   it("creates the file owner-only in WAL mode and reopens the same data", async () => {

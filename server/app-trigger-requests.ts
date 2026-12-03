@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import type { AppTrigger, AppTriggerRequestCardData, AppTriggerRequestOperation } from "../shared/app-triggers.ts";
 import { appLabel } from "./app-event-catalog.ts";
+import { ONLY_WHEN_MAX } from "./app-event-gate.ts";
 import { AppTriggerError, type AppTriggerManager } from "./app-triggers.ts";
 import { newId } from "./contracts.ts";
 import { UNDO_STALE } from "./direct-apply.ts";
@@ -47,8 +48,9 @@ const definitionSchema = z.object({
   filter: filterSchema.optional(),
   config: z.record(z.string(), z.unknown()).optional(),
   runOn: z.enum(["maus", "cloud"]).optional(),
+  onlyWhen: z.string().trim().max(ONLY_WHEN_MAX).optional(),
 }).strict();
-const changesSchema = definitionSchema.pick({ name: true, instructions: true, filter: true, config: true, runOn: true }).partial().strict()
+const changesSchema = definitionSchema.pick({ name: true, instructions: true, filter: true, config: true, runOn: true, onlyWhen: true }).partial().strict()
   .refine((changes) => Object.keys(changes).length > 0, "The update action needs at least one field in changes");
 const idSchema = z.string().trim().min(1).max(200);
 const targetSchema = z.object({ botId: z.string(), name: z.string() }).optional();
@@ -87,7 +89,12 @@ export function appTriggerSentence(trigger: Described & Pick<AppTrigger, "prompt
   return `${appWhenText(trigger)}, ${botName} ${instructions ? `follows: ${instructions.slice(0, 400)}` : "reviews the event"}`;
 }
 
-export type AppTriggerRequestResult = { requestId: string; messageId: string; state: "applied"; action: AppTriggerRequestOperation["action"]; resultId: string; summary: string; runId?: string };
+/** `detail`: the automation's "only when" rule, for the bot to say back to the person. */
+export type AppTriggerRequestResult = { requestId: string; messageId: string; state: "applied"; action: AppTriggerRequestOperation["action"]; resultId: string; summary: string; runId?: string; detail?: string };
+
+function ruleDetail(trigger: Pick<AppTrigger, "onlyWhen">): string {
+  return trigger.onlyWhen ? `It acts only when: ${trigger.onlyWhen}. A helper model skips events that clearly don't meet this, before any AI run, where the person has one set up; otherwise each run applies the rule itself.` : "";
+}
 
 export type UndoAppTriggerRequestResult =
   | { claimed: false }
@@ -163,7 +170,8 @@ export class AppTriggerRequestService {
         name: redactSecretsInText(subject.name),
         ...(after && operation.action !== "run_now" ? { appliedUpdatedAt: after.updatedAt } : {}),
         ...(before && (operation.action === "update" || operation.action === "delete")
-          ? { before: { name: before.name, prompt: before.prompt, runOn: before.runOn, enabled: before.enabled, config: before.config, ...(before.filter ? { filter: before.filter } : {}) } }
+          ? { before: { name: before.name, prompt: before.prompt, runOn: before.runOn, enabled: before.enabled, config: before.config, ...(before.filter ? { filter: before.filter } : {}),
+            ...(before.onlyWhen ? { onlyWhen: before.onlyWhen } : {}) } }
           : {}),
       },
     };
@@ -183,7 +191,8 @@ export class AppTriggerRequestService {
       },
       ...(args.from ? { from: args.from } : {}),
     });
-    return { requestId, messageId: message.id, state: "applied", action: operation.action, resultId: subject.id, summary, ...(runId ? { runId } : {}) };
+    const detail = operation.action === "create" || operation.action === "update" ? ruleDetail(subject) : "";
+    return { requestId, messageId: message.id, state: "applied", action: operation.action, resultId: subject.id, summary, ...(runId ? { runId } : {}), ...(detail ? { detail } : {}) };
   }
 
   async undo(args: { botId: string; threadId: string; requestId: string }): Promise<UndoAppTriggerRequestResult> {
@@ -214,7 +223,7 @@ export class AppTriggerRequestService {
           const before = payload.undo?.before;
           if (!mine || mine.updatedAt !== payload.undo?.appliedUpdatedAt) return stale;
           const patch = operation.action === "update"
-            ? before ? { name: before.name, prompt: before.prompt, runOn: before.runOn, enabled: before.enabled, filter: before.filter ?? null, restoreConfig: before.config } : undefined
+            ? before ? { name: before.name, prompt: before.prompt, runOn: before.runOn, enabled: before.enabled, filter: before.filter ?? null, restoreConfig: before.config, onlyWhen: before.onlyWhen ?? null } : undefined
             : { enabled: operation.action === "pause" };
           if (!patch || !await triggers.update(triggerId, patch)) return stale;
           break;

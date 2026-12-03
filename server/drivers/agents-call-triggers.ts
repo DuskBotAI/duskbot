@@ -376,6 +376,10 @@ function triggerFields(args: Json): { fields: Json; error?: string } {
     if (!jsonRecord(args.event_config)) return { fields, error: 'event_config must be an object of the event\'s settings from trigger_info action=events, e.g. {"channel_id":"C0123"}.' };
     fields.config = args.event_config;
   }
+  if (args.only_when !== undefined && args.only_when !== null) {
+    if (typeof args.only_when !== "string" || args.only_when.length > 300) return { fields, error: "only_when must be the person's rule in words, at most 300 characters (\"\" removes it)." };
+    fields.onlyWhen = args.only_when.trim();
+  }
   const eventTypes = args.webhook_event_types;
   if (eventTypes !== undefined && eventTypes !== null) {
     if (!Array.isArray(eventTypes) || eventTypes.some((value) => typeof value !== "string")) {
@@ -566,7 +570,7 @@ async function createTrigger(args: Json, forBotId: string | undefined, context: 
   if (error) return { text: error, isError: true };
   if (!fields.name || !fields.instructions) return { text: "trigger action=create needs name and instructions.", isError: true };
   if (when !== "app_event") {
-    const appOnly = [...APP_ONLY, "filter", "event_config"].find((key) => args[key] !== undefined && args[key] !== null);
+    const appOnly = [...APP_ONLY, "filter", "event_config", "only_when"].find((key) => args[key] !== undefined && args[key] !== null);
     if (appOnly) return { text: `${appOnly} applies only to when=app_event.`, isError: true };
   }
   if (when === "app_event") {
@@ -579,6 +583,7 @@ async function createTrigger(args: Json, forBotId: string | undefined, context: 
       name: fields.name, instructions: fields.instructions, app, event,
       ...(typeof args.account === "string" && args.account.trim() ? { account: args.account.trim() } : {}),
       ...(fields.filter ? { filter: fields.filter } : {}), ...(fields.config ? { config: fields.config } : {}), ...(fields.runOn ? { runOn: fields.runOn } : {}),
+      ...(fields.onlyWhen ? { onlyWhen: fields.onlyWhen } : {}),
     };
     return request({ action: "create", kind: "app", trigger, ...(forBotId ? { forBotId } : {}) }, context, `Created the app-event trigger “${String(fields.name)}”`);
   }

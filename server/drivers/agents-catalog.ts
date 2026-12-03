@@ -146,7 +146,7 @@ const TRIGGER_FIELDS_SCHEMA = {
   event_config: {
     type: "object",
     description: "app_event only: settings from trigger_info action=events config_fields.",
-  },
+  }, only_when: { type: "string", maxLength: 300, description: "app_event only: the person's rule for which events need work, in their words (\"a customer asks for a refund\"); a helper model skips events that clearly don't meet it, before any AI run. \"\" removes it." },
   run_on: {
     type: "string",
     enum: ["maus", "cloud"],

@@ -29,6 +29,19 @@ describe("app events in the trigger tools", () => {
     } });
   });
 
+  it("sends an app event's only_when on create and update, and refuses it anywhere else", async () => {
+    const { calls, context: ctx } = context();
+    await callTool("trigger", { action: "create", when: "app_event", name: "Refunds", instructions: "Draft it.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", only_when: " a customer asks for a refund " }, ctx);
+    expect(calls[0]?.body).toMatchObject({ kind: "app", trigger: { onlyWhen: "a customer asks for a refund" } });
+    await callTool("trigger", { action: "update", trigger_id: "t-1", only_when: "" }, ctx);
+    expect(calls[1]?.body).toMatchObject({ action: "update", triggerId: "t-1", changes: { onlyWhen: "" } });
+    expect((await callTool("trigger", { action: "create", when: "schedule", name: "A", instructions: "B", schedule: { type: "daily", time: "09:00" }, only_when: "x" }, ctx)).text)
+      .toBe("only_when applies only to when=app_event.");
+    expect((await callTool("trigger", { action: "create", when: "app_event", name: "A", instructions: "B", app: "gmail", event: "X", only_when: "x".repeat(301) }, ctx)).text)
+      .toContain("at most 300 characters");
+    expect(calls).toHaveLength(2);
+  });
+
   it("refuses fields of the other kinds and a missing app or event, before anything is sent", async () => {
     const { calls, context: ctx } = context();
     expect((await callTool("create_trigger", { when: "app_event", name: "A", instructions: "B", app: "gmail", event: "X", schedule: { type: "daily", time: "09:00" } }, ctx)).text)

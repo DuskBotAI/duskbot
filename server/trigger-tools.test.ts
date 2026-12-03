@@ -60,6 +60,10 @@ describe("parseTriggerRequest", () => {
       .toMatchObject({ ok: true, kind: "app", operation: { action: "create", trigger: { name: "x" } } });
     expect(parseTriggerRequest({ ...source, action: "update", triggerId: "a1", changes: { filter: { from: "acme" } } }, isSchedule))
       .toMatchObject({ ok: true, kind: "app", operation: { action: "update", triggerId: "a1", changes: { filter: { from: "acme" } } } });
+    expect(parseTriggerRequest({ ...source, action: "update", triggerId: "a1", changes: { onlyWhen: "a refund" } }, isSchedule))
+      .toMatchObject({ ok: true, kind: "app", operation: { changes: { onlyWhen: "a refund" } } });
+    expect(parseTriggerRequest({ ...source, action: "update", triggerId: "r1", changes: { onlyWhen: "a refund" } }, isSchedule))
+      .toEqual({ ok: false, error: "filter, event_config and only_when apply only to app-event triggers" });
   });
 
   it("carries a test run to a schedule, and asks a webhook or app event for a sample instead of a dry run", () => {

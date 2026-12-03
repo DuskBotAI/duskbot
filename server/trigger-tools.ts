@@ -185,7 +185,7 @@ const source = { fromBotId: z.string().min(1).max(128), fromThreadId: z.string()
 const triggerRequestSchema = z.union([
   z.object({ ...source, action: z.literal("create"), kind: z.literal("schedule"), routine: z.unknown() }).strict(),
   z.object({ ...source, action: z.literal("create"), kind: z.literal("webhook"), webhook: z.unknown() }).strict(),
-  z.object({ ...source, action: z.literal("create"), kind: z.literal("app"), trigger: z.unknown() }).strict(),
+  z.object({ ...source, action: z.literal("create"), kind: z.literal("app"), trigger: z.unknown(), replaces: z.string().min(1).max(200).optional() }).strict(),
   z.object({ ...source, action: z.literal("update"), triggerId: z.string().min(1).max(200), changes: z.record(z.string(), z.unknown()) }).strict(),
   z.object({ ...source, action: z.enum(["pause", "resume", "delete"]), triggerId: z.string().min(1).max(200) }).strict(),
   z.object({ ...source, action: z.literal("run_now"), triggerId: z.string().min(1).max(200), test: z.literal(true).optional(), payload: z.unknown().optional() }).strict(),
@@ -204,7 +204,7 @@ export type ParsedTriggerRequest =
   | { ok: false; error: string }
   | { ok: true; kind: "schedule"; forBotId: unknown; proposal: { action: string; routine?: unknown; routineId?: string; changes?: unknown; test?: boolean } }
   | { ok: true; kind: "webhook"; forBotId: unknown; operation: { action: string; webhook?: unknown; webhookId?: string; changes?: unknown }; payload?: JsonValue }
-  | { ok: true; kind: "app"; forBotId: unknown; operation: { action: string; trigger?: unknown; triggerId?: string; changes?: unknown }; payload?: JsonValue };
+  | { ok: true; kind: "app"; forBotId: unknown; operation: { action: string; trigger?: unknown; replaces?: string; triggerId?: string; changes?: unknown }; payload?: JsonValue };
 
 /** A create names its kind; a change finds it from the trigger id (routine, webhook and app-event ids never collide). */
 const WEEKDAY = "monday|tuesday|wednesday|thursday|friday|saturday|sunday";
@@ -231,7 +231,7 @@ export function parseTriggerRequest(body: unknown, kindOf: (id: string) => "sche
   if (request.action === "create") Object.assign(request, request.kind === "schedule" ? { routine: withTimelessName(request.routine) } : request.kind === "app" ? { trigger: withTimelessName(request.trigger) } : { webhook: withTimelessName(request.webhook) });
   if (request.action === "update") request.changes = withTimelessName(request.changes);
   if (request.action === "create") {
-    if (request.kind === "app") return { ok: true, kind: "app", forBotId: request.forBotId, operation: { action: "create", trigger: request.trigger } };
+    if (request.kind === "app") return { ok: true, kind: "app", forBotId: request.forBotId, operation: { action: "create", trigger: request.trigger, ...(request.replaces ? { replaces: request.replaces } : {}) } };
     return request.kind === "schedule"
       ? { ok: true, kind: "schedule", forBotId: request.forBotId, proposal: { action: "create", routine: request.routine } }
       : { ok: true, kind: "webhook", forBotId: request.forBotId, operation: { action: "create", webhook: request.webhook } };

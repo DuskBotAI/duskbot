@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { appEventCatalog } from "./app-event-catalog.ts";
 import { eventCount } from "./app-events.ts";
-import { brokerClient } from "./app-trigger-broker.ts";
+import { BrokerError, brokerClient, type AppTriggerBroker } from "./app-trigger-broker.ts";
 import { AppTriggerManager, type AppTriggerManagerOptions } from "./app-triggers.ts";
 import { RoutineManager } from "./routines.ts";
 import { startBrokerFake, type BrokerFake } from "./testing/broker-fake.ts";
@@ -295,7 +295,8 @@ describe("appEventCatalog", () => {
 });
 
 describe("createAppTriggerHost", () => {
-  it("refuses a guest-driven Cloud turn and an app outside the bot's grants; otherwise applies with one receipt and Undo", async () => {
+  /** The host over the fake service, a chat store that keeps its cards, and the routines of each test. */
+  async function appHost(overrides: { broker?: AppTriggerBroker; addressFor?: string } = {}) {
     const { createAppTriggerHost } = await import("./app-trigger-host.ts");
     const messages = new Map<string, Array<{ id: string; card?: any }>>();
     const bots: Record<string, any> = {
@@ -303,6 +304,7 @@ describe("createAppTriggerHost", () => {
       narrow: { id: "narrow", name: "Narrow", color: "#000", connectorTools: { slack: { tools: "*" } } },
     };
     const host = createAppTriggerHost({
+      ...(overrides.broker ? { broker: overrides.broker } : {}),
       file: join(dir, "host-app-triggers.json"),
       store: {
         bot: (id) => bots[id],
@@ -322,7 +324,7 @@ describe("createAppTriggerHost", () => {
       access: () => ({ url: broker.url, token: owner.token }),
       connectedApps: async () => connected,
       routines: () => routines,
-      webhooks: { list: () => [] } as never,
+      webhooks: { list: () => (overrides.addressFor ? [{ routineId: overrides.addressFor }] : []) } as never,
       webhookBase: () => "http://127.0.0.1:8800",
       botState: () => "ready",
       timeZone: () => "UTC",
@@ -332,8 +334,13 @@ describe("createAppTriggerHost", () => {
     });
     const answers: Array<{ status: number; body: any }> = [];
     const json = ((_res: unknown, status: number, body: unknown) => { answers.push({ status, body }); }) as never;
-    const operation = { action: "create", trigger: { name: "Acme", instructions: "Draft a reply.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", filter: { from: "acme.com" } } };
     const context = (from: any, guestDriven = false) => ({ from, threadId: "thread-1", ownsThread: () => true, guestDriven, outsideDriven: () => false, canCommit: () => true });
+    return { host, messages, bots, answers, json, context };
+  }
+
+  it("refuses a guest-driven Cloud turn and an app outside the bot's grants; otherwise applies with one receipt and Undo", async () => {
+    const { host, messages, bots, answers, json, context } = await appHost();
+    const operation = { action: "create", trigger: { name: "Acme", instructions: "Draft a reply.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", filter: { from: "acme.com" } } };
     await host.submit({} as never, json, { ...context(bots.scout, true), operation });
     expect(answers.at(-1)).toMatchObject({ status: 403, body: { error: expect.stringContaining("Only the Cloud's owner") } });
     await host.submit({} as never, json, { ...context(bots.narrow), operation });
@@ -356,6 +363,69 @@ describe("createAppTriggerHost", () => {
     expect(await host.undo({ botId: "scout", threadId: "thread-1", requestId: card.requestId })).toMatchObject({ state: "undone", action: "create" });
     expect(host.manager.list()).toEqual([]);
     expect(broker.harness.composio.instances.size).toBe(0);
+  });
+
+  const switchTo = (replaces: string) => ({ action: "create", replaces, trigger: { name: "New applicants", instructions: "Add each applicant to the sheet.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", filter: { subject: "application" } } });
+  const poller = (input: Partial<Parameters<RoutineManager["create"]>[0]> = {}) =>
+    routines.create({ name: "Check for applicants", prompt: "Look for new applications in Gmail and add them to the sheet.", botId: "scout", schedule: { type: "interval", everyMinutes: 5 }, ...input });
+
+  it("moves a schedule that kept checking Gmail onto the event: it is paused once the event is live, and Undo turns it back on", async () => {
+    const { host, messages, answers, json, context, bots } = await appHost();
+    const schedule = poller();
+    await host.submit({} as never, json, { ...context(bots.scout), operation: switchTo(schedule.id) });
+    expect(answers.at(-1)).toMatchObject({ status: 201, body: { state: "applied", detail: expect.stringContaining("“Check for applicants” is paused") } });
+    expect(routines.listRoutines().find((one) => one.id === schedule.id)?.enabled).toBe(false);
+    const card = messages.get("thread-1")!.at(-1)!.card;
+    expect(card.appTriggerRequest.operation).toMatchObject({ action: "create", replaces: schedule.id });
+    expect(card.appTriggerRequest.undo.replaced).toMatchObject({ routineId: schedule.id, name: "Check for applicants" });
+    expect(await host.undo({ botId: "scout", threadId: "thread-1", requestId: card.requestId })).toMatchObject({ state: "undone", action: "create" });
+    expect(host.manager.list()).toEqual([]);
+    expect(routines.listRoutines().find((one) => one.id === schedule.id)?.enabled).toBe(true);
+  });
+
+  it("Undo of a switch leaves a schedule the person changed after it was paused as they left it", async () => {
+    const { host, messages, json, context, bots } = await appHost();
+    const schedule = poller();
+    await host.submit({} as never, json, { ...context(bots.scout), operation: switchTo(schedule.id) });
+    routines.update(schedule.id, { name: "Old applicant check" });
+    const card = messages.get("thread-1")!.at(-1)!.card;
+    expect(await host.undo({ botId: "scout", threadId: "thread-1", requestId: card.requestId })).toMatchObject({ state: "undone" });
+    expect(routines.listRoutines().find((one) => one.id === schedule.id)).toMatchObject({ name: "Old applicant check", enabled: false });
+  });
+
+  it("keeps the schedule on while the service has not confirmed the event, and tells the bot to pause it later", async () => {
+    const down = brokerClient(() => ({ url: broker.url, token: owner.token }));
+    const { host, answers, json, context, bots } = await appHost({ broker: { ...down, create: async () => { throw new BrokerError("The connected-apps service could not be reached", 503); } } });
+    const schedule = poller();
+    await host.submit({} as never, json, { ...context(bots.scout), operation: switchTo(schedule.id) });
+    expect(answers.at(-1)).toMatchObject({ status: 201, body: { detail: expect.stringContaining("stays on until the event is live") } });
+    expect(host.manager.list()[0]?.remote.state).toBe("pending");
+    expect(routines.listRoutines().find((one) => one.id === schedule.id)?.enabled).toBe(true);
+  });
+
+  it("refuses to move a schedule that must keep its clock, or one that is not this bot's, and makes no automation", async () => {
+    const once = poller({ name: "Send the deck", schedule: { type: "once", at: Date.now() + 86_400_000 } });
+    // a routine that runs after another gets a plain-code check of that routine's runs
+    const checked = poller({ name: "After the report", chain: { after: [once.id] } } as never);
+    const chained = poller({ name: "Reads the report", chain: { readFrom: [once.id] } } as never);
+    const others = poller({ name: "Not Scout's", botId: "other" });
+    const plain = poller();
+    const cases: Array<[string, string | undefined, RegExp]> = [
+      [once.id, undefined, /runs at one moment/],
+      [checked.id, undefined, /already checks in plain code/],
+      [chained.id, undefined, /chain of routines/],
+      [plain.id, plain.id, /has an address other apps call/],
+      [others.id, undefined, /one of this bot's schedules/],
+      ["missing", undefined, /one of this bot's schedules/],
+    ];
+    for (const [id, addressFor, why] of cases) {
+      const { host, answers, json, context, bots } = await appHost(addressFor ? { addressFor } : {});
+      await host.submit({} as never, json, { ...context(bots.scout), operation: switchTo(id) });
+      expect(answers.at(-1)).toMatchObject({ body: { error: expect.stringMatching(why) } });
+      expect(answers.at(-1)!.status).toBeGreaterThanOrEqual(400);
+      expect(host.manager.list()).toEqual([]);
+    }
+    expect(routines.listRoutines().every((one) => one.enabled)).toBe(true);
   });
 });
 

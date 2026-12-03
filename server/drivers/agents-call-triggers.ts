@@ -19,7 +19,7 @@ const EVERY_WAIT_ROUTE = "/api/internal/waits/all";
 const EVENTS_ROUTE = "/api/internal/trigger-events";
 const USAGE_ROUTE = "/api/internal/trigger-usage";
 const MAIL_ROUTE = "/api/internal/bot-mail";
-const APP_ONLY = ["app", "event", "account"] as const;
+const APP_ONLY = ["app", "event", "account", "replaces"] as const;
 const REQUEST_ROUTE = "/api/internal/trigger-requests";
 const SCHEDULE_ONLY = ["schedule", "timeout_minutes", "timeoutMinutes", "clear_timeout", "catch_up_minutes", "catchUpMinutes", "clear_catch_up", "continuity", "overlap", "run_on_startup", "runOnStartup", "check", "clear_check", "read_from", "after", "hand_to", "clear_chain"] as const;
 
@@ -433,7 +433,7 @@ async function request(body: Json, context: ToolCallContext, done: string): Prom
 
 /** Everything a trigger call may carry beyond the fields it sets. */
 const CALL_KEYS = new Set(["action", "trigger_id", "for_bot_id", "test", "payload"]);
-const CREATE_ONLY = ["when", "app", "event", "account", "engine", "repeat"] as const;
+const CREATE_ONLY = ["when", "app", "event", "account", "replaces", "engine", "repeat"] as const;
 
 export async function callTriggerTool(name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
   const forBotId = typeof args.for_bot_id === "string" && args.for_bot_id.trim() ? args.for_bot_id.trim() : undefined;
@@ -575,12 +575,16 @@ async function createTrigger(args: Json, forBotId: string | undefined, context: 
     const app = typeof args.app === "string" ? args.app.trim().toLowerCase() : "";
     const event = typeof args.event === "string" ? args.event.trim() : "";
     if (!app || !event) return { text: "An app_event trigger needs app and event from trigger_info action=events. Call trigger_info action=events first.", isError: true };
+    if (args.replaces !== undefined && args.replaces !== null && (typeof args.replaces !== "string" || !args.replaces.trim())) {
+      return { text: "replaces must be the trigger_id of your schedule that kept checking this app, from trigger_info.", isError: true };
+    }
+    const replaces = typeof args.replaces === "string" ? { replaces: args.replaces.trim() } : {};
     const trigger = {
       name: fields.name, instructions: fields.instructions, app, event,
       ...(typeof args.account === "string" && args.account.trim() ? { account: args.account.trim() } : {}),
       ...(fields.filter ? { filter: fields.filter } : {}), ...(fields.config ? { config: fields.config } : {}), ...(fields.runOn ? { runOn: fields.runOn } : {}),
     };
-    return request({ action: "create", kind: "app", trigger, ...(forBotId ? { forBotId } : {}) }, context, `Created the app-event trigger “${String(fields.name)}”`);
+    return request({ action: "create", kind: "app", trigger, ...replaces, ...(forBotId ? { forBotId } : {}) }, context, `Created the app-event trigger “${String(fields.name)}”`);
   }
   if (when === "limit_reset") {
     const misplaced = ["schedule", "webhook_event_types", "run_on_startup", "runOnStartup"].find((key) => args[key] !== undefined && args[key] !== null);

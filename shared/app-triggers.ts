@@ -125,7 +125,8 @@ export interface AppTriggerDefinition {
 export type AppTriggerChange = Partial<Pick<AppTriggerDefinition, "name" | "instructions" | "filter" | "config" | "runOn">>;
 
 export type AppTriggerRequestOperation =
-  | { action: "create"; trigger: AppTriggerDefinition; forBot?: { botId: string; name: string } }
+  /** `replaces`: the id of a schedule of the same bot that kept checking this app; it is paused once the event is live. */
+  | { action: "create"; trigger: AppTriggerDefinition; replaces?: string; forBot?: { botId: string; name: string } }
   | { action: "update"; triggerId: string; changes: AppTriggerChange; forBot?: { botId: string; name: string } }
   | { action: "pause" | "resume" | "run_now" | "delete"; triggerId: string; forBot?: { botId: string; name: string } };
 
@@ -143,6 +144,8 @@ export interface AppTriggerRequestCardData {
     /** The automation's revision right after the change; Undo refuses once it moved. */
     appliedUpdatedAt?: number;
     before?: { name: string; prompt: string; runOn: RoutineRunOn; enabled: boolean; filter?: AppTriggerFilter; config: Record<string, unknown> };
+    /** The schedule this automation took over and paused: Undo turns it back on, unless it was changed since. */
+    replaced?: { routineId: string; name: string; pausedUpdatedAt: number };
   };
 }
 

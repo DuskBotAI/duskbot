@@ -29,6 +29,19 @@ describe("app events in the trigger tools", () => {
     } });
   });
 
+  it("sends the schedule an app_event replaces, and passes on what became of it", async () => {
+    const { calls, context: ctx } = context({ response: { ok: true, status: 201, body: { resultId: "t-1", summary: "When an email arrives in Gmail, Scout follows: Add it.", detail: "The schedule “Check for applicants” is paused." } } });
+    const result = await callTool("trigger", { action: "create", when: "app_event", name: "Applicants", instructions: "Add it.", app: "gmail", event: "GMAIL_NEW_GMAIL_MESSAGE", replaces: " r-1 " }, ctx);
+    expect(calls[0]?.body).toMatchObject({ action: "create", kind: "app", replaces: "r-1" });
+    expect(result.text).toContain("The schedule “Check for applicants” is paused.");
+    expect((await callTool("trigger", { action: "create", when: "schedule", name: "A", instructions: "B", schedule: { type: "daily", time: "09:00" }, replaces: "r-1" }, ctx)).text)
+      .toBe("replaces applies only to when=app_event.");
+    expect((await callTool("trigger", { action: "update", trigger_id: "t-1", name: "C", replaces: "r-1" }, ctx)).text).toBe("replaces applies only to action=create.");
+    expect((await callTool("trigger", { action: "create", when: "app_event", name: "A", instructions: "B", app: "gmail", event: "X", replaces: 7 }, ctx)).text)
+      .toContain("replaces must be the trigger_id of your schedule");
+    expect(calls).toHaveLength(1);
+  });
+
   it("refuses fields of the other kinds and a missing app or event, before anything is sent", async () => {
     const { calls, context: ctx } = context();
     expect((await callTool("create_trigger", { when: "app_event", name: "A", instructions: "B", app: "gmail", event: "X", schedule: { type: "daily", time: "09:00" } }, ctx)).text)

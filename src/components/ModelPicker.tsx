@@ -38,7 +38,7 @@ import { threadsOnOwnModel } from "../../shared/thread-model";
 import { ThreadModelsLine } from "./ThreadModelsLine";
 import { UsageBars } from "./EngineUsage";
 import { Select } from "./Select";
-import { answeringModel, backupLine, backupTitle, useThreadBackup } from "@/lib/thread-backup";
+import { answeringModel, backupLine, backupTitle, pickerModels, useThreadBackup } from "@/lib/thread-backup";
 
 function modelLabel(instance: InstanceInfo | undefined, model: string): string {
   return instance?.models.options.find((option) => option.id === model)?.label ?? model;
@@ -403,10 +403,12 @@ export function ModelPicker({
   const answering = threadId ? answeringModel(profile, threadId, selection) : selection;
   const shownInstance = instances.find((instance) => instance.instanceId === answering.instanceId);
   const unanswered = unansweredReason(instances, answering);
-  const botModelInstance = state.instances.find((instance) => instance.instanceId === profile.modelSelection.instanceId);
-  const botModelName = modelName(botModelInstance, profile.modelSelection.model, profile.modelSelection.variant);
-  const botModelTitle = !botModelInstance ? profile.modelSelection.model : isAutoFreeModel(botModelInstance, profile.modelSelection.model) ? t("model.free.hint")
-    : `${botModelInstance.displayName} · ${modelLabel(botModelInstance, profile.modelSelection.model)}${variantSuffix(botModelInstance, profile.modelSelection.model, profile.modelSelection.variant)}`;
+  const listedModels = pickerModels(profile, threadId ? backup : null, selection);
+  const botModel = listedModels.botModel;
+  const botModelInstance = state.instances.find((instance) => instance.instanceId === botModel.instanceId);
+  const botModelName = modelName(botModelInstance, botModel.model, botModel.variant);
+  const botModelTitle = !botModelInstance ? botModel.model : isAutoFreeModel(botModelInstance, botModel.model) ? t("model.free.hint")
+    : `${botModelInstance.displayName} · ${modelLabel(botModelInstance, botModel.model)}${variantSuffix(botModelInstance, botModel.model, botModel.variant)}`;
   const ownModelThreads = threadsOnOwnModel(profile.modelSelection, profile.tasks ?? []).length;
 
   const pickBotModel = () => {
@@ -621,8 +623,9 @@ export function ModelPicker({
   const simpleMenu = simpleModelMenu({
     instances,
     listed: pickerInstances,
-    selection,
+    selection: listedModels.current,
     bot: { name: profile.name, selection: profile.modelSelection, follows },
+    paused: listedModels.paused,
     query,
     expanded,
     probing,

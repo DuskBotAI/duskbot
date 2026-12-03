@@ -16,9 +16,33 @@ export interface ThreadBackup {
 
 export function threadBackup(bot: Bot, threadId: string | undefined, now = Date.now()): ThreadBackup | null {
   const task = bot.tasks?.find((candidate) => candidate.threadId === (threadId ?? bot.threadId));
-  if (!task?.backup || !task.modelSelection) return null;
+  if (!task?.backup || !task.modelSelection || sameModel(task.modelSelection, task.backup.from)) return null;
   if (task.backup.until !== null && task.backup.until <= now) return null;
   return { ...task.backup, to: task.modelSelection };
+}
+
+const sameModel = (a: ModelSelection, b: ModelSelection) => a.instanceId === b.instanceId && a.model === b.model;
+
+/** What the model picker shows: the model answering is the current one, the conversation's own model waits with why and
+ * until when, and the bot's model is named by the model that answers for it while it waits. */
+export interface PickerModels {
+  current: ModelSelection;
+  paused: { selection: ModelSelection; line: string } | null;
+  botModel: ModelSelection;
+}
+
+export function pickerModels(bot: Bot, backup: ThreadBackup | null, selection: ModelSelection, now = Date.now()): PickerModels {
+  if (!backup) return { current: selection, paused: null, botModel: bot.modelSelection };
+  return {
+    current: backup.to,
+    paused: { selection: backup.from, line: pausedLine(backup, now) },
+    botModel: sameModel(bot.modelSelection, backup.from) ? backup.to : bot.modelSelection,
+  };
+}
+
+export function pausedLine(backup: ThreadBackup, now = Date.now()): string {
+  if (backup.why === "signed-out") return t("model.backup.pausedSignedOut");
+  return backup.until !== null ? t("model.backup.pausedUntil", { time: resetTime(backup.until, now) }) : t("model.backup.paused");
 }
 
 /** The model the conversation's next message goes to: the backup while it carries on, its own once the limit reset. */

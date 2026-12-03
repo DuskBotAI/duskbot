@@ -31,6 +31,8 @@ export interface MenuModelRow {
   starred: boolean;
   /** OpenCode's Free model row, which follows the free model it lists now: no star, that pins one model. */
   auto?: true;
+  /** The conversation's own model while a backup answers for it: why it waits, and until when. */
+  paused?: string;
 }
 
 /** A starred model, listed under the current model whichever provider it belongs to. */
@@ -80,6 +82,8 @@ export interface MenuCurrent {
 
 export interface SimpleMenu {
   current: MenuCurrent | null;
+  /** The conversation's own model, under the current one while a backup answers for it. */
+  paused: MenuStarredRow | null;
   follow: boolean;
   /** The person's starred models that can be picked now, in the order they starred them. */
   starred: MenuStarredRow[];
@@ -101,6 +105,8 @@ export interface SimpleMenuInput {
   listed: readonly InstanceInfo[];
   selection: ModelSelection;
   bot: { name: string; selection: ModelSelection; follows?: boolean };
+  /** The conversation's own model while a backup answers for it (`selection`), and the line saying why it waits. */
+  paused?: { selection: ModelSelection; line: string } | null;
   query: string;
   expanded: ReadonlySet<string>;
   probing: ReadonlySet<string>;
@@ -255,6 +261,17 @@ function modelRow(instance: InstanceInfo, provider: string, all: readonly ModelC
   };
 }
 
+function pausedRow(instances: readonly InstanceInfo[], models: ReadonlyMap<string, ReturnType<typeof listedModels>>,
+  paused: SimpleMenuInput["paused"], selection: ModelSelection, starred: readonly string[]): MenuStarredRow | null {
+  const instance = paused && instances.find((one) => one.instanceId === paused.selection.instanceId && !one.policy && !needsCli(one));
+  if (!paused || !instance) return null;
+  const all = models.get(instance.instanceId)!.all as ModelChoice[];
+  const option = all.find((one) => choiceIsSelected(one, paused.selection));
+  if (!option || option.orgBlocked) return null;
+  const provider = providerName(instance);
+  return { instance, provider, row: { ...modelRow(instance, provider, all, option, selection, starred), paused: paused.line } };
+}
+
 export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
   const { listed, selection, bot, expanded, probing } = input;
   const starred = input.starred ?? [];
@@ -266,6 +283,8 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
   const { subscription, api, custom } = splitEngineRail(listed);
   const ordered = inAiOrder([...subscription, ...api, ...custom], input.order ?? []);
   const hoisted = input.order?.length ? undefined : ordered.find((instance) => instance.instanceId === selection.instanceId);
+  const paused = query ? null : pausedRow(ordered, models, input.paused, selection, starred);
+  const pausedSelection = paused ? input.paused!.selection : undefined;
 
   function groupBody(instance: InstanceInfo, provider: string): MenuGroupBody | null {
     if (instance.policy) return query ? null : { kind: "policy", organization: instance.policy.organizationName, ...(instance.policy.team ? { team: true } : {}) };
@@ -274,6 +293,7 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
     if (all.length === 0) return query ? null : signedOut ? { kind: "signIn" } : { kind: "empty", loading: input.refreshing === instance.instanceId, ...(input.refreshFailed === instance.instanceId ? { failed: true } : {}) };
     const currentSelection = instance.instanceId === selection.instanceId ? selection : undefined;
     const botSelection = bot.follows === false && bot.selection.instanceId === instance.instanceId ? bot.selection : undefined;
+    const waiting = pausedSelection?.instanceId === instance.instanceId ? pausedSelection : undefined;
     const row = (option: ModelChoice) => modelRow(instance, provider, all, option, selection, starred);
     const mixed = own.length > 0 && own.length < all.length;
     if (isFreeModel(instance)) {
@@ -292,7 +312,7 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
       }
       const first = auto.filter((one) => !one.current);
       const pool = named.filter((option) => (!currentSelection || !choiceIsSelected(option, currentSelection))
-        && (!botSelection || !choiceIsSelected(option, botSelection)));
+        && (!botSelection || !choiceIsSelected(option, botSelection)) && (!waiting || !choiceIsSelected(option, waiting)));
       const suggested = suggestedModels(pool, "", undefined,
         currentSelection === undefined ? GROUP_SUGGESTIONS : CURRENT_GROUP_SUGGESTIONS);
       const more = pool.filter((option) => !suggested.includes(option));
@@ -311,7 +331,7 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
         : { kind: "models", rows, total: all.length, toggle: null, localFrom: localFrom(rows, mixed), signInForOwn: false, probing: false };
     }
     const others = all.filter((option) => (!currentSelection || !choiceIsSelected(option, currentSelection))
-      && (!botSelection || !choiceIsSelected(option, botSelection)));
+      && (!botSelection || !choiceIsSelected(option, botSelection)) && (!waiting || !choiceIsSelected(option, waiting)));
     const suggested = suggestedModels(others, instance.models.default, undefined,
       currentSelection === undefined ? GROUP_SUGGESTIONS : CURRENT_GROUP_SUGGESTIONS);
     const rest = others.filter((option) => !suggested.includes(option));
@@ -349,10 +369,11 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
   };
   const starredRows = query ? [] : starred.flatMap(pickable);
   const recentRows = query ? [] : (input.recent ?? []).filter((key) => !starred.includes(key)).flatMap(pickable)
-    .filter((one) => !one.row.current).slice(0, RECENT_SHOWN);
+    .filter((one) => !one.row.current && one.row.star !== paused?.row.star).slice(0, RECENT_SHOWN);
 
   return {
     current: query ? null : currentRow(input),
+    paused,
     starred: starredRows,
     recent: recentRows,
     follow: !query && bot.follows === false,

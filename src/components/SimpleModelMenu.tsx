@@ -96,6 +96,7 @@ function MenuModel({ instance, row, provider, onPick, onToggleStar, reorderable 
         <RowLines label={row.label}>
           {row.route && <span data-simple-route className={SIMPLE_MENU_META}>{row.route}</span>}
           {reason && <span data-simple-org-blocked className={SIMPLE_MENU_META}>{reason}</span>}
+          {row.paused && <span data-simple-paused className={SIMPLE_MENU_META}>{row.paused}</span>}
         </RowLines>
         {row.current && <Check size={14} className="shrink-0 text-accent" aria-hidden="true" />}
       </button>
@@ -260,7 +261,7 @@ export function SimpleModelMenu(props: SimpleModelMenuProps) {
   // starring opens the row in Starred; filtering by typing changes it at once
   const still = Boolean(query) || reducedMotionNow();
   const current = menu.current;
-  const top = Boolean(current || menu.follow);
+  const top = Boolean(current || menu.paused || menu.follow);
   const onRow = current && props.thinking && !("variants" in props.thinking) ? props.thinking : null;
   const order: AiOrder | null = props.onReorder && !query && menu.groups.length > 1
     ? { groups: menu.groups, onReorder: props.onReorder, status: `${idPrefix}-ai-order` }
@@ -319,6 +320,11 @@ export function SimpleModelMenu(props: SimpleModelMenuProps) {
               {!onRow && <Check size={14} className="shrink-0 text-accent" aria-hidden="true" />}
             </button>
             {onRow && <EffortMenu {...onRow} />}
+            </div>
+          )}
+          {menu.paused && (
+            <div data-paused-model="" className="contents">
+              <MenuModel instance={menu.paused.instance} row={menu.paused.row} provider={menu.paused.provider} onPick={props.onPick} onToggleStar={props.onToggleStar} />
             </div>
           )}
           {menu.follow && (

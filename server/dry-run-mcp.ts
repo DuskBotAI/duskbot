@@ -9,6 +9,7 @@ import { isReadOnlyTool } from "../shared/outbound.ts";
 import { readsByHint, toolHint, type McpToolHint } from "./mcp-tool-hints.ts";
 
 export const DRY_RUN_UPSTREAM_ENV = "DUSK_DRY_RUN_UPSTREAM";
+export const DRY_RUN_NAME_ENV = "DUSK_DRY_RUN_NAME";
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -24,7 +25,7 @@ export function heldInTestRun(server: string, tool: string, args: unknown): stri
 }
 
 function main(): void {
-  const name = process.env.DUSK_DRY_RUN_NAME ?? "server";
+  const name = process.env[DRY_RUN_NAME_ENV] ?? "server";
   let upstream: { command: string; args: string[]; env: Record<string, string> };
   try {
     upstream = JSON.parse(process.env[DRY_RUN_UPSTREAM_ENV] ?? "");
@@ -35,7 +36,7 @@ function main(): void {
   }
   const env: NodeJS.ProcessEnv = { ...process.env, ...upstream.env };
   delete env[DRY_RUN_UPSTREAM_ENV];
-  delete env.DUSK_DRY_RUN_NAME;
+  delete env[DRY_RUN_NAME_ENV];
   const child = spawn(upstream.command, upstream.args, { env, stdio: ["pipe", "pipe", "inherit"] });
   const hints = new Map<string, McpToolHint>();
   const listing = new Set<string>();

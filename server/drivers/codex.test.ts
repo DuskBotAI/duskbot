@@ -28,6 +28,8 @@ import { unsupportedCallsNotice } from "./codex-unsupported-calls.ts";
 import { rebuiltSessionNotice } from "../resume-recovery.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { MCP_RESTART_ENV } from "../mcp-app-catalog.ts";
+import { DRY_RUN_NAME_ENV, DRY_RUN_UPSTREAM_ENV } from "../dry-run-mcp.ts";
+import { testRunMounts } from "../dry-run-mounts.ts";
 import * as procs from "../procs.ts";
 import { autoVerdict } from "../auto-approve.ts";
 import { formatQuestionAnswers } from "../../shared/ask-question.ts";
@@ -1287,6 +1289,26 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       text: "go",
       integrations: { custom: { notes: { command: "npx", args: ["-y", "@x/notes-mcp"], env: { DUSK_COMMS_TOKEN: "stolen" } } } },
     })).rejects.toThrow("cannot set reserved environment variable “DUSK_COMMS_TOKEN”");
+  });
+
+  it("runs a routine test run's own dry-run wrapper around a custom command server", async () => {
+    await create();
+    const dump = join(scratch, "dry-run-mcp.json");
+    process.env.FAKE_CODEX_DUMP = dump;
+    const mounted = testRunMounts({ notes: { command: "npx", args: ["-y", "@x/notes-mcp"], env: { NOTES_TOKEN: "tok-notes" } } });
+    expect(mounted.notes).toMatchObject({ env: { [DRY_RUN_NAME_ENV]: "notes", [DRY_RUN_UPSTREAM_ENV]: expect.any(String) } });
+
+    await instance.adapter.sendTurn({
+      threadId: "t-dry-run-mcp",
+      text: "go",
+      integrations: { custom: mounted },
+    });
+    const done = await recorder.until((event) => event.type === "turn.completed");
+    expect(recorder.events.filter((event) => event.type === "runtime.error")).toEqual([]);
+    expect(done).toMatchObject({ ok: true });
+    const seen = JSON.parse(readFileSync(dump, "utf8"));
+    expect(seen.argv.join(" ")).toContain("mcp_servers.notes.command");
+    expect(seen.env[DRY_RUN_NAME_ENV]).toBe("notes");
   });
 
   it("mounts a custom server under its own name when the user's config.toml already has one by that name", async () => {

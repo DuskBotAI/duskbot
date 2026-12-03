@@ -106,7 +106,7 @@ describe("installSystemProxy", () => {
   it("sends the harness's own fetch through the proxy the computer's settings name", async () => {
     const proxy = await fakeProxy();
     const parent = fakeParent(() => `PROXY 127.0.0.1:${proxy.port}; DIRECT`);
-    installSystemProxy(parent, {});
+    await installSystemProxy(parent, {});
 
     const response = await fetch("http://models.example.test/api.json");
     expect(await response.text()).toBe("via proxy");
@@ -122,7 +122,7 @@ describe("installSystemProxy", () => {
     const proxy = await fakeProxy();
     const target = await listen((_request, response) => response.end("direct"));
     const parent = fakeParent((request) => (request.url.includes("bypassed") ? "DIRECT" : `PROXY 127.0.0.1:${proxy.port}`));
-    installSystemProxy(parent, {});
+    await installSystemProxy(parent, {});
 
     await fetch("http://models.example.test/a").then((response) => response.text());
     await fetch("http://models.example.test/b").then((response) => response.text());
@@ -143,7 +143,7 @@ describe("installSystemProxy", () => {
     const own = await fakeProxy();
     const target = await listen((_request, response) => response.end("direct"));
     const parent = fakeParent(() => `PROXY 127.0.0.1:${system.port}`);
-    installSystemProxy(parent, { HTTP_PROXY: `http://127.0.0.1:${own.port}` });
+    await installSystemProxy(parent, { HTTP_PROXY: `http://127.0.0.1:${own.port}` });
 
     expect(await (await fetch("http://models.example.test/")).text()).toBe("via proxy");
     expect(await (await fetch(`http://127.0.0.1:${target.port}/`)).text()).toBe("direct");

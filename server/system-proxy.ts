@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { Agent, EnvHttpProxyAgent, ProxyAgent, Socks5ProxyAgent, setGlobalDispatcher, type Dispatcher } from "undici";
 import { isIP } from "node:net";
+import type { Dispatcher } from "undici";
 import { addressClass } from "../electron/egress-addresses.mjs";
+
+type Undici = typeof import("undici");
 
 /** asked of the desktop main process: `rule` is Chromium's `session.resolveProxy` answer for `url` (PAC syntax,
  * "PROXY host:port; DIRECT"), so the computer's own proxy settings, PAC script and WPAD apply; null when it has none */
@@ -63,12 +65,14 @@ export const envProxySet = (env: NodeJS.ProcessEnv) => PROXY_ENV.some((name) => 
  * environment wins, otherwise each origin goes where Chromium's resolver says (cached for `ttlMs`). Engines, MCP
  * servers and the bot box are separate processes and keep their own env.
  */
-export function systemProxyDispatcher({ resolve, env = process.env, ttlMs = 60_000, now = Date.now }: {
+export function systemProxyDispatcher({ resolve, env = process.env, ttlMs = 60_000, now = Date.now, undici }: {
   resolve: (url: string) => Promise<string | null>;
   env?: NodeJS.ProcessEnv;
   ttlMs?: number;
   now?: () => number;
+  undici: Undici;
 }): Dispatcher {
+  const { Agent, EnvHttpProxyAgent, ProxyAgent, Socks5ProxyAgent } = undici;
   const direct = new Agent();
   const fromEnv = envProxySet(env) ? new EnvHttpProxyAgent({
     httpProxy: env.http_proxy || env.HTTP_PROXY || "",
@@ -107,14 +111,15 @@ export function systemProxyDispatcher({ resolve, env = process.env, ttlMs = 60_0
 
 type ParentPort = { on(event: "message", listener: (event: { data?: unknown }) => void): void; postMessage(message: object): void };
 
-export function installSystemProxy(port: ParentPort, env: NodeJS.ProcessEnv = process.env): void {
+export async function installSystemProxy(port: ParentPort, env: NodeJS.ProcessEnv = process.env): Promise<void> {
+  const undici = await import("undici");
   const resolver = createProxyResolver((message) => {
     try { port.postMessage(message); return true; } catch { return false; }
   });
   port.on("message", ({ data }) => { resolver.receive(data); });
-  setGlobalDispatcher(systemProxyDispatcher({ resolve: resolver.resolve, env }));
+  undici.setGlobalDispatcher(systemProxyDispatcher({ resolve: resolver.resolve, env, undici }));
 }
 
 // Only Electron's utility process supplies parentPort (the desktop app's harness); plain Node leaves it absent.
 const parentPort = (process as NodeJS.Process & { parentPort?: ParentPort }).parentPort;
-if (parentPort) installSystemProxy(parentPort);
+if (parentPort) await installSystemProxy(parentPort);

@@ -10,7 +10,7 @@ export function createTeamMapRoutes({ store, coordinator, lastRowAt, visibility 
   lastRowAt(threadId: string): number | null | undefined;
   visibility(auth: RequestAuth): VisibleSet;
 }): RouteHandler {
-  return ({ method, path, auth, res, json }) => {
+  return async ({ method, path, auth, res, json }) => {
     if (method !== "GET" || path !== "/api/team-map") return PASS;
     const visible = visibility(auth);
     const mapped = new Set(store.bots.filter((bot) => !bot.hidden && visible.bot(bot.id)).map((bot) => bot.id));

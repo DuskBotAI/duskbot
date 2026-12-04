@@ -7,6 +7,8 @@ import { MentionText } from "./MentionText";
 const TEXT_LAYOUT = ["font-family", "font-weight", "font-style", "font-stretch", "font-feature-settings", "font-variation-settings",
   "letter-spacing", "word-spacing", "text-indent", "tab-size", "padding-top", "padding-right", "padding-bottom", "padding-left"] as const;
 const ZOOMED_TEXT_LAYOUT = ["font-size", "line-height"] as const;
+/** How far past the field's edges the mirror may paint: a mention's bot face is wider than the "@" it covers. */
+const MIRROR_BLEED = 4;
 
 /** Android WebView's WebSettings.setTextZoom scales font-size and line-height even under text-size-adjust: none, so
  * copying getComputedStyle(input) onto the mirror applies the system font scale a second time. Adjust the written
@@ -95,11 +97,13 @@ export function MentionTextarea({ inputRef, peers, everyone = false, wrapperClas
     for (const property of TEXT_LAYOUT) mirror.style.setProperty(property, style.getPropertyValue(property));
     const mirrorStyle = getComputedStyle(mirror);
     for (const property of ZOOMED_TEXT_LAYOUT) syncZoomedLength(mirror, mirrorStyle, property, style.getPropertyValue(property));
-    mirror.style.width = `${input.clientWidth}px`;
+    mirror.style.paddingLeft = `${(parseFloat(style.paddingLeft) || 0) + MIRROR_BLEED}px`;
+    mirror.style.paddingRight = `${(parseFloat(style.paddingRight) || 0) + MIRROR_BLEED}px`;
+    mirror.style.width = `${input.clientWidth + 2 * MIRROR_BLEED}px`;
     // the field can carry a margin inside the wrapper, or the wrapper a padding; the mirror sits exactly over the field,
     // or the text drifts off the caret
     mirror.style.top = `${input.offsetTop}px`;
-    mirror.style.left = `${input.offsetLeft}px`;
+    mirror.style.left = `${input.offsetLeft - MIRROR_BLEED}px`;
     mirror.style.right = "auto";
     mirror.style.height = `${input.clientHeight}px`;
     mirror.style.bottom = "auto";

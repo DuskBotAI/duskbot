@@ -21,6 +21,16 @@ export function MentionChip({ bot, opens = true }: { bot: MentionBot; opens?: bo
   return <button type="button" className={className} data-bot-color={bot.color} onClick={open}>{body}</button>;
 }
 
+/** The "@" of a bot mention in the composer's mirror, drawn as the bot's face. The glyph stays in the text, unseen, so the
+ * field's caret keeps its place. The face is wider than the "@", so it can meet a caret placed just before the mention. */
+function MentionAt({ bot }: { bot: MentionBot }) {
+  return (
+    <span className="mention-at">
+      @<span className="mention-at-face" aria-hidden="true"><BotAvatar bot={bot} size={16} animated={false} label="" /></span>
+    </span>
+  );
+}
+
 /**
  * `links` marks web addresses as link pills: "highlight" paints them only (the composer's mirror, which sits under the
  * real field and must never change the text's layout), "open" makes each one a link that opens outside the app.
@@ -31,7 +41,7 @@ export function MentionText({ text, peers, everyone = false, person, links, hove
   hoverStart?: number | null;
   /** The composer's slash command at the start of the text: painted in `color`, the text itself unchanged. */
   command?: { end: number; color: string };
-  /** Bot mentions as chips. The composer's mirror keeps them as coloured text, since every glyph must stay under the field's caret. */
+  /** Bot mentions as chips. The composer's mirror draws each one's face over its "@" instead, keeping every glyph under the field's caret. */
   chips?: boolean;
 }) {
   const addresses = links ? linkRanges(text) : [];
@@ -58,7 +68,7 @@ export function MentionText({ text, peers, everyone = false, person, links, hove
     } else {
       node = !range.bot ? <span className={mentionClassName(range)}>{value}</span>
         : chips ? <MentionChip bot={range.bot} />
-        : <span className={mentionClassName(range)} data-bot-color={range.bot.color}>{value}</span>;
+        : <span className={mentionClassName(range)} data-bot-color={range.bot.color}><MentionAt bot={range.bot} />{value.slice(1)}</span>;
     }
     return <Fragment key={range.start}>{prefix}{node}</Fragment>;
   });

@@ -72,6 +72,19 @@ button.mention-chip:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 1px;
 }
+/* the composer's mirror: a bot's face over the unseen "@" of its mention, the text itself unmoved */
+.mention-at {
+  position: relative;
+  color: transparent;
+}
+.mention-at-face {
+  display: flex;
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
 /* kept in the text, unseen, so a copy of the message still reads "@Name" */
 .mention-chip-at {
   position: absolute;
@@ -173,6 +186,7 @@ a.link-pill:focus-visible {
   .mention-editor textarea { font-size: 16px; }
 }
 @media (forced-colors: active) {
+  .mention-at-face { display: none; }
   .mention-editor-mirror { display: none; }
   .mention-editor textarea { color: CanvasText; caret-color: CanvasText; }
 }

@@ -11,6 +11,6 @@ it.each(["auto", "rtl", "ltr"])("shares the %s direction between the native inpu
   }));
   expect(html).toContain(`<div dir="${dir}" aria-hidden="true" class="mention-editor-mirror`);
   expect(html).toContain(`<textarea dir="${dir}"`);
-  expect(html.match(/<span class="mention-highlight bot-identity" data-bot-color="blue">@Atlas<\/span>/g)).toHaveLength(3);
+  expect(html.match(/<span class="mention-highlight bot-identity" data-bot-color="blue"><span class="mention-at">@<span class="mention-at-face"/g)).toHaveLength(3);
   expect(html).not.toContain("mention-chip");
 });

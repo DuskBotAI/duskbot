@@ -471,7 +471,17 @@ export const SELF_TEST_CHECKS_MARK = "dusk-selftest-checks";
 const SELF_TEST_CHECKS_SCRIPT = `try { const t = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).selfTest; if (t && t.checks) console.log(["version=" + t.version, ...Object.entries(t.checks).map(([k, v]) => k + "=" + v)].join(" ")); else console.log("none"); } catch { console.log("none"); }`;
 /** prints the home's last self-test (server/update-state.ts) as `version=x name=ok|failed|skipped ...`, or `none` */
 export const SELF_TEST_CHECKS_COMMAND = `sudo -n ${HOME_NODE_BIN} -e ${shellQuote(SELF_TEST_CHECKS_SCRIPT)} ${CLOUD_HOME.data}/update-state.json ${SELF_TEST_CHECKS_MARK}`;
-export const PHONE_RELAY_ASIDE_COMMAND = `sudo -n sh -c 'f=${CLOUD_HOME.data}/phone-relay.json; if [ -f "$f" ]; then mv -f "$f" "$f.aside-$(date +%s)" && echo "moved aside"; else echo "none"; fi'`;
+/** marks the failed runs' read in a command line (the fake machine answers it by this) */
+export const RUN_FAILURES_MARK = "dusk-run-failures";
+const RUN_ID = /^[A-Za-z0-9_-]{1,80}$/;
+const RUN_FAILURES_SCRIPT = `try { const ids = new Set(process.argv.slice(2)); const f = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); for (const r of (Array.isArray(f.runs) ? f.runs : [])) if (r && ids.has(r.id)) console.log(JSON.stringify({ id: r.id, status: r.status, failedFor: r.failedFor, errorCode: r.errorCode, stopReason: r.stopReason, error: typeof r.error === "string" ? r.error.slice(0, 500) : undefined })); } catch { console.log("none"); }`;
+/** prints, one JSON line per run, the routine runs `ids` as the home saved them (status, failedFor, error, errorCode,
+ *  stopReason), or `none`: the home's update report says only that a run failed, not why */
+export function runFailuresCommand(ids: readonly string[]): string {
+  const safe = ids.filter(id => RUN_ID.test(id)).slice(0, 20);
+  return `sudo -n ${HOME_NODE_BIN} -e ${shellQuote(RUN_FAILURES_SCRIPT)} ${CLOUD_HOME.data}/routines.json ${safe.map(shellQuote).join(" ")} ${RUN_FAILURES_MARK}`;
+}
+export const PHONE_RELAY_ASIDE_COMMAND =`sudo -n sh -c 'f=${CLOUD_HOME.data}/phone-relay.json; if [ -f "$f" ]; then mv -f "$f" "$f.aside-$(date +%s)" && echo "moved aside"; else echo "none"; fi'`;
 
 /** marks the computer check in a command line (the fake machine answers it by this) */
 export const COMPUTER_CHECK_MARK = "dusk-computer-check";
@@ -560,5 +570,5 @@ export const HOME_IMAGE: MachineImage = {
   homeVolume: INSTABOX_HOME_VOLUME, packagePath: INSTABOX_PACKAGE_FILE, restorePath: INSTABOX_RESTORE_FILE,
   bootFile, claimBootFile, bootContent, setupScript: homeSetupScript,
   installCommand, startCommand, restoreCommand: RESTORE_COMMAND, rollbackCommand: ROLLBACK_COMMAND, desktopStatusCommand: DESKTOP_STATUS_COMMAND, phoneRelayAsideCommand: PHONE_RELAY_ASIDE_COMMAND,
-  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, computerCheckCommand, clockCheckCommand,
+  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, runFailuresCommand, computerCheckCommand, clockCheckCommand,
 };

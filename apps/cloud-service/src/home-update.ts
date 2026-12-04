@@ -7,7 +7,8 @@
 // before (`omb-home rollback`, never below the floor). The home itself tells its owner, in one line. A managed home also
 // waits while its person is on it (PERSON_HOLDS): an install restarts the home and reloads their window.
 import { readFileSync, statSync } from "node:fs";
-import { acceptPolicy, compareVersions, forgive, freshUpdateRecord, idleForUpdate, refusal, review, rolledBack, sawRun, selfTested, settle, startTrial, TRIAL_MS, type Release, type UpdatePolicy, type UpdateRecord, type Verdict } from "../../../shared/update-guard.ts";
+import { acceptPolicy, compareVersions, forgive, freshUpdateRecord, idleForUpdate, refusal, review, rolledBack, sawRun, selfTested, settle, startTrial, taskFailure, excuseRun, TRIAL_MS, type Release, type UpdatePolicy, type UpdateRecord, type Verdict } from "../../../shared/update-guard.ts";
+import type { RunFailure } from "../../../shared/usage-signals.ts";
 import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import type { HomeClient, StoredCloud } from "../../dashboard/server/clouds/types.ts";
 import type { Audit } from "./audit.ts";
@@ -20,9 +21,10 @@ export interface HomeRelease { sha256: string; url?: string; file?: string; sign
 /** `forgiven`: rollbacks (version@at) already cleared from failed_here as the computer's, never twice */
 /** `personHeld`: since when the person on the home has held this install or rollback (`key`), for PERSON_HOLD_MAX_MS */
 /** `workHeld`: since when work the home reports as running (a turn, a run) has held this install, for WORK_HOLD_MAX_MS */
+/** `taskRead`: counted failed trial runs whose saved cause was already read, so each is read once */
 /** `forceAt`: when the operator asked to update now: the next install skips the person and work holds, until it is tried
  *  or FORCE_UPDATE_MAX_MS goes by. `forceRetry`: a version failed here that this forced install may try once more */
-export interface HomeUpdateState { guard: UpdateRecord; refused: string | null; stuck: boolean; retryAt: number | null; forgiven?: string[]; personHeld?: { key: string; since: number } | null; workHeld?: { key: string; since: number } | null; forceAt?: number | null; forceRetry?: string | null }
+export interface HomeUpdateState { guard: UpdateRecord; refused: string | null; stuck: boolean; retryAt: number | null; forgiven?: string[]; personHeld?: { key: string; since: number } | null; workHeld?: { key: string; since: number } | null; forceAt?: number | null; forceRetry?: string | null; taskRead?: string[] }
 
 /** known open risk: a home on these versions exits at every start once phone-relay.json holds a tunnel (its bundled link
  *  agent runs as a command), so it gets no link grant and its saved tunnel is moved aside before it starts */
@@ -226,17 +228,32 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
       else return null;
     }
     const fresh = (report?.runs ?? []).filter(run => run.at >= trial.at && !trial.runs.some(r => r.id === run.id) && !trial.excused?.includes(run.id));
-    const failed = fresh.filter(run => !run.ok && !run.infra);
+    const unexplained = fresh.filter(run => !run.ok && !run.infra && !run.task);
+    // failed runs this trial counted before their cause was read: read once each
+    const counted = trial.runs.filter(r => !r.ok && !u.taskRead?.includes(r.id)).map(r => r.id);
+    const answer = await taskFailuresOf(c, [...counted, ...unexplained.map(run => run.id)]), read = answer ?? [];
+    if (counted.length && deps.image.runFailuresCommand && answer !== null) {
+      const cleared = counted.filter(id => read.includes(id));
+      for (const id of cleared) excuseRun(u.guard, id);
+      u.taskRead = [...(u.taskRead ?? []), ...counted].slice(-20);
+      if (cleared.length) log(c, "update_runs_excused", "task_failed", { version: trial.to.version, runs: cleared.length });
+      deps.save(c);
+    }
+    const task = new Set([...fresh.filter(run => !run.ok && run.task).map(run => run.id), ...read]);
+    const failed = unexplained.filter(run => !task.has(run.id));
     // a failed run is the release's only when the computer answered at the first check after it
     if (failed.length && deps.computer) await deps.computer.check(c, "trial_run_failed", Math.max(...failed.map(run => run.at)));
-    let excused = 0;
+    let excused = 0, taskExcused = 0;
     for (const run of fresh) {
       if (verdict.action !== "wait") break;
-      const infra = !run.ok && (run.infra === true || deps.computer?.downAfter(c, run.at) === true);
+      const isTask = !run.ok && task.has(run.id);
+      const infra = !run.ok && !isTask && (run.infra === true || deps.computer?.downAfter(c, run.at) === true);
       if (infra) excused += 1;
-      verdict = sawRun(u.guard, { id: run.id, ok: run.ok, infra }, now);
+      if (isTask) taskExcused += 1;
+      verdict = sawRun(u.guard, { id: run.id, ok: run.ok, infra, task: isTask }, now);
     }
     if (excused) log(c, "update_runs_excused", "computer_unreachable", { version: trial.to.version, runs: excused });
+    if (taskExcused) log(c, "update_runs_excused", "task_failed", { version: trial.to.version, runs: taskExcused });
     return { verdict: verdict.action === "wait" ? review(u.guard, now) : verdict, why };
   }
 
@@ -250,6 +267,22 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
     const checks = words.filter(w => CHECK.test(w));
     // the audit keeps only [A-Za-z0-9_.:-]: name:result pairs, joined by "."
     return checks.length ? { tested, checks: checks.slice(0, 12).map(w => w.replace("=", ":")).join("."), failedChecks: checks.filter(w => w.endsWith("=failed")).map(w => w.slice(0, -7)).join(".") } : {};
+  }
+
+  /** of the failed runs `ids`, the ones that failed for the task itself (taskFailure), read from the home's saved runs;
+   *  null when the read fails, so every one still counts */
+  async function taskFailuresOf(c: StoredCloud, ids: readonly string[]): Promise<string[] | null> {
+    if (!ids.length || !deps.image.runFailuresCommand) return [];
+    const done = await deps.provider.run(c.serverId!, deps.image.runFailuresCommand(ids), 30).catch(() => null);
+    if (!done?.ok) { console.warn(`managed: cloud ${c.id}: its failed trial runs could not be read; they count against the release`); return null; }
+    const wanted = new Set(ids), text = (value: unknown) => typeof value === "string" ? value : undefined;
+    return done.stdout.split("\n").flatMap(line => {
+      let run: Record<string, unknown>;
+      try { run = JSON.parse(line) as Record<string, unknown>; } catch { return []; }
+      if (!run || typeof run !== "object" || typeof run.id !== "string" || !wanted.has(run.id) || typeof run.status !== "string") return [];
+      const failure = { status: run.status, error: text(run.error), failedFor: text(run.failedFor) as RunFailure["failedFor"], errorCode: text(run.errorCode), stopReason: text(run.stopReason) };
+      return taskFailure(failure) ? [run.id] : [];
+    });
   }
 
   /**

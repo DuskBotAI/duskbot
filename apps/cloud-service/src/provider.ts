@@ -97,6 +97,8 @@ export interface MachineImage {
   phoneRelayAsideCommand: string;
   /** prints the home's last self-test checks (`version=x name=ok|failed|skipped ...`, or `none`) */
   selfTestChecksCommand?: string;
+  /** prints the saved routine runs `ids` as JSON lines (id, status, failedFor, error, errorCode, stopReason), or `none` */
+  runFailuresCommand?(ids: readonly string[]): string;
   /** brings docker and the docker gate back (prints ok, none, healed <what>... or down docker|gate); `refreshGate`
    *  also restarts a gate that answers but runs an older package's code, which cuts live bot computer sessions */
   computerCheckCommand(refreshGate: boolean): string;

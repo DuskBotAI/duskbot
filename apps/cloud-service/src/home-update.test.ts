@@ -6,12 +6,13 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { COMPUTER_CHECK_MARK, DESKTOP_IMAGE_STATUS, SELF_TEST_CHECKS_MARK, SELF_TEST_CHECKS_COMMAND, homeControlScript, homeSetupScript, HOME_CONTROL, HOME_SCREEN_DIRECT_PORTS } from "./home.ts";
+import { COMPUTER_CHECK_MARK, DESKTOP_IMAGE_STATUS, HOME_NODE_BIN, RUN_FAILURES_MARK, runFailuresCommand, SELF_TEST_CHECKS_MARK, SELF_TEST_CHECKS_COMMAND, homeControlScript, homeSetupScript, HOME_CONTROL, HOME_SCREEN_DIRECT_PORTS } from "./home.ts";
 import { createReleaseFile, DUE_RUN_GUARD_MS, FORCE_UPDATE_MAX_MS, SELF_TEST_WAIT_MS, MISBLAMED, PERSON_HOLD_MAX_MS, WORK_HOLD_MAX_MS, type HomeRelease } from "./home-update.ts";
 import { COMPUTER_CHECK_MS } from "./computer-health.ts";
 import { signRelease, type ReleaseKey } from "./release-signing.ts";
 import { createPolicySource, signPolicy, verifyPolicy } from "./update-policy.ts";
 import { homeFixture, cleanup } from "./test-fixture.ts";
+import { shellQuote } from "../../dashboard/server/clouds/bootstrap.ts";
 import type { StoredCloud } from "../../dashboard/server/clouds/types.ts";
 
 const { privateKey } = generateKeyPairSync("ed25519");
@@ -473,6 +474,93 @@ describe("staged home updates", () => {
     await t.pass();
     expect(t.c.managed!.installed).toBe(sha("1.1.0"));
     expect(t.actions()).toEqual(["update_applied:idle", "update_runs_excused:computer_unreachable"]);
+  });
+
+  const savedRuns = (runs: Array<Record<string, unknown>>, exitCode = 0) => ({ cmd }: { cmd: string }) =>
+    cmd.includes(RUN_FAILURES_MARK) ? { exitCode, stdout: exitCode ? "" : `${runs.filter(r => cmd.includes(`'${r.id as string}'`)).map(r => JSON.stringify(r)).join("\n")}\n` }
+      : cmd.includes("omb-home rollback") ? { exitCode: 0, stdout: "rolled back\n" } : null;
+
+  it("a run its bot ended as failed (trigger action=fail) never counts against the release; a broken run still does", async () => {
+    const t = await updating();
+    t.f.api.onExec(savedRuns([
+      { id: "a", status: "failed", failedFor: "bot_failed", error: "Fresh Nitter metrics remain unavailable through the cloud browser." },
+      { id: "b", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403, so current post metrics could not be reconciled." },
+      { id: "c", status: "failed", error: "The assigned bot no longer exists" },
+      { id: "d", status: "failed", error: "Claude Code exited before it answered (code 1)." },
+      { id: "e", status: "failed", failedFor: "restarted", error: "dusk bot restarted twice while this ran" },
+    ]));
+    t.offer(release("1.1.0"));
+    await t.pass();
+    const at = t.f.now();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [{ id: "a", ok: false, at: at + 1 }, { id: "b", ok: false, at: at + 2 }, { id: "c", ok: false, at: at + 3 }] });
+    t.f.power.busy = [];
+    await t.pass(); await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ runs: [], excused: ["a", "b", "c"] });
+    expect(t.actions()).toEqual(["update_applied:idle", "update_runs_excused:task_failed"]);
+    t.f.update.runs.push({ id: "d", ok: false, at: at + 4 }, { id: "e", ok: false, at: at + 5 });
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    expect(t.actions().at(-1)).toBe("update_rolled_back:runs_failed");
+  });
+
+  it("a run the home itself reports as failed for its task never counts, with no read of the machine", async () => {
+    const t = await updating();
+    t.offer(release("1.1.0"));
+    await t.pass();
+    const at = t.f.now();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [{ id: "a", ok: false, at: at + 1, task: true }, { id: "b", ok: false, at: at + 2, task: true }] });
+    t.f.power.busy = [];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    expect(t.commands().filter(x => x.includes(RUN_FAILURES_MARK))).toHaveLength(0);
+    expect(t.actions()).toEqual(["update_applied:idle", "update_runs_excused:task_failed"]);
+  });
+
+  it("failed runs a trial already counted are read once, and a rollback they alone called for is called off", async () => {
+    const t = await updating();
+    t.f.api.onExec(savedRuns([{ id: "a", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403." }, { id: "b", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403." }]));
+    t.offer(release("1.1.0"));
+    await t.pass();
+    const at = t.f.now();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [] });
+    await t.pass();
+    // as a reconciler that counted them left it: a runs_failed rollback held while its person is on the home
+    t.c.managed!.update!.guard.trial!.runs = [{ id: "a", ok: false }, { id: "b", ok: false }];
+    Object.assign(t.f.update, { runs: [{ id: "a", ok: false, at: at + 1 }, { id: "b", ok: false, at: at + 2 }] });
+    await t.pass(); await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ runs: [], excused: ["a", "b"] });
+    expect(t.commands().filter(x => x.includes(RUN_FAILURES_MARK))).toHaveLength(1);
+    expect(t.actions()).toEqual(["update_applied:idle", "update_runs_excused:task_failed"]);
+  });
+
+  it("failed runs whose cause cannot be read count against the release", async () => {
+    const t = await updating();
+    t.f.api.onExec(savedRuns([], 1));
+    t.offer(release("1.1.0"));
+    await t.pass();
+    const at = t.f.now();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [{ id: "a", ok: false, at: at + 1 }, { id: "b", ok: false, at: at + 2 }] });
+    t.f.power.busy = [];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    expect(t.actions().at(-1)).toBe("update_rolled_back:runs_failed");
+  });
+
+  it("the machine's read of failed runs prints each asked run's saved cause, and nothing for runs it was not asked about", () => {
+    const dir = mkdtempSync(join(tmpdir(), "dusk-runs-")); cleanup.push(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "routines.json");
+    writeFileSync(file, JSON.stringify({ version: 1, routines: [], runs: [
+      { id: "a", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403.", output: "secret-ish output" },
+      { id: "b", status: "completed" }, { id: "c", status: "failed", error: "x".repeat(900) } ] }));
+    const cmd = runFailuresCommand(["a", "c", "bad id;rm", "missing"]);
+    expect(cmd).not.toContain("bad id");
+    const local = cmd.replace(`sudo -n ${HOME_NODE_BIN}`, shellQuote(process.execPath)).replace(`${CLOUD_HOME.data}/routines.json`, shellQuote(file));
+    const lines = execFileSync("sh", ["-c", local], { encoding: "utf8" }).trim().split("\n").map(line => JSON.parse(line) as Record<string, unknown>);
+    expect(lines).toEqual([{ id: "a", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403." }, { id: "c", status: "failed", error: "x".repeat(500) }]);
+    writeFileSync(file, "{not json");
+    expect(execFileSync("sh", ["-c", local], { encoding: "utf8" }).trim()).toBe("none");
   });
 
   it("installs nothing just before or just after a scheduled run is due, as the install restarts the home under it", async () => {

@@ -264,8 +264,7 @@ describe("ThreadRefText with mention peers", () => {
       text: "@Scout please look at #QA PR 245 today",
       peers: [{ name: "Scout", color: "green" }],
     }));
-    expect(markup).toContain('class="mention-highlight"');
-    expect(markup).toContain("@Scout");
+    expect(markup).toContain('<span class="mention-highlight bot-identity" data-bot-color="green">@Scout</span>');
     expect(markup).toContain('data-thread-link="qa-245"');
     expect(markup).toContain(">#QA PR 245</button>");
     expect(markup).toContain(" today");

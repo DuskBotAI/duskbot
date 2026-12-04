@@ -1,7 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { mentionClassName, mentionRanges, type MentionPeer, type MentionPerson } from "@/lib/mentions";
 import { linkRanges } from "@/lib/link-ranges";
-
 /**
  * `links` marks web addresses as link pills: "highlight" paints them only (the composer's mirror, which sits under the
  * real field and must never change the text's layout), "open" makes each one a link that opens outside the app.
@@ -35,8 +34,7 @@ export function MentionText({ text, peers, everyone = false, person, links, hove
         : <span className="link-pill" data-link-start={range.start} data-link-end={range.end} data-href={range.href}
           data-hover={hoverStart === range.start ? "" : undefined}>{value}</span>;
     } else {
-      const style = range.color ? { "--mention-color": range.color } as CSSProperties : undefined;
-      node = <span className={mentionClassName(range)} style={style}>{value}</span>;
+      node = <span className={mentionClassName(range)} data-bot-color={range.bot?.color}>{value}</span>;
     }
     return <Fragment key={range.start}>{prefix}{node}</Fragment>;
   });

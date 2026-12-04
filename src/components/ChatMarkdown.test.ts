@@ -77,8 +77,8 @@ describe("mention highlighting", () => {
       text: "@Atlas @Juniper @everyone", everyone: true,
       mentionPeers: [{ name: "Atlas", color: "blue" }, { name: "Juniper", color: "red" }],
     }));
-    expect(html).toContain('style="--mention-color:#286ef9">@Atlas');
-    expect(html).toContain('style="--mention-color:#ef3a3f">@Juniper');
+    expect(html).toContain('<span class="mention-highlight bot-identity" data-bot-color="blue">@Atlas</span>');
+    expect(html).toContain('<span class="mention-highlight bot-identity" data-bot-color="red">@Juniper</span>');
     expect(html).toContain('<span class="mention-highlight">@everyone</span>');
   });
   it("highlights known mentions in prose, lists and tables", () => {

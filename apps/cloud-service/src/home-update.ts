@@ -2,10 +2,11 @@
 // (DUSK_MANAGED_HOME_RELEASE_FILE, read again when it changes, else the package it was started with; a release file that
 // lists cloud ids is offered to those clouds only, the rest keep the package the service started with) is installed only
 // when its signature verifies, it is newer than what the home runs, at or above the signed floor and not blocked, and
-// only while the home is idle: no turn, routine run, upload or backup. The home self-tests on the new version
-// (server/update-state.ts); a failed self-test, or the next two runs failing in a row, rolls it back to the version
-// before (`omb-home rollback`, never below the floor). The home itself tells its owner, in one line. A managed home also
-// waits while its person is on it (PERSON_HOLDS): an install restarts the home and reloads their window.
+// only while the home is idle: no turn, routine run, upload or backup, or as part of a wake, before the home serves
+// anyone. The home self-tests on the new version (server/update-state.ts); a failed self-test, or the next two runs
+// failing in a row, rolls it back to the version before (`omb-home rollback`, never below the floor). The home itself
+// tells its owner, in one line. A managed home also waits a while for its person (PERSON_HOLDS): an install restarts
+// the home and reloads their window.
 import { readFileSync, statSync } from "node:fs";
 import { acceptPolicy, compareVersions, forgive, freshUpdateRecord, idleForUpdate, refusal, review, rolledBack, sawRun, selfTested, settle, startTrial, taskFailure, excuseRun, TRIAL_MS, type Release, type UpdatePolicy, type UpdateRecord, type Verdict } from "../../../shared/update-guard.ts";
 import type { RunFailure } from "../../../shared/usage-signals.ts";
@@ -41,11 +42,19 @@ const INSTALL_RETRY_MS = 60 * 60_000;
 /** busy hints (server/cloud-power.ts) that a person is on the home: a wake they wait on, the app in use or focused. An
  *  install there restarted the home 2 minutes after its owner woke it and left their window loading (2026-11-28) */
 export const PERSON_HOLDS: readonly string[] = ["just-woke", "recent-activity", "focus"];
-/** a release a person alone has held this long installs at the next moment with no work running */
-export const PERSON_HOLD_MAX_MS = 12 * 3_600_000;
+/** a release a person alone has held this long installs at the next moment with no work running: a 12-hour hold kept
+ *  homes in daily use a release behind for most of a day (2026-12-05) */
+export const PERSON_HOLD_MAX_MS = 30 * 60_000;
 /** a release held this long by work that never stops installs at the next moment no run is due: a turn stuck as running
- *  on an old version kept one cloud on 0.2.32 for a week while every fix for it waited behind it (2026-12-03) */
-export const WORK_HOLD_MAX_MS = 24 * 3_600_000;
+ *  on an old version kept one cloud on 0.2.32 for a week while every fix for it waited behind it (2026-12-03). The
+ *  home stops counting its own capped holds as work after as long (CLOUD_HOLD_CAP_MS) */
+export const WORK_HOLD_MAX_MS = 6 * 3_600_000;
+/** a cloud trial whose self-test passed and whose counted runs all went through settles after this, awake or asleep:
+ *  homes that sleep through most days kept trials open for a week, and an open trial holds every later release */
+export const QUIET_TRIAL_MS = 3 * 3_600_000;
+/** a release installed as part of a wake that has not brought the home up this long after is rolled back, and the
+ *  wake goes on on the version before */
+export const WAKE_START_WAIT_MS = 2 * 60_000;
 /** an install restarts the home: never this close to a scheduled run, which the busy list read earlier in the pass
  *  cannot show yet once it starts */
 export const DUE_RUN_GUARD_MS = 3 * 60_000;
@@ -87,6 +96,13 @@ export function createReleaseFile(file: string | null | undefined): () => HomeRe
     }
     return held.value;
   };
+}
+
+/** review() with the cloud's quiet settle: a self-test passed and QUIET_TRIAL_MS without a failed counted run */
+export function trialVerdict(guard: UpdateRecord, now: number): Verdict {
+  const verdict = review(guard, now), trial = guard.trial;
+  if (verdict.action !== "wait" || !trial || trial.selfTest !== "passed") return verdict;
+  return now - trial.at >= QUIET_TRIAL_MS && trial.runs.every(run => run.ok) ? { action: "settle" } : verdict;
 }
 
 export const offeredTo = (release: HomeRelease, cloudId: string) => !release.clouds?.length || release.clouds.includes(cloudId);
@@ -254,7 +270,7 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
     }
     if (excused) log(c, "update_runs_excused", "computer_unreachable", { version: trial.to.version, runs: excused });
     if (taskExcused) log(c, "update_runs_excused", "task_failed", { version: trial.to.version, runs: taskExcused });
-    return { verdict: verdict.action === "wait" ? review(u.guard, now) : verdict, why };
+    return { verdict: verdict.action === "wait" ? trialVerdict(u.guard, now) : verdict, why };
   }
 
   /** the failed self-test's checks as the home saved them, read before a rollback starts the version before (which
@@ -285,6 +301,89 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
     });
   }
 
+  function acceptCurrentPolicy(c: StoredCloud, u: HomeUpdateState) {
+    const policy = deps.policy();
+    if (policy && acceptPolicy(u.guard, policy)) { log(c, "update_policy", "signed", { serial: policy.serial, floor: policy.floor, blocked: policy.blocked.length }); deps.save(c); }
+  }
+
+  function settleTrial(c: StoredCloud, u: HomeUpdateState, asleep = false) {
+    const to = u.guard.trial!.to.version;
+    settle(u.guard, deps.now());
+    log(c, "update_settled", "trial_passed", { version: to, ...(asleep ? { asleep } : {}) });
+    deps.save(c);
+  }
+
+  /** the release to install now and whether the operator forced it; null with none, or with a refusal (audited once) */
+  function nextInstall(c: StoredCloud, u: HomeUpdateState): { pkg: HomeRelease; offer: Release; forced: boolean } | null {
+    const now = deps.now();
+    if (u.forceAt != null && now - u.forceAt >= FORCE_UPDATE_MAX_MS) { u.forceAt = null; u.forceRetry = null; log(c, "update_now_lapsed", "operator", { version: u.guard.current?.version ?? null }, "operator"); deps.save(c); }
+    if (u.guard.trial) return null;
+    const found = offerFor(c, u.guard);
+    if (!found) return null;
+    const { pkg, version, offer } = found;
+    let { why } = found;
+    const forced = u.forceAt != null;
+    if (why === "failed_here" && forced && offer && u.forceRetry === offer.version) {
+      forgive(u.guard, offer.version); u.refused = null;
+      log(c, "update_forgiven", "operator", { versions: offer.version }, "operator");
+      why = refusal(u.guard, offer);
+    }
+    if (why || !offer) {
+      const refused = why ?? "invalid";
+      if (u.refused !== `${pkg.sha256}:${refused}`) { u.refused = `${pkg.sha256}:${refused}`; log(c, "update_refused", refused, { version }); deps.save(c); }
+      return null;
+    }
+    return { pkg, offer, forced };
+  }
+
+  /** no install retry pending, no run due, the computer not down: a home whose computer is down is repaired first, as a
+   *  trial there would blame the release for it */
+  function mayInstall(c: StoredCloud, u: HomeUpdateState, x: HomeUpdateContext): boolean {
+    const now = deps.now();
+    if (u.retryAt !== null && u.retryAt > now) return false;
+    if (x.nextDueAt != null && Math.abs(x.nextDueAt - now) < DUE_RUN_GUARD_MS) return false;
+    return !deps.computer?.downRecently(c);
+  }
+
+  /** installs `pkg`, starts its trial and the home on it; true when it used the pass (anything past the computer check) */
+  async function install(c: StoredCloud, x: HomeUpdateContext, u: HomeUpdateState, pkg: HomeRelease, offer: Release, reason: "operator" | "work_overdue" | "idle" | "wake"): Promise<boolean> {
+    const now = deps.now(), serverId = c.serverId!;
+    const before = await deps.computer?.check(c, "before_update", now - 2 * 60_000, true);
+    if (before?.health === "down") return false;
+    if (pkg.file) await deps.provider.upload(serverId, deps.image.packagePath, readFileSync(pkg.file));
+    const floor = pkg.signature ? u.guard.policy.floor : null;
+    const done = await deps.provider.run(serverId, deps.image.installCommand(pkg.sha256, pkg.url, pkg.signature, floor), 600);
+    if (!done.ok || !done.stdout.includes("installed")) {
+      u.retryAt = now + INSTALL_RETRY_MS; u.forceAt = null; u.forceRetry = null;
+      log(c, "update_install_failed", done.stdout.includes("older package") ? "older" : done.stdout.includes("below floor") ? "below_floor" : "install", { version: offer.version, ...(reason === "wake" ? { wake: true } : {}) });
+      deps.save(c);
+      return true;
+    }
+    const from = u.guard.current?.version ?? null;
+    startTrial(u.guard, offer, now); u.retryAt = null; u.refused = null; u.personHeld = null; u.workHeld = null; u.forceAt = null; u.forceRetry = null; c.managed!.installed = pkg.sha256;
+    log(c, "update_applied", reason, { from, to: offer.version });
+    deps.save(c);
+    const started = await deps.provider.run(serverId, deps.image.startCommand(x.origin, x.upstream), 120);
+    if (!started.ok) {
+      // a first boot slower than the start's minute of health polls (a big home) gets the self-test window like any
+      // other: judge() rolls it back if it has not passed by then, rescueWake() sooner during a wake
+      if (started.stdout.includes("not answering")) { log(c, "update_start_slow", "not_answering", { version: offer.version }); deps.save(c); return true; }
+      const failed = selfTested(u.guard, false, deps.now());
+      if (failed.action === "rollback") await rollback(c, x, u, failed, undefined, { why: "start_failed" });
+      return true;
+    }
+    // an omb-home from before 2026-11-19 leaves the gate on the older package's code
+    const after = await deps.computer?.check(c, "after_update", Math.max(deps.now(), (before?.at ?? 0) + 1), true);
+    // the package carries the gate: a computer that answered before the install and stays down after it, its gate and
+    // docker restarted, was taken down by the release. Its trial runs would all be excused as the computer's
+    if (after?.health === "down" && (before?.health === "ok" || before?.health === "healed")) {
+      log(c, "update_computer_down", "after_update", { version: offer.version, what: after.down });
+      const failed = selfTested(u.guard, false, deps.now());
+      if (failed.action === "rollback") await rollback(c, x, u, failed, after.at, { why: "computer_down" });
+    }
+    return true;
+  }
+
   /**
    * One update step for a running home, after its power read. True when the step used this pass (an install, a rollback,
    * a self-test still running): the reconciler stops there, and never sleeps a home in the middle of one.
@@ -292,13 +391,12 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
   async function step(c: StoredCloud, x: HomeUpdateContext): Promise<boolean> {
     if (!c.serverId || !c.managed) return false;
     const u = stateOf(c), now = deps.now();
-    const policy = deps.policy();
-    if (policy && acceptPolicy(u.guard, policy)) { log(c, "update_policy", "signed", { serial: policy.serial, floor: policy.floor, blocked: policy.blocked.length }); deps.save(c); }
+    acceptCurrentPolicy(c, u);
     forgiveMisblamed(c, u);
-    const judged = u.guard.trial ? await judge(c, x, u) : { verdict: review(u.guard, now), why: {} };
+    const judged = u.guard.trial ? await judge(c, x, u) : { verdict: trialVerdict(u.guard, now), why: {} };
     if (judged === null) { deps.save(c); return true; }
     const { verdict, why: failure } = judged;
-    if (verdict.action === "settle") { const to = u.guard.trial!.to.version; settle(u.guard, now); log(c, "update_settled", "trial_passed", { version: to }); deps.save(c); return false; }
+    if (verdict.action === "settle") settleTrial(c, u);
     if (verdict.action === "stuck") {
       if (!u.stuck) { u.stuck = true; log(c, "update_stuck", verdict.reason, { version: u.guard.current?.version ?? null }); console.warn(`managed: ALERT cloud ${c.id}: ${u.guard.current?.version} should be rolled back (${verdict.reason}) but nothing allowed is left to go back to`); deps.save(c); }
       return false;
@@ -311,63 +409,49 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
       await rollback(c, x, u, verdict, undefined, failure);
       return true;
     }
-    if (u.forceAt != null && now - u.forceAt >= FORCE_UPDATE_MAX_MS) { u.forceAt = null; u.forceRetry = null; log(c, "update_now_lapsed", "operator", { version: u.guard.current?.version ?? null }, "operator"); deps.save(c); }
-    if (u.guard.trial || !x.busy) return false;
-    const found = offerFor(c, u.guard);
-    if (!found) return false;
-    const { pkg, version, offer } = found;
-    let { why } = found;
-    const forced = u.forceAt != null;
-    if (why === "failed_here" && forced && offer && u.forceRetry === offer.version) {
-      forgive(u.guard, offer.version); u.refused = null;
-      log(c, "update_forgiven", "operator", { versions: offer.version }, "operator");
-      why = refusal(u.guard, offer);
-    }
-    if (why) {
-      if (u.refused !== `${pkg.sha256}:${why}`) { u.refused = `${pkg.sha256}:${why}`; log(c, "update_refused", why, { version }); deps.save(c); }
-      return false;
-    }
+    const next = nextInstall(c, u);
+    if (!next || !x.busy) return false;
+    const { pkg, offer, forced } = next;
     // staged: it waits for an idle moment
     const working = !idleForUpdate(x.busy);
     if (!working && u.workHeld) u.workHeld = null;
-    if ((working && !forced && workWaits(c, u, `install:${pkg.sha256}`)) || (u.retryAt !== null && u.retryAt > now)) return false;
-    if (x.nextDueAt != null && Math.abs(x.nextDueAt - now) < DUE_RUN_GUARD_MS) return false;
-    // a home whose computer is down is repaired first: a trial there would blame the release for it
-    if (deps.computer?.downRecently(c)) return false;
-    if (!forced && personWaits(c, u, x.busy, `install:${pkg.sha256}`, offer!.version)) return false;
-    const before = await deps.computer?.check(c, "before_update", now - 2 * 60_000, true);
-    if (before?.health === "down") return false;
-    if (pkg.file) await deps.provider.upload(c.serverId, deps.image.packagePath, readFileSync(pkg.file));
-    const floor = pkg.signature ? u.guard.policy.floor : null;
-    const done = await deps.provider.run(c.serverId, deps.image.installCommand(pkg.sha256, pkg.url, pkg.signature, floor), 600);
-    if (!done.ok || !done.stdout.includes("installed")) {
-      u.retryAt = now + INSTALL_RETRY_MS; u.forceAt = null; u.forceRetry = null;
-      log(c, "update_install_failed", done.stdout.includes("older package") ? "older" : done.stdout.includes("below floor") ? "below_floor" : "install", { version: offer!.version });
-      deps.save(c);
-      return true;
-    }
-    const from = u.guard.current?.version ?? null;
-    startTrial(u.guard, offer!, now); u.retryAt = null; u.refused = null; u.personHeld = null; u.workHeld = null; u.forceAt = null; u.forceRetry = null; c.managed.installed = pkg.sha256;
-    log(c, "update_applied", forced ? "operator" : working ? "work_overdue" : "idle", { from, to: offer!.version });
-    deps.save(c);
-    const started = await deps.provider.run(c.serverId, deps.image.startCommand(x.origin, x.upstream), 120);
-    if (!started.ok) {
-      // a first boot slower than the start's minute of health polls (a big home) gets the self-test window like any
-      // other: judge() rolls it back if it has not passed by then
-      if (started.stdout.includes("not answering")) { log(c, "update_start_slow", "not_answering", { version: offer!.version }); deps.save(c); return true; }
-      const failed = selfTested(u.guard, false, deps.now());
-      if (failed.action === "rollback") await rollback(c, x, u, failed, undefined, { why: "start_failed" });
-      return true;
-    }
-    // an omb-home from before 2026-11-19 leaves the gate on the older package's code
-    const after = await deps.computer?.check(c, "after_update", Math.max(deps.now(), (before?.at ?? 0) + 1), true);
-    // the package carries the gate: a computer that answered before the install and stays down after it, its gate and
-    // docker restarted, was taken down by the release. Its trial runs would all be excused as the computer's
-    if (after?.health === "down" && (before?.health === "ok" || before?.health === "healed")) {
-      log(c, "update_computer_down", "after_update", { version: offer!.version, what: after.down });
-      const failed = selfTested(u.guard, false, deps.now());
-      if (failed.action === "rollback") await rollback(c, x, u, failed, after.at, { why: "computer_down" });
-    }
+    if (working && !forced && workWaits(c, u, `install:${pkg.sha256}`)) return false;
+    if (!mayInstall(c, u, x)) return false;
+    if (!forced && personWaits(c, u, x.busy, `install:${pkg.sha256}`, offer.version)) return false;
+    return install(c, x, u, pkg, offer, forced ? "operator" : working ? "work_overdue" : "idle");
+  }
+
+  /** bookkeeping for a home that is not running: a newer policy, and a trial that passed settles. Rollbacks and installs
+   *  need the machine and wait for it */
+  function tend(c: StoredCloud) {
+    const u = c.managed?.update;
+    if (!u) return;
+    acceptCurrentPolicy(c, u);
+    if (u.guard.trial && trialVerdict(u.guard, deps.now()).action === "settle") settleTrial(c, u, true);
+  }
+
+  /** part of a wake, before the home serves anyone: the pending release installs and the home starts on it, so a wake
+   *  runs the newest release. Nothing runs on a home still waking, so no person or work hold applies; a run due within
+   *  DUE_RUN_GUARD_MS leaves it to the next idle moment. A failed install leaves the version it had to start */
+  async function wake(c: StoredCloud, x: HomeUpdateContext): Promise<void> {
+    if (!c.serverId || !c.managed) return;
+    const u = stateOf(c);
+    acceptCurrentPolicy(c, u);
+    forgiveMisblamed(c, u);
+    if (u.guard.trial && trialVerdict(u.guard, deps.now()).action === "settle") settleTrial(c, u);
+    const next = nextInstall(c, u);
+    if (!next || !mayInstall(c, u, x)) return;
+    await install(c, x, u, next.pkg, next.offer, next.forced ? "operator" : "wake");
+  }
+
+  /** a release installed by this wake (started at `wakeStartedAt`) whose home has not answered for WAKE_START_WAIT_MS is
+   *  rolled back and the version before started. True when it rolled back, so the wake checks the home again */
+  async function rescueWake(c: StoredCloud, x: HomeUpdateContext, wakeStartedAt: number): Promise<boolean> {
+    const u = c.managed?.update, trial = u?.guard.trial;
+    if (!u || !trial || trial.selfTest !== "pending" || trial.at < wakeStartedAt || deps.now() - trial.at < WAKE_START_WAIT_MS) return false;
+    const failed = selfTested(u.guard, false, deps.now());
+    if (failed.action !== "rollback") return false;
+    await rollback(c, x, u, failed, undefined, { why: "wake_start_failed" });
     return true;
   }
 
@@ -385,10 +469,11 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
   }
   /** the version "update now" would install on this cloud: the newest offered to it that verifies, is newer than what it
    *  runs and the signed policy allows, including one that failed here (the operator's retry); null with none, or while a
-   *  version is on trial. reads only, changes nothing */
+   *  version is on a trial it has not passed yet. reads only, changes nothing */
   function pendingUpdate(c: StoredCloud): string | null {
     if (!c.managed || !c.serverId) return null;
     const guard = structuredClone(c.managed.update?.guard ?? freshUpdateRecord(known(c.managed.installed)));
+    if (guard.trial && trialVerdict(guard, deps.now()).action === "settle") settle(guard, deps.now());
     if (guard.trial) return null;
     if (c.managed.installed && guard.current?.sha256 !== c.managed.installed) { guard.current = known(c.managed.installed); guard.previous = null; }
     const policy = deps.policy();
@@ -424,6 +509,6 @@ export function createHomeUpdates(deps: HomeUpdateDeps) {
     }
     return best?.pkg ?? null;
   }
-  return { step, endTrial, pendingUpdate, updateNow, asideRelay, setupRelease, state: (c: StoredCloud) => c.managed?.update ?? null };
+  return { step, tend, wake, rescueWake, endTrial, pendingUpdate, updateNow, asideRelay, setupRelease, state: (c: StoredCloud) => c.managed?.update ?? null };
 }
 export type HomeUpdates = ReturnType<typeof createHomeUpdates>;

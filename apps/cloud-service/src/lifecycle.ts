@@ -1000,6 +1000,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     if (s.state === "stopped" && (egress.paused(c) || egress.blocked(c) && c.wantPower !== "on")) {
       // paused for its upload: no wake until the month ends but its owner's export (an export pass)
       if (c.status !== "sleeping" || b.stayReason !== "egress_paused") { c.status = "sleeping"; b.stayReason = "egress_paused"; deps.save(c); }
+      deps.updates?.tend(c);
       await retiredStep(c);
       return;
     }
@@ -1046,6 +1047,7 @@ export function createLifecycle(deps: LifecycleDeps) {
         log(c, "sleep", "owner", "owner", { from: b.sleepReason });
         b.sleepReason = "owner"; delete c.pauseRequestedAt; deps.save(c);
       }
+      deps.updates?.tend(c);
       await retiredStep(c);
       return;
     }
@@ -1058,6 +1060,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       else { b.wakeStartedAt = now(); deps.save(c); }
     }
     if (b.wakeStartedAt !== null || c.status !== "running") {
+      const woken = { origin: c.origin!, upstream: homeOrigin(c), secret: secret(c), busy: null, nextDueAt: b.nextDueAt };
+      // a home coming back from sleep, not one already serving that read as paused: an install restarts it
+      if (b.wakeStartedAt !== null && c.status !== "running") await deps.updates?.wake(c, woken).catch(error => console.warn(`managed: cloud ${c.id}: the update on wake failed; it wakes on its version: ${(error as Error).message}`));
       if (relayExits(homeVersion(c))) await deps.updates?.asideRelay(c);
       // a resume that kept memory finds the home running (the start command says so); a cold boot starts it
       const started = await provider.run(c.serverId, image.startCommand(c.origin!, homeOrigin(c)), START_COMMAND_SECONDS);
@@ -1065,6 +1070,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       // InstaBox's guest agent resets the clock after a resume, but not always (seen 2026-11-25): a home left hours
       // behind refuses every signed request as stale, health included, while it runs fine
       if (started.ok && !up && await clockCorrected(c)) up = await deps.home.healthy(homeOrigin(c), secret(c));
+      if (!up && b.wakeStartedAt !== null && await deps.updates?.rescueWake(c, woken, b.wakeStartedAt)) up = await deps.home.healthy(homeOrigin(c), secret(c));
       if (!up) {
         // a start that has not brought the home up in 5 minutes is a failed one, once: enough of them open the breaker
         if (b.wakeStartedAt !== null && now() - b.wakeStartedAt > 5 * MINUTE && !b.wakeFailureNoted) {

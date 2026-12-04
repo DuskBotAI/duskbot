@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COMPUTER_CHECK_MARK, DESKTOP_IMAGE_STATUS, HOME_NODE_BIN, RUN_FAILURES_MARK, runFailuresCommand, SELF_TEST_CHECKS_MARK, SELF_TEST_CHECKS_COMMAND, homeControlScript, homeSetupScript, HOME_CONTROL, HOME_SCREEN_DIRECT_PORTS } from "./home.ts";
-import { createReleaseFile, DUE_RUN_GUARD_MS, FORCE_UPDATE_MAX_MS, SELF_TEST_WAIT_MS, MISBLAMED, PERSON_HOLD_MAX_MS, WORK_HOLD_MAX_MS, type HomeRelease } from "./home-update.ts";
+import { createReleaseFile, DUE_RUN_GUARD_MS, FORCE_UPDATE_MAX_MS, SELF_TEST_WAIT_MS, MISBLAMED, PERSON_HOLD_MAX_MS, QUIET_TRIAL_MS, WAKE_START_WAIT_MS, WORK_HOLD_MAX_MS, type HomeRelease } from "./home-update.ts";
 import { COMPUTER_CHECK_MS } from "./computer-health.ts";
 import { signRelease, type ReleaseKey } from "./release-signing.ts";
 import { createPolicySource, signPolicy, verifyPolicy } from "./update-policy.ts";
@@ -846,6 +846,152 @@ describe.skipIf(process.platform === "win32")("omb-home on the machine", () => {
     const v1 = m.pkg("1.0.0", true);
     expect(m.run("install", v1.file, v1.sum, v1.sig)).toBe("installed");
     expect(m.asked()).not.toContain("omb-desktop-image");
+  });
+});
+
+describe("updates reach homes that sleep and homes in use", () => {
+  /** a home on 1.1.0 whose self-test passed, its trial open with no runs */
+  async function onTrial() {
+    const t = await updating();
+    t.offer(release("1.1.0"));
+    await t.pass();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [] });
+    await t.pass();
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ to: { version: "1.1.0" }, selfTest: "passed", runs: [] });
+    return t;
+  }
+  async function sleepIt(t: Awaited<ReturnType<typeof updating>>) {
+    await t.f.asleep(t.c);
+    await t.f.service.reconcile();
+    expect(t.c.status).toBe("sleeping");
+  }
+  /** the person opens their sleeping home: reconciled until it serves them */
+  async function wakeIt(t: Awaited<ReturnType<typeof updating>>) {
+    t.f.power.idle = false; t.f.power.busy = ["just-woke"];
+    t.c.wantPower = "on"; t.c.wakeRequestedAt = t.f.now();
+    await t.f.settle(t.c, x => x.status === "running", 30, 30_000);
+  }
+  const installsOf = (t: Awaited<ReturnType<typeof updating>>, v: string) => t.commands().filter(x => x.includes("omb-home install") && x.includes(sha(v)));
+
+  it("a passed trial on a home that sleeps settles on its own clock, without waking it; a failed counted run keeps it open", async () => {
+    const t = await onTrial();
+    // the policy can hold the home awake for hours: the trial is put back to just before it went to sleep
+    await sleepIt(t);
+    t.c.managed!.update!.guard.trial = { to: { version: "1.1.0", sha256: sha("1.1.0") }, from: { version: "1.0.0", sha256: sha("1.0.0") }, at: t.f.now(), selfTest: "passed", runs: [] };
+    const execs = t.commands().length;
+    t.f.advance(QUIET_TRIAL_MS - 2 * 60_000);
+    await t.pass();
+    expect(t.c.managed!.update!.guard.trial).not.toBeNull();
+    await t.pass(); await t.pass();
+    expect(t.c.managed!.update!.guard.trial).toBeNull();
+    expect(t.c.managed!.update!.guard.last).toMatchObject({ kind: "updated", version: "1.1.0" });
+    expect(t.c.status).toBe("sleeping");
+    expect(t.commands().length).toBe(execs);
+    expect(t.f.audit.entries(t.c.id).filter(e => e.action === "update_settled").at(-1)).toMatchObject({ reason: "trial_passed", detail: { version: "1.1.0", asleep: true } });
+
+    const failed = await onTrial();
+    await sleepIt(failed);
+    failed.c.managed!.update!.guard.trial = { to: { version: "1.1.0", sha256: sha("1.1.0") }, from: { version: "1.0.0", sha256: sha("1.0.0") }, at: failed.f.now(), selfTest: "passed", runs: [{ id: "r1", ok: false }] };
+    failed.f.advance(QUIET_TRIAL_MS + 60_000);
+    await failed.pass();
+    expect(failed.c.managed!.update!.guard.trial).not.toBeNull();
+  });
+
+  it("a trial stuck open for a week on a sleeping home clears on the first pass, so update now and the next wake can install", async () => {
+    const t = await onTrial();
+    await sleepIt(t);
+    t.c.managed!.update!.guard.trial!.at = t.f.now() - 178 * 3_600_000;
+    t.offer(release("1.2.0"));
+    // the admin's read is answered before any pass ran on the new code
+    expect(t.f.service.managed!.pendingUpdate!(t.c)).toBe("1.2.0");
+    await t.pass();
+    expect(t.c.managed!.update!.guard.trial).toBeNull();
+    expect(t.c.managed!.update!.guard.current?.version).toBe("1.1.0");
+    expect(t.f.service.managed!.updateNow!(t.c, "test")).toEqual({ queued: "1.2.0" });
+  });
+
+  it("a sleeping home woken with a release pending installs it before it serves its person, then self-tests it", async () => {
+    const t = await updating();
+    await sleepIt(t);
+    t.offer(release("1.1.0"));
+    const before = t.commands().length;
+    await wakeIt(t);
+    const woke = t.commands().slice(before);
+    const install = woke.findIndex(x => x.includes("omb-home install") && x.includes(sha("1.1.0")));
+    expect(install).toBeGreaterThanOrEqual(0);
+    expect(woke.slice(install + 1).some(x => x.includes("omb-home start"))).toBe(true);
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ to: { version: "1.1.0" }, selfTest: "pending" });
+    const audit = t.f.audit.entries(t.c.id).map(e => `${e.action}:${e.reason}`);
+    expect(audit.indexOf("update_applied:wake")).toBeGreaterThanOrEqual(0);
+    expect(audit.indexOf("update_applied:wake")).toBeLessThan(audit.lastIndexOf("awake:healthy"));
+    // once up, the self-test and trial go on as after any install
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [] });
+    await t.pass();
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ selfTest: "passed" });
+    // the next wake installs nothing more
+    await sleepIt(t);
+    await wakeIt(t);
+    expect(installsOf(t, "1.1.0")).toHaveLength(1);
+  });
+
+  it("a wake whose install fails wakes the home on the version it had, and tries again only after the retry wait", async () => {
+    const t = await updating();
+    await sleepIt(t);
+    t.offer(release("1.1.0"));
+    t.f.api.onExec(({ cmd }) => cmd.includes("omb-home install") && cmd.includes(sha("1.1.0")) ? { exitCode: 2, stdout: "bad signature\n" } : null);
+    await wakeIt(t);
+    expect(t.c.status).toBe("running");
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    expect(t.c.managed!.update!.guard.trial).toBeNull();
+    expect(t.f.audit.entries(t.c.id).find(e => e.action === "update_install_failed")).toMatchObject({ reason: "install", detail: { version: "1.1.0", wake: true } });
+    expect(installsOf(t, "1.1.0")).toHaveLength(1);
+    expect(t.f.audit.entries(t.c.id).some(e => e.action === "awake")).toBe(true);
+    t.f.power.busy = [];
+    await t.pass();
+    expect(installsOf(t, "1.1.0")).toHaveLength(1);
+    t.f.advance(60 * 60_000);
+    await t.pass();
+    expect(installsOf(t, "1.1.0")).toHaveLength(2);
+  });
+
+  it("a release installed on wake that never comes up is rolled back within WAKE_START_WAIT_MS and the home wakes on the version before", async () => {
+    const t = await updating();
+    await sleepIt(t);
+    t.offer(release("1.1.0"));
+    let broken = false;
+    t.f.api.onExec(({ cmd }) => {
+      if (cmd.includes("omb-home install") && cmd.includes(sha("1.1.0"))) broken = true;
+      if (cmd.includes("omb-home rollback")) { broken = false; return { exitCode: 0, stdout: "rolled back\n" }; }
+      return broken && cmd.includes("omb-home start") ? { exitCode: 3, stdout: "not answering\n" } : null;
+    });
+    t.f.home.healthy.mockImplementation(async () => !broken);
+    const woken = t.f.now();
+    await wakeIt(t);
+    expect(t.c.status).toBe("running");
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    expect(t.c.managed!.update!.guard.failed).toContain("1.1.0");
+    expect(t.f.audit.entries(t.c.id).find(e => e.action === "update_rolled_back")).toMatchObject({ reason: "self_test", detail: { from: "1.1.0", to: "1.0.0", why: "wake_start_failed" } });
+    expect(t.f.now() - woken).toBeLessThan(WAKE_START_WAIT_MS + 5 * 60_000);
+  });
+
+  it("a home in use takes a release within half an hour, at a moment no turn or run is in flight", async () => {
+    expect(PERSON_HOLD_MAX_MS).toBeLessThanOrEqual(30 * 60_000);
+    expect(WORK_HOLD_MAX_MS).toBeLessThanOrEqual(6 * 3_600_000);
+    const t = await updating();
+    t.offer(release("1.1.0"));
+    t.f.power.busy = ["focus", "recent-activity"];
+    await t.pass();
+    t.f.advance(20 * 60_000);
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    t.f.advance(10 * 60_000);
+    t.f.power.busy = ["focus", "recent-activity", "turn"];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    t.f.power.busy = ["focus", "recent-activity"];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
   });
 });
 

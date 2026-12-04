@@ -173,7 +173,11 @@ package the service started with) must be signed, newer than what the home runs,
 in the signed update policy (`DUSK_UPDATE_POLICY_FILE`, signed with `scripts/sign-update-policy.ts`, read again when it
 changes, served unchanged at `GET /v1/updates/policy`), and the policy is not `paused`. With `clouds` (cloud ids, a canary) only
 those clouds are offered it. `scripts/release-all.ts` writes both files ([docs](../../docs/releases-auto-update.md)). It goes in only while no turn, routine run, upload or backup
-runs. The home then self-tests (`server/update-state.ts`: health, a page in the bot's browser, one read per connected
+runs, or as part of a wake, before the home serves anyone (`update_applied` reason `wake`; a failed install wakes the
+home on the version it had, and a release that does not bring the home up within 2 minutes is rolled back, `why`
+`wake_start_failed`). A person on an awake home holds it at most 30 minutes, work that never stops at most 6 hours.
+The trial settles after two runs, or after 3 hours with its self-test passed and no counted run failed (24 hours
+otherwise), asleep too: settling is bookkeeping and needs no machine. The home then self-tests (`server/update-state.ts`: health, a page in the bot's browser, one read per connected
 Google app; only a check that passed on the version before can fail it). A failed self-test, or the next two runs
 failing in a row, rolls it back (`omb-home rollback`), never below the floor; a blocked running version rolls back
 the same way. That version is never offered to the home again. The machine refuses an older package or one below the

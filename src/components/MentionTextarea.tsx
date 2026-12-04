@@ -135,7 +135,7 @@ export function MentionTextarea({ inputRef, peers, everyone = false, wrapperClas
   }, [inputRef, resize, sync]);
   return <div className={cn("mention-editor relative min-w-0 flex-1 self-center", wrapperClassName)}>
     <div ref={mirrorRef} dir={props.dir} aria-hidden="true" data-command-hint={command?.hint ? "" : undefined} className="mention-editor-mirror pointer-events-none absolute inset-0 overflow-hidden">
-      <MentionText text={String(props.value ?? "")} peers={peers} everyone={everyone} links="highlight" hoverStart={hoverStart} command={command} />
+      <MentionText text={String(props.value ?? "")} peers={peers} everyone={everyone} links="highlight" chips={false} hoverStart={hoverStart} command={command} />
       {command?.hint && <span className="slash-hint">{command.hint}</span>}{"\n"}
     </div>
     <textarea {...props} ref={setInput}

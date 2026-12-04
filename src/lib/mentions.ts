@@ -98,7 +98,7 @@ type MarkdownNode = {
   type: string;
   value?: string;
   children?: MarkdownNode[];
-  data?: { hName: string; hProperties: { className: string; dataBotColor?: string } };
+  data?: { hName: string; hProperties: { className: string; dataBotColor?: string; dataMentionBot?: string } };
 };
 
 export function remarkMentions({ peers, everyone = false, person }: { peers: readonly MentionPeer[]; everyone?: boolean; person?: MentionPerson }) {
@@ -116,7 +116,7 @@ export function remarkMentions({ peers, everyone = false, person }: { peers: rea
           if (range.start > end) result.push({ type: "text", value: text.slice(end, range.start) });
           result.push({ type: "mention", data: { hName: "span", hProperties: {
             className: mentionClassName(range),
-            ...(range.bot ? { dataBotColor: range.bot.color } : {}),
+            ...(range.bot ? { dataBotColor: range.bot.color, dataMentionBot: range.bot.name } : {}),
           } },
             children: [{ type: "text", value: text.slice(range.start, range.end) }] });
           end = range.end;

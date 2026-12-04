@@ -1,16 +1,38 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { mentionClassName, mentionRanges, type MentionPeer, type MentionPerson } from "@/lib/mentions";
+import { Fragment, useContext, type CSSProperties, type ReactNode } from "react";
+import { mentionClassName, mentionRanges, type MentionBot, type MentionPeer, type MentionPerson } from "@/lib/mentions";
 import { linkRanges } from "@/lib/link-ranges";
+import { openBot } from "@/state/thread-navigation";
+import { StoreRefContext } from "@/state/store-ref-context";
+import { BotAvatar } from "./Avatar";
+
+/** A bot mention as a chip: the bot's face and name in its colour. With `opens`, a click opens that bot's chat. */
+export function MentionChip({ bot, opens = true }: { bot: MentionBot; opens?: boolean }) {
+  const store = useContext(StoreRefContext);
+  const className = "mention-highlight bot-identity mention-chip";
+  const body = <>
+    <BotAvatar bot={bot} size={16} animated={false} label="" />
+    <span className="mention-chip-at">@</span>{bot.name}
+  </>;
+  if (!opens || !store || !bot.id) return <span className={className} data-bot-color={bot.color}>{body}</span>;
+  const open = () => {
+    const found = store.state().bots.find((one) => one.id === bot.id);
+    if (found) openBot(store.dispatch, found);
+  };
+  return <button type="button" className={className} data-bot-color={bot.color} onClick={open}>{body}</button>;
+}
+
 /**
  * `links` marks web addresses as link pills: "highlight" paints them only (the composer's mirror, which sits under the
  * real field and must never change the text's layout), "open" makes each one a link that opens outside the app.
  * `hoverStart` is where the address under the pointer starts, so the composer can show its box.
  */
-export function MentionText({ text, peers, everyone = false, person, links, hoverStart, command }: {
+export function MentionText({ text, peers, everyone = false, person, links, hoverStart, command, chips = true }: {
   text: string; peers: readonly MentionPeer[]; everyone?: boolean; person?: MentionPerson; links?: "highlight" | "open";
   hoverStart?: number | null;
   /** The composer's slash command at the start of the text: painted in `color`, the text itself unchanged. */
   command?: { end: number; color: string };
+  /** Bot mentions as chips. The composer's mirror keeps them as coloured text, since every glyph must stay under the field's caret. */
+  chips?: boolean;
 }) {
   const addresses = links ? linkRanges(text) : [];
   // a name inside an address is part of the address, not a mention
@@ -34,7 +56,9 @@ export function MentionText({ text, peers, everyone = false, person, links, hove
         : <span className="link-pill" data-link-start={range.start} data-link-end={range.end} data-href={range.href}
           data-hover={hoverStart === range.start ? "" : undefined}>{value}</span>;
     } else {
-      node = <span className={mentionClassName(range)} data-bot-color={range.bot?.color}>{value}</span>;
+      node = !range.bot ? <span className={mentionClassName(range)}>{value}</span>
+        : chips ? <MentionChip bot={range.bot} />
+        : <span className={mentionClassName(range)} data-bot-color={range.bot.color}>{value}</span>;
     }
     return <Fragment key={range.start}>{prefix}{node}</Fragment>;
   });

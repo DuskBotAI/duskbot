@@ -13,7 +13,9 @@ it.each(["plain text", "Markdown"] as const)("keeps all ten bot colors independe
     const html = renderToStaticMarkup(renderer === "plain text"
       ? createElement(MentionText, { text, peers: roster, everyone: true })
       : createElement(ChatMarkdown, { text, mentionPeers: roster, everyone: true }));
-    const highlights = [...html.matchAll(/<span class="mention-highlight(?: bot-identity)?"(?: data-bot-color="([^"]+)")?>([^<]+)<\/span>/g)]
+    const faceless = html.replace(/<span class="mention-highlight bot-identity mention-chip" (data-bot-color="[^"]+")>.*?<span class="mention-chip-at">@<\/span>([^<]+)<\/span>/g,
+      '<span class="mention-highlight bot-identity" $1>@$2</span>');
+    const highlights = [...faceless.matchAll(/<span class="mention-highlight(?: bot-identity)?"(?: data-bot-color="([^"]+)")?>([^<]+)<\/span>/g)]
       .map(([, color, name]) => ({ name, color }));
     expect(highlights).toEqual(ordered.flatMap(({ name, color }) => [
       { name: `@${name}`, color },

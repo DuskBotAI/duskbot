@@ -56,6 +56,7 @@ import { PeopleSection } from "./PeopleSection";
 import { PlanUsageSummary } from "./PlanUsage";
 import { BatteryCard } from "./usage/BatteryCard";
 import { AllowanceCard } from "./usage/AllowanceCard";
+import { CrewChart } from "./CrewChart";
 import { ProviderSummary } from "./usage/ProviderSummary";
 import { UsageDisplayRow } from "./usage/UsageDisplayRow";
 import { UsageGraph } from "./usage/UsageGraph";
@@ -497,6 +498,7 @@ export function UsagePane({ has, cloudAccount }: { has: Has; cloudAccount: React
   const subscribed = plan !== null && plan.view.kind !== "signed-out" && plan.view.kind !== "removed" && !buyOfferAllowed(plan.view);
   const limits = useEngineLimits().filter(reportsUsage);
   const showsFigures = limits.length > 0 || Boolean(usage);
+  if (at === "crew-chart") return <CrewChart />;
   if (at === "breakdown") {
     return (
       <div className="flex flex-col gap-5">
@@ -515,6 +517,7 @@ export function UsagePane({ has, cloudAccount }: { has: Has; cloudAccount: React
       <RowsCard label={t("settings.docs.usageMore")} data-settings-block={showsFigures ? undefined : "usage"}>
         {showsFigures ? <UsageDisplayRow /> : <ItemRow title={t("settings.usage.empty.title")} hint={t("settings.s2.usage.emptyHint")} />}
         {(usage || has("usage")) && <PageRow page="breakdown" title={t("settings.usage.breakdown")} hint={t("settings.hint.breakdown")} />}
+        {has("usage") && <PageRow page="crew-chart" title={t("crew.chart.title")} />}
       </RowsCard>
       {usage && <div data-settings-block="cloudUsage" className="scroll-mt-4"><CloudUsageSummaryView usage={usage} upgrade={upgrade}>{dialog}</CloudUsageSummaryView></div>}
       {has("cloudAccount") && (

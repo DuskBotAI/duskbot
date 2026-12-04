@@ -26,9 +26,6 @@ import { SettingRow, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
 import { SettingsSelect } from "./SettingsSelect";
 import { DialogPane } from "./ui/GrokDialog";
 import { NewBotEffortRow } from "./AppSettingsRows";
-import { CrewChart } from "./CrewChart";
-
-export const CREW_CHART_PAGE = "crew-chart";
 
 const BOT_HINTS: Partial<Record<BotSettingsRow, () => string>> = {
   backups: () => t("settings.bots.hint.backups"),
@@ -98,15 +95,11 @@ export function BotsPane() {
   const { scope, bot, group } = useBotsScope();
   const sub = useSubPage();
   const top = sub.stack?.[0]?.id;
-  if (top === CREW_CHART_PAGE) return <CrewChart />;
   if (bot && top?.startsWith("bot:")) return <BotPage key={top} bot={bot} page={top.slice(4) as SheetPage} onDone={sub.back} />;
   if (group && top?.startsWith("room:")) return <RoomPage key={top} group={group} page={top.slice(5) as RoomSettingsRow} onDone={sub.back} />;
-  return (
-    <>
-      <Card><NavRow title={t("crew.chart.title")} onClick={() => sub.open(CREW_CHART_PAGE, t("crew.chart.title"))} /></Card>
-      {bot ? <BotRows key={scope} bot={bot} /> : group ? <RoomRows key={scope} group={group} /> : <BotDefaultsRows />}
-    </>
-  );
+  if (bot) return <BotRows key={scope} bot={bot} />;
+  if (group) return <RoomRows key={scope} group={group} />;
+  return <BotDefaultsRows />;
 }
 
 /** Defaults for new bots: on the Models pane, the only part of Bots that is not one bot's own. Just the model and how

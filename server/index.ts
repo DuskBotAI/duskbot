@@ -95,6 +95,7 @@ import { createPhones } from "./host/phones.ts"; import { createDevices } from "
 import { desktopPhonesOffered, NOT_THE_OWNER } from "./phones/owner.ts";
 import { PHONE_INTERNAL_MCP_PATH } from "./phones/rpc.ts";
 import { createDataRoutes } from "./data/routes.ts";
+import { createTeamMapRoutes } from "./routes/team-map.ts";
 import { DataSheetRegistry } from "./data/sheet.ts";
 import { DataFailure } from "./data/types.ts";
 import { TeamComputers, teamComputerOwner, type TeamComputerRecord } from "./team-computers.ts";
@@ -13501,6 +13502,7 @@ ROUTES.push(createBrowserSiteRoutes({
 }));
 ROUTES.push(createBrowserEvidenceRoutes({ evidence: browserEvidence.attach({ onChange: (listener) => store.onChange(listener), threadExists: (id) => Boolean(threadOwner(id)) }), threadExists: (id) => Boolean(threadOwner(id)) }));
 ROUTES.push(createLoginRoutes(botLogins.routes((id) => Boolean(store.bot(id))), sealer), createSealKeyRoutes(sealer));
+ROUTES.push(createTeamMapRoutes({ store, coordinator, lastRowAt, visibility: (auth) => visibleTo(viewerFor(auth)) }));
 ROUTES.push(createUsageRoutes({
   dataDir: DATA_DIR, prices: () => null,
   currency: () => "USD",
@@ -15955,38 +15957,6 @@ const handleRequestInner = async (req: IncomingMessage, res: ServerResponse) => 
         return json(res, 200, { messageIds, ...(authConfigNote ? { authConfigNote } : {}) });
       }
       return json(res, 404, { error: "unknown internal endpoint" });
-    }
-
-    // Prompts and replies never leave their transcripts: this projection carries only ids, relationships, labels and timestamps.
-    if (method === "GET" && path === "/api/team-map") {
-      const mapped = new Set(store.bots.filter((bot) => !bot.hidden && visible.bot(bot.id)).map((bot) => bot.id));
-      const collaborations = store.groups
-        .filter(
-          (group) =>
-            group.dm === true &&
-            group.memberIds.length === 2 &&
-            group.memberIds.every((botId) => mapped.has(botId)),
-        )
-        .map((group) => ({
-          groupId: group.id,
-          botIds: [group.memberIds[0], group.memberIds[1]] as [string, string],
-          lastAt: lastRowAt(group.threadId) ?? group.createdAt,
-        }))
-        .sort((a, b) => b.lastAt - a.lastAt);
-      const handoffs = coordinator.liveEdges()
-        .filter((edge) =>
-          mapped.has(edge.sourceBotId)
-          && mapped.has(edge.targetBotId)
-          && visible.thread(edge.threadId)
-          && (!edge.groupId || visible.group(edge.groupId)));
-      const links = (state: "queued" | "running" | "waiting") =>
-        handoffs.flatMap(({ state: edgeState, ...link }) => edgeState === state ? [link] : []);
-      return json(res, 200, {
-        collaborations,
-        queued: links("queued"),
-        running: links("running"),
-        waiting: links("waiting"),
-      });
     }
 
     if (path === "/api/routines" && method === "GET") {

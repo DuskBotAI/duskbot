@@ -5,6 +5,8 @@
 // An ask's banner (an approval, a question) closes once the page sees that bot stop waiting on the person, wherever it
 // was answered: the phone, the island or another window.
 
+import { installWorkspaceInbox, workspaceInboxPlaces } from "./workspace-inbox.mjs";
+
 const ID = /^[\w-]{1,128}$/;
 const TEXT_LIMIT = 1024;
 /** A click waits this long for its place to open (a Cloud may have to wake), and no longer: opening that place hours later
@@ -28,11 +30,13 @@ const ids = (value) => new Set(Array.isArray(value) ? value.slice(0, MAX_BOTS).f
  *   mayNotify: (contents: unknown, url: string) => boolean,
  *   reveal: () => void,
  *   openPlace: (origin: string) => unknown,
+ *   workspaceInbox?: null | { guard: (channel: string, handler: (...args: any[]) => unknown) => (...args: any[]) => unknown,
+ *     railList: () => any[], environments: () => any },
  *   now?: () => number }} deps
  * `window`: the main window, if any. `mayNotify`: the same rule that lets its page use `new Notification`. `reveal`: raises
  * the window. `openPlace`: main's own switch to the place at an origin.
  */
-export function installDesktopNotifications({ ipcMain, Notification, nativeImage, fetch, window, mayNotify, reveal, openPlace, now = Date.now }) {
+export function installDesktopNotifications({ ipcMain, Notification, nativeImage, fetch, window, mayNotify, reveal, openPlace, workspaceInbox, now = Date.now }) {
   // Electron drops a notification's handlers once nothing holds it, so each is held until it is replaced or dismissed.
   const live = new Map();
   /** Per origin, the bots its page last said wait on the person. */
@@ -102,15 +106,22 @@ export function installDesktopNotifications({ ipcMain, Notification, nativeImage
     }
   });
 
+  /** A bot's chat opened from elsewhere in the app, in the place `origin` it lives in. */
+  const openAt = (origin, target) => {
+    if (typeof origin !== "string" || !ID.test(String(target?.botId)) || !ID.test(String(target?.threadId))) return false;
+    bring(origin, { botId: target.botId, threadId: target.threadId,
+      ...(typeof target.messageId === "string" && ID.test(target.messageId) ? { messageId: target.messageId } : {}),
+      ...(typeof target.inboxRowId === "string" && ID.test(target.inboxRowId) ? { inboxRowId: target.inboxRowId } : {}) });
+    return true;
+  };
+  if (workspaceInbox) {
+    installWorkspaceInbox({
+      ipcMain, guard: workspaceInbox.guard, fetch, open: openAt,
+      places: () => workspaceInboxPlaces(workspaceInbox.railList(), workspaceInbox.environments()),
+    });
+  }
   return {
-    /** A bot's chat opened from elsewhere in the app (the island, the dock), in the place `origin` it lives in. */
-    openAt(origin, target) {
-      if (typeof origin !== "string" || !ID.test(String(target?.botId)) || !ID.test(String(target?.threadId))) return false;
-      bring(origin, { botId: target.botId, threadId: target.threadId,
-        ...(typeof target.messageId === "string" && ID.test(target.messageId) ? { messageId: target.messageId } : {}),
-        ...(typeof target.inboxRowId === "string" && ID.test(target.inboxRowId) ? { inboxRowId: target.inboxRowId } : {}) });
-      return true;
-    },
+    openAt,
     /** The window finished loading a page: a click that was waiting for this place lands now. */
     arrived() {
       if (!waiting) return;

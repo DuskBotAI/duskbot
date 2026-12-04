@@ -1,9 +1,18 @@
 import { BACKGROUND_HEADERS } from "./cloud-power.mjs";
+import environments from "./environments.cjs";
 import { serverRequests } from "./own-home-main.mjs";
 
 const ID = /^[\w-]{1,128}$/;
 const TIMEOUT_MS = 8_000;
 const isId = value => typeof value === "string" && ID.test(value);
+
+export function workspaceInboxPlaces(railRows, savedEnvironments) {
+  return railRows.flatMap(row => {
+    if (row.account || row.ended || row.pairs || !row.opens) return [];
+    const entry = environments.savedPlace(savedEnvironments, row.id);
+    return entry?.kind === "remote" && entry.origin ? [{ id: row.id, name: row.name, origin: entry.origin }] : [];
+  });
+}
 
 /** Inbox responses use the chosen workspace's own signed-in session. Only fixed routes are allowed across the bridge. */
 export function installWorkspaceInbox({ ipcMain, guard, places, fetch, open }) {

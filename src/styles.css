@@ -86,7 +86,7 @@ a.link-pill:focus-visible {
 /* a coloured bubble can be the link colour itself, so its link keeps the bubble's text colour and is underlined */
 .user-bubble-colored .link-pill {
   color: inherit;
-  text-decoration: underline;
+  text-decoration: underline 1px color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 3px;
 }
 .user-bubble-colored a.link-pill:is(:hover, :focus-visible) {

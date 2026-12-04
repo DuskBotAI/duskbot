@@ -16367,15 +16367,15 @@ const handleRequestInner = async (req: IncomingMessage, res: ServerResponse) => 
         return json(res, 200, {
           configured: false,
           credentialStore: availability === "unreadable" ? "unavailable" : "ok",
-          services: {},
+          services: {}, composioConnect: await cloudComposio.connectedSlugs(),
         });
       }
-      const inventory = await composio.connectedServicesInventory(cfg);
+      const [inventory, composioConnect] = await Promise.all([composio.connectedServicesInventory(cfg), cloudComposio.connectedSlugs()]);
       return json(res, 200, {
         configured: true,
         credentialStore: "ok",
         inventoryComplete: inventory.complete,
-        services: inventory.services,
+        services: inventory.services, composioConnect,
       });
     }
     if (method === "GET" && path === "/api/connectors/tools") {

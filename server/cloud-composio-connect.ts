@@ -105,6 +105,15 @@ export function createCloudComposioConnect(deps: CloudComposioConnectDeps) {
     }
   }
 
+  async function apps(): Promise<Array<{ slug: string; connected: boolean; pending: boolean }> | null> {
+    const found = composioConnectServer(deps.servers());
+    const spec = found ? await signedInSpec(found).catch(() => null) : null;
+    if (!spec) return null;
+    const answers = await Promise.all(tracked().slice(-40).map(async (slug) => ({ slug, answer: await ask(spec, slug, "list").catch(() => null) })));
+    return answers.filter(({ answer }) => answer?.status === "connected" || answer?.status === "waiting")
+      .map(({ slug, answer }) => ({ slug, connected: answer!.status === "connected", pending: answer!.status === "waiting" }));
+  }
+
   return {
     /** an app's state as Composio Connect told it elsewhere (the desktop's apps page): kept in the list `apps` reads, so
      * apps connected there reach the account dashboard too */
@@ -177,16 +186,11 @@ export function createCloudComposioConnect(deps: CloudComposioConnectDeps) {
       return { removed: 1 };
     },
     /** apps connected (or being connected) this way, for the dashboard's apps report; null when Composio Connect is not signed in */
-    async apps(): Promise<Array<{ slug: string; connected: boolean; pending: boolean }> | null> {
-      const found = composioConnectServer(deps.servers());
-      const spec = found ? await signedInSpec(found).catch(() => null) : null;
-      if (!spec) return null;
-      const out: Array<{ slug: string; connected: boolean; pending: boolean }> = [];
-      for (const slug of tracked().slice(-40)) {
-        const answer = await ask(spec, slug, "list").catch(() => null);
-        if (answer?.status === "connected" || answer?.status === "waiting") out.push({ slug, connected: answer.status === "connected", pending: answer.status === "waiting" });
-      }
-      return out;
+    apps,
+    /** the apps connected this way, for the connected-apps list on every device; none when Composio Connect is not signed in */
+    async connectedSlugs(): Promise<string[]> {
+      const listed = await apps().catch(() => null);
+      return (listed ?? []).filter((app) => app.connected).map((app) => app.slug);
     },
   };
 }

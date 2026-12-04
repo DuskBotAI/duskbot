@@ -9,6 +9,7 @@ import type { ConnectorStatus } from "@/lib/connector-status";
 let cachedConnectorStatus: Record<string, ConnectorStatus> | null = null;
 let cachedConnectorStatusAt = 0;
 let cachedConnectorStatusAuthoritative = true;
+let cachedThroughComposioConnect: string[] = [];
 let connectorStatusRequest: Promise<ConnectorInventory> | null = null;
 const CONNECTOR_STATUS_CACHE_MS = 30_000;
 
@@ -16,6 +17,8 @@ export interface ConnectorInventory {
   services: Record<string, ConnectorStatus>;
   /** false when the server could not read the credential store: nothing may be cleared on the strength of it. */
   authoritative: boolean;
+  /** Apps connected through Composio Connect, from any device: they are not in `services`. */
+  composioConnect?: string[];
   /** This session may not see the connected apps: its role, not the credential store. */
   refused?: true;
 }
@@ -27,25 +30,28 @@ export function preloadConnectedApps(force = false, background = false): Promise
     return Promise.resolve({
       services: cachedConnectorStatus,
       authoritative: cachedConnectorStatusAuthoritative,
+      composioConnect: cachedThroughComposioConnect,
     });
   }
   if (connectorStatusRequest) return connectorStatusRequest;
-  type ConnectedAnswer = { services?: Record<string, ConnectorStatus>; credentialStore?: string; inventoryComplete?: boolean };
+  type ConnectedAnswer = { services?: Record<string, ConnectorStatus>; credentialStore?: string; inventoryComplete?: boolean; composioConnect?: string[] };
   connectorStatusRequest = unlessRefused<ConnectedAnswer | null>("/api/connectors/connected", () => api("/api/connectors/connected", background ? { background: true } : undefined), null)
     .then((response): ConnectorInventory => {
       if (!response) return REFUSED_INVENTORY;
       const services: Record<string, ConnectorStatus> = response.services ?? {};
+      const composioConnect = response.composioConnect ?? [];
+      cachedThroughComposioConnect = composioConnect;
       if (response.credentialStore === "unavailable" || response.inventoryComplete === false) {
         cachedConnectorStatusAuthoritative = false;
-        return { services: readCachedInventory()?.services ?? services, authoritative: false };
+        return { services: readCachedInventory()?.services ?? services, authoritative: false, composioConnect };
       }
       cachedConnectorStatus = services;
       cachedConnectorStatusAt = Date.now();
       cachedConnectorStatusAuthoritative = true;
       writeCachedInventory(services, Date.now());
-      return { services, authoritative: true };
+      return { services, authoritative: true, composioConnect };
     })
-    .catch(() => ({ services: readCachedInventory()?.services ?? {}, authoritative: false }))
+    .catch(() => ({ services: readCachedInventory()?.services ?? {}, authoritative: false, composioConnect: cachedThroughComposioConnect }))
     .finally(() => {
       connectorStatusRequest = null;
     });

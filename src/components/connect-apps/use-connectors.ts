@@ -29,6 +29,10 @@ const VIA_APPS = "dusk.composioConnect.apps";
 function readViaApps(): Record<string, true> {
   try { return JSON.parse(localStorage.getItem(VIA_APPS) ?? "{}") as Record<string, true>; } catch { return {}; }
 }
+function keepViaApps(apps: Record<string, true>): Record<string, true> {
+  try { localStorage.setItem(VIA_APPS, JSON.stringify(apps)); } catch { /* private mode */ }
+  return apps;
+}
 export type ConnectionPage = ReturnType<typeof reserveConnectionPage>;
 export type ConnectorMode = "managed" | "self-hosted" | "unavailable";
 
@@ -193,10 +197,11 @@ export function useConnectors(): Connectors {
     const hadInventory = connectorStatusMemory() !== null;
     if (!hadInventory) setPhase("loading");
     const requested = new Map(generations.current);
-    preloadConnectedApps(reloads > 0)
-      .then(({ services, authoritative, refused }) => {
+    preloadConnectedApps(true)
+      .then(({ services, authoritative, refused, composioConnect = [] }) => {
         if (!alive) return;
         setStale(!authoritative);
+        setViaApps((current) => composioConnect.every((slug) => current[slug]) ? current : keepViaApps({ ...current, ...Object.fromEntries(composioConnect.map((slug) => [slug, true as const])) }));
         if (refused) setError({ key: "connectors.adminOnly" });
         setStatus((current) => mergeCompleteConnectorStatus(current, services, generations.current, requested, authoritative));
         forgetSettled(services, requested);
@@ -228,6 +233,16 @@ export function useConnectors(): Connectors {
       });
     return () => { alive = false; };
   }, [reloads]);
+
+  useEffect(() => {
+    const readAgainWhenBack = () => { if (document.visibilityState === "visible") setReloads((count) => count + 1); };
+    window.addEventListener("focus", readAgainWhenBack);
+    document.addEventListener("visibilitychange", readAgainWhenBack);
+    return () => {
+      window.removeEventListener("focus", readAgainWhenBack);
+      document.removeEventListener("visibilitychange", readAgainWhenBack);
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -295,8 +310,7 @@ export function useConnectors(): Connectors {
     setViaApps((current) => {
       const next: Record<string, true> = { ...current };
       if (connected) next[slug] = true; else delete next[slug];
-      try { localStorage.setItem(VIA_APPS, JSON.stringify(next)); } catch { /* private mode */ }
-      return next;
+      return keepViaApps(next);
     });
   };
 

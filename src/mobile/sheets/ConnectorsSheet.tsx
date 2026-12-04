@@ -53,6 +53,7 @@ async function readApps(): Promise<AppsSnapshot> {
   const added = new Set<string>();
   const services = inventory.status === "fulfilled" ? inventory.value.services : {};
   for (const [id, status] of Object.entries(services)) if (hasActiveConnection(status)) added.add(id);
+  if (inventory.status === "fulfilled") for (const id of inventory.value.composioConnect ?? []) added.add(id);
   if (logins.status === "fulfilled" && logins.value.onePassword?.connected) added.add("1password");
   if (email.status === "fulfilled" && email.value.state === "connected") added.add("email");
   if (x.status === "fulfilled" && x.value.using != null) added.add("x");

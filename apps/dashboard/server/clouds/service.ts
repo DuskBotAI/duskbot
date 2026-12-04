@@ -85,6 +85,10 @@ const sameQuota = (a: SlotQuota | undefined, b: SlotQuota) => a && (Object.keys(
 
 /** a cloud its owner may see: never one a checkout reserved, paid or abandoned, until a payment went through */
 export const paidCloud = (c: Pick<StoredCloud, "status" | "subscriptionId">) => c.status !== "checkout" && !(c.status === "destroyed" && c.subscriptionId === null);
+/** the time an operator's no-charge reopen still runs to, or null: until then the cloud counts as paid for, whatever its
+ *  ended plan says (the app opens it and its entitlement is active) */
+export const reopenedUntil = (c: Pick<StoredCloud, "ended" | "reopenedUntil" | "status">, at: number) =>
+  !c.ended && c.reopenedUntil !== undefined && c.reopenedUntil > at && c.status !== "destroyed" && c.status !== "destroying" ? c.reopenedUntil : null;
 
 export function createCloudsService(options: CloudsServiceOptions): CloudsService {
   const { providers, sealer, workspaces, config, home } = options, now = options.now ?? Date.now, random = options.random ?? randomBytes;
@@ -407,6 +411,12 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       delete c.endsAt; delete c.reopenedUntil; if (!c.ended) c.endedAt = now(); c.ended = true; c.wantPower = "off"; c.destroyAt = c.destroyAt === null ? at : Math.min(c.destroyAt, at); c.nextAttemptAt = 0; save(c); kick(); },
     reopen(id, until, destroyAt) {
       const c = get(id);
+      // a reopen still running is only ever moved later: the machine is already up, so nothing else changes
+      if (c && !c.ended && c.reopenedUntil !== undefined && c.reopenedUntil > now()) {
+        if (c.status === "destroyed" || c.status === "destroying" || c.suspended !== null || c.review || until <= c.reopenedUntil) return false;
+        c.endsAt = until; c.reopenedUntil = until; c.destroyAt = Math.max(c.destroyAt ?? 0, destroyAt); save(c);
+        return true;
+      }
       if (!c?.ended || c.status === "destroyed" || c.status === "destroying" || c.suspended !== null || c.review || until <= now() || c.destroyAt !== null && c.destroyAt <= now()) return false;
       if (c.backend && !managed?.revivable(c)) return false;
       delete c.ended; delete c.endedAt; c.endsAt = until; c.reopenedUntil = until;

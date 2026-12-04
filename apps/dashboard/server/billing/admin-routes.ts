@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Cart } from "../../../../shared/billing-api.ts";
 import type { StoredCloud } from "../clouds/types.ts";
-import { CloudError, paidCloud } from "../clouds/service.ts";
+import { CloudError, paidCloud, reopenedUntil } from "../clouds/service.ts";
 import type { AccountRef } from "./types.ts";
 import type { BillingContext } from "./index.ts";
 import { BillingError } from "./service.ts";
@@ -65,7 +65,8 @@ export function createAdminRoutes(ctx: BillingContext) {
   function cloudEntry(account: AccountRef, c: StoredCloud) {
     const view = clouds.view(c), sub = service.subscriptions(account.id).find(s => s.id === c.subscriptionId);
     const isPrimary = primary(account)?.id === c.id, power = managedPower(c);
-    const ended = ["destroyed", "destroying", "error"].includes(view.status) || sub?.status === "ended" && !c.review;
+    // an operator's reopen runs the cloud past its ended plan: live in the app until then, not "buy it back"
+    const ended = ["destroyed", "destroying", "error"].includes(view.status) || sub?.status === "ended" && !c.review && reopenedUntil(c, now()) === null;
     // a failed charge stops it: the app shows why, and its one way back, instead of opening it
     const owing = sub?.status === "payment_problem" && sub.fixBy !== undefined && !c.review;
     const status = ended ? "ended" : owing ? "payment_problem" : power ? "ready" : view.status === "provisioning" ? "setting_up" : view.status === "running" ? "ready" : ["sleeping", "suspended"].includes(view.status) ? "stopped" : view.status;

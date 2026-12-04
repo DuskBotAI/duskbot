@@ -352,23 +352,41 @@ describe("admin panel api", () => {
     for (const days of [0, 15, 2.5, "3"]) expect((await reopen({ confirm: cloudId, days })).status, String(days)).toBe(400);
     expect(cloud.ended).toBe(true);
 
+    // what the app reads before: the ended cloud to buy back, and no plan
+    const session = () => app.billing.sessionFields({ id: owner.id, email: owner.email }) as { entitlement: { plan: string; status: string; expiresAt: number | null }; clouds: Array<{ id: string; status: string }>; offer?: unknown };
+    expect(session()).toMatchObject({ entitlement: { plan: "free", status: "inactive" }, clouds: [{ id: cloudId, status: "ended" }] });
+
     time += 1000;
     const opened = await reopen({ confirm: cloud.name, days: 2 });
     expect(opened.status).toBe(200);
-    const until = time + 2 * DAY;
+    let until = time + 2 * DAY;
     expect(await opened.json()).toMatchObject({ until, cloud: { ended: false, reopenedUntil: until, destroyAt: until + 30 * DAY } });
     for (let n = 0; n < 4; n++) await app.billing.clouds.reconcile();
     expect(cloud).toMatchObject({ status: "running", wantPower: "on", reopenedUntil: until });
     expect(cloud.ended).toBeFalsy();
     // nothing was billed, granted or changed in billing
     expect(JSON.stringify({ subscriptions: app.billing.store.state.subscriptions, invoices: app.billing.store.state.invoices, checkouts: app.billing.store.state.checkouts })).toBe(billingBefore);
-    expect((await reopen({ confirm: cloudId })).status).toBe(409);
+    // the app opens it while the reopen runs: ready, with an active entitlement to its end and no offer to buy it back
+    let seen = session();
+    expect(seen).toMatchObject({ entitlement: { plan: "pro", status: "active", expiresAt: until }, clouds: [{ id: cloudId, status: "ready" }] });
+    expect(seen.offer).toBeUndefined();
+    // a running reopen is never shortened, only moved later, and moving it changes nothing in billing either
+    expect((await reopen({ confirm: cloudId, days: 1 })).status).toBe(409);
+    const extended = await reopen({ confirm: cloudId, days: 3 });
+    expect(extended.status).toBe(200);
+    until = time + 3 * DAY;
+    expect(cloud).toMatchObject({ reopenedUntil: until, endsAt: until, destroyAt: until + 30 * DAY, wantPower: "on" });
+    expect(session().entitlement).toMatchObject({ status: "active", expiresAt: until });
+    expect(JSON.stringify({ subscriptions: app.billing.store.state.subscriptions, invoices: app.billing.store.state.invoices, checkouts: app.billing.store.state.checkouts })).toBe(billingBefore);
 
     time = until - 1000; await app.billing.clouds.reconcile();
     expect(cloud.status).toBe("running");
     time = until; for (let n = 0; n < 4; n++) await app.billing.clouds.reconcile();
     expect(cloud).toMatchObject({ ended: true, endedAt: until, status: "stopped", wantPower: "off", destroyAt: until + 30 * DAY });
     expect(cloud.reopenedUntil).toBeUndefined();
+    // and once it ends again the app shows it ended, with no plan
+    seen = session();
+    expect(seen).toMatchObject({ entitlement: { plan: "free", status: "inactive" }, clouds: [{ id: cloudId, status: "ended" }] });
 
     time = until + 30 * DAY; for (let n = 0; n < 4; n++) await app.billing.clouds.reconcile();
     expect(cloud.status).toBe("destroyed");
@@ -377,7 +395,8 @@ describe("admin panel api", () => {
     expect(refused.status).toBe(409); expect((await refused.json() as { code: string }).code).toBe("not_available");
     expect(app.billing.clouds.reopen!(cloudId, time + DAY, time + 31 * DAY)).toBe(false);
     const audit = await (await call("/v1/admin/audit", { cookie: admin })).json() as { entries: Array<{ action: string; target: string; actorEmail: string; detail: { ok: boolean; days?: number } }> };
-    expect(audit.entries.filter(entry => entry.action === "cloud.reopen")).toEqual([expect.objectContaining({ target: cloudId, actorEmail: ADMIN, detail: expect.objectContaining({ ok: true, days: 2, until }) })]);
+    expect(audit.entries.filter(entry => entry.action === "cloud.reopen" && entry.detail.ok).map(entry => entry.detail.days).sort()).toEqual([2, 3]);
+    expect(audit.entries.filter(entry => entry.action === "cloud.reopen")).toContainEqual(expect.objectContaining({ target: cloudId, actorEmail: ADMIN, detail: expect.objectContaining({ ok: true, days: 3, until }) }));
   });
 
   it("lists users with plan, clouds and devices, and shows one user's timeline", async () => {

@@ -294,7 +294,7 @@ export function createAdmin(options: AdminOptions) {
         updateNow: updateTo !== null && !!billing.clouds.managed?.updateNow,
         retrySetup: managed && !!billing.clouds.retrySetup && usable && c.status === "error" && c.setupStep !== null && c.suspended === null,
         egressAllow: managed && usable && !!billing.clouds.managed?.egressAllow && (view.egress?.state === "slowed" || view.egress?.state === "paused"),
-        reopen: !!billing.clouds.reopen && !!c.ended && !c.review && c.suspended === null && !["destroyed", "destroying"].includes(c.status) && !(c.destroyAt !== null && c.destroyAt <= now()),
+        reopen: !!billing.clouds.reopen && (!!c.ended || c.reopenedUntil !== undefined && c.reopenedUntil > now()) && !c.review && c.suspended === null && !["destroyed", "destroying"].includes(c.status) && !(c.destroyAt !== null && c.destroyAt <= now()),
       },
       reopenedUntil: c.reopenedUntil ?? null, updateTo,
     };

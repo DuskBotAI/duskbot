@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { CANCEL_ANSWERS, CLOUD_SWATCHES, RETENTION_OFFERS, RETENTION_OUTCOMES, RETENTION_STEPS, checkoutSource } from "../../../../shared/billing-api.ts";
 import type { CancelAnswer, RetentionInput, RetentionView, FunnelRow, FunnelView, DeletionBlocker, BillingErrorCode, BillingOverview, CancelSurvey, Cart, ChangePreview, ChangeTiming, CheckoutAnswer, CheckoutItem, InvoicePage, LicenseCheck, LicenseView, SubscriptionView } from "../../../../shared/billing-api.ts";
 import type { CloudsService, DesktopPlan } from "../clouds/types.ts";
-import { paidCloud } from "../clouds/service.ts";
+import { paidCloud, reopenedUntil } from "../clouds/service.ts";
 import { BILLING_CONFIG, catalogView } from "./plans.ts";
 import { TRIAL_DATA_DAYS } from "../../../cloud-service/src/retention.ts";
 import type { BillingConfig } from "./plans.ts";
@@ -1347,6 +1347,15 @@ export function createBillingService(options: BillingServiceOptions) {
   function appState(account: AccountRef) {
     const primary = state.subscriptions.find(sub => sub.accountId === account.id && sub.cart.desktop.kind !== "none" && ["active", "payment_problem", "cancelled"].includes(sub.status)) ?? null;
     const active = primary !== null && primary.currentPeriodEnd !== null && primary.currentPeriodEnd > now();
+    if (!active) {
+      // an operator's no-charge reopen of an ended cloud: the app's entitlement runs with it, to its end
+      const reopened = clouds.list(account.id).map(cloud => ({ cloud, until: reopenedUntil(cloud, now()) })).filter(row => row.until !== null).sort((a, b) => b.until! - a.until!)[0];
+      if (reopened) {
+        const sub = state.subscriptions.find(item => item.id === reopened.cloud.subscriptionId) ?? null;
+        return { primary: primary ? view(primary) : null, entitlement: { plan: "pro" as const, tier: sub ? quote(sub.cart, config).bundle ?? "custom" : "custom",
+          status: "active" as const, expiresAt: reopened.until!, version: primary?.version ?? sub?.version ?? 0 } };
+      }
+    }
     return { primary: primary ? view(primary) : null, entitlement: { plan: active ? "pro" as const : "free" as const, tier: primary ? quote(primary.cart, config).bundle ?? "custom" : "free",
       status: active ? "active" as const : "inactive" as const, expiresAt: active ? primary!.currentPeriodEnd : null, version: primary?.version ?? 0 } };
   }

@@ -55,9 +55,9 @@
   color: var(--color-ink);
   background-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
-/* a web address, in the composer, a sent message or a reply: the text's own colour until the pointer is over it, then
-   a soft pill in the skin's link colour. The pill's ends are side shadows, not padding, so the composer's mirror keeps
-   every glyph exactly under the field's caret. */
+/* a web address, in the composer, a sent message or a reply: the skin's link colour, and a soft pill of it while the
+   pointer is over it. The pill's ends are side shadows, not padding, so the composer's mirror keeps every glyph exactly
+   under the field's caret. */
 :root {
   --link-pill-wash: 14%;
 }
@@ -66,7 +66,7 @@
 }
 .link-pill {
   --link-pill-bg: transparent;
-  color: inherit;
+  color: var(--color-accent-text);
   background-color: var(--link-pill-bg);
   box-shadow: -0.2em 0 0 var(--link-pill-bg), 0.2em 0 0 var(--link-pill-bg);
   border-radius: 0.375em;
@@ -80,6 +80,12 @@
 }
 a.link-pill:focus-visible {
   outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* a coloured bubble can be the link colour itself, so its link keeps the bubble's text colour and is underlined */
+.user-bubble-colored .link-pill {
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

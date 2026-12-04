@@ -11944,7 +11944,6 @@ function startGroupTurn(
 ) {
   const group = store.group(groupId);
   if (!group) throw Object.assign(new Error("no such group"), { status: 404 });
-  if (roomSetupPending(group)) store.patchGroup(groupId, { setupSkippedAt: Date.now() });
   const threadId = options.threadId ?? group.threadId;
   const ownsThread = group.dm
     ? group.threadId === threadId
@@ -11952,6 +11951,8 @@ function startGroupTurn(
   if (!ownsThread) {
     throw Object.assign(new Error("no such room task"), { status: 404 });
   }
+  routineHost.assertMayStart(threadId, false, false);
+  if (roomSetupPending(group)) store.patchGroup(groupId, { setupSkippedAt: Date.now() });
   const members = group.memberIds
     .map((id) => store.bot(id))
     .filter((bot): bot is NonNullable<typeof bot> => Boolean(bot));
@@ -15976,13 +15977,15 @@ const handleRequestInner = async (req: IncomingMessage, res: ServerResponse) => 
         .filter((edge) =>
           mapped.has(edge.sourceBotId)
           && mapped.has(edge.targetBotId)
+          && visible.thread(edge.threadId)
           && (!edge.groupId || visible.group(edge.groupId)));
-      const links = (state: "queued" | "running") =>
+      const links = (state: "queued" | "running" | "waiting") =>
         handoffs.flatMap(({ state: edgeState, ...link }) => edgeState === state ? [link] : []);
       return json(res, 200, {
         collaborations,
         queued: links("queued"),
         running: links("running"),
+        waiting: links("waiting"),
       });
     }
 

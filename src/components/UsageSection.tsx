@@ -28,6 +28,8 @@ export interface UsageGroup {
   output: number;
   cachedInput: number;
   costUsd: number | null;
+  unpriced?: number;
+  skills?: Array<{ name: string; turns: number }>;
 }
 
 interface UsageSummary {
@@ -80,13 +82,17 @@ function useUsageGroups(range: { from: string; to: string }, groupBy: UsageGroup
 
 export function GroupBars({ groupBy, groups }: { groupBy: UsageGroupBy; groups: readonly UsageGroup[] }) {
   const { state } = useStore();
-  const top = [...groups].sort((a, b) => headlineTokens(b) - headlineTokens(a)).slice(0, 6);
-  const max = Math.max(...top.map(headlineTokens), 0);
-  if (!top.length || max <= 0) return <ArtState data-art-state="where" art="coins" title={t("empty.where.title")} className="py-6">{t("empty.where.hint")}</ArtState>;
+  const byBot = groupBy === "bot";
+  const top = byBot ? groups : [...groups].sort((a, b) => headlineTokens(b) - headlineTokens(a)).slice(0, 6);
+  const costBasis = byBot && top.some((group) => (group.costUsd ?? 0) > 0);
+  const amount = (group: UsageGroup) => costBasis ? group.costUsd ?? 0 : headlineTokens(group);
+  const max = Math.max(...top.map(amount), 0);
+  if (!top.length) return <ArtState data-art-state="where" art="coins" title={t("empty.where.title")} className="py-6">{t("empty.where.hint")}</ArtState>;
   return (
     <ul className="contents">
       {top.map((group) => {
-        const bot = groupBy === "bot" ? state.bots.find((item) => `bot:${item.id}` === group.key) : undefined;
+        const bot = byBot ? state.bots.find((item) => `bot:${item.id}` === group.key) : undefined;
+        const priced = group.turns - (group.unpriced ?? 0);
         return (
           <li key={group.key} className={cn(rowCls, "grid grid-cols-[minmax(0,9rem)_1fr_auto] text-[13px] leading-[18px]")} title={t("usage.page.turns", { count: String(group.turns) })}>
             <span className="flex min-w-0 items-center gap-2 text-ink">
@@ -94,12 +100,20 @@ export function GroupBars({ groupBy, groups }: { groupBy: UsageGroupBy; groups: 
               <span className="truncate">{groupBy === "model" ? modelName(group.label, state.instances) : usageGroupLabel(groupBy, group)}</span>
             </span>
             <span className="h-1 overflow-hidden rounded-full bg-ink/[0.06]">
-              <span className="block h-full rounded-full bg-ink/40" style={{ width: `${Math.max(2, (headlineTokens(group) / max) * 100)}%` }} />
+              <span className="block h-full rounded-full bg-ink/40" style={{ width: `${max > 0 ? (amount(group) / max) * 100 : 0}%` }} />
             </span>
             <span className="min-w-[4.5rem] text-end tabular-nums text-ink-secondary">
-              {formatTokens(headlineTokens(group))}
-              {hasFiniteCost(group.costUsd) && group.costUsd > 0 && ` · ${formatCost(group.costUsd)}`}
+              {byBot ? (hasFiniteCost(group.costUsd) ? formatCost(group.costUsd) : t("crew.usage.unpriced")) : formatTokens(headlineTokens(group))}
+              {!byBot && hasFiniteCost(group.costUsd) && group.costUsd > 0 && ` · ${formatCost(group.costUsd)}`}
             </span>
+            {byBot && (
+              <div className="col-span-full flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-ink-secondary">
+                <span>{t("usage.page.turns", { count: String(group.turns) })}</span>
+                {hasFiniteCost(group.costUsd) && priced > 0 && <span>{t("crew.usage.perTurn", { cost: formatCost(group.costUsd / priced) })}</span>}
+                {Boolean(group.unpriced) && <span>{t("crew.usage.missingPrices", { count: String(group.unpriced) })}</span>}
+                {group.skills?.length ? <span>{t("crew.usage.skills", { skills: group.skills.map(({ name, turns }) => `${name} (${turns})`).join(", ") })}</span> : null}
+              </div>
+            )}
           </li>
         );
       })}
@@ -113,7 +127,7 @@ function WhereItWent({ range, version }: { range: { from: string; to: string }; 
   const byOther = useUsageGroups(range, other, version);
   return (
     <>
-      <RowsCard label={t("usage.page.where")}>
+      <RowsCard label={t("crew.usage.title")}>
         {byBot ? <GroupBars groupBy="bot" groups={byBot.groups} /> : <NoteRow>{t("common.checking")}</NoteRow>}
       </RowsCard>
       <RowsCard label={t(GROUP_LABEL_KEYS[other])} action={(
@@ -152,7 +166,8 @@ export function RunRow({ root, onOpen }: { root: TraceRootSummary; onOpen: () =>
         </span>
         <span className="min-w-0">
           <span data-row-title="" className="block truncate text-[13px] leading-[18px] text-ink">{title}</span>
-          <span data-row-hint="" className="block truncate text-[12px] leading-4 text-ink-secondary">{startedLabel(root.startedAt)} · {root.bots.map((bot) => bot.name).join(", ")}</span>
+            <span data-row-hint="" className="block truncate text-[12px] leading-4 text-ink-secondary">{startedLabel(root.startedAt)} · {root.bots.map((bot) => bot.name).join(", ")}</span>
+            {root.skills?.length ? <span className="block truncate text-[12px] leading-4 text-ink-secondary" title={root.skills.join(", ")}>{t("crew.usage.skills", { skills: root.skills.join(", ") })}</span> : null}
         </span>
         <span className="flex items-center gap-3 text-[13px] leading-[18px] tabular-nums text-ink-secondary">
           {root.running && <LiveBadge />}
@@ -169,7 +184,7 @@ export function RunRow({ root, onOpen }: { root: TraceRootSummary; onOpen: () =>
 
 /** The Usage page: a period's totals, where the money went, and every run as a trace. */
 export function UsageSection() {
-  const [period, setPeriod] = useState<UsagePeriod>("month");
+  const [period, setPeriod] = useState<UsagePeriod>("week");
   const range = useMemo(() => usagePeriodRange(period), [period]);
   const [list, setList] = useState<TraceList | null>(null);
   const [error, setError] = useState<string | null>(null);

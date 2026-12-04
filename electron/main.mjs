@@ -130,6 +130,7 @@ import { createHomePlaces } from "./home-places.mjs"; import { createDesktopRing
 import { createWindowStateFile } from "./window-state-file.mjs";
 import { bundleSource, createLocalUi, devSource, originOf, servedOrigins } from "./local-ui.mjs";
 import { accountSetupStore, localAccountSetupStore, remoteAccountSetupStore } from "./account-setup-store.mjs"; import { CLOUD_HOME_ID, installBotsElsewhere, placesChosenStore, placesElsewhere, readBotCounts } from "./bots-elsewhere.mjs";
+import { installWorkspaceInbox } from "./workspace-inbox.mjs";
 import { createEnvironmentsFile } from "./environments-file.mjs";
 import { createOrgLibrary } from "./org-library.mjs";
 import { createCompanyBackups } from "./company-backups.mjs";
@@ -3153,6 +3154,15 @@ const announceAddedCloud = createAddedCloudNotice({ Notification, focused: () =>
 const botsElsewhere = installBotsElsewhere({ ipcMain, guard: localWorkspaceOnly, places: () => placesElsewhere({ environments: environmentsState.environments, moved: ownHome?.home() ?? null, cloudOrigin: homeWindow.cloudOrigin() }), account: () => (desktopRemoteAccess ? null : cloudAccount?.state().account ?? null), store: accountSetupStore({ local: localAccountSetupStore(jsonFile(path.join(app.getPath("userData"), "account-setups.json"))), remote: remoteAccountSetupStore(), log: slog }),
   open: id => (id === CLOUD_HOME_ID ? showHome({ place: "cloud" }) : workspaceMenuAction(() => switchEnvironment(id))), connectCloud: () => workspaceMenuAction(() => connectCloudHome()), chosen: placesChosen, log: slog,
   counts: () => readBotCounts({ places: cloudGone.keep(environmentsState.environments.filter(entry => entry.kind !== "local" && entry.origin)), fetch: cloudFetch, asleep: origin => homeWindow.asleepAt(origin) }) });
+if (!desktopRemoteAccess) {
+  installWorkspaceInbox({ ipcMain, guard: localWorkspaceOnly, fetch: cloudFetch,
+    places: () => railList().flatMap(row => {
+      if (row.account || row.ended || row.pairs || !row.opens) return [];
+      const entry = savedPlace(environmentsState, row.id);
+      return entry?.kind === "remote" && entry.origin ? [{ id: row.id, name: row.name, origin: entry.origin }] : [];
+    }),
+    open: (origin, target) => desktopNotifications.openAt(origin, target) });
+}
 // A place's colour (place-look.mjs): the Admin's for a Cloud, this app's for This computer and a server connected by
 // hand; changed on the place's own page or from the window's rail, whatever that server runs.
 installPlaceLook({ ipcMain, guard: workspaceOnly, place: () => savedPlace(environmentsState), session: () => ({ clouds: desktopRemoteAccess ? null : cloudAccount?.state().clouds ?? null, homeOrigin: myCloud() }),

@@ -106,7 +106,9 @@ export function installDesktopNotifications({ ipcMain, Notification, nativeImage
     /** A bot's chat opened from elsewhere in the app (the island, the dock), in the place `origin` it lives in. */
     openAt(origin, target) {
       if (typeof origin !== "string" || !ID.test(String(target?.botId)) || !ID.test(String(target?.threadId))) return false;
-      bring(origin, { botId: target.botId, threadId: target.threadId });
+      bring(origin, { botId: target.botId, threadId: target.threadId,
+        ...(typeof target.messageId === "string" && ID.test(target.messageId) ? { messageId: target.messageId } : {}),
+        ...(typeof target.inboxRowId === "string" && ID.test(target.inboxRowId) ? { inboxRowId: target.inboxRowId } : {}) });
       return true;
     },
     /** The window finished loading a page: a click that was waiting for this place lands now. */

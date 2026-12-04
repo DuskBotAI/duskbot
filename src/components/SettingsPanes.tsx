@@ -55,6 +55,7 @@ import { OrganizationSettings } from "./OrganizationSettings";
 import { PeopleSection } from "./PeopleSection";
 import { PlanUsageSummary } from "./PlanUsage";
 import { BatteryCard } from "./usage/BatteryCard";
+import { AllowanceCard } from "./usage/AllowanceCard";
 import { ProviderSummary } from "./usage/ProviderSummary";
 import { UsageDisplayRow } from "./usage/UsageDisplayRow";
 import { UsageGraph } from "./usage/UsageGraph";
@@ -509,7 +510,7 @@ export function UsagePane({ has, cloudAccount }: { has: Has; cloudAccount: React
   return (
     <>
       <ProviderSummary limits={limits} />
-      {has("usage") && <AdminOnly note="settings.adminOnly.usage"><BatteryCard version={0} /><UsageGraph /></AdminOnly>}
+      {has("usage") && <AdminOnly note="settings.adminOnly.usage"><AllowanceCard /><BatteryCard version={0} /><UsageGraph /></AdminOnly>}
       {/* no limits yet: one quiet line in the same card as the breakdown, never a greyed-out row */}
       <RowsCard label={t("settings.docs.usageMore")} data-settings-block={showsFigures ? undefined : "usage"}>
         {showsFigures ? <UsageDisplayRow /> : <ItemRow title={t("settings.usage.empty.title")} hint={t("settings.s2.usage.emptyHint")} />}

@@ -1,7 +1,7 @@
-// One weekly allowance for the whole account, in dollars (allowance.json, 0600): Monday 12:00 AM to the next, on this
+// One weekly allowance for the workspace, in dollars (allowance.json, 0600): Monday 12:00 AM to the next, on the server's
 // computer's clock. Set only by the person; none by default. One quiet app notice at 80% and one at 100%, never a line
 // in a chat: the amounts and the top two spenders live in Usage & Billing. At 100% the step in flight finishes and
-// what it went over is on us (never counted), new tasks and routine runs wait, the routines that will skip are listed,
+// the overrun is tracked separately, new tasks and routine runs wait, the routines that will skip are listed,
 // and chat keeps working only in Saver mode, which is always the person's choice. Auto top-up is off by default and
 // needs a monthly ceiling. Nothing here applies while no allowance is set.
 import { readFileSync } from "node:fs";
@@ -201,9 +201,9 @@ export function createAllowance(deps: AllowanceDeps) {
       return serverLine(language, "server.allowance.held", resetWords(resetOf(state.week), now(), language));
     },
     /** Why a person's new task waits, or null; nothing while Saver mode is on. */
-    refusal(language?: string): string | null {
-      if (!this.over() || saverOn()) return null;
-      return serverLine(language, "server.allowance.refused", resetWords(resetOf(state.week), now(), language));
+    refusal(language?: string, allowSaver = true): string | null {
+      if (!this.over() || (allowSaver && saverOn())) return null;
+      return serverLine(language, allowSaver ? "server.allowance.refused" : "server.allowance.roomRefused", resetWords(resetOf(state.week), now(), language));
     },
 
     report(): AllowanceReport {
@@ -231,7 +231,7 @@ export function createAllowance(deps: AllowanceDeps) {
     /** Null removes it. Setting one under this week's spend makes it used up at once, with no notice: the person just did it. */
     setWeekly(usd: number | null): void {
       roll();
-      if (usd === null) delete state.weeklyUsd;
+      if (usd === null) { delete state.weeklyUsd; delete state.saverUntil; }
       else state.weeklyUsd = cents(usd);
       const cap = limit(), spent = spentTotal();
       if (cap === null || spent < cap) { delete state.hitAt; state.overrunUsd = 0; }

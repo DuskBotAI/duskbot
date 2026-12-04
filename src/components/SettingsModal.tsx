@@ -36,7 +36,7 @@ import { VaultNewItem } from "./LoginsSettings";
 import { VoiceInputSettings } from "./VoiceInputSettings";
 import { ArtifactsPane } from "./artifacts/ArtifactsPane";
 import { phoneApp } from "@/lib/store-app";
-import { BotsPane, chooseBotsScope, scopeOf, targetPage } from "./SettingsBots";
+import { BotsPane, chooseBotsScope, CREW_CHART_PAGE, scopeOf, targetPage } from "./SettingsBots";
 import { BOT_SHARING_ENABLED } from "../../shared/bot-sharing";
 import { hasSharedPeople } from "./bot-access/access";
 import "../styles/settings.css";
@@ -303,7 +303,7 @@ export function SettingsModal() {
       back: () => setSub({ key: paneKey, stack: pages.slice(0, -1) }),
     };
     // a bot's page opened from its panel goes back to the panel, not to a second list of the bot's settings
-    const onBack = top && pane === "bots" && pages.length === 1 ? close : top ? nav.back : at ? () => go("advanced") : phone ? () => setPhoneList(true) : undefined;
+    const onBack = top && top.id !== CREW_CHART_PAGE && pane === "bots" && pages.length === 1 ? close : top ? nav.back : at ? () => go("advanced") : phone ? () => setPhoneList(true) : undefined;
     return (
       <>
         <PaneHeader

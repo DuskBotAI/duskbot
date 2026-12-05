@@ -133,7 +133,7 @@ import { createEnvironmentsFile } from "./environments-file.mjs";
 import { createOrgLibrary } from "./org-library.mjs";
 import { createCompanyBackups } from "./company-backups.mjs";
 import { createCompanyBackupSchedule } from "./company-backup-schedule.mjs";
-import { installServerSessions, reportOwnListeners } from "./server-session.mjs";
+import { installServerSessions, reportOwnListeners } from "./server-session.mjs"; import { exitWithoutNodeTeardown } from "./native-exit.mjs";
 
 const { desktopCapabilities, nativeDesktopActions } = capabilitiesModule;
 const nativeActions = nativeDesktopActions(process.platform);
@@ -3764,7 +3764,6 @@ app.on("before-quit", (e) => {
     Promise.all([
       stopCua().catch(() => {}),
       stopDesktopCompanion({ remember: false }).catch(() => {}),
-      // webrtc peers must be closed before node tears down, or its finalizer hangs the exit
       vpsLink.close().catch(() => {}),
     ]),
     new Promise((resolve) => setTimeout(resolve, CUA_STOP_TIMEOUT_MS).unref()),
@@ -3798,3 +3797,4 @@ app.on("will-quit", () => desktopTray?.destroy());
 // after the app's own shutdown (before-quit waits for its server and helpers), so the installer finds nothing to close
 app.on("will-quit", () => { windowsInstaller?.quitting({ ending: windowsSessionEnding }); });
 process.once("exit", releaseDesktopDataDirLease);
+exitWithoutNodeTeardown({ app, needed: () => vpsLink.triedDirect(), log: slog });

@@ -12,7 +12,7 @@ export function Crossfade({ k, pending, children, className }: { k: string; pend
   const [shownK, setShownK] = useState(k);
   const shownNode = useRef(children);
   const target = pending ? shownK : k;
-  if (target === shownK) shownNode.current = children;
+  if (!pending && k === shownK) shownNode.current = children;
   const leaving = target !== shownK;
   const arrived = useRef(false);
 

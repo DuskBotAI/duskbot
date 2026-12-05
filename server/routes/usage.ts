@@ -1,4 +1,5 @@
 import { redactSecretsInText } from "../../shared/redact.ts";
+import { isSkillName } from "../../shared/skill-md.ts";
 import type { PriceList } from "../prices.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import {
@@ -83,7 +84,7 @@ export function createUsageRoutes(deps: UsageRouteDeps): RouteHandler {
       from: range.from.toISOString(),
       to: range.to.toISOString(),
       groupBy,
-      ...summarizeUsage(rows, groupBy, prices),
+      ...summarizeUsage(rows, groupBy, prices, deps.canSee(auth)),
       budget: null,
       billing: prices ? { currency: deps.currency() } : null,
     });
@@ -113,6 +114,7 @@ export function createToolTimingRoute(recorder: Pick<TraceRecorder, "receipt">, 
     const error = text(value.error, ERROR_MAX);
     if (detail) receipt.detail = detail;
     if (error) receipt.error = error;
+    if (typeof value.skill === "string" && isSkillName(value.skill)) receipt.skill = value.skill;
     recorder.receipt(threadId, receipt);
     return json(res, 200, { ok: true });
   };

@@ -120,7 +120,7 @@ export interface ComposedTurn {
 export interface LiveHandoffEdge {
   sourceBotId: string;
   targetBotId: string;
-  state: "queued" | "running";
+  state: "queued" | "running" | "waiting";
   threadId: string;
   groupId?: string;
 }

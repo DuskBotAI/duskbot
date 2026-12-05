@@ -6,7 +6,7 @@ import { TOOL_NAMESPACE } from "../../shared/tool-surface.ts";
 import { failureOf, type UsageFailure } from "../../shared/usage-signals.ts";
 import { runnerActions, traceToolLook, type TraceParent, type TraceStatus, type TraceTokens, type TraceUsageStatus } from "../../shared/usage-trace.ts";
 import { onJsonBody, parsedBodyOf } from "../harness/http.ts";
-import { errorLine, pageTitle, toolDetail, toolErrorLine } from "./detail.ts";
+import { errorLine, pageTitle, skillFromTool, toolDetail, toolErrorLine } from "./detail.ts";
 import { appendSpans, type SpanRecord, type StepSpan, type ToolSpan } from "./spans.ts";
 
 /** What a booked turn adds to its usage row. */
@@ -19,6 +19,7 @@ export interface TurnTraceFields {
   steps: number;
   tools: number;
   toolErrors: number;
+  skills?: string[];
   cacheWrite?: number;
   reasoning?: number;
   contextTokens?: number;
@@ -34,6 +35,7 @@ export interface ToolReceipt {
   ok: boolean;
   detail?: string;
   error?: string;
+  skill?: string;
 }
 
 export interface LiveTurnView {
@@ -50,6 +52,7 @@ export interface LiveTurnView {
 interface Tool extends ToolSpan {
   /** The engine's own item id, when the engine reported this call. */
   itemId?: string;
+  skill?: string;
 }
 
 interface Turn {
@@ -214,7 +217,10 @@ export function createTraceRecorder(options: { dataDir: string; now?: () => numb
       turn.tools.set(id, tool);
       turn.byItem.set(itemId, tool);
     }
-    if (event.summary) shellCalls.add(turn.byItem.get(itemId)!);
+    const tool = turn.byItem.get(itemId)!;
+    const skill = skillFromTool(name, event.input);
+    if (skill) tool.skill = skill;
+    if (event.summary) shellCalls.add(tool);
     const actions = runnerActions(name, event.input);
     if (actions.length) turn.actions.set(itemId, actions);
     turn.openTools.add(itemId);
@@ -282,7 +288,7 @@ export function createTraceRecorder(options: { dataDir: string; now?: () => numb
 
   function flush(turn: Turn, spans: SpanRecord[] = [...turn.steps, ...turn.tools.values()], now = true): void {
     turn.flushed = true;
-    appendSpans(options.dataDir, spans.map(({ itemId: _itemId, ...span }: SpanRecord & { itemId?: string }) => span as SpanRecord), now);
+    appendSpans(options.dataDir, spans.map(({ itemId: _itemId, skill: _skill, ...span }: SpanRecord & { itemId?: string; skill?: string }) => span as SpanRecord), now);
   }
 
   /** Ends a turn's open step and tools, writes its spans and keeps it from reopening. */
@@ -377,6 +383,7 @@ export function createTraceRecorder(options: { dataDir: string; now?: () => numb
       }
     }
     if (served.detail) span.detail = served.detail;
+    if (served.skill) span.skill = served.skill;
     if (!served.ok) {
       span.status = "error";
       if (served.error) span.error = served.error;
@@ -397,6 +404,7 @@ export function createTraceRecorder(options: { dataDir: string; now?: () => numb
     };
     const cacheWrite = PER_CALL.has(turn.provider) ? sum((step) => step.tokens?.cacheWrite) : undefined;
     const reasoning = sum((step) => step.tokens?.reasoning);
+    const skills = [...new Set(tools.flatMap((tool) => tool.status === "ok" && tool.endedAt !== undefined && tool.skill ? [tool.skill] : []))].slice(0, 100);
     return {
       turnId: turn.turnId,
       startedAt: new Date(turn.startedAt).toISOString(),
@@ -406,6 +414,7 @@ export function createTraceRecorder(options: { dataDir: string; now?: () => numb
       steps: turn.steps.length,
       tools: tools.length,
       toolErrors: tools.filter((tool) => tool.status === "error").length,
+      ...(skills.length ? { skills } : {}),
       ...(cacheWrite ? { cacheWrite } : {}),
       ...(reasoning ? { reasoning } : {}),
       ...(turn.contextTokens !== undefined ? { contextTokens: turn.contextTokens } : {}),
@@ -424,10 +433,11 @@ export function createTraceRecorder(options: { dataDir: string; now?: () => numb
       const answer = (body ?? {}) as { error?: unknown; result?: { isError?: unknown; content?: Array<{ text?: unknown }> } };
       const failed = answer.error !== undefined || answer.result?.isError === true;
       const detail = toolDetail(name, request?.params?.arguments);
+      const skill = skillFromTool(name, request?.params?.arguments);
       const rpc = answer.error && typeof answer.error === "object" ? answer.error as { code?: unknown; message?: unknown } : undefined;
       const error = failed ? toolErrorLine(typeof answer.error === "string" ? answer.error : typeof rpc?.message === "string" ? `${rpc.code ?? ""} ${rpc.message}`.trim()
         : answer.result?.content?.find((part) => typeof part.text === "string")?.text) : undefined;
-      receipt(threadId, { name, startedAt, endedAt: now(), ok: !failed, ...(detail ? { detail } : {}), ...(error ? { error } : {}) });
+      receipt(threadId, { name, startedAt, endedAt: now(), ok: !failed, ...(detail ? { detail } : {}), ...(error ? { error } : {}), ...(skill ? { skill } : {}) });
       return body;
     });
   }

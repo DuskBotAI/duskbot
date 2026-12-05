@@ -163,9 +163,9 @@ export function createRoutineHost(deps: RoutineHostDeps) {
     /** A run the weekly limit skipped: it posts no card, raises no alert and counts as seen. */
     limitSkipped: isSkipped,
     /** A person's new task waits while the allowance is used up and Saver mode is off. */
-    assertMayStart(threadId: string, continuing: boolean): void {
+    assertMayStart(threadId: string, continuing: boolean, allowSaver = true): void {
       if (continuing) return;
-      const waiting = allowance.refusal(deps.language(threadId));
+      const waiting = allowance.refusal(deps.language(threadId), allowSaver);
       if (waiting) throw Object.assign(new Error(waiting), { status: 409, code: "allowance" });
     },
   };

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { openChatLink } from "@/components/ThreadRefs";
 import { connectAppLinkId, openConnectApps } from "@/components/connect-apps/open";
 import { openThread, type Action, type AppState, type ThreadTarget } from "@/state/store";
+import { openInbox } from "@/state/inbox";
 
 export function useExternalChatLinks(state: AppState, dispatch: (action: Action) => void): void {
   const [link, setLink] = useState<string | null>(null);
@@ -19,11 +20,13 @@ export function useExternalChatLinks(state: AppState, dispatch: (action: Action)
 
 /** A click on a notification main showed brought this page up, maybe a page just loaded for it. */
 export function useDesktopNotificationOpens(state: AppState, dispatch: (action: Action) => void): void {
-  const [target, setTarget] = useState<ThreadTarget | null>(null);
+  const [target, setTarget] = useState<(ThreadTarget & { messageId?: string; inboxRowId?: string }) | null>(null);
   useEffect(() => window.duskDesktop?.desktopNotifications?.onOpen(setTarget), []);
   useEffect(() => {
     if (!target || !state.hydrated) return;
     setTarget(null);
     openThread(dispatch, target, state);
+    if (target.messageId) dispatch({ type: "focusMessage", threadId: target.threadId, messageId: target.messageId });
+    if (target.inboxRowId) openInbox({ reading: target.inboxRowId });
   }, [target, state, dispatch]);
 }

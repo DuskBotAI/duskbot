@@ -9,6 +9,7 @@ import type { ResolvedSender } from "../shared/wire.ts";
 import type { CostSource } from "./model-prices.ts";
 import { billableFor, type PriceList } from "./prices.ts";
 import type { RequestAuth } from "./request-auth.ts";
+import { isSkillName } from "../shared/skill-md.ts";
 
 /** `helper`: a job the helper model wrote for `botId`, kept apart from `bot` so its cost reads on its own. */
 /** `email` on an owner, routine, bot or helper row: the person it was spent for (`usage-attribution.ts`), such as the
@@ -47,6 +48,7 @@ export interface UsageRow {
   steps?: number;
   tools?: number;
   toolErrors?: number;
+  skills?: string[];
   cacheWrite?: number;
   reasoning?: number;
   contextTokens?: number;
@@ -68,11 +70,17 @@ export interface UsageGroup {
   estimatedUsd: number | null;
   unpriced: number;
   billableUsd: number | null;
+  skills?: Array<{ name: string; turns: number }>;
 }
 
 export interface UsageSummary {
   groups: UsageGroup[];
   total: UsageGroup;
+}
+
+export function recordedSkills(skills: unknown): string[] {
+  if (!Array.isArray(skills)) return [];
+  return [...new Set(skills.slice(0, 100).filter((skill): skill is string => typeof skill === "string" && isSkillName(skill)))];
 }
 
 const DIR = "usage";
@@ -299,8 +307,10 @@ function add(group: UsageGroup, row: UsageRow, prices: PriceList | null): void {
   if (billable !== null) group.billableUsd = (group.billableUsd ?? 0) + billable;
 }
 
-export function summarizeUsage(rows: UsageRow[], groupBy: UsageGroupBy, prices: PriceList | null = null): UsageSummary {
+export function summarizeUsage(rows: UsageRow[], groupBy: UsageGroupBy, prices: PriceList | null = null,
+  canReadSkills: (threadId: string) => boolean = () => true): UsageSummary {
   const groups = new Map<string, UsageGroup>();
+  const skillsByBot = new Map<string, Map<string, number>>();
   const total = emptyGroup("total", "total");
   for (const row of rows) {
     const { key, label } = groupOf(row, groupBy);
@@ -311,6 +321,16 @@ export function summarizeUsage(rows: UsageRow[], groupBy: UsageGroupBy, prices: 
     }
     add(group, row, prices);
     add(total, row, prices);
+    const names = groupBy === "bot" ? recordedSkills(row.skills) : [];
+    if (names.length && canReadSkills(row.threadId)) {
+      let skills = skillsByBot.get(key);
+      if (!skills) skillsByBot.set(key, skills = new Map());
+      for (const skill of names) skills.set(skill, (skills.get(skill) ?? 0) + 1);
+    }
+  }
+  for (const [key, skills] of skillsByBot) {
+    if (skills.size) groups.get(key)!.skills = [...skills].map(([name, turns]) => ({ name, turns }))
+      .sort((a, b) => b.turns - a.turns || a.name.localeCompare(b.name));
   }
   const ordered = [...groups.values()];
   if (groupBy === "day") ordered.sort((a, b) => a.key.localeCompare(b.key));

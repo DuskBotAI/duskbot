@@ -129,6 +129,7 @@ export interface TraceRootSummary extends TraceTotals {
   running: boolean;
   timed: boolean;
   bots: Array<{ id: string; name: string }>;
+  skills?: string[];
   /** Some turn reported no usage at all, or only part of it. */
   usageStatus: TraceUsageStatus;
 }

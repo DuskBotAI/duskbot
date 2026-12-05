@@ -479,7 +479,8 @@ export class RuntimeCoordinator implements Coordinator {
   liveEdges(): LiveHandoffEdge[] {
     this.ready();
     return this.runtime.liveEdges().map(edge => ({
-      sourceBotId: edge.sourceBotId, targetBotId: edge.targetBotId, state: edge.state === "queued" ? "queued" : "running",
+      sourceBotId: edge.sourceBotId, targetBotId: edge.targetBotId,
+      state: edge.state === "queued" || edge.state === "running" ? edge.state : "waiting",
       threadId: edge.threadId, ...(edge.groupId !== undefined ? { groupId: edge.groupId } : {}),
     }));
   }

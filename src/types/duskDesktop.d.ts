@@ -282,6 +282,7 @@ const __APP_VERSION__: string;
          * the kind of place only. `menuPick` runs a row of the list last served; nothing else. */
         menuRows?: (options?: { from?: "howto" }) => Promise<WorkspaceMenuRow[]>;
         menuPick?: (id: string) => Promise<void>;
+        inbox?: import("../components/inbox/WorkspaceInbox").WorkspaceInboxBridge;
         /** One plain line for the next page, served once: a team this person is no longer in. */
         line?: () => Promise<{ kind: "left"; name: string } | null>;
         /** The rail's circles, for this app's page and a hosted Cloud's only (empty elsewhere, and with fewer than two

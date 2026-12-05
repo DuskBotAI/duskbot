@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import {
@@ -55,6 +55,14 @@ export function AllowanceCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const shown = report ?? loaded;
+  useEffect(() => {
+    if (loaded) setReport(null);
+  }, [loaded]);
+  useEffect(() => {
+    if (supported === false) return;
+    const timer = setInterval(() => setVersion((value) => value + 1), 15_000);
+    return () => clearInterval(timer);
+  }, [supported]);
 
   const act = async (change: () => Promise<AllowanceReport>) => {
     setBusy(true);
@@ -65,8 +73,8 @@ export function AllowanceCard() {
   };
 
   if (supported === false) return null;
-  if (!shown && failed) return <RowsCard label={t("usage.allowance.title")} data-settings-block="allowance"><LoadFailedRow text={t("usage.allowance.failed")} onRetry={retry} /></RowsCard>;
-  if (!shown) return <RowsCard label={t("usage.allowance.title")} data-settings-block="allowance"><NoteRow>{t("common.checking")}</NoteRow></RowsCard>;
+  if (!shown && failed) return <RowsCard label={t("crew.budget.title")} data-settings-block="allowance"><LoadFailedRow text={t("usage.allowance.failed")} onRetry={retry} /></RowsCard>;
+  if (!shown) return <RowsCard label={t("crew.budget.title")} data-settings-block="allowance"><NoteRow>{t("common.checking")}</NoteRow></RowsCard>;
   const set = shown.limitUsd !== null;
   const over = shown.level === "over", near = shown.level === "near";
   const offer = shown.weeklyUsd ? topUpOffer(shown.weeklyUsd) : 0;
@@ -74,20 +82,20 @@ export function AllowanceCard() {
   const pauseTop = shown.top.find((one) => one.kind === "routine");
 
   return (
-    <RowsCard label={t("usage.allowance.title")} data-settings-block="allowance"
-      footnote={set ? t("usage.allowance.footnote") : undefined}>
+    <RowsCard label={t("crew.budget.title")} data-settings-block="allowance"
+      footnote={set ? t("crew.budget.footnote") : undefined}>
       {!set && editing !== "weekly" && (
         <div className="flex items-center gap-3 px-2 py-2" data-allowance="none">
           <Art name="coins" className="size-8 shrink-0 object-contain" />
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] leading-[18px] text-ink">{t("usage.allowance.noneTitle")}</span>
-            <span className="block text-[12px] leading-4 text-ink-secondary">{t("usage.allowance.none")}</span>
+            <span className="block text-[12px] leading-4 text-ink-secondary">{t("crew.budget.none")}</span>
           </span>
           <button type="button" className={cn(buttonCls, "shrink-0")} onClick={() => setEditing("weekly")}>{t("usage.allowance.set")}</button>
         </div>
       )}
       {editing === "weekly" && (
-        <AmountForm label={t("usage.cap.perWeek")} initial={shown.weeklyUsd ?? undefined} hint={t("usage.allowance.hint")} busy={busy}
+        <AmountForm label={t("usage.cap.perWeek")} initial={shown.weeklyUsd ?? undefined} hint={t("crew.budget.hint")} busy={busy}
           onSave={(usd) => void act(() => saveAllowance(usd))} onCancel={() => setEditing(null)} />
       )}
       {set && editing !== "weekly" && (
@@ -125,7 +133,7 @@ export function AllowanceCard() {
         <div className="flex flex-col gap-2 px-2 pb-2 pt-1" role="status" data-allowance-notice="over">
           <p className="m-0 text-[13px] leading-[18px] text-ink">
             {t("usage.allowance.over", { limit: formatCost(shown.limitUsd!) })}
-            {shown.overrunUsd > 0 ? ` ${t("usage.allowance.overrun", { amount: formatCost(shown.overrunUsd) })}` : ""}
+            {shown.overrunUsd > 0 ? ` ${t("crew.budget.overrun", { amount: formatCost(shown.overrunUsd) })}` : ""}
           </p>
           {shown.skipped.length > 0 && (
             <div>

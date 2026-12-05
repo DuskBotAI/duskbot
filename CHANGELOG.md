@@ -3,6 +3,18 @@
 Notable changes to dusk bot, newest first. Installers and checksums for each version are on the
 [releases page](https://github.com/DuskBotAI/duskbot/releases) and at [dusk.bot/download](https://dusk.bot/download).
 
+## 0.2.42
+
+- Everything a bot does on its own, routines and follow-ups included, now happens in your starred main chat. Use /new when you want another chat.
+- A routine learns from the chat: tell the bot a link or a fix once and the next run uses it.
+- One job is one routine. A bot updates the routine it already has instead of adding more, and clears out finished, broken or duplicate ones by itself.
+- A key or token you give for a routine goes to your Vault, and the routine names it instead of showing it.
+- After a run fails, the next one is told why and tries another way instead of repeating it.
+- Bots can change your other bots and app settings for you when you ask, and they decide small things themselves instead of asking. They still ask before deleting, spending or messaging other people.
+- Bots can install skills on your other bots, and a skill folder dropped into a bot's folder shows up in its Skills tab.
+- The model menu and the Backup row always show the model that is actually answering.
+- An update to your dusk cloud is no longer undone because one of your routines could not finish its own job.
+
 ## 0.2.41
 
 - When the free model runs out and one of your own keys works, the card says so, and one button moves the bot onto that key and tries again.

@@ -10,8 +10,11 @@ it("uses each bot's avatar palette and updates when its color changes", () => {
       text: "@Atlas @Juniper @everyone", everyone: true,
       peers: [{ name: "Atlas", color }, { name: "Juniper", color: "purple" }],
     }));
-    expect(html).toContain(`style="--mention-color:${MAUS_COLORS[color]}">@Atlas`);
-    expect(html).toContain(`style="--mention-color:${MAUS_COLORS.purple}">@Juniper`);
+    expect(html).toContain(`<span class="mention-highlight bot-identity mention-chip" data-bot-color="${color}">`);
+    expect(html).toContain('<span class="mention-chip-at">@</span>Atlas</span>');
+    expect(html).toContain(`data-colour="${MAUS_COLORS[color]}"`);
+    expect(html).toContain(`data-bot-color="purple"`);
+    expect(html).toContain('<span class="mention-chip-at">@</span>Juniper</span>');
     expect(html).toContain('<span class="mention-highlight">@everyone</span>');
   }
 });

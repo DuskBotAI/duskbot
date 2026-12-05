@@ -79,6 +79,31 @@ describe("connecting an app on a dusk cloud with no Composio key", () => {
       services: [{ slug: "gmail", connected: true, pending: false }, { slug: "github", connected: false, pending: true }] });
   });
 
+  it("asks Composio once for every device's connected list in a short while, and again once an app is connected or removed", async () => {
+    let at = 0;
+    const answers: Record<string, AppConnection> = { "list:gmail": { status: "connected" } };
+    const asked: string[] = [];
+    const servers: Record<string, unknown> = { "composio-connect": { type: "http", url: COMPOSIO_CONNECT_URL, enabled: true } };
+    const dataDir = mkdtempSync(join(tmpdir(), "dusk-cloud-connect-"));
+    dirs.push(dataDir);
+    const connect = createCloudComposioConnect({ dataDir, servers: () => servers, add: () => {}, enable: () => {}, signedIn: () => true, now: () => at,
+      withToken: async (_name, server) => ({ type: "http", url: server.url } as never), startSignIn: async () => ({ authorizationUrl: null }),
+      manage: async (_spec, slug, _signal, action) => { asked.push(`${action}:${slug}`); return answers[`${action}:${slug}`] ?? { status: "none" }; } });
+    connect.noted("gmail", "connected");
+    expect(await Promise.all([connect.connectedSlugs(), connect.connectedSlugs()])).toEqual([["gmail"], ["gmail"]]);
+    expect(asked).toEqual(["list:gmail"]);
+    at += 5_000;
+    answers["list:github"] = { status: "connected" };
+    connect.noted("github", "connected");
+    expect(await connect.connectedSlugs()).toEqual(["gmail", "github"]);
+    expect(asked).toHaveLength(3);
+    expect(await connect.connectedSlugs()).toEqual(["gmail", "github"]);
+    expect(asked).toHaveLength(3);
+    at += 15_000;
+    await connect.connectedSlugs();
+    expect(asked).toHaveLength(5);
+  });
+
   it("disconnects through the same Composio Connect, or says where to remove it when its tool cannot", async () => {
     const c = cloud({ "add:gmail": { status: "started", url: "https://connect.composio.dev/link/lk_4" }, "list:gmail": { status: "connected" } });
     c.state.signedIn = true;

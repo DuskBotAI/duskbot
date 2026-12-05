@@ -14,6 +14,7 @@ import type { RemoteMcpSpec } from "./contracts.ts";
 export const CLOUD_COMPOSIO_CONNECT_NAME = "composio-connect";
 /** a Composio sign-in this old no longer sends its tab on to the app */
 const CONTINUE_MS = 15 * 60_000;
+const CONNECTED_READ_MS = 15_000;
 /** apps connected this way, so the dashboard's apps report can ask Composio about them */
 const APPS_FILE = "composio-connect-apps.json";
 
@@ -75,11 +76,14 @@ export function createCloudComposioConnect(deps: CloudComposioConnectDeps) {
   const tracked = (): string[] => {
     try { const list = JSON.parse(readFileSync(file, "utf8")) as unknown; return Array.isArray(list) ? list.flatMap((s) => appSlug(s) ?? []) : []; } catch { return []; }
   };
+  let connectedRead: { at: number; slugs: Promise<string[]> } | null = null;
   const untrack = (slug: string) => {
+    connectedRead = null;
     const list = tracked();
     if (list.includes(slug)) try { writeFileAtomic(file, JSON.stringify(list.filter((s) => s !== slug)), { mode: 0o600 }); } catch {}
   };
   const track = (slug: string) => {
+    connectedRead = null;
     const list = tracked();
     if (!list.includes(slug)) try { writeFileAtomic(file, JSON.stringify([...list, slug].slice(-200)), { mode: 0o600 }); } catch {}
   };
@@ -188,9 +192,11 @@ export function createCloudComposioConnect(deps: CloudComposioConnectDeps) {
     /** apps connected (or being connected) this way, for the dashboard's apps report; null when Composio Connect is not signed in */
     apps,
     /** the apps connected this way, for the connected-apps list on every device; none when Composio Connect is not signed in */
-    async connectedSlugs(): Promise<string[]> {
-      const listed = await apps().catch(() => null);
-      return (listed ?? []).filter((app) => app.connected).map((app) => app.slug);
+    connectedSlugs(): Promise<string[]> {
+      if (!connectedRead || now() - connectedRead.at >= CONNECTED_READ_MS) {
+        connectedRead = { at: now(), slugs: apps().catch(() => null).then((listed) => (listed ?? []).filter((app) => app.connected).map((app) => app.slug)) };
+      }
+      return connectedRead.slugs;
     },
   };
 }

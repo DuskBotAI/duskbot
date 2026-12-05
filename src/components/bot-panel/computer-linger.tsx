@@ -11,6 +11,8 @@ interface Lingering {
   node: ReactNode;
   /** moved between the tab and the host's parking spot, so the screen inside never remounts */
   box: HTMLDivElement;
+  owner: HTMLElement | null;
+  releaseNow: boolean;
   leftAt: number | null;
   timer: ReturnType<typeof setTimeout> | null;
 }
@@ -32,34 +34,39 @@ function release(botId: string): void {
   publish();
 }
 
-function show(botId: string, node: ReactNode, slot: HTMLElement): void {
+function show(botId: string, node: ReactNode, slot: HTMLElement, releaseNow: boolean): void {
   let screen = screens.get(botId);
   if (!screen) {
-    screen = { botId, node, box: document.createElement("div"), leftAt: null, timer: null };
+    screen = { botId, node, box: document.createElement("div"), owner: null, releaseNow, leftAt: null, timer: null };
     screen.box.dataset.computerLinger = botId;
     screens.set(botId, screen);
   }
   if (screen.timer) clearTimeout(screen.timer);
   screen.timer = null;
   screen.leftAt = null;
+  screen.owner = slot;
+  screen.releaseNow = releaseNow;
   screen.node = node;
   screen.box.style.width = "";
   slot.appendChild(screen.box);
   publish();
 }
 
-function update(botId: string, node: ReactNode): void {
+function update(botId: string, node: ReactNode, slot: HTMLElement, releaseNow: boolean): void {
   const screen = screens.get(botId);
-  if (!screen || screen.leftAt !== null || screen.node === node) return;
+  if (!screen || screen.owner !== slot) return;
+  screen.releaseNow = releaseNow;
+  if (screen.node === node) return;
   screen.node = node;
   publish();
 }
 
 /** The tab let its screen go: it stays connected out of sight for COMPUTER_LINGER_MS, unless `now` says to end it. */
-function leave(botId: string, now: boolean): void {
+function leave(botId: string, slot: HTMLElement): void {
   const screen = screens.get(botId);
-  if (!screen) return;
-  if (now || !parking) return release(botId);
+  if (!screen || screen.owner !== slot) return;
+  screen.owner = null;
+  if (screen.releaseNow || !parking) return release(botId);
   // parked at the width it was shown at, so the screen inside never resizes
   screen.box.style.width = `${screen.box.getBoundingClientRect().width}px`;
   parking.appendChild(screen.box);
@@ -111,10 +118,11 @@ export function LingeringScreen({ botId, releaseNow, children }: { botId: string
   const latest = useRef({ children, releaseNow });
   latest.current = { children, releaseNow };
   useLayoutEffect(() => {
-    if (!withHost || !slot.current) return;
-    show(botId, latest.current.children, slot.current);
-    return () => leave(botId, latest.current.releaseNow);
+    const hostSlot = slot.current;
+    if (!withHost || !hostSlot) return;
+    show(botId, latest.current.children, hostSlot, latest.current.releaseNow);
+    return () => leave(botId, hostSlot);
   }, [withHost, botId]);
-  useLayoutEffect(() => { if (withHost) update(botId, children); });
+  useLayoutEffect(() => { if (withHost && slot.current) update(botId, children, slot.current, releaseNow); });
   return withHost ? <div ref={slot} /> : <>{children}</>;
 }

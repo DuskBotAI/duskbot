@@ -114,6 +114,82 @@ describe("a bot's screen after the person leaves its Computer tab", () => {
     await go(null);
     expect(log).toEqual(["wake nova", "open nova#1", "close nova#1"]);
   });
+
+  it("ignores updates and leave from an exiting panel once another slot has taken the screen", async () => {
+    type DualState = { docked?: { botId: string; tag: string }; overlay?: { botId: string; tag: string } };
+    let setDual!: (next: DualState) => void;
+    function TaggedScreen({ botId, tag }: { botId: string; tag: string }) {
+      return createElement("div", { "data-tag": tag }, createElement(Screen, { botId }));
+    }
+    function DualPanels() {
+      const [state, update] = useState<DualState>({});
+      setDual = update;
+      return createElement("div", null,
+        createElement("div", { "data-docked": "" },
+          state.docked && createElement(LingeringScreen, {
+            key: state.docked.botId,
+            botId: state.docked.botId,
+            releaseNow: false,
+            children: createElement(TaggedScreen, { botId: state.docked.botId, tag: state.docked.tag }),
+          })),
+        createElement("div", { "data-overlay": "" },
+          state.overlay && createElement(LingeringScreen, {
+            key: state.overlay.botId,
+            botId: state.overlay.botId,
+            releaseNow: false,
+            children: createElement(TaggedScreen, { botId: state.overlay.botId, tag: state.overlay.tag }),
+          })));
+    }
+    const dualRoot = createRoot(document.body.appendChild(document.createElement("div")));
+    try {
+      await act(async () => dualRoot.render(createElement("div", null, createElement(DualPanels), createElement(ComputerLingerHost))));
+      await act(async () => setDual({ docked: { botId: "nova", tag: "docked" } }));
+      expect(document.querySelector("[data-docked] canvas")?.getAttribute("data-screen")).toBe("nova#1");
+
+      await act(async () => setDual({ docked: { botId: "nova", tag: "docked" }, overlay: { botId: "nova", tag: "overlay" } }));
+      expect(document.querySelector("[data-overlay] canvas")?.getAttribute("data-screen")).toBe("nova#1");
+
+      await act(async () => setDual({ docked: { botId: "nova", tag: "stale" }, overlay: { botId: "nova", tag: "overlay" } }));
+      expect(document.querySelector("[data-overlay] [data-tag]")?.getAttribute("data-tag")).toBe("overlay");
+
+      await act(async () => setDual({ overlay: { botId: "nova", tag: "overlay" } }));
+      expect(document.querySelector("[data-overlay] canvas")?.getAttribute("data-screen")).toBe("nova#1");
+      expect(document.querySelector("[data-computer-linger-parking] canvas")).toBeNull();
+      expect(log).toEqual(["wake nova", "open nova#1"]);
+    } finally {
+      await act(async () => dualRoot.unmount());
+    }
+  });
+
+  it("keeps each bot's own releaseNow when an unkeyed LingeringScreen switches bots", async () => {
+    let setTarget!: (next: { botId: string; held: boolean } | null) => void;
+    function UnkeyedPanel() {
+      const [target, update] = useState<{ botId: string; held: boolean } | null>(null);
+      setTarget = update;
+      return createElement("div", { "data-panel": "" },
+        target && createElement(LingeringScreen, {
+          botId: target.botId,
+          releaseNow: target.held,
+          children: createElement(Screen, { botId: target.botId }),
+        }));
+    }
+    const localRoot = createRoot(document.body.appendChild(document.createElement("div")));
+    try {
+      await act(async () => localRoot.render(createElement("div", null, createElement(UnkeyedPanel), createElement(ComputerLingerHost))));
+      await act(async () => setTarget({ botId: "nova", held: true }));
+      expect(log).toEqual(["wake nova", "open nova#1"]);
+
+      await act(async () => setTarget({ botId: "quill", held: false }));
+      expect(computerLingering("nova")).toBe(false);
+      expect(log).toContain("close nova#1");
+
+      await act(async () => setTarget({ botId: "rivet", held: true }));
+      expect(computerLingering("quill")).toBe(true);
+      expect(log.some((line) => line.startsWith("close quill"))).toBe(false);
+    } finally {
+      await act(async () => localRoot.unmount());
+    }
+  });
 });
 
 describe("a wake asked for while the screen's code loads", () => {

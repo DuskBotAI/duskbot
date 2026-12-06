@@ -498,6 +498,21 @@ describe("an AI installed by its vendor's own script (Cursor)", () => {
     expect(flow.state).toMatchObject({ stage: "failed", at: "installing" });
   });
 
+  it("keeps the install's reason code for the card, and none for an unknown body", async () => {
+    const { flow } = harness([[cursor({ state: "unavailable", reason: "`cursor-agent` CLI not found" })]], {
+      "POST /api/instances/cursor/install": () => Promise.reject(Object.assign(new Error("verification failed"), { status: 500, body: { error: "verification failed", reason: "conflict" } })),
+    });
+    flow.start(cursorTarget);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(flow.state).toMatchObject({ stage: "failed", at: "installing", installReason: "conflict" });
+    const odd = harness([[cursor({ state: "unavailable", reason: "`cursor-agent` CLI not found" })]], {
+      "POST /api/instances/cursor/install": () => Promise.reject(Object.assign(new Error("x"), { status: 500, body: { reason: "made-up" } })),
+    });
+    odd.flow.start(cursorTarget);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(odd.flow.state).toMatchObject({ stage: "failed", at: "installing", installReason: null });
+  });
+
   it("ends a failed install at the install step, and Try again installs again", async () => {
     let fail = true;
     const { flow, calls } = harness([

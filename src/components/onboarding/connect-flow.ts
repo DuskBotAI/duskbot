@@ -2,6 +2,8 @@
 // then the provider's official helper downloaded when it is missing), opening its sign-in, waiting for the person, and
 // confirming. A stage that runs past its deadline ends in a plain message with Try again, never a spinner left alone.
 // Kept free of React so a remount (StrictMode, a closed dialog) can't strand it and each transition is testable.
+import type { InstallFailReason } from "../../../shared/product-signals";
+import { installReasonOf } from "@/lib/install-failure";
 import { deviceSignInLink, isDeviceSignInCode, type DeviceSignInProvider } from "../../../shared/device-sign-in";
 import { friendlyError } from "@/lib/plain-error";
 
@@ -21,7 +23,7 @@ export type ConnectState =
   | { stage: "waiting"; since: number; kind: WaitKind; flowId: string; link: string | null; code: string | null; opened: boolean; problem?: string | null }
   | { stage: "confirming"; since: number }
   | { stage: "connected"; reused: boolean }
-  | { stage: "failed"; at: ConnectStageName; reason: FailReason; message: string | null; link: string | null };
+  | { stage: "failed"; at: ConnectStageName; reason: FailReason; message: string | null; link: string | null; installReason?: InstallFailReason | null };
 
 /** What the server measured of an install: bytes of a known total while downloading, then setup. */
 export interface InstallProgress {
@@ -479,7 +481,7 @@ export class ConnectFlow {
       const at = (cause instanceof StageEnded && cause.waking ? "waking" : STAGES.includes(current) ? current : "preparing") as ConnectStageName;
       const reason: FailReason = cause instanceof StageEnded ? cause.reason : "error";
       const message = cause instanceof StageEnded ? cause.detail : messageOf(cause);
-      this.set({ stage: "failed", at, reason, message, link }, run);
+      this.set({ stage: "failed", at, reason, message, link, ...(at === "installing" ? { installReason: installReasonOf(cause) } : {}) }, run);
       if (at === "waiting") this.cancelServerFlow();
     }
   }

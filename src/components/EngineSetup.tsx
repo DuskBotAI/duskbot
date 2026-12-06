@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Copy, Download, ExternalLink, KeyRound, Loader2, 
 import { api, type InstanceInfo, useStore } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { installFailedText, installReasonOf } from "@/lib/install-failure";
 import { copyText } from "@/lib/copy-text";
 import { DEVICE_SIGN_IN_COPY, DeviceSignIn, deviceSignInProvider } from "./DeviceSignIn";
 import { ClaudeSignIn } from "./ClaudeSignIn";
@@ -175,8 +176,8 @@ function ServerEngineInstall({ instance, mode, quiet = false, rows }: { instance
       if (installed?.snapshot.state !== "available") throw new Error("not available after install");
       setDone(true);
       await refreshModels(instance.instanceId).catch(() => {});
-    } catch {
-      setError(t("engineSetup.installFailed", { name: instance.displayName }));
+    } catch (cause) {
+      setError(installFailedText(installReasonOf(cause), instance.displayName));
     } finally {
       setBusy(false);
     }
@@ -320,7 +321,7 @@ export function ManagedEngineSetup({ instance, signInOnly, autoStart = false, on
     setBusy(kind);
     setError(null);
     try { await action(); }
-    catch (cause) { setError({ from: kind, text: friendlyError(cause) }); }
+    catch (cause) { setError({ from: kind, text: kind === "install" ? installFailedText(installReasonOf(cause), instance.displayName) : friendlyError(cause) }); }
     finally { setBusy(null); }
   };
 

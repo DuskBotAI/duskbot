@@ -20,6 +20,7 @@ const WHISPER_TIMEOUT_MS = 120_000;
 const WHISPER_OUTPUT_MAX = 1_000_000;
 const WHISPER_PROGRAMS = new Set(["whisper-cli", "whisper-cpp", "whisper", "main", "whisper-cli.exe", "whisper.exe", "main.exe"]);
 const REALTIME_FINISH_MS = 8_000;
+const PREFS_MAX = 16 * 1024;
 
 const keyless = (provider) => VOICE_PROVIDER_INFO[provider].key === "none";
 
@@ -385,8 +386,16 @@ export function createRealtimeSession({ key, model, language, onText, onError, f
  * speech gate. `readCredentials()` returns the decrypted credential document; `updateCredentials(derive)` is
  * main.mjs's serialized writer (updateSecureCredentialDocument).
  */
+/** Security: a plain object of modest size; keys stay in the credential store, and the page parses it defensively again. */
+export function voicePrefsDocument(raw) {
+  if (typeof raw !== "string" || raw.length > PREFS_MAX) throw new Error("Voice settings could not be kept.");
+  const value = JSON.parse(raw);
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Voice settings could not be kept.");
+  return value;
+}
+
 export function installVoiceInput({
-  ipcMain, localOnly, placePage = () => false, readCredentials, updateCredentials, log = () => {},
+  ipcMain, localOnly, placePage = () => false, readCredentials, updateCredentials, prefsFile = null, log = () => {},
   fetch = globalThis.fetch, WebSocket = globalThis.WebSocket, spawn = nodeSpawn, tmpdir = nodeTmpdir,
   findWhisper = () => findWhisperCpp(), checkWhisperCpp = checkWhisper, maxMs = SESSION_MAX_MS, maxBytes = SESSION_MAX_BYTES,
 }) {
@@ -460,6 +469,19 @@ export function installVoiceInput({
       else delete next[VOICE_KEYS_CREDENTIAL_KEY];
       return next;
     });
+  }));
+  ipcMain.handle("voice-input:prefs:read", localOrPlace("voice-input:prefs:read", () => {
+    if (!prefsFile) return null;
+    try {
+      return JSON.stringify(voicePrefsDocument(JSON.stringify(prefsFile.read())));
+    } catch (error) {
+      if (error?.code !== "ENOENT") log(`voice input: kept settings unreadable: ${error?.message ?? error}`);
+      return null;
+    }
+  }));
+  ipcMain.handle("voice-input:prefs:write", localOrPlace("voice-input:prefs:write", (_event, raw) => {
+    if (!prefsFile) throw new Error("Voice settings could not be kept.");
+    prefsFile.write(voicePrefsDocument(raw));
   }));
   ipcMain.handle("voice-input:find-whisper", localOrPlace("voice-input:find-whisper", () => findWhisper()));
 

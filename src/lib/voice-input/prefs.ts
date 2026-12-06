@@ -1,7 +1,10 @@
 // Settings > Voice, kept on this device: voice input runs where the person is, so a phone and a Mac can each hear
-// differently. Keys are never here (keys.ts keeps them in the device's secret storage).
+// differently. Keys are never here (keys.ts keeps them in the device's secret storage). The page's storage is only a
+// copy: the desktop app keeps the choices whichever port or place its window shows, and the phone in its own
+// preferences, which iOS never clears the way it can a web view's storage.
 import { useSyncExternalStore } from "react";
 import { isVoiceProvider, type VoiceProvider } from "../../../electron/voice-catalog.mjs";
+import { onPhoneVoice, phoneVoice } from "./device";
 
 export interface VoicePrefs {
   /** "system": the device's own recognizer. */
@@ -75,6 +78,7 @@ let memory: string | null = null;
 const listeners = new Set<() => void>();
 
 export function voicePrefs(): VoicePrefs {
+  attachDeviceStore();
   let raw = memory;
   try {
     raw = storage()?.getItem(VOICE_PREFS_KEY) ?? memory;
@@ -90,14 +94,86 @@ export function voicePrefs(): VoicePrefs {
   return cached.prefs;
 }
 
-export function setVoicePrefs(change: Partial<VoicePrefs> | ((current: VoicePrefs) => Partial<VoicePrefs>)): VoicePrefs {
-  const current = voicePrefs();
-  const next = parseVoicePrefs({ ...current, ...(typeof change === "function" ? change(current) : change) });
-  memory = JSON.stringify(next);
+/** Where this device keeps the choices beyond the page's own storage. */
+export interface VoicePrefsStore {
+  read(): Promise<string | null>;
+  write(raw: string): Promise<void>;
+}
+
+let durable: VoicePrefsStore | null = null;
+let changes = 0;
+
+function keepDurably(raw: string | null): void {
+  const store = durable;
+  if (!store || raw === null) return;
+  store.write(raw).catch((error: unknown) => console.warn("voice input: settings not kept", error));
+}
+
+function adopt(raw: string): void {
+  memory = JSON.stringify(parseVoicePrefs(JSON.parse(raw)));
   try {
     storage()?.setItem(VOICE_PREFS_KEY, memory);
   } catch {
   }
+  cached = null;
+  for (const listener of listeners) listener();
+}
+
+/** Reads the device's kept choices into this page; a page that has choices the device never kept (an older app's)
+ * hands them over instead, as does a change made here while the read was under way. */
+export async function keepVoicePrefsIn(store: VoicePrefsStore | null): Promise<void> {
+  durable = store;
+  if (!store) return;
+  const before = changes;
+  let kept: string | null = null;
+  try {
+    kept = await store.read();
+  } catch (error) {
+    console.warn("voice input: kept settings unreadable", error);
+  }
+  if (durable !== store) return;
+  if (kept !== null && changes === before) {
+    try {
+      return adopt(kept);
+    } catch {
+    }
+  }
+  let raw = memory;
+  try {
+    raw = storage()?.getItem(VOICE_PREFS_KEY) ?? memory;
+  } catch {
+  }
+  keepDurably(raw);
+}
+
+let attached = false;
+function attachDeviceStore(): void {
+  if (attached) return;
+  attached = true;
+  const desktop = typeof window === "undefined" ? undefined : window.duskDesktop?.voiceInput?.prefs;
+  if (desktop) {
+    void keepVoicePrefsIn({ read: () => desktop.read(), write: (raw) => desktop.write(raw) });
+    return;
+  }
+  const phone = () => {
+    const prefs = phoneVoice()?.prefs;
+    if (!prefs || durable) return;
+    void keepVoicePrefsIn({ read: () => prefs.get(VOICE_PREFS_KEY), write: (raw) => prefs.set(VOICE_PREFS_KEY, raw) });
+  };
+  phone();
+  onPhoneVoice(phone);
+}
+
+export function setVoicePrefs(change: Partial<VoicePrefs> | ((current: VoicePrefs) => Partial<VoicePrefs>)): VoicePrefs {
+  const current = voicePrefs();
+  const next = parseVoicePrefs({ ...current, ...(typeof change === "function" ? change(current) : change) });
+  memory = JSON.stringify(next);
+  changes += 1;
+  try {
+    storage()?.setItem(VOICE_PREFS_KEY, memory);
+  } catch {
+  }
+  keepDurably(memory);
   cached = null;
   for (const listener of listeners) listener();
   return next;

@@ -1100,6 +1100,7 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     speech: speech ? phoneSpeech(DuskSpeech) : undefined,
     voice: voice ? phoneVoiceOut(DuskVoice) : undefined,
     secrets,
+    prefs,
     openSettings: speech ? () => DuskSpeech.openSettings() : undefined,
   });
 

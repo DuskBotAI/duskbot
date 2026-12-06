@@ -244,6 +244,11 @@ describe("artifacts written outside this account", () => {
     expect(namesArtifact(`x${id}`, id)).toBe(false);
     expect(namesArtifact(null, id)).toBe(false);
   });
+
+  it("never reads an id that is not one as a pattern", () => {
+    expect(namesArtifact("see a.* here", "a.*")).toBe(false);
+    expect(namesArtifact("anything", "a(")).toBe(false);
+  });
 });
 
 describe("the desktop's artifacts message", () => {

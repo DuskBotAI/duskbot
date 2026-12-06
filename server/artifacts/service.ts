@@ -1,11 +1,12 @@
-import type { ChatArtifactCard } from "../../shared/artifacts.ts";
+import { ARTIFACT_ID, type ChatArtifactCard } from "../../shared/artifacts.ts";
 import { createArtifactRoutes } from "../routes/artifacts.ts";
 import { applyIncludedArtifactsMessage, artifactsAccess, artifactsEnabled, artifactsNotOffered } from "./access.ts";
 import { createArtifactsClient } from "./client.ts";
 
-/** Whether a person's message names this artifact: its id as a whole word, which every artifact link carries. */
+/** Whether a person's message names this artifact: its id as a whole word, which every artifact link carries. An id that is
+ * not one is never a pattern, whatever a caller passes. */
 export function namesArtifact(text: string | null, artifactId: string): boolean {
-  return !!text && new RegExp(`(?:^|[^a-z0-9])${artifactId}(?![a-z0-9])`, "i").test(text);
+  return ARTIFACT_ID.test(artifactId) && !!text && new RegExp(`(?:^|[^a-z0-9])${artifactId}(?![a-z0-9])`, "i").test(text);
 }
 
 /** Artifacts bots make at artifacts.dusk.bot: the bot tools' internal route and the desktop's sign-in message. */

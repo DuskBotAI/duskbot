@@ -6,7 +6,7 @@ export interface EnvironmentDescriptor {
   label: string;
   platform: string;
   version: string;
-  capabilities: { api?: number; remoteSessions: true; selfUpdate: "desktop-managed" | "operator"; emailSignIn?: boolean; cloudHome?: true; cloudTeam?: true };
+  capabilities: { api?: number; remoteSessions: true; selfUpdate: "desktop-managed" | "operator"; emailSignIn?: boolean; passwordSignIn?: boolean; cloudHome?: true; cloudTeam?: true };
 }
 
 /** A Team Cloud's session: the team and this person's role in it (owner, admin or member). */
@@ -81,6 +81,11 @@ function teamSessionOf(value: unknown): TeamSession | null {
 }
 
 export const SERVICE_TRUST_REASON = "this server does not treat this computer as its owner. sign in or pair this browser to continue.";
+
+export async function signOutServerSession(fetchImpl: typeof fetch = fetch): Promise<void> {
+  const response = await fetchImpl("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+  if (!response.ok) throw new Error(`Sign out failed (${response.status})`);
+}
 
 export function isConnected(state: SessionState | null): boolean {
   return state?.kind === "session" || (state?.kind === "loopback" && state.trust !== "service");
@@ -202,4 +207,8 @@ export function reasonWorthShowing(reason: string | undefined): string | null {
   if (!reason) return null;
   if (/through a proxy|loopback host required|cross-origin request|this browser is not signed in|^40[13]$/i.test(reason)) return null;
   return reason;
+}
+
+export function signInWithPassword(input: { email: string; password: string; label: string }, fetchImpl: typeof fetch = fetch): Promise<{ ok: true } | { ok: false; error: string }> {
+  return postAuth("/api/auth/password", input, fetchImpl);
 }

@@ -8,8 +8,10 @@ import type { AntigravityRuntime } from "./antigravity-runtime.ts";
 import {
   classifyAntigravityUsage,
   createAntigravityUsageReader,
+  managedRuntimeUpdater,
   type AntigravityCliRunner,
 } from "./antigravity-usage.ts";
+import type { AntigravityReleaseAsset } from "./antigravity-release.ts";
 
 const TOKEN = JSON.stringify({ token: { access_token: "usage-test-access", refresh_token: "usage-test-refresh" } });
 const USAGE = { status: "SUCCESS", command: { name: "usage", data: { groups: [] } } };
@@ -28,8 +30,9 @@ function signedInDataDir(instanceId: string): { dataDir: string; profile: string
   return { dataDir, profile };
 }
 
-const runtime = (version: string | null): (() => Promise<AntigravityRuntime>) =>
-  async () => ({ executablePath: "/opt/agy/antigravity", source: "managed", version });
+const runtime = (version: string | null, source: AntigravityRuntime["source"] = "managed"): (() => Promise<AntigravityRuntime>) =>
+  async () => ({ executablePath: "/opt/agy/antigravity", source, version });
+const noUpdate = async () => null;
 
 describe("Antigravity usage through agy usage --json", () => {
   it("runs `agy usage --json` with a home whose antigravity-cli folder links to the profile's own sign-in, never a copy", async () => {
@@ -80,7 +83,7 @@ describe("Antigravity usage through agy usage --json", () => {
   it("does not start a CLI older than 1.5.22, and treats one that does not know `usage` as having no usage", async () => {
     const { dataDir } = signedInDataDir("ag-2");
     const run = vi.fn<AntigravityCliRunner>(async () => ({ exitCode: 2, stdout: "", stderr: 'Error: unexpected argument "usage".\n' }));
-    const old = createAntigravityUsageReader({ dataDir, platform: "darwin", env: {}, resolveRuntime: runtime("1.5.13"), run });
+    const old = createAntigravityUsageReader({ dataDir, platform: "darwin", env: {}, resolveRuntime: runtime("1.5.13", "path"), run });
     expect(await old({ id: "ag-2", environment: {} })).toEqual({ kind: "unsupported" });
     expect(run).not.toHaveBeenCalled();
 
@@ -97,6 +100,72 @@ describe("Antigravity usage through agy usage --json", () => {
     });
     expect(await missing({ id: "ag-2", environment: {} })).toEqual({ kind: "unsupported" });
     expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("moves a managed runtime older than 1.5.22 to Google's current release, so usage reads once it lands", async () => {
+    const { dataDir } = signedInDataDir("ag-4");
+    let installed = "1.5.14";
+    const run = vi.fn<AntigravityCliRunner>(async () => ({ exitCode: 0, stdout: JSON.stringify(USAGE), stderr: "" }));
+    let landed: () => void = () => {};
+    const done = new Promise<void>((resolveDone) => { landed = resolveDone; });
+    const updateRuntime = vi.fn(async () => {
+      installed = "1.5.22";
+      landed();
+      return { executablePath: "/opt/agy/antigravity", source: "managed" as const, version: installed };
+    });
+    const read = createAntigravityUsageReader({
+      dataDir,
+      platform: "darwin",
+      env: {},
+      resolveRuntime: async () => runtime(installed)(),
+      run,
+      updateRuntime,
+    });
+
+    expect(await read({ id: "ag-4", environment: {} })).toEqual({ kind: "unsupported" });
+    expect(run).not.toHaveBeenCalled();
+    await done;
+    expect(updateRuntime).toHaveBeenCalledWith(dataDir);
+    expect(await read({ id: "ag-4", environment: {} })).toEqual({ kind: "ok", body: USAGE });
+  });
+
+  it("tries a runtime update at most once in a while, and never for an Antigravity dusk bot did not install", async () => {
+    const managed = signedInDataDir("ag-5");
+    const failing = vi.fn(async () => { throw new Error("Google download failed (503)."); });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const read = createAntigravityUsageReader({ dataDir: managed.dataDir, platform: "darwin", env: {}, resolveRuntime: runtime("1.5.14"), run: vi.fn(), updateRuntime: failing });
+    expect(await read({ id: "ag-5", environment: {} })).toEqual({ kind: "unsupported" });
+    expect(await read({ id: "ag-5", environment: {} })).toEqual({ kind: "unsupported" });
+    expect(failing).toHaveBeenCalledTimes(1);
+
+    const external = signedInDataDir("ag-6");
+    const update = vi.fn(noUpdate);
+    for (const source of ["path", "override"] as const) {
+      const own = createAntigravityUsageReader({ dataDir: external.dataDir, platform: "darwin", env: {}, resolveRuntime: runtime("1.5.14", source), run: vi.fn(), updateRuntime: update });
+      expect(await own({ id: "ag-6", environment: {} })).toEqual({ kind: "unsupported" });
+    }
+    expect(update).not.toHaveBeenCalled();
+    await new Promise((resolveTick) => setTimeout(resolveTick, 0));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("runtime update for usage limits failed"));
+    warn.mockRestore();
+  });
+
+  it("installs only a release that has `agy usage`, through the checked install", async () => {
+    const asset = (version: string): AntigravityReleaseAsset => ({
+      version,
+      url: "https://storage.googleapis.com/antigravity-public/x",
+      sha512: "a".repeat(128),
+      executable: { name: "antigravity" },
+      format: "tar.gz",
+    });
+    const install = vi.fn(async () => ({ executablePath: "/opt/agy/antigravity", source: "managed" as const, version: "1.5.23" }));
+
+    expect(await managedRuntimeUpdater({ fetchRelease: async () => asset("1.5.13"), install })("/data")).toBeNull();
+    expect(await managedRuntimeUpdater({ fetchRelease: async () => null, install })("/data")).toBeNull();
+    expect(install).not.toHaveBeenCalled();
+
+    expect(await managedRuntimeUpdater({ fetchRelease: async () => asset("1.5.23"), install })("/data")).toMatchObject({ version: "1.5.23" });
+    expect(install).toHaveBeenCalledWith(expect.objectContaining({ baseDir: "/data", asset: asset("1.5.23"), validate: expect.any(Function) }));
   });
 
   it("reports a profile without a sign-in as signed out without starting the CLI", async () => {

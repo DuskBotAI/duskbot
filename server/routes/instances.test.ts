@@ -1,12 +1,13 @@
 // A finished sign-in step changes what an engine reports: the next engine list probes its CLI again.
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { instanceConfigs, type AppConfig } from "../config.ts";
 import type { ProviderAuthenticationStart, ProviderAuthenticationStatus } from "../contracts.ts";
 import { ENGINE_LIST_REUSE_MS, ProviderRegistry } from "../harness/registry.ts";
 import { json, readBody } from "../harness/http.ts";
+import { InstallFailure } from "../install-failure.ts";
 import { ProviderAuthSessions } from "../provider-auth-sessions.ts";
 import { makeFakeDriver } from "../testing/fake-driver.ts";
 import { createInstanceRoutes, type InstanceRouteDeps } from "./instances.ts";
@@ -320,5 +321,18 @@ describe("engine install route", () => {
     expect(await call("GET", "/api/instances/a/install")).toMatchObject({ installing: true });
     finish();
     await expect.poll(async () => (await call("GET", "/api/instances/a/install")).installing).toBe(false);
+  });
+
+  it("answers a failed install with its reason code, and reports only that code", async () => {
+    const reported: Array<[string, string]> = [];
+    const { base, registry } = await serve({ installFailed: (instanceId, reason) => reported.push([instanceId, reason]) });
+    registry.installRuntime = async () => { throw new InstallFailure("conflict", "Antigravity runtime verification failed (running beside it: gemini): timed out"); };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const response = await fetch(`${base}/api/instances/a/install`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ reason: "conflict" });
+    expect(reported).toEqual([["a", "conflict"]]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("install: a failed (conflict): Antigravity runtime verification failed"));
+    warn.mockRestore();
   });
 });

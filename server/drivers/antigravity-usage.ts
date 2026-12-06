@@ -15,6 +15,7 @@ import {
   antigravityProfileDirectory,
   prepareAntigravityProfile,
   validateAntigravityRuntime,
+  withAntigravityHome,
 } from "./antigravity-acp.ts";
 import { compareSemver, fetchAntigravityCliRelease } from "./antigravity-release.ts";
 import { installAntigravityRuntime, resolveAntigravityRuntime, type AntigravityRuntime } from "./antigravity-runtime.ts";
@@ -115,15 +116,6 @@ export async function antigravityCliHome(profileDirectory: string, platform: Nod
   return home;
 }
 
-function withHome(environment: NodeJS.ProcessEnv, home: string): NodeJS.ProcessEnv {
-  const next: NodeJS.ProcessEnv = {};
-  for (const [key, value] of Object.entries(environment)) {
-    const upper = key.toUpperCase();
-    if (upper !== "HOME" && upper !== "USERPROFILE") next[key] = value;
-  }
-  return { ...next, HOME: home, USERPROFILE: home };
-}
-
 export type AntigravityRuntimeUpdater = (dataDir: string) => Promise<AntigravityRuntime | null>;
 
 /** The managed runtime runs with AGY_CLI_DISABLE_AUTO_UPDATE, so it stays at the version Connect installed: one older
@@ -199,7 +191,7 @@ export function createAntigravityUsageReader(options: AntigravityUsageReaderOpti
     if (profile.tempDirectory) scheduleAntigravityTempSweep(account.id, { dataDir });
     const home = await antigravityCliHome(profile.directory, platform);
     const result = await whileAntigravityCliRuns(profile.tokenPath, () =>
-      run(runtime.executablePath, ["usage", "--json"], { cwd: home, env: withHome(profile.environment, home), timeoutMs }));
+      run(runtime.executablePath, ["usage", "--json"], { cwd: home, env: withAntigravityHome(profile.environment, home), timeoutMs }));
     const outcome = classifyAntigravityUsage(result);
     if (outcome.kind === "failed") console.warn(`antigravity: usage read failed (exit ${result.exitCode ?? "none"})`);
     return outcome;

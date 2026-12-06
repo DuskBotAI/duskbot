@@ -12,12 +12,14 @@ import { delimiter, join, resolve } from "node:path";
 
 import { DATA_DIR, stripWorkspaceCredentialEnv } from "../config.ts";
 import { writeFileAtomic } from "../atomic.ts";
+import { InstallFailure } from "../install-failure.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
 import type { ModelCatalog } from "../contracts.ts";
 import type { ChildProcess } from "node:child_process";
 import type { AntigravityRuntime } from "./antigravity-runtime.ts";
 import { acpVariantOption, surveyModelVariants } from "./acp/config-options.ts";
 import { StderrTail, exitDetail } from "./acp/exit-report.ts";
+import { foreignAntigravityRunning, type ForeignAntigravity } from "./antigravity-conflict.ts";
 import { parseAntigravityAuthorizationUrl } from "./antigravity-oauth.ts";
 import {
   antigravityCliRunsSettled,
@@ -274,6 +276,18 @@ export async function prepareAntigravityProfile(input: {
     environment,
     ...(tempDirectory ? { tempDirectory } : {}),
   };
+}
+
+/** Antigravity CLI 1.5.25 keeps state under $HOME/.gemini even with --gemini-dir: config/ (config.json, mcp_config.json,
+ * plugins with their hooks and sidecars) and antigravity-cli/ (a SQLite summaries store), shared with the person's own
+ * Gemini and Antigravity and with tools that add plugins there. */
+export function withAntigravityHome(environment: NodeJS.ProcessEnv, home: string): NodeJS.ProcessEnv {
+  const next: NodeJS.ProcessEnv = {};
+  for (const [key, value] of Object.entries(environment)) {
+    const upper = key.toUpperCase();
+    if (upper !== "HOME" && upper !== "USERPROFILE") next[key] = value;
+  }
+  return { ...next, HOME: home, USERPROFILE: home };
 }
 
 /** Signed in while the profile holds a readable Google token; a lost or half-written file is first put back from the copy. */
@@ -655,7 +669,9 @@ export async function validateAntigravityRuntime(runtime: AntigravityRuntime, ex
       tempDirectory: antigravityTempDir(DATA_DIR, VERIFICATION_TEMP_KEY),
     });
     tempDirectory = profile.tempDirectory;
-    client = new AntigravityAcpClient(runtime, profile, profileDirectory);
+    const home = join(profileDirectory, "home");
+    await mkdir(home, { recursive: true, mode: 0o700 });
+    client = new AntigravityAcpClient(runtime, { ...profile, environment: withAntigravityHome(profile.environment, home) }, profileDirectory);
     const initialized = await client.initialize();
     if (!isValidAntigravityInitializeResult(initialized, expectedVersion)) {
       throw new Error("The download did not identify as the expected Google Antigravity ACP release.");
@@ -688,7 +704,20 @@ export async function validateAntigravityRuntime(runtime: AntigravityRuntime, ex
       });
     }
   }
-  if (failed) throw failure;
+  if (failed) throw await antigravityVerificationFailure(failure);
+}
+
+export async function antigravityVerificationFailure(
+  error: unknown,
+  running: () => Promise<ForeignAntigravity[]> = foreignAntigravityRunning,
+): Promise<InstallFailure> {
+  const message = error instanceof Error ? error.message : String(error);
+  const foreign = await running().catch(() => []);
+  const reason = /insufficient disk space/iu.test(message) ? "disk"
+    : foreign.length ? "conflict"
+      : /timed out/iu.test(message) ? "timeout" : "start";
+  const beside = foreign.length ? ` (running beside it: ${foreign.join(", ")})` : "";
+  return new InstallFailure(reason, `Antigravity runtime verification failed${beside}: ${message}`, { cause: error });
 }
 
 export async function logoutAntigravity(

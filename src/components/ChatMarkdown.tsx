@@ -26,6 +26,7 @@ import { knownImageSize, rememberRenderedSize, renderedSize } from "@/lib/image-
 import { MarkdownImagePreview, MessageFolderFiles, OutsideWorkspaceFile, saveFailureText, useLocalFileSave, type MessageAttachmentContext } from "./AttachmentPreview";
 import { ThreadLink, ThreadRefsContext, threadLinkFromProps, type ThreadRefsValue } from "./ThreadRefs";
 import { MarkdownTable } from "./MarkdownTable";
+import { MentionChip } from "./MentionText";
 import { CodeBlock, CodePlate, codeHash } from "./CodeBlock";
 import { Icon } from "./Icon";
 import { appLogo } from "./connect-apps/logos";
@@ -563,6 +564,7 @@ interface MessageScope {
   threads: ThreadRefsValue["threads"];
   currentBotId?: string;
   delivered?: DeliveredFiles;
+  mentionPeers?: readonly MentionPeer[];
 }
 
 export type DeliveredFiles = Readonly<Record<string, string>>;
@@ -692,6 +694,12 @@ function MarkdownLink({ href, children, ...rest }: { href?: string; children?: R
   );
 }
 
+function MarkdownMention({ name, children }: { name: string; children: ReactNode }) {
+  const { mentionPeers = NO_MENTION_PEERS } = useContext(MessageScopeContext);
+  const bot = mentionPeers.find((peer) => !peer.person && peer.color && peer.name === name);
+  return bot?.color ? <MentionChip bot={{ ...bot, color: bot.color }} /> : children;
+}
+
 const MARKDOWN_COMPONENTS: Components = {
   pre: MarkdownCode,
   img: MarkdownImage,
@@ -705,6 +713,8 @@ const MARKDOWN_COMPONENTS: Components = {
     const link = threadLinkFromProps(props as Record<string, unknown>);
     if (link) return <ThreadLink target={link.target} ambiguous={link.ambiguous}>{props.children}</ThreadLink>;
     const { node: _node, children, ...rest } = props;
+    const mentioned = (props as Record<string, unknown>)["data-mention-bot"];
+    if (typeof mentioned === "string") return <MarkdownMention name={mentioned}><span {...rest}>{children}</span></MarkdownMention>;
     return <span {...rest}>{children}</span>;
   },
   a: MarkdownLink,
@@ -845,7 +855,7 @@ function ChatMarkdownComponent({ text, message, mentionPeers = NO_MENTION_PEERS,
   };
   const markdown = reveal ? draw() : markdownCache.render(text, variant, draw);
   return (
-    <MessageScopeContext.Provider value={{ message, imageOffsets, threads, currentBotId, delivered }}>
+    <MessageScopeContext.Provider value={{ message, imageOffsets, threads, currentBotId, delivered, mentionPeers }}>
       <div className="chat-md min-w-0 [&>:where(:not(:first-child))]:mt-2" data-revealing={reveal ? "" : undefined} style={reveal ? { "--rv-step": `${reveal.step}ms` } as CSSProperties : undefined}>{markdown}</div>
     </MessageScopeContext.Provider>
   );

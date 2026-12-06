@@ -14,7 +14,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("draws its words in the field's own type and padding, so the caret stays at the end of the text", async () => {
+it("draws its words in the field's own type and padding, 4px wider each side for a mention's face, so the caret stays at the end of the text", async () => {
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   document.head.appendChild(document.createElement("style")).textContent =
     ".dock { font-size: 14px; line-height: 20px; padding: 4px 2px } .wide { font-size: 15px; line-height: 24px; padding: 4px }";
@@ -25,9 +25,9 @@ it("draws its words in the field's own type and padding, so the caret stays at t
   });
   const mirror = () => document.querySelector<HTMLElement>(".mention-editor-mirror")!.style;
   await show("dock");
-  expect([mirror().fontSize, mirror().lineHeight, mirror().paddingLeft]).toEqual(["14px", "20px", "2px"]);
+  expect([mirror().fontSize, mirror().lineHeight, mirror().paddingLeft]).toEqual(["14px", "20px", "6px"]);
   await show("wide");
-  expect([mirror().fontSize, mirror().lineHeight, mirror().paddingLeft], "and follows the field when its classes change").toEqual(["15px", "24px", "4px"]);
+  expect([mirror().fontSize, mirror().lineHeight, mirror().paddingLeft], "and follows the field when its classes change").toEqual(["15px", "24px", "8px"]);
   act(() => root.unmount());
 });
 
@@ -40,7 +40,7 @@ it("sits over the field where the wrapper pads it, so the typed words start wher
     root.render(createElement(MentionTextarea, { inputRef, peers: [], wrapperClassName: "px-1.5", value: "hey", onChange: () => {} }));
   });
   const mirror = document.querySelector<HTMLElement>(".mention-editor-mirror")!.style;
-  expect([mirror.left, mirror.right]).toEqual(["6px", "auto"]);
+  expect([mirror.left, mirror.right, mirror.paddingLeft]).toEqual(["2px", "auto", "4px"]);
   offsetLeft.mockRestore();
   act(() => root.unmount());
 });

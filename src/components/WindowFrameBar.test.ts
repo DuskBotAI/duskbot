@@ -28,6 +28,7 @@ import { WindowFrameBar } from "./WindowFrameBar";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root | null = null;
 let place: Place | null;
+const menu = vi.fn<(options?: { from?: "howto" }) => Promise<void>>();
 beforeEach(() => {
   setLocale("en");
   host = document.createElement("div");
@@ -39,7 +40,8 @@ beforeEach(() => {
   fixture.dispatch.mockClear();
   fixture.frameDrawn.mockClear();
   place = { local: false, name: "My Cloud", origin: "https://cloud.example", color: "blue" };
-  Object.assign(window, { duskDesktop: { workspaces: { state: async () => place, onChanged: () => () => {}, menu: async () => {} } } });
+  menu.mockReset(); menu.mockResolvedValue(undefined);
+  Object.assign(window, { duskDesktop: { workspaces: { state: async () => place, onChanged: () => () => {}, menu } } });
 });
 afterEach(async () => { await act(async () => root?.unmount()); root = null; host.remove(); delete (window as { duskDesktop?: unknown }).duskDesktop; });
 
@@ -50,6 +52,7 @@ async function mount(element: ReturnType<typeof createElement>) {
 }
 const bar = () => host.querySelector<HTMLElement>("[data-window-frame-bar]");
 const middle = () => host.querySelector<HTMLElement>("[data-window-place]");
+const switcher = () => host.querySelector<HTMLButtonElement>("[data-window-place-switch]");
 
 describe("the window frame's top bar", () => {
   it("is drawn on macOS, as thin as the traffic lights allow, and drags the window; nothing clickable sits under the lights", async () => {
@@ -59,7 +62,7 @@ describe("the window frame's top bar", () => {
     expect(bar()!.hasAttribute("data-window-drag"), "the drag region every header marks (window-drag-regions.test.ts)").toBe(true);
     expect(host.querySelector("[data-frame-bar-start]")!.className).toContain("pl-20");
     const buttons = [...bar()!.querySelectorAll("button")].map((button) => button.getAttribute("aria-label"));
-    expect(buttons, "the app's settings alone: no rail button, and no update while there is none").toEqual(["App settings"]);
+    expect(buttons, "the place's name and the app's settings: no rail button, and no update while there is none").toEqual(["Switch server: My Cloud", "App settings"]);
   });
 
   it("spans the window under its rail, so the place it names sits in the window's middle with equal sides", async () => {
@@ -72,13 +75,24 @@ describe("the window frame's top bar", () => {
       .toEqual(["start", "place", "end"]);
   });
 
-  it("names the place on screen in its middle, with its mark, quiet and in one line, and keeps it part of the drag region", async () => {
+  it("names the place on screen in its middle, with its mark, quiet and in one line", async () => {
     await mount(createElement(WindowFrameBar));
     expect(middle()!.textContent).toBe("MCMy Cloud");
-    expect(middle()!.className.split(" ")).toEqual(expect.arrayContaining(["text-ink-secondary", "min-w-0"]));
+    expect(switcher()!.className.split(" ")).toEqual(expect.arrayContaining(["text-ink-secondary", "min-w-0"]));
     expect(middle()!.querySelector("span:last-child")!.className).toContain("truncate");
     expect(middle()!.querySelector("[aria-hidden='true']")!.getAttribute("style"), "the rail's tile, small, in the place's colour").toContain("width: 16px; height: 16px");
-    expect(middle()!.closest("button, a, [role='button']"), "no control: it drags the window like the rest of the bar").toBeNull();
+  });
+
+  it("opens the Server menu from the place's name, so a window showing a server can always get back to This computer", async () => {
+    place = { local: false, name: "780546b093412098ca", origin: "https://own.example" };
+    await mount(createElement(WindowFrameBar));
+    expect(switcher()!.closest("[data-window-drag]"), "a control inside the bar, which styles.css takes out of the drag region").toBe(bar());
+    await act(async () => switcher()!.click());
+    expect(menu).toHaveBeenCalledTimes(1);
+    menu.mockRejectedValueOnce(new Error("no menu"));
+    await act(async () => switcher()!.click());
+    await act(async () => { await Promise.resolve(); });
+    expect(host.querySelector("[role='alert']")!.textContent).toBe("Could not open the server list. Try the server menu.");
   });
 
   it.each([

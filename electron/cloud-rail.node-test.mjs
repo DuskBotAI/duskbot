@@ -151,6 +151,18 @@ test("the rail's channels: the list only for the rail's own page, a circle only 
   assert.deepEqual(r.sent, ["page:workspaces:changed", "rail:workspaces:changed"], "a signal only, to the page and the rail, and once per change");
 });
 
+test("a server's or a Cloud's page, which gets no list, can still go back to This computer, and only there", () => {
+  const r = rail();
+  r.w.lists = false;
+  r.w.trusted = false;
+  assert.deepEqual((r.call("workspaces:places")).places, [], "the page still learns nothing of the person's places");
+  r.call("workspaces:open", "local");
+  assert.deepEqual(r.opened, ["local"], "This computer opens through main's own switch, from any page of the window");
+  assert.throws(() => r.call("workspaces:open", "home"), /only available/, "no other place opens from a page that has no list");
+  assert.throws(() => r.call("workspaces:open", "lab"), /only available/);
+  assert.deepEqual(r.opened, ["local"]);
+});
+
 test("buying another Cloud from a page: the plan must be on sale, the name is checked, and the page gets only what the sheet says", async () => {
   const r = rail();
   await assert.rejects(r.call("cloud-add:start", "max", "Client B", "rose"), /Choose a plan/);

@@ -259,8 +259,21 @@ function modelRow(instance: InstanceInfo, provider: string, all: readonly ModelC
   };
 }
 
+/** A provider the app found by itself that signs in to an account another listed one already uses (Codex on this
+ * computer and the ChatGPT plan sign-in, both on one ChatGPT subscription) would list the same models twice. */
+export function withoutFoundTwins(listed: readonly InstanceInfo[], keep: string): InstanceInfo[] {
+  const email = (instance: InstanceInfo) => instance.snapshot.account?.email?.trim().toLowerCase() || null;
+  return listed.filter((instance) => {
+    const family = signInFamily(instance);
+    if (!instance.found || !family || instance.instanceId === keep) return true;
+    return !listed.some((other) => other !== instance && !other.found && signInFamily(other) === family &&
+      (email(other) === null || email(instance) === null || email(other) === email(instance)));
+  });
+}
+
 export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
-  const { listed, selection, bot, expanded, probing } = input;
+  const { selection, bot, expanded, probing } = input;
+  const listed = withoutFoundTwins(input.listed, selection.instanceId);
   const starred = input.starred ?? [];
   const models = new Map(listed.map((instance) => [instance.instanceId, listedModels(instance)]));
   const total = listed.filter((instance) => !instance.policy && !needsCli(instance))

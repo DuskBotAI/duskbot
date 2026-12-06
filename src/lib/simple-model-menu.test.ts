@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { InstanceInfo, ModelSelection } from "@/state/store";
 import { starKey, toggleStar, parseStarred } from "./starred-models";
 import { withRecent } from "./recent-models";
-import { answeringModelName, isAutoFreeModel, modelName, notConnectedRows, providerName, simpleModelMenu, SIMPLE_SEARCH_AFTER } from "./simple-model-menu";
+import { answeringModelName, isAutoFreeModel, modelName, notConnectedRows, providerName, simpleModelMenu, SIMPLE_SEARCH_AFTER, withoutFoundTwins } from "./simple-model-menu";
 
 vi.hoisted(() => {
   vi.stubGlobal("window", {});
@@ -436,5 +436,23 @@ describe("an AI connected here before", () => {
     const built = menu(listed);
     expect(built.groups.map((group) => group.instance.instanceId)).toEqual(["claude"]);
     expect(notConnectedRows(listed, built.connect, built.groups).map((row) => [row.key, row.state])).toContainEqual(["antigravity", "signIn"]);
+  });
+});
+
+describe("withoutFoundTwins", () => {
+  const signedIn = (email?: string) => ({ state: "available" as const, version: "1.0.0", authenticated: true, ...(email ? { account: { email } } : {}) });
+  const codexOn = { ...codex, snapshot: signedIn("me@example.com") };
+  const plan = engine("chatgpt-plan", "codex", "ChatGPT plan", "subscription", codex.models.options, { found: true, snapshot: signedIn("Me@Example.com") });
+
+  it("lists one ChatGPT subscription once when the app also found its plan sign-in", () => {
+    expect(withoutFoundTwins([codexOn, plan], "codex").map((one) => one.instanceId)).toEqual(["codex"]);
+  });
+
+  it("keeps a found sign-in on another account, the one in use, and any the person chose", () => {
+    const other = { ...plan, snapshot: signedIn("work@example.com") };
+    expect(withoutFoundTwins([codexOn, other], "codex").map((one) => one.instanceId)).toEqual(["codex", "chatgpt-plan"]);
+    expect(withoutFoundTwins([codexOn, plan], "chatgpt-plan").map((one) => one.instanceId)).toEqual(["codex", "chatgpt-plan"]);
+    const chosen = { ...plan, found: undefined };
+    expect(withoutFoundTwins([codexOn, chosen], "codex").map((one) => one.instanceId)).toEqual(["codex", "chatgpt-plan"]);
   });
 });

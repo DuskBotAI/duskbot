@@ -42,7 +42,7 @@ It checks:
   bridge or Node access. Its workspace bridge keeps `state` (current name, not
   the list) and `menu` (the user selects in Electron's native menu); its other
   methods act only on the person's click, and main refuses them from any page
-  but the rail's own.
+  but the rail's own, except opening This computer, which any page may ask for.
 - Computer access starts off, selected folders start read-only, cancelled
   confirmation grants nothing, and Stop sharing immediately updates the state.
 - With the feature flag absent, no sharing controls appear, including through

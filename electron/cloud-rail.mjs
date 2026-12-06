@@ -172,11 +172,15 @@ export function installCloudRail({ ipcMain, guard, trusted, lists = trusted, pla
     if (arrived) await opening(arrived);
     return { outcome: "switched" };
   };
-  listed("workspaces:open", (_event, id) => {
+  // This computer is the one place every page of the window may ask for, the rail's list or not: a server's or a Cloud's
+  // page has no list (above), so without this its Settings had no way back here. It names nothing and reads nothing.
+  ipcMain.handle("workspaces:open", guard((event, id) => {
+    if (plain(id) === environments.LOCAL_ID) return open(environments.LOCAL_ID);
+    if (!lists(event)) throw new Error("workspaces:open is only available in this app's window");
     const place = places().find(entry => entry.id === plain(id) && entry.opens);
     if (!place) throw new Error("That place isn't here any more.");
     return place.account ? switchingTo(place) : opening(place);
-  });
+  }));
   // Remove from list, from a circle's menu (the page asked the person first): only a Cloud or a server saved by hand that
   // main listed as removable. A server is forgotten here; a Cloud is taken off the person's list at the Admin.
   listed("workspaces:remove", async (_event, id) => {

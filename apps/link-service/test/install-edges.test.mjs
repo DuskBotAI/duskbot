@@ -11,7 +11,7 @@ import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createLinkService } from "../src/app.mjs";
-import { frameGuard as agentGuard, noteRelayDate as agentNoteDate, openFrame as agentOpenFrame, retireTunnel } from "../agent.mjs";
+import { frameGuard as agentGuard, noteRelayDate as agentNoteDate, openFrame as agentOpenFrame, pairingRefusal, retireTunnel } from "../agent.mjs";
 import { createRelayClient, newLinkKeys, noteRelayDate as appNoteDate, seal, sealBytes, sealFrame, sha256hex, vpsTokenOf } from "../../../electron/vps-link-protocol.mjs";
 
 const run = promisify(execFile);
@@ -105,6 +105,38 @@ describe("the link service and agent when a link is repeated", () => {
     await agentLink(home, third.made.id, third.vpsToken);
     expect(service.store.tunnels.has(oldId)).toBe(false);
     expect(JSON.parse(readFileSync(file, "utf8")).before).toBeUndefined();
+  });
+
+  it("says to quit the dusk bot app when the link reaches the app's server on this computer instead of this one", async () => {
+    // the desktop app's server answers health and its environment to anyone, and refuses a pairing code to all but its window
+    const desktop = createServer((req, res) => {
+      req.resume();
+      req.on("end", () => {
+        const pairing = req.url === "/api/auth/pairing";
+        res.writeHead(pairing ? 403 : 200, { "content-type": "application/json" });
+        res.end(JSON.stringify(pairing ? { error: "forbidden: this change must come from the desktop app or a paired device" } : { environmentId: "desk", capabilities: { selfUpdate: "desktop-managed" } }));
+      });
+    });
+    const port = await listen(desktop);
+    try {
+      const { made, vpsToken } = await claimed();
+      const home = mkdtempSync(join(dir, "home-"));
+      const failed = await run(process.execPath, [join(root, "agent.mjs"), "link"], {
+        env: { ...process.env, HOME: home, USERPROFILE: home, LINK_BASE: base, LINK_ID: made.id, LINK_TOKEN: vpsToken, LINK_MODE: "relay", LINK_SERVER_PORT: String(port) },
+      }).then(() => null, (error) => error);
+      expect(failed?.code).toBe(1);
+      const lines = failed.stderr.trim().split("\n");
+      expect(lines.at(-1)).toBe("The dusk bot app on this computer is using the port the server needs, so the server cannot start. Quit the dusk bot app on this computer, then paste the line again.");
+      expect(failed.stderr).toContain("answered the pairing request with 403");
+    } finally {
+      await new Promise((resolve) => desktop.close(resolve));
+    }
+  });
+
+  it("a refused pairing code from this install's own server says how to restart it, with no bare status", () => {
+    expect(pairingRefusal({ environmentId: "env", capabilities: { selfUpdate: "operator" } }, { place: "that computer", retry: "try again" }))
+      .toBe("The dusk bot server on that computer would not make a pairing code. Restart it with: sudo systemctl restart duskbot, then try again.");
+    expect(pairingRefusal(null, { place: "this computer", retry: "paste the line again" })).not.toMatch(/\d{3}/);
   });
 
   it("retiring a tunnel the service no longer has still removes its key", async () => {
@@ -232,13 +264,50 @@ echo "pending=$(state_get update-pending) package=$(state_get package) failed=$(
   it("restarts a running server onto a newly installed build even when no unit changed, and only then", async () => {
     const s = await sh(`
 get_gate() { :; }; handoff_script() { :; }; server_unit() { return 1; }; helper_units() { return 1; }; ssh_guard() { return 1; }; get_updater() { return 1; }
-gate_up() { :; }; box_works() { :; }; wait_health() { return 0; }; systemctl() { :; }
+gate_up() { :; }; box_works() { :; }; wait_health() { return 0; }; systemctl() { :; }; foreign_server() { return 1; }
 state_set package sha256:new; state_set running-package sha256:old
 do_service; echo "running=$(state_get running-package)"
 do_service`);
     const starts = s.log.split("\n").filter((line) => line.endsWith(" duskbot.service"));
     expect(starts).toEqual(["x systemctl restart duskbot.service", "x systemctl start duskbot.service"]);
     expect(s.out).toContain("running=sha256:new");
+  });
+
+  it("does not call the server started when the dusk bot app on this computer answers on its port", async () => {
+    const desk = '{"environmentId":"desk","capabilities":{"selfUpdate":"desktop-managed"}}';
+    const s = await sh(`
+get_gate() { :; }; handoff_script() { :; }; server_unit() { return 1; }; helper_units() { return 1; }; ssh_guard() { return 1; }; get_updater() { return 1; }
+gate_up() { :; }; box_works() { :; }; wait_health() { return 0; }; systemctl() { :; }; journalctl() { :; }; ss() { :; }
+cat > "$TMP/bin/curl" <<'STUB'
+#!/bin/sh
+case "$*" in *duskbot/environment*) printf '%s' '${desk}' ;; *) exit 7 ;; esac
+STUB
+chmod +x "$TMP/bin/curl"
+state_set package sha256:new; state_set running-package sha256:new
+LOG="$TMP/service.log"
+( do_service ) > "$LOG" 2>&1 || echo "service failed, running=$(state_get running-package) failed=$(state_get update-failed)"
+cat "$LOG"
+failure_words service`);
+    expect(s.out).toContain("service failed, running=sha256:new failed=");
+    expect(s.out).toContain("port 8799 here is taken by the dusk bot app on this computer, not this server");
+    expect(s.out).not.toContain("server answers on 127.0.0.1:8799");
+    expect(s.out).toContain("The dusk bot app on this computer is using the port the server needs (8799). Quit the dusk bot app, then paste the line again.");
+  });
+
+  it("takes this install's own server, which answers as the operator's, as started", async () => {
+    const own = '{"environmentId":"env","capabilities":{"selfUpdate":"operator"}}';
+    const s = await sh(`
+get_gate() { :; }; handoff_script() { :; }; server_unit() { return 1; }; helper_units() { return 1; }; ssh_guard() { return 1; }; get_updater() { return 1; }
+gate_up() { :; }; box_works() { :; }; wait_health() { return 0; }; systemctl() { :; }; journalctl() { :; }; ss() { :; }
+cat > "$TMP/bin/curl" <<'STUB'
+#!/bin/sh
+case "$*" in *duskbot/environment*) printf '%s' '${own}' ;; *) exit 7 ;; esac
+STUB
+chmod +x "$TMP/bin/curl"
+state_set package sha256:new; state_set running-package sha256:new
+do_service && echo "service ok"`);
+    expect(s.out).toContain("server answers on 127.0.0.1:8799");
+    expect(s.out).toContain("service ok");
   });
 
   it("a first build that never started here does not stop the build before it from coming back", async () => {

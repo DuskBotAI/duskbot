@@ -555,6 +555,11 @@ tgz files keep serving installs already under way; delete them when no install f
   as failed, so a line offering the build before it may install that.
 - A line this server already linked with, run again before it noted the link, repairs instead of saying "already used";
   the service answers a repeated result (same sealed blob and tunnel verifiers) as done.
+- The dusk bot app on the same computer (a Chromebook's Linux, most often) holds port 8799, so the server cannot start
+  there, yet the app's own server answers health on it and refuses every pairing code but its window's. `service`
+  reads `/.well-known/duskbot/environment` and the port's owner after health, and stops with "quit the dusk bot app,
+  then paste the line again" instead of reaching the link step; the link and the app's re-pair say the same when they
+  meet that server. Once quit, the app opens on 18799 next time.
 - Linking a linked server again ends its old tunnel at the service and removes that app's direct key, so the app that
   held it reads "unlinked"; the app replaces a record with the same `environmentId`.
 - `check` refuses Ubuntu before 20.04, Debian before 11, less than 900 MB of memory and swap

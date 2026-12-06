@@ -1072,6 +1072,18 @@ async function probe() {
   return server && answer.status === 200 && answer.body?.reachable === true ? 0 : 3;
 }
 
+/**
+ * why this machine gave no pairing code, as the words the app shows. the dusk bot app on the same computer (a
+ * Chromebook's Linux) holds the server's port and refuses every code that is not its own window's, so the link reached
+ * it instead of this server
+ */
+export function pairingRefusal(environment, { place, retry }) {
+  if (environment?.capabilities?.selfUpdate === "desktop-managed") {
+    return `The dusk bot app on ${place} is using the port the server needs, so the server cannot start. Quit the dusk bot app on ${place}, then ${retry}.`;
+  }
+  return `The dusk bot server on ${place} would not make a pairing code. Restart it with: sudo systemctl restart duskbot, then ${retry}.`;
+}
+
 async function link() {
   const base = env("LINK_BASE"), id = env("LINK_ID"), token = env("LINK_TOKEN");
   const mode = process.env.LINK_MODE === "direct" ? "direct" : "relay";
@@ -1086,7 +1098,10 @@ async function link() {
     local("POST", "/api/auth/pairing", { label: claimed.body.label || "dusk bot app" }),
     local("GET", "/.well-known/duskbot/environment"),
   ]);
-  if (pairing.status !== 200 || typeof pairing.body?.code !== "string") throw new Error(`The dusk bot server here would not make a pairing code (${pairing.status})`);
+  if (pairing.status !== 200 || typeof pairing.body?.code !== "string") {
+    console.error(`the server on 127.0.0.1:${SERVER.port} answered the pairing request with ${pairing.status}`);
+    throw new Error(pairingRefusal(environment.body, { place: "this computer", retry: "paste the line again" }));
+  }
   const via = ADDRESS_VIAS.has(process.env.LINK_VIA ?? "") ? process.env.LINK_VIA : mode;
   const origin = mode === "direct" ? `https://${env("LINK_HOST")}` : null;
   // tailscale and cloudflare hold their own certificates and change their keys, so those addresses go unpinned
@@ -1488,8 +1503,14 @@ export async function control(op, data, context = {}) {
   if (op === "direct-off") { if (context.id) setDirectKey(context.id, null); return { ok: true }; }
   if (op === "pair") {
     // a fresh one-time code for the app's own sign-in here, when its session lapsed (sessions end after 180 days)
-    const answer = await local("POST", "/api/auth/pairing", { label: typeof data?.label === "string" ? data.label.slice(0, 60) : "dusk bot app" });
-    if (answer.status !== 200 || typeof answer.body?.code !== "string") throw new Error("The dusk bot server here would not make a pairing code");
+    const [answer, environment] = await Promise.all([
+      local("POST", "/api/auth/pairing", { label: typeof data?.label === "string" ? data.label.slice(0, 60) : "dusk bot app" }),
+      local("GET", "/.well-known/duskbot/environment").catch(() => ({ body: null })),
+    ]);
+    if (answer.status !== 200 || typeof answer.body?.code !== "string") {
+      console.error(`the server on 127.0.0.1:${SERVER.port} answered the pairing request with ${answer.status}`);
+      throw new Error(pairingRefusal(environment.body, { place: "that computer", retry: "try again" }));
+    }
     return { code: answer.body.code };
   }
   if (op === "claude-token") {

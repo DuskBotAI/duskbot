@@ -412,6 +412,10 @@ const bridge = {
       return () => ipcRenderer.removeListener("voice-input:end", handler);
     },
     findWhisperCpp: () => ipcRenderer.invoke("voice-input:find-whisper"),
+    prefs: {
+      read: () => ipcRenderer.invoke("voice-input:prefs:read"),
+      write: raw => ipcRenderer.invoke("voice-input:prefs:write", String(raw)),
+    },
   },
   talkShortcut: {
     state: () => ipcRenderer.invoke("talk-shortcut:state"),

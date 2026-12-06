@@ -2786,7 +2786,7 @@ const talk = installTalk({ ipcMain, localOnly, placePage: event => homeWindow.ho
 // voice input through a speech service set up in Settings > Voice; the keys stay in credentials.bin
 installVoiceInput({ ipcMain, localOnly, placePage: event => homeWindow.homePage(event) || Boolean(activePageOrigin(event)),
   readCredentials: () => secureCredentialState?.read() ?? secureCredentials,
-  updateCredentials: derive => updateSecureCredentialDocument(derive), log: slog });
+  updateCredentials: derive => updateSecureCredentialDocument(derive), prefsFile: jsonFile(path.join(app.getPath("userData"), "voice-input-prefs.json")), log: slog });
 // the notch island and the bot dock (ambient-main.mjs), fed by the app page's own summary of its bots
 const ambientSurfaces = installAmbient({ ipcMain, BrowserWindow, page: () => mainWindow?.webContents ?? null, origin: confirmedRendererOrigin, file: jsonFile(path.join(app.getPath("userData"), "ambient-prefs.json")),
   openChat: (botId, threadId, origin) => origin && desktopNotifications.openAt(origin, { botId, threadId }), reveal: revealForLink, log: slog,

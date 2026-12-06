@@ -67,6 +67,9 @@ const __APP_VERSION__: string;
     onEnd(cb: (event: { id: string; code: number; reason?: string; message?: string }) => void): () => void;
     /** whisper.cpp programs and models found in the usual places. */
     findWhisperCpp(): Promise<{ binaries: string[]; models: string[] }>;
+    /** Settings > Voice's choices (no keys), kept by this app whichever port or place its window shows. Absent in older
+     * builds of the shell. */
+    prefs?: { read(): Promise<string | null>; write(raw: string): Promise<void> };
   }
 
   /** the direct ssh path of a relay-linked server: whether it is allowed, and the path a request takes now */

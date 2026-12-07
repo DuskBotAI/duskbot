@@ -64,6 +64,9 @@ import androidx.compose.ui.unit.sp
 import bot.dusk.core.chat.ChatRows
 import bot.dusk.core.chat.HomeEntry
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.chat.Mascot
+import bot.dusk.mobile.ui.chat.MascotMood
+import bot.dusk.mobile.ui.theme.botFill
 import bot.dusk.mobile.ui.theme.DuskMotion
 import bot.dusk.mobile.ui.theme.DuskSize
 import bot.dusk.mobile.ui.theme.DuskTheme
@@ -79,11 +82,19 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * A bot's swatch: its identity colour (the same fill its chat uses for bubbles and send) with its initial. While it
- * works, a quarter arc turns inside the rim. The mascot stays in the chat's working line, never here.
+ * A bot's face on home: its own mascot in its colour, standing on the ground with no disc behind it, still at rest and
+ * alive (blinking, glancing) while the bot works. A group chat keeps its colour disc with the initial and a turning arc.
  */
 @Composable
 fun BotSwatch(entry: HomeEntry, size: Dp, working: Boolean = entry.busy, modifier: Modifier = Modifier) {
+    if (entry is HomeEntry.Bot) {
+        val ink = botFill(entry.bot.color, DuskTheme.colors.dark).mascot
+        Mascot(
+            entry.bot.mascotBody, ink = ink, eye = androidx.compose.ui.graphics.Color.White,
+            mood = if (working) MascotMood.Thinking else MascotMood.Waiting, still = !working, modifier = modifier.size(size),
+        )
+        return
+    }
     val fill = DuskTheme.colors.identity(entry.color)
     Box(modifier.size(size).background(fill.bubble, CircleShape), contentAlignment = Alignment.Center) {
         Text(entry.initial, style = DuskType.rowName.copy(fontSize = (size.value * 0.4f).sp, lineHeight = (size.value * 0.5f).sp), color = fill.ink)
@@ -153,9 +164,9 @@ fun HomeRowContent(entry: HomeEntry, swatch: Modifier = Modifier) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(entry.name, Modifier.weight(1f), style = if (entry.unread) DuskType.rowNameUnread else DuskType.rowName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (time.isNotEmpty()) Text(time, style = if (entry.unread) DuskType.rowTimeUnread else DuskType.rowTime, color = if (entry.unread) c.ink else c.inkTertiary)
-                if (entry.unread) Box(Modifier.size(10.dp).background(c.ink, CircleShape))
+                if (entry.unread) Box(Modifier.size(8.dp).background(c.ink, CircleShape))
             }
-            Text(preview, style = DuskType.rowPreview, color = if (entry.unread || entry.busy) c.ink else c.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(preview, style = DuskType.listPreview, color = if (entry.unread || entry.busy) c.inkSecondary else c.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -201,7 +212,7 @@ fun FolderHeaderContent(name: String, unread: Int, collapsed: Boolean, trailing:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(name, Modifier.weight(1f, fill = false), style = DuskType.section, color = c.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, Modifier.weight(1f, fill = false), style = DuskType.folder, color = c.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (trailing == null) FolderMark(collapsed)
         Spacer(Modifier.weight(1f))
         AnimatedVisibility(collapsed && unread > 0 && trailing == null, enter = fadeIn(tween(DuskMotion.fast)), exit = fadeOut(tween(DuskMotion.fast))) {

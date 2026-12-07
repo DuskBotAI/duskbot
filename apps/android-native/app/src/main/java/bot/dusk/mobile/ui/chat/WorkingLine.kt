@@ -87,6 +87,8 @@ object WorkingWords {
 }
 
 private const val STEP_HOLD = 880L + 5_000L
+private const val SHIMMER_MS = 2200
+private val Steps = androidx.compose.animation.core.Easing { kotlin.math.floor(it * 60f) / 60f }
 private const val PLAIN_AFTER = 15_000L
 private const val FUN_FULL = 60_000L
 
@@ -142,8 +144,8 @@ private fun rememberPhrase(turn: TurnLive, streaming: Boolean): Pair<String, Mas
 }
 
 /**
- * The bot at the end of the transcript while it works: its mascot (24) and the phrase at 17, the words swapping by a
- * 4px blur crossfade over 880ms, a slow shimmer through the text.
+ * The bot at the end of the transcript while it works: its mascot (28) and the phrase at 15/20, the words swapping by a
+ * 4px blur crossfade over 880ms, a shimmer passing through the text every 2.2s.
  */
 @Composable
 fun WorkingLine(turn: TurnLive, streaming: Boolean, body: String?, fill: BotFill, reduceMotion: Boolean, modifier: Modifier = Modifier) {
@@ -161,7 +163,7 @@ fun WorkingLine(turn: TurnLive, streaming: Boolean, body: String?, fill: BotFill
     ) {
         Mascot(
             body = body, ink = fill.mascot, eye = Color.White, mood = mood, still = reduceMotion,
-            modifier = Modifier.size(24.dp).graphicsLayer {
+            modifier = Modifier.size(28.dp).graphicsLayer {
                 translationY = mascotRise.value * size.height * 0.15f
                 alpha = 1f - mascotRise.value
             },
@@ -196,28 +198,32 @@ private fun BlurSwapText(word: String, reduceMotion: Boolean, modifier: Modifier
     }
 }
 
-/** Ink 40% to 60% to 40%, 200% wide, moving over 4.34s, read only at draw time. Reduced motion: flat secondary. */
+/**
+ * A band of full ink through text held at 40%: stops 40 / 40 / 100 / 40 / 40 at 0 / 25 / 60 / 75 / 100% of a gradient
+ * twice the text's width, crossing it every 2.2s in 60 steps, read only at draw time. Reduced motion: flat secondary.
+ */
 @Composable
 private fun ShimmerText(text: String, reduceMotion: Boolean, modifier: Modifier = Modifier) {
     val c = chatColors
-    val style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = c.ink)
+    val style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink)
     if (reduceMotion) {
         Text(text, style = style.copy(color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
         return
     }
-    val shift = rememberInfiniteTransition(label = "shimmer").animateFloat(0f, 1f, infiniteRepeatable(tween(4340, easing = LinearEasing), RepeatMode.Restart), label = "shift")
+    val shift = rememberInfiniteTransition(label = "shimmer").animateFloat(0f, 1f, infiniteRepeatable(tween(SHIMMER_MS, easing = Steps), RepeatMode.Restart), label = "shift")
     val low = c.ink.copy(alpha = 0.4f)
-    val high = c.ink.copy(alpha = 0.6f)
+    val high = c.ink
     Text(
         text, style = style, maxLines = 1, softWrap = false,
         modifier = modifier
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
+                // the band's peak crosses from 30% before the start to 30% past the end
                 val w = size.width * 2
-                val x = -w + shift.value * w * 1.5f
+                val x = size.width * (-1.5f + 1.6f * shift.value)
                 drawRect(
-                    Brush.horizontalGradient(listOf(low, high, low), startX = x, endX = x + w),
+                    Brush.horizontalGradient(0f to low, 0.25f to low, 0.6f to high, 0.75f to low, 1f to low, startX = x, endX = x + w),
                     blendMode = BlendMode.SrcIn,
                 )
             },

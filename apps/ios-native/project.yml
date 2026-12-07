@@ -164,9 +164,17 @@ targets:
     platform: watchOS
     sources:
       - Watch/Sources
+      - Watch/Shared
       - Watch/Resources
+      - path: App/Sources/DesignSystem/MascotSprite.swift
     dependencies:
       - package: DuskKit
+      - target: DuskWatchComplications
+    entitlements:
+      path: Watch/DuskWatch.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
     info:
       path: Watch/Info.plist
       properties:
@@ -177,7 +185,8 @@ targets:
         CFBundleDevelopmentRegion: en
         WKApplication: true
         WKCompanionAppBundleIdentifier: bot.dusk.mobile
-        NSMicrophoneUsageDescription: dusk bot uses the microphone only while you dictate a message to a bot.
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSMicrophoneUsageDescription: dusk bot listens while you talk to a bot, and only then.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
           NSExceptionDomains:
@@ -191,6 +200,34 @@ targets:
         TARGETED_DEVICE_FAMILY: "4"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  DuskWatchComplications:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - Watch/Complications
+      - Watch/Shared
+      - path: App/Sources/DesignSystem/MascotSprite.swift
+    entitlements:
+      path: Watch/Complications/DuskComplications.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
+    info:
+      path: Watch/Complications/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.watchkitapp.complications
+        PRODUCT_NAME: DuskWatchComplications
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
 schemes:
   DuskBot:
     build:

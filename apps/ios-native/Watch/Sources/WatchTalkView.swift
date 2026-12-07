@@ -1,0 +1,360 @@
+import DuskKit
+import SwiftUI
+
+/// One bot on the wrist, voice first: the dial listens as soon as it opens, what was said goes out on its own, the
+/// reply streams in large and is said aloud, then the dial listens again until you go quiet. Quick replies and
+/// dictation sit under the reply; a question the bot asks takes the screen with its answers.
+struct WatchTalkView: View {
+  @Environment(DuskSession.self) private var session
+  @Environment(WatchTalk.self) private var talk
+  let botId: String
+  @State private var tape = DialTape()
+
+  private var bot: WireBot? { session.home.bot(botId) }
+  private var name: String { bot?.name ?? "your bot" }
+
+  /// The dial gives the screen to the words once there is a reply or a question to read.
+  private var compact: Bool {
+    switch talk.phase {
+    case .replying, .asking, .failed: true
+    case .idle: !talk.reply.isEmpty
+    default: false
+    }
+  }
+
+  private var mode: DialMode {
+    if talk.isListening || talk.mic.isOn { return .listening }
+    if talk.isSpeaking { return .speaking }
+    switch talk.phase {
+    case .sending, .waiting, .hearing: return .working
+    case .replying: return session.chat.isWorking ? .working : .rest
+    default: return .rest
+    }
+  }
+
+  private var face: WatchFace {
+    switch talk.phase {
+    case .listening: .listening
+    case .hearing, .sending, .waiting: .thinking
+    case .replying: talk.isSpeaking ? .speaking : .happy
+    case .asking: talk.mic.isOn ? .listening : .rest
+    case .failed: .sad
+    case .idle: .rest
+    }
+  }
+
+  var body: some View {
+    ScrollViewReader { proxy in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 8) {
+          head
+          if !talk.said.isEmpty, compact {
+            Text(talk.said)
+              .font(.footnote)
+              .foregroundStyle(WatchColor.inkSecondary)
+              .lineLimit(3)
+              .frame(maxWidth: .infinity, alignment: .trailing)
+              .multilineTextAlignment(.trailing)
+              .transition(.opacity)
+          }
+          content
+            .id("content")
+        }
+        .animation(WatchMotion.settle, value: compact)
+        .animation(WatchMotion.state, value: talk.phase)
+      }
+      .onChange(of: talk.said) { _, _ in
+        withAnimation(WatchMotion.move) { proxy.scrollTo("top", anchor: .top) }
+      }
+    }
+    .navigationTitle(name)
+    .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        if talk.isSpeaking || talk.mic.isOn {
+          Button {
+            talk.hush()
+          } label: {
+            Image(systemName: talk.isSpeaking ? "speaker.slash.fill" : "mic.slash.fill")
+          }
+          .accessibilityLabel(talk.isSpeaking ? "Stop speaking" : "Stop listening")
+        }
+      }
+    }
+    .task(id: botId) {
+      await talk.open(botId: botId, listen: true, script: WatchLaunch.takeSay())
+    }
+  }
+
+  // MARK: head
+
+  @ViewBuilder
+  private var head: some View {
+    let dialSize: CGFloat = compact ? 44 : 112
+    HStack(spacing: 10) {
+      Button {
+        tapDial()
+      } label: {
+        WatchDial(bot: bot, mode: mode, size: dialSize, level: { talk.level }, tape: tape, face: face)
+          .contentShape(.circle)
+      }
+      .buttonStyle(DialPress())
+      .handGestureShortcut(.primaryAction)
+      .accessibilityLabel(dialLabel)
+      if compact {
+        Text(caption)
+          .font(.footnote)
+          .foregroundStyle(captionTint)
+          .lineLimit(2)
+          .contentTransition(.opacity)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: compact ? .leading : .center)
+    .id("top")
+    if !compact {
+      Text(caption)
+        .font(.footnote)
+        .foregroundStyle(captionTint)
+        .lineLimit(2)
+        .multilineTextAlignment(.center)
+        .contentTransition(.opacity)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 2)
+      if !talk.said.isEmpty {
+        Text(talk.said)
+          .font(.footnote)
+          .foregroundStyle(WatchColor.inkSecondary)
+          .lineLimit(3)
+          .multilineTextAlignment(.center)
+          .frame(maxWidth: .infinity)
+          .transition(.opacity)
+      }
+    }
+  }
+
+  private var caption: String {
+    if talk.mic.isOn { return talk.mic.heardSpeech ? "Listening" : "Listening to you" }
+    switch talk.phase {
+    case .idle: return talk.reply.isEmpty ? "Tap to talk to \(name)" : "Tap to answer"
+    case .listening: return "Listening"
+    case .hearing: return "Getting your words"
+    case .sending: return "Sending"
+    case .waiting: return StatusWords.line(for: session.chat.turn)?.text ?? "Thinking"
+    case .replying:
+      if talk.isSpeaking { return "Speaking" }
+      return session.chat.isWorking ? (StatusWords.line(for: session.chat.turn)?.text ?? "Working") : name
+    case .asking(let ask): return ask.isPermission ? "Needs your OK" : "Asks you"
+    case .failed(let problem): return problem.title
+    }
+  }
+
+  private var captionTint: Color {
+    switch talk.phase {
+    case .asking: WatchColor.warning
+    case .failed: WatchColor.danger
+    default: WatchColor.inkTertiary
+    }
+  }
+
+  private var dialLabel: String {
+    if talk.mic.isOn { return "Done talking" }
+    if talk.isSpeaking { return "Stop and talk" }
+    return "Talk to \(name)"
+  }
+
+  private func tapDial() {
+    if talk.mic.isOn {
+      talk.doneTalking()
+    } else {
+      Task { await talk.listen() }
+    }
+  }
+
+  // MARK: content
+
+  @ViewBuilder
+  private var content: some View {
+    switch talk.phase {
+    case .asking(let ask):
+      WatchAskCard(ask: ask, bot: bot)
+    case .failed(let problem):
+      WatchProblemCard(problem: problem, name: name)
+    case .listening:
+      if !talk.reply.isEmpty { reply(dimmed: true) }
+      dictate(label: "Dictate instead")
+    case .idle:
+      if !talk.reply.isEmpty {
+        reply(dimmed: false)
+        WatchQuickReplies(name: name)
+      } else if talk.said.isEmpty {
+        dictate(label: "Dictate")
+      }
+    default:
+      if !talk.reply.isEmpty {
+        reply(dimmed: false)
+        if talk.phase == .replying && !talk.isSpeaking && !session.chat.isWorking {
+          WatchQuickReplies(name: name)
+        }
+      }
+    }
+  }
+
+  private func reply(dimmed: Bool) -> some View {
+    Text(Self.markdown(talk.reply))
+      .font(.title3)
+      .foregroundStyle(dimmed ? WatchColor.inkTertiary : WatchColor.ink)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .contentTransition(.opacity)
+  }
+
+  private func dictate(label: String) -> some View {
+    TextFieldLink(prompt: Text("Message \(name)")) {
+      Label(label, systemImage: "keyboard")
+        .font(.footnote)
+        .frame(maxWidth: .infinity)
+    } onSubmit: { text in
+      Task { await talk.send(text) }
+    }
+    .buttonStyle(.glass)
+    .padding(.top, 4)
+  }
+
+  static func markdown(_ text: String) -> AttributedString {
+    let cleaned = text.replacing(/```[a-zA-Z0-9]*\n?/, with: "")
+    return (try? AttributedString(markdown: cleaned, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(cleaned)
+  }
+}
+
+/// The dial sinks under the finger: it yields to 0.96 at once and comes back on the same curve.
+private struct DialPress: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .scaleEffect(configuration.isPressed ? 0.96 : 1)
+      .animation(WatchMotion.quick, value: configuration.isPressed)
+  }
+}
+
+/// Four answers a thumb can give without talking, and dictation for anything else.
+struct WatchQuickReplies: View {
+  @Environment(WatchTalk.self) private var talk
+  let name: String
+  static let replies = ["Yes", "No", "Thanks", "Not now"]
+
+  var body: some View {
+    VStack(spacing: 6) {
+      Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+        GridRow {
+          quick(Self.replies[0])
+          quick(Self.replies[1])
+        }
+        GridRow {
+          quick(Self.replies[2])
+          quick(Self.replies[3])
+        }
+      }
+      TextFieldLink(prompt: Text("Reply to \(name)")) {
+        Label("Reply", systemImage: "mic.fill")
+          .frame(maxWidth: .infinity)
+      } onSubmit: { text in
+        Task { await talk.send(text) }
+      }
+      .buttonStyle(.glass)
+    }
+    .padding(.top, 6)
+    .transition(.opacity.combined(with: .offset(y: 8)))
+  }
+
+  private func quick(_ text: String) -> some View {
+    Button {
+      Task { await talk.send(text) }
+    } label: {
+      Text(text)
+        .font(.footnote)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .frame(maxWidth: .infinity)
+    }
+    .buttonStyle(.glass)
+  }
+}
+
+/// The bot's question or approval: its words, then its answers.
+struct WatchAskCard: View {
+  @Environment(WatchTalk.self) private var talk
+  let ask: WatchAsk
+  let bot: WireBot?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(ask.title)
+        .font(.title3)
+        .foregroundStyle(WatchColor.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      if let detail = ask.detail, !detail.isEmpty {
+        Text(detail)
+          .font(.footnote)
+          .foregroundStyle(WatchColor.inkSecondary)
+      }
+      if ask.isPermission {
+        HStack(spacing: 6) {
+          Button("Deny") { Task { await talk.answer(ask, behavior: "deny", message: nil) } }
+            .buttonStyle(.glass)
+          Button("Allow") { Task { await talk.answer(ask, behavior: "allow", message: nil) } }
+            .buttonStyle(.glassProminent)
+            .tint(WatchColor.identity(bot?.color))
+        }
+      } else {
+        ForEach(ask.options, id: \.self) { option in
+          Button {
+            Task { await talk.answer(ask, behavior: "answer", message: option) }
+          } label: {
+            Text(option)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          }
+          .buttonStyle(.glass)
+        }
+        TextFieldLink(prompt: Text("Your answer")) {
+          Label("Answer", systemImage: "mic.fill")
+            .frame(maxWidth: .infinity)
+        } onSubmit: { text in
+          Task { await talk.answer(ask, behavior: "answer", message: text) }
+        }
+        .buttonStyle(.glass)
+      }
+    }
+    .padding(.top, 4)
+    .transition(.opacity.combined(with: .offset(y: 8)))
+  }
+}
+
+/// A title, one plain sentence and the fix.
+struct WatchProblemCard: View {
+  @Environment(WatchTalk.self) private var talk
+  let problem: WatchProblem
+  let name: String
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(problem.message)
+        .font(.footnote)
+        .foregroundStyle(WatchColor.inkSecondary)
+      switch problem.fix {
+      case .retrySend(let sendId):
+        Button(problem.fixLabel) { Task { await talk.retry(sendId) } }
+          .buttonStyle(.glass)
+      case .listen:
+        Button(problem.fixLabel) { Task { await talk.listen() } }
+          .buttonStyle(.glass)
+      case .type:
+        TextFieldLink(prompt: Text("Message \(name)")) {
+          Label(problem.fixLabel, systemImage: "mic.fill")
+            .frame(maxWidth: .infinity)
+        } onSubmit: { text in
+          Task { await talk.send(text) }
+        }
+        .buttonStyle(.glass)
+      }
+    }
+    .padding(.top, 4)
+  }
+}

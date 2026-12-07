@@ -1,0 +1,451 @@
+import DuskKit
+import Foundation
+import WatchKit
+
+/// A question or approval the bot is waiting on (the `card` of a row, protocol.md 2.4).
+struct WatchAsk: Equatable {
+  var requestId: String
+  var title: String
+  var detail: String?
+  var options: [String]
+  var isPermission: Bool
+
+  init?(_ message: WireMessage) {
+    guard let card = message.card, let requestId = card["requestId"]?.stringValue, !card["answered"].isTruthy,
+          !card["dismissed"].isTruthy, !card["expired"].isTruthy, !card["stopped"].isTruthy else { return nil }
+    self.requestId = requestId
+    title = card["title"]?.stringValue ?? message.text ?? "Your bot has a question"
+    detail = card["subtitle"]?.stringValue
+    options = card["options"]?.arrayValue?.compactMap(\.stringValue) ?? []
+    isPermission = card["requestType"]?.stringValue == "permission"
+  }
+
+  /// What to say aloud: the question and, for a short list, its choices.
+  var spoken: String {
+    var line = title
+    if !line.hasSuffix("?") && !line.hasSuffix(".") { line += "." }
+    if !isPermission, (2...4).contains(options.count) {
+      line += " " + options.dropLast().joined(separator: ", ") + " or " + (options.last ?? "") + "?"
+    }
+    return line
+  }
+
+  /// The answer a spoken reply picks: allow or deny for an approval, a named choice, or the words themselves.
+  func answer(for words: String) -> (behavior: String, message: String?) {
+    let said = words.lowercased().trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
+    if isPermission {
+      let no = ["no", "nope", "deny", "don't", "do not", "stop", "cancel", "not now"]
+      return no.contains(where: { said == $0 || said.hasPrefix($0 + " ") }) ? ("deny", nil) : ("allow", nil)
+    }
+    if let option = options.first(where: { said == $0.lowercased() || said.contains($0.lowercased()) }) {
+      return ("answer", option)
+    }
+    return ("answer", words)
+  }
+}
+
+/// Something that went wrong, said as a title, one plain sentence and a fix.
+struct WatchProblem: Equatable {
+  enum Fix: Equatable {
+    case retrySend(String)
+    case type
+    case listen
+  }
+
+  var title: String
+  var message: String
+  var fix: Fix
+  var fixLabel: String
+
+  static func notSent(_ sendId: String) -> WatchProblem {
+    WatchProblem(title: "Not sent", message: "Your computer didn't answer. It's kept and goes out when it's back.", fix: .retrySend(sendId), fixLabel: "Try again")
+  }
+
+  static let cannotHear = WatchProblem(title: "Can't hear you here", message: "Your computer has no voice model ready yet. Dictate instead.", fix: .type, fixLabel: "Dictate")
+  static let micDenied = WatchProblem(title: "Microphone is off", message: "Turn on the microphone for dusk bot in Settings, or dictate instead.", fix: .type, fixLabel: "Dictate")
+  static let notHeard = WatchProblem(title: "Didn't catch that", message: "Your computer couldn't make out the words.", fix: .listen, fixLabel: "Say it again")
+}
+
+/// One conversation on the wrist: it listens, sends what was said, follows the bot's reply as it streams, says it
+/// aloud sentence by sentence, then listens again until the person goes quiet. Questions the bot asks are said aloud
+/// and answered by voice or by a tap.
+@MainActor
+@Observable
+final class WatchTalk {
+  enum Phase: Equatable {
+    case idle
+    case listening
+    /// The recording is with the place, being turned into words.
+    case hearing
+    case sending
+    /// Sent; the bot is working on it.
+    case waiting
+    /// The reply is streaming in (and being said).
+    case replying
+    /// The bot is waiting on a question or an approval.
+    case asking(WatchAsk)
+    case failed(WatchProblem)
+  }
+
+  private(set) var phase: Phase = .idle
+  private(set) var botId: String?
+  /// What the person said this turn, shown under the dial.
+  private(set) var said = ""
+  /// The reply for this turn (streaming or landed), markdown.
+  private(set) var reply = ""
+  /// After a spoken reply, listen again without a tap.
+  var handsFree = true
+
+  @ObservationIgnored let session: DuskSession
+  @ObservationIgnored let mic = WatchMic()
+  @ObservationIgnored let speaker = WatchSpeaker()
+  @ObservationIgnored private var sendId: String?
+  @ObservationIgnored private var spokenOffset = 0
+  @ObservationIgnored private var follow: Task<Void, Never>?
+  @ObservationIgnored private var hearing: Task<Void, Never>?
+  @ObservationIgnored private var answered: Set<String> = []
+  @ObservationIgnored private var spokenAsk: String?
+  @ObservationIgnored private var script: String?
+  @ObservationIgnored private var callId = "watch-" + UUID().uuidString.lowercased()
+  @ObservationIgnored private var replyArrived = false
+
+  init(session: DuskSession) {
+    self.session = session
+    mic.onEvent = { [weak self] event in self?.micEvent(event) }
+    speaker.onFinished = { [weak self] in self?.spoken() }
+  }
+
+  private var chat: ChatStore { session.chat }
+
+  /// The dial's level now: the person's voice while listening, the bot's while it speaks.
+  var level: Float { mic.isOn ? mic.level : speaker.level }
+  var isSpeaking: Bool { speaker.speaking }
+  var isListening: Bool { phase == .listening }
+
+  // MARK: open
+
+  /// Opens a bot to talk to. `listen` starts the microphone at once (opening the app, a complication, double tap).
+  func open(botId: String, listen: Bool, script: String? = nil) async {
+    if self.botId != botId { reset() }
+    self.botId = botId
+    self.script = script ?? self.script
+    WatchFocus.set(botId)
+    speaker.client = session.client
+    if chat.botId != botId || chat.threadId == nil { await chat.open(botId: botId) }
+    guard self.botId == botId else { return }
+    speaker.source = await WatchVoiceSource.best(session.client)
+    startFollowing()
+    if let ask = pendingAsk(after: nil) {
+      present(ask)
+    } else if listen {
+      await self.listen()
+    }
+  }
+
+  /// Leaves the conversation (back to the list, the app going away).
+  func close() {
+    mic.stop()
+    speaker.stop()
+    hearing?.cancel()
+    follow?.cancel()
+    follow = nil
+    if case .listening = phase { phase = .idle }
+  }
+
+  private func reset() {
+    close()
+    phase = .idle
+    said = ""
+    reply = ""
+    sendId = nil
+    spokenOffset = 0
+    spokenAsk = nil
+    replyArrived = false
+  }
+
+  // MARK: listening
+
+  func listen() async {
+    guard botId != nil else { return }
+    speaker.stop()
+    hearing?.cancel()
+    do throws(WatchMic.Failure) {
+      let line = script
+      script = nil
+      try await mic.start(script: line.map { WatchScript(line: $0) })
+      pendingScript = line
+      phase = .listening
+      Haptic.play(.start)
+    } catch {
+      phase = .failed(error == .denied ? .micDenied : .cannotHear)
+    }
+  }
+
+  @ObservationIgnored private var pendingScript: String?
+
+  /// Ends the turn now (tap on the dial, double tap): send what was heard.
+  func doneTalking() {
+    guard mic.isOn else { return }
+    if mic.heardSpeech || pendingScript != nil { take() } else { stopListening() }
+  }
+
+  func stopListening() {
+    mic.stop()
+    pendingScript = nil
+    if case .listening = phase { phase = .idle }
+    if let answering {
+      self.answering = nil
+      phase = .asking(answering)
+    }
+  }
+
+  private func micEvent(_ event: WatchMic.Event) {
+    switch event {
+    case .started: break
+    case .finished: take()
+    case .silent:
+      stopListening()
+      Haptic.play(.stop)
+    }
+  }
+
+  private func take() {
+    let wav = mic.finish()
+    if let line = pendingScript {
+      pendingScript = nil
+      Task { await deliver(line, spoken: true) }
+      return
+    }
+    guard let wav, let client = session.client else {
+      phase = .failed(.cannotHear)
+      return
+    }
+    phase = .hearing
+    hearing = Task {
+      do throws(WatchHearing.Failure) {
+        let words = try await WatchHearing(client: client).transcribe(wav).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !Task.isCancelled else { return }
+        if words.isEmpty { phase = .failed(.notHeard) } else { await deliver(words, spoken: true) }
+      } catch {
+        guard !Task.isCancelled else { return }
+        phase = .failed(error == .cannotHear ? .cannotHear : .notHeard)
+      }
+    }
+  }
+
+  // MARK: sending
+
+  /// Sends typed or dictated words, or a quick reply. While the bot asks something, the words answer it.
+  func send(_ text: String) async {
+    await deliver(text, spoken: false)
+  }
+
+  private func deliver(_ text: String, spoken: Bool) async {
+    let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !words.isEmpty, let botId else { return }
+    mic.stop()
+    speaker.stop()
+    let asked: WatchAsk? = if case .asking(let ask) = phase { ask } else { answering }
+    answering = nil
+    if let ask = asked {
+      let (behavior, message) = ask.answer(for: words)
+      await respond(ask, behavior: behavior, message: message, said: words)
+      return
+    }
+    said = words
+    reply = ""
+    spokenOffset = 0
+    replyArrived = false
+    phase = .sending
+    if chat.botId != botId { await chat.open(botId: botId) }
+    Haptic.play(.click)
+    let id = await chat.send(words, voiceCall: spoken ? VoiceCallRef(callId: callId) : nil)
+    sendId = id
+    phase = id == nil ? .failed(.notSent("")) : .waiting
+    speaker.begin()
+    startFollowing()
+  }
+
+  func retry(_ sendId: String) async {
+    guard !sendId.isEmpty else { return }
+    phase = .waiting
+    await chat.retry(sendId: sendId)
+  }
+
+  /// Answers the bot's question or approval.
+  func answer(_ ask: WatchAsk, behavior: String, message: String?) async {
+    await respond(ask, behavior: behavior, message: message, said: message ?? (behavior == "allow" ? "Allow" : "Deny"))
+  }
+
+  private func respond(_ ask: WatchAsk, behavior: String, message: String?, said words: String) async {
+    guard let client = session.client, let threadId = chat.threadId else { return }
+    answered.insert(ask.requestId)
+    speaker.stop()
+    said = words
+    reply = ""
+    spokenOffset = 0
+    replyArrived = false
+    phase = .waiting
+    Haptic.play(.click)
+    do throws(DuskError) {
+      try await client.respond(threadId: threadId, requestId: ask.requestId, behavior: behavior, message: message)
+      sendId = nil
+      anchorId = chat.visibleMessages.last?.id
+      speaker.begin()
+      startFollowing()
+    } catch {
+      answered.remove(ask.requestId)
+      phase = .asking(ask)
+      Haptic.play(.failure)
+    }
+  }
+
+  @ObservationIgnored private var anchorId: String?
+
+  // MARK: following the reply
+
+  private func startFollowing() {
+    guard follow == nil else { return }
+    follow = Task { [weak self] in
+      while !Task.isCancelled {
+        self?.tick()
+        try? await Task.sleep(for: .milliseconds(80))
+      }
+    }
+  }
+
+  /// The rows after what this turn answers: the person's message, or the card they answered.
+  private func rowsAfterTurn() -> ArraySlice<WireMessage>? {
+    let rows = chat.visibleMessages
+    if let sendId {
+      guard let index = rows.lastIndex(where: { $0.isUser && $0.sendId == sendId }) else { return nil }
+      return rows[(index + 1)...]
+    }
+    if let anchorId, let index = rows.lastIndex(where: { $0.id == anchorId }) {
+      return rows[(index + 1)...]
+    }
+    return nil
+  }
+
+  private func pendingAsk(after rows: ArraySlice<WireMessage>?) -> WatchAsk? {
+    let scope = rows ?? chat.visibleMessages[...]
+    guard let last = scope.last(where: { $0.isBot }), let ask = WatchAsk(last), !answered.contains(ask.requestId) else { return nil }
+    return ask
+  }
+
+  private func tick() {
+    guard chat.botId == botId else { return }
+    if let sendId, case .failed = chat.sendStates[sendId] {
+      if phase == .waiting || phase == .sending { phase = .failed(.notSent(sendId)); Haptic.play(.failure) }
+      return
+    }
+    switch phase {
+    case .listening, .hearing, .failed: return
+    case .idle:
+      if let ask = pendingAsk(after: nil) { present(ask) }
+      return
+    case .asking(let ask):
+      if pendingAsk(after: nil)?.requestId != ask.requestId { phase = .idle }
+      return
+    case .sending, .waiting, .replying:
+      break
+    }
+    guard let after = rowsAfterTurn() else { return }
+    if let ask = pendingAsk(after: after) {
+      present(ask)
+      return
+    }
+    let landed = after.last { $0.isBot && $0.kind == "text" && !($0.text ?? "").isEmpty }
+    let live = chat.streamingReply.flatMap { $0.text.isEmpty ? nil : $0.text }
+    let text = live ?? landed?.text ?? ""
+    let finished = landed != nil && live == nil && !chat.isWorking
+    guard !text.isEmpty else { return }
+    if !replyArrived {
+      replyArrived = true
+      Haptic.play(.notification)
+    }
+    reply = text
+    phase = .replying
+    let plain = SpokenText.plain(text)
+    let (sentences, offset) = SpokenText.sentences(in: plain, from: min(spokenOffset, plain.count), final: finished)
+    spokenOffset = offset
+    for sentence in sentences { speaker.enqueue(sentence) }
+    if finished {
+      sendId = nil
+      anchorId = nil
+      speaker.close()
+    }
+  }
+
+  private func present(_ ask: WatchAsk) {
+    guard phase != .asking(ask) else { return }
+    phase = .asking(ask)
+    Haptic.play(.notification)
+    if spokenAsk != ask.requestId {
+      spokenAsk = ask.requestId
+      speaker.begin()
+      speaker.enqueue(ask.spoken)
+      speaker.close()
+    }
+  }
+
+  /// The reply (or question) was said in full.
+  private func spoken() {
+    switch phase {
+    case .replying:
+      guard sendId == nil else { return }
+      if handsFree { Task { await listen() } } else { phase = .idle }
+    case .asking:
+      if handsFree && !mic.isOn { Task { await listenForAnswer() } }
+    default:
+      break
+    }
+  }
+
+  /// Listens for a spoken answer while the question stays on screen.
+  private func listenForAnswer() async {
+    guard case .asking(let ask) = phase else { return }
+    do throws(WatchMic.Failure) {
+      try await mic.start(script: nil)
+      Haptic.play(.start)
+      answering = ask
+    } catch {
+      return
+    }
+  }
+
+  @ObservationIgnored private var answering: WatchAsk?
+
+  /// Stops speaking and listening; the conversation waits for a tap.
+  func hush() {
+    speaker.stop()
+    mic.stop()
+    pendingScript = nil
+    if case .listening = phase { phase = .idle }
+    if case .replying = phase, sendId == nil { phase = .idle }
+    if let answering {
+      self.answering = nil
+      phase = .asking(answering)
+    }
+  }
+
+  /// The person brought the app back after it was away: start listening if the conversation was resting.
+  func resumed() async {
+    guard botId != nil, phase == .idle else { return }
+    await listen()
+  }
+}
+
+/// The last bot talked to from the wrist, kept across launches.
+enum WatchFocus {
+  private static let key = "dusk.watch.focus"
+  static var botId: String? { UserDefaults.standard.string(forKey: key) }
+  static func set(_ id: String) { UserDefaults.standard.set(id, forKey: key) }
+}
+
+/// The watch's taps on the wrist, fired on the frame the thing they mark happens.
+enum Haptic {
+  static func play(_ type: WKHapticType) {
+    WKInterfaceDevice.current().play(type)
+  }
+}

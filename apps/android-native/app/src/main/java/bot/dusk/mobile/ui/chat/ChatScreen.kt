@@ -1,5 +1,8 @@
 package bot.dusk.mobile.ui.chat
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import bot.dusk.mobile.ui.computer.ComputerViewer
+import bot.dusk.mobile.ui.computer.hasComputer
 import bot.dusk.mobile.ui.theme.*
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -203,6 +206,7 @@ fun ChatScreen(
     var copiedNote by remember { mutableStateOf<String?>(null) }
     var viewing by remember { mutableStateOf<RowAttachment?>(null) }
     var choosingModel by remember { mutableStateOf(false) }
+    var computerOpen by rememberSaveable(botId) { mutableStateOf(false) }
     var askingConsent by remember { mutableStateOf(false) }
     val prefs = remember { PhonePrefs.get(context) }
     val consent by prefs.aiConsent.collectAsStateWithLifecycle()
@@ -283,6 +287,7 @@ fun ChatScreen(
             onBack = { haptics.play(Haptic.Light); onBack() },
             onCopyChat = { copy(transcript(), "Chat copied") },
             onShareChat = { share(transcript()) },
+            onComputer = bot?.takeIf { it.hasComputer() }?.let { { haptics.play(Haptic.Light); focus.clearFocus(); computerOpen = true } },
             modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { chrome.top = it.height },
         )
         ConnectionPill(stream, Modifier.align(Alignment.TopCenter).layout { m, k ->
@@ -369,6 +374,7 @@ fun ChatScreen(
     }
 
     viewing?.let { a -> ImageViewer(a) { viewing = null } }
+    if (computerOpen) bot?.let { b -> ComputerViewer(dusk, b) { computerOpen = false } }
     if (choosingModel) {
         ModelSheet(models, model, onRetry = { vm.loadModels() }, onPick = { vm.selectModel(it, busy = working) }, onDismiss = { choosingModel = false })
     }
@@ -424,6 +430,7 @@ private fun TopBar(
     onBack: () -> Unit,
     onCopyChat: () -> Unit,
     onShareChat: () -> Unit,
+    onComputer: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val c = chatColors
@@ -457,6 +464,10 @@ private fun TopBar(
                     }
                 }
             }
+        }
+        if (onComputer != null) {
+            GlassDisc(R.drawable.onb_ic_computer, "Computer", iconSize = 20.dp, onClick = onComputer)
+            Spacer(Modifier.size(8.dp))
         }
         Box {
             GlassDisc(R.drawable.chat_more, "More", iconSize = 20.dp) { more = true }

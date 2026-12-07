@@ -84,6 +84,10 @@ data class WireBot(
     val avatarZoom: Double? = null,
     val avatarFocusX: Double? = null,
     val avatarFocusY: Double? = null,
+    /** False when the bot's built-in browser is switched off. */
+    val browser: Boolean? = null,
+    /** Where the bot's computer runs (`auto`, `browser`, `vm`, `cloud`...) or `off`. */
+    val computer: String? = null,
 )
 
 @Serializable

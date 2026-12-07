@@ -76,7 +76,7 @@ class FlowsTest {
 
     @Test fun settingsOpens() {
         compose.onNodeWithContentDescription("You and settings").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("Computers"), LOAD_MS)
+        compose.waitUntilAtLeastOneExists(hasText("Appearance"), LOAD_MS)
         compose.waitUntilAtLeastOneExists(hasText("This phone"), LOAD_MS)
     }
 

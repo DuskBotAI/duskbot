@@ -2,6 +2,7 @@ package bot.dusk.perf
 
 import android.os.SystemClock
 import android.util.Log
+import java.util.regex.Pattern
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.By
@@ -175,7 +176,7 @@ fun UiDevice.retryStale(block: () -> Unit) {
 
 fun UiDevice.openSettingsAndBack() {
     tap(By.desc(Dusk.SETTINGS), "settings button")
-    wait(Until.hasObject(By.text("Computers")), 10_000) || error("settings did not open; on screen: ${onScreen()}")
+    wait(Until.hasObject(By.text(Pattern.compile("This phone|Appearance"))), 10_000) || error("settings did not open; on screen: ${onScreen()}")
     waitForIdle(1_000)
     // a fling down the sections and back, dragged in the middle of the screen (settings recomposes as it opens)
     val x = displayWidth / 2

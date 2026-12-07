@@ -401,14 +401,14 @@ export function createMobileAccount({ platform, origin, fetch: requestFetch = gl
         return { outcome: "failed" };
       }
     },
-    /** The sign-in providers the service has switched on; none when it cannot be asked, so no button leads nowhere. */
-    async providers(): Promise<OAuthProvider[]> {
+    /** The sign-in providers the service has switched on; null when it cannot be asked. */
+    async providers(): Promise<OAuthProvider[] | null> {
       try {
         const answer = await request(ACCOUNT_ROUTES.providers);
-        if (!object(answer) || answer.v !== 1 || !Array.isArray(answer.providers)) return [];
+        if (!object(answer) || answer.v !== 1 || !Array.isArray(answer.providers)) return null;
         const on = new Set(answer.providers.filter((one): one is { id: string } => object(one) && one.enabled === true && typeof one.id === "string").map((one) => one.id));
         return OAUTH_PROVIDERS.filter((provider) => on.has(provider));
-      } catch { return []; }
+      } catch { return null; }
     },
     async oauthStart(provider: OAuthProvider): Promise<void> {
       const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));

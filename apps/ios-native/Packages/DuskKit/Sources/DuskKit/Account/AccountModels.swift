@@ -139,6 +139,8 @@ public struct AccountComputer: Sendable, Hashable, Identifiable {
   /// `online`, `asleep`, `offline`.
   public var presence: String
   public var environmentId: String?
+  /// When the account last heard from it; nil when the service did not say.
+  public var lastSeenAt: EpochMillis?
 }
 
 /// What the account has: its clouds, its teams' clouds and its computers.

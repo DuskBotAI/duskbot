@@ -109,33 +109,19 @@ final class PlaceWatch {
     watchers += 1
     defer { watchers -= 1 }
     await learn(session)
-    while !Task.isCancelled, session.account.isSignedIn {
-      try? await session.account.loadPlaces()
-      try? await Task.sleep(for: .seconds(20))
-    }
+    await session.watchPresence()
   }
 
   /// Wakes the active dusk cloud and walks the connection again every 3 s until it answers, for up to 10 minutes
   /// (protocol.md 49fa9b015a: a wake is never a failure while it runs).
   func wake(_ session: DuskSession) {
-    guard wakeTask == nil, let placeId = session.place?.id else { return }
+    guard wakeTask == nil, session.place != nil else { return }
     wakingSince = Date()
     Haptics.play(.light)
     wakeTask = Task { [weak self] in
-      if let client = session.client {
-        _ = try? await client.data(.json("POST", "/api/cloud/wake", ["intent": .string("click")]))
-      } else if session.account.isSignedIn {
-        _ = await session.account.client.wakeCloud()
-      }
-      for _ in 0..<200 {
-        try? await Task.sleep(for: .seconds(3))
-        guard !Task.isCancelled, session.place?.id == placeId else { break }
-        if session.places.contains(where: { $0.id == placeId }) { await session.retry() }
-        if session.phase == .connected && session.cloudPower == nil {
-          self?.debugWoke = true
-          Haptics.play(.success)
-          break
-        }
+      if await session.wakeCloud() {
+        self?.debugWoke = true
+        Haptics.play(.success)
       }
       self?.wakingSince = nil
       self?.wakeTask = nil

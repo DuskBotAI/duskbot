@@ -129,6 +129,17 @@ public final class HomeStore {
 
   // MARK: snapshot and frames
 
+  /// Drops the list of a place the app left, so another place's chats never show under its name.
+  func forget() {
+    bots = []
+    groups = []
+    sections = []
+    queued = [:]
+    previews = [:]
+    loaded = false
+    recomputeFolderOrder()
+  }
+
   func apply(_ snapshot: BotsSnapshot) {
     bots = snapshot.bots
     groups = snapshot.groups

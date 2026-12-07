@@ -31,6 +31,8 @@ public final class DuskSession {
   public private(set) var isLive = false
   /// The place is a sleeping dusk cloud (`asleep`/`waking`).
   public private(set) var cloudPower: String?
+  /// When `wakeCloud()` started on the active place; nil while no wake runs.
+  public private(set) var wakingSince: Date?
 
   public let home = HomeStore()
   public let live = LiveTurnsStore()
@@ -49,6 +51,14 @@ public final class DuskSession {
   @ObservationIgnored private var presenceTask: Task<Void, Never>?
   @ObservationIgnored private var cursor: String?
   @ObservationIgnored private var inForeground = true
+  /// The address and token a debug launch used, so `retry()` can use them again (that place is never saved).
+  @ObservationIgnored private var direct: (url: URL, token: String)?
+  @ObservationIgnored private var wakeTask: Task<Bool, Never>?
+  /// How often a wake walks the connection again, and how many times (3 s for up to 10 minutes).
+  @ObservationIgnored var wakePoll: Duration = .seconds(3)
+  @ObservationIgnored var wakeTries = 200
+  /// Requests of a debug launch go through this session when set (tests).
+  @ObservationIgnored var directURLSession: URLSession?
 
   /// What the first-launch move from the Capacitor app did; nil when it could not run yet (locked Keychain).
   @ObservationIgnored public private(set) var migration: CapacitorMigration.Outcome?
@@ -84,18 +94,27 @@ public final class DuskSession {
 
   /// Tries the active place again after `.unreachable`.
   public func retry() async {
-    if let place { await connect(to: place) } else { await start() }
+    if let direct {
+      await useDirect(url: direct.url, token: direct.token)
+    } else if let place {
+      await connect(to: place)
+    } else {
+      await start()
+    }
   }
 
   /// Switches to another saved place.
   public func switchPlace(_ id: String) async {
     guard let target = places.first(where: { $0.id == id }) else { return }
+    direct = nil
     store.activePlaceId = id
     await connect(to: target)
   }
 
   private func connect(to target: PlaceRecord) async {
     disconnect()
+    direct = nil
+    if let current = place, current.id != target.id { home.forget() }
     place = target
     useCache(scope: target.id)
     phase = .connecting
@@ -121,18 +140,33 @@ public final class DuskSession {
     }
   }
 
+  /// Shows the list kept for the place the app is about to open (`directURL` for a debug launch), synchronously, so the
+  /// first frame is the home list rather than a spinner. Call before the first view is drawn; `start()` or
+  /// `useDirect(url:token:)` then connects.
+  public func showCachedHome(directURL: URL? = nil) {
+    if let directURL {
+      useCache(scope: Self.directScope(directURL))
+    } else if let active = store.activePlaceId.flatMap({ id in places.first { $0.id == id } }) ?? places.first {
+      useCache(scope: active.id)
+    }
+  }
+
+  private static func directScope(_ url: URL) -> String { "direct-\(url.host() ?? "")-\(url.port ?? 0)" }
+
   /// Uses a place by URL and token without pairing (debug launch arguments `-duskURL` / `-duskToken`, simulator tests).
   /// Nothing is saved.
   public func useDirect(url: URL, token: String) async {
     disconnect()
-    useCache(scope: "direct-\(url.host() ?? "")-\(url.port ?? 0)")
+    direct = (url, token)
+    useCache(scope: Self.directScope(url))
     phase = .connecting
     do throws(DuskError) {
-      let client = try APIClient(baseURL: url, token: token)
+      let client = try APIClient(baseURL: url, token: token, session: directURLSession)
       let session = try await client.authSession()
       identity = session
       let now = EpochMillis(Date().timeIntervalSince1970 * 1000)
       let route: MobileTransport = url.scheme == "https" ? .https(url: url) : .companion(url: url, net: "lan", priority: 0)
+      cloudPower = nil
       place = PlaceRecord(id: "direct", environmentId: session.environmentId ?? "direct", label: session.label ?? url.host() ?? "",
                           transport: route.kind, via: [route], scopes: session.scopes, addedAt: now, lastUsedAt: now)
       await attach(client)
@@ -148,6 +182,7 @@ public final class DuskSession {
     home.onPreviews = { cache.savePreviews($0) }
     if !home.loaded, let cached = cache.loadHome() {
       home.apply(cached)
+      DuskPerf.mark("home.cache bots=\(cached.bots.count)")
       if let previews = cache.loadPreviews() { home.usePreviews(previews) }
     }
   }
@@ -165,6 +200,7 @@ public final class DuskSession {
       chat.cache?.saveHome(snapshot)
       cursor = snapshot.cursor
       phase = .connected
+      DuskPerf.mark("home.network bots=\(snapshot.bots.count)")
       // the list may have shown from the cache before there was a place to ask for its previews
       Task { try? await home.reloadPreviews() }
     } catch {
@@ -191,6 +227,50 @@ public final class DuskSession {
     chat.client = nil
     models.client = nil
     settings.client = nil
+  }
+
+  // MARK: waking a cloud and presence
+
+  /// Wakes the active dusk cloud and walks the connection again every 3 s until it answers, for up to 10 minutes
+  /// (protocol.md 49fa9b015a: a wake is never a failure while it runs). A second call while one runs joins it.
+  /// Returns true once the place answers awake; false when it gave up or the active place changed.
+  @discardableResult
+  public func wakeCloud() async -> Bool {
+    if let wakeTask { return await wakeTask.value }
+    guard let placeId = place?.id else { return false }
+    wakingSince = Date()
+    let task = Task { await runWake(placeId: placeId) }
+    wakeTask = task
+    let woke = await task.value
+    wakeTask = nil
+    wakingSince = nil
+    return woke
+  }
+
+  private func runWake(placeId: String) async -> Bool {
+    if let client {
+      _ = try? await client.data(.json("POST", "/api/cloud/wake", ["intent": .string("click")]))
+    } else if account.profile != nil {
+      _ = await account.client.wakeCloud()
+    }
+    for _ in 0..<wakeTries {
+      try? await Task.sleep(for: wakePoll)
+      guard !Task.isCancelled, place?.id == placeId else { return false }
+      if !awake { await retry() }
+      if awake { return true }
+    }
+    return false
+  }
+
+  private var awake: Bool { phase == .connected && cloudPower == nil }
+
+  /// Keeps the account's view of every place (computers' presence, clouds' power) fresh while the caller's task runs:
+  /// now, then every 20 s, only while signed in. Run it from a screen's `.task`; it ends with the task.
+  public func watchPresence(every interval: Duration = .seconds(20)) async {
+    while !Task.isCancelled, account.profile != nil {
+      try? await account.loadPlaces()
+      try? await Task.sleep(for: interval)
+    }
   }
 
   // MARK: pairing

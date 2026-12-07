@@ -46,10 +46,12 @@ final class AppModel {
   private init() {
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
     session = DuskSession(deviceName: UIDevice.current.name, appVersion: version)
+    session.showCachedHome(directURL: LaunchOptions.direct?.url)
   }
 
   /// Debug launch arguments skip pairing; otherwise open the saved place.
   func launch() async {
+    DuskPerf.mark("launch.task")
     WatchLink.shared.activate()
     if let direct = LaunchOptions.direct {
       await session.useDirect(url: direct.url, token: direct.token)

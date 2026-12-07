@@ -17,11 +17,16 @@ final class Navigator {
     return nil
   }
 
+  /// Hears a chat about to open, before its screen is built (the session starts loading it there).
+  @ObservationIgnored var willOpen: ((String) -> Void)?
+
   func openChat(_ botId: String) {
     Haptics.play(.light)
     if isSplit {
+      if selectedBotId != botId { willOpen?(botId) }
       selectedBotId = botId
     } else if openBotId != botId {
+      willOpen?(botId)
       path.append(.chat(botId: botId))
     }
   }

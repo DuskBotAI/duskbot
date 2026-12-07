@@ -181,9 +181,6 @@ struct ChatView: View {
       }
     }
     .task(id: botId) {
-      session.chat.prepare = { messages in
-        await MarkdownBlocks.prewarm(messages.filter(\.isBot).map { ChatAttachmentTags.strip($0.text ?? "") })
-      }
       await session.chat.open(botId: botId)
       session.reportPresence()
       apply()
@@ -244,6 +241,8 @@ struct ChatView: View {
       quiet.disablesAnimations = true
       withTransaction(quiet) { transcript.commit(change) }
     }
+    DuskPerf.mark("chat.apply rows=\(transcript.rows.count)")
+    if change.sent { DuskPerf.mark("send.row") }
     if openPage < Self.rowsPerPage, !transcript.rows.isEmpty {
       Task {
         try? await Task.sleep(for: .milliseconds(400))

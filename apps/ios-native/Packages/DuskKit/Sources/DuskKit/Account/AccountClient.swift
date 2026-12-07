@@ -629,7 +629,8 @@ public final class AccountClient: Sendable {
       seen.insert(id)
       let name = entry["name"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60).description
       let environmentId = entry["environmentId"]?.stringValue.flatMap { $0.wholeMatch(of: /[A-Za-z0-9_-]{1,80}/) != nil ? $0 : nil }
-      computers.append(AccountComputer(id: id, name: name.flatMap { $0.isEmpty ? nil : $0 } ?? (kind == "vps" ? "server" : "computer"), kind: kind, presence: presence, environmentId: environmentId))
+      computers.append(AccountComputer(id: id, name: name.flatMap { $0.isEmpty ? nil : $0 } ?? (kind == "vps" ? "server" : "computer"), kind: kind, presence: presence, environmentId: environmentId,
+                                       lastSeenAt: entry["lastSeenAt"]?.doubleValue.flatMap { $0 > 0 && $0 < 1e15 ? EpochMillis($0) : nil }))
     }
     return computers
   }

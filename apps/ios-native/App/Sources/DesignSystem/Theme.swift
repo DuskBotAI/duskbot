@@ -141,14 +141,15 @@ enum GlassSurfaces {
   static var viewers = true
 }
 
-/// Speed B pacing and the home list's motion, from design-spec section 3.1.
+/// The home list's motion and the shared springs, from design-spec section 3.1, at native speed: durations as the spec
+/// writes them and springs critically damped (no overshoot), so a tap answers like the system's own controls.
 extension DuskMotion {
-  /// `paced(ms) = ms * 1.4`.
-  static func paced(_ seconds: Double) -> Double { seconds * 1.4 }
-  /// `pacedSpring(k, c) = (k / 1.96, max(2 * sqrt(k / 1.96), c / 1.4 * 1.08))`.
+  /// A spec duration, unstretched.
+  static func paced(_ seconds: Double) -> Double { seconds }
+  /// The spec's spring `k` as a critically damped spring of the same response (`2π·sqrt(m/k)`, about 0.25 to 0.32s);
+  /// its damping `c` would let it overshoot, so it is not used.
   static func pacedSpring(stiffness: Double, damping: Double, mass: Double = 1) -> Animation {
-    let k = stiffness / 1.96
-    return .interpolatingSpring(mass: mass, stiffness: k, damping: max(2 * (k * mass).squareRoot(), damping / 1.4 * 1.08))
+    .spring(response: 2 * .pi * (mass / stiffness).squareRoot(), dampingFraction: 1)
   }
   static let easeOutB = (0.25, 0.85, 0.3, 1.0)
   static func outB(_ seconds: Double) -> Animation {

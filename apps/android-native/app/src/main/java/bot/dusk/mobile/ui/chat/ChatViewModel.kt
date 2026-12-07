@@ -1,39 +1,219 @@
 package bot.dusk.mobile.ui.chat
 
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.util.LruCache
+import android.webkit.MimeTypeMap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bot.dusk.core.Dusk
 import bot.dusk.core.chat.LiveReply
 import bot.dusk.core.chat.ThreadState
 import bot.dusk.core.chat.TurnLive
+import bot.dusk.core.data.AttachmentRef
+import bot.dusk.core.data.UploadsRepository
+import bot.dusk.core.model.WireBot
 import bot.dusk.core.net.DuskException
+import bot.dusk.core.net.StreamState
+import bot.dusk.mobile.ui.composer.ComposerAttachment
 import bot.dusk.mobile.ui.fromSession
 import bot.dusk.mobile.ui.session
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.UUID
 
 /**
  * One chat. [reply] is the streaming text and changes many times a second: read it in the one composable that draws
  * the streaming bubble, never in the list.
  */
-class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: String) : ViewModel() {
+class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: String, context: Context) : ViewModel() {
+    private val app = context.applicationContext
+
     val thread: StateFlow<ThreadState> = dusk.fromSession(ThreadState(threadId)) { it.chats.thread(threadId) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThreadState(threadId))
     val reply: StateFlow<LiveReply?> = dusk.fromSession<LiveReply?>(null) { it.chats.reply(threadId) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val turn: StateFlow<TurnLive> = dusk.fromSession(TurnLive.UNKNOWN) { it.chats.turn(threadId) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TurnLive.UNKNOWN)
+    val bot: StateFlow<WireBot?> = dusk.fromSession<WireBot?>(null) { s -> s.home.state.map { h -> h.bots.firstOrNull { it.id == botId } } }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val stream: StateFlow<StreamState> = dusk.fromSession<StreamState>(StreamState.Idle) { it.streamState }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StreamState.Idle)
 
-    init { refresh() }
+    private val _attachments = MutableStateFlow<List<ComposerAttachment>>(emptyList())
+    val attachments: StateFlow<List<ComposerAttachment>> = _attachments.asStateFlow()
+
+    /** A send is on its way and the turn it starts has not shown yet: the working line shows from the first frame. */
+    private val _awaiting = MutableStateFlow(false)
+    val awaiting: StateFlow<Boolean> = _awaiting.asStateFlow()
+    private var awaitJob: Job? = null
+
+    private val uploadBytes = HashMap<String, ByteArray>()
+    private val uploadJobs = HashMap<String, Job>()
+    private val images = object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
+    }
+
+    init {
+        refresh()
+        viewModelScope.launch {
+            turn.collect { t -> if (t.turnId != null && !t.ended) settleAwaiting() }
+        }
+    }
 
     fun refresh() = viewModelScope.launch { catching { dusk.session?.chats?.open(botId, threadId) } }
     fun loadOlder() = viewModelScope.launch { catching { dusk.session?.chats?.loadOlder(threadId) } }
-    fun send(text: String) = viewModelScope.launch { catching { dusk.session?.chats?.send(botId, threadId, text) } }
     fun retry(sendId: String) = viewModelScope.launch { catching { dusk.session?.chats?.retry(threadId, sendId) } }
+
+    /** Kept for the composer's disabled Stop (owner rule: the composer never shows Stop). */
     fun stop() = viewModelScope.launch { catching { dusk.session?.chats?.stop(botId, threadId) } }
+
+    fun replacedLiveReply(messageId: String): Boolean = dusk.session?.chats?.replies?.replacedLiveReply(messageId) == true
+
+    /** Sends the typed text and every finished attachment. Returns false when there is nothing to send yet. */
+    fun send(text: String, replyToId: String?): Boolean {
+        val ready = _attachments.value
+        if (ready.any { it.state != ComposerAttachment.State.Done }) return false
+        val refs = ready.mapNotNull { it.ref }
+        if (text.isBlank() && refs.isEmpty()) return false
+        val body = UploadsRepository.compose(text, refs)
+        _attachments.value = emptyList()
+        ready.forEach { uploadBytes.remove(it.id) }
+        _awaiting.value = true
+        awaitJob?.cancel()
+        awaitJob = viewModelScope.launch { delay(20_000); _awaiting.value = false }
+        viewModelScope.launch {
+            try {
+                dusk.session?.chats?.send(botId, threadId, body, replyToId = replyToId)
+            } catch (_: DuskException) {
+                settleAwaiting()
+            } catch (_: IllegalArgumentException) {
+                settleAwaiting()
+            }
+        }
+        return true
+    }
+
+    fun settleAwaiting() {
+        awaitJob?.cancel()
+        _awaiting.value = false
+    }
+
+    /** Reads, thumbnails and uploads picked items. [temporary] items (a camera capture) are deleted once read. */
+    fun add(uris: List<Uri>, temporary: Boolean = false) {
+        uris.take(10 - _attachments.value.size).forEach { uri ->
+            val id = UUID.randomUUID().toString()
+            _attachments.update { it + ComposerAttachment(id, name = "", mime = null, thumb = null, state = ComposerAttachment.State.Reading) }
+            viewModelScope.launch {
+                val read = withContext(Dispatchers.IO) { runCatching { readUri(uri) }.getOrNull() }
+                if (temporary) withContext(Dispatchers.IO) { runCatching { app.contentResolver.delete(uri, null, null) } }
+                if (read == null) {
+                    edit(id) { it.copy(name = "File", state = ComposerAttachment.State.Failed) }
+                    return@launch
+                }
+                uploadBytes[id] = read.bytes
+                edit(id) { it.copy(name = read.name, mime = read.mime, thumb = read.thumb, state = ComposerAttachment.State.Uploading) }
+                upload(id)
+            }
+        }
+    }
+
+    fun remove(id: String) {
+        uploadJobs.remove(id)?.cancel()
+        uploadBytes.remove(id)
+        _attachments.update { list -> list.filterNot { it.id == id } }
+    }
+
+    fun retryUpload(id: String) {
+        if (uploadBytes[id] == null) return
+        edit(id) { it.copy(state = ComposerAttachment.State.Uploading) }
+        upload(id)
+    }
+
+    private fun upload(id: String) {
+        val item = _attachments.value.firstOrNull { it.id == id } ?: return
+        val bytes = uploadBytes[id] ?: return
+        uploadJobs[id] = viewModelScope.launch {
+            val uploads = dusk.session?.uploads
+            val ref = try {
+                when {
+                    uploads == null -> null
+                    item.mime in UploadsRepository.IMAGE_MIMES -> uploads.image(bytes, item.mime!!, item.name, uploadId = id)
+                    bytes.size <= UploadsRepository.FILE_MAX_BYTES -> uploads.file(bytes, item.name, item.mime, uploadId = id)
+                    else -> null
+                }
+            } catch (_: DuskException) {
+                null
+            }
+            if (ref is AttachmentRef.Image) item.thumb?.let { images.put(ref.path, it) }
+            edit(id) { it.copy(ref = ref, state = if (ref != null) ComposerAttachment.State.Done else ComposerAttachment.State.Failed) }
+        }
+    }
+
+    private fun edit(id: String, change: (ComposerAttachment) -> ComposerAttachment) =
+        _attachments.update { list -> list.map { if (it.id == id) change(it) else it } }
+
+    private class Read(val bytes: ByteArray, val name: String, val mime: String?, val thumb: ImageBitmap?)
+
+    private fun readUri(uri: Uri): Read? {
+        val resolver = app.contentResolver
+        var name: String? = null
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) name = c.getString(0)
+        }
+        val bytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+        if (bytes.size > UploadsRepository.FILE_MAX_BYTES) return null
+        var mime = resolver.getType(uri)
+        if (mime == null) mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name?.substringAfterLast('.', "")?.lowercase())
+        val fallback = if (mime?.startsWith("image/") == true) "Photo.${MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "jpg"}" else "File"
+        val thumb = if (mime?.startsWith("image/") == true) decode(bytes, 480) else null
+        return Read(bytes, name ?: fallback, mime, thumb)
+    }
+
+    /** A sent image, from this phone's own upload or fetched from the place. */
+    suspend fun image(path: String): ImageBitmap? {
+        images.get(path)?.let { return it }
+        val name = path.substringAfterLast('/')
+        if (!IMAGE_NAME.matches(name)) return null
+        val api = dusk.session?.api ?: return null
+        val bytes = try { api.send("GET", "/api/attachments/$name").body } catch (_: DuskException) { return null }
+        val bitmap = withContext(Dispatchers.Default) { decode(bytes, 720) } ?: return null
+        images.put(path, bitmap)
+        return bitmap
+    }
+
+    fun cachedImage(path: String): ImageBitmap? = images.get(path)
 
     // failures already sit in ThreadState.error for the screen; nothing else to do with them here
     private inline fun catching(block: () -> Unit) = try { block() } catch (_: DuskException) {}
+
+    companion object {
+        private val IMAGE_NAME = Regex("[A-Za-z0-9-]+\\.(png|jpg|jpeg|gif|webp)")
+
+        fun decode(bytes: ByteArray, maxSide: Int): ImageBitmap? {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            if (bounds.outWidth <= 0) return null
+            var sample = 1
+            while (bounds.outWidth / (sample * 2) >= maxSide || bounds.outHeight / (sample * 2) >= maxSide) sample *= 2
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)?.asImageBitmap()
+        }
+    }
 }

@@ -1,0 +1,219 @@
+package bot.dusk.mobile.ui.chat
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import bot.dusk.mobile.R
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+@Immutable
+data class HeldMessage(val row: ChatRow, val bounds: Rect)
+
+@Immutable
+data class HoldAction(val label: String, val icon: Int, val run: () -> Unit)
+
+/**
+ * Press and hold a bubble (design-spec 3.2): still for 120ms, then it shrinks by 15dp of its width over 200ms; at 320ms
+ * the menu fires. 8dp of movement or letting go early cancels, springing back.
+ */
+fun Modifier.holdToOpen(enabled: Boolean, onHold: (Rect) -> Unit): Modifier = composed {
+    val scale = remember { Animatable(1f) }
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+    val fire by rememberUpdatedState(onHold)
+    val scope = rememberCoroutineScope()
+    val slop = with(LocalDensity.current) { 8.dp.toPx() }
+    val shrinkBy = with(LocalDensity.current) { 15.dp.toPx() }
+    this
+        .onGloballyPositioned { bounds = it.boundsInRoot() }
+        .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+        .pointerInput(enabled) {
+            if (!enabled) return@pointerInput
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                var shrink: Job? = scope.launch {
+                    delay(120)
+                    val target = if (bounds.width > 0) ((bounds.width - shrinkBy) / bounds.width).coerceIn(0.9f, 1f) else 0.97f
+                    scale.animateTo(target, tween(200, easing = ChatMotion.easeOut))
+                }
+                // null: the finger stayed down and still for the whole hold
+                val broke: Boolean? = withTimeoutOrNull(320L) {
+                    var still = true
+                    while (still) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                        still = change != null && change.pressed && !change.isConsumed && (change.position - down.position).getDistance() <= slop
+                    }
+                    true
+                }
+                val cancelled = broke == true
+                shrink?.cancel()
+                shrink = null
+                if (cancelled) {
+                    scope.launch { scale.animateTo(1f, ChatMotion.release()) }
+                } else {
+                    scope.launch { scale.snapTo(1f) }
+                    fire(bounds)
+                    // the rest of this press belongs to the menu, not to the list
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        event.changes.forEach { it.consume() }
+                        if (event.changes.none { it.pressed }) break
+                    }
+                }
+            }
+        }
+}
+
+/**
+ * The held bubble lifted over a scrim with its actions under (or over) it. The lift is 1.035 on a k460 c26 spring
+ * (1.01 when taller than 240), the menu grows from .9 and 6dp on the surface spring, rows staggered 28ms after 40ms.
+ */
+@Composable
+fun HoldOverlay(
+    held: HeldMessage,
+    actions: List<HoldAction>,
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val c = chatColors
+    val density = LocalDensity.current
+    val scrim = remember { Animatable(0f) }
+    val lift = remember { Animatable(1f) }
+    val menu = remember { Animatable(0f) }
+    var leaving by remember { mutableStateOf(false) }
+    val tall = with(density) { held.bounds.height > 240.dp.toPx() }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        launch { scrim.animateTo(1f, tween(220, easing = ChatMotion.easeOut)) }
+        launch { lift.animateTo(if (tall) 1.01f else 1.035f, ChatMotion.lift()) }
+        launch { menu.animateTo(1f, ChatMotion.surface()) }
+    }
+    fun leave(then: () -> Unit = {}) {
+        if (leaving) return
+        leaving = true
+        scope.launch {
+            launch { scrim.animateTo(0f, tween(160, easing = ChatMotion.easeOut)) }
+            launch { lift.animateTo(1f, ChatMotion.settle()) }
+            menu.animateTo(0f, tween(130, easing = ChatMotion.easeOut))
+            onDismiss()
+            then()
+        }
+    }
+    BackHandler { leave() }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val screenH = with(density) { maxHeight.toPx() }
+        val screenW = with(density) { maxWidth.toPx() }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = scrim.value }
+                .background(c.scrim)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { leave() }
+                .semantics { contentDescription = "Close message actions" },
+        )
+        val b = held.bounds
+        Box(
+            Modifier
+                .offset { IntOffset(b.left.roundToInt(), b.top.roundToInt()) }
+                .graphicsLayer {
+                    scaleX = lift.value; scaleY = lift.value
+                    transformOrigin = TransformOrigin(if (held.row.mine) 1f else 0f, 0.5f)
+                },
+        ) { content() }
+
+        val menuW = with(density) { 250.dp.toPx() }
+        val rowH = with(density) { 46.dp.toPx() }
+        val gap = with(density) { 10.dp.toPx() }
+        val margin = with(density) { 16.dp.toPx() }
+        val menuH = rowH * actions.size + with(density) { 12.dp.toPx() }
+        val below = b.bottom + gap + menuH < screenH - margin * 4
+        val y = if (below) b.bottom + gap else (b.top - gap - menuH).coerceAtLeast(margin * 4)
+        val x = if (held.row.mine) (b.right - menuW).coerceAtLeast(margin) else b.left.coerceAtMost(screenW - menuW - margin)
+        Column(
+            Modifier
+                .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
+                .width(250.dp)
+                .graphicsLayer {
+                    val p = menu.value
+                    alpha = p.coerceIn(0f, 1f)
+                    val s = if (leaving) 0.96f + 0.04f * p else 0.9f + 0.1f * p
+                    scaleX = s; scaleY = s
+                    translationY = (1f - p) * 6.dp.toPx() * if (below) -1 else 1
+                    transformOrigin = TransformOrigin(if (held.row.mine) 1f else 0f, if (below) 0f else 1f)
+                }
+                .shadow(16.dp, RoundedCornerShape(16.dp), ambientColor = Color(0x4D0A0A0C), spotColor = Color(0x4D0A0A0C))
+                .clip(RoundedCornerShape(16.dp))
+                .background(c.menu)
+                .padding(vertical = 6.dp)
+                .semantics { contentDescription = "Message actions" },
+        ) {
+            actions.forEachIndexed { i, action ->
+                val row = remember { Animatable(0f) }
+                LaunchedEffect(Unit) { delay(40L + 28L * i); row.animateTo(1f, tween(220, easing = ChatMotion.easeOut)) }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(46.dp)
+                        .graphicsLayer { alpha = row.value; translationY = (1f - row.value) * 4.dp.toPx() }
+                        .clickable(role = Role.Button) { leave(action.run) }
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Text(action.label, style = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, color = c.ink), modifier = Modifier.weight(1f))
+                    Icon(painterResource(action.icon), contentDescription = null, tint = c.inkSecondary, modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+    }
+}
+

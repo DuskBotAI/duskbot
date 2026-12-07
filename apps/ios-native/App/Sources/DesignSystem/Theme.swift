@@ -106,3 +106,40 @@ enum GlassSurfaces {
   static var statusPills = true
   static var viewers = true
 }
+
+/// Speed B pacing and the home list's motion, from design-spec section 3.1.
+extension DuskMotion {
+  /// `paced(ms) = ms * 1.4`.
+  static func paced(_ seconds: Double) -> Double { seconds * 1.4 }
+  /// `pacedSpring(k, c) = (k / 1.96, max(2 * sqrt(k / 1.96), c / 1.4 * 1.08))`.
+  static func pacedSpring(stiffness: Double, damping: Double, mass: Double = 1) -> Animation {
+    let k = stiffness / 1.96
+    return .interpolatingSpring(mass: mass, stiffness: k, damping: max(2 * (k * mass).squareRoot(), damping / 1.4 * 1.08))
+  }
+  static let easeOutB = (0.25, 0.85, 0.3, 1.0)
+  static func outB(_ seconds: Double) -> Animation {
+    .timingCurve(easeOutB.0, easeOutB.1, easeOutB.2, easeOutB.3, duration: seconds)
+  }
+  /// spring settle k380 c34.
+  static let settle = pacedSpring(stiffness: 380, damping: 34)
+  /// feel.soft k400 c28: morphs and pills.
+  static let morph = pacedSpring(stiffness: 400, damping: 28)
+  /// feel.press: in over 110ms, released on k620 c30.
+  static let pressIn = outB(paced(0.11))
+  static let pressRelease = pacedSpring(stiffness: 620, damping: 30)
+  /// Row highlight clears over 220ms.
+  static let rowHighlightOut = Animation.easeOut(duration: 0.22)
+  /// Folder chevron turns over 150ms.
+  static let folderToggle = outB(paced(0.15))
+  /// contentMove: rows changing place.
+  static let contentMove = Animation.timingCurve(0.1992, 0.0106, 0.2792, 0.9103, duration: paced(0.25))
+  /// The list fades up once when data first arrives (6pt, 280ms).
+  static let listArrive = outB(0.28)
+}
+
+extension DuskColor {
+  /// menu-active: a pressed or selected row's tonal ground.
+  static let rowPressed = dynamic(0x1C1C1C, 0xF5F5F5, alpha: (0.08, 0.08))
+  /// ink 5%: tonal cards and fields.
+  static let tonal = dynamic(0x1C1C1C, 0xF5F5F5, alpha: (0.05, 0.06))
+}

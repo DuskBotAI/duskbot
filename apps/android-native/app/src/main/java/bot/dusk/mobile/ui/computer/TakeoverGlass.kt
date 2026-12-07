@@ -74,7 +74,7 @@ internal fun Modifier.takeoverPress(interaction: MutableInteractionSource): Modi
 
 /** A 44 round glass key with one glyph and its spoken label. */
 @Composable
-internal fun GlassKey(@DrawableRes icon: Int, label: String, iconSize: Dp = 20.dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun GlassKey(@DrawableRes icon: Int, label: String, modifier: Modifier = Modifier, iconSize: Dp = 20.dp, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier

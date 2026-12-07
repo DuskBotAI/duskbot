@@ -202,13 +202,13 @@ private fun Viewer(session: ComputerSession, bot: WireBot, leave: () -> Unit) {
             if (landscape) {
                 frame(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime))
                 Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    GlassKey(R.drawable.computer_chevron_left, "Back", 22.dp) { haptics.play(Haptic.Light); leave() }
+                    GlassKey(R.drawable.computer_chevron_left, "Back", iconSize = 22.dp) { haptics.play(Haptic.Light); leave() }
                     Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.End) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             GlassKey(R.drawable.computer_help, "Using the computer") { haptics.play(Haptic.Light); help = true }
                             menus.More()
                             menus.Clipboard()
-                            GlassKey(R.drawable.computer_keyboard, "Keyboard", 19.dp, onClick = toggleKeyboard)
+                            GlassKey(R.drawable.computer_keyboard, "Keyboard", iconSize = 19.dp, onClick = toggleKeyboard)
                         }
                         Spacer(Modifier.weight(1f))
                         control(true)
@@ -217,7 +217,7 @@ private fun Viewer(session: ComputerSession, bot: WireBot, leave: () -> Unit) {
             } else {
                 Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars).union(WindowInsets.ime))) {
                     Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 8.dp)) {
-                        GlassKey(R.drawable.computer_chevron_left, "Back", 22.dp, Modifier.align(Alignment.CenterStart)) { haptics.play(Haptic.Light); leave() }
+                        GlassKey(R.drawable.computer_chevron_left, "Back", Modifier.align(Alignment.CenterStart), iconSize = 22.dp) { haptics.play(Haptic.Light); leave() }
                         Identity(bot, Modifier.align(Alignment.Center).padding(horizontal = 112.dp))
                         Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             GlassKey(R.drawable.computer_help, "Using the computer") { haptics.play(Haptic.Light); help = true }
@@ -230,7 +230,7 @@ private fun Viewer(session: ComputerSession, bot: WireBot, leave: () -> Unit) {
                         Spacer(Modifier.weight(1f))
                         control(false)
                         Spacer(Modifier.size(10.dp))
-                        GlassKey(R.drawable.computer_keyboard, "Keyboard", 19.dp, onClick = toggleKeyboard)
+                        GlassKey(R.drawable.computer_keyboard, "Keyboard", iconSize = 19.dp, onClick = toggleKeyboard)
                     }
                 }
             }
@@ -432,7 +432,7 @@ private class Menus(private val session: ComputerSession, private val onUrl: () 
         val haptics = DuskTheme.haptics
         var open by remember { mutableStateOf(false) }
         Box {
-            GlassKey(R.drawable.computer_clipboard, "Clipboard", 19.dp) { haptics.play(Haptic.Light); open = true }
+            GlassKey(R.drawable.computer_clipboard, "Clipboard", iconSize = 19.dp) { haptics.play(Haptic.Light); open = true }
             TakeoverMenu(open, { open = false }) {
                 Item("Paste from phone", R.drawable.computer_clipboard) { onPaste() }
                 Item("Copy to phone", R.drawable.computer_copy) { session.copyFromRemote() }

@@ -1,5 +1,6 @@
 package bot.dusk.core.storage
 
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 /** Plain preferences (connections list, active place, last route, install id, outbox). */
@@ -11,9 +12,16 @@ interface KeyValueStore {
 
 /** Secrets (place session tokens). Values never appear in logs. */
 interface SecretStore {
+    /** Null when nothing is saved under [key] (or what is saved can never open again). @throws SecretUnavailableException */
     suspend fun get(key: String): String?
     suspend fun put(key: String, value: String?)
 }
+
+/**
+ * The secret store could not be read or written right now (a Keystore hiccup): the secret is still there, so callers
+ * treat it as a passing failure, never as a missing session.
+ */
+class SecretUnavailableException(cause: Throwable) : IOException("secret store unavailable", cause)
 
 class MemoryKeyValueStore : KeyValueStore, SecretStore {
     private val map = ConcurrentHashMap<String, String>()

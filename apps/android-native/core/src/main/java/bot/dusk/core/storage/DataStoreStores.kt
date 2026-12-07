@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -46,18 +48,12 @@ class KeystoreSecretStore(context: Context) : SecretStore {
 
     private suspend fun open(key: String): String? {
         val sealed = store.data.first()[stringPreferencesKey(key)] ?: return null
-        return try {
+        return opening(key) {
             val raw = Base64.decode(sealed, Base64.NO_WRAP)
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, raw, 0, IV_BYTES))
             cipher.updateAAD(key.toByteArray())
             String(cipher.doFinal(raw, IV_BYTES, raw.size - IV_BYTES), Charsets.UTF_8)
-        } catch (e: GeneralSecurityException) {
-            Log.w(TAG, "secret $key did not open: ${e.javaClass.simpleName}")
-            null
-        } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "secret $key is not base64")
-            null
         }
     }
 
@@ -66,10 +62,16 @@ class KeystoreSecretStore(context: Context) : SecretStore {
             store.edit { it.remove(stringPreferencesKey(key)) }
             return
         }
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key())
-        cipher.updateAAD(key.toByteArray())
-        val sealed = cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        val sealed = try {
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.ENCRYPT_MODE, key())
+            cipher.updateAAD(key.toByteArray())
+            cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        } catch (e: GeneralSecurityException) {
+            throw SecretUnavailableException(e)
+        } catch (e: ProviderException) {
+            throw SecretUnavailableException(e)
+        }
         store.edit { it[stringPreferencesKey(key)] = Base64.encodeToString(sealed, Base64.NO_WRAP) }
     }
 
@@ -88,11 +90,33 @@ class KeystoreSecretStore(context: Context) : SecretStore {
         return generator.generateKey()
     }
 
-    private companion object {
-        const val TAG = "DuskSecrets"
-        const val KEYSTORE = "AndroidKeyStore"
-        const val ALIAS = "dusk.secrets.v1"
-        const val TRANSFORMATION = "AES/GCM/NoPadding"
-        const val IV_BYTES = 12
+    internal companion object {
+        private const val TAG = "DuskSecrets"
+
+        /**
+         * Opens one sealed value. A value that can never open (a bad tag after the key was replaced, not base64) is gone:
+         * null. Anything else from the Keystore (a ProviderException, a KeyStoreException) is a passing failure and
+         * throws [SecretUnavailableException], so a hiccup never reads as "no session" and never offers re-pairing.
+         */
+        internal fun opening(key: String, open: () -> String): String? = try {
+            open()
+        } catch (e: AEADBadTagException) {
+            Log.w(TAG, "secret $key did not open: ${e.javaClass.simpleName}")
+            null
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "secret $key is not base64")
+            null
+        } catch (e: GeneralSecurityException) {
+            Log.w(TAG, "secret $key unavailable: ${e.javaClass.simpleName}")
+            throw SecretUnavailableException(e)
+        } catch (e: ProviderException) {
+            Log.w(TAG, "secret $key unavailable: ${e.javaClass.simpleName}")
+            throw SecretUnavailableException(e)
+        }
+
+        private const val KEYSTORE = "AndroidKeyStore"
+        private const val ALIAS = "dusk.secrets.v1"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val IV_BYTES = 12
     }
 }

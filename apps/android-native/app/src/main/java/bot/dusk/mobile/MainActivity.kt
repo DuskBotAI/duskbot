@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import bot.dusk.mobile.ui.DuskApp
 import bot.dusk.mobile.ui.onboarding.PendingLink
+import bot.dusk.mobile.ui.onboarding.parts.SystemBarsFor
 import bot.dusk.mobile.ui.settings.PhonePrefs
 import bot.dusk.mobile.ui.theme.DuskTheme
 import kotlinx.coroutines.launch
@@ -28,7 +29,9 @@ class MainActivity : ComponentActivity() {
             val appearance by prefs.appearance.collectAsStateWithLifecycle()
             val textSize by prefs.textSize.collectAsStateWithLifecycle()
             val haptics by prefs.haptics.collectAsStateWithLifecycle()
-            DuskTheme(dark = appearance.dark(isSystemInDarkTheme()), textSize = textSize, haptics = haptics) { DuskApp(app.dusk) }
+            val dark = appearance.dark(isSystemInDarkTheme())
+            SystemBarsFor(dark)
+            DuskTheme(dark = dark, textSize = textSize, haptics = haptics) { DuskApp(app.dusk) }
         }
     }
 

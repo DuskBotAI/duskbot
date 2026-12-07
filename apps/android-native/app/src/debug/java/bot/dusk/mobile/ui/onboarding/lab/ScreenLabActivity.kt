@@ -34,6 +34,7 @@ class ScreenLabActivity : ComponentActivity() {
         val name = screen.substringBefore(':')
         val state = screen.substringAfter(':', "")
         setContent {
+            bot.dusk.mobile.ui.onboarding.parts.SystemBarsFor(dark)
             DuskTheme(dark = dark, textSize = size) {
                 Box(Modifier.fillMaxSize().background(DuskTheme.colors.app)) {
                     when (name) {

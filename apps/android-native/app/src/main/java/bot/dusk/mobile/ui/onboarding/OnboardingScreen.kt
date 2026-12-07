@@ -427,7 +427,7 @@ private fun CodeField(value: TextFieldValue, invalid: Boolean, onChange: (TextFi
                     Modifier.fillMaxWidth().heightIn(min = DuskSize.field).background(fill, DuskTheme.shapes.field).padding(horizontal = 16.dp),
                     contentAlignment = androidx.compose.ui.Alignment.Center,
                 ) {
-                    if (value.text.isEmpty()) androidx.compose.material3.Text("XXXX-XXXX-XXXX", style = style, color = c.inkTertiary)
+                    if (value.text.isEmpty() && !focused) androidx.compose.material3.Text("XXXX-XXXX-XXXX", style = style, color = c.inkTertiary)
                     inner()
                 }
             },

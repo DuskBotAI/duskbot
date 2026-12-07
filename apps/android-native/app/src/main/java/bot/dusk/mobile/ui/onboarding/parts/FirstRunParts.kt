@@ -78,6 +78,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
@@ -322,7 +323,8 @@ fun DuskField(
                         Modifier.fillMaxWidth().heightIn(min = DuskSize.field).background(fill, DuskTheme.shapes.field).padding(horizontal = 16.dp),
                         contentAlignment = if (centered) Alignment.Center else Alignment.CenterStart,
                     ) {
-                        if (value.isEmpty() && placeholder.isNotEmpty()) {
+                        // a centred field's cursor would sit in the middle of its placeholder
+                        if (value.isEmpty() && placeholder.isNotEmpty() && !(centered && focused)) {
                             Text(placeholder, style = textStyle.copy(textAlign = align), color = c.inkTertiary, modifier = Modifier.fillMaxWidth(), maxLines = 1)
                         }
                         inner()
@@ -526,23 +528,38 @@ fun QuietPair(content: @Composable () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), modifier = Modifier.fillMaxWidth()) { content() }
 }
 
+/** Status and navigation bar icons that read on the app's own ground, whatever the phone's setting is. */
+@Composable
+fun SystemBarsFor(dark: Boolean) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (view.isInEditMode) return
+    androidx.compose.runtime.SideEffect {
+        val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+        androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
+}
+
 /** Space that is exactly the gap the spec gives between blocks inside a column. */
 @Composable
 fun Gap(height: Dp) = Spacer(Modifier.height(height))
 
-/** Small secondary text with a bold underlined link at its end (Welcome footer, legal line). */
+/** Small secondary text with a bold underlined link at its end (Welcome footer), wrapping as one sentence. */
 @Composable
 fun LinkLine(lead: String, link: String, onLink: () -> Unit, modifier: Modifier = Modifier, size: Int = 14, line: Int = 20) {
     val c = DuskTheme.colors
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Text(lead, style = DuskType.body.copy(fontSize = size.sp, lineHeight = line.sp), color = c.inkSecondary)
-        Text(
-            link,
-            style = DuskType.body.copy(fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(600), textDecoration = TextDecoration.Underline),
-            color = c.ink,
-            modifier = Modifier.heightIn(min = DuskSize.touch).clickable(role = Role.Button, onClick = onLink).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 4.dp),
-        )
-    }
+    val style = androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = c.ink, fontWeight = FontWeight(600), textDecoration = TextDecoration.Underline))
+    Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            if (lead.isNotEmpty()) append("$lead ")
+            withLink(androidx.compose.ui.text.LinkAnnotation.Clickable("link", style) { onLink() }) { append(link.replace(" ", "\u00A0")) }
+        },
+        style = DuskType.body.copy(fontSize = size.sp, lineHeight = line.sp, textAlign = TextAlign.Center),
+        color = c.inkSecondary,
+        modifier = modifier.fillMaxWidth().heightIn(min = DuskSize.touch).wrapContentHeight(Alignment.CenterVertically),
+    )
 }
 
 /** Keeps a timer-driven loop honest: runs [tick] every frame only while [running]. */

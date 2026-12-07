@@ -7,11 +7,14 @@ public struct WatchHandoff: Codable, Sendable, Hashable {
   public var token: String
   /// The route that worked last on the phone, tried first on the watch.
   public var lastRoute: String?
+  /// The person allowed sharing with this place's AI on the phone ("Before you chat"); the watch sends nothing before.
+  public var aiAllowed: Bool?
 
-  public init(place: PlaceRecord, token: String, lastRoute: String?) {
+  public init(place: PlaceRecord, token: String, lastRoute: String?, aiAllowed: Bool) {
     self.place = place
     self.token = token
     self.lastRoute = lastRoute
+    self.aiAllowed = aiAllowed
   }
 
   static let contextKey = "dusk.handoff.v1"
@@ -35,6 +38,14 @@ public struct WatchHandoff: Codable, Sendable, Hashable {
     try store.save(place, token: token)
     if let lastRoute { store.setLastRoute(lastRoute, for: place.id) }
     store.activePlaceId = place.id
+    store.setLocal(Self.aiAllowedKey(place.id), aiAllowed == true ? "1" : nil)
+  }
+
+  static func aiAllowedKey(_ placeId: String) -> String { "watch.aiAllowed.\(placeId)" }
+
+  /// Watch side: whether the phone last said sharing with `placeId`'s AI is allowed.
+  public static func aiAllowed(placeId: String, in store: PlaceStore) -> Bool {
+    store.local(aiAllowedKey(placeId)) == "1"
   }
 }
 

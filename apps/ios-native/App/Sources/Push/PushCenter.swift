@@ -236,17 +236,41 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
                                                userInfo: content.userInfo) {
       let title = content.title
       Task { @MainActor in
-        if await !NotificationActions.perform(action) { Self.notDelivered(action, botName: title) }
+        switch await NotificationActions.perform(action) {
+        case .done: break
+        case .failed: Self.notDelivered(action, botName: title)
+        case .needsConsent: Self.heldForConsent(action, botName: title)
+        }
         completionHandler()
       }
       return
     }
     let target = response.actionIdentifier == UNNotificationDefaultActionIdentifier || response.actionIdentifier == NotificationActions.answer
       ? ChatTarget(userInfo: content.userInfo) : nil
+    // only this phone's own "is waiting" notice carries words to send; a push never does
+    let local = !(response.notification.request.trigger is UNPushNotificationTrigger)
+    let held = target != nil && local ? PushBlock(content.userInfo)["heldReply"] : nil
     DispatchQueue.main.async {
-      if let target { PushCenter.shared.pendingOpen = target }
+      if let target {
+        if let held, let botId = target.botId { SystemInbox.shared.hold(botId: botId, words: held) }
+        PushCenter.shared.pendingOpen = target
+      }
       completionHandler()
     }
+  }
+
+  /// A reply typed before "Before you chat" was answered Allow stays on the phone; a tap opens the chat, which asks
+  /// and then sends it.
+  @MainActor
+  private static func heldForConsent(_ action: NotificationActions.Action, botName: String) {
+    guard case .reply(let botId, let threadId, let environmentId, let text) = action else { return }
+    let content = UNMutableNotificationContent()
+    content.title = "Your reply to \(botName) is waiting"
+    content.body = "Allow sharing with your AI to send it. Tap to open the chat."
+    let info = ["botId": botId, "threadId": threadId, "environmentId": environmentId ?? "", "heldReply": text]
+    content.userInfo = ["dusk": info.filter { !$0.value.isEmpty }]
+    content.threadIdentifier = threadId
+    UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
   }
 
   /// A reply or decision that could not reach the place says so, and a tap opens the chat to do it there.

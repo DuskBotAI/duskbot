@@ -47,6 +47,63 @@ public enum SpokenText {
     return (out, consumed)
   }
 
+  /// Where `said`, the start of a reply already spoken from an earlier copy of it (the live stream), ends in `text`,
+  /// a later copy (the saved reply) whose spacing or markup may differ. A copy that differs inside what was said
+  /// resumes at the next sentence, so a swap never says a fragment.
+  public static func offset(after said: String, in text: String) -> Int {
+    if text.hasPrefix(said) { return said.count }
+    let want = said.filter { !$0.isWhitespace }
+    var next = want.startIndex
+    var position = 0
+    for char in text {
+      guard next < want.endIndex else { break }
+      if !char.isWhitespace {
+        guard char == want[next] else { return boundary(in: text, from: position) }
+        next = want.index(after: next)
+      }
+      position += 1
+    }
+    return next < want.endIndex ? boundary(in: text, from: position) : position
+  }
+
+  /// The offset just after the first sentence end at or after `offset`, or the end of `text`.
+  private static func boundary(in text: String, from offset: Int) -> Int {
+    guard offset < text.count else { return text.count }
+    var index = text.index(text.startIndex, offsetBy: offset)
+    var position = offset
+    while index < text.endIndex {
+      let char = text[index]
+      let next = text.index(after: index)
+      position += 1
+      if char == "\n" || "。！？".contains(char) || (".!?…:;".contains(char) && next < text.endIndex && text[next].isWhitespace) {
+        return position
+      }
+      index = next
+    }
+    return text.count
+  }
+
+  /// Says a reply as it grows, sentence by sentence, across the swap from the live stream to the saved reply.
+  public struct Follower: Sendable {
+    private var copy = ""
+    private var offset = 0
+
+    public init() {}
+
+    /// The sentences of `markdown` not said yet; with `final`, the unfinished rest too.
+    public mutating func next(_ markdown: String, final: Bool) -> [String] {
+      let plain = SpokenText.plain(markdown)
+      if offset > 0, plain != copy {
+        let said = String(copy.prefix(offset))
+        if !plain.hasPrefix(said) { offset = SpokenText.offset(after: said, in: plain) }
+      }
+      copy = plain
+      let (sentences, end) = SpokenText.sentences(in: plain, from: min(offset, plain.count), final: final)
+      offset = end
+      return sentences
+    }
+  }
+
   /// Every sayable sentence of a finished markdown reply.
   public static func sentences(of markdown: String) -> [String] {
     sentences(in: plain(markdown), from: 0, final: true).sentences

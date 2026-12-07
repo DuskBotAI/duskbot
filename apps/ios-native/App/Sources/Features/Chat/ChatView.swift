@@ -27,6 +27,8 @@ struct ChatView: View {
   @State private var showLine = false
   @State private var scroll = ChatScrollBox()
   @State private var callBotId: String?
+  /// Sends and calls waiting on "Before you chat".
+  @State private var consent = ConsentHold()
   /// The call running in this chat; its bar takes the composer's place.
   @State private var call: VoiceCall?
   /// The oldest row in the stack; rows that arrive later are always added below it.
@@ -151,10 +153,14 @@ struct ChatView: View {
     }
     .onChange(of: callBotId) { _, id in
       guard let id, call == nil else { return }
-      actions.stopSpeaking()
-      let next = VoiceCall(session: session, botId: id, script: VoiceCallLaunch.script)
-      call = next
-      Task { await next.start() }
+      consent.run(allowed: AIConsentStore.shared.allows(session)) {
+        actions.stopSpeaking()
+        let next = VoiceCall(session: session, botId: id, script: VoiceCallLaunch.script)
+        call = next
+        Task { await next.start() }
+      } declined: {
+        callBotId = nil
+      }
     }
     .onChange(of: call == nil) { _, ended in
       if ended {
@@ -170,11 +176,15 @@ struct ChatView: View {
       }
     }
     .systemInbox(botId: botId) { callBotId = botId }
+    .sheet(isPresented: $consent.asking, onDismiss: { consent.answered(allowed: AIConsentStore.shared.allows(session)) }) {
+      AIConsentSheet()
+    }
     .background(DuskColor.app)
     .toolbar(.hidden, for: .navigationBar)
     .keepsSwipeBack()
     .environment(reply)
     .environment(actions)
+    .environment(consent)
     .alert("Couldn't start a new chat", isPresented: Binding(get: { actions.failedBranch != nil }, set: { if !$0 { actions.failedBranch = nil } }),
            presenting: actions.failedBranch) { message in
       Button("Try again") {

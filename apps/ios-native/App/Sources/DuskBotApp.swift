@@ -68,7 +68,12 @@ final class AppModel {
     } else {
       await session.start()
     }
-    if let handoff = session.watchHandoff() { WatchLink.shared.send(handoff) }
+    handOffToWatch()
+  }
+
+  /// Hands the active place to the paired watch, with whether sending to its AI is allowed.
+  func handOffToWatch() {
+    if let handoff = session.watchHandoff(aiAllowed: AIConsentStore.shared.allows(session)) { WatchLink.shared.send(handoff) }
   }
 
   /// A pairing QR or deep link opened the app.
@@ -76,7 +81,7 @@ final class AppModel {
     do throws(DuskError) {
       try await session.pair(url.absoluteString)
       pairingError = nil
-      if let handoff = session.watchHandoff() { WatchLink.shared.send(handoff) }
+      handOffToWatch()
     } catch {
       pairingError = error
     }

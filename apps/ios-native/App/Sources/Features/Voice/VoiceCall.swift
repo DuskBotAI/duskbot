@@ -257,16 +257,13 @@ final class VoiceCall {
     speaker.begin()
     guard let sendId = await chat.send(text, voiceCall: VoiceCallRef(callId: callId)) else { return fail(.notConnected) }
     if case .failed = chat.sendStates[sendId] { return fail(.notConnected) }
-    var spoken = 0
+    var follower = SpokenText.Follower()
     let deadline = Date().addingTimeInterval(120)
     while !Task.isCancelled, Date() < deadline {
       let landed = chat.visibleMessages.last { $0.isBot && $0.kind == "text" && !known.contains($0.id) && $0.at >= sentAt - 2000 }
       let streaming = chat.streamingReply.map(\.text) ?? ""
       let source = landed?.text ?? streaming
-      let plain = SpokenText.plain(source)
-      let (sentences, offset) = SpokenText.sentences(in: plain, from: min(spoken, plain.count), final: landed != nil)
-      spoken = offset
-      for sentence in sentences { speaker.enqueue(sentence) }
+      for sentence in follower.next(source, final: landed != nil) { speaker.enqueue(sentence) }
       if speaker.isSpeaking { phase = .speaking }
       if landed != nil { break }
       try? await Task.sleep(for: .milliseconds(80))

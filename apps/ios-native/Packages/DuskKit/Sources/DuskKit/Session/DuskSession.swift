@@ -544,9 +544,9 @@ public final class DuskSession {
   }
 
   /// The active place and its token for the watch (`WatchLink.shared.send`); nil for a direct debug session.
-  public func watchHandoff() -> WatchHandoff? {
+  public func watchHandoff(aiAllowed: Bool) -> WatchHandoff? {
     guard let place, place.id != "direct", let token = try? store.token(for: place.id) else { return nil }
-    return WatchHandoff(place: place, token: token, lastRoute: store.lastRoute(for: place.id))
+    return WatchHandoff(place: place, token: token, lastRoute: store.lastRoute(for: place.id), aiAllowed: aiAllowed)
   }
 
   // MARK: push

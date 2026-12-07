@@ -37,6 +37,14 @@ final class AIConsentStore {
     return providers.allSatisfy(seen.contains)
   }
 
+  /// Whether what is typed or said on this phone may go to the AI of the place `session` uses.
+  func allows(_ session: DuskSession) -> Bool {
+    #if DEBUG
+    if UserDefaults.standard.bool(forKey: "duskAIAllowed") { return true }
+    #endif
+    return covers(placeId: session.place?.id ?? "none", providers: Self.providers(bots: session.home.bots, instances: session.models.instances))
+  }
+
   func allow(placeId: String, providers: [String]) {
     save(placeId, .allowed(providers: providers), ["answer": .string("allowed"), "providers": .array(providers.map(JSONValue.string))])
   }
@@ -51,6 +59,7 @@ final class AIConsentStore {
     let key = key(placeId)
     answers[key] = answer
     UserDefaults.standard.set(try? JSONEncoder().encode(object), forKey: key)
+    AppModel.shared.handOffToWatch()
   }
 
   /// The AI services the bots use, by the names the place gives them.

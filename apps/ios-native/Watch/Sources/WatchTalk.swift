@@ -66,6 +66,7 @@ struct WatchProblem: Equatable {
 
   static let cannotHear = WatchProblem(title: "Can't hear you here", message: "Your computer has no voice model ready yet. Dictate instead.", fix: .type, fixLabel: "Dictate")
   static let micDenied = WatchProblem(title: "Microphone is off", message: "Turn on the microphone for dusk bot in Settings, or dictate instead.", fix: .type, fixLabel: "Dictate")
+  static let notAllowed = WatchProblem(title: "Allow on your iPhone", message: "Open dusk bot on your iPhone and allow sharing with your AI, then talk here.", fix: .listen, fixLabel: "Try again")
   static let notHeard = WatchProblem(title: "Didn't catch that", message: "Your computer couldn't make out the words.", fix: .listen, fixLabel: "Say it again")
 }
 
@@ -105,7 +106,7 @@ final class WatchTalk {
   @ObservationIgnored let mic = WatchMic()
   @ObservationIgnored let speaker = WatchSpeaker()
   @ObservationIgnored private var sendId: String?
-  @ObservationIgnored private var spokenOffset = 0
+  @ObservationIgnored private var follower = SpokenText.Follower()
   @ObservationIgnored private var follow: Task<Void, Never>?
   @ObservationIgnored private var hearing: Task<Void, Never>?
   @ObservationIgnored private var answered: Set<String> = []
@@ -164,9 +165,18 @@ final class WatchTalk {
     said = ""
     reply = ""
     sendId = nil
-    spokenOffset = 0
+    follower = SpokenText.Follower()
     spokenAsk = nil
     replyArrived = false
+  }
+
+  /// The phone said sharing with this place's AI is allowed ("Before you chat"); nothing is heard or sent before.
+  private var aiAllowed: Bool {
+    #if DEBUG
+    if UserDefaults.standard.bool(forKey: "duskAIAllowed") { return true }
+    #endif
+    guard let placeId = session.place?.id else { return false }
+    return WatchHandoff.aiAllowed(placeId: placeId, in: session.store)
   }
 
   // MARK: listening
@@ -174,6 +184,10 @@ final class WatchTalk {
   func listen() async {
     talkLog.info("listen")
     guard botId != nil else { return }
+    guard aiAllowed else {
+      phase = .failed(.notAllowed)
+      return
+    }
     speaker.stop()
     hearing?.cancel()
     do throws(WatchMic.Failure) {
@@ -250,6 +264,12 @@ final class WatchTalk {
   private func deliver(_ text: String, spoken: Bool) async {
     let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !words.isEmpty, let botId else { return }
+    guard aiAllowed else {
+      mic.stop()
+      phase = .failed(.notAllowed)
+      Haptic.play(.failure)
+      return
+    }
     mic.stop()
     speaker.stop()
     let asked: WatchAsk? = if case .asking(let ask) = phase { ask } else { answering }
@@ -261,7 +281,7 @@ final class WatchTalk {
     }
     said = words
     reply = ""
-    spokenOffset = 0
+    follower = SpokenText.Follower()
     replyArrived = false
     phase = .sending
     if chat.botId != botId { await chat.open(botId: botId) }
@@ -281,6 +301,10 @@ final class WatchTalk {
 
   /// Answers the bot's question or approval.
   func answer(_ ask: WatchAsk, behavior: String, message: String?) async {
+    if message != nil, !aiAllowed {
+      phase = .failed(.notAllowed)
+      return
+    }
     await respond(ask, behavior: behavior, message: message, said: message ?? (behavior == "allow" ? "Allow" : "Deny"))
   }
 
@@ -290,7 +314,7 @@ final class WatchTalk {
     speaker.stop()
     said = words
     reply = ""
-    spokenOffset = 0
+    follower = SpokenText.Follower()
     replyArrived = false
     phase = .waiting
     Haptic.play(.click)
@@ -373,10 +397,7 @@ final class WatchTalk {
     }
     reply = text
     phase = .replying
-    let plain = SpokenText.plain(text)
-    let (sentences, offset) = SpokenText.sentences(in: plain, from: min(spokenOffset, plain.count), final: finished)
-    spokenOffset = offset
-    for sentence in sentences { speaker.enqueue(sentence) }
+    for sentence in follower.next(text, final: finished) { speaker.enqueue(sentence) }
     if finished {
       sendId = nil
       anchorId = nil

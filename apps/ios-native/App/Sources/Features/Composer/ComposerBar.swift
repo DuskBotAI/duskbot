@@ -20,6 +20,7 @@ struct ComposerBar: View {
   @Environment(DuskSession.self) private var session
   @Environment(ChatReplyState.self) private var reply
   @Environment(ChatActions.self) private var actions
+  @Environment(ConsentHold.self) private var consent
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.openURL) private var openURL
   @Environment(\.colorSchemeContrast) private var contrast
@@ -299,8 +300,7 @@ struct ComposerBar: View {
   private func finishTalking(send: Bool) async {
     await finishDictation(keep: send)
     guard send, model.hasText else { return }
-    actions.speakNextReply = true
-    self.send(nil)
+    self.send(nil, speakReply: true)
   }
 
   private func field(_ model: ComposerModel) -> some View {
@@ -397,9 +397,18 @@ struct ComposerBar: View {
     }
   }
 
-  private func send(_ followUp: FollowUp?) {
-    let model = self.model
+  /// Sends the draft, after "Before you chat" when this place has no Allow yet; Not now leaves the draft as it was.
+  private func send(_ followUp: FollowUp?, speakReply: Bool = false) {
     guard model.canSend, !dictation.isActive, store.botId != nil else { return }
+    consent.run(allowed: AIConsentStore.shared.allows(session)) {
+      if speakReply { actions.speakNextReply = true }
+      sendNow(followUp)
+    }
+  }
+
+  private func sendNow(_ followUp: FollowUp?) {
+    let model = self.model
+    guard model.canSend, store.botId != nil else { return }
     let text = model.text
     let files = model.uploaded
     let mode = followUp ?? (store.isWorking ? .queue : nil)

@@ -51,25 +51,33 @@ enum NotificationActions {
     return nil
   }
 
+  enum Outcome: Equatable {
+    case done
+    case failed
+    /// A reply waits on "Before you chat", which this phone has not answered Allow for the place.
+    case needsConsent
+  }
+
   /// Runs `action` through the place it came from, starting the session when the press launched the app in the
-  /// background. False when it could not be delivered.
+  /// background.
   @MainActor
-  static func perform(_ action: Action) async -> Bool {
+  static func perform(_ action: Action) async -> Outcome {
     let environmentId: String?
     switch action {
     case .reply(_, _, let environment, _), .decide(_, let environment, _, _): environmentId = environment
     }
-    guard let client = await client(for: environmentId) else { return false }
+    guard let client = await client(for: environmentId) else { return .failed }
     do throws(DuskError) {
       switch action {
       case .reply(let botId, let threadId, _, let text):
+        guard AIConsentStore.shared.allows(AppModel.shared.session) else { return .needsConsent }
         _ = try await client.send(botId: botId, OutgoingMessage(text: text, threadId: threadId))
       case .decide(let threadId, _, let requestId, let allow):
         try await client.respond(threadId: threadId, requestId: requestId, behavior: allow ? "allow" : "deny")
       }
-      return true
+      return .done
     } catch {
-      return false
+      return .failed
     }
   }
 

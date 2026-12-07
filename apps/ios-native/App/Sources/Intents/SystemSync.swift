@@ -69,6 +69,7 @@ private struct ChatInboxTaker: ViewModifier {
   let botId: String
   let onCall: () -> Void
   @Environment(DuskSession.self) private var session
+  @Environment(ConsentHold.self) private var consent
 
   private var ready: Bool {
     session.chat.botId == botId && !session.chat.isLoading && SystemInbox.shared.waiting[botId] != nil
@@ -81,7 +82,10 @@ private struct ChatInboxTaker: ViewModifier {
       case .call:
         onCall()
       case .send(let words):
-        Task { _ = await session.chat.send(words) }
+        let chat = session.chat
+        consent.run(allowed: AIConsentStore.shared.allows(session)) {
+          Task { _ = await chat.send(words) }
+        }
       case .share(let text, let images):
         let model = ComposerDrafts.shared.model(for: ComposerDrafts.key(botId: botId, threadId: session.chat.threadId))
         if !text.isEmpty { model.text = model.hasText ? model.text + "\n" + text : text }

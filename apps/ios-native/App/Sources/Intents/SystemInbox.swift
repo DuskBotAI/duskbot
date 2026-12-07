@@ -39,6 +39,11 @@ final class SystemInbox {
     PushCenter.shared.pendingOpen = ChatTarget(botId: botId, threadId: nil, environmentId: share.environmentId)
   }
 
+  /// Words to send once the bot's chat is open (a notification reply that waited on consent).
+  func hold(botId: String, words: String) {
+    waiting[botId] = .send(words)
+  }
+
   func take(_ botId: String) -> Waiting? {
     waiting.removeValue(forKey: botId)
   }

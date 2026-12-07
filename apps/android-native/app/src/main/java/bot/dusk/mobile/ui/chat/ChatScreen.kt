@@ -149,11 +149,29 @@ import bot.dusk.mobile.ui.glass.duskGlassSource
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import kotlin.math.roundToInt
+import androidx.compose.runtime.key
 
-/** One chat: the transcript, the bot at work at its end, and the composer. */
+/**
+ * One chat: the transcript, the bot at work at its end, and the composer. [onOpenChat] opens another chat of the same
+ * bot; without it "Continue in new chat" is not offered.
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, onVoice: () -> Unit) {
+fun ChatScreen(
+    dusk: Dusk,
+    botId: String,
+    threadId: String,
+    onBack: () -> Unit,
+    onVoice: () -> Unit,
+    onOpenChat: ((botId: String, threadId: String) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val vm = viewModel(key = "chat:$threadId") { ChatViewModel(dusk, botId, threadId, context) }
     val thread by vm.thread.collectAsStateWithLifecycle()
@@ -185,6 +203,9 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
     val consent by prefs.aiConsent.collectAsStateWithLifecycle()
     val models by vm.models.collectAsStateWithLifecycle()
     val model by vm.model.collectAsStateWithLifecycle()
+    val streaming by vm.streaming.collectAsStateWithLifecycle()
+    val voice = rememberReadAloud()
+    val reopenAt = remember(threadId) { ChatPositions.read(context, threadId) }
 
     val rows = remember(thread.rows, thread.sends) { ChatRowModel.rows(thread.rows, thread.sends) }
     val working = (turn.turnId != null && !turn.ended) || awaiting
@@ -213,6 +234,19 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
         }
     }
     fun transcript(): String = rows.joinToString("\n\n") { r -> (if (r.mine) "**You:** " else "**$name:** ") + r.text }
+    // a new chat of this bot, opened with the message quoted in its composer
+    val continueIn: ((ChatRow) -> Unit)? = onOpenChat?.let { open ->
+        { row ->
+            scope.launch {
+                val fresh = vm.newThread()
+                if (fresh == null) copiedNote = "Couldn't start a new chat" else {
+                    ChatDrafts.put(fresh, quoted(row.text))
+                    open(botId, fresh)
+                }
+            }
+        }
+    }
+    LaunchedEffect(threadId) { ChatDrafts.take(threadId)?.let { draft.setTextAndPlaceCursorAtEnd(it) } }
 
     RecomposeProbe("screen")
     // the bar and the composer float over the transcript as glass; the transcript pads itself by their measured heights
@@ -221,7 +255,11 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
         Transcript(
             vm = vm, rows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
             loaded = thread.loaded, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
-            lastBotKey = lastBotKey, heldKey = held?.row?.key, reduceMotion = reduceMotion, haptics = haptics, name = name,
+            lastBotKey = lastBotKey, heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name,
+            reopenAt = reopenAt, speaking = voice.speaking,
+            onCopyReply = { copy(it.text) },
+            onSpeak = { voice.toggle(it.key, it.text) },
+            onContinue = continueIn,
             onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
             onRetry = { vm.retry(it) },
             onCopyCode = { copy(it) },
@@ -233,6 +271,7 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
         EdgeFades(list)
         TopBar(
             name = name, fill = fill, body = body, working = working, reduceMotion = reduceMotion,
+            status = when { streaming -> "Writing"; working -> "Working"; else -> null },
             canCopy = rows.isNotEmpty(),
             modelLabel = models.labelOf(model),
             onModel = { haptics.play(Haptic.Light); choosingModel = true },
@@ -283,6 +322,7 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
                         add(HoldAction("Copy", R.drawable.chat_copy, group = 1) { copy(row.text) })
                         add(HoldAction("Select text", R.drawable.chat_select, group = 1) { selecting = row.text })
                         add(HoldAction("Share", R.drawable.chat_share, group = 1) { share(row.text) })
+                        continueIn?.let { go -> add(HoldAction("Continue in new chat", R.drawable.chat_continue, group = 2) { go(row) }) }
                     }
                 },
                 onDismiss = { held = null },
@@ -341,9 +381,25 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
         onDispose { Presence.left(threadId) }
     }
 
+    // where the reader was, for the next time this chat opens: kept on leaving and when the app goes away
+    val latestRows by rememberUpdatedState(rows)
+    val keepPlace = { ChatPositions.write(context, threadId, readingAt(list, latestRows)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { keepPlace() }
+    DisposableEffect(threadId) { onDispose { keepPlace() } }
+
     // opening the keyboard jumps to the newest row
     val imeVisible = WindowInsets.isImeVisible
     LaunchedEffect(imeVisible) { if (imeVisible) list.requestScrollToItem(0) }
+}
+
+/** A message carried into a new chat: quoted, with a line left for what to ask next. */
+private fun quoted(text: String): String = text.trim().take(1200).lines().joinToString("\n") { "> $it" } + "\n\n"
+
+/** Text handed to a chat that is about to open, taken once by that chat's composer. */
+object ChatDrafts {
+    private val pending = HashMap<String, String>()
+    fun put(threadId: String, text: String) { pending[threadId] = text }
+    fun take(threadId: String): String? = pending.remove(threadId)
 }
 
 private fun reducedMotion(context: Context): Boolean =
@@ -357,6 +413,7 @@ private fun TopBar(
     body: String?,
     working: Boolean,
     reduceMotion: Boolean,
+    status: String?,
     canCopy: Boolean,
     modelLabel: String?,
     onModel: () -> Unit,
@@ -380,7 +437,20 @@ private fun TopBar(
             ) {
                 Mascot(body, ink = fill.mascot, eye = Color.White, mood = MascotMood.Waiting, still = true, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.size(8.dp))
-                Text(name, style = ChatBase.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Column {
+                    Text(name, style = ChatBase.copy(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // what the bot is doing right now, under its name; the line folds away when it is idle
+                    AnimatedVisibility(
+                        visible = status != null,
+                        enter = expandVertically(tween(220, easing = ChatMotion.easeOut), expandFrom = Alignment.Top) + fadeIn(tween(220, 60, easing = ChatMotion.easeOut)),
+                        exit = shrinkVertically(tween(220, easing = ChatMotion.easeOut), shrinkTowards = Alignment.Top) + fadeOut(tween(120)),
+                    ) {
+                        // the word stays while the line folds away
+                        val last = remember { arrayOf(status.orEmpty()) }
+                        if (status != null) last[0] = status
+                        Text(last[0], style = ChatBase.copy(fontSize = 12.sp, lineHeight = 14.sp, color = c.inkSecondary), maxLines = 1)
+                    }
+                }
             }
         }
         Box {
@@ -585,8 +655,10 @@ private fun JumpToLatest(list: LazyListState, modifier: Modifier) {
 }
 
 /**
- * The transcript, newest at the bottom (index 0 of a reversed list): the working line, the streaming reply, then the
- * rows. Only [LiveBubble] reads the streaming text.
+ * The transcript, newest at the bottom (index 0 of a reversed list). After a send the turn it starts is one item at the
+ * bottom: the sent message, its reply rows, the streaming reply and the working line, held at least one screen tall so
+ * the message rises to the top and the reply grows into the room under it with nothing moving. Only [LiveBubble] reads
+ * the streaming text.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -605,23 +677,28 @@ private fun Transcript(
     lastBotKey: String?,
     heldKey: String?,
     reduceMotion: Boolean,
-    haptics: DuskHaptics,
     name: String,
+    reopenAt: ChatPositions.At?,
+    speaking: String?,
     onHold: (ChatRow, androidx.compose.ui.geometry.Rect) -> Unit,
     onRetry: (String) -> Unit,
     onCopyCode: (String) -> Unit,
     onOpenImage: (RowAttachment) -> Unit,
     onTapEmpty: () -> Unit,
+    onCopyReply: (ChatRow) -> Unit,
+    onSpeak: (ChatRow) -> Unit,
+    onContinue: ((ChatRow) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     RecomposeProbe("transcript")
     val c = chatColors
     val density = LocalDensity.current
-    // keys present when the chat first showed arrive without an entrance
+    // keys present when the chat first showed arrive without an entrance and never pin
     val seen = remember { HashSet<String>() }
+    val opened = remember { HashSet<String>() }
     var primed by remember { mutableStateOf(false) }
     var primedAt by remember { mutableStateOf(0L) }
-    if (!primed && loaded) { rows.forEach { seen += it.key }; primedAt = rows.maxOfOrNull { it.at } ?: 0L; primed = true }
+    if (!primed && loaded) { rows.forEach { seen += it.key; opened += it.key }; primedAt = rows.maxOfOrNull { it.at } ?: 0L; primed = true }
 
     // follow the end while the reader is there
     var stick by remember { mutableStateOf(true) }
@@ -631,6 +708,15 @@ private fun Transcript(
             .collect { atEnd -> if (atEnd || list.isScrollInProgress) stick = atEnd }
     }
     LaunchedEffect(rows.lastOrNull()?.key, working) { if (stick) list.requestScrollToItem(0) }
+    // reopen where the reader left off: the newest row they had in view, at the same height
+    LaunchedEffect(primed) {
+        if (!primed) return@LaunchedEffect
+        val at = reopenAt ?: return@LaunchedEffect
+        val i = rows.indexOfFirst { it.key == at.key }
+        if (i < 0 || (i == rows.lastIndex && at.offset <= 0)) return@LaunchedEffect
+        stick = false
+        list.requestScrollToItem(TAIL_ITEMS + rows.lastIndex - i, at.offset)
+    }
     // dragging the transcript puts the keyboard away
     val dragged by list.interactionSource.collectIsDraggedAsState()
     LaunchedEffect(dragged) { if (dragged) onTapEmpty() }
@@ -642,15 +728,77 @@ private fun Transcript(
     follow.scope = rememberCoroutineScope()
     follow.reduceMotion = reduceMotion
     follow.following = { stick }
-    // the newest row already on screen: how far it moves without a scroll is what the follow smooths
-    val trackKey = rows.lastOrNull { it.key in seen }?.key
     val extra = with(density) { FOLLOW_REACH.roundToPx() }
     follow.reach = extra.toFloat()
     val navBars = WindowInsets.navigationBars
     val padding = remember(chrome, density, navBars) { ChromePadding(chrome, density, navBars, FOLLOW_REACH) }
+    val boxHeight = remember { IntArray(1) }
+
+    // the last message sent from this screen pins its turn
+    val pinKey = if (primed) rows.lastOrNull { it.mine && it.key !in opened && it.at >= primedAt }?.key else null
+    val pinAt = if (pinKey != null) rows.indexOfLast { it.key == pinKey } else -1
+    val older = if (pinAt >= 0) rows.subList(0, pinAt) else rows
+    val turn = if (pinAt >= 0) rows.subList(pinAt, rows.size) else emptyList()
+    // the newest row already on screen: how far it moves without a scroll is what the follow smooths
+    val trackKey = if (pinKey != null) null else rows.lastOrNull { it.key in seen }?.key
+    val bubbleWidth = Modifier.bubbleWidth()
+
+    val rowContent: @Composable (ChatRow) -> Unit = { row ->
+        RecomposeProbe("row:${row.key.takeLast(6)}")
+        // older pages loading above are not new
+        val fresh = primed && row.key !in seen && row.at >= primedAt
+        val entrance = remember(row.key) {
+            when {
+                !fresh || reduceMotion -> Entrance.None
+                row.mine -> Entrance.Send
+                vm.replacedLiveReply(row.id) -> Entrance.None
+                else -> Entrance.Reply
+            }
+        }
+        LaunchedEffect(row.key) { seen += row.key }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .then(if (row.key == trackKey) Modifier.followTrack(follow, row.key) else Modifier)
+                .padding(horizontal = ChatDims.side)
+                .padding(top = if (row.groupStart) ChatDims.groupGap else ChatDims.inGroupGap),
+            horizontalAlignment = if (row.mine) Alignment.End else Alignment.Start,
+        ) {
+            MessageBubble(
+                row, fill, onOpenImage = onOpenImage, onCopyCode = onCopyCode,
+                modifier = bubbleWidth
+                    .entrance(entrance)
+                    .sendingDim(row.status)
+                    .alpha(if (heldKey == row.key) 0f else 1f)
+                    .holdToOpen(enabled = heldKey == null) { bounds -> onHold(row, bounds) },
+            )
+            if (row.mine) SendState(row.status) { row.sendId?.let(onRetry) }
+            if (!row.mine && row.key == lastBotKey && !working && row.text.isNotEmpty()) {
+                ReplyActions(
+                    speaking = speaking == row.key,
+                    onCopy = { onCopyReply(row) },
+                    onSpeak = { onSpeak(row) },
+                    onContinue = onContinue?.let { go -> { go(row) } },
+                )
+            }
+        }
+    }
+    val workingLine: @Composable () -> Unit = {
+        AnimatedVisibility(
+            visible = working,
+            enter = fadeIn(tween(1)),
+            exit = fadeOut(tween(280, easing = ChatMotion.easeOut)) + scaleOut(tween(280, easing = ChatMotion.easeOut), targetScale = 0.97f, transformOrigin = TransformOrigin(0f, 0.5f)),
+        ) {
+            RecomposeProbe("working")
+            Box(Modifier.fillMaxWidth().padding(horizontal = ChatDims.side).padding(top = 8.dp)) {
+                val streaming by vm.streaming.collectAsStateWithLifecycle()
+                WorkingLine(turnLive, streaming = streaming, body = body, fill = fill, reduceMotion = reduceMotion)
+            }
+        }
+    }
+
     // the transcript is what the bar and composer glass blur; its own ground keeps that blur opaque
-    BoxWithConstraints(modifier.clipToBounds().background(c.app).duskGlassSource()) {
-        val maxBubble = maxWidth - ChatDims.side * 2 - ChatDims.bubbleMaxInset
+    Box(modifier.clipToBounds().background(c.app).duskGlassSource().onSizeChanged { boxHeight[0] = it.height }) {
         LazyColumn(
             state = list,
             reverseLayout = true,
@@ -658,64 +806,47 @@ private fun Transcript(
             modifier = Modifier
                 .fillMaxSize()
                 // the list reaches FOLLOW_REACH above its clip, so a follow never shows an empty band at the top
-                .layout { m, c ->
-                    val p = m.measure(c.copy(minHeight = c.maxHeight + extra, maxHeight = c.maxHeight + extra))
-                    layout(c.maxWidth, c.maxHeight) { p.place(0, -extra) }
+                .layout { m, k ->
+                    val p = m.measure(k.copy(minHeight = k.maxHeight + extra, maxHeight = k.maxHeight + extra))
+                    layout(k.maxWidth, k.maxHeight) { p.place(0, -extra) }
                 }
                 .graphicsLayer { translationY = follow.offset }
                 .pointerInput(Unit) { detectTapGestures { onTapEmpty() } }
                 .testTag("transcript"),
         ) {
-            item(key = "working", contentType = "working") {
-                AnimatedVisibility(
-                    visible = working,
-                    enter = fadeIn(tween(1)),
-                    exit = fadeOut(tween(280, easing = ChatMotion.easeOut)) + scaleOut(tween(280, easing = ChatMotion.easeOut), targetScale = 0.97f, transformOrigin = TransformOrigin(0f, 0.5f)),
-                ) {
-                    RecomposeProbe("working")
-                    Box(Modifier.fillMaxWidth().padding(horizontal = ChatDims.side).padding(top = 8.dp)) {
-                        val streaming by vm.streaming.collectAsStateWithLifecycle()
-                        WorkingLine(turnLive, streaming = streaming, body = body, fill = fill, reduceMotion = reduceMotion)
+            if (pinKey == null) {
+                item(key = "working", contentType = "working") { workingLine() }
+                item(key = "live", contentType = "live") {
+                    LiveBubble(vm, lastBotKey, reduceMotion, onCopyCode)
+                }
+            } else {
+                item(key = "turn:$pinKey", contentType = "turn") {
+                    RecomposeProbe("turn")
+                    val room = remember { Animatable(if (reduceMotion) 1f else 0f) }
+                    val rise = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+                    LaunchedEffect(Unit) {
+                        follow.hold = true
+                        try { room.animateTo(1f, rise) } finally { follow.hold = false }
+                    }
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .followTrack(follow, "turn:$pinKey", fromTop = true)
+                            // at least the screen between the bar and the composer, so the sent message sits at its top
+                            .layout { m, k ->
+                                val screen = boxHeight[0] - chrome.top - padding.calculateBottomPadding().roundToPx() - 12.dp.roundToPx()
+                                val min = (screen * room.value).roundToInt().coerceAtLeast(0).coerceIn(k.minHeight, k.maxHeight)
+                                val p = m.measure(k.copy(minHeight = min))
+                                layout(p.width, p.height) { p.place(0, 0) }
+                            },
+                    ) {
+                        turn.forEach { row -> key(row.key) { rowContent(row) } }
+                        LiveBubble(vm, lastBotKey, reduceMotion, onCopyCode)
+                        workingLine()
                     }
                 }
             }
-            item(key = "live", contentType = "live") {
-                LiveBubble(vm, lastBotKey, maxBubble, haptics, reduceMotion, onCopyCode)
-            }
-            val reversed = rows.asReversed()
-            items(reversed, key = { it.key }, contentType = { if (it.mine) "user" else "bot" }) { row ->
-                RecomposeProbe("row:${row.key.takeLast(6)}")
-                // older pages loading above are not new
-                val fresh = primed && row.key !in seen && row.at >= primedAt
-                val entrance = remember(row.key) {
-                    when {
-                        !fresh || reduceMotion -> Entrance.None
-                        row.mine -> Entrance.Send
-                        vm.replacedLiveReply(row.id) -> Entrance.None
-                        else -> Entrance.Reply
-                    }
-                }
-                LaunchedEffect(row.key) { seen += row.key }
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .then(if (row.key == trackKey) Modifier.followTrack(follow, row.key) else Modifier)
-                        .padding(horizontal = ChatDims.side)
-                        .padding(top = if (row.groupStart) ChatDims.groupGap else ChatDims.inGroupGap),
-                    horizontalAlignment = if (row.mine) Alignment.End else Alignment.Start,
-                ) {
-                    MessageBubble(
-                        row, fill, onOpenImage = onOpenImage, onCopyCode = onCopyCode,
-                        modifier = Modifier
-                            .widthIn(max = maxBubble)
-                            .entrance(entrance)
-                            .sendingDim(row.status)
-                            .alpha(if (heldKey == row.key) 0f else 1f)
-                            .holdToOpen(enabled = heldKey == null) { bounds -> onHold(row, bounds) },
-                    )
-                    if (row.mine) SendState(row.status) { row.sendId?.let(onRetry) }
-                }
-            }
+            items(older.asReversed(), key = { it.key }, contentType = { if (it.mine) "user" else "bot" }) { row -> rowContent(row) }
             if (loaded && rows.isEmpty()) {
                 item(key = "empty", contentType = "empty") { EmptyChat(name, fill, body, reduceMotion) }
             }
@@ -728,6 +859,23 @@ private fun Transcript(
             }
         }
     }
+}
+
+/** Items under the rows when no turn is pinned: the working line and the streaming reply. */
+private const val TAIL_ITEMS = 2
+
+/** The reading position to keep for [list]: the newest row in view and how far it is scrolled; null at the end. */
+private fun readingAt(list: LazyListState, rows: List<ChatRow>): ChatPositions.At? {
+    if (list.firstVisibleItemIndex == 0) return null
+    val first = list.firstVisibleItemIndex
+    val key = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == first }?.key as? String ?: return null
+    return if (rows.any { it.key == key }) ChatPositions.At(key, list.firstVisibleItemScrollOffset) else null
+}
+
+/** A bubble is at most its column less [ChatDims.bubbleMaxInset], measured in place so no width is carried around. */
+private fun Modifier.bubbleWidth(): Modifier = layout { m, k ->
+    val p = m.measure(k.copy(minWidth = 0, maxWidth = (k.maxWidth - ChatDims.bubbleMaxInset.roundToPx()).coerceAtLeast(0)))
+    layout(p.width, p.height) { p.place(0, 0) }
 }
 
 private enum class Entrance { None, Send, Reply }
@@ -745,6 +893,8 @@ private class Follow(private val list: LazyListState, var scope: kotlinx.corouti
     var reduceMotion = false
     var reach = 0f
     var following: () -> Boolean = { true }
+    /** While set, movement is the layout's own animation: noted, never smoothed. */
+    var hold = false
     private var job: kotlinx.coroutines.Job? = null
 
     private var lastKey: String? = null
@@ -755,7 +905,7 @@ private class Follow(private val list: LazyListState, var scope: kotlinx.corouti
         val delta = if (key == lastKey) gap - lastGap else 0f
         lastKey = key
         lastGap = gap
-        if (delta == 0f || reduceMotion || !following() || list.isScrollInProgress) return
+        if (delta == 0f || hold || reduceMotion || !following() || list.isScrollInProgress) return
         offset = (offset + delta).coerceIn(-reach, reach)
         job?.cancel()
         job = scope?.launch {
@@ -766,10 +916,10 @@ private class Follow(private val list: LazyListState, var scope: kotlinx.corouti
 
 private data class HeldReply(val text: String, val key: String?)
 
-/** Reports this row's distance from the list's bottom edge to [follow]. */
-private fun Modifier.followTrack(follow: Follow, key: String): Modifier = onGloballyPositioned { c ->
+/** Reports this row's distance from the list's bottom edge to [follow]; [fromTop] measures from its top instead. */
+private fun Modifier.followTrack(follow: Follow, key: String, fromTop: Boolean = false): Modifier = onGloballyPositioned { c ->
     val parent = c.parentLayoutCoordinates ?: return@onGloballyPositioned
-    follow.report(key, parent.size.height - (c.positionInParent().y + c.size.height))
+    follow.report(key, parent.size.height - (c.positionInParent().y + if (fromTop) 0 else c.size.height))
 }
 
 /**
@@ -802,11 +952,12 @@ private fun Modifier.entrance(kind: Entrance): Modifier {
 }
 
 /**
- * The streaming reply. Reads [ChatViewModel.reply] itself so a delta recomposes only this item. When the words land
- * as a message the bubble holds until that row is drawn, so the swap is seamless.
+ * The streaming reply. Reads [ChatViewModel.reply] itself so a delta recomposes only this bubble. Words land in chunks
+ * that fade in; no haptics while it streams. When the words land as a message the bubble holds until that row is
+ * drawn, so the swap is seamless.
  */
 @Composable
-private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: androidx.compose.ui.unit.Dp, haptics: DuskHaptics, reduceMotion: Boolean, onCopyCode: (String) -> Unit) {
+private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, reduceMotion: Boolean, onCopyCode: (String) -> Unit) {
     val c = chatColors
     val reply by vm.reply.collectAsStateWithLifecycle()
     val text = reply?.text?.takeIf { it.isNotEmpty() }
@@ -815,8 +966,7 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: android
     LaunchedEffect(text == null) { if (text == null) { delay(1500); hold = null } }
     val words = text ?: hold?.takeIf { it.key == lastBotKey }?.text ?: return
     RecomposeProbe("live")
-    val shown = rememberRevealed(words, smooth = !reduceMotion && text != null)
-    LaunchedEffect(Unit) { haptics.play(Haptic.Soft) }
+    val shown = rememberChunked(words, streaming = text != null)
     val grow = remember { Animatable(if (reduceMotion) 1f else 0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, ChatMotion.reply()) }
     Box(
@@ -828,7 +978,7 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: android
     ) {
         Box(
             Modifier
-                .widthIn(max = maxWidth)
+                .bubbleWidth()
                 .graphicsLayer {
                     transformOrigin = TransformOrigin(0f, 0f)
                     val s = 0.94f + 0.06f * grow.value
@@ -840,41 +990,10 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: android
                 .gloss(if (c.dark) 0.03f else 0.16f)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            StreamingReplyMarkdown(shown, onCopy = onCopyCode)
+            if (shown.isNotEmpty()) StreamingReplyMarkdown(shown, onCopy = onCopyCode, modifier = Modifier.chunkFade(shown.length, enabled = !reduceMotion))
         }
     }
 }
-
-/**
- * The streamed words as they reach the screen: deltas land in bursts, so the shown text eases toward what has arrived,
- * catching up in about [REVEAL_MS] and stepping a whole word at a time. When [smooth] is off it is the text itself.
- */
-@Composable
-private fun rememberRevealed(text: String, smooth: Boolean): String {
-    var count by remember { mutableIntStateOf(if (smooth) 0 else text.length) }
-    val latest by rememberUpdatedState(text)
-    LaunchedEffect(smooth) {
-        if (!smooth) return@LaunchedEffect
-        // frames are only asked for while the shown text is behind
-        snapshotFlow { latest.length }.collectLatest { goal ->
-            if (count > goal) count = goal
-            var last = 0L
-            while (count < goal) {
-                withFrameNanos { now ->
-                    val dt = if (last == 0L) 16f else ((now - last) / 1_000_000f).coerceIn(1f, 48f)
-                    last = now
-                    var next = (count + ceil((goal - count) * dt / REVEAL_MS).toInt().coerceAtLeast(1)).coerceAtMost(goal)
-                    // finish the word in progress so text never shows half a word
-                    while (next < goal && !latest[next - 1].isWhitespace()) next++
-                    count = next
-                }
-            }
-        }
-    }
-    return if (!smooth || count >= text.length) text else text.substring(0, count)
-}
-
-private const val REVEAL_MS = 140f
 
 @Composable
 private fun EmptyChat(name: String, fill: BotFill, body: String?, reduceMotion: Boolean) {

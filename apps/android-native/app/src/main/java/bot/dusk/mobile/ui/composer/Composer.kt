@@ -220,31 +220,34 @@ fun Composer(
             }
         }
         Row(verticalAlignment = Alignment.Bottom) {
-            if (dictating) {
-                Disc(R.drawable.composer_close, "Discard dictation", tint = c.inkSecondary) {
-                    dictation.discard()
-                    state.setTextAndPlaceCursorAtEnd(dictationBase)
-                    haptics.play(Haptic.Light)
-                }
-            } else {
-                Box {
-                    Disc(R.drawable.composer_add, "Add", tint = c.inkSecondary, iconSize = 22.dp) { menu = true; haptics.play(Haptic.Light) }
-                    AddMenu(
-                        open = menu,
-                        onDismiss = { menu = false },
-                        onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        onCamera = {
-                            val values = ContentValues().apply {
-                                put(MediaStore.MediaColumns.DISPLAY_NAME, "dusk-bot-${System.currentTimeMillis()}.jpg")
-                                put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
-                                put(MediaStore.MediaColumns.IS_PENDING, 1)
-                            }
-                            val uri = runCatching { context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) }.getOrNull()
-                            if (uri != null) { cameraUri = uri; runCatching { camera.launch(uri) } }
-                        },
-                        onFiles = { files.launch(arrayOf("*/*")) },
-                    )
-                }
+            Box {
+                PlusKey(
+                    dictating = dictating,
+                    haptics = haptics,
+                    onTap = { menu = true; haptics.play(Haptic.Light) },
+                    onDiscard = {
+                        dictation.discard()
+                        state.setTextAndPlaceCursorAtEnd(dictationBase)
+                        haptics.play(Haptic.Light)
+                    },
+                    onAttach = { uri -> onAdd(listOf(uri), false) },
+                    onPicker = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                )
+                AddMenu(
+                    open = menu,
+                    onDismiss = { menu = false },
+                    onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    onCamera = {
+                        val values = ContentValues().apply {
+                            put(MediaStore.MediaColumns.DISPLAY_NAME, "dusk-bot-${System.currentTimeMillis()}.jpg")
+                            put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+                            put(MediaStore.MediaColumns.IS_PENDING, 1)
+                        }
+                        val uri = runCatching { context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) }.getOrNull()
+                        if (uri != null) { cameraUri = uri; runCatching { camera.launch(uri) } }
+                    },
+                    onFiles = { files.launch(arrayOf("*/*")) },
+                )
             }
             Box(Modifier.weight(1f).heightIn(min = ChatDims.disc).padding(horizontal = 6.dp), contentAlignment = Alignment.CenterStart) {
                 BasicTextField(

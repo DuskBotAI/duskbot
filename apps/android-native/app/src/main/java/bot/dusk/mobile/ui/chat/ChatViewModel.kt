@@ -112,6 +112,9 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
     /** Kept for the composer's disabled Stop (owner rule: the composer never shows Stop). */
     fun stop() = viewModelScope.launch { catching { dusk.session?.chats?.stop(botId, threadId) } }
 
+    /** A fresh chat of this bot for "Continue in new chat"; null when the place can't make one now. */
+    suspend fun newThread(): String? = try { dusk.session?.home?.newThread(botId)?.task?.threadId } catch (_: DuskException) { null }
+
     fun replacedLiveReply(messageId: String): Boolean = dusk.session?.chats?.replies?.replacedLiveReply(messageId) == true
 
     /** Sends the typed text and every finished attachment. Returns false when there is nothing to send yet. */

@@ -23,13 +23,13 @@ import org.junit.runner.RunWith
 class BaselineProfileGenerator {
     @get:Rule val rule = BaselineProfileRule()
 
-    @Test fun startup() = rule.collect(packageName = Dusk.PKG, includeInStartupProfile = true) {
+    @Test fun startup() = rule.collect(packageName = Dusk.PKG, maxIterations = 8, stableIterations = 3, includeInStartupProfile = true) {
         pressHome()
         startActivityAndWait()
         device.reachHome()
     }
 
-    @Test fun flows() = rule.collect(packageName = Dusk.PKG) {
+    @Test fun flows() = rule.collect(packageName = Dusk.PKG, maxIterations = 8, stableIterations = 3) {
         pressHome()
         startActivityAndWait()
         device.reachHome()

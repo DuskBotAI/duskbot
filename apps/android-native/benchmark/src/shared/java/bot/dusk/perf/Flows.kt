@@ -1,8 +1,11 @@
 package bot.dusk.perf
 
 import android.os.SystemClock
+import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
@@ -22,6 +25,20 @@ object Dusk {
 }
 
 private fun UiDevice.anyOf(vararg texts: String): UiObject2? = texts.firstNotNullOfOrNull { findObject(By.text(it)) }
+
+/** Finds and taps [selector], again if Compose replaced the node between the find and the tap. */
+fun UiDevice.tap(selector: BySelector, what: String) {
+    repeat(3) {
+        val o = wait(Until.findObject(selector), 10_000) ?: error("no $what; on screen: ${onScreen()}")
+        try { o.click(); return } catch (_: StaleObjectException) { waitForIdle(300) }
+    }
+    error("$what kept changing under the tap")
+}
+
+/** What is on screen, for failure messages. */
+fun UiDevice.onScreen(): String =
+    findObjects(By.pkg(Dusk.PKG)).mapNotNull { o -> (o.contentDescription ?: o.text)?.take(40)?.let { if (o.isScrollable) "[scroll] $it" else it } }
+        .distinct().take(25).joinToString(" | ")
 
 fun UiDevice.atHome(): Boolean = hasObject(By.desc(Dusk.SETTINGS))
 
@@ -44,38 +61,51 @@ fun UiDevice.reachHome(timeoutMs: Long = 90_000) {
         }
         SystemClock.sleep(300)
     }
-    error("never reached Home")
+    error("never reached Home; on screen: ${onScreen()}")
 }
 
 fun UiDevice.row(name: String): UiObject2 {
     val row = wait(Until.findObject(By.descStartsWith(name)), 15_000) ?: error("no row for $name")
     // a row low on the list sits under the floating search bar; bring it up first so the tap lands on the row
     if (row.visibleBounds.bottom < displayHeight * 3 / 4) return row
-    findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
-        ?.apply { setGestureMargin(displayWidth / 5) }?.scroll(Direction.DOWN, 0.6f)
-    waitForIdle(1_000)
+    // drag in the middle of the list; a scroll from the list's own edges starts on the bars and does nothing
+    // slow, so the list does not fling on and swallow the tap that follows
+    swipe(displayWidth / 2, displayHeight * 3 / 5, displayWidth / 2, displayHeight / 4, 120)
+    waitForIdle(1_500)
     return findObject(By.descStartsWith(name)) ?: error("no row for $name after scrolling")
 }
 
 fun UiDevice.transcript(): UiObject2 {
     wait(Until.hasObject(By.desc("Back")), 15_000)
-    // the chat's list is the biggest scrollable on screen
-    val lists = wait(Until.findObjects(By.scrollable(true)), 15_000) ?: error("no transcript")
-    return lists.maxBy { it.visibleBounds.height() }.also { it.setGestureMargin(displayWidth / 5) }
+    // the chat's list is the biggest scrollable on screen; Compose may swap the node while we look, so look again
+    repeat(5) {
+        try {
+            val lists = wait(Until.findObjects(By.scrollable(true)), 15_000) ?: error("no transcript; on screen: ${onScreen()}")
+            return lists.maxBy { it.visibleBounds.height() }.also { it.setGestureMargin(displayWidth / 5) }
+        } catch (_: StaleObjectException) { waitForIdle(300) }
+    }
+    error("no stable transcript")
 }
 
 /** Home to a chat; returns once the chat is on screen and the push has settled. */
 fun UiDevice.openChat(name: String) {
-    row(name).click()
-    wait(Until.hasObject(By.desc("Back")), 15_000) || error("chat $name did not open")
-    waitForIdle(2_000)
+    repeat(3) {
+        try { row(name).click() } catch (_: StaleObjectException) { return@repeat }
+        if (wait(Until.hasObject(By.desc("Back")), 8_000)) { waitForIdle(2_000); return }
+    }
+    error("chat $name did not open; on screen: ${onScreen()}")
 }
 
 /** A chat back to Home with the system back gesture (a left-edge swipe drives predictive back). */
 fun UiDevice.backGesture() {
     val y = displayHeight / 2
-    swipe(1, y, displayWidth * 3 / 4, y, 40)
-    wait(Until.hasObject(By.desc(Dusk.SETTINGS)), 10_000)
+    swipe(0, y, displayWidth * 3 / 4, y, 60)
+    // an edge swipe the system did not take as back (it happens on a busy emulator) falls back to the key
+    if (!wait(Until.hasObject(By.desc(Dusk.SETTINGS)), 4_000)) {
+        Log.w("DuskPerf", "back swipe missed; pressing back")
+        pressBack()
+        wait(Until.hasObject(By.desc(Dusk.SETTINGS)), 10_000) || error("back did not reach Home; on screen: ${onScreen()}")
+    }
     waitForIdle(2_000)
 }
 
@@ -88,18 +118,25 @@ fun UiDevice.backToHome() {
 }
 
 fun UiDevice.scrollTranscript() {
-    val list = transcript()
     // reverse layout: older messages are above, so fling up into history and back down
-    repeat(3) { list.fling(Direction.UP, 6_000); waitForIdle(300) }
-    repeat(3) { list.fling(Direction.DOWN, 6_000); waitForIdle(300) }
+    repeat(3) { flingTranscript(Direction.UP) }
+    repeat(3) { flingTranscript(Direction.DOWN) }
+}
+
+private fun UiDevice.flingTranscript(direction: Direction) {
+    repeat(3) {
+        try { transcript().fling(direction, 6_000); waitForIdle(300); return } catch (_: StaleObjectException) { waitForIdle(300) }
+    }
 }
 
 /** Sends one message and waits until the streamed reply has finished (the screen goes quiet). */
 fun UiDevice.sendAndWaitForReply(text: String) {
-    val field = wait(Until.findObject(By.descStartsWith("Message ")), 10_000) ?: error("no composer")
-    field.click()
-    field.text = text
-    (wait(Until.findObject(By.desc("Send message")), 5_000) ?: error("no send button")).click()
+    retryStale {
+        val field = wait(Until.findObject(By.descStartsWith("Message ")), 10_000) ?: error("no composer; on screen: ${onScreen()}")
+        field.click()
+        field.text = text
+    }
+    tap(By.desc("Send message"), "send button")
     // the fixture streams a reply in about 3.5 to 5 s; the screen stays busy while words arrive
     SystemClock.sleep(4_000)
     waitForIdle(8_000)
@@ -107,33 +144,40 @@ fun UiDevice.sendAndWaitForReply(text: String) {
 }
 
 fun UiDevice.toggleFolder(name: String = Dusk.FOLDER) {
-    val header = wait(Until.findObject(By.text(name)), 10_000) ?: error("no folder $name")
-    header.click(); waitForIdle(800)
-    (findObject(By.text(name)) ?: header).click(); waitForIdle(800)
+    tap(By.text(name), "folder $name"); waitForIdle(800)
+    tap(By.text(name), "folder $name"); waitForIdle(800)
 }
 
 fun UiDevice.searchFor(query: String) {
-    (wait(Until.findObject(By.text("Search")), 10_000) ?: error("no search")).click()
-    val field = wait(Until.findObject(By.desc("Search chats")), 5_000) ?: error("no search field")
-    field.text = query
+    tap(By.text("Search"), "search")
+    retryStale { (wait(Until.findObject(By.desc("Search chats")), 5_000) ?: error("no search field")).text = query }
     wait(Until.hasObject(By.descStartsWith("Tally")), 5_000)
     waitForIdle(800)
-    (findObject(By.desc("Clear search")) ?: findObject(By.desc("Close search")))?.click()
+    // clear, then close
+    if (hasObject(By.desc("Clear search"))) tap(By.desc("Clear search"), "clear search")
     waitForIdle(500)
-    findObject(By.desc("Close search"))?.click()
+    if (hasObject(By.desc("Close search"))) tap(By.desc("Close search"), "close search")
     waitForIdle(500)
     if (hasObject(By.desc("Search chats"))) pressBack()
     wait(Until.hasObject(By.descStartsWith("Nova")), 5_000)
 }
 
+/** Runs [block] again when Compose replaced the node it held. */
+fun UiDevice.retryStale(block: () -> Unit) {
+    repeat(3) { try { block(); return } catch (_: StaleObjectException) { waitForIdle(300) } }
+    block()
+}
+
 fun UiDevice.openSettingsAndBack() {
-    findObject(By.desc(Dusk.SETTINGS)).click()
-    wait(Until.hasObject(By.text("Computers")), 10_000)
+    tap(By.desc(Dusk.SETTINGS), "settings button")
+    wait(Until.hasObject(By.text("Computers")), 10_000) || error("settings did not open; on screen: ${onScreen()}")
     waitForIdle(1_000)
-    val list = findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
-    list?.setGestureMargin(displayWidth / 5)
-    list?.fling(Direction.DOWN, 5_000)
-    waitForIdle(500)
+    // a fling down the sections and back, dragged in the middle of the screen (settings recomposes as it opens)
+    val x = displayWidth / 2
+    swipe(x, displayHeight * 3 / 4, x, displayHeight / 4, 8)
+    waitForIdle(800)
+    swipe(x, displayHeight / 4, x, displayHeight * 3 / 4, 8)
+    waitForIdle(800)
     pressBack()
     wait(Until.hasObject(By.desc(Dusk.SETTINGS)), 10_000)
     waitForIdle(1_000)

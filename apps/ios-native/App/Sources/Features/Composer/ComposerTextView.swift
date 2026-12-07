@@ -57,9 +57,16 @@ struct ComposerTextView: UIViewRepresentable {
       view.isEditable = isEditable
       if !isEditable { view.resignFirstResponder() }
     }
+    let coordinator = context.coordinator
     let shown = volatile.isEmpty ? text : text + volatile
-    if view.markedTextRange == nil, view.text != shown || context.coordinator.shownVolatile != volatile {
-      context.coordinator.shownVolatile = volatile
+    // only a change made outside the field (a send clearing it, dictation, a draft) is written back: the binding can
+    // lag the field by a keystroke, and writing that older text moves the caret into the middle of what was typed
+    let moved = text != coordinator.seen
+    coordinator.seen = text
+    let external = (moved && text != coordinator.typed) || coordinator.shownVolatile != volatile
+    if view.markedTextRange == nil, external, view.text != shown || coordinator.shownVolatile != volatile {
+      coordinator.shownVolatile = volatile
+      coordinator.typed = text
       view.attributedText = Self.styled(text, volatile: volatile)
       view.typingAttributes = Self.attributes(ink: UIColor(DuskColor.ink))
       if !volatile.isEmpty { view.scrollRangeToVisible(NSRange(location: (shown as NSString).length, length: 0)) }
@@ -97,12 +104,17 @@ struct ComposerTextView: UIViewRepresentable {
   final class Coordinator: NSObject, UITextViewDelegate {
     var parent: ComposerTextView
     var shownVolatile = ""
+    /// The text as the field last reported it.
+    var typed: String?
+    /// The binding's value at the last update.
+    var seen: String?
 
     init(_ parent: ComposerTextView) {
       self.parent = parent
     }
 
     func textViewDidChange(_ textView: UITextView) {
+      typed = textView.text
       parent.text = textView.text
       measure(textView)
     }

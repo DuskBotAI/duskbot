@@ -20,6 +20,13 @@ struct ChatView: View {
   @State private var showLine = false
   @State private var scroll = ChatScrollBox()
   @State private var callBotId: String?
+  /// The oldest row in the stack; rows that arrive later are always added below it.
+  @State private var firstShownId: String?
+  @State private var opened = false
+  @State private var readerScrolled = false
+
+  /// Rows added to the stack per step back through the history.
+  static let rowsPerPage = 30
 
   init(botId: String, onOpenProfile: (() -> Void)? = nil, onOpenComputer: (() -> Void)? = nil) {
     self.botId = botId
@@ -30,11 +37,14 @@ struct ChatView: View {
   var body: some View {
     let look = ChatBotLook(bot: session.home.bot(botId))
     ScrollView {
-      LazyVStack(spacing: 0) {
-        if session.chat.hasMore && !transcript.rows.isEmpty {
-          OlderRowsSentinel(loading: session.chat.isLoadingOlder) { loadOlder() }
+      let shown = transcript.rows[shownStart...]
+      // a plain stack measures every row it holds, so a streaming reply grows from exact heights instead of lazy
+      // estimates that shift the column; older rows join it a page at a time as the reader nears the top
+      VStack(spacing: 0) {
+        if (session.chat.hasMore || shown.count < transcript.rows.count) && !transcript.rows.isEmpty {
+          OlderRowsSentinel(loading: session.chat.isLoadingOlder) { showOlder() }
         }
-        ForEach(transcript.rows) { row in
+        ForEach(shown) { row in
           ChatRowView(row: row, look: look)
         }
         if showLine {
@@ -56,15 +66,17 @@ struct ChatView: View {
     .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
     .onScrollPhaseChange { _, phase in
       userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
+      if userScrolling { readerScrolled = true }
     }
-    .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { _, now in
+    .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
       if now.fromBottom <= 4 {
         if !following { following = true }
       } else if userScrolling && following {
         following = false
-      } else if following && !userScrolling && now.overflows {
-        // rows that arrive while the column fits (the first page, a reply outgrowing the screen) are not anchored
+      } else if following && !userScrolling && now.overflows && !old.overflows {
+        // the bottom anchor holds only a column that already overflowed: the first page, or a column outgrowing the
+        // screen, is put at its end once
         pinToEnd()
       }
     }
@@ -92,6 +104,7 @@ struct ChatView: View {
       await session.chat.open(botId: botId)
       session.reportPresence()
       apply()
+      opened = true
       if let name = VoiceCallLaunch.botName, name == session.home.bot(botId)?.name { callBotId = botId }
     }
     .onChange(of: session.chat.messages) { apply() }
@@ -142,13 +155,28 @@ struct ChatView: View {
     withAnimation(reduceMotion ? nil : ChatMotion.jumpGlide) { position.scrollTo(edge: .bottom) }
   }
 
-  /// Loads the page before the oldest row; while reading back, the row that was on top stays where it was.
-  private func loadOlder() {
-    let anchor = transcript.rows.first?.id
+  private var shownStart: Int {
+    let rows = transcript.rows
+    if let firstShownId, let index = rows.firstIndex(where: { $0.id == firstShownId }) { return index }
+    return max(0, rows.count - Self.rowsPerPage)
+  }
+
+  /// Shows the next page of held rows, or loads the page before the oldest one; while reading back, the row that was
+  /// on top stays where it was.
+  private func showOlder() {
+    // the first page lands with the top in view for a moment; only a reader who scrolled up, or a column that does
+    // not fill the screen, asks for more
+    guard readerScrolled || (opened && !scroll.geometry.overflows) else { return }
+    let start = shownStart
+    let anchor = transcript.rows.indices.contains(start) ? transcript.rows[start].id : nil
     Task {
-      await session.chat.loadOlder()
-      apply()
-      if let anchor, !following {
+      if start == 0 {
+        await session.chat.loadOlder()
+        apply()
+      }
+      guard let anchor, let index = transcript.rows.firstIndex(where: { $0.id == anchor }) else { return }
+      firstShownId = transcript.rows[max(0, index - Self.rowsPerPage)].id
+      if !following {
         var quiet = Transaction()
         quiet.disablesAnimations = true
         withTransaction(quiet) { position.scrollTo(id: anchor, anchor: .top) }
@@ -209,7 +237,7 @@ private struct OlderRowsSentinel: View {
       .opacity(loading ? 1 : 0)
       .frame(maxWidth: .infinity)
       .frame(height: 44)
-      .onAppear(perform: load)
+      .onScrollVisibilityChange(threshold: 0.01) { visible in if visible { load() } }
   }
 }
 

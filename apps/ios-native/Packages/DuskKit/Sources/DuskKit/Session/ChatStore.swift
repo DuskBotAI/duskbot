@@ -71,6 +71,8 @@ public final class ChatStore {
   @ObservationIgnored var outbox: Outbox?
   @ObservationIgnored private var flushing = false
   @ObservationIgnored let live: LiveTurnsStore
+  @ObservationIgnored private var recent: [String: MessagesPage] = [:]
+  @ObservationIgnored private var recentOrder: [String] = []
   @ObservationIgnored private var outgoing: [String: (botId: String, message: OutgoingMessage, attachments: [OutgoingAttachment])] = [:]
   @ObservationIgnored private var openToken = 0
   @ObservationIgnored weak var home: HomeStore?
@@ -100,11 +102,17 @@ public final class ChatStore {
     openToken += 1
     let token = openToken
     let thread = threadId ?? home?.bot(botId)?.threadId
+    remember()
     self.botId = botId
     self.threadId = thread
-    messages = []
-    activeLeafId = nil
-    hasMore = false
+    // a thread seen earlier this launch shows its last rows at once while the place answers
+    if let thread, let held = recent[thread] {
+      load(page: held)
+    } else {
+      messages = []
+      activeLeafId = nil
+      hasMore = false
+    }
     error = nil
     guard let client, let thread else { return }
     isLoading = true
@@ -120,6 +128,15 @@ public final class ChatStore {
       self.error = error
       showHeld()
     }
+  }
+
+  /// Keeps the open thread's rows for the next time it opens, for the few threads opened last.
+  private func remember() {
+    guard let threadId, !messages.isEmpty else { return }
+    recent[threadId] = MessagesPage(messages: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore, activeLeafId: activeLeafId)
+    recentOrder.removeAll { $0 == threadId }
+    recentOrder.append(threadId)
+    while recentOrder.count > 8 { recent[recentOrder.removeFirst()] = nil }
   }
 
   /// Unsent messages of the open thread kept from an earlier launch show as local rows until the place has them.

@@ -436,9 +436,18 @@ private struct HorizontalPan: UIGestureRecognizerRepresentable {
   }
 
   final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+    /// A touch that lands this close to the leading edge belongs to the system's swipe back.
+    static let backEdge: CGFloat = 28
+
+    func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+      guard let window = touch.window else { return true }
+      let x = touch.location(in: window).x
+      let fromLeading = window.effectiveUserInterfaceLayoutDirection == .rightToLeft ? window.bounds.width - x : x
+      return fromLeading >= Self.backEdge
+    }
+
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
       guard let pan = recognizer as? UIPanGestureRecognizer, let view = pan.view else { return false }
-      if pan.location(in: view.window).x < 24 { return false }
       let v = pan.velocity(in: view)
       return v.x > 0 && abs(v.x) > 2 * abs(v.y)
     }

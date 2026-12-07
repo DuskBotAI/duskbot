@@ -6,6 +6,7 @@ import { noteScreen, trail } from "./trail";
 export interface DesktopConnectionEvents {
   connected(): void;
   disconnected(): void;
+  resize?(width: number, height: number): void;
   clipboard?(text: string): void;
 }
 
@@ -119,6 +120,11 @@ export async function connectDesktop(screen: HTMLElement, target: string, option
   };
   client.addEventListener("connect", showFirstFrame);
   client.addEventListener("disconnect", end);
+  client.addEventListener("desktopresize", (event) => {
+    if (!cancelled.aborted && !ended && event.detail.width > 0 && event.detail.height > 0) {
+      events.resize?.(event.detail.width, event.detail.height);
+    }
+  });
   client.addEventListener("clipboard", (event) => {
     if (!cancelled.aborted && !ended) events.clipboard?.(event.detail.text);
   });
@@ -199,7 +205,11 @@ export function pointerOnDesktop(client: RFB, x: number, y: number, mask: number
   const internals = client as unknown as SendsPointer;
   const send = (RFB as unknown as PointerMessages).messages?.pointerEvent;
   if (client.viewOnly || internals._rfbConnectionState !== "connected" || !internals._sock || !send) return;
-  send(internals._sock, Math.round(x), Math.round(y), mask);
+  const maxX = internals._fbWidth && internals._fbWidth > 0 ? internals._fbWidth - 1 : null;
+  const maxY = internals._fbHeight && internals._fbHeight > 0 ? internals._fbHeight - 1 : null;
+  const rx = maxX !== null ? Math.min(maxX, Math.max(0, Math.round(x))) : Math.round(x);
+  const ry = maxY !== null ? Math.min(maxY, Math.max(0, Math.round(y))) : Math.round(y);
+  send(internals._sock, rx, ry, mask);
 }
 
 /** One key press on the desktop by X keysym, as a key down and up. */

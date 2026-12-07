@@ -197,6 +197,8 @@ final class VoiceCall {
     if !muted { microphone.setSink(listener.sink) }
     var lastTick = Date()
     var quietSince: Date?
+    var lastText = ""
+    var textChangedAt = Date()
     while !Task.isCancelled {
       try? await Task.sleep(for: .milliseconds(20))
       let now = Date()
@@ -214,8 +216,14 @@ final class VoiceCall {
         break
       }
       let text = heard.trimmingCharacters(in: .whitespacesAndNewlines)
-      let unfinished = Self.soundsUnfinished(text)
-      if let since = quietSince, !activity.speaking, !text.isEmpty, now.timeIntervalSince(since) * 1000 >= (unfinished ? 800 : 0) {
+      if text != lastText {
+        lastText = text
+        textChangedAt = now
+      }
+      let hold = Self.soundsUnfinished(text) ? Self.endpointMs : 0
+      let quietEnough = quietSince.map { now.timeIntervalSince($0) * 1000 >= hold } ?? false
+      let wordsStopped = now.timeIntervalSince(textChangedAt) * 1000 >= Self.endpointMs + hold
+      if !text.isEmpty, !activity.speaking, quietEnough || wordsStopped {
         break
       }
       if activity.speaking { quietSince = nil }
@@ -239,7 +247,8 @@ final class VoiceCall {
     let sentAt = EpochMillis(Date().timeIntervalSince1970 * 1000)
     let known = Set(chat.messages.map(\.id))
     speaker.begin()
-    guard await chat.send(text) != nil else { return }
+    guard let sendId = await chat.send(text) else { return fail(.notConnected) }
+    if case .failed = chat.sendStates[sendId] { return fail(.notConnected) }
     var spoken = 0
     let deadline = Date().addingTimeInterval(120)
     while !Task.isCancelled, Date() < deadline {
@@ -280,6 +289,9 @@ final class VoiceCall {
       return (0, .none)
     }
   }
+
+  /// No new words for this long ends a turn, as the system listener does (protocol.md 2.13).
+  static let endpointMs: Double = 800
 
   /// A turn that stops on one of these words is usually a pause for thought, not the end.
   static func soundsUnfinished(_ text: String) -> Bool {

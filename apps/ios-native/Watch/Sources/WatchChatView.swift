@@ -62,10 +62,17 @@ struct WatchChatView: View {
               .transition(.opacity)
             }
           }
-          mic
-            .frame(maxWidth: .infinity)
-            .padding(.top, exchange.reply.isEmpty && exchange.asked == nil ? 18 : 6)
-            .id("mic")
+          VStack(spacing: 6) {
+            mic
+            if exchange.reply.isEmpty && exchange.asked == nil {
+              Text("Ask \(name)")
+                .font(.footnote)
+                .foregroundStyle(WatchColor.inkTertiary)
+            }
+          }
+          .frame(maxWidth: .infinity)
+          .padding(.top, exchange.reply.isEmpty && exchange.asked == nil ? 18 : 6)
+          .id("mic")
         }
         .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.25), value: exchange.streaming)
       }

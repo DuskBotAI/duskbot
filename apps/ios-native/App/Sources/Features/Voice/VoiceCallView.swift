@@ -35,24 +35,23 @@ struct VoiceCallView: View {
     _call = State(initialValue: call)
   }
 
-  private static let avatar: CGFloat = DuskMetric.avatar * 2
   private static let ease = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.25)
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       header
         .arrival(arrived, beat: 0, reduceMotion: reduceMotion)
-      Spacer(minLength: 32)
-      CallStage(tape: call.tape, bot: call.bot, live: call.isLive, size: Self.avatar)
+      Spacer(minLength: CallMetric.stageGap)
+      CallStage(tape: call.tape, bot: call.bot, live: call.isLive, size: CallMetric.avatar)
         .arrival(arrived, beat: 1, reduceMotion: reduceMotion)
       words
-        .padding(.top, 28)
+        .padding(.top, CallMetric.wordsGap)
         .arrival(arrived, beat: 1, reduceMotion: reduceMotion)
-      Spacer(minLength: 24)
+      Spacer(minLength: CallMetric.inset)
       keys
         .arrival(arrived, beat: 2, reduceMotion: reduceMotion)
     }
-    .padding(.horizontal, 24)
+    .padding(.horizontal, CallMetric.inset)
     .padding(.top, 12)
     .padding(.bottom, 8)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -107,7 +106,7 @@ struct VoiceCallView: View {
         let line = speaking ? call.caption : call.heard
         Text(line)
           .font(DuskFont.bubble)
-          .lineSpacing(7)
+          .lineSpacing(4)
           .foregroundStyle(speaking ? DuskColor.ink : DuskColor.inkSecondary)
           .lineLimit(4)
           .truncationMode(.head)
@@ -116,13 +115,13 @@ struct VoiceCallView: View {
           .accessibilityLabel(speaking ? "\(call.name): \(line)" : line)
       }
     }
-    .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+    .frame(maxWidth: .infinity, minHeight: CallMetric.wordsHeight, alignment: .topLeading)
     .animation(Self.ease, value: call.phase)
   }
 
   private var keys: some View {
-    GlassEffectContainer(spacing: 16) {
-      HStack(spacing: 16) {
+    GlassEffectContainer(spacing: CallMetric.keyGap) {
+      HStack(spacing: CallMetric.keyGap) {
         CallKey(symbol: call.muted ? "mic.slash.fill" : "mic.fill", label: call.muted ? "Unmute" : "Mute", on: call.muted) {
           call.toggleMute()
         }
@@ -135,9 +134,9 @@ struct VoiceCallView: View {
           call.hangUp()
         } label: {
           Image(systemName: "phone.down.fill")
-            .font(.system(size: 24, weight: .semibold))
+            .font(.system(size: CallMetric.hangUpGlyph, weight: .semibold))
             .foregroundStyle(DuskColor.onFill)
-            .frame(width: CallKey.size * 1.5, height: CallKey.size)
+            .frame(width: CallMetric.key * 1.5, height: CallMetric.key)
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
@@ -173,7 +172,7 @@ private struct CallStage: View {
       let _ = tape.advance(to: timeline.date.timeIntervalSinceReferenceDate)
       let bob = reduceMotion ? 0 : CGFloat(tape.bob)
       let tilt = reduceMotion ? 0 : CGFloat(tape.tilt)
-      HStack(spacing: 14) {
+      HStack(spacing: CallMetric.tapeToAvatar) {
         CallTapeView(tape: tape, botColor: botColor, height: size, now: timeline.date.timeIntervalSinceReferenceDate)
         CallAvatar(bot: bot, size: size)
           .scaleEffect(x: 1 + bob * 0.05, y: 1 - bob * 0.035, anchor: .bottom)
@@ -205,7 +204,6 @@ struct CallAvatar: View {
 
 /// A round glass call key; on is a filled ink disc.
 private struct CallKey: View {
-  static let size: CGFloat = 64
   let symbol: String
   let label: String
   let on: Bool
@@ -214,10 +212,10 @@ private struct CallKey: View {
   var body: some View {
     Button(action: action) {
       Image(systemName: symbol)
-        .font(.system(size: 22, weight: .semibold))
+        .font(.system(size: CallMetric.keyGlyph, weight: .semibold))
         .contentTransition(.symbolEffect(.replace))
         .foregroundStyle(on ? DuskColor.app : DuskColor.ink)
-        .frame(width: Self.size, height: Self.size)
+        .frame(width: CallMetric.key, height: CallMetric.key)
         .contentShape(.circle)
     }
     .buttonStyle(.plain)
@@ -272,7 +270,7 @@ private struct CallProblemCard: View {
         Text(copy.fix)
           .font(DuskFont.button)
           .foregroundStyle(DuskColor.ink)
-          .padding(.horizontal, 24)
+          .padding(.horizontal, CallMetric.inset)
           .frame(minHeight: 52)
           .background(DuskColor.ink.opacity(0.05), in: .capsule)
       }
@@ -291,6 +289,22 @@ private struct CallPressStyle: ButtonStyle {
   }
 }
 
+/// The call screen's sizes. The avatar is twice the home row's; the tape is as tall as the avatar, so the loudest
+/// bar stands as tall as the bot's face.
+enum CallMetric {
+  static let avatar: CGFloat = DuskMetric.avatar * 2
+  static let inset: CGFloat = 24
+  static let stageGap: CGFloat = 32
+  static let wordsGap: CGFloat = 28
+  /// Four lines of 17/24 text, so the keys never move when a caption appears.
+  static let wordsHeight: CGFloat = 104
+  static let tapeToAvatar: CGFloat = 14
+  static let key: CGFloat = 64
+  static let keyGap: CGFloat = 16
+  static let keyGlyph: CGFloat = 22
+  static let hangUpGlyph: CGFloat = 24
+}
+
 enum CallColor {
   /// The bot's voice on the tape: its identity colour; silver and chrome bots use their mascot ink, so the bot never
   /// reads as the person.
@@ -304,11 +318,11 @@ enum CallColor {
 }
 
 private extension View {
-  /// Arrival in beats: fade and rise 8pt, 60ms apart; reduced motion keeps the fade.
+  /// Arrival in beats: fade and rise 8pt over 400ms, 60ms apart; reduced motion keeps the fade.
   func arrival(_ arrived: Bool, beat: Int, reduceMotion: Bool) -> some View {
     opacity(arrived ? 1 : 0)
       .offset(y: arrived || reduceMotion ? 0 : 8)
-      .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.35).delay(Double(beat) * 0.06), value: arrived)
+      .animation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.4).delay(Double(beat) * 0.06), value: arrived)
   }
 }
 

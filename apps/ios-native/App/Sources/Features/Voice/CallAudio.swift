@@ -61,6 +61,7 @@ nonisolated final class CallMicrophone: @unchecked Sendable {
   func start() throws {
     let input = engine.inputNode
     try? input.setVoiceProcessingEnabled(true)
+    input.voiceProcessingOtherAudioDuckingConfiguration = .init(enableAdvancedDucking: false, duckingLevel: .min)
     let format = input.outputFormat(forBus: 0)
     guard format.sampleRate > 0, format.channelCount > 0 else { throw Failure.noInput }
     input.removeTap(onBus: 0)

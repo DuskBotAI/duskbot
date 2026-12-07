@@ -251,6 +251,31 @@ describe("hosted dashboard service", () => {
     expect((await answer(6, { usageOptOut: "yes" })).usageOptOut).toBe(true);
   });
 
+  it("tells the account's other workspaces at once when one of them turns help improve dusk bot off or on", async () => {
+    const cookie = await login();
+    const desktop = await claim(cookie), desktopKeys = keys;
+    keys = generateKeyPairSync("ed25519");
+    const cloud = await claim(cookie), cloudKeys = keys;
+    keys = desktopKeys;
+    expect((await signed("/v1/report", desktop, report(1)).send()).status).toBe(200);
+    const waiting = signed("/v1/wait?wait=25", desktop).send();
+    await pause(50);
+    keys = cloudKeys;
+    const started = Date.now();
+    expect((await readJson<{ usageOptOut?: boolean }>(signed("/v1/report", cloud, { ...report(1), usageOptOut: true }).send())).usageOptOut).toBe(true);
+    expect(await readJson<{ usageOptOut?: boolean }>(waiting)).toMatchObject({ usageOptOut: true });
+    expect(Date.now() - started).toBeLessThan(5_000);
+    // a report that changes nothing wakes nobody
+    keys = desktopKeys;
+    let woke = false;
+    const quiet = signed("/v1/wait?wait=1", desktop).send().then((response) => { woke = true; return response; });
+    keys = cloudKeys;
+    expect((await signed("/v1/report", cloud, { ...report(2), usageOptOut: true }).send()).status).toBe(200);
+    await pause(100);
+    expect(woke).toBe(false);
+    await quiet;
+  });
+
   it("keeps session notes off until someone says yes, in the app or on the account, and takes deletes with a report", async () => {
     const cookie = await login();
     const id = await claim(cookie);

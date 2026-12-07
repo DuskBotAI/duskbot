@@ -72,7 +72,7 @@ export function createAnalytics(options: AnalyticsOptions) {
     Object.assign(store.state, { optOut: [...optOut], answered: [...answered], notesYes: [...notesYes], notesNo: [...notesNo], carriedOver: [...carried] });
     store.commit();
   };
-  const forgetters: Array<(accountId: string) => void> = [];
+  const forgetters: Array<(accountId: string) => void> = [], usageChanged: Array<(accountId: string) => void> = [];
   const stats = { written: 0, failed: 0, dropped: 0, lastFailureAt: null as number | null };
   // a visitor's daily id is an HMAC under a key that lives only in memory and changes every day: it counts unique
   // visitors per day and cannot link a visitor across days or back to an address
@@ -170,8 +170,10 @@ export function createAnalytics(options: AnalyticsOptions) {
     commitSets();
   }
   function setOptOut(accountId: string, value: boolean) {
+    const changed = optOut.has(accountId) !== value;
     if (value) optOut.add(accountId); else optOut.delete(accountId);
     commitSets();
+    if (changed) for (const fn of usageChanged) try { fn(accountId); } catch { stats.failed++; }
     if (value) { for (const fn of forgetters) try { fn(accountId); } catch { stats.failed++; } return sink.forget(accountId).catch(() => { stats.failed++; }); }
   }
   /** an AI assistant's crawler asking the site for a page (robots.txt and llms.txt included) */
@@ -253,6 +255,8 @@ export function createAnalytics(options: AnalyticsOptions) {
   return { sink, presence, track, record, identify, crawlerVisit, onTrack: (fn: (name: EventName, input: Parameters<typeof record>[1]) => void) => { listeners.push(fn); }, appActive, botReplied, setOptOut, answerUsage, usageAllowed, notesOf, notesAnswered, setNotes, strictSeen, carryOver, forget, handle, stats, optedOut: (accountId: string) => optOut.has(accountId),
     /** where a request comes from needs a yes first for usage counts (the EU, the EEA, the UK, Switzerland, or nowhere Cloudflare can tell) */
     strict: (req: IncomingMessage) => anonymous(req),
-    onForget: (fn: (accountId: string) => void) => { forgetters.push(fn); }, rollups, close: () => { rollups.stop(); return store.close(); } };
+    onForget: (fn: (accountId: string) => void) => { forgetters.push(fn); },
+    /** the account's usage switch turned, from any of its apps or its own page */
+    onUsageChange: (fn: (accountId: string) => void) => { usageChanged.push(fn); }, rollups, close: () => { rollups.stop(); return store.close(); } };
 }
 export type Analytics = ReturnType<typeof createAnalytics>;

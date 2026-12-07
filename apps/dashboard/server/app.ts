@@ -300,6 +300,8 @@ export function createDashboardApp(options: DashboardAppOptions) {
         message: `a new kind of frustration: ${category?.replace(/_/g, " ")} with ${touch} on ${engine}${group.example ? `. example: ${group.example}` : ""}` });
     } });
   analytics.onForget(id => void usage.forget(id));
+  // the account's other workspaces hear it now, not at their next report
+  analytics.onUsageChange(id => { for (const ws of state.workspaces) if (ws.ownerAccountId === id) waits.get(ws.id)?.finish(); });
   analytics.carryOver(options.analytics?.notesCarryOver ?? null);
   const send = (to: string | null | undefined, message: Rendered) => {
     if (to) void mailer.send({ to, ...message }).catch(() => console.warn("account: an email failed"));

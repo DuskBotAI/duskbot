@@ -1,68 +1,41 @@
 import DuskKit
 import SwiftUI
 
-/// Onboarding when no place is paired, the app shell when one is.
+/// Onboarding when no place is paired, the app shell when one is. A retry from the unreachable screen stays on it until
+/// the place answers.
 struct RootView: View {
   @Environment(DuskSession.self) private var session
+  /// The last unreachable answer, kept on screen while a retry is connecting.
+  @State private var unreachable: DuskError?
 
-  var body: some View {
+  private var shownError: DuskError? {
     switch session.phase {
-    case .unpaired, .refused:
-      OnboardingView()
-    case .connecting where !session.home.loaded:
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DuskColor.app)
-    case .unreachable(let error) where !session.home.loaded:
-      ConnectionProblemView(error: error)
-    default:
-      AppShell()
+    case .unreachable(let error): error
+    case .connecting: unreachable
+    default: nil
     }
-  }
-}
-
-/// The place can't be reached and nothing is cached yet.
-struct ConnectionProblemView: View {
-  @Environment(DuskSession.self) private var session
-  let error: DuskError
-  @State private var retrying = false
-
-  private var isOffline: Bool {
-    if case .network(let code, _) = error { return code == NSURLErrorNotConnectedToInternet }
-    return false
   }
 
   var body: some View {
-    VStack(spacing: 8) {
-      Spacer()
-      Text("Your chats didn't load")
-        .font(DuskFont.geist(18, .semibold))
-        .foregroundStyle(DuskColor.ink)
-      Text(isOffline ? "This phone is offline. Your chats load as soon as it's back online." : "Your computer didn't answer this time. It keeps trying by itself, or you can try again now.")
-        .font(DuskFont.geist(15, relativeTo: .subheadline))
-        .foregroundStyle(DuskColor.inkSecondary)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: 300)
-      Spacer()
-      Button {
-        retrying = true
-        Task {
-          await session.retry()
-          retrying = false
-        }
-      } label: {
-        Label(retrying ? "Trying" : "Try again", systemImage: "arrow.counterclockwise")
-          .font(DuskFont.button)
-          .foregroundStyle(DuskColor.app)
-          .frame(maxWidth: .infinity, minHeight: 52)
-          .background(DuskColor.ink, in: .capsule)
+    Group {
+      if session.phase == .unpaired || session.phase == .refused {
+        OnboardingView()
+      } else if !session.home.loaded, let error = shownError {
+        UnreachableView(error: error)
+      } else if !session.home.loaded, session.phase == .connecting {
+        ProgressView()
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .background(DuskColor.app)
+      } else {
+        AppShell()
       }
-      .buttonStyle(PressStyle())
-      .disabled(retrying)
-      .padding(.horizontal, 24)
-      .padding(.bottom, 16)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(DuskColor.app)
+    .onChange(of: session.phase, initial: true) { _, phase in
+      switch phase {
+      case .unreachable(let error): unreachable = error
+      case .connecting: break
+      default: unreachable = nil
+      }
+    }
   }
 }

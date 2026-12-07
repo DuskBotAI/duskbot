@@ -135,7 +135,7 @@ final class HomeModel {
   func previewLine(_ bot: WireBot, live: LiveTurnsStore) -> String {
     if bot.activity == "waiting-on-you" { return "Needs you" }
     if bot.raw["waitingForTeammates"].isTruthy { return "Waiting on a teammate…" }
-    if bot.busy { return StatusWords.line(for: live.turns[bot.threadId]) }
+    if bot.busy { return DuskKit.StatusWords.line(for: live.turns[bot.threadId])?.text ?? "Working" }
     let text = previews[bot.id]?.text ?? ""
     return text.isEmpty ? "No messages yet" : text
   }

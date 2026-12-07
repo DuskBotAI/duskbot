@@ -26,8 +26,11 @@ final class Navigator {
     }
   }
 
+  /// Settings opens as a sheet over everything.
+  var showSettings = false
+
   func openSettings() {
-    if path.last != .settings { path.append(.settings) }
+    showSettings = true
   }
 
   /// Carries the open chat across a width change (the iPhone Duo opening or closing).

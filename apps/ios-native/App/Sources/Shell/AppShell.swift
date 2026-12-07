@@ -21,6 +21,7 @@ struct AppShell: View {
         StackShell()
       }
     }
+    .sheet(isPresented: $navigator.showSettings) { SettingsSheet() }
     .environment(navigator)
     .environment(model)
     .onChange(of: wide, initial: true) { _, wide in navigator.setSplit(wide) }
@@ -52,8 +53,6 @@ private struct StackShell: View {
             } else {
               ChatView(botId: botId).navigationTransition(.zoom(sourceID: botId, in: zoom))
             }
-          case .settings:
-            SettingsView()
           }
         }
     }
@@ -77,7 +76,6 @@ private struct SplitShell: View {
           .navigationDestination(for: Route.self) { route in
             switch route {
             case .chat(let botId): ChatView(botId: botId)
-            case .settings: SettingsView()
             }
           }
       }

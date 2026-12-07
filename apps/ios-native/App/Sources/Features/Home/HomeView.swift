@@ -4,7 +4,6 @@ import SwiftUI
 /// Screens pushed from home.
 enum Route: Hashable {
   case chat(botId: String)
-  case settings
 }
 
 /// Home: pinned bots as big swatches, then each folder, then the loose chats. Search and New chat float at the bottom.
@@ -21,7 +20,7 @@ struct HomeView: View {
   var body: some View {
     let layout = model.layout(session.home)
     List {
-      if case .unreachable = session.phase { problemCard }
+      ConnectionProblemCard().homeRow()
       if model.search.isActive {
         HomeSearchResults()
       } else if model.reordering {
@@ -226,31 +225,6 @@ struct HomeView: View {
   }
 
   // MARK: states
-
-  private var problemCard: some View {
-    let name = session.place?.label ?? "your computer"
-    return VStack(alignment: .leading, spacing: 6) {
-      Text("Can't reach \(name)")
-        .font(DuskFont.geist(17, .semibold))
-        .foregroundStyle(DuskColor.ink)
-      Text("Check that it's on and online. New messages won't show up here until it answers.")
-        .font(DuskFont.geist(15, relativeTo: .subheadline))
-        .foregroundStyle(DuskColor.inkSecondary)
-      Button("Try again") { Task { await session.retry() } }
-        .font(DuskFont.geist(15, .semibold))
-        .foregroundStyle(DuskColor.app)
-        .padding(.horizontal, 18)
-        .frame(minHeight: DuskMetric.touch)
-        .background(DuskColor.ink, in: .capsule)
-        .buttonStyle(PressStyle())
-        .padding(.top, 6)
-    }
-    .padding(16)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(DuskColor.tonal, in: .rect(cornerRadius: 20))
-    .padding(.vertical, 8)
-    .homeRow()
-  }
 
   private var emptyState: some View {
     VStack(spacing: 8) {

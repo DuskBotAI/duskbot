@@ -4,19 +4,23 @@ import UIKit
 
 @main
 struct DuskBotApp: App {
-  @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+  @UIApplicationDelegateAdaptor(PushAppDelegate.self) private var appDelegate
   @Environment(\.scenePhase) private var scenePhase
   private let session = AppModel.shared.session
 
   var body: some Scene {
     WindowGroup {
       RootView()
+        .duskFirstRun()
+        .duskPhonePrefs()
         .environment(session)
         .task { await AppModel.shared.launch() }
-        .onOpenURL { url in Task { await AppModel.shared.open(url) } }
+        .onOpenURL { url in
+          if !FirstRunFlow.shared.open(url) { Task { await AppModel.shared.open(url) } }
+        }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
           guard let url = activity.webpageURL else { return }
-          Task { await AppModel.shared.open(url) }
+          if !FirstRunFlow.shared.open(url) { Task { await AppModel.shared.open(url) } }
         }
     }
     .onChange(of: scenePhase) { _, phase in
@@ -63,16 +67,5 @@ final class AppModel {
     } catch {
       pairingError = error
     }
-  }
-}
-
-final class AppDelegate: NSObject, UIApplicationDelegate {
-  func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-    #if DEBUG
-    let environment = "sandbox"
-    #else
-    let environment = "production"
-    #endif
-    Task { try? await AppModel.shared.session.registerPush(deviceToken: deviceToken, environment: environment) }
   }
 }

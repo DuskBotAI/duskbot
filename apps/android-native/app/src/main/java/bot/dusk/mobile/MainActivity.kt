@@ -2,6 +2,7 @@ package bot.dusk.mobile
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import bot.dusk.core.links.OutsideLink
 import bot.dusk.mobile.system.Launches
 import bot.dusk.mobile.ui.DuskApp
 import bot.dusk.mobile.ui.onboarding.PendingLink
@@ -23,7 +25,9 @@ class MainActivity : ComponentActivity() {
     private val app get() = application as DuskApplication
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        // the splash stays until the saved places are read, so a linked phone never flashes Welcome on a cold start
+        val opened = SystemClock.uptimeMillis()
+        installSplashScreen().setKeepOnScreenCondition { !app.dusk.started.value && SystemClock.uptimeMillis() - opened < SPLASH_HOLD_MS }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         handle(intent, fresh = savedInstanceState == null)
@@ -55,21 +59,23 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        // a recreated activity (rotation, theme) keeps its screens; the launch that opened it already ran
-        Launches.parse(intent)?.let { if (fresh) Launches.post(it); return }
+        // a recreated activity (rotation, theme) keeps its screens, and one reopened from Recents replays the intent that
+        // first opened it: either way the launch already ran
+        val replay = !fresh || (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        Launches.parse(this, intent)?.let { if (!replay) Launches.post(it); return }
         val link = intent.dataString
-        if (intent.action == Intent.ACTION_VIEW && link != null && (link.startsWith("duskbot://pair") || link.startsWith("https://dusk.bot/m/pair"))) {
-            lifecycleScope.launch {
-                // with nothing linked yet, first run asks "Link this phone to …?" first
-                PendingLink.open(app.dusk, link) { raw ->
-                    runCatching { app.dusk.pair(raw) }.onFailure { Log.w(DuskApplication.TAG, "pairing failed: ${it.javaClass.simpleName}") }
-                }
-            }
+        if (replay || intent.action != Intent.ACTION_VIEW || link == null) return
+        // pairing and sign-in links are asked about on screen; nothing links or switches place from here
+        when (val outside = OutsideLink.classify(link)) {
+            is OutsideLink.Pair -> PendingLink.offer(outside.link)
+            is OutsideLink.SignIn -> PendingLink.offerSignIn(outside.input)
+            else -> Unit
         }
     }
 
     private companion object {
         const val EXTRA_URL = "duskUrl"
         const val EXTRA_TOKEN = "duskToken"
+        const val SPLASH_HOLD_MS = 1_500L
     }
 }

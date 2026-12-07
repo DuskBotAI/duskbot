@@ -22,6 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
@@ -40,6 +44,8 @@ import bot.dusk.mobile.ui.glass.ProvideDuskGlass
 import bot.dusk.mobile.ui.home.ChatPlaceholder
 import bot.dusk.mobile.ui.home.HomeScreen
 import bot.dusk.mobile.ui.onboarding.OnboardingScreen
+import bot.dusk.mobile.ui.onboarding.PendingLink
+import bot.dusk.mobile.ui.onboarding.Step
 import bot.dusk.mobile.ui.settings.SettingsScreen
 import bot.dusk.mobile.ui.shell.LocalSharedTransitionScope
 import bot.dusk.mobile.ui.shell.LocalTwoPane
@@ -50,9 +56,14 @@ import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.voice.VoiceScreen
 import bot.dusk.mobile.system.ComposeHandoffEffect
 import bot.dusk.mobile.system.Destination
+import bot.dusk.mobile.system.Launch
+import bot.dusk.mobile.system.LaunchAskSheet
 import bot.dusk.mobile.system.Launches
-import bot.dusk.mobile.system.call.OngoingCallEffect
+import bot.dusk.mobile.system.askedBotName
+import bot.dusk.mobile.system.confirmed
+import bot.dusk.mobile.system.needsAsking
 import bot.dusk.mobile.system.resolve
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable data object Onboarding : NavKey
@@ -61,6 +72,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object Settings : NavKey
 @Serializable data class Voice(val botId: String, val threadId: String) : NavKey
 @Serializable data object Relink : NavKey
+/** A pairing or sign-in link opened from outside while a place is linked: first run's question as its own page. */
+@Serializable data object LinkAsk : NavKey
 
 // pushes slide in on the system spring and the page underneath drifts 30%
 private val push: ContentTransform =
@@ -87,6 +100,12 @@ private val predictivePop: ContentTransform =
         .apply { targetContentZIndex = -1f }
 private val fade: ContentTransform = fadeIn(tween(DuskMotion.fast)) togetherWith fadeOut(tween(DuskMotion.fast))
 
+/** Goes back one page; the root page is never popped, so a fast double Back can't empty the stack. */
+private fun NavBackStack<NavKey>.pop() { if (size > 1) removeAt(lastIndex) }
+
+/** Takes [key] off the stack when it is still there and is not the root. */
+private fun NavBackStack<NavKey>.close(key: NavKey) { if (size > 1 && lastIndexOf(key) > 0) removeAt(lastIndexOf(key)) }
+
 /** Opens [key] as the chat: pushed on a phone, swapped into the detail pane when home and a chat share the window. */
 private fun NavBackStack<NavKey>.openChat(key: Chat) {
     if (lastOrNull() == key) return
@@ -97,6 +116,10 @@ private fun NavBackStack<NavKey>.openChat(key: Chat) {
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun DuskApp(dusk: Dusk) {
+    val started by dusk.started.collectAsStateWithLifecycle()
+    // until the saved places are read NoPlace means "not read yet": wait (under the splash) rather than show Welcome
+    // and throw away the screens a restored activity brought back
+    if (!started) { Box(Modifier.fillMaxSize().background(DuskTheme.colors.app)); return }
     val place by dusk.state.collectAsStateWithLifecycle()
     val backStack = rememberNavBackStack(if (place is PlaceState.NoPlace) Onboarding else Home)
 
@@ -108,17 +131,44 @@ fun DuskApp(dusk: Dusk) {
 
     // a chat, call or share asked for from outside the app (widget, tile, shortcut, share sheet, notification)
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val launch by Launches.pending.collectAsStateWithLifecycle()
-    LaunchedEffect(launch) {
-        val asked = launch ?: return@LaunchedEffect
-        val to = asked.resolve(dusk, context)
-        Launches.take(asked)
-        if (to == null || backStack.firstOrNull() != Home) return@LaunchedEffect
+    var confirming by remember { mutableStateOf<Pair<Launch, String>?>(null) }
+    fun go(to: Destination) {
+        if (backStack.firstOrNull() != Home) return
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         when (to) {
             is Destination.Chat -> backStack.openChat(Chat(to.botId, to.threadId))
             is Destination.Call -> { backStack.openChat(Chat(to.botId, to.threadId)); backStack.add(Voice(to.botId, to.threadId)) }
         }
+    }
+    LaunchedEffect(launch) {
+        val asked = launch ?: return@LaunchedEffect
+        // a call or a new chat asked for by another app or a web page waits for a yes before anything starts
+        if (asked.needsAsking) {
+            Launches.take(asked)
+            if (backStack.firstOrNull() == Home) confirming = asked to askedBotName(dusk, asked)
+            return@LaunchedEffect
+        }
+        val to = asked.resolve(dusk, context)
+        Launches.take(asked)
+        if (to != null) go(to)
+    }
+    confirming?.let { (asked, name) ->
+        LaunchAskSheet(asked, name) { yes ->
+            confirming = null
+            if (yes) scope.launch { asked.confirmed().resolve(dusk, context)?.let(::go) }
+        }
+    }
+
+    // a pairing or sign-in link from outside while a place is linked opens first run's question over Home; on first
+    // run itself, and on the relink page, that flow asks on its own
+    val askLink by PendingLink.link.collectAsStateWithLifecycle()
+    val askSignIn by PendingLink.signIn.collectAsStateWithLifecycle()
+    LaunchedEffect(askLink, askSignIn, backStack.firstOrNull()) {
+        if (askLink == null && askSignIn == null) return@LaunchedEffect
+        if (backStack.firstOrNull() != Home || Relink in backStack || LinkAsk in backStack) return@LaunchedEffect
+        backStack.add(LinkAsk)
     }
 
     val directive = rememberPaneDirective()
@@ -131,7 +181,7 @@ fun DuskApp(dusk: Dusk) {
             CompositionLocalProvider(LocalSharedTransitionScope provides if (twoPane) null else this, LocalTwoPane provides twoPane) {
                 NavDisplay(
                     backStack = backStack,
-                    onBack = { backStack.removeLastOrNull() },
+                    onBack = { backStack.pop() },
                     entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
                     sceneStrategies = listOf(listDetail),
                     sharedTransitionScope = this@SharedTransitionLayout,
@@ -156,17 +206,24 @@ fun DuskApp(dusk: Dusk) {
                                 NavDisplay.predictivePopTransitionSpec { predictivePop },
                         ) { key ->
                             Box(Modifier.fillMaxSize().chatZoomTarget(key.botId).background(DuskTheme.colors.app)) {
-                                ChatScreen(dusk, key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) }, onOpenChat = { b, t -> backStack.openChat(Chat(b, t)) })
+                                ChatScreen(dusk, key.botId, key.threadId, onBack = { backStack.close(key) }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) }, onOpenChat = { b, t -> backStack.openChat(Chat(b, t)) })
                                 ComposeHandoffEffect(dusk, key.botId, key.threadId)
                             }
                         }
                         entry<Relink>(metadata = NavDisplay.transitionSpec { fade } + NavDisplay.popTransitionSpec { fade }) {
-                            OnboardingScreen(dusk, onLinked = { backStack.remove(Relink) })
+                            OnboardingScreen(dusk, onLinked = { backStack.close(Relink) })
                         }
-                        entry<Settings> { SettingsScreen(dusk, onBack = { backStack.removeLastOrNull() }, onAddPlace = { backStack.add(Relink) }) }
+                        entry<LinkAsk>(metadata = NavDisplay.transitionSpec { fade } + NavDisplay.popTransitionSpec { fade }) {
+                            val start = remember {
+                                PendingLink.link.value?.let { Step.Confirm(it) }
+                                    ?: PendingLink.signIn.value?.let { Step.SignInFor(it.email) }
+                                    ?: Step.Welcome
+                            }
+                            OnboardingScreen(dusk, start = start, onLinked = { backStack.close(LinkAsk) }, onClose = { PendingLink.take(); PendingLink.takeSignIn(); backStack.close(LinkAsk) })
+                        }
+                        entry<Settings> { SettingsScreen(dusk, onBack = { backStack.close(Settings) }, onAddPlace = { backStack.add(Relink) }) }
                         entry<Voice> { key ->
-                            VoiceScreen(key.botId, key.threadId, onBack = { backStack.removeLastOrNull() })
-                            OngoingCallEffect(key.botId, onHangUp = { backStack.remove(key) })
+                            VoiceScreen(key.botId, key.threadId, onBack = { backStack.close(key) }, onHangUp = { backStack.close(key) })
                         }
                     },
                 )

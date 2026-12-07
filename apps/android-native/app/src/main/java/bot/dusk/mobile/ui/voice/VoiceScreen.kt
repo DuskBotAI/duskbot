@@ -51,6 +51,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -84,6 +85,13 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import bot.dusk.mobile.system.call.OngoingCallEffect
+import bot.dusk.mobile.ui.onboarding.AiConsentSheet
+import bot.dusk.mobile.system.letsSend
+import bot.dusk.mobile.ui.settings.PhonePrefs
 import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceState
 import bot.dusk.core.net.DuskJson
@@ -114,10 +122,33 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.concurrent.ConcurrentHashMap
 
-/** A take-turns voice call with one bot, full screen: the bot on the stage, the call keys in a pill at the bottom. */
+/**
+ * A take-turns voice call with one bot, full screen: the bot on the stage, the call keys in a pill at the bottom.
+ * Speaking to a bot sends what is said to its AI like a typed message, so "Before you chat" is answered first;
+ * Not now closes the call before the microphone or the call notification start.
+ */
 @Composable
-fun VoiceScreen(botId: String, threadId: String, onBack: () -> Unit) {
+fun VoiceScreen(botId: String, threadId: String, onBack: () -> Unit, onHangUp: () -> Unit = onBack) {
+    val context = LocalContext.current
+    val prefs = remember { PhonePrefs.get(context) }
+    val consent by prefs.aiConsent.collectAsStateWithLifecycle()
+    if (!consent.letsSend()) {
+        val dusk = (context.applicationContext as DuskApplication).dusk
+        Box(Modifier.fillMaxSize().background(DuskTheme.colors.app))
+        AiConsentSheet(dusk.places.active?.label, providers = null) { allowed -> if (!allowed) onBack() }
+        return
+    }
     VoiceCallScreen(botId, threadId, onBack, script = null)
+    OngoingCallEffect(botId, onHangUp)
+}
+
+/** Holds the call across rotation and theme changes, so turning the phone never hangs up and dials again. */
+internal class VoiceCallHolder(context: android.content.Context, dusk: Dusk, botId: String, threadId: String, script: String?) : ViewModel() {
+    @Volatile var name: String = "Your bot"
+    val call = VoiceCall(context, dusk, botId, threadId, vocabulary = { listOf(name, "dusk bot") }, script = script)
+    var started = false
+
+    override fun onCleared() { call.close() }
 }
 
 /** [script], debug lab only, stands in for the microphone with one spoken line; the send, the reply and the voice are real. */
@@ -126,14 +157,15 @@ internal fun VoiceCallScreen(botId: String, threadId: String, onBack: () -> Unit
     val context = LocalContext.current
     val dusk = (context.applicationContext as DuskApplication).dusk
     val face = rememberBotFace(dusk, botId)
-    val faceNow by rememberUpdatedState(face)
-    val call = remember(botId, threadId) {
-        VoiceCall(context.applicationContext, dusk, botId, threadId, vocabulary = { listOf(faceNow.name, "dusk bot") }, script = script)
-    }
-    DisposableEffect(call) { val unbind = OngoingCall.bind(call::hangUp); onDispose { unbind(); call.close() } }
+    val holder = viewModel(key = "voice:$botId:$threadId") { VoiceCallHolder(context.applicationContext, dusk, botId, threadId, script) }
+    SideEffect { holder.name = face.name }
+    val call = holder.call
+    DisposableEffect(call) { val unbind = OngoingCall.bind(call::hangUp); onDispose { unbind() } }
     LaunchedEffect(call) { snapshotFlow { call.phase }.collect { OngoingCall.settle(it == VoiceCall.Phase.Failed || it == VoiceCall.Phase.Ended) } }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { call.start() }
     LaunchedEffect(call) {
+        if (holder.started) return@LaunchedEffect
+        holder.started = true
         if (script != null || granted(context)) call.start() else ask.launch(Manifest.permission.RECORD_AUDIO)
     }
     // back from the app's settings with the microphone allowed: call again

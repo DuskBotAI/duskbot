@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,10 +77,10 @@ import kotlinx.coroutines.launch
 
 /**
  * Sign in (design-spec 2.2): Google or Apple through the browser, or an email code. [onDone] once signed in. Hosted by
- * first run and by Settings ("Log in", "Add another account").
+ * first run and by Settings ("Log in", "Add another account"). [startEmail] fills the email field (a sign-in link).
  */
 @Composable
-fun SignInFlow(onDone: () -> Unit, onBack: () -> Unit) {
+fun SignInFlow(onDone: () -> Unit, onBack: () -> Unit, startEmail: String = "") {
     val context = LocalContext.current
     val account = remember { AccountStore.get(context) }
     val scope = rememberCoroutineScope()
@@ -88,10 +89,11 @@ fun SignInFlow(onDone: () -> Unit, onBack: () -> Unit) {
     val providers by account.providers.collectAsStateWithLifecycle()
     val browser by account.browserResult.collectAsStateWithLifecycle()
 
-    var email by remember { mutableStateOf("") }
-    var sentTo by remember { mutableStateOf<String?>(null) }
-    var resendAt by remember { mutableLongStateOf(0L) }
-    var code by remember { mutableStateOf("") }
+    // typed fields and the code step survive rotation
+    var email by rememberSaveable { mutableStateOf(startEmail) }
+    var sentTo by rememberSaveable { mutableStateOf<String?>(null) }
+    var resendAt by rememberSaveable { mutableLongStateOf(0L) }
+    var code by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf<String?>(null) }
     var problem by remember { mutableStateOf<Problem?>(null) }
 

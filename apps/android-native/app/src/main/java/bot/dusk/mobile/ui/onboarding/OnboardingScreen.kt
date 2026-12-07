@@ -40,7 +40,10 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -58,6 +61,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bot.dusk.core.Dusk
+import bot.dusk.core.net.DuskJson
+import kotlinx.serialization.Serializable
 import bot.dusk.core.pairing.PairingInput
 import bot.dusk.core.place.PlaceRecord
 import bot.dusk.mobile.R
@@ -91,14 +96,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** One step of first run. The owner's order is locked: Get started, Sign in, the cloud / computer pick, then scan or code. */
+@Serializable
 sealed interface Step {
-    data object Welcome : Step
-    data object SignIn : Step
-    data object Picker : Step
-    data object Scanner : Step
-    data class Code(val paste: Boolean, val afterScan: Boolean = false) : Step
-    data class Confirm(val link: String) : Step
-    data class Success(val record: PlaceRecord) : Step
+    @Serializable data object Welcome : Step
+    @Serializable data object SignIn : Step
+    /** Sign-in opened by a `duskbot://signin` link, its email filled in. */
+    @Serializable data class SignInFor(val email: String) : Step
+    @Serializable data object Picker : Step
+    @Serializable data object Scanner : Step
+    @Serializable data class Code(val paste: Boolean, val afterScan: Boolean = false) : Step
+    @Serializable data class Confirm(val link: String) : Step
+    @Serializable data class Success(val record: PlaceRecord) : Step
 }
 
 /**
@@ -106,20 +114,30 @@ sealed interface Step {
  * [onLinked] runs once a place is linked; linking again from a connection problem uses it to close this flow.
  */
 @Composable
-fun OnboardingScreen(dusk: Dusk, onLinked: (() -> Unit)? = null) = FirstRunFlow(dusk, start = Step.Welcome, onLinked = onLinked)
+fun OnboardingScreen(dusk: Dusk, start: Step = Step.Welcome, onLinked: (() -> Unit)? = null, onClose: (() -> Unit)? = null) =
+    FirstRunFlow(dusk, start = start, onLinked = onLinked, onClose = onClose)
 
+/** [onClose], when given, runs for Back or Cancel on the first step: the flow was opened over Home and closes. */
 @Composable
-internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null, startCameraDenied: Boolean = false, onLinked: (() -> Unit)? = null) {
+internal fun FirstRunFlow(
+    dusk: Dusk,
+    start: Step,
+    startProblem: Problem? = null,
+    startCameraDenied: Boolean = false,
+    onLinked: (() -> Unit)? = null,
+    onClose: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = DuskTheme.haptics
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val account = remember { AccountStore.get(context) }
-    var made by remember { mutableIntStateOf(0) }
-    val stack = remember { mutableStateListOf(Shown(0, start)) }
+    // the steps survive rotation and the process being reclaimed, so turning the phone never drops back to Welcome
+    var made by rememberSaveable { mutableIntStateOf(0) }
+    val stack = rememberSaveable(saver = StackSaver) { mutableStateListOf(Shown(0, start)) }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf(startProblem) }
-    var cameraDenied by remember { mutableStateOf(startCameraDenied) }
+    var cameraDenied by rememberSaveable { mutableStateOf(startCameraDenied) }
     val step = stack.last().step
     val reduce = rememberReduceMotion()
 
@@ -130,7 +148,9 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
     }
 
     fun go(next: Step) { problem = null; busy = false; stack.add(Shown(++made, next)) }
-    fun back() { if (stack.size > 1) { problem = null; busy = false; stack.removeAt(stack.lastIndex) } }
+    fun back() {
+        if (stack.size > 1) { problem = null; busy = false; stack.removeAt(stack.lastIndex) } else onClose?.invoke()
+    }
     fun replace(next: Step) { problem = null; busy = false; stack[stack.lastIndex] = stack.last().copy(step = next) }
 
     LaunchedEffect(Unit) { account.load() }
@@ -140,6 +160,11 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
     LaunchedEffect(pending) {
         val link = pending ?: return@LaunchedEffect
         if ((step as? Step.Confirm)?.link != link) go(Step.Confirm(link))
+    }
+    val pendingSignIn by PendingLink.signIn.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingSignIn) {
+        val asked = PendingLink.takeSignIn() ?: return@LaunchedEffect
+        if ((step as? Step.SignInFor)?.email != asked.email) go(Step.SignInFor(asked.email))
     }
 
     /** Links from a scanned, opened, pasted or typed payload; sign-in codes sign the account in instead. */
@@ -215,6 +240,11 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
                 onCode = { go(Step.Code(paste = false)) },
             )
             Step.SignIn -> SignInFlow(onDone = { replace(Step.Picker) }, onBack = ::back)
+            is Step.SignInFor -> if (account.signedIn) {
+                LaunchedEffect(Unit) { replace(Step.Picker) }
+            } else {
+                SignInFlow(onDone = { replace(Step.Picker) }, onBack = ::back, startEmail = s.email)
+            }
             Step.Picker -> CloudPicker(
                 dusk = dusk,
                 onBack = ::back,
@@ -281,10 +311,18 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
     )
     // success hands over on its own; back does nothing while it plays
     BackHandler(enabled = step is Step.Success) {}
+    // opened over Home: Back on the first step closes the flow
+    BackHandler(enabled = onClose != null && stack.size == 1 && step !is Step.Success) { back() }
 }
 
 /** A step on the stack; a step replaced in place keeps its [id], so it swaps without moving. */
+@Serializable
 private data class Shown(val id: Int, val step: Step)
+
+private val StackSaver = listSaver<SnapshotStateList<Shown>, String>(
+    save = { list -> list.map { DuskJson.encodeToString(Shown.serializer(), it) } },
+    restore = { saved -> mutableStateListOf<Shown>().apply { saved.forEach { add(DuskJson.decodeFromString(Shown.serializer(), it)) } } },
+)
 
 // Welcome / Get started (design-spec 2.1)
 
@@ -348,7 +386,7 @@ private fun CodeStep(
 ) {
     val context = LocalContext.current
     val c = DuskTheme.colors
-    var value by remember(paste) { mutableStateOf(TextFieldValue()) }
+    var value by rememberSaveable(paste, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     val text = value.text
     val ready = if (paste) text.isNotBlank() else text.replace("-", "").length.let { it == 12 || it == 8 }
     fun submit() { if (ready && !busy) onLink(if (paste) text.trim() else text) }

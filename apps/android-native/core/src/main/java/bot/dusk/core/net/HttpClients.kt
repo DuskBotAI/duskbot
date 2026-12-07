@@ -1,6 +1,7 @@
 package bot.dusk.core.net
 
 import okhttp3.CookieJar
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -18,8 +19,15 @@ object HttpClients {
             .build()
     }
 
-    /** The live stream: no read timeout, its own watchdog decides when it is dead. */
+    /**
+     * The live stream: no read timeout, its own watchdog decides when it is dead. Its own dispatcher, so long-lived
+     * streams never take the 5-per-host request slots that every other call to the place waits on.
+     */
     val stream: OkHttpClient by lazy {
-        base.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).retryOnConnectionFailure(false).build()
+        base.newBuilder()
+            .dispatcher(Dispatcher().apply { maxRequests = 16; maxRequestsPerHost = 4 })
+            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .retryOnConnectionFailure(false)
+            .build()
     }
 }

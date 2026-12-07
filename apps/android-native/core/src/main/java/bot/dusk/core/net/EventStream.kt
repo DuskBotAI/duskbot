@@ -1,6 +1,7 @@
 package bot.dusk.core.net
 
 import bot.dusk.core.model.ServerFrame
+import bot.dusk.core.relay.RelayGoneException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -24,7 +25,10 @@ sealed interface StreamState {
     /** Hello arrived. `resumed=false` means frames were missed: the snapshot was (or is being) reloaded. */
     data class Live(val resumed: Boolean) : StreamState
     data class Retrying(val inMs: Long, val error: DuskException?) : StreamState
-    /** 401: the session ended. The stream stays down until [EventStream.start] is called again. */
+    /**
+     * 401, or the relay dropped this phone's channel: the session ended. The stream stays down until [EventStream.start]
+     * is called again; the owner re-runs the connect walk, which re-pairs or reconnects.
+     */
     data object Refused : StreamState
 }
 
@@ -137,8 +141,8 @@ class EventStream(
                     if (!probed) {
                         probed = true
                         probe = scope.launch {
-                            val healthy = runCatching { api.send("GET", "/api/health", background = true, timeoutMs = 8_000) }.isSuccess
-                            if (!healthy) signals.trySend(Signal.Failed(DuskException.Protocol("health probe failed")))
+                            val failed = runCatching { api.send("GET", "/api/health", background = true, timeoutMs = 8_000) }.exceptionOrNull()
+                            if (failed != null) signals.trySend(Signal.Failed(if (refuses(failed)) failed as DuskException else DuskException.Protocol("health probe failed")))
                         }
                         continue
                     }
@@ -147,7 +151,7 @@ class EventStream(
                 when (signal) {
                     is Signal.Closed -> return if (live) Outcome.WasLive else Outcome.Dropped(null)
                     is Signal.Failed -> {
-                        if (signal.error is DuskException.Unauthorized) return Outcome.Refused
+                        if (refuses(signal.error)) return Outcome.Refused
                         return if (live && signal.error !is DuskException.Asleep) Outcome.WasLive else Outcome.Dropped(signal.error)
                     }
                     is Signal.Frame -> {
@@ -170,5 +174,10 @@ class EventStream(
             source.cancel()
             signals.close()
         }
+    }
+
+    private companion object {
+        /** Redialling cannot help: the place refused the session, or the relay channel this route rides is gone. */
+        fun refuses(e: Throwable?): Boolean = e is DuskException.Unauthorized || (e is DuskException && e.cause is RelayGoneException)
     }
 }

@@ -41,7 +41,7 @@ class Connector(
         var gone = false
         var relayGone = false
         val opened = java.util.Collections.synchronizedList(mutableListOf<ApiClient>())
-        val result = raceRoutes(ordered, Routes::headStart) { route ->
+        val result = try { raceRoutes(ordered, Routes::headStart) { route ->
             val index = ordered.indexOf(route)
             val api = when (route) {
                 is Transport.Https -> ApiClient(route.url.toHttpUrl(), { token }, http)
@@ -68,6 +68,10 @@ class Connector(
                     else -> RouteOutcome.Failed
                 }
             }
+        } } catch (e: Throwable) {
+            // cancelled (or failed) mid-race: no route won, so every relay channel the race opened is let go
+            synchronized(opened) { opened.toList() }.forEach { it.close() }
+            throw e
         }
         val winner = (result as? RaceResult.Won)?.value?.let { (it as? Connection.Ready)?.api ?: (it as? Connection.Asleep)?.api }
         opened.filter { it !== winner }.forEach { it.close() }

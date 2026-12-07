@@ -1,0 +1,165 @@
+import DuskKit
+import Observation
+import SwiftUI
+
+/// What the person answered about sending to the AI, per account and per linked place
+/// (`dusk.mobile.ai-consent.v1.<account>.<place>`, src/mobile/consent/ai-consent.ts).
+@MainActor
+@Observable
+final class AIConsentStore {
+  static let shared = AIConsentStore()
+
+  enum Answer: Equatable { case allowed(providers: [String]), declined }
+
+  private var answers: [String: Answer] = [:]
+
+  private func key(_ placeId: String) -> String {
+    "dusk.mobile.ai-consent.v1.\(AccountStore.shared.grant?.account.id ?? "none").\(placeId)"
+  }
+
+  func answer(for placeId: String) -> Answer? {
+    let key = key(placeId)
+    if let cached = answers[key] { return cached }
+    guard let raw = UserDefaults.standard.data(forKey: key),
+          let object = try? JSONDecoder().decode(JSONObject.self, from: raw) else { return nil }
+    let answer: Answer? = switch object["answer"]?.stringValue {
+    case "declined": .declined
+    case "allowed": .allowed(providers: object["providers"]?.arrayValue?.compactMap(\.stringValue) ?? [])
+    default: nil
+    }
+    answers[key] = answer
+    return answer
+  }
+
+  /// Allowed for every AI the bots use now; one the person never saw named asks again.
+  func covers(placeId: String, providers: [String]) -> Bool {
+    guard case .allowed(let seen) = answer(for: placeId) else { return false }
+    return providers.allSatisfy(seen.contains)
+  }
+
+  func allow(placeId: String, providers: [String]) {
+    save(placeId, .allowed(providers: providers), ["answer": .string("allowed"), "providers": .array(providers.map(JSONValue.string))])
+  }
+
+  func decline(placeId: String) {
+    save(placeId, .declined, ["answer": .string("declined")])
+  }
+
+  private func save(_ placeId: String, _ answer: Answer, _ object: JSONObject) {
+    var object = object
+    object["at"] = .number((Date().timeIntervalSince1970 * 1000).rounded())
+    let key = key(placeId)
+    answers[key] = answer
+    UserDefaults.standard.set(try? JSONEncoder().encode(object), forKey: key)
+  }
+
+  /// The AI services the bots use, by the names the place gives them.
+  static func providers(bots: [WireBot], instances: [EngineInstance]) -> [String] {
+    var names = Set<String>()
+    for bot in bots {
+      guard let id = bot.modelSelection?.instanceId,
+            let name = instances.first(where: { $0.instanceId == id })?.displayName.trimmingCharacters(in: .whitespaces), !name.isEmpty else { continue }
+      names.insert(String(name.prefix(60)))
+    }
+    return names.sorted()
+  }
+}
+
+/// "Before you chat" (design-spec 2.6). Dismissing it without an answer counts as declining.
+struct AIConsentSheet: View {
+  @Environment(DuskSession.self) private var session
+  @Environment(\.dismiss) private var dismiss
+  @Environment(\.openURL) private var openURL
+  var onAllow: () -> Void = {}
+
+  @State private var answered = false
+  @State private var tall = true
+
+  private var placeId: String { session.place?.id ?? "none" }
+  private var providers: [String] { AIConsentStore.providers(bots: session.home.bots, instances: session.models.instances) }
+  private var allowed: Bool { AIConsentStore.shared.covers(placeId: placeId, providers: providers) }
+
+  var body: some View {
+    NavigationStack {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 16) {
+          if tall {
+            PixelArtView(art: .key, size: 52).frame(maxWidth: .infinity)
+          }
+          Text("What you send your bots, your messages and the photos and files you attach, goes to:")
+            .font(DuskFont.geist(16, relativeTo: .body))
+            .lineSpacing(8)
+            .foregroundStyle(DuskColor.ink)
+          VStack(alignment: .leading, spacing: 10) {
+            bullet("\(session.place?.label ?? "Your computer"), where your bots run")
+            bullet(providers.isEmpty
+                   ? "The AI your bots use, set up where your bots run. It reads what you send so it can reply."
+                   : "\(ListFormatter.localizedString(byJoining: providers)), the AI your bots use, set up where your bots run. It reads what you send so it can reply.")
+            bullet("Apps you connected to your bots, like email or a calendar, when a bot uses them for you")
+            bullet("dusk bot's relay, only when your phone can't reach your bots directly. It's sealed, so we can't read it.")
+          }
+          VStack(alignment: .leading, spacing: 4) {
+            Text(allowed ? "You can turn this off any time. Sending then asks again." : "Nothing goes out until you allow it. Without it you can still read your chats and change settings.")
+            Button("Privacy policy") { openURL(URL(string: "https://dusk.bot/privacy")!) }
+              .underline()
+              .foregroundStyle(DuskColor.ink)
+              .frame(minHeight: 44, alignment: .leading)
+          }
+          .font(DuskFont.geist(14, relativeTo: .footnote))
+          .foregroundStyle(DuskColor.inkSecondary)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+      }
+      .scrollBounceBehavior(.basedOnSize)
+      .onGeometryChange(for: Bool.self) { $0.size.height > 560 } action: { tall = $0 }
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        VStack(spacing: 8) {
+          if allowed {
+            Button("Done") { answered = true; dismiss() }.buttonStyle(.firstRunPrimary)
+            Button("Turn off") {
+              answered = true
+              AIConsentStore.shared.decline(placeId: placeId)
+              dismiss()
+            }
+            .buttonStyle(.firstRunQuietDanger)
+          } else {
+            Button("Allow") {
+              answered = true
+              AIConsentStore.shared.allow(placeId: placeId, providers: providers)
+              FirstRunHaptics.play(.success)
+              onAllow()
+              dismiss()
+            }
+            .buttonStyle(.firstRunPrimary)
+            Button("Not now") {
+              answered = true
+              AIConsentStore.shared.decline(placeId: placeId)
+              dismiss()
+            }
+            .buttonStyle(.firstRunQuiet)
+          }
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+      }
+      .navigationTitle("Before you chat")
+      .navigationBarTitleDisplayMode(.inline)
+    }
+    .presentationDetents([.large])
+    .presentationDragIndicator(.visible)
+    .onDisappear {
+      if !answered && !allowed { AIConsentStore.shared.decline(placeId: placeId) }
+    }
+  }
+
+  private func bullet(_ text: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 10) {
+      Circle().fill(DuskColor.ink.opacity(0.4)).frame(width: 6, height: 6).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+      Text(text)
+        .font(DuskFont.geist(15, relativeTo: .subheadline))
+        .lineSpacing(5)
+        .foregroundStyle(DuskColor.inkSecondary)
+    }
+  }
+}

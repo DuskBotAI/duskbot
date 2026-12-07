@@ -1,36 +1,185 @@
 import DuskKit
 import SwiftUI
 
-/// Placeholder onboarding: paste a pairing link or type a code. The real first run (Get started, Sign in, Connect)
-/// is built by the UI work.
+/// First run when no place is in use, and the re-link screen when the place refused this phone. Owner-locked order:
+/// Get started, Sign in, then the place.
 struct OnboardingView: View {
   @Environment(DuskSession.self) private var session
-  @State private var code = ""
-  @State private var error: DuskError?
-  @State private var pairing = false
+  var flow = FirstRunFlow.shared
+  /// Shown from inside the app to link another computer; adds a close button.
+  var onClose: (() -> Void)?
+
+  @State private var relinking = false
 
   var body: some View {
-    VStack(spacing: 16) {
-      Text("dusk bot").font(.largeTitle.bold())
-      TextField("Pairing link or code", text: $code)
-        .textFieldStyle(.roundedBorder)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-      Button("Connect") {
-        pairing = true
-        Task {
-          do throws(DuskError) {
-            try await session.pair(code)
-            error = nil
-          } catch {
-            self.error = error
+    ZStack {
+      DuskColor.app.ignoresSafeArea()
+      if session.phase == .refused, session.place != nil, !relinking, onClose == nil {
+        RefusedPlaceView(onRelink: { withAnimation(FirstRunMotion.step) { relinking = true } })
+          .transition(.opacity)
+      } else {
+        stepView(flow.step)
+          .id(stepKey(flow.step))
+          .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity))
+      }
+    }
+    .animation(FirstRunMotion.step, value: stepKey(flow.step))
+    .fullScreenCover(isPresented: Binding(get: { flow.scannerOpen }, set: { flow.scannerOpen = $0 })) {
+      PairingScannerView()
+    }
+    .onAppear { flow.addingPlace = onClose != nil }
+    #if DEBUG
+    .task { await FirstRunPreviewLaunch.apply(flow) }
+    #endif
+  }
+
+  @ViewBuilder
+  private func stepView(_ step: FirstRunFlow.Step) -> some View {
+    switch step {
+    case .welcome: WelcomeStep(onClose: onClose)
+    case .signIn: SignInView()
+    case .picker: CloudPickerView()
+    case .code: PairingCodeStep(mode: .code)
+    case .paste: PairingCodeStep(mode: .paste)
+    case .confirm(let payload, let link): PairingConfirmStep(payload: payload, link: link)
+    }
+  }
+
+  private func stepKey(_ step: FirstRunFlow.Step) -> String {
+    switch step {
+    case .welcome: "welcome"
+    case .signIn: "signIn"
+    case .picker: "picker"
+    case .code: "code"
+    case .paste: "paste"
+    case .confirm(let payload, _): "confirm.\(payload.grant.id)"
+    }
+  }
+}
+
+// MARK: welcome
+
+/// Welcome / Get started (design-spec 2.1).
+struct WelcomeStep: View {
+  var flow = FirstRunFlow.shared
+  var onClose: (() -> Void)?
+  @Environment(\.openURL) private var openURL
+
+  var body: some View {
+    FirstRunScreen(
+      leading: onClose.map { close in .init(symbol: "xmark", label: "Close", action: close) },
+      art: { MascotTrio(scale: 1.4) },
+      title: onClose == nil ? "Your bots, on your phone" : "Link another computer",
+      message: "In dusk bot on your computer, go to Settings › Phone and scan the QR. On dusk cloud? Log in instead."
+    ) {
+      VStack(spacing: 16) {
+        if flow.cameraDenied {
+          VStack(spacing: 4) {
+            Text("The camera is off").font(FirstRunType.errorTitle).foregroundStyle(DuskColor.ink)
+            Text("Turn the camera on in settings, or type the code.")
+              .font(FirstRunType.errorBody)
+              .foregroundStyle(DuskColor.inkSecondary)
+              .multilineTextAlignment(.center)
+            Button("Open settings") {
+              if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .font(FirstRunType.errorTitle)
+            .foregroundStyle(DuskColor.ink)
+            .underline()
+            .frame(minHeight: 44)
           }
-          pairing = false
+          .transition(.opacity.combined(with: .offset(y: 6)))
+        }
+        if let problem = flow.problem {
+          FirstRunProblemView(problem: problem) { action in
+            if action == .signIn { flow.push(AccountStore.shared.isSignedIn ? .picker : .signIn) }
+          }
         }
       }
-      .disabled(code.isEmpty || pairing)
-      if let error { Text(error.userMessage).foregroundStyle(.secondary) }
+      .padding(.top, 20)
+    } actions: {
+      Button { Task { await flow.openScanner() } } label: {
+        FirstRunLabel(title: "Scan a QR code", symbol: "qrcode")
+      }
+      .buttonStyle(.firstRunPrimary)
+      Button { flow.push(AccountStore.shared.isSignedIn ? .picker : .signIn) } label: {
+        FirstRunLabel(title: "Log in to dusk cloud", symbol: "person")
+      }
+      .buttonStyle(.firstRunTonal)
+      Button { flow.push(.code) } label: {
+        FirstRunLabel(title: "Enter a code", symbol: "keyboard")
+      }
+      .buttonStyle(.firstRunQuiet)
+      HStack(spacing: 4) {
+        Text("Need dusk bot on your computer?").foregroundStyle(DuskColor.inkSecondary)
+        Button("Get it at dusk.bot") { openURL(URL(string: "https://dusk.bot/download")!) }
+          .fontWeight(.semibold)
+          .underline()
+          .foregroundStyle(DuskColor.ink)
+      }
+      .font(FirstRunType.footer)
+      .frame(minHeight: 32)
     }
-    .padding()
+  }
+}
+
+// MARK: confirm
+
+/// A pairing link opened the app: ask before linking (design-spec 2.5 Confirm).
+struct PairingConfirmStep: View {
+  let payload: PairingPayload
+  let link: String
+  var flow = FirstRunFlow.shared
+  var onDone: (() -> Void)?
+
+  var body: some View {
+    FirstRunScreen(
+      art: { PixelArtView(art: .computer, size: 84) },
+      title: "Link this phone to \(payload.workspace.name.isEmpty ? "Your computer" : payload.workspace.name)?",
+      message: "This phone sees the same bots and chats."
+    ) {
+      if let problem = flow.problem {
+        FirstRunProblemView(problem: problem) { action in
+          if action == .signIn { flow.push(AccountStore.shared.isSignedIn ? .picker : .signIn) }
+        }
+        .padding(.top, 20)
+      }
+    } actions: {
+      Button {
+        Task {
+          if await flow.link(link) { onDone?() }
+        }
+      } label: {
+        FirstRunLabel(title: flow.problem == nil ? "Link" : "Try again", busy: flow.linking)
+      }
+      .buttonStyle(.firstRunPrimary)
+      .disabled(flow.linking)
+      Button("Cancel") {
+        if let onDone { onDone() } else { flow.reset() }
+      }
+      .buttonStyle(.firstRunQuiet)
+    }
+  }
+}
+
+// MARK: refused
+
+/// The place answered but no longer takes this phone's session (design-spec 2.14 Refused).
+struct RefusedPlaceView: View {
+  @Environment(DuskSession.self) private var session
+  var onRelink: () -> Void
+
+  var body: some View {
+    FirstRunScreen(
+      art: { PixelArtView(art: .computer, size: 84) },
+      title: "Can't reach \(session.place?.label ?? "your computer")",
+      message: "It answered but didn't take this phone's link. It may still be starting, so this phone keeps trying. If it keeps happening, link this phone again."
+    ) {
+      OtherPlacesList().padding(.top, 24)
+    } actions: {
+      Button("Link this phone again", action: onRelink).buttonStyle(.firstRunPrimary)
+      Button("Remove from this phone", role: .destructive) { Task { await session.forgetPlace() } }
+        .buttonStyle(.firstRunQuietDanger)
+    }
   }
 }

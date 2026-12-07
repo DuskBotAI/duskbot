@@ -30,16 +30,22 @@ it.skipIf(!enabled)("paints the saved panel mascot with the first chat while eng
     env = sessionEnv({ home: fixture.info.dataDir, session: `ps-${fixture.info.pid}`, chrome: tools.chrome });
     const browser = (args: string[], timeout?: number) => agentBrowser(tools.binary, env!, args, timeout);
     await browser(["open", preview.previewUrl], 120_000);
-    const until = async (expression: string) => {
-      const end = Date.now() + 15_000;
+    const until = async (expression: string, timeoutMs = 15_000) => {
+      const end = Date.now() + timeoutMs;
       for (;;) {
         const value = await browser(["eval", expression]);
         if (value.result) return value.result;
-        if (Date.now() > end) throw new Error("panel startup predicate timed out");
+        if (Date.now() > end) {
+          // a timeout on its own does not say whether the chat painted late or never: keep what the page had
+          const seen = await browser(["eval", `JSON.stringify({ probe: window.__panelStartupProbe, composers: [...document.querySelectorAll("textarea")].map((field) => field.getAttribute("aria-label")), text: document.body.innerText.slice(0, 300) })`]).catch(() => undefined);
+          throw new Error(`panel startup predicate timed out: ${expression} · ${JSON.stringify(seen?.result)}`);
+        }
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
     };
-    const probe = await until("window.__panelStartupProbe?.firstChatAt !== null && window.__panelStartupProbe") as { firstChatAt: number; panelAtFirstChat: boolean; mascotAtFirstChat: boolean };
+    // the first paint also waits on the preview's cold transform of the whole app; on a hosted runner that has taken
+    // longer than the 15 s a page that is already loading needs, so the first chat gets a window of its own
+    const probe = await until("window.__panelStartupProbe?.firstChatAt !== null && window.__panelStartupProbe", 45_000) as { firstChatAt: number; panelAtFirstChat: boolean; mascotAtFirstChat: boolean };
     expect(probe.panelAtFirstChat).toBe(true);
     expect(probe.mascotAtFirstChat).toBe(true);
     expect(engineReads).toBeGreaterThan(0);

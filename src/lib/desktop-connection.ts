@@ -1,6 +1,7 @@
 import RFB from "@novnc/novnc";
 import { DESKTOP_VIEWER_TARGET } from "../../shared/desktop-viewer";
 import { directScreenWanted, linkProxyState, linkProxyTurn, onLinkProxy, openDirectScreen, type DirectScreen } from "./screen-direct";
+import { alignScreenInput } from "./screen-input";
 import { noteScreen, trail } from "./trail";
 
 export interface DesktopConnectionEvents {
@@ -73,6 +74,7 @@ export async function connectDesktop(screen: HTMLElement, target: string, option
     credentials: { password: config?.password ?? "", username: "", target: "" },
   });
   hideDesktopPointer(client);
+  alignScreenInput(screen);
   client.viewOnly = true;
   client.focusOnClick = false;
   client.scaleViewport = true;

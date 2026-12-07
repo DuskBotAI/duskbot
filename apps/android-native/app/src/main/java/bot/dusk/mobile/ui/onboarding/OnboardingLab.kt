@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import bot.dusk.core.Dusk
@@ -42,7 +43,7 @@ fun OnboardingLab(dusk: Dusk, state: String, link: String?, onBack: () -> Unit) 
             androidx.compose.foundation.layout.Box(Modifier.duskGlassSource()) { FirstRunFlow(dusk, Step.Welcome) }
             AiConsentSheet(name, null) { onBack() }
         }
-        "unreachable" -> Unreachable(name, dusk.places.places.value.filter { it.label != name }, {}, {}, {})
+        "unreachable" -> Unreachable(name, dusk.places.places.collectAsState().value.filter { it.label != name }, {}, {}, {})
         "refused" -> Refused(name, {}, {}, {})
         "gone" -> Gone(name, true, {}, {})
         "paused" -> Paused("January 6, 2027", true, {}, {})

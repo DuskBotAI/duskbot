@@ -37,6 +37,8 @@ struct ComposerTextView: UIViewRepresentable {
     view.autocorrectionType = .default
     view.smartInsertDeleteType = .default
     view.returnKeyType = .default
+    // an empty content type keeps iOS 27 from floating an "AutoFill" key over the chat
+    view.textContentType = UITextContentType(rawValue: "")
     view.typingAttributes = Self.attributes(ink: UIColor(DuskColor.ink))
     view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     view.setContentHuggingPriority(.defaultLow, for: .horizontal)

@@ -240,6 +240,12 @@ struct ChatView: View {
     var quiet = Transaction()
     quiet.disablesAnimations = true
     withTransaction(quiet) { position.scrollTo(edge: .bottom) }
+    // a held chat measures its rows during the push, and a scroll asked for in that pass is dropped (it opened at the
+    // top); ask once more on the next turn, still before the first frame shows
+    DispatchQueue.main.async {
+      guard following, !userScrolling, !pinning, scroll.geometry.fromBottom > 4 else { return }
+      withTransaction(quiet) { position.scrollTo(edge: .bottom) }
+    }
   }
 
   /// Rows the store already holds for this chat (prefetched on the tap) go into the first frame of the push.

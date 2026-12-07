@@ -1,0 +1,140 @@
+import Foundation
+import Security
+
+/// One bot as the widgets, intents and share sheet know it, saved by the app whenever its list changes.
+nonisolated struct ShelfBot: Codable, Hashable, Sendable, Identifiable {
+  var id: String
+  var name: String
+  /// The identity colour name (`green|blue|…|chrome`).
+  var color: String
+  var environmentId: String
+  var placeLabel: String
+  /// Epoch milliseconds of the bot's newest thread activity.
+  var lastAt: Double
+  var unread: Bool
+  /// `working|waiting-on-you|idle|…`, as the place sends it.
+  var activity: String?
+
+  var initial: String { name.first.map { String($0).uppercased() } ?? "?" }
+
+  /// Two words for what the bot is doing, or nil when it is idle.
+  var stateWords: String? {
+    switch activity {
+    case "working": "Working"
+    case "waiting-on-you": "Needs you"
+    default: unread ? "New reply" : nil
+    }
+  }
+}
+
+/// What the share sheet handed the app: text and up to four pictures for one bot.
+nonisolated struct ShelfShare: Codable, Sendable {
+  var botId: String?
+  var environmentId: String?
+  var text: String
+  var images: Int
+  var at: Date
+}
+
+/// The bot list and the waiting share, in the Keychain group the app and its extensions share (an app group would need
+/// its own capability on every App ID). Readable after the first unlock, this device only.
+nonisolated enum SystemShelf {
+  static let maxImages = 4
+  /// a share the app never picked up within this time is dropped rather than turning up later
+  static let shareKeptFor: TimeInterval = 30 * 60
+
+  private static let service = "bot.dusk.system"
+  private static var group: String? {
+    guard let group = Bundle.main.object(forInfoDictionaryKey: "DuskKeychainGroup") as? String, !group.hasPrefix("$(") else { return nil }
+    return group
+  }
+
+  // MARK: bots
+
+  /// Every saved bot, the most recently active first.
+  static func bots() -> [ShelfBot] {
+    guard let data = read("bots"), let bots = try? JSONDecoder().decode([ShelfBot].self, from: data) else { return [] }
+    return bots.sorted { $0.lastAt > $1.lastAt }
+  }
+
+  static func bot(_ id: String) -> ShelfBot? { bots().first { $0.id == id } }
+
+  /// Whether more than one place has bots, so a bot's place is worth naming.
+  static func spansPlaces(_ bots: [ShelfBot]) -> Bool { Set(bots.map(\.environmentId)).count > 1 }
+
+  /// Replaces one place's bots, keeping the other places'. Returns whether anything changed.
+  @discardableResult
+  static func save(_ placeBots: [ShelfBot], environmentId: String) -> Bool {
+    let current = bots()
+    let next = current.filter { $0.environmentId != environmentId } + placeBots
+    guard Set(next) != Set(current) else { return false }
+    if next.isEmpty { delete("bots") } else if let data = try? JSONEncoder().encode(next) { write(data, "bots") }
+    return true
+  }
+
+  /// Forgets a place's bots (the place was removed).
+  static func forget(environmentId: String) {
+    save([], environmentId: environmentId)
+  }
+
+  // MARK: share
+
+  /// Replaces any share still waiting; each picture is its own item.
+  static func hand(text: String, images: [Data], to bot: ShelfBot?) {
+    clearShare()
+    let kept = Array(images.prefix(maxImages))
+    for (index, image) in kept.enumerated() { write(image, "share.image.\(index)") }
+    let share = ShelfShare(botId: bot?.id, environmentId: bot?.environmentId, text: text, images: kept.count, at: Date())
+    if let data = try? JSONEncoder().encode(share) { write(data, "share") }
+  }
+
+  /// The waiting share, once.
+  static func takeShare() -> (share: ShelfShare, images: [Data])? {
+    guard let data = read("share") else { return nil }
+    defer { clearShare() }
+    guard let share = try? JSONDecoder().decode(ShelfShare.self, from: data), Date().timeIntervalSince(share.at) < shareKeptFor else { return nil }
+    let images = (0..<min(share.images, maxImages)).compactMap { read("share.image.\($0)") }
+    return (share, images)
+  }
+
+  private static func clearShare() {
+    delete("share")
+    for index in 0..<maxImages { delete("share.image.\(index)") }
+  }
+
+  // MARK: keychain
+
+  private static func query(_ account: String) -> [CFString: Any] {
+    var query: [CFString: Any] = [
+      kSecClass: kSecClassGenericPassword,
+      kSecAttrService: service,
+      kSecAttrAccount: account,
+      kSecUseDataProtectionKeychain: true,
+    ]
+    if let group { query[kSecAttrAccessGroup] = group }
+    return query
+  }
+
+  private static func write(_ data: Data, _ account: String) {
+    let update: [CFString: Any] = [kSecValueData: data]
+    if SecItemUpdate(query(account) as CFDictionary, update as CFDictionary) == errSecItemNotFound {
+      var item = query(account)
+      item[kSecValueData] = data
+      item[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+      SecItemAdd(item as CFDictionary, nil)
+    }
+  }
+
+  private static func read(_ account: String) -> Data? {
+    var item = query(account)
+    item[kSecReturnData] = true
+    item[kSecMatchLimit] = kSecMatchLimitOne
+    var out: CFTypeRef?
+    guard SecItemCopyMatching(item as CFDictionary, &out) == errSecSuccess else { return nil }
+    return out as? Data
+  }
+
+  private static func delete(_ account: String) {
+    SecItemDelete(query(account) as CFDictionary)
+  }
+}

@@ -1,0 +1,99 @@
+import AppIntents
+import CoreSpotlight
+import DuskKit
+import SwiftUI
+import UIKit
+import WidgetKit
+
+extension View {
+  /// Keeps the system's copy of the bot list (widgets, Siri, Spotlight, Shortcuts, the share sheet) in step with the
+  /// session, and picks up a waiting share whenever the app comes to the front.
+  func systemIntegrations(_ session: DuskSession) -> some View {
+    modifier(SystemSync(session: session))
+  }
+
+  /// Runs what an intent or the share sheet left for this chat, once its thread is open.
+  func systemInbox(botId: String, onCall: @escaping () -> Void) -> some View {
+    modifier(ChatInboxTaker(botId: botId, onCall: onCall))
+  }
+}
+
+private struct SystemSync: ViewModifier {
+  let session: DuskSession
+  @Environment(\.scenePhase) private var scenePhase
+
+  func body(content: Content) -> some View {
+    content
+      .onChange(of: SystemSync.snapshot(session), initial: true) { _, bots in
+        guard session.home.loaded, let environmentId = session.place?.environmentId ?? (bots.isEmpty ? nil : "direct") else { return }
+        guard SystemShelf.save(bots, environmentId: environmentId) else { return }
+        WidgetCenter.shared.reloadAllTimelines()
+        ControlCenter.shared.reloadAllControls()
+        DuskShortcuts.updateAppShortcutParameters()
+        let entities = BotEntity.all()
+        Task { try? await CSSearchableIndex.default().indexAppEntities(entities) }
+      }
+      .onChange(of: scenePhase, initial: true) { _, phase in
+        if phase == .active { SystemInbox.shared.takeShare() }
+      }
+      .task { SystemLaunch.run(session) }
+  }
+
+  private static func snapshot(_ session: DuskSession) -> [ShelfBot] {
+    let environmentId = session.place?.environmentId ?? "direct"
+    let label = session.place?.label ?? ""
+    return session.home.bots.filter { !$0.hidden }.map { bot in
+      let threads = bot.tasks.filter { !$0.background }
+      let last = threads.map { Double($0.lastThreadOrderAt ?? $0.updatedAt ?? $0.createdAt) }.max() ?? Double(bot.createdAt)
+      return ShelfBot(id: bot.id, name: bot.name, color: bot.color, environmentId: environmentId, placeLabel: label,
+                      lastAt: last, unread: bot.unread, activity: bot.activity)
+    }
+  }
+}
+
+private struct ChatInboxTaker: ViewModifier {
+  let botId: String
+  let onCall: () -> Void
+  @Environment(DuskSession.self) private var session
+
+  private var ready: Bool {
+    session.chat.botId == botId && !session.chat.isLoading && SystemInbox.shared.waiting[botId] != nil
+  }
+
+  func body(content: Content) -> some View {
+    content.onChange(of: ready, initial: true) { _, ready in
+      guard ready, let waiting = SystemInbox.shared.take(botId) else { return }
+      switch waiting {
+      case .call:
+        onCall()
+      case .send(let words):
+        Task { _ = await session.chat.send(words) }
+      case .share(let text, let images):
+        let model = ComposerDrafts.shared.model(for: ComposerDrafts.key(botId: botId, threadId: session.chat.threadId))
+        if !text.isEmpty { model.text = model.hasText ? model.text + "\n" + text : text }
+        let picks = images.map { PickedAttachment.pasted(NSItemProvider(item: $0 as NSData, typeIdentifier: "public.jpeg")) }
+        AttachmentIntake.accept(picks, into: model) { $0.upload(using: session.client) }
+      }
+    }
+  }
+}
+
+/// Debug launch arguments that show the system surfaces without a real call or turn:
+/// `-duskLiveActivity call|turn` starts a Live Activity for the first bot once the list is in.
+@MainActor
+private enum SystemLaunch {
+  static func run(_ session: DuskSession) {
+    #if DEBUG
+    guard let kind = UserDefaults.standard.string(forKey: "duskLiveActivity") else { return }
+    Task {
+      while !session.home.loaded { try? await Task.sleep(for: .milliseconds(200)) }
+      guard let bot = session.home.bots.first(where: { !$0.hidden }) else { return }
+      if kind == "call" {
+        LiveActivityCenter.startCall(bot: bot, status: "Listening")
+      } else {
+        LiveActivityCenter.startTurn(bot: bot, status: "Writing a file")
+      }
+    }
+    #endif
+  }
+}

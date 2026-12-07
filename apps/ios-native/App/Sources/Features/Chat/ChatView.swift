@@ -92,6 +92,7 @@ struct ChatView: View {
       ComposerBar(store: session.chat) { callBotId = botId }
     }
     .voiceCall(botId: $callBotId)
+    .systemInbox(botId: botId) { callBotId = botId }
     .background(DuskColor.app)
     .toolbar(.hidden, for: .navigationBar)
     .keepsSwipeBack()

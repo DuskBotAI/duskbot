@@ -14,6 +14,7 @@ struct DuskBotApp: App {
         .duskFirstRun()
         .duskPhonePrefs()
         .environment(session)
+        .systemIntegrations(session)
         .task { await AppModel.shared.launch() }
         .onOpenURL { url in
           if !FirstRunFlow.shared.open(url) { Task { await AppModel.shared.open(url) } }

@@ -68,6 +68,8 @@
 	<string>dusk bot shows your recent photos here so you can pick one to attach to a message.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>dusk bot turns what you say into text when you dictate a message.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Geist-Regular.ttf</string>

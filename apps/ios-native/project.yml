@@ -32,10 +32,13 @@ targets:
     sources:
       - App/Sources
       - App/Resources
+      - Intents
     dependencies:
       - package: DuskKit
       - package: MarkdownView
       - target: DuskWatch
+      - target: DuskWidgets
+      - target: DuskShare
     entitlements:
       path: App/DuskBot.entitlements
       properties:
@@ -66,6 +69,7 @@ targets:
         UIRequiredDeviceCapabilities: [arm64]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [remote-notification]
+        NSSupportsLiveActivities: true
         UIAppFonts:
           - Geist-Regular.ttf
           - Geist-Medium.ttf
@@ -92,6 +96,69 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  DuskWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Intents
+    entitlements:
+      path: Widgets/DuskWidgets.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.widgets
+        PRODUCT_NAME: DuskWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DUSK_EXTENSION
+  DuskShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - ShareExtension
+      - path: Intents/SystemShelf.swift
+      - path: Intents/SystemLook.swift
+    entitlements:
+      path: ShareExtension/DuskShare.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 4
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.share
+        PRODUCT_NAME: DuskShare
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DUSK_EXTENSION
   DuskWatch:
     type: application
     platform: watchOS

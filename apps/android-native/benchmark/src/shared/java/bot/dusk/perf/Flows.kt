@@ -38,7 +38,8 @@ fun UiDevice.reachHome(timeoutMs: Long = 90_000) {
         anyOf("Allow", "Link")?.let { it.click(); waitForIdle(); continue }
         if (!fired && !atHome() && SystemClock.uptimeMillis() > firstLook) {
             val link = Dusk.pairLink ?: error("app is not linked and no pairLink argument was given")
-            executeShellCommand("am start -a android.intent.action.VIEW -d '$link' ${Dusk.PKG}")
+            // no shell here: the link goes through as one argument, unquoted
+            executeShellCommand("am start -a android.intent.action.VIEW -d $link ${Dusk.PKG}")
             fired = true
         }
         SystemClock.sleep(300)
@@ -46,8 +47,15 @@ fun UiDevice.reachHome(timeoutMs: Long = 90_000) {
     error("never reached Home")
 }
 
-fun UiDevice.row(name: String): UiObject2 =
-    wait(Until.findObject(By.descStartsWith(name)), 15_000) ?: error("no row for $name")
+fun UiDevice.row(name: String): UiObject2 {
+    val row = wait(Until.findObject(By.descStartsWith(name)), 15_000) ?: error("no row for $name")
+    // a row low on the list sits under the floating search bar; bring it up first so the tap lands on the row
+    if (row.visibleBounds.bottom < displayHeight * 3 / 4) return row
+    findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
+        ?.apply { setGestureMargin(displayWidth / 5) }?.scroll(Direction.DOWN, 0.6f)
+    waitForIdle(1_000)
+    return findObject(By.descStartsWith(name)) ?: error("no row for $name after scrolling")
+}
 
 fun UiDevice.transcript(): UiObject2 {
     wait(Until.hasObject(By.desc("Back")), 15_000)
@@ -56,10 +64,10 @@ fun UiDevice.transcript(): UiObject2 {
     return lists.maxBy { it.visibleBounds.height() }.also { it.setGestureMargin(displayWidth / 5) }
 }
 
-/** Home to a chat; returns once its transcript is on screen and the push has settled. */
+/** Home to a chat; returns once the chat is on screen and the push has settled. */
 fun UiDevice.openChat(name: String) {
     row(name).click()
-    transcript()
+    wait(Until.hasObject(By.desc("Back")), 15_000) || error("chat $name did not open")
     waitForIdle(2_000)
 }
 
@@ -88,7 +96,7 @@ fun UiDevice.scrollTranscript() {
 
 /** Sends one message and waits until the streamed reply has finished (the screen goes quiet). */
 fun UiDevice.sendAndWaitForReply(text: String) {
-    val field = wait(Until.findObject(By.clazz("android.widget.EditText")), 10_000) ?: error("no composer")
+    val field = wait(Until.findObject(By.descStartsWith("Message ")), 10_000) ?: error("no composer")
     field.click()
     field.text = text
     (wait(Until.findObject(By.desc("Send message")), 5_000) ?: error("no send button")).click()
@@ -96,8 +104,6 @@ fun UiDevice.sendAndWaitForReply(text: String) {
     SystemClock.sleep(4_000)
     waitForIdle(8_000)
     SystemClock.sleep(800)
-    pressBack() // the keyboard
-    waitForIdle(1_000)
 }
 
 fun UiDevice.toggleFolder(name: String = Dusk.FOLDER) {

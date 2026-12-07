@@ -92,7 +92,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /** Pages pushed over the Settings list. */
-enum class SettingsPane { TextSize, Model, Sharing }
+enum class SettingsPane { TextSize, Model, Sharing, SignIn }
 
 /** The two confirmations Settings asks before it acts. */
 enum class SettingsAsk { SignOut, Delete }
@@ -192,6 +192,7 @@ internal fun SettingsHost(
                 onBack = onBack,
             )
             SettingsPane.TextSize -> TextSizePane(prefs, pop)
+            SettingsPane.SignIn -> bot.dusk.mobile.ui.account.SignInFlow(onDone = pop, onBack = pop)
             SettingsPane.Model -> ModelPane(models, modelsLoaded, refreshModels, pop)
             SettingsPane.Sharing -> SharingPane(
                 prefs,
@@ -246,8 +247,7 @@ private fun SettingsList(
     var ask by remember { mutableStateOf(startAsk) }
     var asking by remember { mutableStateOf(false) }
     var askFailed by remember { mutableStateOf<String?>(null) }
-    // TODO(lead): host bot.dusk.mobile.ui.account.SignInFlow as a pane here once it lands
-    val logIn: () -> Unit = { haptics.play(Haptic.Selection) }
+    val logIn: () -> Unit = { push(SettingsPane.SignIn) }
 
     val keys = buildList {
         add("identity")

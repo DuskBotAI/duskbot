@@ -39,7 +39,7 @@ class ScreenLabActivity : ComponentActivity() {
                     when (name) {
                         "settings" -> SettingsLab(dusk, state, onBack = ::finish)
                         "voice" -> VoiceLab(dusk, state, intent.getStringExtra("botId"), intent.getStringExtra("threadId"), onBack = ::finish)
-                        else -> OnboardingLab(dusk, state, onBack = ::finish)
+                        else -> OnboardingLab(dusk, state, intent.getStringExtra("link"), onBack = ::finish)
                     }
                 }
             }

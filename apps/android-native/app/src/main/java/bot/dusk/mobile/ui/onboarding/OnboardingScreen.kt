@@ -1,47 +1,455 @@
 package bot.dusk.mobile.ui.onboarding
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import android.Manifest
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bot.dusk.core.Dusk
-import bot.dusk.core.pairing.PairException
+import bot.dusk.core.pairing.PairingInput
+import bot.dusk.core.place.PlaceRecord
+import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.account.AccountFailure
+import bot.dusk.mobile.ui.account.AccountStore
+import bot.dusk.mobile.ui.account.CloudPicker
+import bot.dusk.mobile.ui.account.SignInFlow
+import bot.dusk.mobile.ui.onboarding.parts.DuskField
+import bot.dusk.mobile.ui.onboarding.parts.FirstRunScreen
+import bot.dusk.mobile.ui.onboarding.parts.LinkLine
+import bot.dusk.mobile.ui.onboarding.parts.MascotTrio
+import bot.dusk.mobile.ui.onboarding.parts.PixelArt
+import bot.dusk.mobile.ui.onboarding.parts.PixelArtImage
+import bot.dusk.mobile.ui.onboarding.parts.PrimaryButton
+import bot.dusk.mobile.ui.onboarding.parts.Problem
+import bot.dusk.mobile.ui.onboarding.parts.ProblemLine
+import bot.dusk.mobile.ui.onboarding.parts.QuietButton
+import bot.dusk.mobile.ui.onboarding.parts.TonalButton
+import bot.dusk.mobile.ui.onboarding.parts.TopButton
+import bot.dusk.mobile.ui.onboarding.parts.pressScale
+import bot.dusk.mobile.ui.onboarding.parts.rememberReduceMotion
+import bot.dusk.mobile.ui.settings.AiConsent
+import bot.dusk.mobile.ui.settings.PhonePrefs
+import bot.dusk.mobile.ui.theme.BotColor
+import bot.dusk.mobile.ui.theme.DuskMotion
+import bot.dusk.mobile.ui.theme.DuskSize
+import bot.dusk.mobile.ui.theme.DuskTheme
+import bot.dusk.mobile.ui.theme.DuskType
+import bot.dusk.mobile.ui.theme.GeistMono
+import bot.dusk.mobile.ui.theme.Haptic
+import bot.dusk.mobile.ui.theme.MascotInk
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Placeholder: the real first run is Get started, Sign in, Connect (owner-locked order). */
+/** One step of first run. The owner's order is locked: Get started, Sign in, the cloud / computer pick, then scan or code. */
+sealed interface Step {
+    data object Welcome : Step
+    data object SignIn : Step
+    data object Picker : Step
+    data object Scanner : Step
+    data class Code(val paste: Boolean, val afterScan: Boolean = false) : Step
+    data class Confirm(val link: String) : Step
+    data class Success(val record: PlaceRecord) : Step
+    data class Consent(val record: PlaceRecord) : Step
+}
+
+/** First run: welcome, sign-in, the place pick, scanning or typing a code, success, then the AI consent. */
 @Composable
-fun OnboardingScreen(dusk: Dusk) {
-    var code by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf<String?>(null) }
+fun OnboardingScreen(dusk: Dusk) = FirstRunFlow(dusk, start = Step.Welcome)
+
+@Composable
+internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null, startCameraDenied: Boolean = false) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Connect your dusk bot", style = MaterialTheme.typography.headlineSmall)
-        OutlinedTextField(code, { code = it }, Modifier.fillMaxWidth(), label = { Text("Pairing link or code") }, singleLine = true)
-        Button(
-            enabled = !busy && code.isNotBlank(),
-            onClick = {
-                busy = true; failed = null
-                scope.launch {
-                    runCatching { dusk.pair(code) }.onFailure { failed = (it as? PairException)?.failure?.name ?: "Couldn't connect" }
-                    busy = false
+    val haptics = DuskTheme.haptics
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val account = remember { AccountStore.get(context) }
+    val stack = remember { mutableStateListOf(start) }
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf(startProblem) }
+    var cameraDenied by remember { mutableStateOf(startCameraDenied) }
+    val step = stack.last()
+    val reduce = rememberReduceMotion()
+    val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
+
+    // connecting swaps the root to Home and ends this screen, so it runs on the app's scope, not this one
+    fun handOver(record: PlaceRecord) {
+        val app = context.applicationContext as bot.dusk.mobile.DuskApplication
+        app.appScope.launch { runCatching { dusk.connect(record.id) } }
+    }
+
+    fun go(next: Step) { problem = null; busy = false; stack.add(next) }
+    fun back() { if (stack.size > 1) { problem = null; busy = false; stack.removeAt(stack.lastIndex) } }
+    fun replace(next: Step) { problem = null; busy = false; stack[stack.lastIndex] = next }
+
+    LaunchedEffect(Unit) { account.load() }
+
+    // a link opened from outside while first run is up asks before it links
+    val pending by PendingLink.link.collectAsStateWithLifecycle()
+    LaunchedEffect(pending) {
+        val link = pending ?: return@LaunchedEffect
+        if ((step as? Step.Confirm)?.link != link) go(Step.Confirm(link))
+    }
+
+    /** Links from a scanned, opened, pasted or typed payload; sign-in codes sign the account in instead. */
+    fun link(raw: String, onFail: (Problem) -> Unit = { problem = it }) {
+        if (busy) return
+        val input = PairingInput.parse(raw)
+        keyboard?.hide()
+        busy = true
+        problem = null
+        scope.launch {
+            try {
+                when (input) {
+                    is PairingInput.PhoneSignInCode -> {
+                        account.phoneCode(input.code)
+                        haptics.play(Haptic.Success)
+                        busy = false
+                        go(Step.Picker)
+                    }
+                    is PairingInput.SignInLink -> {
+                        input.code?.let { account.phoneCode(it) }
+                        haptics.play(Haptic.Success)
+                        busy = false
+                        go(if (input.code != null) Step.Picker else Step.SignIn)
+                    }
+                    else -> {
+                        val record = dusk.pairing.pair(input)
+                        (input as? PairingInput.V2)?.payload?.signIn?.let { s ->
+                            if (!account.signedIn) launch { runCatching { account.phoneCode(s.code) } }
+                        }
+                        haptics.play(Haptic.Success)
+                        busy = false
+                        go(Step.Success(record))
+                    }
+                }
+            } catch (e: AccountFailure) {
+                haptics.play(Haptic.Error)
+                busy = false
+                onFail(Problem(null, e.message))
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                haptics.play(Haptic.Error)
+                busy = false
+                onFail(pairProblemOf(e, input).problem(nameOf(input)))
+            }
+        }
+    }
+
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            cameraDenied = false
+            go(Step.Scanner)
+        } else {
+            haptics.play(Haptic.Error)
+            cameraDenied = true
+        }
+    }
+
+    fun openScanner() {
+        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return go(Step.Code(paste = false))
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            scope.launch { delay(if (reduce) 0 else 120); go(Step.Scanner) }
+        } else {
+            cameraPermission.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    BackHandler(enabled = stack.size > 1 && step !is Step.Success) { back() }
+
+    AnimatedContent(
+        targetState = step,
+        transitionSpec = {
+            val enter = fadeIn(tween(DuskMotion.base, easing = DuskMotion.easeOutB)) +
+                if (reduce) fadeIn(tween(0)) else slideInVertically(tween(DuskMotion.base, easing = DuskMotion.easeOutB)) { rise }
+            enter togetherWith fadeOut(tween(DuskMotion.fast, easing = DuskMotion.easeOutB))
+        },
+        contentKey = { it::class },
+        label = "first-run",
+        modifier = Modifier.fillMaxSize().background(DuskTheme.colors.app),
+    ) { s ->
+        when (s) {
+            Step.Welcome -> Welcome(
+                cameraDenied = cameraDenied,
+                onScan = ::openScanner,
+                onLogIn = { go(if (account.signedIn) Step.Picker else Step.SignIn) },
+                onCode = { go(Step.Code(paste = false)) },
+            )
+            Step.SignIn -> SignInFlow(onDone = { replace(Step.Picker) }, onBack = ::back)
+            Step.Picker -> CloudPicker(
+                dusk = dusk,
+                onBack = ::back,
+                onLinked = { record -> go(Step.Success(record)) },
+                onScan = ::openScanner,
+                onCode = { go(Step.Code(paste = false)) },
+                onSignedOut = { stack.clear(); stack.add(Step.Welcome) },
+                onAddAccount = { go(Step.SignIn) },
+            )
+            Step.Scanner -> ScannerStep(
+                busy = busy,
+                onBack = ::back,
+                onCode = { replace(Step.Code(paste = false)) },
+                onPaste = { replace(Step.Code(paste = true)) },
+                onRead = { raw -> link(raw) { p -> replace(Step.Code(paste = false, afterScan = true)); problem = p } },
+            )
+            is Step.Code -> CodeStep(
+                paste = s.paste,
+                afterScan = s.afterScan,
+                busy = busy,
+                problem = problem,
+                onBack = ::back,
+                onLink = { link(it) },
+                onScanAgain = { replace(Step.Scanner) },
+                onSwap = { replace(Step.Code(paste = !s.paste)) },
+                onLogIn = { go(if (account.signedIn) Step.Picker else Step.SignIn) },
+                onEdit = { problem = null },
+            )
+            is Step.Confirm -> ConfirmStep(
+                link = s.link,
+                busy = busy,
+                problem = problem,
+                onLink = { PendingLink.take(); link(s.link) },
+                onCancel = { PendingLink.take(); back() },
+                onLogIn = { go(if (account.signedIn) Step.Picker else Step.SignIn) },
+            )
+            is Step.Success -> SuccessStep(s.record, onFinished = {
+                val prefs = PhonePrefs.get(context)
+                if (prefs.aiConsent.value == AiConsent.Unset) replace(Step.Consent(s.record)) else handOver(s.record)
+            })
+            is Step.Consent -> AiConsentStep(
+                computer = s.record.label,
+                onAnswer = { allowed ->
+                    PhonePrefs.get(context).setAiConsent(if (allowed) AiConsent.Allowed else AiConsent.Declined)
+                    if (allowed) haptics.play(Haptic.Success)
+                    handOver(s.record)
+                },
+            )
+        }
+    }
+}
+
+// Welcome / Get started (design-spec 2.1)
+
+@Composable
+private fun Welcome(cameraDenied: Boolean, onScan: () -> Unit, onLogIn: () -> Unit, onCode: () -> Unit) {
+    val context = LocalContext.current
+    FirstRunScreen(
+        title = "Your bots, on your phone",
+        message = "In dusk bot on your computer, go to Settings › Phone and scan the QR. On dusk cloud? Log in instead.",
+        art = { MascotTrio(inks = listOf(MascotInk.getValue(BotColor.Orange), MascotInk.getValue(BotColor.Blue), MascotInk.getValue(BotColor.Green))) },
+        content = {
+            if (cameraDenied) {
+                ProblemLine(
+                    Problem("The camera is off", "Turn the camera on in settings, or type the code.", "Open settings"),
+                    Modifier.padding(top = 24.dp),
+                ) { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) }
+            }
+        },
+    ) {
+        PrimaryButton("Scan a QR code", onScan, icon = R.drawable.onb_ic_qr_code_scanner)
+        TonalButton("Log in to dusk cloud", onLogIn, icon = R.drawable.onb_ic_person)
+        QuietButton("Enter a code", onCode, icon = R.drawable.onb_ic_keyboard)
+        LinkLine("Need dusk bot on your computer?", "Get it at dusk.bot", onLink = { openUrl(context, "https://dusk.bot/download") })
+    }
+}
+
+// Confirm (design-spec 2.5)
+
+@Composable
+private fun ConfirmStep(link: String, busy: Boolean, problem: Problem?, onLink: () -> Unit, onCancel: () -> Unit, onLogIn: () -> Unit) {
+    val name = remember(link) { nameOf(PairingInput.parse(link)) }
+    FirstRunScreen(
+        title = "Link this phone to $name?",
+        message = "This phone sees the same bots and chats.",
+        art = { PixelArtImage(PixelArt.Computer, 84.dp) },
+        content = { ProblemLine(problem, Modifier.padding(top = 24.dp), onAction = onLogIn) },
+    ) {
+        PrimaryButton(if (problem != null) "Try again" else "Link", onLink, busy = busy)
+        QuietButton("Cancel", onCancel, enabled = !busy)
+    }
+}
+
+// Code / paste (design-spec 2.5)
+
+/** Uppercase letters and digits in groups of four; the dash comes with the first character of the next group. */
+internal fun formatCode(raw: String): String =
+    raw.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(12).chunked(4).joinToString("-")
+
+@Composable
+private fun CodeStep(
+    paste: Boolean,
+    afterScan: Boolean,
+    busy: Boolean,
+    problem: Problem?,
+    onBack: () -> Unit,
+    onLink: (String) -> Unit,
+    onScanAgain: () -> Unit,
+    onSwap: () -> Unit,
+    onLogIn: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val context = LocalContext.current
+    val c = DuskTheme.colors
+    var value by remember(paste) { mutableStateOf(TextFieldValue()) }
+    val text = value.text
+    val ready = if (paste) text.isNotBlank() else text.replace("-", "").length.let { it == 12 || it == 8 }
+    fun submit() { if (ready && !busy) onLink(if (paste) text.trim() else text) }
+
+    FirstRunScreen(
+        title = if (paste) "Paste the link" else "Enter the code",
+        message = if (paste) "Copy the phone link from dusk bot and paste it here." else "In dusk bot, go to Settings › Phone and enter the code it shows.",
+        leading = TopButton(R.drawable.onb_ic_arrow_back, "Back", onBack),
+        art = { PixelArtImage(PixelArt.Computer, 76.dp) },
+        hideArtWithKeyboard = true,
+        content = {
+            Box(Modifier.padding(top = 28.dp)) {
+                if (paste) {
+                    DuskField(
+                        value = text,
+                        onValueChange = { value = TextFieldValue(it, TextRange(it.length)); onEdit() },
+                        label = "Phone link",
+                        placeholder = "duskbot://pair?...",
+                        invalid = problem != null,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Go),
+                        keyboardActions = KeyboardActions(onGo = { submit() }),
+                        trailing = {
+                            PasteKey {
+                                val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
+                                val pasted = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
+                                if (!pasted.isNullOrEmpty()) { value = TextFieldValue(pasted, TextRange(pasted.length)); onEdit() }
+                            }
+                        },
+                    )
+                } else {
+                    CodeField(
+                        value = value,
+                        invalid = problem != null,
+                        onChange = { next ->
+                            val before = value.text.replace("-", "")
+                            var raw = next.text.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
+                            // backspace over a dash takes the character before it
+                            if (raw == before && next.text.length < value.text.length) raw = raw.dropLast(1)
+                            val formatted = formatCode(raw)
+                            value = TextFieldValue(formatted, TextRange(formatted.length))
+                            onEdit()
+                            if (formatted.replace("-", "").length == 12 && before.length < 12) onLink(formatted)
+                        },
+                        onGo = ::submit,
+                    )
+                }
+            }
+            ProblemLine(problem, Modifier.padding(top = 20.dp), onAction = onLogIn)
+        },
+    ) {
+        if (afterScan && problem != null && text.isEmpty()) {
+            PrimaryButton("Scan again", onScanAgain, icon = R.drawable.onb_ic_qr_code_scanner)
+        } else {
+            PrimaryButton(if (problem != null) "Try again" else "Link", ::submit, enabled = ready, busy = busy)
+        }
+        QuietButton(if (paste) "Enter the code instead" else "Paste a link instead", onSwap)
+    }
+}
+
+@Composable
+private fun CodeField(value: TextFieldValue, invalid: Boolean, onChange: (TextFieldValue) -> Unit, onGo: () -> Unit) {
+    val c = DuskTheme.colors
+    val style = DuskType.field.copy(fontFamily = GeistMono, fontSize = 19.sp, letterSpacing = 0.1.em)
+    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+        androidx.compose.material3.Text("Pairing code", style = DuskType.quietButton.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(500)), color = c.inkSecondary)
+        val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val focused by source.collectIsFocusedAsState()
+        val fill = when {
+            invalid -> c.danger.copy(alpha = 0.08f)
+            focused -> c.tonalStrong
+            else -> c.tonal
+        }
+        val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+        androidx.compose.foundation.text.BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            singleLine = true,
+            textStyle = style.copy(color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(c.ink),
+            interactionSource = source,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false, imeAction = ImeAction.Go),
+            keyboardActions = KeyboardActions(onGo = { onGo() }),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Pairing code" },
+            decorationBox = { inner ->
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = DuskSize.field).background(fill, DuskTheme.shapes.field).padding(horizontal = 16.dp),
+                    contentAlignment = androidx.compose.ui.Alignment.Center,
+                ) {
+                    if (value.text.isEmpty()) androidx.compose.material3.Text("XXXX-XXXX-XXXX", style = style, color = c.inkTertiary)
+                    inner()
                 }
             },
-        ) { Text("Connect") }
-        failed?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        )
     }
+}
+
+/** The 52 square paste key beside the link field (radius 16, ink 6%). */
+@Composable
+private fun PasteKey(onClick: () -> Unit) {
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Box(
+        Modifier
+            .size(DuskSize.field)
+            .pressScale(source)
+            .background(DuskTheme.colors.ink.copy(alpha = 0.06f), DuskTheme.shapes.field)
+            .clickable(source, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "Paste from clipboard" },
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) { Icon(painterResource(R.drawable.onb_ic_content_paste), null, Modifier.size(22.dp), tint = DuskTheme.colors.ink) }
+}
+
+internal fun openUrl(context: Context, url: String) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

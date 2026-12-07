@@ -6,8 +6,13 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import bot.dusk.mobile.ui.DuskApp
+import bot.dusk.mobile.ui.onboarding.PendingLink
+import bot.dusk.mobile.ui.settings.PhonePrefs
 import bot.dusk.mobile.ui.theme.DuskTheme
 import kotlinx.coroutines.launch
 
@@ -18,7 +23,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         handle(intent)
-        setContent { DuskTheme { DuskApp(app.dusk) } }
+        val prefs = PhonePrefs.get(this)
+        setContent {
+            val appearance by prefs.appearance.collectAsStateWithLifecycle()
+            val textSize by prefs.textSize.collectAsStateWithLifecycle()
+            val haptics by prefs.haptics.collectAsStateWithLifecycle()
+            DuskTheme(dark = appearance.dark(isSystemInDarkTheme()), textSize = textSize, haptics = haptics) { DuskApp(app.dusk) }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -41,7 +52,10 @@ class MainActivity : ComponentActivity() {
         val link = intent.dataString
         if (intent.action == Intent.ACTION_VIEW && link != null && link.startsWith("duskbot://pair")) {
             lifecycleScope.launch {
-                runCatching { app.dusk.pair(link) }.onFailure { Log.w(DuskApplication.TAG, "pairing failed: ${it.javaClass.simpleName}") }
+                // with nothing linked yet, first run asks "Link this phone to …?" first
+                PendingLink.open(app.dusk, link) { raw ->
+                    runCatching { app.dusk.pair(raw) }.onFailure { Log.w(DuskApplication.TAG, "pairing failed: ${it.javaClass.simpleName}") }
+                }
             }
         }
     }

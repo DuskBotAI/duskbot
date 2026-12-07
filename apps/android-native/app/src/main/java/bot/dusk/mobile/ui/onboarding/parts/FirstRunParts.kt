@@ -59,6 +59,7 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -219,7 +220,7 @@ fun QuietButton(
             .heightIn(min = DuskSize.touch)
             .clip(DuskTheme.shapes.capsule)
             .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick)
-            .graphicsLayer { this.alpha = alpha }
+            .graphicsLayer { this.alpha = alpha * if (enabled) 1f else 0.5f }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
@@ -284,10 +285,13 @@ fun DuskField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    autoFocus: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val c = DuskTheme.colors
     val source = remember { MutableInteractionSource() }
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    if (autoFocus) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val focused by source.collectIsFocusedAsState()
     val fill by animateColorAsState(
         when {
@@ -304,7 +308,7 @@ fun DuskField(
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
-                modifier = Modifier.weight(1f).heightIn(min = DuskSize.field).semantics { contentDescription = label },
+                modifier = Modifier.weight(1f).heightIn(min = DuskSize.field).focusRequester(focus).semantics { contentDescription = label },
                 enabled = enabled,
                 singleLine = true,
                 textStyle = textStyle.copy(color = c.ink, textAlign = align),
@@ -392,10 +396,12 @@ fun StillMascot(color: Color, size: Dp, modifier: Modifier = Modifier, shape: St
     val frame = StillMascotFrames.frames[key] ?: StillMascotFrames.frames.getValue("kit")
     val grid = if (happy) frame.happy else frame.idle
     Canvas(modifier.size(size)) {
+        // cells snap to whole pixels so neighbours share an edge and no seam shows between them
         val cell = this.size.width / grid.size
+        fun at(i: Int) = kotlin.math.round(i * cell)
         grid.forEachIndexed { y, row ->
             row.forEachIndexed { x, ch ->
-                if (ch != '.') drawRect(if (ch == 'o') Color.White else color, Offset(x * cell, y * cell), Size(cell + 0.35f, cell + 0.35f))
+                if (ch != '.') drawRect(if (ch == 'o') Color.White else color, Offset(at(x), at(y)), Size(at(x + 1) - at(x), at(y + 1) - at(y)))
             }
         }
     }

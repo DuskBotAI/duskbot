@@ -1,6 +1,7 @@
 package bot.dusk.mobile.ui.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -39,7 +40,11 @@ import bot.dusk.mobile.ui.theme.ChatBase
 import bot.dusk.mobile.ui.theme.ChatDims
 import bot.dusk.mobile.ui.theme.GeistMono
 import bot.dusk.mobile.ui.theme.chatColors
-import com.mikepenz.markdown.coil3.Coil3ImageTransformerImpl
+import bot.dusk.core.links.LocalPaths
+import bot.dusk.mobile.ui.shell.PlaceFile
+import coil3.compose.rememberAsyncImagePainter
+import com.mikepenz.markdown.model.ImageData
+import com.mikepenz.markdown.model.ImageTransformer
 import com.mikepenz.markdown.compose.components.MarkdownComponents
 import com.mikepenz.markdown.compose.components.markdownComponents
 import com.mikepenz.markdown.compose.elements.MarkdownCodeBlock
@@ -63,7 +68,7 @@ fun ReplyMarkdown(text: String, modifier: Modifier = Modifier, onCopy: (String) 
     Markdown(
         rememberMarkdownState(text, immediate = true),
         colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
-        components = look.components, imageTransformer = Coil3ImageTransformerImpl, modifier = modifier,
+        components = look.components, imageTransformer = ReplyImages, modifier = modifier,
     )
 }
 
@@ -87,8 +92,36 @@ fun StreamingReplyMarkdown(text: String, modifier: Modifier = Modifier, onCopy: 
         Markdown(
             streamingMarkdownState = state,
             colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
-            components = look.components, imageTransformer = Coil3ImageTransformerImpl, modifier = modifier,
+            components = look.components, imageTransformer = ReplyImages, modifier = modifier,
         )
+    }
+}
+
+/**
+ * Pictures in a reply: from the person's own place (a path starting with /) they load through the place client; a
+ * picture anywhere else on the web waits for a tap, so a reply can't learn it was read by loading one; anything else
+ * (file:, content:, data:) never loads.
+ */
+private object ReplyImages : ImageTransformer {
+    @Composable
+    override fun transform(link: String): ImageData? = when (val source = LocalPaths.imageSource(link)) {
+        is LocalPaths.ImageSource.Place -> ImageData(rememberAsyncImagePainter(PlaceFile(source.path)))
+        is LocalPaths.ImageSource.Remote -> {
+            var load by remember(source.url) { mutableStateOf(false) }
+            if (load) ImageData(rememberAsyncImagePainter(source.url))
+            else {
+                val c = chatColors
+                val host = remember(source.url) { android.net.Uri.parse(source.url).host.orEmpty() }
+                ImageData(
+                    painter = painterResource(R.drawable.composer_photo),
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.ink.copy(alpha = 0.06f))
+                        .clickable(onClickLabel = "Load picture") { load = true }.padding(14.dp),
+                    contentDescription = "Picture from $host, not loaded",
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(c.inkSecondary),
+                )
+            }
+        }
+        LocalPaths.ImageSource.Blocked -> null
     }
 }
 

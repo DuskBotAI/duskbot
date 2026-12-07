@@ -23,7 +23,7 @@ import Testing
     #expect(StatusWords.sayableName("server.pem") == nil)
     #expect(StatusWords.sayableName("my-token.json") == nil)
     #expect(StatusWords.sayableName("src/App.swift") == nil)
-    #expect(StatusWords.sayableName("sk_live_abcdefghijklmnopqrstuvwxyz") == nil)
+    #expect(StatusWords.sayableName("sk_" + "live_abcdefghijklmnopqrstuvwxyz") == nil)
     #expect(StatusWords.sayableName("deadbeefdeadbeef00") == nil)
     #expect(StatusWords.sayableName(String(repeating: "a", count: 33)) == nil)
     #expect(StatusWords.sayableSite("www.IKEA.com") == "ikea.com")

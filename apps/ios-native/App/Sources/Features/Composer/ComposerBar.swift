@@ -8,8 +8,8 @@ import SwiftUI
 struct ComposerBar: View {
   /// Owner rule: the composer never shows Stop (design-spec section 0, item 4).
   static let stopEnabled = false
-  /// The action disc as tinted glass merging with the pill; off draws it as a flat fill in the bot's colour.
-  static var glassActionDisc = true
+  /// The action disc as tinted glass merging with the pill; off draws it as a crisp flat fill in the bot's colour.
+  static var glassActionDisc = false
 
   let store: ChatStore
   /// The attach panel over the pill, shared with the chat so a tap on the transcript can close it.
@@ -84,10 +84,8 @@ struct ComposerBar: View {
         addKey
         ZStack(alignment: .bottomTrailing) {
           pill
-          if action != .none {
-            actionDisc
-              .padding(ComposerMetric.inset)
-              .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
+          if action != .none, discIsGlass {
+            placedActionDisc
           }
         }
       }
@@ -103,6 +101,12 @@ struct ComposerBar: View {
         }
         .frame(height: 0, alignment: .bottom)
         .offset(y: -ComposerMetric.actionGap)
+      }
+    }
+    // a flat disc sits above the glass layer, which would otherwise draw over it
+    .overlay(alignment: .bottomTrailing) {
+      if action != .none, !discIsGlass {
+        placedActionDisc
       }
     }
     .padding(.horizontal, keyboardUp ? ComposerMetric.sideWithKeyboard : ComposerMetric.sideAtRest)
@@ -329,6 +333,16 @@ struct ComposerBar: View {
   }
 
   // MARK: action disc
+
+  private var discIsGlass: Bool {
+    GlassSurfaces.composer && Self.glassActionDisc && !GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency)
+  }
+
+  private var placedActionDisc: some View {
+    actionDisc
+      .padding(ComposerMetric.inset)
+      .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
+  }
 
   private var actionDisc: some View {
     let enabled = actionEnabled

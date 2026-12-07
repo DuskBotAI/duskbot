@@ -20,6 +20,8 @@ a computer nobody is using goes to sleep and wakes when a bot needs it.
 
 open the bot's panel and choose **Screen** to watch live. choose **take control** to click and type yourself, then **hand control back**.
 
+on a phone, full screen opens a trackpad where one finger moves the visible pointer, a tap clicks right where the pointer sits, a double-tap or tap-then-drag selects or drags, and two fingers scroll or tap to right-click.
+
 this is how you get a bot past things only you should do: a sign-in, a captcha, a two-step code. the bot stays signed in afterwards and never sees the password.
 
 ## asking first

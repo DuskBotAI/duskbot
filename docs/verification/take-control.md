@@ -68,3 +68,24 @@ the Local VM, create its VM from the panel and send it a message so it works.
 
 Remove the bot's VM container afterwards. This does not drive the packaged
 Electron window or a real remote network.
+
+## Phone trackpad and diagnostic overlay
+
+On phones, the fullscreen **Take control** viewer mounts `ScreenTrackpad` in
+trackpad mode by default for remote desktops (and as a `•••` menu toggle for
+live browser views). One finger moves the virtual pointer relatively, tapping
+within 10 CSS px / 300 ms clicks at the virtual pointer, double-tapping within
+300 ms / 24 CSS px double-clicks, tap-then-drag drags until release, and two
+fingers tap to right-click or drag to scroll.
+
+To inspect coordinate mapping on a device, enable the diagnostic overlay with
+`?duskDebugTrackpad=1` or `localStorage.setItem("dusk.trackpadDebug", "1")`.
+It draws the computed content box, virtual pointer, last click marker, and live
+`box`, `remote`, `scale`, `visualViewport`, and last-sent message values.
+
+For physical iPhone verification, check both Safari/PWA and the Capacitor app in
+portrait and landscape, mid-session rotation, on-screen keyboard open/close, and
+across local, tunnel, relay, and NAS-hosted desktops: verify 20 consecutive taps
+on small buttons and text inputs hit the visible pointer with no stray text
+selection, no stuck drag after interrupting gestures, and unchanged desktop
+mouse/trackpad/watch-only behavior.

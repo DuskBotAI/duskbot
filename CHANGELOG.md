@@ -3,6 +3,10 @@
 Notable changes to dusk bot, newest first. Installers and checksums for each version are on the
 [releases page](https://github.com/DuskBotAI/duskbot/releases) and at [dusk.bot/download](https://dusk.bot/download).
 
+## Unreleased
+
+- On iPhone, trackpad clicks and drags during **Take control** now land on the visible pointer across portrait, landscape, on-screen keyboard open/close, and resolution changes, without stray text selection or double clicks.
+
 ## 0.2.42
 
 - Everything a bot does on its own, routines and follow-ups included, now happens in your starred main chat. Use /new when you want another chat.

@@ -3,20 +3,30 @@
 // pure: the viewer feeds it touches with their times and turns what comes back into desktop input.
 
 /** how far a finger travels before a touch stops being a tap */
-export const TAP_SLOP = 8;
-/** a still finger held this long presses the button, and dragging then drags */
+/** How far a finger can drift before a tap becomes a cursor move, in CSS px. */
+export const TAP_SLOP = 10;
+/** Maximum touch duration for a single tap to count as a click, in ms. */
+export const TAP_MAX_MS = 300;
+/** A still finger held this long presses the button, and dragging then drags. */
 export const HOLD_MS = 420;
-/** a second tap this soon after the first is the second click of a double click */
-export const DOUBLE_TAP_MS = 320;
-/** two fingers that both lift within this are a right click */
+/** A second tap within this window and radius is the second click of a double click. */
+export const DOUBLE_TAP_MS = 300;
+/** Maximum finger distance in CSS px between the two taps of a double-tap or tap-then-drag. */
+export const DOUBLE_TAP_SLOP = 24;
+/** Two fingers that both lift within this are a right click. */
 export const TWO_TAP_MS = 300;
-/** how far two fingers' midpoint travels before they scroll */
+/** How far two fingers' midpoint travels before they scroll. */
 export const SCROLL_SLOP = 10;
-/** how much the fingers' spread changes before two fingers pinch rather than scroll */
+/** How much the fingers' spread changes before two fingers pinch rather than scroll. */
 export const PINCH_RATIO = 0.08;
-/** finger travel, in css px, for one wheel notch */
+/** Finger travel, in css px, for one wheel notch. */
 export const WHEEL_STEP = 18;
 export const MAX_ZOOM = 4;
+
+export type FrameSize = { w: number; h: number };
+export type FrameRect = { left: number; top: number; width: number; height: number };
+export type Point2D = { x: number; y: number };
+export type VisualViewportMetrics = { offsetLeft: number; offsetTop: number; scale: number };
 
 export type Button = "left" | "right";
 
@@ -49,14 +59,19 @@ export class TrackpadGestures {
   private spread = 0;
   private startSpread = 0;
   private startCenter = { x: 0, y: 0 };
-  private lastTap: { at: number; count: 1 | 2 } | null = null;
+  private lastTap: { at: number; x: number; y: number; count: 1 | 2 } | null = null;
+  private tapPendingDrag = false;
   private holdId: number | undefined;
 
   get state(): Mode { return this.mode; }
 
-  /** a long press is due at this time, or null when no finger is waiting for one */
+  /** A long press is due at this time, or null when no finger is waiting for one. */
   holdDueAt(): number | null {
     return this.mode === "one" ? this.startAt + HOLD_MS : null;
+  }
+
+  hasTouch(id: number): boolean {
+    return this.touches.has(id);
   }
 
   down(id: number, x: number, y: number, at: number): TrackpadAction[] {
@@ -66,6 +81,12 @@ export class TrackpadGestures {
       this.mode = "one";
       this.startAt = at;
       this.lastMoveAt = at;
+      this.tapPendingDrag = Boolean(
+        this.lastTap &&
+        this.lastTap.count === 1 &&
+        at - this.lastTap.at <= DOUBLE_TAP_MS &&
+        distance(x, y, this.lastTap.x, this.lastTap.y) <= DOUBLE_TAP_SLOP,
+      );
       return [];
     }
     if (count === 2 && (this.mode === "one" || this.mode === "move")) {
@@ -73,14 +94,18 @@ export class TrackpadGestures {
       this.twoAt = at;
       this.twoMoved = false;
       this.lastTap = null;
+      this.tapPendingDrag = false;
       const [a, b] = [...this.touches.values()];
       this.center = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
       this.startCenter = { ...this.center };
       this.spread = this.startSpread = Math.max(1, distance(a!.x, a!.y, b!.x, b!.y));
       return [];
     }
-    // a second finger during a drag only rests on the glass; a third ends whatever two were doing
-    if (this.mode !== "hold") this.mode = "done";
+    if (this.mode !== "hold") {
+      this.mode = "done";
+      this.lastTap = null;
+      this.tapPendingDrag = false;
+    }
     return [];
   }
 
@@ -95,10 +120,18 @@ export class TrackpadGestures {
     switch (this.mode) {
       case "one": {
         if (distance(x, y, touch.startX, touch.startY) <= TAP_SLOP) return [];
-        this.mode = "move";
         this.lastTap = null;
         this.lastMoveAt = at;
-        // the travel inside the slop is not lost: the cursor catches up to the finger at once
+        if (this.tapPendingDrag) {
+          this.tapPendingDrag = false;
+          this.mode = "hold";
+          this.holdId = id;
+          return [
+            { kind: "press", button: "left", down: true },
+            { kind: "move", dx: x - touch.startX, dy: y - touch.startY, dt },
+          ];
+        }
+        this.mode = "move";
         return [{ kind: "move", dx: x - touch.startX, dy: y - touch.startY, dt }];
       }
       case "move":
@@ -116,31 +149,43 @@ export class TrackpadGestures {
   }
 
   up(id: number, at: number): TrackpadAction[] {
-    if (!this.touches.has(id)) return [];
+    const touch = this.touches.get(id);
+    if (!touch) return [];
     this.touches.delete(id);
     const left = this.touches.size;
     const actions: TrackpadAction[] = [];
     switch (this.mode) {
       case "one": {
-        const count: 1 | 2 = this.lastTap && this.lastTap.count === 1 && at - this.lastTap.at <= DOUBLE_TAP_MS ? 2 : 1;
-        this.lastTap = { at, count };
+        const withinTapWindow = at - this.startAt <= TAP_MAX_MS;
+        this.tapPendingDrag = false;
+        if (!withinTapWindow) {
+          this.lastTap = null;
+          break;
+        }
+        const isDouble = Boolean(
+          this.lastTap &&
+          this.lastTap.count === 1 &&
+          at - this.lastTap.at <= DOUBLE_TAP_MS &&
+          distance(touch.startX, touch.startY, this.lastTap.x, this.lastTap.y) <= DOUBLE_TAP_SLOP,
+        );
+        const count: 1 | 2 = isDouble ? 2 : 1;
+        this.lastTap = { at, x: touch.startX, y: touch.startY, count };
         actions.push({ kind: "click", button: "left", count });
         break;
       }
       case "hold":
         if (id === this.holdId || left === 0) {
           actions.push({ kind: "press", button: "left", down: false });
+          this.holdId = undefined;
           this.mode = left ? "done" : "idle";
         }
         break;
       case "two":
-        // the first finger up keeps waiting for the second; both up in time with no travel is a right click
         if (left === 0 && !this.twoMoved && at - this.twoAt <= TWO_TAP_MS) actions.push({ kind: "click", button: "right", count: 1 });
         else if (left === 1) this.twoMoved ||= at - this.twoAt > TWO_TAP_MS;
         break;
       case "scroll":
       case "pinch":
-        // lifting one finger of two never hands the gesture to the other: it waits for a fresh touch
         this.mode = "done";
         break;
     }
@@ -148,21 +193,24 @@ export class TrackpadGestures {
     return actions;
   }
 
-  /** the time has come for a still finger to press: call at `holdDueAt()` */
+  /** The time has come for a still finger to press: call at `holdDueAt()`. */
   hold(at: number): TrackpadAction[] {
     if (this.mode !== "one" || at < this.startAt + HOLD_MS) return [];
     this.mode = "hold";
     this.holdId = this.firstId();
     this.lastTap = null;
+    this.tapPendingDrag = false;
     return [{ kind: "press", button: "left", down: true, hold: true }];
   }
 
-  /** the system took the touches (a notification, the app switcher): a held button lets go */
+  /** Releases any held button and clears gesture state on cancellation or lost capture. */
   cancel(): TrackpadAction[] {
     const held = this.mode === "hold";
     this.touches.clear();
     this.mode = "idle";
+    this.holdId = undefined;
     this.lastTap = null;
+    this.tapPendingDrag = false;
     return held ? [{ kind: "press", button: "left", down: false }] : [];
   }
 
@@ -280,6 +328,123 @@ export function wheelEvents(steps: number, horizontal: boolean, x: number, y: nu
   const out: Array<[number, number, number]> = [];
   for (let i = 0; i < Math.min(12, Math.abs(steps)); i += 1) out.push([x, y, held | bit], [x, y, held]);
   return out;
+}
+
+/** Rendered content box of an `object-fit: contain` frame inside `el`. */
+export function containRect(el: FrameRect, content: FrameSize): FrameRect {
+  if (el.width <= 0 || el.height <= 0 || content.w <= 0 || content.h <= 0) {
+    return { left: el.left, top: el.top, width: 0, height: 0 };
+  }
+  const scale = Math.min(el.width / content.w, el.height / content.h);
+  const width = content.w * scale;
+  const height = content.h * scale;
+  return {
+    left: el.left + (el.width - width) / 2,
+    top: el.top + (el.height - height) / 2,
+    width,
+    height,
+  };
+}
+
+/** Clamps a remote pixel coordinate inside `[0, remote.w - 1] x [0, remote.h - 1]`. */
+export function clampRemotePoint(p: Point2D, remote: FrameSize): Point2D {
+  if (remote.w <= 0 || remote.h <= 0) return { x: 0, y: 0 };
+  return {
+    x: Math.min(remote.w - 1, Math.max(0, p.x)),
+    y: Math.min(remote.h - 1, Math.max(0, p.y)),
+  };
+}
+
+/** Maps a client-viewport point into clamped remote pixels. */
+export function clientToRemote(p: Point2D, box: FrameRect, remote: FrameSize, viewport?: VisualViewportMetrics): Point2D {
+  if (box.width <= 0 || box.height <= 0 || remote.w <= 0 || remote.h <= 0) return { x: 0, y: 0 };
+  const scale = viewport?.scale && viewport.scale > 0 ? viewport.scale : 1;
+  const ox = viewport?.offsetLeft ?? 0;
+  const oy = viewport?.offsetTop ?? 0;
+  const cx = p.x / scale + ox;
+  const cy = p.y / scale + oy;
+  return clampRemotePoint({
+    x: ((cx - box.left) * remote.w) / box.width,
+    y: ((cy - box.top) * remote.h) / box.height,
+  }, remote);
+}
+
+/** Maps a remote pixel point into client-viewport coordinates for rendering the pointer overlay. */
+export function remoteToClient(p: Point2D, box: FrameRect, remote: FrameSize, viewport?: VisualViewportMetrics): Point2D {
+  if (box.width <= 0 || box.height <= 0 || remote.w <= 0 || remote.h <= 0) {
+    return { x: box.left, y: box.top };
+  }
+  const scale = viewport?.scale && viewport.scale > 0 ? viewport.scale : 1;
+  const ox = viewport?.offsetLeft ?? 0;
+  const oy = viewport?.offsetTop ?? 0;
+  const layoutX = box.left + (p.x * box.width) / remote.w;
+  const layoutY = box.top + (p.y * box.height) / remote.h;
+  return {
+    x: (layoutX - ox) * scale,
+    y: (layoutY - oy) * scale,
+  };
+}
+
+/** Outbound pointer event with monotonic sequence number for ordered transport delivery. */
+export interface SequencedPointerMessage {
+  seq: number;
+  kind: "move" | "button" | "scroll";
+  x: number;
+  y: number;
+  mask: number;
+}
+
+/** Coalesces moves latest-wins, flushes any pending move before button or scroll events, and never drops button/scroll events. */
+export class PointerDispatchQueue {
+  private seq = 0;
+  private pendingMove: { x: number; y: number; mask: number } | null = null;
+  private sentMove: { x: number; y: number; mask: number } | null = null;
+
+  constructor(private readonly emit: (msg: SequencedPointerMessage) => void) {}
+
+  queueMove(x: number, y: number, mask: number, remote?: FrameSize | null): void {
+    const pt = remote ? clampRemotePoint({ x, y }, remote) : { x, y };
+    this.pendingMove = { x: pt.x, y: pt.y, mask };
+  }
+
+  flushMove(): SequencedPointerMessage | null {
+    const next = this.pendingMove;
+    if (!next) return null;
+    this.pendingMove = null;
+    if (this.sentMove && this.sentMove.x === next.x && this.sentMove.y === next.y && this.sentMove.mask === next.mask) {
+      return null;
+    }
+    this.sentMove = next;
+    const msg: SequencedPointerMessage = { seq: ++this.seq, kind: "move", ...next };
+    this.emit(msg);
+    return msg;
+  }
+
+  sendButton(x: number, y: number, mask: number, remote?: FrameSize | null): SequencedPointerMessage {
+    this.flushMove();
+    const pt = remote ? clampRemotePoint({ x, y }, remote) : { x, y };
+    this.sentMove = { x: pt.x, y: pt.y, mask };
+    const msg: SequencedPointerMessage = { seq: ++this.seq, kind: "button", x: pt.x, y: pt.y, mask };
+    this.emit(msg);
+    return msg;
+  }
+
+  sendScroll(x: number, y: number, mask: number, remote?: FrameSize | null): SequencedPointerMessage {
+    this.flushMove();
+    const pt = remote ? clampRemotePoint({ x, y }, remote) : { x, y };
+    const msg: SequencedPointerMessage = { seq: ++this.seq, kind: "scroll", x: pt.x, y: pt.y, mask };
+    this.emit(msg);
+    return msg;
+  }
+
+  hasSent(x: number, y: number, mask: number): boolean {
+    return this.sentMove !== null && this.sentMove.x === x && this.sentMove.y === y && this.sentMove.mask === mask;
+  }
+
+  reset(): void {
+    this.pendingMove = null;
+    this.sentMove = null;
+  }
 }
 
 /** X keysyms for the keys a phone keyboard (or one paired to it) sends that are not text. */

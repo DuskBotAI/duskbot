@@ -259,6 +259,15 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
   @ViewBuilder var actions: Actions
 
   @State private var keyboardUp = false
+  @State private var viewportHeight: CGFloat = 0
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  /// At accessibility text sizes the actions would cover most of the screen, so they scroll with the content instead.
+  private var inlineActions: Bool { typeSize.isAccessibilitySize }
+
+  private var actionStack: some View {
+    GlassEffectContainer { VStack(spacing: 8) { actions } }
+  }
 
   struct TopButton {
     var symbol: String
@@ -290,11 +299,14 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
         }
         content
         Spacer(minLength: 0)
+        if inlineActions {
+          actionStack.padding(.horizontal, -4).padding(.vertical, 24)
+        }
       }
       .padding(.horizontal, 28)
-      .frame(maxWidth: .infinity)
-      .containerRelativeFrame(.vertical, alignment: .center) { length, _ in length }
+      .frame(maxWidth: .infinity, minHeight: viewportHeight)
     }
+    .onGeometryChange(for: CGFloat.self) { $0.size.height - $0.safeAreaInsets.top - $0.safeAreaInsets.bottom } action: { viewportHeight = max(0, $0) }
     .scrollBounceBehavior(.basedOnSize)
     .scrollDismissesKeyboard(.interactively)
     .background(DuskColor.app.ignoresSafeArea())
@@ -315,11 +327,13 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
       .frame(height: 60)
     }
     .safeAreaInset(edge: .bottom, spacing: 0) {
-      GlassEffectContainer { VStack(spacing: 8) { actions } }
-        .padding(.horizontal, 24)
-        .padding(.top, 12)
-        .padding(.bottom, 16)
-        .background(DuskColor.app.opacity(keyboardUp ? 1 : 0))
+      if !inlineActions {
+        actionStack
+          .padding(.horizontal, 24)
+          .padding(.top, 12)
+          .padding(.bottom, 16)
+          .background(DuskColor.app.opacity(keyboardUp ? 1 : 0))
+      }
     }
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
       withAnimation(FirstRunMotion.step) { keyboardUp = true }

@@ -110,16 +110,23 @@ struct WelcomeStep: View {
         FirstRunLabel(title: "Enter a code", symbol: "keyboard")
       }
       .buttonStyle(.firstRunQuiet)
-      HStack(spacing: 4) {
-        Text("Need dusk bot on your computer?").foregroundStyle(DuskColor.inkSecondary)
-        Button("Get it at dusk.bot") { openURL(URL(string: "https://dusk.bot/download")!) }
-          .fontWeight(.semibold)
-          .underline()
-          .foregroundStyle(DuskColor.ink)
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 4) { downloadLine }
+        VStack(spacing: 2) { downloadLine }.multilineTextAlignment(.center)
       }
       .font(FirstRunType.footer)
       .frame(minHeight: 32)
     }
+  }
+}
+
+extension WelcomeStep {
+  @ViewBuilder private var downloadLine: some View {
+    Text("Need dusk bot on your computer?").foregroundStyle(DuskColor.inkSecondary)
+    Button("Get it at dusk.bot") { openURL(URL(string: "https://dusk.bot/download")!) }
+      .fontWeight(.semibold)
+      .underline()
+      .foregroundStyle(DuskColor.ink)
   }
 }
 

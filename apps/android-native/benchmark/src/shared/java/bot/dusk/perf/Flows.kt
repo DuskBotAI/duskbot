@@ -52,7 +52,12 @@ fun UiDevice.reachHome(timeoutMs: Long = 90_000) {
             // the list itself, not just the bar
             if (wait(Until.hasObject(By.descStartsWith("Nova")), 20_000)) return
         }
-        anyOf("Allow", "Link")?.let { it.click(); waitForIdle(); continue }
+        val answer = anyOf("Allow", "Link")
+        if (answer != null) {
+            try { answer.click() } catch (_: StaleObjectException) {}
+            waitForIdle()
+            continue
+        }
         if (!fired && !atHome() && SystemClock.uptimeMillis() > firstLook) {
             val link = Dusk.pairLink ?: error("app is not linked and no pairLink argument was given")
             // no shell here: the link goes through as one argument, unquoted

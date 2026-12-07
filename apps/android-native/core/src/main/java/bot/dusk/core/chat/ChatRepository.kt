@@ -1,0 +1,342 @@
+package bot.dusk.core.chat
+
+import bot.dusk.core.model.HistoryPage
+import bot.dusk.core.model.InterruptBody
+import bot.dusk.core.model.OkAnswer
+import bot.dusk.core.model.ReadBody
+import bot.dusk.core.model.RuntimeEvent
+import bot.dusk.core.model.SendAnswer
+import bot.dusk.core.model.SendBody
+import bot.dusk.core.model.ServerFrame
+import bot.dusk.core.model.WireMessage
+import bot.dusk.core.net.ApiClient
+import bot.dusk.core.net.DuskException
+import bot.dusk.core.net.DuskJson
+import bot.dusk.core.storage.KeyValueStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+
+enum class SendStatus { Sending, Failed }
+
+/** One open conversation as a screen reads it. */
+data class ThreadState(
+    val threadId: String,
+    val botId: String? = null,
+    val loaded: Boolean = false,
+    val loading: Boolean = false,
+    val loadingOlder: Boolean = false,
+    val hasMore: Boolean = false,
+    val activeLeafId: String? = null,
+    /** The active branch, oldest first, every row (hidden ones too). */
+    val branch: List<WireMessage> = emptyList(),
+    /** What the chat draws, oldest first: [branch] without hidden rows, then sends still on their way. */
+    val rows: List<WireMessage> = emptyList(),
+    /** Sends not yet confirmed, by `sendId`. A row whose `sendId` is absent here has landed. */
+    val sends: Map<String, SendStatus> = emptyMap(),
+    val error: DuskException? = null,
+)
+
+@Serializable
+data class OutboxEntry(
+    val sendId: String,
+    val botId: String,
+    val threadId: String,
+    val text: String,
+    val at: Long,
+    val followUp: String? = null,
+    val replyToId: String? = null,
+    val tries: Int = 0,
+)
+
+/**
+ * Transcripts, sends and the live turn of every thread of one place. Each thread's state is its own [StateFlow];
+ * streaming text and the status line are separate flows ([reply], [turn]) so a delta never rebuilds the row list.
+ */
+class ChatRepository(
+    private val api: ApiClient,
+    private val scope: CoroutineScope,
+    private val prefs: KeyValueStore,
+    private val placeId: String,
+    private val clock: () -> Long = System::currentTimeMillis,
+    frameMs: Long = 16,
+) {
+    private class Data(val threadId: String) {
+        var botId: String? = null
+        val byId = LinkedHashMap<String, WireMessage>()
+        var leaf: String? = null
+        var hasMore = false
+        val pending = LinkedHashMap<String, WireMessage>()
+        val status = LinkedHashMap<String, SendStatus>()
+    }
+
+    private val data = ConcurrentHashMap<String, Data>()
+    private val flows = ConcurrentHashMap<String, MutableStateFlow<ThreadState>>()
+    private val turns = ConcurrentHashMap<String, MutableStateFlow<TurnLive>>()
+    private val lock = Mutex()
+    private val outboxLock = Mutex()
+    val replies = LiveReplies(scope, frameMs)
+
+    fun thread(threadId: String): StateFlow<ThreadState> = flow(threadId).asStateFlow()
+    fun turn(threadId: String): StateFlow<TurnLive> = turnFlow(threadId).asStateFlow()
+    fun reply(threadId: String): StateFlow<LiveReply?> = replies.reply(threadId)
+
+    private fun flow(threadId: String) = flows.getOrPut(threadId) { MutableStateFlow(ThreadState(threadId)) }
+    private fun turnFlow(threadId: String) = turns.getOrPut(threadId) { MutableStateFlow(TurnLive.UNKNOWN) }
+    private fun dataOf(threadId: String) = data.getOrPut(threadId) { Data(threadId) }
+
+    /** Loads the newest page of a thread and marks it read. Safe to call again (pull to refresh, after a lost stream). */
+    suspend fun open(botId: String?, threadId: String, limit: Int = 50, markRead: Boolean = true) {
+        flow(threadId).update { it.copy(botId = botId ?: it.botId, loading = true, error = null) }
+        try {
+            val page = api.get<HistoryPage>("/api/threads/$threadId/messages", mapOf("limit" to limit.coerceIn(1, 200).toString()))
+            seed(botId, threadId, page)
+            if (markRead && botId != null) scope.launch {
+                // best effort: a missed read mark only leaves the unread dot, and the next open or `bot` frame retries it
+                try { api.json<ReadBody, OkAnswer>("POST", "/api/bots/$botId/read", ReadBody(threadId)) } catch (_: DuskException) {}
+            }
+        } catch (e: DuskException) {
+            flow(threadId).update { it.copy(loading = false, error = e) }
+            throw e
+        }
+    }
+
+    /** A page that arrived with the snapshot or a thread switch. */
+    suspend fun seed(botId: String?, threadId: String, page: HistoryPage) = lock.withLock {
+        val d = dataOf(threadId)
+        if (botId != null) d.botId = botId
+        val known = d.byId.toMap()
+        d.byId.clear()
+        page.messages.forEach { d.byId[it.id] = it }
+        // keep newer rows that arrived over the stream while the page was in flight
+        known.values.filter { it.id !in d.byId && (it.at >= (page.messages.lastOrNull()?.at ?: 0)) }.forEach { d.byId[it.id] = it }
+        d.leaf = page.activeLeafId ?: d.leaf
+        d.hasMore = page.hasMore == true
+        page.messages.forEach { m -> m.sendId?.let { settle(d, it) } }
+        publish(d, loaded = true)
+    }
+
+    suspend fun loadOlder(threadId: String, limit: Int = 50) {
+        val d = dataOf(threadId)
+        val state = flow(threadId).value
+        if (!d.hasMore || state.loadingOlder) return
+        val oldest = branchOf(d).firstOrNull()?.id ?: return
+        flow(threadId).update { it.copy(loadingOlder = true) }
+        try {
+            val page = api.get<HistoryPage>("/api/threads/$threadId/messages", mapOf("limit" to limit.coerceIn(1, 200).toString(), "before" to oldest))
+            lock.withLock {
+                val merged = LinkedHashMap<String, WireMessage>()
+                page.messages.forEach { merged[it.id] = it }
+                merged.putAll(d.byId)
+                d.byId.clear(); d.byId.putAll(merged)
+                d.hasMore = page.hasMore == true
+                publish(d)
+            }
+        } catch (e: DuskException) {
+            flow(threadId).update { it.copy(loadingOlder = false, error = e) }
+            throw e
+        }
+    }
+
+    /**
+     * Sends at once with a client `sendId`: the row shows immediately, the place dedupes a repeat of the same id, and a
+     * send that could not reach the place waits in the outbox for [flushOutbox]. Returns the `sendId`.
+     */
+    suspend fun send(botId: String, threadId: String, text: String, followUp: String? = null, replyToId: String? = null): String {
+        require(text.isNotBlank() && !text.contains('\u0000')) { "empty message" }
+        val entry = OutboxEntry(newSendId(), botId, threadId, text, clock(), followUp, replyToId)
+        lock.withLock {
+            val d = dataOf(threadId)
+            d.botId = d.botId ?: botId
+            d.pending[entry.sendId] = WireMessage(id = "local:${entry.sendId}", role = "user", kind = "text", text = text, at = entry.at, sendId = entry.sendId, replyToId = replyToId)
+            d.status[entry.sendId] = SendStatus.Sending
+            publish(d)
+        }
+        outboxPut(entry)
+        deliver(entry)
+        return entry.sendId
+    }
+
+    /** Try a failed send again, same `sendId`. */
+    suspend fun retry(threadId: String, sendId: String) {
+        val entry = outbox().firstOrNull { it.sendId == sendId } ?: return
+        lock.withLock { dataOf(threadId).let { d -> d.status[sendId] = SendStatus.Sending; publish(d) } }
+        deliver(entry.copy(tries = 0))
+    }
+
+    /** Drop a failed send for good. */
+    suspend fun discard(threadId: String, sendId: String) {
+        outboxRemove(sendId)
+        lock.withLock { dataOf(threadId).let { d -> d.pending.remove(sendId); d.status.remove(sendId); publish(d) } }
+    }
+
+    /** Sends what waited while the place was out of reach. Call after the stream says hello and on resume. */
+    suspend fun flushOutbox() {
+        val now = clock()
+        for (entry in outbox()) {
+            if (now - entry.at > OUTBOX_MAX_AGE_MS || entry.tries >= OUTBOX_MAX_TRIES) {
+                lock.withLock { dataOf(entry.threadId).let { d -> d.status[entry.sendId] = SendStatus.Failed; publish(d) } }
+                continue
+            }
+            lock.withLock {
+                val d = dataOf(entry.threadId)
+                if (entry.sendId !in d.pending) {
+                    d.pending[entry.sendId] = WireMessage(id = "local:${entry.sendId}", role = "user", kind = "text", text = entry.text, at = entry.at, sendId = entry.sendId)
+                }
+                d.status[entry.sendId] = SendStatus.Sending
+                publish(d)
+            }
+            deliver(entry)
+        }
+    }
+
+    private suspend fun deliver(entry: OutboxEntry) {
+        val tried = entry.copy(tries = entry.tries + 1)
+        outboxPut(tried)
+        try {
+            val answer = api.json<SendBody, SendAnswer>(
+                "POST", "/api/bots/${entry.botId}/messages",
+                SendBody(entry.text, entry.threadId, entry.sendId, entry.replyToId, followUp = entry.followUp),
+            )
+            outboxRemove(entry.sendId)
+            lock.withLock {
+                val d = dataOf(answer.threadId ?: entry.threadId)
+                answer.message?.let { upsert(d, it) }
+                if (answer.queued == true || answer.command != null) d.pending.remove(entry.sendId)
+                settle(d, entry.sendId)
+                publish(d)
+                if (d.threadId != entry.threadId) dataOf(entry.threadId).let { old -> settle(old, entry.sendId); old.pending.remove(entry.sendId); publish(old) }
+            }
+        } catch (e: DuskException) {
+            // a refusal the place will repeat waits for the person's Retry; anything else is sent again at the next flush
+            if (!e.retryable) outboxPut(tried.copy(tries = OUTBOX_MAX_TRIES))
+            lock.withLock { dataOf(entry.threadId).let { d -> d.status[entry.sendId] = SendStatus.Failed; publish(d, error = e) } }
+        }
+    }
+
+    /** Stop the running turn. The streamed text stays as it was at the press. */
+    suspend fun stop(botId: String, threadId: String): OkAnswer {
+        val said = replies.reply(threadId).value?.text
+        replies.cut(threadId)
+        val turnId = turnFlow(threadId).value.turnId
+        return api.json<InterruptBody, OkAnswer>("POST", "/api/bots/$botId/interrupt", InterruptBody(threadId, turnId?.take(200), said?.take(100_000)))
+    }
+
+    /** Live frames that touch transcripts or turns. */
+    suspend fun apply(frame: ServerFrame) {
+        when (frame) {
+            is ServerFrame.Message -> lock.withLock {
+                val d = dataOf(frame.threadId)
+                upsert(d, frame.message)
+                if (frame.message.role == "bot" && frame.message.kind == "text") replies.landed(frame.threadId, frame.message.id)
+                publish(d)
+            }
+            is ServerFrame.MessagePatch -> lock.withLock {
+                val d = dataOf(frame.threadId)
+                if (frame.message.id in d.byId) { d.byId[frame.message.id] = frame.message; publish(d) }
+            }
+            is ServerFrame.Thread -> lock.withLock {
+                val d = dataOf(frame.threadId)
+                d.leaf = frame.activeLeafId
+                publish(d)
+            }
+            is ServerFrame.Runtime -> onRuntime(frame.event)
+            else -> Unit
+        }
+    }
+
+    private fun onRuntime(event: RuntimeEvent) {
+        turnFlow(event.threadId).update { TurnLive.reduce(it.takeUnless { s -> s === TurnLive.UNKNOWN }, event) }
+        replies.onEvent(event)
+    }
+
+    /** The stream came back without the frames it missed: no live status or streaming text can be trusted. */
+    fun forgetLive() {
+        turns.values.forEach { it.value = TurnLive.UNKNOWN }
+        replies.forgetAll()
+    }
+
+    /** Threads a screen has loaded, to refresh after a lost stream. */
+    fun loadedThreads(): List<Pair<String?, String>> = data.values.filter { flow(it.threadId).value.loaded }.map { it.botId to it.threadId }
+
+    private fun upsert(d: Data, m: WireMessage) {
+        val isNew = m.id !in d.byId
+        d.byId[m.id] = m
+        if (isNew && (d.leaf == null || m.parentId == d.leaf || m.parentId == null)) d.leaf = m.id
+        m.sendId?.let { settle(d, it) }
+    }
+
+    private fun settle(d: Data, sendId: String) {
+        d.pending.remove(sendId)
+        d.status.remove(sendId)
+    }
+
+    private fun branchOf(d: Data): List<WireMessage> {
+        val leaf = d.leaf?.let { d.byId[it] }
+        val linked = d.byId.values.any { it.parentId != null }
+        if (leaf == null || !linked) return d.byId.values.sortedBy { it.at }
+        val chain = ArrayList<WireMessage>()
+        var cursor: WireMessage? = leaf
+        val seen = HashSet<String>()
+        while (cursor != null && seen.add(cursor.id)) {
+            chain += cursor
+            cursor = cursor.parentId?.let { d.byId[it] }
+        }
+        chain.reverse()
+        return chain
+    }
+
+    private fun publish(d: Data, loaded: Boolean? = null, error: DuskException? = null) {
+        val branch = branchOf(d)
+        val botId = d.botId
+        val visible = if (botId == null) branch else branch.filterNot { ChatRows.hidden(it, botId) }
+        val landed = branch.mapNotNullTo(HashSet()) { it.sendId }
+        val pending = d.pending.values.filter { it.sendId !in landed }
+        flow(d.threadId).update {
+            it.copy(
+                botId = botId ?: it.botId,
+                loaded = loaded ?: it.loaded,
+                loading = if (loaded == true) false else it.loading,
+                loadingOlder = false,
+                hasMore = d.hasMore,
+                activeLeafId = d.leaf,
+                branch = branch,
+                rows = visible + pending,
+                sends = d.status.toMap(),
+                error = error ?: if (loaded == true) null else it.error,
+            )
+        }
+    }
+
+    private suspend fun outbox(): List<OutboxEntry> = outboxLock.withLock { readOutbox() }
+
+    private suspend fun readOutbox(): List<OutboxEntry> =
+        prefs.get(outboxKey(placeId))?.let { runCatching { DuskJson.decodeFromString(OUTBOX, it) }.getOrNull() } ?: emptyList()
+
+    private suspend fun outboxPut(entry: OutboxEntry) = outboxLock.withLock {
+        val next = readOutbox().filterNot { it.sendId == entry.sendId } + entry
+        prefs.put(outboxKey(placeId), DuskJson.encodeToString(OUTBOX, next))
+    }
+
+    private suspend fun outboxRemove(sendId: String) = outboxLock.withLock {
+        val next = readOutbox().filterNot { it.sendId == sendId }
+        prefs.put(outboxKey(placeId), if (next.isEmpty()) null else DuskJson.encodeToString(OUTBOX, next))
+    }
+
+    companion object {
+        const val OUTBOX_MAX_AGE_MS = 24 * 60 * 60_000L
+        const val OUTBOX_MAX_TRIES = 6
+        fun outboxKey(placeId: String) = "dusk.mobile.outbox.$placeId"
+        fun newSendId(): String = UUID.randomUUID().toString()
+        private val OUTBOX = ListSerializer(OutboxEntry.serializer())
+    }
+}

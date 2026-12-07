@@ -1,0 +1,223 @@
+package bot.dusk.core.chat
+
+import bot.dusk.core.model.BotAnswer
+import bot.dusk.core.model.BotOrder
+import bot.dusk.core.model.BotPatch
+import bot.dusk.core.model.BotsSnapshot
+import bot.dusk.core.model.OkAnswer
+import bot.dusk.core.model.QueuedFollowUp
+import bot.dusk.core.model.ReadBody
+import bot.dusk.core.model.ServerFrame
+import bot.dusk.core.model.SyncedPrefWrite
+import bot.dusk.core.model.SyncedPrefs
+import bot.dusk.core.model.WireBot
+import bot.dusk.core.model.WireGroup
+import bot.dusk.core.model.WireMessage
+import bot.dusk.core.model.WireTask
+import bot.dusk.core.net.ApiClient
+import bot.dusk.core.net.DuskException
+import bot.dusk.core.net.DuskJson
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+
+/** One row of the home list: a bot or a room. */
+sealed interface HomeEntry {
+    val id: String
+    val name: String
+    val threadId: String
+    val unread: Boolean
+    val section: String?
+    val pinned: Boolean
+    val busy: Boolean
+    /** The newest drawn row of its current thread, for the preview line. */
+    val last: WireMessage?
+
+    data class Bot(val bot: WireBot, override val last: WireMessage?) : HomeEntry {
+        override val id get() = bot.id
+        override val name get() = bot.name
+        override val threadId get() = bot.threadId
+        override val unread get() = bot.unread
+        override val section get() = bot.section
+        override val pinned get() = bot.pinned == true
+        override val busy get() = bot.busy == true
+        /** Threads a list shows, pinned first then newest (shared/wire.ts orderedThreadList). */
+        val threads: List<WireTask> get() = orderedThreads(bot.tasks.orEmpty().filterNot { it.apart })
+    }
+
+    data class Room(val group: WireGroup, override val last: WireMessage?) : HomeEntry {
+        override val id get() = group.id
+        override val name get() = group.name
+        override val threadId get() = group.threadId
+        override val unread get() = group.unread
+        override val section get() = group.section
+        override val pinned get() = false
+        override val busy get() = group.working == true
+    }
+}
+
+data class Folder(val name: String, val entries: List<HomeEntry>, val unread: Int)
+
+data class HomeState(
+    val loaded: Boolean = false,
+    val loading: Boolean = false,
+    /** Bots in workspace order, hidden ones too ([folders] and [loose] leave them out). */
+    val bots: List<WireBot> = emptyList(),
+    val groups: List<WireGroup> = emptyList(),
+    /** Folder names in workspace order. */
+    val sections: List<String> = emptyList(),
+    /** Folder order shared with the desktop sidebar, names only. */
+    val folderOrder: List<String> = emptyList(),
+    val folders: List<Folder> = emptyList(),
+    /** Chats in no folder. */
+    val loose: List<HomeEntry> = emptyList(),
+    val queues: Map<String, List<QueuedFollowUp>> = emptyMap(),
+    val error: DuskException? = null,
+)
+
+fun orderedThreads(tasks: List<WireTask>): List<WireTask> = tasks.withIndex().sortedWith { a, b ->
+    val pin = (if (b.value.pinned == true) 1 else 0) - (if (a.value.pinned == true) 1 else 0)
+    if (pin != 0) return@sortedWith pin
+    val recency = (b.value.lastThreadOrderAt ?: b.value.createdAt).compareTo(a.value.lastThreadOrderAt ?: a.value.createdAt)
+    if (recency != 0) recency else a.index.compareTo(b.index)
+}.map { it.value }
+
+/** Port of src/mobile/home-folders.ts: folders in `order` (by name for any it does not name), then chats in no folder. */
+fun homeFolders(entries: List<HomeEntry>, order: List<String>): Pair<List<Folder>, List<HomeEntry>> {
+    val byName = LinkedHashMap<String, MutableList<HomeEntry>>()
+    val loose = mutableListOf<HomeEntry>()
+    for (entry in entries) {
+        val name = entry.section?.trim()
+        if (name.isNullOrEmpty()) loose += entry else byName.getOrPut(name) { mutableListOf() } += entry
+    }
+    val rank = { name: String -> order.indexOf(name).let { if (it < 0) order.size else it } }
+    val folders = byName.map { (name, list) -> Folder(name, list, list.count { it.unread }) }
+        .sortedWith(compareBy<Folder> { rank(it.name) }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+    return folders to loose
+}
+
+class HomeRepository(private val api: ApiClient) {
+    private val _state = MutableStateFlow(HomeState())
+    val state: StateFlow<HomeState> = _state.asStateFlow()
+    private val lastByBot = HashMap<String, WireMessage>()
+
+    /** `GET /api/bots`. The selected bot's page comes back too, for the caller to seed its thread. */
+    suspend fun refresh(selected: String? = null, messages: Int = 50): BotsSnapshot {
+        _state.update { it.copy(loading = true) }
+        val snapshot = try {
+            api.get<BotsSnapshot>("/api/bots", mapOf("messages" to messages.coerceIn(0, 200).toString(), "selected" to selected))
+        } catch (e: DuskException) {
+            _state.update { it.copy(loading = false, error = e) }
+            throw e
+        }
+        val order = runCatching { readFolderOrder() }.getOrNull()
+        synchronized(lastByBot) {
+            snapshot.bots.forEach { b -> b.messages?.let { lastDrawn(it, b.id) }?.let { lastByBot[b.id] = it } }
+            snapshot.groups.forEach { g -> g.messages?.let { lastDrawn(it, g.id) }?.let { lastByBot[g.id] = it } }
+        }
+        _state.update {
+            rebuild(it.copy(
+                loaded = true, loading = false, error = null,
+                bots = snapshot.bots.map { b -> b.copy(messages = null) },
+                groups = snapshot.groups.map { g -> g.copy(messages = null) },
+                sections = snapshot.sections,
+                folderOrder = order ?: it.folderOrder,
+                queues = snapshot.botQueuedMessages,
+            ))
+        }
+        return snapshot
+    }
+
+    fun apply(frame: ServerFrame) {
+        when (frame) {
+            is ServerFrame.Bot -> _state.update { s ->
+                val bot = frame.bot.copy(messages = null)
+                val at = s.bots.indexOfFirst { it.id == bot.id }
+                rebuild(s.copy(bots = if (at < 0) s.bots + bot else s.bots.toMutableList().also { it[at] = bot }))
+            }
+            is ServerFrame.BotDeleted -> _state.update { s -> rebuild(s.copy(bots = s.bots.filterNot { it.id == frame.botId })) }
+            is ServerFrame.BotsOrder -> _state.update { s ->
+                val rank = frame.botIds.withIndex().associate { it.value to it.index }
+                rebuild(s.copy(bots = s.bots.sortedBy { rank[it.id] ?: Int.MAX_VALUE }))
+            }
+            is ServerFrame.Sections -> _state.update { rebuild(it.copy(sections = frame.sections)) }
+            is ServerFrame.Group -> _state.update { s ->
+                val group = frame.group.copy(messages = null)
+                val at = s.groups.indexOfFirst { it.id == group.id }
+                rebuild(s.copy(groups = if (at < 0) s.groups + group else s.groups.toMutableList().also { it[at] = group }))
+            }
+            is ServerFrame.GroupDeleted -> _state.update { s -> rebuild(s.copy(groups = s.groups.filterNot { it.id == frame.groupId })) }
+            is ServerFrame.BotQueued -> _state.update { it.copy(queues = frame.queues) }
+            is ServerFrame.Message -> {
+                val s = _state.value
+                val owner = s.bots.firstOrNull { it.threadId == frame.threadId }?.id ?: s.groups.firstOrNull { it.threadId == frame.threadId }?.id ?: return
+                if (ChatRows.hidden(frame.message, owner)) return
+                synchronized(lastByBot) { lastByBot[owner] = frame.message }
+                _state.update { rebuild(it) }
+            }
+            else -> Unit
+        }
+    }
+
+    suspend fun moveToFolder(botId: String, folder: String?) = patchBot(botId, BotPatch(section = folder?.trim()?.take(60) ?: ""))
+    suspend fun setPinned(botId: String, pinned: Boolean) = patchBot(botId, BotPatch(pinned = pinned))
+    suspend fun markUnread(botId: String) = patchBot(botId, BotPatch(unread = true))
+
+    suspend fun markRead(botId: String, threadId: String?) {
+        val answer = api.json<ReadBody, BotAnswer>("POST", "/api/bots/$botId/read", ReadBody(threadId))
+        answer.bot?.let { apply(ServerFrame.Bot(it)) }
+    }
+
+    suspend fun markRoomRead(groupId: String) {
+        api.json<ReadBody, OkAnswer>("POST", "/api/groups/$groupId/read", ReadBody())
+    }
+
+    /** Chat order inside and across folders. Non-empty and distinct. */
+    suspend fun reorderBots(botIds: List<String>) {
+        require(botIds.isNotEmpty() && botIds.toSet().size == botIds.size) { "bot order must be non-empty and distinct" }
+        val answer = api.json<BotOrder, BotOrder>("PUT", "/api/bots/order", BotOrder(botIds))
+        apply(ServerFrame.BotsOrder(answer.botIds))
+    }
+
+    /** Folder order, shared live with the desktop sidebar around its built-in groups. */
+    suspend fun reorderFolders(names: List<String>, now: Long = System.currentTimeMillis()) {
+        val current = runCatching { readSidebarIds() }.getOrNull().orEmpty()
+        val builtins = current.filter { it.startsWith("builtin:") }.ifEmpty { listOf("builtin:pinned") }
+        val ids = builtins.take(1) + names.map { "section:$it" } + builtins.drop(1)
+        api.json<SyncedPrefWrite, OkAnswer>("PUT", "/api/settings-sync/ui", SyncedPrefWrite(FOLDER_ORDER_PREF, DuskJson.encodeToString(IDS, ids), now))
+        _state.update { rebuild(it.copy(folderOrder = names)) }
+    }
+
+    private suspend fun patchBot(botId: String, patch: BotPatch) {
+        val answer = api.json<BotPatch, BotAnswer>("PATCH", "/api/bots/$botId", patch)
+        answer.bot?.let { apply(ServerFrame.Bot(it)) }
+    }
+
+    private suspend fun readSidebarIds(): List<String> {
+        val prefs = api.get<SyncedPrefs>("/api/settings-sync/ui", background = true)
+        val raw = prefs.prefs[FOLDER_ORDER_PREF]?.value ?: return emptyList()
+        return runCatching { DuskJson.decodeFromString(IDS, raw) }.getOrDefault(emptyList())
+    }
+
+    private suspend fun readFolderOrder(): List<String> =
+        readSidebarIds().filter { it.startsWith("section:") }.map { it.removePrefix("section:") }
+
+    private fun lastDrawn(messages: List<WireMessage>, ownerId: String) = messages.lastOrNull { !ChatRows.hidden(it, ownerId) }
+
+    private fun rebuild(s: HomeState): HomeState {
+        val last = synchronized(lastByBot) { HashMap(lastByBot) }
+        val entries = s.bots.filterNot { it.hidden == true }.map { HomeEntry.Bot(it, last[it.id]) } +
+            s.groups.map { HomeEntry.Room(it, last[it.id]) }
+        val order = s.folderOrder.ifEmpty { s.sections }
+        val (folders, loose) = homeFolders(entries, order)
+        return s.copy(folders = folders, loose = loose)
+    }
+
+    companion object {
+        const val FOLDER_ORDER_PREF = "duskbot.sidebarSectionOrder.simple.v1"
+        private val IDS = ListSerializer(String.serializer())
+    }
+}

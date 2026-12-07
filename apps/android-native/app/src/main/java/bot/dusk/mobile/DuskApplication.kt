@@ -1,0 +1,33 @@
+package bot.dusk.mobile
+
+import android.app.Application
+import android.util.Log
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import bot.dusk.core.Dusk
+import bot.dusk.core.PlaceState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+class DuskApplication : Application() {
+    lateinit var dusk: Dusk
+        private set
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    override fun onCreate() {
+        super.onCreate()
+        dusk = Dusk.create(this, BuildConfig.VERSION_NAME)
+        appScope.launch { runCatching { dusk.start() }.onFailure { Log.w(TAG, "start failed", it) } }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) { session()?.resume() }
+            override fun onStop(owner: LifecycleOwner) { session()?.pause() }
+        })
+    }
+
+    private fun session() = (dusk.state.value as? PlaceState.Ready)?.session
+
+    companion object { const val TAG = "Dusk" }
+}

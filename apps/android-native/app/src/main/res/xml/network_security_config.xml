@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Companion routes are plain http to LAN IP literals (192.168.x.x, 10.x, fd00::/8), which a network security config
+  cannot match by pattern. Cleartext stays permitted here and the real guard is bot.dusk.core.net.Cleartext, which
+  refuses http to anything but IP literals, localhost, *.local and *.ts.net before a request leaves the app.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">local</domain>
+        <domain includeSubdomains="true">ts.net</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

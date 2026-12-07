@@ -1,0 +1,100 @@
+package bot.dusk.core
+
+import bot.dusk.core.chat.ChatRepository
+import bot.dusk.core.chat.HomeRepository
+import bot.dusk.core.data.ModelsRepository
+import bot.dusk.core.data.PushRepository
+import bot.dusk.core.data.SettingsRepository
+import bot.dusk.core.data.UploadsRepository
+import bot.dusk.core.model.DeviceAdopt
+import bot.dusk.core.model.HistoryPage
+import bot.dusk.core.model.ServerFrame
+import bot.dusk.core.net.ApiClient
+import bot.dusk.core.net.DuskException
+import bot.dusk.core.net.EventStream
+import bot.dusk.core.net.StreamState
+import bot.dusk.core.place.PlaceRecord
+import bot.dusk.core.storage.KeyValueStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+/**
+ * One connected place: its repositories and the live stream that keeps them current. Screens read the repositories'
+ * StateFlows; this class only routes frames.
+ */
+class PlaceSession(
+    val record: PlaceRecord,
+    val api: ApiClient,
+    private val scope: CoroutineScope,
+    prefs: KeyValueStore,
+    device: DeviceAdopt,
+) {
+    val home = HomeRepository(api)
+    val chats = ChatRepository(api, scope, prefs, record.id)
+    val models = ModelsRepository(api)
+    val uploads = UploadsRepository(api)
+    val settings = SettingsRepository(api)
+    val push = PushRepository(api, prefs, record.id, device)
+
+    private val stream = EventStream(api, scope, ::onFrame)
+    val streamState: StateFlow<StreamState> = stream.state
+
+    private val _notifications = MutableSharedFlow<ServerFrame.Notify>(extraBufferCapacity = 32)
+    /** `notify` frames, for the in-app feed and local notifications. */
+    val notifications: SharedFlow<ServerFrame.Notify> = _notifications
+
+    private var snapshotCursor: String? = null
+
+    /** Loads the snapshot (and the [selected] bot's open thread), then goes live from its cursor. */
+    suspend fun start(selected: String? = null) {
+        loadSnapshot(selected)
+        stream.start(snapshotCursor)
+    }
+
+    private suspend fun loadSnapshot(selected: String?) {
+        val snapshot = home.refresh(selected)
+        snapshotCursor = snapshot.cursor
+        snapshot.bots.firstOrNull { it.id == selected }?.let { bot ->
+            chats.seed(bot.id, bot.threadId, HistoryPage(bot.messages.orEmpty(), bot.hasMore, bot.activeLeafId))
+        }
+    }
+
+    /** Back in front or network changed: dial again at once, keeping the cursor. */
+    fun resume() = stream.redial()
+
+    /** Gone to the background: the stream is not kept open there. */
+    fun pause() = stream.stop()
+
+    fun close() = stream.stop()
+
+    private suspend fun onFrame(frame: ServerFrame) {
+        when (frame) {
+            is ServerFrame.Hello -> {
+                if (!frame.resumed) {
+                    chats.forgetLive()
+                    scope.launch { refreshAfterGap() }
+                }
+                scope.launch { chats.flushOutbox() }
+            }
+            is ServerFrame.Notify -> _notifications.tryEmit(frame)
+            else -> Unit
+        }
+        home.apply(frame)
+        chats.apply(frame)
+    }
+
+    /** Frames were missed: reload the list and every thread a screen holds. */
+    private suspend fun refreshAfterGap() {
+        try {
+            home.refresh()
+            for ((botId, threadId) in chats.loadedThreads()) {
+                try { chats.open(botId, threadId, markRead = false) } catch (_: DuskException) { /* kept in that thread's state */ }
+            }
+        } catch (_: DuskException) {
+            // the stream's own retry brings the next hello, which tries again
+        }
+    }
+}

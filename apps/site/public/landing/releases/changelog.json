@@ -2,6 +2,91 @@
   "v": 1,
   "releases": [
     {
+      "version": "0.2.44",
+      "date": "2026-12-07",
+      "title": "Smoother first run, bots that say what they're doing",
+      "items": [
+        {
+          "text": "New installs open on the welcome every time, never on a pairing screen for your own computer.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Bots say what they are about to do (\"I'll check the website and compare the options\") instead of \"On it\", and only greet you when you come back after a while.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "While a bot works you see its real steps: Searching, Reading 3 pages, Opening a site, Running tests.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "On iPhone, text stays the same size however often you leave and come back, the chat holds your place, and one tap on the arrow glides to the latest message.",
+          "area": "mobile",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "Move bots between folders and reorder folders from your phone, synced with your computer.",
+          "area": "mobile",
+          "kind": "new",
+          "icon": "phone"
+        },
+        {
+          "text": "The app opens straight away while your bots wake, and a disconnected AI keeps its place with Reconnect.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bolt"
+        },
+        {
+          "text": "Dictation gets names right, and calls wait for you to finish your thought before answering.",
+          "area": "all",
+          "kind": "better",
+          "icon": "spark"
+        },
+        {
+          "text": "Connecting Antigravity works beside your own Gemini, and a failed install says what to do.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The same ChatGPT account is no longer listed twice in the model menu.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Settings always lists This computer, so you can get back from a server or a cloud.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Voice settings stay saved on your computer and phone.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Reminders far in the future no longer stop a bot from setting one for tomorrow.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "bell"
+        },
+        {
+          "text": "Installing your own server tells you to quit the dusk bot app if it holds the port, instead of failing at the last step.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        }
+      ]
+    },
+    {
       "version": "0.2.43",
       "date": "2026-12-05",
       "title": "Routines that run cleanly, bots that just do it",

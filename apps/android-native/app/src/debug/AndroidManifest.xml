@@ -6,5 +6,10 @@
             android:exported="true"
             android:theme="@style/Theme.Dusk"
             android:windowSoftInputMode="adjustResize" />
+        <!-- jank per screen in debug builds: adb logcat -s DuskJank -->
+        <provider
+            android:name=".perf.JankStatsHook"
+            android:authorities="${applicationId}.jankstats"
+            android:exported="false" />
     </application>
 </manifest>

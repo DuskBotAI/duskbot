@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.home
 
+import androidx.activity.compose.ReportDrawnWhen
 import android.content.Context
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
@@ -158,6 +159,8 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     }
     val status = if (place is PlaceState.Asleep) "Your bots are waking up" else null
     val ready = place is PlaceState.Ready || place is PlaceState.Asleep
+    // TTFD for startup benchmarks: Home is fully drawn once its chat list has loaded
+    ReportDrawnWhen { ready && home.loaded }
     val quiet = rememberQuiet(stream, waking = place is PlaceState.Asleep, cloud = record?.isComputer == false, active = ready && home.loaded)
     var trying by remember { mutableStateOf(false) }
     LaunchedEffect(trying) { if (trying) { delay(1_500); trying = false } }

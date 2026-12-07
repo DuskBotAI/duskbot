@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "dusk-android"
 include(":app", ":core")
+include(":benchmark", ":baselineprofile")

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -128,6 +130,14 @@ internal fun SettingsPage(
     val c = DuskTheme.colors
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val fadePx = with(LocalDensity.current) { 24.dp.toPx() }
+    // a list that lands part way down (coming back from a page, or opened at a section) starts with the title folded,
+    // so rows never sit under the large title
+    LaunchedEffect(state, bar) {
+        snapshotFlow { (state.canScrollBackward && !state.isScrollInProgress) to bar.state.heightOffsetLimit }.collect { (jumped, limit) ->
+            // the limit is unbounded until the bar has measured once
+            if (jumped && limit > -10_000f && bar.state.heightOffset == 0f) bar.state.heightOffset = limit
+        }
+    }
     Scaffold(
         Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection),
         containerColor = c.sheetPage,

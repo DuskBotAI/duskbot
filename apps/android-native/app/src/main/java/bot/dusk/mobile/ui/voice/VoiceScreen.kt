@@ -274,7 +274,7 @@ internal fun CallScreen(call: CallModel, face: BotFace, onBack: () -> Unit) {
             HeardLine(call.heard.takeIf { phase == VoiceCall.Phase.Hearing && !call.muted }.orEmpty())
             Spacer(Modifier.height(10.dp))
             Row(
-                Modifier.fillMaxWidth().height(48.dp).floatShadow(DuskTheme.shapes.composer).duskGlass(DuskGlassStyle.Composer, DuskTheme.shapes.composer).padding(horizontal = 6.dp),
+                Modifier.fillMaxWidth().height(48.dp).floatShadow(DuskTheme.shapes.composer).duskGlass(DuskGlassStyle.Pill, DuskTheme.shapes.composer).padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy((-4).dp),
             ) {

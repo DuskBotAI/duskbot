@@ -16,7 +16,7 @@ import bot.dusk.mobile.R
 private fun geist(weight: Int) = Font(R.font.geist, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 private fun geistMono(weight: Int) = Font(R.font.geist_mono, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 
-/** 400, 450 (sample bubble), 500, 600. Nothing heavier ships (design-spec §1.2). */
+/** 400, 450 (sample bubble), 500, 600. Nothing heavier ships. */
 val Geist = FontFamily(geist(400), geist(450), geist(500), geist(600))
 val GeistMono = FontFamily(geistMono(400), geistMono(500), geistMono(600))
 
@@ -31,7 +31,7 @@ private fun style(size: Int, line: Float, weight: Int = 400, tracking: Float = 0
     lineHeightStyle = Trim,
 )
 
-/** Named roles from design-spec §1.2. Colours are not baked in: pair each with the matching [DuskColors] ink. */
+/** Named type roles. Colours are not baked in: pair each with the matching [DuskColors] ink. */
 @Immutable
 object DuskType {
     val headline = style(26, 29.9f, 600, -0.025f)

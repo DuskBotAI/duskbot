@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 
 internal val LocalDuskColors = staticCompositionLocalOf { LightDuskColors }
 
-/** The in-app text size choices (design-spec §1.2); [System] follows the phone. */
+/** The in-app text size choices; [System] follows the phone. */
 enum class TextSize(val factor: Float) { System(1f), Small(0.88f), Default(1f), Large(1.12f), Larger(1.25f) }
 
 /**
@@ -64,7 +64,7 @@ object DuskTheme {
         @Composable get() = LocalDuskHaptics.current ?: rememberDuskHaptics { true }
 }
 
-/** Sizes from design-spec §1.4. */
+/** Touch targets and fixed sizes. */
 object DuskSize {
     val touch = 44.dp
     val roundButton = 44.dp
@@ -81,7 +81,7 @@ object DuskSize {
     val sheetHeader = 52.dp
 }
 
-/** The only shadows the house allows (design-spec §1.1). */
+/** The only shadows the house allows. */
 object DuskElevation {
     /** Discs, pills and cards floating over content. */
     @Composable

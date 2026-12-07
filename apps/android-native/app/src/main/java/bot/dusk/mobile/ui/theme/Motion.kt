@@ -11,7 +11,7 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 /**
- * The phone's motion tokens (design-spec §3.1), shipped at the owner's global speed B ("softer"): paced durations ×1.4,
+ * The phone's motion tokens, shipped at the owner's global speed B ("softer"): paced durations ×1.4,
  * paced springs slowed by 1.4 at the same ratio, then damped ×1.08 and never below critical. Values marked unpaced are
  * literal. Everything goes through [paced] / [pacedSpring] so the speed can change in one place.
  */
@@ -87,7 +87,7 @@ object DuskMotion {
     const val ROW_HIGHLIGHT_DELAY_MS = 90L
     const val ROW_HIGHLIGHT_CLEAR_MS = 220
 
-    // gestures (design-spec §3.2)
+    // gestures
     const val DRAG_SLOP_DP = 8f
     const val HOLD_MS = 320L
     const val FOLDER_HOLD_MS = 250L

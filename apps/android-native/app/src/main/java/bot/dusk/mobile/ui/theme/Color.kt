@@ -7,7 +7,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * The phone's two skins (design-spec §1.1). Alpha inks stay translucent: they sit over tinted surfaces.
+ * The phone's two skins. Alpha inks stay translucent: they sit over tinted surfaces.
  * Borderless and tonal: [hairline] and [edge] are for separators and focus, never a ring round a card.
  */
 @Immutable
@@ -125,7 +125,7 @@ val DarkDuskColors = DuskColors(
 @Immutable
 data class IdentityFill(val bubble: Color, val hover: Color, val ink: Color, val button: Color, val buttonInk: Color)
 
-/** The bot colours on the wire (`shared/wire.ts` MAUS_COLOR_NAMES). */
+/** The bot colours on the wire. */
 enum class BotColor { Green, Blue, Red, Orange, Purple, Cyan, Pink, Yellow, Teal, Coral, Brown, Silver, Chrome;
 
     companion object {
@@ -139,7 +139,7 @@ private fun fill(bubble: Long, hover: Long, ink: Color) = IdentityFill(Color(bub
 private val White = Color(0xFFFFFFFF)
 private val DarkInk = Color(0xFFF5F5F5)
 
-/** `grokFill()` from src/lib/user-bubble-tone.ts, computed per scheme (design-spec §1.1 identity table). */
+/** Each bot colour deepened until its text clears 3:1, per scheme. */
 private val LightFills: Map<BotColor, IdentityFill> = mapOf(
     BotColor.Green to fill(0xFF10A760, 0xFF009654, White),
     BotColor.Blue to fill(0xFF286EF9, 0xFF175DE7, White),
@@ -172,7 +172,7 @@ private val DarkFills: Map<BotColor, IdentityFill> = mapOf(
     BotColor.Chrome to IdentityFill(Color(0xFF3B3B3B), Color(0xFF4A4A4A), DarkInk, Color(0xFFF5F5F5), Color(0xFF121212)),
 )
 
-/** The mascot's own paint per colour (src/lib/mascot.ts MASCOT_INK), for the mascot drawing only. */
+/** The mascot's own paint per colour, for the mascot drawing only. */
 val MascotInk: Map<BotColor, Color> = mapOf(
     BotColor.Green to Color(0xFF10A760),
     BotColor.Blue to Color(0xFF286EF9),

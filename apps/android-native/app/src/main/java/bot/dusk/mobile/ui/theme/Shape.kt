@@ -6,7 +6,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.dp
 
-/** Radii from design-spec §1.3. Nested corners are the outer radius minus the padding between them. */
+/** Radii. Nested corners are the outer radius minus the padding between them. */
 @Immutable
 object DuskShapes {
     val capsule = CircleShape

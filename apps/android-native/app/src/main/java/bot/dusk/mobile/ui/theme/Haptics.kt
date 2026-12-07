@@ -9,7 +9,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 
-/** Haptic kinds (design-spec §3.3). Only commit moments play: never scroll, typing or a passing tap. */
+/** Haptic kinds. Only commit moments play: never scroll, typing or a passing tap. */
 enum class Haptic { Light, Soft, Medium, Selection, Success, Error }
 
 @Stable

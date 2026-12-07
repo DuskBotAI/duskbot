@@ -1,81 +1,489 @@
 package bot.dusk.mobile.ui.home
 
-import androidx.compose.foundation.clickable
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceState
-import bot.dusk.core.chat.ChatRows
 import bot.dusk.core.chat.HomeEntry
+import bot.dusk.core.net.StreamState
+import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.shell.chatZoomSource
+import bot.dusk.mobile.ui.shell.pressScale
+import bot.dusk.mobile.ui.theme.DuskElevation.liftShadow
+import bot.dusk.mobile.ui.theme.DuskMotion
+import bot.dusk.mobile.ui.theme.DuskShapes
+import bot.dusk.mobile.ui.theme.DuskSize
+import bot.dusk.mobile.ui.theme.DuskTheme
+import bot.dusk.mobile.ui.theme.DuskType
+import bot.dusk.mobile.ui.theme.Haptic
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
-/** Placeholder list of chats grouped by folder; the design pass replaces it. */
+/**
+ * Home: pinned bots as big swatches, then each folder in the desktop's order, then the chats in no folder. Search and
+ * New chat float at the bottom and never hide. On a wide window it is the list pane beside the open chat.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, threadId: String) -> Unit, onOpenSettings: () -> Unit) {
+    val context = LocalContext.current
+    val vm = viewModel { HomeViewModel(dusk, context.applicationContext.getSharedPreferences("dusk.mobile", Context.MODE_PRIVATE)) }
+    val c = DuskTheme.colors
+    val haptics = DuskTheme.haptics
+    val place by vm.place.collectAsStateWithLifecycle()
+    val places by vm.places.collectAsStateWithLifecycle()
+    val activeId by vm.activePlaceId.collectAsStateWithLifecycle()
+    val home by vm.home.collectAsStateWithLifecycle()
+    val stream by vm.stream.collectAsStateWithLifecycle()
+    val collapsed by vm.collapsed.collectAsStateWithLifecycle()
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val problem by vm.problem.collectAsStateWithLifecycle()
+    val starting by vm.starting.collectAsStateWithLifecycle()
+    val layout = remember(home) { vm.layout(home) }
+
+    var searching by rememberSaveable { mutableStateOf(false) }
+    val query = rememberTextFieldState()
+    var reordering by rememberSaveable { mutableStateOf(false) }
+    var moveTarget by remember { mutableStateOf<HomeEntry?>(null) }
+    var newChat by rememberSaveable { mutableStateOf(false) }
+    val list = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 2 } }
+
+    val focus = LocalFocusManager.current
+    val closeSearch = { searching = false; query.edit { replace(0, length, "") }; focus.clearFocus(force = true) }
+    BackHandler(searching) { closeSearch() }
+    BackHandler(reordering) { reordering = false }
+
+    val open: (HomeEntry) -> Unit = { haptics.play(Haptic.Light); onOpenChat(it.id, it.threadId) }
+    val record = when (val p = place) {
+        is PlaceState.Ready -> p.record
+        is PlaceState.Asleep -> p.record
+        is PlaceState.Connecting -> p.record
+        is PlaceState.Unreachable -> p.record
+        is PlaceState.Refused -> p.record
+        is PlaceState.Gone -> p.record
+        PlaceState.NoPlace -> null
+    }
+    val status = when {
+        place is PlaceState.Asleep -> "Your bots are waking up"
+        stream is StreamState.Retrying && home.loaded -> "Reconnecting…"
+        else -> null
+    }
+    val ready = place is PlaceState.Ready || place is PlaceState.Asleep
+    val insets = WindowInsets.statusBars.asPaddingValues()
+    val bottomInsets = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues()
+    val padding = PaddingValues(top = insets.calculateTopPadding() + 72.dp, bottom = bottomInsets.calculateBottomPadding() + 88.dp)
+
+    Box(Modifier.fillMaxSize().background(c.app)) {
+        when {
+            !ready -> PlaceStatus(place, vm::retryConnect, Modifier.align(Alignment.Center))
+            !home.loaded -> LoadingIndicator(Modifier.align(Alignment.Center).size(48.dp), color = c.ink)
+            else -> {
+                val arrive = remember { Animatable(0f) }
+                LaunchedEffect(Unit) { arrive.animateTo(1f, tween(DuskMotion.LIST_ARRIVE_MS, easing = DuskMotion.easeOut)) }
+                val sixDp = with(LocalDensity.current) { 6.dp.toPx() }
+                val refresh = rememberPullToRefreshState()
+                RefreshArmHaptic(refresh, refreshing)
+                PullToRefreshBox(
+                    isRefreshing = refreshing,
+                    onRefresh = vm::refresh,
+                    state = refresh,
+                    threshold = DuskMotion.REFRESH_THRESHOLD_DP.dp,
+                    enabled = !searching && !reordering,
+                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = arrive.value; translationY = (1f - arrive.value) * sixDp },
+                    indicator = { RefreshIndicator(refresh, refreshing, layout.tiles.firstOrNull() ?: layout.all.firstOrNull(), Modifier.align(Alignment.TopCenter).padding(top = insets.calculateTopPadding() + 64.dp)) },
+                ) {
+                    val pull by animateFloatAsState(if (refreshing) DuskMotion.REFRESH_HOLD_DP else DuskMotion.REFRESH_THRESHOLD_DP, label = "hold")
+                    val density = LocalDensity.current
+                    Box(Modifier.fillMaxSize().graphicsLayer { translationY = refresh.distanceFraction.coerceIn(0f, 1.6f) * with(density) { pull.dp.toPx() } }) {
+                        when {
+                            searching -> SearchResults(layout, query.text.toString(), selectedBotId, open, padding, list)
+                            reordering -> ReorderList(layout, list, padding, onDone = { reordering = false }, onDrop = vm::reorderFolders)
+                            layout.isEmpty && home.error != null -> HomeNotice("Your chats didn't load", "Your computer didn't answer this time. It keeps trying by itself, or you can try again now.", "Try again", vm::refresh, Modifier.align(Alignment.Center))
+                            layout.isEmpty -> HomeNotice("No bots yet", "Make your first bot on your computer and its chat shows up here.", modifier = Modifier.align(Alignment.Center))
+                            else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
+                                homeList(
+                                    layout, collapsed, selectedBotId,
+                                    canReorder = layout.folders.size > 1,
+                                    onToggle = { haptics.play(Haptic.Selection); vm.toggleFolder(it) },
+                                    onOpen = open,
+                                    onPin = vm::setPinned,
+                                    onRead = vm::setRead,
+                                    onMove = { moveTarget = it },
+                                    onReorder = { reordering = true },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        HomeTopBar(record, places, activeId, scrolled || searching, status, vm::switchPlace, onOpenSettings)
+
+        if (ready && home.loaded && !reordering) {
+            HomeBottomBar(
+                searching = searching,
+                query = query,
+                onOpenSearch = { searching = true },
+                onCloseSearch = closeSearch,
+                onNewChat = { newChat = true },
+                modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
+            )
+        }
+    }
+
+    moveTarget?.let { entry ->
+        MoveToSheet(entry, vm.folderNames(home), onPick = { vm.move(entry, it) }, onDismiss = { moveTarget = null })
+    }
+    if (newChat) {
+        NewChatSheet(layout.all, starting, onPick = { entry ->
+            vm.newChat(entry.id) { botId, threadId -> newChat = false; haptics.play(Haptic.Light); onOpenChat(botId, threadId) }
+        }, onDismiss = { newChat = false })
+    }
+    problem?.let { p ->
+        LaunchedEffect(p) { haptics.play(Haptic.Error) }
+        ProblemDialog(p, vm::dismissProblem)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PlaceStatus(place: PlaceState, retry: () -> Unit, modifier: Modifier) {
+    val c = DuskTheme.colors
+    when (place) {
+        is PlaceState.Connecting -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            LoadingIndicator(Modifier.size(48.dp), color = c.ink)
+            Text("Connecting to ${place.record.label}", style = DuskType.rowPreview, color = c.inkSecondary)
+        }
+        is PlaceState.Unreachable -> HomeNotice("Can't reach ${place.record.label}", "It didn't answer this time. It keeps trying by itself, or you can try again now.", "Try again", retry, modifier)
+        is PlaceState.Refused -> HomeNotice("This phone needs to pair again", "Open dusk bot on your computer and scan its pairing code with this phone.", modifier = modifier)
+        is PlaceState.Gone -> HomeNotice("This dusk cloud was deleted", "Pick another place from the menu at the top.", modifier = modifier)
+        else -> Unit
+    }
+}
+
+/** Arming the pull plays the refresh haptic once; dropping back under the line disarms it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(dusk: Dusk, onOpenChat: (botId: String, threadId: String) -> Unit, onOpenSettings: () -> Unit) {
-    val vm = viewModel { HomeViewModel(dusk) }
-    val place by vm.place.collectAsStateWithLifecycle()
-    val home by vm.home.collectAsStateWithLifecycle()
-    Scaffold(topBar = {
-        TopAppBar(
-            title = { Text(placeLabel(place)) },
-            actions = { TextButton(onClick = onOpenSettings) { Text("Settings") } },
-        )
-    }) { padding ->
-        when (val p = place) {
-            is PlaceState.Ready, is PlaceState.Asleep -> LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
-                home.folders.forEach { folder ->
-                    item(key = "folder:${folder.name}") {
-                        Text(folder.name, Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.labelLarge)
-                    }
-                    items(folder.entries, key = { it.id }) { Row(it, onOpenChat) }
+private fun RefreshArmHaptic(state: PullToRefreshState, refreshing: Boolean) {
+    val haptics = DuskTheme.haptics
+    LaunchedEffect(state, refreshing) {
+        if (refreshing) return@LaunchedEffect
+        snapshotFlow { state.distanceFraction >= 1f }.distinctUntilChanged().drop(1).collect { armed -> if (armed) haptics.play(Haptic.Selection) }
+    }
+}
+
+/** The first pinned bot's swatch: fades in over 8 to 40px, grows .55 to 1, swells to 1.08 when armed, works while refreshing. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RefreshIndicator(state: PullToRefreshState, refreshing: Boolean, entry: HomeEntry?, modifier: Modifier) {
+    entry ?: return
+    val density = LocalDensity.current
+    val threshold = with(density) { DuskMotion.REFRESH_THRESHOLD_DP.dp.toPx() }
+    val armed = refreshing || state.distanceFraction >= 1f
+    val swell by animateFloatAsState(if (armed) 1.08f else 1f, DuskMotion.lively(), label = "swell")
+    Box(
+        modifier.size(30.dp).graphicsLayer {
+            val px = state.distanceFraction * threshold
+            val fade = if (refreshing) 1f else ((px - with(density) { 8.dp.toPx() }) / with(density) { 32.dp.toPx() }).coerceIn(0f, 1f)
+            val grow = if (refreshing) 1f else 0.55f + 0.45f * state.distanceFraction.coerceIn(0f, 1f)
+            alpha = fade
+            scaleX = grow * swell
+            scaleY = grow * swell
+            translationY = state.distanceFraction.coerceIn(0f, 1.6f) * threshold * 0.5f - size.height
+        },
+    ) { BotSwatch(entry, 30.dp, working = refreshing) }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+private fun LazyListScope.homeList(
+    layout: HomeLayout,
+    collapsed: Set<String>,
+    selectedBotId: String?,
+    canReorder: Boolean,
+    onToggle: (String) -> Unit,
+    onOpen: (HomeEntry) -> Unit,
+    onPin: (HomeEntry, Boolean) -> Unit,
+    onRead: (HomeEntry, Boolean) -> Unit,
+    onMove: (HomeEntry) -> Unit,
+    onReorder: () -> Unit,
+) {
+    val rowActions = RowActions(canReorder, onOpen, onPin, onRead, onMove, onReorder)
+    if (layout.tiles.isNotEmpty()) {
+        item(key = "h:pinned", contentType = "heading") { HomeHeading("Pinned", Modifier.animateItem()) }
+        layout.tiles.chunked(3).forEachIndexed { i, chunk ->
+            item(key = "tiles:$i:" + chunk.joinToString(",") { it.id }, contentType = "tiles") {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).animateItem()) {
+                    chunk.forEach { entry -> Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { PinnedTile(entry, rowActions) } }
+                    repeat(3 - chunk.size) { Box(Modifier.weight(1f)) }
                 }
-                items(home.loose, key = { it.id }) { Row(it, onOpenChat) }
             }
-            else -> Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(statusLine(p))
-                if (p is PlaceState.Unreachable || p is PlaceState.Refused) TextButton(onClick = { vm.retryConnect() }) { Text("Try again") }
-            }
+        }
+    }
+    layout.folders.forEach { folder ->
+        val isCollapsed = folder.name in collapsed
+        item(key = "f:${folder.name}", contentType = "folder") {
+            Box(
+                Modifier.animateItem(placementSpec = DuskMotion.contentMove())
+                    .padding(horizontal = 8.dp).clip(DuskShapes.row)
+                    .combinedClickable(role = Role.Button, onClickLabel = if (isCollapsed) "Expand" else "Collapse") { onToggle(folder.name) },
+            ) { FolderHeaderContent(folder.name, folder.unread, isCollapsed) }
+        }
+        if (!isCollapsed) items(folder.entries, key = { it.id }, contentType = { "row" }) { entry ->
+            ChatRow(entry, entry.id == selectedBotId, rowActions, Modifier.animateItem(fadeInSpec = tween(DuskMotion.ROW_ENTER_MS), placementSpec = DuskMotion.contentMove(), fadeOutSpec = tween(DuskMotion.ROW_EXIT_MS)))
+        }
+    }
+    if (layout.loose.isNotEmpty()) {
+        if (layout.tiles.isNotEmpty() || layout.folders.isNotEmpty()) item(key = "h:chats", contentType = "heading") { HomeHeading("Chats", Modifier.animateItem()) }
+        items(layout.loose, key = { it.id }, contentType = { "row" }) { entry ->
+            ChatRow(entry, entry.id == selectedBotId, rowActions, Modifier.animateItem(fadeInSpec = tween(DuskMotion.ROW_ENTER_MS), placementSpec = DuskMotion.contentMove(), fadeOutSpec = tween(DuskMotion.ROW_EXIT_MS)))
         }
     }
 }
 
+private class RowActions(
+    val canReorder: Boolean,
+    val open: (HomeEntry) -> Unit,
+    val pin: (HomeEntry, Boolean) -> Unit,
+    val read: (HomeEntry, Boolean) -> Unit,
+    val move: (HomeEntry) -> Unit,
+    val reorder: () -> Unit,
+)
+
+/**
+ * One chat row. Tap opens it (Android ripple), hold opens its menu, swipe right pins, swipe left moves it to a folder.
+ * Each gesture means one thing; every swipe action is also in the hold menu.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Row(entry: HomeEntry, onOpenChat: (String, String) -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable { onOpenChat(entry.id, entry.threadId) }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(entry.name + if (entry.unread) "  •" else "", style = MaterialTheme.typography.titleMedium)
-        entry.last?.let { m -> Text(ChatRows.botTextForDisplay(m.text), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium) }
+private fun ChatRow(entry: HomeEntry, selected: Boolean, actions: RowActions, modifier: Modifier = Modifier) {
+    val c = DuskTheme.colors
+    val haptics = DuskTheme.haptics
+    var menu by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val canPin = entry is HomeEntry.Bot && !entry.isDefaultBot
+    val canMove = entry is HomeEntry.Bot
+    val swipe = rememberSwipeToDismissBoxState(
+        positionalThreshold = { it * 0.32f },
+    )
+    LaunchedEffect(swipe) {
+        snapshotFlow { swipe.targetValue }.distinctUntilChanged().drop(1).collect { if (it != SwipeToDismissBoxValue.Settled) haptics.play(Haptic.Selection) }
+    }
+    Box(modifier.padding(horizontal = 8.dp)) {
+        SwipeToDismissBox(
+            state = swipe,
+            enableDismissFromStartToEnd = canPin,
+            enableDismissFromEndToStart = canMove,
+            onDismiss = { value ->
+                when (value) {
+                    SwipeToDismissBoxValue.StartToEnd -> actions.pin(entry, !entry.pinned)
+                    SwipeToDismissBoxValue.EndToStart -> actions.move(entry)
+                    SwipeToDismissBoxValue.Settled -> Unit
+                }
+                scope.launch { swipe.reset() }
+            },
+            backgroundContent = { SwipeBackground(swipe.dismissDirection, entry.pinned) },
+        ) {
+            Box(
+                Modifier.fillMaxWidth().clip(DuskShapes.row).background(if (selected || menu) c.tonalStrong else c.app)
+                    .combinedClickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = ripple(color = c.ink),
+                        role = Role.Button,
+                        onLongClickLabel = "Actions for ${entry.name}",
+                        onLongClick = { haptics.play(Haptic.Medium); menu = true },
+                    ) { actions.open(entry) },
+            ) { HomeRowContent(entry, Modifier.chatZoomSource(entry.id)) }
+        }
+        RowMenu(
+            entry, menu, actions.canReorder, onDismiss = { menu = false },
+            onPin = { actions.pin(entry, it) }, onRead = { actions.read(entry, it) }, onMove = { actions.move(entry) }, onReorder = actions.reorder,
+        )
     }
 }
 
-private fun placeLabel(p: PlaceState) = when (p) {
-    is PlaceState.Ready -> p.record.label
-    is PlaceState.Asleep -> p.record.label
-    is PlaceState.Connecting -> p.record.label
-    else -> "dusk bot"
+@Composable
+private fun SwipeBackground(direction: SwipeToDismissBoxValue, pinned: Boolean) {
+    val c = DuskTheme.colors
+    if (direction == SwipeToDismissBoxValue.Settled) return
+    val pin = direction == SwipeToDismissBoxValue.StartToEnd
+    Row(
+        Modifier.fillMaxSize().clip(DuskShapes.row).background(if (pin) c.ink else c.card).padding(horizontal = 24.dp),
+        horizontalArrangement = if (pin) Arrangement.Start else Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val tint = if (pin) c.app else c.ink
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(painterResource(if (!pin) R.drawable.home_drive_file_move else if (pinned) R.drawable.home_keep_off else R.drawable.home_keep), null, Modifier.size(20.dp), tint = tint)
+            Text(if (!pin) "Move to" else if (pinned) "Unpin" else "Pin", style = DuskType.pill.copy(fontSize = DuskType.rowPreview.fontSize), color = tint)
+        }
+    }
 }
 
-private fun statusLine(p: PlaceState) = when (p) {
-    is PlaceState.Connecting -> "Connecting…"
-    is PlaceState.Refused -> "This phone needs to be paired again."
-    is PlaceState.Unreachable -> "Can't reach your dusk bot right now."
-    is PlaceState.Gone -> "This dusk cloud was deleted."
-    else -> ""
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PinnedTile(entry: HomeEntry, actions: RowActions) {
+    val haptics = DuskTheme.haptics
+    var menu by remember { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
+    Box {
+        Box(
+            Modifier.pressScale(interaction).clip(DuskShapes.tile)
+                .combinedClickable(
+                    interactionSource = interaction, indication = null, role = Role.Button,
+                    onLongClickLabel = "Actions for ${entry.name}",
+                    onLongClick = { haptics.play(Haptic.Medium); menu = true },
+                ) { actions.open(entry) }
+                .padding(4.dp),
+        ) { PinnedTileContent(entry, Modifier.chatZoomSource(entry.id)) }
+        RowMenu(
+            entry, menu, actions.canReorder, onDismiss = { menu = false },
+            onPin = { actions.pin(entry, it) }, onRead = { actions.read(entry, it) }, onMove = { actions.move(entry) }, onReorder = actions.reorder,
+        )
+    }
+}
+
+/** Search across every chat by name and last line, in list order. */
+@Composable
+private fun SearchResults(layout: HomeLayout, query: String, selectedBotId: String?, open: (HomeEntry) -> Unit, padding: PaddingValues, list: androidx.compose.foundation.lazy.LazyListState) {
+    val q = query.trim()
+    val results = remember(layout, q) {
+        if (q.isEmpty()) layout.all else layout.all.filter { it.name.contains(q, ignoreCase = true) || it.previewLine().contains(q, ignoreCase = true) }
+    }
+    val c = DuskTheme.colors
+    if (results.isEmpty()) {
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Text("No chats match “$q”", style = DuskType.rowPreview, color = c.inkSecondary)
+        }
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
+        items(results, key = { it.id }) { entry ->
+            Box(
+                Modifier.padding(horizontal = 8.dp).clip(DuskShapes.row).background(if (entry.id == selectedBotId) c.tonalStrong else c.app)
+                    .combinedClickable(role = Role.Button) { open(entry) }.animateItem(),
+            ) { HomeRowContent(entry, Modifier.chatZoomSource(entry.id)) }
+        }
+    }
+}
+
+/** Reorder folders: a hint, Done, and each folder as one block you hold and drag. Order syncs to the desktop sidebar. */
+@Composable
+private fun ReorderList(layout: HomeLayout, list: androidx.compose.foundation.lazy.LazyListState, padding: PaddingValues, onDone: () -> Unit, onDrop: (List<String>) -> Unit) {
+    val c = DuskTheme.colors
+    val drag = rememberFolderDragState(list, onDrop)
+    val byName = remember(layout) { layout.folders.associateBy { it.name } }
+    LaunchedEffect(layout) { drag.reset(layout.folders.map { it.name }) }
+    val base = LocalViewConfiguration.current
+    val config = remember(base) { object : ViewConfiguration by base { override val longPressTimeoutMillis = DuskMotion.FOLDER_HOLD_MS } }
+    CompositionLocalProvider(LocalViewConfiguration provides config) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
+            item(key = "reorder:bar") {
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Hold a folder, then drag it.", Modifier.weight(1f), style = DuskType.rowPreview, color = c.inkSecondary)
+                    val interaction = remember { MutableInteractionSource() }
+                    Box(
+                        Modifier.heightIn(min = 36.dp).clip(CircleShape).background(c.ink).pressScale(interaction)
+                            .combinedClickable(interaction, ripple(color = c.app), role = Role.Button, onClick = onDone).padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("Done", style = DuskType.pill.copy(fontSize = DuskType.rowPreview.fontSize), color = c.app) }
+                }
+            }
+            items(drag.order.toList(), key = { reorderKey(it) }) { name ->
+                val folder = byName[name] ?: return@items
+                val held = drag.dragging == name
+                val moving = held || drag.settling == name
+                val lift by animateFloatAsState(if (held) DuskMotion.FOLDER_LIFT else 1f, DuskMotion.lift(), label = "lift")
+                Box(
+                    Modifier
+                        .then(if (moving) Modifier.zIndex(1f).graphicsLayer { translationY = drag.offset.value; scaleX = lift; scaleY = lift } else Modifier.animateItem(placementSpec = tween(DuskMotion.FOLDER_SLIDE_MS, easing = DuskMotion.easeOut)))
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .then(if (held) Modifier.liftShadow(DuskShapes.lifted) else Modifier)
+                        .clip(DuskShapes.lifted).background(if (held) c.menu else c.card)
+                        .folderDragHandle(drag, name)
+                        .semantics { contentDescription = "${folder.name}, ${folder.entries.size} chats. Hold, then drag to reorder." },
+                ) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 20.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(folder.name, style = DuskType.rowName, color = c.ink, maxLines = 1)
+                            Text("${folder.entries.size} ${if (folder.entries.size == 1) "chat" else "chats"}", style = DuskType.detail, color = c.inkSecondary)
+                        }
+                        Icon(painterResource(R.drawable.home_drag_indicator), null, Modifier.size(22.dp), tint = c.inkTertiary)
+                    }
+                }
+            }
+        }
+    }
 }

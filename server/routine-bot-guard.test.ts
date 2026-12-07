@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { RoutineRequestDefinition } from "../shared/routine-request.ts";
-import { duplicateOf, duplicateRefusal, endsOnReport, guardBotDefinition, jitter, jitterTime, looksOneOff, MAX_PENDING_ONCE, onceSiblingOf, onceSiblingRefusal, repeatRefusal, WATCH_MAX_DAYS, watchExpired } from "./routine-bot-guard.ts";
+import { duplicateOf, duplicateRefusal, endsOnReport, guardBotDefinition, jitter, jitterTime, looksOneOff, MAX_PENDING_ONCE, ONCE_CAP_WINDOW_DAYS, onceSiblingOf, onceSiblingRefusal, repeatRefusal, WATCH_MAX_DAYS, watchExpired } from "./routine-bot-guard.ts";
 
 const NOW = Date.parse("2026-11-20T10:00:00Z");
 const DAY = 24 * 60 * 60_000;
@@ -85,6 +85,9 @@ describe("one job is one automation", () => {
     ({ id, name, prompt, botId: "b1", enabled: true, schedule: once(NOW + DAY), nextRunAt: NOW + DAY as number | null, sourceThreadId: "t1" });
   const first = made("r1", "Cooked video tweet, trickle run 1", "Like 2 replies on the cooked video tweet. This is run 1 of 4.");
   const second = def({ name: "Cooked video tweet, trickle run 2", instructions: "Like 2 more replies.", schedule: once(NOW + 2 * DAY) });
+  const pending = (id: string, name: string, when: number, prompt = `Remind them: ${name}.`) =>
+    ({ ...made(id, name, prompt), schedule: once(when), nextRunAt: when });
+  const WINDOW = NOW + 7 * DAY;
 
   it("finds the pending one-time routine a new run of the same series belongs to, by name or by steps", () => {
     expect(onceSiblingOf([first], "b1", "t1", second, NOW)?.id).toBe("r1");
@@ -117,15 +120,64 @@ describe("one job is one automation", () => {
     expect(onceSiblingOf([{ ...first, enabled: false }], "b1", "t1", second, NOW)).toBeNull();
   });
 
-  it(`lets a bot hold at most ${MAX_PENDING_ONCE} one-time routines waiting to run, from any chats`, () => {
+  it(`lets a bot hold at most ${MAX_PENDING_ONCE} one-time routines due in the next ${ONCE_CAP_WINDOW_DAYS} days, from any chats`, () => {
     const jobs = ["Call mom", "Pay rent", "Renew passport", "Book dentist", "Send invoice"].map((name, i) => ({ ...made(`j${i}`, name, `Remind them: ${name}.`), sourceThreadId: `c${i}` }));
     const next = def({ name: "Water plants", instructions: "Remind them to water the plants.", schedule: once(NOW + 3 * DAY) });
     expect(repeatRefusal(jobs.slice(0, 2), "b1", "c9", next, NOW)).toBeNull();
     const refusal = repeatRefusal(jobs, "b1", "c9", next, NOW);
-    expect(refusal).toContain(`${MAX_PENDING_ONCE} one-time routines waiting`);
+    expect(ONCE_CAP_WINDOW_DAYS).toBe(7);
+    expect(refusal).toContain(`${MAX_PENDING_ONCE} one-time routines due in the next ${ONCE_CAP_WINDOW_DAYS} days`);
     expect(refusal).toContain("trigger_id j4");
     expect(repeatRefusal(jobs, "b1", "c9", { ...next, schedule: { type: "daily", time: "09:00", weekdays: ALL } }, NOW)).toBeNull();
     expect(repeatRefusal(jobs, "b2", "c9", next, NOW)).toBeNull();
     expect(repeatRefusal(jobs.map((job) => ({ ...job, schedule: once(NOW - DAY), nextRunAt: null })), "b1", "c9", next, NOW)).toBeNull();
+  });
+
+  it("lets a near-term one-time routine through when the other four waiting are more than 7 days out", () => {
+    const waiting = [
+      pending("near", "Call mom", NOW + DAY),
+      pending("far1", "Renew passport", NOW + 60 * DAY),
+      pending("far2", "School date", NOW + 180 * DAY),
+      pending("far3", "Lease renewal", NOW + 200 * DAY),
+      pending("far4", "Domain renewal", NOW + 400 * DAY),
+    ];
+    const tomorrow = def({ name: "Water plants", instructions: "Remind them to water the plants.", schedule: once(NOW + DAY) });
+    expect(repeatRefusal(waiting, "b1", "c9", tomorrow, NOW)).toBeNull();
+  });
+
+  it("still refuses a sixth one-time routine due within 7 days, and names those five", () => {
+    const jobs = ["Call mom", "Pay rent", "Renew passport", "Book dentist", "Send invoice"].map((name, i) => pending(`j${i}`, name, NOW + (i + 1) * DAY));
+    const next = def({ name: "Water plants", instructions: "Remind them to water the plants.", schedule: once(NOW + 3 * DAY) });
+    const refusal = repeatRefusal(jobs, "b1", "c9", next, NOW);
+    expect(refusal).toContain(`${MAX_PENDING_ONCE} one-time routines due in the next ${ONCE_CAP_WINDOW_DAYS} days`);
+    for (const job of jobs) expect(refusal).toContain(`"${job.name}" (trigger_id ${job.id})`);
+  });
+
+  it("still refuses a same-name one-time sibling that is months away", () => {
+    const far = pending("r9", "Cooked video tweet, trickle run 1", NOW + 90 * DAY, "Like 2 replies on the cooked video tweet. This is run 1 of 4.");
+    const next = def({ name: "Cooked video tweet, trickle run 2", instructions: "Like 2 more replies.", schedule: once(NOW + 91 * DAY) });
+    expect(onceSiblingOf([far], "b1", "t1", next, NOW)?.id).toBe("r9");
+    expect(repeatRefusal([far], "b1", "elsewhere", next, NOW)).toContain("trigger_id r9");
+  });
+
+  it("counts a one-time routine due in exactly 7 days, and not one due a millisecond later", () => {
+    const four = ["Call mom", "Pay rent", "Book dentist", "Send invoice"].map((name, i) => pending(`n${i}`, name, NOW + (i + 1) * DAY));
+    const onWindow = pending("edge", "Window edge", WINDOW);
+    const justAfter = pending("later", "Just after", WINDOW + 1);
+    const tomorrow = def({ name: "Water plants", instructions: "Remind them to water the plants.", schedule: once(NOW + 2 * DAY) });
+    const refusal = repeatRefusal([...four, onWindow, justAfter], "b1", "c9", tomorrow, NOW);
+    expect(refusal).toContain(`"${onWindow.name}" (trigger_id edge)`);
+    expect(refusal).not.toContain("trigger_id later");
+    expect(repeatRefusal([...four, justAfter], "b1", "c9", tomorrow, NOW)).toBeNull();
+    const fiveNear = [...four, pending("n5", "Renew passport", NOW + 5 * DAY)];
+    expect(repeatRefusal(fiveNear, "b1", "c9", def({ name: "Week out", instructions: "Remind them in a week.", schedule: once(WINDOW) }), NOW)).toContain("trigger_id n5");
+  });
+
+  it("does not refuse a new one-time routine due after 7 days when five near-term ones are already waiting", () => {
+    const five = ["Call mom", "Pay rent", "Renew passport", "Book dentist", "Send invoice"].map((name, i) => pending(`n${i}`, name, NOW + (i + 1) * DAY));
+    const beyond = def({ name: "Next spring", instructions: "Remind them next spring.", schedule: once(NOW + 200 * DAY) });
+    const justAfter = def({ name: "Just past the window", instructions: "Remind them just past the window.", schedule: once(WINDOW + 1) });
+    expect(repeatRefusal(five, "b1", "c9", beyond, NOW)).toBeNull();
+    expect(repeatRefusal(five, "b1", "c9", justAfter, NOW)).toBeNull();
   });
 });

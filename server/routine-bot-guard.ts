@@ -173,10 +173,13 @@ function sameSteps(a: string, b: string): boolean {
 
 export interface OnceSibling { id: string; name: string; prompt: string; botId: string; enabled: boolean; schedule: { type: string; at?: number | null }; nextRunAt: number | null; sourceThreadId?: string }
 
-/** How many one-time routines one bot may have waiting to run; past that a job is one repeating routine. */
+/** How many one-time routines due within ONCE_CAP_WINDOW_DAYS one bot may have waiting; past that a job is one repeating routine. */
 export const MAX_PENDING_ONCE = 5;
+/** Days from now within which a one-time routine's time counts toward MAX_PENDING_ONCE. */
+export const ONCE_CAP_WINDOW_DAYS = 7;
 const waitingOnce = (routine: OnceSibling, botId: string, now: number) =>
   routine.botId === botId && routine.schedule.type === "once" && (routine.schedule.at ?? 0) > now;
+const inOnceCapWindow = (at: number | null | undefined, now: number) => (at ?? 0) > now && (at ?? 0) <= now + ONCE_CAP_WINDOW_DAYS * DAY_MS;
 
 /** A one-time routine of this bot still to run that a new one-time routine would split one job with: one named the same
  * apart from its place in a series ("trickle run 2"), or with the same steps. */
@@ -196,20 +199,21 @@ export function onceSiblingRefusal(existing: Pick<OnceSibling, "id" | "name">): 
   return `Nothing new was set up: "${existing.name}" (trigger_id ${existing.id}) is already waiting to run for this, and one job is one automation. ${ONE_ROUTINE}`;
 }
 
-/** What the bot reads when it already has as many one-time routines waiting as it may. */
+/** What the bot reads when it already has as many one-time routines due within ONCE_CAP_WINDOW_DAYS as it may. */
 export function onceCapRefusal(waiting: ReadonlyArray<Pick<OnceSibling, "id" | "name">>): string {
   const names = waiting.map((routine) => `"${routine.name}" (trigger_id ${routine.id})`).join(", ");
-  return `Nothing new was set up: this bot already has ${waiting.length} one-time routines waiting to run (${names}), the most it may have. ` +
+  return `Nothing new was set up: this bot already has ${waiting.length} one-time routines due in the next ${ONCE_CAP_WINDOW_DAYS} days (${names}), the most it may have. ` +
     `Fold this into one of them, or replace them with one repeating routine. ${ONE_ROUTINE}`;
 }
 
 /** Why a bot's new routine from `threadId` is one it already has, or null: the same check of the same thing, one more
- * one-time run of a job it already set up, or a one-time routine past the most it may have waiting. */
+ * one-time run of a job it already set up, or a one-time routine due within ONCE_CAP_WINDOW_DAYS past the most it may have waiting. */
 export function repeatRefusal(routines: readonly (ExistingRoutine & OnceSibling)[], botId: string, threadId: string, definition: RoutineRequestDefinition, now: number): string | null {
   const twin = duplicateOf(routines, botId, definition);
   if (twin) return duplicateRefusal(twin);
   const sibling = onceSiblingOf(routines, botId, threadId, definition, now);
   if (sibling) return onceSiblingRefusal(sibling);
-  const waiting = definition.schedule.type === "once" ? routines.filter((routine) => waitingOnce(routine, botId, now)) : [];
+  if (definition.schedule.type !== "once" || !inOnceCapWindow(definition.schedule.at, now)) return null;
+  const waiting = routines.filter((routine) => routine.botId === botId && routine.schedule.type === "once" && inOnceCapWindow(routine.schedule.at, now));
   return waiting.length >= MAX_PENDING_ONCE ? onceCapRefusal(waiting) : null;
 }

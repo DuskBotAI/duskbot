@@ -822,7 +822,7 @@ private fun Transcript(
                     speaking = speaking == row.key,
                     onCopy = { onCopyReply(row) },
                     onSpeak = { onSpeak(row) },
-                    onContinue = onContinue?.let { go -> { go(row) } },
+                    onContinue = remember(onContinue, row) { onContinue?.let { go -> { go(row) } } },
                 )
             }
         }
@@ -1005,10 +1005,17 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, reduceMotion: Boo
     val c = chatColors
     val reply by vm.reply.collectAsStateWithLifecycle()
     val text = reply?.text?.takeIf { it.isNotEmpty() }
-    var hold by remember { mutableStateOf<HeldReply?>(null) }
-    SideEffect { if (text != null) hold = HeldReply(text, hold.let { if (it != null) it.key else lastBotKey }) }
-    LaunchedEffect(text == null) { if (text == null) { delay(1500); hold = null } }
-    val words = text ?: hold?.takeIf { it.key == lastBotKey }?.text ?: return
+    // the last words seen, kept in a plain holder: writing state on every delta would draw each delta twice
+    val last = remember { arrayOfNulls<HeldReply>(1) }
+    if (text != null) last[0] = HeldReply(text, last[0]?.key ?: lastBotKey)
+    var cleared by remember { mutableStateOf(false) }
+    LaunchedEffect(text == null) {
+        if (text != null) { cleared = false; return@LaunchedEffect }
+        delay(1500)
+        last[0] = null
+        cleared = true
+    }
+    val words = text ?: last[0]?.takeIf { !cleared && it.key == lastBotKey }?.text ?: return
     RecomposeProbe("live")
     val shown = rememberChunked(words, streaming = text != null)
     val grow = remember { Animatable(if (reduceMotion) 1f else 0f) }

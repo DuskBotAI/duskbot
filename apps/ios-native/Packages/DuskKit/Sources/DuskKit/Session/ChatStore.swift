@@ -103,17 +103,42 @@ public final class ChatStore {
     return bot.tasks.first { $0.threadId == threadId }?.busy ?? (bot.threadId == threadId && bot.busy)
   }
 
-  /// Opens a bot's thread (its current one when nil): newest page, marked read.
+  /// Opens a bot's thread (its current one when nil): newest page, marked read. Joins an open of the same thread that
+  /// `prefetch` started moments ago instead of asking twice.
   public func open(botId: String, threadId: String? = nil) async {
+    let thread = threadId ?? home?.bot(botId)?.threadId
+    if let opening, opening.botId == botId, opening.thread == thread, opening.token == openToken,
+       Date().timeIntervalSince(opening.at) < Self.joinWindow {
+      await opening.task.value
+      return
+    }
+    await start(botId: botId, thread: thread).value
+  }
+
+  /// Starts opening a bot's thread before its screen is up: the rows held for it show at once (synchronously, so the
+  /// screen's first frame has them) and the newest page is asked for in parallel with the push.
+  public func prefetch(botId: String, threadId: String? = nil) {
+    let thread = threadId ?? home?.bot(botId)?.threadId
+    if let opening, opening.botId == botId, opening.thread == thread, opening.token == openToken,
+       Date().timeIntervalSince(opening.at) < Self.joinWindow { return }
+    _ = start(botId: botId, thread: thread)
+  }
+
+  /// How long a started open stays joinable by the screen that asked for it.
+  static let joinWindow: TimeInterval = 2
+
+  @ObservationIgnored private var opening: (botId: String, thread: String?, token: Int, at: Date, task: Task<Void, Never>)?
+
+  private func start(botId: String, thread: String?) -> Task<Void, Never> {
     openToken += 1
     let token = openToken
-    let thread = threadId ?? home?.bot(botId)?.threadId
     remember()
     self.botId = botId
     self.threadId = thread
-    // a thread seen earlier this launch shows its last rows at once while the place answers
+    // a thread seen earlier shows its last rows at once while the place answers
     if let thread, let held = recent[thread] ?? cache?.loadThread(thread) {
       load(page: held)
+      DuskPerf.mark("chat.held rows=\(held.messages.count)")
     } else {
       messages = []
       activeLeafId = nil
@@ -121,12 +146,17 @@ public final class ChatStore {
     }
     error = nil
     historyMissing = false
-    guard let client, let thread else {
+    let task: Task<Void, Never>
+    if let client, let thread {
+      isLoading = true
+      task = Task { await self.fetchHistory(client: client, botId: botId, thread: thread, token: token) }
+    } else {
       historyMissing = thread != nil
       showHeld()
-      return
+      task = Task {}
     }
-    await fetchHistory(client: client, botId: botId, thread: thread, token: token)
+    opening = (botId, thread, token, Date(), task)
+    return task
   }
 
   private func fetchHistory(client: APIClient, botId: String, thread: String, token: Int) async {
@@ -145,6 +175,7 @@ public final class ChatStore {
       historyMissing = false
       cache?.saveThread(thread, page: page)
       showHeld()
+      DuskPerf.mark("chat.fetched rows=\(page.messages.count)")
     } catch {
       guard token == openToken else { return }
       self.error = error
@@ -249,6 +280,7 @@ public final class ChatStore {
     guard let botId, let threadId else { return nil }
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty || !attachments.isEmpty else { return nil }
+    DuskPerf.mark("send.start")
     let message = OutgoingMessage(text: trimmed, threadId: threadId, replyToId: replyToId, followUp: voiceCall == nil ? followUp : nil, voiceCall: voiceCall)
     let local = WireMessage(id: Self.localPrefix + message.sendId, role: "user", text: trimmed,
                             at: EpochMillis(Date().timeIntervalSince1970 * 1000), parentId: activeLeafId, sendId: message.sendId)

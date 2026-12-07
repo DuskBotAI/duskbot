@@ -18,6 +18,7 @@ import {
 } from "@/lib/bots-elsewhere";
 import { useStore } from "@/state/store";
 import { useAmbientAway } from "@/ambient/away";
+import { useCloudRunOnScreen, useLateCloudOnScreen } from "./onboarding/late-cloud";
 import { ChevronRight } from "../icons";
 import { CloudMoveRow } from "./CloudMoveSettings";
 import { NavRow } from "./ListRows";
@@ -55,7 +56,8 @@ export function BotsElsewhere() {
   const rail = usePlaces();
   const simulated = useSimulatedFreshInstall();
   const [view, setView] = useState<ElsewhereView | null>(null);
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  // null while main is asked, so the screen never shows a place before it is known to hold bots
+  const [counts, setCounts] = useState<Record<string, number> | null>(bridge?.counts ? null : {});
   const [dismissed, setDismissed] = useState(dismissedPlaces);
   // the place being opened: the screen stays, saying so, until the window has gone there (main answers once it is over)
   const [opening, setOpening] = useState<string | null>(null);
@@ -68,11 +70,12 @@ export function BotsElsewhere() {
   // picked here, this run: the page is this computer's from now on, whatever main's older answer said
   const [stayed, setStayed] = useState(false);
   const empty = state.hydrated === true && state.connected && emptyHere(state.bots);
+  const cloudRun = useCloudRunOnScreen(), lateCloud = useLateCloudOnScreen();
 
   const load = useCallback(() => {
     if (!bridge) return;
     void bridge.state().then((raw) => setView(parseElsewhereView(raw)), () => setView(null));
-    void bridge.counts?.().then((raw) => setCounts(parseBotCounts(raw)), () => {});
+    void bridge.counts?.().then((raw) => setCounts(parseBotCounts(raw)), () => setCounts({}));
   }, [bridge]);
   useEffect(() => {
     if (!empty) return;
@@ -83,8 +86,8 @@ export function BotsElsewhere() {
 
   const screen = simulated
     ? elsewhereScreen({ view: SIMULATED_FRESH_INSTALL, empty: true, dismissed: [] })
-    : stayed ? null : elsewhereScreen({ view, empty, dismissed });
-  const from = simulated ? null : macEmptyFrom({ view, empty, screen });
+    : stayed ? null : elsewhereScreen({ view, empty, dismissed, counts: bridge?.counts ? counts : undefined, hold: cloudRun || lateCloud });
+  const from = simulated ? null : macEmptyFrom({ view, empty, screen, counts });
   useEffect(() => { setMacEmpty(from); }, [from]);
   useEffect(() => () => setMacEmpty(null), []);
   useAmbientAway("places-hub", Boolean(screen));

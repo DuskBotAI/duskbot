@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AI_TILES, accountDue, aiName, aiTiles, autoConnects, freeModel, funnelSteps, nextStep, previousStep } from "./funnel";
+import { AI_TILES, accountDue, aiName, aiTiles, autoConnects, cloudOwned, freeModel, funnelSteps, nextStep, previousStep } from "./funnel";
 
 const ai = (instanceId: string, driverKind: string, ready = false, extra: Record<string, unknown> = {}) => ({
   instanceId, driverKind, displayName: instanceId, access: "subscription", snapshot: { state: ready ? "available" : "unavailable", ...extra },
@@ -21,11 +21,11 @@ describe("the funnel's steps", () => {
     for (const gone of ["place", "bring", "phone", "permissions", "checkout", "making"]) expect(steps).not.toContain(gone);
   });
 
-  it("goes from the sign-in straight to the chat when an AI of the person's own is signed in here, except on the way to dusk cloud", () => {
+  it("goes from the sign-in straight to the chat when an AI of the person's own is signed in here", () => {
     expect(funnelSteps({ account: true, desktop: true, aiFound: true })).toEqual(["welcome", "account"]);
     expect(nextStep(["welcome", "account"], "account"), "the chat").toBeNull();
     expect(funnelSteps({ account: false, desktop: true, aiFound: true })).toEqual(["welcome"]);
-    expect(funnelSteps({ account: true, desktop: true, aiFound: true, path: "cloud" })).toEqual(["welcome", "account", "checkout", "ai", "making"]);
+    expect(funnelSteps({ account: true, desktop: true, aiFound: true, path: "cloud" })).toEqual(["welcome", "account", "checkout", "making"]);
   });
 
   it("always has the grid's eight AIs, in the Connect an AI dialog's order", () => {
@@ -37,7 +37,7 @@ describe("the funnel's steps", () => {
     expect(steps).toEqual(["welcome", "account", "ai"]);
     expect(nextStep(steps, "welcome")).toBe("account");
     expect(nextStep(steps, "account")).toBe("ai");
-    expect(funnelSteps({ account: true, desktop: true, path: "cloud" }), "dusk cloud's checkout and making come after it").toEqual(["welcome", "account", "checkout", "ai", "making"]);
+    expect(funnelSteps({ account: true, desktop: true, path: "cloud" }), "dusk cloud's checkout and making come after it").toEqual(["welcome", "account", "checkout", "making"]);
   });
 
   it("decides the sign-in step from the account: there until it is known to be signed in, never on a replay or where this window can't sign in", () => {
@@ -52,19 +52,21 @@ describe("the funnel's steps", () => {
     expect(funnelSteps({ account: false, desktop: false, hello: false })).toEqual(["ai"]);
   });
 
-  it("on a cloud the desktop app set up: the hello and that computer's bots when it has some, never a second AI step", () => {
-    expect(funnelSteps({ account: false, desktop: false, aiAsked: true })).toEqual(["welcome"]);
-    expect(funnelSteps({ account: false, desktop: false, cloudBring: true, aiAsked: true })).toEqual(["welcome", "bring"]);
+  it("on a cloud the desktop app set up: the hello, Connect your AI unless one is connected already, then that computer's bots when it has some", () => {
+    expect(funnelSteps({ account: false, desktop: false })).toEqual(["welcome", "ai"]);
+    expect(funnelSteps({ account: false, desktop: false, cloudBring: true })).toEqual(["welcome", "ai", "bring"]);
+    expect(funnelSteps({ account: false, desktop: false, cloudBring: true, aiFound: true }), "the computer's sign-ins arrived already").toEqual(["welcome", "bring"]);
+    expect(funnelSteps({ account: false, desktop: false, aiFound: true })).toEqual(["welcome"]);
   });
 
   it("a run already on its way to dusk cloud keeps its checkout and the cloud being made, never back to a purchase that is done", () => {
     const steps = funnelSteps({ account: false, desktop: true, path: "cloud" });
-    expect(steps).toEqual(["welcome", "checkout", "ai", "making"]);
-    expect(nextStep(steps, "checkout")).toBe("ai");
-    expect(nextStep(steps, "ai")).toBe("making");
+    expect(steps, "never this computer's AI step: the cloud's own first run asks").toEqual(["welcome", "checkout", "making"]);
+    expect(nextStep(steps, "checkout")).toBe("making");
     expect(nextStep(steps, "making")).toBeNull();
-    expect(previousStep(steps, "ai", { paid: true })).toBeNull();
-    expect(funnelSteps({ account: false, desktop: true, path: "cloud", paid: true }), "an account that already owns a cloud").toEqual(["welcome", "ai", "making"]);
+    expect(previousStep(steps, "making", { paid: true })).toBeNull();
+    expect(funnelSteps({ account: false, desktop: true, path: "cloud", paid: true }), "an account that already owns a cloud").toEqual(["welcome", "making"]);
+    expect(funnelSteps({ account: true, desktop: true, path: "cloud", paid: true }), "signed in on the website, plan bought there").toEqual(["welcome", "account", "making"]);
     expect(funnelSteps({ account: false, desktop: false, path: "cloud" }), "only on the desktop app").toEqual(["welcome", "ai"]);
   });
 });
@@ -107,5 +109,24 @@ describe("the AIs the first run connects by itself", () => {
     const all = [claude, codex, grok, cursor];
     expect(autoConnects(all, ready).map((one) => one.instanceId)).toEqual(["claude", "codex"]);
     expect(autoConnects(all, ready, ["codex"]).map((one) => one.instanceId), "its test went unanswered").toEqual(["claude"]);
+  });
+});
+
+describe("which accounts go to their cloud's own first run", () => {
+  const connected = { status: "connected" };
+  it("takes a purchase, a cloud being made or ready, a paid plan of the person's own, or a trial in progress", () => {
+    expect(cloudOwned({ ...connected, purchase: { id: "p" } })).toBe(true);
+    expect(cloudOwned({ ...connected, clouds: [{ primary: true, runsOn: "cloud", status: "setting_up" }] })).toBe(true);
+    expect(cloudOwned({ ...connected, machine: { status: "provisioning" } })).toBe(true);
+    expect(cloudOwned({ ...connected, entitlement: { plan: "pro", status: "active", tier: "personal" } })).toBe(true);
+    for (const state of ["active", "ending", "processing"]) expect(cloudOwned({ ...connected, trial: { state } }), state).toBe(true);
+  });
+  it("leaves everyone else on this computer's own first run", () => {
+    expect(cloudOwned(null)).toBe(false);
+    expect(cloudOwned({ status: "signed-out", purchase: { id: "p" } }), "not signed in").toBe(false);
+    expect(cloudOwned({ ...connected, entitlement: { plan: "free", status: "inactive" } }), "the free plan").toBe(false);
+    expect(cloudOwned({ ...connected, entitlement: { plan: "pro", status: "inactive" } }), "a plan that ended").toBe(false);
+    for (const state of ["late", "ended"]) expect(cloudOwned({ ...connected, trial: { state } }), `trial ${state}`).toBe(false);
+    expect(cloudOwned({ ...connected, entitlement: { plan: "pro", status: "active", tier: "team" } }), "a team's plan runs the team's Cloud").toBe(false);
   });
 });

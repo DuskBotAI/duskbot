@@ -31,9 +31,8 @@ function useAutoConnect(instances: readonly InstanceInfo[], failed: readonly str
   }, [key, refreshInstances]);
 }
 
-/** `onNext` says how the person went on, for the funnel's numbers. `cloud`: the person's dusk cloud is being made
- * meanwhile, which the line says, with the AIs whose sign-in goes along. */
-export function AiStep({ tested, cloud = false, computerAis = [], onNext }: { tested: WelcomeAiNow | null; cloud?: boolean;
+/** `onNext` says how the person went on, for the funnel's numbers. */
+export function AiStep({ tested, computerAis = [], onNext }: { tested: WelcomeAiNow | null;
   /** on a cloud the desktop app set up: the AIs signed in on that computer, by instance id */
   computerAis?: readonly string[]; onNext: (how: AiChoice) => void }) {
   const { state, refreshInstances } = useStore();
@@ -42,15 +41,10 @@ export function AiStep({ tested, cloud = false, computerAis = [], onNext }: { te
   useAutoConnect(state.instances, failed);
   const tiles = aiTiles(state.instances, engineReady);
   const connected = tiles.filter((tile) => engineReady(tile.instance) && !failed.includes(tile.instance.instanceId));
-  // a dusk cloud being made brings free models of its own
-  const free = cloud ? "ready" : freeOffer(state.instances, state.config?.freeBackupDownloading === true);
+  const free = freeOffer(state.instances, state.config?.freeBackupDownloading === true);
   const used = computerTiles(computerAis, state.instances);
   const usedLeft = tiles.filter((tile) => used.includes(tile.id) && !engineReady(tile.instance));
-  const carried = useCarriedTiles(cloud && connected.length > 0, connected.map((tile) => tile.instance.instanceId).join(","));
-  const staysHere = carried ? connected.filter((tile) => !carried.includes(tile.id)).map((tile) => tile.id) : [];
   const sub = usedLeft.length ? t("funnel.ai.subComputer", { ais: list(usedLeft) })
-    : cloud && carried && connected.length ? carriedLine(connected, staysHere)
-    : cloud ? t(free ? "funnel.ai.subCloud" : "funnel.ai.subCloudNoFree")
     : connected.length ? t("funnel.ai.connectSubFound", { ais: list(connected) }) : t("funnel.ai.connectSub");
   const goes = connected.length > 0 || free === "ready";
   return (
@@ -58,7 +52,7 @@ export function AiStep({ tested, cloud = false, computerAis = [], onNext }: { te
       footer={<>
         <button type="button" data-primary="" data-funnel-ai-continue="" autoFocus={goes} disabled={!goes}
           onClick={() => onNext(connected.length ? "connected" : "free")} className={PRIMARY}>{t("funnel.next")}</button>
-        {!connected.length && free === "ready" && !cloud && <p data-funnel-free-line="" className="text-center text-[13px] leading-[18px] text-ink-tertiary">{t("funnel.ai.freeUntil")}</p>}
+        {!connected.length && free === "ready" && <p data-funnel-free-line="" className="text-center text-[13px] leading-[18px] text-ink-tertiary">{t("funnel.ai.freeUntil")}</p>}
         {!connected.length && free === "downloading" && (
           <p role="status" data-funnel-free-line="" className="flex items-center gap-1.5 text-[13px] leading-[18px] text-ink-tertiary">
             <LoaderCircle size={13} aria-hidden="true" className="shrink-0 animate-spin motion-reduce:animate-none" />{t("funnel.ai.freeGettingReady")}
@@ -66,7 +60,7 @@ export function AiStep({ tested, cloud = false, computerAis = [], onNext }: { te
         )}
         {!goes && !free && <button type="button" data-funnel-later="" onClick={() => onNext("later")} className={QUIET}>{t("funnel.ai.later")}</button>}
       </>}>
-      <AiCards tested={tested} onMore={() => setMore(true)} suggested={used} staysHere={staysHere} foundFirst
+      <AiCards tested={tested} onMore={() => setMore(true)} suggested={used} foundFirst
         onMissing={(id) => bringBackAi(id, refreshInstances, () => setMore(true))} />
 
       {tested?.state === "failed" && (
@@ -88,28 +82,6 @@ export function freeOffer(instances: readonly InstanceInfo[], downloading: boole
 }
 
 const list = (tiles: readonly { label: string }[]) => new Intl.ListFormat(activeLocale(), { style: "long", type: "conjunction" }).format(tiles.map((tile) => tile.label));
-
-/** On the way to dusk cloud: which of the AIs connected here go along, and which the cloud asks for once more. */
-function carriedLine(connected: readonly { id: AiTileId; label: string }[], staysHere: readonly AiTileId[]): string {
-  const stay = connected.filter((tile) => staysHere.includes(tile.id));
-  if (!stay.length) return t("funnel.ai.subCarry");
-  return t(stay.length === connected.length ? "funnel.ai.subCarryNone" : "funnel.ai.subCarrySome", { ais: list(stay) });
-}
-
-/** The grid's AIs whose sign-in on this computer goes along to the person's dusk cloud, asked again as `connected`
- * changes; null until known, or where this app can't say. */
-function useCarriedTiles(on: boolean, connected: string): AiTileId[] | null {
-  const { state } = useStore();
-  const [ids, setIds] = useState<string[] | null>(null);
-  const bridge = window.duskDesktop?.cloudAccount;
-  useEffect(() => {
-    if (!on || !bridge?.carriedAis) return;
-    let live = true;
-    void bridge.carriedAis().then((answer) => { if (live) setIds(answer.instanceIds); }, () => {});
-    return () => { live = false; };
-  }, [on, connected, bridge]);
-  return ids ? computerTiles(ids, state.instances) : null;
-}
 
 /** The grid's cards for the AIs signed in on the computer that set this cloud up. */
 export function computerTiles(ids: readonly string[], instances: readonly { instanceId: string; driverKind: string }[]): AiTileId[] {

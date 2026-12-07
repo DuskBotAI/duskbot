@@ -71,3 +71,17 @@ export function useLateCloudOnScreen(): boolean {
   return useSyncExternalStore((listener) => { lateCloudListeners.add(listener); return () => { lateCloudListeners.delete(listener); }; },
     () => lateCloudShown, () => false);
 }
+
+let cloudRuns = 0;
+const cloudRunListeners = new Set<() => void>();
+/** This computer's first run is on its way to dusk cloud (its cloud being made): the places chooser waits until it ends. */
+export function setCloudRunOnScreen(): () => void {
+  cloudRuns++;
+  cloudRunListeners.forEach((listener) => listener());
+  let gone = false;
+  return () => { if (!gone) { gone = true; cloudRuns--; cloudRunListeners.forEach((listener) => listener()); } };
+}
+export function useCloudRunOnScreen(): boolean {
+  return useSyncExternalStore((listener) => { cloudRunListeners.add(listener); return () => { cloudRunListeners.delete(listener); }; },
+    () => cloudRuns > 0, () => false);
+}

@@ -21,10 +21,8 @@ export interface FunnelFacts {
   hello?: boolean;
   /** a cloud the desktop app set up, with that computer's bots or chats to move here */
   cloudBring?: boolean;
-  /** a cloud the desktop app set up: that computer's first run already had the one AI step, and its sign-ins came along */
-  aiAsked?: boolean;
-  /** an AI of the person's own is signed in on this computer: it is connected in the background and the run goes from the
-   * sign-in straight to the chat (dusk cloud's run keeps its AI step, where the cloud is made meanwhile) */
+  /** an AI of the person's own is signed in here: it is connected in the background and the run goes on without the AI
+   * step (on a cloud too, where the computer's sign-ins may have arrived already) */
   aiFound?: boolean;
 }
 
@@ -36,8 +34,9 @@ export function accountDue({ canSignIn, signedIn, replay = false }: { canSignIn:
 }
 
 /** The screens this person gets, in order: the hello, signing in (when due), then the one AI choice (free models or a
- * plan they have). Where the bots live, what other apps hold, the phone and the Mac's permissions are raised in the chat
- * when they are needed. */
+ * plan they have). On the way to dusk cloud the AI is asked on the cloud's own first run instead, never for this
+ * computer. Where the bots live, what other apps hold, the phone and the Mac's permissions are raised in the chat when
+ * they are needed. */
 export function funnelSteps(facts: FunnelFacts): FunnelStep[] {
   const cloud = facts.desktop && facts.path === "cloud";
   return FUNNEL_STEPS.filter((step) => {
@@ -46,7 +45,7 @@ export function funnelSteps(facts: FunnelFacts): FunnelStep[] {
     if (step === "checkout") return cloud && !facts.paid;
     if (step === "making") return cloud;
     if (step === "bring") return Boolean(facts.cloudBring);
-    if (step === "ai") return !facts.aiAsked && !(facts.aiFound && !cloud);
+    if (step === "ai") return !cloud && !facts.aiFound;
     return true;
   });
 }
@@ -71,14 +70,20 @@ export function cloudBought(account: { purchase?: unknown; machine?: { status: s
   return account.machine?.status === "provisioning" || account.machine?.status === "ready";
 }
 
-/** The signed-in account already has dusk cloud (bought, or a plan running or on trial that it pays for itself), so the
- * first run skips where the bots live and its checkout. */
+/** Team plans run a team's Cloud, never one of the person's own (electron/cloud-team-plan.mjs). */
+const TEAM_TIERS = ["team", "business"];
+const TRIAL_ON = ["active", "ending", "processing"];
+
+/** The signed-in account has a dusk cloud plan of its own: bought, paid and active, a trial in progress, or a cloud being
+ * made. The desktop first run then goes to that cloud's own first run instead of this computer's AI step. */
 export function cloudOwned(account: Parameters<typeof cloudBought>[0] & {
-  status?: string; entitlement?: { plan: string; status: string }; renewal?: unknown; trial?: unknown;
+  status?: string; entitlement?: { plan: string; status: string; tier?: string }; renewal?: unknown; trial?: { state: string } | null;
 } | null): boolean {
   if (account?.status !== "connected") return false;
-  // only a purchase or a cloud being made or ready: a plan with no cloud behind it still gets the place step
-  return cloudBought(account);
+  if (cloudBought(account)) return true;
+  if (account.trial && TRIAL_ON.includes(account.trial.state)) return true;
+  const plan = account.entitlement;
+  return plan?.plan === "pro" && plan.status === "active" && !(TEAM_TIERS.includes(plan.tier ?? "") && !account.machine);
 }
 
 interface AiTileInstance {

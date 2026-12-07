@@ -22,7 +22,7 @@ import { accountDue, autoConnects, cloudOwned, funnelSteps, nextStep, previousSt
 import { useFreeWarmup } from "./free-warmup";
 import { funnelAccount, type FunnelAccountState } from "./funnel-account";
 import { FunnelBar, WelcomeStep } from "./FunnelSteps";
-import { cloudOpenedHere } from "./late-cloud";
+import { cloudOpenedHere, setCloudRunOnScreen } from "./late-cloud";
 import { MakingStep } from "./MakingStep";
 import { useWelcomeAi } from "./welcome-ai";
 import { localDesktopPage } from "./WelcomeGate";
@@ -30,6 +30,9 @@ import "../../styles/onboarding.css";
 import "../../styles/place-setup.css";
 
 type Config = ReturnType<typeof useStore>["state"]["config"];
+
+/** Coming back to the window reads the account again at most this often: a plan bought in the browser shows at once. */
+const FOCUS_REFRESH_MS = 5_000;
 
 /** A genuine first run on this computer's own page names the person after its account, where their profile has none
  * (never on a Cloud, a Team Cloud or a remote page). The name stays theirs to change in Settings. */
@@ -109,7 +112,8 @@ export function WelcomeFlow({
   useFreeWarmup(state.instances, desktop && !replay);
   const [notesLine, setNotesLine] = useState<string | null>(null);
 
-  const saved = initialBeat ?? draft?.beat;
+  // a cloud run saved on this computer's AI step, from before that step moved to the cloud, resumes on the cloud being made
+  const saved = initialBeat ?? (draft?.cloud === true && draft.beat === "ai" ? "making" : draft?.beat);
   // signing in comes right after Get started for anyone not signed in yet; skipped, the chat asks once something needs it
   const accountStep = accountDue({ canSignIn: Boolean(account), signedIn: firstKnown.current?.signedIn, replay });
   // an AI of the person's own signed in here (the best one by the shared ranking, unless its test went unanswered): the
@@ -120,7 +124,7 @@ export function WelcomeFlow({
   const resumedPast = useRef(Boolean(saved && saved !== "welcome" && saved !== "account"));
   if (!resumedPast.current && (atNow.current === "welcome" || atNow.current === "account")) aiFound.current = Boolean(tested && tested.state !== "failed") && !replay;
   const steps = funnelSteps({ account: accountStep, desktop, path, paid,
-    hello: window.duskDesktop?.remoteClient?.active !== true, cloudBring, aiAsked: cloudHome && !replay, aiFound: aiFound.current });
+    hello: window.duskDesktop?.remoteClient?.active !== true, cloudBring, aiFound: aiFound.current });
 
   const [at, setAt] = useState<FunnelStep>(() => resumeBeat(steps, saved));
   atNow.current = at;
@@ -215,38 +219,59 @@ export function WelcomeFlow({
 
 
   const placeSheet = usePlaceSetupOpen();
+  // paid: on to the cloud being made, whose own first run asks for the AI
   const cloudPaid = useCallback(() => {
     track("onboarding_cloud", { action: "bought" });
     setPaid(true);
     setFrom("next");
-    setAt("ai");
+    setAt("making");
   }, []);
 
-  // an account that already has dusk cloud (bought on the website, or earlier) goes on as if its checkout had just
-  // completed: the AI, then its Cloud being made
+  // an account with a dusk cloud plan (bought on the website a moment ago, a trial, or earlier) goes to its cloud being
+  // made from wherever the run is, and back to this computer's run if the plan goes before the cloud is there. Read on
+  // every account change, and again each time the window comes back from the browser
   const cloudAccount = desktop && !replay ? window.duskDesktop?.cloudAccount : undefined;
-  const [owned, setOwned] = useState(false);
+  const [owned, setOwned] = useState<boolean | null>(null);
   useEffect(() => {
-    if (!cloudAccount || paid) return;
+    if (!cloudAccount) return;
     let alive = true;
-    const seen = (next: Parameters<typeof cloudOwned>[0]) => { if (alive && cloudOwned(next)) setOwned(true); };
+    const seen = (next: Parameters<typeof cloudOwned>[0]) => { if (alive && next?.status === "connected") setOwned(cloudOwned(next)); };
     void cloudAccount.state().then(seen, () => {});
     const stop = cloudAccount.onState(seen);
-    return () => { alive = false; stop(); };
-  }, [cloudAccount, paid]);
+    let askedAt = 0;
+    const back = () => {
+      if (Date.now() - askedAt < FOCUS_REFRESH_MS) return;
+      askedAt = Date.now();
+      void cloudAccount.refresh().catch(() => {});
+    };
+    window.addEventListener("focus", back);
+    return () => { alive = false; stop(); window.removeEventListener("focus", back); };
+  }, [cloudAccount]);
+  const byPlan = useRef(false);
   useLayoutEffect(() => {
-    if (!owned || paid || at === "making") return;
-    track("onboarding_cloud", { action: "owned" });
-    setPath("cloud");
-    setPaid(true);
-    if (at === "checkout") { setFrom("next"); setAt("ai"); }
-  }, [owned, paid, at]);
+    if (finishing.current) return;
+    if (owned && !paid) {
+      track("onboarding_cloud", { action: "owned" });
+      byPlan.current = true;
+      setPath("cloud");
+      setPaid(true);
+      if (at === "checkout" || at === "ai") { setFrom("next"); setAt("making"); }
+    } else if (owned === false && byPlan.current && path === "cloud") {
+      track("onboarding_cloud", { action: "plan_gone" });
+      byPlan.current = false;
+      setPaid(false);
+      toMac(at !== "welcome" && at !== "account");
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owned, paid, at, path]);
+  useEffect(() => (desktop && cloud ? setCloudRunOnScreen() : undefined), [desktop, cloud]);
   // this Mac, from the browser's waiting screen or the website's pick: on to the AI choice
-  const toMac = () => {
+  const toMac = (advance = true) => {
     setPath("mac");
     setCheckoutStart(false);
+    if (!advance) return;
     setFrom("next");
-    if (steps.includes("ai")) setAt("ai"); else toChat();
+    if (!aiFound.current) setAt("ai"); else toChat();
   };
 
   // signing in in the browser comes back here by itself. A new account first takes the website's own first steps (name,
@@ -264,13 +289,13 @@ export function WelcomeFlow({
     signedOutSeen.current = false;
     const picked = websiteSeen.current && desktop ? known.website : undefined;
     websiteSeen.current = false;
-    if (picked === "free") { track("onboarding_place", { choice: "mac", via: "website" }); toMac(); return; }
+    if (picked === "free" && !owned) { track("onboarding_place", { choice: "mac", via: "website" }); toMac(); return; }
     if (picked === "cloud" && window.duskDesktop?.cloudAccount) {
       track("onboarding_place", { choice: "cloud", via: "website" });
       setPath("cloud");
       setCheckoutStart(false);
       setFrom("next");
-      setAt("checkout");
+      setAt(paid ? "making" : "checkout");
       return;
     }
     next();
@@ -311,10 +336,10 @@ export function WelcomeFlow({
         onSkip={known?.required ? null : () => { track("onboarding_account", { action: "skipped" }); next(); }} /> : null;
       break;
     case "checkout":
-      body = <CheckoutStep start={checkoutStart} onPaid={cloudPaid} onMac={toMac} />;
+      body = <CheckoutStep start={checkoutStart} onPaid={cloudPaid} onMac={() => toMac()} />;
       break;
     case "ai":
-      body = <AiStep tested={tested} cloud={cloud} computerAis={cloudHome ? computerAiIds(state.config?.onboarding) : []} onNext={(how) => {
+      body = <AiStep tested={tested} computerAis={cloudHome ? computerAiIds(state.config?.onboarding) : []} onNext={(how) => {
         track("onboarding_ai", { action: how });
         next();
       }} />;

@@ -188,3 +188,20 @@ test("a sign-in name the profile does not hold yet is saved before the step is s
   expect(state.update).toHaveBeenCalledWith("Ada Lovelace");
   expect(state.moved.at(-1)).toContain("step=plan");
 });
+
+test("signed up from the app, the name is asked, already filled in with the sign-in's, and one continue goes on to the plan", async () => {
+  sessionStorage.setItem("dusk.fromApp", "1");
+  state.query = "step=name"; state.profileName = "Ada Lovelace";
+  const host = await open();
+  expect(state.moved.some((path) => path.includes("step=plan"))).toBe(false);
+  expect(host.querySelector<HTMLInputElement>("#onb-name")!.value).toBe("Ada Lovelace");
+  await act(async () => press(host, "continue").click());
+  expect(state.moved.at(-1)).toContain("step=plan");
+});
+
+test("with no name from the sign-in, the field offers one from the email address", async () => {
+  sessionStorage.setItem("dusk.fromApp", "1");
+  state.query = "step=name"; state.profileName = "";
+  const host = await open();
+  expect(host.querySelector<HTMLInputElement>("#onb-name")!.value).toBe("Sam");
+});

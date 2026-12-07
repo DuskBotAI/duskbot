@@ -3,6 +3,7 @@ import SwiftUI
 /// Two glass discs at the bottom corners: Search, which opens into the search field, and New chat, which never hides.
 struct HomeBottomBar: View {
   @Bindable var search: HomeSearch
+  var zoom: Namespace.ID?
   let newChat: () -> Void
   @FocusState private var fieldFocused: Bool
   @Namespace private var glass
@@ -38,6 +39,7 @@ struct HomeBottomBar: View {
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .circle)
         .glassEffectID("new", in: glass)
+        .sheetZoomSource("newChat", in: zoom)
         .accessibilityLabel("New chat")
       }
       .foregroundStyle(DuskColor.ink)
@@ -47,6 +49,9 @@ struct HomeBottomBar: View {
     .onChange(of: search.isActive) { _, active in
       fieldFocused = active
     }
+    // UIKit hands first responder back to the field when a pushed chat pops, before the bar has the keyboard inset,
+    // so the field came back hidden under the keyboard (iOS 27.2).
+    .onDisappear { fieldFocused = false }
   }
 
   private var field: some View {

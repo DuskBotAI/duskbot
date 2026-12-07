@@ -17,6 +17,7 @@ struct MoveToSheet: View {
           }
           row("Chats", folder: nil)
         }
+        .listRowBackground(DuskColor.composer)
       }
       .listStyle(.insetGrouped)
       .navigationTitle("Move to")
@@ -99,6 +100,7 @@ struct NewChatSheet: View {
             .disabled(starting != nil)
           }
         }
+        .listRowBackground(DuskColor.composer)
       }
       .listStyle(.insetGrouped)
       .navigationTitle("New chat")

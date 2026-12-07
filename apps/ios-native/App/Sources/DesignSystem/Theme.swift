@@ -42,13 +42,14 @@ enum DuskColor {
     }
   }
 
-  static func dynamic(_ light: UInt32, _ dark: UInt32, alpha: (Double, Double) = (1, 1)) -> Color {
-    Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark, alpha: alpha.1) : UIColor(hex: light, alpha: alpha.0) })
+  // SwiftUI resolves colours on its async render thread (iOS 27), so the provider must not be main-actor isolated.
+  nonisolated static func dynamic(_ light: UInt32, _ dark: UInt32, alpha: (Double, Double) = (1, 1)) -> Color {
+    Color(UIColor { @Sendable in $0.userInterfaceStyle == .dark ? UIColor(hex: dark, alpha: alpha.1) : UIColor(hex: light, alpha: alpha.0) })
   }
 }
 
 extension UIColor {
-  convenience init(hex: UInt32, alpha: Double = 1) {
+  nonisolated convenience init(hex: UInt32, alpha: Double = 1) {
     self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255, alpha: alpha)
   }
 }

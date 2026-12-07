@@ -8,6 +8,8 @@ struct AppShell: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
   @State private var navigator = Navigator()
   @State private var model = HomeModel()
+  @Namespace private var sheetZoom
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     Group {
@@ -21,12 +23,13 @@ struct AppShell: View {
         StackShell()
       }
     }
-    .sheet(isPresented: $navigator.showSettings) { SettingsSheet() }
+    .sheet(isPresented: $navigator.showSettings) { SettingsSheet().sheetZoom("settings", in: reduceMotion ? nil : sheetZoom) }
     .sheet(isPresented: $navigator.showProfile) {
       if let botId = navigator.profileBotId { BotProfileSheet(botId: botId) }
     }
     .environment(navigator)
     .environment(model)
+    .environment(\.sheetZoom, sheetZoom)
     .onChange(of: wide, initial: true) { _, wide in navigator.setSplit(wide) }
     .onAppear { model.attach(session) }
   }

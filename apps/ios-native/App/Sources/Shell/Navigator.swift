@@ -59,9 +59,31 @@ final class Navigator {
 extension EnvironmentValues {
   /// Rows mark their avatar as the zoom source for the chat they open.
   @Entry var chatZoom: Namespace.ID?
+  /// Buttons mark themselves as the source a sheet grows out of.
+  @Entry var sheetZoom: Namespace.ID?
 }
 
 extension View {
+  /// A button a sheet grows out of; nothing under Reduce Motion (no namespace).
+  @ViewBuilder
+  func sheetZoomSource(_ id: String, in namespace: Namespace.ID?) -> some View {
+    if let namespace {
+      matchedTransitionSource(id: id, in: namespace)
+    } else {
+      self
+    }
+  }
+
+  /// A sheet that grows out of the button marked with the same id.
+  @ViewBuilder
+  func sheetZoom(_ id: String, in namespace: Namespace.ID?) -> some View {
+    if let namespace {
+      navigationTransition(.zoom(sourceID: id, in: namespace))
+    } else {
+      self
+    }
+  }
+
   /// The row avatar a chat zooms out of; nothing when there is no zoom namespace.
   @ViewBuilder
   func chatZoomSource(_ botId: String, in namespace: Namespace.ID?) -> some View {

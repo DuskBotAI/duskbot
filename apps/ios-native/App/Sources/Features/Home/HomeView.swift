@@ -12,6 +12,7 @@ struct HomeView: View {
   @Environment(Navigator.self) private var navigator
   @Environment(HomeModel.self) private var model
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.sheetZoom) private var sheetZoom
   @State private var moveTarget: WireBot?
   @State private var deleteTarget: WireBot?
   @State private var showNewChat = false
@@ -31,6 +32,7 @@ struct HomeView: View {
         content(layout)
       }
     }
+    .transaction(value: model.search.isActive) { $0.animation = nil }
     .listStyle(.plain)
     .scrollContentBackground(.hidden)
     .scrollDismissesKeyboard(.interactively)
@@ -42,7 +44,7 @@ struct HomeView: View {
     .refreshable { await model.refresh() }
     .safeAreaBar(edge: .bottom) {
       if !model.reordering {
-        HomeBottomBar(search: model.search) { showNewChat = true }
+        HomeBottomBar(search: model.search, zoom: sheetZoom) { showNewChat = true }
       }
     }
     .navigationTitle("Chats")
@@ -50,7 +52,7 @@ struct HomeView: View {
     .toolbar { toolbar }
     .animation(DuskMotion.contentMove, value: rowSignature(layout))
     .sheet(item: $moveTarget) { bot in MoveToSheet(bot: bot) }
-    .sheet(isPresented: $showNewChat) { NewChatSheet { navigator.openChat($0) } }
+    .sheet(isPresented: $showNewChat) { NewChatSheet { navigator.openChat($0) }.sheetZoom("newChat", in: reduceMotion ? nil : sheetZoom) }
     .confirmationDialog(
       deleteTarget.map { "Delete \($0.name)?" } ?? "",
       isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
@@ -262,10 +264,11 @@ struct HomeView: View {
 
   @ToolbarContentBuilder
   private var toolbar: some ToolbarContent {
-    ToolbarItem(placement: .topBarLeading) {
-      Button { navigator.openSettings() } label: {
-        Label("You and settings", systemImage: "person.crop.circle")
-      }
+    if let sheetZoom {
+      ToolbarItem(placement: .topBarLeading) { settingsButton }
+        .matchedTransitionSource(id: "settings", in: sheetZoom)
+    } else {
+      ToolbarItem(placement: .topBarLeading) { settingsButton }
     }
     ToolbarItem(placement: .principal) {
       PlaceSwitcher()
@@ -277,6 +280,12 @@ struct HomeView: View {
         }
         .fontWeight(.semibold)
       }
+    }
+  }
+
+  private var settingsButton: some View {
+    Button { navigator.openSettings() } label: {
+      Label("You and settings", systemImage: "person.crop.circle")
     }
   }
 

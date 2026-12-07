@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { accountIntentPath, cleanAccountIntent, type AccountIntent } from "../../../../shared/account-api.ts";
+import { accountIntentPath, cleanAccountIntent, DESKTOP_HOP_PATH, type AccountIntent, type DeviceHopAnswer } from "../../../../shared/account-api.ts";
 import { ARTIFACT_ID } from "../../../../shared/artifacts.ts";
 import { cleanEmail } from "../../../../shared/email-address.ts";
 import { ACCOUNT_ROUTES as R, cleanPhoneSignInCode, PHONE_SIGN_IN_CODE_LENGTH, PHONE_SIGN_IN_TTL_MS, APP_AUTH_REDIRECT, APP_LANDING_PATH, CSRF_COOKIE, WEBSITE_HOMES, CSRF_HEADER, EMAIL_CODE_DIGITS, EMAIL_CODE_TRIES, EMAIL_CODE_TTL_SECONDS, EMAIL_RESEND_SECONDS, HANDOFF_PAGES, HANDOFF_PLANS, NOTIFICATION_DEFAULTS, OAUTH_PROVIDERS, SESSION_COOKIE } from "../../../../shared/account-api.ts";
@@ -80,6 +80,8 @@ const messages: Partial<Record<AccountErrorCode, string>> = {
   csrf: "Refresh the page and try again.", confirm: "Confirm the account to continue.", other_account: "This browser is signed in to another account.", forbidden: "Request is not allowed.", not_found: "Not found.", invalid_token: "Session is invalid.", invalid_grant: "Grant is invalid.",
 };
 const day = 86_400_000, hour = 3_600_000;
+/** a hop grant only has to survive one redirect to 127.0.0.1 and one request back */
+const HOP_GRANT_MS = 120_000;
 const random = () => randomBytes(32).toString("base64url");
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const opaque = (value: unknown): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value);
@@ -91,7 +93,12 @@ export function isAppCorsRoute(path: string) {
 }
 interface DeviceInfo { name: string; platform: string; appVersion: string | null }
 interface Attempt { email: string; codeHash: string; pending?: string; device: DeviceInfo | null; expiresAt: number; tries: number }
-interface DeviceAuthorization { userCode: string; device: DeviceInfo; expiresAt: number; interval: number; lastPollAt: number | null; accountId: string | null; denied: boolean; intent?: AccountIntent; createdAt?: number }
+interface DeviceAuthorization { userCode: string; device: DeviceInfo; expiresAt: number; interval: number; lastPollAt: number | null; accountId: string | null; denied: boolean; intent?: AccountIntent; createdAt?: number;
+  /** the app's one-off 127.0.0.1 listener for this sign-in, whether it was sent by email (opened maybe elsewhere), and the hmac of
+   *  the address it asked from */
+  loopback?: number; emailed?: true; network?: string; v6?: true;
+  /** the one-time hop grant: only its hash, bound to this sign-in and the account that asked for it */
+  hop?: { grantHash: string; accountId: string; expiresAt: number }; fallbackNoted?: true }
 interface AppFlow { challenge: string; state: string; landing?: true; expiresAt: number }
 interface OAuthState { provider: OAuthProvider; nonce: string; verifier: string; bindingHash: string; next: string; linkAccount: string | null; linkSession: string | null; appFlow?: string; expiresAt: number }
 interface PendingIdentity { provider: OAuthProvider; profile: ProviderProfile; next: string; appFlow?: string; bindingHash: string; expiresAt: number }
@@ -641,9 +648,35 @@ export function createAuth(options: AuthOptions) {
     for (const [key, device] of devices) if (device.accountId === accountId) devices.delete(key);
     store.changed();
   }
+  function approveDevice(device: DeviceAuthorization, owner: Account) {
+    device.accountId = owner.id;
+    delete device.hop;
+    // which app install a new account came from: its sign-up started in that app and came back to it here
+    if (device.createdAt !== undefined && owner.createdAt >= device.createdAt && !owner.signedUpFrom) {
+      owner.signedUpFrom = { name: device.device.name, platform: device.device.platform, appVersion: device.device.appVersion, at: now() }; store.changed();
+      console.log(`desktop sign-up ${owner.id} from ${device.device.platform} ${device.device.appVersion ?? "dev"}`);
+    }
+    saveDevices();
+  }
+  /** once per sign-in: why the approve page showed instead of the same-machine hop */
+  function noteFallback(device: DeviceAuthorization, why: string) {
+    if (device.fallbackNoted) return;
+    device.fallbackNoted = true; saveDevices();
+    console.log(`desktop sign-in: approve page shown (${why}, ${device.device.platform} ${device.device.appVersion ?? "dev"})`);
+  }
+  /** whether this browser should take the sign-in to the app's listener. the browser the app opened is on its computer; an
+   *  emailed link may be opened anywhere, so it hops only from the same network (an address family change proves nothing) */
+  function hopFor(device: DeviceAuthorization, req: IncomingMessage): true | undefined {
+    if (!device.loopback) { noteFallback(device, "the app has no listener"); return undefined; }
+    if (device.emailed && device.network) {
+      const here = ip(req);
+      if (hmac(here) !== device.network && here.includes(":") === Boolean(device.v6)) { noteFallback(device, "the emailed link opened on another network"); return undefined; }
+    }
+    return true;
+  }
   async function handle(req: IncomingMessage, res: ServerResponse, url: URL, helpers: BodyHelpers): Promise<boolean> {
     const path = url.pathname, method = req.method ?? "GET", cors = isAppCorsRoute(path);
-    const routes: string[] = [R.providers, R.emailStart, R.emailVerify, R.signOut, R.me, R.account, R.notifications, R.onboarded, R.signOutEverywhere, R.deleteAccount, R.deviceLookup, R.deviceApprove, R.deviceDeny,
+    const routes: string[] = [R.providers, R.emailStart, R.emailVerify, R.signOut, R.me, R.account, R.notifications, R.onboarded, R.signOutEverywhere, R.deleteAccount, R.deviceLookup, R.deviceApprove, R.deviceDeny, R.deviceHop,
       R.appEmailStart, R.appEmailVerify, R.appAppleSignIn, R.desktopAuthorize, R.desktopToken, R.appSession, R.appAvatar, R.enrollGrant, R.webHandoff, R.handoffRedeem, R.appToken, R.appStart, R.appDeleteAccount, R.phoneSignIn, R.appPhoneSignIn];
     if (!routes.includes(path) && !path.startsWith("/v1/auth/oauth/") && !path.startsWith("/v1/account/identities/") && !path.startsWith("/v1/account/sessions/") && !cors) return false;
     res.setHeader("cache-control", "no-store");
@@ -754,20 +787,34 @@ export function createAuth(options: AuthOptions) {
         // or have the sign-in mail sent, so a sign-in that only happened after the code was made proves nothing
         const session = webSession(req)?.session;
         const created = Boolean(session && !session.parentId && device.createdAt !== undefined && session.createdAt > device.createdAt && viewer.createdAt > device.createdAt);
-        json({ ...(created ? { created } : {}), device: { name: device.device.name, platform: device.device.platform }, userCode: device.userCode, expiresAt: device.expiresAt, ...(device.intent ? { intent: device.intent, next: accountIntentPath(device.intent) } : {}) });
+        const hop = hopFor(device, req);
+        json({ ...(created ? { created } : {}), device: { name: device.device.name, platform: device.device.platform }, userCode: device.userCode, expiresAt: device.expiresAt, ...(device.intent ? { intent: device.intent, next: accountIntentPath(device.intent) } : {}), ...(hop ? { hop } : {}) });
       } else if (method === "POST" && (path === R.deviceApprove || path === R.deviceDeny)) {
         const owner = requireWeb(req, { mutation: true });
         const device = [...devices.values()].find(item => item.userCode === data.userCode && !item.accountId && !item.denied);
         if (!device) return fail(404, "not_found");
-        device.accountId = owner.id;
-        device.denied = path === R.deviceDeny;
-        // which app install a new account came from: its sign-up started in that app and came back to it here
-        if (!device.denied && device.createdAt !== undefined && owner.createdAt >= device.createdAt && !owner.signedUpFrom) {
-          owner.signedUpFrom = { name: device.device.name, platform: device.device.platform, appVersion: device.device.appVersion, at: now() }; store.changed();
-          console.log(`desktop sign-up ${owner.id} from ${device.device.platform} ${device.device.appVersion ?? "dev"}`);
-        }
-        saveDevices();
+        if (path === R.deviceDeny) { device.accountId = owner.id; device.denied = true; delete device.hop; saveDevices(); }
+        else approveDevice(device, owner);
         json({ ok: true });
+      } else if (method === "POST" && path === R.deviceHop) {
+        const owner = requireWeb(req, { mutation: true });
+        const device = typeof data.userCode === "string" ? [...devices.values()].find(item => item.userCode === data.userCode && !item.accountId && !item.denied) : undefined;
+        if (!device) return fail(404, "not_found");
+        if (data.skipped !== undefined) {
+          if (data.skipped !== "mobile" && data.skipped !== "failed") return fail(400, "invalid_request");
+          noteFallback(device, data.skipped === "mobile" ? "a phone opened the link" : "the app did not take the hop"); json({ ok: true }); return true;
+        }
+        if (!hopFor(device, req)) return fail(404, "not_found");
+        rate(`hop:${owner.id}`, AUTH_LIMITS.deviceAuthorizePerIp);
+        // security: the grant alone signs nothing in. it goes to 127.0.0.1 on the machine that opened this page, where only the
+        // app holding this sign-in's device code can redeem it; a link sent to someone else ends at their machine, which has no
+        // such sign-in (RFC 8252 loopback redirect)
+        const grant = random();
+        device.hop = { grantHash: hash(grant), accountId: owner.id, expiresAt: Math.min(device.expiresAt, now() + HOP_GRANT_MS) };
+        saveDevices();
+        const target = new URL(`http://127.0.0.1:${device.loopback}${DESKTOP_HOP_PATH}`);
+        target.searchParams.set("code", device.userCode); target.searchParams.set("grant", grant);
+        json({ url: target.href } satisfies DeviceHopAnswer);
       } else if (method === "POST" && path === R.desktopAuthorize) {
         const device = deviceInfo(data, false);
         rate(`authorize:${ip(req)}`, AUTH_LIMITS.deviceAuthorizePerIp);
@@ -780,7 +827,10 @@ export function createAuth(options: AuthOptions) {
         const intent = data.intent === undefined ? null : cleanAccountIntent(data.intent);
         if (data.intent !== undefined && !intent) return fail(400, "invalid_request");
         if (data.email !== undefined && typeof data.email !== "string") return fail(400, "invalid_request");
-        devices.set(hash(deviceCode), { userCode, device, expiresAt: now() + 900_000, interval: 5, lastPollAt: null, accountId: null, denied: false, createdAt: now(), ...(intent ? { intent } : {}) });
+        const loopback = Number.isSafeInteger(data.loopbackPort) && (data.loopbackPort as number) >= 1024 && (data.loopbackPort as number) <= 65535 ? data.loopbackPort as number : undefined;
+        if (data.loopbackPort !== undefined && loopback === undefined) return fail(400, "invalid_request");
+        devices.set(hash(deviceCode), { userCode, device, expiresAt: now() + 900_000, interval: 5, lastPollAt: null, accountId: null, denied: false, createdAt: now(), ...(intent ? { intent } : {}),
+          ...(loopback ? { loopback, network: hmac(ip(req)), ...(ip(req).includes(":") ? { v6: true as const } : {}), ...(typeof data.email === "string" ? { emailed: true as const } : {}) } : {}) });
         // an email instead of a browser: the magic link opens the website at this sign-in, and the app keeps polling
         if (typeof data.email === "string") {
           try { await start(req, { email: data.email }, false, `/cloud/desktop?code=${userCode}`); } catch (error) { devices.delete(hash(deviceCode)); throw error; }
@@ -789,8 +839,19 @@ export function createAuth(options: AuthOptions) {
       } else if (method === "POST" && path === R.desktopToken) {
         const key = opaque(data.deviceCode) ? hash(data.deviceCode) : "", device = devices.get(key);
         if (!device) return fail(400, expiredDevices.has(key) ? "expired_token" : "invalid_grant");
+        // a hop is not a poll: it comes once, right after the website issued its grant, so the poll interval does not apply
+        if (data.grant !== undefined) {
+          // single use: a wrong or late grant spends the one issued, and the sign-in waits on the approve page instead
+          const hop = device.hop;
+          if (hop) { delete device.hop; saveDevices(); }
+          const good = opaque(data.grant) && hop && hop.expiresAt > now() && timingSafeEqual(Buffer.from(hash(data.grant)), Buffer.from(hop.grantHash));
+          const owner = good ? account(hop!.accountId) : null;
+          if (!owner || device.denied || device.accountId) { console.warn(`desktop sign-in: a hop grant was refused (${!hop ? "none issued" : hop.expiresAt <= now() ? "expired" : "mismatch"})`); return fail(400, "invalid_grant"); }
+          approveDevice(device, owner);
+          console.log(`desktop sign-in ${owner.id}: approved on the same computer`);
+        }
         // a second of slack: poll timers and network delay jitter around the interval
-        if (device.lastPollAt !== null && now() - device.lastPollAt < device.interval * 1000 - 1000) {
+        if (data.grant === undefined && device.lastPollAt !== null && now() - device.lastPollAt < device.interval * 1000 - 1000) {
           device.lastPollAt = now(); device.interval += 5; fail(400, "slow_down", { interval: device.interval });
         }
         device.lastPollAt = now();

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createServer, type Server } from "node:http";
+import { createServer, request, type Server } from "node:http";
 import { createHash, generateKeyPairSync, sign, type KeyObject } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,10 +8,11 @@ import { createDashboardApp, type DashboardAppOptions } from "../app.ts";
 import { AUTH_LIMITS, HANDOFF_OUTSTANDING, HANDOFF_TTL_MS, REVIEW_LIMITS, reviewAccountFromEnv } from "./index.ts";
 import { MailDeliveryError, memoryMailer } from "./mail.ts";
 import { createCloudAccountClient } from "../../../../electron/cloud-account.mjs";
+import { DESKTOP_HOP_PATH as APP_HOP_PATH, openSignInLoopback } from "../../../../electron/cloud-signin-loopback.mjs";
 import { verifyLinkGrant } from "../../../link-service/src/grant.mjs";
 import { entitlementPublicKey } from "../../../../shared/entitlement.ts";
 import { LINK_GRANT_TTL_MS, linkAccountRef, linkGrantSignerFromEnv } from "../link-grant.ts";
-import { CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE, type AccountAnswer, type AppGrant, type EmailStartAnswer, type EnrollGrantAnswer, type HandoffAnswer, type WebHandoffAnswer, type WebSignInAnswer } from "../../../../shared/account-api.ts";
+import { CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE, DESKTOP_HOP_PATH, type AccountAnswer, type AppGrant, type DeviceHopAnswer, type EmailStartAnswer, type EnrollGrantAnswer, type HandoffAnswer, type WebHandoffAnswer, type WebSignInAnswer } from "../../../../shared/account-api.ts";
 import { SIGNATURE_HEADERS, SIGNATURE_SKEW_MS, signedPayload, type EnrollAnswer, type WorkspaceDetail } from "../../../../shared/dashboard-protocol.ts";
 
 const day = 86_400_000;
@@ -1009,6 +1010,124 @@ describe("local account service", () => {
     expect(await body(call("/v1/auth/providers"))).toEqual({ v: 1, signupOpen: true, recovery: true, providers: ["google", "apple"].map(id => ({ id, enabled: false, comingSoon: true })) });
     restart({ dev: false });
     expect(await body(call("/v1/auth/providers"))).toEqual({ v: 1, signupOpen: true, recovery: true, providers: ["google", "apple"].map(id => ({ id, enabled: false, comingSoon: false })) });
+  });
+
+  describe("same-computer hop", () => {
+    const hopOf = (answer: DeviceHopAnswer) => { const target = new URL(answer.url); return { target, grant: target.searchParams.get("grant")! }; };
+    const hop = (browser: Browser, userCode: string, extra: Record<string, unknown> = {}) => call("/v1/auth/device/hop", { userCode, ...extra }, browserHeaders(browser));
+    const redeem = (authorization: Authorization, grant: string) => call("/api/cloud/desktop/token", { deviceCode: authorization.deviceCode, grant });
+
+    it("hands the app a one-time grant on 127.0.0.1 instead of the approve page, and signs it in with its own device code", async () => {
+      expect(APP_HOP_PATH).toBe(DESKTOP_HOP_PATH);
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      const browser = await login();
+      const authorization = await body<Authorization>(call("/api/cloud/desktop/authorize", { ...device, loopbackPort: 49_321 }));
+      expect(await body(call(`/v1/auth/device?code=${authorization.userCode}`, undefined, browserHeaders(browser)))).toMatchObject({ hop: true });
+      expect((await call("/v1/auth/device/hop", { userCode: authorization.userCode }, { cookie: browser.cookie })).status).toBe(403);
+      const answer = await body<DeviceHopAnswer>(hop(browser, authorization.userCode));
+      const { target, grant } = hopOf(answer);
+      expect(`${target.origin}${target.pathname}`).toBe(`http://127.0.0.1:49321${DESKTOP_HOP_PATH}`);
+      expect(target.searchParams.get("code")).toBe(authorization.userCode);
+      expect(grant).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      // only its hash is kept, and it lives through a deploy between the redirect and the app's request
+      restart();
+      expect(readFileSync(`${dataDir}/auth.json`, "utf8")).not.toContain(grant);
+      // polling alone still waits: the grant is what approves, and only next to this sign-in's device code
+      expect(await body(poll(authorization))).toEqual({ error: "authorization_pending" });
+      const signedIn = await body<AppGrant>(redeem(authorization, grant));
+      expect(signedIn.account.id).toBe(browser.account.id);
+      expect(signedIn.accessToken).toMatch(/^omc_/);
+      expect(await body(redeem(authorization, grant))).toEqual({ error: "invalid_grant" });
+      expect(JSON.stringify(log.mock.calls)).not.toContain(grant);
+    });
+
+    it("refuses a grant with another sign-in's device code, a wrong one, a reused one and an expired one", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const browser = await login();
+      const mine = await body<Authorization>(call("/api/cloud/desktop/authorize", { ...device, loopbackPort: 40_000 }));
+      const other = await body<Authorization>(call("/api/cloud/desktop/authorize", { ...device, loopbackPort: 40_001 }));
+      const { grant } = hopOf(await body<DeviceHopAnswer>(hop(browser, mine.userCode)));
+      expect(await body(redeem(other, grant))).toEqual({ error: "invalid_grant" });
+      expect(await body(redeem(other, "x".repeat(43)))).toEqual({ error: "invalid_grant" });
+      // a wrong grant spends the issued one: a guess never gets a second try at it
+      expect(await body(redeem(mine, "y".repeat(43)))).toEqual({ error: "invalid_grant" });
+      expect(await body(redeem(mine, grant))).toEqual({ error: "invalid_grant" });
+      time += 10_000;
+      expect(await body(poll(mine))).toEqual({ error: "authorization_pending" });
+      const late = hopOf(await body<DeviceHopAnswer>(hop(browser, mine.userCode)));
+      time += 121_000;
+      expect(await body(redeem(mine, late.grant))).toEqual({ error: "invalid_grant" });
+      time += 10_000;
+      expect(await body(poll(mine))).toEqual({ error: "authorization_pending" });
+      // the approve page still works after all of that
+      expect((await call("/v1/auth/device/approve", { userCode: mine.userCode }, browserHeaders(browser))).status).toBe(200);
+      time += 10_000;
+      expect((await body<AppGrant>(poll(mine))).account.id).toBe(browser.account.id);
+    });
+
+    it("falls back to the approve page for an older app, a phone, a failed hop and an emailed link opened on another network, and says why", async () => {
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      const browser = await login();
+      const old = await authorize();
+      expect(await body(call(`/v1/auth/device?code=${old.userCode}`, undefined, browserHeaders(browser)))).not.toHaveProperty("hop");
+      expect((await hop(browser, old.userCode)).status).toBe(404);
+      const phone = await body<Authorization>(call("/api/cloud/desktop/authorize", { ...device, loopbackPort: 40_002 }));
+      expect(await body(hop(browser, phone.userCode, { skipped: "mobile" }))).toEqual({ ok: true });
+      expect((await hop(browser, phone.userCode, { skipped: "other" })).status).toBe(400);
+      expect((await call("/api/cloud/desktop/authorize", { ...device, loopbackPort: 80 })).status).toBe(400);
+      expect((await call("/api/cloud/desktop/authorize", { ...device, loopbackPort: "4000" })).status).toBe(400);
+      restart({ trustProxy: true });
+      const at = (address: string) => ({ ...browserHeaders(browser), "x-forwarded-for": address });
+      const mailed = await body<Authorization>(call("/api/cloud/desktop/authorize", { ...device, loopbackPort: 40_003, email: "mailed@example.test" }, { "x-forwarded-for": "203.0.113.5" }));
+      expect(await body(call(`/v1/auth/device?code=${mailed.userCode}`, undefined, at("198.51.100.7")))).not.toHaveProperty("hop");
+      expect(await body(call(`/v1/auth/device?code=${mailed.userCode}`, undefined, at("203.0.113.5")))).toMatchObject({ hop: true });
+      // an IPv6 browser against an IPv4 app proves nothing either way: it tries the hop
+      expect(await body(call(`/v1/auth/device?code=${mailed.userCode}`, undefined, at("2001:db8::1")))).toMatchObject({ hop: true });
+      const lines = log.mock.calls.flat().filter(line => String(line).startsWith("desktop sign-in: approve page shown"));
+      expect(lines).toEqual([
+        "desktop sign-in: approve page shown (the app has no listener, darwin 1.2.3)",
+        "desktop sign-in: approve page shown (a phone opened the link, darwin 1.2.3)",
+        "desktop sign-in: approve page shown (the emailed link opened on another network, darwin 1.2.3)",
+      ]);
+    });
+
+    it("signs the real desktop client in through its own listener, and ignores what is not its sign-in", async () => {
+      restart({ publicUrl: url });
+      const browser = await login(); time += 30_000;
+      let saved: unknown = null;
+      const opened: string[] = [];
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const client = createCloudAccountClient({ origin: url, fixture: true, ...device, now: () => time, loopback: openSignInLoopback,
+        store: { async read() { return saved; }, async write(value: unknown) { saved = value; } },
+        async openBrowser(target: string) { opened.push(target); }, setTimer() { return 1; }, clearTimer() {}, warn() {} });
+      try {
+        await client.start();
+        expect((await client.begin()).status).toBe("connecting");
+        const userCode = client.state().enrollment!.userCode;
+        const { target, grant } = hopOf(await body<DeviceHopAnswer>(hop(browser, userCode)));
+        const get = (href: string) => fetch(href, { redirect: "manual" });
+        // a stranger's link that lands on this computer: another code is nobody's sign-in here
+        const foreign = new URL(target); foreign.searchParams.set("code", "AAAAA-BBBBB");
+        expect((await get(foreign.href)).status).toBe(404);
+        // a page that rebinds its own name to 127.0.0.1 (fetch never lets a Host header through, so a raw request)
+        const rebound = await new Promise<number>((resolve, reject) => request(target, { headers: { host: `evil.test:${target.port}` } }, res => { res.resume(); resolve(res.statusCode!); }).on("error", reject).end());
+        expect(rebound).toBe(404);
+        const forged = new URL(target); forged.searchParams.set("grant", "z".repeat(43));
+        const refused = await get(forged.href);
+        expect(refused.status).toBe(302);
+        expect(refused.headers.get("location")).toBe(`${url}/cloud/desktop?code=${userCode}&hop=failed`);
+        expect(client.state().status).toBe("connecting");
+        // the forged try spent the real grant: the page asks for a fresh one
+        const fresh = hopOf(await body<DeviceHopAnswer>(hop(browser, userCode)));
+        const back = await get(fresh.target.href);
+        expect(back.status).toBe(302);
+        expect(back.headers.get("location")).toBe(`${url}/cloud/desktop?code=${userCode}&signed=1`);
+        await vi.waitFor(() => expect(client.state()).toMatchObject({ status: "connected", account: { id: browser.account.id } }));
+        // the listener is gone once used
+        await expect(get(fresh.target.href)).rejects.toThrow();
+        expect(grant).not.toBe(fresh.grant);
+      } finally { client.close(); }
+    });
   });
 
   it("works with the desktop client's email flow, browser flow, identity parser and revoke", async () => {

@@ -436,6 +436,8 @@ export declare function createCloudAccountClient(options: {
   awaitingWake?: () => boolean;
   /** This app owns duskbot:// (packaged): provider sign-in comes back through the link instead of a code to approve. */
   appLinks?: boolean;
+  /** Opens this sign-in's one-off 127.0.0.1 listener (cloud-signin-loopback.mjs), so the website skips its approve page. */
+  loopback?: ((options: import("./cloud-signin-loopback.mjs").SignInLoopbackOptions) => Promise<import("./cloud-signin-loopback.mjs").SignInLoopback>) | null;
 }): CloudAccountClient;
 export declare function cloudPlanSnapshot(state: CloudAccountState | null | undefined, extra?: { notice?: import("./cloud-home.mjs").CloudTrialState | null }): CloudPlanSnapshot;
 /** My Cloud's line under its name in the server menus, or null for none. */

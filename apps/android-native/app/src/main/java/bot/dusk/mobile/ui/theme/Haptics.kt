@@ -18,14 +18,15 @@ class DuskHaptics internal constructor(private val feedback: HapticFeedback, pri
     private var lastAt = 0L
 
     fun play(kind: Haptic) {
-        if (!enabled()) return
+        // a plain tap already answers with the press itself; the phone only buzzes for holds, choices, success and errors
+        if (!enabled() || kind == Haptic.Light || kind == Haptic.Soft) return
         val now = SystemClock.uptimeMillis()
         if (kind == lastKind && now - lastAt < 40) return
         lastKind = kind
         lastAt = now
         feedback.performHapticFeedback(
             when (kind) {
-                Haptic.Light, Haptic.Soft -> HapticFeedbackType.KeyboardTap
+                Haptic.Light, Haptic.Soft -> return
                 Haptic.Medium -> HapticFeedbackType.LongPress
                 Haptic.Selection -> HapticFeedbackType.TextHandleMove
                 Haptic.Success -> HapticFeedbackType.Confirm

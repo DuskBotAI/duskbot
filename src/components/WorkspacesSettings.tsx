@@ -170,7 +170,7 @@ export function WorkspacesGroup({ onAdd }: { onAdd: () => void }) {
           : serverMove ? <NavRow data-settings-open="server-cloud-move" pixel={<PixelIcon name="cloud" size={24} />} title={t("vpsMove.title")} hint={t("vpsMove.perk.server")} onClick={moveServer} />
           : null} />
         {thisComputerPage() && <NavRow data-settings-open="add-workspace" pixel={<PixelIcon name="plus" size={24} />} title={t("settings.docs.ws.add")} hint={t("settings.docs.ws.addHint")} onClick={onAdd} />}
-        {(error || here.error) && <NoteRow tone="danger">{error || here.error}</NoteRow>}
+        {(error || here.error || rail.error) && <NoteRow tone="danger">{error || here.error || rail.error}</NoteRow>}
       </SettingsRows>
     </SettingsGroup>
   );

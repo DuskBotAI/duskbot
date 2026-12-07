@@ -6,10 +6,10 @@ import type { CloudRemoveOutcome } from "../../electron/cloud-account.mjs";
 import { ipcErrorText } from "@/lib/cloud-send";
 import { t } from "@/lib/i18n";
 
-const NONE: RailState = { places: [], add: { cloud: false, link: false, address: false } };
-let current: RailState = NONE;
+const NONE: RailState & { error?: string | null } = { places: [], add: { cloud: false, link: false, address: false }, error: null };
+let current: RailState & { error?: string | null } = NONE;
 let started = false;
-const listeners = new Set<(state: RailState) => void>();
+const listeners = new Set<(state: RailState & { error?: string | null }) => void>();
 
 function bridge() {
   const workspaces = typeof window === "undefined" || window.duskDesktop?.remoteClient?.active ? undefined : window.duskDesktop?.workspaces;
@@ -21,9 +21,12 @@ export function refreshPlaces(): Promise<void> {
   const workspaces = bridge();
   if (!workspaces?.places) return Promise.resolve();
   return workspaces.places().then((next) => {
-    current = next && Array.isArray(next.places) ? next : NONE;
+    current = next && Array.isArray(next.places) ? { ...next, error: null } : { ...NONE, error: null };
     for (const listener of listeners) listener(current);
-  }, () => {});
+  }, (cause: unknown) => {
+    current = { ...current, error: ipcErrorText(cause) ?? t("connectedWorkspaces.loadError") };
+    for (const listener of listeners) listener(current);
+  });
 }
 
 function start() {
@@ -36,8 +39,8 @@ function start() {
 
 /** The rail's places as main lists them for this page: none in a browser, on an older app, on a server's own page, or with
  * fewer than two places. */
-export function usePlaces(): RailState {
-  const [state, setState] = useState<RailState>(current);
+export function usePlaces(): RailState & { error?: string | null } {
+  const [state, setState] = useState<RailState & { error?: string | null }>(current);
   useEffect(() => {
     if (!bridge()) return;
     listeners.add(setState);

@@ -157,8 +157,8 @@ fun UiDevice.searchFor(query: String) {
     if (hasObject(By.desc("Clear search"))) tap(By.desc("Clear search"), "clear search")
     waitForIdle(500)
     if (hasObject(By.desc("Close search"))) tap(By.desc("Close search"), "close search")
-    // the field fades out after close; only a field still there after that needs the back key
-    if (!wait(Until.gone(By.desc("Search chats")), 3_000)) pressBack()
+    // never the back key here: with search already closed it would leave the app
+    wait(Until.gone(By.desc("Search chats")), 3_000)
     wait(Until.hasObject(By.descStartsWith("Nova")), 5_000)
 }
 

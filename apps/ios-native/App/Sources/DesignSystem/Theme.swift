@@ -44,7 +44,13 @@ enum DuskColor {
 
   // SwiftUI resolves colours on its async render thread (iOS 27), so the provider must not be main-actor isolated.
   nonisolated static func dynamic(_ light: UInt32, _ dark: UInt32, alpha: (Double, Double) = (1, 1)) -> Color {
-    Color(UIColor { @Sendable in $0.userInterfaceStyle == .dark ? UIColor(hex: dark, alpha: alpha.1) : UIColor(hex: light, alpha: alpha.0) })
+    Color(UIColor { @Sendable traits in
+      let isDark = traits.userInterfaceStyle == .dark
+      var value = isDark ? alpha.1 : alpha.0
+      // Increase Contrast: translucent ink moves most of the way to solid
+      if traits.accessibilityContrast == .high, value < 1 { value += (1 - value) * 0.4 }
+      return UIColor(hex: isDark ? dark : light, alpha: value)
+    })
   }
 }
 
@@ -60,7 +66,31 @@ enum DuskFont {
     if UIFont(name: "Geist-Regular", size: size) != nil || UIFont(name: "Geist", size: size) != nil {
       return .custom("Geist", size: size, relativeTo: style).weight(weight)
     }
+    // the system face scales with Dynamic Type only through a text style (a `.custom` fallback scales but drops bold),
+    // so a size that is some style's default size takes that style
+    if let match = ([style] + Self.styles).first(where: { Self.defaultSize($0) == size }) {
+      return .system(match, weight: weight).leading(.standard)
+    }
     return .system(size: size, weight: weight).leading(.standard)
+  }
+
+  private static let styles: [Font.TextStyle] = [.body, .subheadline, .footnote, .caption, .caption2, .callout, .title3, .title2, .title, .largeTitle]
+
+  /// Default (Large) point sizes of the text styles.
+  private static func defaultSize(_ style: Font.TextStyle) -> CGFloat {
+    switch style {
+    case .largeTitle: 34
+    case .title: 28
+    case .title2: 22
+    case .title3: 20
+    case .headline, .body: 17
+    case .callout: 16
+    case .subheadline: 15
+    case .footnote: 13
+    case .caption: 12
+    case .caption2: 11
+    default: 17
+    }
   }
   static let bubble = geist(17)
   static let headline = geist(26, .semibold, relativeTo: .largeTitle)

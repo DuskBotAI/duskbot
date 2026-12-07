@@ -45,6 +45,8 @@ struct MarkdownBlock: Equatable, Sendable {
     case heading(level: Int)
     case rule
     case code(language: String?, code: String)
+    /// Header cells, then body rows, each cell its inline markdown source.
+    case table(header: [String], rows: [[String]])
   }
 
   var kind: Kind
@@ -75,6 +77,11 @@ struct MarkdownBlock: Equatable, Sendable {
         return MarkdownBlock(kind: .heading(level: heading.level), source: source)
       case is ThematicBreak:
         return MarkdownBlock(kind: .rule, source: source)
+      case let table as Markdown.Table:
+        let text = { (cell: Markdown.Table.Cell) in cell.children.map { $0.format() }.joined() }
+        let header: [String] = table.head.cells.map(text)
+        let rows: [[String]] = table.body.rows.map { row in row.cells.map(text) }
+        return MarkdownBlock(kind: .table(header: header, rows: rows), source: source)
       case let code as CodeBlock:
         let language = code.language.flatMap { $0.isEmpty ? nil : $0 }
         return MarkdownBlock(kind: .code(language: language, code: code.code.trimmingCharacters(in: .newlines)), source: source)
@@ -108,7 +115,53 @@ private struct MarkdownBlockView: View, Equatable {
         .accessibilityHidden(true)
     case .code(let language, let code):
       CodeBlockView(code: code, language: language)
+    case .table(let header, let rows):
+      TableBlockView(header: header, rows: rows)
     }
+  }
+}
+
+/// A table keeps its columns at their natural width and scrolls sideways inside the bubble, on the code block's ground.
+private struct TableBlockView: View {
+  let header: [String]
+  let rows: [[String]]
+
+  var body: some View {
+    ScrollView(.horizontal, showsIndicators: false) {
+      Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
+        GridRow {
+          ForEach(header.indices, id: \.self) { column in
+            cell(header[column], strong: true)
+          }
+        }
+        ForEach(rows.indices, id: \.self) { index in
+          Divider().overlay(DuskColor.ink.opacity(0.08)).gridCellUnsizedAxes(.horizontal)
+          GridRow {
+            ForEach(0..<header.count, id: \.self) { column in
+              cell(column < rows[index].count ? rows[index][column] : "", strong: false)
+            }
+          }
+        }
+      }
+      .padding(.vertical, 4)
+      .padding(.horizontal, 2)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(DuskColor.composer, in: .rect(cornerRadius: DuskMetric.codeRadius))
+  }
+
+  private func cell(_ source: String, strong: Bool) -> some View {
+    SwiftUI.Text(Self.inline(source))
+      .font(DuskFont.geist(15, strong ? .semibold : .regular, relativeTo: .subheadline))
+      .foregroundStyle(strong ? DuskColor.ink : DuskColor.ink.opacity(0.88))
+      .fixedSize(horizontal: true, vertical: false)
+      .frame(maxWidth: 280, alignment: .leading)
+      .padding(.horizontal, 12)
+      .padding(.vertical, 8)
+  }
+
+  private static func inline(_ source: String) -> AttributedString {
+    (try? AttributedString(markdown: source, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(source)
   }
 }
 

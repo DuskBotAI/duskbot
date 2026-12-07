@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -51,7 +53,18 @@
                 <data android:scheme="duskbot" android:host="pair" />
                 <data android:scheme="duskbot" android:host="signin" />
                 <data android:scheme="duskbot" android:host="open" />
+                <data android:scheme="duskbot" android:host="call" />
+                <data android:scheme="duskbot" android:host="new" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <!-- the desktop's and a dusk cloud's QR codes; verified by https://dusk.bot/.well-known/assetlinks.json -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -75,6 +88,29 @@
                 <data android:scheme="duskbot" android:host="auth" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".system.call.CallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+        <service
+            android:name=".system.tile.TalkTileService"
+            android:exported="true"
+            android:icon="@drawable/onb_ic_phone_in_talk"
+            android:label="@string/tile_talk"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".system.widget.BotsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_bots">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bots_widget_info" />
+        </receiver>
         <service
             android:name=".push.DuskMessagingService"
             android:exported="false">

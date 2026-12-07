@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">dusk bot</string>
+    <string name="widget_bots_description">Your recent bots, one tap from a chat</string>
+    <string name="shortcut_new_chat">New chat</string>
+    <string name="tile_talk">Talk to your bot</string>
+    <string name="widget_bots">Recent bots</string>
 </resources>

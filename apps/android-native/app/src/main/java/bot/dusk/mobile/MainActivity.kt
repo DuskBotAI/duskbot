@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import bot.dusk.mobile.system.Launches
 import bot.dusk.mobile.ui.DuskApp
 import bot.dusk.mobile.ui.onboarding.PendingLink
 import bot.dusk.mobile.ui.onboarding.parts.SystemBarsFor
@@ -25,7 +26,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        handle(intent)
+        handle(intent, fresh = savedInstanceState == null)
         val prefs = PhonePrefs.get(this)
         setContent {
             val appearance by prefs.appearance.collectAsStateWithLifecycle()
@@ -42,7 +43,7 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    private fun handle(intent: Intent?) {
+    private fun handle(intent: Intent?, fresh: Boolean = true) {
         intent ?: return
         // debug only: `adb shell am start -n bot.dusk.mobile/.MainActivity --es duskUrl http://10.0.2.2:PORT --es duskToken dusk_sess_…`
         val url = intent.getStringExtra(EXTRA_URL)
@@ -54,6 +55,8 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
+        // a recreated activity (rotation, theme) keeps its screens; the launch that opened it already ran
+        Launches.parse(intent)?.let { if (fresh) Launches.post(it); return }
         val link = intent.dataString
         if (intent.action == Intent.ACTION_VIEW && link != null && (link.startsWith("duskbot://pair") || link.startsWith("https://dusk.bot/m/pair"))) {
             lifecycleScope.launch {

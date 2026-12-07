@@ -1,17 +1,22 @@
 package bot.dusk.mobile.ui.shell
 
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import androidx.navigationevent.NavigationEventTransitionState
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import bot.dusk.mobile.ui.theme.DuskMotion
 
 /** The app's [SharedTransitionScope], or null where shared elements are off (two panes, previews). */
@@ -25,6 +30,22 @@ private const val SWAP_MS = 320
 // 24dp is a circle on the 48dp swatch and a soft corner on the full screen, so one shape carries the whole morph
 private val ZoomShape = RoundedCornerShape(24.dp)
 
+private class Latch { var on = false }
+
+/**
+ * True from the moment a back gesture starts until the pop it drives has finished. The zoom steps aside then, so the
+ * gesture's own preview (the chat shrinking aside, home sliding back under it) shows and the release ends it the same
+ * way; a back tap still zooms the chat into its swatch.
+ */
+@Composable
+private fun AnimatedVisibilityScope.scrubbing(): Boolean {
+    val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher ?: return false
+    val gesture = dispatcher.transitionState.collectAsState().value is NavigationEventTransitionState.InProgress
+    val latch = remember { Latch() }
+    if (gesture) latch.on = true else if (!transition.isRunning) latch.on = false
+    return latch.on
+}
+
 /**
  * The home swatch a chat grows out of and shrinks back into (Android's container transform; iOS zooms from the same
  * swatch). Pair with [chatZoomTarget] on the chat's root. Each side shows only near its own size: the swatch lets go
@@ -34,6 +55,7 @@ private val ZoomShape = RoundedCornerShape(24.dp)
 fun Modifier.chatZoomSource(botId: String): Modifier {
     val shared = LocalSharedTransitionScope.current ?: return this
     val scope = LocalNavAnimatedContentScope.current
+    if (scope.scrubbing()) return this
     return with(shared) {
         this@chatZoomSource.sharedBounds(
             rememberSharedContentState(zoomKey(botId)),
@@ -53,6 +75,7 @@ fun Modifier.chatZoomSource(botId: String): Modifier {
 fun Modifier.chatZoomTarget(botId: String): Modifier {
     val shared = LocalSharedTransitionScope.current ?: return this
     val scope = LocalNavAnimatedContentScope.current
+    if (scope.scrubbing()) return this
     return with(shared) {
         this@chatZoomTarget.sharedBounds(
             rememberSharedContentState(zoomKey(botId)),

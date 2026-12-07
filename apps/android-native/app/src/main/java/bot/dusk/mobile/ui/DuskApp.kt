@@ -3,6 +3,7 @@ package bot.dusk.mobile.ui
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -22,6 +23,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -46,6 +48,11 @@ import bot.dusk.mobile.ui.shell.rememberPaneDirective
 import bot.dusk.mobile.ui.theme.DuskMotion
 import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.voice.VoiceScreen
+import bot.dusk.mobile.system.ComposeHandoffEffect
+import bot.dusk.mobile.system.Destination
+import bot.dusk.mobile.system.Launches
+import bot.dusk.mobile.system.call.OngoingCallEffect
+import bot.dusk.mobile.system.resolve
 import kotlinx.serialization.Serializable
 
 @Serializable data object Onboarding : NavKey
@@ -71,10 +78,12 @@ private val zoomOut: ContentTransform =
     (scaleIn(tween(DuskMotion.slow, easing = DuskMotion.easeOutB), initialScale = 0.96f) togetherWith scaleOut(tween(DuskMotion.slow), targetScale = 1f))
         .apply { targetContentZIndex = -1f }
 // the back gesture's live preview: the page under the finger shrinks a little toward the far edge while the one below
-// slides back into place, both scrubbed by the gesture and finished on the system spring when it commits
+// slides back into place. Linear, so the pages move with the finger: a seeked spring covers most of its distance in
+// the first third of the swipe and the preview would be gone before the thumb is halfway
+private val scrub = tween<IntOffset>(DuskMotion.slow, easing = LinearEasing)
 private val predictivePop: ContentTransform =
-    (slideInHorizontally(DuskMotion.system(IntOffset(1, 1))) { -it * 3 / 10 } togetherWith
-        (slideOutHorizontally(DuskMotion.system(IntOffset(1, 1))) { it } + scaleOut(DuskMotion.system(), targetScale = 0.9f)))
+    (slideInHorizontally(scrub) { -it * 3 / 10 } togetherWith
+        (slideOutHorizontally(scrub) { it } + scaleOut(tween(DuskMotion.slow, easing = LinearEasing), targetScale = 0.9f)))
         .apply { targetContentZIndex = -1f }
 private val fade: ContentTransform = fadeIn(tween(DuskMotion.fast)) togetherWith fadeOut(tween(DuskMotion.fast))
 
@@ -95,6 +104,21 @@ fun DuskApp(dusk: Dusk) {
     LaunchedEffect(place is PlaceState.NoPlace) {
         val root: NavKey = if (place is PlaceState.NoPlace) Onboarding else Home
         if (backStack.firstOrNull() != root) { backStack.clear(); backStack.add(root) }
+    }
+
+    // a chat, call or share asked for from outside the app (widget, tile, shortcut, share sheet, notification)
+    val context = LocalContext.current
+    val launch by Launches.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(launch) {
+        val asked = launch ?: return@LaunchedEffect
+        val to = asked.resolve(dusk, context)
+        Launches.take(asked)
+        if (to == null || backStack.firstOrNull() != Home) return@LaunchedEffect
+        while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        when (to) {
+            is Destination.Chat -> backStack.openChat(Chat(to.botId, to.threadId))
+            is Destination.Call -> { backStack.openChat(Chat(to.botId, to.threadId)); backStack.add(Voice(to.botId, to.threadId)) }
+        }
     }
 
     val directive = rememberPaneDirective()
@@ -129,17 +153,21 @@ fun DuskApp(dusk: Dusk) {
                             metadata = ListDetailSceneStrategy.detailPane() +
                                 NavDisplay.transitionSpec { zoomIn } +
                                 NavDisplay.popTransitionSpec { zoomOut } +
-                                NavDisplay.predictivePopTransitionSpec { zoomOut },
+                                NavDisplay.predictivePopTransitionSpec { predictivePop },
                         ) { key ->
                             Box(Modifier.fillMaxSize().chatZoomTarget(key.botId).background(DuskTheme.colors.app)) {
                                 ChatScreen(dusk, key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) })
+                                ComposeHandoffEffect(dusk, key.botId, key.threadId)
                             }
                         }
                         entry<Relink>(metadata = NavDisplay.transitionSpec { fade } + NavDisplay.popTransitionSpec { fade }) {
                             OnboardingScreen(dusk, onLinked = { backStack.remove(Relink) })
                         }
                         entry<Settings> { SettingsScreen(dusk, onBack = { backStack.removeLastOrNull() }) }
-                        entry<Voice> { key -> VoiceScreen(key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }) }
+                        entry<Voice> { key ->
+                            VoiceScreen(key.botId, key.threadId, onBack = { backStack.removeLastOrNull() })
+                            OngoingCallEffect(key.botId, onHangUp = { backStack.remove(key) })
+                        }
                     },
                 )
             }

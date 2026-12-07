@@ -198,11 +198,11 @@ public final class ChatStore {
   /// Sends text (and attachments, uploaded first) to the open thread. The message shows at once; `sendStates` tracks
   /// it until the place confirms it. While a turn runs, pass `.queue` (tap) or `.steer` (hold).
   @discardableResult
-  public func send(_ text: String, attachments: [OutgoingAttachment] = [], followUp: FollowUp? = nil, replyToId: String? = nil) async -> String? {
+  public func send(_ text: String, attachments: [OutgoingAttachment] = [], followUp: FollowUp? = nil, replyToId: String? = nil, voiceCall: VoiceCallRef? = nil) async -> String? {
     guard let botId, let threadId else { return nil }
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty || !attachments.isEmpty else { return nil }
-    let message = OutgoingMessage(text: trimmed, threadId: threadId, replyToId: replyToId, followUp: followUp)
+    let message = OutgoingMessage(text: trimmed, threadId: threadId, replyToId: replyToId, followUp: voiceCall == nil ? followUp : nil, voiceCall: voiceCall)
     let local = WireMessage(id: Self.localPrefix + message.sendId, role: "user", text: trimmed,
                             at: EpochMillis(Date().timeIntervalSince1970 * 1000), parentId: activeLeafId, sendId: message.sendId)
     messages.append(local)

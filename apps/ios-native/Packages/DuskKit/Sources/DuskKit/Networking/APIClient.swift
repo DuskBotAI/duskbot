@@ -308,8 +308,11 @@ public struct OutgoingMessage: Sendable, Hashable {
   public var followUp: FollowUp?
   public var mode: String?
   public var mentions: [String]
+  /// Set on words spoken during a voice call (protocol.md 2.14); the place answers them as speech. Only on a plain
+  /// message: no `followUp`, `mode` or `mentions` alongside it.
+  public var voiceCall: VoiceCallRef?
 
-  public init(text: String, threadId: String, sendId: String = UUID().uuidString, replyToId: String? = nil, followUp: FollowUp? = nil, mode: String? = nil, mentions: [String] = []) {
+  public init(text: String, threadId: String, sendId: String = UUID().uuidString, replyToId: String? = nil, followUp: FollowUp? = nil, mode: String? = nil, mentions: [String] = [], voiceCall: VoiceCallRef? = nil) {
     self.text = text
     self.threadId = threadId
     self.sendId = sendId
@@ -317,6 +320,16 @@ public struct OutgoingMessage: Sendable, Hashable {
     self.followUp = followUp
     self.mode = mode
     self.mentions = mentions
+    self.voiceCall = voiceCall
+  }
+}
+
+/// The call a spoken message belongs to: `voiceCall: {callId}` on the send body.
+public struct VoiceCallRef: Sendable, Hashable, Codable {
+  public var callId: String
+
+  public init(callId: String) {
+    self.callId = callId
   }
 }
 
@@ -400,6 +413,7 @@ extension APIClient {
     if let followUp = message.followUp { body["followUp"] = .string(followUp.rawValue) }
     if let mode = message.mode { body["mode"] = .string(mode) }
     if !message.mentions.isEmpty { body["mentions"] = .array(message.mentions.prefix(20).map(JSONValue.string)) }
+    if let call = message.voiceCall { body["voiceCall"] = .object(["callId": .string(String(call.callId.prefix(80)))]) }
     return try await decode(.json("POST", "/api/bots/\(try pathId(botId))/messages", body))
   }
 

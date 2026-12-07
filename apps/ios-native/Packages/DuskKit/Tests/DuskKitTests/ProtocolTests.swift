@@ -183,3 +183,23 @@ func row(_ id: String, role: String = "bot", kind: String = "text", text: String
     }
   }
 }
+
+@Suite(.serialized) struct SendBodyTests {
+  @Test func `a spoken message carries voiceCall callId and survives the outbox`() async throws {
+    let host = "send-body.test"
+    StubProtocol.reset(host: host, [
+      "POST /api/bots/b1/messages": (200, #"{"ok":true,"threadId":"t1","message":{"id":"m","role":"user","kind":"text","text":"hi","at":1,"sendId":"s"}}"#),
+    ])
+    let client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    let message = OutgoingMessage(text: "hi", threadId: "t1", sendId: "send-0123456789abcdef", voiceCall: VoiceCallRef(callId: "call-1234abcd"))
+    _ = try await client.send(botId: "b1", message)
+    let body = try #require(StubProtocol.seen(host: host).last?.body)
+    #expect(body == .object(["text": .string("hi"), "threadId": .string("t1"), "sendId": .string("send-0123456789abcdef"),
+                             "voiceCall": .object(["callId": .string("call-1234abcd")])]))
+
+    let held = try JSONDecoder().decode(OutboxEntry.self, from: JSONEncoder().encode(OutboxEntry(botId: "b1", message: message)))
+    #expect(held.message.voiceCall == VoiceCallRef(callId: "call-1234abcd"))
+    let legacy = try JSONDecoder().decode(OutboxEntry.self, from: Data(#"{"kind":"bot","ownerId":"b1","threadId":"t1","sendId":"s0123456789abcdef","text":"x","at":1,"tries":0}"#.utf8))
+    #expect(legacy.message.voiceCall == nil)
+  }
+}

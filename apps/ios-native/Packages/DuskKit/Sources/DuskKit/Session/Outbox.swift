@@ -15,6 +15,7 @@ public struct OutboxEntry: Sendable, Hashable, Codable {
   public var replyToId: String?
   public var mode: String?
   public var mentions: [String]?
+  public var voiceCall: VoiceCallRef?
 
   public init(botId: String, message: OutgoingMessage, at: Date = Date()) {
     kind = "bot"
@@ -27,11 +28,12 @@ public struct OutboxEntry: Sendable, Hashable, Codable {
     replyToId = message.replyToId
     mode = message.mode
     mentions = message.mentions.isEmpty ? nil : message.mentions
+    voiceCall = message.voiceCall
   }
 
   /// The message to send again, with its own `sendId` (the place never stores one `sendId` twice).
   public var message: OutgoingMessage {
-    OutgoingMessage(text: text, threadId: threadId, sendId: sendId, replyToId: replyToId, mode: mode, mentions: mentions ?? [])
+    OutgoingMessage(text: text, threadId: threadId, sendId: sendId, replyToId: replyToId, mode: mode, mentions: mentions ?? [], voiceCall: voiceCall)
   }
 }
 

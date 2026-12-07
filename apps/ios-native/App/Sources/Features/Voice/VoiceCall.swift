@@ -27,6 +27,8 @@ final class VoiceCall {
   }
 
   let botId: String
+  /// Sent with every spoken message (`voiceCall: {callId}`), so the place answers it as speech.
+  let callId = "call-" + UUID().uuidString.lowercased()
   private(set) var phase: Phase = .connecting
   private(set) var muted = false
   private(set) var speakerOn = true
@@ -247,7 +249,7 @@ final class VoiceCall {
     let sentAt = EpochMillis(Date().timeIntervalSince1970 * 1000)
     let known = Set(chat.messages.map(\.id))
     speaker.begin()
-    guard let sendId = await chat.send(text) else { return fail(.notConnected) }
+    guard let sendId = await chat.send(text, voiceCall: VoiceCallRef(callId: callId)) else { return fail(.notConnected) }
     if case .failed = chat.sendStates[sendId] { return fail(.notConnected) }
     var spoken = 0
     let deadline = Date().addingTimeInterval(120)

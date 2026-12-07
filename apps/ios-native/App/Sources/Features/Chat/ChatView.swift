@@ -328,6 +328,11 @@ struct ChatView: View {
     var quiet = Transaction()
     quiet.disablesAnimations = true
     withTransaction(quiet) { position.scrollTo(id: mark, anchor: .bottom) }
+    // same as pinToEnd: during the push the first ask can be dropped
+    DispatchQueue.main.async {
+      guard !following, !userScrolling else { return }
+      withTransaction(quiet) { position.scrollTo(id: mark, anchor: .bottom) }
+    }
   }
 
   /// Remembers the newest row on screen for a thread left while scrolled up; leaving at the end forgets it.

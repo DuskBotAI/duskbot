@@ -1,5 +1,10 @@
 package bot.dusk.mobile.ui.account
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.ui.graphics.graphicsLayer
+import bot.dusk.mobile.ui.onboarding.parts.pressedCorner
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -55,7 +60,6 @@ import bot.dusk.mobile.ui.onboarding.parts.QuietButton
 import bot.dusk.mobile.ui.onboarding.parts.StillMascot
 import bot.dusk.mobile.ui.onboarding.parts.TonalButton
 import bot.dusk.mobile.ui.onboarding.parts.TopButton
-import bot.dusk.mobile.ui.onboarding.parts.WorkingDots
 import bot.dusk.mobile.ui.theme.BotColor
 import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.theme.DuskType
@@ -229,15 +233,17 @@ fun CloudPicker(
 }
 
 /** 64 min, radius 18, ink 5%, icon 22, name 17 semibold, status 14 secondary, chevron or the working mascot. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PlaceRow(name: String, status: String?, cloud: Boolean, loading: Boolean, onClick: (() -> Unit)?) {
     val c = DuskTheme.colors
     val source = remember { MutableInteractionSource() }
+    val corner = pressedCorner(source, rest = 18.dp, pressed = 12.dp)
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .clip(DuskTheme.shapes.listRow)
+            .graphicsLayer { shape = RoundedCornerShape(corner.value); clip = true }
             .background(c.tonal)
             .then(if (onClick != null) Modifier.clickable(source, ripple(color = c.ink), role = Role.Button, onClick = onClick) else Modifier)
             .semantics(mergeDescendants = true) { if (onClick != null) contentDescription = "Connect to $name" }
@@ -251,7 +257,7 @@ private fun PlaceRow(name: String, status: String?, cloud: Boolean, loading: Boo
             if (status != null) Text(status, style = DuskType.rowPreview.copy(fontSize = 14.sp), color = c.inkSecondary, maxLines = 1)
         }
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            if (loading) WorkingDots(c.ink)
+            if (loading) LoadingIndicator(Modifier.size(28.dp).semantics { contentDescription = "Working" }, color = c.ink)
             else if (onClick != null) Icon(painterResource(R.drawable.onb_ic_chevron_right), null, Modifier.size(18.dp), tint = c.inkTertiary)
         }
     }

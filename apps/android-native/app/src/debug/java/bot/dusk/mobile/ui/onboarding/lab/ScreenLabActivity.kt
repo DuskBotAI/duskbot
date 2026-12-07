@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.onboarding.lab
 
+import bot.dusk.mobile.ui.glass.ProvideDuskGlass
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -36,11 +37,13 @@ class ScreenLabActivity : ComponentActivity() {
         setContent {
             bot.dusk.mobile.ui.onboarding.parts.SystemBarsFor(dark)
             DuskTheme(dark = dark, textSize = size) {
-                Box(Modifier.fillMaxSize().background(DuskTheme.colors.app)) {
-                    when (name) {
-                        "settings" -> SettingsLab(dusk, state, onBack = ::finish)
-                        "voice" -> VoiceLab(dusk, state, intent.getStringExtra("botId"), intent.getStringExtra("threadId"), onBack = ::finish)
-                        else -> OnboardingLab(dusk, state, intent.getStringExtra("link"), onBack = ::finish)
+                ProvideDuskGlass {
+                    Box(Modifier.fillMaxSize().background(DuskTheme.colors.app)) {
+                        when (name) {
+                            "settings" -> SettingsLab(dusk, state, onBack = ::finish)
+                            "voice" -> VoiceLab(dusk, state, intent.getStringExtra("botId"), intent.getStringExtra("threadId"), onBack = ::finish)
+                            else -> OnboardingLab(dusk, state, intent.getStringExtra("link"), onBack = ::finish)
+                        }
                     }
                 }
             }

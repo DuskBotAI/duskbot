@@ -111,11 +111,12 @@ internal fun SuccessStep(record: PlaceRecord, onFinished: () -> Unit) {
         onFinished()
     }
 
-    var clock by remember { mutableLongStateOf(0L) }
+    // the float clock is read only while drawing, so the bots drift without recomposing the screen every frame
+    val clock = remember { mutableLongStateOf(0L) }
     LaunchedEffect(reduce) {
         if (reduce) return@LaunchedEffect
         val start = withFrameMillis { it }
-        while (true) withFrameMillis { clock = it - start }
+        while (true) withFrameMillis { clock.longValue = it - start }
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(c.app).graphicsLayer { alpha = leave.value }) {
@@ -138,13 +139,13 @@ internal fun SuccessStep(record: PlaceRecord, onFinished: () -> Unit) {
                 delay(60L * i)
                 fly.animateTo(1f, DuskMotion.pacedSpring(260f, 22f))
             }
-            val p = fly.value
             val sx = w / 2 + far * cos(angle) - sizePx / 2
             val sy = cy + far * sin(angle) - sizePx / 2
             val period = 5_000 + (i * 271) % 2_000
-            val bob = if (reduce) 0f else (4f + (i % 2)) * sin((clock % period) / period.toFloat() * 2f * PI.toFloat() + i)
             Box(
                 Modifier.graphicsLayer {
+                    val p = fly.value
+                    val bob = if (reduce) 0f else (4f + (i % 2)) * sin((clock.longValue % period) / period.toFloat() * 2f * PI.toFloat() + i)
                     translationX = sx + (tx - sx) * p
                     translationY = sy + (ty - sy) * p + bob * density.density
                     val k = 0.7f + 0.3f * p

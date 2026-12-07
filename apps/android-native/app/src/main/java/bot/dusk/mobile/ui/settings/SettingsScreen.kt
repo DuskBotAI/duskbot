@@ -1,13 +1,17 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package bot.dusk.mobile.ui.settings
 
+import androidx.compose.material3.LoadingIndicator
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import androidx.activity.compose.BackHandler
 import androidx.browser.customtabs.CustomTabsIntent
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.ui.NavDisplay
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -153,58 +157,61 @@ internal fun SettingsHost(
         }
     }
 
-    val stack = remember { mutableStateListOf<SettingsPane>().apply { startPane?.let(::add) } }
-    BackHandler(stack.isNotEmpty()) { stack.removeAt(stack.lastIndex) }
-    val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
+    val stack = remember { mutableStateListOf<Any>(SettingsRoot).apply { startPane?.let(::add) } }
+    val pop: () -> Unit = { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     val listState = rememberLazyListState()
     val notify = remember(session) { NotifyState() }
     val activePlace = dusk.places.active
+    val move = DuskMotion.system(IntOffset.VisibilityThreshold)
+    val fade = fadeIn(tween(DuskMotion.fast)) togetherWith fadeOut(tween(DuskMotion.fast))
+    val push = if (reduce) fade else slideInHorizontally(move) { it } togetherWith slideOutHorizontally(move) { -it * 3 / 10 }
+    val back = (if (reduce) fade else slideInHorizontally(move) { -it * 3 / 10 } togetherWith slideOutHorizontally(move) { it })
+        .apply { targetContentZIndex = -1f }
 
-    AnimatedContent(
-        stack.lastOrNull(),
-        Modifier.fillMaxSize(),
-        transitionSpec = {
-            val push = targetState != null
-            val move = DuskMotion.system(IntOffset.VisibilityThreshold)
-            val t = when {
-                reduce -> fadeIn(tween(DuskMotion.fast)) togetherWith fadeOut(tween(DuskMotion.fast))
-                push -> slideInHorizontally(move) { it } togetherWith slideOutHorizontally(move) { -it * 3 / 10 }
-                else -> slideInHorizontally(move) { -it * 3 / 10 } togetherWith slideOutHorizontally(move) { it }
+    // each page is its own entry, so the system back gesture shows the list underneath while the finger is still down
+    NavDisplay(
+        backStack = stack,
+        modifier = Modifier.fillMaxSize(),
+        onBack = pop,
+        transitionSpec = { push },
+        popTransitionSpec = { back },
+        predictivePopTransitionSpec = { back },
+        entryProvider = { key ->
+            NavEntry(key) {
+                when (key) {
+                    SettingsPane.TextSize -> TextSizePane(prefs, pop)
+                    SettingsPane.SignIn -> bot.dusk.mobile.ui.account.SignInFlow(onDone = pop, onBack = pop)
+                    SettingsPane.Model -> ModelPane(models, modelsLoaded, refreshModels, pop)
+                    SettingsPane.Sharing -> SharingPane(
+                        prefs,
+                        computer = readableWorkspace(activePlace?.label),
+                        providers = models.instances.filter { it.available }.map { it.name }.distinct(),
+                        onOpenPrivacy = { openLink(context, PRIVACY) },
+                        onBack = pop,
+                    )
+                    else -> SettingsList(
+                        dusk = dusk,
+                        session = session,
+                        placeState = placeState,
+                        settings = settings,
+                        models = models,
+                        modelsLoaded = modelsLoaded,
+                        prefs = prefs,
+                        account = account,
+                        listState = listState,
+                        notify = notify,
+                        startAsk = startAsk,
+                        scrollTo = scrollTo,
+                        push = { stack.add(it) },
+                        onBack = onBack,
+                    )
+                }
             }
-            t.apply { targetContentZIndex = if (push) 1f else -1f }
         },
-        label = "settingsPane",
-    ) { pane ->
-        when (pane) {
-            null -> SettingsList(
-                dusk = dusk,
-                session = session,
-                placeState = placeState,
-                settings = settings,
-                models = models,
-                modelsLoaded = modelsLoaded,
-                prefs = prefs,
-                account = account,
-                listState = listState,
-                notify = notify,
-                startAsk = startAsk,
-                scrollTo = scrollTo,
-                push = { stack.add(it) },
-                onBack = onBack,
-            )
-            SettingsPane.TextSize -> TextSizePane(prefs, pop)
-            SettingsPane.SignIn -> bot.dusk.mobile.ui.account.SignInFlow(onDone = pop, onBack = pop)
-            SettingsPane.Model -> ModelPane(models, modelsLoaded, refreshModels, pop)
-            SettingsPane.Sharing -> SharingPane(
-                prefs,
-                computer = readableWorkspace(activePlace?.label),
-                providers = models.instances.filter { it.available }.map { it.name }.distinct(),
-                onOpenPrivacy = { openLink(context, PRIVACY) },
-                onBack = pop,
-            )
-        }
-    }
+    )
 }
+
+private data object SettingsRoot
 
 @Composable
 private fun SettingsList(
@@ -272,13 +279,7 @@ private fun SettingsList(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(c.sheetPage)) {
-        SettingsTopBar("Settings", onBack)
-        LazyColumn(
-            Modifier.fillMaxWidth().weight(1f),
-            state = listState,
-            contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
-        ) {
+    SettingsPage("Settings", onBack, listState) {
             items(keys, key = { it }) { key ->
                 val gap = Modifier.padding(top = if (key == "identity") 0.dp else 28.dp)
                 when (key) {
@@ -311,7 +312,7 @@ private fun SettingsList(
                                 status = status,
                                 active = isActive,
                                 working = connecting,
-                                onRemove = { haptics.play(Haptic.Light); removing = place },
+                                onRemove = { removing = place },
                                 onClick = if (isActive || switching != null) null else {
                                     {
                                         haptics.play(Haptic.Selection)
@@ -340,7 +341,7 @@ private fun SettingsList(
                     "notifications" -> NotificationsSection(session, prefs, notify, gap)
                     "phone" -> SettingsSection(gap, title = "This phone") {
                         Row(
-                            Modifier.fillMaxWidth().heightIn(min = DuskSize.groupedRow).background(c.menu).padding(horizontal = 16.dp, vertical = 8.dp),
+                            Modifier.fillMaxWidth().heightIn(min = DuskSize.groupedRow).clip(RoundedCornerShape(4.dp)).background(c.menu).padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
@@ -389,13 +390,11 @@ private fun SettingsList(
                     "account" -> SettingsSection(gap) {
                         if (active?.isComputer == true) {
                             SettingsRow("Remove this computer", icon = R.drawable.home_laptop_mac, chevron = false, danger = true, onClick = {
-                                haptics.play(Haptic.Light)
                                 removing = active
                             })
                         }
                         if (grant != null) {
                             SettingsRow("Sign out", icon = R.drawable.onb_ic_logout, chevron = false, onClick = {
-                                haptics.play(Haptic.Light)
                                 askFailed = null
                                 ask = SettingsAsk.SignOut
                             })
@@ -410,7 +409,7 @@ private fun SettingsList(
                             color = c.danger,
                             modifier = Modifier
                                 .heightIn(min = DuskSize.touch)
-                                .clickable(role = Role.Button) { haptics.play(Haptic.Light); askFailed = null; ask = SettingsAsk.Delete }
+                                .clickable(role = Role.Button) { askFailed = null; ask = SettingsAsk.Delete }
                                 .padding(horizontal = 16.dp, vertical = 13.dp),
                         )
                     }
@@ -423,7 +422,6 @@ private fun SettingsList(
                     )
                 }
             }
-        }
     }
 
     when (ask) {
@@ -525,7 +523,7 @@ private fun identityOf(grant: AccountGrant?, profileName: String?, active: Place
 private fun IdentityCard(identity: Identity) {
     val c = DuskTheme.colors
     Row(
-        Modifier.fillMaxWidth().background(c.menu).padding(horizontal = 16.dp, vertical = 14.dp).semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(c.menu).padding(horizontal = 16.dp, vertical = 14.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -560,7 +558,7 @@ private fun PlaceRow(name: String, status: PlaceStatus, active: Boolean, working
         modifier = Modifier.semantics { if (active) contentDescription = "$name, ${status.label}, current" },
         trailing = {
             if (working) {
-                WorkingDots(c.inkSecondary, Modifier.semantics { contentDescription = "Working" })
+                LoadingIndicator(Modifier.size(28.dp).semantics { contentDescription = "Working" }, color = c.inkSecondary)
             } else {
                 Text(status.label, style = RowValue, color = c.inkSecondary)
             }

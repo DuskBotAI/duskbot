@@ -10,6 +10,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import bot.dusk.mobile.ui.glass.DuskGlassStyle
+import bot.dusk.mobile.ui.glass.duskGlass
+import bot.dusk.mobile.ui.glass.duskGlassSource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -220,7 +226,7 @@ internal fun CallScreen(call: CallModel, face: BotFace, onBack: () -> Unit) {
     val status = statusLine(call, face.name)
     Box(Modifier.fillMaxSize().background(c.app).safeDrawingPadding()) {
         Column(
-            Modifier.fillMaxSize().padding(bottom = 96.dp).padding(horizontal = 24.dp)
+            Modifier.fillMaxSize().duskGlassSource().padding(bottom = 96.dp).padding(horizontal = 24.dp)
                 .graphicsLayer { alpha = 1f - leave.value },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -268,7 +274,7 @@ internal fun CallScreen(call: CallModel, face: BotFace, onBack: () -> Unit) {
             HeardLine(call.heard.takeIf { phase == VoiceCall.Phase.Hearing && !call.muted }.orEmpty())
             Spacer(Modifier.height(10.dp))
             Row(
-                Modifier.fillMaxWidth().height(48.dp).floatShadow(DuskTheme.shapes.composer).clip(DuskTheme.shapes.composer).background(c.composer).padding(horizontal = 6.dp),
+                Modifier.fillMaxWidth().height(48.dp).floatShadow(DuskTheme.shapes.composer).duskGlass(DuskGlassStyle.Composer, DuskTheme.shapes.composer).padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy((-4).dp),
             ) {
@@ -297,7 +303,7 @@ internal fun CallScreen(call: CallModel, face: BotFace, onBack: () -> Unit) {
                     glyph = if (call.speakerOn) c.app else c.ink,
                     toggle = true,
                 ) { haptics.play(Haptic.Selection); call.toggleSpeaker() }
-                CallDisc(R.drawable.onb_ic_call_end, "Hang up on ${face.name}", on = true, fill = c.danger, glyph = Color.White, glyphSize = 18.dp) { hangUp() }
+                CallDisc(R.drawable.onb_ic_call_end, "Hang up on ${face.name}", on = true, fill = c.danger, glyph = Color.White, glyphSize = 18.dp, squaresWhenOn = false) { hangUp() }
             }
         }
     }
@@ -376,6 +382,7 @@ private fun CallDisc(
     glyph: Color,
     toggle: Boolean = false,
     glyphSize: Dp = 20.dp,
+    squaresWhenOn: Boolean = true,
     onClick: () -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -388,8 +395,25 @@ private fun CallDisc(
         Modifier.clickable(source, ripple(bounded = false, radius = 20.dp, color = DuskTheme.colors.ink), role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label }
     }
+    // a key that is on squares off into a rounded square, and every disc squares off a little while held: the
+    // expressive icon button's morph, on the fast spatial spring
+    val pressed by source.collectIsPressedAsState()
+    val corner = animateDpAsState(
+        when {
+            pressed -> 8.dp
+            squaresWhenOn && on -> 10.dp
+            else -> 16.dp
+        },
+        MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "discCorner",
+    )
     Box(Modifier.size(44.dp).then(action), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(32.dp).callPress(source).background(bg, DuskTheme.shapes.capsule), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(32.dp).callPress(source)
+                .graphicsLayer { shape = RoundedCornerShape(corner.value); clip = true }
+                .background(bg),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(painterResource(icon), null, Modifier.size(glyphSize), tint = tint)
         }
     }

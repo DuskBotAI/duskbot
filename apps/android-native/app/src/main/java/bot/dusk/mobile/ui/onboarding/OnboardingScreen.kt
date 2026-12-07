@@ -10,11 +10,15 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.ui.NavDisplay
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -111,13 +115,13 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
     val haptics = DuskTheme.haptics
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val account = remember { AccountStore.get(context) }
-    val stack = remember { mutableStateListOf(start) }
+    var made by remember { mutableIntStateOf(0) }
+    val stack = remember { mutableStateListOf(Shown(0, start)) }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf(startProblem) }
     var cameraDenied by remember { mutableStateOf(startCameraDenied) }
-    val step = stack.last()
+    val step = stack.last().step
     val reduce = rememberReduceMotion()
-    val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
 
     // connecting swaps the root to Home and ends this screen, so it runs on the app's scope, not this one
     fun handOver(record: PlaceRecord) {
@@ -125,9 +129,9 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
         app.appScope.launch { runCatching { dusk.connect(record.id) } }
     }
 
-    fun go(next: Step) { problem = null; busy = false; stack.add(next) }
+    fun go(next: Step) { problem = null; busy = false; stack.add(Shown(++made, next)) }
     fun back() { if (stack.size > 1) { problem = null; busy = false; stack.removeAt(stack.lastIndex) } }
-    fun replace(next: Step) { problem = null; busy = false; stack[stack.lastIndex] = next }
+    fun replace(next: Step) { problem = null; busy = false; stack[stack.lastIndex] = stack.last().copy(step = next) }
 
     LaunchedEffect(Unit) { account.load() }
 
@@ -202,19 +206,7 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
         }
     }
 
-    BackHandler(enabled = stack.size > 1 && step !is Step.Success) { back() }
-
-    AnimatedContent(
-        targetState = step,
-        transitionSpec = {
-            val enter = fadeIn(tween(DuskMotion.base, easing = DuskMotion.easeOutB)) +
-                if (reduce) fadeIn(tween(0)) else slideInVertically(tween(DuskMotion.base, easing = DuskMotion.easeOutB)) { rise }
-            enter togetherWith fadeOut(tween(DuskMotion.fast, easing = DuskMotion.easeOutB))
-        },
-        contentKey = { it::class },
-        label = "first-run",
-        modifier = Modifier.fillMaxSize().background(DuskTheme.colors.app),
-    ) { s ->
+    val page: @Composable (Step) -> Unit = { s ->
         when (s) {
             Step.Welcome -> Welcome(
                 cameraDenied = cameraDenied,
@@ -229,7 +221,7 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
                 onLinked = { record -> go(Step.Success(record)) },
                 onScan = ::openScanner,
                 onCode = { go(Step.Code(paste = false)) },
-                onSignedOut = { stack.clear(); stack.add(Step.Welcome) },
+                onSignedOut = { stack.clear(); stack.add(Shown(++made, Step.Welcome)) },
                 onAddAccount = { go(Step.SignIn) },
             )
             Step.Scanner -> ScannerStep(
@@ -262,7 +254,37 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
             is Step.Success -> SuccessStep(s.record, onFinished = { handOver(s.record); onLinked?.invoke() })
         }
     }
+
+    // Material's shared axis on the expressive scheme: the next step comes in from 30 to the right as this one leaves 30
+    // to the left, on the spatial spring, fading on the effects spring; back runs it the other way, following the finger
+    val motion = MaterialTheme.motionScheme
+    val axis = with(androidx.compose.ui.platform.LocalDensity.current) { 30.dp.roundToPx() }
+    val forward = remember(reduce, motion) {
+        if (reduce) fadeIn(tween(DuskMotion.fast)) togetherWith fadeOut(tween(DuskMotion.fast))
+        else (slideInHorizontally(motion.defaultSpatialSpec()) { axis } + fadeIn(motion.defaultEffectsSpec())) togetherWith
+            (slideOutHorizontally(motion.defaultSpatialSpec()) { -axis } + fadeOut(motion.fastEffectsSpec()))
+    }
+    val backward = remember(reduce, motion) {
+        if (reduce) fadeIn(tween(DuskMotion.fast)) togetherWith fadeOut(tween(DuskMotion.fast))
+        else (slideInHorizontally(motion.defaultSpatialSpec()) { -axis } + fadeIn(motion.defaultEffectsSpec())) togetherWith
+            (slideOutHorizontally(motion.defaultSpatialSpec()) { axis } + fadeOut(motion.fastEffectsSpec()))
+    }
+
+    NavDisplay(
+        backStack = stack,
+        modifier = Modifier.fillMaxSize().background(DuskTheme.colors.app),
+        onBack = { if (step !is Step.Success) back() },
+        transitionSpec = { forward },
+        popTransitionSpec = { backward },
+        predictivePopTransitionSpec = { backward },
+        entryProvider = { shown -> NavEntry(shown, contentKey = shown.id) { page(shown.step) } },
+    )
+    // success hands over on its own; back does nothing while it plays
+    BackHandler(enabled = step is Step.Success) {}
 }
+
+/** A step on the stack; a step replaced in place keeps its [id], so it swaps without moving. */
+private data class Shown(val id: Int, val step: Step)
 
 // Welcome / Get started (design-spec 2.1)
 

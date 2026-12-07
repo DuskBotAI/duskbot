@@ -5,21 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,24 +33,25 @@ import bot.dusk.mobile.ui.onboarding.parts.PrimaryButton
 import bot.dusk.mobile.ui.onboarding.parts.QuietButton
 import bot.dusk.mobile.ui.settings.AiConsent
 import bot.dusk.mobile.ui.settings.PhonePrefs
-import bot.dusk.mobile.ui.theme.DuskShapes
 import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.theme.DuskType
 import bot.dusk.mobile.ui.theme.Haptic
-import kotlinx.coroutines.launch
+import bot.dusk.mobile.ui.sheets.DuskSheet
+import bot.dusk.mobile.ui.sheets.hideThen
+import bot.dusk.mobile.ui.sheets.rememberDuskSheetState
 
 /**
  * "Before you chat" (design-spec 2.6) as a sheet: who gets what is sent. Closing it without an answer counts as Not now.
  * [onAnswer] gets true once Allow is tapped; the answer is already stored on this phone by then.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 fun AiConsentSheet(computer: String?, providers: String?, onAnswer: (Boolean) -> Unit) {
     val context = LocalContext.current
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
     val prefs = remember { PhonePrefs.get(context) }
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val state = rememberDuskSheetState()
     val scope = rememberCoroutineScope()
     var answered by remember { mutableStateOf(false) }
     fun answer(allowed: Boolean) {
@@ -67,16 +59,12 @@ fun AiConsentSheet(computer: String?, providers: String?, onAnswer: (Boolean) ->
         answered = true
         prefs.setAiConsent(if (allowed) AiConsent.Allowed else AiConsent.Declined)
         if (allowed) haptics.play(Haptic.Success)
-        scope.launch { state.hide() }.invokeOnCompletion { onAnswer(allowed) }
+        state.hideThen(scope) { onAnswer(allowed) }
     }
     val tall = LocalConfiguration.current.screenHeightDp > 700
-    ModalBottomSheet(
-        onDismissRequest = { if (!answered) { answered = true; prefs.setAiConsent(AiConsent.Declined); onAnswer(false) } },
-        sheetState = state,
-        shape = DuskShapes.sheet,
-        containerColor = c.sheetPage,
-        scrimColor = c.scrim.copy(alpha = 0.30f),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = c.ink.copy(alpha = 0.14f), width = 36.dp, height = 5.dp) },
+    DuskSheet(
+        onDismiss = { if (!answered) { answered = true; prefs.setAiConsent(AiConsent.Declined); onAnswer(false) } },
+        state = state,
     ) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (tall) Box(Modifier.padding(top = 4.dp, bottom = 16.dp)) { PixelArtImage(PixelArt.Key, 52.dp) }
@@ -102,8 +90,6 @@ fun AiConsentSheet(computer: String?, providers: String?, onAnswer: (Boolean) ->
                 PrimaryButton("Allow", { answer(true) })
                 QuietButton("Not now", { answer(false) }, Modifier.fillMaxWidth())
             }
-            Spacer(Modifier.height(16.dp))
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
     }
 }

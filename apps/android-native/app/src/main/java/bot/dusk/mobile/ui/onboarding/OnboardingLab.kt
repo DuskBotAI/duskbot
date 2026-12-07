@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.onboarding
 
+import bot.dusk.mobile.ui.glass.duskGlassSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,7 +37,11 @@ fun OnboardingLab(dusk: Dusk, state: String, link: String?, onBack: () -> Unit) 
         "scanfail" -> FirstRunFlow(dusk, Step.Code(paste = false, afterScan = true), PairProblem.Expired.problem(name))
         "confirm" -> FirstRunFlow(dusk, Step.Confirm(link.orEmpty()), arg.toProblem()?.problem(name))
         "success" -> FirstRunFlow(dusk, Step.Success(dusk.places.active ?: sample))
-        "consent" -> AiConsentSheet(name, null) { onBack() }
+        "consent" -> androidx.compose.foundation.layout.Box {
+            // the welcome page under the sheet, so the sheet's glass has something to blur
+            androidx.compose.foundation.layout.Box(Modifier.duskGlassSource()) { FirstRunFlow(dusk, Step.Welcome) }
+            AiConsentSheet(name, null) { onBack() }
+        }
         "unreachable" -> Unreachable(name, dusk.places.places.value.filter { it.label != name }, {}, {}, {})
         "refused" -> Refused(name, {}, {}, {})
         "gone" -> Gone(name, true, {}, {})

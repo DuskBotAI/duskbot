@@ -1,5 +1,8 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package bot.dusk.mobile.ui.onboarding
 
+import androidx.compose.material3.LoadingIndicator
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.camera.core.Camera
@@ -185,7 +188,7 @@ internal fun ScannerStep(busy: Boolean, onBack: () -> Unit, onCode: () -> Unit, 
         AnimatedVisibility(busy, enter = fadeIn(DuskMotion.fadeFast()), exit = fadeOut(DuskMotion.fadeFast())) {
             Box(Modifier.fillMaxSize().background(Color(0x8C0A0C14)), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    WorkingDots(Color.White)
+                    LoadingIndicator(Modifier.size(48.dp), color = Color.White)
                     Text("Linking", style = DuskType.buttonLabel, color = Color.White)
                 }
             }

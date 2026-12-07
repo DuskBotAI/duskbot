@@ -1,7 +1,40 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package bot.dusk.mobile.ui.settings
 
+import androidx.compose.material3.LoadingIndicator
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.role
+import bot.dusk.mobile.ui.glass.DuskGlassStyle
+import bot.dusk.mobile.ui.glass.duskGlass
+import bot.dusk.mobile.ui.glass.duskGlassSource
+import bot.dusk.mobile.ui.onboarding.parts.pressedCorner
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
@@ -80,20 +113,73 @@ internal val RowLabel = DuskType.body.copy(fontWeight = FontWeight(500), lineHei
 internal val RowValue = DuskType.rowPreview
 internal val SectionTitle = DuskType.section.copy(fontSize = 14.sp, fontWeight = FontWeight(500))
 
-/** The top bar every settings page shares: a 44 back key and the page's title, centred, over the grouped page. */
+/**
+ * A settings page the way the phone's own Settings draws one: the title large under a back key, folding into a small
+ * bar as the list scrolls, the bar turning to glass over the rows it covers. [content] is the page's lazy list.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SettingsTopBar(title: String, onBack: () -> Unit) {
+internal fun SettingsPage(
+    title: String,
+    onBack: () -> Unit,
+    state: LazyListState = rememberLazyListState(),
+    content: LazyListScope.() -> Unit,
+) {
     val c = DuskTheme.colors
-    Box(
-        Modifier.fillMaxWidth().background(c.sheetPage).windowInsetsPadding(WindowInsets.statusBars).height(DuskSize.sheetHeader + 8.dp).padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        RoundIconButton(R.drawable.onb_ic_arrow_back, "Back", onBack, Modifier.align(Alignment.CenterStart), fill = c.menu)
-        Text(title, style = DuskType.sheetTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 56.dp).semantics { heading() })
+    val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val fadePx = with(LocalDensity.current) { 24.dp.toPx() }
+    Scaffold(
+        Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection),
+        containerColor = c.sheetPage,
+        contentWindowInsets = WindowInsets(0),
+        topBar = {
+            LargeFlexibleTopAppBar(
+                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }) },
+                navigationIcon = { BackKey(onBack) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                    titleContentColor = c.ink,
+                    navigationIconContentColor = c.ink,
+                ),
+                scrollBehavior = bar,
+                modifier = Modifier.duskGlass(DuskGlassStyle.Bar, progress = { state.coveredFraction(fadePx) }),
+            )
+        },
+    ) { inner ->
+        LazyColumn(
+            Modifier.fillMaxSize().duskGlassSource(),
+            state = state,
+            contentPadding = PaddingValues(
+                top = inner.calculateTopPadding() + 4.dp,
+                bottom = 32.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            ),
+            content = content,
+        )
     }
 }
 
-/** One group: a quiet title over rows 2 apart inside 16 corners, a hint under it. The page shows through the gaps. */
+/** How far rows have slid under the bar: 0 at the top of the list, 1 after 24 of travel. Read while drawing. */
+private fun LazyListState.coveredFraction(fadePx: Float): Float =
+    if (firstVisibleItemIndex > 0) 1f else (firstVisibleItemScrollOffset / fadePx).coerceIn(0f, 1f)
+
+/** The back key of a settings page: a 44 disc in the row colour that squares off a little while held. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BackKey(onBack: () -> Unit) {
+    val c = DuskTheme.colors
+    FilledIconButton(
+        onClick = onBack,
+        modifier = Modifier.padding(start = 4.dp).size(DuskSize.roundButton),
+        shapes = IconButtonDefaults.shapes(),
+        colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.menu, contentColor = c.ink),
+    ) { Icon(painterResource(R.drawable.onb_ic_arrow_back), "Back", Modifier.size(22.dp)) }
+}
+
+/**
+ * One group: a quiet title over rows 2 apart, the group's outer corners 20 and the corners between rows 4, so each row
+ * reads as its own segment of one card. A hint sits under it. The page shows through the gaps.
+ */
 @Composable
 internal fun SettingsSection(
     modifier: Modifier = Modifier,
@@ -104,11 +190,25 @@ internal fun SettingsSection(
     val c = DuskTheme.colors
     Column(modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         if (title != null) {
-            Text(title, style = SectionTitle, color = c.inkSecondary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp).semantics { heading() })
+            Text(title, style = SectionTitle, color = c.inkSecondary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).semantics { heading() })
         }
-        Column(Modifier.fillMaxWidth().clip(DuskShapes.groupedCard), verticalArrangement = Arrangement.spacedBy(2.dp), content = content)
+        Column(Modifier.fillMaxWidth().clip(GroupShape), verticalArrangement = Arrangement.spacedBy(SegmentGap), content = content)
         if (hint != null) Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) { hint() }
     }
+}
+
+private val GroupShape = RoundedCornerShape(20.dp)
+private val SegmentGap = 2.dp
+private val SegmentCorner = 4.dp
+
+/**
+ * A segment's own corners: 4 at rest, opening to 16 while pressed on the fast spatial spring, so a held row lifts out
+ * of its group. The group clips the outer corners. Read in the layer, so the morph never recomposes the row.
+ */
+@Composable
+internal fun Modifier.segment(source: InteractionSource, color: Color): Modifier {
+    val corner = pressedCorner(source, rest = SegmentCorner)
+    return graphicsLayer { shape = RoundedCornerShape(corner.value); clip = true }.background(color)
 }
 
 @Composable
@@ -149,7 +249,7 @@ internal fun SettingsRow(
         modifier
             .fillMaxWidth()
             .heightIn(min = DuskSize.groupedRow)
-            .background(c.menu)
+            .segment(source, c.menu)
             .then(if (onClick != null) Modifier.clickable(source, ripple(color = c.ink), role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -185,7 +285,7 @@ internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> U
         Modifier
             .fillMaxWidth()
             .heightIn(min = DuskSize.groupedRow)
-            .background(c.menu)
+            .segment(source, c.menu)
             .toggleable(checked, source, ripple(color = c.ink), enabled = enabled, role = Role.Switch) { on -> haptics.play(Haptic.Selection); onChange(on) }
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -201,6 +301,11 @@ internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> U
             onCheckedChange = null,
             enabled = enabled,
             interactionSource = source,
+            thumbContent = {
+                AnimatedVisibility(checked, enter = fadeIn(DuskMotion.fadeFast()) + scaleIn(initialScale = 0.6f), exit = fadeOut(DuskMotion.fadeFast()) + scaleOut(targetScale = 0.6f)) {
+                    Icon(painterResource(R.drawable.onb_ic_check), null, Modifier.size(SwitchDefaults.IconSize), tint = c.ink)
+                }
+            },
             colors = SwitchDefaults.colors(
                 checkedThumbColor = c.app,
                 checkedTrackColor = c.ink,
@@ -223,7 +328,7 @@ internal fun ChoiceRow(label: String, selected: Boolean, onSelect: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = DuskSize.groupedRow)
-            .background(c.menu)
+            .segment(source, c.menu)
             .selectable(selected, source, ripple(color = c.ink), role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -239,7 +344,7 @@ internal fun ChoiceRow(label: String, selected: Boolean, onSelect: () -> Unit) {
 internal fun SkeletonRow(width: Float, dot: Boolean = true) {
     val c = DuskTheme.colors
     Row(
-        Modifier.fillMaxWidth().heightIn(min = DuskSize.groupedRow).background(c.menu).padding(horizontal = 16.dp),
+        Modifier.fillMaxWidth().heightIn(min = DuskSize.groupedRow).clip(RoundedCornerShape(SegmentCorner)).background(c.menu).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -266,7 +371,7 @@ internal fun NoticeRow(
 ) {
     val c = DuskTheme.colors
     Row(
-        Modifier.fillMaxWidth().background(c.menu).padding(horizontal = 16.dp, vertical = 12.dp).semantics(mergeDescendants = false) {},
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(SegmentCorner)).background(c.menu).padding(horizontal = 16.dp, vertical = 12.dp).semantics(mergeDescendants = false) {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(painterResource(icon), null, Modifier.padding(top = 1.dp).size(20.dp), tint = c.inkSecondary)
@@ -301,7 +406,7 @@ internal fun SmallInkButton(text: String, onClick: () -> Unit, busy: Boolean = f
             contentAlignment = Alignment.Center,
         ) {
             Text(text, style = DuskType.quietButton, color = c.app, modifier = Modifier.graphicsLayer { alpha = if (busy) 0f else 1f })
-            if (busy) WorkingDots(c.app, Modifier.semantics { contentDescription = "Working" })
+            if (busy) LoadingIndicator(Modifier.size(28.dp).semantics { contentDescription = "Working" }, color = c.app)
         }
     }
 }
@@ -323,42 +428,37 @@ internal fun StatusDot(status: PlaceStatus) {
     }
 }
 
-/** A segmented choice: a tonal track and a thumb that slides under the chosen label on the settle spring. */
+/**
+ * A choice of a few: Material's connected button group. Each option is a toggle button; the chosen one fills with ink
+ * and rounds into a full pill while its neighbours keep their inner corners, every morph on the group's own spring.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, label: String, modifier: Modifier = Modifier) {
     val c = DuskTheme.colors
-    val reduce = rememberReduceMotion()
-    val at by animateFloatAsState(selected.toFloat(), if (reduce) snap<Float>() else DuskMotion.settle<Float>(0.001f), label = "segment")
-    BoxWithConstraints(
-        modifier
-            .heightIn(min = 48.dp)
-            .background(c.tonal, DuskShapes.capsule)
-            .padding(4.dp)
-            .semantics { contentDescription = label },
+    Row(
+        modifier.selectableGroup().semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        val cell = maxWidth / options.size
-        Box(
-            Modifier
-                .offset(x = cell * at)
-                .width(cell)
-                .height(40.dp)
-                .then(if (c.dark) Modifier else Modifier.dropShadow(DuskShapes.capsule, Shadow(radius = 3.dp, color = c.floatShadow, alpha = 0.06f, offset = DpOffset(0.dp, 1.dp))))
-                .background(if (c.dark) c.ink.copy(alpha = 0.16f) else c.app, DuskShapes.capsule),
-        )
-        Row(Modifier.fillMaxWidth().height(40.dp).selectableGroup()) {
-            options.forEachIndexed { i, text ->
-                val source = remember { MutableInteractionSource() }
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .pressScale(source)
-                        .clip(DuskShapes.capsule)
-                        .selectable(i == selected, source, null, role = Role.Tab) { onSelect(i) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(text, style = DuskType.quietButton, color = if (i == selected) c.ink else c.inkSecondary, maxLines = 1)
-                }
+        options.forEachIndexed { i, text ->
+            ToggleButton(
+                checked = i == selected,
+                onCheckedChange = { if (i != selected) onSelect(i) },
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp).semantics { role = Role.Tab },
+                shapes = when (i) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                colors = ToggleButtonDefaults.colors(
+                    containerColor = c.tonal,
+                    contentColor = c.inkSecondary,
+                    checkedContainerColor = c.ink,
+                    checkedContentColor = c.app,
+                ),
+                contentPadding = PaddingValues(horizontal = 8.dp),
+            ) {
+                Text(text, style = DuskType.quietButton, maxLines = 1)
             }
         }
     }
@@ -413,6 +513,6 @@ private fun AlertButton(text: String, onClick: () -> Unit, danger: Boolean = fal
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = DuskType.quietButton, color = ink, modifier = Modifier.graphicsLayer { alpha = if (busy) 0f else 1f })
-        if (busy) WorkingDots(ink, Modifier.semantics { contentDescription = "Working" })
+        if (busy) LoadingIndicator(Modifier.size(28.dp).semantics { contentDescription = "Working" }, color = ink)
     }
 }

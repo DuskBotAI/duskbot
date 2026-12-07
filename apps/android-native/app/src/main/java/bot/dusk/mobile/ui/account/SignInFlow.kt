@@ -1,5 +1,17 @@
 package bot.dusk.mobile.ui.account
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.LocalDensity
+import bot.dusk.mobile.ui.onboarding.parts.rememberReduceMotion
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.browser.customtabs.CustomTabsIntent
@@ -152,7 +164,21 @@ fun SignInFlow(onDone: () -> Unit, onBack: () -> Unit) {
         }
     }
 
-    val address = sentTo
+    // email to code and back moves on Material's shared axis, on the expressive spatial spring
+    val motion = MaterialTheme.motionScheme
+    val axis = with(LocalDensity.current) { 30.dp.roundToPx() }
+    val reduce = rememberReduceMotion()
+    AnimatedContent(
+        sentTo,
+        transitionSpec = {
+            val ahead = if (targetState != null) 1 else -1
+            if (reduce) fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec())
+            else (slideInHorizontally(motion.defaultSpatialSpec()) { axis * ahead } + fadeIn(motion.defaultEffectsSpec())) togetherWith
+                (slideOutHorizontally(motion.defaultSpatialSpec()) { -axis * ahead } + fadeOut(motion.fastEffectsSpec()))
+        },
+        contentKey = { it != null },
+        label = "signInPhase",
+    ) { address ->
     if (address == null) {
         BackHandler(onBack = onBack)
         FirstRunScreen(
@@ -164,9 +190,18 @@ fun SignInFlow(onDone: () -> Unit, onBack: () -> Unit) {
             content = {
                 Column(Modifier.fillMaxWidth().padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val list = providers.orEmpty()
-                    if (OAuthProvider.Google in list) TonalButton("Continue with Google", { browserSignIn(OAuthProvider.Google) }, icon = R.drawable.onb_mark_google, brandMark = true, busy = busy == "browser:google", enabled = busy == null || busy == "browser:google")
-                    if (OAuthProvider.Apple in list) TonalButton("Continue with Apple", { browserSignIn(OAuthProvider.Apple) }, icon = R.drawable.onb_mark_apple, busy = busy == "browser:apple", enabled = busy == null || busy == "browser:apple")
-                    if (list.isNotEmpty()) OrRule()
+                    // the providers arrive a moment after the page; they open their own room instead of pushing the field down in one jump
+                    AnimatedVisibility(
+                        list.isNotEmpty(),
+                        enter = expandVertically(motion.defaultSpatialSpec(), expandFrom = Alignment.Top) + fadeIn(motion.defaultEffectsSpec()),
+                        exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (OAuthProvider.Google in list) TonalButton("Continue with Google", { browserSignIn(OAuthProvider.Google) }, icon = R.drawable.onb_mark_google, brandMark = true, busy = busy == "browser:google", enabled = busy == null || busy == "browser:google")
+                            if (OAuthProvider.Apple in list) TonalButton("Continue with Apple", { browserSignIn(OAuthProvider.Apple) }, icon = R.drawable.onb_mark_apple, busy = busy == "browser:apple", enabled = busy == null || busy == "browser:apple")
+                            OrRule()
+                        }
+                    }
                     DuskField(
                         value = email,
                         onValueChange = { email = it; problem = null },
@@ -222,6 +257,7 @@ fun SignInFlow(onDone: () -> Unit, onBack: () -> Unit) {
                 QuietButton("Resend code", ::send, enabled = now >= resendAt && busy == null)
             }
         }
+    }
     }
 }
 

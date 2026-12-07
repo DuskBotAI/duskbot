@@ -51,20 +51,6 @@ import bot.dusk.mobile.ui.theme.DuskType
 import bot.dusk.mobile.ui.theme.Haptic
 import bot.dusk.mobile.ui.theme.TextSize
 
-/** A settings page: the top bar over a scrolling grouped list on the sheet page colour. */
-@Composable
-internal fun SettingsPage(title: String, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
-    val c = DuskTheme.colors
-    Column(Modifier.fillMaxSize().background(c.sheetPage)) {
-        SettingsTopBar(title, onBack)
-        LazyColumn(
-            Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
-            content = content,
-        )
-    }
-}
-
 internal val TextSize.label: String
     get() = when (this) {
         TextSize.System -> "Same as this phone"

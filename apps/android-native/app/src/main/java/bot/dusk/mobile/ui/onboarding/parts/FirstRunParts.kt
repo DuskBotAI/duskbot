@@ -5,7 +5,14 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -92,7 +99,6 @@ import bot.dusk.mobile.ui.theme.DuskMotion
 import bot.dusk.mobile.ui.theme.DuskSize
 import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.theme.DuskType
-import bot.dusk.mobile.ui.theme.Haptic
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -148,19 +154,21 @@ private fun FilledButton(
         kind == Kind.Primary -> c.app
         else -> c.ink
     }
+    val corner = pressedCorner(source, rest = DuskSize.button / 2)
+    val labelAlpha by animateFloatAsState(if (busy) 0f else 1f, DuskMotion.fadeFast(), label = "label")
     Box(
         modifier
             .fillMaxWidth()
             .heightIn(min = DuskSize.button)
             .pressScale(source)
-            .clip(DuskTheme.shapes.capsule)
+            .graphicsLayer { shape = RoundedCornerShape(corner.value); clip = true }
             .background(fill)
             .clickable(source, ripple(color = ink), enabled = live, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier.graphicsLayer { alpha = if (busy) 0f else 1f },
+            Modifier.graphicsLayer { alpha = labelAlpha },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -170,7 +178,26 @@ private fun FilledButton(
             }
             Text(text, style = DuskType.buttonLabel, color = ink, maxLines = 1)
         }
-        if (busy) WorkingDots(ink, Modifier.semantics { contentDescription = "Working" })
+        BusyIndicator(busy, ink)
+    }
+}
+
+/**
+ * The corner a filled control rests at and squares off to while held, the way Material's expressive buttons do: [rest]
+ * to 16 on the fast spatial spring, back on release. Read it in a layer block so the morph never recomposes.
+ */
+@Composable
+fun pressedCorner(source: InteractionSource, rest: Dp, pressed: Dp = 16.dp): State<Dp> {
+    val down by source.collectIsPressedAsState()
+    return animateDpAsState(if (down) pressed else rest, MaterialTheme.motionScheme.fastSpatialSpec(), label = "corner")
+}
+
+/** The expressive loading shape in place of a busy control's label; it fades in and out with the label. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun BusyIndicator(busy: Boolean, color: Color, size: Dp = 30.dp) {
+    AnimatedVisibility(busy, enter = fadeIn(DuskMotion.fadeBase()), exit = fadeOut(DuskMotion.fadeFast())) {
+        LoadingIndicator(Modifier.size(size).semantics { contentDescription = "Working" }, color = color)
     }
 }
 
@@ -251,7 +278,7 @@ fun RoundIconButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, 
 @Composable
 fun WorkingDots(color: Color, modifier: Modifier = Modifier) {
     val reduce = rememberReduceMotion()
-    var now by remember { mutableStateOf(0L) }
+    var now by remember { mutableLongStateOf(0L) }
     LaunchedEffect(reduce) {
         if (reduce) return@LaunchedEffect
         val start = withFrameMillis { it }
@@ -259,9 +286,12 @@ fun WorkingDots(color: Color, modifier: Modifier = Modifier) {
     }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(3) { i ->
-            val t = ((now - i * 200L).mod(1600L)) / 1600f
-            val on = reduce || t < 0.5f
-            Box(Modifier.size(4.dp).graphicsLayer { alpha = if (on) 1f else 0.35f }.background(color, DuskTheme.shapes.capsule))
+            Box(
+                Modifier.size(4.dp).graphicsLayer {
+                    val t = ((now - i * 200L).mod(1600L)) / 1600f
+                    alpha = if (reduce || t < 0.5f) 1f else 0.35f
+                }.background(color, DuskTheme.shapes.capsule),
+            )
         }
     }
 }
@@ -418,10 +448,10 @@ fun MascotTrio(modifier: Modifier = Modifier, scale: Float = 1.4f, inks: List<Co
     val reduce = rememberReduceMotion()
     val arrive = remember { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(Unit) { arrive.animateTo(1f, DuskMotion.settle()) }
-    var clock by remember { mutableStateOf(0L) }
+    val clock = remember { mutableLongStateOf(0L) }
     LaunchedEffect(reduce) {
         if (reduce) return@LaunchedEffect
-        while (true) withFrameMillis { clock = it }
+        while (true) withFrameMillis { clock.longValue = it }
     }
     Row(
         modifier.graphicsLayer { alpha = arrive.value; translationY = (1f - arrive.value) * 6.dp.toPx() },
@@ -435,22 +465,19 @@ fun MascotTrio(modifier: Modifier = Modifier, scale: Float = 1.4f, inks: List<Co
 }
 
 @Composable
-private fun TrioMascot(color: Color, size: Dp, delayMs: Long, clock: Long, reduce: Boolean, modifier: Modifier = Modifier) {
-    val haptics = DuskTheme.haptics
+private fun TrioMascot(color: Color, size: Dp, delayMs: Long, clock: State<Long>, reduce: Boolean, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val poke = remember { Animatable(1f) }
     var happy by remember { mutableStateOf(false) }
-    val density = LocalDensity.current
-    val phase = ((clock - delayMs).mod(6400L)) / 6400.0
-    val lift = if (reduce) 0f else (-4.5 * sin(phase * 2 * PI) - 0.5).toFloat()
     Box(
         modifier
             .graphicsLayer {
-                translationY = with(density) { lift.dp.toPx() }
+                val phase = ((clock.value - delayMs).mod(6400L)) / 6400.0
+                val lift = if (reduce) 0f else (-4.5 * sin(phase * 2 * PI) - 0.5).toFloat()
+                translationY = lift.dp.toPx()
                 scaleX = poke.value; scaleY = poke.value
             }
             .clickable(remember { MutableInteractionSource() }, null) {
-                haptics.play(Haptic.Light)
                 happy = true
                 scope.launch {
                     poke.animateTo(1.1f, DuskMotion.lively())

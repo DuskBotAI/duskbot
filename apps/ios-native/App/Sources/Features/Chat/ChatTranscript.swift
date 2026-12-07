@@ -144,11 +144,27 @@ enum ChatAttachmentTags {
     text.replacing(/<attached-(?:image|file)\s[^>]*\/>/, with: "").trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
-  /// The names of the files a message's text attaches, in order.
-  static func names(_ text: String) -> [(name: String, isImage: Bool)] {
-    text.matches(of: /<attached-(image|file)\s[^>]*?name="([^"]*)"[^>]*\/>/).map { match in
-      (unescape(String(match.2)), match.1 == "image")
+  /// One attached file: its shown name, whether it is a picture, and the place's path for it.
+  struct File: Equatable {
+    var name: String
+    var isImage: Bool
+    var path: String
+
+    var basename: String { (path as NSString).lastPathComponent }
+  }
+
+  /// The files a message's text attaches, in order.
+  static func names(_ text: String) -> [File] {
+    text.matches(of: /<attached-(image|file)\s[^>]*\/>/).map { match in
+      let tag = String(match.0)
+      return File(name: unescape(attribute("name", in: tag) ?? ""), isImage: match.1 == "image",
+                  path: unescape(attribute("path", in: tag) ?? ""))
     }
+  }
+
+  private static func attribute(_ key: String, in tag: String) -> String? {
+    guard let start = tag.range(of: " \(key)=\"")?.upperBound, let end = tag[start...].firstIndex(of: "\"") else { return nil }
+    return String(tag[start..<end])
   }
 
   private static func unescape(_ value: String) -> String {

@@ -73,7 +73,7 @@ private struct BotBubble: View {
   var body: some View {
     let attachments = ChatAttachmentTags.names(message.text ?? "")
     HStack(spacing: 0) {
-      BubbleContent(text: text, attachments: attachments, isUser: false)
+      BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false)
         .modifier(BotBubbleShape())
         .modifier(MessageHold(message: message, text: text, isUser: false))
         .modifier(SwipeToReply(isUser: false) { reply.target = message })
@@ -89,7 +89,7 @@ private struct LiveBubble: View {
   var body: some View {
     let text = session.chat.streamingReply?.text ?? ""
     HStack(spacing: 0) {
-      BubbleContent(text: text, attachments: [], isUser: false)
+      BubbleContent(text: text, attachments: [], media: [:], isUser: false)
         .modifier(BotBubbleShape())
       Spacer(minLength: 44)
     }
@@ -141,7 +141,7 @@ private struct UserBubble: View {
               .font(.system(size: 40))
               .lineSpacing(48 - 40 * 1.19)
           } else {
-            BubbleContent(text: text, attachments: attachments, isUser: true)
+            BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: true)
               .frame(maxHeight: long && !expanded ? 160 : nil, alignment: .top)
               .mask {
                 if long && !expanded {
@@ -217,17 +217,24 @@ private struct UserBubble: View {
 }
 
 /// A bubble's words and any attached files; the user's side is plain text that wraps anywhere, the bot's is markdown.
+/// Pictures show as themselves, other files as a named chip.
 private struct BubbleContent: View {
   let text: String
-  let attachments: [(name: String, isImage: Bool)]
+  let attachments: [ChatAttachmentTags.File]
+  let media: [String: MediaSize]
   let isUser: Bool
 
   var body: some View {
+    let pictures = attachments.filter(\.isImage)
+    let files = attachments.filter { !$0.isImage }
     VStack(alignment: .leading, spacing: 8) {
-      if !attachments.isEmpty {
+      if !pictures.isEmpty {
+        ChatPictures(pictures: pictures, media: media)
+      }
+      if !files.isEmpty {
         VStack(alignment: .leading, spacing: 6) {
-          ForEach(Array(attachments.enumerated()), id: \.offset) { _, file in
-            Label(file.name, systemImage: file.isImage ? "photo" : "doc")
+          ForEach(Array(files.enumerated()), id: \.offset) { _, file in
+            Label(file.name, systemImage: "doc")
               .font(DuskFont.geist(13, .medium))
               .lineLimit(1)
               .truncationMode(.middle)
@@ -252,6 +259,133 @@ private struct BubbleContent: View {
       }
     }
     .frame(minWidth: 8)
+  }
+}
+
+/// The `media` map a message carries: picture basename to its stored size.
+enum ChatMedia {
+  static func sizes(_ message: WireMessage) -> [String: MediaSize] {
+    (try? message.raw["media"]?.decode([String: MediaSize].self)) ?? [:]
+  }
+}
+
+/// A message's pictures, sized from their stored dimensions before the bytes arrive so nothing shifts; one fills the
+/// bubble's width, several sit two to a row.
+private struct ChatPictures: View {
+  let pictures: [ChatAttachmentTags.File]
+  let media: [String: MediaSize]
+  @State private var opened: ChatAttachmentTags.File?
+
+  var body: some View {
+    let columns = pictures.count == 1 ? 1 : 2
+    let width: CGFloat = columns == 1 ? 240 : 118
+    LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: 4), count: columns), alignment: .leading, spacing: 4) {
+      ForEach(Array(pictures.enumerated()), id: \.offset) { _, picture in
+        let size = media[picture.basename]
+        let ratio = size.map { max(0.4, min(2.5, $0.w / max(1, $0.h))) } ?? 4 / 3
+        ChatPicture(basename: picture.basename)
+          .frame(width: width, height: columns == 1 ? min(320, width / ratio) : width)
+          .clipShape(.rect(cornerRadius: 12, style: .continuous))
+          .contentShape(.rect(cornerRadius: 12))
+          .onTapGesture { opened = picture }
+          .accessibilityLabel(picture.name)
+          .accessibilityHint("Open image full screen")
+          .accessibilityAddTraits(.isButton)
+      }
+    }
+    .fullScreenCover(item: $opened) { picture in
+      ChatPictureViewer(basename: picture.basename, name: picture.name)
+    }
+  }
+}
+
+extension ChatAttachmentTags.File: Identifiable {
+  var id: String { path }
+}
+
+/// One picture's bytes from the place, kept in memory for the launch.
+private struct ChatPicture: View {
+  let basename: String
+  @Environment(DuskSession.self) private var session
+  @State private var image: UIImage?
+
+  var body: some View {
+    ZStack {
+      DuskColor.ink.opacity(0.06)
+      if let image {
+        Image(uiImage: image)
+          .resizable()
+          .scaledToFill()
+          .transition(.opacity)
+      }
+    }
+    .animation(.easeOut(duration: 0.2), value: image != nil)
+    .task(id: basename) {
+      image = await ChatPictureCache.shared.image(basename, client: session.client)
+    }
+  }
+}
+
+@MainActor
+final class ChatPictureCache {
+  static let shared = ChatPictureCache()
+  private let cache = NSCache<NSString, UIImage>()
+
+  func image(_ basename: String, client: APIClient?) async -> UIImage? {
+    if let hit = cache.object(forKey: basename as NSString) { return hit }
+    guard let client, let data = try? await client.attachment(basename: basename) else { return nil }
+    let decoded = await Task.detached(priority: .userInitiated) { UIImage(data: data)?.preparingForDisplay() }.value
+    if let decoded { cache.setObject(decoded, forKey: basename as NSString) }
+    return decoded
+  }
+}
+
+/// A picture on black, filling the screen; pinch to zoom, swipe down or the close key to leave.
+private struct ChatPictureViewer: View {
+  let basename: String
+  let name: String
+  @Environment(\.dismiss) private var dismiss
+  @Environment(DuskSession.self) private var session
+  @State private var image: UIImage?
+  @State private var zoom: CGFloat = 1
+  @State private var drag: CGFloat = 0
+
+  var body: some View {
+    ZStack(alignment: .topLeading) {
+      Color.black.ignoresSafeArea()
+        .opacity(1 - min(0.6, abs(drag) / 400))
+      if let image {
+        Image(uiImage: image)
+          .resizable()
+          .scaledToFit()
+          .scaleEffect(zoom)
+          .offset(y: drag)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .gesture(MagnifyGesture()
+            .onChanged { zoom = max(1, min(4, $0.magnification)) }
+            .onEnded { _ in withAnimation(.spring(duration: 0.3)) { zoom = 1 } })
+          .simultaneousGesture(DragGesture()
+            .onChanged { if zoom == 1 { drag = $0.translation.height } }
+            .onEnded { value in
+              if abs(value.translation.height) > 120 || abs(value.predictedEndTranslation.height) > 300 { dismiss() }
+              else { withAnimation(.interpolatingSpring(stiffness: 380, damping: 34)) { drag = 0 } }
+            })
+          .accessibilityLabel(name)
+      } else {
+        ProgressView().tint(.white).frame(maxWidth: .infinity, maxHeight: .infinity)
+      }
+      Button { dismiss() } label: {
+        Image(systemName: "xmark")
+          .font(.system(size: 17, weight: .semibold))
+          .foregroundStyle(.white)
+          .frame(width: DuskMetric.touch, height: DuskMetric.touch)
+          .glassEffect(.regular.interactive(), in: .circle)
+      }
+      .buttonStyle(.plain)
+      .padding(.leading, 16)
+      .accessibilityLabel("Close")
+    }
+    .task { image = await ChatPictureCache.shared.image(basename, client: session.client) }
   }
 }
 

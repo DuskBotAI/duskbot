@@ -11,6 +11,7 @@ struct ChatView: View {
 
   @Environment(DuskSession.self) private var session
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.isPresented) private var isPushed
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var transcript = ChatTranscript()
   @State private var reply = ChatReplyState()
@@ -85,7 +86,7 @@ struct ChatView: View {
         .padding(.bottom, 8)
     }
     .safeAreaBar(edge: .top) {
-      ChatTopBar(look: look, onBack: { dismiss() }, onProfile: onOpenProfile, onComputer: onOpenComputer)
+      ChatTopBar(look: look, onBack: isPushed ? { dismiss() } : nil, onProfile: onOpenProfile, onComputer: onOpenComputer)
     }
     .safeAreaBar(edge: .bottom) {
       ComposerBar(store: session.chat) { callBotId = botId }

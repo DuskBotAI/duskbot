@@ -5,7 +5,8 @@ import SwiftUI
 /// one container, with the connection pill under it when the place is not reachable.
 struct ChatTopBar: View {
   let look: ChatBotLook
-  let onBack: () -> Void
+  /// Nil where the chat is not pushed (the side of a split), so there is nothing to go back to.
+  let onBack: (() -> Void)?
   let onProfile: (() -> Void)?
   let onComputer: (() -> Void)?
   @Environment(DuskSession.self) private var session
@@ -15,7 +16,9 @@ struct ChatTopBar: View {
       GlassEffectContainer(spacing: 8) {
         ZStack {
           HStack(spacing: 0) {
-            GlassDisc(symbol: "chevron.left", size: 19, label: "Back", action: onBack)
+            if let onBack {
+              GlassDisc(symbol: "chevron.left", size: 19, label: "Back", action: onBack)
+            }
             Spacer(minLength: 0)
             if let onComputer {
               GlassDisc(symbol: "display", size: 17, label: "Computer", action: onComputer)

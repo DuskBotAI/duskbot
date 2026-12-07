@@ -147,7 +147,7 @@ private struct TableBlockView: View {
       .padding(.horizontal, 2)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(DuskColor.composer, in: .rect(cornerRadius: DuskMetric.codeRadius))
+    .background(DuskColor.menu, in: .rect(cornerRadius: DuskMetric.codeRadius))
   }
 
   private func cell(_ source: String, strong: Bool) -> some View {
@@ -191,7 +191,7 @@ private struct DuskCodeBlockStyle: MarkdownCodeBlockStyle {
   }
 }
 
-/// A fenced code block: mono 12/18 on the composer colour, radius 14 with a language (8 without), a copy key always
+/// A fenced code block: mono 12/18 on the menu colour (one step off the bubble in dark, where the composer colour is not), radius 14 with a language (8 without), a copy key always
 /// visible, and long lines scrolling sideways instead of wrapping.
 private struct CodeBlockView: View {
   let code: String
@@ -240,6 +240,6 @@ private struct CodeBlockView: View {
       .accessibilityLabel(copied ? "Copied" : "Copy code")
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(DuskColor.composer, in: .rect(cornerRadius: radius))
+    .background(DuskColor.menu, in: .rect(cornerRadius: radius))
   }
 }

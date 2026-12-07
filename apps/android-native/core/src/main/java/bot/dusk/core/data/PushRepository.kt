@@ -50,5 +50,9 @@ class PushRepository(
         api.json<PresenceBody, OkAnswer>("PUT", "/api/mobile/presence", PresenceBody(away, threadId), background = true)
     }
 
-    private fun lastKey() = "dusk.mobile.push.$placeId"
+    private fun lastKey() = lastKey(placeId)
+
+    companion object {
+        fun lastKey(placeId: String) = "dusk.mobile.push.$placeId"
+    }
 }

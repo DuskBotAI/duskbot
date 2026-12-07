@@ -4,6 +4,7 @@ import bot.dusk.core.model.BotAnswer
 import bot.dusk.core.model.BotOrder
 import bot.dusk.core.model.BotPatch
 import bot.dusk.core.model.BotsSnapshot
+import bot.dusk.core.model.NewThread
 import bot.dusk.core.model.OkAnswer
 import bot.dusk.core.model.QueuedFollowUp
 import bot.dusk.core.model.ReadBody
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.JsonObject
 
 /** One row of the home list: a bot or a room. */
 sealed interface HomeEntry {
@@ -169,6 +171,13 @@ class HomeRepository(private val api: ApiClient) {
     suspend fun markRead(botId: String, threadId: String?) {
         val answer = api.json<ReadBody, BotAnswer>("POST", "/api/bots/$botId/read", ReadBody(threadId))
         answer.bot?.let { apply(ServerFrame.Bot(it)) }
+    }
+
+    /** A new thread in [botId], or the empty one it already has ([NewThread.kept]); the home list takes its bot. */
+    suspend fun newThread(botId: String): NewThread {
+        val answer = api.json<JsonObject, NewThread>("POST", "/api/bots/$botId/tasks", JsonObject(emptyMap()))
+        apply(ServerFrame.Bot(answer.bot))
+        return answer
     }
 
     suspend fun markRoomRead(groupId: String) {

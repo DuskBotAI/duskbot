@@ -39,8 +39,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import bot.dusk.core.chat.ChatRepository
+import bot.dusk.core.data.PushRepository
+import bot.dusk.core.model.DeviceStatus
+import bot.dusk.core.net.Cleartext
+import bot.dusk.core.net.HttpClients
+import bot.dusk.core.net.fetch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.Request
+import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 /** Where the app stands with its active place. */
 sealed interface PlaceState {
@@ -175,6 +189,88 @@ class Dusk(
         return record
     }
 
+    /**
+     * Takes a place off this phone: asks the place to forget this phone's device (and its push registration) and the
+     * relay to drop the phone's channel, both best effort, then forgets the place here. When it was the place shown,
+     * the most recently used place left is connected, or the state becomes [PlaceState.NoPlace].
+     */
+    suspend fun removePlace(placeId: String) {
+        val record = places.places.value.firstOrNull { it.id == placeId }
+        if (record != null) {
+            val live = when (val s = _state.value) {
+                is PlaceState.Ready -> s.session.takeIf { it.record.id == placeId }?.api
+                is PlaceState.Asleep -> s.session.takeIf { it.record.id == placeId }?.api
+                else -> null
+            }
+            withTimeoutOrNull(REMOTE_FORGET_MS) {
+                revokeDevice(record, live)
+                dropRelayChannel(record)
+            }
+        }
+        val shown = withContext(NonCancellable) {
+            lock.withLock {
+                val shown = _state.value.placeId == placeId
+                if (shown) {
+                    closeSession()
+                    _state.value = PlaceState.NoPlace
+                }
+                places.remove(placeId)
+                for (key in listOf(ChatRepository.outboxKey(placeId), PushRepository.lastKey(placeId), CapacitorMigration.enrolledKey(placeId))) {
+                    prefs.put(key, null)
+                }
+                shown
+            }
+        }
+        if (shown) places.places.value.maxByOrNull { it.lastUsedAt }?.let { connect(it.id) }
+    }
+
+    /** `DELETE /api/mobile/devices/<id>` over the live session's route, then each direct route, until one settles it. */
+    private suspend fun revokeDevice(record: PlaceRecord, live: ApiClient?) {
+        val token = places.token(record.id) ?: return
+        val direct = (listOfNotNull(record.origin) + record.via.mapNotNull {
+            when (it) {
+                is Transport.Https -> it.url
+                is Transport.Local -> it.url
+                is Transport.Relay -> null
+            }
+        }).distinct().sortedBy { !it.startsWith("https://") }
+            .mapNotNull { origin -> origin.toHttpUrlOrNull()?.let { ApiClient(it, { token }) } }
+        var deviceId = record.deviceId
+        for (api in listOfNotNull(live) + direct) {
+            try {
+                val id = deviceId ?: api.decode(DeviceStatus.serializer(), api.send("GET", "/api/mobile/device", background = true, timeoutMs = REVOKE_MS)).device?.id ?: return
+                deviceId = id
+                if (!DEVICE_ID.matches(id)) return
+                api.send("DELETE", "/api/mobile/devices/$id", timeoutMs = REVOKE_MS)
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: DuskException) {
+                if (e is DuskException.Unauthorized || e is DuskException.NotFound) return
+                Log.w(TAG, "device revoke: ${e.javaClass.simpleName} ${e.detail}")
+            }
+        }
+    }
+
+    /** `DELETE {base}/v1/channels/<channel>` with the phone's channel token (shared/mobile-link.ts). */
+    private suspend fun dropRelayChannel(record: PlaceRecord) {
+        val relay = record.relay ?: return
+        if (!RELAY_CHANNEL.matches(relay.channel)) return
+        val secrets = places.relaySecrets(record.id) ?: return
+        val url = "${relay.base.trimEnd('/')}/v1/channels/${relay.channel}".toHttpUrlOrNull() ?: return
+        try {
+            Cleartext.check(url)
+            val request = Request.Builder().url(url).delete().header("Authorization", "Bearer ${secrets.token}").build()
+            HttpClients.base.newBuilder().callTimeout(REVOKE_MS, TimeUnit.MILLISECONDS).build().newCall(request).fetch()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            Log.w(TAG, "relay channel drop: ${e.javaClass.simpleName}")
+        } catch (e: DuskException) {
+            Log.w(TAG, "relay channel drop: ${e.javaClass.simpleName} ${e.detail}")
+        }
+    }
+
     /** A failed first snapshot stays visible as `home.state.error`; the stream still starts and retries on its own. */
     private suspend fun startSession(session: PlaceSession) {
         try {
@@ -205,6 +301,22 @@ class Dusk(
 
     companion object {
         private const val TAG = "Dusk"
+        private const val REVOKE_MS = 5_000L
+        private const val REMOTE_FORGET_MS = 15_000L
+        /** The place routes device ids, and the link service channel ids, only of these shapes. */
+        private val DEVICE_ID = Regex("^[\\w-]{1,64}$")
+        private val RELAY_CHANNEL = Regex("^[a-z2-7]{10}$")
+
+        private val PlaceState.placeId: String?
+            get() = when (this) {
+                PlaceState.NoPlace -> null
+                is PlaceState.Connecting -> record.id
+                is PlaceState.Ready -> record.id
+                is PlaceState.Asleep -> record.id
+                is PlaceState.Refused -> record.id
+                is PlaceState.Unreachable -> record.id
+                is PlaceState.Gone -> record.id
+            }
 
         fun create(context: Context, appVersion: String): Dusk {
             val app = context.applicationContext

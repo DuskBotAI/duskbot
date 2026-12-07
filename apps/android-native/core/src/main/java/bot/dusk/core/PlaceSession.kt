@@ -4,6 +4,7 @@ import bot.dusk.core.chat.ChatRepository
 import bot.dusk.core.chat.HomeRepository
 import bot.dusk.core.data.ModelsRepository
 import bot.dusk.core.data.PushRepository
+import bot.dusk.core.data.SearchRepository
 import bot.dusk.core.data.SettingsRepository
 import bot.dusk.core.data.UploadsRepository
 import bot.dusk.core.model.DeviceAdopt
@@ -38,6 +39,7 @@ class PlaceSession(
     val uploads = UploadsRepository(api)
     val settings = SettingsRepository(api)
     val push = PushRepository(api, prefs, record.id, device)
+    val search = SearchRepository(api)
 
     private val stream = EventStream(api, scope, ::onFrame, http = api.streamHttp)
     val streamState: StateFlow<StreamState> = stream.state

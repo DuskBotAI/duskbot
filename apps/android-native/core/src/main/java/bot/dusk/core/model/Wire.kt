@@ -1,8 +1,15 @@
 package bot.dusk.core.model
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 // Wire shapes of the bot harness (shared/wire.ts). Only the fields a phone reads are typed; the rest is ignored.
 // Fields whose presence alone decides behaviour (hiddenChatRow) are kept as raw JSON.
@@ -220,6 +227,9 @@ data class WireMessage(
     val products: JsonElement? = null,
     val widget: JsonElement? = null,
     val app: JsonElement? = null,
+    /** User lines only: `api` (sent through the HTTP API) or `call` (spoken on a Live call, then [callId] names it). */
+    val via: String? = null,
+    val callId: String? = null,
 )
 
 @Serializable
@@ -305,10 +315,33 @@ data class InstanceSnapshot(val state: String = "unavailable", val reason: Strin
 @Serializable
 data class InstanceCapabilities(
     val effortLevels: List<String>? = null,
+    @Serializable(with = EffortByModelSerializer::class)
     val effortByModel: Map<String, List<String>>? = null,
     val queueing: JsonElement? = null,
     val images: JsonElement? = null,
 )
+
+/**
+ * Today's places send `effortByModel` as a boolean (src/state/instance-info.ts: true = only a model listing its own
+ * `effortLevels` takes a level); a map of model to levels is read as such. Anything but an object reads as null.
+ */
+object EffortByModelSerializer : KSerializer<Map<String, List<String>>?> {
+    private val raw = JsonElement.serializer().nullable
+    override val descriptor = raw.descriptor
+
+    override fun deserialize(decoder: Decoder): Map<String, List<String>>? {
+        val o = raw.deserialize(decoder) as? JsonObject ?: return null
+        return o.mapNotNull { (model, levels) ->
+            val list = (levels as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content } ?: return@mapNotNull null
+            model to list
+        }.toMap()
+    }
+
+    override fun serialize(encoder: Encoder, value: Map<String, List<String>>?) {
+        val element = value?.let { map -> JsonObject(map.mapValues { (_, l) -> JsonArray(l.map { JsonPrimitive(it) }) }) } ?: JsonNull
+        raw.serialize(encoder, element)
+    }
+}
 
 @Serializable
 data class Instance(
@@ -330,6 +363,35 @@ data class TaskPatchAnswer(val task: WireTask? = null, val bot: WireBot? = null)
 
 @Serializable
 data class BotAnswer(val bot: WireBot? = null)
+
+/** `POST /api/bots/:botId/tasks`: 201 a new thread, or 200 with [kept] when an empty one was reused. */
+@Serializable
+data class NewThread(val bot: WireBot, val task: WireTask, val kept: Boolean = false)
+
+/** One `GET /api/search` hit (server/message-search-query.ts SearchHit plus the owner fields server/routes/threads.ts adds). */
+@Serializable
+data class SearchHit(
+    val botId: String? = null,
+    val groupId: String? = null,
+    val name: String = "",
+    val threadId: String,
+    /** The thread's title. */
+    val task: String? = null,
+    val messageId: String,
+    val role: String? = null,
+    val kind: String? = null,
+    /** A room speaker's name. */
+    val from: String? = null,
+    val at: Long = 0,
+    val snippet: String = "",
+    val matchStart: Int = 0,
+    val matchLength: Int = 0,
+    /** False: the message sits on another branch of its thread. */
+    val onActivePath: Boolean = true,
+)
+
+@Serializable
+data class SearchAnswer(val hits: List<SearchHit> = emptyList())
 
 @Serializable
 data class ImageUpload(val path: String, val mime: String, val bytes: Long = 0, val media: MediaSize? = null)

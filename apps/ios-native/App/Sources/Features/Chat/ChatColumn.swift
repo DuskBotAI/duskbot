@@ -61,4 +61,11 @@ enum ChatReadMarks {
     if marks.count > 300, let drop = marks.keys.first(where: { $0 != thread }) { marks[drop] = nil }
     UserDefaults.standard.set(marks, forKey: key)
   }
+
+  /// Drops the marks of a forgotten place's threads.
+  static func forget(threads: [String]) {
+    let before = marks.count
+    for thread in threads { marks[thread] = nil }
+    if marks.count != before { UserDefaults.standard.set(marks, forKey: key) }
+  }
 }

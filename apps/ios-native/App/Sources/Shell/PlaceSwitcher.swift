@@ -409,7 +409,8 @@ struct PlaceButton: View {
     }
     .padding(.leading, 12)
     .padding(.trailing, 15)
-    .frame(height: DuskMetric.touch)
+    .frame(minHeight: DuskMetric.touch)
+    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
   }
 
   /// Variant c: the system menu morphs out of the toolbar glass; each place carries its status words.

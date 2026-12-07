@@ -6,6 +6,8 @@ import UIKit
 /// glass chrome over it and the composer in the bottom bar.
 struct ChatView: View {
   let botId: String
+  /// The thread a link or notification named; the bot's current thread when nil.
+  var threadId: String?
   var onOpenProfile: (() -> Void)?
   var onOpenComputer: (() -> Void)?
 
@@ -48,8 +50,9 @@ struct ChatView: View {
   static let rowsPerPage = 30
   static let bottomPadding: CGFloat = 16
 
-  init(botId: String, onOpenProfile: (() -> Void)? = nil, onOpenComputer: (() -> Void)? = nil) {
+  init(botId: String, threadId: String? = nil, onOpenProfile: (() -> Void)? = nil, onOpenComputer: (() -> Void)? = nil) {
     self.botId = botId
+    self.threadId = threadId
     self.onOpenProfile = onOpenProfile
     self.onOpenComputer = onOpenComputer
   }
@@ -153,6 +156,13 @@ struct ChatView: View {
       call = next
       Task { await next.start() }
     }
+    .onChange(of: call == nil) { _, ended in
+      if ended {
+        if navigator.callBotId == botId { navigator.callBotId = nil }
+      } else {
+        navigator.callBotId = botId
+      }
+    }
     .onChange(of: call?.phase) { _, phase in
       if phase == .ended {
         call = nil
@@ -180,8 +190,8 @@ struct ChatView: View {
         withAnimation(working ? nil : ChatMotion.lineExit) { showLine = working }
       }
     }
-    .task(id: botId) {
-      await session.chat.open(botId: botId)
+    .task(id: "\(botId)|\(threadId ?? "")") {
+      await session.chat.open(botId: botId, threadId: threadId)
       session.reportPresence()
       apply()
       opened = true
@@ -207,7 +217,8 @@ struct ChatView: View {
       call?.hangUp()
     }
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-      following = true
+      // the keyboard keeps the newest row in view only for a reader already there, never pulls one reading back down
+      guard following else { return }
       pinToEnd()
     }
   }
@@ -331,7 +342,7 @@ struct ChatView: View {
   /// Pushed over the list, so there is something to go back to. The route is in the path from the first frame of the
   /// push; `isPresented` only turns true once it settles.
   private var isPushed: Bool {
-    isPresented || navigator.path.contains(.chat(botId: botId))
+    isPresented || navigator.path.contains { $0.botId == botId }
   }
 
   private var shownStart: Int {
@@ -412,7 +423,6 @@ private struct LiveTurnWatch: View {
 private struct LongTurnActivity: View {
   let botId: String
   @Environment(DuskSession.self) private var session
-  @Environment(\.scenePhase) private var scenePhase
   @State private var shown = false
 
   static let after: Duration = .seconds(10)
@@ -424,13 +434,12 @@ private struct LongTurnActivity: View {
       .task(id: working) {
         guard working else { return }
         try? await Task.sleep(for: Self.after)
-        while !Task.isCancelled && !shown {
-          if scenePhase != .active, let bot = session.home.bot(botId) {
-            LiveActivityCenter.startTurn(bot: bot, status: ChatPresence.status(session: session) ?? "Working")
-            shown = true
-          }
-          try? await Task.sleep(for: .seconds(1))
-        }
+        // started while the app is open: iOS only lets an app start an activity from the foreground, and the place
+        // moves it by push once the app sleeps
+        guard !Task.isCancelled, !shown, LiveActivityCenter.enabled, let bot = session.home.bot(botId) else { return }
+        LiveActivityCenter.startTurn(bot: bot, threadId: session.chat.threadId, environmentId: session.place?.environmentId,
+                                     client: session.client, status: ChatPresence.status(session: session) ?? "Working")
+        shown = true
       }
       .onChange(of: status) { _, words in
         guard shown else { return }

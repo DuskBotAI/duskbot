@@ -24,19 +24,33 @@ private struct SystemSync: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .onChange(of: SystemSync.snapshot(session), initial: true) { _, bots in
+      .task(id: SystemSync.snapshot(session)) {
+        let bots = SystemSync.snapshot(session)
         guard session.home.loaded, let environmentId = session.place?.environmentId ?? (bots.isEmpty ? nil : "direct") else { return }
-        guard SystemShelf.save(bots, environmentId: environmentId) else { return }
+        // a burst of frames (a turn's activity, unread marks) publishes once, after it settles
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled, await SystemSync.publish(bots, environmentId: environmentId) else { return }
         WidgetCenter.shared.reloadAllTimelines()
         ControlCenter.shared.reloadAllControls()
         DuskShortcuts.updateAppShortcutParameters()
-        let entities = BotEntity.all()
-        Task { try? await CSSearchableIndex.default().indexAppEntities(entities) }
       }
       .onChange(of: scenePhase, initial: true) { _, phase in
         if phase == .active { SystemInbox.shared.takeShare() }
       }
-      .task { SystemLaunch.run(session) }
+      .task {
+        LiveActivityCenter.endLeftovers()
+        PlaceCleanup.install(session)
+        SystemLaunch.run(session)
+      }
+  }
+
+  /// Saves the bot list where widgets and Siri read it and indexes it for Spotlight, off the main thread (Keychain
+  /// writes and indexing are slow). Returns whether the list changed.
+  @concurrent
+  private static func publish(_ bots: [ShelfBot], environmentId: String) async -> Bool {
+    guard SystemShelf.save(bots, environmentId: environmentId) else { return false }
+    try? await CSSearchableIndex.default().indexAppEntities(BotEntity.all())
+    return true
   }
 
   private static func snapshot(_ session: DuskSession) -> [ShelfBot] {
@@ -73,6 +87,27 @@ private struct ChatInboxTaker: ViewModifier {
         if !text.isEmpty { model.text = model.hasText ? model.text + "\n" + text : text }
         let picks = images.map { PickedAttachment.pasted(NSItemProvider(item: $0 as NSData, typeIdentifier: "public.jpeg")) }
         AttachmentIntake.accept(picks, into: model) { $0.upload(using: session.client) }
+      }
+    }
+  }
+}
+
+/// What the app keeps per bot outside DuskKit goes with the place it belonged to: drafts, read marks, the widgets' and
+/// Siri's bot list, Spotlight, and the push registration once no place is left.
+@MainActor
+private enum PlaceCleanup {
+  static func install(_ session: DuskSession) {
+    session.onForgetPlace = { [weak session] forgotten in
+      ComposerDrafts.shared.forget(botIds: forgotten.botIds)
+      ChatReadMarks.forget(threads: forgotten.threadIds)
+      SystemShelf.forget(environmentId: forgotten.record.environmentId)
+      WidgetCenter.shared.reloadAllTimelines()
+      ControlCenter.shared.reloadAllControls()
+      DuskShortcuts.updateAppShortcutParameters()
+      let botIds = forgotten.botIds
+      Task {
+        try? await CSSearchableIndex.default().deleteAppEntities(identifiedBy: botIds, ofType: BotEntity.self)
+        if session?.places.isEmpty ?? false { UIApplication.shared.unregisterForRemoteNotifications() }
       }
     }
   }

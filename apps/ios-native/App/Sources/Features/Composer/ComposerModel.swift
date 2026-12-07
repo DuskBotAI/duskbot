@@ -151,6 +151,18 @@ final class ComposerDrafts {
     return model
   }
 
+  /// Drops the drafts of a forgotten place's bots.
+  func forget(botIds: [String]) {
+    let prefixes = botIds.map { "\($0)|" }
+    let gone = Set(saved.keys.filter { key in prefixes.contains { key.hasPrefix($0) } } + models.keys.filter { key in prefixes.contains { key.hasPrefix($0) } })
+    guard !gone.isEmpty else { return }
+    for key in gone {
+      saved[key] = nil
+      models[key] = nil
+    }
+    UserDefaults.standard.set(saved, forKey: Self.defaultsKey)
+  }
+
   fileprivate func save(_ text: String, for key: String) {
     if text.isEmpty { saved[key] = nil } else { saved[key] = text }
     UserDefaults.standard.set(saved, forKey: Self.defaultsKey)

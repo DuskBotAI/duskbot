@@ -25,8 +25,8 @@ struct AppShell: View {
       }
     }
     .sheet(isPresented: $navigator.showSettings) { SettingsSheet().sheetZoom("settings", in: reduceMotion ? nil : sheetZoom).perfProbe("settings") }
-    .sheet(isPresented: $navigator.showProfile) {
-      if let botId = navigator.profileBotId { BotProfileSheet(botId: botId) }
+    .sheet(item: Binding(get: { navigator.profileBotId.map(ProfileSheetItem.init) }, set: { navigator.profileBotId = $0?.id })) { item in
+      BotProfileSheet(botId: item.id)
     }
     .environment(navigator)
     .environment(model)
@@ -41,6 +41,14 @@ struct AppShell: View {
       DuskPerf.mark("shell.appear bots=\(session.home.bots.count)")
     }
     .task { await PerfScript.runIfAsked(session: session, navigator: navigator) }
+    .confirmationDialog("End the call?", isPresented: Binding(get: { navigator.leavingCall != nil }, set: { if !$0 { navigator.leavingCall = nil } }),
+                        titleVisibility: .visible) {
+      Button("End call", role: .destructive) { navigator.endCallAndOpen() }
+      Button("Stay in the call", role: .cancel) { navigator.leavingCall = nil }
+    } message: {
+      Text("Opening another chat ends the call.")
+    }
+    .onChange(of: session.place?.id) { navigator.reset() }
     .onChange(of: PushCenter.shared.pendingOpen, initial: true) { openPending() }
     .onChange(of: session.home.loaded) { openPending() }
     .onChange(of: session.phase) { openPending() }
@@ -50,17 +58,19 @@ struct AppShell: View {
   /// once that place's snapshot is in.
   private func openPending() {
     guard let target = PushCenter.shared.pendingOpen else { return }
-    if let environmentId = target.environmentId, session.place?.environmentId != environmentId,
-       let place = session.places.first(where: { $0.environmentId == environmentId }) {
-      Task { await session.switchPlace(place.id) }
-      return
+    let route = OpenRoute.resolve(botId: target.botId, threadId: target.threadId, environmentId: target.environmentId, current: session.place,
+                                  places: session.places, bots: session.home.bots, loaded: session.home.loaded && session.phase == .connected)
+    switch route {
+    case .switchPlace(let id):
+      Task { await session.switchPlace(id) }
+    case .wait:
+      break
+    case .drop:
+      PushCenter.shared.pendingOpen = nil
+    case .open(let botId, let threadId):
+      PushCenter.shared.pendingOpen = nil
+      navigator.openChat(botId, threadId: threadId)
     }
-    guard session.home.loaded, session.phase == .connected else { return }
-    PushCenter.shared.pendingOpen = nil
-    let botId = target.botId ?? session.home.bots.first { bot in
-      bot.threadId == target.threadId || bot.tasks.contains { $0.threadId == target.threadId }
-    }?.id
-    if let botId { navigator.openChat(botId) }
   }
 
   private var wide: Bool {
@@ -82,8 +92,8 @@ private struct StackShell: View {
         .perfProbe("home")
         .navigationDestination(for: Route.self) { route in
           switch route {
-          case .chat(let botId):
-            ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
+          case .chat(let botId, let threadId):
+            ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId })
               .perfProbe("chat")
           }
         }
@@ -106,14 +116,14 @@ private struct SplitShell: View {
         HomeView()
           .navigationDestination(for: Route.self) { route in
             switch route {
-            case .chat(let botId): ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
+            case .chat(let botId, let threadId): ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId })
             }
           }
       }
     } secondary: {
       NavigationStack {
         if let botId = navigator.selectedBotId {
-          ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
+          ChatView(botId: botId, threadId: navigator.selectedThreadId, onOpenProfile: { navigator.profileBotId = botId })
             .id(botId)
             .transition(.opacity)
         } else {

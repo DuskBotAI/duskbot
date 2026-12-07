@@ -201,6 +201,7 @@ struct PairingConfirmStep: View {
 struct RefusedPlaceView: View {
   @Environment(DuskSession.self) private var session
   var onRelink: () -> Void
+  @State private var confirmRemove = false
 
   var body: some View {
     FirstRunScreen(
@@ -211,8 +212,9 @@ struct RefusedPlaceView: View {
       OtherPlacesList().padding(.top, 24)
     } actions: {
       Button("Link this phone again", action: onRelink).buttonStyle(.firstRunPrimary)
-      Button("Remove from this phone", role: .destructive) { Task { await session.forgetPlace() } }
+      Button("Remove from this phone", role: .destructive) { confirmRemove = true }
         .buttonStyle(.firstRunQuietDanger)
     }
+    .confirmRemovePlace(isPresented: $confirmRemove)
   }
 }

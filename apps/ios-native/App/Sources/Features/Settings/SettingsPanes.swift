@@ -194,6 +194,7 @@ struct NotificationRows: View {
     Toggle(isOn: Binding(get: { liveActivity }, set: { value in
       Haptics.play(.selection)
       liveActivity = value
+      if !value { LiveActivityCenter.turnOff(client: session.client) }
     })) {
       SettingsRowLabel(title: "Live activity", detail: "Shows a bot's progress on the lock screen. Reply notifications still come when it's off.")
     }
@@ -358,19 +359,12 @@ struct PlaceDetailPane: View {
     }
   }
 
-  /// The open place unpairs through the session; another one is forgotten here, then the open place reconnects (the
-  /// session only reads its list on start).
+  /// The open place unpairs through the session; another one is forgotten here with everything kept for it.
   private func remove(_ place: PlaceRecord) async {
     if place.id == session.place?.id {
       await session.forgetPlace()
     } else {
-      do throws(DuskError) {
-        try session.store.remove(place.id)
-      } catch {
-        problem = "Couldn't remove \(place.label). Check your connection and try again."
-        return
-      }
-      await session.start()
+      await session.forget(placeIds: [place.id])
     }
     dismiss()
   }

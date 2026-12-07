@@ -7,9 +7,13 @@
 //   LiveActivityCenter.onEndCall                set by the call: the End key on the Lock Screen was pressed
 //   LiveActivityCenter.onToggleMute             set by the call: the Mute key on the Lock Screen was pressed
 //
-//   LiveActivityCenter.startTurn(bot:status:)   a reply is taking long: show the bot working
+//   LiveActivityCenter.startTurn(bot:threadId:environmentId:client:status:)
+//                                               a reply is taking long: show the bot working; the place gets its
+//                                               push token so it can move the activity while the app sleeps
 //   LiveActivityCenter.updateTurn(botId:status:) the working words changed
 //   LiveActivityCenter.endTurn(botId:done:)     the reply finished (done) or stopped; it stays a few minutes, then leaves
+//   LiveActivityCenter.endLeftovers()           at launch: activities an earlier run left on the Lock Screen end
+//   LiveActivityCenter.turnOff(client:)         the Live activity setting went off: turns end, the place forgets them
 //
 // Every call is safe when Live Activities are off or unsupported: it does nothing.
 
@@ -28,6 +32,14 @@ enum LiveActivityCenter {
   private struct Running {
     let id: String
     var state: State
+    var threadId: String?
+    var client: APIClient?
+    var tokenWatch: Task<Void, Never>?
+  }
+
+  /// The Live activity switch in Settings (on unless turned off).
+  static var enabled: Bool {
+    UserDefaults.standard.object(forKey: "dusk.mobile.liveActivity") as? Bool ?? true
   }
 
   private static var call: Running?
@@ -71,17 +83,37 @@ enum LiveActivityCenter {
 
   // MARK: long turns
 
-  static func startTurn(bot: WireBot, status: String = "Thinking") {
-    startTurn(botId: bot.id, name: bot.name, color: bot.color, status: status)
+  static func startTurn(bot: WireBot, threadId: String? = nil, environmentId: String? = nil, client: APIClient? = nil, status: String = "Thinking") {
+    startTurn(botId: bot.id, name: bot.name, color: bot.color, threadId: threadId, environmentId: environmentId, client: client, status: status)
   }
 
-  static func startTurn(botId: String, name: String, color: String, environmentId: String? = nil, status: String = "Thinking") {
+  static func startTurn(botId: String, name: String, color: String, threadId: String? = nil, environmentId: String? = nil,
+                        client: APIClient? = nil, status: String = "Thinking") {
     if turns[botId] != nil {
       updateTurn(botId: botId, status: status)
       return
     }
     let attributes = DuskActivityAttributes(kind: .turn, botId: botId, botName: name, color: color, environmentId: environmentId)
-    turns[botId] = request(attributes, status: status)
+    let pushed = threadId != nil && client != nil
+    guard var running = request(attributes, status: status, pushType: pushed ? .token : nil) else { return }
+    if let threadId, let client {
+      running.threadId = threadId
+      running.client = client
+      running.tokenWatch = watchToken(activityId: running.id, threadId: threadId, startedAt: running.state.started, client: client)
+    }
+    turns[botId] = running
+  }
+
+  /// Hands each push token the activity gets to the place (protocol.md 2.12), for as long as the activity runs.
+  private static func watchToken(activityId: String, threadId: String, startedAt: Date, client: APIClient) -> Task<Void, Never>? {
+    guard let activity = Activity<DuskActivityAttributes>.activities.first(where: { $0.id == activityId }) else { return nil }
+    let updates = activity.pushTokenUpdates
+    return Task {
+      for await token in updates {
+        guard enabled else { return }
+        _ = try? await client.registerActivity(threadId: threadId, token: token, environment: PushCenter.environment, startedAt: startedAt)
+      }
+    }
   }
 
   static func updateTurn(botId: String, status: String) {
@@ -95,7 +127,34 @@ enum LiveActivityCenter {
     guard var running = turns.removeValue(forKey: botId) else { return }
     running.state.ended = true
     running.state.status = done ? "Replied" : "Stopped"
+    forgetOnPlace(running)
     finish(running, dismissal: .after(.now + finishedTurnStays))
+  }
+
+  private static func forgetOnPlace(_ running: Running) {
+    running.tokenWatch?.cancel()
+    if let threadId = running.threadId, let client = running.client {
+      Task { try? await client.unregisterActivity(threadId: threadId) }
+    }
+  }
+
+  /// Ends what an earlier run of the app left on the Lock Screen: nothing of this run is tracking it any more.
+  static func endLeftovers() {
+    let tracked = Set(turns.values.map(\.id) + [call?.id].compactMap { $0 })
+    let stale = Activity<DuskActivityAttributes>.activities.filter { !tracked.contains($0.id) }.map(\.id)
+    for id in stale {
+      Task { await Self.endById(id) }
+    }
+  }
+
+  /// The Live activity setting went off: every turn ends at once and the place stops pushing to this phone.
+  static func turnOff(client: APIClient?) {
+    for running in turns.values {
+      forgetOnPlace(running)
+      finish(running, dismissal: .immediate)
+    }
+    turns = [:]
+    if let client { Task { try? await client.unregisterActivityStart() } }
   }
 
   // MARK: from the activity's keys
@@ -110,11 +169,17 @@ enum LiveActivityCenter {
 
   // MARK: plumbing
 
-  private static func request(_ attributes: DuskActivityAttributes, status: String) -> Running? {
-    guard ActivityAuthorizationInfo().areActivitiesEnabled else { return nil }
+  private static func request(_ attributes: DuskActivityAttributes, status: String, pushType: PushType? = nil) -> Running? {
+    guard enabled, ActivityAuthorizationInfo().areActivitiesEnabled else { return nil }
     let state = State(status: status, started: .now)
-    guard let activity = try? Activity.request(attributes: attributes, content: ActivityContent(state: state, staleDate: nil), pushType: nil) else { return nil }
+    guard let activity = try? Activity.request(attributes: attributes, content: ActivityContent(state: state, staleDate: nil), pushType: pushType) else { return nil }
     return Running(id: activity.id, state: state)
+  }
+
+  @concurrent
+  private static func endById(_ id: String) async {
+    guard let activity = Activity<DuskActivityAttributes>.activities.first(where: { $0.id == id }) else { return }
+    await activity.end(nil, dismissalPolicy: .immediate)
   }
 
   private static func push(_ running: Running) {

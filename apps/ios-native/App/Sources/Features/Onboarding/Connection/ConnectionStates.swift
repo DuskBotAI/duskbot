@@ -11,6 +11,7 @@ struct UnreachableView: View {
   @State private var attempt = 0
   @State private var trying = false
   @State private var linkingAnother = false
+  @State private var confirmRemove = false
 
   private var name: String { session.place?.label ?? "your computer" }
 
@@ -24,7 +25,7 @@ struct UnreachableView: View {
         ) {
           OtherPlacesList().padding(.top, 24)
         } actions: {
-          Button("Remove from this phone") { Task { await session.forgetPlace() } }.buttonStyle(.firstRunPrimary)
+          Button("Remove from this phone") { confirmRemove = true }.buttonStyle(.firstRunPrimary)
           Button("Open another place") { linkingAnother = true }.buttonStyle(.firstRunQuiet)
         }
       } else {
@@ -43,10 +44,11 @@ struct UnreachableView: View {
             .buttonStyle(.firstRunPrimary)
             .disabled(trying)
           Button("Open another place") { linkingAnother = true }.buttonStyle(.firstRunTonal)
-          Button("Remove from this phone") { Task { await session.forgetPlace() } }.buttonStyle(.firstRunQuietDanger)
+          Button("Remove from this phone") { confirmRemove = true }.buttonStyle(.firstRunQuietDanger)
         }
       }
     }
+    .confirmRemovePlace(isPresented: $confirmRemove)
     .sheet(isPresented: $linkingAnother) { LinkAnotherComputerSheet() }
     .task(id: attempt) { await waitAndRetry() }
     .onChange(of: scenePhase) { _, phase in
@@ -97,6 +99,7 @@ struct PausedPlaceView: View {
   let keptUntil: Date
   @Environment(DuskSession.self) private var session
   @State private var linkingAnother = false
+  @State private var confirmRemove = false
 
   var body: some View {
     FirstRunScreen(
@@ -107,9 +110,33 @@ struct PausedPlaceView: View {
       OtherPlacesList().padding(.top, 24)
     } actions: {
       Button("Open another place") { linkingAnother = true }.buttonStyle(.firstRunTonal)
-      Button("Remove from this phone") { Task { await session.forgetPlace() } }.buttonStyle(.firstRunQuietDanger)
+      Button("Remove from this phone") { confirmRemove = true }.buttonStyle(.firstRunQuietDanger)
     }
+    .confirmRemovePlace(isPresented: $confirmRemove)
     .sheet(isPresented: $linkingAnother) { LinkAnotherComputerSheet() }
+  }
+}
+
+extension View {
+  /// "Remove from this phone" asks first, in the words Settings › Places uses: the chats saved here go with it.
+  func confirmRemovePlace(isPresented: Binding<Bool>) -> some View {
+    modifier(ConfirmRemovePlace(isPresented: isPresented))
+  }
+}
+
+private struct ConfirmRemovePlace: ViewModifier {
+  @Binding var isPresented: Bool
+  @Environment(DuskSession.self) private var session
+
+  func body(content: Content) -> some View {
+    content.alert("Remove \(session.place?.label ?? "this place") from this phone?", isPresented: $isPresented) {
+      Button("Remove", role: .destructive) { Task { await session.forgetPlace() } }
+      Button("Cancel", role: .cancel) {}
+    } message: {
+      Text(session.place?.transport == "https"
+           ? "The chats saved here are cleared. Your dusk cloud stays on your account and can be opened again anytime."
+           : "The chats saved here are cleared. You can link it again with its QR or code.")
+    }
   }
 }
 
@@ -152,6 +179,9 @@ struct OtherPlacesList: View {
 /// "Reconnecting" pill, the card once stuck for 15s, the wake-slow card after 90s for a sleeping cloud.
 struct ConnectionProblemCard: View {
   @Environment(DuskSession.self) private var session
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
   @State private var downSince: Date?
   @State private var trying = false
 
@@ -179,7 +209,7 @@ struct ConnectionProblemCard: View {
             .foregroundStyle(DuskColor.inkSecondary)
             .padding(.horizontal, 12)
             .frame(minHeight: 32)
-            .glassEffect(.regular, in: Capsule())
+            .surface(Capsule(), solid: GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency), outline: contrast == .increased)
             .transition(.opacity)
         }
       }

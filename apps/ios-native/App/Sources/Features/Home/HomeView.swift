@@ -3,7 +3,14 @@ import SwiftUI
 
 /// Screens pushed from home.
 enum Route: Hashable {
-  case chat(botId: String)
+  /// A bot's chat, on the thread a link or notification named (its current one when nil).
+  case chat(botId: String, threadId: String? = nil)
+
+  var botId: String {
+    switch self {
+    case .chat(let botId, _): botId
+    }
+  }
 }
 
 /// Home: pinned bots as big mascots, then each folder, then the loose chats, with no headings of its own. The account sits

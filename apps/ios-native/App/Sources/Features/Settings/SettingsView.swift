@@ -548,12 +548,12 @@ struct SettingsView: View {
   @ViewBuilder private func alertButtons(_ confirm: Confirm) -> some View {
     switch confirm {
     case .signOut:
-      Button("Sign out", role: .destructive) { Task { await account.signOut() } }
+      Button("Sign out", role: .destructive) { Task { await session.signOutAccount() } }
     case .delete:
       Button("Delete my account", role: .destructive) {
         Task {
           do throws(AccountError) {
-            try await account.deleteAccount()
+            try await session.deleteAccount()
           } catch {
             problem = "Couldn't delete the account. Check your connection and try again."
           }

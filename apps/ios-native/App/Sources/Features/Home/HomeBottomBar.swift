@@ -51,7 +51,8 @@ struct HomeBottomBar: View {
     }
     .padding(.leading, 16)
     .padding(.trailing, 6)
-    .frame(height: 44)
+    .frame(minHeight: 44)
+    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
   }
 
   private func closeSearch() {

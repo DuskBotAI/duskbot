@@ -1,3 +1,4 @@
+import DuskKit
 import Markdown
 import MarkdownView
 import SwiftUI
@@ -25,6 +26,11 @@ struct MessageMarkdown: View {
     .markdownUnorderedListMarker(DuskListMarker())
     .markdownCodeBlockStyle(DuskCodeBlockStyle())
     .markdownBlockQuoteStyle(DuskBlockQuoteStyle())
+    // a reply's text comes from a model that may have read anything: an address it names is never fetched on its own,
+    // and a picture loads only from the person's own place
+    .markdownImageRenderer(TapToLoadImage(), forURLScheme: "https")
+    .markdownImageRenderer(TapToLoadImage(), forURLScheme: "http")
+    .markdownImageRenderer(PlaceImage(), forURLScheme: PlaceImage.scheme)
     .font(DuskFont.bubble, for: .body)
     .font(DuskFont.bubble, for: .blockQuote)
     .font(DuskFont.geist(18, .semibold, relativeTo: .title3), for: .h1)
@@ -128,6 +134,75 @@ nonisolated struct MarkdownBlock: Equatable, Sendable {
   }
 }
 
+/// `![…](/path)`: a picture on the person's own place, fetched through the place's client.
+private struct PlaceImage: MarkdownImageRenderer {
+  static let scheme = "duskplace"
+
+  /// Points place paths at this renderer; any other address keeps its own scheme (and its own renderer).
+  static func marked(_ source: String) -> String {
+    source.replacing(/(!\[[^\]]*\]\()(\/[^\/\s)][^\s)]*)/) { match in "\(match.1)\(scheme)://place\(match.2)" }
+  }
+
+  func makeBody(configuration: Configuration) -> some View {
+    PlaceImageView(path: configuration.url.path(percentEncoded: true), alt: configuration.alternativeText)
+  }
+}
+
+private struct PlaceImageView: View {
+  let path: String
+  let alt: String?
+  @Environment(DuskSession.self) private var session
+  @State private var image: UIImage?
+
+  var body: some View {
+    Group {
+      if let image {
+        Image(uiImage: image).resizable().scaledToFit().frame(maxWidth: 280, alignment: .leading)
+      } else {
+        Text(alt ?? "").foregroundStyle(DuskColor.inkSecondary)
+      }
+    }
+    .accessibilityLabel(alt ?? "Picture")
+    .task(id: path) {
+      guard path.hasPrefix("/"), !path.hasPrefix("//"), let client = session.client,
+            let data = try? await client.data(APIRequest("GET", path, timeout: 30)) else { return }
+      image = UIImage(data: data)
+    }
+  }
+}
+
+/// A picture at an outside address: named, and fetched only when tapped.
+private struct TapToLoadImage: MarkdownImageRenderer {
+  func makeBody(configuration: Configuration) -> some View {
+    TapToLoadImageView(url: configuration.url, alt: configuration.alternativeText)
+  }
+}
+
+private struct TapToLoadImageView: View {
+  let url: URL
+  let alt: String?
+  @State private var load = false
+
+  var body: some View {
+    if load {
+      AsyncImage(url: url) { image in
+        image.resizable().scaledToFit().frame(maxWidth: 280, alignment: .leading)
+      } placeholder: {
+        ProgressView()
+      }
+      .accessibilityLabel(alt ?? "Picture")
+    } else {
+      Button { load = true } label: {
+        Label("Show picture from \(url.host() ?? "the web")", systemImage: "photo")
+          .foregroundStyle(DuskColor.inkSecondary)
+          .frame(minHeight: 44, alignment: .leading)
+      }
+      .buttonStyle(.plain)
+      .accessibilityHint(alt ?? "")
+    }
+  }
+}
+
 private struct MarkdownBlockView: View, Equatable {
   let block: MarkdownBlock
   let live: Bool
@@ -138,7 +213,7 @@ private struct MarkdownBlockView: View, Equatable {
       InlineParagraph(source: block.source, live: live)
         .frame(maxWidth: .infinity, alignment: .leading)
     case .prose:
-      MarkdownView(block.source)
+      MarkdownView(PlaceImage.marked(block.source))
         .lineSpacing(DuskFont.lineSpacing(DuskFont.proseLeading, size: DuskFont.bubbleSize))
         .frame(maxWidth: .infinity, alignment: .leading)
     case .heading(let level):

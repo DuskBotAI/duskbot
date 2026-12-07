@@ -82,7 +82,8 @@ private struct NamePillLabel: View {
     }
     .padding(.leading, 10)
     .padding(.trailing, 14)
-    .frame(height: 44)
+    .frame(minHeight: 44)
+    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     .contentShape(.capsule)
   }
 }

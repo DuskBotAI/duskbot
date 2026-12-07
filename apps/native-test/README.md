@@ -62,3 +62,7 @@ Env: `IOS_UDID`, `IOS_BUNDLE`, `ANDROID_SERIAL` (default `emulator-5584`), `ANDR
 
 Addresses: iOS simulator uses 127.0.0.1 (needs a debug ATS exception), the Android emulator uses 10.0.2.2 (or
 `adb reverse tcp:PORT tcp:PORT` and 127.0.0.1). Never send an `Origin` header. Full protocol: `docs/native-apps/protocol.md` section 5.
+
+## Push
+
+The fixture never talks to the production push relay. Pushes are off unless `DUSK_PUSH_RELAY` names a local relay (127.0.0.1, localhost or 10.0.2.2); any other host makes `start` fail. Test iOS notifications with `xcrun simctl push`.

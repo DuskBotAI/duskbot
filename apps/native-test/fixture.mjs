@@ -52,6 +52,16 @@ const CHATS = [
   ["Basil", "green", "", "Find flats under 2,000 near the station", null],
 ];
 
+// prod is read-only for tests: pushes go nowhere unless a local relay is named
+function localPushRelay(value) {
+  if (!value || value === "off") return "off";
+  const host = new URL(value).hostname;
+  if (!["127.0.0.1", "localhost", "::1", "10.0.2.2"].includes(host)) {
+    throw new Error(`DUSK_PUSH_RELAY must be a local relay in tests, got ${host}`);
+  }
+  return value;
+}
+
 function launch() {
   const env = { ...process.env };
   delete env.npm_lifecycle_event;
@@ -59,6 +69,7 @@ function launch() {
     FAKE_CLAUDE_STREAM_CADENCE: "5:40",
     FAKE_CLAUDE_REPLIES: JSON.stringify(REPLIES),
     FAKE_CLAUDE_REPLY_STATE: join(here, ".fixture-replies"),
+    DUSK_PUSH_RELAY: localPushRelay(process.env.DUSK_PUSH_RELAY),
   });
   writeFileSync(env.FAKE_CLAUDE_REPLY_STATE, "0");
   rmSync(logFile, { force: true });

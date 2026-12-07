@@ -349,27 +349,3 @@ extension FirstRunScreen where Content == EmptyView {
     self.actions = actions()
   }
 }
-
-// MARK: haptics
-
-/// The phone's haptic kinds (design-spec 3.3), honouring the Haptics switch (`dusk.mobile.haptics`).
-@MainActor
-enum FirstRunHaptics {
-  enum Kind { case light, soft, medium, selection, success, error }
-
-  private static var last: (Kind, Date)?
-
-  static func play(_ kind: Kind) {
-    guard UserDefaults.standard.string(forKey: "dusk.mobile.haptics") != "off" else { return }
-    if let last, last.0 == kind, Date().timeIntervalSince(last.1) < 0.04 { return }
-    last = (kind, Date())
-    switch kind {
-    case .light: UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.7)
-    case .soft: UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.6)
-    case .medium: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-    case .selection: UISelectionFeedbackGenerator().selectionChanged()
-    case .success: UINotificationFeedbackGenerator().notificationOccurred(.success)
-    case .error: UINotificationFeedbackGenerator().notificationOccurred(.warning)
-    }
-  }
-}

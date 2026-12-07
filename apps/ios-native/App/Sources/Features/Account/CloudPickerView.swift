@@ -170,7 +170,7 @@ struct CloudPickerView: View {
       case .computer(let computer): try await flow.link(computer: computer)
       }
     } catch {
-      FirstRunHaptics.play(.error)
+      Haptics.play(.error)
       let name = switch entry {
       case .cloud(let cloud): cloud.name
       case .computer(let computer): computer.name

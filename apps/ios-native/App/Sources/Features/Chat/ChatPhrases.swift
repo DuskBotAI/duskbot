@@ -38,7 +38,7 @@ struct ChatPhraseClock {
 
   /// Advances to what the line should say at `now` for the turn's live status.
   mutating func update(turn: TurnLive?, now: Date = Date()) -> Phrase {
-    if turn?.label != nil, let line = DuskKit.StatusWords.line(for: turn) {
+    if turn?.label != nil, let line = StatusWords.line(for: turn) {
       return show(Phrase(text: line.text, mood: WorkingMood(line.mood)), now: now, hold: 5.88)
     }
     switch turn?.status {
@@ -53,7 +53,7 @@ struct ChatPhraseClock {
       }
       return shown
     case .step:
-      guard let line = DuskKit.StatusWords.line(for: turn) else { return shown }
+      guard let line = StatusWords.line(for: turn) else { return shown }
       let next = Phrase(text: line.text, mood: WorkingMood(line.mood))
       if next.text != shown.text, now >= holdUntil || shown.mood == .thinking { return show(next, now: now, hold: 5.88) }
       return shown
@@ -100,7 +100,7 @@ struct ChatPhraseClock {
 }
 
 extension WorkingMood {
-  init(_ mood: DuskKit.StatusWords.Mood) {
+  init(_ mood: StatusWords.Mood) {
     self = WorkingMood(rawValue: mood.rawValue) ?? .thinking
   }
 }

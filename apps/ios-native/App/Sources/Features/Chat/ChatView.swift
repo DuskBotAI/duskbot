@@ -71,10 +71,11 @@ struct ChatView: View {
       ChatTopBar(look: look, onBack: { dismiss() }, onProfile: onOpenProfile, onComputer: onOpenComputer)
     }
     .safeAreaBar(edge: .bottom) {
-      ComposerSlot(look: look)
+      ComposerBar(store: session.chat)
     }
     .background(DuskColor.app)
     .toolbar(.hidden, for: .navigationBar)
+    .keepsSwipeBack()
     .environment(reply)
     .background {
       LiveTurnWatch(onReply: apply) { working in

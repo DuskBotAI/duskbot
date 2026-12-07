@@ -130,7 +130,7 @@ struct HomeView: View {
       HomeRow(
         bot: bot,
         preview: model.previewLine(bot, live: session.live),
-        at: model.lastAt(bot),
+        at: session.home.lastActivity(bot),
         selected: navigator.isSplit && navigator.selectedBotId == bot.id
       )
     }

@@ -82,7 +82,7 @@ struct NewChatSheet: View {
                   Text(bot.name)
                     .font(DuskFont.geist(17))
                     .foregroundStyle(DuskColor.ink)
-                  if let line = subtitle(bot) {
+                  if let line = bot.tagline {
                     Text(line)
                       .font(DuskFont.geist(13, relativeTo: .footnote))
                       .foregroundStyle(DuskColor.inkSecondary)
@@ -116,12 +116,6 @@ struct NewChatSheet: View {
   private var bots: [WireBot] {
     let layout = model.layout(session.home)
     return layout.tiles + layout.folders.flatMap(\.bots) + layout.loose
-  }
-
-  private func subtitle(_ bot: WireBot) -> String? {
-    let line = bot.title.isEmpty ? bot.description : bot.title
-    let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-    return trimmed.isEmpty ? nil : trimmed
   }
 
   private func start(_ bot: WireBot) {

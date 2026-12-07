@@ -1,22 +1,7 @@
 import DuskKit
 import Foundation
 
-/// One message `GET /api/search` found.
-struct SearchHit: Decodable, Identifiable, Hashable {
-  var botId: String?
-  var groupId: String?
-  var name: String
-  var threadId: String
-  var messageId: String
-  var role: String
-  var at: EpochMillis
-  var snippet: String
-  var matchStart: Int
-  var matchLength: Int
-  var task: String?
-
-  var id: String { messageId }
-
+extension SearchHit {
   /// The snippet with the matched words marked.
   var highlighted: AttributedString {
     var text = AttributedString(snippet)
@@ -28,10 +13,6 @@ struct SearchHit: Decodable, Identifiable, Hashable {
     text[range].inlinePresentationIntent = .stronglyEmphasized
     return text
   }
-}
-
-private struct SearchAnswer: Decodable {
-  var hits: [SearchHit]
 }
 
 /// Search on home: bots by name on the phone, messages on the place.
@@ -70,8 +51,8 @@ final class HomeSearch {
   }
 
   /// The empty query shows the four chats used last.
-  func recent(in home: HomeStore, lastAt: (WireBot) -> EpochMillis) -> [WireBot] {
-    Array(home.visibleBots.sorted { lastAt($0) > lastAt($1) }.prefix(4))
+  func recent(in home: HomeStore) -> [WireBot] {
+    Array(home.visibleBots.sorted { home.lastActivity($0) > home.lastActivity($1) }.prefix(4))
   }
 
   /// Runs after the 180ms debounce the caller waits.
@@ -83,12 +64,12 @@ final class HomeSearch {
       messageState = .idle
       return
     }
-    guard let client = session?.client else { return }
+    guard let home = session?.home else { return }
     messageState = .loading
     do throws(DuskError) {
-      let answer = try await client.decode(SearchAnswer.self, APIRequest("GET", "/api/search", query: [URLQueryItem(name: "q", value: q), URLQueryItem(name: "limit", value: "40")]))
+      let found = try await home.search(query: q)
       guard q == trimmed else { return }
-      hits = answer.hits.filter { $0.botId != nil }
+      hits = found
       answered = q
       messageState = .loaded
     } catch {

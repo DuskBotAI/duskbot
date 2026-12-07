@@ -99,7 +99,7 @@ struct PairingScannerView: View {
   }
 
   private func toggleTorch() {
-    FirstRunHaptics.play(.selection)
+    Haptics.play(.selection)
     torch.toggle()
     setTorch(torch)
   }

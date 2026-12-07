@@ -14,6 +14,7 @@ struct ComposerBar: View {
   let store: ChatStore
 
   @Environment(DuskSession.self) private var session
+  @Environment(ChatReplyState.self) private var reply
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.openURL) private var openURL
   @Namespace private var glass
@@ -23,8 +24,6 @@ struct ComposerBar: View {
   @State private var fieldHeight = ComposerTextView.minHeight
   @State private var isFocused = false
   @State private var keyboardUp = false
-  @State private var sendCount = 0
-  @State private var steerCount = 0
   @State private var actionPressed = false
 
   init(store: ChatStore) {
@@ -74,9 +73,8 @@ struct ComposerBar: View {
     .padding(.bottom, keyboardUp ? ComposerMetric.bottomWithKeyboard : 0)
     .animation(reduceMotion ? ComposerMotion.reduced : ComposerMotion.pop, value: action)
     .animation(reduceMotion ? ComposerMotion.reduced : ComposerMotion.grow, value: model.attachments.map(\.id))
+    .animation(reduceMotion ? ComposerMotion.reduced : ComposerMotion.grow, value: reply.target?.id)
     .animation(reduceMotion ? nil : ComposerMotion.keyboard, value: keyboardUp)
-    .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: sendCount)
-    .sensoryFeedback(.impact(weight: .medium), trigger: steerCount)
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
       let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .zero
       // a hardware keyboard shows only its shortcut bar
@@ -90,6 +88,10 @@ struct ComposerBar: View {
     }
     .onChange(of: model.key) {
       if dictation.isActive { Task { await finishDictation(keep: true) } }
+      reply.target = nil
+    }
+    .onChange(of: reply.target?.id) { _, id in
+      if id != nil, !dictation.isActive { isFocused = true }
     }
     .onDisappear {
       if dictation.isActive { Task { await finishDictation(keep: true) } }
@@ -104,6 +106,12 @@ struct ComposerBar: View {
       if let notice {
         NoticeStrip(notice: notice)
           .transition(.opacity)
+      }
+      if let target = reply.target {
+        ReplyStrip(title: target.isUser ? "Replying to yourself" : "Replying to \(name.isEmpty ? "the bot" : name)") {
+          reply.target = nil
+        }
+        .transition(.opacity)
       }
       if !model.attachments.isEmpty {
         AttachmentTiles(attachments: model.attachments, onRemove: { model.remove($0.id) }, onRetry: { $0.upload(using: session.client) })
@@ -136,7 +144,7 @@ struct ComposerBar: View {
       .accessibilityLabel("Discard dictation")
       .transition(glyphSwap)
     } else {
-      AttachmentPicker(imageRoom: UploadPayload.maxImages - model.imageCount) { picks in
+      AttachmentPicker(imageRoom: UploadLimits.maxImages - model.imageCount) { picks in
         AttachmentIntake.accept(picks, into: model) { $0.upload(using: session.client) }
       }
       .transition(glyphSwap)
@@ -214,6 +222,7 @@ struct ComposerBar: View {
         perform(action == .send && store.isWorking ? .steer : nil)
       } onPressingChanged: { pressing in
         actionPressed = pressing
+        if pressing { Haptics.prepare(.medium) }
       }
       .disabled(!enabled)
       .accessibilityElement()
@@ -256,11 +265,15 @@ struct ComposerBar: View {
   private func send(_ followUp: FollowUp?) {
     let model = self.model
     guard model.canSend, !dictation.isActive, store.botId != nil else { return }
-    let text = model.outgoingText
+    let text = model.text
+    let files = model.uploaded
     let mode = followUp ?? (store.isWorking ? .queue : nil)
+    let replyTo = reply.target?.id
     model.clear()
-    if followUp == .steer { steerCount += 1 } else { sendCount += 1 }
-    Task { await store.send(text, followUp: mode) }
+    reply.target = nil
+    // the chat plays the send's light tap as the bubble lands; a steer adds the heavier one
+    if followUp == .steer { Haptics.play(.medium) }
+    Task { await store.send(text, uploaded: files, followUp: mode, replyToId: replyTo) }
   }
 
   // MARK: dictation
@@ -376,6 +389,40 @@ private struct ActionSurface: ViewModifier {
       }
     }
     .opacity(enabled ? 1 : 0.4)
+  }
+}
+
+/// The message the next send answers (design-spec 2.8): one line and a cancel key, inside the pill.
+private struct ReplyStrip: View {
+  var title: String
+  var cancel: () -> Void
+
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(systemName: "arrowshape.turn.up.left")
+        .font(.system(size: 15, weight: .regular))
+        .accessibilityHidden(true)
+      Text(title)
+        .lineLimit(1)
+        .truncationMode(.tail)
+      Spacer(minLength: 0)
+      Button(action: cancel) {
+        Image(systemName: "xmark")
+          .font(.system(size: 12, weight: .semibold))
+          .foregroundStyle(DuskColor.inkTertiary)
+          .frame(width: 24, height: 24)
+          .contentShape(Rectangle().inset(by: -10))
+      }
+      .buttonStyle(ComposerPressStyle())
+      .accessibilityLabel("Cancel reply")
+    }
+    .font(DuskFont.caption)
+    .foregroundStyle(DuskColor.inkSecondary)
+    .padding(.leading, 12)
+    .padding(.trailing, 8)
+    .frame(minHeight: 36)
+    .background(DuskColor.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: ComposerMetric.innerRadius, style: .continuous))
+    .accessibilityElement(children: .contain)
   }
 }
 

@@ -504,3 +504,25 @@ public struct EnvironmentInfo: Decodable, Sendable, Hashable {
     minMobile = (try? c.nestedContainer(keyedBy: CapabilityKeys.self, forKey: .capabilities))?.lenient(Int.self, .minMobile)
   }
 }
+
+/// One stored message `GET /api/search` found.
+public struct SearchHit: Decodable, Sendable, Hashable, Identifiable {
+  public var botId: String?
+  public var groupId: String?
+  public var name: String
+  public var threadId: String
+  public var messageId: String
+  public var role: String
+  public var at: EpochMillis
+  public var snippet: String
+  /// UTF-16 offset of the match in `snippet`.
+  public var matchStart: Int
+  public var matchLength: Int
+  public var task: String?
+
+  public var id: String { messageId }
+}
+
+struct SearchAnswer: Decodable {
+  var hits: [SearchHit]
+}

@@ -11,7 +11,7 @@ struct HomeSearchResults: View {
   var body: some View {
     let search = model.search
     if search.trimmed.isEmpty {
-      let recent = search.recent(in: session.home, lastAt: model.lastAt)
+      let recent = search.recent(in: session.home)
       if !recent.isEmpty {
         HomeHeading(title: "Recent").homeRow()
         ForEach(recent) { bot in botRow(bot) }
@@ -75,7 +75,7 @@ struct HomeSearchResults: View {
 
   private func botRow(_ bot: WireBot) -> some View {
     Button { navigator.openChat(bot.id) } label: {
-      HomeRow(bot: bot, preview: model.previewLine(bot, live: session.live), at: model.lastAt(bot))
+      HomeRow(bot: bot, preview: model.previewLine(bot, live: session.live), at: session.home.lastActivity(bot))
     }
     .buttonStyle(RowPressStyle())
     .homeRow()

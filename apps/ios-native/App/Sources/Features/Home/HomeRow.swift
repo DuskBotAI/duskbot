@@ -166,7 +166,7 @@ struct PressStyle: ButtonStyle {
 
 /// A folder's header: its name, a chevron that turns when it folds, and its unread count while folded.
 struct FolderHeader: View {
-  let folder: FolderSection
+  let folder: HomeFolder
   let collapsed: Bool
   let toggle: () -> Void
 

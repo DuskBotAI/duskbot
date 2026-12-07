@@ -68,7 +68,7 @@ private struct TrioMascot: View {
     .scaleEffect(poked ? 1.1 : 1)
     .contentShape(Rectangle())
     .onTapGesture {
-      FirstRunHaptics.play(.light)
+      Haptics.play(.light)
       withAnimation(FirstRunMotion.lively) { poked = true }
       Task {
         try? await Task.sleep(for: .milliseconds(420))

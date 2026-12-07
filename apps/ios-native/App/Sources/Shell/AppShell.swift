@@ -22,6 +22,9 @@ struct AppShell: View {
       }
     }
     .sheet(isPresented: $navigator.showSettings) { SettingsSheet() }
+    .sheet(isPresented: $navigator.showProfile) {
+      if let botId = navigator.profileBotId { BotProfileSheet(botId: botId) }
+    }
     .environment(navigator)
     .environment(model)
     .onChange(of: wide, initial: true) { _, wide in navigator.setSplit(wide) }
@@ -49,9 +52,10 @@ private struct StackShell: View {
           switch route {
           case .chat(let botId):
             if reduceMotion {
-              ChatView(botId: botId)
+              ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
             } else {
-              ChatView(botId: botId).navigationTransition(.zoom(sourceID: botId, in: zoom))
+              ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
+                .navigationTransition(.zoom(sourceID: botId, in: zoom))
             }
           }
         }
@@ -75,14 +79,14 @@ private struct SplitShell: View {
         HomeView()
           .navigationDestination(for: Route.self) { route in
             switch route {
-            case .chat(let botId): ChatView(botId: botId)
+            case .chat(let botId): ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
             }
           }
       }
     } secondary: {
       NavigationStack {
         if let botId = navigator.selectedBotId {
-          ChatView(botId: botId)
+          ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
             .id(botId)
             .transition(.opacity)
         } else {

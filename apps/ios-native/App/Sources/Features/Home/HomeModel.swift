@@ -7,25 +7,11 @@ struct HomeLayout {
   /// The default bot first, then every pinned bot.
   var tiles: [WireBot]
   /// Folders without the bots shown as tiles; a folder left empty is dropped.
-  var folders: [FolderSection]
+  var folders: [HomeFolder]
   /// Bots in no folder, without the tiles.
   var loose: [WireBot]
 
   var isEmpty: Bool { tiles.isEmpty && folders.isEmpty && loose.isEmpty }
-}
-
-/// One folder as home lists it.
-struct FolderSection: Identifiable {
-  var name: String
-  var bots: [WireBot]
-  var unread: Int { bots.filter(\.unread).count }
-  var id: String { name }
-}
-
-/// The last thing said in a chat, for its row.
-struct ChatPreview: Equatable {
-  var text: String
-  var at: EpochMillis
 }
 
 /// A failed home action, with the way to try it again.
@@ -36,11 +22,10 @@ struct HomeActionError: Identifiable {
   var retry: (() async -> Void)?
 }
 
-/// Home state the stores do not hold: row previews, collapsed folders, reorder mode, search, and the actions DuskKit
-/// has no call for yet (delete a bot, mark read).
+/// Home state the stores do not hold: collapsed folders, reorder mode and search, plus the actions with their haptics
+/// and error cards.
 @Observable
 final class HomeModel {
-  private(set) var previews: [String: ChatPreview] = [:]
   private(set) var collapsed: Set<String>
   var reordering = false
   var actionError: HomeActionError?
@@ -68,10 +53,10 @@ final class HomeModel {
     let primary = visible.first(where: \.isDefaultBot)
     let tiles = (primary.map { [$0] } ?? []) + visible.filter { $0.pinned && $0.id != primary?.id }
     let tileIds = Set(tiles.map(\.id))
-    let folders = home.folders.compactMap { folder -> FolderSection? in
+    let folders = home.folders.compactMap { folder -> HomeFolder? in
       let bots = folder.bots.filter { !tileIds.contains($0.id) }
       guard !bots.isEmpty else { return nil }
-      return FolderSection(name: folder.name, bots: bots)
+      return HomeFolder(name: folder.name, bots: bots)
     }
     return HomeLayout(tiles: tiles, folders: folders, loose: home.looseBots.filter { !tileIds.contains($0.id) })
   }
@@ -95,20 +80,8 @@ final class HomeModel {
 
   // MARK: previews
 
-  /// The list snapshot carries no messages, so the row lines come from a second read with a few rows per chat.
   func reloadPreviews() async {
-    guard let client = session?.client else { return }
-    guard let snapshot = try? await client.bots(messages: 6) else { return }
-    var next: [String: ChatPreview] = [:]
-    for bot in snapshot.bots {
-      let visible = ChatRowFilter.visible(bot.messages ?? [], botId: bot.id)
-      if let last = visible.last(where: { !($0.text ?? "").isEmpty }) {
-        next[bot.id] = ChatPreview(text: Self.plain(last.text ?? "", fromUser: last.isUser), at: last.at)
-      } else if let at = bot.tasks.compactMap({ $0.updatedAt ?? $0.createdAt }).max() {
-        next[bot.id] = ChatPreview(text: "", at: at)
-      }
-    }
-    if next != previews { previews = next }
+    try? await session?.home.reloadPreviews()
   }
 
   /// Re-reads previews shortly after the list changes, once.
@@ -121,27 +94,13 @@ final class HomeModel {
     }
   }
 
-  /// Markdown reduced to one plain line.
-  static func plain(_ text: String, fromUser: Bool) -> String {
-    var line = text
-    for mark in ["**", "__", "`", "~~"] { line = line.replacingOccurrences(of: mark, with: "") }
-    line = line.replacing(/(?m)^\s{0,3}(#{1,6}\s+|[-*+]\s+|>\s?|\d+\.\s+)/, with: "")
-    line = line.replacing(/\[([^\]]*)\]\([^)]*\)/) { String($0.output.1) }
-    line = line.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-    return fromUser ? "You: \(line)" : line
-  }
-
   /// The second line of a row: what the bot is doing while busy, else the last thing said.
   func previewLine(_ bot: WireBot, live: LiveTurnsStore) -> String {
     if bot.activity == "waiting-on-you" { return "Needs you" }
     if bot.raw["waitingForTeammates"].isTruthy { return "Waiting on a teammate…" }
-    if bot.busy { return DuskKit.StatusWords.line(for: live.turns[bot.threadId])?.text ?? "Working" }
-    let text = previews[bot.id]?.text ?? ""
-    return text.isEmpty ? "No messages yet" : text
-  }
-
-  func lastAt(_ bot: WireBot) -> EpochMillis {
-    previews[bot.id]?.at ?? bot.tasks.compactMap { $0.updatedAt ?? $0.createdAt }.max() ?? 0
+    if bot.busy { return StatusWords.line(for: live.turns[bot.threadId])?.text ?? "Working" }
+    guard let preview = session?.home.previews[bot.id], !preview.text.isEmpty else { return "No messages yet" }
+    return preview.fromUser ? "You: \(preview.text)" : preview.text
   }
 
   // MARK: actions
@@ -173,8 +132,7 @@ final class HomeModel {
   func setRead(_ bot: WireBot, _ read: Bool) {
     perform(failure: read ? "Couldn't mark \(bot.name) as read" : "Couldn't mark \(bot.name) as unread") { session in
       if read {
-        guard let client = session.client else { throw DuskError.network(code: -1, description: "not connected") }
-        try await client.markRead(botId: bot.id, threadId: bot.threadId)
+        try await session.home.markRead(botId: bot.id)
       } else {
         try await session.home.markUnread(botId: bot.id)
       }
@@ -188,11 +146,9 @@ final class HomeModel {
     }
   }
 
-  /// `DELETE /api/bots/:id`; the stream's `bot.deleted` frame takes the row away.
   func delete(_ bot: WireBot) {
     perform(failure: "Couldn't delete \(bot.name)") { session in
-      guard let client = session.client else { throw DuskError.network(code: -1, description: "not connected") }
-      _ = try await client.data(APIRequest("DELETE", "/api/bots/\(bot.id)"))
+      try await session.home.deleteBot(botId: bot.id)
       Haptics.play(.success)
     }
   }
@@ -216,10 +172,11 @@ final class HomeModel {
 
   private func perform(failure title: String, _ action: @escaping (DuskSession) async throws -> Void) {
     guard let session else { return }
-    Task {
+    Task { [weak self] in
       do {
         try await action(session)
       } catch {
+        guard let self else { return }
         Haptics.play(.error)
         let message = (error as? DuskError)?.userMessage ?? "Your computer didn't answer. Check it's online, then try again."
         actionError = HomeActionError(title: title, message: message) { [weak self] in
@@ -233,5 +190,10 @@ final class HomeModel {
 extension WireBot {
   /// The place's default bot: always the first tile, never unpinned or deleted.
   var isDefaultBot: Bool { raw["defaultBot"].isTruthy }
+  /// The bot's title, else its description, when it has either.
+  var tagline: String? {
+    let line = (title.isEmpty ? description : title).trimmingCharacters(in: .whitespacesAndNewlines)
+    return line.isEmpty ? nil : line
+  }
   var initial: String { name.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "?" }
 }

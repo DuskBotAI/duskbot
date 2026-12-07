@@ -108,7 +108,7 @@ final class FirstRunFlow {
       status = await AVCaptureDevice.requestAccess(for: .video) ? .authorized : .denied
     }
     guard status == .authorized else {
-      FirstRunHaptics.play(.error)
+      Haptics.play(.error)
       withAnimation(FirstRunMotion.step) { cameraDenied = true }
       return
     }
@@ -119,7 +119,7 @@ final class FirstRunFlow {
 
   /// The scanner read a code.
   func scanned(_ text: String) async {
-    FirstRunHaptics.play(.medium)
+    Haptics.play(.medium)
     let ok = await link(text)
     if ok {
       scannerOpen = false
@@ -193,7 +193,7 @@ final class FirstRunFlow {
   private func signInWithPhoneCode(_ code: String) async -> Bool {
     do throws(AccountError) {
       try await session.account.phoneCode(code)
-      FirstRunHaptics.play(.success)
+      Haptics.play(.success)
       if step != .picker { push(.picker) }
       return true
     } catch {
@@ -202,7 +202,7 @@ final class FirstRunFlow {
   }
 
   private func succeeded() {
-    FirstRunHaptics.play(.success)
+    Haptics.play(.success)
     problem = nil
     scanFailed = false
     pendingLink = nil
@@ -213,7 +213,7 @@ final class FirstRunFlow {
   }
 
   private func fail(_ problem: FirstRunProblem) -> Bool {
-    FirstRunHaptics.play(.error)
+    Haptics.play(.error)
     withAnimation(FirstRunMotion.step) { self.problem = problem }
     return false
   }

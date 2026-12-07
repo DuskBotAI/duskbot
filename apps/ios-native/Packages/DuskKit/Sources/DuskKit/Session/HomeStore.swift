@@ -7,6 +7,27 @@ public struct HomeFolder: Sendable, Hashable, Identifiable {
   public var bots: [WireBot]
   public var unread: Int
   public var id: String { name }
+
+  public init(name: String, bots: [WireBot], unread: Int? = nil) {
+    self.name = name
+    self.bots = bots
+    self.unread = unread ?? bots.filter(\.unread).count
+  }
+}
+
+/// The last thing said in a chat, for its home row.
+public struct ChatPreview: Sendable, Equatable {
+  /// One plain line: markdown marks, list markers and link targets removed, whitespace collapsed. Empty when the chat
+  /// has threads but no visible words.
+  public var text: String
+  public var fromUser: Bool
+  public var at: EpochMillis
+
+  public init(text: String, fromUser: Bool, at: EpochMillis) {
+    self.text = text
+    self.fromUser = fromUser
+    self.at = at
+  }
 }
 
 /// The home list: bots and rooms grouped by folder, in the workspace's order, kept live by stream frames
@@ -25,6 +46,8 @@ public final class HomeStore {
   public private(set) var queued: [String: [QueuedFollowUp]] = [:]
   /// The snapshot arrived at least once.
   public private(set) var loaded = false
+  /// Row previews by bot id, from `reloadPreviews()`.
+  public private(set) var previews: [String: ChatPreview] = [:]
 
   @ObservationIgnored var client: APIClient?
   @ObservationIgnored private var savedSimpleOrder: [String] = []
@@ -45,7 +68,7 @@ public final class HomeStore {
     }
     let order = folderOrder.isEmpty ? sections : folderOrder
     func rank(_ name: String) -> Int { order.firstIndex(of: name) ?? order.count }
-    return byName.map { HomeFolder(name: $0.key, bots: $0.value, unread: $0.value.filter(\.unread).count) }
+    return byName.map { HomeFolder(name: $0.key, bots: $0.value) }
       .sorted { a, b in
         rank(a.name) != rank(b.name) ? rank(a.name) < rank(b.name) : a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
       }
@@ -58,6 +81,42 @@ public final class HomeStore {
 
   /// A bot by id.
   public func bot(_ id: String) -> WireBot? { bots.first { $0.id == id } }
+
+  /// When the chat last moved: its preview's time, else its newest thread's.
+  public func lastActivity(_ bot: WireBot) -> EpochMillis {
+    previews[bot.id]?.at ?? bot.tasks.compactMap { $0.updatedAt ?? $0.createdAt }.max() ?? 0
+  }
+
+  // MARK: previews
+
+  /// The list snapshot carries no messages, so row previews come from a second read with a few rows per chat.
+  public func reloadPreviews() async throws(DuskError) {
+    let next = Self.previews(from: try await requireClient().bots(messages: 6).bots)
+    if next != previews { previews = next }
+  }
+
+  /// The last visible message with words per bot, or the newest thread's time when there is none.
+  static func previews(from bots: [WireBot]) -> [String: ChatPreview] {
+    var out: [String: ChatPreview] = [:]
+    for bot in bots {
+      let visible = ChatRowFilter.visible(bot.messages ?? [], botId: bot.id)
+      if let last = visible.last(where: { !($0.text ?? "").isEmpty }) {
+        out[bot.id] = ChatPreview(text: plainLine(last.text ?? ""), fromUser: last.isUser, at: last.at)
+      } else if let at = bot.tasks.compactMap({ $0.updatedAt ?? $0.createdAt }).max() {
+        out[bot.id] = ChatPreview(text: "", fromUser: false, at: at)
+      }
+    }
+    return out
+  }
+
+  /// Markdown reduced to one plain line.
+  public static func plainLine(_ text: String) -> String {
+    var line = text
+    for mark in ["**", "__", "`", "~~"] { line = line.replacingOccurrences(of: mark, with: "") }
+    line = line.replacing(/(?m)^\s{0,3}(#{1,6}\s+|[-*+]\s+|>\s?|\d+\.\s+)/, with: "")
+    line = line.replacing(/\[([^\]]*)\]\([^)]*\)/) { String($0.output.1) }
+    return line.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+  }
 
   // MARK: snapshot and frames
 
@@ -101,6 +160,7 @@ public final class HomeStore {
       recomputeFolderOrder()
     case .botDeleted(let botId):
       bots.removeAll { $0.id == botId }
+      previews[botId] = nil
     case .botsOrder(let botIds):
       let rank = Dictionary(uniqueKeysWithValues: botIds.enumerated().map { ($1, $0) })
       bots = bots.enumerated().sorted { a, b in
@@ -142,6 +202,30 @@ public final class HomeStore {
   /// Marks a chat unread.
   public func markUnread(botId: String) async throws(DuskError) {
     replace(try await requireClient().patchBot(botId: botId, ["unread": .bool(true)]))
+  }
+
+  /// Marks a chat's current thread read and clears its dot here at once.
+  public func markRead(botId: String) async throws(DuskError) {
+    guard let bot = bot(botId) else { throw .invalidInput("unknown bot") }
+    try await requireClient().markRead(botId: botId, threadId: bot.threadId)
+    guard var now = self.bot(botId) else { return }
+    now.unread = false
+    now.raw["unread"] = .bool(false)
+    replace(now)
+  }
+
+  /// Deletes a bot and takes its row away at once (the stream's `bot.deleted` frame follows).
+  public func deleteBot(botId: String) async throws(DuskError) {
+    try await requireClient().deleteBot(botId: botId)
+    bots.removeAll { $0.id == botId }
+    previews[botId] = nil
+  }
+
+  /// Messages on the place matching `query`, from bot chats only; empty for a blank query.
+  public func search(query: String) async throws(DuskError) -> [SearchHit] {
+    let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !q.isEmpty else { return [] }
+    return try await requireClient().search(q).filter { $0.botId != nil }
   }
 
   /// Puts the chats in this order (all bot ids, distinct). Applied here at once; rolled back if the place refuses.

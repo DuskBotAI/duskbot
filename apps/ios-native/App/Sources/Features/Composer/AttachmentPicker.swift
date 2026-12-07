@@ -1,3 +1,4 @@
+import DuskKit
 import PhotosUI
 import SwiftUI
 import UIKit
@@ -100,7 +101,7 @@ struct CameraPicker: UIViewControllerRepresentable {
 /// Reads picks into composer attachments: each shows as a tile at once, then fills in and starts uploading.
 enum AttachmentIntake {
   static func accept(_ picks: [PickedAttachment], into model: ComposerModel, upload: @escaping (ComposerAttachment) -> Void) {
-    var imageRoom = UploadPayload.maxImages - model.imageCount
+    var imageRoom = UploadLimits.maxImages - model.imageCount
     for pick in picks {
       switch pick {
       case .photo(let item):
@@ -141,7 +142,7 @@ enum AttachmentIntake {
 
   private static func finish(_ attachment: ComposerAttachment, _ prepared: AttachmentNormalizer.Prepared, upload: (ComposerAttachment) -> Void) {
     guard let payload = prepared.payload else {
-      attachment.prepared(UploadPayload(id: attachment.id, data: Data(), mime: "", name: attachment.name), thumbnail: prepared.thumbnail)
+      attachment.prepared(OutgoingAttachment(id: attachment.id, data: Data(), mime: "", name: attachment.name), thumbnail: prepared.thumbnail)
       return attachment.refuse()
     }
     attachment.prepared(payload, thumbnail: prepared.thumbnail)

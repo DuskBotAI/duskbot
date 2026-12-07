@@ -13,6 +13,24 @@ public func cleartextAllowed(host: String) -> Bool {
   return host.hasSuffix(".local") || host.hasSuffix(".ts.net")
 }
 
+/// Reports bytes sent and, like `NoRedirects`, refuses every redirect.
+final class UploadProgress: NSObject, URLSessionTaskDelegate, Sendable {
+  let report: @Sendable (Double) -> Void
+
+  init(_ report: @escaping @Sendable (Double) -> Void) {
+    self.report = report
+  }
+
+  func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+    guard totalBytesExpectedToSend > 0 else { return }
+    report(min(0.96, Double(totalBytesSent) / Double(totalBytesExpectedToSend)))
+  }
+
+  func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+    completionHandler(nil)
+  }
+}
+
 /// Refuses every redirect: a redirect must never carry the bearer to another origin (transport.ts:363-366).
 final class NoRedirects: NSObject, URLSessionTaskDelegate, Sendable {
   static let shared = NoRedirects()
@@ -123,13 +141,24 @@ public struct APIClient: Sendable {
 
   /// Sends `request` and returns the body of a 2xx answer.
   public func data(_ request: APIRequest) async throws(DuskError) -> Data {
+    try await data(request, progress: nil)
+  }
+
+  /// `progress` hears the share of the body sent, short of 1 until the answer is back; the relay route reports none.
+  func data(_ request: APIRequest, progress: (@Sendable (Double) -> Void)?) async throws(DuskError) -> Data {
     let urlRequest = try urlRequest(request)
     let data: Data, response: URLResponse
     if relay != nil {
       (response, data) = try await relayData(urlRequest, timeout: request.timeout)
     } else {
       do {
-        (data, response) = try await session.data(for: urlRequest, delegate: NoRedirects.shared)
+        if let progress, let body = urlRequest.httpBody {
+          var bodiless = urlRequest
+          bodiless.httpBody = nil
+          (data, response) = try await session.upload(for: bodiless, from: body, delegate: UploadProgress(progress))
+        } else {
+          (data, response) = try await session.data(for: urlRequest, delegate: NoRedirects.shared)
+        }
       } catch {
         throw Self.map(error)
       }
@@ -388,6 +417,17 @@ extension APIClient {
     _ = try await data(.json("POST", "/api/bots/\(try pathId(botId))/read", ["threadId": .string(threadId)]))
   }
 
+  /// `DELETE /api/bots/:botId`; the stream follows with `bot.deleted`.
+  public func deleteBot(botId: String) async throws(DuskError) {
+    _ = try await data(APIRequest("DELETE", "/api/bots/\(try pathId(botId))"))
+  }
+
+  /// `GET /api/search`: stored messages matching `query`, best first.
+  public func search(_ query: String, limit: Int = 40) async throws(DuskError) -> [SearchHit] {
+    let items = [URLQueryItem(name: "q", value: query), URLQueryItem(name: "limit", value: String(min(max(limit, 1), 100)))]
+    return try await decode(SearchAnswer.self, APIRequest("GET", "/api/search", query: items)).hits
+  }
+
   /// `PATCH /api/bots/:botId` (`section`, `pinned`, `unread`, bot settings).
   public func patchBot(botId: String, _ fields: JSONObject) async throws(DuskError) -> WireBot {
     try await decode(Envelope<WireBot>.self, .json("PATCH", "/api/bots/\(try pathId(botId))", fields)).bot
@@ -430,25 +470,40 @@ extension APIClient {
 
   /// `POST /api/attachments`: raw image bytes (png, jpeg, gif, webp; ≤ 10 MB). Idempotent per `uploadId`; retried twice
   /// on 408/425/429/5xx.
-  public func uploadImage(_ bytes: Data, mime: String, uploadId: String = UUID().uuidString) async throws(DuskError) -> UploadedImage {
+  public func uploadImage(_ bytes: Data, mime: String, uploadId: String = UUID().uuidString, progress: (@Sendable (Double) -> Void)? = nil) async throws(DuskError) -> UploadedImage {
     guard ["image/png", "image/jpeg", "image/gif", "image/webp"].contains(mime) else { throw .invalidInput("unsupported image type") }
     guard bytes.count <= 10 * 1024 * 1024 else { throw .invalidInput("image over 10 MB; send it as a file") }
     let request = APIRequest("POST", "/api/attachments", query: [URLQueryItem(name: "uploadId", value: uploadId)], body: bytes, contentType: mime, timeout: 120)
-    return try await retryingUpload(UploadedImage.self, request)
+    return try await retryingUpload(UploadedImage.self, request, progress: progress)
   }
 
   /// `POST /api/files`: raw file bytes (≤ 25 MB). Idempotent per `uploadId`.
-  public func uploadFile(_ bytes: Data, name: String, mime: String, uploadId: String = UUID().uuidString) async throws(DuskError) -> UploadedFile {
+  public func uploadFile(_ bytes: Data, name: String, mime: String, uploadId: String = UUID().uuidString, progress: (@Sendable (Double) -> Void)? = nil) async throws(DuskError) -> UploadedFile {
     guard bytes.count <= 25 * 1024 * 1024 else { throw .invalidInput("file over 25 MB") }
     let request = APIRequest("POST", "/api/files", query: [URLQueryItem(name: "name", value: name), URLQueryItem(name: "uploadId", value: uploadId)], body: bytes, contentType: mime, timeout: 300)
-    return try await retryingUpload(UploadedFile.self, request)
+    return try await retryingUpload(UploadedFile.self, request, progress: progress)
   }
 
-  private func retryingUpload<T: Decodable>(_ type: T.Type, _ request: APIRequest) async throws(DuskError) -> T {
+  /// Uploads one attachment as an image when the place takes it as one, else as a file.
+  public func upload(_ attachment: OutgoingAttachment, progress: (@Sendable (Double) -> Void)? = nil) async throws(DuskError) -> UploadedAttachment {
+    if attachment.isImage {
+      let image = try await uploadImage(attachment.data, mime: attachment.mime, uploadId: attachment.id, progress: progress)
+      return UploadedAttachment(path: image.path, name: attachment.name, isImage: true)
+    }
+    let file = try await uploadFile(attachment.data, name: attachment.name, mime: attachment.mime, uploadId: attachment.id, progress: progress)
+    return UploadedAttachment(path: file.path, name: file.name, isImage: false)
+  }
+
+  private func retryingUpload<T: Decodable>(_ type: T.Type, _ request: APIRequest, progress: (@Sendable (Double) -> Void)?) async throws(DuskError) -> T {
     var attempt = 0
     while true {
-      do {
-        return try await decode(T.self, request)
+      do throws(DuskError) {
+        let body = try await data(request, progress: progress)
+        guard let answer = try? JSONDecoder().decode(T.self, from: body) else {
+          throw DuskError.decoding("\(request.method) \(request.path): unreadable answer")
+        }
+        progress?(1)
+        return answer
       } catch {
         attempt += 1
         guard attempt <= 2, error.isTransient else { throw error }

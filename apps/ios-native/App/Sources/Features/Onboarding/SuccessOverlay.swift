@@ -60,7 +60,7 @@ struct SuccessOverlay: View {
       arrived = true
       withAnimation(FirstRunMotion.modal.delay(0.28)) { textShown = true }
       try? await Task.sleep(for: .milliseconds(380))
-      FirstRunHaptics.play(.success)
+      Haptics.play(.success)
       try? await Task.sleep(for: .milliseconds(1520))
       var waited = 1.9
       while waited < 3.2 && session.home.visibleBots.isEmpty {

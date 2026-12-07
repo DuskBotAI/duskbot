@@ -17,7 +17,9 @@ struct ChatTopBar: View {
           HStack(spacing: 0) {
             GlassDisc(symbol: "chevron.left", size: 19, label: "Back", action: onBack)
             Spacer(minLength: 0)
-            GlassDisc(symbol: "display", size: 17, label: "Computer") { onComputer?() }
+            if let onComputer {
+              GlassDisc(symbol: "display", size: 17, label: "Computer", action: onComputer)
+            }
           }
           namePill
             .padding(.horizontal, DuskMetric.touch + 8)

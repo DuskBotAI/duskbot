@@ -16,8 +16,27 @@ public struct OutgoingAttachment: Sendable, Hashable, Identifiable {
   }
 
   /// Sent as an image when the place takes it as one (png, jpeg, gif, webp up to 10 MB), else as a file.
-  var isImage: Bool {
+  public var isImage: Bool {
     ["image/png", "image/jpeg", "image/gif", "image/webp"].contains(mime) && data.count <= 10 * 1024 * 1024
+  }
+}
+
+/// A file already on the place (uploaded ahead, as the composer does), sent as a tag after the words.
+public struct UploadedAttachment: Sendable, Hashable {
+  public var path: String
+  public var name: String
+  public var isImage: Bool
+
+  public init(path: String, name: String, isImage: Bool) {
+    self.path = path
+    self.name = name
+    self.isImage = isImage
+  }
+
+  /// `<attached-image …/>` or `<attached-file …/>` (protocol.md 2.6).
+  public var tag: String {
+    let element = isImage ? "attached-image" : "attached-file"
+    return "<\(element) path=\"\(ChatStore.attributeEscaped(path))\" name=\"\(ChatStore.attributeEscaped(name))\" />"
   }
 }
 
@@ -194,6 +213,14 @@ public final class ChatStore {
     return message.sendId
   }
 
+  /// Sends text with files the place already holds; the tags follow the words, blank lines between.
+  @discardableResult
+  public func send(_ text: String, uploaded: [UploadedAttachment], followUp: FollowUp? = nil, replyToId: String? = nil) async -> String? {
+    let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let joined = ([words] + uploaded.map(\.tag)).filter { !$0.isEmpty }.joined(separator: "\n\n")
+    return await send(joined, followUp: followUp, replyToId: replyToId)
+  }
+
   /// Sends a failed message again with the same `sendId` (the place answers a duplicate with the same message).
   public func retry(sendId: String) async {
     if outgoing[sendId] == nil, let held = outbox?.entries().first(where: { $0.sendId == sendId }), held.kind == "bot" {
@@ -270,19 +297,13 @@ public final class ChatStore {
   static func withAttachments(_ text: String, _ attachments: [OutgoingAttachment], client: APIClient) async throws(DuskError) -> String {
     var parts = text.isEmpty ? [] : [text]
     for attachment in attachments {
-      if attachment.isImage {
-        let image = try await client.uploadImage(attachment.data, mime: attachment.mime, uploadId: attachment.id)
-        parts.append("<attached-image path=\"\(attributeEscaped(image.path))\" name=\"\(attributeEscaped(attachment.name))\" />")
-      } else {
-        let file = try await client.uploadFile(attachment.data, name: attachment.name, mime: attachment.mime, uploadId: attachment.id)
-        parts.append("<attached-file path=\"\(attributeEscaped(file.path))\" name=\"\(attributeEscaped(file.name))\" />")
-      }
+      parts.append(try await client.upload(attachment).tag)
     }
     return parts.joined(separator: "\n\n")
   }
 
   /// Escapes `& " < >`, tab, CR and LF for an attribute value.
-  static func attributeEscaped(_ value: String) -> String {
+  nonisolated static func attributeEscaped(_ value: String) -> String {
     var out = ""
     for scalar in value.unicodeScalars {
       switch scalar {

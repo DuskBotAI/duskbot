@@ -186,7 +186,7 @@ struct SignInView: View {
       failure = nil
       code = ""
     } catch {
-      FirstRunHaptics.play(.error)
+      Haptics.play(.error)
       failure = Failure(error: error)
       if error == .useBrowser || error == .sso { await google() }
     }
@@ -201,7 +201,7 @@ struct SignInView: View {
       failure = nil
       code = ""
     } catch {
-      FirstRunHaptics.play(.error)
+      Haptics.play(.error)
       failure = Failure(error: error)
     }
   }
@@ -214,7 +214,7 @@ struct SignInView: View {
       try await account.emailVerify(code)
       signedIn()
     } catch {
-      FirstRunHaptics.play(.error)
+      Haptics.play(.error)
       failure = Failure(error: error)
       code = ""
     }
@@ -228,7 +228,7 @@ struct SignInView: View {
   }
 
   private func signedIn() {
-    FirstRunHaptics.play(.success)
+    Haptics.play(.success)
     if let onSignedIn { onSignedIn() } else { flow.push(.picker) }
   }
 
@@ -242,7 +242,7 @@ struct SignInView: View {
       signedIn()
     } catch {
       if error == .canceled { return }
-      FirstRunHaptics.play(.error)
+      Haptics.play(.error)
       failure = Failure(error: error, apple: true)
     }
   }
@@ -256,7 +256,7 @@ struct SignInView: View {
       signedIn()
     } catch {
       if error == .canceled { return }
-      FirstRunHaptics.play(.error)
+      Haptics.play(.error)
       failure = Failure(error: error)
     }
   }

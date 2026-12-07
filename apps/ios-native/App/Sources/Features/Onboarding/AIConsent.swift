@@ -127,7 +127,7 @@ struct AIConsentSheet: View {
             Button("Allow") {
               answered = true
               AIConsentStore.shared.allow(placeId: placeId, providers: providers)
-              FirstRunHaptics.play(.success)
+              Haptics.play(.success)
               onAllow()
               dismiss()
             }

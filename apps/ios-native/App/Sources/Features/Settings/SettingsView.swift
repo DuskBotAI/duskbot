@@ -140,7 +140,7 @@ struct SettingsView: View {
       if account.isSignedIn {
         ForEach(account.others) { other in
           Button {
-            FirstRunHaptics.play(.selection)
+            Haptics.play(.selection)
             Task { try? await account.switchAccount(other.id) }
           } label: {
             SettingsRowLabel(title: other.email, detail: "Also signed in here. Tap to switch.")
@@ -194,7 +194,7 @@ struct SettingsView: View {
       ForEach(session.places) { place in
         Button {
           guard place.id != session.place?.id else { return }
-          FirstRunHaptics.play(.selection)
+          Haptics.play(.selection)
           Task {
             await session.switchPlace(place.id)
             if case .unreachable = session.phase { problem = "\(place.label) is asleep or not running right now. Try again in a moment." }
@@ -244,7 +244,7 @@ struct SettingsView: View {
       VStack(alignment: .leading, spacing: 10) {
         Text("Appearance").foregroundStyle(DuskColor.ink)
         Picker("Appearance", selection: Binding(get: { appearance }, set: { value in
-          FirstRunHaptics.play(.selection)
+          Haptics.play(.selection)
           appearance = value
         })) {
           ForEach(AppearanceChoice.allCases) { Text($0.label).tag($0.rawValue) }
@@ -255,7 +255,7 @@ struct SettingsView: View {
       .padding(.vertical, 4)
       Toggle("Haptics", isOn: Binding(get: { haptics != "off" }, set: { on in
         haptics = on ? "on" : "off"
-        FirstRunHaptics.play(.selection)
+        Haptics.play(.selection)
       }))
       .tint(DuskColor.success)
       NavigationLink {
@@ -358,7 +358,7 @@ struct SettingsView: View {
     let now = Date()
     versionTaps = versionTaps.filter { now.timeIntervalSince($0) < 3 } + [now]
     if versionTaps.count >= 7 && !showServers {
-      FirstRunHaptics.play(.medium)
+      Haptics.play(.medium)
       withAnimation(.easeOut(duration: 0.2)) { showServers = true }
     }
   }

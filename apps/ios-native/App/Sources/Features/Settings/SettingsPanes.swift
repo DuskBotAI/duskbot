@@ -52,7 +52,7 @@ struct TextSizePane: View {
         ForEach(TextSizeChoice.allCases) { option in
           Button {
             guard option != choice else { return }
-            FirstRunHaptics.play(.selection)
+            Haptics.play(.selection)
             withAnimation(.easeOut(duration: 0.2)) { textSize = option.rawValue }
           } label: {
             HStack {
@@ -179,7 +179,7 @@ struct NotificationRows: View {
       .disabled(push.test == .sending)
     }
     Toggle(isOn: Binding(get: { liveActivity }, set: { value in
-      FirstRunHaptics.play(.selection)
+      Haptics.play(.selection)
       liveActivity = value
     })) {
       SettingsRowLabel(title: "Live activity", detail: "Shows a bot's progress on the lock screen. Reply notifications still come when it's off.")

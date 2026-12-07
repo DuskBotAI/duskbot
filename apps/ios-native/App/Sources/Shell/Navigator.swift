@@ -33,6 +33,14 @@ final class Navigator {
     showSettings = true
   }
 
+  /// The bot whose profile sheet is open over its chat.
+  var profileBotId: String?
+
+  var showProfile: Bool {
+    get { profileBotId != nil }
+    set { if !newValue { profileBotId = nil } }
+  }
+
   /// Carries the open chat across a width change (the iPhone Duo opening or closing).
   func setSplit(_ split: Bool) {
     guard split != isSplit else { return }

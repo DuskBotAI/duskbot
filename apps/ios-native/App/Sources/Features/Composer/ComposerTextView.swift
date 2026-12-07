@@ -82,7 +82,8 @@ struct ComposerTextView: UIViewRepresentable {
   }
 
   static func font() -> UIFont {
-    let base = UIFont(name: "Geist-Regular", size: 17) ?? UIFont(name: "Geist", size: 17) ?? .systemFont(ofSize: 17)
+    let size = DuskFont.bubbleSize
+    let base = UIFont(name: "Geist-Regular", size: size) ?? UIFont(name: "Geist", size: size) ?? .systemFont(ofSize: size)
     return UIFontMetrics(forTextStyle: .body).scaledFont(for: base)
   }
 

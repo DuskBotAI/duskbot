@@ -2,16 +2,16 @@ import SwiftUI
 
 /// Composer sizes from design-spec 1.4 and 2.8.
 enum ComposerMetric {
-  static let height: CGFloat = 48
-  static let radius: CGFloat = 24
+  static let height: CGFloat = 44
+  static let radius: CGFloat = 22
   static let inset: CGFloat = 8
-  static let disc: CGFloat = 32
+  static let disc: CGFloat = 28
   static let hitArea: CGFloat = 44
-  static let fieldGap: CGFloat = 10
+  static let fieldGap: CGFloat = 8
   static let actionGap: CGFloat = 8
-  static let lineHeight: CGFloat = 24
+  static let lineHeight: CGFloat = 20
   static let maxLines: CGFloat = 5
-  static let sideAtRest: CGFloat = 30
+  static let sideAtRest: CGFloat = 16
   static let sideWithKeyboard: CGFloat = 6
   static let bottomWithKeyboard: CGFloat = 6
   static let tile: CGFloat = 56
@@ -21,7 +21,7 @@ enum ComposerMetric {
   static let retryDisc: CGFloat = 28
   static let stripWidth: CGFloat = 48
   static let stripHeight: CGFloat = 20
-  /// Inner corners follow the pill: 24 minus the 8 it pads.
+  /// Inner corners follow the pill: 22 minus the 8 it pads.
   static var innerRadius: CGFloat { radius - inset }
 }
 

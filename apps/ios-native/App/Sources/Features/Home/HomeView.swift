@@ -6,7 +6,8 @@ enum Route: Hashable {
   case chat(botId: String)
 }
 
-/// Home: pinned bots as big swatches, then each folder, then the loose chats. Search and New chat float at the bottom.
+/// Home: pinned bots as big mascots, then each folder, then the loose chats, with no headings of its own. The account sits
+/// top left; the open place, Search and New chat top right. Search opens its field at the bottom.
 struct HomeView: View {
   @Environment(DuskSession.self) private var session
   @Environment(Navigator.self) private var navigator
@@ -44,8 +45,8 @@ struct HomeView: View {
     .offset(y: arrived || reduceMotion ? 0 : 6)
     .refreshable { await model.refresh() }
     .safeAreaBar(edge: .bottom) {
-      if !model.reordering {
-        HomeBottomBar(search: model.search, zoom: sheetZoom) { showNewChat = true }
+      if !model.reordering && model.search.isActive {
+        HomeBottomBar(search: model.search)
       }
     }
     .navigationTitle("Chats")
@@ -94,7 +95,6 @@ struct HomeView: View {
   @ViewBuilder
   private func content(_ layout: HomeLayout) -> some View {
     if !layout.tiles.isEmpty {
-      HomeHeading(title: "Pinned").homeRow()
       if dynamicTypeSize.isAccessibilitySize {
         ForEach(layout.tiles) { bot in row(bot) }
       } else {
@@ -113,7 +113,6 @@ struct HomeView: View {
       }
     }
     if !layout.loose.isEmpty {
-      if !layout.tiles.isEmpty || !layout.folders.isEmpty { HomeHeading(title: "Chats").homeRow() }
       ForEach(layout.loose) { bot in row(bot) }
     } else if !layout.tiles.isEmpty && layout.folders.isEmpty {
       onlyPinnedCard
@@ -130,7 +129,8 @@ struct HomeView: View {
       }
     }
     .padding(.horizontal, 4)
-    .padding(.bottom, 8)
+    .padding(.top, 16)
+    .padding(.bottom, 12)
   }
 
   private func row(_ bot: WireBot) -> some View {
@@ -298,21 +298,50 @@ struct HomeView: View {
         }
         .fontWeight(.semibold)
       }
-    } else if PlaceDebug.variant == .menu {
-      ToolbarItem(placement: .topBarTrailing) { PlaceButton() }
-    } else if let sheetZoom {
-      ToolbarItem(placement: .topBarTrailing) { PlaceButton() }
-        .sharedBackgroundVisibility(.hidden)
-        .matchedTransitionSource(id: "place", in: sheetZoom)
     } else {
-      ToolbarItem(placement: .topBarTrailing) { PlaceButton() }
-        .sharedBackgroundVisibility(.hidden)
+      if PlaceDebug.variant == .menu {
+        ToolbarItem(placement: .topBarTrailing) { PlaceButton() }
+      } else if let sheetZoom {
+        ToolbarItem(placement: .topBarTrailing) { PlaceButton() }
+          .sharedBackgroundVisibility(.hidden)
+          .matchedTransitionSource(id: "place", in: sheetZoom)
+      } else {
+        ToolbarItem(placement: .topBarTrailing) { PlaceButton() }
+          .sharedBackgroundVisibility(.hidden)
+      }
+      ToolbarSpacer(.fixed, placement: .topBarTrailing)
+      if !model.search.isActive {
+        ToolbarItem(placement: .topBarTrailing) { searchButton }
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+      }
+      if let sheetZoom {
+        ToolbarItem(placement: .topBarTrailing) { newChatButton }
+          .matchedTransitionSource(id: "newChat", in: sheetZoom)
+      } else {
+        ToolbarItem(placement: .topBarTrailing) { newChatButton }
+      }
     }
   }
 
   private var settingsButton: some View {
     Button { navigator.openSettings() } label: {
-      Label("You and settings", systemImage: "person.crop.circle")
+      HomeAccountFace(account: session.account, fallback: session.place?.label)
+    }
+    .accessibilityLabel("You and settings")
+  }
+
+  private var searchButton: some View {
+    Button {
+      Haptics.play(.light)
+      withAnimation(reduceMotion ? .easeOut(duration: 0.16) : DuskMotion.morph) { model.search.open() }
+    } label: {
+      Label("Search", systemImage: "magnifyingglass")
+    }
+  }
+
+  private var newChatButton: some View {
+    Button { showNewChat = true } label: {
+      Label("New chat", systemImage: "plus")
     }
   }
 
@@ -326,6 +355,30 @@ struct HomeView: View {
   /// Changes when a chat may have a new last line.
   private var previewKey: String {
     session.home.bots.map { "\($0.id):\($0.busy):\($0.unread):\($0.tasks.first?.updatedAt ?? 0)" }.joined(separator: "|")
+  }
+}
+
+/// The signed-in person's face for the toolbar: their photo, else their initials, else a person glyph.
+private struct HomeAccountFace: View {
+  let account: AccountStore
+  let fallback: String?
+
+  var body: some View {
+    let profile = account.profile
+    let initials = account.isSignedIn ? AccountAvatar.initials(name: profile?.name, email: account.email, fallback: fallback) : nil
+    ZStack {
+      AccountAvatar(initials: initials, size: 32)
+      if let link = profile?.avatarUrl, let url = URL(string: link) {
+        AsyncImage(url: url) { image in
+          image.resizable().scaledToFill()
+        } placeholder: {
+          Color.clear
+        }
+        .frame(width: 32, height: 32)
+        .clipShape(.circle)
+      }
+    }
+    .frame(width: 32, height: 32)
   }
 }
 

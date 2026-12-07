@@ -30,8 +30,7 @@ struct InlineParagraph: View {
       }
     }
     .font(DuskFont.bubble)
-    .lineSpacing(24 - 17 * 1.19)
-    .tracking(0.17)
+    .lineSpacing(DuskFont.lineSpacing(DuskFont.proseLeading, size: DuskFont.bubbleSize))
     .tint(DuskColor.accentText)
     .fixedSize(horizontal: false, vertical: true)
   }
@@ -43,10 +42,10 @@ struct InlineParagraph: View {
     for run in text.runs {
       guard let intent = run.inlinePresentationIntent else { continue }
       if intent.contains(.code) {
-        text[run.range].font = DuskFont.geistMono(15, relativeTo: .body)
+        text[run.range].font = DuskFont.geistMono(13, relativeTo: .body)
         text[run.range].backgroundColor = DuskColor.ink.opacity(0.06)
       } else if intent.contains(.stronglyEmphasized) {
-        text[run.range].font = DuskFont.geist(17, .semibold)
+        text[run.range].font = DuskFont.geist(DuskFont.bubbleSize, .semibold)
       }
     }
     return text

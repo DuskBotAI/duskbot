@@ -19,8 +19,9 @@ enum ChatMotion {
   /// Working line word swap: blur 0 to 4pt crossfade with a width tween, unpaced.
   static let wordSwap = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.88)
   static let wordBlur: CGFloat = 4
-  /// Shimmer sweep across the working line label, linear forever.
-  static let shimmerPeriod: Double = 4.34
+  /// Shimmer sweep across the working line label: 2.2s, in 60 steps, forever.
+  static let shimmerPeriod: Double = 2.2
+  static let shimmerSteps: Double = 60
   /// Jump to latest: enters over 150ms from 6pt below, the scroll glides over 250ms.
   static let jumpIn = Animation.timingCurve(0.2, 0, 0, 1, duration: 0.15)
   static let jumpRise: CGFloat = 6

@@ -78,7 +78,7 @@ struct AddKey: View {
     Image(systemName: "plus")
       .font(.system(size: 20, weight: .regular))
       .rotationEffect(.degrees(dictating && !reduceMotion ? 45 : 0))
-      .foregroundStyle(dictating ? DuskColor.inkTertiary : DuskColor.inkSecondary)
+      .foregroundStyle(dictating ? DuskColor.inkTertiary : DuskColor.ink)
       .opacity(reduceMotion && dictating ? 0.8 : 1)
       .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
       .scaleEffect(pressed && !reduceMotion ? 0.9 : 1)

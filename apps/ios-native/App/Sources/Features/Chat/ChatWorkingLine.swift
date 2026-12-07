@@ -94,21 +94,25 @@ private struct LineExit: ViewModifier {
   func body(content: Content) -> some View { content.scaleEffect(scale, anchor: .leading).opacity(opacity) }
 }
 
-/// The label's slow shimmer: ink 40% to 60% at the middle and back, twice the label wide, crossing in 4.34s.
+/// The label's shimmer: ink 40%, rising to full ink at 60% of a band twice the label wide and back by 75%, crossing
+/// left to right every 2.2s in 60 steps.
 private struct ShimmerText: View {
   let text: String
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    let label = Text(text).font(DuskFont.geist(17)).lineLimit(1).fixedSize()
+    let label = Text(text).font(DuskFont.geist(DuskFont.bubbleSize)).lineLimit(1).fixedSize()
     if reduceMotion {
       label.foregroundStyle(DuskColor.inkSecondary)
     } else {
-      TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
-        let t = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: ChatMotion.shimmerPeriod) / ChatMotion.shimmerPeriod
-        let start = 1 - 3 * t
+      TimelineView(.periodic(from: .now, by: ChatMotion.shimmerPeriod / ChatMotion.shimmerSteps)) { context in
+        let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: ChatMotion.shimmerPeriod) / ChatMotion.shimmerPeriod
+        let t = (phase * ChatMotion.shimmerSteps).rounded(.down) / ChatMotion.shimmerSteps
+        let start = -2 + 3 * t
+        let dim = DuskColor.ink.opacity(0.4)
         label.foregroundStyle(LinearGradient(
-          stops: [.init(color: DuskColor.ink.opacity(0.4), location: 0), .init(color: DuskColor.ink.opacity(0.6), location: 0.5), .init(color: DuskColor.ink.opacity(0.4), location: 1)],
+          stops: [.init(color: dim, location: 0), .init(color: dim, location: 0.25), .init(color: DuskColor.ink, location: 0.6),
+                  .init(color: dim, location: 0.75), .init(color: dim, location: 1)],
           startPoint: UnitPoint(x: start, y: 0.5), endPoint: UnitPoint(x: start + 2, y: 0.5)))
       }
     }

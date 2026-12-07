@@ -1,8 +1,8 @@
 import DuskKit
 import SwiftUI
 
-/// The chat's top bar (design-spec 2.8): back, the bot's name pill and the computer key, as real Liquid Glass grouped in
-/// one container, with the connection pill under it when the place is not reachable.
+/// The chat's top bar (design-spec 2.8): back with the bot's name pill beside it, and the computer key at the far side, as
+/// real Liquid Glass grouped in one container, with the connection pill under it when the place is not reachable.
 struct ChatTopBar: View {
   let look: ChatBotLook
   /// Nil where the chat is not pushed (the side of a split), so there is nothing to go back to.
@@ -10,22 +10,22 @@ struct ChatTopBar: View {
   let onProfile: (() -> Void)?
   let onComputer: (() -> Void)?
   @Environment(DuskSession.self) private var session
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
 
   var body: some View {
     VStack(spacing: 8) {
       GlassEffectContainer(spacing: 8) {
-        ZStack {
-          HStack(spacing: 0) {
-            if let onBack {
-              GlassDisc(symbol: "chevron.left", size: 19, label: "Back", action: onBack)
-            }
-            Spacer(minLength: 0)
-            if let onComputer {
-              GlassDisc(symbol: "display", size: 17, label: "Computer", action: onComputer)
-            }
+        HStack(spacing: 8) {
+          if let onBack {
+            GlassDisc(symbol: "chevron.left", size: 19, label: "Back", action: onBack)
           }
           namePill
-            .padding(.horizontal, DuskMetric.touch + 8)
+          Spacer(minLength: 0)
+          if let onComputer {
+            GlassDisc(symbol: "display", size: 17, label: "Computer", action: onComputer)
+          }
         }
       }
       .padding(.horizontal, 16)
@@ -44,7 +44,7 @@ struct ChatTopBar: View {
       NamePillLabel(look: look, status: status)
     }
     .buttonStyle(.plain)
-    .glassEffect(.regular.interactive(), in: .capsule)
+    .surface(Capsule(), solid: GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency), outline: contrast == .increased)
     .accessibilityLabel(status.map { "\(look.name), \($0)" } ?? look.name)
     .accessibilityHint("Opens \(look.name)'s profile")
   }
@@ -79,7 +79,7 @@ private struct NamePillLabel: View {
       .animation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.statusSwap, value: status)
     }
     .padding(.leading, 10)
-    .padding(.trailing, 16)
+    .padding(.trailing, 14)
     .frame(height: 44)
     .contentShape(.capsule)
   }
@@ -109,6 +109,9 @@ struct GlassDisc: View {
   let size: CGFloat
   let label: String
   let action: () -> Void
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
 
   var body: some View {
     Button {
@@ -122,7 +125,7 @@ struct GlassDisc: View {
         .contentShape(.circle)
     }
     .buttonStyle(.plain)
-    .glassEffect(.regular.interactive(), in: .circle)
+    .surface(Circle(), solid: GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency), outline: contrast == .increased)
     .accessibilityLabel(label)
   }
 }

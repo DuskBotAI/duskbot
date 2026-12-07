@@ -203,6 +203,7 @@ struct ChatView: View {
     .onChange(of: scenePhase) { _, phase in
       if phase == .background { saveReadMark(thread: session.chat.threadId) }
     }
+    .onAppear(perform: showHeldRows)
     .onDisappear {
       saveReadMark(thread: session.chat.threadId)
       actions.stopSpeaking()
@@ -221,6 +222,11 @@ struct ChatView: View {
     var quiet = Transaction()
     quiet.disablesAnimations = true
     withTransaction(quiet) { position.scrollTo(edge: .bottom) }
+  }
+
+  /// Rows the store already holds for this chat (prefetched on the tap) go into the first frame of the push.
+  private func showHeldRows() {
+    if session.chat.botId == botId { apply() }
   }
 
   /// Rebuilds the rows and commits them with the motion the change calls for: a send enters on the send curve with the
@@ -492,6 +498,8 @@ private struct JumpToLatest: View {
   let action: () -> Void
   @Namespace private var glass
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
 
   var body: some View {
     GlassEffectContainer {
@@ -504,8 +512,7 @@ private struct JumpToLatest: View {
             .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(DuskColor.ink)
             .frame(width: 32, height: 32)
-            .glassEffect(.regular.interactive(), in: .circle)
-            .glassEffectID("jump", in: glass)
+            .modifier(JumpSurface(glass: glass, solid: GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency)))
             .frame(width: DuskMetric.touch, height: DuskMetric.touch)
             .contentShape(.circle)
         }
@@ -515,5 +522,23 @@ private struct JumpToLatest: View {
       }
     }
     .animation(ChatMotion.jumpIn, value: visible)
+  }
+}
+
+/// The jump disc's material: glass, or the composer's solid fill with a hairline when glass is reduced.
+private struct JumpSurface: ViewModifier {
+  var glass: Namespace.ID
+  var solid: Bool
+
+  func body(content: Content) -> some View {
+    if solid {
+      content
+        .background(DuskColor.composer, in: .circle)
+        .overlay(Circle().strokeBorder(DuskColor.edge, lineWidth: 0.5))
+    } else {
+      content
+        .glassEffect(.regular.interactive(), in: .circle)
+        .glassEffectID("jump", in: glass)
+    }
   }
 }

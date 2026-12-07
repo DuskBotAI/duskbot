@@ -20,15 +20,15 @@ struct MessageMarkdown: View {
           .padding(.top, index == 0 ? 0 : block.spacingAbove)
       }
     }
-    .markdownComponentSpacing(4)
+    .markdownComponentSpacing(6)
     .markdownListIndent(0)
     .markdownUnorderedListMarker(DuskListMarker())
     .markdownCodeBlockStyle(DuskCodeBlockStyle())
     .markdownBlockQuoteStyle(DuskBlockQuoteStyle())
     .font(DuskFont.bubble, for: .body)
     .font(DuskFont.bubble, for: .blockQuote)
-    .font(DuskFont.geist(22, .semibold, relativeTo: .title2), for: .h1)
-    .font(DuskFont.geist(17, .semibold, relativeTo: .headline), for: .h2)
+    .font(DuskFont.geist(18, .semibold, relativeTo: .title3), for: .h1)
+    .font(DuskFont.geist(15, .semibold, relativeTo: .headline), for: .h2)
     .font(DuskFont.geist(15, .semibold, relativeTo: .subheadline), for: .h3)
     .font(DuskFont.geist(15, .semibold, relativeTo: .subheadline), for: .h4)
     .font(DuskFont.geist(15, .semibold, relativeTo: .subheadline), for: .h5)
@@ -139,13 +139,12 @@ private struct MarkdownBlockView: View, Equatable {
         .frame(maxWidth: .infinity, alignment: .leading)
     case .prose:
       MarkdownView(block.source)
-        .lineSpacing(24 - 17 * 1.19)
-        .tracking(0.17)
+        .lineSpacing(DuskFont.lineSpacing(DuskFont.proseLeading, size: DuskFont.bubbleSize))
         .frame(maxWidth: .infinity, alignment: .leading)
     case .heading(let level):
       MarkdownView(block.source)
-        .lineSpacing(level == 1 ? 28 - 22 * 1.19 : level == 2 ? 24 - 17 * 1.19 : 22 - 15 * 1.19)
-        .tracking(level == 1 ? -0.26 : -0.14)
+        .lineSpacing(level == 1 ? DuskFont.lineSpacing(24, size: 18) : DuskFont.lineSpacing(21, size: 15))
+        .tracking(level == 1 ? -0.2 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
     case .rule:
       Rectangle()
@@ -192,7 +191,7 @@ private struct TableBlockView: View {
 
   private func cell(_ source: String, strong: Bool) -> some View {
     SwiftUI.Text(Self.inline(source))
-      .font(DuskFont.geist(15, strong ? .semibold : .regular, relativeTo: .subheadline))
+      .font(DuskFont.geist(14, strong ? .semibold : .regular, relativeTo: .subheadline))
       .foregroundStyle(strong ? DuskColor.ink : DuskColor.ink.opacity(0.88))
       .fixedSize(horizontal: true, vertical: false)
       .frame(maxWidth: 280, alignment: .leading)
@@ -216,7 +215,7 @@ private struct DuskBlockQuoteStyle: MarkdownBlockQuoteStyle {
     HStack(alignment: .top, spacing: 0) {
       Capsule().fill(DuskColor.ink.opacity(0.24)).frame(width: 2)
       configuration.content
-        .lineSpacing(24 - 17 * 1.19)
+        .lineSpacing(DuskFont.lineSpacing(DuskFont.proseLeading, size: DuskFont.bubbleSize))
         .foregroundStyle(DuskColor.inkSecondary)
         .padding(.leading, 12)
         .frame(maxWidth: .infinity, alignment: .leading)

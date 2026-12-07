@@ -86,7 +86,7 @@ private struct BotBubble: View {
         .modifier(BotBubbleShape())
         .modifier(MessageHold(message: message, text: text, isUser: false))
         .modifier(SwipeToReply(isUser: false) { reply.target = message })
-      Spacer(minLength: 44)
+      Spacer(minLength: DuskMetric.botBubbleRoom)
     }
   }
 }
@@ -100,7 +100,7 @@ private struct LiveBubble: View {
     HStack(spacing: 0) {
       BubbleContent(text: text, attachments: [], media: [:], isUser: false, live: true)
         .modifier(BotBubbleShape())
-      Spacer(minLength: 44)
+      Spacer(minLength: DuskMetric.botBubbleRoom)
     }
   }
 }
@@ -110,14 +110,18 @@ private struct BotBubbleShape: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .padding(.vertical, 8)
-      .padding(.horizontal, 16)
+      .padding(.vertical, DuskMetric.bubblePadV)
+      .padding(.horizontal, DuskMetric.bubblePadH)
       .background {
         RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous)
           .fill(DuskColor.botBubble)
           .overlay {
             RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous)
               .fill(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.03 : 0.16), .clear], startPoint: .top, endPoint: .bottom))
+          }
+          .overlay {
+            RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous)
+              .strokeBorder(DuskColor.ink.opacity(scheme == .dark ? 0.04 : 0.06), lineWidth: 0.5)
           }
       }
       .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous))
@@ -143,7 +147,7 @@ private struct UserBubble: View {
     let sending = sendState == .sending && slow
     VStack(alignment: .trailing, spacing: 2) {
       HStack(spacing: 0) {
-        Spacer(minLength: 44)
+        Spacer(minLength: DuskMetric.userBubbleRoom)
         Group {
           if emojiOnly {
             Text(text)
@@ -159,8 +163,8 @@ private struct UserBubble: View {
                   Rectangle()
                 }
               }
-              .padding(.vertical, 8)
-              .padding(.horizontal, 14)
+              .padding(.vertical, DuskMetric.bubblePadV)
+              .padding(.horizontal, DuskMetric.bubblePadH)
               .background {
                 RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous)
                   .fill(look.fill)
@@ -259,8 +263,7 @@ private struct BubbleContent: View {
         if isUser {
           Text(text)
             .font(DuskFont.bubble)
-            .tracking(0.17)
-            .lineSpacing(24 - 17 * 1.19)
+            .lineSpacing(DuskFont.lineSpacing(DuskFont.bubbleLeading, size: DuskFont.bubbleSize))
             .foregroundStyle(DuskColor.onFill)
             .fixedSize(horizontal: false, vertical: true)
         } else {
@@ -539,7 +542,7 @@ private struct SelectTextSheet: View {
       ScrollView {
         Text(text)
           .font(DuskFont.bubble)
-          .lineSpacing(24 - 17 * 1.19)
+          .lineSpacing(DuskFont.lineSpacing(DuskFont.bubbleLeading, size: DuskFont.bubbleSize))
           .foregroundStyle(DuskColor.ink)
           .textSelection(.enabled)
           .frame(maxWidth: .infinity, alignment: .leading)

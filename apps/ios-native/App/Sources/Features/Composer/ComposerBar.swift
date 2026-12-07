@@ -2,9 +2,9 @@ import Combine
 import DuskKit
 import SwiftUI
 
-/// The chat composer: one Liquid Glass pill holding +, a field that grows to five lines, and the mic. Typing makes the
-/// send disc grow out of the pill in the bot's colour; dictating turns + into discard, the mic into a level strip and the
-/// disc into keep. Placed by the chat screen in `.safeAreaBar(edge: .bottom)`.
+/// The chat composer: a round + key beside one Liquid Glass pill holding a field that grows to five lines and the mic.
+/// Typing makes the send disc grow out of the pill in the bot's colour; dictating turns + into discard, the mic into a
+/// level strip and the disc into keep. Placed by the chat screen in `.safeAreaBar(edge: .bottom)`.
 struct ComposerBar: View {
   /// Owner rule: the composer never shows Stop (design-spec section 0, item 4).
   static let stopEnabled = false
@@ -22,6 +22,9 @@ struct ComposerBar: View {
   @Environment(ChatActions.self) private var actions
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.openURL) private var openURL
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
   @Namespace private var glass
   @State private var dictation = DictationEngine()
   @State private var dictationTarget: ComposerModel?
@@ -76,27 +79,30 @@ struct ComposerBar: View {
   }
 
   var body: some View {
-    GlassEffectContainer(spacing: ComposerMetric.actionGap) {
-      ZStack(alignment: .bottomTrailing) {
-        // the panel floats over the transcript above the pill, so opening it never changes the bar's height
-        pill
-          .overlay(alignment: .top) {
-            ZStack(alignment: .bottom) {
-              if attach.isOpen {
-                AttachPanel(panel: attach, imageRoom: UploadLimits.maxImages - model.imageCount, pick: pick)
-                  .modifier(PanelSurface(glass: glass))
-                  .fixedSize(horizontal: false, vertical: true)
-                  .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97, anchor: .bottomLeading)))
-              }
-            }
-            .frame(height: 0, alignment: .bottom)
-            .offset(y: -ComposerMetric.actionGap)
+    GlassEffectContainer(spacing: ComposerMetric.actionGap - 2) {
+      HStack(alignment: .bottom, spacing: ComposerMetric.actionGap) {
+        addKey
+        ZStack(alignment: .bottomTrailing) {
+          pill
+          if action != .none {
+            actionDisc
+              .padding(ComposerMetric.inset)
+              .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
           }
-        if action != .none {
-          actionDisc
-            .padding(ComposerMetric.inset)
-            .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
         }
+      }
+      // the panel floats over the transcript above the bar, so opening it never changes the bar's height
+      .overlay(alignment: .top) {
+        ZStack(alignment: .bottom) {
+          if attach.isOpen {
+            AttachPanel(panel: attach, imageRoom: UploadLimits.maxImages - model.imageCount, pick: pick)
+              .modifier(PanelSurface(glass: glass))
+              .fixedSize(horizontal: false, vertical: true)
+              .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97, anchor: .bottomLeading)))
+          }
+        }
+        .frame(height: 0, alignment: .bottom)
+        .offset(y: -ComposerMetric.actionGap)
       }
     }
     .padding(.horizontal, keyboardUp ? ComposerMetric.sideWithKeyboard : ComposerMetric.sideAtRest)
@@ -153,7 +159,6 @@ struct ComposerBar: View {
           .transition(.opacity)
       }
       HStack(alignment: .bottom, spacing: 0) {
-        leading
         field(model)
           .padding(.leading, ComposerMetric.fieldGap)
           .padding(.trailing, ComposerMetric.actionGap)
@@ -165,10 +170,14 @@ struct ComposerBar: View {
     .modifier(PillSurface(glass: glass))
   }
 
-  private var leading: some View {
+  /// + in its own glass circle at the pill's leading side, the height of the pill at rest.
+  private var addKey: some View {
     AddKey(dictating: dictation.isActive, panel: attach, onDiscard: {
       Task { await finishDictation(keep: false) }
     }, onPick: pick)
+    .frame(width: ComposerMetric.height, height: ComposerMetric.height)
+    .surface(Circle(), solid: !GlassSurfaces.composer || GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency),
+             outline: contrast == .increased)
   }
 
   /// A pick from the attach panel: a recent photo attaches at once, the rows open their pickers.
@@ -196,9 +205,11 @@ struct ComposerBar: View {
           startDictation()
         } label: {
           Image(systemName: "mic.fill")
-            .font(.system(size: 17, weight: .regular))
+            .font(.system(size: 14, weight: .regular))
             .foregroundStyle(DuskColor.inkTertiary)
             .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
+            .background(DuskColor.ink.opacity(0.06), in: .circle)
+            .overlay(Circle().strokeBorder(DuskColor.ink.opacity(0.08), lineWidth: 0.5))
         }
         .buttonStyle(ComposerPressStyle())
         .accessibilityLabel("Start dictation")
@@ -308,7 +319,7 @@ struct ComposerBar: View {
       if model.text.isEmpty, dictation.volatile.isEmpty {
         Text(placeholder)
           .font(DuskFont.bubble)
-          .foregroundStyle(DuskColor.inkTertiary)
+          .foregroundStyle(DuskColor.placeholder)
           .lineLimit(1)
           .truncationMode(.tail)
           .allowsHitTesting(false)
@@ -426,7 +437,7 @@ struct ComposerBar: View {
     if model.hasPendingUploads, !model.hasText { return "Attaching files…" }
     if talking { return talkCancels ? "Lift to cancel" : "Lift to send" }
     if dictation.isActive { return "Listening…" }
-    return name.isEmpty ? "Message" : "Message \(name)"
+    return name.isEmpty ? "Ask anything" : "Ask \(name)"
   }
 
   private var notice: ComposerNotice? {
@@ -463,10 +474,12 @@ struct ComposerBar: View {
 /// The pill's material: real Liquid Glass, or the solid composer colour when glass is switched off for this surface.
 private struct PillSurface: ViewModifier {
   var glass: Namespace.ID
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
   private let shape = RoundedRectangle(cornerRadius: ComposerMetric.radius, style: .continuous)
 
   func body(content: Content) -> some View {
-    if GlassSurfaces.composer {
+    if GlassSurfaces.composer, !GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency) {
       content
         .glassEffect(.regular.interactive(), in: shape)
         .glassEffectID("pill", in: glass)
@@ -482,10 +495,12 @@ private struct PillSurface: ViewModifier {
 /// The attach panel's material: the pill's glass, grown out of it.
 private struct PanelSurface: ViewModifier {
   var glass: Namespace.ID
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
   private let shape = RoundedRectangle(cornerRadius: ComposerMetric.radius, style: .continuous)
 
   func body(content: Content) -> some View {
-    if GlassSurfaces.composer {
+    if GlassSurfaces.composer, !GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency) {
       content
         .glassEffect(.regular, in: shape)
         .glassEffectID("attach", in: glass)
@@ -505,10 +520,12 @@ private struct ActionSurface: ViewModifier {
   var pressed: Bool
   var enabled: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
 
   func body(content: Content) -> some View {
     Group {
-      if GlassSurfaces.composer, ComposerBar.glassActionDisc {
+      if GlassSurfaces.composer, ComposerBar.glassActionDisc, !GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency) {
         content
           .glassEffect(.regular.tint(fill).interactive(enabled), in: Circle())
           .glassEffectID("action", in: glass)

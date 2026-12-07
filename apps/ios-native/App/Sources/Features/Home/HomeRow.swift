@@ -1,50 +1,24 @@
 import DuskKit
 import SwiftUI
 
-/// A bot's avatar on home: its identity colour, the same fill its chat uses for the send button and bubbles, with its
-/// initial. While it works, an arc runs inside the rim. (The mascot stays in the chat's working line.)
+/// A bot's face on home: its own mascot in its colour, at rest, drawn straight on the ground. While it works the mascot
+/// acts out thinking instead.
 struct BotSwatch: View {
   let bot: WireBot
   var size: CGFloat = DuskMetric.avatar
   var working = false
 
   var body: some View {
-    Circle()
-      .fill(DuskColor.identity(bot.color))
-      .overlay {
-        Text(bot.initial)
-          .font(DuskFont.geist(size * 0.4, .medium))
-          .foregroundStyle(DuskColor.onFill)
-      }
-      .overlay {
-        if working { WorkingArc(lineWidth: max(2, size / 24)).padding(size / 16) }
-      }
-      .frame(width: size, height: size)
-      .accessibilityHidden(true)
-  }
-}
-
-/// A quarter arc turning once every 1.2s; still under Reduce Motion.
-private struct WorkingArc: View {
-  let lineWidth: CGFloat
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-  var body: some View {
-    if reduceMotion {
-      arc(angle: .degrees(-90))
-    } else {
-      TimelineView(.animation) { context in
-        let turn = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.2) / 1.2
-        arc(angle: .degrees(turn * 360 - 90))
+    let look = ChatBotLook(bot: bot)
+    Group {
+      if working {
+        WorkingMascotView(body: look.body, color: look.ink, eyes: look.eyes, mood: .thinking, size: size, seed: bot.id)
+      } else {
+        ChatAvatar(look: look, size: size)
       }
     }
-  }
-
-  private func arc(angle: Angle) -> some View {
-    Circle()
-      .trim(from: 0, to: 0.26)
-      .stroke(DuskColor.onFill.opacity(0.85), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-      .rotationEffect(angle)
+    .frame(width: size, height: size)
+    .accessibilityHidden(true)
   }
 }
 
@@ -81,18 +55,18 @@ struct HomeRow: View {
 
   var body: some View {
     HStack(spacing: 14) {
-      BotSwatch(bot: bot, working: bot.busy)
+      BotSwatch(bot: bot, size: 44, working: bot.busy)
         .chatZoomSource(bot.id, in: zoom)
       VStack(alignment: .leading, spacing: 2) {
         header {
           Text(bot.name)
-            .font(DuskFont.geist(17, bot.unread ? .semibold : .regular))
+            .font(bot.unread ? DuskFont.geist(16, .semibold) : DuskFont.rowName)
             .foregroundStyle(DuskColor.ink)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
           if at > 0 {
             Text(ListTime.string(at))
-              .font(DuskFont.geist(13, bot.unread ? .semibold : .regular, relativeTo: .footnote))
+              .font(bot.unread ? DuskFont.geist(13, .medium, relativeTo: .footnote) : DuskFont.rowTime)
               .monospacedDigit()
               .lineLimit(1)
               .foregroundStyle(bot.unread ? DuskColor.ink : DuskColor.inkTertiary)
@@ -104,7 +78,7 @@ struct HomeRow: View {
         ZStack(alignment: .leading) {
           Text(preview)
             .font(DuskFont.rowPreview)
-            .foregroundStyle(bot.unread || bot.busy ? DuskColor.ink : DuskColor.inkSecondary)
+            .foregroundStyle(bot.unread || bot.busy ? DuskColor.ink : DuskColor.inkTertiary)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .id(preview)
@@ -130,7 +104,7 @@ struct PinnedTile: View {
 
   var body: some View {
     VStack(spacing: 8) {
-      BotSwatch(bot: bot, size: 76, working: bot.busy)
+      BotSwatch(bot: bot, size: 64, working: bot.busy)
         .overlay(alignment: .topTrailing) {
           if bot.unread {
             Circle()
@@ -187,8 +161,8 @@ struct FolderHeader: View {
     Button(action: toggle) {
       HStack(spacing: 6) {
         Text(folder.name)
-          .font(DuskFont.geist(15, relativeTo: .subheadline))
-          .foregroundStyle(DuskColor.inkSecondary)
+          .font(DuskFont.geist(13, relativeTo: .footnote))
+          .foregroundStyle(DuskColor.inkTertiary)
           .lineLimit(1)
         Image(systemName: "chevron.down")
           .font(.system(size: 12, weight: .semibold))
@@ -216,7 +190,7 @@ struct FolderHeader: View {
   }
 }
 
-/// A plain list heading ("Pinned", "Chats").
+/// A plain list heading, in reorder mode.
 struct HomeHeading: View {
   let title: String
 

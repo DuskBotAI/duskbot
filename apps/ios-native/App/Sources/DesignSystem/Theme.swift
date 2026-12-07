@@ -11,7 +11,9 @@ enum DuskColor {
   static let botBubble = dynamic(0xEFEFEF, 0x1B1B1B)
   static let ink = dynamic(0x1C1C1C, 0xF5F5F5)
   static let inkSecondary = dynamic(0x1C1C1C, 0xF5F5F5, alpha: (0.68, 0.66))
-  static let inkTertiary = dynamic(0x1C1C1C, 0xF5F5F5, alpha: (0.65, 0.54))
+  static let inkTertiary = dynamic(0x1C1C1C, 0xF5F5F5, alpha: (0.56, 0.54))
+  /// Words waiting in an empty field.
+  static let placeholder = dynamic(0x1C1C1C, 0xF5F5F5, alpha: (0.40, 0.38))
   static let hairline = dynamic(0x1C1C1C, 0xF5F5F5, alpha: (0.24, 0.22))
   static let edge = dynamic(0x1C1C1C, 0xF5F5F5, alpha: (0.08, 0.06))
   static let accent = dynamic(0x126FD4, 0x116DD2)
@@ -79,21 +81,35 @@ enum DuskFont {
     }
   }
 
-  static let bubble = geist(17)
+  static let bubble = geist(bubbleSize)
   static let headline = geist(26, .semibold, relativeTo: .largeTitle)
   static let title = geist(17, .semibold, relativeTo: .headline)
-  static let titlePill = geist(17, .medium, relativeTo: .headline)
-  static let rowName = geist(17)
-  static let rowPreview = geist(15, relativeTo: .subheadline)
+  static let titlePill = geist(15, .medium, relativeTo: .subheadline)
+  static let rowName = geist(16, .medium)
+  static let rowPreview = geist(14, relativeTo: .subheadline)
+  static let rowTime = geist(13, relativeTo: .footnote)
   static let caption = geist(13, relativeTo: .footnote)
   static let pill = geist(13, .medium, relativeTo: .footnote)
   static let button = geist(17, .semibold)
   static let mono = geistMono(13)
+
+  /// Messages are 15 on a 20 line; a reply's prose paragraphs sit on 21.
+  static let bubbleSize: CGFloat = 15
+  static let bubbleLeading: CGFloat = 20
+  static let proseLeading: CGFloat = 21
+
+  /// The extra space between lines that puts Geist at `size` on a `leading` line (its own line is 1.19 of the size).
+  static func lineSpacing(_ leading: CGFloat, size: CGFloat) -> CGFloat { leading - size * 1.19 }
 }
 
 /// Radii and sizes from design-spec sections 1.3 and 1.4.
 enum DuskMetric {
-  static let bubbleRadius: CGFloat = 20
+  static let bubbleRadius: CGFloat = 18
+  static let bubblePadV: CGFloat = 7
+  static let bubblePadH: CGFloat = 12
+  /// The room left beside a bubble: the person's stops 82 short of the column, the bot's 44.
+  static let userBubbleRoom: CGFloat = 82
+  static let botBubbleRoom: CGFloat = 44
   static let composerHeight: CGFloat = 48
   static let rowMinHeight: CGFloat = 80
   static let avatar: CGFloat = 48

@@ -18,9 +18,12 @@ import bot.dusk.core.model.WireTask
 import bot.dusk.core.net.ApiClient
 import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.DuskJson
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -169,6 +172,7 @@ class HomeRepository(private val api: ApiClient) {
     suspend fun markUnread(botId: String) = patchBot(botId, BotPatch(unread = true))
 
     suspend fun markRead(botId: String, threadId: String?) {
+        clearUnread(botId, threadId)
         val answer = api.json<ReadBody, BotAnswer>("POST", "/api/bots/$botId/read", ReadBody(threadId))
         answer.bot?.let { apply(ServerFrame.Bot(it)) }
     }
@@ -181,7 +185,35 @@ class HomeRepository(private val api: ApiClient) {
     }
 
     suspend fun markRoomRead(groupId: String) {
+        clearUnread(groupId, null)
         api.json<ReadBody, OkAnswer>("POST", "/api/groups/$groupId/read", ReadBody())
+    }
+
+    /** [threadId] of the bot or room [id] is on screen: the list drops its unread mark now and the place hears of it. */
+    suspend fun markSeen(id: String, threadId: String) =
+        if (_state.value.groups.any { it.id == id }) markRoomRead(id) else markRead(id, threadId)
+
+    /** True while [threadId] of the bot or room [id] carries an unread mark. */
+    fun unread(id: String, threadId: String): Flow<Boolean> = state.map { h ->
+        val bot = h.bots.firstOrNull { it.id == id }
+        val group = h.groups.firstOrNull { it.id == id }
+        when {
+            bot != null -> bot.tasks?.firstOrNull { it.threadId == threadId }?.unread ?: (bot.threadId == threadId && bot.unread)
+            group != null -> group.threadId == threadId && group.unread
+            else -> false
+        }
+    }.distinctUntilChanged()
+
+    // the read answer or `bot` frame lands later; the list must not wait for it
+    private fun clearUnread(id: String, threadId: String?) = _state.update { s ->
+        val bots = s.bots.map { b ->
+            if (b.id != id) return@map b
+            val read = threadId ?: b.threadId
+            val tasks = b.tasks?.map { t -> if (t.threadId == read) t.copy(unread = false) else t }
+            b.copy(tasks = tasks, unread = tasks?.any { it.unread == true && !it.apart } ?: (b.unread && read != b.threadId))
+        }
+        val groups = s.groups.map { g -> if (g.id == id) g.copy(unread = false) else g }
+        if (bots == s.bots && groups == s.groups) s else rebuild(s.copy(bots = bots, groups = groups))
     }
 
     /** Chat order inside and across folders. Non-empty and distinct. */

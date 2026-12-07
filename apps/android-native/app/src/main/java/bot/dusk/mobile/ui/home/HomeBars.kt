@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -193,7 +194,10 @@ private fun SearchField(query: TextFieldState, onClose: () -> Unit) {
     val c = DuskTheme.colors
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(Unit) { focus.requestFocus(); keyboard?.show() }
+    // the keyboard comes up once, when Search opens; a recreate (dark mode, rotation) or coming back to home keeps the
+    // field open without raising the keyboard again
+    var raised by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (!raised) { raised = true; focus.requestFocus(); keyboard?.show() } }
     Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(painterResource(R.drawable.home_search), null, Modifier.size(20.dp), tint = c.inkTertiary)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {

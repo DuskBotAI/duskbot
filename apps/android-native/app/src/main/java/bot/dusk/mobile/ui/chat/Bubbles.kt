@@ -22,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -176,18 +178,36 @@ private fun AttachmentStrip(items: List<RowAttachment>, onOpenImage: (RowAttachm
         items.filter { it.image }.forEach { a ->
             val model = remember(a.path) { attachmentModel(a.path) }
             var ratio by remember(a.path) { mutableStateOf<Float?>(null) }
+            var failed by remember(a.path) { mutableStateOf(model == null) }
+            var attempt by remember(a.path) { mutableIntStateOf(0) }
             val r = ratio
-            AsyncImage(
-                model = model,
-                contentDescription = a.name,
-                contentScale = ContentScale.Crop,
-                onSuccess = { s -> val size = s.painter.intrinsicSize; if (size.height > 0f) ratio = (size.width / size.height).coerceIn(0.5f, 2f) },
-                modifier = Modifier
-                    .size(width = 220.dp, height = if (r != null) (220 / r).dp else 160.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(c.ink.copy(alpha = 0.06f))
-                    .clickable(role = Role.Image, onClickLabel = "Open picture") { onOpenImage(a) },
-            )
+            val tile = Modifier
+                .size(width = 220.dp, height = if (r != null) (220 / r).dp else 160.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(c.ink.copy(alpha = 0.06f))
+            if (failed) {
+                // the tile is its own retry: a fresh request, and the grey tile again while it loads
+                Column(
+                    tile.clickable(role = Role.Button, onClickLabel = "Try again") { failed = model == null; attempt++ },
+                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text("Picture didn't load", style = ChatBase.copy(fontSize = 13.sp, lineHeight = 18.sp, color = c.inkSecondary))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(painterResource(R.drawable.chat_refresh), contentDescription = null, tint = c.ink, modifier = Modifier.size(14.dp))
+                        Text("Try again", style = ChatBase.copy(fontSize = 13.sp, lineHeight = 18.sp, color = c.ink, fontWeight = FontWeight.Medium))
+                    }
+                }
+            } else key(attempt) {
+                AsyncImage(
+                    model = model,
+                    contentDescription = a.name,
+                    contentScale = ContentScale.Crop,
+                    onSuccess = { s -> val size = s.painter.intrinsicSize; if (size.height > 0f) ratio = (size.width / size.height).coerceIn(0.5f, 2f) },
+                    onError = { failed = true },
+                    modifier = tile.clickable(role = Role.Image, onClickLabel = "Open picture") { onOpenImage(a) },
+                )
+            }
         }
         items.filterNot { it.image }.forEach { a ->
             Row(

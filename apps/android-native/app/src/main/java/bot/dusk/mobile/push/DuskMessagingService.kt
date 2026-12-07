@@ -12,6 +12,7 @@ import bot.dusk.core.push.PushPayload
 import bot.dusk.core.push.PushPreviewKey
 import bot.dusk.core.push.PushTokens
 import bot.dusk.mobile.DuskApplication
+import bot.dusk.mobile.R
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.launch
@@ -46,7 +47,7 @@ class DuskMessagingService : FirebaseMessagingService() {
         val open = Intent(Intent.ACTION_VIEW, Uri.parse(push.openLink())).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val tap = PendingIntent.getActivity(this, push.threadId.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(applicationInfo.icon)
+            .setSmallIcon(R.drawable.ic_stat_duskbot)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

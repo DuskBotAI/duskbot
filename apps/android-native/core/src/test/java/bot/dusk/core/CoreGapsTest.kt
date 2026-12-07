@@ -7,6 +7,7 @@ import bot.dusk.core.data.SearchRepository
 import bot.dusk.core.migration.CapacitorMigration
 import bot.dusk.core.model.InstanceCapabilities
 import bot.dusk.core.model.InstancesAnswer
+import bot.dusk.core.model.ServerFrame
 import bot.dusk.core.model.WireMessage
 import bot.dusk.core.net.ApiClient
 import bot.dusk.core.net.DuskJson
@@ -15,6 +16,7 @@ import bot.dusk.core.place.PlaceStore
 import bot.dusk.core.place.RelayInfo
 import bot.dusk.core.place.Transport
 import bot.dusk.core.storage.MemoryKeyValueStore
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -72,6 +74,28 @@ class CoreGapsTest {
         assertEquals("t2", bot.threadId)
         assertNull(bot.messages)
         assertTrue(home.newThread("b1").kept)
+    }
+
+    @Test fun markSeenClearsTheShownThreadAtOnceAndKeepsOtherUnreadThreads() = runBlocking {
+        val home = HomeRepository(api())
+        home.apply(ServerFrame.parse("""{"kind":"bot","bot":{"id":"b1","threadId":"t1","name":"Basil","unread":true,"tasks":[{"threadId":"t1","unread":true},{"threadId":"t2","unread":true}]}}""")!!)
+        home.apply(ServerFrame.parse("""{"kind":"group","group":{"id":"g1","threadId":"r1","name":"Team","unread":true}}""")!!)
+        assertTrue(home.unread("b1", "t1").first())
+        // the answer carries no bot: what the list shows comes from the local clear alone
+        server.enqueue(json(200, "{}"))
+        home.markSeen("b1", "t1")
+        assertFalse(home.unread("b1", "t1").first())
+        assertTrue(home.unread("b1", "t2").first())
+        assertTrue(home.state.value.bots.single().unread)
+        assertEquals("/api/bots/b1/read", server.takeRequest().url.encodedPath)
+        server.enqueue(json(200, "{}"))
+        home.markSeen("b1", "t2")
+        assertFalse(home.state.value.bots.single().unread)
+        server.takeRequest()
+        server.enqueue(json(200, """{"ok":true}"""))
+        home.markSeen("g1", "r1")
+        assertFalse(home.state.value.groups.single().unread)
+        assertEquals("/api/groups/g1/read", server.takeRequest().url.encodedPath)
     }
 
     @Test fun searchSendsTheQueryAndReadsHits() = runBlocking {

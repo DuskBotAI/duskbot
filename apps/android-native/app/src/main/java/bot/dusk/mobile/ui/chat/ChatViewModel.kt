@@ -95,7 +95,14 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
         answer.bot?.let { session.home.apply(ServerFrame.Bot(it)) }
     }
 
-    fun refresh() = viewModelScope.launch { catching { dusk.session?.chats?.open(botId, threadId) } }
+    /** This chat carries an unread mark on home; the screen clears it while it shows the chat ([markSeen]). */
+    val unread: StateFlow<Boolean> = dusk.fromSession(false) { it.home.unread(botId, threadId) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun markSeen() = viewModelScope.launch { catching { dusk.session?.home?.markSeen(botId, threadId) } }
+
+    // the read mark is the screen's job (markSeen), so a reload never marks a chat nobody is looking at
+    fun refresh() = viewModelScope.launch { catching { dusk.session?.chats?.open(botId, threadId, markRead = false) } }
     fun loadOlder() = viewModelScope.launch { catching { dusk.session?.chats?.loadOlder(threadId) } }
     fun retry(sendId: String) = viewModelScope.launch { catching { dusk.session?.chats?.retry(threadId, sendId) } }
 

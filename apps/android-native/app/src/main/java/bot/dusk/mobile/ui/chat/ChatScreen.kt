@@ -118,6 +118,7 @@ import bot.dusk.mobile.ui.home.plainLine
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
 import bot.dusk.mobile.ui.settings.AiConsent
 import bot.dusk.mobile.ui.settings.PhonePrefs
+import bot.dusk.mobile.ui.shell.LocalTwoPane
 import bot.dusk.mobile.ui.composer.Composer
 import bot.dusk.mobile.ui.composer.ReplyTarget
 import kotlinx.coroutines.delay
@@ -297,6 +298,10 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
         AiConsentSheet(dusk.places.active?.label, providers = null) { allowed -> askingConsent = false; if (allowed) send() }
     }
 
+    // opened, or a reply landed while it shows: the home row reads as read at once (collection pauses in the background)
+    val unread by vm.unread.collectAsStateWithLifecycle()
+    LaunchedEffect(unread) { if (unread) vm.markSeen() }
+
     DisposableEffect(threadId) {
         Presence.showing(threadId)
         onDispose { Presence.left(threadId) }
@@ -330,7 +335,8 @@ private fun TopBar(
         Modifier.fillMaxWidth().background(c.app).windowInsetsPadding(WindowInsets.statusBars).height(64.dp).padding(horizontal = 4.dp).padding(bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+        // beside home in two panes there is nothing to go back to; the slot stays so the name keeps its centre
+        if (LocalTwoPane.current) Spacer(Modifier.size(48.dp)) else IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
             Icon(painterResource(R.drawable.chat_back), contentDescription = "Back", tint = c.ink, modifier = Modifier.size(24.dp))
         }
         Row(

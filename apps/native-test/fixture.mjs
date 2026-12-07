@@ -54,10 +54,11 @@ const CHATS = [
 
 // prod is read-only for tests: pushes go nowhere unless a local relay is named
 function localPushRelay(value) {
-  if (!value || value === "off") return "off";
+  // control-dusk.ts only forwards http://127.0.0.1:<port>, and an unset relay falls back to production, so "off" is a dead local port
+  if (!value || value === "off") return "http://127.0.0.1:9";
   const host = new URL(value).hostname;
-  if (!["127.0.0.1", "localhost", "::1", "10.0.2.2"].includes(host)) {
-    throw new Error(`DUSK_PUSH_RELAY must be a local relay in tests, got ${host}`);
+  if (!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(value)) {
+    throw new Error(`DUSK_PUSH_RELAY must be http://127.0.0.1:<port> in tests, got ${host}`);
   }
   return value;
 }

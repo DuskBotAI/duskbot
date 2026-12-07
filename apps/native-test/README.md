@@ -65,4 +65,4 @@ Addresses: iOS simulator uses 127.0.0.1 (needs a debug ATS exception), the Andro
 
 ## Push
 
-The fixture never talks to the production push relay. Pushes are off unless `DUSK_PUSH_RELAY` names a local relay (127.0.0.1, localhost or 10.0.2.2); any other host makes `start` fail. Test iOS notifications with `xcrun simctl push`.
+The fixture never talks to the production push relay. Pushes go to a dead local port (`http://127.0.0.1:9`) unless `DUSK_PUSH_RELAY` names another `http://127.0.0.1:<port>` relay; anything else makes `start` fail. Test iOS notifications with `xcrun simctl push`.

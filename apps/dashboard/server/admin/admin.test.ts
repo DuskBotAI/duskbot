@@ -80,6 +80,18 @@ describe("admin panel api", () => {
   }
   const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 
+  describe("test account reset", () => {
+    it("ends a subscribed test account's plan and cloud before deleting it, and refuses without that", async () => {
+      await login(OTHER);
+      await grantCloud(OTHER);
+      await expect(app.auth.deleteByEmail(OTHER)).rejects.toMatchObject({ code: "billing_active" });
+      expect(app.auth.accountByEmail(OTHER)).not.toBeNull();
+      expect(await app.auth.deleteByEmail(OTHER, { endBilling: true })).toBe(true);
+      expect(app.auth.accountByEmail(OTHER)).toBeNull();
+      expect(await app.auth.deleteByEmail(OTHER, { endBilling: true })).toBe(false);
+    });
+  });
+
   describe("authorization on every route", () => {
     const reads = ["/v1/admin/me", "/v1/admin/overview", "/v1/admin/overview?days=7", "/v1/admin/users", "/v1/admin/users?q=owner&filter=all", "/v1/admin/clouds", "/v1/admin/clouds?status=all",
       "/v1/admin/waitlist", "/v1/admin/waitlist.csv", "/v1/admin/events", "/v1/admin/events?name=sign_in&days=30", "/v1/admin/health", "/v1/admin/audit", "/v1/admin/revenue/infra", "/v1/admin/ops", "/v1/admin/ops/relays"];

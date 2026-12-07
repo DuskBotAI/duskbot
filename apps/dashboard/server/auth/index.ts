@@ -857,7 +857,7 @@ export function createAuth(options: AuthOptions) {
     wantsEmail: (accountId: string, kind: keyof NotificationPrefs) => { const owner = account(accountId); return owner !== null && notificationsOf(owner)[kind]; },
     accountByEmail: (email: string) => state.accounts.find(item => item.email === email) ?? null,
     /** a test harness's reset (preview only, see app.ts): the same deletion the person's own Delete account runs */
-    async deleteByEmail(email: string): Promise<boolean> { const owner = state.accounts.find(item => item.email === cleanEmail(email)); if (!owner) return false; await deleteAccount(owner, { email: owner.email }); return true; },
+    async deleteByEmail(email: string, options: { endBilling?: boolean } = {}): Promise<boolean> { const owner = state.accounts.find(item => item.email === cleanEmail(email)); if (!owner) return false; await deleteAccount(owner, { email: owner.email, ...(options.endBilling ? { cancelBilling: true, destroyDesktopsNow: true } : {}) }); return true; },
     setAdminRole(accountId: string, role: AdminRole | null) {
       const owner = account(accountId);
       if (!owner) return null;

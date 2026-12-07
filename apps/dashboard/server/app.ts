@@ -917,7 +917,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
       if (!testMail.readable || !token || given.length !== token.length + 7 || !timingSafeEqual(Buffer.from(given), Buffer.from(`Bearer ${token}`))) { rate(req, "test-reset-denied", 20); fail(404, "not_found", "Route not found."); }
       const email = String(bodyObject(await readBody(req)).email ?? "").trim().toLowerCase();
       if (!allowed.includes(email)) fail(403, "forbidden", "Only an address in DUSK_TEST_RESET_EMAILS can be reset.");
-      return json(res, 200, { deleted: await auth.deleteByEmail(email) });
+      return json(res, 200, { deleted: await auth.deleteByEmail(email, { endBilling: true }) });
     }
     // the release tool's view of the fleet (scripts/release-all.mjs status): counts only, to DUSK_OPS_TOKEN only
     if (path === "/v1/ops/fleet" && method === "GET") {

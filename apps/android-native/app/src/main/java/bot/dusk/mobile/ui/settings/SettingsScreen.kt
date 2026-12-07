@@ -409,7 +409,7 @@ private fun SettingsList(
                     "notifications" -> NotificationsSection(session, prefs, notify, gap)
                     "phone" -> SettingsSection(gap, title = "This phone") {
                         Row(
-                            Modifier.fillMaxWidth().heightIn(min = DuskSize.groupedRow).clip(RoundedCornerShape(4.dp)).background(c.menu).padding(horizontal = 16.dp, vertical = 10.dp),
+                            Modifier.fillMaxWidth().heightIn(min = DuskSize.groupedRow).clip(RoundedCornerShape(4.dp)).background(rowColor("Appearance")).padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {

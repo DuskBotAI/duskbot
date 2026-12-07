@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -304,9 +305,7 @@ private const val BREATH_MS = 900
 
 /** The ground the place pill and card are drawn on, also the lamp's cutout colour: white in light, #1F1F1F in dark. */
 @Composable
-internal fun pillGround(): Color = DuskTheme.colors.let { if (it.dark) PILL_DARK else it.composer }
-
-private val PILL_DARK = Color(0xFF1F1F1F)
+internal fun pillGround(): Color = DuskTheme.colors.composer
 
 /**
  * The header pill's surface: an opaque fill, a 1px edge (ink 8% light, white 6% dark) and, in light only, a soft two
@@ -318,7 +317,7 @@ fun Modifier.placeSurface(shape: Shape): Modifier {
     val lifted = if (c.dark) this else this
         .dropShadow(shape, Shadow(radius = 12.dp, spread = (-1).dp, offset = DpOffset(0.dp, 4.dp), color = c.ink, alpha = 0.08f))
         .dropShadow(shape, Shadow(radius = 4.dp, spread = (-2).dp, offset = DpOffset(0.dp, 2.dp), color = c.ink, alpha = 0.06f))
-    return lifted.clip(shape).background(pillGround()).border(1.dp, if (c.dark) Color(0xFFF5F5F5).copy(alpha = 0.06f) else c.ink.copy(alpha = 0.08f), shape)
+    return lifted.clip(shape).background(pillGround()).border(1.dp, c.ink.copy(alpha = if (c.dark) 0.06f else 0.08f), shape)
 }
 
 /**
@@ -411,7 +410,7 @@ fun PlaceCard(
                 ) { haptics.play(Haptic.Selection); onSwitch(p.id) }
             }
         }
-        Box(Modifier.padding(horizontal = 24.dp, vertical = 10.dp).fillMaxWidth().height(1.dp).background(c.ink.copy(alpha = 0.06f)))
+        Spacer(Modifier.height(14.dp))
         if (onLink != null) CardRow("Link another computer", leading = { CardIcon(R.drawable.place_ic_add) }, onClick = onLink)
         CardRow("Places in settings", leading = { CardIcon(R.drawable.place_ic_settings) }, onClick = onManage)
     }

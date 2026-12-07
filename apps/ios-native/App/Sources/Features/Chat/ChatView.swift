@@ -124,13 +124,13 @@ struct ChatView: View {
     withAnimation(reduceMotion ? nil : ChatMotion.jumpGlide) { position.scrollTo(edge: .bottom) }
   }
 
-  /// Loads the page before the oldest row and keeps the row that was on top where it was.
+  /// Loads the page before the oldest row; while reading back, the row that was on top stays where it was.
   private func loadOlder() {
     let anchor = transcript.rows.first?.id
     Task {
       await session.chat.loadOlder()
       apply()
-      if let anchor {
+      if let anchor, !following {
         var quiet = Transaction()
         quiet.disablesAnimations = true
         withTransaction(quiet) { position.scrollTo(id: anchor, anchor: .top) }

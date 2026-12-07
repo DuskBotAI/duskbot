@@ -20,10 +20,7 @@ private fun geistMono(weight: Int) = Font(R.font.geist_mono, FontWeight(weight),
 val Geist = FontFamily(geist(400), geist(450), geist(500), geist(600))
 val GeistMono = FontFamily(geistMono(400), geistMono(500), geistMono(600))
 
-/** Each line's ink centred in its line height, with no extra room above the first line or below the last. */
-internal val Trim = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
-/** No font padding: Geist's tall ascent would otherwise sit text low in its box. */
-internal val NoFontPadding = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
+private val Trim = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 private fun style(size: Int, line: Float, weight: Int = 400, tracking: Float = 0f, family: FontFamily = Geist) = TextStyle(
     fontFamily = family,
@@ -32,39 +29,34 @@ private fun style(size: Int, line: Float, weight: Int = 400, tracking: Float = 0
     fontWeight = FontWeight(weight),
     letterSpacing = tracking.em,
     lineHeightStyle = Trim,
-    platformStyle = NoFontPadding,
 )
 
 /** Named type roles. Colours are not baked in: pair each with the matching [DuskColors] ink. */
 @Immutable
 object DuskType {
-    val headline = style(28, 34f, 400, -0.02f)
+    val headline = style(26, 29.9f, 600, -0.025f)
     /** Home's large title (the place); it hands over to the bar's compact button as the list scrolls. */
     val largeTitle = style(28, 34f, 500, -0.02f)
     val successName = style(30, 34.5f, 600, -0.025f)
     val body = style(16, 24f)
-    val buttonLabel = style(16, 22f, 500)
+    val buttonLabel = style(17, 22f, 600)
     val quietButton = style(15, 20f, 600)
     val field = style(17, 22f)
-    val bubble = style(15, 20f)
-    val sampleBubble = style(15, 20f, 450)
-    val mdH1 = style(18, 24f, 600, -0.01f)
-    val mdH2 = style(15, 21f, 600)
-    val mdH3 = style(15, 21f, 600)
+    val bubble = style(17, 24f, 400, 0.01f)
+    val sampleBubble = style(17, 24f, 450, 0.01f)
+    val mdH1 = style(22, 28f, 600, -0.012f)
+    val mdH2 = style(17, 24f, 600, -0.008f)
+    val mdH3 = style(15, 22f, 600, -0.008f)
     val code = style(12, 18f, family = GeistMono)
-    val inlineCode = style(14, 20f, family = GeistMono)
-    val workingLine = style(15, 20f)
-    val chatTitle = style(15, 20f, 500)
+    val inlineCode = style(16, 24f, family = GeistMono)
+    val workingLine = style(17, 24f)
+    val chatTitle = style(17, 22f, 500)
     val sheetTitle = style(17, 22f, 600)
-    val rowName = style(16, 21f, 500)
-    val rowNameUnread = style(16, 21f, 600)
+    val rowName = style(17, 22f)
+    val rowNameUnread = style(17, 22f, 600)
     val rowPreview = style(15, 20f)
-    /** a home row's one-line preview, under the name */
-    val listPreview = style(14, 19f)
-    val rowTime = style(13, 21f).copy(fontFeatureSettings = "tnum")
-    val rowTimeUnread = style(13, 21f, 500).copy(fontFeatureSettings = "tnum")
-    /** a folder's name over its rows */
-    val folder = style(13, 18f, 500)
+    val rowTime = style(13, 22f).copy(fontFeatureSettings = "tnum")
+    val rowTimeUnread = style(13, 22f, 600).copy(fontFeatureSettings = "tnum")
     val section = style(15, 20f)
     val tileName = style(13, 16f, 500)
     val tileNameUnread = style(13, 16f, 600)
@@ -73,7 +65,7 @@ object DuskType {
     val detail = style(13, 18f)
     val pill = style(13, 16f, 500)
     val badge = style(12, 20f, 500)
-    val timestamp = style(12, 16f).copy(fontFeatureSettings = "tnum")
+    val timestamp = style(13, 16f).copy(fontFeatureSettings = "tnum")
     val error = style(15, 21.75f)
     val emptyTitle = style(18, 24f, 600)
     val emptyBody = style(15, 22f)

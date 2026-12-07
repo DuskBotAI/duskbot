@@ -100,7 +100,7 @@ class JankStatsHook : ContentProvider() {
                 node.config.getOrNull(SemanticsProperties.Text)?.forEach { texts.add(it.text) }
                 node.children.forEach(::walk)
             }
-            runCatching { walk(compose.semanticsOwner.unmergedRootSemanticsNode) }
+            try { walk(compose.semanticsOwner.unmergedRootSemanticsNode) } catch (_: Exception) {}
             return when {
                 "streaming" in tags -> "chat/streaming"
                 "transcript" in tags -> "chat"

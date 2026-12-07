@@ -22,8 +22,11 @@ import bot.dusk.mobile.R
 import bot.dusk.mobile.system.BotShortcuts
 import bot.dusk.mobile.system.RecentBot
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Keeps a voice call's microphone working while dusk bot is in the background (Android only lets a foreground service
@@ -120,12 +123,20 @@ object OngoingCall {
     val hangUps: SharedFlow<Unit> = _hangUps.asSharedFlow()
 
     @Volatile private var bound: (() -> Unit)? = null
+    private val _over = MutableStateFlow(false)
+
+    /** True while the bound call has failed or ended: its notification is taken down until a retry makes it live. */
+    val over: StateFlow<Boolean> = _over.asStateFlow()
 
     /** Registers [hangUp] as the live call's; call the returned function when the call goes away. */
     fun bind(hangUp: () -> Unit): () -> Unit {
         bound = hangUp
+        _over.value = false
         return { if (bound === hangUp) bound = null }
     }
+
+    /** The call on screen reports whether it has failed or ended. */
+    fun settle(over: Boolean) { _over.value = over }
 
     internal fun requestHangUp() {
         bound?.invoke()

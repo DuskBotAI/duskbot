@@ -7,26 +7,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +44,8 @@ import bot.dusk.core.model.Instance
 import bot.dusk.core.model.ModelSelection
 import bot.dusk.core.net.DuskException
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.sheets.DuskSheet
+import bot.dusk.mobile.ui.sheets.rememberDuskSheetState
 import bot.dusk.mobile.ui.theme.DuskShapes
 import bot.dusk.mobile.ui.theme.DuskSize
 import bot.dusk.mobile.ui.theme.DuskTheme
@@ -73,23 +69,15 @@ fun ModelsState.labelOf(selection: ModelSelection?): String? {
 fun ModelSheet(state: ModelsState, current: ModelSelection?, onRetry: () -> Unit, onPick: suspend (ModelSelection) -> Unit, onDismiss: () -> Unit) {
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheet = rememberDuskSheetState()
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { onRetry() }
     // an AI that is not connected where the bots run has nothing to pick from here
     val ready = state.instances.filter { it.available }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheet,
-        shape = DuskShapes.sheet,
-        containerColor = c.sheetPage,
-        scrimColor = c.scrim.copy(alpha = 0.30f),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = c.ink.copy(alpha = 0.14f), width = 36.dp, height = 5.dp) },
-    ) {
-        Text("Choose model", Modifier.fillMaxWidth().padding(bottom = 16.dp), style = DuskType.sheetTitle, color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+    DuskSheet(onDismiss = onDismiss, state = sheet, title = "Choose model") {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 4.dp)) {
             when {
                 ready.isEmpty() && state.instances.isEmpty() && (state.loading || state.error == null) -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
                     LoadingIndicator(Modifier.size(40.dp), color = c.ink)
@@ -132,8 +120,7 @@ fun ModelSheet(state: ModelsState, current: ModelSelection?, onRetry: () -> Unit
                     style = DuskType.detail, color = c.danger,
                 )
             }
-            Spacer(Modifier.height(24.dp))
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            Spacer(Modifier.height(8.dp))
         }
     }
 }

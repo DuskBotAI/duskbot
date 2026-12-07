@@ -27,7 +27,7 @@ class DuskMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         PushTokens.update(token)
         val app = application as? DuskApplication ?: return
-        app.appScope.launch { runCatching { app.dusk.registerPush() } }
+        app.appScope.launch { try { app.dusk.registerPush() } catch (_: Exception) {} }
     }
 
     override fun onMessageReceived(message: RemoteMessage) {

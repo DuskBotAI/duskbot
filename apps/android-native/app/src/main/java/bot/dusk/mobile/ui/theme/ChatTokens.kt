@@ -1,15 +1,12 @@
 package bot.dusk.mobile.ui.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.sqrt
 
 /** The chat's tonal palette (design-spec 1.1), light or dark from the theme's own ground. */
 @Immutable
@@ -72,15 +69,11 @@ val chatColors: ChatColors
     get() = if (LocalDuskColors.current.dark) Dark else Light
 
 /**
- * A bot's identity fill (grokFill, design-spec 1.1): [fill] is the send disc, [bubble] the user's bubble, one shade
- * deeper so a run of sent messages sits quieter than the key that sends them. White text on both, or the dark ink on
- * chrome's light dark-mode button.
+ * A bot's identity fill (grokFill, design-spec 1.1): the user's bubble and the send disc. White text on it, or the dark
+ * ink on chrome's light dark-mode button.
  */
 @Immutable
-data class BotFill(val fill: Color, val onFill: Color, val mascot: Color, val bubble: Color = fill)
-
-/** The bubble's deeper shade of a colour fill: 14% toward black, hue kept. */
-private fun deeper(c: Color) = Color(c.red * 0.86f, c.green * 0.86f, c.blue * 0.86f, c.alpha)
+data class BotFill(val fill: Color, val onFill: Color, val mascot: Color)
 
 fun botFill(color: String?, dark: Boolean): BotFill {
     val c = color?.lowercase()
@@ -89,8 +82,8 @@ fun botFill(color: String?, dark: Boolean): BotFill {
     val mascot = MASCOT_INK[c] ?: if (dark) Color(0xFFF5F5F5) else Color(0xFF1C1C1C)
     return when {
         c == null || light == null || darkFill == null -> if (dark) BotFill(Color(0xFF3B3B3B), Color(0xFFF5F5F5), mascot) else BotFill(Color(0xFF1C1C1C), Color(0xFFFCFCFC), mascot)
-        dark -> BotFill(darkFill, Color(0xFFF5F5F5), mascot, deeper(darkFill))
-        else -> BotFill(light, Color.White, mascot, deeper(light))
+        dark -> BotFill(darkFill, Color(0xFFF5F5F5), mascot)
+        else -> BotFill(light, Color.White, mascot)
     }
 }
 
@@ -118,24 +111,16 @@ object ChatDims {
     val side = 16.dp
     val groupGap = 16.dp
     val inGroupGap = 4.dp
-    val bubbleRadius = 18.dp
-    /** the user's bubble stops 82 short of the column, the bot's 44 */
-    val userMaxInset = 82.dp
+    val bubbleRadius = 20.dp
     val bubbleMaxInset = 44.dp
-    /** bubble padding, both speakers */
-    val bubbleX = 12.dp
-    val bubbleY = 7.dp
-    val disc = 28.dp
+    val disc = 32.dp
     val touch = 44.dp
-    val composerMin = 44.dp
-    val composerRadius = 22.dp
+    val composerMin = 48.dp
+    val composerRadius = 24.dp
     val tile = 56.dp
     val tileRadius = 12.dp
-    val body = 15.sp
-    val bodyLine = 20.sp
-    /** placeholder ink, 40% (38% dark) */
-    const val PLACEHOLDER_LIGHT = 0.40f
-    const val PLACEHOLDER_DARK = 0.38f
+    val body = 17.sp
+    val bodyLine = 24.sp
 }
 
 /** Motion values (design-spec 3.1, owner picks), springs converted from stiffness and damping to Compose's ratio form. */
@@ -144,13 +129,11 @@ object ChatMotion {
     val easeOutB = CubicBezierEasing(0.25f, 0.85f, 0.3f, 1f)
     val easeOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
     val easeEmphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-    val easeIn = CubicBezierEasing(0.4f, 0f, 1f, 1f)
     const val SEND_MS = 280
     const val WORD_SWAP_MS = 880
 
-    /** k / c / m to Compose: ratio = c / (2 sqrt(k m)), stiffness = k / m. */
-    fun <T> kc(k: Float, c: Float, m: Float = 1f, visibilityThreshold: T? = null) =
-        spring(dampingRatio = (c / (2f * sqrt(k * m))).coerceAtMost(1f), stiffness = k / m, visibilityThreshold = visibilityThreshold)
+    /** k / c / m to Compose through [DuskMotion.springOf], so these settle at critical like every other spring. */
+    fun <T> kc(k: Float, c: Float, m: Float = 1f, visibilityThreshold: T? = null) = DuskMotion.springOf(k, c, m, visibilityThreshold)
 
     /** reply bubble grow, paced 420/32 */
     fun <T> reply() = kc<T>(214.3f, 29.3f)
@@ -161,8 +144,7 @@ object ChatMotion {
     /** menus from a source */
     fun <T> surface() = kc<T>(380f, 30f, 0.9f)
     fun <T> settle() = kc<T>(380f, 34f)
-    val noBounce = Spring.DampingRatioNoBouncy
 }
 
 /** Every chat text style starts here, so the transcript and composer set in Geist like the rest of the app. */
-val ChatBase = androidx.compose.ui.text.TextStyle(fontFamily = Geist, lineHeightStyle = Trim, platformStyle = NoFontPadding)
+val ChatBase = androidx.compose.ui.text.TextStyle(fontFamily = Geist)

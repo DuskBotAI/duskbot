@@ -168,9 +168,9 @@ internal class CallMicrophone(private val context: Context) {
     }
 
     private fun release(r: AudioRecord) {
-        effects.forEach { runCatching { it.release() } }
+        effects.forEach { try { it.release() } catch (_: Exception) {} }
         effects = emptyList()
-        runCatching { r.stop() }
+        try { r.stop() } catch (_: Exception) {}
         r.release()
     }
 

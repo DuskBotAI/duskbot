@@ -202,7 +202,7 @@ internal class RecordedListener(
     }
 
     override suspend fun listen(onVoice: () -> Unit, onHeard: (String) -> Unit): String = coroutineScope {
-        while (frames.tryReceive().isSuccess) Unit
+        while (frames.tryReceive().isSuccess) continue
         activity.reset()
         mic.sink = { frame, m -> frames.trySend(frame to m) }
         try {
@@ -213,6 +213,7 @@ internal class RecordedListener(
         }
     }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private suspend fun run(scope: CoroutineScope, onVoice: () -> Unit, onHeard: (String) -> Unit): String {
         val ring = ArrayDeque<FloatArray>()
         var utterance: MutableList<FloatArray>? = null

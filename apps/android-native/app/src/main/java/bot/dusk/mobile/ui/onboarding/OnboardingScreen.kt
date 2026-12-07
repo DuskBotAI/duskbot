@@ -126,7 +126,7 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
     // connecting swaps the root to Home and ends this screen, so it runs on the app's scope, not this one
     fun handOver(record: PlaceRecord) {
         val app = context.applicationContext as bot.dusk.mobile.DuskApplication
-        app.appScope.launch { runCatching { dusk.connect(record.id) } }
+        app.appScope.launch { try { dusk.connect(record.id) } catch (_: Exception) {} }
     }
 
     fun go(next: Step) { problem = null; busy = false; stack.add(Shown(++made, next)) }
@@ -167,7 +167,7 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
                     else -> {
                         val record = dusk.pairing.pair(input)
                         (input as? PairingInput.V2)?.payload?.signIn?.let { s ->
-                            if (!account.signedIn) launch { runCatching { account.phoneCode(s.code) } }
+                            if (!account.signedIn) launch { try { account.phoneCode(s.code) } catch (_: Exception) {} }
                         }
                         haptics.play(Haptic.Success)
                         busy = false
@@ -422,7 +422,7 @@ private fun CodeField(value: TextFieldValue, invalid: Boolean, onChange: (TextFi
             else -> c.tonal
         }
         val focus = remember { androidx.compose.ui.focus.FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+        LaunchedEffect(Unit) { try { focus.requestFocus() } catch (_: IllegalStateException) {} }
         androidx.compose.foundation.text.BasicTextField(
             value = value,
             onValueChange = onChange,
@@ -462,5 +462,5 @@ private fun PasteKey(onClick: () -> Unit) {
 }
 
 internal fun openUrl(context: Context, url: String) {
-    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
 }

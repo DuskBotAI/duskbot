@@ -81,7 +81,6 @@ fun ConnectionState(dusk: Dusk, place: PlaceState, onRelink: () -> Unit, onOpenA
         is PlaceState.Refused -> Refused(record.label, ::retry, onRelink, ::remove, modifier)
         is PlaceState.Gone -> Gone(record.label, others.isNotEmpty(), onOpenAnother, ::remove, modifier)
         is PlaceState.Asleep -> Paused(null, others.isNotEmpty(), onOpenAnother, ::remove, modifier)
-        else -> Unit
     }
 }
 

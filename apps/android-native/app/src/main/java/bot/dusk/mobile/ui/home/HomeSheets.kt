@@ -7,20 +7,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,10 +25,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -47,12 +41,14 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import bot.dusk.core.chat.HomeEntry
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.sheets.DuskSheet
+import bot.dusk.mobile.ui.sheets.hideThen
+import bot.dusk.mobile.ui.sheets.rememberDuskSheetState
 import bot.dusk.mobile.ui.theme.DuskShapes
 import bot.dusk.mobile.ui.theme.DuskSize
 import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.theme.DuskType
 import bot.dusk.mobile.ui.theme.Haptic
-import kotlinx.coroutines.launch
 
 /** A chat's long-press menu. No destructive items. */
 @Composable
@@ -102,19 +98,11 @@ fun RowMenu(
 fun MoveToSheet(entry: HomeEntry, folders: List<String>, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val state = rememberDuskSheetState()
     val scope = rememberCoroutineScope()
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = state,
-        shape = DuskShapes.sheet,
-        containerColor = c.sheetPage,
-        scrimColor = c.scrim.copy(alpha = 0.30f),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = c.ink.copy(alpha = 0.14f), width = 36.dp, height = 5.dp) },
-    ) {
-        SheetTitle("Move to", entry.name)
+    DuskSheet(onDismiss = onDismiss, state = state, title = "Move to", detail = entry.name) {
         val current = entry.section?.trim().orEmpty()
-        Column(Modifier.padding(horizontal = 16.dp).clip(DuskShapes.groupedCard).background(c.menu)) {
+        Column(Modifier.padding(top = 4.dp).padding(horizontal = 16.dp).clip(DuskShapes.groupedCard).background(c.menu)) {
             (folders.map { it to it } + ("Chats" to null)).forEachIndexed { i, (label, folder) ->
                 if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), thickness = 0.5.dp, color = c.edge)
                 val here = current == (folder ?: "")
@@ -122,7 +110,7 @@ fun MoveToSheet(entry: HomeEntry, folders: List<String>, onPick: (String?) -> Un
                     Modifier.fillMaxWidth().heightIn(min = DuskSize.groupedRow)
                         .clickable(role = Role.Button) {
                             haptics.play(Haptic.Selection)
-                            scope.launch { state.hide() }.invokeOnCompletion { onDismiss(); if (!here) onPick(folder) }
+                            state.hideThen(scope) { onDismiss(); if (!here) onPick(folder) }
                         }
                         .semantics { selected = here }
                         .padding(horizontal = 16.dp),
@@ -133,8 +121,7 @@ fun MoveToSheet(entry: HomeEntry, folders: List<String>, onPick: (String?) -> Un
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
-        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -143,16 +130,8 @@ fun MoveToSheet(entry: HomeEntry, folders: List<String>, onPick: (String?) -> Un
 @Composable
 fun NewChatSheet(entries: List<HomeEntry>, starting: String?, onPick: (HomeEntry) -> Unit, onDismiss: () -> Unit) {
     val c = DuskTheme.colors
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(),
-        shape = DuskShapes.sheet,
-        containerColor = c.sheetPage,
-        scrimColor = c.scrim.copy(alpha = 0.30f),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = c.ink.copy(alpha = 0.14f), width = 36.dp, height = 5.dp) },
-    ) {
-        SheetTitle("New chat", "Pick who it's with")
-        LazyColumn(Modifier.padding(horizontal = 16.dp).clip(DuskShapes.groupedCard).background(c.menu)) {
+    DuskSheet(onDismiss = onDismiss, title = "New chat", detail = "Pick who it's with") {
+        LazyColumn(Modifier.weight(1f, fill = false).padding(top = 4.dp).padding(horizontal = 16.dp).clip(DuskShapes.groupedCard).background(c.menu)) {
             items(entries.filterIsInstance<HomeEntry.Bot>(), key = { it.id }) { entry ->
                 val subtitle = (entry.bot.title?.takeIf { it.isNotBlank() } ?: entry.bot.description)?.trim()?.takeIf { it.isNotEmpty() }
                 Row(
@@ -169,17 +148,7 @@ fun NewChatSheet(entries: List<HomeEntry>, starting: String?, onPick: (HomeEntry
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
-        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
-    }
-}
-
-@Composable
-private fun SheetTitle(title: String, detail: String?) {
-    val c = DuskTheme.colors
-    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, style = DuskType.sheetTitle, color = c.ink)
-        if (detail != null) Text(detail, style = DuskType.detail, color = c.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(8.dp))
     }
 }
 

@@ -87,8 +87,7 @@ fun MessageBubble(
                         .clip(bubbleShape)
                         .background(c.botBubble)
                         .gloss(if (c.dark) 0.03f else 0.16f)
-                        .innerRing(c.ink.copy(alpha = if (c.dark) 0.05f else 0.06f))
-                        .padding(horizontal = ChatDims.bubbleX, vertical = ChatDims.bubbleY),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     ReplyMarkdown(row.text, onCopy = onCopyCode)
                 }
@@ -106,14 +105,13 @@ private fun UserText(text: String, fill: BotFill) {
         Box(
             Modifier
                 .clip(bubbleShape)
-                .background(fill.bubble)
+                .background(fill.fill)
                 .gloss(if (c.dark) 0.01f else 0.06f)
-                .innerRing(c.ink.copy(alpha = if (c.dark) 0.05f else 0.06f))
                 .then(if (long && !open) Modifier.heightIn(max = 160.dp).fadeBottom() else Modifier)
                 .animateContentSize(tween(280, easing = ChatMotion.easeOutB))
-                .padding(horizontal = ChatDims.bubbleX, vertical = ChatDims.bubbleY),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {
-            Text(text, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = fill.onFill))
+            Text(text, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = fill.onFill))
         }
         if (long) {
             Text(
@@ -134,43 +132,10 @@ internal fun Modifier.gloss(alpha: Float) = drawWithContent {
     drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Color.Transparent)), blendMode = BlendMode.SrcOver)
 }
 
-/** A 0.5dp ring just inside a bubble's edge, so a tonal bubble keeps its shape on any ground. */
-internal fun Modifier.innerRing(color: Color) = drawWithContent {
-    drawContent()
-    val w = 0.5.dp.toPx()
-    val r = ChatDims.bubbleRadius.toPx()
-    drawRoundRect(color, topLeft = androidx.compose.ui.geometry.Offset(w / 2, w / 2), size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(r - w / 2), style = androidx.compose.ui.graphics.drawscope.Stroke(w))
-}
-
 /** Long messages fade out from 60% of the clip. */
 private fun Modifier.fadeBottom() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
     drawContent()
     drawRect(Brush.verticalGradient(0.6f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-}
-
-/** The centred time over the first row of a session: "Today 8:00 AM", "Yesterday …", the weekday, else the date. */
-@Composable
-fun SessionTime(at: Long, modifier: Modifier = Modifier) {
-    val c = chatColors
-    val label = remember(at) { sessionLabel(at) }
-    Text(label, style = DuskType.timestamp.copy(color = c.inkSecondary), modifier = modifier.padding(bottom = 8.dp))
-}
-
-private fun sessionLabel(at: Long, now: Long = System.currentTimeMillis(), locale: java.util.Locale = java.util.Locale.getDefault()): String {
-    val zone = java.time.ZoneId.systemDefault()
-    val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, locale).format(java.util.Date(at))
-    val day = java.time.Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
-    val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-    val days = java.time.temporal.ChronoUnit.DAYS.between(day, today)
-    val date = when {
-        days <= 0 -> "Today"
-        days == 1L -> "Yesterday"
-        days < 7 -> day.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, locale)
-        day.year == today.year -> java.time.format.DateTimeFormatter.ofPattern("MMM d,", locale).format(day)
-        else -> java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy,", locale).format(day)
-    }
-    return "$date $time"
 }
 
 /** "Sending…" after 1.2s, or the retry line of a send that failed, under a user bubble's end corner. */
@@ -218,7 +183,7 @@ private fun AttachmentStrip(items: List<RowAttachment>, onOpenImage: (RowAttachm
             val r = ratio
             val tile = Modifier
                 .size(width = 220.dp, height = if (r != null) (220 / r).dp else 160.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(c.ink.copy(alpha = 0.06f))
             if (failed) {
                 // the tile is its own retry: a fresh request, and the grey tile again while it loads

@@ -79,6 +79,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import bot.dusk.core.data.AttachmentRef
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.theme.DarkDuskColors
+import bot.dusk.mobile.ui.theme.LightDuskColors
 import bot.dusk.mobile.ui.theme.BotFill
 import bot.dusk.mobile.ui.theme.ChatBase
 import bot.dusk.mobile.ui.theme.ChatDims
@@ -123,9 +125,9 @@ data class ReplyTarget(val messageId: String, val name: String, val preview: Str
 const val COMPOSER_STOP_ENABLED = false
 
 /**
- * The chat's composer (design-spec 2.8): one glass capsule floating over the transcript, 44 tall on one line and growing
- * to 5, `[+] [field] [actions]` with 28 discs centred in 44 hit areas that set the capsule's height. Return adds a line;
- * Send is the bot's fill and pops in once there is something to send.
+ * The chat's composer (design-spec 2.8): one glass capsule floating over the transcript, 48 tall on one line and growing
+ * to 5, `[+] [field] [actions]` with 32 discs on 44 hit areas. Return adds a line; Send is the bot's fill and pops in
+ * once there is something to send.
  */
 @Composable
 fun Composer(
@@ -156,7 +158,7 @@ fun Composer(
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = cameraUri ?: return@rememberLauncherForActivityResult
         cameraUri = null
-        if (ok) onAdd(listOf(uri), true) else runCatching { context.contentResolver.delete(uri, null, null) }
+        if (ok) onAdd(listOf(uri), true) else try { context.contentResolver.delete(uri, null, null) } catch (_: Exception) {}
     }
     val speechScreen = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val words = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
@@ -185,18 +187,19 @@ fun Composer(
         dictation.phase == Dictation.Phase.Listening -> "Listening…"
         dictation.phase == Dictation.Phase.Transcribing -> "Transcribing…"
         replyTo != null -> "Reply…"
-        else -> "Ask $botName"
+        else -> "Message $botName"
     }
 
     Column(
         modifier
-            .dropShadow(RoundedCornerShape(ChatDims.composerRadius), Shadow(radius = 10.dp, spread = (-6).dp, offset = DpOffset(0.dp, 2.dp), color = Color(0xFF14141C), alpha = if (c.dark) 0.4f else 0.14f))
+            .dropShadow(RoundedCornerShape(ChatDims.composerRadius), Shadow(radius = 10.dp, spread = (-6).dp, offset = DpOffset(0.dp, 2.dp), color = (if (c.dark) DarkDuskColors else LightDuskColors).floatShadow, alpha = if (c.dark) 0.4f else 0.14f))
             .duskGlass(DuskGlassStyle.Composer, RoundedCornerShape(ChatDims.composerRadius))
-            .animateContentSize(tween(220, easing = ChatMotion.easeOut)),
+            .animateContentSize(tween(220, easing = ChatMotion.easeOut))
+            .padding(8.dp),
     ) {
         if (replyTo != null) {
             Row(
-                Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, end = 8.dp).clip(RoundedCornerShape(16.dp)).background(c.ink.copy(alpha = 0.06f)).padding(start = 12.dp),
+                Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(16.dp)).background(c.ink.copy(alpha = 0.06f)).padding(start = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(painterResource(R.drawable.chat_reply), contentDescription = null, tint = c.inkSecondary, modifier = Modifier.size(15.dp))
@@ -209,13 +212,13 @@ fun Composer(
         }
         if (attachments.isNotEmpty()) {
             Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 12.dp, top = 12.dp, end = 8.dp),
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 4.dp, top = 4.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 attachments.forEach { a -> key(a.id) { AttachmentTile(a, onRemove = { onRemove(a.id) }, onRetry = { onRetry(a.id) }) } }
             }
             if (attachments.size > 1) {
-                Text("${attachments.size} attachments", style = ChatBase.copy(fontSize = 11.sp, lineHeight = 14.sp, color = c.inkTertiary), modifier = Modifier.padding(start = 14.dp, top = 2.dp))
+                Text("${attachments.size} attachments", style = ChatBase.copy(fontSize = 11.sp, lineHeight = 14.sp, color = c.inkTertiary), modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
             }
         }
         Row(verticalAlignment = Alignment.Bottom) {
@@ -229,7 +232,6 @@ fun Composer(
                         state.setTextAndPlaceCursorAtEnd(dictationBase)
                         haptics.play(Haptic.Light)
                     },
-                    onAttach = { uri -> onAdd(listOf(uri), false) },
                     onPicker = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 )
                 AddMenu(
@@ -243,25 +245,25 @@ fun Composer(
                             put(MediaStore.MediaColumns.IS_PENDING, 1)
                         }
                         val uri = runCatching { context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) }.getOrNull()
-                        if (uri != null) { cameraUri = uri; runCatching { camera.launch(uri) } }
+                        if (uri != null) { cameraUri = uri; try { camera.launch(uri) } catch (_: Exception) {} }
                     },
                     onFiles = { files.launch(arrayOf("*/*")) },
                 )
             }
-            Box(Modifier.weight(1f).heightIn(min = ChatDims.touch), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.weight(1f).heightIn(min = ChatDims.disc).padding(horizontal = 6.dp), contentAlignment = Alignment.CenterStart) {
                 BasicTextField(
                     state = state,
                     lineLimits = TextFieldLineLimits.MultiLine(1, 5),
                     // focus that arrives on its own (a large screen moving focus into a newly opened chat) must not
                     // raise the keyboard; a tap on the field and Reply still bring it up
                     keyboardOptions = KeyboardOptions(showKeyboardOnFocus = false),
-                    textStyle = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink),
+                    textStyle = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = c.ink),
                     cursorBrush = SolidColor(c.ink),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).focusRequester(focusRequester).semantics { contentDescription = placeholder },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).focusRequester(focusRequester).semantics { contentDescription = placeholder },
                     decorator = { field ->
                         Box {
                             if (state.text.isEmpty()) {
-                                Text(placeholder, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink.copy(alpha = if (c.dark) ChatDims.PLACEHOLDER_DARK else ChatDims.PLACEHOLDER_LIGHT)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(placeholder, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.inkTertiary), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             field()
                         }
@@ -269,22 +271,22 @@ fun Composer(
                 )
             }
             if (dictating) {
-                VoiceStrip(dictation, Modifier.padding(bottom = 12.dp, end = 2.dp))
-                Disc(R.drawable.composer_check, "Stop dictation", tint = fill.onFill, background = fill.fill, iconSize = 16.dp) {
+                VoiceStrip(dictation, Modifier.padding(bottom = 6.dp, end = 6.dp))
+                Disc(R.drawable.composer_check, "Stop dictation", tint = fill.onFill, background = fill.fill, iconSize = 18.dp) {
                     dictation.keep()
                     haptics.play(Haptic.Light)
                 }
             } else {
-                Disc(R.drawable.composer_mic, "Start dictation", tint = c.inkTertiary, background = c.ink.copy(alpha = if (c.dark) 0.04f else 0.06f), iconSize = 18.dp) {
+                Disc(R.drawable.composer_mic, "Start dictation", tint = c.inkTertiary, iconSize = 22.dp) {
                     haptics.play(Haptic.Light)
                     when {
-                        !dictation.declared || !dictation.available -> runCatching { speechScreen.launch(Dictation.intent()) }
+                        !dictation.declared || !dictation.available -> try { speechScreen.launch(Dictation.intent()) } catch (_: Exception) {}
                         dictation.granted -> startDictation()
                         else -> micPermission.launch(Manifest.permission.RECORD_AUDIO)
                     }
                 }
                 if (onVoice != null && !showSend) {
-                    Disc(R.drawable.composer_wave, "Call $botName", tint = c.inkTertiary, background = c.ink.copy(alpha = if (c.dark) 0.04f else 0.06f), iconSize = 18.dp, onClick = onVoice)
+                    Disc(R.drawable.composer_wave, "Call $botName", tint = c.inkTertiary, iconSize = 20.dp, onClick = onVoice)
                 }
                 AnimatedVisibility(
                     visible = showSend,
@@ -308,7 +310,7 @@ private fun join(base: String, words: String): String = when {
     else -> "$base $words"
 }
 
-/** A 28 disc centred in its 44 hit area; solid discs press in to .9. */
+/** A 32 disc with a 44 hit area; solid discs press in to .9. */
 @Composable
 private fun Disc(
     icon: Int,
@@ -328,7 +330,7 @@ private fun Disc(
     }
     Box(
         Modifier
-            .size(ChatDims.touch)
+            .size(ChatDims.disc)
             .clickable(source, indication = null, enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -369,7 +371,7 @@ private fun AddMenu(open: Boolean, onDismiss: () -> Unit, onPhotos: () -> Unit, 
 }
 
 /**
- * Send: a 28 disc in the bot's fill. It pops in from .6 as a rounded square and its corners open to a circle on the
+ * Send: a 32 disc in the bot's fill. It pops in from .6 as a rounded square and its corners open to a circle on the
  * shape spring; while an upload holds it back it stays a grey square, and a press pulls the corners in and the disc to .9.
  */
 @Composable
@@ -403,7 +405,7 @@ private fun SendButton(enabled: Boolean, fill: BotFill, onSend: () -> Unit) {
                 }
                 .drawBehind { drawRect(ground) },
             contentAlignment = Alignment.Center,
-        ) { Icon(painterResource(R.drawable.composer_send), contentDescription = null, tint = ink, modifier = Modifier.size(16.dp)) }
+        ) { Icon(painterResource(R.drawable.composer_send), contentDescription = null, tint = ink, modifier = Modifier.size(18.dp)) }
     }
 }
 
@@ -431,8 +433,9 @@ private fun AttachmentTile(a: ComposerAttachment, onRemove: () -> Unit, onRetry:
                 .border(0.5.dp, c.ink.copy(alpha = 0.12f), RoundedCornerShape(ChatDims.tileRadius)),
             contentAlignment = Alignment.Center,
         ) {
+            // while it reads, the tile stays empty under its progress ring
             if (a.state == ComposerAttachment.State.Reading) {
-                Unit
+                // empty while it reads: the progress ring below is all it shows
             } else if (a.thumb != null) {
                 Image(a.thumb, contentDescription = a.name, contentScale = ContentScale.Crop, modifier = Modifier.size(ChatDims.tile))
             } else {

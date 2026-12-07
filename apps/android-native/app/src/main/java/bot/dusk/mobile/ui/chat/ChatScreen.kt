@@ -60,10 +60,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -113,13 +111,18 @@ import bot.dusk.core.Dusk
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.core.net.StreamState
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.theme.DarkDuskColors
+import bot.dusk.mobile.ui.theme.LightDuskColors
+import bot.dusk.mobile.ui.sheets.DuskSheet
+import bot.dusk.mobile.ui.sheets.DuskSheetKey
+import bot.dusk.mobile.ui.sheets.hideThen
+import bot.dusk.mobile.ui.sheets.rememberDuskSheetState
 import bot.dusk.mobile.ui.shell.Presence
 import bot.dusk.mobile.ui.home.plainLine
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
 import bot.dusk.mobile.ui.settings.AiConsent
 import bot.dusk.mobile.ui.settings.PhonePrefs
 import bot.dusk.mobile.ui.shell.LocalTwoPane
-import bot.dusk.mobile.system.ComposeHandoff
 import bot.dusk.mobile.ui.composer.Composer
 import bot.dusk.mobile.ui.composer.ReplyTarget
 import kotlinx.coroutines.delay
@@ -184,10 +187,10 @@ fun ChatScreen(
     val c = chatColors
     val fill = botFill(bot?.color, c.dark)
     val name = bot?.name ?: "Your bot"
-    val body = bot?.mascotBody
+    val body: String? = null
     val haptics = DuskTheme.haptics
     val reduceMotion = remember { reducedMotion(context) }
-    val draft = rememberTextFieldState(remember(threadId) { ComposeHandoff.takeDraft(threadId) }.orEmpty())
+    val draft = rememberTextFieldState()
     val fieldFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val list = rememberLazyListState()
@@ -333,7 +336,7 @@ fun ChatScreen(
                         row, fill, onOpenImage = {}, onCopyCode = {},
                         modifier = Modifier.widthIn(max = with(LocalDensity.current) { h.bounds.width.toDp() }).shadow(
                             18.dp, RoundedCornerShape(ChatDims.bubbleRadius), clip = false,
-                            ambientColor = Color(0x4D0A0A0C), spotColor = Color(0x4D0A0A0C),
+                            ambientColor = DuskTheme.colors.floatShadow.copy(alpha = 0.3f), spotColor = DuskTheme.colors.floatShadow.copy(alpha = 0.3f),
                         ),
                     )
                 }
@@ -350,17 +353,16 @@ fun ChatScreen(
     }
 
     selecting?.let { text ->
-        ModalBottomSheet(onDismissRequest = { selecting = null }, containerColor = c.menu) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Select text", style = ChatBase.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.ink), modifier = Modifier.weight(1f))
-                    TextButton(onClick = { copy(text); selecting = null }) { Text("Copy all", color = c.ink) }
-                }
-                Text("Touch and hold to select, then drag the handles", style = ChatBase.copy(fontSize = 13.sp, lineHeight = 18.sp, color = c.inkSecondary))
-                Spacer(Modifier.height(12.dp))
-                SelectionContainer(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(text, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink))
-                }
+        val sheet = rememberDuskSheetState()
+        DuskSheet(
+            onDismiss = { selecting = null },
+            state = sheet,
+            title = "Select text",
+            detail = "Touch and hold to select, then drag the handles",
+            trailing = DuskSheetKey(R.drawable.chat_copy, "Copy all") { copy(text); sheet.hideThen(scope) { selecting = null } },
+        ) {
+            SelectionContainer(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp)) {
+                Text(text, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink))
             }
         }
     }
@@ -429,18 +431,17 @@ private fun TopBar(
         modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // beside home in two panes there is no back, so the name starts at the edge
-        val twoPane = LocalTwoPane.current
-        if (!twoPane) GlassDisc(R.drawable.chat_back, "Back", iconSize = 22.dp, onClick = onBack)
-        Box(Modifier.weight(1f).padding(start = if (twoPane) 0.dp else 8.dp, end = 8.dp), contentAlignment = Alignment.CenterStart) {
+        // beside home in two panes there is nothing to go back to; the slot stays so the name keeps its centre
+        if (LocalTwoPane.current) Spacer(Modifier.size(ChatDims.touch)) else GlassDisc(R.drawable.chat_back, "Back", iconSize = 22.dp, onClick = onBack)
+        Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
             Row(
-                Modifier.height(ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape).padding(start = 10.dp, end = 14.dp),
+                Modifier.height(ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape).padding(start = 10.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Mascot(body, ink = fill.mascot, eye = Color.White, mood = MascotMood.Waiting, still = true, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.size(8.dp))
                 Column {
-                    Text(name, style = ChatBase.copy(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(name, style = ChatBase.copy(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     // what the bot is doing right now, under its name; the line folds away when it is idle
                     AnimatedVisibility(
                         visible = status != null,
@@ -553,7 +554,7 @@ private val TOP_FADE = 64.dp
 
 /** Lifts a glass disc or pill off the transcript: a soft contact shadow, never a ring. */
 internal fun Modifier.glassLift(shape: androidx.compose.ui.graphics.Shape, dark: Boolean) =
-    dropShadow(shape, Shadow(radius = 8.dp, spread = (-3).dp, offset = DpOffset(0.dp, 1.dp), color = Color(0xFF14141C), alpha = if (dark) 0.36f else 0.12f))
+    dropShadow(shape, Shadow(radius = 8.dp, spread = (-3).dp, offset = DpOffset(0.dp, 1.dp), color = (if (dark) DarkDuskColors else LightDuskColors).floatShadow, alpha = if (dark) 0.36f else 0.12f))
 
 /** Shared by every menu in the chat: 16/22 ink, icons in the secondary ink. */
 private val MenuText = ChatBase.copy(fontSize = 16.sp, lineHeight = 22.sp)
@@ -743,8 +744,7 @@ private fun Transcript(
     val turn = if (pinAt >= 0) rows.subList(pinAt, rows.size) else emptyList()
     // the newest row already on screen: how far it moves without a scroll is what the follow smooths
     val trackKey = if (pinKey != null) null else rows.lastOrNull { it.key in seen }?.key
-    val userWidth = Modifier.bubbleWidth(ChatDims.userMaxInset)
-    val botWidth = Modifier.bubbleWidth(ChatDims.bubbleMaxInset)
+    val bubbleWidth = Modifier.bubbleWidth()
 
     val rowContent: @Composable (ChatRow) -> Unit = { row ->
         RecomposeProbe("row:${row.key.takeLast(6)}")
@@ -767,10 +767,9 @@ private fun Transcript(
                 .padding(top = if (row.groupStart) ChatDims.groupGap else ChatDims.inGroupGap),
             horizontalAlignment = if (row.mine) Alignment.End else Alignment.Start,
         ) {
-            if (row.sessionStart) SessionTime(row.at, Modifier.align(Alignment.CenterHorizontally))
             MessageBubble(
                 row, fill, onOpenImage = onOpenImage, onCopyCode = onCopyCode,
-                modifier = (if (row.mine) userWidth else botWidth)
+                modifier = bubbleWidth
                     .entrance(entrance)
                     .sendingDim(row.status)
                     .alpha(if (heldKey == row.key) 0f else 1f)
@@ -876,9 +875,9 @@ private fun readingAt(list: LazyListState, rows: List<ChatRow>): ChatPositions.A
     return if (rows.any { it.key == key }) ChatPositions.At(key, list.firstVisibleItemScrollOffset) else null
 }
 
-/** A bubble is at most its column less [inset], measured in place so no width is carried around. */
-private fun Modifier.bubbleWidth(inset: Dp): Modifier = layout { m, k ->
-    val p = m.measure(k.copy(minWidth = 0, maxWidth = (k.maxWidth - inset.roundToPx()).coerceAtLeast(0)))
+/** A bubble is at most its column less [ChatDims.bubbleMaxInset], measured in place so no width is carried around. */
+private fun Modifier.bubbleWidth(): Modifier = layout { m, k ->
+    val p = m.measure(k.copy(minWidth = 0, maxWidth = (k.maxWidth - ChatDims.bubbleMaxInset.roundToPx()).coerceAtLeast(0)))
     layout(p.width, p.height) { p.place(0, 0) }
 }
 
@@ -982,7 +981,7 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, reduceMotion: Boo
     ) {
         Box(
             Modifier
-                .bubbleWidth(ChatDims.bubbleMaxInset)
+                .bubbleWidth()
                 .graphicsLayer {
                     transformOrigin = TransformOrigin(0f, 0f)
                     val s = 0.94f + 0.06f * grow.value
@@ -992,8 +991,7 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, reduceMotion: Boo
                 .clip(RoundedCornerShape(ChatDims.bubbleRadius))
                 .background(c.botBubble)
                 .gloss(if (c.dark) 0.03f else 0.16f)
-                .innerRing(c.ink.copy(alpha = if (c.dark) 0.05f else 0.06f))
-                .padding(horizontal = ChatDims.bubbleX, vertical = ChatDims.bubbleY),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             if (shown.isNotEmpty()) StreamingReplyMarkdown(shown, onCopy = onCopyCode, modifier = Modifier.chunkFade(shown.length, enabled = !reduceMotion))
         }

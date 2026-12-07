@@ -1,5 +1,8 @@
 package bot.dusk.mobile.ui.theme
 
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
@@ -19,6 +22,20 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
 internal val LocalDuskColors = staticCompositionLocalOf { LightDuskColors }
+
+/**
+ * The expressive scheme's stiffness with its spatial springs at critical damping (the owner's "no overshoot"), so sheets,
+ * first-run slides, the folder morph and every Material component settle without passing their target.
+ */
+private object DuskMotionScheme : MotionScheme {
+    private val expressive = MotionScheme.expressive()
+    override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = spring(Spring.DampingRatioNoBouncy, 380f)
+    override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = spring(Spring.DampingRatioNoBouncy, 800f)
+    override fun <T> slowSpatialSpec(): FiniteAnimationSpec<T> = spring(Spring.DampingRatioNoBouncy, 200f)
+    override fun <T> defaultEffectsSpec(): FiniteAnimationSpec<T> = expressive.defaultEffectsSpec()
+    override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> = expressive.fastEffectsSpec()
+    override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = expressive.slowEffectsSpec()
+}
 
 /** The in-app text size choices; [System] follows the phone. */
 enum class TextSize(val factor: Float) { System(1f), Small(0.88f), Default(1f), Large(1.12f), Larger(1.25f) }
@@ -42,7 +59,7 @@ fun DuskTheme(
         colorScheme = colors.toColorScheme(),
         typography = DuskTypography,
         shapes = DuskMaterialShapes,
-        motionScheme = MotionScheme.expressive(),
+        motionScheme = DuskMotionScheme,
     ) {
         CompositionLocalProvider(
             LocalDuskColors provides colors,

@@ -170,7 +170,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     // home only makes room for the keyboard it raised itself (search); beside an open chat the keyboard is the chat's
     val bottomBarInsets = if (searching) WindowInsets.navigationBars.union(WindowInsets.ime) else WindowInsets.navigationBars
     val bottomInsets = bottomBarInsets.asPaddingValues()
-    val padding = PaddingValues(top = insets.calculateTopPadding() + 64.dp, bottom = bottomInsets.calculateBottomPadding() + if (searching) 88.dp else 16.dp)
+    val padding = PaddingValues(top = insets.calculateTopPadding() + 64.dp, bottom = bottomInsets.calculateBottomPadding() + 88.dp)
     val listShown = ready && home.loaded && !layout.isEmpty && !searching && !reordering
     // read only while drawing: the bar turns to glass once the list slides under it
     val glass: () -> Float = remember(list, listShown) {
@@ -240,14 +240,9 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
 
       }
 
-        HomeTopBar(
-            dusk, glass, vm::switchPlace, { vm.retryConnect() }, onOpenSettings, onRelink, switcherOpen, { switcherOpen = it },
-            onSearch = if (ready && home.loaded && !reordering) ({ searching = true }) else null,
-            onNewChat = if (ready && home.loaded && !reordering) ({ newChat = true }) else null,
-        )
+        HomeTopBar(dusk, glass, vm::switchPlace, { vm.retryConnect() }, onOpenSettings, onRelink, switcherOpen, { switcherOpen = it })
 
-        // the bottom bar is only the search field now: Search and New chat live in the top bar
-        if (ready && home.loaded && !reordering && searching) {
+        if (ready && home.loaded && !reordering) {
             HomeBottomBar(
                 searching = searching,
                 query = query,
@@ -343,7 +338,7 @@ private fun LazyListScope.homeList(
 ) {
     val rowActions = RowActions(canReorder, onOpen, onPin, onRead, onMove, onReorder)
     if (layout.tiles.isNotEmpty()) {
-        // the list reads flat: no heading over the pinned row or over the chats in no folder
+        item(key = "h:pinned", contentType = "heading") { HomeHeading("Pinned", Modifier.animateItem()) }
         layout.tiles.chunked(columns).forEachIndexed { i, chunk ->
             item(key = "tiles:$i:" + chunk.joinToString(",") { it.id }, contentType = "tiles") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).animateItem()) {
@@ -367,7 +362,7 @@ private fun LazyListScope.homeList(
         }
     }
     if (layout.loose.isNotEmpty()) {
-        if (layout.folders.isNotEmpty()) item(key = "h:loose", contentType = "gap") { androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 16.dp).animateItem()) }
+        if (layout.tiles.isNotEmpty() || layout.folders.isNotEmpty()) item(key = "h:chats", contentType = "heading") { HomeHeading("Chats", Modifier.animateItem()) }
         items(layout.loose, key = { it.id }, contentType = { "row" }) { entry ->
             ChatRow(entry, entry.id == selectedBotId, rowActions, Modifier.animateItem(fadeInSpec = tween(DuskMotion.ROW_ENTER_MS), placementSpec = DuskMotion.contentMove(), fadeOutSpec = tween(DuskMotion.ROW_EXIT_MS)))
         }

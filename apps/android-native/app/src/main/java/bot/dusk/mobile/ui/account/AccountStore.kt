@@ -90,7 +90,7 @@ class AccountStore private constructor(context: Context) {
     /** Reads the saved sign-in without the network, then checks it with the service in the background. */
     suspend fun load() {
         val c = client()
-        scope.launch { runCatching { c.restore() } }
+        scope.launch { try { c.restore() } catch (_: Exception) {} }
     }
 
     // email code

@@ -156,14 +156,14 @@ fun DuskApp(dusk: Dusk) {
                                 NavDisplay.predictivePopTransitionSpec { predictivePop },
                         ) { key ->
                             Box(Modifier.fillMaxSize().chatZoomTarget(key.botId).background(DuskTheme.colors.app)) {
-                                ChatScreen(dusk, key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) })
+                                ChatScreen(dusk, key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) }, onOpenChat = { b, t -> backStack.openChat(Chat(b, t)) })
                                 ComposeHandoffEffect(dusk, key.botId, key.threadId)
                             }
                         }
                         entry<Relink>(metadata = NavDisplay.transitionSpec { fade } + NavDisplay.popTransitionSpec { fade }) {
                             OnboardingScreen(dusk, onLinked = { backStack.remove(Relink) })
                         }
-                        entry<Settings> { SettingsScreen(dusk, onBack = { backStack.removeLastOrNull() }) }
+                        entry<Settings> { SettingsScreen(dusk, onBack = { backStack.removeLastOrNull() }, onAddPlace = { backStack.add(Relink) }) }
                         entry<Voice> { key ->
                             VoiceScreen(key.botId, key.threadId, onBack = { backStack.removeLastOrNull() })
                             OngoingCallEffect(key.botId, onHangUp = { backStack.remove(key) })

@@ -322,7 +322,7 @@ fun DuskField(
     val c = DuskTheme.colors
     val source = remember { MutableInteractionSource() }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
-    if (autoFocus) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    if (autoFocus) LaunchedEffect(Unit) { try { focus.requestFocus() } catch (_: IllegalStateException) {} }
     val focused by source.collectIsFocusedAsState()
     val fill by animateColorAsState(
         when {

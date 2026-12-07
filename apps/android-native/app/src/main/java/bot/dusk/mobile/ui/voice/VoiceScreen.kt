@@ -97,6 +97,7 @@ import bot.dusk.mobile.ui.theme.DuskElevation.floatShadow
 import bot.dusk.mobile.ui.theme.DuskMotion
 import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.theme.DuskType
+import bot.dusk.mobile.system.call.OngoingCall
 import bot.dusk.mobile.ui.theme.Haptic
 import bot.dusk.mobile.ui.theme.MascotInk
 import bot.dusk.mobile.ui.theme.identity
@@ -129,7 +130,8 @@ internal fun VoiceCallScreen(botId: String, threadId: String, onBack: () -> Unit
     val call = remember(botId, threadId) {
         VoiceCall(context.applicationContext, dusk, botId, threadId, vocabulary = { listOf(faceNow.name, "dusk bot") }, script = script)
     }
-    DisposableEffect(call) { onDispose { call.close() } }
+    DisposableEffect(call) { val unbind = OngoingCall.bind(call::hangUp); onDispose { unbind(); call.close() } }
+    LaunchedEffect(call) { snapshotFlow { call.phase }.collect { OngoingCall.settle(it == VoiceCall.Phase.Failed || it == VoiceCall.Phase.Ended) } }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { call.start() }
     LaunchedEffect(call) {
         if (script != null || granted(context)) call.start() else ask.launch(Manifest.permission.RECORD_AUDIO)
@@ -165,10 +167,10 @@ internal fun rememberBotFace(dusk: Dusk, botId: String): BotFace {
     LaunchedEffect(botId) {
         if (body != null) return@LaunchedEffect
         val session = (dusk.state.value as? PlaceState.Ready)?.session ?: return@LaunchedEffect
-        runCatching {
+        try {
             val bots = DuskJson.parseToJsonElement(session.api.send("GET", "/api/bots", mapOf("messages" to "0"), background = true).text).jsonObject["bots"]?.jsonArray.orEmpty()
             bots.forEach { b -> val o = b.jsonObject; val id = o["id"]?.jsonPrimitive?.contentOrNull; val m = o["mascotBody"]?.jsonPrimitive?.contentOrNull; if (id != null && m != null) bodies[id] = m }
-        }
+        } catch (_: Exception) {}
         body = bodies[botId]
     }
     return BotFace(bot?.name ?: "Your bot", bot?.color, body, known = bot != null)

@@ -22,8 +22,6 @@ data class ChatRow(
     /** a new speaker starts here: 16 above it, else 4 */
     val groupStart: Boolean,
     val at: Long,
-    /** a session starts here (the first row, or an hour after the last): the centred time above it */
-    val sessionStart: Boolean = false,
 )
 
 object ChatRowModel {
@@ -57,20 +55,8 @@ object ChatRowModel {
             )
             lastMine = mine
             row
-        }.filter { it.text.isNotEmpty() || it.attachments.isNotEmpty() }.let(::markSessions)
+        }.filter { it.text.isNotEmpty() || it.attachments.isNotEmpty() }
     }
-
-    /** The first drawn row, and any an hour after the one before it, start a session. */
-    private fun markSessions(rows: List<ChatRow>): List<ChatRow> {
-        var last = 0L
-        return rows.map { r ->
-            val start = r.at > 0 && (last <= 0 || r.at - last >= SESSION_GAP_MS)
-            if (r.at > 0) last = r.at
-            if (start) r.copy(sessionStart = true) else r
-        }
-    }
-
-    private const val SESSION_GAP_MS = 60 * 60 * 1000L
 
     private fun unescape(v: String) = v.replace("&#10;", "\n").replace("&#13;", "\r").replace("&#9;", "\t")
         .replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")

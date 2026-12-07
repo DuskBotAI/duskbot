@@ -10,7 +10,7 @@ import { rowButtonCls } from "./ui/GrokDialog";
 
 /** The main area while there is no chat to show: the mascot waits while the app connects, and once the bots have
  * loaded and there are none it offers to make the first one. When the server never answered it says so, with Try again. */
-export function AppEmptyMain({ loading, notice }: { loading: ReturnType<typeof loadingLine>; notice: AppState["notice"] }) {
+export function AppEmptyMain({ loading, notice, say }: { loading: ReturnType<typeof loadingLine>; notice: AppState["notice"]; say?: string }) {
   const empty = !loading.busy && !loading.failed;
   return (
     <main data-app-loading={loading.text} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-3 bg-app px-4 text-center">
@@ -19,6 +19,7 @@ export function AppEmptyMain({ loading, notice }: { loading: ReturnType<typeof l
       <div aria-hidden="true"><MausAvatar color="chrome" size={56} state={loading.busy ? "loading" : "idle"} /></div>
       <div className="flex flex-col gap-1" role={loading.busy ? "status" : loading.failed ? "alert" : undefined}>
         <p className="text-[14px] font-medium leading-5 text-ink">{t(loading.text)}</p>
+        {loading.busy && say && <p className="text-[13px] leading-[18px] tracking-[0.015em] text-ink/[0.56]">{say}</p>}
         {!loading.busy && <p className="text-[13px] leading-[18px] tracking-[0.015em] text-ink/[0.56]">{t(loading.failed ? "app.loading.unreachableHint" : "app.empty.hint")}</p>}
         {loading.command && (
           <p className="text-[12px] leading-4 text-ink/[0.56]">

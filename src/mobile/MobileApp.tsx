@@ -1,4 +1,5 @@
 import { useProductScreen } from "@/lib/product-analytics-app";
+import { useNoteConnectedAis } from "@/lib/ai-connected-before";
 import { PhoneUpdatedLine } from "./PhoneUpdatedLine";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { MotionConfig } from "motion/react";
@@ -62,6 +63,7 @@ type Entrance = NonNullable<ComponentProps<typeof NavStack>["entrance"]>;
 function Shell() {
   const platform = usePlatform();
   const { state, dispatch } = useStore();
+  useNoteConnectedAis(state.instances);
   const rootRef = useRef<HTMLDivElement>(null);
   const [chat, setChat] = useState<{ id: string; entrance: Entrance } | null>(null);
   const chatId = chat?.id ?? null;

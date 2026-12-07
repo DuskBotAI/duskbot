@@ -4,9 +4,9 @@ const COLLAPSED_KEY = "dusk.mobile.home.collapsedFolders";
 
 export type Folder<T> = { name: string; entries: T[]; unread: number };
 
-/** The home list in the desktop sidebar's shape: each folder (a sidebar section) with its chats, newest first, the
- * folders by name, then every chat in no folder. */
-export function homeFolders<T extends { at: number; unread: boolean }>(entries: readonly T[], folderOf: (entry: T) => string | undefined): { folders: Folder<T>[]; loose: T[] } {
+/** The home list in the desktop sidebar's shape: each folder (a sidebar section) with its chats, the folders in `order`
+ * (by name for any it does not name), then every chat in no folder. */
+export function homeFolders<T extends { at: number; unread: boolean }>(entries: readonly T[], folderOf: (entry: T) => string | undefined, order: readonly string[] = []): { folders: Folder<T>[]; loose: T[] } {
   const byName = new Map<string, T[]>();
   const loose: T[] = [];
   for (const entry of entries) {
@@ -17,9 +17,14 @@ export function homeFolders<T extends { at: number; unread: boolean }>(entries: 
     byName.set(name, list);
   }
   const folders = [...byName].map(([name, list]) => ({ name, entries: list, unread: list.filter((entry) => entry.unread).length }))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+    .sort((a, b) => rank(order, a.name) - rank(order, b.name) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
   return { folders, loose };
 }
+
+const rank = (order: readonly string[], name: string) => {
+  const at = order.indexOf(name);
+  return at < 0 ? order.length : at;
+};
 
 function readCollapsed(): string[] {
   try {

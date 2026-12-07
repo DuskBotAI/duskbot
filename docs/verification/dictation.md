@@ -83,3 +83,20 @@ Composer. Sending during recognition stopped capture, and the textarea stayed
 empty for twenty seconds afterward. The native callback was unchanged; only
 the test helper's microphone input was replaced by real-time file buffers.
 This checks actual recognition boundaries, but not physical microphone quality.
+
+## Names (vocabulary)
+
+`src/lib/voice-input/vocabulary.ts` builds the names to listen for (the
+person's name, their bots, common products) and mends every transcript: spacing
+and case always ("Duskbot" to "dusk bot", "git hub" to "GitHub"), a near miss
+only where this computer's spelling dictionary (`duskDesktop.spellingKnows`)
+says the heard word is not a real word ("JitHub", "Sidharth"). The names also
+go as hints: the OpenAI-style prompt (OpenAI, Groq, OpenAI-compatible), Apple's
+`contextualStrings` (iPhone, and the Mac's older recognizer), Android 13's
+biasing strings. Deepgram's key terms are billed extra and are not sent.
+
+Record (2026-12-06): 16 `say` clips with bot, person and product names, scored
+for word error, names and sentence boundaries. Mac SpeechAnalyzer 7.9% WER and
+10/25 names before, 6.4% and 14/25 after the mend; Moonshine 8.2% and 14/25 to
+6.4% and 18/25; Parakeet 4.9% and 17/25 to 3.7% and 20/25. No correct word was
+changed. Synthetic voices only; a real microphone was not used.

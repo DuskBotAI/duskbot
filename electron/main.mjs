@@ -133,7 +133,7 @@ import { createEnvironmentsFile } from "./environments-file.mjs";
 import { createOrgLibrary } from "./org-library.mjs";
 import { createCompanyBackups } from "./company-backups.mjs";
 import { createCompanyBackupSchedule } from "./company-backup-schedule.mjs";
-import { installServerSessions, reportOwnListeners } from "./server-session.mjs";
+import { installOwnerResync, installServerSessions, reportOwnListeners } from "./server-session.mjs";
 
 const { desktopCapabilities, nativeDesktopActions } = capabilitiesModule;
 const nativeActions = nativeDesktopActions(process.platform);
@@ -1748,7 +1748,7 @@ const workspaceSwitch = createWorkspaceSwitch({ window: mainWindowAlive, log: sl
 installWorkspaceSwitchIpc({ ipcMain, workspaceSwitch, window: mainWindowAlive });
 
 function navigateMainWindow(url) {
-  if (!mainWindow || mainWindow.isDestroyed()) return Promise.resolve(false);
+  if (!mainWindow || mainWindow.isDestroyed()) return Promise.resolve(false); if (localPageNeedsServer(url)) return openLocalPageWhenServed(url);
   return servePlaceFrom(url).then(() => (mainWindow && !mainWindow.isDestroyed() ? mainWindow.loadURL(url).then(() => true, () => false) : false));
 }
 
@@ -2786,7 +2786,7 @@ const talk = installTalk({ ipcMain, localOnly, placePage: event => homeWindow.ho
 // voice input through a speech service set up in Settings > Voice; the keys stay in credentials.bin
 installVoiceInput({ ipcMain, localOnly, placePage: event => homeWindow.homePage(event) || Boolean(activePageOrigin(event)),
   readCredentials: () => secureCredentialState?.read() ?? secureCredentials,
-  updateCredentials: derive => updateSecureCredentialDocument(derive), log: slog });
+  updateCredentials: derive => updateSecureCredentialDocument(derive), prefsFile: jsonFile(path.join(app.getPath("userData"), "voice-input-prefs.json")), log: slog });
 // the notch island and the bot dock (ambient-main.mjs), fed by the app page's own summary of its bots
 const ambientSurfaces = installAmbient({ ipcMain, BrowserWindow, page: () => mainWindow?.webContents ?? null, origin: confirmedRendererOrigin, file: jsonFile(path.join(app.getPath("userData"), "ambient-prefs.json")),
   openChat: (botId, threadId, origin) => origin && desktopNotifications.openAt(origin, { botId, threadId }), reveal: revealForLink, log: slog,
@@ -3415,7 +3415,7 @@ app.whenReady().then(async () => {
   installServerSessions({ app, defaultSession: session.defaultSession, serverPort: () => SERVER_PORT,
     ownerToken: () => (!app.isPackaged || serverReady ? desktopMutationToken : null),
     // in development the page is Vite's, which proxies /api to the server child that holds this same token
-    uiPort: () => (app.isPackaged || desktopRemoteAccess ? null : Number(new URL(DEV_URL).port) || null) });
+    uiPort: () => (app.isPackaged || desktopRemoteAccess ? null : Number(new URL(DEV_URL).port) || null) }); installOwnerResync({ ipcMain, localOnly, requireMainWindowSender, remote: () => Boolean(desktopRemoteAccess), ready: () => (serverReady && serverProc ? serverProc : null), resync: syncDesktopMutationToken, log: slog });
   if (app.isPackaged) for (const scheme of ["duskbot", LEGACY.protocol]) app.setAsDefaultProtocolClient(scheme);
   // a packaged app keeps its bundle icon in the Dock, which macOS 26+ redraws for the dark, tinted and clear icon styles
   if (process.platform === "darwin" && !app.isPackaged) app.dock.setIcon(APP_ICON);

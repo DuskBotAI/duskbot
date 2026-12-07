@@ -44,10 +44,12 @@ export class SystemListener {
   private offs: Array<() => void> = [];
   private readonly onSaid: (text: string) => void;
   private readonly language: string | undefined;
+  private readonly vocabulary: string[];
 
-  constructor(onSaid: (text: string) => void, language?: string) {
+  constructor(onSaid: (text: string) => void, language?: string, vocabulary: string[] = []) {
     this.onSaid = onSaid;
     this.language = language;
+    this.vocabulary = vocabulary;
   }
 
   get active(): boolean {
@@ -73,7 +75,7 @@ export class SystemListener {
         else this.failed = true;
       }),
     ];
-    void bridge.speechStart({ endpointMs: SYSTEM_ENDPOINT_MS, ...(this.language ? { locale: this.language } : {}) }).catch(() => {
+    void bridge.speechStart({ endpointMs: SYSTEM_ENDPOINT_MS, ...(this.language ? { locale: this.language } : {}), ...(this.vocabulary.length ? { vocabulary: this.vocabulary } : {}) }).catch(() => {
       this.running = false;
       this.failed = true;
       this.release();

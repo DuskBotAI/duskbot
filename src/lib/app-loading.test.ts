@@ -10,8 +10,8 @@ const line = (connected: boolean, hydrated: boolean, { updating = false, develop
   loadingLine({ connected, hydrated, updating, developer, unreachable });
 
 it("says No bots yet only once the bots have loaded and there are none, never while they load after the move", () => {
-  expect(line(true, false), "connected, bots not loaded yet").toEqual({ text: "app.loading.connecting", busy: true, command: false, failed: false });
-  expect(line(false, false).text).toBe("app.loading.connecting");
+  expect(line(true, false), "connected, bots not loaded yet").toEqual({ text: "app.loading.waking", busy: true, command: false, failed: false });
+  expect(line(false, false).text).toBe("app.loading.waking");
   expect(line(true, true)).toEqual({ text: "app.loading.noBots", busy: false, command: false, failed: false });
 });
 
@@ -25,9 +25,9 @@ it("learns from the desktop app that the window reloaded My Cloud's page for its
   vi.stubGlobal("window", { duskDesktop: { home: { updating: true } } });
   expect(loadingLine({ connected: false, hydrated: false, developer: false }).text).toBe("app.loading.updating");
   vi.stubGlobal("window", { duskDesktop: { home: { updating: false } } });
-  expect(loadingLine({ connected: false, hydrated: false, developer: false }).text).toBe("app.loading.connecting");
+  expect(loadingLine({ connected: false, hydrated: false, developer: false }).text).toBe("app.loading.waking");
   vi.stubGlobal("window", {});
-  expect(loadingLine({ connected: false, hydrated: false, developer: false }).text, "a browser").toBe("app.loading.connecting");
+  expect(loadingLine({ connected: false, hydrated: false, developer: false }).text, "a browser").toBe("app.loading.waking");
 });
 
 it("names the command that starts a server only in a developer's build, while nothing answers", () => {

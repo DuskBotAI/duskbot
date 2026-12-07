@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as tar from "tar";
@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DATA_DIR, ensureDirs } from "../config.ts";
 import { boxEnvironment } from "../bot-box/env.ts";
 import { TurnNotStartedError, type ProviderInstance } from "../contracts.ts";
+import { installFailureReason } from "../install-failure.ts";
 import { recordEvents, type EventRecorder } from "../testing/events.ts";
 import { writeStartupModelCache } from "../startup-model-catalog.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
@@ -29,6 +30,7 @@ import {
   prepareAntigravityProfile,
   probeAntigravityModels,
   validateAntigravityRuntime,
+  antigravityVerificationFailure,
 } from "./antigravity-acp.ts";
 import { AntigravityAuthController, antigravityLoginResponse } from "./antigravity-auth.ts";
 import {
@@ -746,6 +748,71 @@ describe("official Antigravity runtime", () => {
       asset,
       fetchImpl: async () => response,
     })).rejects.toThrow(/redirected outside/u);
+  });
+
+  describe("install failure reasons", () => {
+    const asset = (sha512 = "00".repeat(64)): AntigravityReleaseAsset => ({
+      version: "1.5.25",
+      url: "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.25-1/darwin-arm/cli_mac_arm64.tar.gz",
+      sha512,
+      archiveBytes: 1,
+      executable: { name: process.platform === "win32" ? "agy.exe" : "antigravity" },
+      format: process.platform === "win32" ? "executable" : "tar.gz",
+    });
+    const base = () => {
+      const directory = mkdtempSync(join(tmpdir(), "dusk-antigravity-reasons-"));
+      scratch.push(directory);
+      return directory;
+    };
+    const reasonOf = (promise: Promise<unknown>) => promise.then(() => "resolved", (error) => installFailureReason(error));
+
+    it("calls a download that never arrives the network's", async () => {
+      const unreachable = new TypeError("fetch failed", { cause: Object.assign(new Error("getaddrinfo ENOTFOUND"), { code: "ENOTFOUND" }) });
+      await expect(reasonOf(installAntigravityRuntime({ baseDir: base(), asset: asset(), fetchImpl: async () => { throw unreachable; } }))).resolves.toBe("network");
+      await expect(reasonOf(installAntigravityRuntime({ baseDir: base(), asset: asset(), fetchImpl: async () => new Response(null, { status: 403 }) }))).resolves.toBe("network");
+    });
+
+    it("calls a download that does not match Google's checksum damaged", async () => {
+      const response = new Response(new Uint8Array([1, 2, 3]));
+      Object.defineProperty(response, "url", { value: asset().url });
+      await expect(reasonOf(installAntigravityRuntime({ baseDir: base(), asset: asset(), fetchImpl: async () => response }))).resolves.toBe("checksum");
+    });
+
+    it("keeps the reason verification found, so a running Gemini reads as a conflict", async () => {
+      const bytes = new Uint8Array([7]);
+      const sha512 = createHash("sha512").update(bytes).digest("hex");
+      const executable: AntigravityReleaseAsset = { ...asset(sha512), format: "executable" };
+      const response = new Response(bytes);
+      Object.defineProperty(response, "url", { value: executable.url });
+      const validate = async () => { throw await antigravityVerificationFailure(new Error("Antigravity initialization timed out after 90 seconds"), async () => ["gemini"]); };
+      const baseDir = base();
+      await expect(reasonOf(installAntigravityRuntime({ baseDir, asset: executable, fetchImpl: async () => response, validate }))).resolves.toBe("conflict");
+    });
+  });
+
+  it("names why verification failed: conflict beside the person's own copy, else timeout, start or disk", async () => {
+    const none = async () => [];
+    await expect(antigravityVerificationFailure(new Error("Antigravity ACP exited 1"), async () => ["antigravity"])).resolves.toMatchObject({ reason: "conflict" });
+    await expect(antigravityVerificationFailure(new Error("Antigravity initialization timed out after 92 seconds"), none)).resolves.toMatchObject({ reason: "timeout" });
+    await expect(antigravityVerificationFailure(new Error("Antigravity ACP exited 1 (error while loading shared libraries)"), none)).resolves.toMatchObject({ reason: "start" });
+    await expect(antigravityVerificationFailure(new Error("Antigravity ACP exited 1. The runtime reported insufficient disk space while starting."), async () => ["gemini"])).resolves.toMatchObject({ reason: "disk" });
+    await expect(antigravityVerificationFailure(new Error("x"), async () => { throw new Error("ps missing"); })).resolves.toMatchObject({ reason: "start" });
+  });
+
+  it("verifies a download with a home of its own, so it never reads or writes the person's ~/.gemini", async () => {
+    const fake = fakeRuntime();
+    const runtime = await resolveAntigravityRuntime(fake.executable);
+    vi.stubEnv("FAKE_ACP_AGENT_NAME", "Google Antigravity");
+    vi.stubEnv("FAKE_ACP_AGENT_VERSION", "1.1.1");
+    vi.stubEnv("FAKE_ACP_AUTH_METHOD", "oauth-personal");
+    const spawned = vi.spyOn(procs, "spawnCli");
+    await validateAntigravityRuntime(runtime, "agy_acp_server_1.1.1");
+    const env = spawned.mock.calls[0]![2].env!;
+    const profileDirectory = spawned.mock.calls[0]![2].cwd as string;
+    expect(env.HOME).toBe(join(profileDirectory, "home"));
+    expect(env.USERPROFILE).toBe(env.HOME);
+    expect(env.HOME).not.toBe(homedir());
+    expect(Object.keys(env).filter((key) => key.toUpperCase() === "HOME")).toEqual(["HOME"]);
   });
 
   it("coalesces, verifies SHA-512, extracts, activates, and reuses a managed download without touching another install", async () => {

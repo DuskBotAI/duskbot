@@ -25,6 +25,8 @@ import { watchFocusNav } from "./lib/focus-nav";
 import { watchComposerFocus } from "./lib/composer-focus";
 import { BrowserSignInPage } from "./pair/BrowserSignInPage";
 import { PairPage } from "./pair/PairPage";
+import { DesktopRefused } from "./pair/DesktopRefused";
+import { recoverDesktopOwner } from "./lib/desktop-owner";
 import { HomeScreen, SignedOutAtHome } from "./components/HomeScreen";
 import { ReconnectScreen } from "./components/ReconnectScreen";
 import { PageBoundary } from "./components/PageBoundary";
@@ -74,7 +76,12 @@ async function chooseRoot(): Promise<React.ReactNode> {
   const accountGate = window.duskDesktop?.accountGate;
   if (!PAGES_WITHOUT_THE_APP.has(location.pathname) && accountGate && (await accountGate.state()).blocked) { productScreen("/sign-in"); return <><WindowDragStrip /><AccountGate bridge={accountGate} /></>; }
   if (!PAGES_WITHOUT_THE_APP.has(location.pathname) && accountGate) reloadWhenSignedOut(accountGate);
-  const session = await readSessionState();
+  let session = await readSessionState();
+  if (session.kind === "unauthenticated" && window.duskDesktop?.ownerResync) {
+    const recovered = await recoverDesktopOwner(window.duskDesktop);
+    if (recovered === "refused") return <><WindowDragStrip /><DesktopRefused relaunch={window.duskDesktop.relaunch} /></>;
+    if (recovered !== "pair") session = recovered;
+  }
   if (session.kind === "unauthenticated") {
     const pair = <PairPage initialCode={null} reason={endedBeforeReload() ? SESSION_ENDED_REASON : session.error} />;
     return home ? <SignedOutAtHome bridge={home} fallback={pair} /> : pair;

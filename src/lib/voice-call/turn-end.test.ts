@@ -20,5 +20,24 @@ describe("turnQuietMs", () => {
 
   it("waits longest after a trailing and or um, punctuated or not", () => {
     expect(turnQuietMs("book a table for two and")).toBe(TURN_QUIET_MS.unfinished);
-    expect(turnQuietMs("So, um.")).toBe(TURN_QUIET_MS.unfinished);  });
+    expect(turnQuietMs("So, um.")).toBe(TURN_QUIET_MS.unfinished);
+  });
+
+  it("waits longest after a sentence that announces more is coming", () => {
+    expect(turnQuietMs("I want to workshop an idea.")).toBe(TURN_QUIET_MS.unfinished);
+    expect(turnQuietMs("I want to workshop an idea")).toBe(TURN_QUIET_MS.unfinished);
+    expect(turnQuietMs("I wanna brainstorm something.")).toBe(TURN_QUIET_MS.unfinished);
+    expect(turnQuietMs("Okay, so here's the plan.")).toBe(TURN_QUIET_MS.unfinished);
+    expect(turnQuietMs("I have three ideas.")).toBe(TURN_QUIET_MS.unfinished);
+    expect(turnQuietMs("The thing I keep coming back to is this:")).toBe(TURN_QUIET_MS.unfinished);
+    expect(turnQuietMs("Here's what I need: book a table for two at eight tonight.")).toBe(TURN_QUIET_MS.sentence);
+    expect(turnQuietMs("I have three ideas. Which one is best?")).toBe(TURN_QUIET_MS.asked);
+  });
+
+  it("gives someone thinking out loud a longer beat between sentences, but answers their question at once", () => {
+    const musing = "So the onboarding could start with a short demo of a bot doing real work, and then the sign in comes after people have seen it.";
+    expect(turnQuietMs(musing)).toBe(TURN_QUIET_MS.thinking);
+    expect(turnQuietMs(musing.replace(/\.$/, ""))).toBe(TURN_QUIET_MS.thinking);
+    expect(turnQuietMs(`${musing} Does that make sense?`)).toBe(TURN_QUIET_MS.asked);
+  });
 });

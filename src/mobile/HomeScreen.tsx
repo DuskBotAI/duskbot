@@ -2,7 +2,7 @@ import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState, ty
 import { ActiveConnection } from "./connection/active";
 import { PhoneUpdateLine } from "./connection/PhoneUpdateLine";
 import { motion, useTransform, type MotionValue } from "motion/react";
-import { BellDot, Check, ChevronDown, GripVertical, Loader2, MonitorSmartphone, Pin, PinOff, Plus, RotateCcw, Search, Star, UserRound } from "../icons";
+import { BellDot, Check, ChevronDown, FolderInput, GripVertical, Loader2, MonitorSmartphone, Pin, PinOff, Plus, RotateCcw, Search, Star, UserRound } from "../icons";
 import { api, backgroundSyncing, retryLoad, useStore, type Bot, type Group } from "@/state/store";
 import { dataShown } from "@/state/saved-chat-list";
 import { BotAvatar, MausAvatar } from "@/components/Avatar";
@@ -14,10 +14,11 @@ import { botPreview, groupPreview, lastPreviewable, sidebarPreviewMessages } fro
 import { SidebarWorkingWord } from "@/components/SidebarWorkingStep";
 import { BOTS_SECTION_ID, partitionSidebarBots, userSectionId, withPrimaryTile } from "@/lib/sidebar-layout";
 import { botRowDropClass, useSidebarBotDrag } from "@/components/SidebarBotDrag";
+import { departmentNames, moveBotsToSection, useMayMoveBots } from "@/components/bot-sections";
 import { botShowsUnread } from "@/lib/bot-unread";
 import { botUnreadThreadIds, markBotRead } from "@/lib/folder-read";
 import { stateForBot } from "@/lib/mascot";
-import { useWakingLine } from "@/lib/app-loading";
+import { useSavedListWaking, useWakingLine } from "@/lib/app-loading";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { threadRefUrl } from "@/lib/thread-refs";
@@ -36,6 +37,9 @@ import { EmptyState } from "./Illustration";
 import { useOffline } from "./network";
 import type { OpenSheet } from "./sheets";
 import { homeFolders, useCollapsedFolders } from "./home-folders";
+import { orderedFolders, useFolderOrder } from "./home-folder-order";
+import { useFolderDrag } from "./folder-drag";
+import { MoveToSheet } from "./MoveToSheet";
 
 /** The row stays pressed while its chat builds offscreen, so the hand sees the tap land; cleared when the chat arrives. */
 function holdPressed(el: HTMLElement) {
@@ -121,6 +125,8 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState<{ entry: Entry; rect: DOMRect; pinnedTile: boolean; source: HTMLElement | null } | null>(null);
   const [reordering, setReordering] = useState(false);
+  const [moving, setMoving] = useState<Bot | null>(null);
+  const mayMove = useMayMoveBots();
 
   const kept = useRef(new Map<string, Entry>());
   const { pinned, pinnedEntries, entries, alwaysFirstTileId } = useMemo(() => {
@@ -153,7 +159,11 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
     return { pinned: top, pinnedEntries: tiles, entries: listed, alwaysFirstTileId: primary?.id ?? null };
   }, [state.bots, state.groups, state.instances]);
 
-  const { folders, loose } = useMemo(() => homeFolders(entries, (entry) => entry.kind === "bot" ? entry.bot.section : entry.group.section), [entries]);
+  const folderOrder = useFolderOrder();
+  const allFolders = useMemo(() => orderedFolders(departmentNames(state), folderOrder.saved), [state, folderOrder.saved]);
+  const { folders, loose } = useMemo(() => homeFolders(entries, (entry) => entry.kind === "bot" ? entry.bot.section : entry.group.section, allFolders), [entries, allFolders]);
+  const shownFolders = folders.map((folder) => folder.name);
+  const folderDrag = useFolderDrag({ enabled: reordering, names: shownFolders, onOrder: folderOrder.save });
   const folding = useCollapsedFolders();
   const quiet = useCallback(() => {}, []);
   const botDrag = useSidebarBotDrag({ dispatch, announce: quiet, onNamed: quiet, onRenamed: quiet, onError: quiet, onCancelled: quiet });
@@ -169,6 +179,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
   useListFlip(listRef, `${pinned.length}|${folders.map((folder) => `${folder.name}:${folding.collapsed(folder.name) ? "-" : folder.entries.map((entry) => entry.id).join(",")}`).join("|")}|${loose.map((entry) => entry.id).join(",")}`);
   // the loader hops away as the chats arrive under it; it never comes back once gone
   const shown = dataShown(state);
+  const waking = useSavedListWaking(state.source === "saved");
   const [listIn, setListIn] = useState(shown);
   const [loaderGone, setLoaderGone] = useState(shown);
   const sawLoader = useRef(!shown);
@@ -190,13 +201,14 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
         ? { key: "read", label: t("sidebar.grok.markRead"), icon: <Check size={18} />, onSelect: () => { void markBotRead(bot, api, (updated) => dispatch({ type: "botPatched", bot: updated })).catch(() => {}); } }
         : { key: "unread", label: t("sidebar.grok.markUnread"), icon: <BellDot size={18} />, onSelect: () => dispatch({ type: "markUnread", botId: bot.id }) });
     }
+    if (entry.kind === "bot" && mayMove) { const bot = entry.bot; list.push({ key: "move", label: t("sidebar.grok.moveTo"), icon: <FolderInput size={18} />, onSelect: () => setMoving(bot) }); }
     list.push({ key: "reorder", label: t("mobile.home.reorder"), icon: <GripVertical size={18} />, onSelect: () => setReordering(true) });
     list.push({ key: "profile", label: t("mobile.home.openProfile"), icon: <UserRound size={18} />, onSelect: () => onOpenSheet({ kind: "profile", id: entry.id }) });
     if (platform.share) {
       list.push({ key: "desktop", label: t("mobile.home.openOnDesktop"), icon: <MonitorSmartphone size={18} />, onSelect: () => { void platform.share?.({ title: entry.kind === "bot" ? entry.bot.name : entry.group.name, url: desktopLink }); } });
     }
     return list;
-  }, [dispatch, onOpenSheet, platform, alwaysFirstTileId]);
+  }, [dispatch, onOpenSheet, platform, alwaysFirstTileId, mayMove]);
 
   const hold = useNativeHold(platform.menu, "chat");
   const latestActions = useRef(actionsFor);
@@ -223,6 +235,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
     <div data-bar-screen className="relative h-full bg-app">
       <div
         ref={scrollRef}
+        data-home-scroll=""
         className="h-full overflow-y-auto overflow-x-hidden overscroll-y-contain"
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 2)}
       >
@@ -266,13 +279,22 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
                   {folders.map((folder) => {
                     const open = reordering || !folding.collapsed(folder.name);
                     return (
-                      <section key={`folder:${folder.name}`} data-home-folder={folder.name} {...dropZone(userSectionId(folder.name))}>
+                      <section key={`folder:${folder.name}`} data-home-folder={folder.name} {...dropZone(userSectionId(folder.name))}
+                        className={cn(folderDrag.lifted === folder.name && "relative z-20 rounded-[18px] bg-composer shadow-(--shadow-popover)")}>
+                        {reordering ? (
+                          <h2 data-home-folder-handle={folder.name} data-no-swipe="" {...folderDrag.heading(folder.name)}
+                            className="flex min-h-11 w-full select-none items-center gap-1.5 ps-5 pe-2 pt-2 text-left text-[15px] font-normal text-ink-secondary [touch-action:pan-y]">
+                            <span className="min-w-0 flex-1 truncate">{folder.name}</span>
+                            <span aria-hidden className="flex size-11 shrink-0 items-center justify-center text-ink-tertiary"><GripVertical size={20} /></span>
+                          </h2>
+                        ) : (
                         <button type="button" aria-expanded={open} onClick={() => folding.toggle(folder.name)}
                           className="flex min-h-11 w-full items-center gap-1.5 px-5 pt-2 text-left text-[15px] text-ink-secondary">
                           <span className="min-w-0 truncate">{folder.name}</span>
                           <ChevronDown aria-hidden size={14} className={cn("shrink-0 transition-transform duration-150 ease-[ease] motion-reduce:transition-none", !open && "-rotate-90")} />
                           {!open && folder.unread > 0 && <span className="ms-auto rounded-full bg-ink px-2 text-[12px] leading-5 text-app">{t("mobile.home.folderUnread", { count: folder.unread })}</span>}
                         </button>
+                        )}
                         {open && (
                           <ul role="list" aria-label={folder.name} className="px-2">
                             {folder.entries.map((entry) => (
@@ -329,7 +351,8 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
             : <span className="text-[14px] font-semibold">{you?.initials ?? <UserRound size={19} />}</span>}
         </RoundButton>
         <div className="flex min-w-0 flex-1 items-center">
-          {backgroundSyncing(state) && <Loader2 size={14} data-home-syncing className="shrink-0 animate-spin text-ink-tertiary motion-reduce:animate-none" aria-label={t("sidebar.syncing")} />}
+          {backgroundSyncing(state) && <Loader2 size={14} data-home-syncing className="shrink-0 animate-spin text-ink-tertiary motion-reduce:animate-none" aria-label={waking ? undefined : t("sidebar.syncing")} aria-hidden={waking || undefined} />}
+          {waking && <span role="status" data-home-waking="" className="ms-1.5 min-w-0 truncate text-[13px] leading-[18px] text-ink-tertiary">{t("app.loading.waking")}</span>}
         </div>
         <ConnectionPill notice={live.notice} trying={live.trying} onRetry={live.retry} testId="mobile-connection-status" />
         <RoundButton floating glass data-home-glass="search" label={t("mobile.home.search")} onClick={() => onOpenSheet({ kind: "search" })} className="pointer-events-auto"><Search size={19} strokeWidth={1.9} /></RoundButton>
@@ -345,11 +368,13 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
         source={menu?.source}
         onClose={() => setMenu(null)}
       />
+      <MoveToSheet open={Boolean(moving)} folders={allFolders} current={moving?.section?.trim() ?? ""}
+        onMove={(folder) => { if (moving) moveBotsToSection(dispatch, [moving.id], folder); }} onClose={() => setMoving(null)} />
     </div>
   );
 }
 
-const CHAT_SYMBOLS: Record<string, string> = { read: "checkmark.message", unread: "message.badge", profile: "person.crop.circle", desktop: "desktopcomputer" };
+const CHAT_SYMBOLS: Record<string, string> = { move: "folder", read: "checkmark.message", unread: "message.badge", profile: "person.crop.circle", desktop: "desktopcomputer" };
 
 /** A chat's actions for the system menu, each running the same action the page's own menu does. */
 function heldChatMenu(entry: Entry, actions: ContextAction[]): HeldMenu {

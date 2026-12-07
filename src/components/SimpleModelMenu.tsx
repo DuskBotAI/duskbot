@@ -31,6 +31,8 @@ export interface SimpleMenuActions {
   onToggle: (instance: InstanceInfo) => void;
   /** Connects a provider that needs its sign-in again. */
   onSetUp: (instance: InstanceInfo) => void;
+  /** a disconnected AI's Reconnect; none for someone who can't connect AIs here */
+  onReconnect?: (instance: InstanceInfo) => void;
   onCheckAgain: (instance: InstanceInfo) => void;
   /** Opens the model directory (more providers, API keys, local models); left out where they live on another computer. */
   onMore?: () => void;
@@ -131,6 +133,20 @@ function GroupBody({ group, props, reorderable }: { group: MenuGroup; props: Sim
     case "signIn":
       // listed under Not connected instead (SimpleMenu.connect)
       return null;
+    case "disconnected": {
+      const status = <>
+        <Gutter><span aria-hidden="true" className="size-1.5 rounded-full bg-warning" /></Gutter>
+        <span className="min-w-0 flex-1 truncate text-ink-secondary">{t("model.picker.disconnectedStatus")}</span>
+      </>;
+      return props.onReconnect ? (
+        <button type="button" data-menu-row data-simple-reconnect={instance.instanceId} tabIndex={-1}
+          aria-label={t("model.picker.reconnectName", { name: group.provider })}
+          onClick={() => props.onReconnect!(instance)} className={SIMPLE_MENU_ROW}>
+          {status}
+          <PillLabel>{t("engines.reconnect")}</PillLabel>
+        </button>
+      ) : <div role="status" data-simple-disconnected={instance.instanceId} className={MENU_LINE}>{status}</div>;
+    }
     case "empty":
       return body.loading ? (
         <div role="status" className={cn(MENU_LINE, "text-ink-tertiary")}>
@@ -214,6 +230,14 @@ function Thinking({ thinking, labelId }: { thinking: SimpleThinking; labelId: st
   );
 }
 
+function PillLabel({ children }: { children: ReactNode }) {
+  return (
+    <span aria-hidden="true" className="flex h-6 shrink-0 items-center rounded-full bg-ink/[0.06] px-2.5 text-[12px] leading-4 text-ink-secondary transition-colors group-hover:bg-ink/[0.1] group-hover:text-ink group-focus:bg-ink/[0.1] group-focus:text-ink motion-reduce:transition-none">
+      {children}
+    </span>
+  );
+}
+
 /** One quiet row per provider that isn't connected: its mark, its name, why (when it was set up before) and Connect. */
 function NotConnected({ rows, onConnect, labelId }: { rows: readonly NotConnectedRow[]; onConnect: (row: NotConnectedRow) => void; labelId: string }) {
   return (
@@ -230,9 +254,7 @@ function NotConnected({ rows, onConnect, labelId }: { rows: readonly NotConnecte
             <RowLines label={<span className="text-ink-secondary group-hover:text-ink group-focus:text-ink">{row.name}</span>}>
               {note && <span className={SIMPLE_MENU_META}>{note}</span>}
             </RowLines>
-            <span aria-hidden="true" className="flex h-6 shrink-0 items-center rounded-full bg-ink/[0.06] px-2.5 text-[12px] leading-4 text-ink-secondary transition-colors group-hover:bg-ink/[0.1] group-hover:text-ink group-focus:bg-ink/[0.1] group-focus:text-ink motion-reduce:transition-none">
-              {t("model.picker.connect")}
-            </span>
+            <PillLabel>{t("model.picker.connect")}</PillLabel>
           </button>
         );
       })}

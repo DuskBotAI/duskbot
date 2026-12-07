@@ -65,6 +65,7 @@ function desktopProvider(bridge: VoiceInputBridge, provider: VoiceProvider, pref
         realtime: prefs.realtime,
         baseUrl: prefs.compatBaseUrl || undefined,
         whisperCpp: provider === "whisper-cpp" ? prefs.whisperCpp : undefined,
+        vocabulary: options?.vocabulary,
       });
       const [micResult, sessionResult] = await Promise.allSettled([opening, starting]);
       if (gen !== generation) {
@@ -104,10 +105,10 @@ type Transcribe = (wav: Uint8Array, signal: AbortSignal) => Promise<string>;
 
 /** Phone: the page sends each piece itself through the native HTTP stack (no CORS), the key read from the Keychain. */
 function phoneProvider(provider: VoiceProvider, prefs: VoicePrefs, secrets: NonNullable<ReturnType<typeof phoneVoice>>["secrets"]): VoiceBridge {
-  return pageProvider(async (locale) => {
+  return pageProvider(async (locale, vocabulary) => {
     const key = await secrets.get(phoneKeyName(provider)).catch(() => null);
     return (wav, signal) => transcribeClip({
-      provider, wav, key: key ?? undefined, signal,
+      provider, wav, key: key ?? undefined, signal, vocabulary,
       model: voiceProviderModel(provider, prefs.models[provider]),
       language: locale || prefs.language || undefined,
       baseUrl: prefs.compatBaseUrl || undefined,
@@ -123,7 +124,7 @@ function localProvider(prefs: VoicePrefs): VoiceBridge {
 }
 
 /** The page hears the microphone and sends each pause-separated piece itself. */
-function pageProvider(transcriber: (locale: string | undefined) => Promise<Transcribe>, concurrency?: number): VoiceBridge {
+function pageProvider(transcriber: (locale: string | undefined, vocabulary: string[] | undefined) => Promise<Transcribe>, concurrency?: number): VoiceBridge {
   const events = createVoiceEvents();
   let generation = 0;
   let mic: MicCapture | null = null;
@@ -145,7 +146,7 @@ function pageProvider(transcriber: (locale: string | undefined) => Promise<Trans
     async speechStart(options) {
       teardown();
       const gen = generation;
-      const transcribe = await transcriber(options?.locale);
+      const transcribe = await transcriber(options?.locale, options?.vocabulary);
       if (gen !== generation) return;
       const piece = createPieceSession({
         transcribe,

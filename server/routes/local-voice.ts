@@ -154,7 +154,8 @@ export function createLocalVoiceRoutes(deps: LocalVoiceDeps): RouteHandler {
         req.resume();
         return json(res, 400, { error: "content-type must be audio/wav" });
       }
-      const model = url.searchParams.get("model") || DEFAULT_HEAR_MODEL;
+      // unnamed (a call's turn): the most accurate model on this computer hears it
+      const model = url.searchParams.get("model") || (hearState("parakeet-v3").phase === "ready" ? "parakeet-v3" : DEFAULT_HEAR_MODEL);
       if (!isHearModel(model)) {
         req.resume();
         return json(res, 400, { error: "unknown hearing model" });

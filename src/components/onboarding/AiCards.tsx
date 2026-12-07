@@ -19,6 +19,7 @@ import { CONNECT_LEAVE_MS, Reveal, StageSwap } from "./ConnectMotion";
 import { ConnectPanel, revealIfCovered, useConnectFlow, type ConnectFlowHandle } from "./SignInPill";
 import type { WelcomeAiNow } from "./welcome-ai";
 import { connectedCards, readConnectedCache, writeConnectedCache } from "./ai-connected-cache";
+import { disconnectedAi, useConnectedBefore } from "@/lib/ai-connected-before";
 
 const ready = (instance: InstanceInfo) => engineReady(instance);
 
@@ -88,7 +89,9 @@ export function AiConnect({ tile, flow }: { tile: AiTile<InstanceInfo>; flow: Co
   );
 }
 
-function AiCard({ tile, connected, arrived, picked, suggested, staysHere, found = false, onPick, onManage }: { tile: AiTile<InstanceInfo>; connected: boolean; arrived: boolean; picked: boolean; suggested: boolean; staysHere: boolean;
+function AiCard({ tile, connected, arrived, picked, suggested, staysHere, found = false, disconnected = false, onPick, onManage }: { tile: AiTile<InstanceInfo>; connected: boolean; arrived: boolean; picked: boolean; suggested: boolean; staysHere: boolean;
+  /** connected here before and not now: it says so, and a press reconnects it */
+  disconnected?: boolean;
   /** connected on arrival from what this computer already had: a soft green fill sets it apart */
   found?: boolean; onPick: () => void; onManage?: () => void }) {
   if (connected) {
@@ -115,12 +118,18 @@ function AiCard({ tile, connected, arrived, picked, suggested, staysHere, found 
   }
   return (
     <div role="listitem" className="flex">
-      <button type="button" data-funnel-ai={tile.id} aria-pressed={picked} onClick={onPick}
+      <button type="button" data-funnel-ai={tile.id} data-disconnected={disconnected ? "" : undefined} aria-pressed={picked} onClick={onPick}
+        aria-label={disconnected ? t("model.picker.reconnectName", { name: label(tile) }) : undefined}
         className={cn(TILE, "relative flex h-[96px] w-full flex-col items-center justify-center gap-2 px-2", picked && "bg-ink/[0.08] hover:bg-ink/[0.08]")}>
         <span className="grid size-7 place-items-center"><TileMark tile={tile} size={26} /></span>
         <span className="flex max-w-full flex-col items-center">
           <span className="max-w-full truncate text-[13px] leading-[18px] text-ink">{label(tile)}</span>
-          {suggested && <span data-ai-on-computer="" className="max-w-full truncate text-[12px] leading-4 text-ink-tertiary">{t("funnel.ai.onComputer")}</span>}
+          {disconnected
+            ? <span className="flex max-w-full items-center gap-1.5 text-[12px] leading-4 text-ink-secondary">
+                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-warning" />
+                <span className="truncate">{t("model.picker.disconnectedStatus")}</span>
+              </span>
+            : suggested && <span data-ai-on-computer="" className="max-w-full truncate text-[12px] leading-4 text-ink-tertiary">{t("funnel.ai.onComputer")}</span>}
         </span>
       </button>
     </div>
@@ -177,6 +186,7 @@ export function AiCards({ onMore, className, onConnected, onManage, suggested = 
   onMissing?: (tile: AiTileId) => Promise<void> }) {
   const { state, refreshInstances } = useStore();
   const [picked, setPicked] = useState<AiTileId | null>(null);
+  const connectedBefore = useConnectedBefore();
   const flow = useConnectFlow();
   const tiles = aiTiles(state.instances, ready, inApp);
   const [cached] = useState(readConnectedCache);
@@ -236,6 +246,7 @@ export function AiCards({ onMore, className, onConnected, onManage, suggested = 
         {cards.map((tile) => "instance" in tile ? (
           <AiCard key={tile.id} tile={tile} connected={shown.has(tile.id)} arrived={!firstShown.has(tile.id)} picked={picked === tile.id}
             found={foundFirst && firstShown.has(tile.id)}
+            disconnected={!shown.has(tile.id) && tile.candidates.some((one) => disconnectedAi(one, connectedBefore))}
             suggested={suggested.includes(tile.id)} staysHere={staysHere.includes(tile.id)} onPick={() => pick(tile)}
             onManage={onManage && (() => onManage(tile.instance))} />
         ) : <MissingCard key={tile.id} tile={tile} busy={restoring === tile.id} onPick={() => restore(tile.id)} />)}

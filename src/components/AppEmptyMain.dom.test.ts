@@ -36,7 +36,7 @@ const main = () => document.querySelector<HTMLElement>("[data-app-loading]")!;
 it("keeps connecting quietly at first, then says the server can't be reached, with the command and Try again", () => {
   act(() => root!.render(createElement(Screen, { failed: true })));
   act(() => { vi.advanceTimersByTime(LOAD_GIVE_UP_MS - 1); });
-  expect(main().dataset.appLoading).toBe("app.loading.connecting");
+  expect(main().dataset.appLoading).toBe("app.loading.waking");
   expect(document.querySelector("[data-app-load-retry]")).toBeNull();
 
   act(() => { vi.advanceTimersByTime(1); });
@@ -53,5 +53,5 @@ it("keeps connecting quietly at first, then says the server can't be reached, wi
 it("never gives up while the first read has not failed", () => {
   act(() => root!.render(createElement(Screen, { failed: false })));
   act(() => { vi.advanceTimersByTime(LOAD_GIVE_UP_MS * 4); });
-  expect(main().dataset.appLoading).toBe("app.loading.connecting");
+  expect(main().dataset.appLoading).toBe("app.loading.waking");
 });

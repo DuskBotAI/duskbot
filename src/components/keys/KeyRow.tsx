@@ -5,6 +5,7 @@ import { api, useStore } from "@/state/store";
 import { installsHere } from "@/state/engine-install";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { installFailedText, installReasonOf } from "@/lib/install-failure";
 import type { KeyResult, KeyVia } from "@/lib/analytics-allowlist";
 import { keyRemoved, keySaved, keySaveFailure, savedKeyResult } from "@/lib/product-events";
 import { InstanceProviderMark } from "../ProviderIcons";
@@ -311,8 +312,8 @@ export function KeyRow({
     try {
       await api(`/api/instances/${encodeURIComponent(missingEngine.instanceId)}/install`, { method: "POST" });
       await refreshInstances({ reportErrors: true });
-    } catch {
-      setEngineCheckError(t("engineSetup.installFailed", { name: missingEngine.displayName }));
+    } catch (cause) {
+      setEngineCheckError(installFailedText(installReasonOf(cause), missingEngine.displayName));
     } finally {
       setEnginesChecking(false);
     }

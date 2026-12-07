@@ -42,6 +42,8 @@ export function useBottomFollowResize(
   observeKey: string | null,
   onHold?: () => void,
   onUnfollowedResize?: () => void,
+  /** set while Jump to latest glides to the end: the glide follows the growth itself */
+  gliding?: RefObject<unknown>,
 ): void {
   const hold = useRef(onHold);
   hold.current = onHold;
@@ -54,6 +56,7 @@ export function useBottomFollowResize(
 
     const observer = new ResizeObserver(() => {
       if (!followingRef.current) { unfollowed.current?.(); return; }
+      if (gliding?.current != null) return;
       const top = growthHold(scroller, transcript);
       if (top === null) { followBottomGrowth(scroller, followingRef.current); return; }
       scroller.scrollTop = top;
@@ -64,5 +67,5 @@ export function useBottomFollowResize(
     // settling after the chat opened (a cold start into it), or its navigation bar changing
     observer.observe(scroller);
     return () => observer.disconnect();
-  }, [followingRef, observeKey, scrollRef, transcriptRef]);
+  }, [followingRef, observeKey, scrollRef, transcriptRef, gliding]);
 }

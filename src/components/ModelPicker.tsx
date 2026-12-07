@@ -15,6 +15,7 @@ import { InstanceProviderMark } from "./ProviderIcons";
 import { ELEVATED_FLOAT } from "./elevated";
 import { needsCli, needsSignIn } from "@/lib/engine-needs";
 import { engineReady } from "./EngineLibrary";
+import { disconnectedAi, useConnectedBefore } from "@/lib/ai-connected-before";
 import { offersLocalModels, probeLocalModels } from "./local-model-probe";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { approvalModeFor, modelSwitchNeedsAsk } from "../../shared/approval-mode";
@@ -309,7 +310,10 @@ export function ModelPicker({
   const offered = state.instances.filter((instance) => instance.instanceId === selection.instanceId || !signInRefusedHere(instance));
   const instances = withTypedModels(offered, selection, query);
   const active = instances.find((instance) => instance.instanceId === selection.instanceId);
-  const pickerInstances = configuredModelInstances(instances, selection.instanceId);
+  const connectedBefore = useConnectedBefore();
+  const configured = configuredModelInstances(instances, selection.instanceId);
+  // an AI connected here before keeps its place in the list while it is disconnected
+  const pickerInstances = instances.filter((instance) => configured.includes(instance) || disconnectedAi(instance, connectedBefore));
   const selectedVariantLabel = selection.variant === undefined ? undefined : variantLabel(
     active?.models.options.find((option) => option.id === selection.model)?.variants?.find((option) => option.id === selection.variant)
       ?? { id: selection.variant, label: selection.variant },
@@ -632,10 +636,11 @@ export function ModelPicker({
     starred,
     recent,
     order: aiOrder.order,
+    connectedBefore,
   });
 
   // only the owner connects a provider; the rows stay out of a search, which looks through the models there are
-  const connectRows = mayChangeBot && !simpleMenu.query ? notConnectedRows(offered, simpleMenu.connect) : [];
+  const connectRows = mayChangeBot && !simpleMenu.query ? notConnectedRows(offered, simpleMenu.connect, simpleMenu.groups) : [];
   const connectInstance = (instance: InstanceInfo) => {
     if (!mayChangeBot) return;
     const [row] = notConnectedRows(offered, [{ instance, label: providerName(instance), provider: providerName(instance),
@@ -669,6 +674,7 @@ export function ModelPicker({
         if (opening) lookForLocalIn(instance);
       }}
       onSetUp={connectInstance}
+      onReconnect={mayChangeBot ? connectInstance : undefined}
       onCheckAgain={(instance) => refreshModels(instance.instanceId)}
       onMore={mayChangeBot && !remote ? openDirectory : undefined}
       onResetVariant={resetVariant}

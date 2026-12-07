@@ -44,6 +44,8 @@ const __APP_VERSION__: string;
     /** OpenAI-compatible: the service's address, such as https://example.com/v1. */
     baseUrl?: string;
     whisperCpp?: { binary: string; model: string };
+    /** Names to listen for, for the services that take hints. */
+    vocabulary?: string[];
   }
   interface VoiceInputBridge {
     keys: {
@@ -65,6 +67,9 @@ const __APP_VERSION__: string;
     onEnd(cb: (event: { id: string; code: number; reason?: string; message?: string }) => void): () => void;
     /** whisper.cpp programs and models found in the usual places. */
     findWhisperCpp(): Promise<{ binaries: string[]; models: string[] }>;
+    /** Settings > Voice's choices (no keys), kept by this app whichever port or place its window shows. Absent in older
+     * builds of the shell. */
+    prefs?: { read(): Promise<string | null>; write(raw: string): Promise<void> };
   }
 
   /** the direct ssh path of a relay-linked server: whether it is allowed, and the path a request takes now */
@@ -432,7 +437,9 @@ const __APP_VERSION__: string;
       screenFrame(): Promise<string | null>;
       /** Start native dictation. Call mode supplies endpointMs so silence
        * finalizes a turn; composer dictation omits it and remains manual. */
-      speechStart(options?: { endpointMs?: number; locale?: string }): Promise<void>;
+      speechStart(options?: { endpointMs?: number; locale?: string; vocabulary?: string[] }): Promise<void>;
+      /** Whether this computer's spelling dictionary knows a lowercase word; null where it cannot tell. */
+      spellingKnows?(word: string): boolean | null;
       speechStop(): Promise<void>;
       /** Finish capture and emit the recognizer's final transcript. */
       speechFinish?(): Promise<void>;
@@ -475,6 +482,8 @@ const __APP_VERSION__: string;
       macPermissions?: import("../lib/mac-permissions").MacPermissionsBridge;
       /** Relaunch the local desktop app through its normal shutdown cleanup. */
       relaunch?(): Promise<boolean>;
+      /** This computer's own page only: hands the local server the desktop key again; false while the server is not ready, null when this window's page is not this computer's own server. */
+      ownerResync?(): Promise<boolean | null>;
       /** Copies an engine install command and opens a blank terminal. False
        * when no terminal could be launched; the clipboard still has it. */
       openInstallTerminal?(command: string): Promise<boolean>;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { RoutineRequestDefinition } from "../shared/routine-request.ts";
-import { duplicateOf, duplicateRefusal, endsOnReport, guardBotDefinition, jitter, jitterTime, looksOneOff, MAX_PENDING_ONCE, onceSiblingOf, onceSiblingRefusal, repeatRefusal, WATCH_MAX_DAYS, watchExpired } from "./routine-bot-guard.ts";
+import { duplicateOf, duplicateRefusal, endsOnReport, guardBotDefinition, jitter, jitterTime, looksOneOff, MAX_PENDING_ONCE, onceSiblingOf, PENDING_ONCE_DAYS, onceSiblingRefusal, repeatRefusal, WATCH_MAX_DAYS, watchExpired } from "./routine-bot-guard.ts";
 
 const NOW = Date.parse("2026-11-20T10:00:00Z");
 const DAY = 24 * 60 * 60_000;
@@ -127,5 +127,16 @@ describe("one job is one automation", () => {
     expect(repeatRefusal(jobs, "b1", "c9", { ...next, schedule: { type: "daily", time: "09:00", weekdays: ALL } }, NOW)).toBeNull();
     expect(repeatRefusal(jobs, "b2", "c9", next, NOW)).toBeNull();
     expect(repeatRefusal(jobs.map((job) => ({ ...job, schedule: once(NOW - DAY), nextRunAt: null })), "b1", "c9", next, NOW)).toBeNull();
+  });
+
+  it(`leaves reminders due more than ${PENDING_ONCE_DAYS} days out out of that count`, () => {
+    const far = ["Release date", "Renew insurance", "School starts", "Passport expires"].map((name, i) =>
+      ({ ...made(`f${i}`, name, `Remind them: ${name}.`), schedule: once(NOW + (30 + i * 60) * DAY), nextRunAt: NOW + (30 + i * 60) * DAY as number | null, sourceThreadId: `c${i}` }));
+    const today = { ...made("t0", "Call mom", "Remind them to call mom."), sourceThreadId: "c8" };
+    const tomorrow = def({ name: "Water plants", instructions: "Remind them to water the plants.", schedule: once(NOW + DAY) });
+    expect(repeatRefusal([...far, today], "b1", "c9", tomorrow, NOW)).toBeNull();
+    const edge = { ...made("e0", "Book dentist", "Remind them to book the dentist."), schedule: once(NOW + PENDING_ONCE_DAYS * DAY), sourceThreadId: "c7" };
+    const soon = ["Pay rent", "Send invoice", "Renew passport"].map((name, i) => ({ ...made(`s${i}`, name, `Remind them: ${name}.`), sourceThreadId: `d${i}` }));
+    expect(repeatRefusal([...far, today, edge, ...soon], "b1", "c9", tomorrow, NOW)).toContain(`${MAX_PENDING_ONCE} one-time routines waiting to run in the next ${PENDING_ONCE_DAYS} days`);
   });
 });

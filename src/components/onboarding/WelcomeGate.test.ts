@@ -25,7 +25,7 @@ vi.mock("@/lib/analytics", () => ({ emailGateDone: () => false }));
 // The gate's job is choosing; the flow itself has its own recipe.
 vi.mock("./WelcomeFlow", () => ({ WelcomeFlow: () => null }));
 vi.mock("@/components/Avatar", () => ({ MausAvatar: () => null }));
-import { useWelcomeViewer, WelcomeFlowScreen, WelcomeGate } from "./WelcomeGate";
+import { useWelcomeViewer, welcomeHoldsCover, WelcomeFlowScreen, WelcomeGate } from "./WelcomeGate";
 
 type Node = ReactElement<Record<string, unknown> & { onClick?: () => void; onClose?: () => void; onDone?: (botId: string | null) => void; children?: ReactNode }>;
 function render(component: () => ReactNode) {
@@ -268,5 +268,14 @@ describe("useWelcomeViewer", () => {
     for (const effect of fixture.effects) effect();
     await flush();
     expect(viewer()).toEqual(LOCAL_VIEWER);
+  });
+});
+
+describe("the loading cover and a welcome on its way", () => {
+  it("waits for the server's answer only on a device that has not opened past its welcome", () => {
+    expect(welcomeHoldsCover(null, false), "a new install").toBe(true);
+    expect(welcomeHoldsCover(null, true), "a device past its welcome").toBe(false);
+    expect(welcomeHoldsCover(true, true), "a welcome the server says is due").toBe(true);
+    expect(welcomeHoldsCover(false, false)).toBe(false);
   });
 });

@@ -6,7 +6,7 @@ const f = vi.hoisted(() => ({ effects: [] as EffectCallback[], pair: vi.fn() }))
 vi.mock("react", async original => ({ ...await original<typeof import("react")>(), useEffect: (effect: EffectCallback) => { f.effects.push(effect); } }));
 vi.mock("../lib/session", async original => ({ ...await original<typeof import("../lib/session")>(), pairWithCode: f.pair, readSessionState: vi.fn().mockResolvedValue({ kind: "unauthenticated", error: "" }) }));
 vi.mock("../components/DesktopWorkspaceSwitcher", () => ({ DesktopWorkspaceSwitcher: () => null }));
-import { IPHONE_HOME_SCREEN_HINT, inIphoneTab, PairPage, pairIntro, pairsAutomatically, pairTitle } from "./PairPage";
+import { IPHONE_HOME_SCREEN_HINT, inIphoneTab, PAIRING_CODE_NEEDED, PairPage, pairingCodeComplete, pairIntro, pairsAutomatically, pairTitle } from "./PairPage";
 import en from "../locales/en.json";
 
 const code = "ABCD-EFGH-JK23";
@@ -80,4 +80,14 @@ it("in an iPhone tab, says to add the page to the Home Screen before entering th
   expect(render(code)).toContain("data-pair-home-screen");
   vi.stubGlobal("navigator", { userAgent: iphone, standalone: true });
   expect(render(code)).not.toContain("data-pair-home-screen");
+});
+
+it("Connect stays pressable with no code, and pressing it says what is missing instead of doing nothing", () => {
+  vi.stubGlobal("window", {});
+  const html = render(null);
+  expect(html).toMatch(/<button type="submit" class="[^"]*">Connect<\/button>/);
+  expect(pairingCodeComplete("")).toBe(false);
+  expect(pairingCodeComplete("ABCD-EFGH")).toBe(false);
+  expect(pairingCodeComplete(code)).toBe(true);
+  expect(PAIRING_CODE_NEEDED).toMatch(/12-character pairing code/);
 });

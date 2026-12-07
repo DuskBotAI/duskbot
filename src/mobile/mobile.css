@@ -381,6 +381,16 @@ html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] .voice-call-pill
 @media (prefers-reduced-transparency: reduce) {
   .dusk-mobile [data-mobile-chat] .voice-call-pill { background-color: var(--g-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+/* with nothing working, the working line's slot gives its room back, and the 12px the transcript keeps over the dock
+   with it, so the last message ends as far above the composer as messages sit apart (16px); it opens and closes as a
+   card resizes while the chat follows its end */
+.dusk-mobile [data-mobile-chat] .turn-status-slot:not([data-room-working-lines]) {
+  transition: height calc(300ms * var(--motion-scale, 1)) var(--motion-ease-out, var(--m-ease-out)), margin-top calc(300ms * var(--motion-scale, 1)) var(--motion-ease-out, var(--m-ease-out)); /* taste-ok: the card resize recipe's 300ms, paced like the rest of this file */
+}
+.dusk-mobile [data-mobile-chat] .turn-status-slot:not([data-room-working-lines]):empty { height: 0; margin-top: -16px; }
+@media (prefers-reduced-motion: reduce) {
+  .dusk-mobile [data-mobile-chat] .turn-status-slot { transition: none; }
+}
 /* while a card waits above the composer nothing is working, so the working line's empty slot gives its room back */
 .dusk-mobile [data-mobile-chat]:has([data-approval-dock]) .turn-status-slot:empty { display: none; }
 /* a card waiting on the person above the composer stops under the top bar: its words scroll, its title and buttons stay */

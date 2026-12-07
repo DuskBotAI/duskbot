@@ -28,6 +28,7 @@ struct SettingsView: View {
   @AppStorage(TextSizeChoice.key) private var textSize = TextSizeChoice.system.rawValue
   @AppStorage("dusk.mobile.haptics") private var haptics = "on"
   @AppStorage("dusk.mobile.environment") private var environment = "production"
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   private var account: AccountStore { session.account }
   private var consent: AIConsentStore { .shared }
@@ -120,18 +121,18 @@ struct SettingsView: View {
 
   @ViewBuilder private var identity: some View {
     Section {
-      HStack(spacing: 14) {
+      rowLayout(spacing: 14) {
         avatar
         VStack(alignment: .leading, spacing: 2) {
           Text(displayName)
-            .font(.system(size: 19, weight: .semibold))
+            .font(.title3.weight(.semibold))
             .tracking(-0.19)
             .foregroundStyle(DuskColor.ink)
-            .lineLimit(1)
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
           Text(subtitle)
             .font(.subheadline)
             .foregroundStyle(DuskColor.inkSecondary)
-            .lineLimit(1)
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
         }
         Spacer(minLength: 0)
       }
@@ -200,12 +201,14 @@ struct SettingsView: View {
             if case .unreachable = session.phase { problem = "\(place.label) is asleep or not running right now. Try again in a moment." }
           }
         } label: {
-          HStack(spacing: 12) {
+          HStack(alignment: .firstTextBaseline, spacing: 12) {
             StatusDot(state: status(of: place))
-            Text(place.label).foregroundStyle(DuskColor.ink).lineLimit(1)
-            Spacer(minLength: 8)
-            if place.id == session.place?.id {
-              Text(status(of: place).label).font(.subheadline).foregroundStyle(DuskColor.inkSecondary)
+            rowLayout(spacing: 8) {
+              Text(place.label).foregroundStyle(DuskColor.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+              Spacer(minLength: 0)
+              if place.id == session.place?.id {
+                Text(status(of: place).label).font(.subheadline).foregroundStyle(DuskColor.inkSecondary)
+              }
             }
           }
         }
@@ -225,6 +228,14 @@ struct SettingsView: View {
         Text("Synced from your dusk bot account. New computers show up here on their own.")
       }
     }
+  }
+
+  /// Side by side, or stacked at accessibility text sizes so nothing truncates.
+  private func rowLayout<Content: View>(spacing: CGFloat, @ViewBuilder _ content: () -> Content) -> some View {
+    let layout = typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing / 2))
+      : AnyLayout(HStackLayout(spacing: spacing))
+    return layout(content)
   }
 
   private func status(of place: PlaceRecord) -> StatusDot.State {

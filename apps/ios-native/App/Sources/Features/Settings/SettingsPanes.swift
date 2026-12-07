@@ -81,11 +81,7 @@ struct TextSizePane: View {
       .padding(.vertical, 8)
       .background(RoundedRectangle(cornerRadius: 19, style: .continuous).fill(DuskColor.ink.opacity(0.05)))
       .frame(maxWidth: .infinity, alignment: .leading)
-    if let fixed = choice.fixed {
-      bubble.dynamicTypeSize(fixed)
-    } else {
-      bubble.dynamicTypeSize(DynamicTypeSize.medium ... DynamicTypeSize.xxxLarge)
-    }
+    bubble.dynamicTypeSize(choice.range)
   }
 }
 

@@ -37,6 +37,8 @@ public final class DuskSession {
   public let chat: ChatStore
   public let models = ModelStore()
   public let settings = SettingsStore()
+  /// The dusk account: sign-in, the cloud and computer picker.
+  public let account: AccountStore
 
   /// The route in use; nil until connected.
   public private(set) var client: APIClient?
@@ -48,10 +50,17 @@ public final class DuskSession {
   @ObservationIgnored private var cursor: String?
   @ObservationIgnored private var inForeground = true
 
-  /// `appVersion` is sent with pairings; the install id comes from `store`.
-  public init(store: PlaceStore = PlaceStore(), deviceName: String, appVersion: String) {
+  /// What the first-launch move from the Capacitor app did; nil when it could not run yet (locked Keychain).
+  @ObservationIgnored public private(set) var migration: CapacitorMigration.Outcome?
+
+  /// `appVersion` is sent with pairings; the install id comes from `store`. On first launch after the Capacitor app,
+  /// its saved places, sign-in and unsent messages move over first (`migrate: false` skips that, for tests).
+  public init(store: PlaceStore = PlaceStore(), deviceName: String, appVersion: String, migrate: Bool = true, accountService: AccountService? = nil) {
     self.store = store
+    if migrate { migration = try? CapacitorMigration(store: store).runIfNeeded() }
     device = DeviceDescription(name: deviceName, platform: "ios", app: appVersion, install: store.installId)
+    let service = accountService ?? (store.local("account.service") == "preview" ? .preview : .production)
+    account = AccountStore(client: AccountClient(service: service, device: AccountDevice(name: deviceName, appVersion: appVersion), secrets: store.secrets), store: store)
     chat = ChatStore(live: live)
     chat.home = home
     models.home = home
@@ -63,6 +72,7 @@ public final class DuskSession {
 
   /// Opens the active (or most recent) saved place; `.unpaired` when there is none.
   public func start() async {
+    if migration == nil { migration = try? CapacitorMigration(store: store).runIfNeeded() }
     places = store.places()
     let active = store.activePlaceId.flatMap { id in places.first { $0.id == id } } ?? places.first
     guard let active else {
@@ -89,11 +99,19 @@ public final class DuskSession {
     place = target
     phase = .connecting
     do throws(DuskError) {
-      let connection = try await Connector(store: store).connect(target)
+      let connector = Connector(store: store)
+      let connection = try await connector.connect(target)
       place = connection.place
       identity = connection.session
       cloudPower = connection.cloudPower
       await attach(connection.client)
+      Task { [weak self] in
+        if let learned = await connector.learnRoutes(connection) {
+          self?.places = connector.store.places()
+          if self?.place?.id == learned.id { self?.place = learned }
+        }
+        await self?.enrollIfSignedIn(connection.place, client: connection.client)
+      }
     } catch {
       switch error {
       case .unauthorized, .gone: phase = .refused
@@ -125,6 +143,7 @@ public final class DuskSession {
     self.client = client
     home.client = client
     chat.client = client
+    chat.outbox = place.flatMap { $0.id == "direct" ? nil : Outbox(store: store, placeId: $0.id) }
     models.client = client
     settings.client = client
     do throws(DuskError) {
@@ -149,7 +168,9 @@ public final class DuskSession {
     presenceTask?.cancel()
     presenceTask = nil
     isLive = false
+    if let relay = client?.relay { Task { await relay.close() } }
     client = nil
+    chat.outbox = nil
     home.client = nil
     chat.client = nil
     models.client = nil
@@ -167,13 +188,50 @@ public final class DuskSession {
     case .storeLink: throw .pairing(.notAPairingLink("store"))
     case .signIn: throw .pairing(.notAPairingLink("signin"))
     case .open: throw .pairing(.notAPairingLink("open"))
-    case .legacy:
-      // TODO(legacy-pair): `POST /api/pair {code|credential, deviceName, pairRequestId}` then adopt the device (protocol.md 1.5).
-      throw .pairing(.notAPairingLink("legacy"))
+    case .legacy(let origin, let code, let credential):
+      let record = try await Pairing(store: store, device: device).pairLegacy(origin: origin, code: code, credential: credential)
+      places = store.places()
+      await connect(to: record)
+      return
     }
     let record = try await Pairing(store: store, device: device).redeem(payload)
     places = store.places()
+    // a pairing QR may carry the desktop's account sign-in code (`a=`): signing in is a bonus, never in the way
+    if let code = payload.signInCode, account.profile == nil { _ = try? await account.phoneCode(code) }
     await connect(to: record)
+  }
+
+  /// Pairs with one of the account's dusk clouds (protocol.md 1.5): a pairing code from the account (waking an asleep
+  /// primary cloud first; `onWaking` runs when that starts), redeemed at the cloud's `/api/pair`, then opens it.
+  public func pairCloud(_ cloud: AccountCloud, onWaking: (@Sendable () -> Void)? = nil) async throws(AccountError) {
+    let grant = try await account.client.pairCloud(cloud, onWaking: onWaking)
+    do throws(DuskError) {
+      let record = try await Pairing(store: store, device: device).pairLegacy(origin: grant.origin, code: grant.code, name: cloud.name)
+      places = store.places()
+      await connect(to: record)
+    } catch {
+      throw .failed("cloud pair \(error)")
+    }
+  }
+
+  /// Pairs with one of the account's computers while it is online, then opens it.
+  public func pairComputer(_ computer: AccountComputer) async throws(AccountError) {
+    let link = try await account.client.pairComputer(computer)
+    do throws(DuskError) {
+      try await pair(link)
+    } catch {
+      throw .failed("computer pair \(error)")
+    }
+  }
+
+  /// Once per place, a signed-in phone enrolls the place it linked into the account's dashboard
+  /// (enroll-workspace.ts): a one-time grant from the account, handed to the place.
+  private func enrollIfSignedIn(_ place: PlaceRecord, client: APIClient) async {
+    let key = "account.enrolled.\(place.id)"
+    guard account.profile != nil, store.local(key) == nil, place.canWriteSettings,
+          let grant = await account.client.enrollGrant() else { return }
+    let body: JSONObject = ["url": .string(grant.dashboardUrl), "enrollToken": .string(grant.enrollToken)]
+    if (try? await client.data(.json("POST", "/api/dashboard/link", body, background: true))) != nil { store.setLocal(key, "1") }
   }
 
   /// Unpairs the active place: removes this phone on the place (best effort, 5 s) and forgets it here.
@@ -288,6 +346,12 @@ public final class DuskSession {
 
   /// Registers the APNs token with the active place (protocol.md 2.12): adopts the session as a paired phone if needed,
   /// and re-sends only when the registration changed. Returns whether the place delivers to it.
+  /// `registerPush` with this phone's sealed-preview key (made on first use, kept where the notification extension reads it).
+  @discardableResult
+  public func registerPush(deviceToken: Data, environment: String, preview: PushPreviewKey) async throws(DuskError) -> Bool {
+    try await registerPush(deviceToken: deviceToken, environment: environment, previewKey: preview.publicKey())
+  }
+
   @discardableResult
   public func registerPush(deviceToken: Data, environment: String, previewKey: String? = nil) async throws(DuskError) -> Bool {
     guard let client, let place else { throw .network(code: -1, description: "not connected") }

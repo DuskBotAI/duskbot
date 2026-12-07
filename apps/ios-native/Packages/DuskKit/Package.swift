@@ -19,6 +19,7 @@ let package = Package(
     .testTarget(
       name: "DuskKitTests",
       dependencies: ["DuskKit"],
+      resources: [.copy("Resources")],
       swiftSettings: [.swiftLanguageMode(.v6)]
     ),
   ]

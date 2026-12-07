@@ -85,6 +85,10 @@ public struct EventStream: Sendable {
     public var silenceTimeout: Duration = .seconds(40)
     public var firstBackoff: Duration = .milliseconds(500)
     public var maxBackoff: Duration = .seconds(10)
+    /// The server pings every 15 s: silence this long after hello asks `/api/health` whether the place still answers.
+    public var pingOverdue: Duration = .seconds(18)
+    /// How long that health probe waits.
+    public var answerWait: Duration = .seconds(5)
     public init() {}
   }
 
@@ -132,12 +136,7 @@ public struct EventStream: Sendable {
     request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
     if let since { request.setValue(since, forHTTPHeaderField: "Last-Event-ID") }
 
-    let bytes: URLSession.AsyncBytes, response: URLResponse
-    do {
-      (bytes, response) = try await client.session.bytes(for: request, delegate: NoRedirects.shared)
-    } catch {
-      throw APIClient.map(error)
-    }
+    let (response, body) = try await client.open(request)
     try APIClient.check(response, body: nil)
 
     let clock = ContinuousClock()
@@ -145,38 +144,52 @@ public struct EventStream: Sendable {
     let timing = self.timing
     let helloSeen = Locked(false)
 
+    let client = self.client
     do {
       try await withThrowingTaskGroup(of: Void.self) { group in
         group.addTask {
           var parser = SSEParser()
           var lines = LineSplitter()
-          for try await byte in bytes {
-            guard let text = lines.feed(byte) else { continue }
-            state.withLock { $0.last = clock.now }
-            guard let event = parser.feed(text[...]) else { continue }
-            if let id = event.id { cursor.withLock { $0 = id } }
-            guard let frame = try? ServerFrame.decode(Data(event.data.utf8)) else { continue }
-            switch frame {
-            case .hello(let helloCursor, let resumed):
-              state.withLock { $0.hello = true }
-              helloSeen.withLock { $0 = true }
-              if !helloCursor.isEmpty { cursor.withLock { $0 = helloCursor } }
-              continuation.yield(.connected(cursor: helloCursor, resumed: resumed))
-            case .ping:
-              break
-            default:
-              continuation.yield(.frame(frame))
+          for try await chunk in body {
+            for byte in chunk {
+              guard let text = lines.feed(byte) else { continue }
+              state.withLock { $0.last = clock.now }
+              guard let event = parser.feed(text[...]) else { continue }
+              if let id = event.id { cursor.withLock { $0 = id } }
+              guard let frame = try? ServerFrame.decode(Data(event.data.utf8)) else { continue }
+              switch frame {
+              case .hello(let helloCursor, let resumed):
+                state.withLock { $0.hello = true }
+                helloSeen.withLock { $0 = true }
+                if !helloCursor.isEmpty { cursor.withLock { $0 = helloCursor } }
+                continuation.yield(.connected(cursor: helloCursor, resumed: resumed))
+              case .ping:
+                break
+              default:
+                continuation.yield(.frame(frame))
+              }
             }
           }
         }
         group.addTask {
           let started = clock.now
+          var askedFor: ContinuousClock.Instant?
           while true {
             try await Task.sleep(for: .seconds(1))
             let activity = state.value
             let last = activity.last, hello = activity.hello
             if !hello && clock.now - started > timing.helloTimeout { throw DuskError.network(code: -1001, description: "no hello") }
             if clock.now - last > timing.silenceTimeout { throw DuskError.network(code: -1001, description: "stream silent") }
+            // a route that dropped without closing the stream leaves it open and silent: a place that still answers gets
+            // a new stream at once instead of after the silence limit (live-events.ts LIVE_EVENTS_PING_OVERDUE_MS)
+            if hello && clock.now - last >= timing.pingOverdue && askedFor != last {
+              askedFor = last
+              var probe = APIRequest("GET", "/api/health", background: true)
+              probe.timeout = Double(timing.answerWait.components.seconds)
+              if (try? await client.data(probe)) != nil, clock.now - state.value.last >= timing.pingOverdue {
+                throw DuskError.network(code: -1001, description: "stream quiet while the place answers")
+              }
+            }
           }
         }
         defer { group.cancelAll() }

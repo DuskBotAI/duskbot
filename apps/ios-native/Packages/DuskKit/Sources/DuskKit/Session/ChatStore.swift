@@ -48,6 +48,9 @@ public final class ChatStore {
   public private(set) var error: DuskError?
 
   @ObservationIgnored var client: APIClient?
+  /// The active place's persisted unsent messages.
+  @ObservationIgnored var outbox: Outbox?
+  @ObservationIgnored private var flushing = false
   @ObservationIgnored let live: LiveTurnsStore
   @ObservationIgnored private var outgoing: [String: (botId: String, message: OutgoingMessage, attachments: [OutgoingAttachment])] = [:]
   @ObservationIgnored private var openToken = 0
@@ -92,9 +95,26 @@ public final class ChatStore {
       guard token == openToken else { return }
       home?.replace(bot)
       load(page: MessagesPage(messages: bot.messages ?? [], hasMore: bot.hasMore ?? false, activeLeafId: bot.activeLeafId))
+      showHeld()
     } catch {
       guard token == openToken else { return }
       self.error = error
+      showHeld()
+    }
+  }
+
+  /// Unsent messages of the open thread kept from an earlier launch show as local rows until the place has them.
+  private func showHeld() {
+    guard let outbox, let threadId else { return }
+    for entry in outbox.entries() where entry.kind == "bot" && entry.threadId == threadId && entry.ownerId == botId {
+      guard !messages.contains(where: { $0.sendId == entry.sendId }) else {
+        outbox.release(entry.sendId)
+        continue
+      }
+      let local = WireMessage(id: Self.localPrefix + entry.sendId, role: "user", text: entry.text, at: entry.at, parentId: activeLeafId, sendId: entry.sendId)
+      messages.append(local)
+      activeLeafId = local.id
+      if sendStates[entry.sendId] == nil { sendStates[entry.sendId] = .failed(.network(code: -1, description: "not sent yet")) }
     }
   }
 
@@ -169,20 +189,49 @@ public final class ChatStore {
     messages.append(local)
     activeLeafId = local.id
     outgoing[message.sendId] = (botId, message, attachments)
+    if attachments.isEmpty { outbox?.hold(OutboxEntry(botId: botId, message: message)) }
     await deliver(sendId: message.sendId)
     return message.sendId
   }
 
   /// Sends a failed message again with the same `sendId` (the place answers a duplicate with the same message).
   public func retry(sendId: String) async {
+    if outgoing[sendId] == nil, let held = outbox?.entries().first(where: { $0.sendId == sendId }), held.kind == "bot" {
+      outgoing[sendId] = (held.ownerId, held.message, [])
+    }
     guard outgoing[sendId] != nil else { return }
     await deliver(sendId: sendId)
   }
 
-  /// Retries every failed send (on reconnect or resume).
+  /// Sends what is waiting (on reconnect or resume): this launch's failed sends, then the place's persisted outbox
+  /// oldest first, one at a time, so a conversation gets its messages in the order they were written.
   func flushOutbox() async {
-    for (sendId, state) in sendStates {
+    guard !flushing else { return }
+    flushing = true
+    defer { flushing = false }
+    for (sendId, state) in sendStates where outgoing[sendId] != nil {
       if case .failed = state { await deliver(sendId: sendId) }
+    }
+    guard let outbox else { return }
+    for entry in outbox.entries() where entry.kind == "bot" && outgoing[entry.sendId] == nil {
+      guard let client else { return }
+      let tries = outbox.noteTry(entry.sendId)
+      do throws(DuskError) {
+        let outcome = try await client.send(botId: entry.ownerId, entry.message)
+        outbox.release(entry.sendId)
+        switch outcome {
+        case .sent(_, let stored, _): if entry.threadId == threadId { confirm(stored) }
+        case .queued(_, let queueId, _): if entry.threadId == threadId { sendStates[entry.sendId] = .queued(queueId: queueId) }
+        case .command: if entry.threadId == threadId { dropLocal(sendId: entry.sendId) }
+        }
+      } catch {
+        if !error.isTransient || tries >= Outbox.maxTries {
+          outbox.release(entry.sendId)
+          if entry.threadId == threadId { sendStates[entry.sendId] = .failed(error); outgoing[entry.sendId] = (entry.ownerId, entry.message, []) }
+          continue
+        }
+        return
+      }
     }
   }
 
@@ -197,8 +246,11 @@ public final class ChatStore {
       var message = entry.message
       if !entry.attachments.isEmpty {
         message.text = try await Self.withAttachments(message.text, entry.attachments, client: client)
+        outgoing[sendId] = (entry.botId, message, [])
+        outbox?.hold(OutboxEntry(botId: entry.botId, message: message))
       }
       let outcome = try await client.send(botId: entry.botId, message)
+      outbox?.release(sendId)
       switch outcome {
       case .sent(_, let stored, _):
         confirm(stored)
@@ -210,6 +262,7 @@ public final class ChatStore {
       }
     } catch {
       sendStates[sendId] = .failed(error)
+      if !error.isTransient && error != .cancelled { outbox?.release(sendId) }
     }
   }
 
@@ -249,6 +302,7 @@ public final class ChatStore {
   /// The place stored a message: it replaces its optimistic row (matched by `sendId`).
   private func confirm(_ stored: WireMessage) {
     if let sendId = stored.sendId {
+      outbox?.release(sendId)
       sendStates[sendId] = nil
       outgoing[sendId] = nil
       let localId = Self.localPrefix + sendId

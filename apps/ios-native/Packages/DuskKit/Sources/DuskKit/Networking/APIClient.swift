@@ -73,6 +73,8 @@ public struct APIClient: Sendable {
   public let baseURL: URL
   public let token: String?
   let session: URLSession
+  /// The sealed tunnel this client talks through; nil for an https or companion route.
+  public let relay: RelayChannel?
 
   /// Fails with `.invalidInput` for plain http to a host the cleartext rule refuses.
   public init(baseURL: URL, token: String?, session: URLSession? = nil) throws(DuskError) {
@@ -83,6 +85,23 @@ public struct APIClient: Sendable {
     self.baseURL = baseURL
     self.token = token
     self.session = session ?? .dusk
+    relay = nil
+  }
+
+  /// Talks to the place through its relay channel (protocol.md 3.2); the bearer rides inside each sealed request.
+  public init(relay: RelayChannel, token: String?) {
+    baseURL = URL(string: "https://mobile-relay.invalid")!
+    self.token = token
+    session = relay.session
+    self.relay = relay
+  }
+
+  /// The route kind this client uses: `relay` or `direct`.
+  public var isRelay: Bool { relay != nil }
+
+  /// Closes the relay channel underneath, if any. Requests in flight fail.
+  public func close() async {
+    await relay?.close()
   }
 
   /// The URLRequest for `request`, with the bearer and no Origin.
@@ -106,13 +125,96 @@ public struct APIClient: Sendable {
   public func data(_ request: APIRequest) async throws(DuskError) -> Data {
     let urlRequest = try urlRequest(request)
     let data: Data, response: URLResponse
-    do {
-      (data, response) = try await session.data(for: urlRequest, delegate: NoRedirects.shared)
-    } catch {
-      throw Self.map(error)
+    if relay != nil {
+      (response, data) = try await relayData(urlRequest, timeout: request.timeout)
+    } else {
+      do {
+        (data, response) = try await session.data(for: urlRequest, delegate: NoRedirects.shared)
+      } catch {
+        throw Self.map(error)
+      }
     }
     try Self.check(response, body: data)
     return data
+  }
+
+  /// Opens a streaming request (the live stream): the answer's head and its body as it arrives, over either route.
+  func open(_ urlRequest: URLRequest) async throws(DuskError) -> (HTTPURLResponse, AsyncThrowingStream<Data, any Error>) {
+    if let relay {
+      let answer = try await relay.request(urlRequest.httpMethod ?? "GET", Self.relayPath(urlRequest), headers: urlRequest.allHTTPHeaderFields ?? [:], body: urlRequest.httpBody)
+      return (Self.response(answer, for: urlRequest), answer.body)
+    }
+    let bytes: URLSession.AsyncBytes, response: URLResponse
+    do {
+      (bytes, response) = try await session.bytes(for: urlRequest, delegate: NoRedirects.shared)
+    } catch {
+      throw Self.map(error)
+    }
+    guard let http = response as? HTTPURLResponse else { throw .network(code: -1, description: "not an http answer") }
+    let body = AsyncThrowingStream<Data, any Error> { continuation in
+      let task = Task {
+        do {
+          var chunk = Data()
+          chunk.reserveCapacity(4096)
+          for try await byte in bytes {
+            chunk.append(byte)
+            if byte == 0x0A || chunk.count >= 4096 {
+              continuation.yield(chunk)
+              chunk.removeAll(keepingCapacity: true)
+            }
+          }
+          if !chunk.isEmpty { continuation.yield(chunk) }
+          continuation.finish()
+        } catch {
+          continuation.finish(throwing: error)
+        }
+      }
+      continuation.onTermination = { _ in task.cancel() }
+    }
+    return (http, body)
+  }
+
+  private func relayData(_ urlRequest: URLRequest, timeout: TimeInterval) async throws(DuskError) -> (URLResponse, Data) {
+    guard let relay else { throw .invalidInput("no relay") }
+    let path = Self.relayPath(urlRequest)
+    let result: Result<(URLResponse, Data), DuskError> = await withTaskGroup(of: Result<(URLResponse, Data), DuskError>?.self) { group in
+      group.addTask {
+        do throws(DuskError) {
+          let answer = try await relay.request(urlRequest.httpMethod ?? "GET", path, headers: urlRequest.allHTTPHeaderFields ?? [:], body: urlRequest.httpBody)
+          var body = Data()
+          do {
+            for try await chunk in answer.body {
+              body.append(chunk)
+              if body.count > 64 * 1024 * 1024 { throw DuskError.decoding("answer too large") }
+            }
+          } catch {
+            throw Self.map(error)
+          }
+          return .success((Self.response(answer, for: urlRequest), body))
+        } catch {
+          return .failure(error)
+        }
+      }
+      group.addTask {
+        try? await Task.sleep(for: .seconds(timeout))
+        return Task.isCancelled ? nil : .failure(.network(code: URLError.timedOut.rawValue, description: "relay request timed out"))
+      }
+      defer { group.cancelAll() }
+      while let next = await group.next() {
+        if let next { return next }
+      }
+      return .failure(.cancelled)
+    }
+    return try result.get()
+  }
+
+  static func relayPath(_ request: URLRequest) -> String {
+    guard let url = request.url, let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return "/" }
+    return components.percentEncodedPath + (components.percentEncodedQuery.map { "?\($0)" } ?? "")
+  }
+
+  static func response(_ answer: RelayResponse, for request: URLRequest) -> HTTPURLResponse {
+    HTTPURLResponse(url: request.url ?? URL(string: "https://mobile-relay.invalid")!, statusCode: answer.status, httpVersion: "HTTP/1.1", headerFields: answer.headers)!
   }
 
   /// Sends `request` and decodes a 2xx answer as `T`.

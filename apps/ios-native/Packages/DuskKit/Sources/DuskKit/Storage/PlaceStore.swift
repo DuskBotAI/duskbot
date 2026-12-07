@@ -76,8 +76,33 @@ public final class PlaceStore: Sendable {
     let list = places().filter { $0.id != id }
     defaults.set(try? JSONEncoder().encode(list), forKey: placesKey)
     defaults.removeObject(forKey: prefix + "route.\(id)")
+    defaults.removeObject(forKey: prefix + "push.\(id)")
+    defaults.removeObject(forKey: prefix + "outbox.\(id)")
     if activePlaceId == id { activePlaceId = nil }
     try secrets.delete("token.\(id)")
+    try secrets.delete("relay.\(id)")
+  }
+
+  /// The phone's relay keys for a place (`relay.<id>`); nil when none were made. Throws when the Keychain is locked.
+  public func relaySecrets(for id: String) throws(DuskError) -> RelaySecrets? {
+    guard let data = try secrets.read("relay.\(id)") else { return nil }
+    return try? JSONDecoder().decode(RelaySecrets.self, from: data)
+  }
+
+  /// The place's relay keys, made and saved the first time (before redeem, so a retry sends the same public key).
+  public func relaySecretsOrNew(for id: String) throws(DuskError) -> RelaySecrets {
+    if let saved = try relaySecrets(for: id) { return saved }
+    let fresh = RelaySecrets.generate()
+    try secrets.write("relay.\(id)", (try? JSONEncoder().encode(fresh)) ?? Data())
+    return fresh
+  }
+
+  /// Replaces a saved place's routes and, when given, its relay channel.
+  public func setRoutes(_ via: [MobileTransport], relay: RelayRoute? = nil, for id: String) {
+    guard var record = places().first(where: { $0.id == id }) else { return }
+    record.via = via
+    if let relay { record.relay = relay }
+    try? save(record, token: nil)
   }
 
   /// The session token of a place. Throws when the Keychain is locked; nil only when there really is none.

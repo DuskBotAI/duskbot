@@ -53,6 +53,18 @@ describe("coerceRows", () => {
     expect(micros.getMilliseconds()).toBe(123);
   });
 
+  it("keeps an impossible calendar date as text instead of rolling it", () => {
+    expect(parseTemporal("2024-02-31")).toBe("2024-02-31");
+    expect(parseTemporal("2023-02-29")).toBe("2023-02-29");
+    expect(parseTemporal("2024-01-01 12:60")).toBe("2024-01-01 12:60");
+    const leap = parseTemporal("2024-02-29") as Date;
+    expect(leap).toBeInstanceOf(Date);
+    expect([leap.getFullYear(), leap.getMonth(), leap.getDate()]).toEqual([2024, 1, 29]);
+    const stamped = parseTemporal("2024-03-01 12:30:15.250") as Date;
+    expect(stamped).toBeInstanceOf(Date);
+    expect([stamped.getFullYear(), stamped.getMonth(), stamped.getDate(), stamped.getHours(), stamped.getMinutes(), stamped.getSeconds(), stamped.getMilliseconds()]).toEqual([2024, 2, 1, 12, 30, 15, 250]);
+  });
+
   it("honours a zone when the column has one and keeps what it cannot parse", () => {
     const zoned = parseTemporal("2024-01-01 05:30:00+05:30") as Date;
     expect(zoned.getTime()).toBe(Date.UTC(2024, 0, 1, 0, 0, 0));

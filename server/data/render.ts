@@ -24,8 +24,17 @@ const NAIVE = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d
 export function parseTemporal(text: string): Date | string {
   const m = NAIVE.exec(text);
   if (m) {
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    const hour = Number(m[4] ?? 0);
+    const minute = Number(m[5] ?? 0);
+    const second = Number(m[6] ?? 0);
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 0;
+    if (month < 1 || month > 12 || day < 1 || day > days || hour > 23 || minute > 59 || second > 59) return text;
     const millis = m[7] ? Number(m[7].padEnd(3, "0").slice(0, 3)) : 0;
-    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0), millis);
+    return new Date(year, month - 1, day, hour, minute, second, millis);
   }
   const zoned = new Date(text.replace(" ", "T"));
   return Number.isNaN(zoned.getTime()) ? text : zoned;

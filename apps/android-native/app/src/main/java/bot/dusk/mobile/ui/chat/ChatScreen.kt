@@ -65,6 +65,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -112,6 +113,8 @@ import bot.dusk.core.Dusk
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.core.net.StreamState
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.shell.Presence
+import bot.dusk.mobile.ui.home.plainLine
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
 import bot.dusk.mobile.ui.settings.AiConsent
 import bot.dusk.mobile.ui.settings.PhonePrefs
@@ -237,7 +240,7 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
                 held = h,
                 actions = buildList {
                     add(HoldAction("Reply", R.drawable.chat_reply) {
-                        val plain = Md.inline(row.text.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty(), InlineColors(Color.Unspecified, Color.Unspecified)).text
+                        val plain = plainLine(row.text.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty())
                         replyTo = ReplyTarget(row.id, if (row.mine) "yourself" else name, plain.trimStart('#', ' ', '>', '-', '*'))
                         scope.launch { delay(180); fieldFocus.requestFocus(); keyboard?.show() }
                     })
@@ -292,6 +295,11 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
     }
     if (askingConsent) {
         AiConsentSheet(dusk.places.active?.label, providers = null) { allowed -> askingConsent = false; if (allowed) send() }
+    }
+
+    DisposableEffect(threadId) {
+        Presence.showing(threadId)
+        onDispose { Presence.left(threadId) }
     }
 
     // opening the keyboard jumps to the newest row
@@ -678,8 +686,7 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: android
                 .background(c.botBubble)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            if (ChatRenderer.local) MarkdownText(remember(words) { Md.parse(words) }, c.ink, onCopy = onCopyCode)
-            else StreamingReplyMarkdown(words, onCopy = onCopyCode)
+            StreamingReplyMarkdown(words, onCopy = onCopyCode)
         }
     }
 }

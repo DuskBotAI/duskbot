@@ -91,7 +91,7 @@ fun HomeTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PlaceSwitcher(place, places, activeId, switcherOpen, onSwitcherOpen, onSwitchPlace, Modifier.weight(1f, fill = false))
+            PlaceSwitcher(place, places, activeId, switcherOpen, onSwitcherOpen, onSwitchPlace, Modifier)
             Box(Modifier.weight(1f)) {
                 if (status != null) Text(status, Modifier.padding(start = 4.dp), style = DuskType.detail, color = c.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

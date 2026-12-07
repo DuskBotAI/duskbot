@@ -87,7 +87,7 @@ fun MessageBubble(
                         .gloss(if (c.dark) 0.03f else 0.16f)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
-                    if (ChatRenderer.local) MarkdownText(row.blocks, c.ink, onCopy = onCopyCode) else ReplyMarkdown(row.text, onCopy = onCopyCode)
+                    ReplyMarkdown(row.text, onCopy = onCopyCode)
                 }
             }
         }
@@ -219,8 +219,3 @@ fun attachmentModel(path: String): Any? {
 }
 
 private val STORED_PICTURE = Regex("[A-Za-z0-9-]+\\.(png|jpg|jpeg|gif|webp)")
-
-/** Which reply renderer draws markdown; the hand-written one stays for side-by-side checks. */
-object ChatRenderer {
-    @Volatile var local = false
-}

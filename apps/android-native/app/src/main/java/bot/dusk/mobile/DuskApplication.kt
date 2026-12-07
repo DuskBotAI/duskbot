@@ -7,6 +7,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceState
+import bot.dusk.mobile.ui.shell.Presence
 import bot.dusk.mobile.ui.shell.duskImageLoader
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -25,9 +26,10 @@ class DuskApplication : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         dusk = Dusk.create(this, BuildConfig.VERSION_NAME)
         appScope.launch { runCatching { dusk.start() }.onFailure { Log.w(TAG, "start failed", it) } }
+        Presence.start(dusk, appScope)
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) { session()?.resume() }
-            override fun onStop(owner: LifecycleOwner) { session()?.pause() }
+            override fun onStart(owner: LifecycleOwner) { session()?.resume(); Presence.foreground(true) }
+            override fun onStop(owner: LifecycleOwner) { Presence.foreground(false); session()?.pause() }
         })
     }
 

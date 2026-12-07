@@ -16,7 +16,6 @@ data class ChatRow(
     val id: String,
     val mine: Boolean,
     val text: String,
-    val blocks: List<MdBlock>,
     val attachments: List<RowAttachment>,
     val sendId: String?,
     val status: SendStatus?,
@@ -28,7 +27,6 @@ data class ChatRow(
 object ChatRowModel {
     private val tag = Regex("<attached-(image|file) path=\"([^\"]*)\" name=\"([^\"]*)\"\\s*/>")
     private val pasted = Regex("<pasted-text index=\"\\d+\">[\\s\\S]*?</pasted-text>")
-    private val blocksCache = object : android.util.LruCache<String, List<MdBlock>>(400) {}
 
     fun rows(messages: List<WireMessage>, sends: Map<String, SendStatus>): List<ChatRow> {
         var lastMine: Boolean? = null
@@ -44,13 +42,11 @@ object ChatRowModel {
                 if (found.none { it.path == path }) found += RowAttachment(r.groupValues[1] == "image", path, unescape(r.groupValues[3]))
                 ""
             }.let { pasted.replace(it, "") }.trim()
-            val blocks = if (mine) emptyList() else blocksCache.get("${m.id}:${stripped.hashCode()}") ?: Md.parse(stripped).also { blocksCache.put("${m.id}:${stripped.hashCode()}", it) }
             val row = ChatRow(
                 key = if (mine && m.sendId != null) "s:${m.sendId}" else m.id,
                 id = m.id,
                 mine = mine,
                 text = stripped,
-                blocks = blocks,
                 attachments = found,
                 sendId = m.sendId,
                 status = m.sendId?.let { sends[it] },

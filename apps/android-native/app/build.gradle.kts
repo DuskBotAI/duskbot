@@ -71,6 +71,7 @@ dependencies {
     implementation(libs.haze)
     implementation(libs.haze.blur)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.work.runtime.ktx)
     debugImplementation(libs.compose.ui.tooling)
     // perf: baseline profile install, debug jank logging, compose ui tests
     implementation(libs.androidx.profileinstaller)

@@ -11,5 +11,9 @@
             android:name=".perf.JankStatsHook"
             android:authorities="${applicationId}.jankstats"
             android:exported="false" />
+        <!-- a push drawn without FCM: see DebugPushReceiver -->
+        <receiver
+            android:name=".push.DebugPushReceiver"
+            android:exported="true" />
     </application>
 </manifest>

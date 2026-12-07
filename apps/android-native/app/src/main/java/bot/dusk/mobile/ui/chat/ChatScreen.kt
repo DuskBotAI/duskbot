@@ -117,6 +117,7 @@ import bot.dusk.core.Dusk
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.core.net.StreamState
 import bot.dusk.mobile.R
+import bot.dusk.mobile.push.ChatNotifications
 import bot.dusk.mobile.ui.viewers.AttachmentViewer
 import bot.dusk.mobile.ui.viewers.SharedFile
 import bot.dusk.mobile.ui.theme.DarkDuskColors
@@ -427,7 +428,8 @@ fun ChatScreen(
 
     DisposableEffect(threadId) {
         Presence.showing(threadId)
-        onDispose { Presence.left(threadId) }
+        ChatNotifications.showing(context, threadId)
+        onDispose { Presence.left(threadId); ChatNotifications.left(threadId) }
     }
 
     // where the reader was, for the next time this chat opens: kept on leaving and when the app goes away
@@ -602,7 +604,7 @@ private fun BoxScope.EdgeFades(list: LazyListState) {
 /** Under the status bar the fade runs through the bar's row and a little past it. */
 private val TOP_FADE = 64.dp
 
-// the reply being written and the picture open survive rotation
+// the reply being written survives rotation
 private val ReplyTargetSaver = androidx.compose.runtime.saveable.listSaver<ReplyTarget?, String>(
     save = { t -> t?.let { listOf(it.messageId, it.name, it.preview) }.orEmpty() },
     restore = { v -> if (v.size == 3) ReplyTarget(v[0], v[1], v[2]) else null },

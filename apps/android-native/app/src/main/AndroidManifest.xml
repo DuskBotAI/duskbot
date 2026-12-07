@@ -111,6 +111,16 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/bots_widget_info" />
         </receiver>
+        <activity
+            android:name=".push.OpenChatActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <receiver
+            android:name=".push.ReplyReceiver"
+            android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

@@ -50,6 +50,7 @@ struct HomeView: View {
     .navigationTitle("Chats")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { toolbar }
+    .restoresNavigationBar()
     .animation(DuskMotion.contentMove, value: rowSignature(layout))
     .sheet(item: $moveTarget) { bot in MoveToSheet(bot: bot) }
     .sheet(isPresented: $showNewChat) { NewChatSheet { navigator.openChat($0) }.sheetZoom("newChat", in: reduceMotion ? nil : sheetZoom) }
@@ -262,8 +263,18 @@ struct HomeView: View {
 
   // MARK: chrome
 
+  /// Home's items leave while a chat is pushed, so they never draw over the chat during its zoom.
   @ToolbarContentBuilder
   private var toolbar: some ToolbarContent {
+    if navigator.path.isEmpty {
+      homeItems
+    } else {
+      ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
+    }
+  }
+
+  @ToolbarContentBuilder
+  private var homeItems: some ToolbarContent {
     if let sheetZoom {
       ToolbarItem(placement: .topBarLeading) { settingsButton }
         .matchedTransitionSource(id: "settings", in: sheetZoom)

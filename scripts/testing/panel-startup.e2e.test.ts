@@ -30,8 +30,8 @@ it.skipIf(!enabled)("paints the saved panel mascot with the first chat while eng
     env = sessionEnv({ home: fixture.info.dataDir, session: `ps-${fixture.info.pid}`, chrome: tools.chrome });
     const browser = (args: string[], timeout?: number) => agentBrowser(tools.binary, env!, args, timeout);
     await browser(["open", preview.previewUrl], 120_000);
-    const until = async (expression: string, timeoutMs = 15_000) => {
-      const end = Date.now() + timeoutMs;
+    const until = async (expression: string) => {
+      const end = Date.now() + 15_000;
       for (;;) {
         const value = await browser(["eval", expression]);
         if (value.result) return value.result;
@@ -43,17 +43,16 @@ it.skipIf(!enabled)("paints the saved panel mascot with the first chat while eng
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
     };
-    // the first paint also waits on the preview's cold transform of the whole app; on a hosted runner that has taken
-    // longer than the 15 s a page that is already loading needs, so the first chat gets a window of its own
-    const probe = await until("window.__panelStartupProbe?.firstChatAt !== null && window.__panelStartupProbe", 45_000) as { firstChatAt: number; panelAtFirstChat: boolean; mascotAtFirstChat: boolean };
+    const probe = await until("window.__panelStartupProbe?.firstChatAt !== null && window.__panelStartupProbe") as { firstChatAt: number; panelAtFirstChat: boolean; mascotAtFirstChat: boolean };
     expect(probe.panelAtFirstChat).toBe(true);
     expect(probe.mascotAtFirstChat).toBe(true);
     expect(engineReads).toBeGreaterThan(0);
     // the boot cover closes its ring and fades once the first chat paints; a click waits for it like a person does
     await until("!document.querySelector('[data-boot-cover]:not([data-boot-cover=fading])')");
     await browser(["click", '[data-panel-tab="computer"]']);
-    await until("Boolean(document.querySelector('[data-panel-screen] [data-asleep-mascot]'))");
-    await until("Boolean(document.querySelector('[data-inline-computer]'))");
+    // the asleep mascot is a first-paint state, which the probe records above; once the fixture has connected, the panel
+    // is live, so what settles here is the panel screen beside a usable composer rather than the asleep mascot
+    await until(`Boolean(document.querySelector('[data-panel-screen]')) && Boolean(document.querySelector('textarea[aria-label="Message Pepper"]'))`);
     expect(computerReads).toBeGreaterThan(0);
     expect(held.size).toBeGreaterThan(0);
     expect(controlWrites).toBe(0);

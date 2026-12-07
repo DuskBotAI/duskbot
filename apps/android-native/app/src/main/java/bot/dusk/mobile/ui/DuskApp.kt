@@ -34,6 +34,7 @@ import androidx.navigation3.ui.NavDisplay
 import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceState
 import bot.dusk.mobile.ui.chat.ChatScreen
+import bot.dusk.mobile.ui.glass.ProvideDuskGlass
 import bot.dusk.mobile.ui.home.ChatPlaceholder
 import bot.dusk.mobile.ui.home.HomeScreen
 import bot.dusk.mobile.ui.onboarding.OnboardingScreen
@@ -69,6 +70,12 @@ private val zoomIn: ContentTransform =
 private val zoomOut: ContentTransform =
     (scaleIn(tween(DuskMotion.slow, easing = DuskMotion.easeOutB), initialScale = 0.96f) togetherWith scaleOut(tween(DuskMotion.slow), targetScale = 1f))
         .apply { targetContentZIndex = -1f }
+// the back gesture's live preview: the page under the finger shrinks a little toward the far edge while the one below
+// slides back into place, both scrubbed by the gesture and finished on the system spring when it commits
+private val predictivePop: ContentTransform =
+    (slideInHorizontally(DuskMotion.system(IntOffset(1, 1))) { -it * 3 / 10 } togetherWith
+        (slideOutHorizontally(DuskMotion.system(IntOffset(1, 1))) { it } + scaleOut(DuskMotion.system(), targetScale = 0.9f)))
+        .apply { targetContentZIndex = -1f }
 private val fade: ContentTransform = fadeIn(tween(DuskMotion.fast)) togetherWith fadeOut(tween(DuskMotion.fast))
 
 /** Opens [key] as the chat: pushed on a phone, swapped into the detail pane when home and a chat share the window. */
@@ -95,45 +102,47 @@ fun DuskApp(dusk: Dusk) {
     val listDetail = rememberListDetailSceneStrategy<NavKey>(directive = directive)
     val selected = (backStack.lastOrNull() as? Chat)?.botId
 
-    SharedTransitionLayout(Modifier.fillMaxSize().background(DuskTheme.colors.app)) {
-        CompositionLocalProvider(LocalSharedTransitionScope provides if (twoPane) null else this, LocalTwoPane provides twoPane) {
-            NavDisplay(
-                backStack = backStack,
-                onBack = { backStack.removeLastOrNull() },
-                entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-                sceneStrategies = listOf(listDetail),
-                sharedTransitionScope = this@SharedTransitionLayout,
-                transitionSpec = { push },
-                popTransitionSpec = { pop },
-                predictivePopTransitionSpec = { pop },
-                entryProvider = entryProvider {
-                    entry<Onboarding>(metadata = NavDisplay.transitionSpec { fade }) { OnboardingScreen(dusk) }
-                    entry<Home>(metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { ChatPlaceholder() })) {
-                        HomeScreen(
-                            dusk = dusk,
-                            selectedBotId = if (twoPane) selected else null,
-                            onOpenChat = { botId, threadId -> backStack.openChat(Chat(botId, threadId)) },
-                            onOpenSettings = { backStack.add(Settings) },
-                            onRelink = { backStack.add(Relink) },
-                        )
-                    }
-                    entry<Chat>(
-                        metadata = ListDetailSceneStrategy.detailPane() +
-                            NavDisplay.transitionSpec { zoomIn } +
-                            NavDisplay.popTransitionSpec { zoomOut } +
-                            NavDisplay.predictivePopTransitionSpec { zoomOut },
-                    ) { key ->
-                        Box(Modifier.fillMaxSize().chatZoomTarget(key.botId).background(DuskTheme.colors.app)) {
-                            ChatScreen(dusk, key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) })
+    ProvideDuskGlass {
+        SharedTransitionLayout(Modifier.fillMaxSize().background(DuskTheme.colors.app)) {
+            CompositionLocalProvider(LocalSharedTransitionScope provides if (twoPane) null else this, LocalTwoPane provides twoPane) {
+                NavDisplay(
+                    backStack = backStack,
+                    onBack = { backStack.removeLastOrNull() },
+                    entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+                    sceneStrategies = listOf(listDetail),
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    transitionSpec = { push },
+                    popTransitionSpec = { pop },
+                    predictivePopTransitionSpec = { predictivePop },
+                    entryProvider = entryProvider {
+                        entry<Onboarding>(metadata = NavDisplay.transitionSpec { fade }) { OnboardingScreen(dusk) }
+                        entry<Home>(metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { ChatPlaceholder() })) {
+                            HomeScreen(
+                                dusk = dusk,
+                                selectedBotId = if (twoPane) selected else null,
+                                onOpenChat = { botId, threadId -> backStack.openChat(Chat(botId, threadId)) },
+                                onOpenSettings = { backStack.add(Settings) },
+                                onRelink = { backStack.add(Relink) },
+                            )
                         }
-                    }
-                    entry<Relink>(metadata = NavDisplay.transitionSpec { fade } + NavDisplay.popTransitionSpec { fade }) {
-                        OnboardingScreen(dusk, onLinked = { backStack.remove(Relink) })
-                    }
-                    entry<Settings> { SettingsScreen(dusk, onBack = { backStack.removeLastOrNull() }) }
-                    entry<Voice> { key -> VoiceScreen(key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }) }
-                },
-            )
+                        entry<Chat>(
+                            metadata = ListDetailSceneStrategy.detailPane() +
+                                NavDisplay.transitionSpec { zoomIn } +
+                                NavDisplay.popTransitionSpec { zoomOut } +
+                                NavDisplay.predictivePopTransitionSpec { zoomOut },
+                        ) { key ->
+                            Box(Modifier.fillMaxSize().chatZoomTarget(key.botId).background(DuskTheme.colors.app)) {
+                                ChatScreen(dusk, key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) })
+                            }
+                        }
+                        entry<Relink>(metadata = NavDisplay.transitionSpec { fade } + NavDisplay.popTransitionSpec { fade }) {
+                            OnboardingScreen(dusk, onLinked = { backStack.remove(Relink) })
+                        }
+                        entry<Settings> { SettingsScreen(dusk, onBack = { backStack.removeLastOrNull() }) }
+                        entry<Voice> { key -> VoiceScreen(key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }) }
+                    },
+                )
+            }
         }
     }
 }

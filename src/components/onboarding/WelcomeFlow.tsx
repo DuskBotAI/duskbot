@@ -33,6 +33,9 @@ type Config = ReturnType<typeof useStore>["state"]["config"];
 
 /** Coming back to the window reads the account again at most this often: a plan bought in the browser shows at once. */
 const FOCUS_REFRESH_MS = 5_000;
+/** While this computer's sign-in or AI step shows with no plan, the account is read this often: a plan bought on
+ * another device, or in a browser that keeps focus, still switches the run within seconds. */
+const PLAN_LOOK_MS = 10_000;
 
 /** A genuine first run on this computer's own page names the person after its account, where their profile has none
  * (never on a Cloud, a Team Cloud or a remote page). The name stays theirs to change in Settings. */
@@ -247,6 +250,12 @@ export function WelcomeFlow({
     window.addEventListener("focus", back);
     return () => { alive = false; stop(); window.removeEventListener("focus", back); };
   }, [cloudAccount]);
+  const looksForPlan = Boolean(cloudAccount) && owned === false && (at === "account" || at === "ai");
+  useEffect(() => {
+    if (!looksForPlan || !cloudAccount) return;
+    const timer = window.setInterval(() => void cloudAccount.refresh().catch(() => {}), PLAN_LOOK_MS);
+    return () => window.clearInterval(timer);
+  }, [looksForPlan, cloudAccount]);
   const byPlan = useRef(false);
   useLayoutEffect(() => {
     if (finishing.current) return;

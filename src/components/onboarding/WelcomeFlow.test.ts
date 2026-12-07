@@ -387,6 +387,9 @@ describe("on the desktop app", () => {
     expect(document.body.querySelector("[data-ai-cards]")).not.toBeNull();
     await act(async () => { window.dispatchEvent(new Event("focus")); });
     expect(bridge.refresh, "coming back from the browser reads the account again").toHaveBeenCalled();
+    bridge.refresh.mockClear();
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(bridge.refresh, "and every few seconds while the step shows, for a plan bought elsewhere").toHaveBeenCalledOnce();
     await bridge.tell({ status: "connected", account: { email: "sam@qa.dusk.test" }, trial: { state: "active", endsAt: 1, amount: 1500 }, clouds: [] });
     expect(step(), "the plan landed: the cloud, by itself").toBe("making");
     await bridge.tell({ status: "connected", account: { email: "sam@qa.dusk.test" }, trial: { state: "ended", endsAt: 1, amount: 1500 }, clouds: [] });

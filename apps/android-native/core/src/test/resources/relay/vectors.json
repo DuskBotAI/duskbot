@@ -1,0 +1,135 @@
+{
+  "x25519": {
+    "phonePriv": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+    "phonePub": "B6N8vBQgk8i3VdwbEOhstCY3StFqqFPtC9_AsrhtHHw",
+    "agentPriv": "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2A",
+    "agentPub": "ZLEBsdC-WocEvQePmJUAH8A-jp-VIvGI3RKNmEbUhGY",
+    "phonePkcs8": "MC4CAQAwBQYDK2VuBCIEIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8g",
+    "channel": "abcdefgh23",
+    "channelKey": "qF2ltYBXd0pJmRR7dvec67frwqloxk2xDWyknxWW93Y"
+  },
+  "hkdf": {
+    "ikm": "QUJDRDIzNDVFRkdI",
+    "salt": "omb-mobile-v1",
+    "info": "lookup",
+    "length": 16,
+    "okm": "YbakCfytnBXnOgHp5nKmOg"
+  },
+  "sha256hex": {
+    "input": "phone-relay-token",
+    "hex": "a6fa0d6541c3f2be43381853e168dee08863959fec44f44446abac4ad8a32279"
+  },
+  "sealFixedIv": {
+    "iv": "AQIDBAUGBwgJCgsM",
+    "ts": 1796653866000,
+    "aad": "abcdefgh23|to-vps",
+    "req": {
+      "plain": "{\"t\":\"req\",\"r\":\"abcdefghijkl\",\"method\":\"POST\",\"path\":\"/api/mobile/redeem?x=1&y=%C3%A9\",\"headers\":{\"authorization\":\"Bearer dusk_sess_x\",\"content-type\":\"application/json\"},\"end\":false,\"ts\":1796653866000}",
+      "sealed": "AQIDBAUGBwgJCgsME8K2Z_OdZojNRLwLnbja_qPXcMFP8sw5WVCDHbDrJP8v1wcyMW3PZ1lamhOPMYHtYuV3ddEKZW55nboo-7t2Leu1tlKIg-8xLa3EHmejv6kwsLtH_l6eehB_O5woGm9jWAQyj-IHBdsbZvCGG125vsGFhZRh4Mt9EsCVOOh19-X4j5SsVEqa9WlXu4p_I6sRRqXfAE16eZAzggd4eTGwgJthC40fLo-tQTbjy9Dmi6t1q0v8gDbHHRW7mmZLVC3MKoIeaAzbio93kP1-EKOf0yTdLzq1TMaxpQ"
+    },
+    "body": {
+      "plain": "{\"t\":\"body\",\"r\":\"abcdefghijkl\",\"d\":\"eyJzZWNyZXQiOiJvbWJfcGFpcl_DqSJ9\",\"end\":true,\"ts\":1796653866000}",
+      "sealed": "AQIDBAUGBwgJCgsME8K2Z_OddoLYH7IFzejC5uDUccZO8c02WFOCGv7lKrAugVV_MDa_P1NChz73RfL0TPhVIYl_AGlqs9M197VABf_Jjg7Oyqg5fLHbFTWo9-lfoep15UaDb0EsbM1-UCp3Uk8gk9cDESYIzBA-j0Kj_lgeXrw"
+    },
+    "cancel": {
+      "plain": "{\"t\":\"cancel\",\"r\":\"abcdefghijkl\",\"ts\":1796653866000}",
+      "sealed": "AQIDBAUGBwgJCgsME8K2Z_Odd4zSBfVFzbbCruCPMcRI9880Vl2AGPisarBmgRsud3XEcjAj_3KeJZWrM6EvKpGcmiYyFzV5RGBCT54ITuk"
+    }
+  },
+  "phoneSeal": {
+    "aad": "abcdefgh23|to-vps",
+    "plain": "hello relay",
+    "sealed": "ZhA7aY1v7UigPo1mkKWmjxpGCHMNa1PGJZhuyWe9PgAj5g0--NBn"
+  },
+  "toApp": [
+    {
+      "sealed": "SOy4pMV_1-nBa1b4McD5w0mvzs-hCjr9s192DEzcJkbIgOaw2T67LeBjPtHVXDc7JXcmKUs3cWkgp6vWHGoRE5MNKDshBf9MlPfHYSTUmECheiz5fj3xw5bXPqUItP7lKS-WGNpjdDsFtBhISTcTndPJpHKK4ozOiOd1SfJu2iTnpQZ1rhm2PIbNG1uZr4TZey1TB26X9DxURzhYkgrN6CEnk6w1f4fLDUpudn4",
+      "ts": 1796658515521,
+      "frame": {
+        "t": "head",
+        "r": "mnopqrstuvwx",
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "x-dusk": "1"
+        },
+        "since": 1796653000000
+      }
+    },
+    {
+      "sealed": "PLOlvWK4_TDOPx-e4Di35pmmvxIgPh17BdWTV7Zrdaex3_ZJTp8wWPU_46GN7nWOd_GrqntC7ykxWkyba8PUs6ZWAULaEkcR-ROC2DdQYYdY01tcv32uuzHwwtSxRlG0Lq8HTVjsUP157Nu_KB4Hoi_LYt9o",
+      "ts": 1796658515521,
+      "frame": {
+        "t": "data",
+        "r": "mnopqrstuvwx",
+        "d": "ZGF0YTogeyJraW5kIjoiaGVsbG8ifQoK"
+      }
+    },
+    {
+      "sealed": "1FBpZXx43EjySlkwivwZWTAkqdsgvzYb4BSnttZSMo0O7-fCqnAxqo-Ne81VVTTUfgb7UpVvKrhRrruKpKSIGmSfb8Jo61IUkNRTFO3K_OaUDzFR",
+      "ts": 1796658515521,
+      "frame": {
+        "t": "end",
+        "r": "mnopqrstuvwx",
+        "n": 26
+      }
+    },
+    {
+      "sealed": "7xlxIwLgcHXDpEUcSMSP2cxvI_8mOpzHYEPabHPTWIK8WQPD4FWPmpz5-aZOqO6CxXJRQY-c6hWDIVKY_P1h6b-UBajoVn5FhHJ8FtIJq4walvovjgEq07ZRkYz1mGqfGAtxLLJdpr85",
+      "ts": 1796658515521,
+      "frame": {
+        "t": "err",
+        "r": "mnopqrstuvwx",
+        "message": "upstream closed"
+      }
+    }
+  ],
+  "toAppBytes": {
+    "sealed": "7Z1d_JSRnlArO59fRBdSIzfJ0QobCsJWaXQadIQAr88stPrVLCh9d8qyJOJDz8GffEkCIqFP",
+    "ts": 1796658515522,
+    "r": "mnopqrstuvwx",
+    "bytes": "AAEC-v8"
+  },
+  "pushPreview": {
+    "phonePriv": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+    "phonePub": "B6N8vBQgk8i3VdwbEOhstCY3StFqqFPtC9_AsrhtHHw",
+    "text": "Here is the plan for Friday ✓",
+    "sealed": "Nz8vSmpr7Ml0Gd8agbSrI6jMGdAmeejCTBfyAESBmA8UOYzvXccfPJ6RAzh3qpUx4HlL1_TgRD2zeRTbl7jq3-BmHmFkQ2y80ozK2F0wNG_-4Creusws9dO2BA"
+  },
+  "fcm": {
+    "message": {
+      "token": "fcm-token-1",
+      "data": {
+        "dusk": "1",
+        "kind": "approval",
+        "botId": "b1",
+        "threadId": "t1",
+        "id": "m1",
+        "environmentId": "env1",
+        "requestId": "req1",
+        "sealed": "abc",
+        "botName": "Nova",
+        "badge": "3"
+      },
+      "android": {
+        "priority": "high",
+        "ttl": "2419200s"
+      }
+    },
+    "read": {
+      "token": "fcm-token-1",
+      "data": {
+        "dusk": "1",
+        "kind": "read",
+        "botId": "b1",
+        "threadId": "t1",
+        "id": "m2",
+        "botName": "Nova"
+      },
+      "android": {
+        "priority": "normal",
+        "ttl": "2419200s"
+      }
+    }
+  }
+}

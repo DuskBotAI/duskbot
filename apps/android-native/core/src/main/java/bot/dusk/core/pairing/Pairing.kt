@@ -13,6 +13,8 @@ import bot.dusk.core.place.RouteOutcome
 import bot.dusk.core.place.Routes
 import bot.dusk.core.place.Transport
 import bot.dusk.core.place.raceRoutes
+import bot.dusk.core.relay.LinkCrypto
+import bot.dusk.core.relay.RelayRoute
 import bot.dusk.core.storage.KeyValueStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
@@ -28,8 +30,12 @@ class PairException(val failure: PairFailure, detail: String) : Exception(detail
 @Serializable
 data class RedeemDevice(val name: String, val platform: String, val app: String, val install: String)
 
+/** The phone's relay key and the sha256 hex of its channel token, so the place opens this phone its own channel. */
 @Serializable
-data class RedeemBody(val secret: String, val attemptId: String, val device: RedeemDevice)
+data class RedeemRelay(val pub: String, val verifier: String)
+
+@Serializable
+data class RedeemBody(val secret: String, val attemptId: String, val device: RedeemDevice, val relay: RedeemRelay? = null)
 
 @Serializable
 data class RedeemWorkspace(val name: String, val environmentId: String? = null, val kind: String? = null)
@@ -63,6 +69,7 @@ class Pairing(
     private val appVersion: String,
     private val http: OkHttpClient = HttpClients.base,
     private val lookup: CodeLookup = CodeLookup(),
+    private val relayGrant: (Transport.Relay) -> RelayRoute = { RelayRoute.forGrant(it.base, it.channel, it.token!!, it.key!!) },
 ) {
     suspend fun pair(input: PairingInput): PlaceRecord = when (input) {
         is PairingInput.V2 -> redeem(input.payload)
@@ -76,28 +83,46 @@ class Pairing(
         if (grantLapsed(payload.grant, now)) throw PairException(PairFailure.Expired, "grant lapsed")
         val attemptKey = "dusk.mobile.attempt.${payload.grant.id}"
         val attemptId = prefs.get(attemptKey) ?: UUID.randomUUID().toString().also { prefs.put(attemptKey, it) }
-        val body = RedeemBody(payload.grant.secret, attemptId, RedeemDevice(deviceName.take(100), "android", appVersion, places.installId()))
+        val keys = if (payload.via.any { it is Transport.Relay }) places.relaySecretsOrCreate(attemptId) else null
+        val body = RedeemBody(
+            payload.grant.secret, attemptId, RedeemDevice(deviceName.take(100), "android", appVersion, places.installId()),
+            keys?.let { RedeemRelay(it.pub, LinkCrypto.sha256hex(it.token)) },
+        )
         val routes = Routes.order(payload.via)
         val errors = arrayOfNulls<PairException>(routes.size)
         val result = withTimeoutOrNull(LINK_DEADLINE_MS) {
             raceRoutes(routes, Routes::headStart) { route ->
                 val index = routes.indexOf(route)
-                val url = when (route) {
-                    is Transport.Https -> route.url
-                    is Transport.Local -> route.url
-                    // TODO(relay): redeem over the grant's sealed relay channel (protocol 3.2) once the relay transport lands.
-                    is Transport.Relay -> { errors[index] = PairException(PairFailure.RelayUnavailable, "relay not implemented"); return@raceRoutes RouteOutcome.Failed }
+                val grant = (route as? Transport.Relay)?.let { relay ->
+                    if (relay.token == null || relay.key == null) { errors[index] = PairException(PairFailure.RelayUnavailable, "relay route without its grant channel"); return@raceRoutes RouteOutcome.Failed }
+                    try {
+                        relayGrant(relay)
+                    } catch (e: IllegalArgumentException) {
+                        errors[index] = PairException(PairFailure.Invalid, "relay route invalid")
+                        return@raceRoutes RouteOutcome.Failed
+                    }
                 }
-                val api = ApiClient(url.toHttpUrl(), { null }, http)
+                val api = when (route) {
+                    is Transport.Https -> ApiClient(route.url.toHttpUrl(), { null }, http)
+                    is Transport.Local -> ApiClient(route.url.toHttpUrl(), { null }, http)
+                    is Transport.Relay -> grant!!.api { null }
+                }
+                val limit = if (route is Transport.Relay) RELAY_REDEEM_MS else Routes.timeout(route, routes)
                 val answer: RedeemAnswer = try {
-                    withTimeoutOrNull(Routes.timeout(route, routes)) { api.json<RedeemBody, RedeemAnswer>("POST", "/api/mobile/redeem", body) }
-                        ?: run { errors[index] = PairException(PairFailure.Unreachable, "$url timed out"); return@raceRoutes RouteOutcome.Failed }
+                    val ask = suspend { withTimeoutOrNull(limit) { api.json<RedeemBody, RedeemAnswer>("POST", "/api/mobile/redeem", body) } }
+                    var got = ask() ?: run { errors[index] = PairException(PairFailure.Unreachable, "${route.routeKey} timed out"); return@raceRoutes RouteOutcome.Failed }
+                    // without its device channel the phone could never use the relay again; the same attempt asked again
+                    // gets the device it already opened, now with the channel once the link agent has opened it
+                    if (route is Transport.Relay && got.relay == null) got = runCatching { ask() }.getOrNull()?.takeIf { it.relay != null } ?: got
+                    got
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: DuskException) {
                     val failure = failureOf(e)
                     errors[index] = PairException(failure, e.detail)
                     return@raceRoutes if (failure == PairFailure.Unreachable) RouteOutcome.Failed else RouteOutcome.Final
+                } finally {
+                    grant?.close()
                 }
                 val expected = payload.workspace.environmentId
                 if (expected != null && answer.workspace.environmentId != null && expected != answer.workspace.environmentId) {
@@ -117,17 +142,18 @@ class Pairing(
                     ?: PairException(PairFailure.Unreachable, "no route answered")
             }
         }
-        val id = UUID.randomUUID().toString()
+        val id = attemptId
         val origin = when (route) { is Transport.Https -> route.url; is Transport.Local -> route.url; is Transport.Relay -> null }
+        val relay = answer.relay ?: (route as? Transport.Relay)?.let { RelayInfo(it.base, it.channel) }
         val kind = when (route) { is Transport.Https -> "https"; is Transport.Local -> "companion"; is Transport.Relay -> "relay" }
         val companion = route is Transport.Local
         val record = PlaceRecord(
             id = id,
-            environmentId = answer.workspace.environmentId ?: origin ?: id,
+            environmentId = answer.workspace.environmentId ?: origin ?: relay?.channel ?: id,
             label = answer.workspace.name,
             transport = kind,
             origin = origin,
-            relay = answer.relay,
+            relay = relay,
             via = payload.via,
             sessionRef = PlaceStore.tokenKey(id),
             deviceId = answer.device.id,
@@ -189,6 +215,7 @@ class Pairing(
 
     companion object {
         const val LINK_DEADLINE_MS = 15_000L
+        private const val RELAY_REDEEM_MS = 12_000L
         private const val CLOCK_SKEW_MS = 10 * 60_000L
 
         fun failureOf(e: DuskException): PairFailure {

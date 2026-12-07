@@ -39,7 +39,7 @@ class PlaceSession(
     val settings = SettingsRepository(api)
     val push = PushRepository(api, prefs, record.id, device)
 
-    private val stream = EventStream(api, scope, ::onFrame)
+    private val stream = EventStream(api, scope, ::onFrame, http = api.streamHttp)
     val streamState: StateFlow<StreamState> = stream.state
 
     private val _notifications = MutableSharedFlow<ServerFrame.Notify>(extraBufferCapacity = 32)
@@ -68,7 +68,10 @@ class PlaceSession(
     /** Gone to the background: the stream is not kept open there. */
     fun pause() = stream.stop()
 
-    fun close() = stream.stop()
+    fun close() {
+        stream.stop()
+        api.close()
+    }
 
     private suspend fun onFrame(frame: ServerFrame) {
         when (frame) {
@@ -80,6 +83,7 @@ class PlaceSession(
                 scope.launch { chats.flushOutbox() }
             }
             is ServerFrame.Notify -> _notifications.tryEmit(frame)
+            is ServerFrame.Other -> if (frame.kind == UI_PREFS) scope.launch { home.refreshFolderOrder() }
             else -> Unit
         }
         home.apply(frame)
@@ -96,5 +100,10 @@ class PlaceSession(
         } catch (_: DuskException) {
             // the stream's own retry brings the next hello, which tries again
         }
+    }
+
+    private companion object {
+        /** The desktop or another phone changed a synced UI pref (the folder order among them); the frame carries no value. */
+        const val UI_PREFS = "ui-prefs"
     }
 }

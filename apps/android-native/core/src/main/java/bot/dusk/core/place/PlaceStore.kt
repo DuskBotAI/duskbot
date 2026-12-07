@@ -1,6 +1,8 @@
 package bot.dusk.core.place
 
 import bot.dusk.core.net.DuskJson
+import bot.dusk.core.relay.LinkCrypto
+import bot.dusk.core.relay.RelaySecrets
 import bot.dusk.core.storage.KeyValueStore
 import bot.dusk.core.storage.SecretStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +40,10 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
         val next = _places.value.filterNot { it.id == record.id || it in replaced } + record
         prefs.put(CONNECTIONS, DuskJson.encodeToString(LIST, next))
         _places.value = next
-        for (old in replaced) secrets.put(tokenKey(old.id), null)
+        for (old in replaced) {
+            secrets.put(tokenKey(old.id), null)
+            if (old.id != record.id) secrets.put(relayKey(old.id), null)
+        }
         if (makeActive) { prefs.put(ACTIVE, record.id); _activeId.value = record.id }
     }
 
@@ -47,6 +52,7 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
         prefs.put(CONNECTIONS, DuskJson.encodeToString(LIST, next))
         _places.value = next
         secrets.put(tokenKey(id), null)
+        secrets.put(relayKey(id), null)
         prefs.put(lastRouteKey(id), null)
         if (_activeId.value == id) {
             _activeId.value = next.firstOrNull()?.id
@@ -67,6 +73,26 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
     }
 
     suspend fun token(id: String): String? = secrets.get(tokenKey(id))
+
+    /** This phone's relay keys for a place (or a pairing attempt), as the Capacitor app kept them. */
+    suspend fun relaySecrets(id: String): RelaySecrets? =
+        secrets.get(relayKey(id))?.let { runCatching { DuskJson.decodeFromString(RelaySecrets.serializer(), it) }.getOrNull() }
+
+    /** The saved relay keys for [id], made and saved first when there are none. */
+    suspend fun relaySecretsOrCreate(id: String): RelaySecrets = lock.withLock {
+        relaySecrets(id) ?: LinkCrypto.createRelaySecrets().also { secrets.put(relayKey(id), DuskJson.encodeToString(RelaySecrets.serializer(), it)) }
+    }
+
+    /** New routes the place told of (protocol 1.6), and its relay channel for this phone when it has one now. */
+    suspend fun setRoutes(id: String, via: List<Transport>, relay: RelayInfo? = null) = lock.withLock {
+        val next = _places.value.map { entry ->
+            if (entry.id != id) entry
+            else if (relay == null) entry.copy(via = via)
+            else entry.copy(via = via, relay = relay, relayLate = if (via.any { it is Transport.Relay }) entry.relayLate else true)
+        }
+        prefs.put(CONNECTIONS, DuskJson.encodeToString(LIST, next))
+        _places.value = next
+    }
     suspend fun lastRoute(id: String): String? = prefs.get(lastRouteKey(id))
     suspend fun setLastRoute(id: String, key: String) = prefs.put(lastRouteKey(id), key)
 
@@ -80,6 +106,7 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
         const val ACTIVE = "dusk.mobile.active.v1"
         const val INSTALL = "dusk.mobile.install"
         fun tokenKey(id: String) = "token.$id"
+        fun relayKey(id: String) = "relay.$id"
         fun lastRouteKey(id: String) = "dusk.mobile.route.$id"
         private val LIST = ListSerializer(PlaceRecord.serializer())
     }

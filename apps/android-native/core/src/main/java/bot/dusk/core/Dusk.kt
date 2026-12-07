@@ -1,6 +1,12 @@
 package bot.dusk.core
 
+import android.app.NotificationManager
 import android.content.Context
+import bot.dusk.core.data.PushTokenSource
+import bot.dusk.core.model.PushAnswer
+import bot.dusk.core.push.FcmTokenSource
+import bot.dusk.core.push.PushPreviewKey
+import java.io.File
 import android.os.Build
 import android.util.Log
 import bot.dusk.core.model.AuthSession
@@ -14,6 +20,8 @@ import bot.dusk.core.place.Connector
 import bot.dusk.core.place.PlaceCapabilities
 import bot.dusk.core.place.PlaceRecord
 import bot.dusk.core.place.PlaceStore
+import bot.dusk.core.place.RouteLearner
+import bot.dusk.core.migration.CapacitorMigration
 import bot.dusk.core.place.Transport
 import bot.dusk.core.storage.DataStoreKeyValueStore
 import bot.dusk.core.storage.KeyValueStore
@@ -25,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,9 +65,18 @@ class Dusk(
     secrets: SecretStore,
     val appVersion: String,
     val deviceName: String,
+    /** Runs once before the first load: carries an older install's stores over (the Capacitor app on Android). */
+    private val migrate: (suspend () -> Unit)? = null,
+    private val pushTokens: PushTokenSource? = null,
+    /** Notifications are allowed for the app, so a registered token is worth having. */
+    private val pushAllowed: () -> Boolean = { false },
+    /** The phone's preview key (base64url X25519) so pushes carry a sealed line; null for none. */
+    private val previewKey: () -> String? = { null },
 ) {
     val places = PlaceStore(prefs, secrets)
     private val connector = Connector(places)
+    private val learner = RouteLearner(places)
+    private var migrated = false
     val pairing by lazy { Pairing(places, prefs, deviceName, appVersion) }
 
     private val _state = MutableStateFlow<PlaceState>(PlaceState.NoPlace)
@@ -69,6 +87,10 @@ class Dusk(
 
     /** Loads saved places and connects the active one. */
     suspend fun start() {
+        if (!migrated) {
+            migrate?.invoke()
+            migrated = true
+        }
         places.load()
         places.active?.let { connect(it.id) } ?: run { _state.value = PlaceState.NoPlace }
     }
@@ -86,13 +108,36 @@ class Dusk(
             Connection.Unreachable(listOf(e))
         }
         _state.value = when (val c = connection) {
-            is Connection.Ready -> PlaceState.Ready(record, openSession(record, c.api).also { startSession(it) })
+            is Connection.Ready -> PlaceState.Ready(record, openSession(record, c.api).also { session ->
+                startSession(session)
+                sessionScope?.launch { learner.learn(record, c.api, c.route) }
+                if (pushAllowed()) sessionScope?.launch { registerPush(session) }
+            })
             is Connection.Asleep -> PlaceState.Asleep(record, openSession(record, c.api), c.state)
             Connection.Refused -> PlaceState.Refused(record)
             Connection.Gone -> PlaceState.Gone(record)
             is Connection.Unreachable -> PlaceState.Unreachable(record, c.errors)
         }
         places.touch(record.id)
+    }
+
+    /**
+     * Registers this phone's FCM token (and preview key) with the active place. Call it once the person allowed
+     * notifications; after that each connect re-sends it only when something changed. Null when nothing was sent.
+     */
+    suspend fun registerPush(): PushAnswer? {
+        val session = (state.value as? PlaceState.Ready)?.session ?: return null
+        return registerPush(session)
+    }
+
+    private suspend fun registerPush(session: PlaceSession): PushAnswer? {
+        val token = pushTokens?.token() ?: return null
+        return try {
+            session.push.register(token, previewKey())
+        } catch (e: DuskException) {
+            Log.w(TAG, "push registration failed: ${e.javaClass.simpleName} ${e.detail}")
+            null
+        }
     }
 
     /** Pairs from a scanned QR, opened link or typed code, then connects to the new place. */
@@ -161,11 +206,18 @@ class Dusk(
     companion object {
         private const val TAG = "Dusk"
 
-        fun create(context: Context, appVersion: String): Dusk = Dusk(
-            DataStoreKeyValueStore(context),
-            KeystoreSecretStore(context),
-            appVersion,
-            Build.MODEL ?: "Android phone",
-        )
+        fun create(context: Context, appVersion: String): Dusk {
+            val app = context.applicationContext
+            val prefs = DataStoreKeyValueStore(app)
+            val secrets = KeystoreSecretStore(app)
+            val previews = PushPreviewKey(File(app.noBackupFilesDir, PushPreviewKey.FILE_NAME))
+            return Dusk(
+                prefs, secrets, appVersion, Build.MODEL ?: "Android phone",
+                migrate = { CapacitorMigration.runOnce(app, prefs, secrets) },
+                pushTokens = FcmTokenSource(app),
+                pushAllowed = { app.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() == true },
+                previewKey = previews::publicKey,
+            )
+        }
     }
 }

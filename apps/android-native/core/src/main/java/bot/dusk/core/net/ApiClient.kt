@@ -30,7 +30,13 @@ class ApiClient(
     val baseUrl: HttpUrl,
     private val token: () -> String?,
     private val http: OkHttpClient = HttpClients.base,
+    /** The client for the live stream: no read timeout. A relayed place passes its tunnel's client. */
+    val streamHttp: OkHttpClient = HttpClients.stream,
+    private val onClose: (() -> Unit)? = null,
 ) {
+    /** Lets go of what the route holds (a relay channel); a plain https route holds nothing. */
+    fun close() { onClose?.invoke() }
+
     fun url(path: String, query: Map<String, String?> = emptyMap()): HttpUrl {
         val b = baseUrl.newBuilder()
         b.encodedPath("/")

@@ -67,6 +67,16 @@ data class WireBot(
     val messages: List<WireMessage>? = null,
     val hasMore: Boolean? = null,
     val activeLeafId: String? = null,
+    /** Mascot look (shared/wire.ts): body id, expression and face ink `white`|`black`; null keeps the defaults. */
+    val mascotBody: String? = null,
+    val mascotExpression: String? = null,
+    val mascotFaceColor: String? = null,
+    /** `mascot` draws the mascot in [color]; `circle`, `rounded`, `square` crop [avatarUrl] instead. */
+    val avatarCrop: String? = null,
+    /** Zoom of a custom image (absent = 1) and the point kept in the crop, 0–1 (absent = centre). */
+    val avatarZoom: Double? = null,
+    val avatarFocusX: Double? = null,
+    val avatarFocusY: Double? = null,
 )
 
 @Serializable

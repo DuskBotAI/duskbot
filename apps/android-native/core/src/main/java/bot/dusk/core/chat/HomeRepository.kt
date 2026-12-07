@@ -182,6 +182,15 @@ class HomeRepository(private val api: ApiClient) {
         apply(ServerFrame.BotsOrder(answer.botIds))
     }
 
+    /**
+     * Re-reads the folder order the desktop sidebar shares, as a `ui-prefs` frame says it changed somewhere. A failed
+     * read keeps the order shown.
+     */
+    suspend fun refreshFolderOrder() {
+        val order = try { readFolderOrder() } catch (_: DuskException) { return }
+        _state.update { if (it.folderOrder == order) it else rebuild(it.copy(folderOrder = order)) }
+    }
+
     /** Folder order, shared live with the desktop sidebar around its built-in groups. */
     suspend fun reorderFolders(names: List<String>, now: Long = System.currentTimeMillis()) {
         val current = runCatching { readSidebarIds() }.getOrNull().orEmpty()

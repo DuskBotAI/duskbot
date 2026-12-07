@@ -18,7 +18,8 @@ sealed interface Transport {
     @Serializable @SerialName("companion")
     data class Local(val url: String, val net: String = "lan", val priority: Int = 0) : Transport
 
-    /** Sealed tunnel through the link service. Not dialled yet by this client (see [RouteWalker]). */
+    /** Sealed tunnel through the link service. In a pairing payload `token`/`key` open its one-time grant channel; a saved
+     * place reaches its own device channel from [PlaceRecord.relay] and the phone's relay keys instead. */
     @Serializable @SerialName("relay")
     data class Relay(val base: String, val channel: String, val token: String? = null, val key: String? = null) : Transport
 
@@ -64,9 +65,13 @@ data class PlaceRecord(
     val addedAt: Long,
     val lastUsedAt: Long,
 ) {
-    /** Every route to try: `via`, or the one it was redeemed over for records without it. */
+    /** Every route to try: `via` (or the one it was redeemed over for records without it), and a relay opened after pairing. */
     val routes: List<Transport>
-        get() = via.ifEmpty {
-            listOfNotNull(origin?.let { if (transport == "companion") Transport.Local(it) else Transport.Https(it) })
+        get() {
+            val saved = via.ifEmpty {
+                listOfNotNull(origin?.let { if (transport == "companion") Transport.Local(it) else Transport.Https(it) })
+            }
+            val late = relay?.takeIf { relayLate == true && it.agentPub != null && saved.none { route -> route is Transport.Relay } }
+            return if (late != null) saved + Transport.Relay(late.base, late.channel) else saved
         }
 }

@@ -37,6 +37,8 @@ struct ChatView: View {
   @State private var viewport: CGFloat = 0
   /// A send's glide to the top is running; the column's end anchor waits for it.
   @State private var pinning = false
+  /// A sent row waiting for its room to be laid out before it glides up.
+  @State private var pendingPin: String?
   /// The thread whose read mark was already applied on open.
   @State private var restoredThread: String?
   /// Rows the first layout of a chat holds: a screenful, so the push lands at once; the rest of the page follows.
@@ -102,6 +104,7 @@ struct ChatView: View {
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
       if abs(now.visibleHeight - viewport) > 0.5 { viewport = now.visibleHeight }
+      if let id = pendingPin, now.contentHeight != old.contentHeight { glide(to: id) }
       if pinning { return }
       if now.fromBottom <= 4 {
         if !following {
@@ -260,17 +263,23 @@ struct ChatView: View {
     pinnedId = id
     pinning = true
     following = false
+    pendingPin = id
     withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.send) { commit() }
     Task { @MainActor in
-      // one turn for the column to lay out the new row and its room
-      await Task.yield()
-      withAnimation(reduceMotion ? nil : ChatMotion.pinGlide) {
-        position.scrollTo(id: id, anchor: .top)
-      } completion: {
-        pinning = false
-        // the room under the pinned row makes its place at the top the column's end
-        following = true
-      }
+      // the glide starts once the column reports its new height; this catches a column whose height did not change
+      try? await Task.sleep(for: .milliseconds(120))
+      if pendingPin == id { glide(to: id) }
+    }
+  }
+
+  private func glide(to id: String) {
+    pendingPin = nil
+    withAnimation(reduceMotion ? nil : ChatMotion.pinGlide) {
+      position.scrollTo(id: id, anchor: .top)
+    } completion: {
+      pinning = false
+      // the room under the pinned row makes its place at the top the column's end
+      following = true
     }
   }
 

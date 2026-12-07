@@ -13,6 +13,7 @@ struct HomeView: View {
   @Environment(HomeModel.self) private var model
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.sheetZoom) private var sheetZoom
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var moveTarget: WireBot?
   @State private var deleteTarget: WireBot?
   @State private var showNewChat = false
@@ -94,7 +95,11 @@ struct HomeView: View {
   private func content(_ layout: HomeLayout) -> some View {
     if !layout.tiles.isEmpty {
       HomeHeading(title: "Pinned").homeRow()
-      tiles(layout.tiles).homeRow()
+      if dynamicTypeSize.isAccessibilitySize {
+        ForEach(layout.tiles) { bot in row(bot) }
+      } else {
+        tiles(layout.tiles).homeRow()
+      }
     }
     ForEach(layout.folders) { folder in
       let collapsed = model.isCollapsed(folder.name)
@@ -140,12 +145,14 @@ struct HomeView: View {
     .buttonStyle(RowPressStyle())
     .homeRow()
     .swipeActions(edge: .leading, allowsFullSwipe: true) {
-      Button {
-        model.setPinned(bot, true)
-      } label: {
-        Label("Pin", systemImage: "pin")
+      if !bot.isDefaultBot {
+        Button {
+          model.setPinned(bot, !bot.pinned)
+        } label: {
+          Label(bot.pinned ? "Unpin" : "Pin", systemImage: bot.pinned ? "pin.slash" : "pin")
+        }
+        .tint(DuskColor.userBubbleNeutral)
       }
-      .tint(DuskColor.userBubbleNeutral)
     }
     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
       if !bot.isDefaultBot {
@@ -185,11 +192,13 @@ struct HomeView: View {
       .homeRow()
     if layout.folders.count > 1 {
       Section {
+        HomeHeading(title: "Folders").homeRow()
         ForEach(layout.folders) { folder in
           Label(folder.name, systemImage: "folder")
             .font(DuskFont.geist(17))
             .foregroundStyle(DuskColor.ink)
             .frame(minHeight: 52)
+            .reorderRow()
         }
         .onMove { from, to in
           var names = layout.folders.map(\.name)
@@ -197,8 +206,6 @@ struct HomeView: View {
           Haptics.play(.selection)
           model.reorderFolders(names)
         }
-      } header: {
-        HomeHeading(title: "Folders")
       }
     }
     ForEach(layout.folders) { folder in
@@ -209,12 +216,14 @@ struct HomeView: View {
 
   private func reorderSection(_ title: String, bots: [WireBot]) -> some View {
     Section {
+      HomeHeading(title: title).homeRow()
       ForEach(bots) { bot in
         HStack(spacing: 14) {
           BotSwatch(bot: bot, size: 36)
           Text(bot.name).font(DuskFont.geist(17)).foregroundStyle(DuskColor.ink)
         }
         .frame(minHeight: 52)
+        .reorderRow()
       }
       .onMove { from, to in
         var moved = bots
@@ -222,8 +231,6 @@ struct HomeView: View {
         Haptics.play(.selection)
         model.reorder(moved)
       }
-    } header: {
-      HomeHeading(title: title)
     }
   }
 
@@ -339,6 +346,13 @@ private struct MenuPreview: View {
 }
 
 extension View {
+  /// A row in reorder mode: on the app ground like every home row, with its drag handle.
+  func reorderRow() -> some View {
+    listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 12))
+      .listRowSeparator(.hidden)
+      .listRowBackground(Color.clear)
+  }
+
   /// A home list row: no separator, no ground, the list's 8pt side inset (rows pad 12 more inside).
   func homeRow() -> some View {
     listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8))

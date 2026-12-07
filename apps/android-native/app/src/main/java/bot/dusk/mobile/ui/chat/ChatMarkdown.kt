@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -71,15 +73,22 @@ fun ReplyMarkdown(text: String, modifier: Modifier = Modifier, onCopy: (String) 
         Markdown(
             ready,
             colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
-            components = look.components, imageTransformer = ReplyImages, modifier = modifier,
+            components = look.components, imageTransformer = ReplyImages, modifier = modifier.dropLeadingSpacer(look.padding.block),
         )
     } else {
         Markdown(
             rememberMarkdownState(text, immediate = true),
             colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
-            components = look.components, imageTransformer = ReplyImages, modifier = modifier,
+            components = look.components, imageTransformer = ReplyImages, modifier = modifier.dropLeadingSpacer(look.padding.block),
         )
     }
+}
+
+// the renderer (0.46.0) puts a block spacer above the first block too: taken back so the first line sits on the bubble's padding
+private fun Modifier.dropLeadingSpacer(block: Dp) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val cut = block.roundToPx().coerceAtMost(placeable.height)
+    layout(placeable.width, placeable.height - cut) { placeable.place(0, -cut) }
 }
 
 /**
@@ -102,7 +111,7 @@ fun StreamingReplyMarkdown(text: String, modifier: Modifier = Modifier, onCopy: 
         Markdown(
             streamingMarkdownState = state,
             colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
-            components = look.components, imageTransformer = ReplyImages, modifier = modifier,
+            components = look.components, imageTransformer = ReplyImages, modifier = modifier.dropLeadingSpacer(look.padding.block),
         )
     }
 }
@@ -167,7 +176,8 @@ private fun rememberReplyLook(onCopy: (String) -> Unit): ReplyLook {
         quote = body.copy(color = c.inkSecondary, fontStyle = FontStyle.Normal),
         textLink = link,
     )
-    val padding = markdownPadding(block = 2.dp, list = 0.dp, listItemTop = 3.dp, listItemBottom = 3.dp, listIndent = 6.dp, codeBlock = PaddingValues(start = 14.dp, end = 14.dp, bottom = 4.dp))
+    // the renderer (0.46.0) puts three block spacers between paragraphs (two line ends and the paragraph), so 3.7 sets them 10 apart
+    val padding = markdownPadding(block = 3.7.dp, list = 0.dp, listItemTop = 3.dp, listItemBottom = 3.dp, listIndent = 6.dp, codeBlock = PaddingValues(start = 14.dp, end = 14.dp, bottom = 4.dp))
     val dimens = markdownDimens(codeBackgroundCornerSize = 14.dp, blockQuoteThickness = 2.dp)
     val copy by androidx.compose.runtime.rememberUpdatedState(onCopy)
     val highlights = remember(c.dark) { Highlights.Builder().theme(SyntaxThemes.default(darkMode = c.dark)) }

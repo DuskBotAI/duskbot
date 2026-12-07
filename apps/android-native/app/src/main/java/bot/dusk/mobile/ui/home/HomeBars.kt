@@ -188,7 +188,7 @@ fun HomeStatusLine(status: String) {
     Text(status, Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp), style = DuskType.detail, color = DuskTheme.colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
-/** You and settings: the signed-in account's first letter on a tonal disc, or a person when signed out. */
+/** You and settings: the signed-in account's first letter, or a person when signed out, on the same round key as Search and New chat. */
 @Composable
 internal fun YouDisc(onClick: () -> Unit) {
     val c = DuskTheme.colors
@@ -198,7 +198,7 @@ internal fun YouDisc(onClick: () -> Unit) {
     val initial = grant?.account?.let { a -> (a.name?.trim()?.ifEmpty { null } ?: a.email).firstOrNull { it.isLetterOrDigit() }?.uppercase() }
     val interaction = remember { MutableInteractionSource() }
     Box(
-        Modifier.size(DuskSize.roundButton).clip(CircleShape).background(c.tonal).pressScale(interaction)
+        Modifier.size(DuskSize.roundButton).pressScale(interaction).placeSurface(CircleShape)
             .clickable(interaction, ripple(), role = Role.Button) { onClick() }.semantics { contentDescription = "You and settings" },
         contentAlignment = Alignment.Center,
     ) {

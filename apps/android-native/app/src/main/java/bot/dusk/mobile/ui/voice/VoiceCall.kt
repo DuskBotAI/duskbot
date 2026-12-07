@@ -16,6 +16,7 @@ import bot.dusk.core.PlaceSession
 import bot.dusk.core.PlaceState
 import bot.dusk.core.chat.ChatRepository
 import bot.dusk.core.net.DuskException
+import bot.dusk.core.voice.SpokenText
 import bot.dusk.core.voice.VoiceClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -206,12 +207,12 @@ internal class VoiceCall(
         }
     }
 
-    /** Which of the place's voices speaks the next sentence: false the built-in one, true the account's, null the phone's. */
-    private fun placeVoice(): Boolean? = when {
-        builtIn?.speak == true -> false
-        builtIn?.available != true && keys.accountSpeaks -> true
-        else -> null
-    }
+    /**
+     * Which of the place's voices speaks the next sentence in [language]: false the built-in one (English only), true
+     * the account's, null the phone's.
+     */
+    private fun placeVoice(language: String? = null): Boolean? =
+        placeRoute(builtIn?.speak == true, keys.accountSpeaks, language)
 
     private fun makeListener(place: PlaceVoice): CallListener {
         if (script != null) return ScriptedListener(script)

@@ -1,6 +1,7 @@
 package bot.dusk.mobile.ui.voice
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.MediaPlayer
@@ -11,6 +12,8 @@ import android.util.Log
 import bot.dusk.core.net.ApiClient
 import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.DuskJson
+import bot.dusk.core.voice.BestVoice
+import bot.dusk.core.voice.VoiceOption
 import bot.dusk.core.voice.VoiceClient
 import bot.dusk.core.voice.VoiceHalf
 import bot.dusk.core.voice.VoicePhase
@@ -28,6 +31,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
@@ -42,7 +46,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** The place's own voice (protocol.md 2.14), through core's [VoiceClient], plus what its settings say about account keys. */
-internal class PlaceVoice(private val api: ApiClient) {
+internal class PlaceVoice(val api: ApiClient) {
     val client = VoiceClient(api)
 
     /** Whether the place has a built-in voice, and which halves of it are ready. */
@@ -74,7 +78,9 @@ internal class PlaceVoice(private val api: ApiClient) {
         val listen = (o["listen"] as? JsonObject) ?: (tts?.get("listen") as? JsonObject)
         Keys(
             serverHears = listen?.get("ready")?.jsonPrimitive?.booleanOrNull == true,
-            accountSpeaks = tts?.get("ready")?.jsonPrimitive?.booleanOrNull == true,
+            // the computer's own system voice standing in is no better than the phone's best voice, and slower
+            accountSpeaks = tts?.get("ready")?.jsonPrimitive?.booleanOrNull == true && tts["standIn"] == null &&
+                tts["provider"]?.jsonPrimitive?.contentOrNull != "system",
         )
     }.getOrDefault(Keys(serverHears = false, accountSpeaks = false))
 
@@ -92,20 +98,41 @@ internal class PlaceVoice(private val api: ApiClient) {
 }
 
 /**
- * Says the bot's reply sentence by sentence as it streams in: the place's voice when [placeVoice] gives one, else the
- * phone's own. Exposes a 0 to 1 [level] of what plays now.
+ * Which of the place's voices says a reply in [language]: false the built-in one, which only speaks English, true the
+ * voice the place's account set up, null the phone's.
+ */
+internal fun placeRoute(builtInSpeaks: Boolean, accountSpeaks: Boolean, language: String?): Boolean? {
+    val english = (language ?: Locale.getDefault().toLanguageTag()).lowercase().startsWith("en")
+    return when {
+        builtInSpeaks && english -> false
+        accountSpeaks -> true
+        else -> null
+    }
+}
+
+/**
+ * Says the bot's reply sentence by sentence as it streams in: the place's voice when [placeVoice] gives one for the
+ * reply's language, else the phone's most natural local voice for it. Exposes a 0 to 1 [level] of what plays now.
  */
 internal class CallSpeaker(
     private val context: Context,
     private val scope: CoroutineScope,
-    /** Which of the place's voices to use for the next sentence: null for the phone's voice, true for the account key. */
-    private val placeVoice: suspend () -> Boolean?,
+    /**
+     * Which of the place's voices says the next sentence, in the reply's language (BCP 47, null when unknown): null for
+     * the phone's voice, true for the account key, false for the built-in voice.
+     */
+    private val placeVoice: suspend (language: String?) -> Boolean?,
     private val place: PlaceVoice?,
+    private val attributes: AudioAttributes = CallAttributes,
     private val onSentence: (String) -> Unit,
 ) {
     private var queue = Channel<String>(Channel.UNLIMITED)
     private var running: Job? = null
-    private val device = DeviceVoice(context)
+    private val device = DeviceVoice(context, attributes)
+    private var said = StringBuilder()
+    private var language: String? = null
+    /** The place's voice failed or was slow once this reply; the rest is said on the phone, without a stutter. */
+    private var placeGaveUp = false
     @Volatile private var meter: () -> Float = { 0f }
     @Volatile var speaking = false
         private set
@@ -117,6 +144,9 @@ internal class CallSpeaker(
 
     fun begin() {
         stop()
+        said = StringBuilder()
+        language = null
+        placeGaveUp = false
         queue = Channel(Channel.UNLIMITED)
         val q = queue
         running = scope.launch {
@@ -156,9 +186,13 @@ internal class CallSpeaker(
     }
 
     private suspend fun say(sentence: String) {
-        val account = runCatching { placeVoice() }.getOrNull()
-        Log.i(TAG, "say ${sentence.length} chars with ${when (account) { null -> "the phone's voice"; true -> "the account voice"; false -> "the built-in voice" }}")
+        if (said.isNotEmpty()) said.append(' ')
+        said.append(sentence)
+        language = BestVoice.language(said.toString(), language ?: Locale.getDefault().toLanguageTag())
+        val account = if (placeGaveUp) null else runCatching { placeVoice(language) }.getOrNull()
+        Log.i(TAG, "say ${sentence.length} chars in $language with ${when (account) { null -> "the phone's voice"; true -> "the account voice"; false -> "the built-in voice" }}")
         if (account != null && place != null) {
+            val started = SystemClock.uptimeMillis()
             val audio = try {
                 place.speak(sentence, account)
             } catch (e: CancellationException) {
@@ -167,9 +201,10 @@ internal class CallSpeaker(
                 Log.w(TAG, "place voice failed, the phone speaks: ${e.message}")
                 null
             }
+            if (audio == null || SystemClock.uptimeMillis() - started > SLOW_PLACE_MS) placeGaveUp = true
             if (audio != null) { play(audio); return }
         }
-        device.say(sentence) { meter = it }
+        device.say(sentence, language) { meter = it }
     }
 
     private suspend fun play(bytes: ByteArray) {
@@ -181,7 +216,7 @@ internal class CallSpeaker(
         val channelMask = if (wav.channels == 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO
         val min = AudioTrack.getMinBufferSize(wav.rate, channelMask, AudioFormat.ENCODING_PCM_16BIT)
         val track = AudioTrack.Builder()
-            .setAudioAttributes(CallAttributes)
+            .setAudioAttributes(attributes)
             .setAudioFormat(AudioFormat.Builder().setSampleRate(wav.rate).setChannelMask(channelMask).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
             .setBufferSizeInBytes(max(min, wav.rate / 5 * 2 * wav.channels))
             .setTransferMode(AudioTrack.MODE_STREAM)
@@ -216,7 +251,7 @@ internal class CallSpeaker(
         val player = MediaPlayer()
         val started = SystemClock.uptimeMillis()
         try {
-            player.setAudioAttributes(CallAttributes)
+            player.setAudioAttributes(attributes)
             player.setDataSource(file.path)
             suspendCancellableCoroutine<Unit> { cont ->
                 player.setOnPreparedListener { cont.resume(Unit) }
@@ -246,6 +281,8 @@ internal class CallSpeaker(
 
     private companion object {
         const val TAG = "DuskCall"
+        /** A sentence that takes longer than this to arrive hands the rest of the reply to the phone's voice. */
+        const val SLOW_PLACE_MS = 4_000L
 
         fun chunkLevel(pcm: ByteArray, from: Int, to: Int): Float {
             var sum = 0.0
@@ -265,8 +302,11 @@ internal class CallSpeaker(
     }
 }
 
-/** The phone's own text to speech, on the call's audio route. Its level is a pulse on each word, as it is spoken. */
-internal class DeviceVoice(private val context: Context) {
+/**
+ * The phone's own text to speech on [attributes]' route, with Google's engine when it is installed (its local voices
+ * are the most natural), the best local voice picked per language. Its level is a pulse on each word, as it is spoken.
+ */
+internal class DeviceVoice(private val context: Context, private val attributes: AudioAttributes = CallAttributes) {
     private var tts: TextToSpeech? = null
     private var ready: CompletableDeferred<Boolean>? = null
     private val waiting = HashMap<String, (Unit) -> Unit>()
@@ -277,12 +317,14 @@ internal class DeviceVoice(private val context: Context) {
         val pending = ready ?: CompletableDeferred<Boolean>().also { d ->
             ready = d
             withContext(Dispatchers.Main) {
-                tts = TextToSpeech(context) { status -> d.complete(status == TextToSpeech.SUCCESS) }
+                val google = runCatching { context.packageManager.getPackageInfo(GOOGLE_TTS, 0) }.isSuccess
+                tts = if (google) TextToSpeech(context, { status -> d.complete(status == TextToSpeech.SUCCESS) }, GOOGLE_TTS)
+                else TextToSpeech(context) { status -> d.complete(status == TextToSpeech.SUCCESS) }
             }
         }
         val ok = withTimeoutOrNull(6_000) { pending.await() } ?: false
         if (ok) tts?.let { t ->
-            t.setAudioAttributes(CallAttributes)
+            t.setAudioAttributes(attributes)
             if (t.isLanguageAvailable(Locale.getDefault()) >= TextToSpeech.LANG_AVAILABLE) t.language = Locale.getDefault()
             t.setOnUtteranceProgressListener(progress)
         } else {
@@ -293,9 +335,14 @@ internal class DeviceVoice(private val context: Context) {
         return ok
     }
 
-    suspend fun say(text: String, setMeter: (() -> Float) -> Unit) {
+    /** The voice picked for [language] (BCP 47), as name and quality, for logs and the review notes. */
+    var picked: String? = null
+        private set
+
+    suspend fun say(text: String, language: String?, setMeter: (() -> Float) -> Unit) {
         if (!ready()) return
         val t = tts ?: return
+        use(t, language ?: Locale.getDefault().toLanguageTag())
         val id = UUID.randomUUID().toString()
         pulse = 0.5f
         pulseAt = SystemClock.uptimeMillis()
@@ -314,6 +361,31 @@ internal class DeviceVoice(private val context: Context) {
         }
     }
 
+    private var usedLanguage: String? = null
+
+    /** Sets the best local voice for [language] once per language change. */
+    private fun use(t: TextToSpeech, language: String) {
+        if (language == usedLanguage) return
+        usedLanguage = language
+        val voices = runCatching { t.voices.orEmpty().toList() }.getOrDefault(emptyList())
+        val options = voices.map { v ->
+            VoiceOption(v.name, v.locale.toLanguageTag(), v.quality, v.isNetworkConnectionRequired,
+                v.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) == true)
+        }
+        val locale = Locale.forLanguageTag(language)
+        val enginePick = runCatching { t.defaultVoice?.takeIf { it.locale.language == locale.language }?.name }.getOrNull()
+        val region = if (locale.language == Locale.getDefault().language) Locale.getDefault().country else null
+        val best = BestVoice.choose(language, options, enginePick, region)
+        val voice = best?.let { b -> voices.firstOrNull { it.name == b.name } }
+        if (voice != null && t.setVoice(voice) == TextToSpeech.SUCCESS) {
+            picked = "${voice.name} (quality ${voice.quality})"
+        } else {
+            if (t.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) t.language = locale
+            picked = "engine default for $language"
+        }
+        Log.i(TAG, "phone voice for $language: $picked")
+    }
+
     fun stop() {
         tts?.stop()
         val all = synchronized(waiting) { waiting.values.toList().also { waiting.clear() } }
@@ -325,6 +397,11 @@ internal class DeviceVoice(private val context: Context) {
         tts?.shutdown()
         tts = null
         ready = null
+    }
+
+    private companion object {
+        const val TAG = "DuskVoice"
+        const val GOOGLE_TTS = "com.google.android.tts"
     }
 
     private fun done(id: String) {
@@ -343,52 +420,5 @@ internal class DeviceVoice(private val context: Context) {
             pulse = min(1f, 0.45f + (end - start) * 0.06f)
             pulseAt = SystemClock.uptimeMillis()
         }
-    }
-}
-
-/** Splits a streaming reply into sayable sentences: markdown marks, code and links are dropped or cut to their words. */
-internal object SpokenText {
-    private val fence = Regex("```[\\s\\S]*?(```|$)")
-    private val image = Regex("!\\[[^\\]]*]\\([^)]*\\)")
-    private val link = Regex("\\[([^\\]]+)]\\([^)]*\\)")
-    private val code = Regex("`([^`]*)`")
-    private val marks = Regex("(\\*\\*|__|\\*|_|~~)")
-    private val leaders = Regex("(?m)^\\s{0,3}(#{1,6}\\s+|>\\s?|[-*+]\\s+|\\d+[.)]\\s+)")
-    private val tags = Regex("<[^>]+>")
-
-    fun plain(markdown: String): String = markdown
-        .replace(fence, " ")
-        .replace(image, "")
-        .replace(link) { it.groupValues[1] }
-        .replace(code) { it.groupValues[1] }
-        .replace(marks, "")
-        .replace(leaders, "")
-        .replace(tags, "")
-
-    /** Complete sentences in [text] after [offset], and the offset after the last one. With [final], the rest counts too. */
-    fun sentences(text: String, offset: Int, final: Boolean): Pair<List<String>, Int> {
-        if (offset >= text.length) return emptyList<String>() to offset
-        val out = ArrayList<String>()
-        var start = offset
-        var consumed = offset
-        var i = offset
-        while (i < text.length) {
-            val ch = text[i]
-            val next = i + 1
-            val ends = ch == '\n' || (ch in ".!?…:;" && next < text.length && text[next].isWhitespace())
-            if (ends) {
-                val piece = text.substring(start, next).trim()
-                if (piece.length > 1) out += piece
-                consumed = next
-                start = next
-            }
-            i = next
-        }
-        if (final) {
-            val piece = text.substring(start).trim()
-            if (piece.isNotEmpty()) out += piece
-            consumed = text.length
-        }
-        return out to consumed
     }
 }

@@ -1,8 +1,12 @@
 package bot.dusk.mobile.ui.chat
 
 import android.content.Context
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -31,10 +35,23 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import bot.dusk.core.PlaceState
+import bot.dusk.core.voice.SpokenText
+import bot.dusk.mobile.DuskApplication
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.voice.CallSpeaker
+import bot.dusk.mobile.ui.voice.PlaceVoice
+import bot.dusk.mobile.ui.voice.placeRoute
 import bot.dusk.mobile.ui.theme.ChatMotion
 import bot.dusk.mobile.ui.theme.chatColors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The quiet row under the latest reply: copy, read aloud and, when the shell can open another chat, continue in a new
@@ -67,58 +84,93 @@ private fun ActionKey(icon: Int, label: String, onClick: () -> Unit) {
     ) { Icon(painterResource(icon), contentDescription = null, tint = c.inkTertiary, modifier = Modifier.size(18.dp)) }
 }
 
-/** Reads a reply aloud with the phone's own voice; one utterance at a time, keyed by the row it reads. */
+/**
+ * Reads a reply aloud with the voices a call uses: the place's own when it is ready and the network can carry it, else
+ * the phone's best local voice for the reply's language. One reply at a time, keyed by the row it reads; other audio
+ * ducks while it talks.
+ */
 @Stable
 class ReadAloud(context: Context) {
     var speaking: String? by mutableStateOf(null)
         private set
-    private var ready = false
-    private var pending: Pair<String, String>? = null
-    private val tts = TextToSpeech(context.applicationContext) { status ->
-        ready = status == TextToSpeech.SUCCESS
-        pending?.let { (key, text) -> pending = null; if (ready) speak(key, text) else speaking = null }
-    }.apply {
-        setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) = Unit
-            override fun onDone(id: String?) { if (speaking == id) speaking = null }
-            @Deprecated("still the one older engines call")
-            override fun onError(id: String?) { if (speaking == id) speaking = null }
-        })
-    }
+    private val app = context.applicationContext
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var job: Job? = null
+    private var speaker: CallSpeaker? = null
+    private var routes: PlaceRoutes? = null
+    private val audio = app.getSystemService(AudioManager::class.java)
+    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(ReadingAttributes).build()
+
+    private class PlaceRoutes(val voice: PlaceVoice, val builtIn: Boolean, val account: Boolean, val at: Long)
 
     /** Starts [text] for [key], or stops it when [key] is already speaking. */
     fun toggle(key: String, text: String) {
-        if (speaking == key) { tts.stop(); speaking = null; return }
+        if (speaking == key) { stop(); return }
+        stop()
         speaking = key
-        if (!ready) { pending = key to text; return }
-        speak(key, text)
+        val sentences = SpokenText.sentencesOf(text)
+        job = scope.launch {
+            val place = place()
+            val sp = CallSpeaker(app, scope, { language -> place?.let { placeRoute(it.builtIn, it.account, language) } }, place?.voice, ReadingAttributes) {}
+            speaker = sp
+            audio?.requestAudioFocus(focus)
+            try {
+                sp.begin()
+                sentences.forEach(sp::enqueue)
+                sp.finish()
+            } finally {
+                audio?.abandonAudioFocusRequest(focus)
+                sp.release()
+                if (speaker === sp) speaker = null
+                if (speaking == key) speaking = null
+            }
+        }
     }
 
-    private fun speak(key: String, text: String) {
-        tts.speak(spoken(text), TextToSpeech.QUEUE_FLUSH, null, key)
+    /** The place's voices, asked once a minute at most so a read starts at once; null offline or on a poor network. */
+    private suspend fun place(): PlaceRoutes? {
+        val ready = (app as? DuskApplication)?.dusk?.state?.value as? PlaceState.Ready ?: return null
+        if (!networkCarriesVoice()) return null
+        val now = SystemClock.uptimeMillis()
+        routes?.let { if (now - it.at < 60_000 && it.voice.api === ready.session.api) return it }
+        val place = PlaceVoice(ready.session.api)
+        val status = withTimeoutOrNull(4_000) { place.status() }
+        val keys = withTimeoutOrNull(4_000) { place.keys() }
+        return PlaceRoutes(place, status?.speak == true, keys?.accountSpeaks == true, now).also { routes = it }
     }
 
-    fun stop() { tts.stop(); speaking = null }
-    fun release() = tts.shutdown()
+    private fun networkCarriesVoice(): Boolean {
+        val cm = app.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+        speaker?.release()
+        speaker = null
+        speaking = null
+    }
+
+    fun release() {
+        stop()
+        scope.cancel()
+    }
 }
+
+private val ReadingAttributes: AudioAttributes = AudioAttributes.Builder()
+    .setUsage(AudioAttributes.USAGE_ASSISTANT)
+    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+    .build()
 
 @Composable
 fun rememberReadAloud(): ReadAloud {
     val context = LocalContext.current
     val voice = remember { ReadAloud(context) }
-    DisposableEffect(voice) { onDispose { voice.stop(); voice.release() } }
+    DisposableEffect(voice) { onDispose { voice.release() } }
     return voice
 }
-
-/** Markdown as it should sound: no fences, marks, links or table rules. */
-internal fun spoken(markdown: String): String = markdown
-    .replace(Regex("```[\\s\\S]*?```"), " ")
-    .replace(Regex("`([^`]*)`"), "$1")
-    .replace(Regex("!?\\[([^\\]]*)]\\([^)]*\\)"), "$1")
-    .replace(Regex("(?m)^\\s{0,3}(#{1,6}|>|[-*+]|\\d+[.)])\\s+"), "")
-    .replace(Regex("[*_~|]+"), "")
-    .replace(Regex("\\s+"), " ")
-    .trim()
 
 /** Where the reader was in each chat: the newest row in view and how far it sat from the bottom, kept on this phone. */
 object ChatPositions {

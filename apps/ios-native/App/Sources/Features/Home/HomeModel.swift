@@ -148,6 +148,7 @@ final class HomeModel {
 
   func refresh() async {
     guard let session else { return }
+    Haptics.play(.selection)
     let started = Date()
     do throws(DuskError) {
       try await session.home.refresh()

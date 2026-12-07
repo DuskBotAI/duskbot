@@ -270,12 +270,14 @@ struct HomeView: View {
 
   // MARK: chrome
 
-  /// Home's items leave while a chat is pushed, so they never draw over the chat during its zoom.
+  /// Home's items leave while a chat is pushed, so they never draw over the chat while it slides in.
   @ToolbarContentBuilder
   private var toolbar: some ToolbarContent {
     if navigator.path.isEmpty {
       homeItems
     } else {
+      ToolbarItem(placement: .topBarLeading) { Color.clear.frame(width: 1, height: 1) }
+        .sharedBackgroundVisibility(.hidden)
       ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
     }
   }

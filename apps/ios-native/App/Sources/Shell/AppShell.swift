@@ -61,11 +61,10 @@ struct AppShell: View {
   }
 }
 
-/// One column: home, with chats and settings pushed over it. A chat zooms out of its row's swatch.
+/// One column: home, with chats and settings pushed over it. A chat slides in from the right and goes back by a swipe
+/// that starts anywhere on it.
 private struct StackShell: View {
   @Environment(Navigator.self) private var navigator
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @Namespace private var zoom
 
   var body: some View {
     @Bindable var navigator = navigator
@@ -74,16 +73,10 @@ private struct StackShell: View {
         .navigationDestination(for: Route.self) { route in
           switch route {
           case .chat(let botId):
-            if reduceMotion {
-              ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
-            } else {
-              ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
-                .navigationTransition(.zoom(sourceID: botId, in: zoom))
-            }
+            ChatView(botId: botId, onOpenProfile: { navigator.profileBotId = botId })
           }
         }
     }
-    .environment(\.chatZoom, reduceMotion ? nil : zoom)
     .onChange(of: navigator.path) { old, new in
       if new.count < old.count { Haptics.play(.light) }
     }

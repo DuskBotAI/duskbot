@@ -172,6 +172,7 @@ public final class ChatStore {
       home?.replace(bot)
       let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
       load(page: page)
+      for stored in page.messages where stored.isUser { if let sendId = stored.sendId { settle(sendId) } }
       for message in local where !messages.contains(where: { $0.sendId == message.sendId }) { messages.append(message) }
       historyMissing = false
       cache?.saveThread(thread, page: page)
@@ -253,6 +254,7 @@ public final class ChatStore {
       guard token == openToken else { return }
       let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
       load(page: page)
+      for stored in page.messages where stored.isUser { if let sendId = stored.sendId { settle(sendId) } }
       for message in local where !messages.contains(where: { $0.sendId == message.sendId }) { messages.append(message) }
     } catch {
       self.error = error
@@ -364,6 +366,8 @@ public final class ChatStore {
 
   private func deliver(sendId: String) async {
     guard let entry = outgoing[sendId] else { return }
+    // a retry tapped while a reconnect's flush is already sending it would post it twice
+    if case .sending = sendStates[sendId] { return }
     sendStates[sendId] = .sending
     guard let client else {
       sendStates[sendId] = .failed(.network(code: -1, description: "not connected"))
@@ -444,6 +448,13 @@ public final class ChatStore {
     var seen: Set<String> = [id]
     while let child = messages.last(where: { $0.parentId == leaf }), seen.insert(child.id).inserted { leaf = child.id }
     return leaf
+  }
+
+  /// The place already holds the message: whatever this phone still thinks of the send is over.
+  private func settle(_ sendId: String) {
+    outbox?.release(sendId)
+    sendStates[sendId] = nil
+    outgoing[sendId] = nil
   }
 
   private func dropLocal(sendId: String) {

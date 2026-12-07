@@ -77,6 +77,17 @@ import Testing
     #expect(said == ["The files are on the desk.", "Anything else?"])
   }
 
+  @Test func `a turn with several replies says each in full, in order, once`() {
+    var turn = SpokenText.Turn()
+    var said: [String] = []
+    said += turn.next(landed: [], live: "Done. Here is what")
+    said += turn.next(landed: [("a", "Done. Here is what changed.")], live: "Done. Here is what changed.")
+    said += turn.next(landed: [("a", "Done. Here is what changed.")], live: "Good catch, that is")
+    said += turn.next(landed: [("a", "Done. Here is what changed."), ("b", "Good catch, that is a real bug. The files are in it now.")], live: nil)
+    said += turn.next(landed: [("a", "Done. Here is what changed."), ("b", "Good catch, that is a real bug. The files are in it now.")], live: nil)
+    #expect(said == ["Done.", "Here is what changed.", "Good catch, that is a real bug.", "The files are in it now."])
+  }
+
   @Test func `offsets line up across spacing`() {
     #expect(SpokenText.offset(after: "A b.", in: "A b. C") == 4)
     #expect(SpokenText.offset(after: "A  b. ", in: "A b. C") == 4)
@@ -104,5 +115,29 @@ import Testing
     #expect(handoff.aiAllowed == nil)
     try handoff.save(into: store)
     #expect(!WatchHandoff.aiAllowed(placeId: "p1", in: store))
+  }
+}
+
+@MainActor
+@Suite(.serialized) struct SendSettledByHistoryTests {
+  let host = "settle.example.com"
+
+  @Test func `a send that failed but reached the place stops showing as failed once the thread reloads`() async throws {
+    StubProtocol.reset(host: host, ["POST /api/bots/b1/messages": (503, #"{"error":"unavailable"}"#),
+                                    "POST /api/bots/b1/tasks/t1": (200, #"{"bot":{"id":"b1","name":"Nova","threadId":"t1","tasks":[],"messages":[]}}"#)])
+    let chat = ChatStore(live: LiveTurnsStore())
+    chat.client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    await chat.open(botId: "b1", threadId: "t1")
+    let id = try #require(await chat.send("Network check", voiceCall: nil))
+    guard case .failed = chat.sendStates[id] else { Issue.record("expected the send to fail first"); return }
+    StubProtocol.set(host: host, "POST /api/bots/b1/tasks/t1", (200, """
+      {"bot":{"id":"b1","name":"Nova","threadId":"t1","tasks":[],"messages":[{"id":"m1","role":"user","kind":"text","text":"Network check","at":1,"sendId":"\(id)"}]}}
+      """))
+    // what a reconnect does: the open thread is fetched again (after another chat, so it is not joined to the first open)
+    StubProtocol.set(host: host, "POST /api/bots/b1/tasks/t2", (200, #"{"bot":{"id":"b1","name":"Nova","threadId":"t2","tasks":[],"messages":[]}}"#))
+    await chat.open(botId: "b1", threadId: "t2")
+    await chat.open(botId: "b1", threadId: "t1")
+    #expect(chat.sendStates[id] == nil)
+    #expect(chat.messages.filter { $0.sendId == id }.map(\.id) == ["m1"])
   }
 }

@@ -23,10 +23,12 @@ struct WatchAsk: Equatable {
     isPermission = card["requestType"]?.stringValue == "permission"
   }
 
-  /// What to say aloud: the question and, for a short list, its choices.
+  /// What to say aloud: the title, the question under it and, for a short list, its choices.
   var spoken: String {
-    var line = title
-    if !line.hasSuffix("?") && !line.hasSuffix(".") { line += "." }
+    var line = [title, detail].compactMap { part -> String? in
+      guard let part = part?.trimmingCharacters(in: .whitespacesAndNewlines), !part.isEmpty else { return nil }
+      return part.hasSuffix("?") || part.hasSuffix(".") ? part : part + "."
+    }.joined(separator: " ")
     if !isPermission, (2...4).contains(options.count) {
       line += " " + options.dropLast().joined(separator: ", ") + " or " + (options.last ?? "") + "?"
     }
@@ -51,6 +53,8 @@ struct WatchAsk: Equatable {
 struct WatchProblem: Equatable {
   enum Fix: Equatable {
     case retrySend(String)
+    /// Words that never reached the chat (it could not open): sent again from the start.
+    case resend(String)
     case type
     case listen
   }
@@ -62,6 +66,10 @@ struct WatchProblem: Equatable {
 
   static func notSent(_ sendId: String) -> WatchProblem {
     WatchProblem(title: "Not sent", message: "Your computer didn't answer. It's kept and goes out when it's back.", fix: .retrySend(sendId), fixLabel: "Try again")
+  }
+
+  static func notReached(_ words: String) -> WatchProblem {
+    WatchProblem(title: "Not sent", message: "Your computer didn't answer. Try again once it's back.", fix: .resend(words), fixLabel: "Try again")
   }
 
   static let cannotHear = WatchProblem(title: "Can't hear you here", message: "Your computer has no voice model ready yet. Dictate instead.", fix: .type, fixLabel: "Dictate")
@@ -106,7 +114,7 @@ final class WatchTalk {
   @ObservationIgnored let mic = WatchMic()
   @ObservationIgnored let speaker = WatchSpeaker()
   @ObservationIgnored private var sendId: String?
-  @ObservationIgnored private var follower = SpokenText.Follower()
+  @ObservationIgnored private var speech = SpokenText.Turn()
   @ObservationIgnored private var follow: Task<Void, Never>?
   @ObservationIgnored private var hearing: Task<Void, Never>?
   @ObservationIgnored private var answered: Set<String> = []
@@ -165,7 +173,7 @@ final class WatchTalk {
     said = ""
     reply = ""
     sendId = nil
-    follower = SpokenText.Follower()
+    speech = SpokenText.Turn()
     spokenAsk = nil
     replyArrived = false
   }
@@ -281,14 +289,15 @@ final class WatchTalk {
     }
     said = words
     reply = ""
-    follower = SpokenText.Follower()
+    speech = SpokenText.Turn()
     replyArrived = false
     phase = .sending
-    if chat.botId != botId { await chat.open(botId: botId) }
+    await reconnectIfLost()
+    if chat.botId != botId || chat.threadId == nil { await chat.open(botId: botId) }
     Haptic.play(.click)
     let id = await chat.send(words, voiceCall: spoken ? VoiceCallRef(callId: callId) : nil)
     sendId = id
-    phase = id == nil ? .failed(.notSent("")) : .waiting
+    phase = id == nil ? .failed(.notReached(words)) : .waiting
     speaker.begin()
     startFollowing()
   }
@@ -296,7 +305,18 @@ final class WatchTalk {
   func retry(_ sendId: String) async {
     guard !sendId.isEmpty else { return }
     phase = .waiting
+    retrying = true
+    defer { retrying = false }
+    await reconnectIfLost()
     await chat.retry(sendId: sendId)
+  }
+
+  /// The earlier failure stays on record while a retry redials; it must not end the turn again meanwhile.
+  @ObservationIgnored private var retrying = false
+
+  /// A place that could not be reached is dialled again before a send; nothing else on the wrist redials it.
+  private func reconnectIfLost() async {
+    if case .unreachable = session.phase { await session.retry() }
   }
 
   /// Answers the bot's question or approval.
@@ -314,7 +334,7 @@ final class WatchTalk {
     speaker.stop()
     said = words
     reply = ""
-    follower = SpokenText.Follower()
+    speech = SpokenText.Turn()
     replyArrived = false
     phase = .waiting
     Haptic.play(.click)
@@ -366,7 +386,7 @@ final class WatchTalk {
 
   private func tick() {
     guard chat.botId == botId else { return }
-    if let sendId, case .failed = chat.sendStates[sendId] {
+    if let sendId, !retrying, case .failed = chat.sendStates[sendId] {
       if phase == .waiting || phase == .sending { phase = .failed(.notSent(sendId)); Haptic.play(.failure) }
       return
     }
@@ -386,10 +406,10 @@ final class WatchTalk {
       present(ask)
       return
     }
-    let landed = after.last { $0.isBot && $0.kind == "text" && !($0.text ?? "").isEmpty }
+    let landed = after.filter { $0.isBot && $0.kind == "text" && !($0.text ?? "").isEmpty }
     let live = chat.streamingReply.flatMap { $0.text.isEmpty ? nil : $0.text }
-    let text = live ?? landed?.text ?? ""
-    let finished = landed != nil && live == nil && !chat.isWorking
+    let text = live ?? landed.last?.text ?? ""
+    let finished = !landed.isEmpty && live == nil && !chat.isWorking
     guard !text.isEmpty else { return }
     if !replyArrived {
       replyArrived = true
@@ -397,7 +417,7 @@ final class WatchTalk {
     }
     reply = text
     phase = .replying
-    for sentence in follower.next(text, final: finished) { speaker.enqueue(sentence) }
+    for sentence in speech.next(landed: landed.map { ($0.id, $0.text ?? "") }, live: live) { speaker.enqueue(sentence) }
     if finished {
       sendId = nil
       anchorId = nil

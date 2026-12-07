@@ -104,6 +104,29 @@ public enum SpokenText {
     }
   }
 
+  /// Says every reply of one turn in order: a bot can answer with several messages, each streamed, then saved.
+  public struct Turn: Sendable {
+    private var follower = Follower()
+    private var said: Set<String> = []
+
+    public init() {}
+
+    /// The sentences not said yet. `landed` are the turn's saved replies in order (id, markdown); `live` is the one
+    /// streaming now, if any.
+    public mutating func next(landed: [(id: String, text: String)], live: String?) -> [String] {
+      var out: [String] = []
+      for row in landed where !said.contains(row.id) {
+        said.insert(row.id)
+        out += follower.next(row.text, final: true)
+        follower = Follower()
+      }
+      if let live, !live.isEmpty, !landed.contains(where: { $0.text.hasPrefix(live) }) {
+        out += follower.next(live, final: false)
+      }
+      return out
+    }
+  }
+
   /// Every sayable sentence of a finished markdown reply.
   public static func sentences(of markdown: String) -> [String] {
     sentences(in: plain(markdown), from: 0, final: true).sentences

@@ -342,6 +342,9 @@ struct WatchProblemCard: View {
       case .retrySend(let sendId):
         Button(problem.fixLabel) { Task { await talk.retry(sendId) } }
           .buttonStyle(.glass)
+      case .resend(let words):
+        Button(problem.fixLabel) { Task { await talk.send(words) } }
+          .buttonStyle(.glass)
       case .listen:
         Button(problem.fixLabel) { Task { await talk.listen() } }
           .buttonStyle(.glass)

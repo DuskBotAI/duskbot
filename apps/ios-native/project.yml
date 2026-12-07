@@ -22,6 +22,9 @@ settings:
 packages:
   DuskKit:
     path: Packages/DuskKit
+  MarkdownView:
+    url: https://github.com/LiYanan2004/MarkdownView
+    from: 3.0.0
 targets:
   DuskBot:
     type: application
@@ -31,6 +34,7 @@ targets:
       - App/Resources
     dependencies:
       - package: DuskKit
+      - package: MarkdownView
       - target: DuskWatch
     entitlements:
       path: App/DuskBot.entitlements

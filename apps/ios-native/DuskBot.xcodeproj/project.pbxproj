@@ -12,6 +12,7 @@
 		274441EAF8754FBF77E74491 /* DuskBotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE49E75DD2DEE5A4A79AC960 /* DuskBotApp.swift */; };
 		3212AFC40D35D6E754FFA446 /* DuskKit in Frameworks */ = {isa = PBXBuildFile; productRef = 91ADF95C70B5D9BD9DCFF6BF /* DuskKit */; };
 		3BC70635A3BCBF99B395EF61 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D8209921630412D17BB8E8 /* OnboardingView.swift */; };
+		461ECBD4A4F734E4613FAD5D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960B14F66882086B20FFC149 /* Theme.swift */; };
 		6B905146C76DE4B8858538E5 /* VoicePlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCC62786831410E3ED8FF7F1 /* VoicePlaceholder.swift */; };
 		79098B270C142C03771B008F /* DuskWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 658DC07836BACD043D2B227A /* DuskWatchApp.swift */; };
 		88A9F9241CCAECAD512FEF22 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFFAF377FFBDFFA2D372290B /* ChatView.swift */; };
@@ -23,6 +24,7 @@
 		C26FD62A47853C8427F505FC /* DuskWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = ACB652B9FFB6E535E84C8904 /* DuskWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C818785B059BBFE349540239 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3055DEC07C1B3659A2C0F398 /* Assets.xcassets */; };
 		D3A160450CB2762200EEBC0B /* LaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C612E0B72EDF95503735EB7B /* LaunchOptions.swift */; };
+		DA22357747FC590C2FE9AD30 /* MarkdownView in Frameworks */ = {isa = PBXBuildFile; productRef = F937084E4AC291E4B0F124BC /* MarkdownView */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +59,7 @@
 		40EC43D89DB26E28A6B450E0 /* StatusWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusWords.swift; sourceTree = "<group>"; };
 		4635EAC8736CBCE894A6D8F0 /* DuskBot.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DuskBot.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		658DC07836BACD043D2B227A /* DuskWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuskWatchApp.swift; sourceTree = "<group>"; };
+		960B14F66882086B20FFC149 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A71F5105AC5DB95AB39BDECF /* WatchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRootView.swift; sourceTree = "<group>"; };
 		ACB652B9FFB6E535E84C8904 /* DuskWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DuskWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B635CA1119C3FF0ACB1CA2F2 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -74,6 +77,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3212AFC40D35D6E754FFA446 /* DuskKit in Frameworks */,
+				DA22357747FC590C2FE9AD30 /* MarkdownView in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -180,6 +184,7 @@
 			isa = PBXGroup;
 			children = (
 				40EC43D89DB26E28A6B450E0 /* StatusWords.swift */,
+				960B14F66882086B20FFC149 /* Theme.swift */,
 			);
 			path = DesignSystem;
 			sourceTree = "<group>";
@@ -250,6 +255,7 @@
 			name = DuskBot;
 			packageProductDependencies = (
 				91ADF95C70B5D9BD9DCFF6BF /* DuskKit */,
+				F937084E4AC291E4B0F124BC /* MarkdownView */,
 			);
 			productName = DuskBot;
 			productReference = 4635EAC8736CBCE894A6D8F0 /* DuskBot.app */;
@@ -304,6 +310,7 @@
 			mainGroup = 7284D0F83259A9BAFBEC78D4;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				5931A75C185B42B655E33812 /* XCRemoteSwiftPackageReference "MarkdownView" */,
 				4905D631EEAD4F0916B21E54 /* XCLocalSwiftPackageReference "Packages/DuskKit" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -358,6 +365,7 @@
 				2327EE4151A9D3BD22C50050 /* RootView.swift in Sources */,
 				C171380B510F073E80B66C6B /* SettingsView.swift in Sources */,
 				A0CF6C37A2256A092D757A6A /* StatusWords.swift in Sources */,
+				461ECBD4A4F734E4613FAD5D /* Theme.swift in Sources */,
 				6B905146C76DE4B8858538E5 /* VoicePlaceholder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -617,6 +625,17 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		5931A75C185B42B655E33812 /* XCRemoteSwiftPackageReference "MarkdownView" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/LiYanan2004/MarkdownView";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		91ADF95C70B5D9BD9DCFF6BF /* DuskKit */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -625,6 +644,11 @@
 		E3912F912867FB75853E4D40 /* DuskKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DuskKit;
+		};
+		F937084E4AC291E4B0F124BC /* MarkdownView */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5931A75C185B42B655E33812 /* XCRemoteSwiftPackageReference "MarkdownView" */;
+			productName = MarkdownView;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

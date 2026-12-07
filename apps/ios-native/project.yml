@@ -1,0 +1,130 @@
+name: DuskBot
+options:
+  bundleIdPrefix: bot.dusk
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "26.0"
+    watchOS: "26.0"
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: NO
+packages:
+  DuskKit:
+    path: Packages/DuskKit
+targets:
+  DuskBot:
+    type: application
+    platform: iOS
+    sources:
+      - App/Sources
+      - App/Resources
+    dependencies:
+      - package: DuskKit
+      - target: DuskWatch
+    entitlements:
+      path: App/DuskBot.entitlements
+      properties:
+        aps-environment: development
+        com.apple.developer.applesignin: [Default]
+        com.apple.developer.associated-domains: ["applinks:dusk.bot"]
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.mobile
+          - $(AppIdentifierPrefix)bot.dusk.shared
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleURLTypes:
+          - CFBundleURLName: bot.dusk.mobile
+            CFBundleURLSchemes: [duskbot]
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        CADisableMinimumFrameDurationOnPhone: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [remote-notification]
+        NSCameraUsageDescription: dusk bot uses the camera to scan the pairing code shown on your computer, and to take a photo you attach to a message.
+        NSPhotoLibraryUsageDescription: dusk bot shows your recent photos here so you can pick one to attach to a message.
+        NSMicrophoneUsageDescription: dusk bot uses the microphone only while you dictate a message to a bot or talk with one on a call.
+        NSSpeechRecognitionUsageDescription: dusk bot turns what you say into text when you dictate a message.
+        NSLocalNetworkUsageDescription: dusk bot connects to the computer you paired on your Wi-Fi network, so your chats go straight to it.
+        NSBonjourServices: [_duskbot._tcp]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            ts.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile
+        PRODUCT_NAME: DuskBot
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  DuskWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Watch/Sources
+      - Watch/Resources
+    dependencies:
+      - package: DuskKit
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: bot.dusk.mobile
+        NSMicrophoneUsageDescription: dusk bot uses the microphone only while you dictate a message to a bot.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            ts.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.watchkitapp
+        PRODUCT_NAME: DuskWatch
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+schemes:
+  DuskBot:
+    build:
+      targets:
+        DuskBot: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+  DuskWatch:
+    build:
+      targets:
+        DuskWatch: all
+    run:
+      config: Debug

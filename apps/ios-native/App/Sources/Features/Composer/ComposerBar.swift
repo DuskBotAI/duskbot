@@ -12,6 +12,8 @@ struct ComposerBar: View {
   static var glassActionDisc = true
 
   let store: ChatStore
+  /// Starts a voice call with this chat's bot; nil hides the call key.
+  var onCall: (() -> Void)?
 
   @Environment(DuskSession.self) private var session
   @Environment(ChatReplyState.self) private var reply
@@ -26,8 +28,9 @@ struct ComposerBar: View {
   @State private var keyboardUp = false
   @State private var actionPressed = false
 
-  init(store: ChatStore) {
+  init(store: ChatStore, onCall: (() -> Void)? = nil) {
     self.store = store
+    self.onCall = onCall
   }
 
   private enum Action: Equatable {
@@ -168,6 +171,21 @@ struct ComposerBar: View {
         }
         .buttonStyle(ComposerPressStyle())
         .accessibilityLabel("Start dictation")
+        .transition(glyphSwap)
+      }
+      if action == .none, !dictation.isActive, let onCall {
+        Button {
+          Haptics.play(.light)
+          isFocused = false
+          onCall()
+        } label: {
+          Image(systemName: "waveform")
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(DuskColor.inkTertiary)
+            .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
+        }
+        .buttonStyle(ComposerPressStyle())
+        .accessibilityLabel(name.isEmpty ? "Call" : "Call \(name)")
         .transition(glyphSwap)
       }
       if action != .none {

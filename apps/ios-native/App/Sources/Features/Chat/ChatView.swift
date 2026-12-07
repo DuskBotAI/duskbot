@@ -14,11 +14,12 @@ struct ChatView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var transcript = ChatTranscript()
   @State private var reply = ChatReplyState()
-  @State private var position = ScrollPosition(edge: .bottom)
+  @State private var position = ScrollPosition()
   @State private var following = true
   @State private var userScrolling = false
   @State private var showLine = false
   @State private var scroll = ChatScrollBox()
+  @State private var callBotId: String?
 
   init(botId: String, onOpenProfile: (() -> Void)? = nil, onOpenComputer: (() -> Void)? = nil) {
     self.botId = botId
@@ -49,6 +50,7 @@ struct ChatView: View {
     }
     .scrollPosition($position)
     .defaultScrollAnchor(.bottom, for: .initialOffset)
+    .defaultScrollAnchor(.top, for: .alignment)
     .defaultScrollAnchor(following ? .bottom : nil, for: .sizeChanges)
     .scrollDismissesKeyboard(.interactively)
     .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
@@ -61,6 +63,9 @@ struct ChatView: View {
         if !following { following = true }
       } else if userScrolling && following {
         following = false
+      } else if following && !userScrolling && now.overflows {
+        // rows that arrive while the column fits (the first page, a reply outgrowing the screen) are not anchored
+        pinToEnd()
       }
     }
     .overlay(alignment: .bottom) {
@@ -71,8 +76,9 @@ struct ChatView: View {
       ChatTopBar(look: look, onBack: { dismiss() }, onProfile: onOpenProfile, onComputer: onOpenComputer)
     }
     .safeAreaBar(edge: .bottom) {
-      ComposerBar(store: session.chat)
+      ComposerBar(store: session.chat) { callBotId = botId }
     }
+    .voiceCall(botId: $callBotId)
     .background(DuskColor.app)
     .toolbar(.hidden, for: .navigationBar)
     .keepsSwipeBack()
@@ -86,13 +92,23 @@ struct ChatView: View {
       await session.chat.open(botId: botId)
       session.reportPresence()
       apply()
+      if let name = VoiceCallLaunch.botName, name == session.home.bot(botId)?.name { callBotId = botId }
     }
     .onChange(of: session.chat.messages) { apply() }
     .onChange(of: session.chat.activeLeafId) { apply() }
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
       following = true
-      position.scrollTo(edge: .bottom)
+      pinToEnd()
     }
+  }
+
+  /// Puts the newest row at the bottom edge. Only while the rows overflow: with a column shorter than the screen the
+  /// edge scroll lands past the end (iOS 27.2), and the rows already sit under the top bar.
+  private func pinToEnd() {
+    guard scroll.geometry.overflows else { return }
+    var quiet = Transaction()
+    quiet.disablesAnimations = true
+    withTransaction(quiet) { position.scrollTo(edge: .bottom) }
   }
 
   /// Rebuilds the rows and commits them with the motion the change calls for: a send enters on the send curve with the
@@ -118,6 +134,7 @@ struct ChatView: View {
   private func jumpToLatest() {
     following = true
     let geometry = scroll.geometry
+    guard geometry.overflows else { return }
     let screens = geometry.fromBottom / max(1, geometry.visibleHeight)
     if screens > 3 && !reduceMotion {
       position.scrollTo(y: geometry.contentHeight - geometry.visibleHeight * 4)
@@ -151,13 +168,16 @@ struct ChatScrollGeometry: Equatable {
   var visibleHeight: CGFloat = 1
   var contentHeight: CGFloat = 0
 
+  var overflows: Bool { contentHeight > visibleHeight + 1 }
+
   init() {}
 
   init(_ geo: ScrollGeometry) {
-    visibleHeight = geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom
+    // visibleRect spans the whole scroll view, bars included; the insets are the bars and the safe area
+    let insets = geo.contentInsets
+    visibleHeight = max(1, geo.visibleRect.height - insets.top - insets.bottom)
     contentHeight = geo.contentSize.height
-    let maxOffset = geo.contentSize.height + geo.contentInsets.bottom - geo.containerSize.height
-    fromBottom = max(0, (maxOffset - geo.contentOffset.y).rounded())
+    fromBottom = max(0, (geo.contentSize.height - (geo.visibleRect.maxY - insets.bottom)).rounded())
   }
 }
 

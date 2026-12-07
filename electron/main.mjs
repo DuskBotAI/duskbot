@@ -1748,7 +1748,7 @@ const workspaceSwitch = createWorkspaceSwitch({ window: mainWindowAlive, log: sl
 installWorkspaceSwitchIpc({ ipcMain, workspaceSwitch, window: mainWindowAlive });
 
 function navigateMainWindow(url) {
-  if (!mainWindow || mainWindow.isDestroyed()) return Promise.resolve(false);
+  if (!mainWindow || mainWindow.isDestroyed()) return Promise.resolve(false); if (localPageNeedsServer(url)) return openLocalPageWhenServed(url);
   return servePlaceFrom(url).then(() => (mainWindow && !mainWindow.isDestroyed() ? mainWindow.loadURL(url).then(() => true, () => false) : false));
 }
 

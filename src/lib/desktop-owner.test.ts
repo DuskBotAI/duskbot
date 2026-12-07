@@ -22,9 +22,24 @@ describe("recoverDesktopOwner", () => {
 
   it("gives up after a few tries, so the window offers a restart instead of a pairing form", async () => {
     let sent = 0;
-    const result = await recoverDesktopOwner({ ownerResync: async () => { sent++; return false; } }, async () => refused, noWait);
+    const result = await recoverDesktopOwner({ ownerResync: async () => { sent++; return true; } }, async () => refused, noWait);
     expect(result).toBe("refused");
     expect(sent).toBe(4);
+  });
+
+  it("waits while the server is still starting, then opens once main can hand it the key", async () => {
+    const answers = [false, false, false, true];
+    let reads = 0;
+    const result = await recoverDesktopOwner({ ownerResync: async () => answers.shift() ?? true }, async () => (++reads, owner), noWait);
+    expect(result).toBe(owner);
+    expect(reads).toBe(1);
+  });
+
+  it("stops waiting on a server that never finishes starting", async () => {
+    let waited = 0;
+    const result = await recoverDesktopOwner({ ownerResync: async () => false }, async () => refused, async (ms) => { waited += ms; });
+    expect(result).toBe("refused");
+    expect(waited).toBeGreaterThanOrEqual(90_000);
   });
 
   it("keeps trying when main's channel fails", async () => {

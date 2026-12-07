@@ -31,17 +31,28 @@ export function targetsServer(url, serverPort) {
  * `ownerToken()` is the desktop capability, or null while there is none to send. Chromium adds the header below
  * JavaScript, on http: and ws: alike, so a shell using curl cannot impersonate the person at the desktop.
  * `uiPort()` is the dev UI's port in development (Vite proxies /api to the server), else null.
+ * A request to the server while there is no capability yet (the server is up but not yet confirmed as this app's own,
+ * as on a first launch or a restart) waits up to `tokenWaitMs` for it: sent without it, the server takes the window for
+ * an unpaired browser and the page stays on its pairing form.
  */
-export function installServerSessions({ app, defaultSession, serverPort, ownerToken, uiPort = () => null }) {
+export function installServerSessions({ app, defaultSession, serverPort, ownerToken, uiPort = () => null, tokenWaitMs = 60_000, pollMs = 100 }) {
   defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
-    const token = ownerToken();
-    let owns = false;
+    let local = false;
     try {
       const target = new URL(details.url);
-      owns = token !== null && (target.protocol === "http:" || target.protocol === "ws:") &&
+      local = (target.protocol === "http:" || target.protocol === "ws:") &&
         target.hostname === "127.0.0.1" && [serverPort(), uiPort()].includes(Number(target.port || 80));
     } catch {}
-    callback({ requestHeaders: owns ? { ...details.requestHeaders, [DESKTOP_MUTATION_HEADER]: token } : details.requestHeaders });
+    const send = (token) => callback({ requestHeaders: local && token !== null ? { ...details.requestHeaders, [DESKTOP_MUTATION_HEADER]: token } : details.requestHeaders });
+    const token = ownerToken();
+    if (!local || token !== null || tokenWaitMs <= 0) return send(token);
+    const deadline = Date.now() + tokenWaitMs;
+    const wait = () => {
+      const now = ownerToken();
+      if (now !== null || Date.now() >= deadline) return send(now);
+      setTimeout(wait, pollMs);
+    };
+    setTimeout(wait, pollMs);
   });
   app.on("session-created", (created) => {
     if (created === defaultSession) return;

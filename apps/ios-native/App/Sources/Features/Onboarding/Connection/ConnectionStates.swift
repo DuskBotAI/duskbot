@@ -59,7 +59,7 @@ struct UnreachableView: View {
       HStack(spacing: 8) {
         if trying {
           StillMascotView(color: MascotInk.body("green"), size: 22)
-          Text("Trying again...")
+          Text("Trying again…")
         } else if let nextTry {
           Text("Trying again in \(max(1, Int(nextTry.timeIntervalSince(context.date).rounded(.up)))) s")
             .monospacedDigit()
@@ -69,7 +69,6 @@ struct UnreachableView: View {
       .font(DuskFont.geist(13, .medium, relativeTo: .footnote))
       .foregroundStyle(DuskColor.inkSecondary)
       .frame(minHeight: 24)
-      .animation(.easeOut(duration: 0.16), value: trying)
     }
   }
 
@@ -211,14 +210,14 @@ struct ConnectionProblemCard: View {
             trying = false
           }
         } label: {
-          Text(trying ? "Trying" : "Try again")
+          Text(trying ? "Trying…" : "Try again")
             .font(DuskFont.geist(15, .semibold, relativeTo: .subheadline))
-            .padding(.horizontal, 16)
-            .frame(minHeight: 36)
-            .background(Capsule().fill(DuskColor.ink))
             .foregroundStyle(DuskColor.app)
+            .padding(.horizontal, 4)
+            .frame(minHeight: 28)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.glassProminent)
+        .tint(DuskColor.ink)
         .disabled(trying)
         .padding(.top, 6)
       }

@@ -74,10 +74,13 @@ struct AIConsentSheet: View {
 
   @State private var answered = false
   @State private var tall = true
+  /// The variant on screen when the person answered; the sheet must not swap it while it leaves.
+  @State private var answeredAllowed: Bool?
 
   private var placeId: String { session.place?.id ?? "none" }
   private var providers: [String] { AIConsentStore.providers(bots: session.home.bots, instances: session.models.instances) }
   private var allowed: Bool { AIConsentStore.shared.covers(placeId: placeId, providers: providers) }
+  private var shownAllowed: Bool { answeredAllowed ?? allowed }
 
   var body: some View {
     NavigationStack {
@@ -99,7 +102,7 @@ struct AIConsentSheet: View {
             bullet("dusk bot's relay, only when your phone can't reach your bots directly. It's sealed, so we can't read it.")
           }
           VStack(alignment: .leading, spacing: 4) {
-            Text(allowed ? "You can turn this off any time. Sending then asks again." : "Nothing goes out until you allow it. Without it you can still read your chats and change settings.")
+            Text(shownAllowed ? "You can turn this off any time. Sending then asks again." : "Nothing goes out until you allow it. Without it you can still read your chats and change settings.")
             Button("Privacy policy") { openURL(URL(string: "https://dusk.bot/privacy")!) }
               .underline()
               .foregroundStyle(DuskColor.ink)
@@ -115,17 +118,17 @@ struct AIConsentSheet: View {
       .onGeometryChange(for: Bool.self) { $0.size.height > 560 } action: { tall = $0 }
       .safeAreaInset(edge: .bottom, spacing: 0) {
         VStack(spacing: 8) {
-          if allowed {
-            Button("Done") { answered = true; dismiss() }.buttonStyle(.firstRunPrimary)
+          if shownAllowed {
+            Button("Done") { answered = true; answeredAllowed = allowed; dismiss() }.buttonStyle(.firstRunPrimary)
             Button("Turn off") {
-              answered = true
+              answered = true; answeredAllowed = allowed
               AIConsentStore.shared.decline(placeId: placeId)
               dismiss()
             }
             .buttonStyle(.firstRunQuietDanger)
           } else {
             Button("Allow") {
-              answered = true
+              answered = true; answeredAllowed = allowed
               AIConsentStore.shared.allow(placeId: placeId, providers: providers)
               Haptics.play(.success)
               onAllow()
@@ -133,7 +136,7 @@ struct AIConsentSheet: View {
             }
             .buttonStyle(.firstRunPrimary)
             Button("Not now") {
-              answered = true
+              answered = true; answeredAllowed = allowed
               AIConsentStore.shared.decline(placeId: placeId)
               dismiss()
             }

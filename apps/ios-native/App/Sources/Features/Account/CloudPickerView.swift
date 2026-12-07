@@ -38,8 +38,9 @@ struct CloudPickerView: View {
 
   private var message: String {
     if empty { return "Nothing on this account yet. Link your computer with its QR or code." }
-    if computers.isEmpty && !clouds.isEmpty { return "Signed in as \(email). Tap a cloud to open it here." }
-    return "Signed in as \(email). Tap one to open it here."
+    let who = email.isEmpty ? "" : "Signed in as \(email). "
+    if computers.isEmpty && !clouds.isEmpty { return who + "Tap a cloud to open it here." }
+    return who + "Tap one to open it here."
   }
 
   var body: some View {

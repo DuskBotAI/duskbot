@@ -124,6 +124,31 @@ import bot.dusk.mobile.ui.composer.ReplyTarget
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.flow.collectLatest
+import kotlin.math.ceil
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import bot.dusk.mobile.ui.glass.DuskGlassStyle
+import bot.dusk.mobile.ui.glass.duskGlass
+import bot.dusk.mobile.ui.glass.duskGlassSource
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.unit.DpOffset
 
 /** One chat: the transcript, the bot at work at its end, and the composer. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -189,37 +214,45 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
     }
     fun transcript(): String = rows.joinToString("\n\n") { r -> (if (r.mine) "**You:** " else "**$name:** ") + r.text }
 
+    RecomposeProbe("screen")
+    // the bar and the composer float over the transcript as glass; the transcript pads itself by their measured heights
+    val chrome = remember { ChromeHeights() }
     Box(Modifier.fillMaxSize().background(c.app)) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))) {
-            TopBar(
-                name = name, fill = fill, body = body, working = working, reduceMotion = reduceMotion,
-                canCopy = rows.isNotEmpty(),
-                modelLabel = models.labelOf(model),
-                onModel = { haptics.play(Haptic.Light); choosingModel = true },
-                onBack = { haptics.play(Haptic.Light); onBack() },
-                onCopyChat = { copy(transcript(), "Chat copied") },
-                onShareChat = { share(transcript()) },
-            )
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                Transcript(
-                    vm = vm, rows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn,
-                    loaded = thread.loaded, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
-                    lastBotKey = lastBotKey, heldKey = held?.row?.key, reduceMotion = reduceMotion, haptics = haptics, name = name,
-                    onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
-                    onRetry = { vm.retry(it) },
-                    onCopyCode = { copy(it) },
-                    onOpenImage = { haptics.play(Haptic.Light); focus.clearFocus(); viewing = it },
-                    onTapEmpty = { focus.clearFocus() },
-                )
-                // the 12dp fade under the bar
-                Box(Modifier.fillMaxWidth().height(12.dp).background(Brush.verticalGradient(listOf(c.app, c.app.copy(alpha = 0f)))))
-                ConnectionPill(stream, Modifier.align(Alignment.TopCenter).padding(top = 8.dp)) { vm.refresh() }
-                if (thread.error != null && rows.isEmpty() && !thread.loading) {
-                    LoadError(Modifier.align(Alignment.Center)) { vm.refresh() }
-                }
-                JumpToLatest(list, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
-                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(20.dp).background(Brush.verticalGradient(listOf(c.app.copy(alpha = 0f), c.app))))
-            }
+        Transcript(
+            vm = vm, rows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
+            loaded = thread.loaded, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
+            lastBotKey = lastBotKey, heldKey = held?.row?.key, reduceMotion = reduceMotion, haptics = haptics, name = name,
+            onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
+            onRetry = { vm.retry(it) },
+            onCopyCode = { copy(it) },
+            onOpenImage = { haptics.play(Haptic.Light); focus.clearFocus(); viewing = it },
+            onTapEmpty = { focus.clearFocus() },
+            // with the keyboard up the transcript ends at its top; the nav bar part is already in the bottom padding
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
+        )
+        EdgeFades(list)
+        TopBar(
+            name = name, fill = fill, body = body, working = working, reduceMotion = reduceMotion,
+            canCopy = rows.isNotEmpty(),
+            modelLabel = models.labelOf(model),
+            onModel = { haptics.play(Haptic.Light); choosingModel = true },
+            onBack = { haptics.play(Haptic.Light); onBack() },
+            onCopyChat = { copy(transcript(), "Chat copied") },
+            onShareChat = { share(transcript()) },
+            modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { chrome.top = it.height },
+        )
+        ConnectionPill(stream, Modifier.align(Alignment.TopCenter).layout { m, k ->
+            val p = m.measure(k)
+            layout(p.width, p.height + chrome.top) { p.place(0, chrome.top) }
+        }) { vm.refresh() }
+        if (thread.error != null && rows.isEmpty() && !thread.loading) {
+            LoadError(Modifier.align(Alignment.Center)) { vm.refresh() }
+        }
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            JumpToLatest(list, Modifier.padding(bottom = 4.dp))
             Composer(
                 state = draft, focusRequester = fieldFocus, botName = name, fill = fill, attachments = attachments, replyTo = replyTo, haptics = haptics,
                 onSend = {
@@ -231,7 +264,8 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
                 onRetry = vm::retryUpload,
                 onCancelReply = { replyTo = null },
                 onVoice = { haptics.play(Haptic.Light); onVoice() },
-                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp).testTag("composer"),
+                modifier = Modifier.fillMaxWidth().onSizeChanged { chrome.bottom = it.height }
+                    .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp).testTag("composer"),
             )
         }
 
@@ -246,9 +280,9 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
                         scope.launch { delay(180); fieldFocus.requestFocus(); keyboard?.show() }
                     })
                     if (row.text.isNotEmpty()) {
-                        add(HoldAction("Copy", R.drawable.chat_copy) { copy(row.text) })
-                        add(HoldAction("Select text", R.drawable.chat_select) { selecting = row.text })
-                        add(HoldAction("Share", R.drawable.chat_share) { share(row.text) })
+                        add(HoldAction("Copy", R.drawable.chat_copy, group = 1) { copy(row.text) })
+                        add(HoldAction("Select text", R.drawable.chat_select, group = 1) { selecting = row.text })
+                        add(HoldAction("Share", R.drawable.chat_share, group = 1) { share(row.text) })
                     }
                 },
                 onDismiss = { held = null },
@@ -315,6 +349,7 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
 private fun reducedMotion(context: Context): Boolean =
     runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TopBar(
     name: String,
@@ -328,56 +363,156 @@ private fun TopBar(
     onBack: () -> Unit,
     onCopyChat: () -> Unit,
     onShareChat: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val c = chatColors
     var more by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().background(c.app).windowInsetsPadding(WindowInsets.statusBars).height(64.dp).padding(horizontal = 4.dp).padding(bottom = 6.dp),
+        modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // beside home in two panes there is nothing to go back to; the slot stays so the name keeps its centre
-        if (LocalTwoPane.current) Spacer(Modifier.size(48.dp)) else IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(painterResource(R.drawable.chat_back), contentDescription = "Back", tint = c.ink, modifier = Modifier.size(24.dp))
-        }
-        Row(
-            Modifier.weight(1f).padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Mascot(body, ink = fill.mascot, eye = Color.White, mood = MascotMood.Waiting, still = true, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.size(8.dp))
-            Text(name, style = ChatBase.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (LocalTwoPane.current) Spacer(Modifier.size(ChatDims.touch)) else GlassDisc(R.drawable.chat_back, "Back", iconSize = 22.dp, onClick = onBack)
+        Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+            Row(
+                Modifier.height(ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape).padding(start = 10.dp, end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Mascot(body, ink = fill.mascot, eye = Color.White, mood = MascotMood.Waiting, still = true, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(name, style = ChatBase.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         Box {
-            IconButton(onClick = { more = true }, modifier = Modifier.size(48.dp)) {
-                Icon(painterResource(R.drawable.chat_more), contentDescription = "More", tint = c.ink, modifier = Modifier.size(22.dp))
-            }
-            DropdownMenu(expanded = more, onDismissRequest = { more = false }, shape = RoundedCornerShape(16.dp), containerColor = c.menu) {
-                DropdownMenuItem(
-                    text = {
-                        Column {
-                            Text("Model", style = ChatBase.copy(fontSize = 17.sp, color = c.ink))
-                            if (modelLabel != null) Text(modelLabel, style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    },
-                    leadingIcon = { Icon(painterResource(R.drawable.settings_ic_memory), null, tint = c.inkSecondary, modifier = Modifier.size(20.dp)) },
-                    onClick = { more = false; onModel() },
-                )
-                HorizontalDivider(Modifier.padding(vertical = 4.dp), thickness = 0.5.dp, color = c.edge)
-                DropdownMenuItem(
-                    text = { Text("Copy chat", style = ChatBase.copy(fontSize = 17.sp, color = if (canCopy) c.ink else c.inkTertiary)) },
-                    leadingIcon = { Icon(painterResource(R.drawable.chat_copy), null, tint = c.inkSecondary, modifier = Modifier.size(20.dp)) },
-                    enabled = canCopy,
-                    onClick = { more = false; onCopyChat() },
-                )
-                DropdownMenuItem(
-                    text = { Text("Share chat", style = ChatBase.copy(fontSize = 17.sp, color = if (canCopy) c.ink else c.inkTertiary)) },
-                    leadingIcon = { Icon(painterResource(R.drawable.chat_share), null, tint = c.inkSecondary, modifier = Modifier.size(20.dp)) },
-                    enabled = canCopy,
-                    onClick = { more = false; onShareChat() },
-                )
+            GlassDisc(R.drawable.chat_more, "More", iconSize = 20.dp) { more = true }
+            DropdownMenuPopup(expanded = more, onDismissRequest = { more = false }) {
+                val colors = menuItemColors()
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2), containerColor = c.menu) {
+                    DropdownMenuItem(
+                        text = { Text("Model", style = MenuText.copy(color = c.ink)) },
+                        supportingText = modelLabel?.let { label -> { Text(label, style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+                        shape = MenuDefaults.standaloneItemShape,
+                        leadingIcon = { Icon(painterResource(R.drawable.settings_ic_memory), null, modifier = Modifier.size(20.dp)) },
+                        colors = colors,
+                        onClick = { more = false; onModel() },
+                    )
+                }
+                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 2), containerColor = c.menu) {
+                    DropdownMenuItem(
+                        text = { Text("Copy chat", style = MenuText) },
+                        shape = MenuDefaults.leadingItemShape,
+                        leadingIcon = { Icon(painterResource(R.drawable.chat_copy), null, modifier = Modifier.size(20.dp)) },
+                        enabled = canCopy,
+                        colors = colors,
+                        onClick = { more = false; onCopyChat() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Share chat", style = MenuText) },
+                        shape = MenuDefaults.trailingItemShape,
+                        leadingIcon = { Icon(painterResource(R.drawable.chat_share), null, modifier = Modifier.size(20.dp)) },
+                        enabled = canCopy,
+                        colors = colors,
+                        onClick = { more = false; onShareChat() },
+                    )
+                }
             }
         }
+    }
+}
+
+/** A 44 glass disc over the transcript; the press is the platform ripple, clipped to the disc. */
+@Composable
+private fun GlassDisc(icon: Int, label: String, iconSize: Dp, onClick: () -> Unit) {
+    val c = chatColors
+    Box(
+        Modifier
+            .size(ChatDims.touch)
+            .glassLift(CircleShape, c.dark)
+            .duskGlass(DuskGlassStyle.Pill, CircleShape)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(icon), contentDescription = null, tint = c.ink, modifier = Modifier.size(iconSize)) }
+}
+
+/**
+ * The app colour behind the status bar, thinning out across the bar's row so words fade before they reach the glass,
+ * and under the composer into the gesture bar. The top one only shows while there is transcript above, read while
+ * drawing.
+ */
+@Composable
+private fun BoxScope.EdgeFades(list: LazyListState) {
+    val c = chatColors
+    val under by remember { derivedStateOf { list.canScrollForward } }
+    val top = animateFloatAsState(if (under) 1f else 0f, tween(200, easing = ChatMotion.easeOut), label = "topFade")
+    val statusBars = WindowInsets.statusBars
+    Box(
+        Modifier.align(Alignment.TopCenter).fillMaxWidth()
+            .drawBehind {
+                val a = top.value
+                if (a > 0f) {
+                    val solid = statusBars.getTop(this).toFloat()
+                    val h = size.height
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to c.app, solid / h to c.app, (solid + 30.dp.toPx()) / h to c.app.copy(alpha = 0.88f), 1f to c.app.copy(alpha = 0f),
+                        ),
+                        alpha = a,
+                    )
+                }
+            }
+            .windowInsetsPadding(WindowInsets.statusBars).height(TOP_FADE),
+    )
+    // clear above, solid from the composer's foot down through the gesture bar
+    val navBars = WindowInsets.navigationBars
+    Box(
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            .drawBehind {
+                val solid = (size.height - navBars.getBottom(this) - 8.dp.toPx()) / size.height
+                drawRect(Brush.verticalGradient(0f to c.app.copy(alpha = 0f), solid.coerceIn(0f, 1f) to c.app, 1f to c.app))
+            }
+            .windowInsetsPadding(WindowInsets.navigationBars).height(32.dp),
+    )
+}
+
+/** Under the status bar the fade runs through the bar's row and a little past it. */
+private val TOP_FADE = 64.dp
+
+/** Lifts a glass disc or pill off the transcript: a soft contact shadow, never a ring. */
+internal fun Modifier.glassLift(shape: androidx.compose.ui.graphics.Shape, dark: Boolean) =
+    dropShadow(shape, Shadow(radius = 8.dp, spread = (-3).dp, offset = DpOffset(0.dp, 1.dp), color = Color(0xFF14141C), alpha = if (dark) 0.36f else 0.12f))
+
+/** Shared by every menu in the chat: 16/22 ink, icons in the secondary ink. */
+private val MenuText = ChatBase.copy(fontSize = 16.sp, lineHeight = 22.sp)
+
+@Composable
+internal fun menuItemColors() = chatColors.let { c ->
+    MenuDefaults.itemColors(
+        textColor = c.ink, leadingIconColor = c.inkSecondary, trailingIconColor = c.inkSecondary,
+        disabledTextColor = c.inkTertiary, disabledLeadingIconColor = c.inkTertiary, disabledTrailingIconColor = c.inkTertiary,
+    )
+}
+
+/** The floating chrome's measured heights in px; read during layout only, so the transcript never recomposes for them. */
+@Stable
+private class ChromeHeights {
+    var top by mutableIntStateOf(0)
+    var bottom by mutableIntStateOf(0)
+}
+
+/**
+ * The transcript's content padding: under the bar at the top and over the composer at the bottom, both read while
+ * measuring. [reach] is the list's extra height above its clip.
+ */
+@Stable
+private class ChromePadding(private val chrome: ChromeHeights, private val density: Density, private val insets: WindowInsets, private val reach: Dp) : PaddingValues {
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection) = 0.dp
+    override fun calculateRightPadding(layoutDirection: LayoutDirection) = 0.dp
+    override fun calculateTopPadding() = with(density) { chrome.top.toDp() } + 12.dp + reach
+    override fun calculateBottomPadding(): Dp {
+        val nav = insets.getBottom(density)
+        return with(density) { (chrome.bottom + nav).toDp() } + 12.dp
     }
 }
 
@@ -390,7 +525,7 @@ private fun ConnectionPill(stream: StreamState, modifier: Modifier, onRetry: () 
     LaunchedEffect(trouble) { late = false; if (trouble) { delay(2500); late = true } }
     AnimatedVisibility(late && trouble, modifier, enter = fadeIn(tween(200, easing = ChatMotion.easeOut)), exit = fadeOut(tween(160))) {
         Row(
-            Modifier.height(32.dp).clip(RoundedCornerShape(50)).background(c.menu).clickable(role = Role.Button, onClick = onRetry).padding(horizontal = 12.dp),
+            Modifier.padding(top = 8.dp).height(32.dp).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape).clickable(role = Role.Button, onClick = onRetry).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -415,13 +550,16 @@ private fun LoadError(modifier: Modifier, onRetry: () -> Unit) {
     }
 }
 
-/** A 32 disc with an arrow, shown while the list is not following the end; 150ms in from 6dp below. */
+/** A 32 glass disc with an arrow, shown while the list is not following the end; 150ms in from 6dp below. */
 @Composable
 private fun JumpToLatest(list: LazyListState, modifier: Modifier) {
     val c = chatColors
     val density = LocalDensity.current
     val away by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > with(density) { 4.dp.toPx() } } }
     var target by remember { mutableStateOf(0) }
+    val press = remember { MutableInteractionSource() }
+    val pressed by press.collectIsPressedAsState()
+    val scale = animateFloatAsState(if (pressed) 0.92f else 1f, if (pressed) tween(110, easing = ChatMotion.easeOut) else ChatMotion.release(), label = "jumpPress")
     LaunchedEffect(target) {
         if (target == 0) return@LaunchedEffect
         val screens = list.layoutInfo.visibleItemsInfo.size.coerceAtLeast(1) * 3
@@ -434,13 +572,12 @@ private fun JumpToLatest(list: LazyListState, modifier: Modifier) {
         exit = slideOutVertically(tween(130, easing = ChatMotion.easeOut)) { with(density) { 6.dp.roundToPx() } } + fadeOut(tween(130)),
     ) {
         Box(
-            Modifier.size(44.dp).clickable(role = Role.Button, onClickLabel = "Jump to latest messages", indication = null, interactionSource = null) { target++ }
+            Modifier.size(44.dp).clickable(role = Role.Button, onClickLabel = "Jump to latest messages", indication = null, interactionSource = press) { target++ }
                 .semantics { contentDescription = "Jump to latest messages" },
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                Modifier.size(32.dp).shadow(4.dp, CircleShape, ambientColor = Color(0x291C1C1C), spotColor = Color(0x291C1C1C)).clip(CircleShape).background(c.menu)
-                    .border(0.5.dp, c.ink.copy(alpha = if (c.dark) 0.16f else 0.08f), CircleShape),
+                Modifier.size(32.dp).graphicsLayer { scaleX = scale.value; scaleY = scale.value }.glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape),
                 contentAlignment = Alignment.Center,
             ) { Icon(painterResource(R.drawable.chat_arrow_down), contentDescription = null, tint = c.ink, modifier = Modifier.size(16.dp)) }
         }
@@ -461,6 +598,7 @@ private fun Transcript(
     body: String?,
     working: Boolean,
     turnLive: bot.dusk.core.chat.TurnLive,
+    chrome: ChromeHeights,
     loaded: Boolean,
     hasMore: Boolean,
     loadingOlder: Boolean,
@@ -474,7 +612,9 @@ private fun Transcript(
     onCopyCode: (String) -> Unit,
     onOpenImage: (RowAttachment) -> Unit,
     onTapEmpty: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    RecomposeProbe("transcript")
     val c = chatColors
     val density = LocalDensity.current
     // keys present when the chat first showed arrive without an entrance
@@ -506,12 +646,15 @@ private fun Transcript(
     val trackKey = rows.lastOrNull { it.key in seen }?.key
     val extra = with(density) { FOLLOW_REACH.roundToPx() }
     follow.reach = extra.toFloat()
-    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
+    val navBars = WindowInsets.navigationBars
+    val padding = remember(chrome, density, navBars) { ChromePadding(chrome, density, navBars, FOLLOW_REACH) }
+    // the transcript is what the bar and composer glass blur; its own ground keeps that blur opaque
+    BoxWithConstraints(modifier.clipToBounds().background(c.app).duskGlassSource()) {
         val maxBubble = maxWidth - ChatDims.side * 2 - ChatDims.bubbleMaxInset
         LazyColumn(
             state = list,
             reverseLayout = true,
-            contentPadding = PaddingValues(top = 16.dp + FOLLOW_REACH, bottom = 12.dp),
+            contentPadding = padding,
             modifier = Modifier
                 .fillMaxSize()
                 // the list reaches FOLLOW_REACH above its clip, so a follow never shows an empty band at the top
@@ -529,9 +672,10 @@ private fun Transcript(
                     enter = fadeIn(tween(1)),
                     exit = fadeOut(tween(280, easing = ChatMotion.easeOut)) + scaleOut(tween(280, easing = ChatMotion.easeOut), targetScale = 0.97f, transformOrigin = TransformOrigin(0f, 0.5f)),
                 ) {
+                    RecomposeProbe("working")
                     Box(Modifier.fillMaxWidth().padding(horizontal = ChatDims.side).padding(top = 8.dp)) {
-                        val live by vm.reply.collectAsStateWithLifecycle()
-                        WorkingLine(turnLive, streaming = !live?.text.isNullOrEmpty(), body = body, fill = fill, reduceMotion = reduceMotion)
+                        val streaming by vm.streaming.collectAsStateWithLifecycle()
+                        WorkingLine(turnLive, streaming = streaming, body = body, fill = fill, reduceMotion = reduceMotion)
                     }
                 }
             }
@@ -540,6 +684,7 @@ private fun Transcript(
             }
             val reversed = rows.asReversed()
             items(reversed, key = { it.key }, contentType = { if (it.mine) "user" else "bot" }) { row ->
+                RecomposeProbe("row:${row.key.takeLast(6)}")
                 // older pages loading above are not new
                 val fresh = primed && row.key !in seen && row.at >= primedAt
                 val entrance = remember(row.key) {
@@ -669,6 +814,8 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: android
     SideEffect { if (text != null) hold = HeldReply(text, hold.let { if (it != null) it.key else lastBotKey }) }
     LaunchedEffect(text == null) { if (text == null) { delay(1500); hold = null } }
     val words = text ?: hold?.takeIf { it.key == lastBotKey }?.text ?: return
+    RecomposeProbe("live")
+    val shown = rememberRevealed(words, smooth = !reduceMotion && text != null)
     LaunchedEffect(Unit) { haptics.play(Haptic.Soft) }
     val grow = remember { Animatable(if (reduceMotion) 1f else 0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, ChatMotion.reply()) }
@@ -690,12 +837,44 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: android
                 }
                 .clip(RoundedCornerShape(ChatDims.bubbleRadius))
                 .background(c.botBubble)
+                .gloss(if (c.dark) 0.03f else 0.16f)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            StreamingReplyMarkdown(words, onCopy = onCopyCode)
+            StreamingReplyMarkdown(shown, onCopy = onCopyCode)
         }
     }
 }
+
+/**
+ * The streamed words as they reach the screen: deltas land in bursts, so the shown text eases toward what has arrived,
+ * catching up in about [REVEAL_MS] and stepping a whole word at a time. When [smooth] is off it is the text itself.
+ */
+@Composable
+private fun rememberRevealed(text: String, smooth: Boolean): String {
+    var count by remember { mutableIntStateOf(if (smooth) 0 else text.length) }
+    val latest by rememberUpdatedState(text)
+    LaunchedEffect(smooth) {
+        if (!smooth) return@LaunchedEffect
+        // frames are only asked for while the shown text is behind
+        snapshotFlow { latest.length }.collectLatest { goal ->
+            if (count > goal) count = goal
+            var last = 0L
+            while (count < goal) {
+                withFrameNanos { now ->
+                    val dt = if (last == 0L) 16f else ((now - last) / 1_000_000f).coerceIn(1f, 48f)
+                    last = now
+                    var next = (count + ceil((goal - count) * dt / REVEAL_MS).toInt().coerceAtLeast(1)).coerceAtMost(goal)
+                    // finish the word in progress so text never shows half a word
+                    while (next < goal && !latest[next - 1].isWhitespace()) next++
+                    count = next
+                }
+            }
+        }
+    }
+    return if (!smooth || count >= text.length) text else text.substring(0, count)
+}
+
+private const val REVEAL_MS = 140f
 
 @Composable
 private fun EmptyChat(name: String, fill: BotFill, body: String?, reduceMotion: Boolean) {

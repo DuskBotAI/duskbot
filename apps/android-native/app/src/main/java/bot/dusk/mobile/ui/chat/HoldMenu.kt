@@ -57,12 +57,22 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.ui.layout.layout
+import kotlin.coroutines.cancellation.CancellationException
 
 @Immutable
 data class HeldMessage(val row: ChatRow, val bounds: Rect)
 
 @Immutable
-data class HoldAction(val label: String, val icon: Int, val run: () -> Unit)
+data class HoldAction(val label: String, val icon: Int, val group: Int = 0, val run: () -> Unit)
 
 /**
  * Press and hold a bubble (design-spec 3.2): still for 120ms, then it shrinks by 15dp of its width over 200ms; at 320ms
@@ -116,9 +126,11 @@ fun Modifier.holdToOpen(enabled: Boolean, onHold: (Rect) -> Unit): Modifier = co
 }
 
 /**
- * The held bubble lifted over a scrim with its actions under (or over) it. The lift is 1.035 on a k460 c26 spring
- * (1.01 when taller than 240), the menu grows from .9 and 6dp on the surface spring, rows staggered 28ms after 40ms.
+ * The held bubble lifted over a scrim with its actions under (or over) it, as expressive menu groups. The lift is 1.035
+ * on a k460 c26 spring (1.01 when taller than 240), the menu grows from .9 and 6dp on the surface spring, rows
+ * staggered 28ms after 40ms. A predictive back gesture shrinks bubble and menu toward their corner with the finger.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HoldOverlay(
     held: HeldMessage,
@@ -131,6 +143,7 @@ fun HoldOverlay(
     val scrim = remember { Animatable(0f) }
     val lift = remember { Animatable(1f) }
     val menu = remember { Animatable(0f) }
+    val back = remember { Animatable(0f) }
     var leaving by remember { mutableStateOf(false) }
     val tall = with(density) { held.bounds.height > 240.dp.toPx() }
     val scope = rememberCoroutineScope()
@@ -150,71 +163,89 @@ fun HoldOverlay(
             then()
         }
     }
-    BackHandler { leave() }
+    PredictiveBackHandler(enabled = !leaving) { events ->
+        try {
+            events.collect { e -> back.snapTo(e.progress) }
+            leave()
+        } catch (e: CancellationException) {
+            scope.launch { back.animateTo(0f, ChatMotion.settle()) }
+            throw e
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenH = with(density) { maxHeight.toPx() }
         val screenW = with(density) { maxWidth.toPx() }
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = scrim.value }
+                .graphicsLayer { alpha = scrim.value * (1f - 0.35f * back.value) }
                 .background(c.scrim)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { leave() }
                 .semantics { contentDescription = "Close message actions" },
         )
         val b = held.bounds
+        val originX = if (held.row.mine) 1f else 0f
         Box(
             Modifier
                 .offset { IntOffset(b.left.roundToInt(), b.top.roundToInt()) }
                 .graphicsLayer {
-                    scaleX = lift.value; scaleY = lift.value
-                    transformOrigin = TransformOrigin(if (held.row.mine) 1f else 0f, 0.5f)
+                    val s = lift.value * (1f - 0.06f * back.value)
+                    scaleX = s; scaleY = s
+                    transformOrigin = TransformOrigin(originX, 0.5f)
                 },
         ) { content() }
 
-        val menuW = with(density) { 250.dp.toPx() }
-        val rowH = with(density) { 46.dp.toPx() }
         val gap = with(density) { 10.dp.toPx() }
         val margin = with(density) { 16.dp.toPx() }
-        val menuH = rowH * actions.size + with(density) { 12.dp.toPx() }
-        val below = b.bottom + gap + menuH < screenH - margin * 4
-        val y = if (below) b.bottom + gap else (b.top - gap - menuH).coerceAtLeast(margin * 4)
-        val x = if (held.row.mine) (b.right - menuW).coerceAtLeast(margin) else b.left.coerceAtMost(screenW - menuW - margin)
+        var below by remember { mutableStateOf(true) }
+        val groups = remember(actions) { actions.groupBy { it.group }.values.toList() }
         Column(
             Modifier
-                .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
-                .width(250.dp)
+                .layout { m, k ->
+                    val p = m.measure(k.copy(minWidth = 0, minHeight = 0))
+                    val fits = b.bottom + gap + p.height < screenH - margin * 4
+                    below = fits
+                    val y = if (fits) b.bottom + gap else (b.top - gap - p.height).coerceAtLeast(margin * 4)
+                    val x = if (held.row.mine) (b.right - p.width).coerceAtLeast(margin) else b.left.coerceAtMost(screenW - p.width - margin)
+                    layout(k.maxWidth, k.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
+                }
+                .width(IntrinsicSize.Max)
+                .widthIn(min = 220.dp, max = 280.dp)
                 .graphicsLayer {
                     val p = menu.value
                     alpha = p.coerceIn(0f, 1f)
-                    val s = if (leaving) 0.96f + 0.04f * p else 0.9f + 0.1f * p
+                    val s = (if (leaving) 0.96f + 0.04f * p else 0.9f + 0.1f * p) * (1f - 0.1f * back.value)
                     scaleX = s; scaleY = s
                     translationY = (1f - p) * 6.dp.toPx() * if (below) -1 else 1
-                    transformOrigin = TransformOrigin(if (held.row.mine) 1f else 0f, if (below) 0f else 1f)
+                    transformOrigin = TransformOrigin(originX, if (below) 0f else 1f)
                 }
-                .shadow(16.dp, RoundedCornerShape(16.dp), ambientColor = Color(0x4D0A0A0C), spotColor = Color(0x4D0A0A0C))
-                .clip(RoundedCornerShape(16.dp))
-                .background(c.menu)
-                .padding(vertical = 6.dp)
                 .semantics { contentDescription = "Message actions" },
+            verticalArrangement = Arrangement.spacedBy(MenuDefaults.GroupSpacing),
         ) {
-            actions.forEachIndexed { i, action ->
-                val row = remember { Animatable(0f) }
-                LaunchedEffect(Unit) { delay(40L + 28L * i); row.animateTo(1f, tween(220, easing = ChatMotion.easeOut)) }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(46.dp)
-                        .graphicsLayer { alpha = row.value; translationY = (1f - row.value) * 4.dp.toPx() }
-                        .clickable(role = Role.Button) { leave(action.run) }
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Text(action.label, style = ChatBase.copy(fontSize = 17.sp, lineHeight = 22.sp, color = c.ink), modifier = Modifier.weight(1f))
-                    Icon(painterResource(action.icon), contentDescription = null, tint = c.inkSecondary, modifier = Modifier.size(20.dp))
+            val colors = menuItemColors()
+            var index = 0
+            groups.forEachIndexed { g, items ->
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(g, groups.size), containerColor = c.menu) {
+                    items.forEachIndexed { i, action ->
+                        val row = remember { Animatable(0f) }
+                        val order = index++
+                        LaunchedEffect(Unit) { delay(40L + 28L * order); row.animateTo(1f, tween(220, easing = ChatMotion.easeOut)) }
+                        DropdownMenuItem(
+                            text = { Text(action.label, style = ChatBase.copy(fontSize = 16.sp, lineHeight = 22.sp)) },
+                            shape = when {
+                                items.size == 1 -> MenuDefaults.standaloneItemShape
+                                i == 0 -> MenuDefaults.leadingItemShape
+                                i == items.lastIndex -> MenuDefaults.trailingItemShape
+                                else -> MenuDefaults.middleItemShape
+                            },
+                            leadingIcon = { Icon(painterResource(action.icon), contentDescription = null, modifier = Modifier.size(20.dp)) },
+                            colors = colors,
+                            modifier = Modifier.graphicsLayer { alpha = row.value; translationY = (1f - row.value) * 4.dp.toPx() },
+                            onClick = { leave(action.run) },
+                        )
+                    }
                 }
             }
         }
     }
 }
-

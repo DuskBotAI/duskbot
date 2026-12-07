@@ -51,7 +51,10 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThreadState(threadId))
     val reply: StateFlow<LiveReply?> = dusk.fromSession<LiveReply?>(null) { it.chats.reply(threadId) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    val turn: StateFlow<TurnLive> = dusk.fromSession(TurnLive.UNKNOWN) { it.chats.turn(threadId) }
+    /** Whether words are streaming in: flips twice a reply, so the working line can read it without following [reply]. */
+    val streaming: StateFlow<Boolean> = reply.map { !it?.text.isNullOrEmpty() }.distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    val turn: StateFlow<TurnLive> =dusk.fromSession(TurnLive.UNKNOWN) { it.chats.turn(threadId) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TurnLive.UNKNOWN)
     val bot: StateFlow<WireBot?> = dusk.fromSession<WireBot?>(null) { s -> s.home.state.map { h -> h.bots.firstOrNull { it.id == botId } } }
         .distinctUntilChanged()

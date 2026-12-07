@@ -127,7 +127,7 @@ private fun UserText(text: String, fill: BotFill) {
 }
 
 /** A top gloss over a bubble's ground (design-spec 1.1). */
-private fun Modifier.gloss(alpha: Float) = drawWithContent {
+internal fun Modifier.gloss(alpha: Float) = drawWithContent {
     drawContent()
     drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Color.Transparent)), blendMode = BlendMode.SrcOver)
 }

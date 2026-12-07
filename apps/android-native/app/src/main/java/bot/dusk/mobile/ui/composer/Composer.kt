@@ -36,6 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -88,6 +89,19 @@ import bot.dusk.mobile.ui.theme.chatColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.unit.DpOffset
+import bot.dusk.mobile.ui.glass.DuskGlassStyle
+import bot.dusk.mobile.ui.glass.duskGlass
 
 /** A picked photo or file on its way into the next message. */
 @Immutable
@@ -109,8 +123,9 @@ data class ReplyTarget(val messageId: String, val name: String, val preview: Str
 const val COMPOSER_STOP_ENABLED = false
 
 /**
- * The chat's composer (design-spec 2.8): one solid capsule, 48 tall on one line and growing to 5, `[+] [field] [actions]`
- * with 32 discs on 44 hit areas. Return adds a line; Send is the bot's fill and pops in once there is something to send.
+ * The chat's composer (design-spec 2.8): one glass capsule floating over the transcript, 48 tall on one line and growing
+ * to 5, `[+] [field] [actions]` with 32 discs on 44 hit areas. Return adds a line; Send is the bot's fill and pops in
+ * once there is something to send.
  */
 @Composable
 fun Composer(
@@ -175,9 +190,8 @@ fun Composer(
 
     Column(
         modifier
-            .clip(RoundedCornerShape(ChatDims.composerRadius))
-            .background(c.composer)
-            .border(0.5.dp, c.hairline.copy(alpha = if (c.dark) 0.12f else 0.1f), RoundedCornerShape(ChatDims.composerRadius))
+            .dropShadow(RoundedCornerShape(ChatDims.composerRadius), Shadow(radius = 10.dp, spread = (-6).dp, offset = DpOffset(0.dp, 2.dp), color = Color(0xFF14141C), alpha = if (c.dark) 0.4f else 0.14f))
+            .duskGlass(DuskGlassStyle.Composer, RoundedCornerShape(ChatDims.composerRadius))
             .animateContentSize(tween(220, easing = ChatMotion.easeOut))
             .padding(8.dp),
     ) {
@@ -199,7 +213,7 @@ fun Composer(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 4.dp, top = 4.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                attachments.forEach { a -> AttachmentTile(a, onRemove = { onRemove(a.id) }, onRetry = { onRetry(a.id) }) }
+                attachments.forEach { a -> key(a.id) { AttachmentTile(a, onRemove = { onRemove(a.id) }, onRetry = { onRetry(a.id) }) } }
             }
             if (attachments.size > 1) {
                 Text("${attachments.size} attachments", style = ChatBase.copy(fontSize = 11.sp, lineHeight = 14.sp, color = c.inkTertiary), modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
@@ -236,6 +250,9 @@ fun Composer(
                 BasicTextField(
                     state = state,
                     lineLimits = TextFieldLineLimits.MultiLine(1, 5),
+                    // focus that arrives on its own (a large screen moving focus into a newly opened chat) must not
+                    // raise the keyboard; a tap on the field and Reply still bring it up
+                    keyboardOptions = KeyboardOptions(showKeyboardOnFocus = false),
                     textStyle = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = c.ink),
                     cursorBrush = SolidColor(c.ink),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).focusRequester(focusRequester).semantics { contentDescription = placeholder },
@@ -272,12 +289,7 @@ fun Composer(
                     enter = scaleIn(tween(200, easing = ChatMotion.easeOut), initialScale = 0.6f) + fadeIn(tween(160, easing = ChatMotion.easeOut)),
                     exit = scaleOut(tween(130, easing = ChatMotion.easeOut), targetScale = 0.6f) + fadeOut(tween(130)),
                 ) {
-                    Disc(
-                        R.drawable.composer_send, "Send message",
-                        tint = if (canSend) fill.onFill else c.inkTertiary,
-                        background = if (canSend) fill.fill else c.ink.copy(alpha = 0.08f),
-                        iconSize = 18.dp, enabled = canSend, pressScale = 0.9f,
-                    ) { onSend() }
+                    SendButton(canSend, fill, onSend)
                 }
             }
         }
@@ -328,35 +340,86 @@ private fun Disc(
     }
 }
 
+/** "Add": one expressive menu group above the plus. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AddMenu(open: Boolean, onDismiss: () -> Unit, onPhotos: () -> Unit, onCamera: () -> Unit, onFiles: () -> Unit) {
     val c = chatColors
-    DropdownMenu(
-        expanded = open,
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(16.dp),
-        containerColor = c.menu,
-        offset = androidx.compose.ui.unit.DpOffset(0.dp, (-8).dp),
-    ) {
-        listOf(
+    DropdownMenuPopup(expanded = open, onDismissRequest = onDismiss) {
+        val items = listOf(
             Triple("Photo library", R.drawable.composer_photo, onPhotos),
             Triple("Take photo", R.drawable.composer_camera, onCamera),
             Triple("Files", R.drawable.composer_file, onFiles),
-        ).forEach { (label, icon, run) ->
-            DropdownMenuItem(
-                text = { Text(label, style = ChatBase.copy(fontSize = 17.sp, lineHeight = 22.sp, color = c.ink)) },
-                leadingIcon = { Icon(painterResource(icon), contentDescription = null, tint = c.inkSecondary, modifier = Modifier.size(20.dp)) },
-                onClick = { onDismiss(); run() },
-            )
+        )
+        val colors = MenuDefaults.itemColors(textColor = c.ink, leadingIconColor = c.inkSecondary)
+        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1), containerColor = c.menu) {
+            items.forEachIndexed { i, (label, icon, run) ->
+                DropdownMenuItem(
+                    text = { Text(label, style = ChatBase.copy(fontSize = 16.sp, lineHeight = 22.sp)) },
+                    shape = when (i) { 0 -> MenuDefaults.leadingItemShape; items.lastIndex -> MenuDefaults.trailingItemShape; else -> MenuDefaults.middleItemShape },
+                    leadingIcon = { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp)) },
+                    colors = colors,
+                    onClick = { onDismiss(); run() },
+                )
+            }
         }
     }
 }
+
+/**
+ * Send: a 32 disc in the bot's fill. It pops in from .6 as a rounded square and its corners open to a circle on the
+ * shape spring; while an upload holds it back it stays a grey square, and a press pulls the corners in and the disc to .9.
+ */
+@Composable
+private fun SendButton(enabled: Boolean, fill: BotFill, onSend: () -> Unit) {
+    val c = chatColors
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val corner = remember { Animatable(SQUARE) }
+    val scale = remember { Animatable(1f) }
+    val target = when { pressed -> PRESSED; enabled -> 50f; else -> SQUARE }
+    LaunchedEffect(target) { corner.animateTo(target, ChatMotion.kc(420f, 30f, 0.5f)) }
+    LaunchedEffect(pressed) {
+        if (pressed) scale.animateTo(0.9f, tween(110, easing = ChatMotion.easeOut)) else scale.animateTo(1f, ChatMotion.release())
+    }
+    val ground by animateColorAsState(if (enabled) fill.fill else c.ink.copy(alpha = 0.08f), tween(220, easing = ChatMotion.easeOut), label = "sendGround")
+    val ink by animateColorAsState(if (enabled) fill.onFill else c.inkTertiary, tween(220, easing = ChatMotion.easeOut), label = "sendInk")
+    Box(
+        Modifier
+            .size(ChatDims.touch)
+            .clickable(source, indication = null, enabled = enabled, role = Role.Button, onClickLabel = "Send message", onClick = onSend)
+            .semantics { contentDescription = "Send message" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(ChatDims.disc)
+                .graphicsLayer {
+                    scaleX = scale.value; scaleY = scale.value
+                    shape = RoundedCornerShape(CornerSize(corner.value))
+                    clip = true
+                }
+                .drawBehind { drawRect(ground) },
+            contentAlignment = Alignment.Center,
+        ) { Icon(painterResource(R.drawable.composer_send), contentDescription = null, tint = ink, modifier = Modifier.size(18.dp)) }
+    }
+}
+
+private const val SQUARE = 30f
+private const val PRESSED = 34f
 
 /** A 56 tile: the picture, or a file glyph and its extension; a remove disc at the top end, retry centred on failure. */
 @Composable
 private fun AttachmentTile(a: ComposerAttachment, onRemove: () -> Unit, onRetry: () -> Unit) {
     val c = chatColors
-    Box(Modifier.size(ChatDims.tile + 6.dp)) {
+    // a new tile settles in from .9 on the settle spring
+    val arrive = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { arrive.animateTo(1f, ChatMotion.settle()) }
+    Box(Modifier.size(ChatDims.tile + 6.dp).graphicsLayer {
+        val p = arrive.value
+        alpha = p.coerceIn(0f, 1f)
+        scaleX = 0.9f + 0.1f * p; scaleY = scaleX
+    }) {
         Box(
             Modifier
                 .padding(top = 6.dp, end = 6.dp)

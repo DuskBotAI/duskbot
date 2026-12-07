@@ -149,9 +149,13 @@ fun Composer(
     val c = chatColors
     val context = LocalContext.current
     val dictation = remember { Dictation(context) }
+    // the microphone never outlives the composer, and stops when the app leaves the screen (the words heard so far stay)
+    androidx.compose.runtime.DisposableEffect(dictation) { onDispose { dictation.discard() } }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { dictation.keep() }
     var dictationBase by remember { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }
-    var cameraUri by remember { mutableStateOf<Uri?>(null) }
+    // the photo's file outlives the camera app reclaiming this activity (rotation, low memory)
+    var cameraUri by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Uri?>(null) }
 
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris -> if (uris.isNotEmpty()) onAdd(uris, false) }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> if (uris.isNotEmpty()) onAdd(uris, false) }

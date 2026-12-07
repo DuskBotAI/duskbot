@@ -39,6 +39,7 @@ final class DictationEngine {
   @ObservationIgnored private var runTask: Task<Void, Never>?
   @ObservationIgnored private var source: (any DictationSource)?
   @ObservationIgnored private var level = 0.0
+  @ObservationIgnored private var generation = 0
 
   var isActive: Bool {
     switch phase {
@@ -57,7 +58,9 @@ final class DictationEngine {
     levels = Array(repeating: 0, count: Self.barCount)
     level = 0
     phase = .preparing
-    runTask = Task { await run() }
+    generation += 1
+    let current = generation
+    runTask = Task { await run(current) }
   }
 
   /// Stops listening. With `keep`, the words heard so far are settled first and returned.
@@ -77,6 +80,7 @@ final class DictationEngine {
     }
     resultsTask?.cancel()
     let text = keep ? (finalized + volatile) : ""
+    generation += 1
     teardown()
     phase = .idle
     return text
@@ -86,22 +90,26 @@ final class DictationEngine {
     if case .failed = phase { phase = .idle }
   }
 
-  private func run() async {
-    guard await microphoneAllowed() else { return fail(.microphoneDenied) }
-    guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current) else { return fail(.unsupportedLanguage) }
+  private func run(_ current: Int) async {
+    let live = { [weak self] in self?.generation == current && !Task.isCancelled }
+    guard await microphoneAllowed() else { return live() ? fail(.microphoneDenied) : () }
+    guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current) else { return live() ? fail(.unsupportedLanguage) : () }
     let transcriber = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
     do {
       if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
         try await request.downloadAndInstall()
       }
-      guard !Task.isCancelled else { return }
+      guard live() else { return }
+      let source = try await makeSource(for: transcriber)
+      guard live() else { return await source.stop() }
       let analyzer = SpeechAnalyzer(modules: [transcriber])
       self.analyzer = analyzer
+      self.source = source
       resultsTask = Task { [weak self] in
         do {
           for try await result in transcriber.results {
             let words = String(result.text.characters)
-            guard let self else { return }
+            guard let self, self.generation == current else { return }
             if result.isFinal {
               self.finalized += words
               self.volatile = ""
@@ -111,14 +119,11 @@ final class DictationEngine {
           }
         } catch {}
       }
-      let source = try await makeSource(for: transcriber)
-      self.source = source
-      guard !Task.isCancelled else { return }
       phase = .listening
       startMeter(source)
       try await Self.feed(analyzer, from: source)
     } catch {
-      guard !Task.isCancelled, phase != .finishing else { return }
+      guard live() else { return }
       fail(.stopped)
     }
   }

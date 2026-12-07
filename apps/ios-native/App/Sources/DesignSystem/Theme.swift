@@ -60,38 +60,25 @@ extension UIColor {
   }
 }
 
-/// Type roles from design-spec section 1.2. Geist when bundled, the system face otherwise.
+/// Type roles from design-spec section 1.2: bundled Geist and Geist Mono, scaled with Dynamic Type.
 enum DuskFont {
   static func geist(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-    if UIFont(name: "Geist-Regular", size: size) != nil || UIFont(name: "Geist", size: size) != nil {
-      return .custom("Geist", size: size, relativeTo: style).weight(weight)
-    }
-    // the system face scales with Dynamic Type only through a text style (a `.custom` fallback scales but drops bold),
-    // so a size that is some style's default size takes that style
-    if let match = ([style] + Self.styles).first(where: { Self.defaultSize($0) == size }) {
-      return .system(match, weight: weight).leading(.standard)
-    }
-    return .system(size: size, weight: weight).leading(.standard)
+    .custom(face("Geist", weight), size: size, relativeTo: style)
   }
 
-  private static let styles: [Font.TextStyle] = [.body, .subheadline, .footnote, .caption, .caption2, .callout, .title3, .title2, .title, .largeTitle]
+  static func geistMono(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .footnote) -> Font {
+    .custom(face("GeistMono", weight), size: size, relativeTo: style)
+  }
 
-  /// Default (Large) point sizes of the text styles.
-  private static func defaultSize(_ style: Font.TextStyle) -> CGFloat {
-    switch style {
-    case .largeTitle: 34
-    case .title: 28
-    case .title2: 22
-    case .title3: 20
-    case .headline, .body: 17
-    case .callout: 16
-    case .subheadline: 15
-    case .footnote: 13
-    case .caption: 12
-    case .caption2: 11
-    default: 17
+  /// PostScript name of the bundled face for a weight. Only 400, 500 and 600 ship, so bold (and markdown strong) lands on 600.
+  static func face(_ family: String, _ weight: Font.Weight) -> String {
+    switch weight {
+    case .ultraLight, .thin, .light, .regular: "\(family)-Regular"
+    case .medium: "\(family)-Medium"
+    default: "\(family)-SemiBold"
     }
   }
+
   static let bubble = geist(17)
   static let headline = geist(26, .semibold, relativeTo: .largeTitle)
   static let title = geist(17, .semibold, relativeTo: .headline)
@@ -101,7 +88,7 @@ enum DuskFont {
   static let caption = geist(13, relativeTo: .footnote)
   static let pill = geist(13, .medium, relativeTo: .footnote)
   static let button = geist(17, .semibold)
-  static let mono = Font.system(size: 13, design: .monospaced)
+  static let mono = geistMono(13)
 }
 
 /// Radii and sizes from design-spec sections 1.3 and 1.4.

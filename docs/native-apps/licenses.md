@@ -37,6 +37,13 @@ SwiftMath's bundle ships 12 math fonts plus one LICENSE (MIT), one `OFL.txt` and
 
 If the app uses only the default font, drop the unused font files from the shipped bundle to shrink the notice list. Otherwise all 12 need an entry in the acknowledgements.
 
+### Fonts bundled in the iOS app (`App/Resources/Fonts/`)
+
+| Font | Version | Licence (SPDX) | Source | Notes |
+| --- | --- | --- | --- | --- |
+| Geist (Regular, Medium, SemiBold, static TTF) | 1.9.2 | OFL-1.1 | https://github.com/vercel/geist-font (release `geist-font-v1.9.2.zip`) | Checked with gh. `OFL.txt` from the release ships beside the fonts in the app bundle. Do not sell the font alone. |
+| Geist Mono (Regular, Medium, SemiBold, static TTF) | 1.9.2 | OFL-1.1 | https://github.com/vercel/geist-font (same release) | Same as above. |
+
 ## Android (apps/android-native)
 
 Versions are the ones declared in `gradle/libs.versions.toml`. "In use" means referenced from `app/build.gradle.kts` or `core/build.gradle.kts` at the time of writing.

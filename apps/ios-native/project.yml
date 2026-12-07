@@ -66,6 +66,13 @@ targets:
         UIRequiredDeviceCapabilities: [arm64]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [remote-notification]
+        UIAppFonts:
+          - Geist-Regular.ttf
+          - Geist-Medium.ttf
+          - Geist-SemiBold.ttf
+          - GeistMono-Regular.ttf
+          - GeistMono-Medium.ttf
+          - GeistMono-SemiBold.ttf
         NSCameraUsageDescription: dusk bot uses the camera to scan the pairing code shown on your computer, and to take a photo you attach to a message.
         NSPhotoLibraryUsageDescription: dusk bot shows your recent photos here so you can pick one to attach to a message.
         NSMicrophoneUsageDescription: dusk bot uses the microphone only while you dictate a message to a bot or talk with one on a call.

@@ -1,4 +1,4 @@
-import type { EffortLevel } from "../../shared/wire";
+import type { EffortLevel, ModelsProblem } from "../../shared/wire";
 import type { ModelVariantOption } from "../../shared/runtime-events";
 import type { EngineInstall } from "./engine-install";
 
@@ -57,6 +57,8 @@ export interface InstanceInfo {
   cliCandidates?: string[];
   claudeAccount?: { configDir: string; signInCommand: string; signInShell: "powershell" | "sh"; isDefault: boolean };
   freeUpSpace?: boolean; replyWaitMinutes?: number; modelsUnconfirmed?: true;
+  /** Why its model list didn't load, while it lists none: it still shows in the pickers with that reason. */
+  modelsProblem?: ModelsProblem;
   /** Found on this computer, never chosen: listed, never used on its own until the person says so. */
   found?: true;
   /** Its saved driver is one this build doesn't have (a typo, or a config from another version): kept, never usable here. */

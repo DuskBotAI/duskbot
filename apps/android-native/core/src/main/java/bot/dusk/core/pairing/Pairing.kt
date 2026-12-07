@@ -147,7 +147,8 @@ class Pairing(
         val relay = answer.relay ?: (route as? Transport.Relay)?.let { RelayInfo(it.base, it.channel) }
         val kind = when (route) { is Transport.Https -> "https"; is Transport.Local -> "companion"; is Transport.Relay -> "relay" }
         val companion = route is Transport.Local
-        val record = PlaceRecord(
+        // the grant channel's token and key are spent: the saved record never carries them (PlaceStore.stored)
+        val record = PlaceStore.stored(PlaceRecord(
             id = id,
             environmentId = answer.workspace.environmentId ?: origin ?: relay?.channel ?: id,
             label = answer.workspace.name,
@@ -160,7 +161,7 @@ class Pairing(
             capabilities = PlaceCapabilities(computerControl = !companion, routines = !companion, settingsWrite = "admin" in answer.scopes, openOnDesktop = false),
             addedAt = now,
             lastUsedAt = now,
-        )
+        ))
         places.save(record, answer.token)
         places.setLastRoute(id, route.routeKey)
         prefs.put(attemptKey, null)

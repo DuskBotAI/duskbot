@@ -10,12 +10,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import java.util.UUID
 
 /**
  * Saved places and their tokens, under the same keys the Capacitor app used (protocol 1.1) so a migration can read
  * them. Writes go through one mutex: the list is read-modify-write.
+ *
+ * Records are read one by one: one this build cannot read is skipped and kept as it was on every write, never wiped.
+ * Nothing is written until the list was read once, so a failed read can never overwrite the saved places.
  */
 class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretStore) {
     private val lock = Mutex()
@@ -23,22 +28,67 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
     val places: StateFlow<List<PlaceRecord>> = _places.asStateFlow()
     private val _activeId = MutableStateFlow<String?>(null)
     val activeId: StateFlow<String?> = _activeId.asStateFlow()
+    private var loaded = false
+    /** Saved entries this build could not read, written back untouched. */
+    private var unreadable: List<JsonElement> = emptyList()
 
-    suspend fun load() = lock.withLock {
-        _places.value = prefs.get(CONNECTIONS)?.let { raw ->
-            runCatching { DuskJson.decodeFromString(LIST, raw) }.getOrNull()
-        } ?: emptyList()
-        _activeId.value = prefs.get(ACTIVE)?.takeIf { id -> _places.value.any { it.id == id } } ?: _places.value.firstOrNull()?.id
+    suspend fun load() = lock.withLock { read() }
+
+    /** @throws Exception when the store itself cannot be read; nothing in memory changes then. */
+    private suspend fun read() {
+        val raw = prefs.get(CONNECTIONS)
+        val entries = raw?.let { text ->
+            try {
+                DuskJson.parseToJsonElement(text) as? JsonArray
+            } catch (_: SerializationException) {
+                null
+            } ?: run {
+                // not a list at all: set it aside once so the next write cannot lose it
+                if (prefs.get(UNREADABLE) == null) prefs.put(UNREADABLE, text)
+                JsonArray(emptyList())
+            }
+        } ?: JsonArray(emptyList())
+        val good = mutableListOf<PlaceRecord>()
+        val bad = mutableListOf<JsonElement>()
+        var scrub = false
+        for (entry in entries) {
+            val record = try {
+                DuskJson.decodeFromJsonElement(PlaceRecord.serializer(), entry)
+            } catch (_: SerializationException) {
+                null
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+            if (record == null) { bad += entry; continue }
+            val kept = stored(record)
+            if (kept != record) scrub = true
+            good += kept
+        }
+        _places.value = good
+        unreadable = bad
+        loaded = true
+        // a grant channel's token and key saved by an older build leave the plain prefs now
+        if (scrub) persist(good)
+        _activeId.value = prefs.get(ACTIVE)?.takeIf { id -> good.any { it.id == id } } ?: good.firstOrNull()?.id
+    }
+
+    /** Reads first when [load] never succeeded, so a write never replaces places it did not see. */
+    private suspend fun ready() { if (!loaded) read() }
+
+    private suspend fun persist(next: List<PlaceRecord>) {
+        val all = JsonArray(next.map { DuskJson.encodeToJsonElement(PlaceRecord.serializer(), stored(it)) } + unreadable)
+        prefs.put(CONNECTIONS, DuskJson.encodeToString(JsonArray.serializer(), all))
     }
 
     val active: PlaceRecord? get() = _places.value.firstOrNull { it.id == _activeId.value }
 
     /** Token first, record last: a record never exists without its token. */
     suspend fun save(record: PlaceRecord, token: String, makeActive: Boolean = true) = lock.withLock {
+        ready()
         secrets.put(tokenKey(record.id), token)
         val replaced = _places.value.filter { it.environmentId == record.environmentId && it.id != record.id }
-        val next = _places.value.filterNot { it.id == record.id || it in replaced } + record
-        prefs.put(CONNECTIONS, DuskJson.encodeToString(LIST, next))
+        val next = _places.value.filterNot { it.id == record.id || it in replaced } + stored(record)
+        persist(next)
         _places.value = next
         for (old in replaced) {
             secrets.put(tokenKey(old.id), null)
@@ -48,8 +98,9 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
     }
 
     suspend fun remove(id: String) = lock.withLock {
+        ready()
         val next = _places.value.filterNot { it.id == id }
-        prefs.put(CONNECTIONS, DuskJson.encodeToString(LIST, next))
+        persist(next)
         _places.value = next
         secrets.put(tokenKey(id), null)
         secrets.put(relayKey(id), null)
@@ -61,14 +112,16 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
     }
 
     suspend fun setActive(id: String) = lock.withLock {
+        ready()
         if (_places.value.none { it.id == id }) return@withLock
         prefs.put(ACTIVE, id)
         _activeId.value = id
     }
 
     suspend fun touch(id: String, now: Long = System.currentTimeMillis()) = lock.withLock {
+        ready()
         val next = _places.value.map { if (it.id == id) it.copy(lastUsedAt = now) else it }
-        prefs.put(CONNECTIONS, DuskJson.encodeToString(LIST, next))
+        persist(next)
         _places.value = next
     }
 
@@ -85,12 +138,13 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
 
     /** New routes the place told of (protocol 1.6), and its relay channel for this phone when it has one now. */
     suspend fun setRoutes(id: String, via: List<Transport>, relay: RelayInfo? = null) = lock.withLock {
+        ready()
         val next = _places.value.map { entry ->
             if (entry.id != id) entry
-            else if (relay == null) entry.copy(via = via)
-            else entry.copy(via = via, relay = relay, relayLate = if (via.any { it is Transport.Relay }) entry.relayLate else true)
+            else if (relay == null) stored(entry.copy(via = via))
+            else stored(entry.copy(via = via, relay = relay, relayLate = if (via.any { it is Transport.Relay }) entry.relayLate else true))
         }
-        prefs.put(CONNECTIONS, DuskJson.encodeToString(LIST, next))
+        persist(next)
         _places.value = next
     }
     suspend fun lastRoute(id: String): String? = prefs.get(lastRouteKey(id))
@@ -105,9 +159,18 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
         const val CONNECTIONS = "dusk.mobile.connections.v1"
         const val ACTIVE = "dusk.mobile.active.v1"
         const val INSTALL = "dusk.mobile.install"
+        /** A connections value that was not a list, set aside before anything is written over it. */
+        const val UNREADABLE = "dusk.mobile.connections.v1.unreadable"
         fun tokenKey(id: String) = "token.$id"
         fun relayKey(id: String) = "relay.$id"
         fun lastRouteKey(id: String) = "dusk.mobile.route.$id"
-        private val LIST = ListSerializer(PlaceRecord.serializer())
+
+        /**
+         * The record as it may sit in plain prefs: a pairing payload's relay route carries the one-time grant channel's
+         * token and key, which open nothing after redeem (the place's own channel uses [relaySecrets]), so they are dropped.
+         */
+        fun stored(record: PlaceRecord): PlaceRecord =
+            if (record.via.none { it is Transport.Relay && (it.token != null || it.key != null) }) record
+            else record.copy(via = record.via.map { if (it is Transport.Relay) it.copy(token = null, key = null) else it })
     }
 }

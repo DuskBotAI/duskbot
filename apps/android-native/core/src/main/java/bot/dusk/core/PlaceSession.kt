@@ -15,6 +15,7 @@ import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.EventStream
 import bot.dusk.core.net.StreamState
 import bot.dusk.core.place.PlaceRecord
+import bot.dusk.core.storage.DiskCache
 import bot.dusk.core.storage.KeyValueStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -32,9 +33,12 @@ class PlaceSession(
     private val scope: CoroutineScope,
     prefs: KeyValueStore,
     device: DeviceAdopt,
+    /** This place's disk cache, and the home list read from it, so the session starts with the list on screen. */
+    cache: DiskCache? = null,
+    cachedHome: DiskCache.Home? = null,
 ) {
-    val home = HomeRepository(api)
-    val chats = ChatRepository(api, scope, prefs, record.id)
+    val home = HomeRepository(api, cache, cachedHome)
+    val chats = ChatRepository(api, scope, prefs, record.id, cache = cache)
     val models = ModelsRepository(api)
     val uploads = UploadsRepository(api)
     val settings = SettingsRepository(api)

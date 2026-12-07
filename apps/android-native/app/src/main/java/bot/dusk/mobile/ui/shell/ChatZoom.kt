@@ -24,8 +24,9 @@ val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { nu
 
 private fun zoomKey(botId: String) = "chat-zoom:$botId"
 
-// on the way back the chat stays the visible side until the bounds are nearly swatch-sized, then hands over
-private const val SWAP_MS = 320
+// on the way back the chat stays the visible side until the bounds are nearly swatch-sized (about 94% of the way on
+// the nav spring), then hands over
+private const val SWAP_MS = 170
 
 // 24dp is a circle on the 48dp swatch and a soft corner on the full screen, so one shape carries the whole morph
 private val ZoomShape = RoundedCornerShape(24.dp)
@@ -62,7 +63,7 @@ fun Modifier.chatZoomSource(botId: String): Modifier {
             animatedVisibilityScope = scope,
             enter = fadeIn(tween(90, delayMillis = SWAP_MS - 10)),
             exit = fadeOut(tween(90)),
-            boundsTransform = { _, _ -> DuskMotion.settle() },
+            boundsTransform = { _, _ -> DuskMotion.nav() },
             // the swatch keeps its round shape while the bounds morph, so it never shows stretched
             resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit, Alignment.Center),
             clipInOverlayDuringTransition = OverlayClip(ZoomShape),
@@ -82,7 +83,7 @@ fun Modifier.chatZoomTarget(botId: String): Modifier {
             animatedVisibilityScope = scope,
             enter = fadeIn(tween(DuskMotion.fast)),
             exit = fadeOut(tween(90, delayMillis = SWAP_MS)),
-            boundsTransform = { _, _ -> DuskMotion.settle() },
+            boundsTransform = { _, _ -> DuskMotion.nav() },
             resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Crop, Alignment.TopCenter),
             clipInOverlayDuringTransition = OverlayClip(ZoomShape),
         )

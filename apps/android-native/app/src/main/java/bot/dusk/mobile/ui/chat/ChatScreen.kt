@@ -126,6 +126,7 @@ import bot.dusk.mobile.ui.sheets.DuskSheetKey
 import bot.dusk.mobile.ui.sheets.hideThen
 import bot.dusk.mobile.ui.sheets.rememberDuskSheetState
 import bot.dusk.mobile.ui.shell.Presence
+import bot.dusk.mobile.ui.shell.markFirstDraw
 import bot.dusk.mobile.ui.home.plainLine
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
 import bot.dusk.mobile.ui.settings.AiConsent
@@ -288,7 +289,7 @@ fun ChatScreen(
     Box(Modifier.fillMaxSize().background(c.app)) {
         Transcript(
             vm = vm, rows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
-            loaded = thread.loaded, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
+            loaded = thread.loaded, cached = thread.cached, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
             lastBotKey = lastBotKey, heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name,
             reopenAt = reopenAt, speaking = voice.speaking,
             onCopyReply = { copy(it.text) },
@@ -734,6 +735,7 @@ private fun Transcript(
     turnLive: bot.dusk.core.chat.TurnLive,
     chrome: ChromeHeights,
     loaded: Boolean,
+    cached: Boolean,
     hasMore: Boolean,
     loadingOlder: Boolean,
     lastBotKey: String?,
@@ -760,7 +762,10 @@ private fun Transcript(
     val opened = remember { HashSet<String>() }
     var primed by remember { mutableStateOf(false) }
     var primedAt by remember { mutableStateOf(0L) }
-    if (!primed && loaded) { rows.forEach { seen += it.key; opened += it.key }; primedAt = rows.maxOfOrNull { it.at } ?: 0L; primed = true }
+    var primedFromCache by remember { mutableStateOf(false) }
+    if (!primed && loaded) { rows.forEach { seen += it.key; opened += it.key }; primedAt = rows.maxOfOrNull { it.at } ?: 0L; primed = true; primedFromCache = cached }
+    // the place's page replacing the cached rows is not news: what it adds never pins or plays an entrance
+    if (primedFromCache && !cached) { rows.forEach { seen += it.key; opened += it.key }; primedAt = maxOf(primedAt, rows.maxOfOrNull { it.at } ?: 0L); primedFromCache = false }
 
     // follow the end while the reader is there
     var stick by remember { mutableStateOf(true) }
@@ -822,6 +827,7 @@ private fun Transcript(
         Column(
             Modifier
                 .fillMaxWidth()
+                .then(if (fresh && row.mine) Modifier.markFirstDraw("bubble") else Modifier)
                 .then(if (row.key == trackKey) Modifier.followTrack(follow, row.key) else Modifier)
                 .padding(horizontal = ChatDims.side)
                 .padding(top = if (row.groupStart) ChatDims.groupGap else ChatDims.inGroupGap),
@@ -876,6 +882,7 @@ private fun Transcript(
                 }
                 .graphicsLayer { translationY = follow.offset }
                 .pointerInput(Unit) { detectTapGestures { onTapEmpty() } }
+                .markFirstDraw("chat-content", ready = rows.isNotEmpty())
                 .testTag("transcript"),
         ) {
             if (pinKey == null) {

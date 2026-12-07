@@ -41,6 +41,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import bot.dusk.core.chat.ChatRepository
+import bot.dusk.core.chat.HomeRepository
+import bot.dusk.core.chat.HomeState
+import bot.dusk.core.chat.ThreadState
+import bot.dusk.core.storage.DiskCache
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import bot.dusk.core.data.PushRepository
 import bot.dusk.core.model.DeviceStatus
 import bot.dusk.core.net.Cleartext
@@ -88,7 +97,8 @@ class Dusk(
     private val pushAllowed: () -> Boolean = { false },
     /** The phone's preview key (base64url X25519) so pushes carry a sealed line; null for none. */
     private val previewKey: () -> String? = { null },
-    /** The app's cache dir: a removed place's opened attachments (`attachments/<place>/`) go with it. */
+    /** The app's cache dir: each place keeps its last home list and recent transcripts here, and a removed place's
+     * opened attachments (`attachments/<place>/`) go with it. Null keeps nothing on disk. */
     private val cacheDir: File? = null,
 ) {
     val places = PlaceStore(prefs, secrets)
@@ -123,6 +133,60 @@ class Dusk(
         if (on) session.resume() else session.pause()
     }
 
+    private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val caches = java.util.concurrent.ConcurrentHashMap<String, DiskCache>()
+    private class Held(val placeId: String, val home: DiskCache.Home, val state: HomeState)
+    /** The active place's home list as the disk cache last saw it; shown while that place connects. */
+    private val cachedHome = MutableStateFlow<Held?>(null)
+
+
+    /** What Home lists: the session's list, or while the place connects the list the cache kept. */
+    val home: Flow<HomeState> = _state.flatMapLatest { s ->
+        when (s) {
+            is PlaceState.Ready -> s.session.home.state
+            is PlaceState.Asleep -> s.session.home.state
+            is PlaceState.Connecting -> cachedHome.map { c -> c?.takeIf { it.placeId == s.record.id }?.state ?: HomeState() }
+            else -> flowOf(HomeState())
+        }
+    }
+
+    /** [home] as it stands now, for a screen's first frame. */
+    fun homeNow(): HomeState = when (val s = _state.value) {
+        is PlaceState.Ready -> s.session.home.state.value
+        is PlaceState.Asleep -> s.session.home.state.value
+        is PlaceState.Connecting -> cachedHome.value?.takeIf { it.placeId == s.record.id }?.state ?: HomeState()
+        else -> HomeState()
+    }
+
+    /** One thread as a chat shows it: the session's, or while the place connects the rows the cache kept. */
+    fun thread(threadId: String, botId: String?): Flow<ThreadState> = _state.flatMapLatest { s ->
+        when (s) {
+            is PlaceState.Ready -> s.session.chats.thread(threadId)
+            is PlaceState.Asleep -> s.session.chats.thread(threadId)
+            is PlaceState.Connecting -> flow { emit(withContext(Dispatchers.IO) { cachedThread(s.record.id, threadId, botId) } ?: ThreadState(threadId)) }
+            else -> flowOf(ThreadState(threadId))
+        }
+    }
+
+    /** [thread] as it stands now, without reading the disk. */
+    fun threadNow(threadId: String, botId: String?): ThreadState = when (val s = _state.value) {
+        is PlaceState.Ready -> s.session.chats.thread(threadId).value
+        is PlaceState.Asleep -> s.session.chats.thread(threadId).value
+        is PlaceState.Connecting -> caches[s.record.id]?.peekThread(threadId)?.let { ChatRepository.cachedState(threadId, botId, it.page) } ?: ThreadState(threadId)
+        else -> ThreadState(threadId)
+    }
+
+    private fun cachedThread(placeId: String, threadId: String, botId: String?): ThreadState? =
+        cache(placeId)?.loadThread(threadId)?.let { ChatRepository.cachedState(threadId, botId, it.page) }
+
+    private fun cache(placeId: String): DiskCache? = cacheDir?.let { dir -> caches.getOrPut(placeId) { DiskCache.forPlace(dir, placeId, io) } }
+
+    // read before the place is dialled, so Home has its list on the first frame
+    private suspend fun loadCachedHome(placeId: String) {
+        if (cachedHome.value?.placeId == placeId) return
+        cachedHome.value = withContext(Dispatchers.IO) { cache(placeId)?.loadHome()?.let { Held(placeId, it, HomeRepository.cachedState(it)) } }
+    }
+
     /** Loads saved places and connects the active one. */
     suspend fun start() {
         val active = try {
@@ -131,14 +195,30 @@ class Dusk(
                 migrated = true
             }
             places.load()
-            places.active
+            places.active?.also {
+                loadCachedHome(it.id)
+                // straight to Home with the cached list; the connect walk below runs while it shows
+                if (_state.value is PlaceState.NoPlace) _state.value = PlaceState.Connecting(it)
+            }
         } finally {
             if (!_started.value) {
-                places.active?.let { _state.value = PlaceState.Connecting(it) }
+                places.active?.let { if (_state.value is PlaceState.NoPlace) _state.value = PlaceState.Connecting(it) }
+                // the screens may draw now, whatever happened above
                 _started.value = true
             }
         }
-        active?.let { connect(it.id) } ?: run { _state.value = PlaceState.NoPlace }
+        if (active == null) {
+            _state.value = PlaceState.NoPlace
+            return
+        }
+        // the chats at the top of the list are read into memory meanwhile, so the first one opened has its rows at once
+        cachedHome.value?.takeIf { it.placeId == active.id }?.let { held ->
+            io.launch {
+                val threads = held.home.bots.filter { it.hidden != true }.map { it.threadId } + held.home.groups.map { it.threadId }
+                threads.take(PRELOAD_THREADS).forEach { cache(active.id)?.loadThread(it) }
+            }
+        }
+        connect(active.id)
     }
 
     suspend fun connect(placeId: String) {
@@ -149,6 +229,13 @@ class Dusk(
     private suspend fun walk(placeId: String) = lock.withLock {
         val record = places.places.value.firstOrNull { it.id == placeId } ?: return@withLock
         places.setActive(placeId)
+        // the list a reconnect shows meanwhile is the one the closing session had, else the disk's
+        val live = when (val s = _state.value) {
+            is PlaceState.Ready -> s.session.takeIf { it.record.id == placeId }
+            is PlaceState.Asleep -> s.session.takeIf { it.record.id == placeId }
+            else -> null
+        }?.home?.held()
+        if (live != null) cachedHome.value = Held(placeId, live, HomeRepository.cachedState(live)) else loadCachedHome(placeId)
         closeSession()
         _state.value = PlaceState.Connecting(record)
         val token = try {
@@ -324,6 +411,9 @@ class Dusk(
                     prefs.put(key, null)
                 }
                 cacheDir?.let { dir -> withContext(Dispatchers.IO) { attachmentsDir(dir, placeId).deleteRecursively() } }
+                cache(placeId)?.clear()
+                caches.remove(placeId)
+                if (cachedHome.value?.placeId == placeId) cachedHome.value = null
                 shown
             }
         }
@@ -394,7 +484,8 @@ class Dusk(
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1) + failed)
         sessionScope = scope
         val device = DeviceAdopt(deviceName.take(100), "android", appVersion, places.installId())
-        return PlaceSession(record, api, scope, prefs, device)
+        val home = cachedHome.value?.takeIf { it.placeId == record.id }?.home
+        return PlaceSession(record, api, scope, prefs, device, cache(record.id), home)
     }
 
     private fun closeSession() {
@@ -410,6 +501,7 @@ class Dusk(
     companion object {
         private const val TAG = "Dusk"
         private const val REVOKE_MS = 5_000L
+        private const val PRELOAD_THREADS = 8
         private const val REMOTE_FORGET_MS = 15_000L
         private const val MAX_REWALKS = 1
         /** The place routes device ids, and the link service channel ids, only of these shapes. */

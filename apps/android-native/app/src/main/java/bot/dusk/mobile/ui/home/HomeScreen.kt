@@ -11,6 +11,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -50,6 +51,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,6 +97,8 @@ import bot.dusk.mobile.ui.onboarding.connection.quietAfter
 import bot.dusk.mobile.ui.settings.AiConsent
 import bot.dusk.mobile.ui.settings.PhonePrefs
 import bot.dusk.mobile.ui.shell.RecomposeProbe
+import bot.dusk.mobile.ui.shell.PerfMark
+import bot.dusk.mobile.ui.shell.markFirstDraw
 import bot.dusk.mobile.ui.shell.chatZoomSource
 import bot.dusk.mobile.ui.shell.pressScale
 import bot.dusk.mobile.ui.theme.DuskElevation.liftShadow
@@ -149,7 +153,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     BackHandler(searching) { closeSearch() }
     BackHandler(reordering) { reordering = false }
 
-    val open: (HomeEntry) -> Unit = { haptics.play(Haptic.Light); onOpenChat(it.id, it.threadId) }
+    val open: (HomeEntry) -> Unit = { PerfMark.mark("open"); haptics.play(Haptic.Light); onOpenChat(it.id, it.threadId) }
     val record = when (val p = place) {
         is PlaceState.Ready -> p.record
         is PlaceState.Asleep -> p.record
@@ -161,8 +165,10 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     }
     val status = if (place is PlaceState.Asleep) "Your bots are waking up" else null
     val ready = place is PlaceState.Ready || place is PlaceState.Asleep
+    // the list the disk cache kept shows while the place connects; what needs the place waits for it
+    val shown = home.loaded && (ready || place is PlaceState.Connecting)
     // TTFD for startup benchmarks: Home is fully drawn once its chat list has loaded
-    ReportDrawnWhen { ready && home.loaded }
+    ReportDrawnWhen { shown }
     val quiet = rememberQuiet(stream, waking = place is PlaceState.Asleep, cloud = record?.isComputer == false, active = ready && home.loaded)
     var trying by remember { mutableStateOf(false) }
     LaunchedEffect(trying) { if (trying) { delay(1_500); trying = false } }
@@ -171,7 +177,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     val bottomBarInsets = if (searching) WindowInsets.navigationBars.union(WindowInsets.ime) else WindowInsets.navigationBars
     val bottomInsets = bottomBarInsets.asPaddingValues()
     val padding = PaddingValues(top = insets.calculateTopPadding() + 64.dp, bottom = bottomInsets.calculateBottomPadding() + if (searching) 88.dp else 16.dp)
-    val listShown = ready && home.loaded && !layout.isEmpty && !searching && !reordering
+    val listShown = shown && !layout.isEmpty && !searching && !reordering
     // read only while drawing: the bar turns to glass once the list slides under it
     val glass: () -> Float = remember(list, listShown) {
         { if (list.firstVisibleItemIndex > 0) 1f else if (!listShown && !searching && !reordering) 0f else (list.firstVisibleItemScrollOffset / glassPx).coerceIn(0f, 1f) }
@@ -180,11 +186,11 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     Box(Modifier.fillMaxSize().background(c.app)) {
       Box(Modifier.fillMaxSize().duskGlassSource()) {
         when {
-            place is PlaceState.Connecting -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            place is PlaceState.Connecting && !home.loaded -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 LoadingIndicator(Modifier.size(48.dp), color = c.ink)
                 Text("Connecting to ${(place as PlaceState.Connecting).record.label}", style = DuskType.rowPreview, color = c.inkSecondary)
             }
-            !ready -> ConnectionState(dusk, place, onRelink = onRelink, onOpenAnother = { switcherOpen = true }, modifier = Modifier.fillMaxSize())
+            !ready && place !is PlaceState.Connecting -> ConnectionState(dusk, place, onRelink = onRelink, onOpenAnother = { switcherOpen = true }, modifier = Modifier.fillMaxSize())
             !home.loaded -> LoadingIndicator(Modifier.align(Alignment.Center).size(48.dp), color = c.ink)
             else -> {
                 val arrive = remember { Animatable(0f) }
@@ -211,7 +217,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                             layout.isEmpty -> HomeNotice("No bots yet", "Make your first bot on your computer and its chat shows up here.", modifier = Modifier.align(Alignment.Center))
                             else -> BoxWithConstraints(Modifier.fillMaxSize()) {
                               val columns = (maxWidth / TILE_SLOT).toInt().coerceIn(4, 6)
-                              LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
+                              LazyColumn(Modifier.fillMaxSize().markFirstDraw("home-content"), state = list, contentPadding = padding) {
                                 if (status != null) item(key = "status", contentType = "status") { HomeStatusLine(status) }
                                 if (quiet != null) item(key = "problem", contentType = "problem") {
                                     ConnectionProblemCard(
@@ -225,6 +231,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                                     canReorder = layout.folders.size > 1,
                                     onToggle = { haptics.play(Haptic.Selection); vm.toggleFolder(it) },
                                     onOpen = open,
+                                    onPrefetch = vm::prefetch,
                                     onPin = vm::setPinned,
                                     onRead = vm::setRead,
                                     onMove = { moveTarget = it },
@@ -247,11 +254,11 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
         )
 
         // the bottom bar is only the search field now: Search and New chat live in the top bar
-        if (ready && home.loaded && !reordering && searching) {
+        if (shown && !reordering && searching) {
             HomeBottomBar(
                 searching = searching,
                 query = query,
-                onOpenSearch = { searching = true },
+                onOpenSearch = { PerfMark.mark("search"); searching = true },
                 onCloseSearch = closeSearch,
                 onNewChat = { newChat = true },
                 modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bottomBarInsets),
@@ -336,12 +343,13 @@ private fun LazyListScope.homeList(
     canReorder: Boolean,
     onToggle: (String) -> Unit,
     onOpen: (HomeEntry) -> Unit,
+    onPrefetch: (HomeEntry) -> Unit,
     onPin: (HomeEntry, Boolean) -> Unit,
     onRead: (HomeEntry, Boolean) -> Unit,
     onMove: (HomeEntry) -> Unit,
     onReorder: () -> Unit,
 ) {
-    val rowActions = RowActions(canReorder, onOpen, onPin, onRead, onMove, onReorder)
+    val rowActions = RowActions(canReorder, onOpen, onPrefetch, onPin, onRead, onMove, onReorder)
     if (layout.tiles.isNotEmpty()) {
         // the list reads flat: no heading over the pinned row or over the chats in no folder
         layout.tiles.chunked(columns).forEachIndexed { i, chunk ->
@@ -380,6 +388,8 @@ private val TILE_SLOT = 88.dp
 private class RowActions(
     val canReorder: Boolean,
     val open: (HomeEntry) -> Unit,
+    /** A finger went down on the row: get its chat ready before the tap lands. */
+    val prefetch: (HomeEntry) -> Unit,
     val pin: (HomeEntry, Boolean) -> Unit,
     val read: (HomeEntry, Boolean) -> Unit,
     val move: (HomeEntry) -> Unit,
@@ -400,6 +410,8 @@ private fun ChatRow(entry: HomeEntry, selected: Boolean, actions: RowActions, mo
     val scope = rememberCoroutineScope()
     val canPin = entry is HomeEntry.Bot && !entry.isDefaultBot
     val canMove = entry is HomeEntry.Bot
+    val interaction = remember { MutableInteractionSource() }
+    PrefetchOnPress(interaction, entry, actions)
     val swipe = rememberSwipeToDismissBoxState(
         positionalThreshold = { it * 0.32f },
     )
@@ -424,7 +436,7 @@ private fun ChatRow(entry: HomeEntry, selected: Boolean, actions: RowActions, mo
             Box(
                 Modifier.fillMaxWidth().clip(DuskShapes.row).background(if (selected || menu) c.tonalStrong else c.app)
                     .combinedClickable(
-                        interactionSource = remember { MutableInteractionSource() },
+                        interactionSource = interaction,
                         indication = ripple(color = c.ink),
                         role = Role.Button,
                         onLongClickLabel = "Actions for ${entry.name}",
@@ -436,6 +448,15 @@ private fun ChatRow(entry: HomeEntry, selected: Boolean, actions: RowActions, mo
             entry, menu, actions.canReorder, onDismiss = { menu = false },
             onPin = { actions.pin(entry, it) }, onRead = { actions.read(entry, it) }, onMove = { actions.move(entry) }, onReorder = actions.reorder,
         )
+    }
+}
+
+@Composable
+private fun PrefetchOnPress(interaction: MutableInteractionSource, entry: HomeEntry, actions: RowActions) {
+    val current by rememberUpdatedState(entry)
+    val prefetch by rememberUpdatedState(actions.prefetch)
+    LaunchedEffect(interaction) {
+        interaction.interactions.collect { if (it is PressInteraction.Press) prefetch(current) }
     }
 }
 
@@ -463,6 +484,7 @@ private fun PinnedTile(entry: HomeEntry, actions: RowActions) {
     val haptics = DuskTheme.haptics
     var menu by remember { mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
+    PrefetchOnPress(interaction, entry, actions)
     Box {
         Box(
             Modifier.pressScale(interaction).clip(DuskShapes.tile)
@@ -514,7 +536,7 @@ private fun SearchResults(
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
+    LazyColumn(Modifier.fillMaxSize().markFirstDraw("search-shown"), state = list, contentPadding = padding) {
         if (names.isNotEmpty()) item(key = "h:names", contentType = "heading") { HomeHeading(if (q.isEmpty()) "Recent" else "Bots and groups", Modifier.animateItem()) }
         items(names, key = { "n:" + it.id }, contentType = { "row" }) { entry ->
             Box(

@@ -50,6 +50,9 @@ import bot.dusk.mobile.ui.settings.SettingsScreen
 import bot.dusk.mobile.ui.shell.LocalSharedTransitionScope
 import bot.dusk.mobile.ui.shell.LocalTwoPane
 import bot.dusk.mobile.ui.shell.chatZoomTarget
+import bot.dusk.mobile.ui.shell.MarkSettled
+import bot.dusk.mobile.ui.shell.PerfMark
+import bot.dusk.mobile.ui.shell.markFirstDraw
 import bot.dusk.mobile.ui.shell.rememberPaneDirective
 import bot.dusk.mobile.ui.theme.DuskMotion
 import bot.dusk.mobile.ui.theme.DuskTheme
@@ -75,20 +78,20 @@ import kotlinx.serialization.Serializable
 /** A pairing or sign-in link opened from outside while a place is linked: first run's question as its own page. */
 @Serializable data object LinkAsk : NavKey
 
-// pushes slide in on the system spring and the page underneath drifts 30%
+// pushes slide in on the nav spring and the page underneath drifts 30%
 private val push: ContentTransform =
-    slideInHorizontally(DuskMotion.system(IntOffset(1, 1))) { it } togetherWith
-        slideOutHorizontally(DuskMotion.system(IntOffset(1, 1))) { -it * 3 / 10 }
+    slideInHorizontally(DuskMotion.nav(IntOffset(1, 1))) { it } togetherWith
+        slideOutHorizontally(DuskMotion.nav(IntOffset(1, 1))) { -it * 3 / 10 }
 private val pop: ContentTransform =
-    (slideInHorizontally(DuskMotion.system(IntOffset(1, 1))) { -it * 3 / 10 } togetherWith
-        slideOutHorizontally(DuskMotion.system(IntOffset(1, 1))) { it }).apply { targetContentZIndex = -1f }
+    (slideInHorizontally(DuskMotion.nav(IntOffset(1, 1))) { -it * 3 / 10 } togetherWith
+        slideOutHorizontally(DuskMotion.nav(IntOffset(1, 1))) { it }).apply { targetContentZIndex = -1f }
 
 // a chat grows out of its home swatch (chatZoomSource / chatZoomTarget) while home recedes a little under it; the
 // page leaving is held fully drawn (a scale to 1) so the swatch always has something to grow over or shrink into
 private val zoomIn: ContentTransform =
-    EnterTransition.None togetherWith scaleOut(tween(DuskMotion.slow, easing = DuskMotion.easeOutB), targetScale = 0.96f)
+    EnterTransition.None togetherWith scaleOut(DuskMotion.nav(), targetScale = 0.96f)
 private val zoomOut: ContentTransform =
-    (scaleIn(tween(DuskMotion.slow, easing = DuskMotion.easeOutB), initialScale = 0.96f) togetherWith scaleOut(tween(DuskMotion.slow), targetScale = 1f))
+    (scaleIn(DuskMotion.nav(), initialScale = 0.96f) togetherWith scaleOut(DuskMotion.nav(), targetScale = 1f))
         .apply { targetContentZIndex = -1f }
 // the back gesture's live preview: the page under the finger shrinks a little toward the far edge while the one below
 // slides back into place. Linear, so the pages move with the finger: a seeked spring covers most of its distance in
@@ -181,7 +184,7 @@ fun DuskApp(dusk: Dusk) {
             CompositionLocalProvider(LocalSharedTransitionScope provides if (twoPane) null else this, LocalTwoPane provides twoPane) {
                 NavDisplay(
                     backStack = backStack,
-                    onBack = { backStack.pop() },
+                    onBack = { PerfMark.mark("back"); backStack.pop() },
                     entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
                     sceneStrategies = listOf(listDetail),
                     sharedTransitionScope = this@SharedTransitionLayout,
@@ -195,9 +198,10 @@ fun DuskApp(dusk: Dusk) {
                                 dusk = dusk,
                                 selectedBotId = if (twoPane) selected else null,
                                 onOpenChat = { botId, threadId -> backStack.openChat(Chat(botId, threadId)) },
-                                onOpenSettings = { backStack.add(Settings) },
+                                onOpenSettings = { PerfMark.mark("settings"); backStack.add(Settings) },
                                 onRelink = { backStack.add(Relink) },
                             )
+                            MarkSettled("home")
                         }
                         entry<Chat>(
                             metadata = ListDetailSceneStrategy.detailPane() +
@@ -206,9 +210,10 @@ fun DuskApp(dusk: Dusk) {
                                 NavDisplay.predictivePopTransitionSpec { predictivePop },
                         ) { key ->
                             Box(Modifier.fillMaxSize().chatZoomTarget(key.botId).background(DuskTheme.colors.app)) {
-                                ChatScreen(dusk, key.botId, key.threadId, onBack = { backStack.close(key) }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) }, onOpenChat = { b, t -> backStack.openChat(Chat(b, t)) })
+                                ChatScreen(dusk, key.botId, key.threadId, onBack = { PerfMark.mark("back"); backStack.close(key) }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) }, onOpenChat = { b, t -> backStack.openChat(Chat(b, t)) })
                                 ComposeHandoffEffect(dusk, key.botId, key.threadId)
                             }
+                            MarkSettled("chat")
                         }
                         entry<Relink>(metadata = NavDisplay.transitionSpec { fade } + NavDisplay.popTransitionSpec { fade }) {
                             OnboardingScreen(dusk, onLinked = { backStack.close(Relink) })
@@ -221,7 +226,12 @@ fun DuskApp(dusk: Dusk) {
                             }
                             OnboardingScreen(dusk, start = start, onLinked = { backStack.close(LinkAsk) }, onClose = { PendingLink.take(); PendingLink.takeSignIn(); backStack.close(LinkAsk) })
                         }
-                        entry<Settings> { SettingsScreen(dusk, onBack = { backStack.close(Settings) }, onAddPlace = { backStack.add(Relink) }) }
+                        entry<Settings> {
+                            Box(Modifier.fillMaxSize().markFirstDraw("settings-content")) {
+                                SettingsScreen(dusk, onBack = { backStack.close(Settings) }, onAddPlace = { backStack.add(Relink) })
+                            }
+                            MarkSettled("settings")
+                        }
                         entry<Voice> { key ->
                             VoiceScreen(key.botId, key.threadId, onBack = { backStack.close(key) }, onHangUp = { backStack.close(key) })
                         }

@@ -68,6 +68,15 @@ object DuskMotion {
     fun <T> lift(threshold: T? = null) = pacedSpring(460f, 26f, visibilityThreshold = threshold)
     /** Push, pop and sheets: k600 c54 paced to k306.1 c41.7. */
     fun <T> system(threshold: T? = null) = pacedSpring(600f, 54f, visibilityThreshold = threshold)
+    /**
+     * Screen to screen (push, pop, the chat zoom) at the phone's own pace, unpaced: Material's standard spatial spring,
+     * stiffness 700, held at critical damping so nothing overshoots. It settles in about 0.3s (system takes about 0.55s)
+     * and, being a spring, picks up from wherever an interrupted move is.
+     */
+    fun <T> nav(threshold: T? = null) = spring(dampingRatio = 1f, stiffness = NAV_STIFFNESS, visibilityThreshold = threshold)
+    const val NAV_STIFFNESS = 700f
+    /** Inside a sheet, unpaced. */
+    fun <T> sheetNav(threshold: T? = null) = springOf(600f, 54f, visibilityThreshold = threshold)
 
     // press
     const val PRESS_SCALE = 0.96f

@@ -15,8 +15,13 @@ import bot.dusk.core.model.WireMessage
 import bot.dusk.core.net.ApiClient
 import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.DuskJson
+import bot.dusk.core.storage.DiskCache
 import bot.dusk.core.storage.KeyValueStore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,6 +52,8 @@ data class ThreadState(
     /** Sends not yet confirmed, by `sendId`. A row whose `sendId` is absent here has landed. */
     val sends: Map<String, SendStatus> = emptyMap(),
     val error: DuskException? = null,
+    /** The rows came from the disk cache and the place has not answered for this thread yet. */
+    val cached: Boolean = false,
 )
 
 @Serializable
@@ -72,6 +79,7 @@ class ChatRepository(
     private val placeId: String,
     private val clock: () -> Long = System::currentTimeMillis,
     frameMs: Long = 16,
+    private val cache: DiskCache? = null,
 ) {
     private class Data(val threadId: String) {
         var botId: String? = null
@@ -80,6 +88,8 @@ class ChatRepository(
         var hasMore = false
         val pending = LinkedHashMap<String, WireMessage>()
         val status = LinkedHashMap<String, SendStatus>()
+        /** A page from the place landed; until then the rows (if any) are the disk cache's. */
+        var fetched = false
     }
 
     private val data = ConcurrentHashMap<String, Data>()
@@ -87,13 +97,46 @@ class ChatRepository(
     private val turns = ConcurrentHashMap<String, MutableStateFlow<TurnLive>>()
     private val lock = Mutex()
     private val outboxLock = Mutex()
+    private val fetches = ConcurrentHashMap<String, Deferred<HistoryPage>>()
     val replies = LiveReplies(scope, frameMs)
 
     fun thread(threadId: String): StateFlow<ThreadState> = flow(threadId).asStateFlow()
     fun turn(threadId: String): StateFlow<TurnLive> = turnFlow(threadId).asStateFlow()
     fun reply(threadId: String): StateFlow<LiveReply?> = replies.reply(threadId)
 
-    private fun flow(threadId: String) = flows.getOrPut(threadId) { MutableStateFlow(ThreadState(threadId)) }
+    private fun flow(threadId: String) = flows[threadId] ?: flows.getOrPut(threadId) { MutableStateFlow(heldState(threadId) ?: ThreadState(threadId)) }
+
+    // a thread already read from the disk shows its rows from the first frame; the place's page replaces them
+    private fun heldState(threadId: String): ThreadState? {
+        val held = cache?.peekThread(threadId) ?: return null
+        val d = dataOf(threadId)
+        // inside a publish the lock is already held and the thread has rows of its own
+        if (lock.tryLock()) try { if (!d.fetched) fill(d, held.page) } finally { lock.unlock() }
+        if (d.byId.isEmpty()) return null
+        return stateOf(d, ThreadState(threadId), loaded = true).copy(cached = !d.fetched)
+    }
+
+
+    /**
+     * Gets [threadId] ready before its screen opens (a finger is on its row): the cached rows from the disk, then the
+     * place's newest page in the background. Returns the rows known now.
+     */
+    suspend fun prefetch(botId: String?, threadId: String): List<WireMessage> {
+        val held = withContext(Dispatchers.IO) { cache?.loadThread(threadId) }
+        if (held != null) lock.withLock {
+            val d = dataOf(threadId)
+            if (!d.fetched && flow(threadId).value.let { !it.loaded || it.cached }) {
+                if (botId != null) d.botId = botId
+                fill(d, held.page)
+                flow(threadId).update { stateOf(d, it).copy(loaded = true, cached = true) }
+            }
+        }
+        if (!flow(threadId).value.let { it.loaded && !it.cached } && fetches[threadId]?.isActive != true) {
+            scope.launch { try { open(botId, threadId, markRead = false) } catch (_: DuskException) {} }
+        }
+        return flow(threadId).value.rows
+    }
+
     private fun turnFlow(threadId: String) = turns.getOrPut(threadId) { MutableStateFlow(TurnLive.UNKNOWN) }
     private fun dataOf(threadId: String) = data.getOrPut(threadId) { Data(threadId) }
 
@@ -101,7 +144,11 @@ class ChatRepository(
     suspend fun open(botId: String?, threadId: String, limit: Int = 50, markRead: Boolean = true) {
         flow(threadId).update { it.copy(botId = botId ?: it.botId, loading = true, error = null) }
         try {
-            val page = api.get<HistoryPage>("/api/threads/$threadId/messages", mapOf("limit" to limit.coerceIn(1, 200).toString()))
+            // a fetch already on its way (a prefetch from the row press) is shared, not sent twice
+            val running = fetches[threadId]?.takeIf { it.isActive }
+            val page = running?.await() ?: scope.async {
+                api.get<HistoryPage>("/api/threads/$threadId/messages", mapOf("limit" to limit.coerceIn(1, 200).toString()))
+            }.also { fetches[threadId] = it }.await()
             seed(botId, threadId, page)
             if (markRead && botId != null) scope.launch {
                 // best effort: a missed read mark only leaves the unread dot, and the next open or `bot` frame retries it
@@ -125,6 +172,7 @@ class ChatRepository(
         d.leaf = page.activeLeafId ?: d.leaf
         d.hasMore = page.hasMore == true
         page.messages.forEach { m -> m.sendId?.let { settle(d, it) } }
+        d.fetched = true
         publish(d, loaded = true)
     }
 
@@ -307,42 +355,12 @@ class ChatRepository(
         d.status.remove(sendId)
     }
 
-    private fun branchOf(d: Data): List<WireMessage> {
-        val leaf = d.leaf?.let { d.byId[it] }
-        val linked = d.byId.values.any { it.parentId != null }
-        if (leaf == null || !linked) return d.byId.values.sortedBy { it.at }
-        val chain = ArrayList<WireMessage>()
-        var cursor: WireMessage? = leaf
-        val seen = HashSet<String>()
-        while (cursor != null && seen.add(cursor.id)) {
-            chain += cursor
-            cursor = cursor.parentId?.let { d.byId[it] }
-        }
-        chain.reverse()
-        return chain
-    }
 
     private fun publish(d: Data, loaded: Boolean? = null, error: DuskException? = null) {
-        val branch = branchOf(d)
-        val botId = d.botId
-        val visible = if (botId == null) branch else branch.filterNot { ChatRows.hidden(it, botId) }
-        val landed = branch.mapNotNullTo(HashSet()) { it.sendId }
-        val pending = d.pending.values.filter { it.sendId !in landed }
-        flow(d.threadId).update {
-            it.copy(
-                botId = botId ?: it.botId,
-                loaded = loaded ?: it.loaded,
-                loading = if (loaded == true) false else it.loading,
-                loadingOlder = false,
-                hasMore = d.hasMore,
-                activeLeafId = d.leaf,
-                branch = branch,
-                rows = visible + pending,
-                sends = d.status.toMap(),
-                error = error ?: if (loaded == true) null else it.error,
-            )
-        }
+        flow(d.threadId).update { stateOf(d, it, loaded, error) }
+        if (d.fetched) cache?.saveThread(d.threadId, branchOf(d), d.hasMore, d.leaf)
     }
+
 
     private suspend fun outbox(): List<OutboxEntry> = outboxLock.withLock { readOutbox() }
 
@@ -367,5 +385,56 @@ class ChatRepository(
         fun outboxKey(placeId: String) = "dusk.mobile.outbox.$placeId"
         fun newSendId(): String = UUID.randomUUID().toString()
         private val OUTBOX = ListSerializer(OutboxEntry.serializer())
+
+        /** A thread's state from a cached page alone (no session yet): the same rows the session would show first. */
+        fun cachedState(threadId: String, botId: String?, page: HistoryPage): ThreadState {
+            val d = Data(threadId)
+            d.botId = botId
+            fill(d, page)
+            return stateOf(d, ThreadState(threadId), loaded = true).copy(cached = true)
+        }
+
+        private fun branchOf(d: Data): List<WireMessage> {
+            val leaf = d.leaf?.let { d.byId[it] }
+            val linked = d.byId.values.any { it.parentId != null }
+            if (leaf == null || !linked) return d.byId.values.sortedBy { it.at }
+            val chain = ArrayList<WireMessage>()
+            var cursor: WireMessage? = leaf
+            val seen = HashSet<String>()
+            while (cursor != null && seen.add(cursor.id)) {
+                chain += cursor
+                cursor = cursor.parentId?.let { d.byId[it] }
+            }
+            chain.reverse()
+            return chain
+        }
+
+        private fun stateOf(d: Data, it: ThreadState, loaded: Boolean? = null, error: DuskException? = null): ThreadState {
+            val branch = branchOf(d)
+            val botId = d.botId
+            val visible = if (botId == null) branch else branch.filterNot { ChatRows.hidden(it, botId) }
+            val landed = branch.mapNotNullTo(HashSet()) { it.sendId }
+            val pending = d.pending.values.filter { it.sendId !in landed }
+            return it.copy(
+                botId = botId ?: it.botId,
+                loaded = loaded ?: it.loaded,
+                loading = if (loaded == true) false else it.loading,
+                loadingOlder = false,
+                hasMore = d.hasMore,
+                activeLeafId = d.leaf,
+                branch = branch,
+                rows = visible + pending,
+                sends = d.status.toMap(),
+                error = error ?: if (loaded == true) null else it.error,
+                cached = it.cached && !d.fetched,
+            )
+        }
+
+        // rows that came over the stream meanwhile are newer than the cache and stay
+        private fun fill(d: Data, page: HistoryPage) {
+            page.messages.forEach { d.byId.putIfAbsent(it.id, it) }
+            d.leaf = d.leaf ?: page.activeLeafId
+            d.hasMore = page.hasMore == true
+        }
     }
 }

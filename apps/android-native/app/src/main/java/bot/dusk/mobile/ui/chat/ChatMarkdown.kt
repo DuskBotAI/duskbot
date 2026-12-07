@@ -65,11 +65,21 @@ import kotlinx.coroutines.delay
 @Composable
 fun ReplyMarkdown(text: String, modifier: Modifier = Modifier, onCopy: (String) -> Unit = {}) {
     val look = rememberReplyLook(onCopy)
-    Markdown(
-        rememberMarkdownState(text, immediate = true),
-        colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
-        components = look.components, imageTransformer = ReplyImages, modifier = modifier,
-    )
+    // parsed ahead off the main thread when the chat was on its way (ReplyMarkdownCache); else parsed here
+    val ready = remember(text) { ReplyMarkdownCache.get(text) }
+    if (ready != null) {
+        Markdown(
+            ready,
+            colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
+            components = look.components, imageTransformer = ReplyImages, modifier = modifier,
+        )
+    } else {
+        Markdown(
+            rememberMarkdownState(text, immediate = true),
+            colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
+            components = look.components, imageTransformer = ReplyImages, modifier = modifier,
+        )
+    }
 }
 
 /**

@@ -25,6 +25,10 @@ import bot.dusk.core.net.StreamState
 import bot.dusk.mobile.ui.composer.ComposerAttachment
 import bot.dusk.mobile.ui.fromSession
 import bot.dusk.mobile.ui.session
+import bot.dusk.mobile.ui.sessions
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import bot.dusk.mobile.ui.shell.PerfMark
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -47,8 +51,9 @@ import java.util.UUID
 class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: String, context: Context) : ViewModel() {
     private val app = context.applicationContext
 
-    val thread: StateFlow<ThreadState> = dusk.fromSession(ThreadState(threadId)) { it.chats.thread(threadId) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThreadState(threadId))
+    // starts from what is already known (memory or the disk cache) so the chat's first frame has its rows
+    val thread: StateFlow<ThreadState> = dusk.thread(threadId, botId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), dusk.threadNow(threadId, botId))
     val reply: StateFlow<LiveReply?> = dusk.fromSession<LiveReply?>(null) { it.chats.reply(threadId) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     /** Whether words are streaming in: flips twice a reply, so the working line can read it without following [reply]. */
@@ -75,6 +80,10 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
 
     init {
         refresh()
+        // replies that land are parsed off the main thread before the list draws them again
+        viewModelScope.launch(Dispatchers.Default) {
+            thread.map { it.rows }.distinctUntilChanged().collect { ReplyMarkdownCache.warm(it) }
+        }
         viewModelScope.launch {
             turn.collect { t -> if (t.turnId != null && !t.ended) settleAwaiting() }
         }
@@ -105,7 +114,8 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
     fun markSeen() = viewModelScope.launch { catching { dusk.session?.home?.markSeen(botId, threadId) } }
 
     // the read mark is the screen's job (markSeen), so a reload never marks a chat nobody is looking at
-    fun refresh() = viewModelScope.launch { catching { dusk.session?.chats?.open(botId, threadId, markRead = false) } }
+    // a chat opened while the place still connects loads once the session is there
+    fun refresh() = viewModelScope.launch { catching { (dusk.session ?: dusk.sessions().filterNotNull().first()).chats.open(botId, threadId, markRead = false) } }
     fun loadOlder() = viewModelScope.launch { catching { dusk.session?.chats?.loadOlder(threadId) } }
     fun retry(sendId: String) = viewModelScope.launch { catching { dusk.session?.chats?.retry(threadId, sendId) } }
 
@@ -132,12 +142,14 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
      * place session is open: then nothing leaves and the draft and attachments stay where they are.
      */
     fun send(text: String, replyToId: String?): Boolean {
+        // a chat opened from the cached list before the place answered keeps its text until it can go
         val chats = dusk.session?.chats ?: return false
         val ready = _attachments.value
         if (ready.any { it.state != ComposerAttachment.State.Done }) return false
         val refs = ready.mapNotNull { it.ref }
         if (text.isBlank() && refs.isEmpty()) return false
         val body = UploadsRepository.compose(text, refs)
+        PerfMark.mark("send")
         _attachments.value = emptyList()
         ready.forEach { uploadBytes.remove(it.id) }
         _awaiting.value = true

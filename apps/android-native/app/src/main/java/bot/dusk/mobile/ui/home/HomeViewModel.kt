@@ -14,6 +14,8 @@ import bot.dusk.core.place.PlaceRecord
 import bot.dusk.core.place.Transport
 import bot.dusk.mobile.ui.fromSession
 import bot.dusk.mobile.ui.session
+import bot.dusk.mobile.ui.chat.ReplyMarkdownCache
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -56,8 +58,8 @@ class HomeViewModel(private val dusk: Dusk, private val prefs: SharedPreferences
     val place: StateFlow<PlaceState> = dusk.state
     val places: StateFlow<List<PlaceRecord>> = dusk.places.places
     val activePlaceId: StateFlow<String?> = dusk.places.activeId
-    val home: StateFlow<HomeState> = dusk.fromSession(HomeState()) { it.home.state }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
+    // while the place connects this is the list the disk cache kept, so Home draws its chats on the first frame
+    val home: StateFlow<HomeState> = dusk.home.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), dusk.homeNow())
     val stream: StateFlow<StreamState> = dusk.fromSession<StreamState>(StreamState.Idle) { it.streamState }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StreamState.Idle)
 
@@ -95,6 +97,15 @@ class HomeViewModel(private val dusk: Dusk, private val prefs: SharedPreferences
     }
 
     fun setQuery(q: String) { query.value = q }
+
+    /** A finger is on [entry]'s row: its transcript is read and fetched now, and its replies parsed, before the tap lands. */
+    fun prefetch(entry: HomeEntry) {
+        val session = dusk.session ?: return
+        viewModelScope.launch(Dispatchers.Default) {
+            val rows = session.chats.prefetch(entry.id, entry.threadId)
+            ReplyMarkdownCache.warm(rows)
+        }
+    }
 
     fun retrySearch() { retrySearch.update { it + 1 } }
 

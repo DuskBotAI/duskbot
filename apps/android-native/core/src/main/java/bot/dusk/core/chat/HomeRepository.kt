@@ -18,6 +18,7 @@ import bot.dusk.core.model.WireTask
 import bot.dusk.core.net.ApiClient
 import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.DuskJson
+import bot.dusk.core.storage.DiskCache
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -81,6 +82,8 @@ data class HomeState(
     val loose: List<HomeEntry> = emptyList(),
     val queues: Map<String, List<QueuedFollowUp>> = emptyMap(),
     val error: DuskException? = null,
+    /** The list came from the disk cache and the place has not answered yet. */
+    val cached: Boolean = false,
 )
 
 fun orderedThreads(tasks: List<WireTask>): List<WireTask> = tasks.withIndex().sortedWith { a, b ->
@@ -104,13 +107,18 @@ fun homeFolders(entries: List<HomeEntry>, order: List<String>): Pair<List<Folder
     return folders to loose
 }
 
-class HomeRepository(private val api: ApiClient) {
-    private val _state = MutableStateFlow(HomeState())
+class HomeRepository(private val api: ApiClient, private val cache: DiskCache? = null, cached: DiskCache.Home? = null) {
+    private val lastByBot = HashMap<String, WireMessage>().apply { cached?.let { putAll(it.last) } }
+    private val _state = MutableStateFlow(cached?.let { cachedState(it) } ?: HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
-    private val lastByBot = HashMap<String, WireMessage>()
+    /** The place answered at least once; only then is the list worth keeping on disk. */
+    private var fetched = false
 
-    /** `GET /api/bots`. The selected bot's page comes back too, for the caller to seed its thread. */
-    suspend fun refresh(selected: String? = null, messages: Int = 50): BotsSnapshot {
+    /**
+     * `GET /api/bots`. The selected bot's page comes back too, for the caller to seed its thread; without one only the
+     * newest few rows per chat come back, which is all the preview lines need.
+     */
+    suspend fun refresh(selected: String? = null, messages: Int = if (selected == null) PREVIEW_ROWS else 50): BotsSnapshot {
         _state.update { it.copy(loading = true) }
         val snapshot = try {
             api.get<BotsSnapshot>("/api/bots", mapOf("messages" to messages.coerceIn(0, 200).toString(), "selected" to selected))
@@ -131,8 +139,11 @@ class HomeRepository(private val api: ApiClient) {
                 sections = snapshot.sections,
                 folderOrder = order ?: it.folderOrder,
                 queues = snapshot.botQueuedMessages,
+                cached = false,
             ))
         }
+        fetched = true
+        keep()
         return snapshot
     }
 
@@ -163,8 +174,9 @@ class HomeRepository(private val api: ApiClient) {
                 synchronized(lastByBot) { lastByBot[owner] = frame.message }
                 _state.update { rebuild(it) }
             }
-            else -> Unit
+            else -> return
         }
+        keep()
     }
 
     suspend fun moveToFolder(botId: String, folder: String?) = patchBot(botId, BotPatch(section = folder?.trim()?.take(60) ?: ""))
@@ -214,7 +226,7 @@ class HomeRepository(private val api: ApiClient) {
         }
         val groups = s.groups.map { g -> if (g.id == id) g.copy(unread = false) else g }
         if (bots == s.bots && groups == s.groups) s else rebuild(s.copy(bots = bots, groups = groups))
-    }
+    }.also { keep() }
 
     /** Chat order inside and across folders. Non-empty and distinct. */
     suspend fun reorderBots(botIds: List<String>) {
@@ -230,6 +242,7 @@ class HomeRepository(private val api: ApiClient) {
     suspend fun refreshFolderOrder() {
         val order = try { readFolderOrder() } catch (_: DuskException) { return }
         _state.update { if (it.folderOrder == order) it else rebuild(it.copy(folderOrder = order)) }
+        keep()
     }
 
     /** Folder order, shared live with the desktop sidebar around its built-in groups. */
@@ -239,6 +252,7 @@ class HomeRepository(private val api: ApiClient) {
         val ids = builtins.take(1) + names.map { "section:$it" } + builtins.drop(1)
         api.json<SyncedPrefWrite, OkAnswer>("PUT", "/api/settings-sync/ui", SyncedPrefWrite(FOLDER_ORDER_PREF, DuskJson.encodeToString(IDS, ids), now))
         _state.update { rebuild(it.copy(folderOrder = names)) }
+        keep()
     }
 
     private suspend fun patchBot(botId: String, patch: BotPatch) {
@@ -255,19 +269,39 @@ class HomeRepository(private val api: ApiClient) {
     private suspend fun readFolderOrder(): List<String> =
         readSidebarIds().filter { it.startsWith("section:") }.map { it.removePrefix("section:") }
 
+    /** The list as it stands, in the cache's shape; null before the place first answered. */
+    fun held(): DiskCache.Home? {
+        if (!fetched) return null
+        val s = _state.value
+        return DiskCache.Home(s.bots, s.groups, s.sections, s.folderOrder, synchronized(lastByBot) { HashMap(lastByBot) })
+    }
+
+    // the list as it stands, for the next cold open (the cache waits a beat and keeps only the last of a burst)
+    private fun keep() {
+        val c = cache ?: return
+        held()?.let(c::saveHome)
+    }
+
     private fun lastDrawn(messages: List<WireMessage>, ownerId: String) = messages.lastOrNull { !ChatRows.hidden(it, ownerId) }
 
-    private fun rebuild(s: HomeState): HomeState {
-        val last = synchronized(lastByBot) { HashMap(lastByBot) }
-        val entries = s.bots.filterNot { it.hidden == true }.map { HomeEntry.Bot(it, last[it.id]) } +
-            s.groups.map { HomeEntry.Room(it, last[it.id]) }
-        val order = s.folderOrder.ifEmpty { s.sections }
-        val (folders, loose) = homeFolders(entries, order)
-        return s.copy(folders = folders, loose = loose)
-    }
+    private fun rebuild(s: HomeState): HomeState = build(s, synchronized(lastByBot) { HashMap(lastByBot) })
 
     companion object {
         const val FOLDER_ORDER_PREF = "duskbot.sidebarSectionOrder.simple.v1"
+        /** Rows per chat a plain snapshot asks for: the preview line needs the newest drawn one. */
+        const val PREVIEW_ROWS = 6
         private val IDS = ListSerializer(String.serializer())
+
+        /** The list as the cache last saw it, shown while the place answers. */
+        fun cachedState(c: DiskCache.Home): HomeState =
+            build(HomeState(loaded = true, bots = c.bots, groups = c.groups, sections = c.sections, folderOrder = c.folderOrder, cached = true), c.last)
+
+        private fun build(s: HomeState, last: Map<String, WireMessage>): HomeState {
+            val entries = s.bots.filterNot { it.hidden == true }.map { HomeEntry.Bot(it, last[it.id]) } +
+                s.groups.map { HomeEntry.Room(it, last[it.id]) }
+            val order = s.folderOrder.ifEmpty { s.sections }
+            val (folders, loose) = homeFolders(entries, order)
+            return s.copy(folders = folders, loose = loose)
+        }
     }
 }

@@ -18,7 +18,7 @@ final class FirstRunFlow {
     case picker
     case code
     case paste
-    case confirm(PairingPayload, link: String)
+    case confirm(LinkConfirmation, link: String)
   }
 
   /// What Success shows over Home once a link lands.
@@ -34,8 +34,8 @@ final class FirstRunFlow {
   var scanFailed = false
   var cameraDenied = false
   var scannerOpen = false
-  /// A pairing link opened while a place is already in use: confirm in a sheet over the app.
-  var pendingLink: (payload: PairingPayload, link: String)?
+  /// A pairing or sign-in link opened while a place is already in use: confirm in a sheet over the app.
+  var pendingLink: (confirmation: LinkConfirmation, link: String)?
   var linked: Linked?
   /// First run is shown from inside the app ("Link another computer").
   var addingPlace = false
@@ -79,24 +79,31 @@ final class FirstRunFlow {
     } catch {
       return false
     }
+    let link = url.absoluteString
     switch parsed {
-    case .pairing(let payload):
-      if session.place == nil || session.phase == .unpaired || session.phase == .refused {
-        reset()
-        push(.confirm(payload, link: url.absoluteString))
-      } else {
-        pendingLink = (payload, url.absoluteString)
-      }
-      return true
-    case .signIn(let code, _, _):
-      if let code { Task { await signInWithPhoneCode(code) } }
-      return true
-    case .typedCode, .legacy, .storeLink:
-      Task { await link(url.absoluteString) }
-      return true
     case .open(let target):
       PushCenter.shared.pendingOpen = ChatTarget(target)
-      return true
+    case .storeLink:
+      _ = fail(Self.problem(.storeQR, name: nil))
+    case .typedCode(let code):
+      Task {
+        let resolved = try? await PairingLink.lookup(code: code)
+        confirm(resolved.map(LinkConfirmation.init(pairing:)) ?? parsed.confirmation, link: link)
+      }
+    case .pairing, .legacy, .signIn:
+      confirm(parsed.confirmation, link: link)
+    }
+    return true
+  }
+
+  /// Every pairing and sign-in link from outside waits on a tap: in first run as a step, over the app as a sheet.
+  private func confirm(_ confirmation: LinkConfirmation?, link: String) {
+    guard let confirmation else { return }
+    if session.place == nil || session.phase == .unpaired || session.phase == .refused {
+      reset()
+      push(.confirm(confirmation, link: link))
+    } else {
+      pendingLink = (confirmation, link)
     }
   }
 
@@ -202,6 +209,7 @@ final class FirstRunFlow {
     do throws(AccountError) {
       try await session.account.phoneCode(code)
       Haptics.play(.success)
+      if case .confirm = step { steps = [.welcome] }
       if step != .picker { push(.picker) }
       return true
     } catch {

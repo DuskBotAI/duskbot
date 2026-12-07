@@ -41,7 +41,7 @@ struct OnboardingView: View {
     case .picker: CloudPickerView()
     case .code: PairingCodeStep(mode: .code)
     case .paste: PairingCodeStep(mode: .paste)
-    case .confirm(let payload, let link): PairingConfirmStep(payload: payload, link: link)
+    case .confirm(let confirmation, let link): PairingConfirmStep(confirmation: confirmation, link: link)
     }
   }
 
@@ -52,7 +52,7 @@ struct OnboardingView: View {
     case .picker: "picker"
     case .code: "code"
     case .paste: "paste"
-    case .confirm(let payload, _): "confirm.\(payload.grant.id)"
+    case .confirm(_, let link): "confirm.\(link)"
     }
   }
 }
@@ -134,16 +134,16 @@ extension WelcomeStep {
 
 /// A pairing link opened the app: ask before linking (design-spec 2.5 Confirm).
 struct PairingConfirmStep: View {
-  let payload: PairingPayload
+  let confirmation: LinkConfirmation
   let link: String
   var flow = FirstRunFlow.shared
   var onDone: (() -> Void)?
 
   var body: some View {
     FirstRunScreen(
-      art: { PixelArtView(art: .computer, size: 84) },
-      title: "Link this phone to \(payload.workspace.name.isEmpty ? "Your computer" : payload.workspace.name)?",
-      message: "This phone sees the same bots and chats."
+      art: { PixelArtView(art: confirmation.action == .pair ? .computer : .cloud, size: 84) },
+      title: title,
+      message: message
     ) {
       if let problem = flow.problem {
         FirstRunProblemView(problem: problem) { action in
@@ -157,7 +157,7 @@ struct PairingConfirmStep: View {
           if await flow.link(link) { onDone?() }
         }
       } label: {
-        FirstRunLabel(title: flow.problem == nil ? "Link" : "Try again", busy: flow.linking)
+        FirstRunLabel(title: flow.problem == nil ? (confirmation.action == .pair ? "Link" : "Log in") : "Try again", busy: flow.linking)
       }
       .buttonStyle(.firstRunPrimary)
       .disabled(flow.linking)
@@ -166,6 +166,32 @@ struct PairingConfirmStep: View {
       }
       .buttonStyle(.firstRunQuiet)
     }
+  }
+
+  private var title: String {
+    switch confirmation.action {
+    case .pair:
+      if let name = confirmation.placeName ?? confirmation.host { return "Link this phone to \(name)?" }
+      return "Link this phone?"
+    case .signIn:
+      if let email = confirmation.accountEmail { return "Log in as \(email)?" }
+      return "Log in to dusk cloud?"
+    }
+  }
+
+  private var message: String {
+    var lines: [String] = []
+    switch confirmation.action {
+    case .pair:
+      if let host = confirmation.host { lines.append("It connects to \(host).") }
+      if let code = confirmation.code, confirmation.placeName == nil { lines.append("Code \(code).") }
+      if let email = confirmation.accountEmail { lines.append("It also logs in to dusk cloud as \(email).") }
+      lines.append("This phone sees the same bots and chats.")
+    case .signIn:
+      lines.append("This phone logs in to dusk cloud with the code in the link.")
+    }
+    lines.append("Only go on if you opened this link yourself.")
+    return lines.joined(separator: " ")
   }
 }
 

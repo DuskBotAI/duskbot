@@ -40,7 +40,7 @@ private struct FirstRunOverlay: ViewModifier {
       }
       .sheet(isPresented: Binding(get: { flow.pendingLink != nil }, set: { if !$0 { flow.pendingLink = nil } })) {
         if let pending = flow.pendingLink {
-          PairingConfirmStep(payload: pending.payload, link: pending.link) { flow.pendingLink = nil }
+          PairingConfirmStep(confirmation: pending.confirmation, link: pending.link) { flow.pendingLink = nil }
             .presentationDetents([.large])
         }
       }

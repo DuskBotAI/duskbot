@@ -1,5 +1,5 @@
 <resources>
     <style name="Theme.Dusk" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">@color/dusk_app</item>
     </style>
 </resources>

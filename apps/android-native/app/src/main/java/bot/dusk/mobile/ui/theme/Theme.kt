@@ -1,24 +1,102 @@
 package bot.dusk.mobile.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.expressiveLightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 
-/** Placeholder theme: system dynamic colour on Android 12+. The visual direction is set by the design pass. */
+internal val LocalDuskColors = staticCompositionLocalOf { LightDuskColors }
+
+/** The in-app text size choices (design-spec §1.2); [System] follows the phone. */
+enum class TextSize(val factor: Float) { System(1f), Small(0.88f), Default(1f), Large(1.12f), Larger(1.25f) }
+
+/**
+ * dusk's own colours, Geist type, radii and the expressive motion scheme over Material 3. The brand reads the same on
+ * every phone, so there is no wallpaper colour.
+ */
 @Composable
-fun DuskTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    val scheme = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> darkColorScheme()
-        else -> expressiveLightColorScheme()
+fun DuskTheme(
+    dark: Boolean = isSystemInDarkTheme(),
+    textSize: TextSize = TextSize.System,
+    haptics: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val colors = if (dark) DarkDuskColors else LightDuskColors
+    val hapticsOn by rememberUpdatedState(haptics)
+    val density = LocalDensity.current
+    val fontScale = if (textSize == TextSize.System) density.fontScale else textSize.factor
+    MaterialExpressiveTheme(
+        colorScheme = colors.toColorScheme(),
+        typography = DuskTypography,
+        shapes = DuskMaterialShapes,
+        motionScheme = MotionScheme.expressive(),
+    ) {
+        CompositionLocalProvider(
+            LocalDuskColors provides colors,
+            LocalDuskHaptics provides rememberDuskHaptics { hapticsOn },
+            LocalDensity provides Density(density.density, fontScale),
+            content = content,
+        )
     }
-    MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), content = content)
+}
+
+/** `DuskTheme.colors.ink`, `DuskTheme.haptics.play(Haptic.Light)` and so on, next to `MaterialTheme`. */
+object DuskTheme {
+    val colors: DuskColors
+        @Composable @ReadOnlyComposable get() = LocalDuskColors.current
+    val type: DuskType get() = DuskType
+    val shapes: DuskShapes get() = DuskShapes
+    val motion: DuskMotion get() = DuskMotion
+    val haptics: DuskHaptics
+        @Composable get() = LocalDuskHaptics.current ?: rememberDuskHaptics { true }
+}
+
+/** Sizes from design-spec §1.4. */
+object DuskSize {
+    val touch = 44.dp
+    val roundButton = 44.dp
+    val composerDisc = 32.dp
+    val button = 52.dp
+    val field = 52.dp
+    val rowMinHeight = 80.dp
+    val rowAvatar = 48.dp
+    val tileAvatar = 76.dp
+    val tileWidth = 84.dp
+    val sectionInset = 20.dp
+    val transcriptInset = 16.dp
+    val groupedRow = 52.dp
+    val sheetHeader = 52.dp
+}
+
+/** The only shadows the house allows (design-spec §1.1). */
+object DuskElevation {
+    /** Discs, pills and cards floating over content. */
+    @Composable
+    fun Modifier.floatShadow(shape: Shape): Modifier {
+        val c = DuskTheme.colors
+        return if (c.dark) {
+            dropShadow(shape, Shadow(radius = 14.dp, spread = (-2).dp, color = c.floatShadow, alpha = 0.5f, offset = DpOffset(0.dp, 4.dp)))
+        } else {
+            dropShadow(shape, Shadow(radius = 3.dp, color = c.floatShadow, alpha = 0.06f, offset = DpOffset(0.dp, 1.dp)))
+                .dropShadow(shape, Shadow(radius = 14.dp, spread = (-2).dp, color = c.floatShadow, alpha = 0.10f, offset = DpOffset(0.dp, 4.dp)))
+        }
+    }
+
+    /** A held item lifted off the list. */
+    @Composable
+    fun Modifier.liftShadow(shape: Shape): Modifier =
+        dropShadow(shape, Shadow(radius = 40.dp, spread = (-10).dp, color = DuskTheme.colors.floatShadow, alpha = 0.30f, offset = DpOffset(0.dp, 14.dp)))
 }

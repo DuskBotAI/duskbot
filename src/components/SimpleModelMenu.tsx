@@ -157,7 +157,9 @@ function GroupBody({ group, props, reorderable }: { group: MenuGroup; props: Sim
         <>
           {body.failed
             ? <p role="alert" className={cn(MENU_NOTE, "pl-8")}>{t("model.simple.checkFailed")}</p>
-            : <p className={cn(MENU_NOTE, "pl-8")}>{t("model.simple.noModels")}</p>}
+            : body.problem
+              ? <p data-simple-models-problem={body.problem.kind} className={cn(MENU_NOTE, "pl-8")}>{body.problem.line}</p>
+              : <p className={cn(MENU_NOTE, "pl-8")}>{t("model.simple.noModels")}</p>}
           <button type="button" data-menu-row data-simple-refresh tabIndex={-1} disabled={props.menu.busy} onClick={() => props.onCheckAgain(instance)} className={MENU_ROW}>
             <Gutter>
               {props.menu.busy

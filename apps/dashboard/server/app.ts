@@ -911,6 +911,14 @@ export function createDashboardApp(options: DashboardAppOptions) {
       const found = testMail.latest(to, Number(url.searchParams.get("since")) || 0);
       return found ? json(res, 200, found) : fail(404, "not_found", "No mail yet.");
     }
+    // preview and development only: a test account named in DUSK_TEST_RESET_EMAILS signs up again from nothing (dusk-test)
+    if (path === "/v1/ops/test-account/reset" && method === "POST") {
+      const token = adminEnv.DUSK_OPS_TOKEN, given = String(req.headers.authorization ?? ""), allowed = (adminEnv.DUSK_TEST_RESET_EMAILS ?? "").split(",").map(item => item.trim().toLowerCase()).filter(Boolean);
+      if (!testMail.readable || !token || given.length !== token.length + 7 || !timingSafeEqual(Buffer.from(given), Buffer.from(`Bearer ${token}`))) { rate(req, "test-reset-denied", 20); fail(404, "not_found", "Route not found."); }
+      const email = String(bodyObject(await readBody(req)).email ?? "").trim().toLowerCase();
+      if (!allowed.includes(email)) fail(403, "forbidden", "Only an address in DUSK_TEST_RESET_EMAILS can be reset.");
+      return json(res, 200, { deleted: await auth.deleteByEmail(email) });
+    }
     // the release tool's view of the fleet (scripts/release-all.mjs status): counts only, to DUSK_OPS_TOKEN only
     if (path === "/v1/ops/fleet" && method === "GET") {
       const token = adminEnv.DUSK_OPS_TOKEN, given = String(req.headers.authorization ?? "");

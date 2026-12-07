@@ -26,6 +26,7 @@ const valid: Record<string, Record<string, string | number | boolean>> = {
   refused: { by: "request", code: "bot_limit", status: 409 },
   confused: { kind: "rephrase", after: "reply" },
   engine_sign_in_failed: { engine: "gemini", reason: "network" },
+  engine_install_failed: { engine: "antigravity", reason: "conflict" },
   devs_report: { outcome: "sent" },
   created: { what: "room" },
   file_made: { kind: "sheet" },

@@ -144,9 +144,9 @@ describe("the Simple model menu", () => {
     const line = (built: Menu) => { const found = body(built, 1); return found.kind === "empty" ? found.problem : undefined; };
     expect(menu([claude(), dagon("region")], { cloudHome: true }).groups[1]).toMatchObject({ label: "Dagon · API key", body: { kind: "empty", loading: false } });
     expect(line(menu([claude(), dagon("region")], { cloudHome: true }))).toEqual({ kind: "region",
-      line: "Dagon doesn't serve the place your bots run. Use it on This computer, or ask Dagon to allow it." });
+      line: "Dagon doesn't serve the place your bots run. Use it on this computer, or ask Dagon to allow it." });
     expect(line(menu([claude(), dagon("region")]))!.line).toBe("Dagon doesn't serve the place this computer is in. Ask Dagon to allow it, or pick another AI.");
-    expect(line(menu([claude(), dagon("auth")]))!.line).toBe("Dagon didn't accept the key. Check it in Settings, under API keys.");
+    expect(line(menu([claude(), dagon("auth")]))!.line).toBe("Dagon didn't accept the key. Check it in settings, under API keys.");
     expect(line(menu([claude(), dagon("unreachable")]))!.line).toBe("Couldn't reach Dagon to get its models. Check its address, or try again in a bit.");
     expect(line(menu([claude(), dagon(undefined)]))).toBeUndefined();
     expect(menu([claude(), dagon("region")], { query: "son", searchAll: true }).groups.map((group) => group.instance.instanceId)).toEqual(["claude"]);

@@ -42,9 +42,10 @@ describe("recoverDesktopOwner", () => {
     expect(waited).toBeGreaterThanOrEqual(90_000);
   });
 
-  it("keeps trying when main's channel fails", async () => {
-    const reads = [refused, owner];
-    const result = await recoverDesktopOwner({ ownerResync: () => Promise.reject(new Error("gone")) }, async () => reads.shift() ?? owner, noWait);
-    expect(result).toBe(owner);
+  it("pairs as before at once when main can't answer, instead of waiting for a server that is not starting", async () => {
+    let waited = 0;
+    const result = await recoverDesktopOwner({ ownerResync: () => Promise.reject(new Error("No handler registered")) }, async () => refused, async (ms) => { waited += ms; });
+    expect(result).toBe("pair");
+    expect(waited).toBe(0);
   });
 });

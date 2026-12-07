@@ -127,6 +127,13 @@ internal fun NotificationsSection(session: PlaceSession?, prefs: PhonePrefs, sta
         recheck()
         onPauseOrDispose { }
     }
+    // once notifications are allowed (here or in the phone's settings) the place gets this phone's token; core only
+    // re-sends it when something changed
+    LaunchedEffect(granted, session) {
+        if (!granted || session == null) return@LaunchedEffect
+        val app = context.applicationContext as bot.dusk.mobile.DuskApplication
+        app.appScope.launch { runCatching { app.dusk.registerPush() } }
+    }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         recheck()
         haptics.play(if (ok) Haptic.Success else Haptic.Selection)

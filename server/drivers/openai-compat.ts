@@ -7,8 +7,9 @@ import { lmStudioV1Catalog } from "./local-inject.ts";
 import { isContextName, isOllama, serveWithWindow } from "./ollama-context.ts";
 import { createOpenAIChatRuntime } from "./openai-chat.ts";
 import { intendedModel } from "./model-intent.ts";
+import { modelsProblemOf, unreachableModels } from "./models-problem.ts";
 import { geminiEffortLevels, openAiEffortLevels, type ModelEffort } from "./api-effort.ts";
-import { EFFORT_LEVELS, isEffortLevel, type EffortLevel } from "../../shared/wire.ts";
+import { EFFORT_LEVELS, isEffortLevel, type EffortLevel, type ModelsProblem } from "../../shared/wire.ts";
 import { isOpenAIAddress } from "./openai-responses.ts";
 import {
   freeDefault, freeFallbackCatalog, freeLabel, freeToolModels, freeToolsFirst, isOpenRouterOrigin, openRouterFreeTier,
@@ -247,6 +248,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       : `no API key: set ${config.apiKeyEnv} or add it to the instance config`;
     const seeded = config.catalog === "openai" ? OPENAI_MODELS : seedFor(config.url);
     let listed: string[] | null = null;
+    let problem: ModelsProblem | undefined;
     let catalog: ModelCatalog = config.managedModels
       ? { default: config.managedModels[0], options: config.managedModels.map(id => ({ id, label: id, custom: true })) }
       : config.model
@@ -291,6 +293,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
                   default: config.model ?? options[0]!.id,
                   options,
                 };
+                problem = undefined;
                 return;
               }
             }
@@ -302,7 +305,11 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
           headers: { authorization: `Bearer ${apiKey}` },
           signal: AbortSignal.timeout(8_000),
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          problem = await modelsProblemOf(response, `${DRIVER_KIND} ${config.url}`);
+          return;
+        }
+        problem = undefined;
         type Row = OpenRouterModelRow & Record<string, unknown> & { name?: unknown; created?: unknown; owned_by?: unknown };
         const json = await response.json() as { data?: Row[] } | Row[];
         let rows = Array.isArray(json) ? json : Array.isArray(json.data) ? json.data : [];
@@ -351,7 +358,9 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
           ordered.unshift({ id: config.model, label: config.model, custom: true });
         }
         catalog = { default: config.model ?? freeDefault(freeTools) ?? ordered[0].id, options: ordered };
-      } catch {}
+      } catch (cause) {
+        problem = unreachableModels(cause, `${DRIVER_KIND} ${config.url}`);
+      }
     };
     const loading = apiKey ? Promise.all([
       config.model ? null : freeTier().then((free) => {
@@ -381,6 +390,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       nudgeAnnouncedAction: true,
       models: () => catalog,
       refreshModels: fetchModels,
+      modelsProblem: () => problem,
       resolveModel: config.managedModels ? undefined : async (model) => {
         await fetchModels();
         return listed ? { use: intendedModel(model, listed), listed } : null;

@@ -201,6 +201,7 @@ const __APP_VERSION__: string;
       accountSheet?: import("../../electron/cloud-account.mjs").AccountSheetBridge;
       /** Either page in this app: the one-time move's line (on its way, what arrived, coming home). */
       cloudSendPage?: import("../../electron/cloud-send.mjs").CloudSendPageBridge;
+      cloudFirstRunBring?: import("../../electron/cloud-firstrun-bring.mjs").CloudFirstRunBringBridge;
       /** This computer's page only: bots in two places, and the one tap that brings them together on one (electron/two-places.mjs). */
       twoPlaces?: {
         state(): Promise<{ suggest: import("../lib/two-places").TwoPlacesSuggestion | null }>;

@@ -10050,6 +10050,7 @@
   "cloudSignIn.line": "Sign in to {name} here to use it on your cloud.",
   "cloudSignIn.action": "Sign in to {name}",
   "funnel.cloudBring.title": "Bring your bots along",
+  "funnel.cloudBring.computer": "Bots on this {device}",
   "empty.memory.title": "Nothing remembered yet",
   "empty.memory.hint": "Tell {name} something worth keeping, or add a note below.",
   "empty.apps.title": "No apps connected yet",

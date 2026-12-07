@@ -76,7 +76,7 @@ function railKeepsItsSize() {
 if (typeof window !== "undefined") {
   for (const type of ["resize", "DOMContentLoaded"]) window.addEventListener(type, railKeepsItsSize);
 }
-const REMOTE_SAFE = new Set(["platform", "cloudMac", "app", "getCapabilities", "onCapabilitiesChanged", "applySkin", "setUnreadCount", "permStatus", "workspaces", "rail", "cloudAdd", "cloudPlan", "cloudSendPage", "accountSheet", "desktopNotices", "desktopNotifications", "desktopAnalytics", "desktopLanguage", "windowControls", "onOpenAppSettings", "windowFrame", "sealTrust", "linkDirect", "onSlackOAuth", "ambient", "desktopBots", "requireUserPresence", "vpsCloudMove", "trail"]);
+const REMOTE_SAFE = new Set(["platform", "cloudMac", "app", "getCapabilities", "onCapabilitiesChanged", "applySkin", "setUnreadCount", "permStatus", "workspaces", "rail", "cloudAdd", "cloudPlan", "cloudSendPage", "accountSheet", "desktopNotices", "desktopNotifications", "desktopAnalytics", "desktopLanguage", "windowControls", "onOpenAppSettings", "windowFrame", "sealTrust", "linkDirect", "onSlackOAuth", "ambient", "desktopBots", "requireUserPresence", "vpsCloudMove", "trail", "cloudFirstRunBring"]);
 /** My Cloud's own page once it is the person's home (main checks the sender again): it is this app's page then. */
 const HOME_PAGE = ["home", "appUpdate", "onChatLink", "onPackageInstall", "exportDiagnostics", "openLogsFolder", "openAtLogin", "productEvents"];
 /** Any place the person chose, open as this window's server (home too): its calls listen through this computer's speech
@@ -671,6 +671,13 @@ const bridge = {
       ipcRenderer.on("cloud-send:notice-changed", handler);
       return () => ipcRenderer.removeListener("cloud-send:notice-changed", handler);
     },
+  } : undefined,
+  // My Cloud's first run: what this computer holds from other AI apps, by name and count, and the chosen ones brought.
+  cloudFirstRunBring: process.argv.includes("--dusk-company-desktop=1") ? {
+    finds: () => ipcRenderer.invoke("cloud-bring:finds"),
+    bring: choice => navigator.userActivation?.isActive === true
+      ? ipcRenderer.invoke("cloud-bring:bring", { ids: Array.isArray(choice?.ids) ? choice.ids.filter(id => typeof id === "string").slice(0, 40) : [], move: choice?.move === true })
+      : Promise.reject(new Error("Choose Continue to bring them.")),
   } : undefined,
   // A VPS's own page: its bots straight to My Cloud. Main moves only the server whose page asks; this computer's page reads.
   vpsCloudMove: {

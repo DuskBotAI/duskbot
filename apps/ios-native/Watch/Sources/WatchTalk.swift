@@ -122,6 +122,7 @@ final class WatchTalk {
   @ObservationIgnored private var script: String?
   @ObservationIgnored private var callId = "watch-" + UUID().uuidString.lowercased()
   @ObservationIgnored private var replyArrived = false
+  @ObservationIgnored private var resend: Task<Void, Never>?
 
   init(session: DuskSession) {
     self.session = session
@@ -163,6 +164,8 @@ final class WatchTalk {
     hearing?.cancel()
     follow?.cancel()
     follow = nil
+    resend?.cancel()
+    resend = nil
     if case .listening = phase { phase = .idle }
     Task { await WatchAudio.close() }
   }
@@ -314,9 +317,36 @@ final class WatchTalk {
   /// The earlier failure stays on record while a retry redials; it must not end the turn again meanwhile.
   @ObservationIgnored private var retrying = false
 
-  /// A place that could not be reached is dialled again before a send; nothing else on the wrist redials it.
+  /// A place that could not be reached is dialled again before a send.
   private func reconnectIfLost() async {
     if case .unreachable = session.phase { await session.retry() }
+  }
+
+  /// A message that was not sent goes out by itself once the place answers again: the place is redialled on a backoff
+  /// (its hello sends what failed) and, while it is reachable, the message is sent again with its own `sendId`, which
+  /// the place never stores twice. The card stays until the send lands, without a new tap or haptic per try.
+  private func keepResending(_ id: String) {
+    resend?.cancel()
+    resend = Task { [weak self] in
+      var wait = 2
+      while !Task.isCancelled {
+        try? await Task.sleep(for: .seconds(wait))
+        wait = min(wait * 2, 30)
+        guard let self, !Task.isCancelled, self.phase == .failed(.notSent(id)) else { return }
+        if case .unreachable = self.session.phase {
+          await self.session.retry()
+        } else if case .connected = self.session.phase, case .failed = self.chat.sendStates[id] {
+          await self.chat.retry(sendId: id)
+        }
+      }
+    }
+  }
+
+  /// The phone allowed sharing with this place's AI ("Before you chat"): the card asking for it goes.
+  func consentChanged() {
+    guard phase == .failed(.notAllowed), aiAllowed else { return }
+    phase = .idle
+    Haptic.play(.success)
   }
 
   /// Answers the bot's question or approval.
@@ -387,11 +417,24 @@ final class WatchTalk {
   private func tick() {
     guard chat.botId == botId else { return }
     if let sendId, !retrying, case .failed = chat.sendStates[sendId] {
-      if phase == .waiting || phase == .sending { phase = .failed(.notSent(sendId)); Haptic.play(.failure) }
+      if phase == .waiting || phase == .sending {
+        phase = .failed(.notSent(sendId))
+        Haptic.play(.failure)
+        keepResending(sendId)
+      }
       return
     }
     switch phase {
-    case .listening, .hearing, .failed: return
+    case .failed(let problem):
+      // the message went out on its own (a reconnect sent it): follow the reply as if it had never failed
+      if case .retrySend(let id) = problem.fix, id == sendId, Self.delivered(chat.sendStates[id]) {
+        resend?.cancel()
+        resend = nil
+        phase = .waiting
+        Haptic.play(.click)
+      }
+      return
+    case .listening, .hearing: return
     case .idle:
       if let ask = pendingAsk(after: nil) { present(ask) }
       return
@@ -422,6 +465,13 @@ final class WatchTalk {
       sendId = nil
       anchorId = nil
       speaker.close()
+    }
+  }
+
+  private static func delivered(_ state: SendState?) -> Bool {
+    switch state {
+    case nil, .queued: true
+    case .sending, .failed: false
     }
   }
 
@@ -480,6 +530,10 @@ final class WatchTalk {
 
   /// The person brought the app back after it was away: start listening if the conversation was resting.
   func resumed() async {
+    if case .failed(let problem) = phase, case .retrySend(let id) = problem.fix {
+      startFollowing()
+      keepResending(id)
+    }
     guard botId != nil, phase == .idle else { return }
     await listen()
   }

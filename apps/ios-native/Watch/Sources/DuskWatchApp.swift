@@ -49,6 +49,7 @@ final class WatchModel {
       guard let self else { return }
       let changed = self.session.place?.id != handoff.place.id
       try? handoff.save(into: self.session.store)
+      self.talk.consentChanged()
       if changed || self.session.phase != .connected { Task { await self.session.start() } }
     }
     WatchLink.shared.onForget = { [weak self] placeId in

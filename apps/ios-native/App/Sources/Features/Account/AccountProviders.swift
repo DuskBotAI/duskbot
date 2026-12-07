@@ -1,28 +1,20 @@
 import AuthenticationServices
-import CryptoKit
+import DuskKit
 import SwiftUI
 import UIKit
 
 /// Sign in with Apple in the system sheet, with a nonce whose sha-256 the identity token carries.
 @MainActor
 enum AppleSignIn {
-  struct Credential {
-    var identityToken: String
-    var authorizationCode: String
-    var rawNonce: String
-    var givenName: String?
-    var familyName: String?
-  }
-
   /// The controller holds its delegate weakly; this keeps it alive until the sheet answers.
   private static var pending: Delegate?
 
-  static func run() async throws(AccountFailure) -> Credential {
-    let raw = AccountStore.randomToken()
-    let hash = AccountStore.sha256(raw).map { String(format: "%02x", $0) }.joined()
+  /// The system sheet's credential and the nonce whose hash it carries.
+  static func run() async throws(AccountError) -> (AppleCredential, AppleNonce) {
+    let nonce = AppleNonce.make()
     let request = ASAuthorizationAppleIDProvider().createRequest()
     request.requestedScopes = [.fullName, .email]
-    request.nonce = hash
+    request.nonce = nonce.hash
     let delegate = Delegate()
     pending = delegate
     defer { pending = nil }
@@ -37,12 +29,11 @@ enum AppleSignIn {
     case .success(let authorization):
       guard let apple = authorization.credential as? ASAuthorizationAppleIDCredential,
             let token = apple.identityToken.map({ String(decoding: $0, as: UTF8.self) }),
-            let code = apple.authorizationCode.map({ String(decoding: $0, as: UTF8.self) }) else { throw .apple("failed") }
-      return Credential(identityToken: token, authorizationCode: code, rawNonce: raw,
-                        givenName: apple.fullName?.givenName, familyName: apple.fullName?.familyName)
+            let code = apple.authorizationCode.map({ String(decoding: $0, as: UTF8.self) }) else { throw .failed("no apple token") }
+      return (AppleCredential(identityToken: token, authorizationCode: code, givenName: apple.fullName?.givenName, familyName: apple.fullName?.familyName), nonce)
     case .failure(let error):
       if let error = error as? ASAuthorizationError, error.code == .canceled { throw .canceled }
-      throw .apple("failed")
+      throw .failed("apple \(error)")
     }
   }
 
@@ -70,21 +61,8 @@ enum AppleSignIn {
 /// `ASWebAuthenticationSession`, coming back on `duskbot://auth`.
 @MainActor
 enum BrowserSignIn {
-  static func run(provider: String, origin: URL, session: WebAuthenticationSession) async throws(AccountFailure) {
-    let verifier = AccountStore.randomToken(32)
-    let state = AccountStore.randomToken(24)
-    let challenge = AccountStore.sha256(verifier).base64EncodedString()
-      .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
-    var components = URLComponents(url: origin.appending(path: "/v1/auth/app/start"), resolvingAgainstBaseURL: false)!
-    components.queryItems = [
-      URLQueryItem(name: "provider", value: provider),
-      URLQueryItem(name: "code_challenge", value: challenge),
-      URLQueryItem(name: "code_challenge_method", value: "S256"),
-      URLQueryItem(name: "state", value: state),
-      URLQueryItem(name: "redirect_uri", value: "duskbot://auth"),
-      URLQueryItem(name: "landing", value: "page"),
-    ]
-    guard let url = components.url else { throw .oauth("oauth_failed") }
+  static func run(provider: String, account: AccountStore, session: WebAuthenticationSession) async throws(AccountError) {
+    let url = try account.webSignInURL(provider: provider)
     let callback: URL
     do {
       callback = try await session.authenticate(using: url, callback: .customScheme("duskbot"), preferredBrowserSession: .shared, additionalHeaderFields: [:])
@@ -92,11 +70,6 @@ enum BrowserSignIn {
       if let error = error as? ASWebAuthenticationSessionError, error.code == .canceledLogin { throw .canceled }
       throw .oauth("oauth_failed")
     }
-    let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
-    let value = { (name: String) in items.first { $0.name == name }?.value }
-    guard callback.host() == "auth", value("state") == state else { throw .oauth("oauth_failed") }
-    if let error = value("error") { throw .oauth(error) }
-    guard let code = value("code") else { throw .oauth("oauth_failed") }
-    try await AccountStore.shared.redeemBrowserCode(code, verifier: verifier)
+    try await account.completeWebSignIn(callback)
   }
 }

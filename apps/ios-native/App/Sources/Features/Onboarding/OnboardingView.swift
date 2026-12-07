@@ -92,7 +92,7 @@ struct WelcomeStep: View {
         }
         if let problem = flow.problem {
           FirstRunProblemView(problem: problem) { action in
-            if action == .signIn { flow.push(AccountStore.shared.isSignedIn ? .picker : .signIn) }
+            if action == .signIn { flow.push(flow.accountStep) }
           }
         }
       }
@@ -102,7 +102,7 @@ struct WelcomeStep: View {
         FirstRunLabel(title: "Scan a QR code", symbol: "qrcode")
       }
       .buttonStyle(.firstRunPrimary)
-      Button { flow.push(AccountStore.shared.isSignedIn ? .picker : .signIn) } label: {
+      Button { flow.push(flow.accountStep) } label: {
         FirstRunLabel(title: "Log in to dusk cloud", symbol: "person")
       }
       .buttonStyle(.firstRunTonal)
@@ -140,7 +140,7 @@ struct PairingConfirmStep: View {
     ) {
       if let problem = flow.problem {
         FirstRunProblemView(problem: problem) { action in
-          if action == .signIn { flow.push(AccountStore.shared.isSignedIn ? .picker : .signIn) }
+          if action == .signIn { flow.push(flow.accountStep) }
         }
         .padding(.top, 20)
       }

@@ -29,7 +29,7 @@ struct SettingsView: View {
   @AppStorage("dusk.mobile.haptics") private var haptics = "on"
   @AppStorage("dusk.mobile.environment") private var environment = "production"
 
-  private var account: AccountStore { .shared }
+  private var account: AccountStore { session.account }
   private var consent: AIConsentStore { .shared }
 
   @State private var sheet: Sheet?
@@ -138,12 +138,12 @@ struct SettingsView: View {
       .padding(.vertical, 6)
       .accessibilityElement(children: .combine)
       if account.isSignedIn {
-        ForEach(account.others, id: \.account.id) { other in
+        ForEach(account.others) { other in
           Button {
             FirstRunHaptics.play(.selection)
-            account.switchTo(other)
+            Task { try? await account.switchAccount(other.id) }
           } label: {
-            SettingsRowLabel(title: other.account.email, detail: "Also signed in here. Tap to switch.")
+            SettingsRowLabel(title: other.email, detail: "Also signed in here. Tap to switch.")
           }
         }
         Button { sheet = .signIn } label: { Text("Add another account").foregroundStyle(DuskColor.ink) }
@@ -167,14 +167,14 @@ struct SettingsView: View {
   }
 
   private var initials: String {
-    let source = account.grant?.account.name?.trimmingCharacters(in: .whitespaces) ?? ""
+    let source = account.profile?.name?.trimmingCharacters(in: .whitespaces) ?? ""
     let words = (source.isEmpty ? (account.email.map { String($0.prefix { $0 != "@" }) } ?? session.place?.label ?? "") : source).split(whereSeparator: { !$0.isLetter && !$0.isNumber })
     let letters = words.prefix(2).compactMap(\.first).map { String($0).uppercased() }.joined()
     return letters.isEmpty ? "D" : letters
   }
 
   private var displayName: String {
-    if let account = account.grant?.account {
+    if let account = account.profile {
       let name = account.name?.trimmingCharacters(in: .whitespaces) ?? ""
       return name.isEmpty ? account.email : name
     }
@@ -407,7 +407,7 @@ struct SettingsView: View {
     case .delete:
       Button("Delete my account", role: .destructive) {
         Task {
-          do throws(DuskError) {
+          do throws(AccountError) {
             try await account.deleteAccount()
           } catch {
             problem = "Couldn't delete the account. Check your connection and try again."

@@ -42,6 +42,9 @@ final class FirstRunFlow {
 
   @ObservationIgnored private var session: DuskSession { AppModel.shared.session }
 
+  /// Where "Log in to dusk cloud" goes: the picker when an account is already signed in.
+  var accountStep: Step { session.account.profile == nil ? .signIn : .picker }
+
   func push(_ next: Step) {
     problem = nil
     withAnimation(FirstRunMotion.step) { steps.append(next) }
@@ -150,9 +153,9 @@ final class FirstRunFlow {
       return await signInWithPhoneCode(code)
     case .open:
       return fail(Self.problem(.invalid, name: nil))
-    case .legacy(let origin, let code, let credential):
+    case .legacy(let origin, _, _):
       do throws(DuskError) {
-        try await LegacyPairing.pair(origin: origin, code: code, credential: credential, session: session)
+        try await session.pair(input)
       } catch {
         return fail(Self.problem(for: error, name: origin.host(), via: []))
       }
@@ -175,28 +178,26 @@ final class FirstRunFlow {
   }
 
   /// Opens a dusk cloud on the account: a pairing grant from the account, then `/api/pair` on the cloud.
-  func link(cloud: AccountCloud) async throws(DuskError) {
-    let grant = try await AccountStore.shared.pairingCode(for: cloud)
-    try await LegacyPairing.pair(origin: grant.origin, code: grant.code, credential: nil, session: session)
+  func link(cloud: AccountCloud) async throws(AccountError) {
+    try await session.pairCloud(cloud)
     succeeded()
   }
 
   /// Opens a computer on the account through the v2 link the account mints for it.
-  func link(computer: AccountComputer) async throws(DuskError) {
-    let link = try await AccountStore.shared.pairingLink(for: computer)
-    try await session.pair(link)
+  func link(computer: AccountComputer) async throws(AccountError) {
+    try await session.pairComputer(computer)
     succeeded()
   }
 
   @discardableResult
   private func signInWithPhoneCode(_ code: String) async -> Bool {
-    do throws(AccountFailure) {
-      try await AccountStore.shared.phoneCode(code)
+    do throws(AccountError) {
+      try await session.account.phoneCode(code)
       FirstRunHaptics.play(.success)
       if step != .picker { push(.picker) }
       return true
     } catch {
-      return fail(FirstRunProblem(body: error.message))
+      return fail(FirstRunProblem(body: error.signInMessage()))
     }
   }
 

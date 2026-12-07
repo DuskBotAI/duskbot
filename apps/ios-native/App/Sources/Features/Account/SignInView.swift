@@ -1,25 +1,34 @@
 import AuthenticationServices
+import DuskKit
 import SwiftUI
 
 /// Sign in (design-spec 2.2): Apple and Google first, then the email code. Ends on the cloud and computer picker.
 struct SignInView: View {
   var flow = FirstRunFlow.shared
-  var account = AccountStore.shared
+  @Environment(DuskSession.self) private var session
   /// Shown from Settings: dismiss when signed in instead of moving on to the picker.
   var onSignedIn: (() -> Void)?
   var onClose: (() -> Void)?
 
   @State private var email = ""
   @State private var code = ""
-  @State private var attempt: EmailAttempt?
+  @State private var attempt: EmailSignIn?
   @State private var busy: Busy?
-  @State private var failure: AccountFailure?
+  @State private var failure: Failure?
   @State private var now = Date()
   @FocusState private var focus: Field?
   @Environment(\.openURL) private var openURL
   @Environment(\.webAuthenticationSession) private var webAuthentication
 
   enum Busy { case send, verify, resend, apple, google }
+
+  struct Failure: Equatable {
+    var error: AccountError
+    var apple = false
+    var message: String { error.signInMessage(apple: apple) }
+  }
+
+  private var account: AccountStore { session.account }
   enum Field { case email, code }
 
   var body: some View {
@@ -28,7 +37,7 @@ struct SignInView: View {
     }
     .animation(FirstRunMotion.step, value: attempt)
     .animation(FirstRunMotion.step, value: failure)
-    .task { if account.providers == nil { await account.loadProviders() } }
+    .task { await account.loadProviders() }
   }
 
   private var leading: FirstRunScreen<AnyView, AnyView, AnyView>.TopButton? {
@@ -37,7 +46,7 @@ struct SignInView: View {
   }
 
   /// iOS shows no providers at all when Apple is not offered (App Store 4.8).
-  private var showProviders: Bool { account.providers?.contains("apple") == true }
+  private var showProviders: Bool { account.providers.contains("apple") }
 
   // MARK: phase A
 
@@ -56,7 +65,7 @@ struct SignInView: View {
               FirstRunLabel(title: "Continue with Apple", symbol: "apple.logo", busy: busy == .apple)
             }
             .buttonStyle(.firstRunTonal)
-            if account.providers?.contains("google") == true {
+            if account.providers.contains("google") {
               Button { Task { await google() } } label: {
                 HStack(spacing: 8) {
                   GoogleMark().frame(width: 18, height: 18)
@@ -75,7 +84,7 @@ struct SignInView: View {
           }
           .padding(.vertical, 4)
         }
-        FirstRunField(label: "Email", invalid: failure == .invalidEmail, focused: focus == .email) {
+        FirstRunField(label: "Email", invalid: failure?.error == .invalidEmail, focused: focus == .email) {
           TextField("name@example.com", text: $email)
             .keyboardType(.emailAddress)
             .textContentType(.emailAddress)
@@ -118,7 +127,7 @@ struct SignInView: View {
 
   // MARK: phase B
 
-  private func codePhase(_ attempt: EmailAttempt) -> some View {
+  private func codePhase(_ attempt: EmailSignIn) -> some View {
     FirstRunScreen(
       leading: .init(symbol: "chevron.left", label: "Back") { change() },
       hideArtWithKeyboard: true,
@@ -162,7 +171,7 @@ struct SignInView: View {
     .onAppear { focus = .code }
   }
 
-  private func failureLine(_ failure: AccountFailure) -> some View {
+  private func failureLine(_ failure: Failure) -> some View {
     FirstRunProblemView(problem: FirstRunProblem(body: failure.message))
   }
 
@@ -172,14 +181,14 @@ struct SignInView: View {
     guard busy == nil else { return }
     busy = .send
     defer { busy = nil }
-    do throws(AccountFailure) {
+    do throws(AccountError) {
       attempt = try await account.emailStart(email)
       failure = nil
       code = ""
     } catch {
       FirstRunHaptics.play(.error)
-      failure = error
-      if error == .browser { await google() }
+      failure = Failure(error: error)
+      if error == .useBrowser || error == .sso { await google() }
     }
   }
 
@@ -187,13 +196,13 @@ struct SignInView: View {
     guard let current = attempt, busy == nil else { return }
     busy = .resend
     defer { busy = nil }
-    do throws(AccountFailure) {
+    do throws(AccountError) {
       attempt = try await account.emailStart(current.email)
       failure = nil
       code = ""
     } catch {
       FirstRunHaptics.play(.error)
-      failure = error
+      failure = Failure(error: error)
     }
   }
 
@@ -201,19 +210,17 @@ struct SignInView: View {
     guard code.count == 8, busy == nil else { return }
     busy = .verify
     defer { busy = nil }
-    do throws(AccountFailure) {
+    do throws(AccountError) {
       try await account.emailVerify(code)
       signedIn()
     } catch {
       FirstRunHaptics.play(.error)
-      failure = error
+      failure = Failure(error: error)
       code = ""
-      if error == .expired { attempt = nil }
     }
   }
 
   private func change() {
-    account.cancelEmail()
     attempt = nil
     code = ""
     failure = nil
@@ -229,15 +236,14 @@ struct SignInView: View {
     guard busy == nil else { return }
     busy = .apple
     defer { busy = nil }
-    do throws(AccountFailure) {
-      let credential = try await AppleSignIn.run()
-      try await account.appleSignIn(identityToken: credential.identityToken, authorizationCode: credential.authorizationCode,
-                                    rawNonce: credential.rawNonce, givenName: credential.givenName, familyName: credential.familyName)
+    do throws(AccountError) {
+      let (credential, nonce) = try await AppleSignIn.run()
+      try await account.signInWithApple(credential, nonce: nonce)
       signedIn()
     } catch {
       if error == .canceled { return }
       FirstRunHaptics.play(.error)
-      failure = error
+      failure = Failure(error: error, apple: true)
     }
   }
 
@@ -245,13 +251,13 @@ struct SignInView: View {
     guard busy == nil || busy == .send else { return }
     busy = .google
     defer { busy = nil }
-    do throws(AccountFailure) {
-      try await BrowserSignIn.run(provider: "google", origin: account.origin, session: webAuthentication)
+    do throws(AccountError) {
+      try await BrowserSignIn.run(provider: "google", account: account, session: webAuthentication)
       signedIn()
     } catch {
       if error == .canceled { return }
       FirstRunHaptics.play(.error)
-      failure = error
+      failure = Failure(error: error)
     }
   }
 }

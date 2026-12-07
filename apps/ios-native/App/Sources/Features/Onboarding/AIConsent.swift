@@ -14,7 +14,7 @@ final class AIConsentStore {
   private var answers: [String: Answer] = [:]
 
   private func key(_ placeId: String) -> String {
-    "dusk.mobile.ai-consent.v1.\(AccountStore.shared.grant?.account.id ?? "none").\(placeId)"
+    "dusk.mobile.ai-consent.v1.\(AppModel.shared.session.account.profile?.id ?? "none").\(placeId)"
   }
 
   func answer(for placeId: String) -> Answer? {

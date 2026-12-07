@@ -31,7 +31,7 @@ struct PairingCodeStep: View {
         }
         if let problem = flow.problem {
           FirstRunProblemView(problem: problem) { action in
-            if action == .signIn { flow.push(AccountStore.shared.isSignedIn ? .picker : .signIn) }
+            if action == .signIn { flow.push(flow.accountStep) }
           }
         }
       }

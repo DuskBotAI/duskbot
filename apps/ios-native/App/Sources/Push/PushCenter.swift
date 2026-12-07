@@ -88,7 +88,7 @@ final class PushCenter {
     registeredPlace = place.id
     Task {
       do throws(DuskError) {
-        delivering = try await session.registerPush(deviceToken: token, environment: Self.environment)
+        delivering = try await session.registerPush(deviceToken: token, environment: Self.environment, preview: PushPreviewKey())
         notPaired = false
       } catch {
         registeredPlace = nil
@@ -105,7 +105,7 @@ final class PushCenter {
       return
     }
     if let token {
-      delivering = (try? await session.registerPush(deviceToken: token, environment: Self.environment)) ?? delivering
+      delivering = (try? await session.registerPush(deviceToken: token, environment: Self.environment, preview: PushPreviewKey())) ?? delivering
     }
     var request = APIRequest.json("POST", "/api/mobile/push/test", [:])
     request.timeout = 30

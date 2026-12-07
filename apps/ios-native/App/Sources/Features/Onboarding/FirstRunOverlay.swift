@@ -3,8 +3,8 @@ import SwiftUI
 
 extension View {
   /// First-run moments that sit over the whole app: a pairing link opened while a place is in use (confirm in a
-  /// sheet), Success after a link, then the AI consent sheet once the bots have loaded, and push registration after
-  /// each connect. Put it once on the root view.
+  /// sheet), Success after a link, then the AI consent sheet once the bots have loaded, push registration after each
+  /// connect, and the saved account sign-in at launch. Put it once on the root view.
   func duskFirstRun() -> some View { modifier(FirstRunOverlay()) }
 }
 
@@ -33,6 +33,7 @@ private struct FirstRunOverlay: ViewModifier {
         }
       }
       .sheet(isPresented: $consentOpen) { AIConsentSheet() }
+      .task { await session.account.restore() }
       .onChange(of: session.phase) { _, phase in
         if phase == .connected { PushCenter.shared.registerIfPossible(session: session) }
       }

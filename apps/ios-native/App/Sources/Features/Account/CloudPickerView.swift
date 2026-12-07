@@ -5,9 +5,9 @@ import SwiftUI
 struct CloudPickerView: View {
   @Environment(DuskSession.self) private var session
   var flow = FirstRunFlow.shared
-  var account = AccountStore.shared
 
   @State private var connecting: String?
+  @State private var loadFailed = false
   @State private var rowProblem: (id: String, text: String)?
   @State private var autoPicked = false
 
@@ -23,18 +23,22 @@ struct CloudPickerView: View {
     }
   }
 
-  private var entries: [Entry] { account.clouds.map(Entry.cloud) + account.computers.map(Entry.computer) }
-  private var empty: Bool { account.listing == .loaded && entries.isEmpty }
+  private var account: AccountStore { session.account }
+  private var clouds: [AccountCloud] { (account.places?.clouds ?? []) + (account.places?.teams ?? []) }
+  private var computers: [AccountComputer] { account.places?.computers ?? [] }
+  private var entries: [Entry] { clouds.map(Entry.cloud) + computers.map(Entry.computer) }
+  private var loading: Bool { account.places == nil && !loadFailed }
+  private var empty: Bool { account.places != nil && entries.isEmpty }
   private var email: String { account.email ?? "" }
 
   private var title: String {
     if empty { return "Nothing here yet" }
-    return account.computers.isEmpty && !account.clouds.isEmpty ? "Pick a cloud" : "Pick where to work"
+    return computers.isEmpty && !clouds.isEmpty ? "Pick a cloud" : "Pick where to work"
   }
 
   private var message: String {
     if empty { return "Nothing on this account yet. Link your computer with its QR or code." }
-    if account.computers.isEmpty && !account.clouds.isEmpty { return "Signed in as \(email). Tap a cloud to open it here." }
+    if computers.isEmpty && !clouds.isEmpty { return "Signed in as \(email). Tap a cloud to open it here." }
     return "Signed in as \(email). Tap one to open it here."
   }
 
@@ -75,7 +79,7 @@ struct CloudPickerView: View {
       .buttonStyle(.firstRunQuiet)
     }
     .task {
-      if account.listing == .idle || account.listing == .failed { await account.loadPlaces() }
+      await load()
       autoPick()
     }
   }
@@ -83,7 +87,7 @@ struct CloudPickerView: View {
   @ViewBuilder
   private var list: some View {
     VStack(alignment: .leading, spacing: 8) {
-      if account.listing == .loading || account.listing == .idle {
+      if loading {
         HStack(spacing: 12) {
           WorkingDots().foregroundStyle(DuskColor.inkSecondary).frame(width: 22)
           Text("Looking for your clouds…").font(DuskFont.geist(17, relativeTo: .body)).foregroundStyle(DuskColor.inkSecondary)
@@ -93,15 +97,15 @@ struct CloudPickerView: View {
         .frame(minHeight: 64)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DuskColor.ink.opacity(0.05)))
         .transition(.opacity)
-      } else if account.listing == .failed {
+      } else if loadFailed && account.places == nil {
         FirstRunProblemView(problem: FirstRunProblem(title: nil, body: "Couldn't load your clouds."))
-        Button { Task { await account.loadPlaces() } } label: {
+        Button { Task { await load() } } label: {
           Label("Try again", systemImage: "arrow.clockwise").font(FirstRunType.quiet)
         }
         .foregroundStyle(DuskColor.ink)
         .frame(minHeight: 44)
       } else if !entries.isEmpty {
-        Text(account.computers.isEmpty ? "Your clouds" : "Your clouds and computers")
+        Text(computers.isEmpty ? "Your clouds" : "Your clouds and computers")
           .font(DuskFont.geist(15, .semibold, relativeTo: .subheadline))
           .foregroundStyle(DuskColor.inkSecondary)
           .padding(.leading, 4)
@@ -115,7 +119,7 @@ struct CloudPickerView: View {
         }
       }
     }
-    .animation(FirstRunMotion.step, value: account.listing)
+    .animation(FirstRunMotion.step, value: loading)
   }
 
   private func row(_ entry: Entry) -> some View {
@@ -160,7 +164,7 @@ struct CloudPickerView: View {
     connecting = entry.id
     rowProblem = nil
     defer { connecting = nil }
-    do throws(DuskError) {
+    do throws(AccountError) {
       switch entry {
       case .cloud(let cloud): try await flow.link(cloud: cloud)
       case .computer(let computer): try await flow.link(computer: computer)
@@ -171,30 +175,25 @@ struct CloudPickerView: View {
       case .cloud(let cloud): cloud.name
       case .computer(let computer): computer.name
       }
-      withAnimation(FirstRunMotion.step) { rowProblem = (entry.id, Self.message(for: error, name: name)) }
+      withAnimation(FirstRunMotion.step) { rowProblem = (entry.id, error.pickerMessage(name: name)) }
     }
   }
 
   /// One ready cloud and nothing linked yet: open it without a tap.
   private func autoPick() {
-    guard !autoPicked, session.places.isEmpty, account.computers.isEmpty else { return }
-    let ready = account.clouds.filter { $0.status == "ready" }
-    guard account.clouds.count == 1, let only = ready.first else { return }
+    guard !autoPicked, session.places.isEmpty, computers.isEmpty else { return }
+    let ready = clouds.filter { $0.status == "ready" }
+    guard clouds.count == 1, let only = ready.first else { return }
     autoPicked = true
     Task { await open(.cloud(only)) }
   }
 
-  static func message(for error: DuskError, name: String) -> String {
-    switch error {
-    case .unauthorized: return "Sign in again to see your clouds."
-    case .http(let status, let code, let message):
-      let reason = code ?? message
-      if status == 429 || reason == "rate_limited" { return "Too many tries for \(name). Wait a minute, then try again." }
-      if reason == "not_running" { return "\(name) is still starting up. Try again in a minute." }
-      if status == 409 || status == 404 { return "\(name) isn't running right now." }
-      return "Couldn't connect to \(name)."
-    case .pairing(.rateLimited): return "Too many tries for \(name). Wait a minute, then try again."
-    default: return "Couldn't connect to \(name)."
+  private func load() async {
+    do throws(AccountError) {
+      try await account.loadPlaces()
+      loadFailed = false
+    } catch {
+      loadFailed = true
     }
   }
 }

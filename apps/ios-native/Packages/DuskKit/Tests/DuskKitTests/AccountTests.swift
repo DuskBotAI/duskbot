@@ -15,9 +15,21 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
   static let routes = Mutex<[String: (Int, String)]>([:])
   static let seen = Mutex<[Seen]>([])
 
-  static func reset(_ table: [String: (Int, String)]) {
-    routes.withLock { $0 = table }
-    seen.withLock { $0 = [] }
+  /// Replaces one host's answers and forgets what it was asked; other hosts (suites running beside) are left alone.
+  static func reset(host: String, _ table: [String: (Int, String)]) {
+    routes.withLock { routes in
+      routes = routes.filter { !$0.key.hasPrefix(host + " ") }
+      for (key, value) in table { routes[host + " " + key] = value }
+    }
+    seen.withLock { $0.removeAll { $0.url.host() == host } }
+  }
+
+  static func set(host: String, _ key: String, _ value: (Int, String)) {
+    routes.withLock { $0[host + " " + key] = value }
+  }
+
+  static func seen(host: String) -> [Seen] {
+    seen.withLock { $0.filter { $0.url.host() == host } }
   }
 
   static func session() -> URLSession {
@@ -50,12 +62,14 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
       $0.append(Seen(method: request.httpMethod ?? "GET", url: url, headers: request.allHTTPHeaderFields ?? [:],
                      body: body.flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0) }))
     }
-    let key = "\(request.httpMethod ?? "GET") \(url.path)"
+    let key = "\(url.host() ?? "") \(request.httpMethod ?? "GET") \(url.path)"
     let (status, text) = Self.routes.withLock { $0[key] } ?? (404, "{\"error\":\"not_found\"}")
-    let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
+    let stream = status == 299
+    let response = HTTPURLResponse(url: url, statusCode: stream ? 200 : status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": stream ? "text/event-stream" : "application/json"])!
     client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
     client?.urlProtocol(self, didLoad: Data(text.utf8))
-    client?.urlProtocolDidFinishLoading(self)
+    // status 299 in the table: an event stream that stays open after its first bytes
+    if !stream { client?.urlProtocolDidFinishLoading(self) }
   }
 
   override func stopLoading() {}
@@ -75,10 +89,10 @@ let grantJSON = """
     client = AccountClient(service: .preview, device: AccountDevice(name: "Sid's iPhone", appVersion: "1.6.0"), secrets: secrets, session: StubProtocol.session())
   }
 
-  func last() throws -> StubProtocol.Seen { try #require(StubProtocol.seen.withLock { $0.last }) }
+  func last() throws -> StubProtocol.Seen { try #require(StubProtocol.seen(host: "preview.dusk.bot").last) }
 
   @Test func `email code start and verify send the documented bodies and store the grant`() async throws {
-    StubProtocol.reset([
+    StubProtocol.reset(host: "preview.dusk.bot", [
       "POST /api/cloud/app/sign-in/start": (200, "{\"cloudContractVersion\":1,\"attempt\":\"\(token43)\",\"expiresIn\":600,\"resendAfter\":30,\"signupOpen\":true}"),
       "POST /api/cloud/app/sign-in/verify": (200, grantJSON),
     ])
@@ -102,7 +116,7 @@ let grantJSON = """
   }
 
   @Test func `a wrong email code counts down, five end the attempt`() async throws {
-    StubProtocol.reset([
+    StubProtocol.reset(host: "preview.dusk.bot", [
       "POST /api/cloud/app/sign-in/start": (200, "{\"cloudContractVersion\":1,\"attempt\":\"\(token43)\",\"expiresIn\":600}"),
       "POST /api/cloud/app/sign-in/verify": (400, "{\"error\":\"invalid_code\"}"),
     ])
@@ -115,17 +129,17 @@ let grantJSON = """
   }
 
   @Test func `email start maps sso, rate limit and a missing route`() async throws {
-    StubProtocol.reset(["POST /api/cloud/app/sign-in/start": (403, "{\"error\":\"sso\"}")])
+    StubProtocol.reset(host: "preview.dusk.bot", ["POST /api/cloud/app/sign-in/start": (403, "{\"error\":\"sso\"}")])
     await #expect(throws: AccountError.sso) { try await client.emailStart("a@b.co") }
-    StubProtocol.reset(["POST /api/cloud/app/sign-in/start": (429, "{\"error\":\"rate_limited\"}")])
+    StubProtocol.reset(host: "preview.dusk.bot", ["POST /api/cloud/app/sign-in/start": (429, "{\"error\":\"rate_limited\"}")])
     await #expect(throws: AccountError.rateLimited) { try await client.emailStart("a@b.co") }
-    StubProtocol.reset([:])
+    StubProtocol.reset(host: "preview.dusk.bot", [:])
     await #expect(throws: AccountError.useBrowser) { try await client.emailStart("a@b.co") }
     await #expect(throws: AccountError.invalidEmail) { try await client.emailStart("not an email") }
   }
 
   @Test func `phone code and Apple sign-in post the documented shapes`() async throws {
-    StubProtocol.reset(["POST /api/cloud/app/sign-in/phone": (200, grantJSON), "POST /api/cloud/app/sign-in/apple": (200, grantJSON)])
+    StubProtocol.reset(host: "preview.dusk.bot", ["POST /api/cloud/app/sign-in/phone": (200, grantJSON), "POST /api/cloud/app/sign-in/apple": (200, grantJSON)])
     _ = try await client.phoneCode("abcd-efgh")
     #expect(try last().body == .object(["code": .string("ABCDEFGH"), "deviceName": .string("Sid's iPhone"), "platform": .string("ios"), "appVersion": .string("1.6.0")]))
 
@@ -140,7 +154,7 @@ let grantJSON = """
     #expect(body["familyName"] == nil)
     #expect(body["platform"] == .string("ios"))
 
-    StubProtocol.reset(["POST /api/cloud/app/sign-in/phone": (400, "{\"error\":\"used\",\"code\":\"used\"}")])
+    StubProtocol.reset(host: "preview.dusk.bot", ["POST /api/cloud/app/sign-in/phone": (400, "{\"error\":\"used\",\"code\":\"used\"}")])
     await #expect(throws: AccountError.used) { try await client.phoneCode("ABCDEFGH") }
     await #expect(throws: AccountError.wrongCode(triesLeft: nil)) { try await client.phoneCode("ABC") }
   }
@@ -154,7 +168,7 @@ let grantJSON = """
     let verifier = try #require(pending["verifier"]?.stringValue)
     #expect(items["code_challenge"] == Data(SHA256Digest(verifier)).base64URLEncoded)
 
-    StubProtocol.reset(["POST /v1/auth/app/token": (200, grantJSON)])
+    StubProtocol.reset(host: "preview.dusk.bot", ["POST /v1/auth/app/token": (200, grantJSON)])
     await #expect(throws: AccountError.invalidState) { try await client.completeWebSignIn(URL(string: "duskbot://auth?code=c1&state=wrong")!) }
     let fresh = try client.webSignInURL(provider: "apple")
     let state = URLComponents(url: fresh, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "state" }?.value ?? ""
@@ -166,10 +180,10 @@ let grantJSON = """
   }
 
   @Test func `cloud picker and cloud pairing use the bearer and wake an asleep primary cloud`() async throws {
-    StubProtocol.reset(["POST /api/cloud/app/sign-in/phone": (200, grantJSON)])
+    StubProtocol.reset(host: "preview.dusk.bot", ["POST /api/cloud/app/sign-in/phone": (200, grantJSON)])
     _ = try await client.phoneCode("ABCDEFGH")
     let cloudOrigin = "https://d0123456789abcdef0123.dusk.bot"
-    StubProtocol.reset([
+    StubProtocol.reset(host: "preview.dusk.bot", [
       "GET /api/cloud/desktop/session": (200, """
       {"expiresAt":\(futureMs),"clouds":[{"id":"c2","name":"spare","status":"ready","role":"owner","origin":"https://other.dusk.bot"},
       {"id":"c1","name":"main","status":"ready","role":"owner","primary":true,"origin":"\(cloudOrigin)","power":{"state":"asleep"}},
@@ -184,19 +198,17 @@ let grantJSON = """
     #expect(places.clouds.first?.asleep == true)
     #expect(places.teams.map(\.id) == ["team1"])
     #expect(places.computers.map(\.id) == ["ws_mac1"])
-    #expect(StubProtocol.seen.withLock { $0 }.allSatisfy { $0.headers["Authorization"] == "Bearer omc_\(token43)" })
+    #expect(StubProtocol.seen(host: "preview.dusk.bot").allSatisfy { $0.headers["Authorization"] == "Bearer omc_\(token43)" })
 
     let main = try #require(places.clouds.first)
     let waking = Mutex(false)
     let pairing = Task { try await client.pairCloud(main, onWaking: { waking.withLock { $0 = true } }, poll: .milliseconds(30), tries: 40) }
     try await Task.sleep(for: .milliseconds(150))
-    StubProtocol.routes.withLock {
-      $0["POST /api/cloud/desktop/pairing"] = (200, "{\"cloudContractVersion\":1,\"origin\":\"\(cloudOrigin)\",\"code\":\"ABCD-EFGH-JKLM\",\"expiresAt\":\(Int64(Date().timeIntervalSince1970 * 1000) + 600_000)}")
-    }
+    StubProtocol.set(host: "preview.dusk.bot", "POST /api/cloud/desktop/pairing", (200, "{\"cloudContractVersion\":1,\"origin\":\"\(cloudOrigin)\",\"code\":\"ABCD-EFGH-JKLM\",\"expiresAt\":\(Int64(Date().timeIntervalSince1970 * 1000) + 600_000)}"))
     let grant = try await pairing.value
     #expect(waking.withLock { $0 })
     #expect(grant.code == "ABCD-EFGH-JKLM" && grant.origin.absoluteString == cloudOrigin)
-    let seen = StubProtocol.seen.withLock { $0 }
+    let seen = StubProtocol.seen(host: "preview.dusk.bot")
     #expect(seen.contains { $0.url.path == "/api/cloud/desktop/wake" && $0.body == .object(["intent": .string("click")]) })
     #expect(seen.last { $0.url.path == "/api/cloud/desktop/pairing" }?.body == .object(["cloudId": .string("c1")]))
   }
@@ -208,14 +220,14 @@ let grantJSON = """
   }
 
   @Test func `restore slides the expiry and signs out only on invalid_token`() async throws {
-    StubProtocol.reset(["POST /api/cloud/app/sign-in/phone": (200, grantJSON)])
+    StubProtocol.reset(host: "preview.dusk.bot", ["POST /api/cloud/app/sign-in/phone": (200, grantJSON)])
     _ = try await client.phoneCode("ABCDEFGH")
-    StubProtocol.reset(["GET /api/cloud/desktop/session": (200, "{\"expiresAt\":\(futureMs + 1000),\"account\":{\"name\":\"New Name\"}}")])
+    StubProtocol.reset(host: "preview.dusk.bot", ["GET /api/cloud/desktop/session": (200, "{\"expiresAt\":\(futureMs + 1000),\"account\":{\"name\":\"New Name\"}}")])
     #expect(try await client.restore()?.name == "New Name")
     #expect(client.grant?.expiresAt == futureMs + 1000)
-    StubProtocol.reset(["GET /api/cloud/desktop/session": (503, "<html>")])
+    StubProtocol.reset(host: "preview.dusk.bot", ["GET /api/cloud/desktop/session": (503, "<html>")])
     #expect(try await client.restore() != nil, "an outage keeps the session")
-    StubProtocol.reset(["GET /api/cloud/desktop/session": (401, "{\"error\":\"invalid_token\"}")])
+    StubProtocol.reset(host: "preview.dusk.bot", ["GET /api/cloud/desktop/session": (401, "{\"error\":\"invalid_token\"}")])
     #expect(try await client.restore() == nil)
     #expect(try secrets.read("dusk.account") == nil)
   }

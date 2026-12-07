@@ -62,6 +62,7 @@ import Testing
     let seen = StubProtocol.seen(host: "place.example.com")
     let probe = try #require(seen.first { $0.url.path == "/api/health" })
     #expect(probe.headers["x-dusk-background"] == "1")
-    #expect(seen.filter { $0.url.path == "/api/events" }.last?.headers["Last-Event-ID"] == "c:1")
+    // a resumed:false hello is kept only once its snapshot loaded, which nothing here does: the redial replays
+    #expect(seen.filter { $0.url.path == "/api/events" }.last?.headers["Last-Event-ID"] == nil)
   }
 }

@@ -102,6 +102,8 @@ public actor RelayChannel {
     self.clock = clock
     self.frameGuard = frameGuard ?? FrameGuard(now: { [clock] in clock.now })
     self.timing = timing
+    // learn the other nodes while the one it was given answers: once that node is down it is too late to ask it
+    Task { await self.relocate() }
   }
 
   /// The channel of a place this phone paired with: its device channel key comes from the saved relay keys.

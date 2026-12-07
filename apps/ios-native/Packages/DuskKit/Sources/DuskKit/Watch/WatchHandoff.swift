@@ -15,6 +15,8 @@ public struct WatchHandoff: Codable, Sendable, Hashable {
   }
 
   static let contextKey = "dusk.handoff.v1"
+  /// The id of a place the phone forgot: the watch forgets it too (its token copy included).
+  static let forgetKey = "dusk.handoff.forget.v1"
 
   /// The application-context dictionary carrying this handoff.
   public var context: [String: Any] {
@@ -47,8 +49,10 @@ public final class WatchLink: NSObject {
 
   /// Called on the main actor with each handoff the watch receives.
   public var onHandoff: ((WatchHandoff) -> Void)?
+  /// Called on the main actor with the id of a place the phone forgot.
+  public var onForget: ((String) -> Void)?
 
-  private var pending: WatchHandoff?
+  private var pending: [String: Any]?
 
   /// Activates the session; safe to call more than once.
   public func activate() {
@@ -60,20 +64,33 @@ public final class WatchLink: NSObject {
 
   /// Phone side: hands the active place to the paired watch (latest wins).
   public func send(_ handoff: WatchHandoff) {
+    update(handoff.context)
+  }
+
+  /// Phone side: the watch forgets a place the phone forgot, token and all. A later handoff replaces this.
+  public func forget(placeId: String) {
+    update([WatchHandoff.forgetKey: placeId])
+  }
+
+  private func update(_ context: [String: Any]) {
     guard WCSession.isSupported() else { return }
     let session = WCSession.default
     guard session.activationState == .activated else {
-      pending = handoff
+      pending = context
       activate()
       return
     }
     #if os(iOS)
     guard session.isPaired, session.isWatchAppInstalled else { return }
     #endif
-    try? session.updateApplicationContext(handoff.context)
+    try? session.updateApplicationContext(context)
   }
 
   private func deliver(_ context: [String: Any]) {
+    if let placeId = context[WatchHandoff.forgetKey] as? String {
+      onForget?(placeId)
+      return
+    }
     guard let handoff = WatchHandoff(context: context) else { return }
     onHandoff?(handoff)
   }
@@ -81,15 +98,15 @@ public final class WatchLink: NSObject {
   fileprivate func activated() {
     if let pending {
       self.pending = nil
-      send(pending)
+      update(pending)
     }
     #if os(watchOS)
     deliver(WCSession.default.receivedApplicationContext)
     #endif
   }
 
-  fileprivate func received(_ data: Data) {
-    deliver([WatchHandoff.contextKey: data])
+  fileprivate func received(_ context: [String: Any]) {
+    deliver(context)
   }
 }
 
@@ -99,8 +116,11 @@ extension WatchLink: WCSessionDelegate {
   }
 
   nonisolated public func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-    guard let data = applicationContext[WatchHandoff.contextKey] as? Data else { return }
-    Task { @MainActor in WatchLink.shared.received(data) }
+    if let placeId = applicationContext[WatchHandoff.forgetKey] as? String {
+      Task { @MainActor in WatchLink.shared.received([WatchHandoff.forgetKey: placeId]) }
+    } else if let data = applicationContext[WatchHandoff.contextKey] as? Data {
+      Task { @MainActor in WatchLink.shared.received([WatchHandoff.contextKey: data]) }
+    }
   }
 
   #if os(iOS)

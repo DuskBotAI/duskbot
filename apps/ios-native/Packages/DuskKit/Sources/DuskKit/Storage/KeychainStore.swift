@@ -20,8 +20,9 @@ extension SecretStore {
   }
 }
 
-/// Generic-password Keychain items, `kSecAttrAccessibleAfterFirstUnlock` (keychain.ts:10-12), one service, optional
-/// shared access group (so the watch handoff and extensions can read them).
+/// Generic-password Keychain items, readable after the first unlock and never copied off this device (a backup restored
+/// on another phone must not carry its session tokens, relay keys or account grant), one service, optional shared access
+/// group (so the watch handoff and extensions can read them).
 public struct KeychainStore: SecretStore {
   public let service: String
   public let accessGroup: String?
@@ -56,7 +57,7 @@ public struct KeychainStore: SecretStore {
   }
 
   public func write(_ key: String, _ value: Data) throws(DuskError) {
-    let attributes: [CFString: Any] = [kSecValueData: value, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlock]
+    let attributes: [CFString: Any] = [kSecValueData: value, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
     var status = SecItemUpdate(query(key) as CFDictionary, attributes as CFDictionary)
     if status == errSecItemNotFound {
       var add = query(key)
@@ -68,6 +69,20 @@ public struct KeychainStore: SecretStore {
 
   public func delete(_ key: String) throws(DuskError) {
     let status = SecItemDelete(query(key) as CFDictionary)
+    guard status == errSecSuccess || status == errSecItemNotFound else { throw .keychain(status: status) }
+  }
+
+  /// Rewrites every item of this service that an earlier version saved as movable to this device only. Safe to run on
+  /// every launch; throws while the Keychain is locked so it can run again later.
+  public func keepOnThisDeviceOnly() throws(DuskError) {
+    var all: [CFString: Any] = [
+      kSecClass: kSecClassGenericPassword,
+      kSecAttrService: service,
+      kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlock,
+      kSecUseDataProtectionKeychain: true,
+    ]
+    if let accessGroup { all[kSecAttrAccessGroup] = accessGroup }
+    let status = SecItemUpdate(all as CFDictionary, [kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly] as CFDictionary)
     guard status == errSecSuccess || status == errSecItemNotFound else { throw .keychain(status: status) }
   }
 }

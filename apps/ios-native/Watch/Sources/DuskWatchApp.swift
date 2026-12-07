@@ -51,6 +51,10 @@ final class WatchModel {
       try? handoff.save(into: self.session.store)
       if changed || self.session.phase != .connected { Task { await self.session.start() } }
     }
+    WatchLink.shared.onForget = { [weak self] placeId in
+      guard let self else { return }
+      Task { await self.session.forget(placeIds: [placeId]) }
+    }
     WatchLink.shared.activate()
     keepGlance()
     scheduleRefresh()

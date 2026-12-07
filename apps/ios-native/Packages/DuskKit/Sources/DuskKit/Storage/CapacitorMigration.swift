@@ -28,6 +28,11 @@ public struct CapacitorKeychain: SecretStore {
   public func write(_ key: String, _ value: Data) throws(DuskError) {}
 
   public func delete(_ key: String) throws(DuskError) {}
+
+  /// Deletes an old item for good, for a place this phone forgot (`dusk.` and `omb.` names alike).
+  public func remove(_ key: String) {
+    for name in ["dusk." + key, "omb." + key] { SecItemDelete(query(name) as CFDictionary) }
+  }
 }
 
 /// First-launch move of what the Capacitor app saved, so a person updating to the native app keeps their places, sign-in

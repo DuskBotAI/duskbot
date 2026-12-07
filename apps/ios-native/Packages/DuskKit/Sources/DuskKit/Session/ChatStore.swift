@@ -151,6 +151,7 @@ public final class ChatStore {
       isLoading = true
       task = Task { await self.fetchHistory(client: client, botId: botId, thread: thread, token: token) }
     } else {
+      isLoading = false
       historyMissing = thread != nil
       showHeld()
       task = Task {}
@@ -191,13 +192,33 @@ public final class ChatStore {
   }
 
   /// Keeps the open thread's rows for the next time it opens, for the few threads opened last.
-  private func remember() {
+  func remember() {
     guard let threadId, !messages.isEmpty else { return }
     recent[threadId] = MessagesPage(messages: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore, activeLeafId: activeLeafId)
     cache?.saveThread(threadId, page: recent[threadId]!)
     recentOrder.removeAll { $0 == threadId }
     recentOrder.append(threadId)
     while recentOrder.count > 8 { recent[recentOrder.removeFirst()] = nil }
+  }
+
+  /// Leaves the place this store was showing: its open thread is kept in that place's cache, then nothing of it stays
+  /// in memory (rows, held pages, sends in flight), so nothing of one place shows or is sent in another.
+  func forget() {
+    remember()
+    openToken += 1
+    botId = nil
+    threadId = nil
+    messages = []
+    activeLeafId = nil
+    hasMore = false
+    isLoading = false
+    isLoadingOlder = false
+    sendStates = [:]
+    error = nil
+    recent = [:]
+    recentOrder = []
+    outgoing = [:]
+    historyMissing = false
   }
 
   /// Unsent messages of the open thread kept from an earlier launch show as local rows until the place has them.

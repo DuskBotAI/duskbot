@@ -93,13 +93,26 @@ public struct EventStream: Sendable {
   }
 
   public var client: APIClient
-  public var cursor: String?
   public var timing: Timing
+  private let resume: Locked<ResumePoint>
 
   public init(client: APIClient, cursor: String? = nil, timing: Timing = Timing()) {
     self.client = client
-    self.cursor = cursor
     self.timing = timing
+    resume = Locked(ResumePoint(cursor: cursor))
+  }
+
+  /// Where the next dial resumes: the last frame id delivered, or the hello cursor once its snapshot loaded.
+  public var cursor: String? { resume.value.cursor }
+
+  /// After a `resumed: false` hello, the consumer loaded the snapshot: resume from that hello from now on. Until then
+  /// no cursor is kept past the old one, so a drop mid-reload replays rather than skips (live-events.ts:406).
+  public func commitSnapshot(cursor hello: String) {
+    resume.withLock { point in
+      guard point.snapshotPending == hello else { return }
+      point.snapshotPending = nil
+      if !hello.isEmpty { point.cursor = hello }
+    }
   }
 
   /// The event sequence. It ends after a final error (`.unauthorized`, `.gone`) or when the consumer stops.
@@ -111,7 +124,7 @@ public struct EventStream: Sendable {
   }
 
   private func run(_ continuation: AsyncStream<StreamEvent>.Continuation) async {
-    let cursor = Locked(self.cursor)
+    let cursor = resume
     var backoff = timing.firstBackoff
     while !Task.isCancelled {
       do {
@@ -121,6 +134,8 @@ public struct EventStream: Sendable {
         if Task.isCancelled || error == .cancelled { break }
         continuation.yield(.disconnected(error))
         if error == .unauthorized || error == .gone { break }
+        // a sleeping cloud answers the same until something wakes it; the wake walks the connection again
+        if case .asleep = error { break }
       }
       try? await Task.sleep(for: backoff)
       backoff = min(backoff * 2, timing.maxBackoff)
@@ -128,16 +143,23 @@ public struct EventStream: Sendable {
     continuation.finish()
   }
 
-  private func connectOnce(cursor: Locked<String?>, continuation: AsyncStream<StreamEvent>.Continuation, onHello: () -> Void) async throws(DuskError) {
-    let since = cursor.value
+  private func connectOnce(cursor: Locked<ResumePoint>, continuation: AsyncStream<StreamEvent>.Continuation, onHello: () -> Void) async throws(DuskError) {
+    let since = cursor.value.cursor
     var query = [URLQueryItem(name: "screens", value: "off")]
     if let since { query.append(URLQueryItem(name: "since", value: since)) }
-    var request = try client.urlRequest(APIRequest("GET", "/api/events", query: query, timeout: 3600))
+    var request = try client.urlRequest(APIRequest("GET", "/api/events", query: query, background: true, timeout: 3600))
     request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
     if let since { request.setValue(since, forHTTPHeaderField: "Last-Event-ID") }
 
     let (response, body) = try await client.open(request)
-    try APIClient.check(response, body: nil)
+    if !(200..<300).contains(response.statusCode) {
+      // the refusal's own words tell a sleeping cloud (`{"error":"asleep"}`) from a failing one
+      var answer = Data()
+      do {
+        for try await chunk in body where answer.count < 8192 { answer.append(chunk) }
+      } catch {}
+      try APIClient.check(response, body: answer)
+    }
 
     let clock = ContinuousClock()
     let state = Locked(Activity(last: clock.now, hello: false))
@@ -155,18 +177,25 @@ public struct EventStream: Sendable {
               guard let text = lines.feed(byte) else { continue }
               state.withLock { $0.last = clock.now }
               guard let event = parser.feed(text[...]) else { continue }
-              if let id = event.id { cursor.withLock { $0 = id } }
               guard let frame = try? ServerFrame.decode(Data(event.data.utf8)) else { continue }
               switch frame {
               case .hello(let helloCursor, let resumed):
                 state.withLock { $0.hello = true }
                 helloSeen.withLock { $0 = true }
-                if !helloCursor.isEmpty { cursor.withLock { $0 = helloCursor } }
+                cursor.withLock { point in
+                  if resumed {
+                    point.snapshotPending = nil
+                    if !helloCursor.isEmpty { point.cursor = helloCursor }
+                  } else {
+                    point.snapshotPending = helloCursor
+                  }
+                }
                 continuation.yield(.connected(cursor: helloCursor, resumed: resumed))
               case .ping:
                 break
               default:
                 continuation.yield(.frame(frame))
+                if let id = event.id { cursor.withLock { if $0.snapshotPending == nil { $0.cursor = id } } }
               }
             }
           }
@@ -201,6 +230,12 @@ public struct EventStream: Sendable {
     }
     if helloSeen.value { onHello() }
   }
+}
+
+private struct ResumePoint: Sendable {
+  var cursor: String?
+  /// The hello cursor of a `resumed: false` connect whose snapshot has not loaded yet.
+  var snapshotPending: String?
 }
 
 private struct Activity: Sendable {

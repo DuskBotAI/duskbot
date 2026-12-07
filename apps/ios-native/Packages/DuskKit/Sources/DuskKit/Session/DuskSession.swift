@@ -50,6 +50,13 @@ public final class DuskSession {
   @ObservationIgnored private var streamTask: Task<Void, Never>?
   @ObservationIgnored private var presenceTask: Task<Void, Never>?
   @ObservationIgnored private var cursor: String?
+  /// The open live stream; a redial resumes from its newest delivered frame, not the hello.
+  @ObservationIgnored private var stream: EventStream?
+  /// Bumped by every connect and disconnect: work that awaited across one stops rather than writing to the newer place.
+  @ObservationIgnored private var generation = 0
+  /// Runs for each place this phone forgets, with the bots and threads it had, so the app can clear what it keeps per
+  /// bot (drafts, read marks, widgets, Spotlight).
+  @ObservationIgnored public var onForgetPlace: ((ForgottenPlace) -> Void)?
   @ObservationIgnored private var inForeground = true
   /// The address and token a debug launch used, so `retry()` can use them again (that place is never saved).
   @ObservationIgnored private var direct: (url: URL, token: String)?
@@ -83,6 +90,9 @@ public final class DuskSession {
   /// Opens the active (or most recent) saved place; `.unpaired` when there is none.
   public func start() async {
     if migration == nil { migration = try? CapacitorMigration(store: store).runIfNeeded() }
+    if store.local("keychain.thisDevice.v1") == nil, let keychain = store.secrets as? KeychainStore, (try? keychain.keepOnThisDeviceOnly()) != nil {
+      store.setLocal("keychain.thisDevice.v1", "1")
+    }
     places = store.places()
     let active = store.activePlaceId.flatMap { id in places.first { $0.id == id } } ?? places.first
     guard let active else {
@@ -113,18 +123,20 @@ public final class DuskSession {
 
   private func connect(to target: PlaceRecord) async {
     disconnect()
+    let turn = generation
     direct = nil
-    if let current = place, current.id != target.id { home.forget() }
+    if let current = place, current.id != target.id { leave() }
     place = target
     useCache(scope: target.id)
     phase = .connecting
     do throws(DuskError) {
       let connector = Connector(store: store)
       let connection = try await connector.connect(target)
+      guard turn == generation else { return Self.close(connection.client) }
       place = connection.place
       identity = connection.session
       cloudPower = connection.cloudPower
-      await attach(connection.client)
+      guard await attach(connection.client, turn: turn) else { return }
       Task { [weak self] in
         if let learned = await connector.learnRoutes(connection) {
           self?.places = connector.store.places()
@@ -133,11 +145,23 @@ public final class DuskSession {
         await self?.enrollIfSignedIn(connection.place, client: connection.client)
       }
     } catch {
+      guard turn == generation else { return }
       switch error {
       case .unauthorized, .gone: phase = .refused
       default: phase = .unreachable(error)
       }
     }
+  }
+
+  /// The open chat and list belong to the place being left: its open thread is kept in its own cache first.
+  private func leave() {
+    chat.forget()
+    home.forget()
+    live.forgetAll()
+  }
+
+  private static func close(_ client: APIClient) {
+    if let relay = client.relay { Task { await relay.close() } }
   }
 
   /// Shows the list kept for the place the app is about to open (`directURL` for a debug launch), synchronously, so the
@@ -157,20 +181,23 @@ public final class DuskSession {
   /// Nothing is saved.
   public func useDirect(url: URL, token: String) async {
     disconnect()
+    let turn = generation
     direct = (url, token)
     useCache(scope: Self.directScope(url))
     phase = .connecting
     do throws(DuskError) {
       let client = try APIClient(baseURL: url, token: token, session: directURLSession)
       let session = try await client.authSession()
+      guard turn == generation else { return Self.close(client) }
       identity = session
       let now = EpochMillis(Date().timeIntervalSince1970 * 1000)
       let route: MobileTransport = url.scheme == "https" ? .https(url: url) : .companion(url: url, net: "lan", priority: 0)
       cloudPower = nil
       place = PlaceRecord(id: "direct", environmentId: session.environmentId ?? "direct", label: session.label ?? url.host() ?? "",
                           transport: route.kind, via: [route], scopes: session.scopes, addedAt: now, lastUsedAt: now)
-      await attach(client)
+      await attach(client, turn: turn)
     } catch {
+      guard turn == generation else { return }
       phase = error == .unauthorized ? .refused : .unreachable(error)
     }
   }
@@ -178,6 +205,7 @@ public final class DuskSession {
   /// Shows the place's last home list at once while it connects; a later snapshot replaces it.
   private func useCache(scope: String) {
     let cache = DiskCache(scope: scope)
+    chat.remember()
     chat.cache = cache
     home.onPreviews = { cache.savePreviews($0) }
     if !home.loaded, let cached = cache.loadHome() {
@@ -187,7 +215,9 @@ public final class DuskSession {
     }
   }
 
-  private func attach(_ client: APIClient) async {
+  /// Returns false when a newer connect or disconnect took over while the snapshot loaded.
+  @discardableResult
+  private func attach(_ client: APIClient, turn: Int) async -> Bool {
     self.client = client
     home.client = client
     chat.client = client
@@ -196,6 +226,10 @@ public final class DuskSession {
     settings.client = client
     do throws(DuskError) {
       let snapshot = try await client.bots(messages: 0)
+      guard turn == generation else {
+        Self.close(client)
+        return false
+      }
       home.apply(snapshot)
       chat.cache?.saveHome(snapshot)
       cursor = snapshot.cursor
@@ -204,19 +238,23 @@ public final class DuskSession {
       // the list may have shown from the cache before there was a place to ask for its previews
       Task { try? await home.reloadPreviews() }
     } catch {
+      guard turn == generation else { return false }
       phase = error == .unauthorized ? .refused : .unreachable(error)
-      return
+      return false
     }
     openStream()
     startPresence()
     async let settingsLoad: Void = settings.load()
     async let modelsLoad: Void = models.load()
     _ = await (settingsLoad, modelsLoad)
+    return turn == generation
   }
 
   private func disconnect() {
+    generation += 1
     streamTask?.cancel()
     streamTask = nil
+    stream = nil
     presenceTask?.cancel()
     presenceTask = nil
     isLive = false
@@ -334,11 +372,72 @@ public final class DuskSession {
   public func forgetPlace() async {
     guard let place else { return }
     if let client, let deviceId = place.deviceId { try? await client.removeDevice(id: deviceId) }
-    disconnect()
-    try? store.remove(place.id)
-    self.place = nil
+    await forget(placeIds: [place.id])
+  }
+
+  /// Forgets saved places on this phone only: record, token and relay keys (the old app's copies too), unsent
+  /// messages, the cached lists and transcripts, the enrollment mark, and the watch's copy. Leaving the active one
+  /// opens the next place, or first run.
+  public func forget(placeIds: [String]) async {
+    let ids = Set(placeIds)
+    guard !ids.isEmpty else { return }
+    let leavingActive = place.map { ids.contains($0.id) } ?? false
+    if leavingActive {
+      disconnect()
+      chat.forget()
+    }
+    for record in store.places() where ids.contains(record.id) {
+      let cache = DiskCache(scope: record.id)
+      let bots = leavingActive && record.id == place?.id ? home.bots : cache.cachedBots()
+      onForgetPlace?(ForgottenPlace(record: record, botIds: bots.map(\.id), threadIds: bots.flatMap { [$0.threadId] + $0.tasks.map(\.threadId) }.filter { !$0.isEmpty }))
+      try? store.remove(record.id)
+      store.setLocal("account.enrolled.\(record.id)", nil)
+      CapacitorKeychain().remove("token.\(record.id)")
+      CapacitorKeychain().remove("relay.\(record.id)")
+      cache.remove()
+      #if os(iOS)
+      WatchLink.shared.forget(placeId: record.id)
+      #endif
+    }
     places = store.places()
+    guard leavingActive else { return }
+    home.forget()
+    live.forgetAll()
+    place = nil
     await start()
+  }
+
+  /// The account's dusk clouds among saved places: places reached at one of its clouds' addresses.
+  public static func accountCloudPlaceIds(_ account: AccountPlaces, in places: [PlaceRecord]) -> [String] {
+    let hosts = Set((account.clouds + account.teams).compactMap { $0.origin?.host()?.lowercased() })
+    return places.filter { record in
+      record.via.contains { (route: MobileTransport) -> Bool in
+        guard let host = route.directURL?.host()?.lowercased() else { return false }
+        return hosts.contains(host)
+      }
+    }.map(\.id)
+  }
+
+  /// Signs the account in use out and forgets its dusk clouds here, as the sign-out confirmation says. Computers
+  /// linked with a QR or code stay.
+  public func signOutAccount() async {
+    let clouds = await accountCloudsHere()
+    await account.signOut()
+    await forget(placeIds: clouds)
+  }
+
+  /// Deletes the account and forgets its dusk clouds here.
+  public func deleteAccount() async throws(AccountError) {
+    let clouds = await accountCloudsHere()
+    try await account.deleteAccount()
+    await forget(placeIds: clouds)
+  }
+
+  private func accountCloudsHere() async -> [String] {
+    if account.places == nil { try? await account.loadPlaces() }
+    if let known = account.places { return Self.accountCloudPlaceIds(known, in: places) }
+    // the account's list could not be read: dusk clouds are the places served from dusk.bot
+    return places.filter { record in record.via.contains { $0.directURL?.host()?.lowercased().hasSuffix(".dusk.bot") ?? false } }.map(\.id)
   }
 
   // MARK: live stream
@@ -346,30 +445,38 @@ public final class DuskSession {
   private func openStream() {
     guard let client else { return }
     streamTask?.cancel()
-    let stream = EventStream(client: client, cursor: cursor)
+    let stream = EventStream(client: client, cursor: self.stream?.cursor ?? cursor)
+    self.stream = stream
     streamTask = Task { [weak self] in
       for await event in stream.events() {
         guard let self, !Task.isCancelled else { return }
-        await self.handle(event)
+        await self.handle(event, from: stream)
       }
     }
   }
 
-  private func handle(_ event: StreamEvent) async {
+  private func handle(_ event: StreamEvent, from stream: EventStream) async {
     switch event {
-    case .connected(let cursor, let resumed):
-      self.cursor = cursor
+    case .connected(let hello, let resumed):
       isLive = true
-      if !resumed {
+      if resumed {
+        cursor = hello
+      } else {
         live.forgetAll()
-        if let client, let snapshot = try? await client.bots(messages: 0) {
+        let turn = generation
+        if let client, let snapshot = try? await client.bots(messages: 0), turn == generation {
           home.apply(snapshot)
           chat.cache?.saveHome(snapshot)
+          cursor = hello
+          stream.commitSnapshot(cursor: hello)
         }
         await chat.reload()
       }
-      await chat.flushOutbox()
-      await chat.loadHistoryIfMissing()
+      // sends and a missing history load must not hold up the frames behind this hello
+      Task { [chat] in
+        await chat.flushOutbox()
+        await chat.loadHistoryIfMissing()
+      }
     case .frame(let frame):
       apply(frame)
     case .disconnected(let error):
@@ -411,6 +518,8 @@ public final class DuskSession {
 
   /// The app came back: redial the stream at once with the cursor and resume presence.
   public func willEnterForeground() {
+    // inactive to active (a pulled-down Notification Center, an alert) is not a return from the background
+    guard !inForeground else { return }
     inForeground = true
     guard phase == .connected else { return }
     openStream()

@@ -595,6 +595,30 @@ extension APIClient {
     return answer["delivering"]?.boolValue ?? false
   }
 
+  /// `PUT /api/mobile/activity` (protocol.md 2.12): the push token of the Live Activity showing a thread's running turn,
+  /// so the place can update it while the app sleeps. Returns whether the place can deliver to it.
+  @discardableResult
+  public func registerActivity(threadId: String, token: Data, environment: String, startedAt: Date) async throws(DuskError) -> Bool {
+    let body: JSONObject = [
+      "threadId": .string(threadId),
+      "token": .string(token.map { String(format: "%02x", $0) }.joined()),
+      "environment": .string(environment),
+      "startedAt": .number(startedAt.timeIntervalSince1970.rounded(.down)),
+    ]
+    let answer = try await decode(JSONObject.self, .json("PUT", "/api/mobile/activity", body, background: true))
+    return answer["delivering"]?.boolValue ?? false
+  }
+
+  /// `DELETE /api/mobile/activity`: the thread's Live Activity ended or was turned off.
+  public func unregisterActivity(threadId: String) async throws(DuskError) {
+    _ = try await data(.json("DELETE", "/api/mobile/activity", ["threadId": .string(threadId)], background: true))
+  }
+
+  /// `DELETE /api/mobile/activity-start`: Live Activities were turned off on this phone.
+  public func unregisterActivityStart() async throws(DuskError) {
+    _ = try await data(.json("DELETE", "/api/mobile/activity-start", [:], background: true))
+  }
+
   /// `DELETE /api/mobile/devices/:id`: unpair this phone.
   public func removeDevice(id: String) async throws(DuskError) {
     var request = APIRequest("DELETE", "/api/mobile/devices/\(try pathId(id))")

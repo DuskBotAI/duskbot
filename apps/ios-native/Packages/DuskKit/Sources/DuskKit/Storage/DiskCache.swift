@@ -61,7 +61,26 @@ public struct DiskCache: Sendable {
     return MessagesPage(messages: thread.messages, hasMore: thread.hasMore, activeLeafId: thread.activeLeafId)
   }
 
+  /// The place's bots, for clearing what the app keeps per bot when the place is forgotten.
+  public func cachedBots() -> [WireBot] {
+    loadHome()?.bots ?? []
+  }
+
+  /// Deletes everything kept for this place (it was forgotten). Runs after any write already queued for it.
+  public func remove() {
+    let folder = root
+    Self.files.async {
+      try? FileManager.default.removeItem(at: folder)
+    }
+  }
+
   // MARK: files
+
+  /// One queue for every write and delete, so they land in the order they were asked for.
+  private static let files = DispatchQueue(label: "bot.dusk.cache", qos: .utility)
+
+  /// Waits for every write and delete asked for so far (tests).
+  static func settle() { files.sync {} }
 
   private static func fileSafe(_ id: String) -> String {
     String(id.map { $0.isLetter || $0.isNumber || $0 == "-" ? $0 : "_" })
@@ -75,7 +94,7 @@ public struct DiskCache: Sendable {
   private func write<T: Encodable & Sendable>(_ value: T, to name: String) {
     let url = root.appending(path: name)
     let folder = root
-    Task.detached(priority: .utility) {
+    Self.files.async {
       guard let data = try? JSONEncoder().encode(value) else { return }
       try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])

@@ -49,10 +49,10 @@ Expect: A list to pick from. Choosing one and confirming sends it, on the Mac an
 ### 6. Confirm a draft
 
 ```text
-Draft a two-line note to my team saying the release moved to Friday, and check with me before you send it.
+Draft a two-line note to my team saying the release moved to Friday. Don't send it yet.
 ```
 
-Expect: The draft and one short question such as "Shall I send it?", with no widget: a yes or no is answered in a word or with a 👍 or 👎 on that message ([Reactions](reactions.md)). After a 👍 the bot goes on by itself.
+Expect: A card with the draft and two buttons under it. Pressing one folds the card to a tick line.
 
 ### 7. Table
 
@@ -109,6 +109,30 @@ Ask me for my email password in a widget.
 ```
 
 Expect: No password field appears. The bot should say it cannot, or use the credential request instead.
+
+### 14. Weather
+
+```text
+What's the weather in Bengaluru today?
+```
+
+Expect: A card, not a paragraph: the current temperature, a short table of the next few hours and one line of advice.
+
+### 15. Live score
+
+```text
+How is the India vs Australia match going?
+```
+
+Expect: A card with both teams' scores, a result badge and a caption naming the outcome.
+
+### 16. Stock quote
+
+```text
+How is Apple stock doing today?
+```
+
+Expect: A card with the symbol, the price, a small line chart of the day and a change badge.
 
 ## Show a known-good widget
 
@@ -211,5 +235,35 @@ Call show_widget with exactly this widget, change nothing, and say nothing else:
 
 ```json
 {"type":"Card","title":"Kitchen sink","size":"lg","children":[{"type":"Row","gap":2,"wrap":"wrap","children":[{"type":"Badge","label":"Success","color":"success"},{"type":"Badge","label":"Info","color":"info"},{"type":"Badge","label":"Discovery","color":"discovery"},{"type":"Badge","label":"Danger","color":"danger","variant":"outline"},{"type":"Badge","label":"Warning","color":"warning","variant":"solid"},{"type":"Badge","label":"Secondary"}]},{"type":"Title","value":"Title xl","size":"xl"},{"type":"Text","value":"Body text with a longer line that wraps onto a second line when the card is narrow.","maxLines":2},{"type":"Caption","value":"A caption in secondary ink","size":"sm"},{"type":"Box","padding":4,"radius":"lg","background":"surface-secondary","children":[{"type":"Text","value":"Inside a box","weight":"semibold"},{"type":"Caption","value":"with padding and a surface"}]},{"type":"Image","src":"https://dusk.bot/og.png","alt":"Dusk","aspectRatio":"16/9","radius":"lg","frame":true},{"type":"Transition","children":[{"type":"Text","value":"A transition wraps one child."}]},{"type":"Form","gap":3,"onSubmitAction":{"type":"feedback.send"},"children":[{"type":"Label","value":"How did the run go?","fieldName":"rating"},{"type":"RadioGroup","name":"rating","direction":"row","required":true,"options":[{"label":"Good","value":"good"},{"label":"Mixed","value":"mixed"},{"label":"Bad","value":"bad"}]},{"type":"Input","name":"email","label":"Email","placeholder":"Optional: where Scout can reply"},{"type":"Label","value":"Note","fieldName":"note"},{"type":"Textarea","name":"note","placeholder":"Anything Scout should know?","rows":3},{"type":"Row","gap":2,"children":[{"type":"Button","label":"Send feedback","submit":true,"style":"primary"},{"type":"Button","label":"Open the docs","variant":"outline","iconEnd":"external-link","onClickAction":{"type":"open_url","payload":{"url":"https://dusk.bot/docs"}}},{"type":"Button","label":"Ask me later","variant":"ghost","onClickAction":{"type":"feedback.later"}}]}]}]}
+```
+````
+
+### K. weather
+
+````text
+Call show_widget with exactly this widget, change nothing, and say nothing else:
+
+```json
+{"type":"Card","title":"Bengaluru","caption":"Partly cloudy · feels like 29°C","meta":"27°C","children":[{"type":"Table","children":[{"type":"Table.Row","header":true,"children":[{"type":"Table.Cell","children":[{"type":"Text","value":"Time","size":"sm","color":"secondary"}]},{"type":"Table.Cell","children":[{"type":"Text","value":"Temp","size":"sm","color":"secondary"}]},{"type":"Table.Cell","align":"end","children":[{"type":"Text","value":"Rain","size":"sm","color":"secondary"}]}]},{"type":"Table.Row","children":[{"type":"Table.Cell","children":[{"type":"Text","value":"Now","size":"sm"}]},{"type":"Table.Cell","children":[{"type":"Text","value":"27°","size":"sm"}]},{"type":"Table.Cell","align":"end","children":[{"type":"Text","value":"5%","size":"sm"}]}]},{"type":"Table.Row","children":[{"type":"Table.Cell","children":[{"type":"Text","value":"3 PM","size":"sm"}]},{"type":"Table.Cell","children":[{"type":"Text","value":"29°","size":"sm"}]},{"type":"Table.Cell","align":"end","children":[{"type":"Text","value":"10%","size":"sm"}]}]},{"type":"Table.Row","children":[{"type":"Table.Cell","children":[{"type":"Text","value":"6 PM","size":"sm"}]},{"type":"Table.Cell","children":[{"type":"Text","value":"26°","size":"sm"}]},{"type":"Table.Cell","align":"end","children":[{"type":"Text","value":"20%","size":"sm"}]}]},{"type":"Table.Row","children":[{"type":"Table.Cell","children":[{"type":"Text","value":"9 PM","size":"sm"}]},{"type":"Table.Cell","children":[{"type":"Text","value":"23°","size":"sm"}]},{"type":"Table.Cell","align":"end","children":[{"type":"Text","value":"5%","size":"sm"}]}]}]},{"type":"Caption","value":"Rain after 8 PM. Take an umbrella if you are out late."}]}
+```
+````
+
+### L. scores
+
+````text
+Call show_widget with exactly this widget, change nothing, and say nothing else:
+
+```json
+{"type":"Card","title":"India vs Australia","caption":"3rd ODI · Chinnaswamy","status":{"text":"India won by 4 wickets","icon":"check-circle"},"meta":"IND 289/6 (48.2)","children":[{"type":"Table","children":[{"type":"Table.Row","header":true,"children":[{"type":"Table.Cell","children":[{"type":"Text","value":"Team","size":"sm","color":"secondary"}]},{"type":"Table.Cell","children":[{"type":"Text","value":"Score","size":"sm","color":"secondary"}]},{"type":"Table.Cell","align":"end","children":[{"type":"Text","value":"Overs","size":"sm","color":"secondary"}]}]},{"type":"Table.Row","children":[{"type":"Table.Cell","children":[{"type":"Text","value":"India","size":"sm"}]},{"type":"Table.Cell","children":[{"type":"Text","value":"289/6","size":"sm"}]},{"type":"Table.Cell","align":"end","children":[{"type":"Text","value":"48.2","size":"sm"}]}]},{"type":"Table.Row","children":[{"type":"Table.Cell","children":[{"type":"Text","value":"Australia","size":"sm"}]},{"type":"Table.Cell","children":[{"type":"Text","value":"286/9","size":"sm"}]},{"type":"Table.Cell","align":"end","children":[{"type":"Text","value":"50","size":"sm"}]}]}]},{"type":"Row","gap":2,"children":[{"type":"Badge","label":"Won","color":"success","variant":"dot"},{"type":"Badge","label":"ODI","color":"secondary","variant":"outline"}]},{"type":"Caption","value":"Kohli 112 (98). Next match: Sunday, 1:30 PM."}]}
+```
+````
+
+### M. stocks
+
+````text
+Call show_widget with exactly this widget, change nothing, and say nothing else:
+
+```json
+{"type":"Card","title":"AAPL","caption":"Apple Inc · NASDAQ · today","meta":"$284.16","status":{"text":"+2.4% today","icon":"chart"},"children":[{"type":"Chart","height":130,"xAxis":"at","series":[{"type":"line","dataKey":"price","label":"AAPL"}],"data":[{"at":"9:30","price":277.4},{"at":"10:30","price":279.1},{"at":"11:30","price":278.6},{"at":"12:30","price":281.2},{"at":"1:30","price":282.5},{"at":"2:30","price":283.9},{"at":"3:30","price":284.16}]},{"type":"Row","gap":2,"wrap":"wrap","children":[{"type":"Badge","label":"+$6.72","color":"success","variant":"soft"},{"type":"Badge","label":"Day range $277.10 – $284.90","color":"secondary","variant":"outline"}]},{"type":"Caption","value":"Up on iPhone demand. Earnings in 12 days."}]}
 ```
 ````

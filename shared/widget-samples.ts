@@ -210,4 +210,57 @@ export const WIDGET_SAMPLES: Record<string, unknown> = {
       },
     ],
   },
+
+  // A lookup answer: the number first, the next few hours under it, one line of advice.
+  weather: {
+    type: "Card",
+    title: "Bengaluru",
+    caption: "Partly cloudy · feels like 29°C",
+    meta: "27°C",
+    children: [
+      {
+        type: "Table",
+        children: [cells(true, "Time", "Temp", "Rain"), cells(false, "Now", "27°", "5%"), cells(false, "3 PM", "29°", "10%"), cells(false, "6 PM", "26°", "20%"), cells(false, "9 PM", "23°", "5%")],
+      },
+      { type: "Caption", value: "Rain after 8 PM. Take an umbrella if you are out late." },
+    ],
+  },
+
+  scores: {
+    type: "Card",
+    title: "India vs Australia",
+    caption: "3rd ODI · Chinnaswamy",
+    status: { text: "India won by 4 wickets", icon: "check-circle" },
+    meta: "IND 289/6 (48.2)",
+    children: [
+      {
+        type: "Table",
+        children: [cells(true, "Team", "Score", "Overs"), cells(false, "India", "289/6", "48.2"), cells(false, "Australia", "286/9", "50")],
+      },
+      { type: "Row", gap: 2, children: [{ type: "Badge", label: "Won", color: "success", variant: "dot" }, { type: "Badge", label: "ODI", color: "secondary", variant: "outline" }] },
+      { type: "Caption", value: "Kohli 112 (98). Next match: Sunday, 1:30 PM." },
+    ],
+  },
+
+  stocks: {
+    type: "Card",
+    title: "AAPL",
+    caption: "Apple Inc · NASDAQ · today",
+    meta: "$284.16",
+    status: { text: "+2.4% today", icon: "chart" },
+    children: [
+      {
+        type: "Chart",
+        height: 130,
+        xAxis: "at",
+        series: [{ type: "line", dataKey: "price", label: "AAPL" }],
+        data: [
+          { at: "9:30", price: 277.4 }, { at: "10:30", price: 279.1 }, { at: "11:30", price: 278.6 }, { at: "12:30", price: 281.2 },
+          { at: "1:30", price: 282.5 }, { at: "2:30", price: 283.9 }, { at: "3:30", price: 284.16 },
+        ],
+      },
+      { type: "Row", gap: 2, wrap: "wrap", children: [{ type: "Badge", label: "+$6.72", color: "success", variant: "soft" }, { type: "Badge", label: "Day range $277.10 – $284.90", color: "secondary", variant: "outline" }] },
+      { type: "Caption", value: "Up on iPhone demand. Earnings in 12 days." },
+    ],
+  },
 };

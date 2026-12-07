@@ -108,7 +108,6 @@ final class HomeModel {
   func refresh() async {
     guard let session else { return }
     Haptics.play(.selection)
-    let started = Date()
     do throws(DuskError) {
       try await session.home.refresh()
       await reloadPreviews()
@@ -118,9 +117,6 @@ final class HomeModel {
         await self?.refresh()
       }
     }
-    // the spinner stays at least 450ms so a fast answer still reads as a refresh
-    let left = 0.45 - Date().timeIntervalSince(started)
-    if left > 0 { try? await Task.sleep(for: .seconds(left)) }
   }
 
   func setPinned(_ bot: WireBot, _ pinned: Bool) {

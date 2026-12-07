@@ -73,8 +73,8 @@ object DuskSize {
     val field = 52.dp
     val rowMinHeight = 80.dp
     val rowAvatar = 48.dp
-    val tileAvatar = 76.dp
-    val tileWidth = 84.dp
+    val tileAvatar = 64.dp
+    val tileWidth = 76.dp
     val sectionInset = 20.dp
     val transcriptInset = 16.dp
     val groupedRow = 52.dp

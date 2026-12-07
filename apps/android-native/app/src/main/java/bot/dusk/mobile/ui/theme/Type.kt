@@ -35,6 +35,8 @@ private fun style(size: Int, line: Float, weight: Int = 400, tracking: Float = 0
 @Immutable
 object DuskType {
     val headline = style(26, 29.9f, 600, -0.025f)
+    /** Home's large title (the place); it hands over to the bar's compact button as the list scrolls. */
+    val largeTitle = style(28, 34f, 500, -0.02f)
     val successName = style(30, 34.5f, 600, -0.025f)
     val body = style(16, 24f)
     val buttonLabel = style(17, 22f, 600)

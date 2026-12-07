@@ -1,7 +1,6 @@
 package bot.dusk.mobile.ui.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,17 +45,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import bot.dusk.core.place.PlaceRecord
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.glass.DuskGlassStyle
+import bot.dusk.mobile.ui.glass.duskGlass
+import bot.dusk.mobile.ui.shell.RecomposeProbe
 import bot.dusk.mobile.ui.shell.pressScale
 import bot.dusk.mobile.ui.theme.DuskElevation.floatShadow
 import bot.dusk.mobile.ui.theme.DuskMotion
@@ -65,53 +71,95 @@ import bot.dusk.mobile.ui.theme.DuskType
 import bot.dusk.mobile.ui.theme.Haptic
 
 /**
- * The page-drawn top bar: the place you are in (always with its cloud or computer icon) and You and settings. Past 2px
- * of scroll the app colour fades in behind it so rows slide under softly.
+ * The top bar. At the top of the list the place is the large title below it ([HomeLargeTitle]); once that scrolls
+ * under, the compact place button rises into the bar. [collapse] (0 large, 1 compact) and [glass] (0 clear, 1 full
+ * glass) are read while drawing only, so scrolling never recomposes the bar.
  */
 @Composable
 fun HomeTopBar(
     place: PlaceRecord?,
     places: List<PlaceRecord>,
     activeId: String?,
-    scrolled: Boolean,
+    collapse: () -> Float,
+    glass: () -> Float,
     status: String?,
     onSwitchPlace: (String) -> Unit,
     onOpenSettings: () -> Unit,
     switcherOpen: Boolean,
     onSwitcherOpen: (Boolean) -> Unit,
 ) {
+    RecomposeProbe("topBar")
     val c = DuskTheme.colors
-    val fade by animateFloatAsState(if (scrolled) 1f else 0f, tween(150), label = "edge")
-    Box(
-        Modifier.fillMaxWidth().background(
-            Brush.verticalGradient(0f to c.app.copy(alpha = fade), 0.55f to c.app.copy(alpha = 0.6f * fade), 1f to c.app.copy(alpha = 0f)),
-        ).padding(bottom = 8.dp),
-    ) {
+    val rise = with(LocalDensity.current) { 6.dp.toPx() }
+    val compact by remember(collapse) { derivedStateOf { collapse() > 0.5f } }
+    Box(Modifier.fillMaxWidth().duskGlass(DuskGlassStyle.Bar, progress = glass)) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(64.dp).padding(start = 12.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PlaceSwitcher(place, places, activeId, switcherOpen, onSwitcherOpen, onSwitchPlace, Modifier)
+            // the compact button waits until the large title is mostly gone, so the two names never show at once
+            Box(Modifier.graphicsLayer { val p = ((collapse() - 0.4f) / 0.6f).coerceIn(0f, 1f); alpha = p; translationY = (1f - p) * rise }) {
+                PlaceSwitcher(place, places, activeId, compact && switcherOpen, onSwitcherOpen, onSwitchPlace, enabled = compact)
+            }
             Box(Modifier.weight(1f)) {
-                if (status != null) Text(status, Modifier.padding(start = 4.dp), style = DuskType.detail, color = c.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (status != null && compact) Text(status, Modifier.padding(start = 4.dp), style = DuskType.detail, color = c.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Disc(R.drawable.home_person, "You and settings", onOpenSettings)
         }
     }
 }
 
-/** The place button: cloud or computer icon, its name, and a menu of the other places. */
+/**
+ * The place as the page's large title: its cloud or computer icon, its name and the switcher, with the waking line
+ * under it. It sits in the list, so it scrolls away under the bar like any row.
+ */
 @Composable
-private fun PlaceSwitcher(place: PlaceRecord?, places: List<PlaceRecord>, activeId: String?, open: Boolean, onOpen: (Boolean) -> Unit, onSwitch: (String) -> Unit, modifier: Modifier) {
+fun HomeLargeTitle(
+    place: PlaceRecord?,
+    places: List<PlaceRecord>,
+    activeId: String?,
+    status: String?,
+    switcherOpen: Boolean,
+    onSwitcherOpen: (Boolean) -> Unit,
+    onSwitchPlace: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    RecomposeProbe("largeTitle")
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
     val interaction = remember { MutableInteractionSource() }
-    Box(modifier) {
+    Column(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)) {
+        Box {
+            Row(
+                Modifier.heightIn(min = 52.dp).clip(DuskShapes.row).pressScale(interaction, DuskMotion.PRESS_SCALE_WIDE)
+                    .clickable(interaction, ripple(), role = Role.Button, onClickLabel = "Switch place") { onSwitcherOpen(true) }
+                    .padding(start = 8.dp, end = 8.dp)
+                    .semantics { heading() },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(painterResource(if (place?.isComputer == true) R.drawable.home_laptop_mac else R.drawable.home_cloud), null, Modifier.size(26.dp), tint = c.ink)
+                Text(place?.label ?: "dusk bot", Modifier.weight(1f, fill = false), style = DuskType.largeTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(painterResource(R.drawable.home_expand_more), null, Modifier.size(24.dp), tint = c.inkTertiary)
+            }
+            PlaceMenu(places, activeId, switcherOpen, onSwitcherOpen) { haptics.play(Haptic.Selection); onSwitchPlace(it) }
+        }
+        if (status != null) Text(status, Modifier.padding(start = 8.dp), style = DuskType.detail, color = c.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The compact place button: cloud or computer icon, its name, and a menu of the other places. */
+@Composable
+private fun PlaceSwitcher(place: PlaceRecord?, places: List<PlaceRecord>, activeId: String?, open: Boolean, onOpen: (Boolean) -> Unit, onSwitch: (String) -> Unit, enabled: Boolean) {
+    val c = DuskTheme.colors
+    val haptics = DuskTheme.haptics
+    val interaction = remember { MutableInteractionSource() }
+    Box {
         Row(
             Modifier.heightIn(min = DuskSize.touch).clip(CircleShape).background(c.tonal)
                 .pressScale(interaction)
-                .clickable(interaction, ripple(), role = Role.Button, onClickLabel = "Switch place") { onOpen(true) }
+                .clickable(interaction, ripple(), enabled = enabled, role = Role.Button, onClickLabel = "Switch place") { onOpen(true) }
                 .padding(start = 12.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -120,23 +168,29 @@ private fun PlaceSwitcher(place: PlaceRecord?, places: List<PlaceRecord>, active
             Text(place?.label ?: "dusk bot", Modifier.widthIn(max = 200.dp), style = DuskType.chatTitle.copy(fontSize = DuskType.rowPreview.fontSize), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(painterResource(R.drawable.home_expand_more), null, Modifier.size(18.dp), tint = c.inkTertiary)
         }
-        DropdownMenu(
-            expanded = open,
-            onDismissRequest = { onOpen(false) },
-            shape = DuskShapes.menu,
-            containerColor = c.menu,
-            shadowElevation = 8.dp,
-            tonalElevation = 0.dp,
-        ) {
-            places.forEach { p ->
-                DropdownMenuItem(
-                    text = { Text(p.label, style = DuskType.rowPreview, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    leadingIcon = { Icon(painterResource(if (p.isComputer) R.drawable.home_laptop_mac else R.drawable.home_cloud), null, Modifier.size(20.dp), tint = c.ink) },
-                    trailingIcon = { if (p.id == activeId) Icon(painterResource(R.drawable.home_check), "Current place", Modifier.size(20.dp), tint = c.accent) },
-                    onClick = { onOpen(false); haptics.play(Haptic.Selection); onSwitch(p.id) },
-                    colors = MenuDefaults.itemColors(textColor = c.ink),
-                )
-            }
+        PlaceMenu(places, activeId, open, onOpen) { haptics.play(Haptic.Selection); onSwitch(it) }
+    }
+}
+
+@Composable
+private fun PlaceMenu(places: List<PlaceRecord>, activeId: String?, open: Boolean, onOpen: (Boolean) -> Unit, onSwitch: (String) -> Unit) {
+    val c = DuskTheme.colors
+    DropdownMenu(
+        expanded = open,
+        onDismissRequest = { onOpen(false) },
+        shape = DuskShapes.menu,
+        containerColor = c.menu,
+        shadowElevation = 8.dp,
+        tonalElevation = 0.dp,
+    ) {
+        places.forEach { p ->
+            DropdownMenuItem(
+                text = { Text(p.label, style = DuskType.rowPreview, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = { Icon(painterResource(if (p.isComputer) R.drawable.home_laptop_mac else R.drawable.home_cloud), null, Modifier.size(20.dp), tint = c.ink) },
+                trailingIcon = { if (p.id == activeId) Icon(painterResource(R.drawable.home_check), "Current place", Modifier.size(20.dp), tint = c.accent) },
+                onClick = { onOpen(false); onSwitch(p.id) },
+                colors = MenuDefaults.itemColors(textColor = c.ink),
+            )
         }
     }
 }
@@ -154,8 +208,8 @@ fun Disc(icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Mod
 }
 
 /**
- * Search and New chat, floating at the bottom and never hidden: Search opens into a field in place; New chat stays put
- * beside it with its label, keyboard or not.
+ * The floating toolbar: a glass Search capsule and the solid New chat button, never hidden. Search opens into a field
+ * in place; New chat stays put beside it with its label, keyboard or not.
  */
 @Composable
 fun HomeBottomBar(searching: Boolean, query: TextFieldState, onOpenSearch: () -> Unit, onCloseSearch: () -> Unit, onNewChat: () -> Unit, modifier: Modifier = Modifier) {
@@ -164,7 +218,7 @@ fun HomeBottomBar(searching: Boolean, query: TextFieldState, onOpenSearch: () ->
     Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         val searchInteraction = remember { MutableInteractionSource() }
         Box(
-            Modifier.weight(1f).height(DuskSize.button).floatShadow(CircleShape).clip(CircleShape).background(c.composer)
+            Modifier.weight(1f).height(DuskSize.button).floatShadow(CircleShape).duskGlass(DuskGlassStyle.Pill, CircleShape)
                 .then(if (searching) Modifier else Modifier.pressScale(searchInteraction, DuskMotion.PRESS_SCALE_WIDE).clickable(searchInteraction, ripple(), role = Role.Button, onClickLabel = "Search") { haptics.play(Haptic.Light); onOpenSearch() }),
             contentAlignment = Alignment.CenterStart,
         ) {

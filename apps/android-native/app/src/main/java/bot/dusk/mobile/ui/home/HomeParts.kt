@@ -1,10 +1,10 @@
 package bot.dusk.mobile.ui.home
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -31,13 +31,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toPath
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.graphics.shapes.Morph
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
@@ -181,21 +191,19 @@ fun HomeHeading(title: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** A folder's header: its name, a chevron that turns when it folds, and its unread count while folded. */
+/** A folder's header: its name, a mark that folds with it, and its unread count while folded. */
 @Composable
 fun FolderHeaderContent(name: String, unread: Int, collapsed: Boolean, trailing: (@Composable () -> Unit)? = null) {
     val c = DuskTheme.colors
-    val angle by animateFloatAsState(if (collapsed) -90f else 0f, tween(DuskMotion.fast, easing = DuskMotion.easeOutB), label = "chevron")
     Row(
         Modifier.fillMaxWidth().height(DuskSize.touch).padding(start = 12.dp, end = 12.dp)
             .semantics { heading(); stateDescription = if (collapsed) "collapsed" else "expanded" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(name, Modifier.weight(1f, fill = false), style = DuskType.section, color = c.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (trailing == null) Icon(painterResource(R.drawable.home_expand_more), null, Modifier.size(18.dp).rotate(angle), tint = c.inkTertiary)
-        }
+        Text(name, Modifier.weight(1f, fill = false), style = DuskType.section, color = c.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (trailing == null) FolderMark(collapsed)
+        Spacer(Modifier.weight(1f))
         AnimatedVisibility(collapsed && unread > 0 && trailing == null, enter = fadeIn(tween(DuskMotion.fast)), exit = fadeOut(tween(DuskMotion.fast))) {
             Text(
                 "$unread unread", Modifier.background(c.ink, CircleShape).padding(horizontal = 8.dp),
@@ -204,6 +212,31 @@ fun FolderHeaderContent(name: String, unread: Int, collapsed: Boolean, trailing:
         }
         trailing?.invoke()
     }
+}
+
+/**
+ * The folder's open or folded mark: one value springs between them and drives the chevron's turn and the tonal shape
+ * under it, a circle while open and a four-lobed cookie while folded.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun FolderMark(collapsed: Boolean) {
+    val c = DuskTheme.colors
+    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Cookie4Sided) }
+    val fold = remember { Animatable(if (collapsed) 1f else 0f) }
+    LaunchedEffect(collapsed) { fold.animateTo(if (collapsed) 1f else 0f, DuskMotion.pacedSpring(420f, 30f, 0.5f)) }
+    val path = remember { Path() }
+    val matrix = remember { Matrix() }
+    Box(
+        Modifier.size(24.dp).graphicsLayer { rotationZ = -90f * fold.value }.drawBehind {
+            morph.toPath(fold.value, path)
+            matrix.reset()
+            matrix.scale(size.width, size.height)
+            path.transform(matrix)
+            drawPath(path, c.tonalStrong)
+        },
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(R.drawable.home_expand_more), null, Modifier.size(18.dp), tint = c.inkSecondary) }
 }
 
 /** What the detail pane shows before a chat is picked. */

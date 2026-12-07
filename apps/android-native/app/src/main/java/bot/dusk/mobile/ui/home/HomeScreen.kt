@@ -13,6 +13,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -85,6 +86,7 @@ import bot.dusk.core.chat.HomeEntry
 import bot.dusk.core.net.StreamState
 import bot.dusk.core.model.SearchHit
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.glass.duskGlassSource
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
 import bot.dusk.mobile.ui.onboarding.connection.ConnectionProblemCard
 import bot.dusk.mobile.ui.onboarding.connection.ConnectionState
@@ -92,6 +94,7 @@ import bot.dusk.mobile.ui.onboarding.connection.Quiet
 import bot.dusk.mobile.ui.onboarding.connection.quietAfter
 import bot.dusk.mobile.ui.settings.AiConsent
 import bot.dusk.mobile.ui.settings.PhonePrefs
+import bot.dusk.mobile.ui.shell.RecomposeProbe
 import bot.dusk.mobile.ui.shell.chatZoomSource
 import bot.dusk.mobile.ui.shell.pressScale
 import bot.dusk.mobile.ui.theme.DuskElevation.liftShadow
@@ -139,7 +142,9 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     var moveTarget by remember { mutableStateOf<HomeEntry?>(null) }
     var newChat by rememberSaveable { mutableStateOf(false) }
     val list = rememberLazyListState()
-    val scrolled by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 2 } }
+    val density = LocalDensity.current
+    val titlePx = with(density) { 44.dp.toPx() }
+    val glassPx = with(density) { 12.dp.toPx() }
 
     val focus = LocalFocusManager.current
     val closeSearch = { searching = false; query.edit { replace(0, length, "") }; focus.clearFocus(force = true) }
@@ -166,9 +171,18 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     LaunchedEffect(trying) { if (trying) { delay(1_500); trying = false } }
     val insets = WindowInsets.statusBars.asPaddingValues()
     val bottomInsets = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues()
-    val padding = PaddingValues(top = insets.calculateTopPadding() + 72.dp, bottom = bottomInsets.calculateBottomPadding() + 88.dp)
+    val padding = PaddingValues(top = insets.calculateTopPadding() + 64.dp, bottom = bottomInsets.calculateBottomPadding() + 88.dp)
+    val listShown = ready && home.loaded && !layout.isEmpty && !searching && !reordering
+    // both read only while drawing: the large title hands over to the bar's compact button, and the bar turns to glass
+    val collapse: () -> Float = remember(list, listShown) {
+        { if (!listShown || list.firstVisibleItemIndex > 0) 1f else (list.firstVisibleItemScrollOffset / titlePx).coerceIn(0f, 1f) }
+    }
+    val glass: () -> Float = remember(list, listShown) {
+        { if (list.firstVisibleItemIndex > 0) 1f else if (!listShown && !searching && !reordering) 0f else (list.firstVisibleItemScrollOffset / glassPx).coerceIn(0f, 1f) }
+    }
 
     Box(Modifier.fillMaxSize().background(c.app)) {
+      Box(Modifier.fillMaxSize().duskGlassSource()) {
         when {
             place is PlaceState.Connecting -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 LoadingIndicator(Modifier.size(48.dp), color = c.ink)
@@ -199,7 +213,15 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                             reordering -> ReorderList(layout, list, padding, onDone = { reordering = false }, onDrop = vm::reorderFolders)
                             layout.isEmpty && home.error != null -> HomeNotice("Your chats didn't load", "Your computer didn't answer this time. It keeps trying by itself, or you can try again now.", "Try again", vm::refresh, Modifier.align(Alignment.Center))
                             layout.isEmpty -> HomeNotice("No bots yet", "Make your first bot on your computer and its chat shows up here.", modifier = Modifier.align(Alignment.Center))
-                            else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
+                            else -> BoxWithConstraints(Modifier.fillMaxSize()) {
+                              val columns = (maxWidth / TILE_SLOT).toInt().coerceIn(4, 6)
+                              LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
+                                item(key = "title", contentType = "title") {
+                                    HomeLargeTitle(
+                                        record, places, activeId, status, switcherOpen && collapse() < 0.5f, { switcherOpen = it }, vm::switchPlace,
+                                        Modifier.graphicsLayer { alpha = 1f - collapse() },
+                                    )
+                                }
                                 if (quiet != null) item(key = "problem", contentType = "problem") {
                                     ConnectionProblemCard(
                                         name = record?.label ?: "Your computer", quiet = quiet, trying = trying,
@@ -208,7 +230,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                                     )
                                 }
                                 homeList(
-                                    layout, collapsed, selectedBotId,
+                                    layout, collapsed, selectedBotId, columns,
                                     canReorder = layout.folders.size > 1,
                                     onToggle = { haptics.play(Haptic.Selection); vm.toggleFolder(it) },
                                     onOpen = open,
@@ -217,6 +239,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                                     onMove = { moveTarget = it },
                                     onReorder = { reordering = true },
                                 )
+                              }
                             }
                         }
                     }
@@ -224,7 +247,9 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
             }
         }
 
-        HomeTopBar(record, places, activeId, scrolled || searching, status, vm::switchPlace, onOpenSettings, switcherOpen, { switcherOpen = it })
+      }
+
+        HomeTopBar(record, places, activeId, collapse, glass, status, vm::switchPlace, onOpenSettings, switcherOpen, { switcherOpen = it })
 
         if (ready && home.loaded && !reordering) {
             HomeBottomBar(
@@ -311,6 +336,7 @@ private fun LazyListScope.homeList(
     layout: HomeLayout,
     collapsed: Set<String>,
     selectedBotId: String?,
+    columns: Int,
     canReorder: Boolean,
     onToggle: (String) -> Unit,
     onOpen: (HomeEntry) -> Unit,
@@ -322,11 +348,11 @@ private fun LazyListScope.homeList(
     val rowActions = RowActions(canReorder, onOpen, onPin, onRead, onMove, onReorder)
     if (layout.tiles.isNotEmpty()) {
         item(key = "h:pinned", contentType = "heading") { HomeHeading("Pinned", Modifier.animateItem()) }
-        layout.tiles.chunked(3).forEachIndexed { i, chunk ->
+        layout.tiles.chunked(columns).forEachIndexed { i, chunk ->
             item(key = "tiles:$i:" + chunk.joinToString(",") { it.id }, contentType = "tiles") {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).animateItem()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).animateItem()) {
                     chunk.forEach { entry -> Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { PinnedTile(entry, rowActions) } }
-                    repeat(3 - chunk.size) { Box(Modifier.weight(1f)) }
+                    repeat(columns - chunk.size) { Box(Modifier.weight(1f)) }
                 }
             }
         }
@@ -352,6 +378,9 @@ private fun LazyListScope.homeList(
     }
 }
 
+/** The width one pinned tile asks for; the grid fits as many as the pane holds, four to six. */
+private val TILE_SLOT = 88.dp
+
 private class RowActions(
     val canReorder: Boolean,
     val open: (HomeEntry) -> Unit,
@@ -368,6 +397,7 @@ private class RowActions(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ChatRow(entry: HomeEntry, selected: Boolean, actions: RowActions, modifier: Modifier = Modifier) {
+    RecomposeProbe("row")
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
     var menu by remember { mutableStateOf(false) }

@@ -9,7 +9,11 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import bot.dusk.core.net.ApiClient
+import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.DuskJson
+import bot.dusk.core.voice.VoiceClient
+import bot.dusk.core.voice.VoiceHalf
+import bot.dusk.core.voice.VoicePhase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -23,13 +27,9 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.util.Locale
 import java.util.UUID
@@ -41,29 +41,31 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** The place's own voice routes (protocol.md 2.14). */
+/** The place's own voice (protocol.md 2.14), through core's [VoiceClient], plus what its settings say about account keys. */
 internal class PlaceVoice(private val api: ApiClient) {
-    /** `GET /api/voice/local`: whether the place has a built-in voice, and which halves of it are ready. */
-    class Status(val available: Boolean, val hear: Boolean, val speak: Boolean, val phase: String?)
+    val client = VoiceClient(api)
+
+    /** Whether the place has a built-in voice, and which halves of it are ready. */
+    class Status(val available: Boolean, val hear: Boolean, val speak: Boolean, val failed: Boolean)
 
     /** What the place's settings say about hearing and speaking with an account key. */
     class Keys(val serverHears: Boolean, val accountSpeaks: Boolean)
 
-    suspend fun status(): Status? = runCatching {
-        val o = DuskJson.parseToJsonElement(api.send("GET", "/api/voice/local", timeoutMs = 5_000).text).jsonObject
-        val model = o["model"] as? JsonObject
-        val phase = model?.get("phase")?.jsonPrimitive?.contentOrNull
-        Status(
-            available = o["available"]?.jsonPrimitive?.booleanOrNull == true,
-            hear = phase == "ready" || model?.get("hear")?.jsonPrimitive?.booleanOrNull == true,
-            speak = phase == "ready" || model?.get("speak")?.jsonPrimitive?.booleanOrNull == true,
-            phase = phase,
-        )
-    }.onFailure { Log.w(TAG, "voice status: ${it.message}") }.getOrNull()
+    suspend fun status(): Status? = try {
+        val s = client.status()
+        Status(s.available, s.model.ready(VoiceHalf.Hear), s.model.ready(VoiceHalf.Speak), s.model.phase == VoicePhase.Failed)
+    } catch (e: DuskException) {
+        Log.w(TAG, "voice status: ${e.javaClass.simpleName}")
+        null
+    }
 
     suspend fun prepare() {
-        runCatching { api.send("POST", "/api/voice/local/prepare", body = "{}".toRequestBody(ApiClient.JSON), timeoutMs = 10_000) }
-            .onFailure { Log.w(TAG, "voice prepare: ${it.message}") }
+        try {
+            client.prepare()
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.w(TAG, "voice prepare: ${e.javaClass.simpleName}")
+        }
     }
 
     suspend fun keys(): Keys = runCatching {
@@ -77,25 +79,15 @@ internal class PlaceVoice(private val api: ApiClient) {
     }.getOrDefault(Keys(serverHears = false, accountSpeaks = false))
 
     /** Speech in, text out: the built-in model, or the place's account key when [server]. */
-    suspend fun transcribe(wav: ByteArray, server: Boolean, partial: Boolean = false): String {
-        val path = if (server) "/api/tts/transcribe" else "/api/voice/local/transcribe"
-        val query = if (server) mapOf("language" to Locale.getDefault().language) else mapOf("partial" to if (partial) "1" else null)
-        val answer = api.send("POST", path, query, wav.toRequestBody(WAV), timeoutMs = 30_000)
-        return DuskJson.parseToJsonElement(answer.text).jsonObject["text"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-    }
+    suspend fun transcribe(wav: ByteArray, server: Boolean, partial: Boolean = false): String =
+        if (server) client.transcribeServer(wav, Locale.getDefault().language) else client.transcribe(wav, partial)
 
     /** Audio bytes of [text]: the built-in voice, or the account's voice when [account]. */
-    suspend fun speak(text: String, account: Boolean): ByteArray {
-        val body = JsonObject(buildMap {
-            put("text", JsonPrimitive(text))
-            if (!account) put("speed", JsonPrimitive(1))
-        })
-        return api.send("POST", if (account) "/api/tts/speak" else "/api/voice/local/speak", body = DuskJson.encodeToString(JsonObject.serializer(), body).toRequestBody(ApiClient.JSON), timeoutMs = 20_000).body
-    }
+    suspend fun speak(text: String, account: Boolean): ByteArray =
+        if (account) client.speakAccount(text, null).bytes else client.speak(text, speed = 1.0).bytes
 
     private companion object {
         const val TAG = "DuskCall"
-        val WAV = "audio/wav".toMediaType()
     }
 }
 

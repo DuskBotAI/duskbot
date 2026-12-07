@@ -11,6 +11,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
+import bot.dusk.core.voice.Wav
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -242,7 +243,7 @@ internal class RecordedListener(
                     VoiceActivity.Event.End -> {
                         val audio = join(utterance.orEmpty())
                         utterance = null
-                        pending = scope.async { attempt { transcribe(wavBytes(audio), false) } }
+                        pending = scope.async { attempt { transcribe(Wav.encode(audio), false) } }
                     }
                     null -> Unit
                 }
@@ -251,7 +252,7 @@ internal class RecordedListener(
                 if (partials && u != null && pending == null && partial == null && now - lastPartialAt > PARTIAL_EVERY_MS && u.size > 8) {
                     lastPartialAt = now
                     val audio = join(u)
-                    partial = scope.async { attempt { transcribe(wavBytes(audio), true) } }
+                    partial = scope.async { attempt { transcribe(Wav.encode(audio), true) } }
                 }
             }
             partial?.takeIf { it.isCompleted }?.let { d ->

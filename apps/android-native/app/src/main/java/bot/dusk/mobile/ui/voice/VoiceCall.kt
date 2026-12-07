@@ -14,9 +14,9 @@ import androidx.compose.runtime.setValue
 import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceSession
 import bot.dusk.core.PlaceState
-import bot.dusk.core.net.ApiClient
+import bot.dusk.core.chat.ChatRepository
 import bot.dusk.core.net.DuskException
-import bot.dusk.core.net.DuskJson
+import bot.dusk.core.voice.VoiceClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,11 +29,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
-import okhttp3.RequestBody.Companion.toRequestBody
-import java.util.UUID
 import kotlin.math.min
 
 /** Who holds the floor right now, for the wave and the avatar. */
@@ -95,7 +90,7 @@ internal class VoiceCall(
         private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val callId = "vc-" + UUID.randomUUID().toString().replace("-", "").take(16)
+    private val callId = VoiceClient.newCallId()
     private var loop: Job? = null
     private var watcher: Job? = null
     private var route: CallRoute? = null
@@ -193,29 +188,26 @@ internal class VoiceCall(
         if (script == null && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return fail(Problem.MicrophoneOff)
         val session = withTimeoutOrNull(10_000) { dusk.state.filterIsInstance<PlaceState.Ready>().first().session } ?: return fail(Problem.NotConnected)
         val place = PlaceVoice(session.api)
-        if (script == null) {
-            builtIn = place.status()
-            keys = place.keys()
-            builtIn?.let { if (it.available && (!it.hear || !it.speak)) watcher = scope.launch { watch(place) } }
-        }
+        builtIn = place.status()
+        keys = place.keys()
+        builtIn?.let { if (it.available && (!it.hear || !it.speak)) watcher = scope.launch { watch(place) } }
         val r = CallRoute(context) { pause() }
         route = r
         speakerOn = r.activate(speakerOn)
         listener = makeListener(place).also { it.setMuted(muted) }
-        Log.i(TAG, "call connected: hears with ${listener?.javaClass?.simpleName}, built-in ${builtIn?.phase}, server hears ${keys.serverHears}")
+        Log.i(TAG, "call connected: hears with ${listener?.javaClass?.simpleName}, built-in hears ${builtIn?.hear}, server hears ${keys.serverHears}")
         val sp = CallSpeaker(context, scope, ::placeVoice, place) { caption = it }
         speaker = sp
         if (placeVoice() == null && !sp.warm()) return fail(Problem.VoiceFailed)
         phase = Phase.Listening
         while (scope.isActive) {
             val said = listenTurn(place) ?: break
-            reply(session, said)
+            reply(session, place, said)
         }
     }
 
     /** Which of the place's voices speaks the next sentence: false the built-in one, true the account's, null the phone's. */
     private fun placeVoice(): Boolean? = when {
-        script != null -> null
         builtIn?.speak == true -> false
         builtIn?.available != true && keys.accountSpeaks -> true
         else -> null
@@ -255,7 +247,7 @@ internal class VoiceCall(
             val now = place.status() ?: continue
             builtIn = now
             if (now.hear && now.speak) return
-            if (now.phase == "failed" && SystemClock.uptimeMillis() - askedAt > 60_000) {
+            if (now.failed && SystemClock.uptimeMillis() - askedAt > 60_000) {
                 askedAt = SystemClock.uptimeMillis()
                 place.prepare()
             }
@@ -291,7 +283,7 @@ internal class VoiceCall(
     }
 
     /** Sends what the person said and says the reply as it streams in. */
-    private suspend fun reply(session: PlaceSession, text: String) {
+    private suspend fun reply(session: PlaceSession, place: PlaceVoice, text: String) {
         val sp = speaker ?: return
         phase = Phase.Thinking
         caption = ""
@@ -300,7 +292,7 @@ internal class VoiceCall(
         val known = session.chats.thread(threadId).value.branch.mapTo(HashSet()) { it.id }
         val turnBefore = session.chats.turn(threadId).value.turnId
         sp.begin()
-        if (!send(session.api, text)) return fail(Problem.NotConnected)
+        if (!send(place, text)) return fail(Problem.NotConnected)
         Log.i(TAG, "turn sent, ${text.length} chars")
         var spoken = 0
         var endedAt = 0L
@@ -328,21 +320,15 @@ internal class VoiceCall(
         caption = ""
     }
 
-    /** `POST /api/bots/:id/messages` marked as said on this call; one retry with the same `sendId`. */
-    private suspend fun send(api: ApiClient, text: String): Boolean {
-        val body = buildJsonObject {
-            put("text", text)
-            put("threadId", threadId)
-            put("sendId", UUID.randomUUID().toString())
-            putJsonObject("voiceCall") { put("callId", callId) }
-        }
-        val bytes = DuskJson.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body)
+    /** The spoken line into the thread, marked as said on this call; one retry with the same `sendId`. */
+    private suspend fun send(place: PlaceVoice, text: String): Boolean {
+        val sendId = ChatRepository.newSendId()
         repeat(2) { attempt ->
             try {
-                api.send("POST", "/api/bots/$botId/messages", body = bytes.toRequestBody(ApiClient.JSON), timeoutMs = 20_000)
+                place.client.sendSpoken(botId, threadId, text, callId, sendId)
                 return true
             } catch (e: DuskException) {
-                Log.w(TAG, "call send failed: ${e.javaClass.simpleName} ${e.message}")
+                Log.w(TAG, "call send failed: ${e.javaClass.simpleName}")
                 if (!e.retryable || attempt == 1) return false
                 delay(800)
             }

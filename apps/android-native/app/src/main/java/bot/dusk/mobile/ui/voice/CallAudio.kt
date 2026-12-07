@@ -263,17 +263,6 @@ internal class VoiceActivity {
     }
 }
 
-/** 16-bit mono WAV bytes of [samples] at [rate]. */
-internal fun wavBytes(samples: FloatArray, rate: Int = CAPTURE_RATE): ByteArray {
-    val data = samples.size * 2
-    val b = ByteBuffer.allocate(44 + data).order(ByteOrder.LITTLE_ENDIAN)
-    b.put("RIFF".toByteArray()); b.putInt(36 + data); b.put("WAVE".toByteArray())
-    b.put("fmt ".toByteArray()); b.putInt(16); b.putShort(1); b.putShort(1); b.putInt(rate); b.putInt(rate * 2); b.putShort(2); b.putShort(16)
-    b.put("data".toByteArray()); b.putInt(data)
-    for (s in samples) b.putShort((s.coerceIn(-1f, 1f) * 32767f).toInt().toShort())
-    return b.array()
-}
-
 /** PCM inside a WAV file, when it is plain 16-bit PCM; null for anything else (MP3, Opus…). */
 internal class Wav(val rate: Int, val channels: Int, val pcm: ByteArray) {
     companion object {

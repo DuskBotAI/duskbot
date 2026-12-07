@@ -99,6 +99,9 @@ class Dusk(
 
     private val _state = MutableStateFlow<PlaceState>(PlaceState.NoPlace)
     val state: StateFlow<PlaceState> = _state.asStateFlow()
+    private val _started = MutableStateFlow(false)
+    /** True once [start] has read the saved places; until then [PlaceState.NoPlace] only means "not read yet". */
+    val started: StateFlow<Boolean> = _started.asStateFlow()
 
     private val lock = Mutex()
     private var sessionScope: CoroutineScope? = null
@@ -122,12 +125,20 @@ class Dusk(
 
     /** Loads saved places and connects the active one. */
     suspend fun start() {
-        if (!migrated) {
-            migrate?.invoke()
-            migrated = true
+        val active = try {
+            if (!migrated) {
+                migrate?.invoke()
+                migrated = true
+            }
+            places.load()
+            places.active
+        } finally {
+            if (!_started.value) {
+                places.active?.let { _state.value = PlaceState.Connecting(it) }
+                _started.value = true
+            }
         }
-        places.load()
-        places.active?.let { connect(it.id) } ?: run { _state.value = PlaceState.NoPlace }
+        active?.let { connect(it.id) } ?: run { _state.value = PlaceState.NoPlace }
     }
 
     suspend fun connect(placeId: String) {

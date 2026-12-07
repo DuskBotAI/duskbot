@@ -36,26 +36,70 @@ struct ChatTopBar: View {
   }
 
   private var namePill: some View {
-    Button {
+    let status = ChatPresence.status(session: session)
+    return Button {
       Haptics.play(.light)
       onProfile?()
     } label: {
-      HStack(spacing: 8) {
-        ChatAvatar(look: look, size: 24)
+      NamePillLabel(look: look, status: status)
+    }
+    .buttonStyle(.plain)
+    .glassEffect(.regular.interactive(), in: .capsule)
+    .accessibilityLabel(status.map { "\(look.name), \($0)" } ?? look.name)
+    .accessibilityHint("Opens \(look.name)'s profile")
+  }
+}
+
+/// The avatar and name, with what the bot is doing under the name when there is something to say. The line swaps its
+/// words with a blur crossfade and the pill eases to its new width.
+private struct NamePillLabel: View {
+  let look: ChatBotLook
+  let status: String?
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    HStack(spacing: 8) {
+      ChatAvatar(look: look, size: 24)
+      VStack(alignment: .leading, spacing: 0) {
         Text(look.name)
           .font(DuskFont.titlePill)
           .foregroundStyle(DuskColor.ink)
           .lineLimit(1)
           .truncationMode(.tail)
+        if let status {
+          Text(status)
+            .font(DuskFont.geist(12, relativeTo: .caption))
+            .foregroundStyle(DuskColor.inkSecondary)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .id(status)
+            .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
+        }
       }
-      .padding(.leading, 10)
-      .padding(.trailing, 16)
-      .frame(height: 44)
-      .contentShape(.capsule)
+      .animation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.statusSwap, value: status)
     }
-    .buttonStyle(.plain)
-    .glassEffect(.regular.interactive(), in: .capsule)
-    .accessibilityLabel("Open \(look.name)'s profile")
+    .padding(.leading, 10)
+    .padding(.trailing, 16)
+    .frame(height: 44)
+    .contentShape(.capsule)
+  }
+}
+
+/// What the bot is doing, for the header: its step while it works, that it waits on the person, or that its computer
+/// is out of reach. Nothing while it is simply idle.
+enum ChatPresence {
+  static func status(session: DuskSession) -> String? {
+    if case .unreachable = session.phase { return "Away" }
+    let chat = session.chat
+    if chat.isWorking {
+      if let line = StatusWords.line(for: chat.turn), line.specific || chat.turn?.label != nil { return line.text }
+      return chat.turn?.status == .reply ? "Writing" : "Working"
+    }
+    switch chat.botId.flatMap({ session.home.bot($0) })?.activity {
+    case "waiting-on-you": return "Waiting on you"
+    case "no-signal", "dead", "parked.computer": return "Away"
+    default: return nil
+    }
   }
 }
 

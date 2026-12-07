@@ -11,23 +11,40 @@ struct ChatView: View {
 
   @Environment(DuskSession.self) private var session
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.isPresented) private var isPushed
+  @Environment(\.isPresented) private var isPresented
+  @Environment(Navigator.self) private var navigator
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.scenePhase) private var scenePhase
   @State private var transcript = ChatTranscript()
   @State private var reply = ChatReplyState()
+  @State private var actions = ChatActions()
+  @State private var attach = AttachPanelModel()
   @State private var position = ScrollPosition()
   @State private var following = true
   @State private var userScrolling = false
   @State private var showLine = false
   @State private var scroll = ChatScrollBox()
   @State private var callBotId: String?
+  /// The call running in this chat; its bar takes the composer's place.
+  @State private var call: VoiceCall?
   /// The oldest row in the stack; rows that arrive later are always added below it.
   @State private var firstShownId: String?
   @State private var opened = false
   @State private var readerScrolled = false
+  /// The row a send pinned to the top; the column keeps room under it for the reply.
+  @State private var pinnedId: String?
+  /// The transcript's visible height between the bars.
+  @State private var viewport: CGFloat = 0
+  /// A send's glide to the top is running; the column's end anchor waits for it.
+  @State private var pinning = false
+  /// The thread whose read mark was already applied on open.
+  @State private var restoredThread: String?
+  /// Rows the first layout of a chat holds: a screenful, so the push lands at once; the rest of the page follows.
+  @State private var openPage = 12
 
   /// Rows added to the stack per step back through the history.
   static let rowsPerPage = 30
+  static let bottomPadding: CGFloat = 16
 
   init(botId: String, onOpenProfile: (() -> Void)? = nil, onOpenComputer: (() -> Void)? = nil) {
     self.botId = botId
@@ -39,30 +56,43 @@ struct ChatView: View {
     let look = ChatBotLook(bot: session.home.bot(botId))
     ScrollView {
       let shown = transcript.rows[shownStart...]
-      // a plain stack measures every row it holds, so a streaming reply grows from exact heights instead of lazy
-      // estimates that shift the column; older rows join it a page at a time as the reader nears the top
-      VStack(spacing: 0) {
-        if (session.chat.hasMore || shown.count < transcript.rows.count) && !transcript.rows.isEmpty {
-          OlderRowsSentinel(loading: session.chat.isLoadingOlder) { showOlder() }
+      // the column measures every row it holds, so a streaming reply grows from exact heights instead of lazy
+      // estimates that shift it; older rows join it a page at a time as the reader nears the top
+      ChatColumn(room: max(0, viewport - Self.bottomPadding)) {
+        VStack(spacing: 0) {
+          if (session.chat.hasMore || shown.count < transcript.rows.count) && !transcript.rows.isEmpty {
+            OlderRowsSentinel(loading: session.chat.isLoadingOlder) { showOlder() }
+          }
+          // the newest row, when it is a landed reply and nothing runs after it, carries the reply's action row
+          let newest = transcript.rows.last
+          let actionsId = !showLine && newest?.isUser == false && newest?.message?.kind == "text" ? newest?.id : nil
+          ForEach(shown) { row in
+            if row.id == pinnedId { ChatPinMark() }
+            ChatRowView(row: row, look: look, showsActions: row.id == actionsId)
+          }
+          if transcript.rows.isEmpty && session.chat.isLoading {
+            ChatSkeleton()
+              .transition(.opacity)
+          }
+          if showLine {
+            ChatWorkingLine(look: look, seed: "\(botId)|\(session.chat.threadId ?? "")")
+              .padding(.top, DuskMetric.groupGap)
+              .padding(.horizontal, DuskMetric.sideInset)
+              // the line steps down under a reply that starts above it instead of gliding through its first words
+              .animation(nil, value: transcript.rows.last?.id)
+              .transition(.chatLineExit)
+          }
         }
-        ForEach(shown) { row in
-          ChatRowView(row: row, look: look)
-        }
-        if showLine {
-          ChatWorkingLine(look: look, seed: "\(botId)|\(session.chat.threadId ?? "")")
-            .padding(.top, DuskMetric.groupGap)
-            .padding(.horizontal, DuskMetric.sideInset)
-            .transition(.chatLineExit)
-        }
+        .scrollTargetLayout()
       }
-      .scrollTargetLayout()
       .padding(.top, 8)
-      .padding(.bottom, 16)
+      .padding(.bottom, Self.bottomPadding)
     }
     .scrollPosition($position)
     .defaultScrollAnchor(.bottom, for: .initialOffset)
     .defaultScrollAnchor(.top, for: .alignment)
-    .defaultScrollAnchor(following ? .bottom : nil, for: .sizeChanges)
+    .defaultScrollAnchor(following && !pinning ? .bottom : nil, for: .sizeChanges)
+    .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.5) { ids in scroll.visibleIds = ids }
     .scrollDismissesKeyboard(.interactively)
     .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
     .onScrollPhaseChange { _, phase in
@@ -71,14 +101,27 @@ struct ChatView: View {
     }
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
+      if abs(now.visibleHeight - viewport) > 0.5 { viewport = now.visibleHeight }
+      if pinning { return }
       if now.fromBottom <= 4 {
-        if !following { following = true }
+        if !following {
+          following = true
+          if let thread = session.chat.threadId { ChatReadMarks.set(nil, thread: thread) }
+        }
       } else if userScrolling && following {
         following = false
       } else if following && !userScrolling && now.overflows && !old.overflows {
         // the bottom anchor holds only a column that already overflowed: the first page, or a column outgrowing the
         // screen, is put at its end once
         pinToEnd()
+      }
+    }
+    .overlay {
+      if attach.isOpen {
+        Color.clear
+          .contentShape(.rect)
+          .onTapGesture { withAnimation(ComposerMotion.panelClose) { attach.close() } }
+          .accessibilityHidden(true)
       }
     }
     .overlay(alignment: .bottom) {
@@ -89,20 +132,55 @@ struct ChatView: View {
       ChatTopBar(look: look, onBack: isPushed ? { dismiss() } : nil, onProfile: onOpenProfile, onComputer: onOpenComputer)
     }
     .safeAreaBar(edge: .bottom) {
-      ComposerBar(store: session.chat) { callBotId = botId }
+      ZStack {
+        if let call {
+          ChatCallBar(call: call)
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
+        } else {
+          ComposerBar(store: session.chat, attach: attach) { callBotId = botId }
+            .transition(.opacity)
+        }
+      }
+      .animation(ChatMotion.callSwap, value: call == nil)
     }
-    .voiceCall(botId: $callBotId)
+    .onChange(of: callBotId) { _, id in
+      guard let id, call == nil else { return }
+      actions.stopSpeaking()
+      let next = VoiceCall(session: session, botId: id, script: VoiceCallLaunch.script)
+      call = next
+      Task { await next.start() }
+    }
+    .onChange(of: call?.phase) { _, phase in
+      if phase == .ended {
+        call = nil
+        callBotId = nil
+      }
+    }
     .systemInbox(botId: botId) { callBotId = botId }
     .background(DuskColor.app)
     .toolbar(.hidden, for: .navigationBar)
     .keepsSwipeBack()
     .environment(reply)
+    .environment(actions)
+    .alert("Couldn't start a new chat", isPresented: Binding(get: { actions.failedBranch != nil }, set: { if !$0 { actions.failedBranch = nil } }),
+           presenting: actions.failedBranch) { message in
+      Button("Try again") {
+        Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: look.name) }
+      }
+      Button("Cancel", role: .cancel) {}
+    } message: { _ in
+      Text("Your bot's computer didn't answer. Check that it's online, then try again.")
+    }
+    .background { LongTurnActivity(botId: botId) }
     .background {
       LiveTurnWatch(onReply: apply) { working in
         withAnimation(working ? nil : ChatMotion.lineExit) { showLine = working }
       }
     }
     .task(id: botId) {
+      session.chat.prepare = { messages in
+        await MarkdownBlocks.prewarm(messages.filter(\.isBot).map { ChatAttachmentTags.strip($0.text ?? "") })
+      }
       await session.chat.open(botId: botId)
       session.reportPresence()
       apply()
@@ -111,6 +189,22 @@ struct ChatView: View {
     }
     .onChange(of: session.chat.messages) { apply() }
     .onChange(of: session.chat.activeLeafId) { apply() }
+    .onChange(of: session.chat.threadId) { old, _ in
+      saveReadMark(thread: old)
+      pinnedId = nil
+      firstShownId = nil
+      openPage = 12
+      restoredThread = nil
+      following = true
+    }
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .background { saveReadMark(thread: session.chat.threadId) }
+    }
+    .onDisappear {
+      saveReadMark(thread: session.chat.threadId)
+      actions.stopSpeaking()
+      call?.hangUp()
+    }
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
       following = true
       pinToEnd()
@@ -120,7 +214,7 @@ struct ChatView: View {
   /// Puts the newest row at the bottom edge. Only while the rows overflow: with a column shorter than the screen the
   /// edge scroll lands past the end (iOS 27.2), and the rows already sit under the top bar.
   private func pinToEnd() {
-    guard scroll.geometry.overflows else { return }
+    guard scroll.geometry.overflows, !pinning else { return }
     var quiet = Transaction()
     quiet.disablesAnimations = true
     withTransaction(quiet) { position.scrollTo(edge: .bottom) }
@@ -131,9 +225,8 @@ struct ChatView: View {
   private func apply() {
     let name = session.home.bot(botId)?.name ?? ""
     let change = transcript.rebuild(chat: session.chat, botName: name)
-    if change.sent {
-      following = true
-      withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.send) { transcript.commit(change) }
+    if change.sent, let sent = change.rows.last(where: { $0.isUser && $0.arrives }) {
+      pin(sent.id) { transcript.commit(change) }
       Haptics.play(.light)
     } else if change.replyStarted {
       withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.reply) { transcript.commit(change) }
@@ -142,7 +235,71 @@ struct ChatView: View {
       quiet.disablesAnimations = true
       withTransaction(quiet) { transcript.commit(change) }
     }
-    if change.landed { Haptics.play(.soft) }
+    if openPage < Self.rowsPerPage, !transcript.rows.isEmpty {
+      Task {
+        try? await Task.sleep(for: .milliseconds(400))
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet) { openPage = Self.rowsPerPage }
+      }
+    }
+    if change.landed {
+      Haptics.play(.soft)
+      if actions.speakNextReply, let landed = transcript.rows.last(where: { !$0.isUser })?.message {
+        actions.speakNextReply = false
+        actions.toggleSpeech(landed, text: ChatAttachmentTags.strip(landed.text ?? ""))
+      }
+    }
+    restoreReadMark()
+  }
+
+  /// Sends pin the new message to the top (design note: ChatGPT's best idea, done without jumps): the column gains room
+  /// under the message in the same layout pass as the message itself, then one glide brings it up. The end anchor is
+  /// off while it glides, so nothing else moves the column; once the glide lands at the end, following resumes.
+  private func pin(_ id: String, commit: () -> Void) {
+    pinnedId = id
+    pinning = true
+    following = false
+    withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.send) { commit() }
+    Task { @MainActor in
+      // one turn for the column to lay out the new row and its room
+      await Task.yield()
+      withAnimation(reduceMotion ? nil : ChatMotion.pinGlide) {
+        position.scrollTo(id: id, anchor: .top)
+      } completion: {
+        pinning = false
+        // the room under the pinned row makes its place at the top the column's end
+        following = true
+      }
+    }
+  }
+
+  /// Opens a thread left mid-way at the row the reader last had at the bottom of the screen.
+  private func restoreReadMark() {
+    guard let thread = session.chat.threadId, restoredThread != thread, !transcript.rows.isEmpty else { return }
+    restoredThread = thread
+    guard let mark = ChatReadMarks.mark(thread: thread),
+          let index = transcript.rows.firstIndex(where: { $0.id == mark }), index < transcript.rows.count - 1 else { return }
+    openPage = Self.rowsPerPage
+    if index < shownStart { firstShownId = transcript.rows[max(0, index - 6)].id }
+    following = false
+    readerScrolled = true
+    var quiet = Transaction()
+    quiet.disablesAnimations = true
+    withTransaction(quiet) { position.scrollTo(id: mark, anchor: .bottom) }
+  }
+
+  /// Remembers the newest row on screen for a thread left while scrolled up; leaving at the end forgets it.
+  private func saveReadMark(thread: String?) {
+    guard let thread, !transcript.rows.isEmpty else { return }
+    if following || scroll.geometry.fromBottom <= 4 {
+      ChatReadMarks.set(nil, thread: thread)
+      return
+    }
+    let visible = transcript.rows.filter { scroll.visibleIds.contains($0.id) }
+    guard let last = visible.last else { return }
+    // a reply that streamed in carries its live id only for this screen; the next open knows it by its message id
+    ChatReadMarks.set(last.id.hasPrefix("live-") ? last.message?.id : last.id, thread: thread)
   }
 
   /// Glides to the newest row; from more than three screens up it starts three screens from the end.
@@ -157,10 +314,16 @@ struct ChatView: View {
     withAnimation(reduceMotion ? nil : ChatMotion.jumpGlide) { position.scrollTo(edge: .bottom) }
   }
 
+  /// Pushed over the list, so there is something to go back to. The route is in the path from the first frame of the
+  /// push; `isPresented` only turns true once it settles.
+  private var isPushed: Bool {
+    isPresented || navigator.path.contains(.chat(botId: botId))
+  }
+
   private var shownStart: Int {
     let rows = transcript.rows
     if let firstShownId, let index = rows.firstIndex(where: { $0.id == firstShownId }) { return index }
-    return max(0, rows.count - Self.rowsPerPage)
+    return max(0, rows.count - openPage)
   }
 
   /// Shows the next page of held rows, or loads the page before the oldest one; while reading back, the row that was
@@ -190,6 +353,8 @@ struct ChatView: View {
 /// The latest scroll geometry, kept out of observation so scrolling never redraws the screen.
 final class ChatScrollBox {
   var geometry = ChatScrollGeometry()
+  /// Row ids at least half on screen.
+  var visibleIds: [String] = []
 }
 
 /// How far the transcript sits from its end.
@@ -225,6 +390,75 @@ private struct LiveTurnWatch: View {
       .onChange(of: streaming) { onReply() }
       .onChange(of: working, initial: true) { _, now in onWorking(now) }
       .accessibilityHidden(true)
+  }
+}
+
+/// A turn that runs past 10s while dusk bot is in the background goes on the Lock Screen and in the Dynamic Island with
+/// what the bot is doing, and ends there with the reply.
+private struct LongTurnActivity: View {
+  let botId: String
+  @Environment(DuskSession.self) private var session
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var shown = false
+
+  static let after: Duration = .seconds(10)
+
+  var body: some View {
+    let working = session.chat.isWorking
+    let status = working ? ChatPresence.status(session: session) ?? "Working" : nil
+    Color.clear
+      .task(id: working) {
+        guard working else { return }
+        try? await Task.sleep(for: Self.after)
+        while !Task.isCancelled && !shown {
+          if scenePhase != .active, let bot = session.home.bot(botId) {
+            LiveActivityCenter.startTurn(bot: bot, status: ChatPresence.status(session: session) ?? "Working")
+            shown = true
+          }
+          try? await Task.sleep(for: .seconds(1))
+        }
+      }
+      .onChange(of: status) { _, words in
+        guard shown else { return }
+        if let words {
+          LiveActivityCenter.updateTurn(botId: botId, status: words)
+        } else {
+          LiveActivityCenter.endTurn(botId: botId, done: true)
+          shown = false
+        }
+      }
+      .accessibilityHidden(true)
+  }
+}
+
+/// What a chat opened for the first time shows while its history comes: three quiet bubble shapes at the bottom, one
+/// on each side, breathing slowly. Reduce Motion holds them still.
+private struct ChatSkeleton: View {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var dim = false
+
+  var body: some View {
+    VStack(spacing: DuskMetric.groupGap) {
+      shape(width: 220, height: 64, user: false)
+      shape(width: 160, height: 40, user: true)
+      shape(width: 260, height: 88, user: false)
+    }
+    .padding(.horizontal, DuskMetric.sideInset)
+    .padding(.top, DuskMetric.groupGap)
+    .opacity(dim ? 0.55 : 1)
+    .onAppear {
+      guard !reduceMotion else { return }
+      withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { dim = true }
+    }
+    .accessibilityElement()
+    .accessibilityLabel("Loading messages")
+  }
+
+  private func shape(width: CGFloat, height: CGFloat, user: Bool) -> some View {
+    RoundedRectangle(cornerRadius: DuskMetric.bubbleRadius, style: .continuous)
+      .fill(DuskColor.botBubble)
+      .frame(width: width, height: height)
+      .frame(maxWidth: .infinity, alignment: user ? .trailing : .leading)
   }
 }
 

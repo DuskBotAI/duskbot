@@ -46,6 +46,15 @@ enum ComposerMotion {
   /// Progress rings and notices fading.
   static let fade = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.16)
   static let reduced = Animation.easeOut(duration: 0.16)
+  /// + turning into x while dictating: a pop on an axis nothing waits on, spring 500/18 at mass 0.6.
+  static let morph = Animation.interpolatingSpring(mass: 0.6, stiffness: 500, damping: 18)
+  /// The attach panel: opens like a menu (250ms on the out curve), closes in 150ms.
+  static let panelOpen = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.25)
+  static let panelClose = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.15)
+  /// A press on + or the voice key held this long becomes a hold.
+  static let holdMs = 300
+  /// Sliding left this far while holding the voice key cancels the message.
+  static let talkCancel: CGFloat = 80
 }
 
 /// The press every composer control shares: scale 0.9 in 140ms, back on the release curve. Reduced motion dims instead.

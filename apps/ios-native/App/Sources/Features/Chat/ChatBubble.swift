@@ -6,6 +6,8 @@ import UIKit
 struct ChatRowView: View {
   let row: ChatRow
   let look: ChatBotLook
+  /// The newest reply, landed and not followed by work: it carries the action row.
+  var showsActions = false
   @Environment(DuskSession.self) private var session
 
   var body: some View {
@@ -15,7 +17,14 @@ struct ChatRowView: View {
         if message.isUser {
           UserBubble(message: message, look: look, sendState: message.sendId.flatMap { session.chat.sendStates[$0] })
         } else {
-          BotBubble(message: message, text: ChatAttachmentTags.strip(message.text ?? ""))
+          let text = ChatAttachmentTags.strip(message.text ?? "")
+          VStack(alignment: .leading, spacing: 2) {
+            BotBubble(message: message, text: text)
+            if showsActions, !text.isEmpty {
+              ReplyActionRow(message: message, text: text, botName: look.name)
+                .transition(.opacity)
+            }
+          }
         }
       case .live:
         LiveBubble()
@@ -89,7 +98,7 @@ private struct LiveBubble: View {
   var body: some View {
     let text = session.chat.streamingReply?.text ?? ""
     HStack(spacing: 0) {
-      BubbleContent(text: text, attachments: [], media: [:], isUser: false)
+      BubbleContent(text: text, attachments: [], media: [:], isUser: false, live: true)
         .modifier(BotBubbleShape())
       Spacer(minLength: 44)
     }
@@ -223,6 +232,7 @@ private struct BubbleContent: View {
   let attachments: [ChatAttachmentTags.File]
   let media: [String: MediaSize]
   let isUser: Bool
+  var live = false
 
   var body: some View {
     let pictures = attachments.filter(\.isImage)
@@ -254,7 +264,7 @@ private struct BubbleContent: View {
             .foregroundStyle(DuskColor.onFill)
             .fixedSize(horizontal: false, vertical: true)
         } else {
-          MessageMarkdown(text: text)
+          MessageMarkdown(text: text, live: live)
         }
       }
     }
@@ -269,33 +279,61 @@ enum ChatMedia {
   }
 }
 
-/// A message's pictures, sized from their stored dimensions before the bytes arrive so nothing shifts; one fills the
-/// bubble's width, several sit two to a row.
+/// A message's pictures, sized from their stored dimensions before the bytes arrive so nothing shifts. One picture keeps
+/// its own shape at its natural size, up to 240 wide and 320 tall, never enlarged; a panorama or a sliver sits letterboxed
+/// in a box at least 80 on its short side. Several sit two to a row as squares. Tapping one zooms it out to full screen.
 private struct ChatPictures: View {
   let pictures: [ChatAttachmentTags.File]
   let media: [String: MediaSize]
   @State private var opened: ChatAttachmentTags.File?
+  @Namespace private var zoom
 
   var body: some View {
-    let columns = pictures.count == 1 ? 1 : 2
-    let width: CGFloat = columns == 1 ? 240 : 118
-    LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: 4), count: columns), alignment: .leading, spacing: 4) {
-      ForEach(Array(pictures.enumerated()), id: \.offset) { _, picture in
-        let size = media[picture.basename]
-        let ratio = size.map { max(0.4, min(2.5, $0.w / max(1, $0.h))) } ?? 4 / 3
-        ChatPicture(basename: picture.basename)
-          .frame(width: width, height: columns == 1 ? min(320, width / ratio) : width)
-          .clipShape(.rect(cornerRadius: 12, style: .continuous))
-          .contentShape(.rect(cornerRadius: 12))
-          .onTapGesture { opened = picture }
-          .accessibilityLabel(picture.name)
-          .accessibilityHint("Open image full screen")
-          .accessibilityAddTraits(.isButton)
+    Group {
+      if pictures.count == 1, let picture = pictures.first {
+        let box = Self.box(for: media[picture.basename])
+        tile(picture, size: box.size, natural: box.natural, fit: box.fit)
+      } else {
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(118), spacing: 4), count: 2), alignment: .leading, spacing: 4) {
+          ForEach(Array(pictures.enumerated()), id: \.offset) { _, picture in
+            tile(picture, size: CGSize(width: 118, height: 118), natural: nil, fit: false)
+          }
+        }
       }
     }
     .fullScreenCover(item: $opened) { picture in
       ChatPictureViewer(basename: picture.basename, name: picture.name)
+        .navigationTransition(.zoom(sourceID: picture.path, in: zoom))
     }
+  }
+
+  private func tile(_ picture: ChatAttachmentTags.File, size: CGSize, natural: CGSize?, fit: Bool) -> some View {
+    ChatPicture(basename: picture.basename, natural: natural, fit: fit)
+      .frame(width: size.width, height: size.height)
+      .clipShape(.rect(cornerRadius: 12, style: .continuous))
+      .contentShape(.rect(cornerRadius: 12))
+      .matchedTransitionSource(id: picture.path, in: zoom)
+      .onTapGesture { opened = picture }
+      .accessibilityLabel(picture.name)
+      .accessibilityHint("Open image full screen")
+      .accessibilityAddTraits(.isButton)
+  }
+
+  /// The box one picture takes: stored pixels drawn at 2x, capped at 240 by 320, at least 44 square, and at least 80 on
+  /// the short side when the shape is extreme. `fit` letterboxes a picture whose box is not its own shape.
+  static func box(for size: MediaSize?) -> (size: CGSize, natural: CGSize?, fit: Bool) {
+    guard let size, size.w > 0, size.h > 0 else { return (CGSize(width: 240, height: 180), nil, false) }
+    let ratio = size.w / size.h
+    let natural = CGSize(width: size.w / 2, height: size.h / 2)
+    var width = min(240, natural.width)
+    var height = width / ratio
+    if height > 320 {
+      height = 320
+      width = height * ratio
+    }
+    let box = CGSize(width: max(44, max(width, ratio < 0.25 ? 80 : 0)), height: max(44, max(height, ratio > 4 ? 80 : 0)))
+    let fit = abs(box.width / box.height - ratio) > 0.01 || width < 44 || height < 44
+    return (box, natural, fit)
   }
 }
 
@@ -306,6 +344,9 @@ extension ChatAttachmentTags.File: Identifiable {
 /// One picture's bytes from the place, kept in memory for the launch.
 private struct ChatPicture: View {
   let basename: String
+  /// The picture's own size in points; a letterboxed picture is never drawn larger.
+  var natural: CGSize?
+  var fit = false
   @Environment(DuskSession.self) private var session
   @State private var image: UIImage?
 
@@ -313,10 +354,18 @@ private struct ChatPicture: View {
     ZStack {
       DuskColor.ink.opacity(0.06)
       if let image {
-        Image(uiImage: image)
-          .resizable()
-          .scaledToFill()
-          .transition(.opacity)
+        if fit {
+          Image(uiImage: image)
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: natural?.width, maxHeight: natural?.height)
+            .transition(.opacity)
+        } else {
+          Image(uiImage: image)
+            .resizable()
+            .scaledToFill()
+            .transition(.opacity)
+        }
       }
     }
     .animation(.easeOut(duration: 0.2), value: image != nil)
@@ -435,10 +484,13 @@ private struct MessageHold: ViewModifier {
   let text: String
   let isUser: Bool
   @Environment(ChatReplyState.self) private var reply
+  @Environment(ChatActions.self) private var actions
+  @Environment(DuskSession.self) private var session
   @State private var selecting = false
 
   func body(content: Content) -> some View {
     let link = Self.firstLink(in: text)
+    let botName = session.chat.botId.flatMap { session.home.bot($0)?.name } ?? ""
     content
       .contextMenu {
         Button("Reply to message", systemImage: "arrowshape.turn.up.left") { reply.target = message }
@@ -446,6 +498,17 @@ private struct MessageHold: ViewModifier {
         if !text.isEmpty {
           Button("Select text", systemImage: "selection.pin.in.out") { selecting = true }
           ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
+        }
+        Section {
+          if !isUser, !text.isEmpty {
+            Button(actions.speakingId == message.id ? "Stop reading" : "Read aloud",
+                   systemImage: actions.speakingId == message.id ? "stop.circle" : "speaker.wave.2") {
+              actions.toggleSpeech(message, text: text)
+            }
+          }
+          Button("Continue in new chat", systemImage: "arrow.triangle.branch") {
+            Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: botName) }
+          }
         }
         if let link {
           Section {

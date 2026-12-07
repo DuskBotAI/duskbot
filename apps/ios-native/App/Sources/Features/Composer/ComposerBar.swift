@@ -12,11 +12,14 @@ struct ComposerBar: View {
   static var glassActionDisc = true
 
   let store: ChatStore
+  /// The attach panel over the pill, shared with the chat so a tap on the transcript can close it.
+  let attach: AttachPanelModel
   /// Starts a voice call with this chat's bot; nil hides the call key.
   var onCall: (() -> Void)?
 
   @Environment(DuskSession.self) private var session
   @Environment(ChatReplyState.self) private var reply
+  @Environment(ChatActions.self) private var actions
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.openURL) private var openURL
   @Namespace private var glass
@@ -27,9 +30,19 @@ struct ComposerBar: View {
   @State private var isFocused = false
   @State private var keyboardUp = false
   @State private var actionPressed = false
+  @State private var showsPhotos = false
+  @State private var showsCamera = false
+  @State private var showsFiles = false
+  /// Holding the voice key: talking, released to send.
+  @State private var talking = false
+  /// The finger slid far enough left that lifting it drops the message.
+  @State private var talkCancels = false
+  @State private var talkFrom: CGPoint?
+  @State private var talkHold: Task<Void, Never>?
 
-  init(store: ChatStore, onCall: (() -> Void)? = nil) {
+  init(store: ChatStore, attach: AttachPanelModel, onCall: (() -> Void)? = nil) {
     self.store = store
+    self.attach = attach
     self.onCall = onCall
   }
 
@@ -46,6 +59,7 @@ struct ComposerBar: View {
   private var identity: Color { DuskColor.identity(bot?.color) }
 
   private var action: Action {
+    if talking { return .none }
     if dictation.isActive { return .keep }
     if model.hasText || !model.attachments.isEmpty { return .send }
     if Self.stopEnabled, store.isWorking { return .stop }
@@ -64,11 +78,24 @@ struct ComposerBar: View {
   var body: some View {
     GlassEffectContainer(spacing: ComposerMetric.actionGap) {
       ZStack(alignment: .bottomTrailing) {
+        // the panel floats over the transcript above the pill, so opening it never changes the bar's height
         pill
+          .overlay(alignment: .top) {
+            ZStack(alignment: .bottom) {
+              if attach.isOpen {
+                AttachPanel(panel: attach, imageRoom: UploadLimits.maxImages - model.imageCount, pick: pick)
+                  .modifier(PanelSurface(glass: glass))
+                  .fixedSize(horizontal: false, vertical: true)
+                  .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97, anchor: .bottomLeading)))
+              }
+            }
+            .frame(height: 0, alignment: .bottom)
+            .offset(y: -ComposerMetric.actionGap)
+          }
         if action != .none {
           actionDisc
             .padding(ComposerMetric.inset)
-            .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
+            .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
         }
       }
     }
@@ -92,7 +119,12 @@ struct ComposerBar: View {
     .onChange(of: model.key) {
       if dictation.isActive { Task { await finishDictation(keep: true) } }
       reply.target = nil
+      attach.close()
     }
+    .modifier(AttachSources(showsPhotos: $showsPhotos, showsCamera: $showsCamera, showsFiles: $showsFiles,
+                            imageRoom: UploadLimits.maxImages - model.imageCount) { picks in
+      AttachmentIntake.accept(picks, into: model) { $0.upload(using: session.client) }
+    })
     .onChange(of: reply.target?.id) { _, id in
       if id != nil, !dictation.isActive { isFocused = true }
     }
@@ -133,24 +165,23 @@ struct ComposerBar: View {
     .modifier(PillSurface(glass: glass))
   }
 
-  @ViewBuilder private var leading: some View {
-    if dictation.isActive {
-      Button {
-        Task { await finishDictation(keep: false) }
-      } label: {
-        Image(systemName: "xmark")
-          .font(.system(size: 17, weight: .medium))
-          .foregroundStyle(DuskColor.inkTertiary)
-          .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
-      }
-      .buttonStyle(ComposerPressStyle())
-      .accessibilityLabel("Discard dictation")
-      .transition(glyphSwap)
-    } else {
-      AttachmentPicker(imageRoom: UploadLimits.maxImages - model.imageCount) { picks in
-        AttachmentIntake.accept(picks, into: model) { $0.upload(using: session.client) }
-      }
-      .transition(glyphSwap)
+  private var leading: some View {
+    AddKey(dictating: dictation.isActive, panel: attach, onDiscard: {
+      Task { await finishDictation(keep: false) }
+    }, onPick: pick)
+  }
+
+  /// A pick from the attach panel: a recent photo attaches at once, the rows open their pickers.
+  private func pick(_ target: AttachTarget) {
+    withAnimation(reduceMotion ? ComposerMotion.reduced : ComposerMotion.panelClose) { attach.close() }
+    switch target {
+    case .photo(let id):
+      guard let asset = RecentPhotos.shared.assets.first(where: { $0.localIdentifier == id }) else { return }
+      Haptics.play(.light)
+      AttachmentIntake.accept([.library(asset)], into: model) { $0.upload(using: session.client) }
+    case .library: showsPhotos = true
+    case .camera: showsCamera = true
+    case .files: showsFiles = true
     }
   }
 
@@ -173,20 +204,9 @@ struct ComposerBar: View {
         .accessibilityLabel("Start dictation")
         .transition(glyphSwap)
       }
-      if action == .none, !dictation.isActive, let onCall {
-        Button {
-          Haptics.play(.light)
-          isFocused = false
-          onCall()
-        } label: {
-          Image(systemName: "waveform")
-            .font(.system(size: 17, weight: .medium))
-            .foregroundStyle(DuskColor.inkTertiary)
-            .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
-        }
-        .buttonStyle(ComposerPressStyle())
-        .accessibilityLabel(name.isEmpty ? "Call" : "Call \(name)")
-        .transition(glyphSwap)
+      if action == .none || talking, !dictation.isActive || talking, onCall != nil {
+        voiceKey
+          .transition(glyphSwap)
       }
       if action != .none {
         Color.clear
@@ -194,6 +214,78 @@ struct ComposerBar: View {
           .accessibilityHidden(true)
       }
     }
+  }
+
+  /// Tap to call; hold to talk and lift to send what was said, or slide left and lift to drop it.
+  private var voiceKey: some View {
+    Image(systemName: talking ? "waveform.circle.fill" : "waveform")
+      .font(.system(size: talking ? 22 : 17, weight: .medium))
+      .contentTransition(.symbolEffect(.replace))
+      .foregroundStyle(talking ? (talkCancels ? DuskColor.inkTertiary : identity) : DuskColor.inkTertiary)
+      .frame(width: ComposerMetric.disc, height: ComposerMetric.disc)
+      .scaleEffect(talking && !reduceMotion ? 1.12 : 1)
+      .animation(reduceMotion ? ComposerMotion.reduced : ComposerMotion.morph, value: talking)
+      .animation(ComposerMotion.fade, value: talkCancels)
+      .contentShape(Circle().inset(by: -(ComposerMetric.hitArea - ComposerMetric.disc) / 2))
+      .gesture(PressTracker(onPhase: voicePress))
+      .accessibilityElement()
+      .accessibilityAddTraits(.isButton)
+      .accessibilityLabel(name.isEmpty ? "Call" : "Call \(name)")
+      .accessibilityHint("Hold to talk, lift to send")
+      .accessibilityAction { startCall() }
+  }
+
+  private func startCall() {
+    Haptics.play(.light)
+    isFocused = false
+    onCall?()
+  }
+
+  private func voicePress(_ phase: PressTracker.Phase) {
+    switch phase {
+    case .began(let point):
+      talkFrom = point
+      Haptics.prepare(.medium, .light)
+      talkHold = Task {
+        try? await Task.sleep(for: .milliseconds(ComposerMotion.holdMs))
+        guard !Task.isCancelled else { return }
+        Haptics.play(.medium)
+        talking = true
+        talkCancels = false
+        startDictation()
+      }
+    case .moved(let point):
+      guard talking, let from = talkFrom else { return }
+      let cancels = point.x - from.x < -ComposerMotion.talkCancel
+      if cancels != talkCancels {
+        talkCancels = cancels
+        Haptics.play(.selection)
+      }
+    case .ended:
+      talkHold?.cancel()
+      if talking {
+        let send = !talkCancels
+        talking = false
+        talkCancels = false
+        Task { await finishTalking(send: send) }
+      } else {
+        startCall()
+      }
+    case .cancelled:
+      talkHold?.cancel()
+      if talking {
+        talking = false
+        Task { await finishDictation(keep: false) }
+      }
+    }
+  }
+
+  /// Ends a hold-to-talk: what was heard goes out as a message, and the reply to it is read aloud when it lands.
+  private func finishTalking(send: Bool) async {
+    await finishDictation(keep: send)
+    guard send, model.hasText else { return }
+    actions.speakNextReply = true
+    self.send(nil)
   }
 
   private func field(_ model: ComposerModel) -> some View {
@@ -289,6 +381,7 @@ struct ComposerBar: View {
     let replyTo = reply.target?.id
     model.clear()
     reply.target = nil
+    attach.close()
     // the chat plays the send's light tap as the bubble lands; a steer adds the heavier one
     if followUp == .steer { Haptics.play(.medium) }
     Task { await store.send(text, uploaded: files, followUp: mode, replyToId: replyTo) }
@@ -297,6 +390,7 @@ struct ComposerBar: View {
   // MARK: dictation
 
   private func startDictation() {
+    attach.close()
     let model = self.model
     dictationTarget = model
     dictationBase = model.text
@@ -330,6 +424,7 @@ struct ComposerBar: View {
 
   private var placeholder: String {
     if model.hasPendingUploads, !model.hasText { return "Attaching files…" }
+    if talking { return talkCancels ? "Lift to cancel" : "Lift to send" }
     if dictation.isActive { return "Listening…" }
     return name.isEmpty ? "Message" : "Message \(name)"
   }
@@ -380,6 +475,25 @@ private struct PillSurface: ViewModifier {
         .background(DuskColor.composer, in: shape)
         .overlay(shape.strokeBorder(DuskColor.ink.opacity(0.12), lineWidth: 0.5))
         .shadow(color: Color(red: 20 / 255, green: 20 / 255, blue: 28 / 255).opacity(0.14), radius: 4, y: 2)
+    }
+  }
+}
+
+/// The attach panel's material: the pill's glass, grown out of it.
+private struct PanelSurface: ViewModifier {
+  var glass: Namespace.ID
+  private let shape = RoundedRectangle(cornerRadius: ComposerMetric.radius, style: .continuous)
+
+  func body(content: Content) -> some View {
+    if GlassSurfaces.composer {
+      content
+        .glassEffect(.regular, in: shape)
+        .glassEffectID("attach", in: glass)
+        .glassEffectTransition(.matchedGeometry)
+    } else {
+      content
+        .background(DuskColor.composer, in: shape)
+        .overlay(shape.strokeBorder(DuskColor.ink.opacity(0.12), lineWidth: 0.5))
     }
   }
 }

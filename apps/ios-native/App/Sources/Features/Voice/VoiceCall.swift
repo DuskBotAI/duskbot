@@ -29,8 +29,12 @@ final class VoiceCall {
   let botId: String
   /// Sent with every spoken message (`voiceCall: {callId}`), so the place answers it as speech.
   let callId = "call-" + UUID().uuidString.lowercased()
-  private(set) var phase: Phase = .connecting
-  private(set) var muted = false
+  private(set) var phase: Phase = .connecting {
+    didSet { if phase != oldValue, isLive || phase == .paused { LiveActivityCenter.update(status: status) } }
+  }
+  private(set) var muted = false {
+    didSet { if muted != oldValue { LiveActivityCenter.update(muted: muted) } }
+  }
   private(set) var speakerOn = true
   /// What the bot heard the person say this turn.
   private(set) var heard = ""
@@ -91,6 +95,7 @@ final class VoiceCall {
 
   func hangUp() {
     guard phase != .ended else { return }
+    LiveActivityCenter.end()
     teardown()
     tape.flatten()
     phase = .ended
@@ -153,6 +158,7 @@ final class VoiceCall {
     self.speaker = speaker
     observeAudioSession()
     connects += 1
+    showOnLockScreen()
     while !Task.isCancelled {
       guard let said = await listenTurn(), !Task.isCancelled else { break }
       await reply(to: said)
@@ -272,9 +278,18 @@ final class VoiceCall {
   }
 
   private func fail(_ problem: Problem) {
+    LiveActivityCenter.end()
     teardown()
     tape.flatten()
     phase = .failed(problem)
+  }
+
+  /// The Lock Screen and Dynamic Island show the call while it runs; their End and Mute keys drive this call.
+  private func showOnLockScreen() {
+    guard script == nil else { return }
+    if let bot { LiveActivityCenter.startCall(bot: bot, status: status) }
+    LiveActivityCenter.onEndCall = { [weak self] in self?.hangUp() }
+    LiveActivityCenter.onToggleMute = { [weak self] in self?.toggleMute() }
   }
 
   // MARK: levels

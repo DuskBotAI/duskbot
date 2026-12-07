@@ -139,7 +139,7 @@ final class ChatTranscript {
 }
 
 /// The `<attached-image … />` and `<attached-file … />` tags a send appends to its text: drawn as tiles, not words.
-enum ChatAttachmentTags {
+nonisolated enum ChatAttachmentTags {
   static func strip(_ text: String) -> String {
     text.replacing(/<attached-(?:image|file)\s[^>]*\/>/, with: "").trimmingCharacters(in: .whitespacesAndNewlines)
   }

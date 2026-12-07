@@ -7,13 +7,16 @@ import UIKit
 /// equatable, so while a reply streams only its last block parses and redraws; finished blocks are left alone.
 struct MessageMarkdown: View {
   let text: String
+  /// The reply is still streaming: new words fade in by the chunk and new blocks fade in as they start.
+  var live = false
 
   var body: some View {
-    let blocks = MarkdownBlock.split(text)
+    let blocks = MarkdownBlocks.of(text)
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
-        MarkdownBlockView(block: block)
+        MarkdownBlockView(block: block, live: live)
           .equatable()
+          .modifier(BlockArrival(fades: live && !block.isPlainParagraph))
           .padding(.top, index == 0 ? 0 : block.spacingAbove)
       }
     }
@@ -38,8 +41,37 @@ struct MessageMarkdown: View {
   }
 }
 
+/// A message's blocks, parsed once per text and kept for the launch. A page about to show is parsed off the main thread
+/// first, so opening a long chat lays out rows whose markdown is already split.
+nonisolated enum MarkdownBlocks {
+  private final class Parsed {
+    let blocks: [MarkdownBlock]
+    init(_ blocks: [MarkdownBlock]) { self.blocks = blocks }
+  }
+
+  // NSCache is thread safe
+  nonisolated(unsafe) private static let parsed: NSCache<NSString, Parsed> = {
+    let cache = NSCache<NSString, Parsed>()
+    cache.countLimit = 600
+    return cache
+  }()
+
+  static func of(_ text: String) -> [MarkdownBlock] {
+    if let hit = parsed.object(forKey: text as NSString) { return hit.blocks }
+    let blocks = MarkdownBlock.split(text)
+    parsed.setObject(Parsed(blocks), forKey: text as NSString)
+    return blocks
+  }
+
+  @concurrent static func prewarm(_ texts: [String]) async {
+    for text in texts where parsed.object(forKey: text as NSString) == nil {
+      _ = of(text)
+    }
+  }
+}
+
 /// One top-level block of a message and the source lines it came from.
-struct MarkdownBlock: Equatable, Sendable {
+nonisolated struct MarkdownBlock: Equatable, Sendable {
   enum Kind: Equatable, Sendable {
     case prose
     case heading(level: Int)
@@ -51,6 +83,8 @@ struct MarkdownBlock: Equatable, Sendable {
 
   var kind: Kind
   var source: String
+  /// One paragraph of inline markdown: drawn as one `Text`, so streamed words can fade by the run.
+  var isPlainParagraph = false
 
   /// 10 between blocks, 18 above a heading.
   var spacingAbove: CGFloat {
@@ -75,6 +109,8 @@ struct MarkdownBlock: Equatable, Sendable {
       switch child {
       case let heading as Heading:
         return MarkdownBlock(kind: .heading(level: heading.level), source: source)
+      case is Paragraph:
+        return MarkdownBlock(kind: .prose, source: source, isPlainParagraph: true)
       case is ThematicBreak:
         return MarkdownBlock(kind: .rule, source: source)
       case let table as Markdown.Table:
@@ -94,9 +130,13 @@ struct MarkdownBlock: Equatable, Sendable {
 
 private struct MarkdownBlockView: View, Equatable {
   let block: MarkdownBlock
+  let live: Bool
 
   var body: some View {
     switch block.kind {
+    case .prose where block.isPlainParagraph:
+      InlineParagraph(source: block.source, live: live)
+        .frame(maxWidth: .infinity, alignment: .leading)
     case .prose:
       MarkdownView(block.source)
         .lineSpacing(24 - 17 * 1.19)
@@ -210,7 +250,7 @@ private struct CodeBlockView: View {
           .accessibilityHidden(language == nil)
         ScrollView(.horizontal, showsIndicators: false) {
           SwiftUI.Text(verbatim: code)
-            .font(.system(size: 12, design: .monospaced))
+            .font(DuskFont.geistMono(12))
             .lineSpacing(18 - 12 * 1.19)
             .tracking(0)
             .foregroundStyle(DuskColor.ink)

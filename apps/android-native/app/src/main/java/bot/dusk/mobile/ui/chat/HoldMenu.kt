@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -87,6 +88,8 @@ fun Modifier.holdToOpen(enabled: Boolean, onHold: (Rect) -> Unit): Modifier = co
     val shrinkBy = with(LocalDensity.current) { 15.dp.toPx() }
     this
         .onGloballyPositioned { bounds = it.boundsInRoot() }
+        // TalkBack can't press and hold a pointer: double tap and hold opens the same menu
+        .semantics { if (enabled) onLongClick(label = "Message options") { fire(bounds); true } }
         .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
         .pointerInput(enabled) {
             if (!enabled) return@pointerInput

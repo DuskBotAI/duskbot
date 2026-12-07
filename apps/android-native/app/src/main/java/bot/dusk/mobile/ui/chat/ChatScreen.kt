@@ -126,6 +126,7 @@ import bot.dusk.mobile.ui.shell.Presence
 import bot.dusk.mobile.ui.home.plainLine
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
 import bot.dusk.mobile.ui.settings.AiConsent
+import bot.dusk.mobile.ui.settings.rememberReduceEffects
 import bot.dusk.mobile.ui.settings.PhonePrefs
 import bot.dusk.mobile.ui.shell.LocalTwoPane
 import bot.dusk.mobile.system.ComposeHandoff
@@ -195,7 +196,7 @@ fun ChatScreen(
     val name = bot?.name ?: "Your bot"
     val body = bot?.mascotBody
     val haptics = DuskTheme.haptics
-    val reduceMotion = remember { reducedMotion(context) }
+    val reduceMotion = rememberReduceEffects()
     val draft = rememberTextFieldState(remember(threadId) { ComposeHandoff.takeDraft(threadId) }.orEmpty())
     val fieldFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -433,8 +434,6 @@ object ChatDrafts {
     fun take(threadId: String): String? = pending.remove(threadId)
 }
 
-private fun reducedMotion(context: Context): Boolean =
-    runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

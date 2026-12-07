@@ -104,12 +104,12 @@ import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.sin
 
-/** The system's "Remove animations" switch: drop movement and scale, keep fades (design-spec 3.1). */
+/**
+ * Drop movement and scale, keep fades (design-spec 3.1): the person's "Reduce effects" choice, else the phone's
+ * (animations removed, battery saver). The one answer every screen reads, so the setting holds everywhere.
+ */
 @Composable
-fun rememberReduceMotion(): Boolean {
-    val context = LocalContext.current
-    return remember { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-}
+fun rememberReduceMotion(): Boolean = bot.dusk.mobile.ui.settings.rememberReduceEffects()
 
 /** Solid controls press in to .96 over 110ms and come back on the release spring (design-spec 3.1 feel.press). */
 @Composable

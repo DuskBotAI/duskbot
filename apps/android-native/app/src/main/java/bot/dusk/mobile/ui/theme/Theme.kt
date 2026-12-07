@@ -54,7 +54,8 @@ fun DuskTheme(
     val colors = if (dark) DarkDuskColors else LightDuskColors
     val hapticsOn by rememberUpdatedState(haptics)
     val density = LocalDensity.current
-    val fontScale = if (textSize == TextSize.System) density.fontScale else textSize.factor
+    // the system size keeps the phone's own density, so Android 14's nonlinear scaling (big text grows less) still applies
+    val scaled = if (textSize == TextSize.System) density else Density(density.density, textSize.factor)
     MaterialExpressiveTheme(
         colorScheme = colors.toColorScheme(),
         typography = DuskTypography,
@@ -64,7 +65,7 @@ fun DuskTheme(
         CompositionLocalProvider(
             LocalDuskColors provides colors,
             LocalDuskHaptics provides rememberDuskHaptics { hapticsOn },
-            LocalDensity provides Density(density.density, fontScale),
+            LocalDensity provides scaled,
             content = content,
         )
     }

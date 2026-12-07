@@ -24,17 +24,17 @@ test("what the move would carry: bots and the person's own automations count, se
   assert.deepEqual(movable(null), { bots: 0, something: false, talked: false });
 });
 
-test("the move is asked about only when the person talked with a bot here; a fresh Mac's imports go by themselves", async () => {
+test("the move is asked about whenever this computer has something to carry, and never starts without a yes", async () => {
   const saved = parseOffer(null, "acct-1 " + ORIGIN);
   assert.equal(offerStage({ cloud: READY, journal: null, local: movable(WORK), saved }), "prompt", "a bot they talked with: asked");
-  assert.equal(offerStage({ cloud: READY, journal: null, local: movable(IMPORTED), saved }), "none", "only imports: never asked");
-  for (const [summary, asks] of [[WORK, false], [IMPORTED, true]]) {
+  assert.equal(offerStage({ cloud: READY, journal: null, local: movable(IMPORTED), saved }), "prompt", "bots brought in from other apps: asked too");
+  for (const summary of [WORK, IMPORTED, NOTHING]) {
     let kicks = 0;
     const offer = createCloudMoveOffer({ store: memory(), cloud: () => READY, journal: () => null, keep: { on: () => false, set: async () => {} },
       summary: async () => summary, kick: () => { kicks++; } });
     await offer.refresh({ force: true });
-    assert.equal(offer.consent(), asks, asks ? "imports move without a yes" : "talked-with bots wait for the yes");
-    assert.equal(kicks, asks ? 1 : 0);
+    assert.equal(offer.consent(), false, "waits for the yes");
+    assert.equal(kicks, 0);
   }
 });
 
@@ -114,14 +114,14 @@ test("a yes is kept for this Cloud, lets go of keeping the bots here, and starts
   await assert.rejects(offer.accept("prompt"), /nothing to move/u, "a second yes changes nothing");
 });
 
-test("a computer with nothing to carry needs no yes: the move goes on by itself, as before", async () => {
+test("a computer with nothing to carry never moves by itself and is never asked", async () => {
   const w = offerWorld({ summary: NOTHING });
   const offer = w.make();
   assert.equal(offer.consent(), false, "unknown until read");
   await offer.refresh();
-  assert.equal(offer.consent(), true);
+  assert.equal(offer.consent(), false, "no move for a first run's empty workspace");
   assert.equal(offer.state().stage, "none");
-  assert.equal(w.kicks, 1);
+  assert.equal(w.kicks, 0);
 });
 
 test("this computer's server not answering shows nothing and starts nothing", async () => {
@@ -195,13 +195,13 @@ test("main: with bots here, no move starts until the person says yes on either p
   } finally { w.main.close(); }
 });
 
-test("main: a computer with nothing to carry still moves by itself", async () => {
+test("main: a computer with nothing to carry starts no move", async () => {
   const w = mainWorld({ summary: NOTHING });
   try {
     await w.main.kick();
     await w.main.offer().refresh({ force: true });
     await w.main.oneHome.kick();
-    assert.equal(w.journal.get()?.cloud.origin, ORIGIN);
+    assert.equal(w.journal.get(), null);
   } finally { w.main.close(); }
 });
 
@@ -288,7 +288,7 @@ test("once the person chooses This computer or brings bots back, nothing moves b
   const offer = createCloudMoveOffer({ store, cloud: () => READY, journal: () => journal, keep: { on: () => keeping, set: async (on) => { keeping = on; } },
     summary: async () => IMPORTED, kick: () => {}, now: () => 5 });
   await offer.refresh({ force: true });
-  assert.equal(offer.consent(), true, "a fresh Mac's imports go by themselves");
+  assert.equal(offer.consent(), false, "imports wait for a yes too");
   offer.stay();
   assert.equal(offer.consent(), false, "chose This computer: waits for a yes");
   assert.equal(offer.state().stage, "settings", "the move stays in Settings, never asked again");

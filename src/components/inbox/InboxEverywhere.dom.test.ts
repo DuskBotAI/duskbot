@@ -63,6 +63,7 @@ afterEach(() => {
   setInboxView(null);
   setTeamPeople(null);
   document.body.innerHTML = "";
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -106,6 +107,25 @@ describe("a place's inbox in the panel", () => {
     expect(dispatch, "a tick alone sends nothing").not.toHaveBeenCalled();
     await click("[data-inbox-reading] [data-inbox-send]");
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "eli-launch", requestId: "req-q", behavior: "answer", message: "Pricing" }));
+  });
+
+  it("answers a same-id card in the selected workspace without answering the local card", async () => {
+    const work = { id: "work", name: "Work", available: true, rows: [question] };
+    const personal = { id: "personal", name: "Personal", available: true, rows: [question] };
+    const answer = vi.fn(async () => { work.rows = []; return true; });
+    vi.stubGlobal("duskDesktop", { workspaces: { inbox: { list: async () => [work, personal], answer } } });
+    await panel([question]);
+    const [workRow, personalRow] = Array.from(document.querySelectorAll("[data-workspace-inbox-item]"));
+    expect(workRow?.textContent).toContain("Work");
+    expect(personalRow?.textContent).toContain("Personal");
+    await act(async () => { workRow!.querySelector("button")!.click(); });
+    await click('[data-workspace-inbox-item] [data-inbox-option="Pricing"]');
+    expect(answer).not.toHaveBeenCalled();
+    await click("[data-workspace-inbox-item] [data-inbox-send]");
+    expect(answer).toHaveBeenCalledExactlyOnceWith("work", "card-q", { behavior: "answer", message: "Pricing" });
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(document.querySelectorAll("[data-workspace-inbox-item]")).toHaveLength(1);
+    expect(document.querySelector('[data-inbox-row="card-q"]')).not.toBeNull();
   });
 
   it("sends a reply to the conversation the message came from, in a bot's chat or a room", async () => {

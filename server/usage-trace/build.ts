@@ -3,7 +3,7 @@ import {
   traceRootId, traceToolLook, type TraceGroup, type TraceNode, type TraceParent, type TraceRootSummary, type TraceSource,
   type TraceStatus, type TraceStep, type TraceTokens, type TraceTool, type TraceTotals, type TraceTurn, type TraceUsageStatus,
 } from "../../shared/usage-trace.ts";
-import { usageRowKey, type UsageRow, type UsageTrigger } from "../usage-ledger.ts";
+import { recordedSkills, usageRowKey, type UsageRow, type UsageTrigger } from "../usage-ledger.ts";
 import type { LiveTurnView } from "./recorder.ts";
 import type { SpanRecord, StepSpan, ToolSpan } from "./spans.ts";
 
@@ -30,6 +30,7 @@ export interface TurnNode {
   steps: number;
   tools: number;
   toolErrors: number;
+  skills?: string[];
   parent?: TraceParent;
   trigger?: UsageTrigger;
   children: TurnNode[];
@@ -90,6 +91,7 @@ function nodeFromRow(row: UsageRow): TurnNode {
     steps: row.steps ?? 1,
     tools: row.tools ?? 0,
     toolErrors: row.toolErrors ?? 0,
+    skills: recordedSkills(row.skills),
     ...(row.parent ? { parent: row.parent } : {}),
     trigger: row.trigger,
     children: [],
@@ -103,6 +105,7 @@ function mergeRow(into: TurnNode, row: UsageRow): void {
   into.tokens.cachedInput += other.tokens.cachedInput;
   into.tokens.output += other.tokens.output;
   into.endedAt = Math.max(into.endedAt ?? 0, other.endedAt ?? 0);
+  into.skills = [...new Set([...(into.skills ?? []), ...(other.skills ?? [])])];
 }
 
 function nodeFromLive(turn: LiveTurnView, bot: LiveBot | null): TurnNode {
@@ -221,6 +224,7 @@ export function summarizeRoot(root: TurnNode, title: string, now: number): Trace
   totals.durationMs = timed.length ? Math.max(...timed.map(endOf)) - Math.min(...timed.map((node) => node.startedAt)) : 0;
   const statuses = new Set(nodes.map((node) => node.usageStatus));
   const bots = new Map<string, string>();
+  const skills = [...new Set(nodes.flatMap((node) => node.skills ?? []))].sort().slice(0, 100);
   for (const node of nodes) if (node.botId && !bots.has(node.botId)) bots.set(node.botId, node.botName);
   return {
     id: rootIdOf(root),
@@ -232,6 +236,7 @@ export function summarizeRoot(root: TurnNode, title: string, now: number): Trace
     running: nodes.some((node) => node.running),
     timed: root.timed,
     bots: [...bots].map(([id, name]) => ({ id, name })),
+    ...(skills.length ? { skills } : {}),
     usageStatus: statuses.size === 1 ? [...statuses][0]! : statuses.has("unavailable") || statuses.has("partial") ? "partial" : "complete",
     ...totals,
   };

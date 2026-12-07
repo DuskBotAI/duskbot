@@ -33,6 +33,19 @@ const completed = (thread: string, turn: string, ms: number, ok = true, extra: R
   event(thread, turn, ms, { type: "turn.completed", ok, usage: { input: 900, output: 60, cachedInput: 400 }, ...extra });
 
 describe("trace recorder", () => {
+  it("deduplicates successful skill reads from native tools, shell commands and receipts", () => {
+    const recorder = createTraceRecorder({ dataDir: dataDir(), now: () => T0 });
+    recorder.observe(started("skills", "t1", 0));
+    recorder.observe(tool("skills", "t1", 50, "read", "Read", { file_path: "C:/private/skills/catalog/SKILL.md" }));
+    recorder.observe(done("skills", "t1", 100, "read"));
+    recorder.observe(tool("skills", "t1", 200, "cmd", "PowerShell", { command: "Get-Content -LiteralPath 'C:/private/skills/catalog/SKILL.md'" }));
+    recorder.observe(done("skills", "t1", 300, "cmd"));
+    recorder.receipt("skills", { name: "read_skill", skill: "inventory", startedAt: T0 + 350, endedAt: T0 + 370, ok: true });
+    recorder.receipt("skills", { name: "read_skill", skill: "failed", startedAt: T0 + 380, endedAt: T0 + 400, ok: false });
+    recorder.observe(completed("skills", "t1", 450));
+    expect(recorder.settle("skills")).toMatchObject({ skills: ["catalog", "inventory"] });
+  });
+
   it("names the app actions a connected-apps runner call ran, so a failed Gmail call counts as Gmail", () => {
     const recorder = createTraceRecorder({ dataDir: dataDir() });
     recorder.observe(started("apps", "t1", 0));

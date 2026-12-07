@@ -162,6 +162,11 @@ const bridge = {
     ...(isLocalPage ? {
       menuRows: (options) => ipcRenderer.invoke("workspaces:menu-rows", ...(options?.from === "howto" ? ["howto"] : [])),
       menuPick: (id) => ipcRenderer.invoke("workspaces:menu-pick", String(id)),
+      inbox: desktopRemoteClient ? undefined : {
+        list: () => ipcRenderer.invoke("workspace-inbox:list"),
+        answer: (placeId, rowId, response) => ipcRenderer.invoke("workspace-inbox:answer", placeId, rowId, response),
+        open: (placeId, rowId) => ipcRenderer.invoke("workspace-inbox:open", placeId, rowId),
+      },
     } : {}),
     line: () => ipcRenderer.invoke("workspaces:line"),
     places: () => ipcRenderer.invoke("workspaces:places"),

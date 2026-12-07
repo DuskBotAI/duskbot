@@ -8,7 +8,12 @@ describe("usage ledger through real turns", () => {
   let session: VerificationServer;
 
   beforeEach(async () => {
-    session = await launchVerificationServer();
+    session = await launchVerificationServer({
+      FAKE_CLAUDE_TOOL_CALLS: JSON.stringify([
+        { name: "Read", input: { file_path: "C:/fixture/skills/store-catalog/SKILL.md" }, output: "skill body" },
+        { name: "Read", input: { file_path: "C:/fixture/skills/missing-skill/SKILL.md" }, ok: false, output: "file missing" },
+      ]),
+    });
   }, 60_000);
 
   afterEach(async () => {
@@ -61,7 +66,12 @@ describe("usage ledger through real turns", () => {
     expect(byUser.total).toMatchObject({ turns: 2, unpriced: 0 });
     expect(byUser.total.costUsd).toBeCloseTo(0.02, 6);
     const byBot = (await (await api("/api/usage?groupBy=bot")).json()) as any;
-    expect(byBot.groups).toEqual([expect.objectContaining({ key: `bot:${botId}`, label: "Ledger probe", turns: 2 })]);
+    expect(byBot.groups).toEqual([expect.objectContaining({
+      key: `bot:${botId}`, label: "Ledger probe", turns: 2, skills: [{ name: "store-catalog", turns: 2 }],
+    })]);
+    const traces = await (await api("/api/usage/traces")).json() as { roots: Array<{ skills?: string[] }> };
+    expect(traces.roots.map((run) => run.skills)).toEqual([["store-catalog"], ["store-catalog"]]);
+    expect(readFileSync(file, "utf8")).not.toMatch(/fixture\/skills|skill body|missing-skill/);
 
     const csv = await api("/api/usage.csv");
     expect(csv.headers.get("content-type")).toContain("text/csv");
@@ -70,5 +80,18 @@ describe("usage ledger through real turns", () => {
     const client = await pair("Client phone", ["client"]);
     expect((await api("/api/usage", { headers: { authorization: `Bearer ${client}` } })).status).toBe(403);
     expect((await api("/api/usage.csv", { headers: { authorization: `Bearer ${client}` } })).status).toBe(403);
+
+    const createdRoom = await api("/api/groups", jsonRequest({ name: "Budget room", memberIds: [botId] }));
+    expect(createdRoom.ok).toBe(true);
+    const { group } = await createdRoom.json() as { group: { id: string } };
+    const limit = await api("/api/usage/allowance", { ...jsonRequest({ usd: 0.01 }), method: "PUT" });
+    expect(await limit.json()).toMatchObject({ level: "over", limitUsd: 0.01 });
+    const refused = await api(`/api/groups/${group.id}/messages`, jsonRequest({ text: "This room message should wait." }));
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toMatchObject({ error: expect.stringMatching(/workspace has reached its weekly limit/i) });
+    const raised = await api("/api/usage/allowance", { ...jsonRequest({ usd: 10 }), method: "PUT" });
+    expect(await raised.json()).toMatchObject({ level: "ok", limitUsd: 10 });
+    const resumed = await api(`/api/groups/${group.id}/messages`, jsonRequest({ text: "Run the room after the limit rises." }));
+    expect(resumed.status).toBe(202);
   }, 120_000);
 });

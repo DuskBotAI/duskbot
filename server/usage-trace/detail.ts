@@ -2,6 +2,7 @@
 // never kept, and every line passes the secret redaction before it is stored.
 import { redactSecretsInText } from "../../shared/redact.ts";
 import { TOOL_NAMESPACE } from "../../shared/tool-surface.ts";
+import { isSkillName } from "../../shared/skill-md.ts";
 
 export const DETAIL_MAX = 80;
 export const ERROR_MAX = 120;
@@ -38,6 +39,22 @@ const QUERY_KEYS = ["query", "q", "search", "search_query", "pattern", "searchTe
 const PAGE_KEYS = ["url", "uri", "href", "link"];
 const FILE_KEYS = ["file_path", "filePath", "path", "notebook_path", "file"];
 const ACTION_KEYS = ["action", "operation", "method", "kind"];
+const SKILL_FILE = /(?:^|[\\/])skills[\\/]([^\\/]+)[\\/]SKILL\.md$/i;
+const READ_SKILL_COMMAND = /(?:^|[\s"';&|])(?:cat|Get-Content|gc|type|sed|head)\s+(?:[^\r\n;|&]*?[\\/])?skills[\\/]([a-z0-9-]+)[\\/]SKILL\.md(?=$|[\s"';|&])/i;
+
+export function skillFromTool(name: string, input: unknown): string | undefined {
+  const tool = name.replace(TOOL_NAMESPACE, "").toLowerCase();
+  const fields = fieldsOf(input);
+  if (!fields) return undefined;
+  let skill: unknown;
+  if (tool === "read_skill" || tool === "skill") skill = fields.skill ?? fields.name;
+  if (tool === "read" || tool === "read_file") {
+    const path = fields.file_path ?? fields.filePath ?? fields.path;
+    if (typeof path === "string") skill = SKILL_FILE.exec(path)?.[1];
+  }
+  if (typeof fields.command === "string" && fields.command.length <= 4_096) skill ??= READ_SKILL_COMMAND.exec(fields.command)?.[1]?.toLowerCase();
+  return typeof skill === "string" && isSkillName(skill) ? skill : undefined;
+}
 
 /** A tool's detail from its call: a shell summary, a parsed preview, or nothing. Never the raw arguments. */
 export function toolDetail(name: string, input: unknown, summary?: string): string | undefined {

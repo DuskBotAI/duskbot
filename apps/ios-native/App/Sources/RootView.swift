@@ -7,6 +7,9 @@ struct RootView: View {
   @Environment(DuskSession.self) private var session
   /// The last unreachable answer, kept on screen while a retry is connecting.
   @State private var unreachable: DuskError?
+  /// A link started from first run: first run stays up until it lands, so an empty Home never shows in between.
+  @State private var holdOnboarding = false
+  private let flow = FirstRunFlow.shared
 
   private var shownError: DuskError? {
     switch session.phase {
@@ -16,9 +19,11 @@ struct RootView: View {
     }
   }
 
+  private var unpaired: Bool { session.phase == .unpaired || session.phase == .refused }
+
   var body: some View {
     Group {
-      if session.phase == .unpaired || session.phase == .refused {
+      if unpaired || (holdOnboarding && flow.linking) {
         OnboardingView()
       } else if !session.home.loaded, let error = shownError {
         UnreachableView(error: error)
@@ -29,6 +34,9 @@ struct RootView: View {
       } else {
         AppShell()
       }
+    }
+    .onChange(of: flow.linking, initial: true) { _, linking in
+      holdOnboarding = linking && unpaired
     }
     .onChange(of: session.phase, initial: true) { _, phase in
       switch phase {

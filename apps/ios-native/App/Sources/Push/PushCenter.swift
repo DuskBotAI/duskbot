@@ -177,13 +177,20 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
     PushCenter.shared.didFailToRegister()
   }
 
-  nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-    [.banner, .list, .sound, .badge]
+  // UIKit (iOS 27.2) throws "Call must be made on main thread" when these complete off the main thread, which the
+  // async variants do, so they take the completion handler and call it on the main queue.
+  nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                          withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void) {
+    DispatchQueue.main.async { completionHandler([.banner, .list, .sound, .badge]) }
   }
 
-  nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-    guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-          let target = ChatTarget(userInfo: response.notification.request.content.userInfo) else { return }
-    await MainActor.run { PushCenter.shared.pendingOpen = target }
+  nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                          withCompletionHandler completionHandler: @escaping @Sendable () -> Void) {
+    let target = response.actionIdentifier == UNNotificationDefaultActionIdentifier
+      ? ChatTarget(userInfo: response.notification.request.content.userInfo) : nil
+    DispatchQueue.main.async {
+      if let target { PushCenter.shared.pendingOpen = target }
+      completionHandler()
+    }
   }
 }

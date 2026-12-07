@@ -32,6 +32,26 @@ struct AppShell: View {
     .environment(\.sheetZoom, sheetZoom)
     .onChange(of: wide, initial: true) { _, wide in navigator.setSplit(wide) }
     .onAppear { model.attach(session) }
+    .onChange(of: PushCenter.shared.pendingOpen, initial: true) { openPending() }
+    .onChange(of: session.home.loaded) { openPending() }
+    .onChange(of: session.phase) { openPending() }
+  }
+
+  /// Opens the chat a notification or an open link asked for (protocol.md 2.12 Taps): its place first, then the chat
+  /// once that place's snapshot is in.
+  private func openPending() {
+    guard let target = PushCenter.shared.pendingOpen else { return }
+    if let environmentId = target.environmentId, session.place?.environmentId != environmentId,
+       let place = session.places.first(where: { $0.environmentId == environmentId }) {
+      Task { await session.switchPlace(place.id) }
+      return
+    }
+    guard session.home.loaded, session.phase == .connected else { return }
+    PushCenter.shared.pendingOpen = nil
+    let botId = target.botId ?? session.home.bots.first { bot in
+      bot.threadId == target.threadId || bot.tasks.contains { $0.threadId == target.threadId }
+    }?.id
+    if let botId { navigator.openChat(botId) }
   }
 
   private var wide: Bool {

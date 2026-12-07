@@ -70,13 +70,21 @@ struct HomeRow: View {
   let at: EpochMillis
   var selected = false
   @Environment(\.chatZoom) private var zoom
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  /// Name and time share a line until accessibility sizes, where the time moves under the name.
+  private var header: AnyLayout {
+    typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+  }
 
   var body: some View {
     HStack(spacing: 14) {
       BotSwatch(bot: bot, working: bot.busy)
         .chatZoomSource(bot.id, in: zoom)
       VStack(alignment: .leading, spacing: 2) {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        header {
           Text(bot.name)
             .font(DuskFont.geist(17, bot.unread ? .semibold : .regular))
             .foregroundStyle(DuskColor.ink)
@@ -86,18 +94,23 @@ struct HomeRow: View {
             Text(ListTime.string(at))
               .font(DuskFont.geist(13, bot.unread ? .semibold : .regular, relativeTo: .footnote))
               .monospacedDigit()
+              .lineLimit(1)
               .foregroundStyle(bot.unread ? DuskColor.ink : DuskColor.inkTertiary)
           }
           if bot.unread {
             Circle().fill(DuskColor.ink).frame(width: 10, height: 10)
           }
         }
-        Text(preview)
-          .font(DuskFont.rowPreview)
-          .foregroundStyle(bot.unread || bot.busy ? DuskColor.ink : DuskColor.inkSecondary)
-          .lineLimit(1)
-          .contentTransition(.opacity)
-          .animation(DuskMotion.outB(0.22), value: preview)
+        ZStack(alignment: .leading) {
+          Text(preview)
+            .font(DuskFont.rowPreview)
+            .foregroundStyle(bot.unread || bot.busy ? DuskColor.ink : DuskColor.inkSecondary)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .id(preview)
+            .transition(.previewSwap)
+        }
+        .animation(DuskMotion.outB(0.22), value: preview)
       }
     }
     .padding(12)
@@ -214,5 +227,15 @@ struct HomeHeading: View {
       .padding(.horizontal, 12)
       .frame(maxWidth: .infinity, minHeight: DuskMetric.touch, alignment: .leading)
       .accessibilityAddTraits(.isHeader)
+  }
+}
+
+private extension AnyTransition {
+  /// The old line is gone before the new one fades in, so two lines never draw over each other.
+  static var previewSwap: AnyTransition {
+    .asymmetric(
+      insertion: .opacity.animation(DuskMotion.outB(0.16).delay(0.1)),
+      removal: .opacity.animation(.easeOut(duration: 0.1))
+    )
   }
 }

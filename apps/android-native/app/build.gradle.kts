@@ -62,5 +62,7 @@ dependencies {
     implementation(libs.markdown.code)
     implementation(libs.markdown.coil3)
     implementation(libs.telephoto.coil3)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
     debugImplementation(libs.compose.ui.tooling)
 }

@@ -52,6 +52,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class Chat(val botId: String, val threadId: String) : NavKey
 @Serializable data object Settings : NavKey
 @Serializable data class Voice(val botId: String, val threadId: String) : NavKey
+@Serializable data object Relink : NavKey
 
 // pushes slide in on the system spring and the page underneath drifts 30%
 private val push: ContentTransform =
@@ -113,6 +114,7 @@ fun DuskApp(dusk: Dusk) {
                             selectedBotId = if (twoPane) selected else null,
                             onOpenChat = { botId, threadId -> backStack.openChat(Chat(botId, threadId)) },
                             onOpenSettings = { backStack.add(Settings) },
+                            onRelink = { backStack.add(Relink) },
                         )
                     }
                     entry<Chat>(
@@ -124,6 +126,9 @@ fun DuskApp(dusk: Dusk) {
                         Box(Modifier.fillMaxSize().chatZoomTarget(key.botId).background(DuskTheme.colors.app)) {
                             ChatScreen(dusk, key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) })
                         }
+                    }
+                    entry<Relink>(metadata = NavDisplay.transitionSpec { fade } + NavDisplay.popTransitionSpec { fade }) {
+                        OnboardingScreen(dusk, onLinked = { backStack.remove(Relink) })
                     }
                     entry<Settings> { SettingsScreen(dusk, onBack = { backStack.removeLastOrNull() }) }
                     entry<Voice> { key -> VoiceScreen(key.botId, key.threadId, onBack = { backStack.removeLastOrNull() }) }

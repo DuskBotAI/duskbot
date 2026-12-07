@@ -74,8 +74,7 @@ fun ConnectionState(dusk: Dusk, place: PlaceState, onRelink: () -> Unit, onOpenA
     fun retry() = scope.launch { dusk.connect(record.id) }
     fun remove() = scope.launch {
         haptics.play(Haptic.Medium)
-        dusk.places.remove(record.id)
-        dusk.start()
+        dusk.removePlace(record.id)
     }
     when (place) {
         is PlaceState.Unreachable -> Unreachable(record.label, others, ::retry, onOpenAnother, ::remove, modifier)

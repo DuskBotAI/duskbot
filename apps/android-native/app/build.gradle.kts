@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// google-services.json is kept out of git; a checkout without it builds with push off
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
 android {
     namespace = "bot.dusk.mobile"
     compileSdk {
@@ -52,5 +55,11 @@ dependencies {
     implementation(libs.camerax.view)
     implementation(libs.mlkit.barcode)
     implementation(libs.androidx.browser)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.markdown.m3)
+    implementation(libs.markdown.code)
+    implementation(libs.markdown.coil3)
+    implementation(libs.telephoto.coil3)
     debugImplementation(libs.compose.ui.tooling)
 }

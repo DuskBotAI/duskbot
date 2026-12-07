@@ -16,6 +16,9 @@ import bot.dusk.core.chat.ThreadState
 import bot.dusk.core.chat.TurnLive
 import bot.dusk.core.data.AttachmentRef
 import bot.dusk.core.data.UploadsRepository
+import bot.dusk.core.data.ModelsState
+import bot.dusk.core.model.ModelSelection
+import bot.dusk.core.model.ServerFrame
 import bot.dusk.core.model.WireBot
 import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.StreamState
@@ -66,15 +69,30 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
 
     private val uploadBytes = HashMap<String, ByteArray>()
     private val uploadJobs = HashMap<String, Job>()
-    private val images = object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
-        override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
-    }
 
     init {
         refresh()
         viewModelScope.launch {
             turn.collect { t -> if (t.turnId != null && !t.ended) settleAwaiting() }
         }
+    }
+
+    /** The AIs this place can run, for the chat's model picker. */
+    val models: StateFlow<ModelsState> = dusk.fromSession(ModelsState()) { it.models.state }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ModelsState())
+
+    /** The model this chat answers with: its own pick, else the bot's. */
+    val model: StateFlow<ModelSelection?> = bot.map { b -> b?.tasks?.firstOrNull { it.threadId == threadId }?.modelSelection ?: b?.modelSelection }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun loadModels() = viewModelScope.launch { try { dusk.session?.models?.refresh() } catch (_: DuskException) {} }
+
+    /** Sets this chat's model; while the bot works it applies from the next turn. Throws so the sheet can say it failed. */
+    suspend fun selectModel(selection: ModelSelection, busy: Boolean) {
+        val session = dusk.session ?: throw DuskException.Network(java.io.IOException("not connected"))
+        val answer = session.models.select(botId, threadId, selection, botBusy = busy)
+        answer.bot?.let { session.home.apply(ServerFrame.Bot(it)) }
     }
 
     fun refresh() = viewModelScope.launch { catching { dusk.session?.chats?.open(botId, threadId) } }
@@ -161,7 +179,6 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
             } catch (_: DuskException) {
                 null
             }
-            if (ref is AttachmentRef.Image) item.thumb?.let { images.put(ref.path, it) }
             edit(id) { it.copy(ref = ref, state = if (ref != null) ComposerAttachment.State.Done else ComposerAttachment.State.Failed) }
         }
     }
@@ -187,25 +204,10 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
     }
 
     /** A sent image, from this phone's own upload or fetched from the place. */
-    suspend fun image(path: String): ImageBitmap? {
-        images.get(path)?.let { return it }
-        val name = path.substringAfterLast('/')
-        if (!IMAGE_NAME.matches(name)) return null
-        val api = dusk.session?.api ?: return null
-        val bytes = try { api.send("GET", "/api/attachments/$name").body } catch (_: DuskException) { return null }
-        val bitmap = withContext(Dispatchers.Default) { decode(bytes, 720) } ?: return null
-        images.put(path, bitmap)
-        return bitmap
-    }
-
-    fun cachedImage(path: String): ImageBitmap? = images.get(path)
-
     // failures already sit in ThreadState.error for the screen; nothing else to do with them here
     private inline fun catching(block: () -> Unit) = try { block() } catch (_: DuskException) {}
 
     companion object {
-        private val IMAGE_NAME = Regex("[A-Za-z0-9-]+\\.(png|jpg|jpeg|gif|webp)")
-
         fun decode(bytes: ByteArray, maxSide: Int): ImageBitmap? {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)

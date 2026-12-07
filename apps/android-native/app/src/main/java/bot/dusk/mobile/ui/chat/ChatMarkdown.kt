@@ -1,0 +1,161 @@
+package bot.dusk.mobile.ui.chat
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.theme.ChatBase
+import bot.dusk.mobile.ui.theme.ChatDims
+import bot.dusk.mobile.ui.theme.GeistMono
+import bot.dusk.mobile.ui.theme.chatColors
+import com.mikepenz.markdown.coil3.Coil3ImageTransformerImpl
+import com.mikepenz.markdown.compose.components.MarkdownComponents
+import com.mikepenz.markdown.compose.components.markdownComponents
+import com.mikepenz.markdown.compose.elements.MarkdownCodeBlock
+import com.mikepenz.markdown.compose.elements.MarkdownCodeFence
+import com.mikepenz.markdown.compose.elements.MarkdownHighlightedCode
+import dev.snipme.highlights.Highlights
+import dev.snipme.highlights.model.SyntaxThemes
+import com.mikepenz.markdown.m3.Markdown
+import com.mikepenz.markdown.m3.markdownColor
+import com.mikepenz.markdown.m3.markdownTypography
+import com.mikepenz.markdown.model.markdownDimens
+import com.mikepenz.markdown.model.markdownPadding
+import com.mikepenz.markdown.model.rememberMarkdownState
+import com.mikepenz.markdown.model.rememberStreamingMarkdownState
+import kotlinx.coroutines.delay
+
+/** A finished reply's markdown at the chat's type (design-spec 2.8). Parsed in place so a landing reply never blinks. */
+@Composable
+fun ReplyMarkdown(text: String, modifier: Modifier = Modifier, onCopy: (String) -> Unit = {}) {
+    val look = rememberReplyLook(onCopy)
+    Markdown(
+        rememberMarkdownState(text, immediate = true),
+        colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
+        components = look.components, imageTransformer = Coil3ImageTransformerImpl, modifier = modifier,
+    )
+}
+
+/**
+ * The reply while it streams. Only the unstable tail is parsed again per delta; text that stops extending what was
+ * shown (an edit, a new reply) starts a fresh parse.
+ */
+@Composable
+fun StreamingReplyMarkdown(text: String, modifier: Modifier = Modifier, onCopy: (String) -> Unit = {}) {
+    val look = rememberReplyLook(onCopy)
+    var generation by remember { mutableIntStateOf(0) }
+    key(generation) {
+        val state = rememberStreamingMarkdownState()
+        LaunchedEffect(text) {
+            val shown = state.content
+            when {
+                text.length >= shown.length && text.startsWith(shown) -> if (text.length > shown.length) state.append(text.substring(shown.length))
+                else -> generation++
+            }
+        }
+        Markdown(
+            streamingMarkdownState = state,
+            colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
+            components = look.components, imageTransformer = Coil3ImageTransformerImpl, modifier = modifier,
+        )
+    }
+}
+
+private class ReplyLook(
+    val colors: com.mikepenz.markdown.model.MarkdownColors,
+    val typography: com.mikepenz.markdown.model.MarkdownTypography,
+    val padding: com.mikepenz.markdown.model.MarkdownPadding,
+    val dimens: com.mikepenz.markdown.model.MarkdownDimens,
+    val components: MarkdownComponents,
+)
+
+/** Body 17/24, headings 600, lists and quotes in the body face, code in mono 12/18 on its own ground. */
+@Composable
+private fun rememberReplyLook(onCopy: (String) -> Unit): ReplyLook {
+    val c = chatColors
+    val body = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = c.ink)
+    val code = ChatBase.copy(fontFamily = GeistMono, fontSize = 12.sp, lineHeight = 18.sp, color = c.ink)
+    val link = TextLinkStyles(SpanStyle(color = c.accentText, textDecoration = TextDecoration.Underline))
+    val colors = markdownColor(
+        text = c.ink, codeBackground = Color.Transparent, inlineCodeBackground = c.ink.copy(alpha = 0.06f), dividerColor = c.ink.copy(alpha = 0.12f),
+        tableBackground = c.ink.copy(alpha = 0.03f),
+    )
+    val typography = markdownTypography(
+        h1 = body.copy(fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.012).em, fontWeight = FontWeight.SemiBold),
+        h2 = body.copy(fontSize = 17.sp, lineHeight = 24.sp, letterSpacing = (-0.008).em, fontWeight = FontWeight.SemiBold),
+        h3 = body.copy(fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.em, fontWeight = FontWeight.SemiBold),
+        h4 = body.copy(fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.em, fontWeight = FontWeight.SemiBold),
+        h5 = body.copy(fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.em, fontWeight = FontWeight.SemiBold),
+        h6 = body.copy(fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.em, fontWeight = FontWeight.SemiBold),
+        text = body, paragraph = body, ordered = body, bullet = body, list = body, table = body,
+        code = code,
+        inlineCode = body.copy(fontFamily = GeistMono, fontSize = 0.93.em),
+        quote = body.copy(color = c.inkSecondary, fontStyle = FontStyle.Normal),
+        textLink = link,
+    )
+    val padding = markdownPadding(block = 5.dp, list = 0.dp, listItemTop = 2.dp, listItemBottom = 2.dp, listIndent = 6.dp, codeBlock = PaddingValues(start = 14.dp, end = 14.dp, bottom = 4.dp))
+    val dimens = markdownDimens(codeBackgroundCornerSize = 14.dp, blockQuoteThickness = 2.dp)
+    val copy by androidx.compose.runtime.rememberUpdatedState(onCopy)
+    val highlights = remember(c.dark) { Highlights.Builder().theme(SyntaxThemes.default(darkMode = c.dark)) }
+    val components = remember(highlights) {
+        markdownComponents(
+            codeFence = { MarkdownCodeFence(it.content, it.node, it.typography.code) { text, lang, style -> CodeCard(text, lang, style, highlights) { copy(it) } } },
+            codeBlock = { MarkdownCodeBlock(it.content, it.node, it.typography.code) { text, lang, style -> CodeCard(text, lang, style, highlights) { copy(it) } } },
+        )
+    }
+    return ReplyLook(colors, typography, padding, dimens, components)
+}
+
+/** Code on its own ground, radius 14: the language (or "Code") and a copy key over the lines, which scroll sideways. */
+@Composable
+private fun CodeCard(code: String, lang: String?, style: TextStyle, highlights: Highlights.Builder, onCopy: (String) -> Unit) {
+    val c = chatColors
+    var copied by remember { mutableStateOf(false) }
+    LaunchedEffect(copied) { if (copied) { delay(1400); copied = false } }
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(14.dp)).background(c.codeGround)) {
+        Row(Modifier.fillMaxWidth().height(36.dp).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(lang?.takeIf { it.isNotBlank() } ?: "Code", style = style.copy(color = c.inkTertiary), modifier = Modifier.weight(1f))
+            IconButton(onClick = { onCopy(code); copied = true }, modifier = Modifier.size(ChatDims.touch)) {
+                Icon(
+                    painterResource(if (copied) R.drawable.chat_check else R.drawable.chat_copy),
+                    contentDescription = if (copied) "Copied" else "Copy code",
+                    tint = c.inkSecondary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+        // draws the lines only: its ground is transparent in this look, the card above is the ground
+        MarkdownHighlightedCode(code.trimEnd('\n'), lang, style, highlights)
+    }
+}

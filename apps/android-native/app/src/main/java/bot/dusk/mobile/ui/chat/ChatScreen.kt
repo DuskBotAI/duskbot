@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.chat
 
+import bot.dusk.mobile.ui.theme.*
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -56,6 +57,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
@@ -110,6 +112,9 @@ import bot.dusk.core.Dusk
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.core.net.StreamState
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.onboarding.AiConsentSheet
+import bot.dusk.mobile.ui.settings.AiConsent
+import bot.dusk.mobile.ui.settings.PhonePrefs
 import bot.dusk.mobile.ui.composer.Composer
 import bot.dusk.mobile.ui.composer.ReplyTarget
 import kotlinx.coroutines.delay
@@ -132,7 +137,7 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
     val fill = botFill(bot?.color, c.dark)
     val name = bot?.name ?: "Your bot"
     val body: String? = null
-    val haptics = rememberChatHaptics()
+    val haptics = DuskTheme.haptics
     val reduceMotion = remember { reducedMotion(context) }
     val draft = rememberTextFieldState()
     val fieldFocus = remember { FocusRequester() }
@@ -144,6 +149,13 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
     var replyTo by remember { mutableStateOf<ReplyTarget?>(null) }
     var selecting by remember { mutableStateOf<String?>(null) }
     var copiedNote by remember { mutableStateOf<String?>(null) }
+    var viewing by remember { mutableStateOf<RowAttachment?>(null) }
+    var choosingModel by remember { mutableStateOf(false) }
+    var askingConsent by remember { mutableStateOf(false) }
+    val prefs = remember { PhonePrefs.get(context) }
+    val consent by prefs.aiConsent.collectAsStateWithLifecycle()
+    val models by vm.models.collectAsStateWithLifecycle()
+    val model by vm.model.collectAsStateWithLifecycle()
 
     val rows = remember(thread.rows, thread.sends) { ChatRowModel.rows(thread.rows, thread.sends) }
     val working = (turn.turnId != null && !turn.ended) || awaiting
@@ -163,6 +175,14 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         context.startActivity(Intent.createChooser(send, null))
     }
+    fun send() {
+        if (vm.send(draft.text.toString(), replyTo?.messageId)) {
+            haptics.play(Haptic.Light)
+            draft.clearText()
+            replyTo = null
+            scope.launch { delay(16); list.animateScrollToItem(0) }
+        }
+    }
     fun transcript(): String = rows.joinToString("\n\n") { r -> (if (r.mine) "**You:** " else "**$name:** ") + r.text }
 
     Box(Modifier.fillMaxSize().background(c.app)) {
@@ -170,6 +190,8 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
             TopBar(
                 name = name, fill = fill, body = body, working = working, reduceMotion = reduceMotion,
                 canCopy = rows.isNotEmpty(),
+                modelLabel = models.labelOf(model),
+                onModel = { haptics.play(Haptic.Light); choosingModel = true },
                 onBack = { haptics.play(Haptic.Light); onBack() },
                 onCopyChat = { copy(transcript(), "Chat copied") },
                 onShareChat = { share(transcript()) },
@@ -182,6 +204,7 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
                     onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
                     onRetry = { vm.retry(it) },
                     onCopyCode = { copy(it) },
+                    onOpenImage = { haptics.play(Haptic.Light); focus.clearFocus(); viewing = it },
                     onTapEmpty = { focus.clearFocus() },
                 )
                 // the 12dp fade under the bar
@@ -196,12 +219,8 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
             Composer(
                 state = draft, focusRequester = fieldFocus, botName = name, fill = fill, attachments = attachments, replyTo = replyTo, haptics = haptics,
                 onSend = {
-                    if (vm.send(draft.text.toString(), replyTo?.messageId)) {
-                        haptics.play(Haptic.Light)
-                        draft.clearText()
-                        replyTo = null
-                        scope.launch { delay(16); list.animateScrollToItem(0) }
-                    }
+                    // nothing goes out before this phone allows sharing with the AI; Allow sends what was held
+                    if (consent != AiConsent.Allowed) askingConsent = true else send()
                 },
                 onAdd = { uris, temporary -> vm.add(uris, temporary) },
                 onRemove = vm::remove,
@@ -232,7 +251,7 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
             ) {
                 BoxWithConstraints {
                     MessageBubble(
-                        row, fill, vm::image, vm::cachedImage, onCopyCode = {},
+                        row, fill, onOpenImage = {}, onCopyCode = {},
                         modifier = Modifier.widthIn(max = with(LocalDensity.current) { h.bounds.width.toDp() }).shadow(
                             18.dp, RoundedCornerShape(ChatDims.bubbleRadius), clip = false,
                             ambientColor = Color(0x4D0A0A0C), spotColor = Color(0x4D0A0A0C),
@@ -247,7 +266,7 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
             Surface(
                 color = c.ink, contentColor = c.app, shape = RoundedCornerShape(50),
                 modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 72.dp),
-            ) { Text(note, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium), modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) }
+            ) { Text(note, style = ChatBase.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium), modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) }
         }
     }
 
@@ -255,16 +274,24 @@ fun ChatScreen(dusk: Dusk, botId: String, threadId: String, onBack: () -> Unit, 
         ModalBottomSheet(onDismissRequest = { selecting = null }, containerColor = c.menu) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Select text", style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.ink), modifier = Modifier.weight(1f))
+                    Text("Select text", style = ChatBase.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.ink), modifier = Modifier.weight(1f))
                     TextButton(onClick = { copy(text); selecting = null }) { Text("Copy all", color = c.ink) }
                 }
-                Text("Touch and hold to select, then drag the handles", style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = c.inkSecondary))
+                Text("Touch and hold to select, then drag the handles", style = ChatBase.copy(fontSize = 13.sp, lineHeight = 18.sp, color = c.inkSecondary))
                 Spacer(Modifier.height(12.dp))
                 SelectionContainer(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(text, style = TextStyle(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink))
+                    Text(text, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink))
                 }
             }
         }
+    }
+
+    viewing?.let { a -> ImageViewer(a) { viewing = null } }
+    if (choosingModel) {
+        ModelSheet(models, model, onRetry = { vm.loadModels() }, onPick = { vm.selectModel(it, busy = working) }, onDismiss = { choosingModel = false })
+    }
+    if (askingConsent) {
+        AiConsentSheet(dusk.places.active?.label, providers = null) { allowed -> askingConsent = false; if (allowed) send() }
     }
 
     // opening the keyboard jumps to the newest row
@@ -283,6 +310,8 @@ private fun TopBar(
     working: Boolean,
     reduceMotion: Boolean,
     canCopy: Boolean,
+    modelLabel: String?,
+    onModel: () -> Unit,
     onBack: () -> Unit,
     onCopyChat: () -> Unit,
     onShareChat: () -> Unit,
@@ -303,7 +332,7 @@ private fun TopBar(
         ) {
             Mascot(body, ink = fill.mascot, eye = Color.White, mood = MascotMood.Waiting, still = true, modifier = Modifier.size(24.dp))
             Spacer(Modifier.size(8.dp))
-            Text(name, style = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, style = ChatBase.copy(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box {
             IconButton(onClick = { more = true }, modifier = Modifier.size(48.dp)) {
@@ -311,13 +340,24 @@ private fun TopBar(
             }
             DropdownMenu(expanded = more, onDismissRequest = { more = false }, shape = RoundedCornerShape(16.dp), containerColor = c.menu) {
                 DropdownMenuItem(
-                    text = { Text("Copy chat", style = TextStyle(fontSize = 17.sp, color = if (canCopy) c.ink else c.inkTertiary)) },
+                    text = {
+                        Column {
+                            Text("Model", style = ChatBase.copy(fontSize = 17.sp, color = c.ink))
+                            if (modelLabel != null) Text(modelLabel, style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    },
+                    leadingIcon = { Icon(painterResource(R.drawable.settings_ic_memory), null, tint = c.inkSecondary, modifier = Modifier.size(20.dp)) },
+                    onClick = { more = false; onModel() },
+                )
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), thickness = 0.5.dp, color = c.edge)
+                DropdownMenuItem(
+                    text = { Text("Copy chat", style = ChatBase.copy(fontSize = 17.sp, color = if (canCopy) c.ink else c.inkTertiary)) },
                     leadingIcon = { Icon(painterResource(R.drawable.chat_copy), null, tint = c.inkSecondary, modifier = Modifier.size(20.dp)) },
                     enabled = canCopy,
                     onClick = { more = false; onCopyChat() },
                 )
                 DropdownMenuItem(
-                    text = { Text("Share chat", style = TextStyle(fontSize = 17.sp, color = if (canCopy) c.ink else c.inkTertiary)) },
+                    text = { Text("Share chat", style = ChatBase.copy(fontSize = 17.sp, color = if (canCopy) c.ink else c.inkTertiary)) },
                     leadingIcon = { Icon(painterResource(R.drawable.chat_share), null, tint = c.inkSecondary, modifier = Modifier.size(20.dp)) },
                     enabled = canCopy,
                     onClick = { more = false; onShareChat() },
@@ -340,7 +380,7 @@ private fun ConnectionPill(stream: StreamState, modifier: Modifier, onRetry: () 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text("Not connected", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.ink))
+            Text("Not connected", style = ChatBase.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.ink))
             Icon(painterResource(R.drawable.chat_refresh), contentDescription = "Try again", tint = c.inkSecondary, modifier = Modifier.size(14.dp))
         }
     }
@@ -350,14 +390,14 @@ private fun ConnectionPill(stream: StreamState, modifier: Modifier, onRetry: () 
 private fun LoadError(modifier: Modifier, onRetry: () -> Unit) {
     val c = chatColors
     Column(modifier.padding(32.dp).widthIn(max = 300.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("This chat didn't load", style = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = c.ink), textAlign = TextAlign.Center)
+        Text("This chat didn't load", style = ChatBase.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = c.ink), textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
-        Text("Check your connection, then try again.", style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = c.inkSecondary), textAlign = TextAlign.Center)
+        Text("Check your connection, then try again.", style = ChatBase.copy(fontSize = 15.sp, lineHeight = 22.sp, color = c.inkSecondary), textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp))
         Box(
             Modifier.height(44.dp).clip(RoundedCornerShape(50)).background(c.ink).clickable(role = Role.Button, onClick = onRetry).padding(horizontal = 24.dp),
             contentAlignment = Alignment.Center,
-        ) { Text("Try again", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.app)) }
+        ) { Text("Try again", style = ChatBase.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.app)) }
     }
 }
 
@@ -413,11 +453,12 @@ private fun Transcript(
     lastBotKey: String?,
     heldKey: String?,
     reduceMotion: Boolean,
-    haptics: ChatHaptics,
+    haptics: DuskHaptics,
     name: String,
     onHold: (ChatRow, androidx.compose.ui.geometry.Rect) -> Unit,
     onRetry: (String) -> Unit,
     onCopyCode: (String) -> Unit,
+    onOpenImage: (RowAttachment) -> Unit,
     onTapEmpty: () -> Unit,
 ) {
     val c = chatColors
@@ -505,7 +546,7 @@ private fun Transcript(
                     horizontalAlignment = if (row.mine) Alignment.End else Alignment.Start,
                 ) {
                     MessageBubble(
-                        row, fill, vm::image, vm::cachedImage, onCopyCode,
+                        row, fill, onOpenImage = onOpenImage, onCopyCode = onCopyCode,
                         modifier = Modifier
                             .widthIn(max = maxBubble)
                             .entrance(entrance)
@@ -606,7 +647,7 @@ private fun Modifier.entrance(kind: Entrance): Modifier {
  * as a message the bubble holds until that row is drawn, so the swap is seamless.
  */
 @Composable
-private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: androidx.compose.ui.unit.Dp, haptics: ChatHaptics, reduceMotion: Boolean, onCopyCode: (String) -> Unit) {
+private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: androidx.compose.ui.unit.Dp, haptics: DuskHaptics, reduceMotion: Boolean, onCopyCode: (String) -> Unit) {
     val c = chatColors
     val reply by vm.reply.collectAsStateWithLifecycle()
     val text = reply?.text?.takeIf { it.isNotEmpty() }
@@ -617,7 +658,6 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: android
     LaunchedEffect(Unit) { haptics.play(Haptic.Soft) }
     val grow = remember { Animatable(if (reduceMotion) 1f else 0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, ChatMotion.reply()) }
-    val blocks = remember(words) { Md.parse(words) }
     Box(
         Modifier
             .fillMaxWidth()
@@ -637,7 +677,10 @@ private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, maxWidth: android
                 .clip(RoundedCornerShape(ChatDims.bubbleRadius))
                 .background(c.botBubble)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-        ) { MarkdownText(blocks, c.ink, onCopy = onCopyCode) }
+        ) {
+            if (ChatRenderer.local) MarkdownText(remember(words) { Md.parse(words) }, c.ink, onCopy = onCopyCode)
+            else StreamingReplyMarkdown(words, onCopy = onCopyCode)
+        }
     }
 }
 
@@ -647,8 +690,8 @@ private fun EmptyChat(name: String, fill: BotFill, body: String?, reduceMotion: 
     Column(Modifier.fillMaxWidth().padding(top = 120.dp, bottom = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Mascot(body, ink = fill.mascot, eye = Color.White, mood = MascotMood.Waiting, still = reduceMotion, modifier = Modifier.size(64.dp))
         Spacer(Modifier.height(14.dp))
-        Text(name, style = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = c.ink))
+        Text(name, style = ChatBase.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = c.ink))
         Spacer(Modifier.height(4.dp))
-        Text("Ask for anything, or add a photo or file.", style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = c.inkSecondary), textAlign = TextAlign.Center)
+        Text("Ask for anything, or add a photo or file.", style = ChatBase.copy(fontSize = 15.sp, lineHeight = 22.sp, color = c.inkSecondary), textAlign = TextAlign.Center)
     }
 }

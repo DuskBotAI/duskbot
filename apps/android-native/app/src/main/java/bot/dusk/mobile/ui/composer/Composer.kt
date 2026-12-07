@@ -78,12 +78,13 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import bot.dusk.core.data.AttachmentRef
 import bot.dusk.mobile.R
-import bot.dusk.mobile.ui.chat.BotFill
-import bot.dusk.mobile.ui.chat.ChatDims
-import bot.dusk.mobile.ui.chat.ChatHaptics
-import bot.dusk.mobile.ui.chat.ChatMotion
-import bot.dusk.mobile.ui.chat.Haptic
-import bot.dusk.mobile.ui.chat.chatColors
+import bot.dusk.mobile.ui.theme.BotFill
+import bot.dusk.mobile.ui.theme.ChatBase
+import bot.dusk.mobile.ui.theme.ChatDims
+import bot.dusk.mobile.ui.theme.DuskHaptics
+import bot.dusk.mobile.ui.theme.ChatMotion
+import bot.dusk.mobile.ui.theme.Haptic
+import bot.dusk.mobile.ui.theme.chatColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -119,7 +120,7 @@ fun Composer(
     fill: BotFill,
     attachments: List<ComposerAttachment>,
     replyTo: ReplyTarget?,
-    haptics: ChatHaptics,
+    haptics: DuskHaptics,
     onSend: () -> Unit,
     onAdd: (List<Uri>, Boolean) -> Unit,
     onRemove: (String) -> Unit,
@@ -187,8 +188,8 @@ fun Composer(
             ) {
                 Icon(painterResource(R.drawable.chat_reply), contentDescription = null, tint = c.inkSecondary, modifier = Modifier.size(15.dp))
                 Column(Modifier.weight(1f).padding(start = 8.dp, top = 6.dp, bottom = 6.dp)) {
-                    Text("Replying to ${replyTo.name}", style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp, color = c.inkSecondary))
-                    Text(replyTo.preview, style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Replying to ${replyTo.name}", style = ChatBase.copy(fontSize = 13.sp, lineHeight = 20.sp, color = c.inkSecondary))
+                    Text(replyTo.preview, style = ChatBase.copy(fontSize = 13.sp, lineHeight = 18.sp, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Disc(R.drawable.composer_close, "Cancel reply", tint = c.inkSecondary, iconSize = 16.dp, onClick = onCancelReply)
             }
@@ -201,7 +202,7 @@ fun Composer(
                 attachments.forEach { a -> AttachmentTile(a, onRemove = { onRemove(a.id) }, onRetry = { onRetry(a.id) }) }
             }
             if (attachments.size > 1) {
-                Text("${attachments.size} attachments", style = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, color = c.inkTertiary), modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
+                Text("${attachments.size} attachments", style = ChatBase.copy(fontSize = 11.sp, lineHeight = 14.sp, color = c.inkTertiary), modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
             }
         }
         Row(verticalAlignment = Alignment.Bottom) {
@@ -235,13 +236,13 @@ fun Composer(
                 BasicTextField(
                     state = state,
                     lineLimits = TextFieldLineLimits.MultiLine(1, 5),
-                    textStyle = TextStyle(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = c.ink),
+                    textStyle = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = c.ink),
                     cursorBrush = SolidColor(c.ink),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).focusRequester(focusRequester).semantics { contentDescription = placeholder },
                     decorator = { field ->
                         Box {
                             if (state.text.isEmpty()) {
-                                Text(placeholder, style = TextStyle(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.inkTertiary), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(placeholder, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.inkTertiary), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             field()
                         }
@@ -282,7 +283,7 @@ fun Composer(
         }
         if (dictation.phase == Dictation.Phase.Failed) {
             LaunchedEffect(Unit) { delay(4000); dictation.reset() }
-            Text("Voice input isn't available", style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = c.inkSecondary), modifier = Modifier.padding(start = 44.dp, top = 2.dp))
+            Text("Voice input isn't available", style = ChatBase.copy(fontSize = 12.sp, lineHeight = 16.sp, color = c.inkSecondary), modifier = Modifier.padding(start = 44.dp, top = 2.dp))
         }
     }
 }
@@ -343,7 +344,7 @@ private fun AddMenu(open: Boolean, onDismiss: () -> Unit, onPhotos: () -> Unit, 
             Triple("Files", R.drawable.composer_file, onFiles),
         ).forEach { (label, icon, run) ->
             DropdownMenuItem(
-                text = { Text(label, style = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, color = c.ink)) },
+                text = { Text(label, style = ChatBase.copy(fontSize = 17.sp, lineHeight = 22.sp, color = c.ink)) },
                 leadingIcon = { Icon(painterResource(icon), contentDescription = null, tint = c.inkSecondary, modifier = Modifier.size(20.dp)) },
                 onClick = { onDismiss(); run() },
             )
@@ -374,7 +375,7 @@ private fun AttachmentTile(a: ComposerAttachment, onRemove: () -> Unit, onRetry:
                     Icon(painterResource(R.drawable.composer_doc), contentDescription = null, tint = c.inkSecondary, modifier = Modifier.size(20.dp))
                     Text(
                         a.name.substringAfterLast('.', "").take(4).lowercase().ifEmpty { "file" },
-                        style = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, color = c.inkSecondary),
+                        style = ChatBase.copy(fontSize = 11.sp, lineHeight = 14.sp, color = c.inkSecondary),
                     )
                 }
             }

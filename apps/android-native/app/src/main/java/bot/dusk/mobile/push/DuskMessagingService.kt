@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import bot.dusk.core.push.PushPayload
 import bot.dusk.core.push.PushPreviewKey
@@ -29,13 +30,16 @@ class DuskMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val push = PushPayload.parse(message.data) ?: return
+        // a relay that predates `draws` sends the system-drawn form, which Android hands to the app while it is open
+        val push = PushPayload.parse(message.data)
+            ?: message.notification?.let { n -> PushPayload.parse(message.data + mapOf("dusk" to "1", "botName" to n.title.orEmpty())) }
+            ?: return Log.w(DuskApplication.TAG, "push without a dusk thread: keys ${message.data.keys.sorted()}").let {}
         val manager = getSystemService(NotificationManager::class.java) ?: return
         if (push.isRead) {
             manager.cancel(push.threadId, MESSAGE_ID)
             return
         }
-        if (!manager.areNotificationsEnabled()) return
+        if (!manager.areNotificationsEnabled()) return Log.w(DuskApplication.TAG, "push dropped: notifications are off").let {}
         ensureChannel(manager)
         val title = push.botName ?: applicationInfo.loadLabel(packageManager).toString()
         val body = PushPreviewKey(File(noBackupFilesDir, PushPreviewKey.FILE_NAME)).open(push.sealed) ?: NEW_MESSAGE

@@ -76,6 +76,8 @@ fun HomeTopBar(
     status: String?,
     onSwitchPlace: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    switcherOpen: Boolean,
+    onSwitcherOpen: (Boolean) -> Unit,
 ) {
     val c = DuskTheme.colors
     val fade by animateFloatAsState(if (scrolled) 1f else 0f, tween(150), label = "edge")
@@ -89,7 +91,7 @@ fun HomeTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PlaceSwitcher(place, places, activeId, onSwitchPlace, Modifier.weight(1f, fill = false))
+            PlaceSwitcher(place, places, activeId, switcherOpen, onSwitcherOpen, onSwitchPlace, Modifier.weight(1f, fill = false))
             Box(Modifier.weight(1f)) {
                 if (status != null) Text(status, Modifier.padding(start = 4.dp), style = DuskType.detail, color = c.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -100,16 +102,15 @@ fun HomeTopBar(
 
 /** The place button: cloud or computer icon, its name, and a menu of the other places. */
 @Composable
-private fun PlaceSwitcher(place: PlaceRecord?, places: List<PlaceRecord>, activeId: String?, onSwitch: (String) -> Unit, modifier: Modifier) {
+private fun PlaceSwitcher(place: PlaceRecord?, places: List<PlaceRecord>, activeId: String?, open: Boolean, onOpen: (Boolean) -> Unit, onSwitch: (String) -> Unit, modifier: Modifier) {
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
-    var open by remember { mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
     Box(modifier) {
         Row(
             Modifier.heightIn(min = DuskSize.touch).clip(CircleShape).background(c.tonal)
                 .pressScale(interaction)
-                .clickable(interaction, ripple(), role = Role.Button, onClickLabel = "Switch place") { open = true }
+                .clickable(interaction, ripple(), role = Role.Button, onClickLabel = "Switch place") { onOpen(true) }
                 .padding(start = 12.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -120,7 +121,7 @@ private fun PlaceSwitcher(place: PlaceRecord?, places: List<PlaceRecord>, active
         }
         DropdownMenu(
             expanded = open,
-            onDismissRequest = { open = false },
+            onDismissRequest = { onOpen(false) },
             shape = DuskShapes.menu,
             containerColor = c.menu,
             shadowElevation = 8.dp,
@@ -131,7 +132,7 @@ private fun PlaceSwitcher(place: PlaceRecord?, places: List<PlaceRecord>, active
                     text = { Text(p.label, style = DuskType.rowPreview, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { Icon(painterResource(if (p.isComputer) R.drawable.home_laptop_mac else R.drawable.home_cloud), null, Modifier.size(20.dp), tint = c.ink) },
                     trailingIcon = { if (p.id == activeId) Icon(painterResource(R.drawable.home_check), "Current place", Modifier.size(20.dp), tint = c.accent) },
-                    onClick = { open = false; haptics.play(Haptic.Selection); onSwitch(p.id) },
+                    onClick = { onOpen(false); haptics.play(Haptic.Selection); onSwitch(p.id) },
                     colors = MenuDefaults.itemColors(textColor = c.ink),
                 )
             }

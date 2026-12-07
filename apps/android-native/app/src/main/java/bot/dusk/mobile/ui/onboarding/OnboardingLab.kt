@@ -36,7 +36,7 @@ fun OnboardingLab(dusk: Dusk, state: String, link: String?, onBack: () -> Unit) 
         "scanfail" -> FirstRunFlow(dusk, Step.Code(paste = false, afterScan = true), PairProblem.Expired.problem(name))
         "confirm" -> FirstRunFlow(dusk, Step.Confirm(link.orEmpty()), arg.toProblem()?.problem(name))
         "success" -> FirstRunFlow(dusk, Step.Success(dusk.places.active ?: sample))
-        "consent" -> FirstRunFlow(dusk, Step.Consent(dusk.places.active ?: sample))
+        "consent" -> AiConsentSheet(name, null) { onBack() }
         "unreachable" -> Unreachable(name, dusk.places.places.value.filter { it.label != name }, {}, {}, {})
         "refused" -> Refused(name, {}, {}, {})
         "gone" -> Gone(name, true, {}, {})

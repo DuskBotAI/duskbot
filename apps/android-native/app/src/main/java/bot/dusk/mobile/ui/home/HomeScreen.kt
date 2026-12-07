@@ -1,6 +1,7 @@
 package bot.dusk.mobile.ui.home
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -68,6 +69,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -76,7 +82,15 @@ import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceState
 import bot.dusk.core.chat.HomeEntry
 import bot.dusk.core.net.StreamState
+import bot.dusk.core.model.SearchHit
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.onboarding.AiConsentSheet
+import bot.dusk.mobile.ui.onboarding.connection.ConnectionProblemCard
+import bot.dusk.mobile.ui.onboarding.connection.ConnectionState
+import bot.dusk.mobile.ui.onboarding.connection.Quiet
+import bot.dusk.mobile.ui.onboarding.connection.quietAfter
+import bot.dusk.mobile.ui.settings.AiConsent
+import bot.dusk.mobile.ui.settings.PhonePrefs
 import bot.dusk.mobile.ui.shell.chatZoomSource
 import bot.dusk.mobile.ui.shell.pressScale
 import bot.dusk.mobile.ui.theme.DuskElevation.liftShadow
@@ -88,6 +102,7 @@ import bot.dusk.mobile.ui.theme.DuskType
 import bot.dusk.mobile.ui.theme.Haptic
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -96,7 +111,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, threadId: String) -> Unit, onOpenSettings: () -> Unit) {
+fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, threadId: String) -> Unit, onOpenSettings: () -> Unit, onRelink: () -> Unit) {
     val context = LocalContext.current
     val vm = viewModel { HomeViewModel(dusk, context.applicationContext.getSharedPreferences("dusk.mobile", Context.MODE_PRIVATE)) }
     val c = DuskTheme.colors
@@ -111,6 +126,11 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     val problem by vm.problem.collectAsStateWithLifecycle()
     val starting by vm.starting.collectAsStateWithLifecycle()
     val layout = remember(home) { vm.layout(home) }
+    val search by vm.search.collectAsStateWithLifecycle()
+    val prefs = remember { PhonePrefs.get(context) }
+    val consent by prefs.aiConsent.collectAsStateWithLifecycle()
+    var consentClosed by rememberSaveable { mutableStateOf(false) }
+    var switcherOpen by remember { mutableStateOf(false) }
 
     var searching by rememberSaveable { mutableStateOf(false) }
     val query = rememberTextFieldState()
@@ -122,6 +142,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
 
     val focus = LocalFocusManager.current
     val closeSearch = { searching = false; query.edit { replace(0, length, "") }; focus.clearFocus(force = true) }
+    LaunchedEffect(query) { snapshotFlow { query.text.toString() }.collect(vm::setQuery) }
     BackHandler(searching) { closeSearch() }
     BackHandler(reordering) { reordering = false }
 
@@ -135,19 +156,22 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
         is PlaceState.Gone -> p.record
         PlaceState.NoPlace -> null
     }
-    val status = when {
-        place is PlaceState.Asleep -> "Your bots are waking up"
-        stream is StreamState.Retrying && home.loaded -> "Reconnecting…"
-        else -> null
-    }
+    val status = if (place is PlaceState.Asleep) "Your bots are waking up" else null
     val ready = place is PlaceState.Ready || place is PlaceState.Asleep
+    val quiet = rememberQuiet(stream, waking = place is PlaceState.Asleep, cloud = record?.isComputer == false, active = ready && home.loaded)
+    var trying by remember { mutableStateOf(false) }
+    LaunchedEffect(trying) { if (trying) { delay(1_500); trying = false } }
     val insets = WindowInsets.statusBars.asPaddingValues()
     val bottomInsets = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues()
     val padding = PaddingValues(top = insets.calculateTopPadding() + 72.dp, bottom = bottomInsets.calculateBottomPadding() + 88.dp)
 
     Box(Modifier.fillMaxSize().background(c.app)) {
         when {
-            !ready -> PlaceStatus(place, vm::retryConnect, Modifier.align(Alignment.Center))
+            place is PlaceState.Connecting -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                LoadingIndicator(Modifier.size(48.dp), color = c.ink)
+                Text("Connecting to ${(place as PlaceState.Connecting).record.label}", style = DuskType.rowPreview, color = c.inkSecondary)
+            }
+            !ready -> ConnectionState(dusk, place, onRelink = onRelink, onOpenAnother = { switcherOpen = true }, modifier = Modifier.fillMaxSize())
             !home.loaded -> LoadingIndicator(Modifier.align(Alignment.Center).size(48.dp), color = c.ink)
             else -> {
                 val arrive = remember { Animatable(0f) }
@@ -168,11 +192,18 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                     val density = LocalDensity.current
                     Box(Modifier.fillMaxSize().graphicsLayer { translationY = refresh.distanceFraction.coerceIn(0f, 1.6f) * with(density) { pull.dp.toPx() } }) {
                         when {
-                            searching -> SearchResults(layout, query.text.toString(), selectedBotId, open, padding, list)
+                            searching -> SearchResults(layout, query.text.toString(), search, selectedBotId, open, { hit -> (hit.botId ?: hit.groupId)?.let { id -> haptics.play(Haptic.Light); onOpenChat(id, hit.threadId) } }, vm::retrySearch, padding, list)
                             reordering -> ReorderList(layout, list, padding, onDone = { reordering = false }, onDrop = vm::reorderFolders)
                             layout.isEmpty && home.error != null -> HomeNotice("Your chats didn't load", "Your computer didn't answer this time. It keeps trying by itself, or you can try again now.", "Try again", vm::refresh, Modifier.align(Alignment.Center))
                             layout.isEmpty -> HomeNotice("No bots yet", "Make your first bot on your computer and its chat shows up here.", modifier = Modifier.align(Alignment.Center))
                             else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
+                                if (quiet != null) item(key = "problem", contentType = "problem") {
+                                    ConnectionProblemCard(
+                                        name = record?.label ?: "Your computer", quiet = quiet, trying = trying,
+                                        onRetry = { trying = true; haptics.play(Haptic.Light); vm.retryStream() },
+                                        modifier = Modifier.animateItem().padding(horizontal = 16.dp).padding(bottom = 12.dp),
+                                    )
+                                }
                                 homeList(
                                     layout, collapsed, selectedBotId,
                                     canReorder = layout.folders.size > 1,
@@ -190,7 +221,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
             }
         }
 
-        HomeTopBar(record, places, activeId, scrolled || searching, status, vm::switchPlace, onOpenSettings)
+        HomeTopBar(record, places, activeId, scrolled || searching, status, vm::switchPlace, onOpenSettings, switcherOpen, { switcherOpen = it })
 
         if (ready && home.loaded && !reordering) {
             HomeBottomBar(
@@ -212,26 +243,31 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
             vm.newChat(entry.id) { botId, threadId -> newChat = false; haptics.play(Haptic.Light); onOpenChat(botId, threadId) }
         }, onDismiss = { newChat = false })
     }
+    // asked once, over Home, as soon as there are bots to send to (design-spec 2.6)
+    if (consent == AiConsent.Unset && !consentClosed && ready && home.loaded && !layout.isEmpty) {
+        AiConsentSheet(record?.label, providers = null) { consentClosed = true }
+    }
     problem?.let { p ->
         LaunchedEffect(p) { haptics.play(Haptic.Error) }
         ProblemDialog(p, vm::dismissProblem)
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** How long the live stream has been down, as the problem card's stage; while a cloud wakes only a slow wake shows. */
 @Composable
-private fun PlaceStatus(place: PlaceState, retry: () -> Unit, modifier: Modifier) {
-    val c = DuskTheme.colors
-    when (place) {
-        is PlaceState.Connecting -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            LoadingIndicator(Modifier.size(48.dp), color = c.ink)
-            Text("Connecting to ${place.record.label}", style = DuskType.rowPreview, color = c.inkSecondary)
+private fun rememberQuiet(stream: StreamState, waking: Boolean, cloud: Boolean, active: Boolean): Quiet? {
+    val down = active && (waking || stream is StreamState.Retrying || stream is StreamState.Refused || stream is StreamState.Connecting)
+    var quiet by remember { mutableStateOf<Quiet?>(null) }
+    LaunchedEffect(down, waking, cloud) {
+        quiet = null
+        if (!down) return@LaunchedEffect
+        val since = SystemClock.uptimeMillis()
+        while (true) {
+            quiet = quietAfter(SystemClock.uptimeMillis() - since, cloud, waking).takeIf { !waking || it == Quiet.WakeSlow }
+            delay(500)
         }
-        is PlaceState.Unreachable -> HomeNotice("Can't reach ${place.record.label}", "It didn't answer this time. It keeps trying by itself, or you can try again now.", "Try again", retry, modifier)
-        is PlaceState.Refused -> HomeNotice("This phone needs to pair again", "Open dusk bot on your computer and scan its pairing code with this phone.", modifier = modifier)
-        is PlaceState.Gone -> HomeNotice("This dusk cloud was deleted", "Pick another place from the menu at the top.", modifier = modifier)
-        else -> Unit
     }
+    return quiet
 }
 
 /** Arming the pull plays the refresh haptic once; dropping back under the line disarms it. */
@@ -415,26 +451,93 @@ private fun PinnedTile(entry: HomeEntry, actions: RowActions) {
     }
 }
 
-/** Search across every chat by name and last line, in list order. */
+/**
+ * Search: bots and rooms whose name matches, then every message that matches (from the place's own index). An empty
+ * query shows four recent chats.
+ */
 @Composable
-private fun SearchResults(layout: HomeLayout, query: String, selectedBotId: String?, open: (HomeEntry) -> Unit, padding: PaddingValues, list: androidx.compose.foundation.lazy.LazyListState) {
+private fun SearchResults(
+    layout: HomeLayout,
+    query: String,
+    search: SearchState,
+    selectedBotId: String?,
+    open: (HomeEntry) -> Unit,
+    openHit: (SearchHit) -> Unit,
+    retry: () -> Unit,
+    padding: PaddingValues,
+    list: androidx.compose.foundation.lazy.LazyListState,
+) {
     val q = query.trim()
-    val results = remember(layout, q) {
-        if (q.isEmpty()) layout.all else layout.all.filter { it.name.contains(q, ignoreCase = true) || it.previewLine().contains(q, ignoreCase = true) }
-    }
     val c = DuskTheme.colors
-    if (results.isEmpty()) {
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-            Text("No chats match “$q”", style = DuskType.rowPreview, color = c.inkSecondary)
+    val names = remember(layout, q) {
+        if (q.isEmpty()) layout.all.sortedByDescending { it.lastAt() }.take(4) else layout.all.filter { it.name.contains(q, ignoreCase = true) }
+    }
+    val byId = remember(layout) { layout.all.associateBy { it.id } }
+    val hits = search.hits.takeIf { search.query == q }.orEmpty()
+    val settled = search.query == q && !search.loading
+    if (q.isNotEmpty() && names.isEmpty() && hits.isEmpty() && settled) {
+        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            if (search.failed) {
+                HomeNotice("Search could not load. Try again.", "Search looks through bot and room names and every message.", "Retry", retry)
+            } else {
+                HomeNotice("No matches for “$q”", "Search looks through bot and room names and every message. Try a shorter word.")
+            }
         }
         return
     }
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
-        items(results, key = { it.id }) { entry ->
+        if (names.isNotEmpty()) item(key = "h:names", contentType = "heading") { HomeHeading(if (q.isEmpty()) "Recent" else "Bots and groups", Modifier.animateItem()) }
+        items(names, key = { "n:" + it.id }, contentType = { "row" }) { entry ->
             Box(
                 Modifier.padding(horizontal = 8.dp).clip(DuskShapes.row).background(if (entry.id == selectedBotId) c.tonalStrong else c.app)
                     .combinedClickable(role = Role.Button) { open(entry) }.animateItem(),
             ) { HomeRowContent(entry, Modifier.chatZoomSource(entry.id)) }
+        }
+        if (hits.isNotEmpty()) {
+            item(key = "h:messages", contentType = "heading") { HomeHeading("Messages", Modifier.animateItem()) }
+            items(hits, key = { "m:" + it.threadId + ":" + it.messageId }, contentType = { "hit" }) { hit ->
+                SearchHitRow(hit, byId[hit.botId ?: hit.groupId], Modifier.animateItem()) { openHit(hit) }
+            }
+        } else if (search.failed && search.query == q && q.isNotEmpty()) {
+            item(key = "failed") {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Search could not load. Try again.", Modifier.weight(1f), style = DuskType.rowPreview, color = c.inkSecondary)
+                    androidx.compose.material3.TextButton(onClick = retry) { Text("Retry", style = DuskType.quietButton, color = c.ink) }
+                }
+            }
+        }
+    }
+}
+
+/** One matching message: who it is with, when, and the line with the matched words in semibold. */
+@Composable
+private fun SearchHitRow(hit: SearchHit, entry: HomeEntry?, modifier: Modifier, onClick: () -> Unit) {
+    val c = DuskTheme.colors
+    val time = listTime(hit.at)
+    val line = remember(hit) {
+        buildAnnotatedString {
+            val text = hit.snippet
+            val start = hit.matchStart.coerceIn(0, text.length)
+            val end = (start + hit.matchLength).coerceIn(start, text.length)
+            hit.from?.takeIf { it.isNotBlank() }?.let { append("$it: ") }
+            append(text.substring(0, start))
+            withStyle(SpanStyle(fontWeight = FontWeight(600), color = c.ink)) { append(text.substring(start, end)) }
+            append(text.substring(end))
+        }
+    }
+    Row(
+        modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(DuskShapes.row).combinedClickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = DuskSize.rowMinHeight).padding(12.dp)
+            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(hit.name, time.ifEmpty { null }, hit.snippet).joinToString(", ") },
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (entry != null) BotSwatch(entry, DuskSize.rowAvatar, working = false) else Box(Modifier.size(DuskSize.rowAvatar))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(hit.name, Modifier.weight(1f), style = DuskType.rowName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (time.isNotEmpty()) Text(time, style = DuskType.rowTime, color = c.inkTertiary)
+            }
+            Text(line, style = DuskType.rowPreview, color = c.inkSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

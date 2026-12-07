@@ -7,26 +7,26 @@ import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceState
 import bot.dusk.core.chat.HomeEntry
 import bot.dusk.core.chat.HomeState
-import bot.dusk.core.model.ServerFrame
-import bot.dusk.core.model.WireBot
-import bot.dusk.core.model.WireTask
+import bot.dusk.core.model.SearchHit
 import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.StreamState
 import bot.dusk.core.place.PlaceRecord
 import bot.dusk.core.place.Transport
 import bot.dusk.mobile.ui.fromSession
 import bot.dusk.mobile.ui.session
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonObject
 
 /** What home draws: pinned tiles, then folders, then chats in no folder (tiles are left out of both). */
 data class HomeLayout(val tiles: List<HomeEntry>, val folders: List<FolderSection>, val loose: List<HomeEntry>) {
@@ -48,8 +48,10 @@ val HomeEntry.initial: String get() = name.trim().firstOrNull()?.uppercase() ?: 
 /** A place reached over a computer's companion is a computer; everything else is a dusk cloud. */
 val PlaceRecord.isComputer get() = routes.any { it is Transport.Local }
 
-@Serializable private data class NewThreadAnswer(val bot: WireBot, val task: WireTask)
+/** What message search shows for the query typed into Home's search field. */
+data class SearchState(val query: String = "", val hits: List<SearchHit> = emptyList(), val loading: Boolean = false, val failed: Boolean = false)
 
+@OptIn(FlowPreview::class)
 class HomeViewModel(private val dusk: Dusk, private val prefs: SharedPreferences) : ViewModel() {
     val place: StateFlow<PlaceState> = dusk.state
     val places: StateFlow<List<PlaceRecord>> = dusk.places.places
@@ -71,6 +73,30 @@ class HomeViewModel(private val dusk: Dusk, private val prefs: SharedPreferences
     private val _starting = MutableStateFlow<String?>(null)
     /** The bot a new chat is being started with. */
     val starting: StateFlow<String?> = _starting.asStateFlow()
+
+    private val query = MutableStateFlow("")
+    private val retrySearch = MutableStateFlow(0)
+    private val _search = MutableStateFlow(SearchState())
+    val search: StateFlow<SearchState> = _search.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            combine(query.debounce(SEARCH_DEBOUNCE_MS), retrySearch) { q, _ -> q.trim() }.collectLatest { q ->
+                if (q.isEmpty()) { _search.value = SearchState(); return@collectLatest }
+                val session = dusk.session ?: return@collectLatest
+                _search.update { it.copy(query = q, loading = true, failed = false) }
+                _search.value = try {
+                    SearchState(q, session.search.search(q))
+                } catch (_: DuskException) {
+                    SearchState(q, failed = true)
+                }
+            }
+        }
+    }
+
+    fun setQuery(q: String) { query.value = q }
+
+    fun retrySearch() { retrySearch.update { it + 1 } }
 
     fun layout(s: HomeState): HomeLayout {
         val visible = s.folders.flatMap { it.entries } + s.loose
@@ -105,6 +131,9 @@ class HomeViewModel(private val dusk: Dusk, private val prefs: SharedPreferences
         _refreshing.value = false
     }
 
+    /** The problem card's Try again: dial the stream again now, or the place when there is no session. */
+    fun retryStream() { dusk.session?.resume() ?: retryConnect() }
+
     fun retryConnect() = viewModelScope.launch { dusk.places.activeId.value?.let { dusk.connect(it) } }
 
     fun switchPlace(id: String) = viewModelScope.launch { if (id != dusk.places.activeId.value || dusk.session == null) dusk.connect(id) }
@@ -128,9 +157,7 @@ class HomeViewModel(private val dusk: Dusk, private val prefs: SharedPreferences
         val session = dusk.session ?: return@launch
         _starting.value = botId
         try {
-            val answer = session.api.json<JsonObject, NewThreadAnswer>("POST", "/api/bots/$botId/tasks", JsonObject(emptyMap()))
-            session.home.apply(ServerFrame.Bot(answer.bot))
-            open(botId, answer.task.threadId)
+            open(botId, session.home.newThread(botId).task.threadId)
         } catch (_: DuskException) {
             _problem.value = HomeProblem("Couldn't start a new chat", "Your computer didn't answer this time. Try again in a moment.") { newChat(botId, open) }
         } finally {
@@ -151,5 +178,6 @@ class HomeViewModel(private val dusk: Dusk, private val prefs: SharedPreferences
 
     private companion object {
         const val COLLAPSED = "dusk.mobile.home.collapsedFolders"
+        const val SEARCH_DEBOUNCE_MS = 180L
     }
 }

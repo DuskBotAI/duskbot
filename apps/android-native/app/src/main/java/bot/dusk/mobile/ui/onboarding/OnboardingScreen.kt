@@ -75,8 +75,6 @@ import bot.dusk.mobile.ui.onboarding.parts.TonalButton
 import bot.dusk.mobile.ui.onboarding.parts.TopButton
 import bot.dusk.mobile.ui.onboarding.parts.pressScale
 import bot.dusk.mobile.ui.onboarding.parts.rememberReduceMotion
-import bot.dusk.mobile.ui.settings.AiConsent
-import bot.dusk.mobile.ui.settings.PhonePrefs
 import bot.dusk.mobile.ui.theme.BotColor
 import bot.dusk.mobile.ui.theme.DuskMotion
 import bot.dusk.mobile.ui.theme.DuskSize
@@ -97,15 +95,17 @@ sealed interface Step {
     data class Code(val paste: Boolean, val afterScan: Boolean = false) : Step
     data class Confirm(val link: String) : Step
     data class Success(val record: PlaceRecord) : Step
-    data class Consent(val record: PlaceRecord) : Step
 }
 
-/** First run: welcome, sign-in, the place pick, scanning or typing a code, success, then the AI consent. */
+/**
+ * First run: welcome, sign-in, the place pick, scanning or typing a code, then success. The AI consent follows on Home.
+ * [onLinked] runs once a place is linked; linking again from a connection problem uses it to close this flow.
+ */
 @Composable
-fun OnboardingScreen(dusk: Dusk) = FirstRunFlow(dusk, start = Step.Welcome)
+fun OnboardingScreen(dusk: Dusk, onLinked: (() -> Unit)? = null) = FirstRunFlow(dusk, start = Step.Welcome, onLinked = onLinked)
 
 @Composable
-internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null, startCameraDenied: Boolean = false) {
+internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null, startCameraDenied: Boolean = false, onLinked: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = DuskTheme.haptics
@@ -259,18 +259,7 @@ internal fun FirstRunFlow(dusk: Dusk, start: Step, startProblem: Problem? = null
                 onCancel = { PendingLink.take(); back() },
                 onLogIn = { go(if (account.signedIn) Step.Picker else Step.SignIn) },
             )
-            is Step.Success -> SuccessStep(s.record, onFinished = {
-                val prefs = PhonePrefs.get(context)
-                if (prefs.aiConsent.value == AiConsent.Unset) replace(Step.Consent(s.record)) else handOver(s.record)
-            })
-            is Step.Consent -> AiConsentStep(
-                computer = s.record.label,
-                onAnswer = { allowed ->
-                    PhonePrefs.get(context).setAiConsent(if (allowed) AiConsent.Allowed else AiConsent.Declined)
-                    if (allowed) haptics.play(Haptic.Success)
-                    handOver(s.record)
-                },
-            )
+            is Step.Success -> SuccessStep(s.record, onFinished = { handOver(s.record); onLinked?.invoke() })
         }
     }
 }

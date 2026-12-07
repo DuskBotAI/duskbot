@@ -210,11 +210,12 @@ class Dusk(
         val shown = withContext(NonCancellable) {
             lock.withLock {
                 val shown = _state.value.placeId == placeId
+                places.remove(placeId)
                 if (shown) {
                     closeSession()
-                    _state.value = PlaceState.NoPlace
+                    // straight to the next place, so the app never passes through first run on the way
+                    _state.value = places.places.value.maxByOrNull { it.lastUsedAt }?.let { PlaceState.Connecting(it) } ?: PlaceState.NoPlace
                 }
-                places.remove(placeId)
                 for (key in listOf(ChatRepository.outboxKey(placeId), PushRepository.lastKey(placeId), CapacitorMigration.enrolledKey(placeId))) {
                     prefs.put(key, null)
                 }

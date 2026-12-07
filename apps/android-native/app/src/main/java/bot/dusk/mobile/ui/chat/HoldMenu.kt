@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.chat
 
+import bot.dusk.mobile.ui.theme.*
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -209,7 +210,7 @@ fun HoldOverlay(
                         .padding(horizontal = 16.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 ) {
-                    Text(action.label, style = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, color = c.ink), modifier = Modifier.weight(1f))
+                    Text(action.label, style = ChatBase.copy(fontSize = 17.sp, lineHeight = 22.sp, color = c.ink), modifier = Modifier.weight(1f))
                     Icon(painterResource(action.icon), contentDescription = null, tint = c.inkSecondary, modifier = Modifier.size(20.dp))
                 }
             }

@@ -1,14 +1,12 @@
-package bot.dusk.mobile.ui.chat
+package bot.dusk.mobile.ui.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.sqrt
@@ -71,7 +69,7 @@ private val Dark = ChatColors(
 
 val chatColors: ChatColors
     @Composable @ReadOnlyComposable
-    get() = if (MaterialTheme.colorScheme.background.luminance() < 0.4f) Dark else Light
+    get() = if (LocalDuskColors.current.dark) Dark else Light
 
 /**
  * A bot's identity fill (grokFill, design-spec 1.1): the user's bubble and the send disc. White text on it, or the dark
@@ -153,3 +151,6 @@ object ChatMotion {
     fun <T> settle() = kc<T>(380f, 34f)
     val noBounce = Spring.DampingRatioNoBouncy
 }
+
+/** Every chat text style starts here, so the transcript and composer set in Geist like the rest of the app. */
+val ChatBase = androidx.compose.ui.text.TextStyle(fontFamily = Geist)

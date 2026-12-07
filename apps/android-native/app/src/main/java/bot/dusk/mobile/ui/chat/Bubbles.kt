@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.chat
 
+import bot.dusk.mobile.ui.theme.*
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -34,7 +35,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.shell.PlaceFile
+import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 
 private val bubbleShape = RoundedCornerShape(ChatDims.bubbleRadius)
@@ -56,8 +58,7 @@ private val bubbleShape = RoundedCornerShape(ChatDims.bubbleRadius)
 fun MessageBubble(
     row: ChatRow,
     fill: BotFill,
-    image: suspend (String) -> ImageBitmap?,
-    cachedImage: (String) -> ImageBitmap?,
+    onOpenImage: (RowAttachment) -> Unit,
     onCopyCode: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -65,11 +66,11 @@ fun MessageBubble(
     if (row.mine) {
         Column(modifier, horizontalAlignment = Alignment.End) {
             if (row.attachments.isNotEmpty()) {
-                AttachmentStrip(row.attachments, image, cachedImage, mine = true)
+                AttachmentStrip(row.attachments, onOpenImage, mine = true)
             }
             if (row.text.isNotEmpty()) {
                 if (ChatRowModel.emojiOnly(row.text)) {
-                    Text(row.text, style = TextStyle(fontSize = 40.sp, lineHeight = 48.sp))
+                    Text(row.text, style = ChatBase.copy(fontSize = 40.sp, lineHeight = 48.sp))
                 } else {
                     UserText(row.text, fill)
                 }
@@ -77,7 +78,7 @@ fun MessageBubble(
         }
     } else {
         Column(modifier) {
-            if (row.attachments.isNotEmpty()) AttachmentStrip(row.attachments, image, cachedImage, mine = false)
+            if (row.attachments.isNotEmpty()) AttachmentStrip(row.attachments, onOpenImage, mine = false)
             if (row.text.isNotEmpty()) {
                 Box(
                     Modifier
@@ -86,7 +87,7 @@ fun MessageBubble(
                         .gloss(if (c.dark) 0.03f else 0.16f)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
-                    MarkdownText(row.blocks, c.ink, onCopy = onCopyCode)
+                    if (ChatRenderer.local) MarkdownText(row.blocks, c.ink, onCopy = onCopyCode) else ReplyMarkdown(row.text, onCopy = onCopyCode)
                 }
             }
         }
@@ -108,12 +109,12 @@ private fun UserText(text: String, fill: BotFill) {
                 .animateContentSize(tween(280, easing = ChatMotion.easeOutB))
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {
-            Text(text, style = TextStyle(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = fill.onFill))
+            Text(text, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = fill.onFill))
         }
         if (long) {
             Text(
                 if (open) "Show less" else "Show full message",
-                style = TextStyle(fontSize = 13.sp, lineHeight = 16.sp, color = c.inkSecondary),
+                style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.inkSecondary),
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(role = Role.Button) { open = !open }
@@ -143,7 +144,7 @@ fun SendState(status: SendStatus?, onRetry: () -> Unit) {
         SendStatus.Sending -> {
             var late by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) { delay(1200); late = true }
-            if (late) Text("Sending…", style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = c.inkSecondary), modifier = Modifier.padding(top = 2.dp, end = 4.dp))
+            if (late) Text("Sending…", style = ChatBase.copy(fontSize = 12.sp, lineHeight = 16.sp, color = c.inkSecondary), modifier = Modifier.padding(top = 2.dp, end = 4.dp))
         }
         SendStatus.Failed -> Row(
             Modifier
@@ -156,16 +157,16 @@ fun SendState(status: SendStatus?, onRetry: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(painterResource(R.drawable.chat_alert), contentDescription = null, tint = c.danger, modifier = Modifier.size(15.dp))
-            Text("Not sent.", style = TextStyle(fontSize = 13.sp, lineHeight = 16.sp, color = c.danger))
-            Text("Try again", style = TextStyle(fontSize = 13.sp, lineHeight = 16.sp, color = c.ink, fontWeight = FontWeight.Medium))
+            Text("Not sent.", style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.danger))
+            Text("Try again", style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.ink, fontWeight = FontWeight.Medium))
         }
         null -> Unit
     }
 }
 
-/** Sent pictures as tiles and files as named chips. */
+/** Sent pictures as tiles (tap opens the viewer) and files as named chips. */
 @Composable
-private fun AttachmentStrip(items: List<RowAttachment>, image: suspend (String) -> ImageBitmap?, cachedImage: (String) -> ImageBitmap?, mine: Boolean) {
+private fun AttachmentStrip(items: List<RowAttachment>, onOpenImage: (RowAttachment) -> Unit, mine: Boolean) {
     val c = chatColors
     Column(
         Modifier.padding(bottom = 4.dp),
@@ -173,19 +174,20 @@ private fun AttachmentStrip(items: List<RowAttachment>, image: suspend (String) 
         horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
     ) {
         items.filter { it.image }.forEach { a ->
-            val bitmap by produceState(cachedImage(a.path), a.path) { if (value == null) value = image(a.path) }
-            BoxWithConstraints(Modifier.widthIn(max = 240.dp)) {
-                val b = bitmap
-                if (b != null) {
-                    val ratio = (b.width.toFloat() / b.height).coerceIn(0.5f, 2f)
-                    Image(
-                        b, contentDescription = a.name, contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(width = 220.dp, height = (220 / ratio).dp).clip(RoundedCornerShape(16.dp)),
-                    )
-                } else {
-                    Box(Modifier.size(220.dp, 160.dp).clip(RoundedCornerShape(16.dp)).background(c.ink.copy(alpha = 0.06f)))
-                }
-            }
+            val model = remember(a.path) { attachmentModel(a.path) }
+            var ratio by remember(a.path) { mutableStateOf<Float?>(null) }
+            val r = ratio
+            AsyncImage(
+                model = model,
+                contentDescription = a.name,
+                contentScale = ContentScale.Crop,
+                onSuccess = { s -> val size = s.painter.intrinsicSize; if (size.height > 0f) ratio = (size.width / size.height).coerceIn(0.5f, 2f) },
+                modifier = Modifier
+                    .size(width = 220.dp, height = if (r != null) (220 / r).dp else 160.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(c.ink.copy(alpha = 0.06f))
+                    .clickable(role = Role.Image, onClickLabel = "Open picture") { onOpenImage(a) },
+            )
         }
         items.filterNot { it.image }.forEach { a ->
             Row(
@@ -194,7 +196,7 @@ private fun AttachmentStrip(items: List<RowAttachment>, image: suspend (String) 
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(painterResource(R.drawable.composer_doc), contentDescription = null, tint = c.inkSecondary, modifier = Modifier.size(18.dp))
-                Text(a.name, style = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(a.name, style = ChatBase.copy(fontSize = 15.sp, lineHeight = 20.sp, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -208,3 +210,17 @@ fun Modifier.sendingDim(status: SendStatus?): Modifier {
     return if (status == SendStatus.Sending && late) alpha(0.6f) else this
 }
 
+
+/** A sent picture's model: a picture still on this phone loads from here, a stored one from the place. */
+fun attachmentModel(path: String): Any? {
+    if (path.startsWith("content:") || path.startsWith("file:")) return path
+    val name = path.substringAfterLast('/')
+    return if (STORED_PICTURE.matches(name)) PlaceFile("/api/attachments/$name") else null
+}
+
+private val STORED_PICTURE = Regex("[A-Za-z0-9-]+\\.(png|jpg|jpeg|gif|webp)")
+
+/** Which reply renderer draws markdown; the hand-written one stays for side-by-side checks. */
+object ChatRenderer {
+    @Volatile var local = false
+}

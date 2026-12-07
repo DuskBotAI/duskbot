@@ -53,9 +53,20 @@ Versions are the ones declared in `gradle/libs.versions.toml`. "In use" means re
 | kotlinx.serialization (json) | 1.13.0 | Apache-2.0 | https://github.com/Kotlin/kotlinx.serialization | Include Apache-2.0 text. |
 | Kotlin standard library and compiler plugins (compose, serialization) | 2.5.0 | Apache-2.0 | https://github.com/JetBrains/kotlin | gh returned no licence for this repo (field empty, `/license` 404). Apache-2.0 is stated in the repo README and kotlinlang.org. Not confirmed via the API. |
 | OkHttp (okhttp, okhttp-sse) | 5.5.1 | Apache-2.0 | https://github.com/square/okhttp | Include Apache-2.0 text. Pulls in Okio (Apache-2.0, not separately checked). |
-| Coil 3 (coil-compose, coil-network-okhttp) | 3.6.3 | Apache-2.0 | https://github.com/coil-kt/coil | Declared in the toml but not referenced by any build file yet. Apply once wired. |
-| multiplatform-markdown-renderer (m3, code, coil3) | 0.46.0 | Apache-2.0 | https://github.com/mikepenz/multiplatform-markdown-renderer | Declared in the toml but not referenced by any build file yet. Transitive deps when used: JetBrains/markdown (Apache-2.0) and SnipMeDev/Highlights (Apache-2.0), both read with gh. |
-| telephoto | not declared | Apache-2.0 | https://github.com/saket/telephoto | Not in libs.versions.toml, so not a dependency today. Licence read with gh. Add a row with the version if it is added. |
+| Coil 3 (coil-compose, coil-network-okhttp) | 3.6.3 | Apache-2.0 | https://github.com/coil-kt/coil | Licence read with `gh api repos/coil-kt/coil/license`. Declared in the toml but not referenced by `app/build.gradle.kts` or `core/build.gradle.kts` at the time of writing. Applies once wired. |
+| multiplatform-markdown-renderer (m3, code, coil3) by Mike Penz | 0.46.0 | Apache-2.0 | https://github.com/mikepenz/multiplatform-markdown-renderer | Licence read with `gh api repos/mikepenz/multiplatform-markdown-renderer/license`. Declared in the toml but not referenced by any build file yet. Transitive deps when used: JetBrains/markdown (intellij-markdown, Apache-2.0) and SnipMeDev/Highlights (dev.snipme:highlights, pulled by the code module, Apache-2.0), both read with gh. |
+| telephoto (zoomable-image-coil3) by Saket Narayan | not declared | Apache-2.0 | https://github.com/saket/telephoto | Licence read with `gh api repos/saket/telephoto/license`. Not in libs.versions.toml or any build file, so not a dependency today. Add a row with the version if it is added. |
+| CameraX (camera-camera2, camera-lifecycle, camera-view) | 1.7.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx | Not checked with gh, same reason as the other AndroidX rows. In use in `app/build.gradle.kts`. |
+| androidx.browser:browser (Custom Tabs) | 1.10.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx | Not checked with gh, same reason. In use in `app/build.gradle.kts`. |
+| Firebase Cloud Messaging (com.google.firebase:firebase-messaging) | 25.0.1 | Apache-2.0 (SDK) | https://github.com/firebase/firebase-android-sdk | SDK licence read with `gh api repos/firebase/firebase-android-sdk/license`. In use as `api(...)` in `core/build.gradle.kts` with the version written inline, not in the toml. The FCM service itself is covered by the Firebase terms (https://firebase.google.com/terms), not read here: unverified. |
+| ML Kit barcode scanning (com.google.mlkit:barcode-scanning) | 17.3.0 | Not open source. Proprietary, Google terms | https://developers.google.com/ml-kit/terms | Governed by the ML Kit Terms & Privacy page, which incorporates the Google APIs Terms of Service. Read on that page 2026-12-07: input data (images, video, text) is processed fully on device and not sent to Google servers, but ML Kit still contacts Google for updates and sends performance and usage metrics, which the app must disclose to users. Whether the 17.3.0 artifact bundles the model or downloads it was not verified (the Android guide page could not be fetched). No licence text to ship; link the terms in the acknowledgements. |
+
+### Fonts bundled in the Android app (`app/src/main/res/font/`)
+
+| Font | Licence (SPDX) | Source | Notes |
+| --- | --- | --- | --- |
+| Geist (`geist.ttf`) | OFL-1.1 | https://github.com/vercel/geist-font | Licence read with `gh api repos/vercel/geist-font/license` (OFL-1.1). Repo has `OFL.txt`. Ship the OFL text and the copyright line. Do not sell the font alone. |
+| Geist Mono (`geist_mono.ttf`) | OFL-1.1 | https://github.com/vercel/geist-font | Same repo and licence as Geist. |
 
 Test only, not shipped in the app:
 

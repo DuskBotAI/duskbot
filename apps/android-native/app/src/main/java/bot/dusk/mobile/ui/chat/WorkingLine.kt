@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.chat
 
+import bot.dusk.mobile.ui.theme.*
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -199,7 +200,7 @@ private fun BlurSwapText(word: String, reduceMotion: Boolean, modifier: Modifier
 @Composable
 private fun ShimmerText(text: String, reduceMotion: Boolean, modifier: Modifier = Modifier) {
     val c = chatColors
-    val style = TextStyle(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = c.ink)
+    val style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = c.ink)
     if (reduceMotion) {
         Text(text, style = style.copy(color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
         return

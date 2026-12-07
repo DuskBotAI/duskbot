@@ -7,12 +7,16 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceState
+import bot.dusk.mobile.ui.shell.duskImageLoader
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-class DuskApplication : Application() {
+class DuskApplication : Application(), SingletonImageLoader.Factory {
     lateinit var dusk: Dusk
         private set
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -26,6 +30,8 @@ class DuskApplication : Application() {
             override fun onStop(owner: LifecycleOwner) { session()?.pause() }
         })
     }
+
+    override fun newImageLoader(context: PlatformContext): ImageLoader = duskImageLoader(context) { dusk }
 
     private fun session() = (dusk.state.value as? PlaceState.Ready)?.session
 

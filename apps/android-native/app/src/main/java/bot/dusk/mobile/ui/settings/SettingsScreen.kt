@@ -35,7 +35,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -130,16 +134,13 @@ internal fun SettingsHost(
     val settings by settingsFlow.collectAsStateWithLifecycle(SettingsState())
     val repoModels by modelsFlow.collectAsStateWithLifecycle(ModelsState())
     var modelsLoaded by remember(session) { mutableStateOf(false) }
-    var lenient by remember(session) { mutableStateOf<List<Instance>?>(null) }
-    val models = lenient?.let { ModelsState(it) } ?: repoModels
+    val models = repoModels
     val scope = rememberCoroutineScope()
     suspend fun loadModels(s: PlaceSession) {
         try {
             s.models.refresh()
-            lenient = null
         } catch (e: DuskException) {
             Log.w(TAG, "models: ${e.javaClass.simpleName} ${e.detail}")
-            if (e is DuskException.Protocol) lenient = lenientInstances(s)
         }
         modelsLoaded = true
     }
@@ -247,6 +248,7 @@ private fun SettingsList(
     var ask by remember { mutableStateOf(startAsk) }
     var asking by remember { mutableStateOf(false) }
     var askFailed by remember { mutableStateOf<String?>(null) }
+    var removing by remember { mutableStateOf<PlaceRecord?>(null) }
     val logIn: () -> Unit = { push(SettingsPane.SignIn) }
 
     val keys = buildList {
@@ -309,6 +311,7 @@ private fun SettingsList(
                                 status = status,
                                 active = isActive,
                                 working = connecting,
+                                onRemove = { haptics.play(Haptic.Light); removing = place },
                                 onClick = if (isActive || switching != null) null else {
                                     {
                                         haptics.play(Haptic.Selection)
@@ -384,6 +387,12 @@ private fun SettingsList(
                         SettingsRow("Terms of use", icon = R.drawable.settings_ic_description, onClick = { openLink(context, TERMS) })
                     }
                     "account" -> SettingsSection(gap) {
+                        if (active?.isComputer == true) {
+                            SettingsRow("Remove this computer", icon = R.drawable.home_laptop_mac, chevron = false, danger = true, onClick = {
+                                haptics.play(Haptic.Light)
+                                removing = active
+                            })
+                        }
                         if (grant != null) {
                             SettingsRow("Sign out", icon = R.drawable.onb_ic_logout, chevron = false, onClick = {
                                 haptics.play(Haptic.Light)
@@ -467,6 +476,31 @@ private fun SettingsList(
         )
         null -> Unit
     }
+
+    removing?.let { place ->
+        val name = readableWorkspace(place.label) ?: if (place.isComputer) "Your computer" else "Your dusk cloud"
+        SettingsAlert(
+            title = "Remove $name from this phone?",
+            body = if (place.isComputer) {
+                "This phone stops reaching $name, and the chats saved here are cleared. You can link it again with its QR or code."
+            } else {
+                "This phone disconnects from $name, and the chats saved here are cleared. Your dusk cloud stays on your account and can be opened again anytime."
+            },
+            action = "Remove",
+            busy = asking,
+            onAction = {
+                asking = true
+                // removing the place shown swaps the screen under this one, so it runs on the app's scope
+                (context.applicationContext as bot.dusk.mobile.DuskApplication).appScope.launch {
+                    dusk.removePlace(place.id)
+                    haptics.play(Haptic.Success)
+                    asking = false
+                    removing = null
+                }
+            },
+            onDismiss = { removing = null },
+        )
+    }
 }
 
 private fun placeHint(error: String?): (@Composable () -> Unit)? = if (error == null) null else ({ SectionHint(error, danger = true) })
@@ -514,8 +548,9 @@ private fun IdentityCard(identity: Identity) {
 }
 
 @Composable
-private fun PlaceRow(name: String, status: PlaceStatus, active: Boolean, working: Boolean, onClick: (() -> Unit)?) {
+private fun PlaceRow(name: String, status: PlaceStatus, active: Boolean, working: Boolean, onRemove: () -> Unit, onClick: (() -> Unit)?) {
     val c = DuskTheme.colors
+    var menu by remember { mutableStateOf(false) }
     SettingsRow(
         name,
         bold = active,
@@ -528,6 +563,18 @@ private fun PlaceRow(name: String, status: PlaceStatus, active: Boolean, working
                 WorkingDots(c.inkSecondary, Modifier.semantics { contentDescription = "Working" })
             } else {
                 Text(status.label, style = RowValue, color = c.inkSecondary)
+            }
+            Box {
+                Box(
+                    Modifier.size(DuskSize.touch).clip(CircleShape).clickable(role = Role.Button) { menu = true }.semantics { contentDescription = "More for $name" },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(painterResource(R.drawable.chat_more), null, Modifier.size(20.dp), tint = c.inkSecondary) }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = DuskShapes.menu, containerColor = c.menu) {
+                    DropdownMenuItem(
+                        text = { Text("Remove connection", style = DuskType.rowPreview, color = c.danger) },
+                        onClick = { menu = false; onRemove() },
+                    )
+                }
             }
         },
     )
@@ -564,21 +611,6 @@ private fun versionLine(origin: String): String {
         else -> Uri.parse(origin).authority ?: origin
     }
     return if (environment != null) "Version ${BuildConfig.VERSION_NAME} on $environment servers" else "Version ${BuildConfig.VERSION_NAME}"
-}
-
-/**
- * `/api/instances` read one AI at a time, without the capabilities block: today's places send `effortByModel: false`,
- * which the strict wire type refuses, and Settings only needs names, states and models.
- */
-private suspend fun lenientInstances(session: PlaceSession): List<Instance>? = try {
-    val raw = session.api.get<JsonObject>("/api/instances")
-    (raw["instances"] as? JsonArray).orEmpty().mapNotNull { e ->
-        val o = e as? JsonObject ?: return@mapNotNull null
-        runCatching { DuskJson.decodeFromJsonElement(Instance.serializer(), JsonObject(o - "capabilities")) }.getOrNull()
-    }
-} catch (e: DuskException) {
-    Log.w(TAG, "models, lenient: ${e.javaClass.simpleName} ${e.detail}")
-    null
 }
 
 private const val HELP = "https://dusk.bot/support"

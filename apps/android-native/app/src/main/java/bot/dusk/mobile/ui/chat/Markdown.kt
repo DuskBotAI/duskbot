@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.chat
 
+import bot.dusk.mobile.ui.theme.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -139,7 +140,7 @@ object Md {
             append(text.substring(at, m.range.first))
             val v = m.value
             when {
-                m.groups[1] != null -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, fontSize = 0.93.em, background = colors.codeWash)) { append(v.substring(1, v.length - 1)) }
+                m.groups[1] != null -> withStyle(SpanStyle(fontFamily = GeistMono, fontSize = 0.93.em, background = colors.codeWash)) { append(v.substring(1, v.length - 1)) }
                 m.groups[2] != null -> withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(inline(v.substring(2, v.length - 2), colors)) }
                 m.groups[3] != null -> withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(v.substring(2, v.length - 2)) }
                 m.groups[4] != null -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(v.substring(1, v.length - 1)) }
@@ -164,7 +165,7 @@ data class InlineColors(val link: Color, val codeWash: Color)
 fun MarkdownText(blocks: List<MdBlock>, color: Color, modifier: Modifier = Modifier, onCopy: (String) -> Unit = {}) {
     val c = chatColors
     val inlineColors = remember(c) { InlineColors(c.accentText, c.ink.copy(alpha = 0.06f)) }
-    val body = TextStyle(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = color)
+    val body = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = color)
     Column(modifier) {
         blocks.forEachIndexed { index, block ->
             if (index > 0) {
@@ -212,7 +213,7 @@ private fun CodeBlock(block: MdBlock.Code, onCopy: (String) -> Unit) {
     val radius = if (block.lang != null) 14.dp else 8.dp
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(radius)).background(c.codeGround)) {
         Row(Modifier.fillMaxWidth().height(36.dp).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(block.lang ?: "Code", style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp, color = c.inkTertiary), modifier = Modifier.weight(1f))
+            Text(block.lang ?: "Code", style = ChatBase.copy(fontFamily = GeistMono, fontSize = 12.sp, lineHeight = 18.sp, color = c.inkTertiary), modifier = Modifier.weight(1f))
             IconButton(onClick = { onCopy(block.code); copied = true }, modifier = Modifier.size(ChatDims.touch)) {
                 Icon(
                     painterResource(if (copied) R.drawable.chat_check else R.drawable.chat_copy),
@@ -224,7 +225,7 @@ private fun CodeBlock(block: MdBlock.Code, onCopy: (String) -> Unit) {
         }
         Text(
             block.code,
-            style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp, color = c.ink),
+            style = ChatBase.copy(fontFamily = GeistMono, fontSize = 12.sp, lineHeight = 18.sp, color = c.ink),
             softWrap = false,
             modifier = Modifier.horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
         )

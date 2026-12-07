@@ -170,7 +170,9 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     var trying by remember { mutableStateOf(false) }
     LaunchedEffect(trying) { if (trying) { delay(1_500); trying = false } }
     val insets = WindowInsets.statusBars.asPaddingValues()
-    val bottomInsets = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues()
+    // home only makes room for the keyboard it raised itself (search); beside an open chat the keyboard is the chat's
+    val bottomBarInsets = if (searching) WindowInsets.navigationBars.union(WindowInsets.ime) else WindowInsets.navigationBars
+    val bottomInsets = bottomBarInsets.asPaddingValues()
     val padding = PaddingValues(top = insets.calculateTopPadding() + 64.dp, bottom = bottomInsets.calculateBottomPadding() + 88.dp)
     val listShown = ready && home.loaded && !layout.isEmpty && !searching && !reordering
     // both read only while drawing: the large title hands over to the bar's compact button, and the bar turns to glass
@@ -258,7 +260,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                 onOpenSearch = { searching = true },
                 onCloseSearch = closeSearch,
                 onNewChat = { newChat = true },
-                modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
+                modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(bottomBarInsets),
             )
         }
     }

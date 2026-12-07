@@ -35,6 +35,8 @@ final class PushCenter {
   /// Asking for permission or registering failed.
   private(set) var enrollmentFailed = false
   private(set) var test: TestResult?
+  /// A chat a tapped notification or a `duskbot://open` link asked for. The app shell opens it, then sets this to nil.
+  var pendingOpen: ChatTarget?
 
   @ObservationIgnored private var registeredPlace: String?
 
@@ -133,7 +135,34 @@ final class PushCenter {
   }
 }
 
-/// Forwards the APNs token to `PushCenter` and shows banners while the app is in front.
+/// The chat a notification or an open link points at (protocol.md 2.12 Taps).
+nonisolated struct ChatTarget: Equatable, Sendable {
+  var botId: String?
+  var threadId: String?
+  /// The place the chat lives in; switch to it first when it is not the one in use.
+  var environmentId: String?
+
+  init(botId: String?, threadId: String?, environmentId: String?) {
+    self.botId = botId
+    self.threadId = threadId
+    self.environmentId = environmentId
+  }
+
+  init(_ target: OpenTarget) {
+    self.init(botId: target.botId, threadId: target.threadId, environmentId: target.environmentId)
+  }
+
+  /// The `dusk` block of a notification (older relays send `omb`).
+  init?(userInfo: [AnyHashable: Any]) {
+    guard let block = (userInfo["dusk"] ?? userInfo["omb"]) as? [String: Any] else { return nil }
+    let botId = block["botId"] as? String, threadId = block["threadId"] as? String
+    guard botId != nil || threadId != nil else { return nil }
+    self.init(botId: botId, threadId: threadId, environmentId: block["environmentId"] as? String)
+  }
+}
+
+/// Forwards the APNs token to `PushCenter`, shows banners while the app is in front, and hands a tapped notification's
+/// chat to the app.
 final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
     UNUserNotificationCenter.current().delegate = self
@@ -150,5 +179,11 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
 
   nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
     [.banner, .list, .sound, .badge]
+  }
+
+  nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+          let target = ChatTarget(userInfo: response.notification.request.content.userInfo) else { return }
+    await MainActor.run { PushCenter.shared.pendingOpen = target }
   }
 }

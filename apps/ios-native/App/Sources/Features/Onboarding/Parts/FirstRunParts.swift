@@ -18,7 +18,6 @@ enum FirstRunType {
 /// The motion tokens first run draws from (design-spec 3.1).
 enum FirstRunMotion {
   static let pressIn = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.16)
-  static let release = Animation.timingCurve(0.28, 1.4, 0.36, 1, duration: 0.2)
   /// `spring settle` k380 c34 paced: k193.9, damping 34 / 1.4 x 1.08.
   static let settle = Animation.interpolatingSpring(mass: 1, stiffness: 193.9, damping: 26.2)
   /// `spring modal` k340 c30 m.8 paced.
@@ -31,7 +30,8 @@ enum FirstRunMotion {
 
 // MARK: buttons
 
-/// PRIMARY: 52 capsule, ink fill, app-coloured label. One per screen.
+/// PRIMARY: 52 capsule of ink-tinted Liquid Glass, app-coloured label. One per screen. The system material answers the
+/// press and follows Reduce Transparency and Increase Contrast.
 struct PrimaryFirstRunStyle: ButtonStyle {
   @Environment(\.isEnabled) private var enabled
 
@@ -40,13 +40,13 @@ struct PrimaryFirstRunStyle: ButtonStyle {
       .font(FirstRunType.button)
       .foregroundStyle(enabled ? DuskColor.app : DuskColor.inkTertiary)
       .frame(maxWidth: .infinity, minHeight: 52)
-      .background(Capsule().fill(enabled ? DuskColor.ink : DuskColor.ink.opacity(0.08)))
       .contentShape(Capsule())
-      .pressFeel(configuration.isPressed)
+      .glassEffect(enabled ? .regular.tint(DuskColor.ink).interactive() : .regular, in: Capsule())
+      .animation(.easeOut(duration: 0.16), value: enabled)
   }
 }
 
-/// TONAL: 52 capsule, ink 5% fill, ink label.
+/// TONAL: 52 capsule of clear Liquid Glass, ink label.
 struct TonalFirstRunStyle: ButtonStyle {
   @Environment(\.isEnabled) private var enabled
 
@@ -55,9 +55,8 @@ struct TonalFirstRunStyle: ButtonStyle {
       .font(FirstRunType.button)
       .foregroundStyle(enabled ? DuskColor.ink : DuskColor.inkTertiary)
       .frame(maxWidth: .infinity, minHeight: 52)
-      .background(Capsule().fill(DuskColor.ink.opacity(configuration.isPressed ? 0.08 : 0.05)))
       .contentShape(Capsule())
-      .pressFeel(configuration.isPressed)
+      .glassEffect(.regular.interactive(enabled), in: Capsule())
   }
 }
 
@@ -87,14 +86,6 @@ extension ButtonStyle where Self == TonalFirstRunStyle {
 extension ButtonStyle where Self == QuietFirstRunStyle {
   static var firstRunQuiet: QuietFirstRunStyle { QuietFirstRunStyle() }
   static var firstRunQuietDanger: QuietFirstRunStyle { QuietFirstRunStyle(danger: true) }
-}
-
-extension View {
-  /// Solid controls press in to .96 over .16s and release on the release curve (design-spec 3.1).
-  func pressFeel(_ pressed: Bool) -> some View {
-    scaleEffect(pressed ? 0.96 : 1)
-      .animation(pressed ? FirstRunMotion.pressIn : FirstRunMotion.release, value: pressed)
-  }
 }
 
 /// A button label with a leading SF Symbol, or the working dots while busy.
@@ -192,12 +183,13 @@ struct FirstRunProblemView: View {
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
         if let title = problem.title {
-          Text(title).font(FirstRunType.errorTitle).foregroundStyle(DuskColor.ink)
+          Text(title).font(FirstRunType.errorTitle).foregroundStyle(DuskColor.ink).fixedSize(horizontal: false, vertical: true)
         }
         Text(problem.body)
           .font(FirstRunType.errorBody)
           .foregroundStyle(problem.title == nil ? DuskColor.danger : DuskColor.inkSecondary)
           .lineSpacing(3)
+          .fixedSize(horizontal: false, vertical: true)
         if let action = problem.action, let label = actionLabel(action) {
           Button(label) { onAction(action) }
             .font(FirstRunType.errorTitle)
@@ -323,7 +315,7 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
       .frame(height: 60)
     }
     .safeAreaInset(edge: .bottom, spacing: 0) {
-      VStack(spacing: 8) { actions }
+      GlassEffectContainer { VStack(spacing: 8) { actions } }
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 16)

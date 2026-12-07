@@ -2,9 +2,12 @@ import DuskKit
 import SwiftUI
 
 /// Success (design-spec 2.5): up to eight bots fly into an ellipse around "Linked to {name}", over Home already
-/// mounted underneath. Shows for at least 1.9s and at most 3.2s, then fades out over .42s.
+/// mounted underneath. It can appear while the place is still opening; the bots fly in once they load. Shows for at
+/// least 1.9s, waits at most 3.2s for the bots once the place is ready, then fades out over .42s.
 struct SuccessOverlay: View {
-  let linked: FirstRunFlow.Linked
+  let name: String
+  /// The link finished and the place answered.
+  var ready: Bool
   var onFinish: () -> Void
 
   @Environment(DuskSession.self) private var session
@@ -12,6 +15,7 @@ struct SuccessOverlay: View {
   @State private var arrived = false
   @State private var textShown = false
   @State private var leaving = false
+  @State private var readySince: ContinuousClock.Instant?
 
   private var bots: [WireBot] { Array(session.home.visibleBots.prefix(8)) }
 
@@ -35,16 +39,18 @@ struct SuccessOverlay: View {
         }
         VStack(spacing: 4) {
           Text("Linked to").font(DuskFont.geist(15, .medium, relativeTo: .subheadline)).foregroundStyle(DuskColor.inkSecondary)
-          Text(linked.name)
+          Text(name)
             .font(FirstRunType.successName)
             .tracking(-0.75)
             .foregroundStyle(DuskColor.ink)
             .multilineTextAlignment(.center)
             .lineLimit(2)
-          Text("\(session.home.visibleBots.count) bots ready")
+          Text(readyLine)
             .font(DuskFont.geist(16, relativeTo: .body))
             .foregroundStyle(DuskColor.inkSecondary)
             .contentTransition(.numericText())
+            .opacity(bots.isEmpty ? 0 : 1)
+            .animation(.easeOut(duration: 0.22), value: bots.isEmpty)
         }
         .frame(maxWidth: rx * 1.5)
         .position(center)
@@ -56,23 +62,37 @@ struct SuccessOverlay: View {
     .opacity(leaving ? 0 : 1)
     .allowsHitTesting(!leaving)
     .onTapGesture { finish() }
-    .task {
+    .onChange(of: ready, initial: true) { _, ready in
+      if ready, readySince == nil { readySince = .now }
+    }
+    .onChange(of: bots.isEmpty, initial: true) { _, empty in
+      guard !empty, !arrived else { return }
       arrived = true
+      Task {
+        try? await Task.sleep(for: .milliseconds(380))
+        Haptics.play(.success)
+      }
+    }
+    .task {
       withAnimation(FirstRunMotion.modal.delay(0.28)) { textShown = true }
-      try? await Task.sleep(for: .milliseconds(380))
-      Haptics.play(.success)
-      try? await Task.sleep(for: .milliseconds(1520))
-      var waited = 1.9
-      while waited < 3.2 && session.home.visibleBots.isEmpty {
-        try? await Task.sleep(for: .milliseconds(200))
-        waited += 0.2
+      let start = ContinuousClock.now
+      while !Task.isCancelled {
+        let now = ContinuousClock.now
+        if let readySince, start.duration(to: now) >= .milliseconds(1900),
+           !bots.isEmpty || readySince.duration(to: now) >= .milliseconds(3200) { break }
+        try? await Task.sleep(for: .milliseconds(100))
       }
       finish()
     }
   }
 
+  private var readyLine: String {
+    let count = session.home.visibleBots.count
+    return count == 1 ? "1 bot ready" : "\(count) bots ready"
+  }
+
   private func finish() {
-    guard !leaving else { return }
+    guard !leaving, readySince != nil else { return }
     withAnimation(.easeOut(duration: 0.42)) { leaving = true }
     Task {
       try? await Task.sleep(for: .milliseconds(420))

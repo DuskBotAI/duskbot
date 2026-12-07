@@ -14,16 +14,28 @@ private struct FirstRunOverlay: ViewModifier {
   @State private var consentOpen = false
   @State private var askConsentAfterSuccess = false
 
+  /// Success covers the app from the moment the linked place starts opening, so no spinner or half-loaded list shows
+  /// between Link and Success.
+  private var successName: String? {
+    switch session.phase {
+    case .connecting, .connected:
+      if let linked = flow.linked { return linked.name }
+      return flow.linkedPlaceOpening ? session.place?.label ?? "Your computer" : nil
+    default:
+      return nil
+    }
+  }
+
   func body(content: Content) -> some View {
     content
       .overlay {
-        if let linked = flow.linked, session.phase == .connected {
-          SuccessOverlay(linked: linked) {
+        if let name = successName {
+          SuccessOverlay(name: name, ready: flow.linked != nil && session.phase == .connected) {
             flow.linked = nil
             askConsentAfterSuccess = true
             openConsentIfNeeded()
           }
-          .transition(.opacity)
+          .transition(.asymmetric(insertion: .identity, removal: .opacity))
         }
       }
       .sheet(isPresented: Binding(get: { flow.pendingLink != nil }, set: { if !$0 { flow.pendingLink = nil } })) {
@@ -32,7 +44,7 @@ private struct FirstRunOverlay: ViewModifier {
             .presentationDetents([.large])
         }
       }
-      .sheet(isPresented: $consentOpen) { AIConsentSheet() }
+      .sheet(isPresented: $consentOpen, onDismiss: askForNotifications) { AIConsentSheet() }
       .task { await session.account.restore() }
       .onChange(of: session.phase) { _, phase in
         if phase == .connected { PushCenter.shared.registerIfPossible(session: session) }
@@ -42,11 +54,20 @@ private struct FirstRunOverlay: ViewModifier {
       }
   }
 
-  /// The consent sheet opens on first run once the bots have loaded, when this place has no answer yet.
+  /// The consent sheet opens on first run once the bots have loaded, when this place has no answer yet. Notifications
+  /// are asked after it, so the two questions never stack.
   private func openConsentIfNeeded() {
     guard askConsentAfterSuccess, flow.linked == nil, session.home.loaded, let place = session.place else { return }
     askConsentAfterSuccess = false
-    if AIConsentStore.shared.answer(for: place.id) == nil { consentOpen = true }
+    if AIConsentStore.shared.answer(for: place.id) == nil {
+      consentOpen = true
+    } else {
+      askForNotifications()
+    }
+  }
+
+  private func askForNotifications() {
+    Task { await PushCenter.shared.requestPermissionAndRegister(session: session) }
   }
 }
 

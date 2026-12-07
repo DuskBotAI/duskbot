@@ -41,6 +41,12 @@ final class FirstRunFlow {
   var addingPlace = false
 
   @ObservationIgnored private var session: DuskSession { AppModel.shared.session }
+  @ObservationIgnored private var placeAtLinkStart: String?
+
+  /// A link was redeemed and its place is opening: first run has left the screen, Success should already cover it.
+  var linkedPlaceOpening: Bool {
+    linking && session.phase == .connecting && session.place != nil && session.place?.id != placeAtLinkStart
+  }
 
   /// Where "Log in to dusk cloud" goes: the picker when an account is already signed in.
   var accountStep: Step { session.account.profile == nil ? .signIn : .picker }
@@ -64,7 +70,7 @@ final class FirstRunFlow {
 
   // MARK: links from outside
 
-  /// A pairing or sign-in link opened the app. Returns false for links first run does not handle (`duskbot://open`).
+  /// A pairing, sign-in or open link opened the app. Returns false for anything that is not a dusk bot link.
   @discardableResult
   func open(_ url: URL) -> Bool {
     let parsed: ScannedInput
@@ -88,8 +94,9 @@ final class FirstRunFlow {
     case .typedCode, .legacy, .storeLink:
       Task { await link(url.absoluteString) }
       return true
-    case .open:
-      return false
+    case .open(let target):
+      PushCenter.shared.pendingOpen = ChatTarget(target)
+      return true
     }
   }
 
@@ -137,6 +144,7 @@ final class FirstRunFlow {
   func link(_ input: String) async -> Bool {
     guard !linking else { return false }
     problem = nil
+    placeAtLinkStart = session.place?.id
     linking = true
     defer { linking = false }
     let parsed: ScannedInput
@@ -209,7 +217,6 @@ final class FirstRunFlow {
     linked = Linked(name: session.place?.label ?? "Your computer")
     addingPlace = false
     steps = [.welcome]
-    Task { await PushCenter.shared.requestPermissionAndRegister(session: session) }
   }
 
   private func fail(_ problem: FirstRunProblem) -> Bool {
@@ -251,7 +258,7 @@ final class FirstRunFlow {
     case .relayUnavailable:
       return FirstRunProblem(title: "The link service didn't answer", body: "Couldn't reach \(who) through the link service. Try again in a moment.")
     case .invalid:
-      return FirstRunProblem(title: "That isn't a phone code", body: "Scan the QR code in settings, phone on your computer, or check the code and try again.")
+      return FirstRunProblem(title: "That isn't a phone code", body: "Scan the QR code in Settings › Phone on your computer, or check the code and try again.")
     case .unsupported:
       return FirstRunProblem(title: "This phone can't link securely", body: "It's missing the encryption the link needs. Update the system, or link from another phone.")
     case .accountOffline:

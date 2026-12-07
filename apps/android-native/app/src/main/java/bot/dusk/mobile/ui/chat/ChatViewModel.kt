@@ -117,8 +117,15 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
 
     fun replacedLiveReply(messageId: String): Boolean = dusk.session?.chats?.replies?.replacedLiveReply(messageId) == true
 
-    /** Sends the typed text and every finished attachment. Returns false when there is nothing to send yet. */
+    /** True while a place session is open, so a send has somewhere to go (its outbox holds it while the place is away). */
+    fun connected(): Boolean = dusk.session != null
+
+    /**
+     * Sends the typed text and every finished attachment. Returns false when there is nothing to send yet, or when no
+     * place session is open: then nothing leaves and the draft and attachments stay where they are.
+     */
     fun send(text: String, replyToId: String?): Boolean {
+        val chats = dusk.session?.chats ?: return false
         val ready = _attachments.value
         if (ready.any { it.state != ComposerAttachment.State.Done }) return false
         val refs = ready.mapNotNull { it.ref }
@@ -131,7 +138,7 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
         awaitJob = viewModelScope.launch { delay(20_000); _awaiting.value = false }
         viewModelScope.launch {
             try {
-                dusk.session?.chats?.send(botId, threadId, body, replyToId = replyToId)
+                chats.send(botId, threadId, body, replyToId = replyToId)
             } catch (_: DuskException) {
                 settleAwaiting()
             } catch (_: IllegalArgumentException) {

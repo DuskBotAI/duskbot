@@ -100,7 +100,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -201,9 +203,12 @@ fun ChatScreen(
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     var held by remember { mutableStateOf<HeldMessage?>(null) }
-    var replyTo by remember { mutableStateOf<ReplyTarget?>(null) }
+    var replyTo by androidx.compose.runtime.saveable.rememberSaveable(threadId, stateSaver = ReplyTargetSaver) { mutableStateOf<ReplyTarget?>(null) }
     var selecting by remember { mutableStateOf<String?>(null) }
     var copiedNote by remember { mutableStateOf<String?>(null) }
+    // the note pill also says what went wrong; those play the error haptic instead of the success one
+    var noteIsError by remember { mutableStateOf(false) }
+    fun failNote(note: String) { haptics.play(Haptic.Error); noteIsError = true; copiedNote = note }
     var viewing by remember { mutableStateOf<RowAttachment?>(null) }
     var choosingModel by remember { mutableStateOf(false) }
     var computerOpen by rememberSaveable(botId) { mutableStateOf(false) }
@@ -217,6 +222,15 @@ fun ChatScreen(
     val reopenAt = remember(threadId) { ChatPositions.read(context, threadId) }
 
     val rows = remember(thread.rows, thread.sends) { ChatRowModel.rows(thread.rows, thread.sends) }
+    // the picture or file open when the phone turned opens again once its row is back
+    var viewingPath by androidx.compose.runtime.saveable.rememberSaveable(threadId) { mutableStateOf<String?>(null) }
+    var restoringViewer by remember { mutableStateOf(viewingPath != null) }
+    SideEffect { if (!restoringViewer) viewingPath = viewing?.path }
+    LaunchedEffect(rows) {
+        if (!restoringViewer || rows.isEmpty()) return@LaunchedEffect
+        viewing = rows.firstNotNullOfOrNull { r -> r.attachments.firstOrNull { it.path == viewingPath } }
+        restoringViewer = false
+    }
     val working = (turn.turnId != null && !turn.ended) || awaiting
     val lastBotKey = rows.lastOrNull { !it.mine }?.key
 
@@ -228,6 +242,7 @@ fun ChatScreen(
     fun copy(text: String, note: String = "Copied") {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("dusk bot", text))
+        noteIsError = false
         copiedNote = note
     }
     fun share(text: String) {
@@ -235,6 +250,11 @@ fun ChatScreen(
         context.startActivity(Intent.createChooser(send, null))
     }
     fun send() {
+        // not connected: keep the draft and say so, rather than clearing a message that went nowhere
+        if (!vm.connected()) {
+            if (draft.text.isNotBlank() || attachments.isNotEmpty()) failNote("Not connected. Your message is still here")
+            return
+        }
         if (vm.send(draft.text.toString(), replyTo?.messageId)) {
             haptics.play(Haptic.Light)
             draft.clearText()
@@ -248,7 +268,7 @@ fun ChatScreen(
         { row ->
             scope.launch {
                 val fresh = vm.newThread()
-                if (fresh == null) copiedNote = "Couldn't start a new chat" else {
+                if (fresh == null) failNote("Couldn't start a new chat") else {
                     ChatDrafts.put(fresh, quoted(row.text))
                     open(botId, fresh)
                 }
@@ -350,10 +370,11 @@ fun ChatScreen(
         }
 
         copiedNote?.let { note ->
-            LaunchedEffect(note) { haptics.play(Haptic.Success); delay(1400); copiedNote = null }
+            LaunchedEffect(note) { if (!noteIsError) haptics.play(Haptic.Success); delay(if (noteIsError) 2600 else 1400); copiedNote = null }
             Surface(
                 color = c.ink, contentColor = c.app, shape = RoundedCornerShape(50),
-                modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 72.dp),
+                modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 72.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             ) { Text(note, style = ChatBase.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium), modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) }
         }
     }
@@ -564,6 +585,12 @@ private fun BoxScope.EdgeFades(list: LazyListState) {
 
 /** Under the status bar the fade runs through the bar's row and a little past it. */
 private val TOP_FADE = 64.dp
+
+// the reply being written survives rotation
+private val ReplyTargetSaver = androidx.compose.runtime.saveable.listSaver<ReplyTarget?, String>(
+    save = { t -> t?.let { listOf(it.messageId, it.name, it.preview) }.orEmpty() },
+    restore = { v -> if (v.size == 3) ReplyTarget(v[0], v[1], v[2]) else null },
+)
 
 /** Lifts a glass disc or pill off the transcript: a soft contact shadow, never a ring. */
 internal fun Modifier.glassLift(shape: androidx.compose.ui.graphics.Shape, dark: Boolean) =

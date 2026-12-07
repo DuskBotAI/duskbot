@@ -2,6 +2,7 @@ package bot.dusk.mobile.ui.chat
 
 import androidx.compose.runtime.Immutable
 import bot.dusk.core.chat.ChatRows
+import bot.dusk.core.links.LocalPaths
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.core.model.WireMessage
 
@@ -34,6 +35,8 @@ object ChatRowModel {
         var lastMine: Boolean? = null
         return messages.map { m ->
             val mine = m.role == "user"
+            // only a send this phone is still holding may point at a file on the phone; a path a message names never does
+            val ownPending = mine && m.id.startsWith("local:") && m.sendId != null && m.sendId in sends
             val raw = if (mine) m.text.orEmpty() else ChatRows.botTextForDisplay(m.text).ifEmpty { m.card?.title.orEmpty() }
             val found = ArrayList<RowAttachment>()
             m.attachments.orEmpty().forEach { a ->
@@ -44,6 +47,7 @@ object ChatRowModel {
                 if (found.none { it.path == path }) found += RowAttachment(r.groupValues[1] == "image", path, unescape(r.groupValues[3]))
                 ""
             }.let { pasted.replace(it, "") }.trim()
+            found.removeAll { !LocalPaths.attachmentAllowed(it.path, ownPending) }
             val row = ChatRow(
                 key = if (mine && m.sendId != null) "s:${m.sendId}" else m.id,
                 id = m.id,

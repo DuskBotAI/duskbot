@@ -464,6 +464,8 @@ public struct AuthSession: Decodable, Sendable, Hashable {
   public var expiresAt: EpochMillis?
   public var environmentId: String?
   public var email: String?
+  /// The place is a dusk cloud: a bot's computer there is its own machine unless it is set to the browser.
+  public var cloudHome: Bool?
 
   /// The session may change settings (`settingsWrite` capability).
   public var isAdmin: Bool { scopes.contains("admin") }

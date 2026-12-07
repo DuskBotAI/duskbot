@@ -211,6 +211,10 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
     return true
   }
 
+  func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+    OrientationGate.mask
+  }
+
   func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
     PushCenter.shared.didRegister(token: deviceToken)
   }

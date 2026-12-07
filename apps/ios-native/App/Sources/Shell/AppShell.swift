@@ -28,6 +28,11 @@ struct AppShell: View {
     .sheet(item: Binding(get: { navigator.profileBotId.map(ProfileSheetItem.init) }, set: { navigator.profileBotId = $0?.id })) { item in
       BotProfileSheet(botId: item.id)
     }
+    .fullScreenCover(item: Binding(get: { navigator.computerBotId.map(ProfileSheetItem.init) }, set: { navigator.computerBotId = $0?.id })) { item in
+      if let bot = session.home.bot(item.id) {
+        ComputerViewer(bot: bot) { navigator.computerBotId = nil }
+      }
+    }
     .environment(navigator)
     .environment(model)
     .environment(\.sheetZoom, sheetZoom)
@@ -84,6 +89,7 @@ struct AppShell: View {
 /// that starts anywhere on it.
 private struct StackShell: View {
   @Environment(Navigator.self) private var navigator
+  @Environment(DuskSession.self) private var session
 
   var body: some View {
     @Bindable var navigator = navigator
@@ -93,7 +99,7 @@ private struct StackShell: View {
         .navigationDestination(for: Route.self) { route in
           switch route {
           case .chat(let botId, let threadId):
-            ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId })
+            ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
               .perfProbe("chat")
           }
         }
@@ -108,6 +114,7 @@ private struct StackShell: View {
 @available(iOS 27.1, *)
 private struct SplitShell: View {
   @Environment(Navigator.self) private var navigator
+  @Environment(DuskSession.self) private var session
 
   var body: some View {
     @Bindable var navigator = navigator
@@ -116,14 +123,14 @@ private struct SplitShell: View {
         HomeView()
           .navigationDestination(for: Route.self) { route in
             switch route {
-            case .chat(let botId, let threadId): ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId })
+            case .chat(let botId, let threadId): ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
             }
           }
       }
     } secondary: {
       NavigationStack {
         if let botId = navigator.selectedBotId {
-          ChatView(botId: botId, threadId: navigator.selectedThreadId, onOpenProfile: { navigator.profileBotId = botId })
+          ChatView(botId: botId, threadId: navigator.selectedThreadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
             .id(botId)
             .transition(.opacity)
         } else {
@@ -134,6 +141,14 @@ private struct SplitShell: View {
     }
     .arrangementViewStyle(.split)
   }
+}
+
+/// The chat's computer key opens the bot's built-in browser full screen; nil (no key) when the bot has no browser this
+/// phone can show.
+@MainActor
+private func computerOpener(_ botId: String, session: DuskSession, navigator: Navigator) -> (() -> Void)? {
+  guard session.home.bot(botId)?.opensBrowser(cloudHome: session.identity?.cloudHome == true) == true else { return nil }
+  return { navigator.computerBotId = botId }
 }
 
 /// The chat side before a chat is picked.

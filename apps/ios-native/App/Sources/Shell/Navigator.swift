@@ -64,6 +64,7 @@ final class Navigator {
     selectedBotId = nil
     selectedThreadId = nil
     profileBotId = nil
+    computerBotId = nil
     leavingCall = nil
     callBotId = nil
   }
@@ -74,6 +75,9 @@ final class Navigator {
   func openSettings() {
     showSettings = true
   }
+
+  /// The bot whose browser is open full screen.
+  var computerBotId: String?
 
   /// The bot whose profile sheet is open over its chat.
   var profileBotId: String?

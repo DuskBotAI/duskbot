@@ -31,6 +31,7 @@
 		2327EE4151A9D3BD22C50050 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181A1DD7A87FEA2F758B0A5D /* RootView.swift */; };
 		274441EAF8754FBF77E74491 /* DuskBotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE49E75DD2DEE5A4A79AC960 /* DuskBotApp.swift */; };
 		2880A2D8968659F852250A7F /* ComposerBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C754B587BDAFFA47AF4A1F23 /* ComposerBar.swift */; };
+		28825D3501114DC8A0989F01 /* ComputerSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0920706A2737C0A9B38B4BEB /* ComputerSession.swift */; };
 		2B8A0F6539C2331676660ABF /* WatchTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7CE5AC360F87BBD235C8A23 /* WatchTheme.swift */; };
 		2C053B77B0FFA23D2E615067 /* Geist-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CA44EAF4E7F62AEE6F584454 /* Geist-Regular.ttf */; };
 		2EC7219A4B8769B973C6E94E /* WatchMascot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F25D79E9BD4C94B213561F3 /* WatchMascot.swift */; };
@@ -85,6 +86,7 @@
 		A1286BF19A2DD1C9586120A0 /* HomeSearchResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = A013F34F29040B70D0BCEDB6 /* HomeSearchResults.swift */; };
 		A3747D95DC7D1BB76443CFD0 /* MascotGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF7951B02E07679F7133147 /* MascotGlance.swift */; };
 		A56DE8A9FCD25606300D90E6 /* DuskWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E035CB1A62A3CCBBBD3BE3 /* DuskWidgets.swift */; };
+		A7C58CEF658C1DA8A0B1343C /* ScreenCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 370EBF85AA9FD47A54E81807 /* ScreenCanvas.swift */; };
 		A813EA3562C31F546C13B7C5 /* SystemShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBBBF5C2F36FBB383C8C942B /* SystemShelf.swift */; };
 		B04E5677C540A70D2583A80D /* HomeSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B5C19677B372A4947D74613 /* HomeSheets.swift */; };
 		B117665E5CF59C93E3EFBFA8 /* DuskKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5485665861313862D6F1E296 /* DuskKit */; };
@@ -114,6 +116,7 @@
 		DB1CB47695823A003D09EF20 /* ComposerStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FCE3419AF2D7C4998A924A1 /* ComposerStyle.swift */; };
 		DBB872B3CBDF824B99D60993 /* VoiceCallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C311A82F9DC05445060A041F /* VoiceCallView.swift */; };
 		DCDF71FDE8851FB7D0C4E56C /* DuskActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD73FACFAD1701956575E90 /* DuskActivity.swift */; };
+		DF8D40B8333010311D16CB80 /* ComputerViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070A2279A587381597632BB7 /* ComputerViewer.swift */; };
 		E2549ABFBCB1D02439B30589 /* StillMascot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F863519B2279F2D536F4BF5C /* StillMascot.swift */; };
 		E8354164F0F49FE2399AC680 /* ChatAvatar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585BE110AE7AFC604843AC67 /* ChatAvatar.swift */; };
 		E89052AFC860DA240606F165 /* MascotSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB5BFFABFFE9B80D095A722 /* MascotSprite.swift */; };
@@ -220,6 +223,8 @@
 
 /* Begin PBXFileReference section */
 		06AFBBF557A9C8D212079D61 /* SystemLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemLook.swift; sourceTree = "<group>"; };
+		070A2279A587381597632BB7 /* ComputerViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerViewer.swift; sourceTree = "<group>"; };
+		0920706A2737C0A9B38B4BEB /* ComputerSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerSession.swift; sourceTree = "<group>"; };
 		09B0ED9151C3CCE7C6258F55 /* AccountProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountProviders.swift; sourceTree = "<group>"; };
 		0FDADBDCEF2CC9DEACB82E1B /* GeistMono-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GeistMono-SemiBold.ttf"; sourceTree = "<group>"; };
 		11B201F2979EA505D303BF81 /* NotificationService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NotificationService.entitlements; sourceTree = "<group>"; };
@@ -237,6 +242,7 @@
 		3055DEC07C1B3659A2C0F398 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		31C0F32DF3D813D980F85D06 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		34AB596B42EC07C366C747CB /* FirstRunPreviewLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstRunPreviewLaunch.swift; sourceTree = "<group>"; };
+		370EBF85AA9FD47A54E81807 /* ScreenCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCanvas.swift; sourceTree = "<group>"; };
 		387B5ECF50B0FECC224D4E9C /* DuskWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DuskWidgets.entitlements; sourceTree = "<group>"; };
 		392237E0B109F69BA55A3BCD /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		3A16916F40538D36C152082C /* CallAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallAudio.swift; sourceTree = "<group>"; };
@@ -381,6 +387,7 @@
 				CE51B570B337A805725055B8 /* Account */,
 				F50A9F5EC93CA27600CBFD1C /* Chat */,
 				8459D058D33290BAB14AB408 /* Composer */,
+				AC994E62092E1EE7ECC97712 /* Computer */,
 				8416BB34A23ABD5068EAD7F8 /* Home */,
 				9F48F4F2CB648782D5BC75CC /* Onboarding */,
 				C63FE5A26194E2AC346EE42F /* Settings */,
@@ -593,6 +600,16 @@
 				BBBDA8B6EC52AFC9D959123D /* Parts */,
 			);
 			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		AC994E62092E1EE7ECC97712 /* Computer */ = {
+			isa = PBXGroup;
+			children = (
+				0920706A2737C0A9B38B4BEB /* ComputerSession.swift */,
+				070A2279A587381597632BB7 /* ComputerViewer.swift */,
+				370EBF85AA9FD47A54E81807 /* ScreenCanvas.swift */,
+			);
+			path = Computer;
 			sourceTree = "<group>";
 		};
 		B7C1E6E28C772666F05AA3F2 /* Voice */ = {
@@ -1044,6 +1061,8 @@
 				14D332E163A663D6C6E4B7A4 /* ComposerModel.swift in Sources */,
 				DB1CB47695823A003D09EF20 /* ComposerStyle.swift in Sources */,
 				BF580C4E9BED4183BA208B61 /* ComposerTextView.swift in Sources */,
+				28825D3501114DC8A0989F01 /* ComputerSession.swift in Sources */,
+				DF8D40B8333010311D16CB80 /* ComputerViewer.swift in Sources */,
 				68E4DEBBB047C7288012B1AA /* ConnectionStates.swift in Sources */,
 				3F267F96A8F220AC34E6D3E2 /* DictationEngine.swift in Sources */,
 				692A0CC61EB4AE8A8F630477 /* DuskActivity.swift in Sources */,
@@ -1078,6 +1097,7 @@
 				714ACE643E478EE1B4B5DF40 /* PushPresentation.swift in Sources */,
 				5B853FAAEA539FA6F81491CF /* RecentPhotos.swift in Sources */,
 				2327EE4151A9D3BD22C50050 /* RootView.swift in Sources */,
+				A7C58CEF658C1DA8A0B1343C /* ScreenCanvas.swift in Sources */,
 				E9C512D79B2A23CB08B9CEA2 /* SettingsPanes.swift in Sources */,
 				C171380B510F073E80B66C6B /* SettingsView.swift in Sources */,
 				4AFC6A4282E53F81956A76AC /* SignInView.swift in Sources */,

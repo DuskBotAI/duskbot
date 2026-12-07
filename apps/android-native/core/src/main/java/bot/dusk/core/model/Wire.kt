@@ -291,6 +291,21 @@ data class InterruptBody(val threadId: String? = null, val turnId: String? = nul
 @Serializable
 data class OkAnswer(val ok: Boolean = false, val outcome: String? = null)
 
+/** `POST /api/bots/:botId/messages/:messageId/truncate` ("Delete from here down"). */
+@Serializable
+data class TruncateBody(val threadId: String)
+
+@Serializable
+data class TruncateAnswer(val ok: Boolean = false, val activeLeafId: String? = null)
+
+/** `POST /api/threads/:threadId/respond`: an approval or a question answered. */
+@Serializable
+data class RespondBody(val requestId: String, val behavior: String, val message: String? = null)
+
+/** `POST /api/threads/:t/messages/:m/file`: the bytes of a file that message shares. */
+@Serializable
+data class MessageFileBody(val path: String)
+
 @Serializable
 data class AuthSession(
     val kind: String? = null,

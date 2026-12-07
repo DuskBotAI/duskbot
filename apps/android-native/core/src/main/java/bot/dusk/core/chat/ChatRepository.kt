@@ -4,10 +4,13 @@ import bot.dusk.core.model.HistoryPage
 import bot.dusk.core.model.InterruptBody
 import bot.dusk.core.model.OkAnswer
 import bot.dusk.core.model.ReadBody
+import bot.dusk.core.model.RespondBody
 import bot.dusk.core.model.RuntimeEvent
 import bot.dusk.core.model.SendAnswer
 import bot.dusk.core.model.SendBody
 import bot.dusk.core.model.ServerFrame
+import bot.dusk.core.model.TruncateAnswer
+import bot.dusk.core.model.TruncateBody
 import bot.dusk.core.model.WireMessage
 import bot.dusk.core.net.ApiClient
 import bot.dusk.core.net.DuskException
@@ -236,6 +239,24 @@ class ChatRepository(
         val turnId = turnFlow(threadId).value.turnId
         return api.json<InterruptBody, OkAnswer>("POST", "/api/bots/$botId/interrupt", InterruptBody(threadId, turnId?.take(200), said?.take(100_000)))
     }
+
+    /**
+     * "Delete from here down": [messageId] and everything after it leave the branch, and the bot's next reply starts from
+     * what is left. The place refuses the first message, a working thread, and lines someone else wrote after it.
+     */
+    suspend fun truncateFrom(botId: String, threadId: String, messageId: String) {
+        val answer = api.json<TruncateBody, TruncateAnswer>("POST", "/api/bots/$botId/messages/$messageId/truncate", TruncateBody(threadId))
+        val leaf = answer.activeLeafId ?: return
+        lock.withLock {
+            val d = dataOf(threadId)
+            d.leaf = leaf
+            publish(d)
+        }
+    }
+
+    /** Answers a card from outside the chat (a notification's reply): `behavior` is allow, deny or answer. */
+    suspend fun respond(threadId: String, requestId: String, behavior: String, message: String? = null): OkAnswer =
+        api.json<RespondBody, OkAnswer>("POST", "/api/threads/$threadId/respond", RespondBody(requestId, behavior, message))
 
     /** Live frames that touch transcripts or turns. */
     suspend fun apply(frame: ServerFrame) {

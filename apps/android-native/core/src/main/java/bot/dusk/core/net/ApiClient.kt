@@ -1,7 +1,12 @@
 package bot.dusk.core.net
 
 import bot.dusk.core.model.ErrorBody
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.serializer
@@ -73,6 +78,67 @@ class ApiClient(
         throw errorFor(answer)
     }
 
+    /**
+     * Streams a file's raw bytes into [to] (never through a String), reporting bytes read and the total when the place
+     * names one. Written to a temp file first, so a cut download never leaves a half file at [to]. Cancelling the
+     * coroutine cancels the call (a blocked read ends at once), closes the response and deletes the temp file.
+     */
+    suspend fun download(
+        method: String,
+        path: String,
+        to: java.io.File,
+        body: RequestBody? = null,
+        onProgress: (read: Long, total: Long?) -> Unit = { _, _ -> },
+    ) {
+        val url = url(path)
+        Cleartext.check(url)
+        val request = request(url).header("Accept", "*/*").method(method, body ?: if (method == "GET") null else EMPTY_JSON).build()
+        val call = http.newCall(request)
+        val response = try {
+            call.await()
+        } catch (e: IOException) {
+            throw DuskException.Network(e)
+        }
+        // a blocking read does not see coroutine cancellation: cancelling the call ends it
+        val cancelling = currentCoroutineContext()[Job]?.invokeOnCompletion { if (it != null) call.cancel() }
+        val part = java.io.File(to.path + ".part")
+        try {
+            withContext(Dispatchers.IO) {
+                val r = response
+                if (r.code !in 200..299) throw errorFor(RawAnswer(r.code, r.headers, r.body.bytes()))
+                val total = r.body.contentLength().takeIf { it > 0 }
+                to.parentFile?.mkdirs()
+                try {
+                    r.body.byteStream().use { input ->
+                        part.outputStream().use { out ->
+                            val buf = ByteArray(64 * 1024)
+                            var read = 0L
+                            onProgress(0, total)
+                            while (true) {
+                                currentCoroutineContext().ensureActive()
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                out.write(buf, 0, n)
+                                read += n
+                                onProgress(read, total)
+                            }
+                        }
+                    }
+                    if (!part.renameTo(to)) throw DuskException.Network(IOException("could not save the file"))
+                } catch (e: IOException) {
+                    // a read cut by cancellation is the cancellation, not a network failure
+                    currentCoroutineContext().ensureActive()
+                    throw DuskException.Network(e)
+                }
+            }
+        } finally {
+            cancelling?.dispose()
+            response.close()
+            // renamed on success; anything left is half a file
+            part.delete()
+        }
+    }
+
     suspend inline fun <reified T> get(path: String, query: Map<String, String?> = emptyMap(), background: Boolean = false): T =
         decode(serializer<T>(), send("GET", path, query, background = background))
 
@@ -127,6 +193,18 @@ suspend fun Call.fetch(): RawAnswer = suspendCancellableCoroutine { cont ->
                 return
             }
             cont.resume(answer)
+        }
+        override fun onFailure(call: Call, e: IOException) { if (cont.isActive) cont.resumeWithException(e) }
+    })
+}
+
+/** Waits for the response headers only; the caller reads (and closes) the body. Cancelling closes a late response. */
+suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
+    cont.invokeOnCancellation { cancel() }
+    enqueue(object : Callback {
+        override fun onResponse(call: Call, response: Response) {
+            // a response that lands as (or after) the caller is cancelled is closed, never left holding a connection
+            cont.resume(response) { _, value, _ -> value.close() }
         }
         override fun onFailure(call: Call, e: IOException) { if (cont.isActive) cont.resumeWithException(e) }
     })

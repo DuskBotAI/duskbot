@@ -209,6 +209,32 @@ class Dusk(
     }
 
     /**
+     * Runs [block] against the place with [environmentId] without making it the active one: the live session when that
+     * place is the connected one, otherwise a session opened for [block] alone and closed after it. Null when no saved
+     * place has that id or it does not answer.
+     */
+    suspend fun <T> withPlace(environmentId: String, block: suspend (PlaceSession) -> T): T? {
+        val record = places.places.value.firstOrNull { it.environmentId == environmentId } ?: return null
+        (_state.value as? PlaceState.Ready)?.takeIf { it.record.id == record.id }?.let { return block(it.session) }
+        // a keystore hiccup reads as "not now", never as a crash in a notification reply
+        val token = try { places.token(record.id) } catch (_: SecretUnavailableException) { null } ?: return null
+        val api = when (val c = try { connector.connect(record, token) } catch (e: DuskException) { null }) {
+            is Connection.Ready -> c.api
+            is Connection.Asleep -> { c.api.close(); null }
+            else -> null
+        } ?: return null
+        val failed = CoroutineExceptionHandler { _, e -> Log.e(TAG, "side session task failed", e) }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1) + failed)
+        val session = PlaceSession(record, api, scope, prefs, DeviceAdopt(deviceName.take(100), "android", appVersion, places.installId()))
+        return try {
+            block(session)
+        } finally {
+            session.close()
+            scope.cancel()
+        }
+    }
+
+    /**
      * Registers this phone's FCM token (and preview key) with the active place. Call it once the person allowed
      * notifications; after that each connect re-sends it only when something changed. Null when nothing was sent.
      */

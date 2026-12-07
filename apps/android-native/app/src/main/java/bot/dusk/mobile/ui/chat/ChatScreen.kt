@@ -117,6 +117,8 @@ import bot.dusk.core.Dusk
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.core.net.StreamState
 import bot.dusk.mobile.R
+import bot.dusk.mobile.ui.viewers.AttachmentViewer
+import bot.dusk.mobile.ui.viewers.SharedFile
 import bot.dusk.mobile.ui.theme.DarkDuskColors
 import bot.dusk.mobile.ui.theme.LightDuskColors
 import bot.dusk.mobile.ui.sheets.DuskSheet
@@ -212,6 +214,7 @@ fun ChatScreen(
     var noteIsError by remember { mutableStateOf(false) }
     fun failNote(note: String) { haptics.play(Haptic.Error); noteIsError = true; copiedNote = note }
     var viewing by remember { mutableStateOf<RowAttachment?>(null) }
+    var deleting by remember { mutableStateOf<ChatRow?>(null) }
     var choosingModel by remember { mutableStateOf(false) }
     var computerOpen by rememberSaveable(botId) { mutableStateOf(false) }
     var askingConsent by remember { mutableStateOf(false) }
@@ -356,6 +359,7 @@ fun ChatScreen(
                         add(HoldAction("Share", R.drawable.chat_share, group = 1) { share(row.text) })
                         continueIn?.let { go -> add(HoldAction("Continue in new chat", R.drawable.chat_continue, group = 2) { go(row) }) }
                     }
+                    if (!working && canDeleteFrom(row, thread.branch)) add(HoldAction("Delete from here down", R.drawable.onb_ic_delete, group = 3) { deleting = row })
                 },
                 onDismiss = { held = null },
             ) {
@@ -396,8 +400,20 @@ fun ChatScreen(
         }
     }
 
-    viewing?.let { a -> ImageViewer(a) { viewing = null } }
+    viewing?.let { a ->
+        if (a.image) ImageViewer(a) { viewing = null }
+        else AttachmentViewer(dusk, SharedFile(threadId, a.messageId, a.path, a.name)) { viewing = null }
+    }
     if (computerOpen) bot?.let { b -> ComputerViewer(dusk, b) { computerOpen = false } }
+    deleting?.let { row ->
+        DeleteFromHereDialog(
+            onDismiss = { deleting = null },
+            onDelete = {
+                deleting = null
+                scope.launch { if (!vm.deleteFrom(row.id)) failNote("Couldn't delete. Try again when the bot is done") }
+            },
+        )
+    }
     if (choosingModel) {
         ModelSheet(models, model, onRetry = { vm.loadModels() }, onPick = { vm.selectModel(it, busy = working) }, onDismiss = { choosingModel = false })
     }
@@ -586,7 +602,7 @@ private fun BoxScope.EdgeFades(list: LazyListState) {
 /** Under the status bar the fade runs through the bar's row and a little past it. */
 private val TOP_FADE = 64.dp
 
-// the reply being written survives rotation
+// the reply being written and the picture open survive rotation
 private val ReplyTargetSaver = androidx.compose.runtime.saveable.listSaver<ReplyTarget?, String>(
     save = { t -> t?.let { listOf(it.messageId, it.name, it.preview) }.orEmpty() },
     restore = { v -> if (v.size == 3) ReplyTarget(v[0], v[1], v[2]) else null },

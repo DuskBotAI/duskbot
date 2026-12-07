@@ -8,7 +8,7 @@ import bot.dusk.core.model.WireMessage
 
 /** A file or picture a message carries, from its `attachments` or the tags its text holds (protocol 2.6). */
 @Immutable
-data class RowAttachment(val image: Boolean, val path: String, val name: String)
+data class RowAttachment(val image: Boolean, val path: String, val name: String, val messageId: String = "")
 
 /** One transcript row as the list draws it. [key] stays the same when a sent row lands under its server id. */
 @Immutable
@@ -40,11 +40,11 @@ object ChatRowModel {
             val raw = if (mine) m.text.orEmpty() else ChatRows.botTextForDisplay(m.text).ifEmpty { m.card?.title.orEmpty() }
             val found = ArrayList<RowAttachment>()
             m.attachments.orEmpty().forEach { a ->
-                if (a.kind == "image" || a.kind == "file") found += RowAttachment(a.kind == "image", a.path, a.name ?: a.path.substringAfterLast('/'))
+                if (a.kind == "image" || a.kind == "file") found += RowAttachment(a.kind == "image", a.path, a.name ?: a.path.substringAfterLast('/'), m.id)
             }
             val stripped = tag.replace(raw) { r ->
                 val path = unescape(r.groupValues[2])
-                if (found.none { it.path == path }) found += RowAttachment(r.groupValues[1] == "image", path, unescape(r.groupValues[3]))
+                if (found.none { it.path == path }) found += RowAttachment(r.groupValues[1] == "image", path, unescape(r.groupValues[3]), m.id)
                 ""
             }.let { pasted.replace(it, "") }.trim()
             found.removeAll { !LocalPaths.attachmentAllowed(it.path, ownPending) }

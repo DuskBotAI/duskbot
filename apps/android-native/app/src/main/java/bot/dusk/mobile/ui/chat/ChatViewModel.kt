@@ -112,6 +112,13 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
     /** Kept for the composer's disabled Stop (owner rule: the composer never shows Stop). */
     fun stop() = viewModelScope.launch { catching { dusk.session?.chats?.stop(botId, threadId) } }
 
+    /** "Delete from here down": false when the place refused (the bot is working, or someone else wrote after it). */
+    suspend fun deleteFrom(messageId: String): Boolean = try {
+        dusk.session?.chats?.truncateFrom(botId, threadId, messageId) != null
+    } catch (_: DuskException) {
+        false
+    }
+
     /** A fresh chat of this bot for "Continue in new chat"; null when the place can't make one now. */
     suspend fun newThread(): String? = try { dusk.session?.home?.newThread(botId)?.task?.threadId } catch (_: DuskException) { null }
 

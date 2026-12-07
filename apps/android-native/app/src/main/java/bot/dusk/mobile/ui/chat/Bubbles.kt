@@ -201,7 +201,7 @@ fun SendState(status: SendStatus?, onRetry: () -> Unit) {
     }
 }
 
-/** Sent pictures as tiles (tap opens the viewer) and files as named chips. */
+/** Sent pictures as tiles and files as named chips; a tap on either opens its viewer. */
 @Composable
 private fun AttachmentStrip(items: List<RowAttachment>, onOpenImage: (RowAttachment) -> Unit, mine: Boolean) {
     val c = chatColors
@@ -246,7 +246,9 @@ private fun AttachmentStrip(items: List<RowAttachment>, onOpenImage: (RowAttachm
         }
         items.filterNot { it.image }.forEach { a ->
             Row(
-                Modifier.clip(RoundedCornerShape(14.dp)).background(c.ink.copy(alpha = 0.06f)).padding(horizontal = 12.dp, vertical = 10.dp).widthIn(max = 240.dp),
+                Modifier.clip(RoundedCornerShape(14.dp)).background(c.ink.copy(alpha = 0.06f))
+                    .clickable(role = Role.Button, onClickLabel = "Open file") { onOpenImage(a) }
+                    .padding(horizontal = 12.dp, vertical = 10.dp).widthIn(max = 240.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {

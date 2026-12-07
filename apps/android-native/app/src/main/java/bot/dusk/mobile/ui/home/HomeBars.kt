@@ -112,6 +112,8 @@ fun HomeTopBar(
     onRelink: () -> Unit,
     open: Boolean,
     onOpen: (Boolean) -> Unit,
+    onSearch: (() -> Unit)? = null,
+    onNewChat: (() -> Unit)? = null,
 ) {
     RecomposeProbe("topBar")
     val c = DuskTheme.colors
@@ -128,10 +130,12 @@ fun HomeTopBar(
             Row(
                 Modifier.fillMaxWidth().duskGlass(DuskGlassStyle.Bar, progress = glass).windowInsetsPadding(WindowInsets.statusBars).height(64.dp).padding(start = 12.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 YouDisc(onOpenSettings)
                 Spacer(Modifier.weight(1f))
+                if (onSearch != null) BarDisc(R.drawable.home_search, "Search", onSearch)
+                if (onNewChat != null) BarDisc(R.drawable.composer_add, "New chat", onNewChat)
                 AnimatedVisibility(!open, enter = fadeIn(DuskMotion.fadeBase()), exit = fadeOut(DuskMotion.fadeFast())) {
                     val shared = if (reduce) Modifier else Modifier.sharedBounds(
                         rememberSharedContentState(PLACE_KEY), this, boundsTransform = bounds,
@@ -201,6 +205,19 @@ internal fun YouDisc(onClick: () -> Unit) {
         if (initial != null) Text(initial, style = DuskType.chatTitle, color = c.ink)
         else Icon(painterResource(R.drawable.home_person), null, Modifier.size(22.dp), tint = c.ink)
     }
+}
+
+/** A 44 round key on the place pill's own surface (white, hairline, soft drop): Search and New chat in the top bar. */
+@Composable
+private fun BarDisc(icon: Int, label: String, onClick: () -> Unit) {
+    val c = DuskTheme.colors
+    val haptics = DuskTheme.haptics
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        Modifier.size(DuskSize.roundButton).pressScale(interaction).placeSurface(CircleShape)
+            .clickable(interaction, ripple(), role = Role.Button) { haptics.play(Haptic.Light); onClick() }.semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(icon), null, Modifier.size(22.dp), tint = c.ink) }
 }
 
 /** A 44 tonal disc holding one icon. */

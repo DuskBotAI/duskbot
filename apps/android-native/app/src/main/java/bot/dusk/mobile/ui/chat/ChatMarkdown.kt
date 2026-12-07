@@ -100,11 +100,11 @@ private class ReplyLook(
     val components: MarkdownComponents,
 )
 
-/** Body 17/24, headings 600, lists and quotes in the body face, code in mono 12/18 on its own ground. */
+/** Body 15/20, headings 18/24 then 15/21 at 600, paragraphs 10 apart, lists and quotes in the body face, code in mono 12/18 on its own ground. */
 @Composable
 private fun rememberReplyLook(onCopy: (String) -> Unit): ReplyLook {
     val c = chatColors
-    val body = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, letterSpacing = 0.01.em, color = c.ink)
+    val body = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink)
     val code = ChatBase.copy(fontFamily = GeistMono, fontSize = 12.sp, lineHeight = 18.sp, color = c.ink)
     val link = TextLinkStyles(SpanStyle(color = c.accentText, textDecoration = TextDecoration.Underline))
     val colors = markdownColor(
@@ -112,19 +112,19 @@ private fun rememberReplyLook(onCopy: (String) -> Unit): ReplyLook {
         tableBackground = c.ink.copy(alpha = 0.03f),
     )
     val typography = markdownTypography(
-        h1 = body.copy(fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.012).em, fontWeight = FontWeight.SemiBold),
-        h2 = body.copy(fontSize = 17.sp, lineHeight = 24.sp, letterSpacing = (-0.008).em, fontWeight = FontWeight.SemiBold),
-        h3 = body.copy(fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.em, fontWeight = FontWeight.SemiBold),
-        h4 = body.copy(fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.em, fontWeight = FontWeight.SemiBold),
-        h5 = body.copy(fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.em, fontWeight = FontWeight.SemiBold),
-        h6 = body.copy(fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.em, fontWeight = FontWeight.SemiBold),
+        h1 = body.copy(fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = (-0.01).em, fontWeight = FontWeight.SemiBold),
+        h2 = body.copy(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
+        h3 = body.copy(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
+        h4 = body.copy(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
+        h5 = body.copy(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
+        h6 = body.copy(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
         text = body, paragraph = body, ordered = body, bullet = body, list = body, table = body,
         code = code,
         inlineCode = body.copy(fontFamily = GeistMono, fontSize = 0.93.em),
         quote = body.copy(color = c.inkSecondary, fontStyle = FontStyle.Normal),
         textLink = link,
     )
-    val padding = markdownPadding(block = 5.dp, list = 0.dp, listItemTop = 2.dp, listItemBottom = 2.dp, listIndent = 6.dp, codeBlock = PaddingValues(start = 14.dp, end = 14.dp, bottom = 4.dp))
+    val padding = markdownPadding(block = 2.dp, list = 0.dp, listItemTop = 3.dp, listItemBottom = 3.dp, listIndent = 6.dp, codeBlock = PaddingValues(start = 14.dp, end = 14.dp, bottom = 4.dp))
     val dimens = markdownDimens(codeBackgroundCornerSize = 14.dp, blockQuoteThickness = 2.dp)
     val copy by androidx.compose.runtime.rememberUpdatedState(onCopy)
     val highlights = remember(c.dark) { Highlights.Builder().theme(SyntaxThemes.default(darkMode = c.dark)) }

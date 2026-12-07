@@ -1,4 +1,4 @@
-// the mac app installs its own updates. dusk.bot's signed latest.json names the version and the sha256 of that
+// the mac app installs its own updates. a signed latest.json names the version and the sha256 of that
 // release's SHA256SUMS; the zip for this mac's arch is downloaded from the public downloads repo (or dusk.bot's copy,
 // app-update-download.mjs), checked against those sums, and handed to Electron's autoUpdater (Squirrel.Mac) through a
 // feed on 127.0.0.1 that only this process knows.
@@ -22,8 +22,8 @@ import { failReason, resumableDownload, UpdateError } from "./app-update-downloa
 export const DESKTOP_MANIFEST_URL = "https://dusk.bot/releases/latest.json";
 export const sumsUrl = (version) => `https://dusk.bot/releases/${version}/SHA256SUMS`;
 export const zipUrl = (version, name) => `https://github.com/DuskBotAI/duskbot-releases/releases/download/v${version}/${name}`;
-/** where the signed manifest can come from, in the order they are tried: dusk.bot, then the downloads repo's latest
- * release (scripts/publish-downloads.sh uploads the same signed file there) */
+/** where a signed latest.json can come from: dusk.bot, and the downloads repo's latest release
+ * (scripts/publish-downloads.sh uploads the same signed file there). the newer one a pinned key signed is used */
 export const MANIFEST_SOURCES = Object.freeze([DESKTOP_MANIFEST_URL, "https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/latest.json"]);
 /** where a release's SHA256SUMS can come from; either copy must hash to the signed manifest's sha256 */
 export const sumsSources = (version) => [sumsUrl(version), zipUrl(version, "SHA256SUMS")];
@@ -365,17 +365,17 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
     return body;
   }
 
+  const retryable = (error) => { const reason = failReason(error); return unreachable(reason) || /^http_(5\d\d|429)$/.test(reason); };
+
   /** what `accept` makes of the first of `urls` it takes. every source is tried each round, and another round follows
-   * (after a wait) only while every failure looks like the network: unreachable, a 5xx or a 429. throws the last
-   * round's first failure that is not the network, else its first */
+   * (after a wait) only while every failure is retryable. throws the last round's first failure that is not, else its first */
   async function firstOf(urls, limit, accept) {
     for (let round = 0; ; round += 1) {
       let first = null, telling = null;
       for (const url of urls) {
         try { return accept(await textFrom(url, limit)); } catch (error) {
           first ??= error;
-          const reason = failReason(error);
-          if (!unreachable(reason) && !/^http_(5\d\d|429)$/.test(reason)) telling ??= error;
+          if (!retryable(error)) telling ??= error;
         }
       }
       if (telling || round >= LOOKUP_BACKOFF_MS.length) throw telling ?? first;
@@ -390,6 +390,28 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
     if (!release) throw new UpdateError("manifest", "not_signed", "the release manifest is not signed by a pinned key");
     return release;
   };
+
+  /** the newer signed release from `urls`, fetched together. a source that fails or does not verify is skipped when
+   * another verifies; when none verifies, the rounds and the thrown failure are the same as firstOf */
+  async function newestRelease(urls, limit) {
+    for (let round = 0; ; round += 1) {
+      const outcomes = await Promise.all(urls.map(async (url) => {
+        try { return { release: signedRelease(await textFrom(url, limit)) }; } catch (error) { return { error }; }
+      }));
+      let best = null, first = null, telling = null;
+      for (const outcome of outcomes) {
+        if (outcome.release) {
+          if (!best || newer(outcome.release.version, best.version)) best = outcome.release;
+          continue;
+        }
+        first ??= outcome.error;
+        if (!retryable(outcome.error)) telling ??= outcome.error;
+      }
+      if (best) return best;
+      if (telling || round >= LOOKUP_BACKOFF_MS.length) throw telling ?? first;
+      await wait(LOOKUP_BACKOFF_MS[round]);
+    }
+  }
   const matchingSums = (release) => (text) => {
     if (createHash("sha256").update(text).digest("hex") !== release.sums) throw new UpdateError("checksum", "sums_mismatch", "SHA256SUMS does not match the signed manifest");
     return text;
@@ -397,7 +419,7 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
 
   /** the newest signed release when it is newer than this app: `{ version, sums }` (the verified SHA256SUMS text) */
   async function lookup() {
-    const release = await firstOf(MANIFEST_SOURCES, 64 * 1024, signedRelease);
+    const release = await newestRelease(MANIFEST_SOURCES, 64 * 1024);
     if (!newer(release.version, current)) return null;
     const sums = await firstOf(sumsSources(release.version), 64 * 1024, matchingSums(release));
     return { version: release.version, sums };

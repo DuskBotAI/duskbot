@@ -162,7 +162,7 @@ test("an unsigned build downloads nothing: it names the version and dusk.bot, an
   const w = world({ signed: false });
   assert.equal(await w.updater.check(), null);
   assert.equal(w.told, 1);
-  assert.deepEqual(w.fetched, [DESKTOP_MANIFEST_URL, sumsUrl("1.1.0")]);
+  assert.deepEqual(w.fetched, [DESKTOP_MANIFEST_URL, MANIFEST_SOURCES[1], sumsUrl("1.1.0")]);
   assert.deepEqual(w.updater.state(), { ...IDLE, available: "1.1.0", manual: { version: "1.1.0", url: DOWNLOAD_PAGE } });
   done(w);
 });
@@ -264,6 +264,33 @@ test("dusk.bot unreachable (DNS, a proxy) takes the signed manifest and its sums
   assert.deepEqual(forged.failures.map((f) => [f.stage, f.reason]), [["manifest", "not_signed"]]);
   assert.equal(forged.prepared.length, 0);
   done(forged);
+});
+
+test("the newer verified manifest is kept when one source is older, down, or not signed", async () => {
+  const fresh = world({ version: "1.2.0", current: "1.1.0" });
+  const release = fresh.routes.get(DESKTOP_MANIFEST_URL);
+  const sums = fresh.routes.get(sumsUrl("1.2.0"));
+  const zip = fresh.routes.get(zipUrl("1.2.0", "DuskBot-1.2.0-arm64.zip"));
+  done(fresh);
+  const ahead = { [sumsUrl("1.2.0")]: sums, [zipUrl("1.2.0", "DuskBot-1.2.0-arm64.zip")]: zip };
+
+  const stale = world({ current: "1.1.0", extra: { [DESKTOP_MANIFEST_URL]: JSON.stringify(manifest("1.0.0", "stale sums")), [MANIFEST_SOURCES[1]]: release, ...ahead } });
+  assert.equal(await stale.updater.check(), "1.2.0");
+  assert.equal(stale.prepared[0].v, "1.2.0");
+  done(stale);
+
+  const keepsFirst = world({ version: "1.3.0", current: "1.1.0", extra: { [MANIFEST_SOURCES[1]]: release, ...ahead } });
+  assert.equal(await keepsFirst.updater.check(), "1.3.0");
+  done(keepsFirst);
+
+  const down = world({ version: "1.2.0", current: "1.1.0", extra: { [DESKTOP_MANIFEST_URL]: dnsMiss, [MANIFEST_SOURCES[1]]: release } });
+  assert.equal(await down.updater.check(), "1.2.0");
+  done(down);
+
+  const unsigned = world({ version: "1.2.0", current: "1.1.0", extra: { [MANIFEST_SOURCES[1]]: JSON.stringify(manifest("9.9.9", "forged", "test-desk", generateKeyPairSync("ed25519").privateKey)) } });
+  assert.equal(await unsigned.updater.check(), "1.2.0");
+  assert.equal(unsigned.prepared[0].v, "1.2.0");
+  done(unsigned);
 });
 
 test("a network blip is waited out and tried again; an offline computer is not a failure until it lasts or the person asks", async () => {

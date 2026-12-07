@@ -35,11 +35,13 @@ struct SettingsRowLabel: View {
 
 // MARK: text size
 
-/// Text size (design-spec 2.12 sub-pages): a sample bubble drawn at the chosen size, then the five choices.
+/// Text size (design-spec 2.12 sub-pages): a sample bubble drawn at the chosen size, "Same as this phone", and when
+/// that's off a four-step slider that ticks at each step.
 struct TextSizePane: View {
   @AppStorage(TextSizeChoice.key) private var textSize = TextSizeChoice.system.rawValue
 
   private var choice: TextSizeChoice { TextSizeChoice(rawValue: textSize) ?? .system }
+  private static let steps: [TextSizeChoice] = [.small, .default, .large, .larger]
 
   var body: some View {
     Form {
@@ -49,22 +51,36 @@ struct TextSizePane: View {
           .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
       }
       Section {
-        ForEach(TextSizeChoice.allCases) { option in
-          Button {
-            guard option != choice else { return }
-            Haptics.play(.selection)
-            withAnimation(.easeOut(duration: 0.2)) { textSize = option.rawValue }
-          } label: {
-            HStack {
-              Text(option.label).foregroundStyle(DuskColor.ink)
-              Spacer()
-              if option == choice {
-                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(DuskColor.accent)
+        Toggle(isOn: Binding(get: { choice == .system }, set: { same in
+          Haptics.play(.selection)
+          withAnimation(.easeOut(duration: 0.2)) { textSize = (same ? TextSizeChoice.system : .default).rawValue }
+        })) {
+          SettingsRowLabel(title: "Same as this phone", detail: choice == .system ? "Follows the text size in your iPhone settings." : nil)
+        }
+        .tint(DuskColor.success)
+        if choice != .system {
+          VStack(spacing: 10) {
+            HStack(spacing: 14) {
+              Text("A").font(.system(size: 13, weight: .medium)).foregroundStyle(DuskColor.inkSecondary).accessibilityHidden(true)
+              Slider(value: Binding(get: { Double(Self.steps.firstIndex(of: choice) ?? 1) }, set: { value in
+                let next = Self.steps[Int(value.rounded())]
+                guard next != choice else { return }
+                Haptics.play(.selection)
+                withAnimation(.easeOut(duration: 0.2)) { textSize = next.rawValue }
+              }), in: 0...Double(Self.steps.count - 1), step: 1) {
+                Text("Text size")
               }
+              .tint(DuskColor.ink)
+              .accessibilityValue(choice.label)
+              Text("A").font(.system(size: 21, weight: .medium)).foregroundStyle(DuskColor.inkSecondary).accessibilityHidden(true)
             }
-            .contentShape(Rectangle())
+            Text(choice.label)
+              .font(DuskFont.geist(14, relativeTo: .footnote))
+              .foregroundStyle(DuskColor.inkSecondary)
+              .contentTransition(.opacity)
           }
-          .accessibilityAddTraits(option == choice ? .isSelected : [])
+          .padding(.vertical, 6)
+          .transition(.opacity)
         }
       }
     }
@@ -205,3 +221,174 @@ struct NotificationRows: View {
     .padding(.vertical, 4)
   }
 }
+
+// MARK: notifications pane
+
+/// Notifications: permission or the test, then Live activity (design-spec 2.15).
+struct NotificationsPane: View {
+  var body: some View {
+    Form {
+      Section {
+        NotificationRows()
+      }
+    }
+    .navigationTitle("Notifications")
+    .navigationBarTitleDisplayMode(.inline)
+  }
+}
+
+// MARK: account
+
+/// A person's initials on a tonal disc.
+struct AccountAvatar: View {
+  /// Nil draws a person glyph (not signed in).
+  let initials: String?
+  var size: CGFloat = 56
+
+  var body: some View {
+    ZStack {
+      Circle().fill(DuskColor.ink.opacity(0.06))
+      if let initials {
+        Text(initials)
+          .font(.system(size: size * 0.375, weight: .semibold))
+          .foregroundStyle(DuskColor.inkSecondary)
+      } else {
+        Image(systemName: "person.fill")
+          .font(.system(size: size * 0.4, weight: .medium))
+          .foregroundStyle(DuskColor.inkTertiary)
+      }
+    }
+    .frame(width: size, height: size)
+    .accessibilityHidden(true)
+  }
+
+  static func initials(name: String?, email: String?, fallback: String?) -> String {
+    let source = name?.trimmingCharacters(in: .whitespaces) ?? ""
+    let base = source.isEmpty ? (email.map { String($0.prefix { $0 != "@" }) } ?? fallback ?? "") : source
+    let words = base.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+    let letters = words.prefix(2).compactMap(\.first).map { String($0).uppercased() }.joined()
+    return letters.isEmpty ? "D" : letters
+  }
+}
+
+// MARK: a place's settings
+
+/// One place's settings: how it's doing and what fixes it, what it runs on and how this phone reaches it, opening it
+/// here, and removing it from this phone.
+struct PlaceDetailPane: View {
+  @Environment(DuskSession.self) private var session
+  @Environment(\.dismiss) private var dismiss
+  let placeId: String
+  @State private var confirmRemove = false
+  @State private var opening = false
+  @State private var problem: String?
+  private var watch: PlaceWatch { .shared }
+
+  private var place: PlaceRecord? {
+    session.places.first { $0.id == placeId } ?? (session.place?.id == placeId ? session.place : nil)
+  }
+
+  var body: some View {
+    Form {
+      if let place {
+        let facts = watch.facts(place, in: session)
+        Section {
+          VStack(alignment: .leading, spacing: 10) {
+            PlaceHeader(facts: facts)
+            if facts.isActive { PlaceStatusAction(facts: facts) }
+          }
+        }
+        Section {
+          if facts.isActive, let route = watch.route(in: session) {
+            LabeledContent("Connected over", value: route)
+          }
+          if facts.isActive, let version = watch.environments[place.id]?.version {
+            LabeledContent("dusk bot version", value: version)
+          }
+        }
+        if !facts.isActive {
+          Section {
+            Button {
+              Task { await open(place) }
+            } label: {
+              HStack {
+                Text(opening ? "Opening…" : "Open on this phone").foregroundStyle(DuskColor.ink)
+                Spacer()
+                if opening { WorkingDots().foregroundStyle(DuskColor.inkSecondary) }
+              }
+            }
+            .disabled(opening)
+            if let problem {
+              Text(problem).font(DuskFont.geist(14, relativeTo: .footnote)).foregroundStyle(DuskColor.danger)
+            }
+          }
+        }
+        Section {
+          Button("Remove from this phone", role: .destructive) { confirmRemove = true }
+        } footer: {
+          Text(place.transport == "https"
+               ? "Your dusk cloud stays on your account and can be opened here again any time."
+               : "Your bots and files stay on the computer. Link it again with its QR or code.")
+        }
+      }
+    }
+    .navigationBarTitleDisplayMode(.inline)
+    .task { await watch.learn(session) }
+    .alert(place.map { $0.id == session.place?.id ? "Remove \($0.label) from this phone?" : "Remove \($0.label)?" } ?? "",
+           isPresented: $confirmRemove, presenting: place) { place in
+      Button("Remove", role: .destructive) { Task { await remove(place) } }
+      Button("Cancel", role: .cancel) {}
+    } message: { place in
+      Text(place.transport == "https"
+           ? "This phone disconnects from \(place.label), and the chats saved here are cleared. Your dusk cloud stays on your account and can be opened again anytime."
+           : "This phone stops reaching \(place.label), and the chats saved here are cleared. You can link it again with its QR or code.")
+    }
+  }
+
+  private func open(_ place: PlaceRecord) async {
+    Haptics.play(.selection)
+    problem = nil
+    opening = true
+    await session.switchPlace(place.id)
+    opening = false
+    if case .unreachable = session.phase {
+      Haptics.play(.error)
+      problem = "\(place.label) is asleep or not running right now. Try again in a moment."
+    }
+  }
+
+  /// The open place unpairs through the session; another one is forgotten here, then the open place reconnects (the
+  /// session only reads its list on start).
+  private func remove(_ place: PlaceRecord) async {
+    if place.id == session.place?.id {
+      await session.forgetPlace()
+    } else {
+      do throws(DuskError) {
+        try session.store.remove(place.id)
+      } catch {
+        problem = "Couldn't remove \(place.label). Check your connection and try again."
+        return
+      }
+      await session.start()
+    }
+    dismiss()
+  }
+}
+
+#if DEBUG
+/// A `-duskDemoPlaces` row's pane: its header only.
+struct PlaceDemoPane: View {
+  let facts: PlaceFacts
+
+  var body: some View {
+    Form { Section { PlaceHeader(facts: facts) } }
+      .navigationTitle(facts.name)
+      .navigationBarTitleDisplayMode(.inline)
+  }
+}
+#else
+struct PlaceDemoPane: View {
+  let facts: PlaceFacts
+  var body: some View { EmptyView() }
+}
+#endif

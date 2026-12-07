@@ -20,7 +20,8 @@ struct SettingsSheet: View {
   }
 }
 
-/// The Settings list: who this phone is, its computers, notifications, this phone, privacy, about, leaving.
+/// The Settings list, one screen tall: who you are, where your bots run, this phone, your bots, help, then leaving.
+/// Everything below one level lives in a short pane. The search field filters the rows in place.
 struct SettingsView: View {
   @Environment(DuskSession.self) private var session
   @Environment(\.openURL) private var openURL
@@ -32,7 +33,15 @@ struct SettingsView: View {
 
   private var account: AccountStore { session.account }
   private var consent: AIConsentStore { .shared }
+  private var push: PushCenter { .shared }
+  private var watch: PlaceWatch { .shared }
 
+  @State private var query = ""
+  @State private var switchingAccounts = false
+  @State private var switchingTo: String?
+  @State private var pull: CGFloat = 0
+  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
   @State private var sheet: Sheet?
   @State private var alert: Confirm?
   @State private var problem: String?
@@ -45,55 +54,38 @@ struct SettingsView: View {
     var id: String { rawValue }
   }
 
-  enum Confirm: Identifiable {
-    case removeActive(String)
-    case removePlace(PlaceRecord)
-    case signOut
-    case delete
-    var id: String {
-      switch self {
-      case .removeActive: "removeActive"
-      case .removePlace(let place): "remove-\(place.id)"
-      case .signOut: "signOut"
-      case .delete: "delete"
-      }
-    }
+  enum Confirm: String, Identifiable {
+    case signOut, delete
+    var id: String { rawValue }
   }
 
   var body: some View {
     Form {
-      identity
-      computers
-      Section {
-        NotificationRows()
-      } header: { SettingsSectionTitle("Notifications") }
-      thisPhone
-      Section {
-        NavigationLink { ModelsPane() } label: { Text("Models") }
-      } header: { SettingsSectionTitle("Your bots") }
-      Section {
-        Button { sheet = .consent } label: {
-          LabeledContent {
-            Text(aiSharingOn ? "On" : "Off").foregroundStyle(DuskColor.inkSecondary)
-          } label: {
-            Text("Sharing with your AI").foregroundStyle(DuskColor.ink)
-          }
-        }
-        .disabled(session.place == nil)
-      } header: { SettingsSectionTitle("Privacy") }
-      about
-      if !account.isSignedIn {
+      if visible(.account) { identity }
+      if visible(.places) { places }
+      phone
+      bots
+      help
+      if visible(.signOut) && account.isSignedIn {
         Section {
-          Button { sheet = .signIn } label: {
-            SettingsRowLabel(title: "Sign in to dusk cloud", detail: "Only needed for dusk cloud")
-          }
+          Button("Sign out", role: .destructive) { alert = .signOut }
+            .frame(maxWidth: .infinity)
         }
       }
-      leaving
-      footer
+      if searching && Row.allCases.allSatisfy({ !visible($0) }) {
+        noMatches
+      }
+      if !searching { footer }
+    }
+    .onScrollGeometryChange(for: CGFloat.self) { geometry in
+      max(0, -(geometry.contentOffset.y + geometry.contentInsets.top))
+    } action: { _, overscroll in
+      pull = overscroll
     }
     .navigationTitle("Settings")
     .navigationBarTitleDisplayMode(.inline)
+    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search settings")
+    .animation(.easeOut(duration: 0.16), value: query.isEmpty)
     .sheet(item: $sheet) { which in
       switch which {
       case .signIn: SettingsSignInSheet()
@@ -112,122 +104,233 @@ struct SettingsView: View {
       Text(problem ?? "")
     }
     .task {
-      await PushCenter.shared.refreshAuthorization()
+      await push.refreshAuthorization()
       if session.models.instances.isEmpty { await session.models.load() }
     }
+    .task { await watch.watch(session) }
+  }
+
+  // MARK: search
+
+  /// Every row the search can find, with the words people might type for it (including what its pane holds).
+  enum Row: CaseIterable {
+    case account, places, notifications, appearance, textSize, haptics, glass, models, sharing, help, contact, privacy, terms, signOut, delete
+
+    var words: String {
+      switch self {
+      case .account: "account profile email name sign in log in switch account add another dusk cloud"
+      case .places: "computers clouds servers vps mac pc places link add remove wake asleep online status connection"
+      case .notifications: "notifications push alerts live activity lock screen test notification"
+      case .appearance: "appearance dark light mode theme system"
+      case .textSize: "text size font bigger smaller larger small large"
+      case .haptics: "haptics vibration feel"
+      case .glass: "reduce glass effects transparency blur solid"
+      case .models: "models ai engines claude codex gemini default"
+      case .sharing: "sharing with your ai privacy consent data"
+      case .help: "help and support questions"
+      case .contact: "contact us email feedback"
+      case .privacy: "privacy policy"
+      case .terms: "terms of use"
+      case .signOut: "sign out log out"
+      case .delete: "delete account"
+      }
+    }
+  }
+
+  private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
+
+  private func visible(_ row: Row) -> Bool {
+    let terms = query.lowercased().split(whereSeparator: \.isWhitespace)
+    guard !terms.isEmpty else { return true }
+    var haystack = row.words
+    if row == .places { haystack += " " + session.places.map { $0.label.lowercased() }.joined(separator: " ") }
+    return terms.allSatisfy { haystack.contains($0) }
+  }
+
+  private var noMatches: some View {
+    VStack(spacing: 6) {
+      Text("No settings match \u{201C}\(query.trimmingCharacters(in: .whitespaces))\u{201D}")
+        .font(DuskFont.geist(17, .medium))
+        .foregroundStyle(DuskColor.ink)
+      Text("Try a shorter word, like \u{201C}dark\u{201D} or \u{201C}notifications\u{201D}.")
+        .font(DuskFont.geist(15, relativeTo: .subheadline))
+        .foregroundStyle(DuskColor.inkSecondary)
+    }
+    .multilineTextAlignment(.center)
+    .frame(maxWidth: .infinity)
+    .padding(.top, 40)
+    .listRowBackground(Color.clear)
   }
 
   // MARK: identity
 
   @ViewBuilder private var identity: some View {
     Section {
-      rowLayout(spacing: 14) {
-        avatar
-        VStack(alignment: .leading, spacing: 2) {
-          Text(displayName)
-            .font(.title3.weight(.semibold))
-            .tracking(-0.19)
-            .foregroundStyle(DuskColor.ink)
-            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-          Text(subtitle)
-            .font(.subheadline)
-            .foregroundStyle(DuskColor.inkSecondary)
-            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-        }
-        Spacer(minLength: 0)
-      }
-      .padding(.vertical, 6)
-      .accessibilityElement(children: .combine)
+      identityCard
       if account.isSignedIn {
-        ForEach(account.others) { other in
-          Button {
-            Haptics.play(.selection)
-            Task { try? await account.switchAccount(other.id) }
-          } label: {
-            SettingsRowLabel(title: other.email, detail: "Also signed in here. Tap to switch.")
+        Button {
+          Haptics.play(.selection)
+          withAnimation(DuskMotion.contentMove) { switchingAccounts.toggle() }
+        } label: {
+          HStack {
+            Text("Switch account").foregroundStyle(DuskColor.ink)
+            Spacer()
+            Image(systemName: "chevron.down")
+              .font(.footnote.weight(.semibold))
+              .foregroundStyle(DuskColor.inkTertiary)
+              .rotationEffect(.degrees(switchingAccounts ? -180 : 0))
+          }
+          .contentShape(.rect)
+        }
+        .accessibilityValue(switchingAccounts ? "Expanded" : "Collapsed")
+        if switchingAccounts {
+          ForEach(account.accounts) { other in accountRow(other) }
+          Button { sheet = .signIn } label: {
+            Label { Text("Add another account").foregroundStyle(DuskColor.ink) } icon: {
+              Image(systemName: "plus").foregroundStyle(DuskColor.ink)
+            }
           }
         }
-        Button { sheet = .signIn } label: { Text("Add another account").foregroundStyle(DuskColor.ink) }
-      } else if session.places.isEmpty {
+      } else {
         Button { sheet = .signIn } label: {
-          SettingsRowLabel(title: "Log in", detail: "Only needed for dusk cloud")
+          SettingsRowLabel(title: "Sign in to dusk cloud", detail: "Only needed for dusk cloud")
         }
       }
     }
   }
 
-  private var avatar: some View {
-    ZStack {
-      Circle().fill(DuskColor.ink.opacity(0.06))
-      Text(initials)
-        .font(.system(size: 21, weight: .semibold))
-        .foregroundStyle(DuskColor.inkSecondary)
+  private func accountRow(_ other: AccountProfile) -> some View {
+    let current = other.id == account.profile?.id
+    return Button {
+      guard !current, switchingTo == nil else { return }
+      Haptics.play(.selection)
+      switchingTo = other.id
+      Task {
+        do throws(AccountError) {
+          try await account.switchAccount(other.id)
+        } catch {
+          problem = "Couldn't switch to \(other.email). Check your connection and try again."
+        }
+        switchingTo = nil
+      }
+    } label: {
+      HStack(spacing: 12) {
+        AccountAvatar(initials: AccountAvatar.initials(name: other.name, email: other.email, fallback: nil), size: 30)
+        Text(switchingTo == other.id ? "Switching…" : other.email).foregroundStyle(DuskColor.ink).lineLimit(1)
+        Spacer(minLength: 8)
+        if current { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(DuskColor.accent) }
+      }
+      .contentShape(.rect)
     }
-    .frame(width: 56, height: 56)
-    .accessibilityHidden(true)
+    .accessibilityAddTraits(current ? .isSelected : [])
+  }
+
+  private var identityCard: some View {
+    rowLayout(spacing: 14) {
+      AccountAvatar(initials: account.isSignedIn ? initials : nil, size: 56)
+        .scaleEffect(1 + min(pull, 140) / 420, anchor: .leading)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(displayName)
+          .font(DuskFont.geist(19, .semibold, relativeTo: .title3))
+          .tracking(-0.19)
+          .foregroundStyle(DuskColor.ink)
+          .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+        Text(subtitle)
+          .font(DuskFont.geist(15, relativeTo: .subheadline))
+          .foregroundStyle(DuskColor.inkSecondary)
+          .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+      }
+      .offset(x: min(pull, 140) / 420 * 56)
+      Spacer(minLength: 0)
+    }
+    .padding(.vertical, 6)
+    .accessibilityElement(children: .combine)
   }
 
   private var initials: String {
-    let source = account.profile?.name?.trimmingCharacters(in: .whitespaces) ?? ""
-    let words = (source.isEmpty ? (account.email.map { String($0.prefix { $0 != "@" }) } ?? session.place?.label ?? "") : source).split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-    let letters = words.prefix(2).compactMap(\.first).map { String($0).uppercased() }.joined()
-    return letters.isEmpty ? "D" : letters
+    AccountAvatar.initials(name: account.profile?.name, email: account.email, fallback: session.place?.label)
   }
 
   private var displayName: String {
-    if let account = account.profile {
-      let name = account.name?.trimmingCharacters(in: .whitespaces) ?? ""
-      return name.isEmpty ? account.email : name
+    if let profile = account.profile {
+      let name = profile.name?.trimmingCharacters(in: .whitespaces) ?? ""
+      return name.isEmpty ? profile.email : name
     }
     return "You"
   }
 
   private var subtitle: String {
-    if let email = account.email { return email }
-    if let place = session.place { return "Connected to \(place.label)" }
+    if let profile = account.profile {
+      let name = profile.name?.trimmingCharacters(in: .whitespaces) ?? ""
+      if !name.isEmpty { return profile.email }
+      return "dusk cloud"
+    }
+    if let place = watch.active(in: session) { return "Connected to \(place.name)" }
     return "On your computer"
   }
 
-  // MARK: computers
+  // MARK: places
 
-  @ViewBuilder private var computers: some View {
+  @ViewBuilder private var places: some View {
+    let all = watch.all(in: session)
     Section {
-      ForEach(session.places) { place in
-        Button {
-          guard place.id != session.place?.id else { return }
-          Haptics.play(.selection)
-          Task {
-            await session.switchPlace(place.id)
-            if case .unreachable = session.phase { problem = "\(place.label) is asleep or not running right now. Try again in a moment." }
-          }
+      ForEach(all) { place in
+        NavigationLink {
+          if place.isDemo { PlaceDemoPane(facts: place) } else { PlaceDetailPane(placeId: place.id) }
         } label: {
-          HStack(alignment: .firstTextBaseline, spacing: 12) {
-            StatusDot(state: status(of: place))
-            rowLayout(spacing: 8) {
-              Text(place.label).foregroundStyle(DuskColor.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-              Spacer(minLength: 0)
-              if place.id == session.place?.id {
-                Text(status(of: place).label).font(.subheadline).foregroundStyle(DuskColor.inkSecondary)
-              }
-            }
-          }
+          placeRow(place)
         }
-        .accessibilityLabel(place.label + (place.id == session.place?.id ? ", \(status(of: place).label)" : ""))
-        .swipeActions(edge: .trailing) {
-          Button("Remove connection", role: .destructive) { askRemove(place) }
-        }
-        .contextMenu {
-          Button("Remove connection", systemImage: "trash", role: .destructive) { askRemove(place) }
+        .accessibilityLabel(place.name)
+        .accessibilityValue(place.isActive ? "\(place.state.word ?? ""), open now" : (place.state.word ?? ""))
+        .contextMenu { placeActions(place) }
+      }
+      Button { sheet = .link } label: {
+        Label { Text("Add a computer or server").foregroundStyle(DuskColor.ink) } icon: {
+          Image(systemName: "plus").font(.system(size: 17, weight: .medium)).foregroundStyle(DuskColor.ink)
         }
       }
-      Button { sheet = .link } label: { Text("Add a computer or server").foregroundStyle(DuskColor.ink) }
     } header: {
-      SettingsSectionTitle("Computers")
+      SettingsSectionTitle(all.contains { $0.kind == .cloud } ? "Computers and clouds" : "Computers")
     } footer: {
-      if account.isSignedIn {
+      if account.isSignedIn && !searching {
         Text("Synced from your dusk bot account. New computers show up here on their own.")
       }
     }
+  }
+
+  private func placeRow(_ place: PlaceFacts) -> some View {
+    HStack(spacing: 12) {
+      PlaceGlyph(kind: place.kind, state: place.state, size: 17)
+        .frame(width: 30)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(place.name).foregroundStyle(DuskColor.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+        Text(place.isActive ? "\(place.state.word ?? place.kind.label), open now" : place.line)
+          .font(DuskFont.geist(14, relativeTo: .footnote))
+          .foregroundStyle(DuskColor.inkSecondary)
+          .contentTransition(.opacity)
+      }
+    }
+    .padding(.vertical, 2)
+  }
+
+  /// A place row's long-press actions.
+  @ViewBuilder
+  private func placeActions(_ place: PlaceFacts) -> some View {
+    if !place.isActive && !place.isDemo {
+      Button("Open on this phone", systemImage: "arrow.right.circle") {
+        Haptics.play(.selection)
+        Task {
+          await session.switchPlace(place.id)
+          if case .unreachable = session.phase { problem = "\(place.name) is asleep or not running right now. Try again in a moment." }
+        }
+      }
+    }
+    if place.isActive && place.state == .asleep {
+      Button("Wake it up", systemImage: "power") { watch.wake(session) }
+    } else if place.isActive && place.state == .offline {
+      Button("Try again", systemImage: "arrow.clockwise") { Task { await session.retry() } }
+    }
+    Button("Copy name", systemImage: "doc.on.doc") { UIPasteboard.general.string = place.name }
   }
 
   /// Side by side, or stacked at accessibility text sizes so nothing truncates.
@@ -238,43 +341,91 @@ struct SettingsView: View {
     return layout(content)
   }
 
-  private func status(of place: PlaceRecord) -> StatusDot.State {
-    guard place.id == session.place?.id else { return .offline }
-    if session.cloudPower == "asleep" || session.cloudPower == "waking" { return .asleep }
-    return session.phase == .connected ? .online : .offline
-  }
-
-  private func askRemove(_ place: PlaceRecord) {
-    alert = place.id == session.place?.id ? .removeActive(place.label) : .removePlace(place)
-  }
-
   // MARK: this phone
 
-  @ViewBuilder private var thisPhone: some View {
-    Section {
-      VStack(alignment: .leading, spacing: 10) {
-        Text("Appearance").foregroundStyle(DuskColor.ink)
-        Picker("Appearance", selection: Binding(get: { appearance }, set: { value in
-          Haptics.play(.selection)
-          appearance = value
-        })) {
-          ForEach(AppearanceChoice.allCases) { Text($0.label).tag($0.rawValue) }
+  @ViewBuilder private var phone: some View {
+    if visible(.notifications) || visible(.appearance) || visible(.textSize) || visible(.haptics) || visible(.glass) {
+      Section {
+        if visible(.notifications) {
+          NavigationLink { NotificationsPane() } label: {
+            LabeledContent("Notifications", value: notificationsOn ? "On" : "Off")
+          }
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+        if visible(.appearance) {
+          Picker("Appearance", selection: Binding(get: { appearance }, set: { value in
+            Haptics.play(.selection)
+            appearance = value
+          })) {
+            ForEach(AppearanceChoice.allCases) { Text($0.label).tag($0.rawValue) }
+          }
+          .pickerStyle(.menu)
+          .tint(DuskColor.inkSecondary)
+        }
+        if visible(.textSize) {
+          NavigationLink { TextSizePane() } label: {
+            LabeledContent("Text size", value: (TextSizeChoice(rawValue: textSize) ?? .system).label)
+          }
+        }
+        if visible(.haptics) {
+          Toggle("Haptics", isOn: Binding(get: { haptics != "off" }, set: { on in
+            haptics = on ? "on" : "off"
+            Haptics.play(.selection)
+          }))
+          .tint(DuskColor.success)
+        }
+        if visible(.glass) {
+          Toggle(isOn: Binding(get: { GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency) }, set: { on in
+            Haptics.play(.selection)
+            reduceGlass = on == systemReduceTransparency ? "" : (on ? "on" : "off")
+          })) {
+            SettingsRowLabel(title: "Reduce glass effects", detail: "Solid buttons instead of see-through glass.")
+          }
+          .tint(DuskColor.success)
+        }
+      } header: { SettingsSectionTitle("This phone") }
+    }
+  }
+
+  private var notificationsOn: Bool {
+    [.authorized, .provisional, .ephemeral].contains(push.authorization)
+  }
+
+  // MARK: your bots
+
+  @ViewBuilder private var bots: some View {
+    if visible(.models) || visible(.sharing) {
+      Section {
+        if visible(.models) {
+          NavigationLink { ModelsPane() } label: { LabeledContent("Models", value: modelsValue) }
+        }
+        if visible(.sharing) {
+          Button { sheet = .consent } label: {
+            LabeledContent {
+              HStack(spacing: 8) {
+                Text(aiSharingOn ? "On" : "Off").foregroundStyle(Color(uiColor: .secondaryLabel))
+                Image(systemName: "chevron.right")
+                  .font(.system(size: 13, weight: .semibold))
+                  .foregroundStyle(DuskColor.ink.opacity(0.25))
+              }
+            } label: {
+              Text("Sharing with your AI").foregroundStyle(DuskColor.ink)
+            }
+          }
+          .disabled(session.place == nil)
+        }
+      } header: { SettingsSectionTitle("Your bots") } footer: {
+        if let place = watch.active(in: session), !searching { Text("For \(place.name), the place open now.") }
       }
-      .padding(.vertical, 4)
-      Toggle("Haptics", isOn: Binding(get: { haptics != "off" }, set: { on in
-        haptics = on ? "on" : "off"
-        Haptics.play(.selection)
-      }))
-      .tint(DuskColor.success)
-      NavigationLink {
-        TextSizePane()
-      } label: {
-        LabeledContent("Text size", value: (TextSizeChoice(rawValue: textSize) ?? .system).label)
-      }
-    } header: { SettingsSectionTitle("This phone") }
+    }
+  }
+
+  private var modelsValue: String {
+    let connected = session.models.instances.filter(\.isAvailable)
+    switch connected.count {
+    case 0: return session.models.instances.isEmpty ? "" : "None connected"
+    case 1: return connected[0].displayName
+    default: return "\(connected.count) connected"
+    }
   }
 
   private var aiSharingOn: Bool {
@@ -282,33 +433,21 @@ struct SettingsView: View {
     return consent.covers(placeId: id, providers: AIConsentStore.providers(bots: session.home.bots, instances: session.models.instances))
   }
 
-  // MARK: about
+  // MARK: help
 
-  @ViewBuilder private var about: some View {
-    Section {
-      link("Help and support", "https://dusk.bot/support")
-      link("Contact us", "mailto:hello@dusk.bot?subject=dusk%20bot%20app")
-      link("Privacy policy", "https://dusk.bot/privacy")
-      link("Terms of use", "https://dusk.bot/terms")
-      if showServers {
-        Button {
-          if serversArmed {
-            serversArmed = false
-            environment = environment == "preview" ? "production" : "preview"
-            Task { await account.signOut() }
-          } else {
-            serversArmed = true
-          }
-        } label: {
-          LabeledContent {
-            Text(environment == "preview" ? "Preview" : "Production").foregroundStyle(DuskColor.inkSecondary)
-          } label: {
-            SettingsRowLabel(title: "Servers", detail: serversArmed ? "Tap again to switch and sign out" : "Switching signs this phone out of its dusk account",
-                             detailColor: serversArmed ? DuskColor.danger : DuskColor.inkSecondary)
-          }
-        }
-      }
-    } header: { SettingsSectionTitle("About") }
+  @ViewBuilder private var help: some View {
+    let rows: [(Row, String, String)] = [
+      (.help, "Help and support", "https://dusk.bot/support"),
+      (.contact, "Contact us", "mailto:hello@dusk.bot?subject=dusk%20bot%20app"),
+      (.privacy, "Privacy policy", "https://dusk.bot/privacy"),
+      (.terms, "Terms of use", "https://dusk.bot/terms"),
+    ].filter { visible($0.0) }
+    if !rows.isEmpty || showServers {
+      Section {
+        ForEach(rows, id: \.1) { row in link(row.1, row.2) }
+        if showServers && !searching { serversRow }
+      } header: { SettingsSectionTitle("Help") }
+    }
   }
 
   private func link(_ title: String, _ address: String) -> some View {
@@ -324,33 +463,39 @@ struct SettingsView: View {
     .accessibilityHint("Opens outside the app")
   }
 
-  // MARK: leaving
-
-  @ViewBuilder private var leaving: some View {
-    if session.place != nil || account.isSignedIn {
-      Section {
-        if let place = session.place {
-          Button("Remove this computer", role: .destructive) { alert = .removeActive(place.label) }
-        }
-        if account.isSignedIn {
-          Button("Sign out", role: .destructive) { alert = .signOut }
-        }
+  private var serversRow: some View {
+    Button {
+      if serversArmed {
+        serversArmed = false
+        environment = environment == "preview" ? "production" : "preview"
+        Task { await account.signOut() }
+      } else {
+        serversArmed = true
+      }
+    } label: {
+      LabeledContent {
+        Text(environment == "preview" ? "Preview" : "Production").foregroundStyle(DuskColor.inkSecondary)
+      } label: {
+        SettingsRowLabel(title: "Servers", detail: serversArmed ? "Tap again to switch and sign out" : "Switching signs this phone out of its dusk account",
+                         detailColor: serversArmed ? DuskColor.danger : DuskColor.inkSecondary)
       }
     }
   }
 
+  // MARK: footer
+
   @ViewBuilder private var footer: some View {
     Section {
-      VStack(spacing: 14) {
+      VStack(spacing: 10) {
         if account.isSignedIn {
           Button("Delete account") { alert = .delete }
-            .font(.footnote)
+            .font(DuskFont.geist(13, relativeTo: .footnote))
             .foregroundStyle(DuskColor.danger)
             .buttonStyle(.borderless)
             .frame(minHeight: 44)
         }
         Text(versionLine)
-          .font(.footnote)
+          .font(DuskFont.geist(13, relativeTo: .footnote))
           .foregroundStyle(DuskColor.inkTertiary)
           .contentShape(Rectangle())
           .onTapGesture(perform: tapVersion)
@@ -378,8 +523,6 @@ struct SettingsView: View {
 
   private var alertTitle: String {
     switch alert {
-    case .removeActive(let name): "Remove \(name) from this phone?"
-    case .removePlace(let place): "Remove \(place.label)?"
     case .signOut:
       if !account.others.isEmpty, let email = account.email { "Sign out of \(email)?" } else { "Sign out of dusk bot?" }
     case .delete: "Delete your dusk bot account?"
@@ -389,12 +532,6 @@ struct SettingsView: View {
 
   private func alertMessage(_ confirm: Confirm) -> String {
     switch confirm {
-    case .removeActive(let name):
-      return "This phone stops reaching \(name), and the chats saved here are cleared. You can link it again with its QR or code."
-    case .removePlace(let place):
-      return place.transport == "https"
-        ? "This phone disconnects from \(place.label), and the chats saved here are cleared. Your dusk cloud stays on your account and can be opened again anytime."
-        : "This phone stops reaching \(place.label), and the chats saved here are cleared. You can link it again with its QR or code."
     case .signOut:
       if !account.others.isEmpty {
         return "Its dusk clouds leave this phone, with their notifications and the chats saved here. Your other accounts stay signed in."
@@ -409,10 +546,6 @@ struct SettingsView: View {
 
   @ViewBuilder private func alertButtons(_ confirm: Confirm) -> some View {
     switch confirm {
-    case .removeActive:
-      Button("Remove", role: .destructive) { Task { await session.forgetPlace() } }
-    case .removePlace(let place):
-      Button("Remove", role: .destructive) { Task { await remove(place) } }
     case .signOut:
       Button("Sign out", role: .destructive) { Task { await account.signOut() } }
     case .delete:
@@ -428,56 +561,10 @@ struct SettingsView: View {
     }
     Button("Cancel", role: .cancel) {}
   }
-
-  /// Forgets a place that isn't the active one. DuskSession only refreshes its list on start, so this reopens the active
-  /// place afterwards.
-  private func remove(_ place: PlaceRecord) async {
-    do throws(DuskError) {
-      try session.store.remove(place.id)
-    } catch {
-      problem = "Couldn't remove \(place.label). Check your connection and try again."
-      return
-    }
-    await session.start()
-  }
-}
-
-/// A computer's state as a dot (design-spec 2.12): online green with a soft 3pt halo, asleep a grey dot, not connected
-/// a hollow ring.
-struct StatusDot: View {
-  enum State {
-    case online, asleep, offline
-
-    var label: String {
-      switch self {
-      case .online: "Online"
-      case .asleep: "Asleep"
-      case .offline: "Not connected"
-      }
-    }
-  }
-
-  let state: State
-
-  var body: some View {
-    ZStack {
-      switch state {
-      case .online:
-        Circle().fill(Color(uiColor: .systemGreen).opacity(0.22)).frame(width: 14, height: 14)
-        Circle().fill(Color(uiColor: .systemGreen)).frame(width: 8, height: 8)
-      case .asleep:
-        Circle().fill(DuskColor.ink.opacity(0.28)).frame(width: 8, height: 8)
-      case .offline:
-        Circle().strokeBorder(DuskColor.ink.opacity(0.34), lineWidth: 1.5).frame(width: 8, height: 8)
-      }
-    }
-    .frame(width: 14, height: 14)
-    .accessibilityHidden(true)
-  }
 }
 
 /// Sign-in from Settings: the same screens as first run, closing once signed in.
-private struct SettingsSignInSheet: View {
+struct SettingsSignInSheet: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {

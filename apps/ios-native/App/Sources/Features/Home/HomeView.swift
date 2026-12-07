@@ -290,9 +290,7 @@ struct HomeView: View {
     } else {
       ToolbarItem(placement: .topBarLeading) { settingsButton }
     }
-    ToolbarItem(placement: .principal) {
-      PlaceSwitcher()
-    }
+    ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
     if model.reordering {
       ToolbarItem(placement: .topBarTrailing) {
         Button("Done") {
@@ -300,6 +298,15 @@ struct HomeView: View {
         }
         .fontWeight(.semibold)
       }
+    } else if PlaceDebug.variant == .menu {
+      ToolbarItem(placement: .topBarTrailing) { PlaceButton() }
+    } else if let sheetZoom {
+      ToolbarItem(placement: .topBarTrailing) { PlaceButton() }
+        .sharedBackgroundVisibility(.hidden)
+        .matchedTransitionSource(id: "place", in: sheetZoom)
+    } else {
+      ToolbarItem(placement: .topBarTrailing) { PlaceButton() }
+        .sharedBackgroundVisibility(.hidden)
     }
   }
 

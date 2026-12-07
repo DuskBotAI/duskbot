@@ -97,6 +97,7 @@ public final class DuskSession {
   private func connect(to target: PlaceRecord) async {
     disconnect()
     place = target
+    useCache(scope: target.id)
     phase = .connecting
     do throws(DuskError) {
       let connector = Connector(store: store)
@@ -124,6 +125,7 @@ public final class DuskSession {
   /// Nothing is saved.
   public func useDirect(url: URL, token: String) async {
     disconnect()
+    useCache(scope: "direct-\(url.host() ?? "")-\(url.port ?? 0)")
     phase = .connecting
     do throws(DuskError) {
       let client = try APIClient(baseURL: url, token: token)
@@ -139,6 +141,17 @@ public final class DuskSession {
     }
   }
 
+  /// Shows the place's last home list at once while it connects; a later snapshot replaces it.
+  private func useCache(scope: String) {
+    let cache = DiskCache(scope: scope)
+    chat.cache = cache
+    home.onPreviews = { cache.savePreviews($0) }
+    if !home.loaded, let cached = cache.loadHome() {
+      home.apply(cached)
+      if let previews = cache.loadPreviews() { home.usePreviews(previews) }
+    }
+  }
+
   private func attach(_ client: APIClient) async {
     self.client = client
     home.client = client
@@ -149,8 +162,11 @@ public final class DuskSession {
     do throws(DuskError) {
       let snapshot = try await client.bots(messages: 0)
       home.apply(snapshot)
+      chat.cache?.saveHome(snapshot)
       cursor = snapshot.cursor
       phase = .connected
+      // the list may have shown from the cache before there was a place to ask for its previews
+      Task { try? await home.reloadPreviews() }
     } catch {
       phase = error == .unauthorized ? .refused : .unreachable(error)
       return
@@ -268,10 +284,12 @@ public final class DuskSession {
         live.forgetAll()
         if let client, let snapshot = try? await client.bots(messages: 0) {
           home.apply(snapshot)
+          chat.cache?.saveHome(snapshot)
         }
         await chat.reload()
       }
       await chat.flushOutbox()
+      await chat.loadHistoryIfMissing()
     case .frame(let frame):
       apply(frame)
     case .disconnected(let error):

@@ -16,7 +16,7 @@ public struct HomeFolder: Sendable, Hashable, Identifiable {
 }
 
 /// The last thing said in a chat, for its home row.
-public struct ChatPreview: Sendable, Equatable {
+public struct ChatPreview: Codable, Sendable, Equatable {
   /// One plain line: markdown marks, list markers and link targets removed, whitespace collapsed. Empty when the chat
   /// has threads but no visible words.
   public var text: String
@@ -93,6 +93,15 @@ public final class HomeStore {
   public func reloadPreviews() async throws(DuskError) {
     let next = Self.previews(from: try await requireClient().bots(messages: 6).bots)
     if next != previews { previews = next }
+    onPreviews?(next)
+  }
+
+  /// Hears each fresh set of previews (the session keeps them in the disk cache).
+  @ObservationIgnored var onPreviews: (([String: ChatPreview]) -> Void)?
+
+  /// Previews kept from an earlier launch, shown until the place answers.
+  func usePreviews(_ cached: [String: ChatPreview]) {
+    if previews.isEmpty { previews = cached }
   }
 
   /// The last visible message with words per bot, or the newest thread's time when there is none.

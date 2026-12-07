@@ -334,6 +334,14 @@ public struct BotsSnapshot: Decodable, Sendable {
     botQueuedMessages = c.lenient([String: [QueuedFollowUp]].self, .botQueuedMessages) ?? [:]
     cursor = c.lenient(String.self, .cursor)
   }
+
+  public init(bots: [WireBot], groups: [WireGroup], sections: [String], botQueuedMessages: [String: [QueuedFollowUp]] = [:], cursor: String? = nil) {
+    self.bots = bots
+    self.groups = groups
+    self.sections = sections
+    self.botQueuedMessages = botQueuedMessages
+    self.cursor = cursor
+  }
 }
 
 /// `GET /api/threads/:threadId/messages` (section 2.4).

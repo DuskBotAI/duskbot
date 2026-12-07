@@ -76,6 +76,12 @@ public final class ChatStore {
   @ObservationIgnored private var outgoing: [String: (botId: String, message: OutgoingMessage, attachments: [OutgoingAttachment])] = [:]
   @ObservationIgnored private var openToken = 0
   @ObservationIgnored weak var home: HomeStore?
+  /// The place's cached transcripts; set by the session when it picks a place.
+  @ObservationIgnored var cache: DiskCache?
+  /// The open thread's history could not be fetched; it is fetched again when the place answers.
+  @ObservationIgnored private var historyMissing = false
+  /// Runs on a fetched page before its rows show (the app parses their markdown there, off the main thread).
+  @ObservationIgnored public var prepare: (@Sendable ([WireMessage]) async -> Void)?
 
   init(live: LiveTurnsStore) {
     self.live = live
@@ -106,7 +112,7 @@ public final class ChatStore {
     self.botId = botId
     self.threadId = thread
     // a thread seen earlier this launch shows its last rows at once while the place answers
-    if let thread, let held = recent[thread] {
+    if let thread, let held = recent[thread] ?? cache?.loadThread(thread) {
       load(page: held)
     } else {
       messages = []
@@ -114,26 +120,50 @@ public final class ChatStore {
       hasMore = false
     }
     error = nil
-    guard let client, let thread else { return }
+    historyMissing = false
+    guard let client, let thread else {
+      historyMissing = thread != nil
+      showHeld()
+      return
+    }
+    await fetchHistory(client: client, botId: botId, thread: thread, token: token)
+  }
+
+  private func fetchHistory(client: APIClient, botId: String, thread: String, token: Int) async {
     isLoading = true
     defer { if token == openToken { isLoading = false } }
     do throws(DuskError) {
       let bot = try await client.openThread(botId: botId, threadId: thread)
       guard token == openToken else { return }
+      let page = MessagesPage(messages: bot.messages ?? [], hasMore: bot.hasMore ?? false, activeLeafId: bot.activeLeafId)
+      if let prepare { await prepare(Array(page.messages.suffix(30))) }
+      guard token == openToken else { return }
       home?.replace(bot)
-      load(page: MessagesPage(messages: bot.messages ?? [], hasMore: bot.hasMore ?? false, activeLeafId: bot.activeLeafId))
+      let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
+      load(page: page)
+      for message in local where !messages.contains(where: { $0.sendId == message.sendId }) { messages.append(message) }
+      historyMissing = false
+      cache?.saveThread(thread, page: page)
       showHeld()
     } catch {
       guard token == openToken else { return }
       self.error = error
+      historyMissing = true
       showHeld()
     }
+  }
+
+  /// Fetches the open thread's history when an earlier open could not (the place answers again).
+  func loadHistoryIfMissing() async {
+    guard historyMissing, !isLoading, let client, let botId, let threadId else { return }
+    await fetchHistory(client: client, botId: botId, thread: threadId, token: openToken)
   }
 
   /// Keeps the open thread's rows for the next time it opens, for the few threads opened last.
   private func remember() {
     guard let threadId, !messages.isEmpty else { return }
     recent[threadId] = MessagesPage(messages: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore, activeLeafId: activeLeafId)
+    cache?.saveThread(threadId, page: recent[threadId]!)
     recentOrder.removeAll { $0 == threadId }
     recentOrder.append(threadId)
     while recentOrder.count > 8 { recent[recentOrder.removeFirst()] = nil }
@@ -210,7 +240,7 @@ public final class ChatStore {
 
   // MARK: send
 
-  static let localPrefix = "local-"
+  nonisolated static let localPrefix = "local-"
 
   /// Sends text (and attachments, uploaded first) to the open thread. The message shows at once; `sendStates` tracks
   /// it until the place confirms it. While a turn runs, pass `.queue` (tap) or `.steer` (hold).
@@ -298,6 +328,7 @@ public final class ChatStore {
       switch outcome {
       case .sent(_, let stored, _):
         confirm(stored)
+        await loadHistoryIfMissing()
       case .queued(_, let queueId, _):
         sendStates[sendId] = .queued(queueId: queueId)
         outgoing[sendId] = nil

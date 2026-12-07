@@ -408,7 +408,7 @@ private fun Modifier.callPress(source: InteractionSource): Modifier {
 
 // problems: a title, one plain sentence, one fix
 
-private const val FixSettings = "Open Settings"
+private const val FixSettings = "Open settings"
 
 internal data class ProblemCopy(val title: String, val body: String, val fix: String)
 

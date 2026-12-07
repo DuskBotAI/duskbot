@@ -256,7 +256,7 @@ struct ChatView: View {
       Haptics.play(.soft)
       if actions.speakNextReply, let landed = transcript.rows.last(where: { !$0.isUser })?.message {
         actions.speakNextReply = false
-        actions.toggleSpeech(landed, text: ChatAttachmentTags.strip(landed.text ?? ""))
+        actions.toggleSpeech(landed, text: ChatAttachmentTags.strip(landed.text ?? ""), client: session.client)
       }
     }
     restoreReadMark()

@@ -1,8 +1,9 @@
 import AVFAudio
 import DuskKit
+import Network
 
-/// Says the bot's reply sentence by sentence as it streams in: with the place's own voice when it has one ready,
-/// else with the phone's voice. Exposes a level for the tape.
+/// Says the bot's reply sentence by sentence as it streams in: with the place's own voice when it has one ready for the
+/// reply's language, else with the phone's most natural voice for it. Exposes a level for the tape.
 @MainActor
 final class CallSpeaker: NSObject {
   /// The sentence being said now, for the caption.
@@ -19,6 +20,11 @@ final class CallSpeaker: NSObject {
   private var utteranceDone: CheckedContinuation<Void, Never>?
   private var pulse: Float = 0
   private var pulseAt: Date = .distantPast
+  /// What this reply has said so far, to tell its language from more than one sentence.
+  private var said = ""
+  private var language: String?
+  /// The place's voice failed or was slow once this reply; the rest is said on the phone, without a stutter.
+  private var placeGaveUp = false
   /// Spoken silently (simulator tests), so a run never plays sound.
   var silent = false
 
@@ -46,6 +52,9 @@ final class CallSpeaker: NSObject {
   func begin() {
     stop()
     closed = false
+    said = ""
+    language = nil
+    placeGaveUp = false
   }
 
   func enqueue(_ sentence: String) {
@@ -87,7 +96,9 @@ final class CallSpeaker: NSObject {
       let sentence = queue.removeFirst()
       current = sentence
       onSentence?(sentence)
-      if let place, !silent, let audio = try? await place.speak(sentence), !Task.isCancelled {
+      said += (said.isEmpty ? "" : " ") + sentence
+      language = BestVoice.language(of: said, hint: language ?? BestVoice.personLanguage)
+      if let audio = await placeAudio(sentence), !Task.isCancelled {
         await play(audio)
       } else if !Task.isCancelled {
         await say(sentence)
@@ -102,6 +113,15 @@ final class CallSpeaker: NSObject {
     }
   }
 
+  /// The sentence in the place's voice, or nil when the phone should say it.
+  private func placeAudio(_ sentence: String) async -> Data? {
+    guard let place, !silent, !placeGaveUp, let route = place.route(for: language) else { return nil }
+    let started = Date()
+    let audio = try? await place.speak(sentence, route: route)
+    if audio == nil || Date().timeIntervalSince(started) > PlaceVoice.slowAfter { placeGaveUp = true }
+    return audio
+  }
+
   private func play(_ audio: Data) async {
     guard let player = try? AVAudioPlayer(data: audio) else { return }
     player.isMeteringEnabled = true
@@ -113,8 +133,7 @@ final class CallSpeaker: NSObject {
   }
 
   private func say(_ sentence: String) async {
-    let utterance = AVSpeechUtterance(string: sentence)
-    utterance.voice = AVSpeechSynthesisVoice(language: Locale.current.identifier(.bcp47))
+    let utterance = BestVoice.utterance(sentence, language: language)
     if silent { utterance.volume = 0 }
     synthesizer.speak(utterance)
     await withCheckedContinuation { utteranceDone = $0 }
@@ -162,9 +181,18 @@ extension CallSpeaker: AVAudioPlayerDelegate {
   }
 }
 
-/// The place's built-in voice (protocol.md 2.14): used only when the place says it is ready to speak.
+/// The place's own voices (protocol.md 2.14): its built-in voice, which speaks English, and the voice its account set
+/// up in Settings (ElevenLabs and the like), which speaks most languages. Used only when one is ready and the network
+/// can carry audio without holding the reply up.
 struct PlaceVoice: Sendable {
+  enum Route: Sendable { case builtIn, account }
+
   let client: APIClient
+  let builtIn: Bool
+  let account: Bool
+
+  /// A sentence that takes longer than this to arrive hands the rest of the reply to the phone's voice.
+  static let slowAfter: TimeInterval = 4
 
   private struct Status: Decodable {
     struct Model: Decodable {
@@ -175,64 +203,81 @@ struct PlaceVoice: Sendable {
     var model: Model?
   }
 
-  /// The place's voice when it can speak now, else nil.
-  static func ready(_ client: APIClient?) async -> PlaceVoice? {
-    guard let client else { return nil }
-    let request = APIRequest("GET", "/api/voice/local", timeout: 5)
-    guard let status = try? await client.decode(Status.self, request), status.available,
-          status.model?.phase == "ready" || status.model?.speak == true else { return nil }
-    return PlaceVoice(client: client)
+  private struct Config: Decodable {
+    struct Voice: Decodable {
+      var ready: Bool?
+      var provider: String?
+      var standIn: String?
+    }
+    var tts: Voice?
   }
 
-  /// Audio bytes of `text` said by the place's voice.
-  func speak(_ text: String) async throws(DuskError) -> Data {
-    var request = APIRequest.json("POST", "/api/voice/local/speak", ["text": .string(text), "speed": .number(1)])
-    request.timeout = 20
+  /// The place's voices that can speak now, else nil.
+  static func ready(_ client: APIClient?) async -> PlaceVoice? {
+    guard let client, await NetworkPath.carriesVoice() else { return nil }
+    async let builtIn = builtInReady(client)
+    async let account = accountReady(client)
+    let voice = PlaceVoice(client: client, builtIn: await builtIn, account: await account)
+    return voice.builtIn || voice.account ? voice : nil
+  }
+
+  private static func builtInReady(_ client: APIClient) async -> Bool {
+    let request = APIRequest("GET", "/api/voice/local", timeout: 4)
+    guard let status = try? await client.decode(Status.self, request), status.available else { return false }
+    return status.model?.phase == "ready" || status.model?.speak == true
+  }
+
+  /// A voice service set up in the place's Settings; the computer's own system voice standing in does not count, the
+  /// phone's best voice sounds as good and answers sooner.
+  private static func accountReady(_ client: APIClient) async -> Bool {
+    guard let config = try? await client.decode(Config.self, APIRequest("GET", "/api/config", timeout: 4)),
+          let voice = config.tts else { return false }
+    return voice.ready == true && voice.standIn == nil && voice.provider != "system"
+  }
+
+  /// Which voice says a reply in `language`: the built-in one only knows English.
+  func route(for language: String?) -> Route? {
+    let english = (language ?? BestVoice.personLanguage).lowercased().hasPrefix("en")
+    if builtIn && english { return .builtIn }
+    if account { return .account }
+    return nil
+  }
+
+  /// Audio bytes of `text` in the place's voice.
+  func speak(_ text: String, route: Route) async throws(DuskError) -> Data {
+    var request = switch route {
+    case .builtIn: APIRequest.json("POST", "/api/voice/local/speak", ["text": .string(String(text.prefix(600))), "speed": .number(1)])
+    case .account: APIRequest.json("POST", "/api/tts/speak", ["text": .string(String(text.prefix(500)))])
+    }
+    request.timeout = 12
     return try await client.data(request)
   }
 }
 
-/// Splits a streaming reply into sayable sentences: markdown marks, code and links are dropped or reduced to their words.
-enum SpokenText {
-  /// What can be said aloud of a markdown reply.
-  static func plain(_ markdown: String) -> String {
-    var text = markdown
-    text = text.replacing(/```[\s\S]*?(```|$)/, with: " ")
-    text = text.replacing(/!\[[^\]]*\]\([^)]*\)/, with: "")
-    text = text.replacing(/\[([^\]]+)\]\([^)]*\)/) { String($0.output.1) }
-    text = text.replacing(/`([^`]*)`/) { String($0.output.1) }
-    text = text.replacing(/(\*\*|__|\*|_|~~)/, with: "")
-    text = text.replacing(/(?m)^\s{0,3}(#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/, with: "")
-    text = text.replacing(/<[^>]+>/, with: "")
-    return text
-  }
-
-  /// Complete sentences in `text` after `offset` characters, and the offset after the last one. With `final`, the
-  /// rest counts as a sentence too.
-  static func sentences(in text: String, from offset: Int, final: Bool) -> (sentences: [String], offset: Int) {
-    guard offset < text.count else { return ([], offset) }
-    let rest = text.dropFirst(offset)
-    var out: [String] = []
-    var start = rest.startIndex
-    var consumed = offset
-    var index = rest.startIndex
-    while index < rest.endIndex {
-      let char = rest[index]
-      let next = rest.index(after: index)
-      let ends = char == "\n" || ((".!?…:;".contains(char)) && (next == rest.endIndex ? false : rest[next].isWhitespace))
-      if ends {
-        let piece = String(rest[start...index]).trimmingCharacters(in: .whitespacesAndNewlines)
-        if piece.count > 1 { out.append(piece) }
-        consumed = offset + rest.distance(from: rest.startIndex, to: next)
-        start = next
+/// Whether the network can carry spoken audio well: connected, and not in Low Data Mode.
+enum NetworkPath {
+  static func carriesVoice() async -> Bool {
+    let monitor = NWPathMonitor()
+    let path = await withCheckedContinuation { (continuation: CheckedContinuation<NWPath, Never>) in
+      let once = OnceFlag()
+      monitor.pathUpdateHandler = { path in
+        if once.take() { continuation.resume(returning: path) }
       }
-      index = next
+      monitor.start(queue: DispatchQueue(label: "bot.dusk.voice-path"))
     }
-    if final {
-      let piece = String(rest[start...]).trimmingCharacters(in: .whitespacesAndNewlines)
-      if !piece.isEmpty { out.append(piece) }
-      consumed = text.count
+    monitor.cancel()
+    return path.status == .satisfied && !path.isConstrained
+  }
+}
+
+nonisolated private final class OnceFlag: @unchecked Sendable {
+  private let lock = NSLock()
+  private var taken = false
+
+  func take() -> Bool {
+    lock.withLock {
+      defer { taken = true }
+      return !taken
     }
-    return (out, consumed)
   }
 }

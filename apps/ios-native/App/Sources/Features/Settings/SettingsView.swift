@@ -382,6 +382,7 @@ struct SettingsView: View {
           }
           .tint(DuskColor.success)
         }
+        if !searching { VoiceHintRow() }
       } header: { SettingsSectionTitle("This phone") }
     }
   }

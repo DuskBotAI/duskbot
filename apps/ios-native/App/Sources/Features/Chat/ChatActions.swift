@@ -18,37 +18,57 @@ final class ChatActions {
   /// The person just spoke a message by holding the voice key: the reply is read aloud when it lands.
   var speakNextReply = false
 
-  @ObservationIgnored private let voice = AVSpeechSynthesizer()
-  @ObservationIgnored private var listener: SpeechListener?
+  @ObservationIgnored private var speaker: CallSpeaker?
+  @ObservationIgnored private var reading: Task<Void, Never>?
+  @ObservationIgnored private var placeVoice: (client: APIClient, voice: PlaceVoice?, at: Date)?
 
   // MARK: read aloud
 
-  func toggleSpeech(_ message: WireMessage, text: String) {
+  /// Reads `text` with the same voices a call uses: the place's own when it is ready, else the phone's best voice for
+  /// the reply's language.
+  func toggleSpeech(_ message: WireMessage, text: String, client: APIClient?) {
     if speakingId == message.id {
       stopSpeaking()
       return
     }
-    voice.stopSpeaking(at: .immediate)
-    try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-    try? AVAudioSession.sharedInstance().setActive(true)
-    let utterance = AVSpeechUtterance(string: SpokenText.plain(text))
-    utterance.voice = AVSpeechSynthesisVoice(language: Locale.current.identifier.replacingOccurrences(of: "_", with: "-"))
-      ?? AVSpeechSynthesisVoice(language: "en-US")
-    let listener = SpeechListener { [weak self] in self?.speechEnded() }
-    self.listener = listener
-    voice.delegate = listener
+    stopSpeaking()
     speakingId = message.id
-    voice.speak(utterance)
+    BestVoice.activateReading()
+    let sentences = SpokenText.sentences(of: text)
+    reading = Task {
+      let speaker = CallSpeaker(place: await place(client))
+      guard !Task.isCancelled, speakingId == message.id else { return }
+      self.speaker = speaker
+      speaker.begin()
+      for sentence in sentences { speaker.enqueue(sentence) }
+      speaker.close()
+      await speaker.waitUntilDone()
+      guard !Task.isCancelled, speakingId == message.id else { return }
+      speechEnded()
+    }
   }
 
   func stopSpeaking() {
-    voice.stopSpeaking(at: .immediate)
-    speechEnded()
+    reading?.cancel()
+    reading = nil
+    speaker?.stop()
+    speaker = nil
+    if speakingId != nil { speechEnded() }
   }
 
   private func speechEnded() {
     speakingId = nil
-    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    speaker = nil
+    BestVoice.deactivateReading()
+  }
+
+  /// The place's voice, asked once a minute at most so a read starts at once.
+  private func place(_ client: APIClient?) async -> PlaceVoice? {
+    guard let client else { return nil }
+    if let cached = placeVoice, cached.client.baseURL == client.baseURL, cached.client.token == client.token, Date().timeIntervalSince(cached.at) < 60 { return cached.voice }
+    let voice = await PlaceVoice.ready(client)
+    placeVoice = (client, voice, Date())
+    return voice
   }
 
   // MARK: continue in a new chat
@@ -88,23 +108,6 @@ final class ChatActions {
   }
 }
 
-/// Hears when the synthesizer finishes or is stopped.
-private final class SpeechListener: NSObject, AVSpeechSynthesizerDelegate {
-  let ended: @MainActor () -> Void
-
-  init(ended: @escaping @MainActor () -> Void) {
-    self.ended = ended
-  }
-
-  nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-    Task { @MainActor in ended() }
-  }
-
-  nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-    Task { @MainActor in ended() }
-  }
-}
-
 /// Three quiet keys under the newest reply once it has landed: copy, read aloud, continue in a new chat. Tertiary ink,
 /// no ground; they arrive 120ms after the reply settles and leave with the next send.
 struct ReplyActionRow: View {
@@ -130,7 +133,7 @@ struct ReplyActionRow: View {
         }
       }
       ActionKey(symbol: speaking ? "stop.circle" : "speaker.wave.2", label: speaking ? "Stop reading" : "Read aloud") {
-        actions.toggleSpeech(message, text: text)
+        actions.toggleSpeech(message, text: text, client: session.client)
       }
       ActionKey(symbol: "arrow.triangle.branch", label: "Continue in new chat") {
         Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: botName) }

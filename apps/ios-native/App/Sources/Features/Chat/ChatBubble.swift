@@ -506,7 +506,7 @@ private struct MessageHold: ViewModifier {
           if !isUser, !text.isEmpty {
             Button(actions.speakingId == message.id ? "Stop reading" : "Read aloud",
                    systemImage: actions.speakingId == message.id ? "stop.circle" : "speaker.wave.2") {
-              actions.toggleSpeech(message, text: text)
+              actions.toggleSpeech(message, text: text, client: session.client)
             }
           }
           Button("Continue in new chat", systemImage: "arrow.triangle.branch") {

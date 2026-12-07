@@ -1,3 +1,4 @@
+import AVFAudio
 import DuskKit
 import SwiftUI
 import UIKit
@@ -392,3 +393,29 @@ struct PlaceDemoPane: View {
   var body: some View { EmptyView() }
 }
 #endif
+
+// MARK: voice
+
+/// Shown only while the phone's voice for the person's language is a compact one: replies read aloud sound much more
+/// natural with an enhanced or premium voice, which the system downloads from Spoken Content.
+struct VoiceHintRow: View {
+  @Environment(\.openURL) private var openURL
+  @State private var needed = BestVoice.needsBetterVoice
+
+  var body: some View {
+    Group {
+      if needed {
+        Button {
+          if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        } label: {
+          SettingsRowLabel(title: "Download a better voice in Settings > Accessibility > Spoken content")
+        }
+        .accessibilityHint("Opens Settings")
+      }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: AVSpeechSynthesizer.availableVoicesDidChangeNotification)) { _ in
+      BestVoice.reloadVoices()
+      needed = BestVoice.needsBetterVoice
+    }
+  }
+}

@@ -183,6 +183,12 @@ class ChatRepository(
     suspend fun flushOutbox() {
         val now = clock()
         for (entry in outbox()) {
+            if (now - entry.at > OUTBOX_KEEP_MS) {
+                // failed long ago and never retried or discarded: let it go, so the outbox cannot grow without end
+                outboxRemove(entry.sendId)
+                lock.withLock { dataOf(entry.threadId).let { d -> d.pending.remove(entry.sendId); d.status.remove(entry.sendId); publish(d) } }
+                continue
+            }
             if (now - entry.at > OUTBOX_MAX_AGE_MS || entry.tries >= OUTBOX_MAX_TRIES) {
                 lock.withLock { dataOf(entry.threadId).let { d -> d.status[entry.sendId] = SendStatus.Failed; publish(d) } }
                 continue
@@ -335,6 +341,8 @@ class ChatRepository(
     companion object {
         const val OUTBOX_MAX_AGE_MS = 24 * 60 * 60_000L
         const val OUTBOX_MAX_TRIES = 6
+        /** A failed send stays offered for Retry this long, then leaves the outbox. */
+        const val OUTBOX_KEEP_MS = 7 * 24 * 60 * 60_000L
         fun outboxKey(placeId: String) = "dusk.mobile.outbox.$placeId"
         fun newSendId(): String = UUID.randomUUID().toString()
         private val OUTBOX = ListSerializer(OutboxEntry.serializer())

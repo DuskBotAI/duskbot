@@ -6,7 +6,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import bot.dusk.core.Dusk
-import bot.dusk.core.PlaceState
 import bot.dusk.mobile.system.SystemSurfaces
 import bot.dusk.mobile.ui.shell.Presence
 import bot.dusk.mobile.ui.shell.duskImageLoader
@@ -29,15 +28,14 @@ class DuskApplication : Application(), SingletonImageLoader.Factory {
         appScope.launch { runCatching { dusk.start() }.onFailure { Log.w(TAG, "start failed", it) } }
         Presence.start(dusk, appScope)
         SystemSurfaces.start(this, dusk, appScope)
+        // the live stream runs only while the process is at least STARTED; a push, widget or tile wake never opens it
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) { session()?.resume(); Presence.foreground(true) }
-            override fun onStop(owner: LifecycleOwner) { Presence.foreground(false); session()?.pause() }
+            override fun onStart(owner: LifecycleOwner) { dusk.setForeground(true); Presence.foreground(true) }
+            override fun onStop(owner: LifecycleOwner) { Presence.foreground(false); dusk.setForeground(false) }
         })
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = duskImageLoader(context) { dusk }
-
-    private fun session() = (dusk.state.value as? PlaceState.Ready)?.session
 
     companion object { const val TAG = "Dusk" }
 }

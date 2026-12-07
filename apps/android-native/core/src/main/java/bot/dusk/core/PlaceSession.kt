@@ -48,13 +48,16 @@ class PlaceSession(
     /** `notify` frames, for the in-app feed and local notifications. */
     val notifications: SharedFlow<ServerFrame.Notify> = _notifications
 
-    private var snapshotCursor: String? = null
+    @Volatile private var snapshotCursor: String? = null
 
     /** Loads the snapshot (and the [selected] bot's open thread), then goes live from its cursor. */
     suspend fun start(selected: String? = null) {
         loadSnapshot(selected)
         stream.start(snapshotCursor)
     }
+
+    /** Loads the snapshot only; [resume] goes live from its cursor once the app is in front. */
+    suspend fun load(selected: String? = null) = loadSnapshot(selected)
 
     private suspend fun loadSnapshot(selected: String?) {
         val snapshot = home.refresh(selected)
@@ -64,8 +67,8 @@ class PlaceSession(
         }
     }
 
-    /** Back in front or network changed: dial again at once, keeping the cursor. */
-    fun resume() = stream.redial()
+    /** Back in front or network changed: dial again at once, keeping the cursor (the snapshot's before the first frame). */
+    fun resume() = stream.start(stream.cursor ?: snapshotCursor)
 
     /** Gone to the background: the stream is not kept open there. */
     fun pause() = stream.stop()

@@ -27,6 +27,7 @@ import bot.dusk.core.storage.DataStoreKeyValueStore
 import bot.dusk.core.storage.KeyValueStore
 import bot.dusk.core.storage.KeystoreSecretStore
 import bot.dusk.core.storage.SecretStore
+import bot.dusk.core.storage.SecretUnavailableException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,7 @@ import bot.dusk.core.data.PushRepository
 import bot.dusk.core.model.DeviceStatus
 import bot.dusk.core.net.Cleartext
 import bot.dusk.core.net.HttpClients
+import bot.dusk.core.net.StreamState
 import bot.dusk.core.net.fetch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -86,6 +88,8 @@ class Dusk(
     private val pushAllowed: () -> Boolean = { false },
     /** The phone's preview key (base64url X25519) so pushes carry a sealed line; null for none. */
     private val previewKey: () -> String? = { null },
+    /** The app's cache dir: a removed place's opened attachments (`attachments/<place>/`) go with it. */
+    private val cacheDir: File? = null,
 ) {
     val places = PlaceStore(prefs, secrets)
     private val connector = Connector(places)
@@ -98,6 +102,23 @@ class Dusk(
 
     private val lock = Mutex()
     private var sessionScope: CoroutineScope? = null
+    /** Outlives sessions: a refused stream re-runs the connect walk from here (a session scope closes on connect). */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> Log.e(TAG, "dusk task failed", e) })
+    /** The process is at least STARTED. Only then does the live stream run; a background wake loads the snapshot at most. */
+    @Volatile private var foreground = false
+    /** Connect walks the live stream asked for since it was last live; a second refusal in a row settles on Refused. */
+    @Volatile private var rewalks = 0
+
+    /**
+     * Called by the app as the process goes in front ([on]) or behind. The live stream (`/api/events`) runs only in front,
+     * so a push, widget or tile wake never holds a stream open, and a cloud is not kept awake by a phone in a pocket.
+     */
+    fun setForeground(on: Boolean) {
+        foreground = on
+        // read the state after the flag: a connect finishing now reads the flag after setting the state, so one of the two sees the other
+        val session = (_state.value as? PlaceState.Ready)?.session ?: return
+        if (on) session.resume() else session.pause()
+    }
 
     /** Loads saved places and connects the active one. */
     suspend fun start() {
@@ -109,12 +130,24 @@ class Dusk(
         places.active?.let { connect(it.id) } ?: run { _state.value = PlaceState.NoPlace }
     }
 
-    suspend fun connect(placeId: String) = lock.withLock {
+    suspend fun connect(placeId: String) {
+        lock.withLock { rewalks = 0 }
+        walk(placeId)
+    }
+
+    private suspend fun walk(placeId: String) = lock.withLock {
         val record = places.places.value.firstOrNull { it.id == placeId } ?: return@withLock
         places.setActive(placeId)
         closeSession()
         _state.value = PlaceState.Connecting(record)
-        val token = places.token(record.id)
+        val token = try {
+            places.token(record.id)
+        } catch (e: SecretUnavailableException) {
+            // the token is still saved, the Keystore just did not answer: a passing failure, never a re-pair
+            Log.w(TAG, "token unreadable: ${e.cause?.javaClass?.simpleName}")
+            _state.value = PlaceState.Unreachable(record, listOf(DuskException.Network(e)))
+            return@withLock
+        }
         if (token == null) { _state.value = PlaceState.Refused(record); return@withLock }
         val connection = try {
             connector.connect(record, token)
@@ -126,13 +159,42 @@ class Dusk(
                 startSession(session)
                 sessionScope?.launch { learner.learn(record, c.api, c.route) }
                 if (pushAllowed()) sessionScope?.launch { registerPush(session) }
+                sessionScope?.launch { watchStream(session) }
             })
             is Connection.Asleep -> PlaceState.Asleep(record, openSession(record, c.api), c.state)
             Connection.Refused -> PlaceState.Refused(record)
             Connection.Gone -> PlaceState.Gone(record)
             is Connection.Unreachable -> PlaceState.Unreachable(record, c.errors)
         }
+        if (foreground) (_state.value as? PlaceState.Ready)?.session?.resume()
         places.touch(record.id)
+    }
+
+    /**
+     * A stream refused mid-session (401, or the relay dropped this phone's channel) re-runs the connect walk, which
+     * reconnects over a route that still works or settles on Refused / Gone. A stream refused again before it was ever
+     * live settles on [PlaceState.Refused], so a place that answers the session check but refuses the stream cannot loop.
+     */
+    private suspend fun watchStream(session: PlaceSession) {
+        session.streamState.collect { s ->
+            if (s is StreamState.Live) rewalks = 0
+            if (s == StreamState.Refused) scope.launch { streamRefused(session) }
+        }
+    }
+
+    private suspend fun streamRefused(session: PlaceSession) {
+        val again = lock.withLock {
+            if ((_state.value as? PlaceState.Ready)?.session !== session) return
+            if (rewalks >= MAX_REWALKS) {
+                closeSession()
+                _state.value = PlaceState.Refused(session.record)
+                false
+            } else {
+                rewalks++
+                true
+            }
+        }
+        if (again) walk(session.record.id)
     }
 
     /**
@@ -202,9 +264,14 @@ class Dusk(
                 is PlaceState.Asleep -> s.session.takeIf { it.record.id == placeId }?.api
                 else -> null
             }
-            withTimeoutOrNull(REMOTE_FORGET_MS) {
-                revokeDevice(record, live)
-                dropRelayChannel(record)
+            try {
+                withTimeoutOrNull(REMOTE_FORGET_MS) {
+                    revokeDevice(record, live)
+                    dropRelayChannel(record)
+                }
+            } catch (e: SecretUnavailableException) {
+                // best effort: without the token or relay keys the place and relay are not told, the phone still forgets
+                Log.w(TAG, "remote forget skipped: ${e.cause?.javaClass?.simpleName}")
             }
         }
         val shown = withContext(NonCancellable) {
@@ -219,6 +286,7 @@ class Dusk(
                 for (key in listOf(ChatRepository.outboxKey(placeId), PushRepository.lastKey(placeId), CapacitorMigration.enrolledKey(placeId))) {
                     prefs.put(key, null)
                 }
+                cacheDir?.let { dir -> withContext(Dispatchers.IO) { attachmentsDir(dir, placeId).deleteRecursively() } }
                 shown
             }
         }
@@ -272,13 +340,15 @@ class Dusk(
         }
     }
 
-    /** A failed first snapshot stays visible as `home.state.error`; the stream still starts and retries on its own. */
+    /**
+     * Loads the snapshot only; the live stream starts once the app is in front ([setForeground]). A failed snapshot stays
+     * visible as `home.state.error`; the stream's hello reloads it.
+     */
     private suspend fun startSession(session: PlaceSession) {
         try {
-            session.start()
+            session.load()
         } catch (e: DuskException) {
             Log.w(TAG, "snapshot failed: ${e.javaClass.simpleName} ${e.detail}")
-            session.resume()
         }
     }
 
@@ -304,9 +374,13 @@ class Dusk(
         private const val TAG = "Dusk"
         private const val REVOKE_MS = 5_000L
         private const val REMOTE_FORGET_MS = 15_000L
+        private const val MAX_REWALKS = 1
         /** The place routes device ids, and the link service channel ids, only of these shapes. */
         private val DEVICE_ID = Regex("^[\\w-]{1,64}$")
         private val RELAY_CHANNEL = Regex("^[a-z2-7]{10}$")
+
+        /** Where the viewers keep a place's opened attachments (ui/viewers/AttachmentFile.kt names them the same way). */
+        fun attachmentsDir(cacheDir: File, placeId: String): File = File(cacheDir, "attachments/${placeId.replace(Regex("[^A-Za-z0-9_.-]"), "_")}")
 
         private val PlaceState.placeId: String?
             get() = when (this) {
@@ -330,6 +404,7 @@ class Dusk(
                 pushTokens = FcmTokenSource(app),
                 pushAllowed = { app.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() == true },
                 previewKey = previews::publicKey,
+                cacheDir = app.cacheDir,
             )
         }
     }

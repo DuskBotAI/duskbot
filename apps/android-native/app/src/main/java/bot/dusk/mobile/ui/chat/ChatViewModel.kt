@@ -211,16 +211,33 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
     private fun readUri(uri: Uri): Read? {
         val resolver = app.contentResolver
         var name: String? = null
-        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-            if (c.moveToFirst()) name = c.getString(0)
+        var size = -1L
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst()) {
+                name = c.getString(0)
+                if (!c.isNull(1)) size = c.getLong(1)
+            }
         }
-        val bytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-        if (bytes.size > UploadsRepository.FILE_MAX_BYTES) return null
+        // too big to send: refuse before reading, and never hold more than the limit (a provider may not know the size)
+        if (size > UploadsRepository.FILE_MAX_BYTES) return null
+        val bytes = resolver.openInputStream(uri)?.use { readAtMost(it, UploadsRepository.FILE_MAX_BYTES) } ?: return null
         var mime = resolver.getType(uri)
         if (mime == null) mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name?.substringAfterLast('.', "")?.lowercase())
         val fallback = if (mime?.startsWith("image/") == true) "Photo.${MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "jpg"}" else "File"
         val thumb = if (mime?.startsWith("image/") == true) decode(bytes, 480) else null
         return Read(bytes, name ?: fallback, mime, thumb)
+    }
+
+    /** The stream's bytes, or null once it passes [limit]; reads in 64 KB steps so a huge file never lands whole. */
+    private fun readAtMost(input: java.io.InputStream, limit: Int): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) return out.toByteArray()
+            if (out.size() + n > limit) return null
+            out.write(buffer, 0, n)
+        }
     }
 
     /** A sent image, from this phone's own upload or fetched from the place. */

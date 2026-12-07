@@ -19,7 +19,8 @@ export async function recoverDesktopOwner(
   let starting = 0;
   while (tries < RETRY_DELAYS_MS.length) {
     await wait(RETRY_DELAYS_MS[tries]!);
-    const sent = await bridge.ownerResync().catch(() => false);
+    // a main that can't answer (an older app, a window without the channel) is not one whose server is starting
+    const sent = await bridge.ownerResync().catch(() => null);
     if (sent === null) return "pair";
     if (sent === false && starting < STARTING_LIMIT_MS) {
       starting += STARTING_POLL_MS;

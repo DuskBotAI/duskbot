@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
@@ -637,7 +638,9 @@ private fun ConnectionPill(stream: StreamState, modifier: Modifier, onRetry: () 
     LaunchedEffect(trouble) { late = false; if (trouble) { delay(2500); late = true } }
     AnimatedVisibility(late && trouble, modifier, enter = fadeIn(tween(200, easing = ChatMotion.easeOut)), exit = fadeOut(tween(160))) {
         Row(
-            Modifier.padding(top = 8.dp).height(32.dp).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape).clickable(role = Role.Button, onClick = onRetry).padding(horizontal = 12.dp),
+            Modifier.padding(top = 8.dp).heightIn(min = 32.dp).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape)
+                .semantics { liveRegion = LiveRegionMode.Polite }
+                .clickable(role = Role.Button, onClick = onRetry).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {

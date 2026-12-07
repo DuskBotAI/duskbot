@@ -45,25 +45,7 @@ final class WatchMic {
     self.script = script
     if script == nil {
       guard await AVAudioApplication.requestRecordPermission() else { throw .denied }
-      let session = AVAudioSession.sharedInstance()
-      do {
-        try session.setCategory(.playAndRecord, mode: .default)
-        try session.setActive(true)
-      } catch {
-        throw .unavailable
-      }
-      try? FileManager.default.removeItem(at: file)
-      let settings: [String: Any] = [
-        AVFormatIDKey: kAudioFormatLinearPCM,
-        AVSampleRateKey: 16_000,
-        AVNumberOfChannelsKey: 1,
-        AVLinearPCMBitDepthKey: 16,
-        AVLinearPCMIsFloatKey: false,
-        AVLinearPCMIsBigEndianKey: false,
-      ]
-      guard let recorder = try? AVAudioRecorder(url: file, settings: settings) else { throw .unavailable }
-      recorder.isMeteringEnabled = true
-      guard recorder.record() else { throw .unavailable }
+      guard await WatchAudio.open(), let recorder = await WatchAudio.record(to: file) else { throw .unavailable }
       self.recorder = recorder
     }
     startedAt = .now
@@ -209,5 +191,41 @@ struct WatchScript {
     let syllable = 0.5 + 0.5 * sin(t * 2 * .pi * 4.2)
     let phrase = sin((t - 1.0) / 2 * .pi)
     return (Float(-58 + 34 * phrase * (0.55 + 0.45 * syllable)), 4)
+  }
+}
+
+/// The audio session and recorder, set up off the main thread: the simulator and a busy watch can take a moment to
+/// switch the route, and the dial must keep moving meanwhile. One play-and-record session serves the whole
+/// conversation, so turns never wait on a category change.
+nonisolated enum WatchAudio {
+  @concurrent static func open() async -> Bool {
+    let session = AVAudioSession.sharedInstance()
+    do {
+      if session.category != .playAndRecord { try session.setCategory(.playAndRecord, mode: .default) }
+      try session.setActive(true)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  @concurrent static func close() async {
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+  }
+
+  /// A recorder already recording 16 kHz mono 16-bit WAV into `file`.
+  @concurrent static func record(to file: URL) async -> sending AVAudioRecorder? {
+    try? FileManager.default.removeItem(at: file)
+    let settings: [String: Any] = [
+      AVFormatIDKey: kAudioFormatLinearPCM,
+      AVSampleRateKey: 16_000,
+      AVNumberOfChannelsKey: 1,
+      AVLinearPCMBitDepthKey: 16,
+      AVLinearPCMIsFloatKey: false,
+      AVLinearPCMIsBigEndianKey: false,
+    ]
+    guard let recorder = try? AVAudioRecorder(url: file, settings: settings) else { return nil }
+    recorder.isMeteringEnabled = true
+    return recorder.record() ? recorder : nil
   }
 }

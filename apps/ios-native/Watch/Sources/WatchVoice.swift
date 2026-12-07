@@ -124,12 +124,14 @@ final class WatchSpeaker: NSObject {
     guard !text.isEmpty else { return }
     if language == nil { language = BestVoice.language(of: text, hint: BestVoice.personLanguage) }
     queue.append(text)
+    talkLog.info("say \(text, privacy: .public)")
     if !speaking { speaking = true }
     if running == nil { running = Task { await drain() } }
   }
 
   /// No more sentences for this reply.
   func close() {
+    talkLog.info("speaker close running=\(self.running != nil)")
     closed = true
     if running == nil { finish() }
   }
@@ -148,7 +150,7 @@ final class WatchSpeaker: NSObject {
   }
 
   private func drain() async {
-    BestVoice.activateReading()
+    _ = await WatchAudio.open()
     while !Task.isCancelled, !queue.isEmpty {
       let sentence = queue.removeFirst()
       if !silent, let audio = await placeAudio(sentence), !Task.isCancelled {
@@ -167,9 +169,9 @@ final class WatchSpeaker: NSObject {
   }
 
   private func finish() {
+    talkLog.info("speaker finish speaking=\(self.speaking) running=\(self.running != nil)")
     guard speaking || running == nil else { return }
     speaking = false
-    BestVoice.deactivateReading()
     onFinished?()
   }
 
@@ -195,10 +197,21 @@ final class WatchSpeaker: NSObject {
     let utterance = BestVoice.utterance(sentence, language: language)
     if silent { utterance.volume = 0 }
     synthesizer.speak(utterance)
+    // a synthesizer that never reports the end must not hold the conversation: give up well after it should be done
+    let limit = Duration.seconds(4 + Double(sentence.count) / 8)
+    let watchdog = Task { [weak self] in
+      try? await Task.sleep(for: limit)
+      guard !Task.isCancelled, let self, self.utteranceDone != nil else { return }
+      talkLog.info("utterance overran")
+      self.synthesizer.stopSpeaking(at: .immediate)
+      self.utteranceEnded()
+    }
     await withCheckedContinuation { utteranceDone = $0 }
+    watchdog.cancel()
   }
 
   private func utteranceEnded() {
+    talkLog.info("utterance ended")
     utteranceDone?.resume()
     utteranceDone = nil
   }

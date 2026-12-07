@@ -1,6 +1,9 @@
 import DuskKit
 import Foundation
+import OSLog
 import WatchKit
+
+let talkLog = Logger(subsystem: "bot.dusk.watch", category: "talk")
 
 /// A question or approval the bot is waiting on (the `card` of a row, protocol.md 2.4).
 struct WatchAsk: Equatable {
@@ -87,7 +90,9 @@ final class WatchTalk {
     case failed(WatchProblem)
   }
 
-  private(set) var phase: Phase = .idle
+  private(set) var phase: Phase = .idle {
+    didSet { if phase != oldValue { talkLog.info("phase \(String(describing: self.phase), privacy: .public)") } }
+  }
   private(set) var botId: String?
   /// What the person said this turn, shown under the dial.
   private(set) var said = ""
@@ -150,6 +155,7 @@ final class WatchTalk {
     follow?.cancel()
     follow = nil
     if case .listening = phase { phase = .idle }
+    Task { await WatchAudio.close() }
   }
 
   private func reset() {
@@ -166,6 +172,7 @@ final class WatchTalk {
   // MARK: listening
 
   func listen() async {
+    talkLog.info("listen")
     guard botId != nil else { return }
     speaker.stop()
     hearing?.cancel()
@@ -391,6 +398,7 @@ final class WatchTalk {
 
   /// The reply (or question) was said in full.
   private func spoken() {
+    talkLog.info("spoken in \(String(describing: self.phase), privacy: .public) sendId=\(self.sendId ?? "nil", privacy: .public)")
     switch phase {
     case .replying:
       guard sendId == nil else { return }

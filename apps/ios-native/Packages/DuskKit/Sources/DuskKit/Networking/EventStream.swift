@@ -1,0 +1,196 @@
+import Foundation
+
+/// One dispatched Server-Sent Event.
+public struct SSEEvent: Sendable, Hashable {
+  public var id: String?
+  public var event: String?
+  public var data: String
+}
+
+/// Incremental `text/event-stream` parser (WHATWG rules: `:` comments, `id`, `event`, multi-line `data`, blank line
+/// dispatches). Feed it lines without their terminator.
+public struct SSEParser: Sendable {
+  private var data: [String] = []
+  private var id: String?
+  private var event: String?
+  /// The last `id:` seen, kept across events (the resume cursor).
+  public private(set) var lastEventId: String?
+
+  public init() {}
+
+  /// Takes one line; returns an event when the line ends one.
+  public mutating func feed(_ line: Substring) -> SSEEvent? {
+    if line.isEmpty {
+      defer { data = []; id = nil; event = nil }
+      guard !data.isEmpty else { return nil }
+      return SSEEvent(id: id ?? lastEventId, event: event, data: data.joined(separator: "\n"))
+    }
+    if line.first == ":" { return nil }
+    let field: Substring, value: Substring
+    if let colon = line.firstIndex(of: ":") {
+      field = line[..<colon]
+      var rest = line[line.index(after: colon)...]
+      if rest.first == " " { rest = rest.dropFirst() }
+      value = rest
+    } else {
+      field = line
+      value = ""
+    }
+    switch field {
+    case "data": data.append(String(value))
+    case "id" where !value.contains("\0"):
+      id = String(value)
+      lastEventId = String(value)
+    case "event": event = String(value)
+    default: break
+    }
+    return nil
+  }
+}
+
+/// Splits a byte stream into lines on LF, dropping a CR before it. Empty lines are kept (they end SSE events), which
+/// `URLSession.AsyncBytes.lines` does not do.
+public struct LineSplitter: Sendable {
+  private var line: [UInt8] = []
+
+  public init() {}
+
+  /// Takes one byte; returns the line it ends, without its terminator.
+  public mutating func feed(_ byte: UInt8) -> String? {
+    guard byte == 0x0A else {
+      line.append(byte)
+      return nil
+    }
+    if line.last == 0x0D { line.removeLast() }
+    defer { line.removeAll(keepingCapacity: true) }
+    return String(decoding: line, as: UTF8.self)
+  }
+}
+
+/// What the live stream reports.
+public enum StreamEvent: Sendable {
+  /// The `hello` frame. `resumed == false`: reload the snapshot, then apply frames; also clear stale working states.
+  case connected(cursor: String, resumed: Bool)
+  case frame(ServerFrame)
+  /// The connection dropped; the stream redials by itself unless the error is final (`.unauthorized`, `.gone`).
+  case disconnected(DuskError)
+}
+
+/// The live channel `GET /api/events?screens=off` (protocol.md 2.7), with hello and silence watchdogs, Last-Event-ID
+/// resume and backoff. Iterate `events()`; cancel the iterating task to close it.
+public struct EventStream: Sendable {
+  /// Client timers (src/lib/live-events.ts:10-26).
+  public struct Timing: Sendable {
+    public var helloTimeout: Duration = .seconds(8)
+    public var silenceTimeout: Duration = .seconds(40)
+    public var firstBackoff: Duration = .milliseconds(500)
+    public var maxBackoff: Duration = .seconds(10)
+    public init() {}
+  }
+
+  public var client: APIClient
+  public var cursor: String?
+  public var timing: Timing
+
+  public init(client: APIClient, cursor: String? = nil, timing: Timing = Timing()) {
+    self.client = client
+    self.cursor = cursor
+    self.timing = timing
+  }
+
+  /// The event sequence. It ends after a final error (`.unauthorized`, `.gone`) or when the consumer stops.
+  public func events() -> AsyncStream<StreamEvent> {
+    AsyncStream(bufferingPolicy: .unbounded) { continuation in
+      let task = Task { await run(continuation) }
+      continuation.onTermination = { _ in task.cancel() }
+    }
+  }
+
+  private func run(_ continuation: AsyncStream<StreamEvent>.Continuation) async {
+    let cursor = Locked(self.cursor)
+    var backoff = timing.firstBackoff
+    while !Task.isCancelled {
+      do {
+        try await connectOnce(cursor: cursor, continuation: continuation) { backoff = timing.firstBackoff }
+        continuation.yield(.disconnected(.network(code: 0, description: "stream ended")))
+      } catch {
+        if Task.isCancelled || error == .cancelled { break }
+        continuation.yield(.disconnected(error))
+        if error == .unauthorized || error == .gone { break }
+      }
+      try? await Task.sleep(for: backoff)
+      backoff = min(backoff * 2, timing.maxBackoff)
+    }
+    continuation.finish()
+  }
+
+  private func connectOnce(cursor: Locked<String?>, continuation: AsyncStream<StreamEvent>.Continuation, onHello: () -> Void) async throws(DuskError) {
+    let since = cursor.value
+    var query = [URLQueryItem(name: "screens", value: "off")]
+    if let since { query.append(URLQueryItem(name: "since", value: since)) }
+    var request = try client.urlRequest(APIRequest("GET", "/api/events", query: query, timeout: 3600))
+    request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+    if let since { request.setValue(since, forHTTPHeaderField: "Last-Event-ID") }
+
+    let bytes: URLSession.AsyncBytes, response: URLResponse
+    do {
+      (bytes, response) = try await client.session.bytes(for: request, delegate: NoRedirects.shared)
+    } catch {
+      throw APIClient.map(error)
+    }
+    try APIClient.check(response, body: nil)
+
+    let clock = ContinuousClock()
+    let state = Locked(Activity(last: clock.now, hello: false))
+    let timing = self.timing
+    let helloSeen = Locked(false)
+
+    do {
+      try await withThrowingTaskGroup(of: Void.self) { group in
+        group.addTask {
+          var parser = SSEParser()
+          var lines = LineSplitter()
+          for try await byte in bytes {
+            guard let text = lines.feed(byte) else { continue }
+            state.withLock { $0.last = clock.now }
+            guard let event = parser.feed(text[...]) else { continue }
+            if let id = event.id { cursor.withLock { $0 = id } }
+            guard let frame = try? ServerFrame.decode(Data(event.data.utf8)) else { continue }
+            switch frame {
+            case .hello(let helloCursor, let resumed):
+              state.withLock { $0.hello = true }
+              helloSeen.withLock { $0 = true }
+              if !helloCursor.isEmpty { cursor.withLock { $0 = helloCursor } }
+              continuation.yield(.connected(cursor: helloCursor, resumed: resumed))
+            case .ping:
+              break
+            default:
+              continuation.yield(.frame(frame))
+            }
+          }
+        }
+        group.addTask {
+          let started = clock.now
+          while true {
+            try await Task.sleep(for: .seconds(1))
+            let activity = state.value
+            let last = activity.last, hello = activity.hello
+            if !hello && clock.now - started > timing.helloTimeout { throw DuskError.network(code: -1001, description: "no hello") }
+            if clock.now - last > timing.silenceTimeout { throw DuskError.network(code: -1001, description: "stream silent") }
+          }
+        }
+        defer { group.cancelAll() }
+        try await group.next()
+      }
+    } catch {
+      if helloSeen.value { onHello() }
+      throw APIClient.map(error)
+    }
+    if helloSeen.value { onHello() }
+  }
+}
+
+private struct Activity: Sendable {
+  var last: ContinuousClock.Instant
+  var hello: Bool
+}

@@ -1,0 +1,455 @@
+import Foundation
+
+/// Plain http is allowed only to IP literals, `localhost`, `*.local` and `*.ts.net` (src/mobile/cleartext.ts).
+/// Security invariant: this guard is what keeps plain http (and so the bearer) off public names.
+public func cleartextAllowed(host: String) -> Bool {
+  var host = host.lowercased()
+  if host.hasSuffix(".") { host.removeLast() }
+  if host.hasPrefix("[") && host.hasSuffix("]") { return true }
+  if host.contains(":") { return true } // a bare IPv6 literal, as URL.host() gives it
+  if host.wholeMatch(of: /\d{1,3}(?:\.\d{1,3}){3}/) != nil { return true }
+  if host == "localhost" { return true }
+  if host.split(separator: ".", omittingEmptySubsequences: false).contains(where: \.isEmpty) { return false }
+  return host.hasSuffix(".local") || host.hasSuffix(".ts.net")
+}
+
+/// Refuses every redirect: a redirect must never carry the bearer to another origin (transport.ts:363-366).
+final class NoRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+  static let shared = NoRedirects()
+  // the completion-handler form: the async form of this Objective-C requirement crashes swift-frontend 6.4.2 in SILGen
+  func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+    completionHandler(nil)
+  }
+}
+
+extension URLSession {
+  /// The session every place call uses: no cookies, no cache, no Origin header (URLSession sends none).
+  public static let dusk: URLSession = {
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.httpCookieStorage = nil
+    configuration.httpShouldSetCookies = false
+    configuration.httpCookieAcceptPolicy = .never
+    configuration.urlCache = nil
+    configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+    configuration.timeoutIntervalForRequest = 30
+    configuration.timeoutIntervalForResource = 7 * 24 * 3600
+    configuration.waitsForConnectivity = false
+    return URLSession(configuration: configuration)
+  }()
+}
+
+/// One HTTP request to a place.
+public struct APIRequest: Sendable {
+  public var method: String
+  public var path: String
+  public var query: [URLQueryItem]
+  public var body: Data?
+  public var contentType: String?
+  /// Sends `x-dusk-background: 1` so a dusk cloud may sleep (presence, routes, probes).
+  public var background: Bool
+  public var timeout: TimeInterval
+
+  public init(_ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, contentType: String? = nil, background: Bool = false, timeout: TimeInterval = 30) {
+    self.method = method
+    self.path = path
+    self.query = query
+    self.body = body
+    self.contentType = contentType
+    self.background = background
+    self.timeout = timeout
+  }
+
+  /// A request whose body is `json` encoded.
+  public static func json(_ method: String, _ path: String, _ json: JSONObject, query: [URLQueryItem] = [], background: Bool = false) -> APIRequest {
+    // a JSONObject always encodes
+    let data = (try? JSONEncoder().encode(json)) ?? Data("{}".utf8)
+    return APIRequest(method, path, query: query, body: data, contentType: "application/json", background: background)
+  }
+}
+
+/// Talks to one place over one https or companion route with its `dusk_sess_` bearer (protocol.md 1.8). Value type:
+/// make a new one when the route or token changes.
+public struct APIClient: Sendable {
+  public let baseURL: URL
+  public let token: String?
+  let session: URLSession
+
+  /// Fails with `.invalidInput` for plain http to a host the cleartext rule refuses.
+  public init(baseURL: URL, token: String?, session: URLSession? = nil) throws(DuskError) {
+    guard let scheme = baseURL.scheme?.lowercased(), scheme == "https" || scheme == "http", let host = baseURL.host() else {
+      throw .invalidInput("not an http(s) url")
+    }
+    if scheme == "http" && !cleartextAllowed(host: host) { throw .invalidInput("plain http to \(host) is not allowed") }
+    self.baseURL = baseURL
+    self.token = token
+    self.session = session ?? .dusk
+  }
+
+  /// The URLRequest for `request`, with the bearer and no Origin.
+  public func urlRequest(_ request: APIRequest) throws(DuskError) -> URLRequest {
+    guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { throw .invalidInput("bad base url") }
+    components.path = (components.path.hasSuffix("/") ? String(components.path.dropLast()) : components.path) + request.path
+    if !request.query.isEmpty { components.queryItems = request.query }
+    guard let url = components.url else { throw .invalidInput("bad path \(request.path)") }
+    var urlRequest = URLRequest(url: url, timeoutInterval: request.timeout)
+    urlRequest.httpMethod = request.method
+    urlRequest.httpBody = request.body
+    urlRequest.httpShouldHandleCookies = false
+    urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+    if let token { urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+    if let contentType = request.contentType { urlRequest.setValue(contentType, forHTTPHeaderField: "Content-Type") }
+    if request.background { urlRequest.setValue("1", forHTTPHeaderField: "x-dusk-background") }
+    return urlRequest
+  }
+
+  /// Sends `request` and returns the body of a 2xx answer.
+  public func data(_ request: APIRequest) async throws(DuskError) -> Data {
+    let urlRequest = try urlRequest(request)
+    let data: Data, response: URLResponse
+    do {
+      (data, response) = try await session.data(for: urlRequest, delegate: NoRedirects.shared)
+    } catch {
+      throw Self.map(error)
+    }
+    try Self.check(response, body: data)
+    return data
+  }
+
+  /// Sends `request` and decodes a 2xx answer as `T`.
+  public func decode<T: Decodable>(_ request: APIRequest) async throws(DuskError) -> T {
+    try await decode(T.self, request)
+  }
+
+  /// Sends `request` and decodes a 2xx answer as `type`.
+  public func decode<T: Decodable>(_ type: T.Type, _ request: APIRequest) async throws(DuskError) -> T {
+    let data = try await data(request)
+    do {
+      return try JSONDecoder().decode(T.self, from: data)
+    } catch {
+      throw .decoding("\(request.method) \(request.path): \(error)")
+    }
+  }
+
+  static func map(_ error: any Error) -> DuskError {
+    if let error = error as? DuskError { return error }
+    if error is CancellationError { return .cancelled }
+    if let error = error as? URLError {
+      if error.code == .cancelled { return .cancelled }
+      return .network(code: error.code.rawValue, description: error.localizedDescription)
+    }
+    return .network(code: -1, description: String(describing: error))
+  }
+
+  /// Throws the typed error for a non-2xx response.
+  static func check(_ response: URLResponse, body: Data?) throws(DuskError) {
+    guard let http = response as? HTTPURLResponse else { throw .network(code: -1, description: "not an http answer") }
+    let status = http.statusCode
+    if (200..<300).contains(status) { return }
+    let power = http.value(forHTTPHeaderField: "x-dusk-cloud-power")?.lowercased()
+    if status == 410 && power == "gone" { throw .gone }
+    if status == 503, let power, power == "asleep" || power == "waking" { throw .asleep(state: power) }
+    if status == 401 { throw .unauthorized }
+    var code: String?, message: String?
+    if let body, let object = try? JSONDecoder().decode(JSONObject.self, from: body) {
+      message = object["error"]?.stringValue
+      code = object["code"]?.stringValue
+    }
+    if status == 503, message == "asleep" || message == "waking" { throw .asleep(state: message ?? "asleep") }
+    throw .http(status: status, code: code, message: message)
+  }
+}
+
+// MARK: - Endpoints
+
+/// Path segments are ids matching `[\w-]+` (protocol.md 1.8); anything else is refused before it reaches a path.
+func pathId(_ id: String) throws(DuskError) -> String {
+  guard !id.isEmpty, id.count <= 200, id.wholeMatch(of: /[\w.:-]+/) != nil else { throw .invalidInput("bad id") }
+  return id
+}
+
+/// What `send` posts (section 2.5).
+public struct OutgoingMessage: Sendable, Hashable {
+  public var text: String
+  public var threadId: String
+  /// `[A-Za-z0-9_-]{16,80}`; the same id again returns the same stored message.
+  public var sendId: String
+  public var replyToId: String?
+  public var followUp: FollowUp?
+  public var mode: String?
+  public var mentions: [String]
+
+  public init(text: String, threadId: String, sendId: String = UUID().uuidString, replyToId: String? = nil, followUp: FollowUp? = nil, mode: String? = nil, mentions: [String] = []) {
+    self.text = text
+    self.threadId = threadId
+    self.sendId = sendId
+    self.replyToId = replyToId
+    self.followUp = followUp
+    self.mode = mode
+    self.mentions = mentions
+  }
+}
+
+/// A push token registration (section 2.12).
+public struct PushRegistration: Sendable, Hashable, Codable {
+  public var service: String
+  public var token: String
+  /// `sandbox` or `production`.
+  public var environment: String
+  /// X25519 public key (base64url) enabling sealed previews.
+  public var previewKey: String?
+
+  public init(apnsToken: Data, environment: String, previewKey: String? = nil) {
+    service = "apns"
+    token = apnsToken.map { String(format: "%02x", $0) }.joined()
+    self.environment = environment
+    self.previewKey = previewKey
+  }
+}
+
+extension APIClient {
+  /// `GET /api/auth/session`: who this bearer is.
+  public func authSession(background: Bool = false) async throws(DuskError) -> AuthSession {
+    try await decode(APIRequest("GET", "/api/auth/session", background: background, timeout: 15))
+  }
+
+  /// `GET /.well-known/duskbot/environment` (no auth needed).
+  public func environment() async throws(DuskError) -> EnvironmentInfo {
+    try await decode(APIRequest("GET", "/.well-known/duskbot/environment", background: true, timeout: 15))
+  }
+
+  /// `GET /api/health` with the background header.
+  public func health() async throws(DuskError) {
+    _ = try await data(APIRequest("GET", "/api/health", background: true, timeout: 10))
+  }
+
+  /// `GET /api/bots`: the home list; `selected` carries a full transcript page of `messages` rows.
+  public func bots(messages: Int = 50, selected: String? = nil) async throws(DuskError) -> BotsSnapshot {
+    var query = [URLQueryItem(name: "messages", value: String(min(max(messages, 0), 200)))]
+    if let selected { query.append(URLQueryItem(name: "selected", value: try pathId(selected))) }
+    return try await decode(APIRequest("GET", "/api/bots", query: query))
+  }
+
+  /// `GET /api/threads/:threadId/messages`, oldest to newest. Pass `before` (the oldest id held) to page back.
+  public func messages(threadId: String, limit: Int = 50, before: String? = nil, around: String? = nil) async throws(DuskError) -> MessagesPage {
+    var query = [URLQueryItem(name: "limit", value: String(min(max(limit, 1), 200)))]
+    if let before { query.append(URLQueryItem(name: "before", value: try pathId(before))) }
+    else if let around { query.append(URLQueryItem(name: "around", value: try pathId(around))) }
+    return try await decode(APIRequest("GET", "/api/threads/\(try pathId(threadId))/messages", query: query))
+  }
+
+  /// `POST /api/bots/:botId/tasks/:threadId`: switch to a thread (marks it read) and get its newest page.
+  public func openThread(botId: String, threadId: String, messages: Int = 200) async throws(DuskError) -> WireBot {
+    let request = APIRequest.json("POST", "/api/bots/\(try pathId(botId))/tasks/\(try pathId(threadId))", [:], query: [URLQueryItem(name: "messages", value: String(messages))])
+    return try await decode(Envelope<WireBot>.self, request).bot
+  }
+
+  /// `POST /api/bots/:botId/tasks`: a new thread (an empty one may be reused).
+  public func newThread(botId: String) async throws(DuskError) -> (bot: WireBot, task: WireTask) {
+    let answer = try await decode(BotAndTask.self, .json("POST", "/api/bots/\(try pathId(botId))/tasks", [:]))
+    return (answer.bot, answer.task)
+  }
+
+  /// `PATCH /api/bots/:botId/tasks/:threadId` with any of `title`, `pinned`, `archivedAt`, `modelSelection`, ….
+  public func patchThread(botId: String, threadId: String, _ fields: JSONObject) async throws(DuskError) -> (bot: WireBot, task: WireTask) {
+    let answer = try await decode(BotAndTask.self, .json("PATCH", "/api/bots/\(try pathId(botId))/tasks/\(try pathId(threadId))", fields))
+    return (answer.bot, answer.task)
+  }
+
+  /// `DELETE /api/bots/:botId/tasks/:threadId`.
+  public func deleteThread(botId: String, threadId: String) async throws(DuskError) -> WireBot {
+    try await decode(Envelope<WireBot>.self, APIRequest("DELETE", "/api/bots/\(try pathId(botId))/tasks/\(try pathId(threadId))")).bot
+  }
+
+  /// `POST /api/bots/:botId/messages`. Idempotent per `sendId`.
+  public func send(botId: String, _ message: OutgoingMessage) async throws(DuskError) -> SendOutcome {
+    guard !message.text.isEmpty, !message.text.contains("\0") else { throw .invalidInput("empty text") }
+    guard message.sendId.wholeMatch(of: /[A-Za-z0-9_-]{16,80}/) != nil else { throw .invalidInput("bad sendId") }
+    var body: JSONObject = ["text": .string(message.text), "threadId": .string(try pathId(message.threadId)), "sendId": .string(message.sendId)]
+    if let replyToId = message.replyToId { body["replyToId"] = .string(replyToId) }
+    if let followUp = message.followUp { body["followUp"] = .string(followUp.rawValue) }
+    if let mode = message.mode { body["mode"] = .string(mode) }
+    if !message.mentions.isEmpty { body["mentions"] = .array(message.mentions.prefix(20).map(JSONValue.string)) }
+    return try await decode(.json("POST", "/api/bots/\(try pathId(botId))/messages", body))
+  }
+
+  /// `POST /api/bots/:botId/interrupt`: stop the running turn. `said` is the streamed text shown at the press.
+  public func interrupt(botId: String, threadId: String?, turnId: String? = nil, said: String? = nil) async throws(DuskError) {
+    var body: JSONObject = [:]
+    if let threadId { body["threadId"] = .string(threadId) }
+    if let turnId { body["turnId"] = .string(String(turnId.prefix(200))) }
+    if let said, !said.isEmpty { body["said"] = .string(String(said.prefix(100_000))) }
+    _ = try await data(.json("POST", "/api/bots/\(try pathId(botId))/interrupt", body))
+  }
+
+  /// `POST /api/bots/:botId/read`.
+  public func markRead(botId: String, threadId: String) async throws(DuskError) {
+    _ = try await data(.json("POST", "/api/bots/\(try pathId(botId))/read", ["threadId": .string(threadId)]))
+  }
+
+  /// `PATCH /api/bots/:botId` (`section`, `pinned`, `unread`, bot settings).
+  public func patchBot(botId: String, _ fields: JSONObject) async throws(DuskError) -> WireBot {
+    try await decode(Envelope<WireBot>.self, .json("PATCH", "/api/bots/\(try pathId(botId))", fields)).bot
+  }
+
+  /// `PUT /api/bots/order`: the home list order.
+  public func reorderBots(_ botIds: [String]) async throws(DuskError) {
+    guard !botIds.isEmpty, Set(botIds).count == botIds.count else { throw .invalidInput("bot order must be non-empty and distinct") }
+    _ = try await data(.json("PUT", "/api/bots/order", ["botIds": .array(botIds.map(JSONValue.string))]))
+  }
+
+  /// `POST /api/bots/:botId/queue/:queueId/steer` or `DELETE …/queue/:queueId`.
+  public func queued(botId: String, queueId: String, threadId: String, steer: Bool) async throws(DuskError) {
+    let path = "/api/bots/\(try pathId(botId))/queue/\(try pathId(queueId))" + (steer ? "/steer" : "")
+    _ = try await data(.json(steer ? "POST" : "DELETE", path, ["threadId": .string(threadId)]))
+  }
+
+  /// `POST /api/threads/:threadId/respond`: answer a card or approval (`allow`, `deny`, `answer`).
+  public func respond(threadId: String, requestId: String, behavior: String, message: String? = nil, always: Bool? = nil) async throws(DuskError) {
+    var body: JSONObject = ["requestId": .string(requestId), "behavior": .string(behavior)]
+    if let message { body["message"] = .string(message) }
+    if let always { body["always"] = .bool(always) }
+    _ = try await data(.json("POST", "/api/threads/\(try pathId(threadId))/respond", body))
+  }
+
+  /// `GET /api/instances`: the AI engines and their models.
+  public func instances(fresh: Bool = false) async throws(DuskError) -> [EngineInstance] {
+    let query = fresh ? [URLQueryItem(name: "fresh", value: "1")] : []
+    return try await decode(InstanceList.self, APIRequest("GET", "/api/instances", query: query)).instances
+  }
+
+  /// Sets a chat's model (section 2.9). `nextTurn` when the bot is busy.
+  public func setModel(botId: String, threadId: String, _ selection: ModelSelection, updateBotDefault: Bool = true, nextTurn: Bool = false) async throws(DuskError) -> (bot: WireBot, task: WireTask) {
+    let encoded = (try? JSONEncoder().encode(selection)).flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0) } ?? .null
+    var fields: JSONObject = ["modelSelection": encoded]
+    if updateBotDefault { fields["updateBotDefault"] = .bool(true) }
+    if nextTurn { fields["nextTurn"] = .bool(true) }
+    return try await patchThread(botId: botId, threadId: threadId, fields)
+  }
+
+  /// `POST /api/attachments`: raw image bytes (png, jpeg, gif, webp; ≤ 10 MB). Idempotent per `uploadId`; retried twice
+  /// on 408/425/429/5xx.
+  public func uploadImage(_ bytes: Data, mime: String, uploadId: String = UUID().uuidString) async throws(DuskError) -> UploadedImage {
+    guard ["image/png", "image/jpeg", "image/gif", "image/webp"].contains(mime) else { throw .invalidInput("unsupported image type") }
+    guard bytes.count <= 10 * 1024 * 1024 else { throw .invalidInput("image over 10 MB; send it as a file") }
+    let request = APIRequest("POST", "/api/attachments", query: [URLQueryItem(name: "uploadId", value: uploadId)], body: bytes, contentType: mime, timeout: 120)
+    return try await retryingUpload(UploadedImage.self, request)
+  }
+
+  /// `POST /api/files`: raw file bytes (≤ 25 MB). Idempotent per `uploadId`.
+  public func uploadFile(_ bytes: Data, name: String, mime: String, uploadId: String = UUID().uuidString) async throws(DuskError) -> UploadedFile {
+    guard bytes.count <= 25 * 1024 * 1024 else { throw .invalidInput("file over 25 MB") }
+    let request = APIRequest("POST", "/api/files", query: [URLQueryItem(name: "name", value: name), URLQueryItem(name: "uploadId", value: uploadId)], body: bytes, contentType: mime, timeout: 300)
+    return try await retryingUpload(UploadedFile.self, request)
+  }
+
+  private func retryingUpload<T: Decodable>(_ type: T.Type, _ request: APIRequest) async throws(DuskError) -> T {
+    var attempt = 0
+    while true {
+      do {
+        return try await decode(T.self, request)
+      } catch {
+        attempt += 1
+        guard attempt <= 2, error.isTransient else { throw error }
+        try? await Task.sleep(for: .milliseconds(500 * attempt))
+        if Task.isCancelled { throw .cancelled }
+      }
+    }
+  }
+
+  /// `GET /api/attachments/<basename>`: an image's bytes.
+  public func attachment(basename: String) async throws(DuskError) -> Data {
+    guard basename.wholeMatch(of: /[A-Za-z0-9-]+\.(png|jpg|gif|webp)/) != nil else { throw .invalidInput("bad attachment name") }
+    return try await data(APIRequest("GET", "/api/attachments/\(basename)", timeout: 60))
+  }
+
+  /// `POST /api/threads/:t/messages/:m/file`: a file attachment's raw bytes.
+  public func file(threadId: String, messageId: String, path: String) async throws(DuskError) -> Data {
+    try await data(.json("POST", "/api/threads/\(try pathId(threadId))/messages/\(try pathId(messageId))/file", ["path": .string(path)]))
+  }
+
+  /// `GET /api/config`.
+  public func config() async throws(DuskError) -> JSONObject {
+    try await decode(APIRequest("GET", "/api/config"))
+  }
+
+  /// `PUT /api/config`: a partial config write (needs the admin scope).
+  public func putConfig(_ fields: JSONObject) async throws(DuskError) -> JSONObject {
+    try await decode(.json("PUT", "/api/config", fields))
+  }
+
+  /// `GET /api/settings-sync/ui`: synced UI prefs by name.
+  public func syncedPrefs() async throws(DuskError) -> [String: SyncedPref] {
+    try await decode(PrefsEnvelope.self, APIRequest("GET", "/api/settings-sync/ui")).prefs
+  }
+
+  /// `PUT /api/settings-sync/ui`: one synced pref; `at` orders writes across devices.
+  public func putSyncedPref(name: String, value: JSONValue, at: EpochMillis = EpochMillis(Date().timeIntervalSince1970 * 1000)) async throws(DuskError) {
+    _ = try await data(.json("PUT", "/api/settings-sync/ui", ["name": .string(name), "value": value, "at": .number(Double(at))]))
+  }
+
+  /// `PUT /api/mobile/presence` (background).
+  public func presence(away: Bool, threadId: String?) async throws(DuskError) {
+    _ = try await data(.json("PUT", "/api/mobile/presence", ["away": .bool(away), "threadId": threadId.map(JSONValue.string) ?? .null], background: true))
+  }
+
+  /// `GET /api/mobile/device`; `nil` when this session is not a paired phone yet (404 `not_paired`).
+  public func deviceStatus() async throws(DuskError) -> DeviceStatus? {
+    do {
+      return try await decode(APIRequest("GET", "/api/mobile/device", background: true))
+    } catch {
+      if error.status == 404 { return nil }
+      throw error
+    }
+  }
+
+  /// `POST /api/mobile/device`: adopt a legacy session as a paired phone.
+  public func adoptDevice(_ device: DeviceDescription) async throws(DuskError) {
+    _ = try await data(.json("POST", "/api/mobile/device", device.json))
+  }
+
+  /// `PUT /api/mobile/push`; returns whether the place delivers to it now.
+  public func registerPush(_ registration: PushRegistration) async throws(DuskError) -> Bool {
+    var body: JSONObject = ["service": .string(registration.service), "token": .string(registration.token), "environment": .string(registration.environment)]
+    if let key = registration.previewKey { body["previewKey"] = .string(key) }
+    let answer = try await decode(JSONObject.self, .json("PUT", "/api/mobile/push", body))
+    return answer["delivering"]?.boolValue ?? false
+  }
+
+  /// `DELETE /api/mobile/devices/:id`: unpair this phone.
+  public func removeDevice(id: String) async throws(DuskError) {
+    var request = APIRequest("DELETE", "/api/mobile/devices/\(try pathId(id))")
+    request.timeout = 5
+    _ = try await data(request)
+  }
+
+  /// `GET /api/mobile/routes`: the place's current addresses, raw.
+  public func routes() async throws(DuskError) -> JSONObject {
+    try await decode(APIRequest("GET", "/api/mobile/routes", background: true))
+  }
+}
+
+/// The phone as it introduces itself to a place.
+public struct DeviceDescription: Sendable, Hashable, Codable {
+  public var name: String
+  /// `ios`, `android`, `other`.
+  public var platform: String
+  public var app: String
+  /// One UUID per install.
+  public var install: String
+
+  public init(name: String, platform: String = "ios", app: String, install: String) {
+    self.name = String(name.prefix(100))
+    self.platform = platform
+    self.app = app
+    self.install = install
+  }
+
+  var json: JSONObject {
+    ["name": .string(name), "platform": .string(platform), "app": .string(app), "install": .string(install)]
+  }
+}
+
+struct Envelope<T: Decodable & Sendable>: Decodable, Sendable { var bot: T }
+struct BotAndTask: Decodable, Sendable { var bot: WireBot; var task: WireTask }
+struct InstanceList: Decodable, Sendable { var instances: [EngineInstance] }
+struct PrefsEnvelope: Decodable, Sendable { var prefs: [String: SyncedPref] }

@@ -1,0 +1,367 @@
+import Foundation
+import Observation
+
+/// A file to attach to a message. `id` doubles as the upload id, so retrying the same attachment never stores it twice.
+public struct OutgoingAttachment: Sendable, Hashable, Identifiable {
+  public var id: String
+  public var data: Data
+  public var mime: String
+  public var name: String
+
+  public init(id: String = UUID().uuidString, data: Data, mime: String, name: String) {
+    self.id = id
+    self.data = data
+    self.mime = mime
+    self.name = name
+  }
+
+  /// Sent as an image when the place takes it as one (png, jpeg, gif, webp up to 10 MB), else as a file.
+  var isImage: Bool {
+    ["image/png", "image/jpeg", "image/gif", "image/webp"].contains(mime) && data.count <= 10 * 1024 * 1024
+  }
+}
+
+/// Where an optimistic message stands.
+public enum SendState: Sendable, Hashable {
+  case sending
+  /// Queued behind the running turn (`followUp: queue`).
+  case queued(queueId: String)
+  /// Not delivered; `retry(sendId:)` sends it again with the same id.
+  case failed(DuskError)
+}
+
+/// The open chat: one bot thread's transcript, paged history, optimistic sends and the live streaming reply.
+@MainActor
+@Observable
+public final class ChatStore {
+  public private(set) var botId: String?
+  public private(set) var threadId: String?
+  /// Every loaded row of the thread, oldest first, hidden rows and local optimistic rows included.
+  public private(set) var messages: [WireMessage] = []
+  public private(set) var activeLeafId: String?
+  /// Older pages exist on the place.
+  public private(set) var hasMore = false
+  public private(set) var isLoading = false
+  public private(set) var isLoadingOlder = false
+  /// Optimistic sends not yet confirmed, by `sendId`.
+  public private(set) var sendStates: [String: SendState] = [:]
+  public private(set) var error: DuskError?
+
+  @ObservationIgnored var client: APIClient?
+  @ObservationIgnored let live: LiveTurnsStore
+  @ObservationIgnored private var outgoing: [String: (botId: String, message: OutgoingMessage, attachments: [OutgoingAttachment])] = [:]
+  @ObservationIgnored private var openToken = 0
+  @ObservationIgnored weak var home: HomeStore?
+
+  init(live: LiveTurnsStore) {
+    self.live = live
+  }
+
+  /// The rows the chat draws: the active branch, filtered like the web chat (no digests, no tool chips, …).
+  public var visibleMessages: [WireMessage] {
+    ChatRowFilter.visible(activeBranch(messages, leafId: activeLeafId), botId: botId ?? "")
+  }
+
+  /// The running turn of the open thread, for the status line.
+  public var turn: TurnLive? { threadId.flatMap { live.turns[$0] } }
+  /// The reply streaming into the open thread, drawn as the newest bot bubble until its message lands.
+  public var streamingReply: LiveReply? { threadId.flatMap { live.replies[$0] } }
+  /// A turn is running in the open thread (the bot says busy, or a turn started and has not ended).
+  public var isWorking: Bool {
+    if let turn, !turn.ended, turn.turnId != nil { return true }
+    guard let threadId, let bot = botId.flatMap({ home?.bot($0) }) else { return false }
+    return bot.tasks.first { $0.threadId == threadId }?.busy ?? (bot.threadId == threadId && bot.busy)
+  }
+
+  /// Opens a bot's thread (its current one when nil): newest page, marked read.
+  public func open(botId: String, threadId: String? = nil) async {
+    openToken += 1
+    let token = openToken
+    let thread = threadId ?? home?.bot(botId)?.threadId
+    self.botId = botId
+    self.threadId = thread
+    messages = []
+    activeLeafId = nil
+    hasMore = false
+    error = nil
+    guard let client, let thread else { return }
+    isLoading = true
+    defer { if token == openToken { isLoading = false } }
+    do throws(DuskError) {
+      let bot = try await client.openThread(botId: botId, threadId: thread)
+      guard token == openToken else { return }
+      home?.replace(bot)
+      load(page: MessagesPage(messages: bot.messages ?? [], hasMore: bot.hasMore ?? false, activeLeafId: bot.activeLeafId))
+    } catch {
+      guard token == openToken else { return }
+      self.error = error
+    }
+  }
+
+  /// Starts a new thread in a bot and opens it.
+  public func newThread(botId: String) async throws(DuskError) {
+    guard let client else { throw .network(code: -1, description: "not connected") }
+    let (bot, task) = try await client.newThread(botId: botId)
+    home?.replace(bot)
+    await open(botId: botId, threadId: task.threadId)
+  }
+
+  /// Re-reads the newest page of the open thread (after a stream restart without resume).
+  public func reload() async {
+    guard let client, let threadId else { return }
+    let token = openToken
+    do throws(DuskError) {
+      let page = try await client.messages(threadId: threadId, limit: 200)
+      guard token == openToken else { return }
+      let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
+      load(page: page)
+      for message in local where !messages.contains(where: { $0.sendId == message.sendId }) { messages.append(message) }
+    } catch {
+      self.error = error
+    }
+  }
+
+  /// Loads the page before the oldest loaded row.
+  public func loadOlder() async {
+    guard let client, let threadId, hasMore, !isLoadingOlder, let oldest = messages.first(where: { !$0.id.hasPrefix(Self.localPrefix) }) else { return }
+    let token = openToken
+    isLoadingOlder = true
+    defer { isLoadingOlder = false }
+    do throws(DuskError) {
+      let page = try await client.messages(threadId: threadId, limit: 50, before: oldest.id)
+      guard token == openToken else { return }
+      let known = Set(messages.map(\.id))
+      messages.insert(contentsOf: page.messages.filter { !known.contains($0.id) }, at: 0)
+      hasMore = page.hasMore
+    } catch {
+      self.error = error
+    }
+  }
+
+  /// Shows a thread from a page already in hand (tests, previews, a cached transcript).
+  func present(botId: String, threadId: String, page: MessagesPage) {
+    openToken += 1
+    self.botId = botId
+    self.threadId = threadId
+    load(page: page)
+  }
+
+  private func load(page: MessagesPage) {
+    messages = page.messages
+    hasMore = page.hasMore
+    activeLeafId = page.activeLeafId ?? page.messages.last?.id
+  }
+
+  // MARK: send
+
+  static let localPrefix = "local-"
+
+  /// Sends text (and attachments, uploaded first) to the open thread. The message shows at once; `sendStates` tracks
+  /// it until the place confirms it. While a turn runs, pass `.queue` (tap) or `.steer` (hold).
+  @discardableResult
+  public func send(_ text: String, attachments: [OutgoingAttachment] = [], followUp: FollowUp? = nil, replyToId: String? = nil) async -> String? {
+    guard let botId, let threadId else { return nil }
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty || !attachments.isEmpty else { return nil }
+    let message = OutgoingMessage(text: trimmed, threadId: threadId, replyToId: replyToId, followUp: followUp)
+    let local = WireMessage(id: Self.localPrefix + message.sendId, role: "user", text: trimmed,
+                            at: EpochMillis(Date().timeIntervalSince1970 * 1000), parentId: activeLeafId, sendId: message.sendId)
+    messages.append(local)
+    activeLeafId = local.id
+    outgoing[message.sendId] = (botId, message, attachments)
+    await deliver(sendId: message.sendId)
+    return message.sendId
+  }
+
+  /// Sends a failed message again with the same `sendId` (the place answers a duplicate with the same message).
+  public func retry(sendId: String) async {
+    guard outgoing[sendId] != nil else { return }
+    await deliver(sendId: sendId)
+  }
+
+  /// Retries every failed send (on reconnect or resume).
+  func flushOutbox() async {
+    for (sendId, state) in sendStates {
+      if case .failed = state { await deliver(sendId: sendId) }
+    }
+  }
+
+  private func deliver(sendId: String) async {
+    guard let entry = outgoing[sendId] else { return }
+    sendStates[sendId] = .sending
+    guard let client else {
+      sendStates[sendId] = .failed(.network(code: -1, description: "not connected"))
+      return
+    }
+    do throws(DuskError) {
+      var message = entry.message
+      if !entry.attachments.isEmpty {
+        message.text = try await Self.withAttachments(message.text, entry.attachments, client: client)
+      }
+      let outcome = try await client.send(botId: entry.botId, message)
+      switch outcome {
+      case .sent(_, let stored, _):
+        confirm(stored)
+      case .queued(_, let queueId, _):
+        sendStates[sendId] = .queued(queueId: queueId)
+        outgoing[sendId] = nil
+      case .command:
+        dropLocal(sendId: sendId)
+      }
+    } catch {
+      sendStates[sendId] = .failed(error)
+    }
+  }
+
+  /// Uploads attachments and appends their tags to `text` (composer-attachments.ts:576-603).
+  static func withAttachments(_ text: String, _ attachments: [OutgoingAttachment], client: APIClient) async throws(DuskError) -> String {
+    var parts = text.isEmpty ? [] : [text]
+    for attachment in attachments {
+      if attachment.isImage {
+        let image = try await client.uploadImage(attachment.data, mime: attachment.mime, uploadId: attachment.id)
+        parts.append("<attached-image path=\"\(attributeEscaped(image.path))\" name=\"\(attributeEscaped(attachment.name))\" />")
+      } else {
+        let file = try await client.uploadFile(attachment.data, name: attachment.name, mime: attachment.mime, uploadId: attachment.id)
+        parts.append("<attached-file path=\"\(attributeEscaped(file.path))\" name=\"\(attributeEscaped(file.name))\" />")
+      }
+    }
+    return parts.joined(separator: "\n\n")
+  }
+
+  /// Escapes `& " < >`, tab, CR and LF for an attribute value.
+  static func attributeEscaped(_ value: String) -> String {
+    var out = ""
+    for scalar in value.unicodeScalars {
+      switch scalar {
+      case "&": out += "&amp;"
+      case "\"": out += "&quot;"
+      case "<": out += "&lt;"
+      case ">": out += "&gt;"
+      case "\t": out += "&#9;"
+      case "\r": out += "&#13;"
+      case "\n": out += "&#10;"
+      default: out.unicodeScalars.append(scalar)
+      }
+    }
+    return out
+  }
+
+  /// The place stored a message: it replaces its optimistic row (matched by `sendId`).
+  private func confirm(_ stored: WireMessage) {
+    if let sendId = stored.sendId {
+      sendStates[sendId] = nil
+      outgoing[sendId] = nil
+      let localId = Self.localPrefix + sendId
+      if let index = messages.firstIndex(where: { $0.id == localId }) {
+        if messages.contains(where: { $0.id == stored.id }) { messages.remove(at: index) } else { messages[index] = stored }
+        if activeLeafId == localId { activeLeafId = newestDescendant(of: stored.id) }
+        return
+      }
+    }
+    upsert(stored)
+  }
+
+  /// The newest row under `id` following the newest child at each step (a reply that landed before its question was
+  /// confirmed).
+  private func newestDescendant(of id: String) -> String {
+    var leaf = id
+    var seen: Set<String> = [id]
+    while let child = messages.last(where: { $0.parentId == leaf }), seen.insert(child.id).inserted { leaf = child.id }
+    return leaf
+  }
+
+  private func dropLocal(sendId: String) {
+    sendStates[sendId] = nil
+    outgoing[sendId] = nil
+    messages.removeAll { $0.id == Self.localPrefix + sendId }
+    activeLeafId = messages.last?.id
+  }
+
+  private func upsert(_ message: WireMessage) {
+    if let index = messages.firstIndex(where: { $0.id == message.id }) {
+      messages[index] = message
+      return
+    }
+    messages.append(message)
+    if activeLeafId == nil || message.parentId == activeLeafId || message.parentId == nil {
+      activeLeafId = message.id
+    }
+  }
+
+  // MARK: stop
+
+  /// Stops the running turn: the streamed text stays as it was at the press, nothing more joins it.
+  public func stop() async throws(DuskError) {
+    guard let client, let botId, let threadId else { return }
+    let said = live.replies[threadId]?.text
+    let turnId = live.turns[threadId]?.turnId
+    live.cut(threadId: threadId)
+    try await client.interrupt(botId: botId, threadId: threadId, turnId: turnId, said: said)
+  }
+
+  // MARK: frames
+
+  func apply(_ frame: ServerFrame) {
+    switch frame {
+    case .message(let thread, let message) where thread == threadId:
+      if message.sendId != nil, message.isUser { confirm(message) } else { upsert(message) }
+    case .messagePatch(let thread, let message) where thread == threadId:
+      if messages.contains(where: { $0.id == message.id }) { upsert(message) }
+    case .thread(let thread, let leaf) where thread == threadId:
+      activeLeafId = leaf
+    default:
+      break
+    }
+  }
+}
+
+/// Live turn state of every thread, fed by `runtime` frames (status line and streaming bubble).
+@MainActor
+@Observable
+public final class LiveTurnsStore {
+  /// The running (or just ended) turn of each thread.
+  public private(set) var turns: [String: TurnLive] = [:]
+  /// The reply text streaming into each thread.
+  public private(set) var replies: [String: LiveReply] = [:]
+
+  @ObservationIgnored private var orphanTasks: [String: Task<Void, Never>] = [:]
+
+  init() {}
+
+  func apply(_ event: RuntimeEvent) {
+    let threadId = event.threadId
+    turns[threadId] = TurnLive.next(turns[threadId], event)
+    let reply = LiveReply.next(replies[threadId], event)
+    if reply != replies[threadId] { replies[threadId] = reply }
+    if event.type == "content.delta" || event.type == "turn.started" { orphanTasks.removeValue(forKey: threadId)?.cancel() }
+    if reply?.orphanedAt != nil && orphanTasks[threadId] == nil {
+      orphanTasks[threadId] = Task { [weak self] in
+        try? await Task.sleep(for: LiveReply.orphanDelay)
+        guard !Task.isCancelled else { return }
+        self?.replies[threadId] = nil
+        self?.orphanTasks[threadId] = nil
+      }
+    }
+  }
+
+  /// A bot's words landed in the thread: they replace what was streaming, unless Stop cut it.
+  func replyLanded(threadId: String) {
+    guard replies[threadId]?.cut != true else { return }
+    replies[threadId] = nil
+    orphanTasks.removeValue(forKey: threadId)?.cancel()
+  }
+
+  func cut(threadId: String) {
+    var reply = replies[threadId] ?? LiveReply(text: "", startedAt: Date())
+    reply.cut = true
+    replies[threadId] = reply
+  }
+
+  /// The stream restarted without the frames it missed: no working status shown stands.
+  func forgetAll() {
+    turns = [:]
+    for task in orphanTasks.values { task.cancel() }
+    orphanTasks = [:]
+    replies = replies.filter { $0.value.cut }
+  }
+}

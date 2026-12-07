@@ -42,9 +42,6 @@ export type { LiveCallRecord, LiveCallState, LiveCallStatus, LiveClient, LiveEnd
 export const EFFORT_LEVELS = ["none", "low", "medium", "high", "xhigh", "max"] as const;
 export type EffortLevel = (typeof EFFORT_LEVELS)[number];
 
-/** Why an API provider's model list didn't load: it doesn't serve the place its caller runs, refused the key, or didn't answer. */
-export type ModelsProblem = "region" | "auth" | "unreachable";
-
 export function isEffortLevel(value: unknown): value is EffortLevel {
   return typeof value === "string" && (EFFORT_LEVELS as readonly string[]).includes(value);
 }

@@ -2,7 +2,8 @@
 
 import type { ApprovalMode } from "../shared/approval-mode.ts";
 import type { ToolIdentity, ToolScope } from "../shared/tool-scope.ts";
-import type { EffortLevel, ModelsProblem } from "../shared/wire.ts";
+import type { EffortLevel } from "../shared/wire.ts";
+import type { ModelsProblem } from "../shared/models-problem.ts";
 import type {
   DriverKind, InstanceId, ModelVariantOption, RuntimeEventListener, ThreadId, TurnId,
 } from "../shared/runtime-events.ts";

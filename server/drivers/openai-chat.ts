@@ -10,7 +10,6 @@ import type {
 } from "../contracts.ts";
 import { newEventId, newId } from "../contracts.ts";
 import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
-import type { ModelsProblem } from "../../shared/wire.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { toolDetailPreview } from "../tool-summary.ts";
@@ -116,8 +115,6 @@ interface RuntimeOptions<Config> {
   livenessEveryMs?: number;
   nativeLog: NativeLog;
   refreshModels?: () => Promise<void>;
-  /** Why the last model list read failed, while nothing is listed. */
-  modelsProblem?: () => ModelsProblem | undefined;
   generateModel?: () => string;
   reasoning?: boolean;
   /** Cerebras rejects `reasoning_content` and takes `reasoning`. */
@@ -943,7 +940,6 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     enabled: input.enabled,
     get models() { return options.effort ? withModelEfforts(options.models(), options.effort) : options.models(); },
     ...(options.refreshModels ? { refreshModels: options.refreshModels } : {}),
-    get modelsProblem() { return options.models().options.length ? undefined : options.modelsProblem?.(); },
     snapshot: async () => {
       if (!options.apiKey) return { state: "unavailable", reason: options.unavailableReason };
       if (keyRejected(options.apiUrl, options.apiKey)) return { state: "available", authenticated: false, reason: KEY_REJECTED_REASON, version: null };

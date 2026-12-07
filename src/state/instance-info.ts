@@ -1,4 +1,5 @@
-import type { EffortLevel, ModelsProblem } from "../../shared/wire";
+import type { EffortLevel } from "../../shared/wire";
+import type { ModelsProblem } from "../../shared/models-problem";
 import type { ModelVariantOption } from "../../shared/runtime-events";
 import type { EngineInstall } from "./engine-install";
 

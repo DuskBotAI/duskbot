@@ -5,7 +5,7 @@ import { filterCustomModels, partitionCustomModels, suggestedModels } from "./cu
 import { inAiOrder } from "./ai-order";
 import { isCustomOnly, SIGN_IN_FAMILY_LABEL, signInFamily, splitEngineRail } from "./engine-rail";
 import { freeFallback } from "../../shared/ai-ranking";
-import type { ModelsProblem } from "../../shared/wire";
+import type { ModelsProblem } from "../../shared/models-problem";
 import { engineReady } from "@/components/EngineLibrary";
 import { aiTiles, type AiTileId } from "@/components/onboarding/funnel";
 import { connectsInApp, type ConnectInstance } from "@/components/onboarding/connect-flow";

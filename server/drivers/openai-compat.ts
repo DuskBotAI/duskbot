@@ -9,7 +9,8 @@ import { createOpenAIChatRuntime } from "./openai-chat.ts";
 import { intendedModel } from "./model-intent.ts";
 import { modelsProblemOf, unreachableModels } from "./models-problem.ts";
 import { geminiEffortLevels, openAiEffortLevels, type ModelEffort } from "./api-effort.ts";
-import { EFFORT_LEVELS, isEffortLevel, type EffortLevel, type ModelsProblem } from "../../shared/wire.ts";
+import { EFFORT_LEVELS, isEffortLevel, type EffortLevel } from "../../shared/wire.ts";
+import type { ModelsProblem } from "../../shared/models-problem.ts";
 import { isOpenAIAddress } from "./openai-responses.ts";
 import {
   freeDefault, freeFallbackCatalog, freeLabel, freeToolModels, freeToolsFirst, isOpenRouterOrigin, openRouterFreeTier,
@@ -390,7 +391,6 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       nudgeAnnouncedAction: true,
       models: () => catalog,
       refreshModels: fetchModels,
-      modelsProblem: () => problem,
       resolveModel: config.managedModels ? undefined : async (model) => {
         await fetchModels();
         return listed ? { use: intendedModel(model, listed), listed } : null;
@@ -427,6 +427,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         }),
       },
     });
+    Object.defineProperty(runtime, "modelsProblem", { get: () => catalog.options.length ? undefined : problem, enumerable: true });
     return openRouter && loading ? withOpenRouterTurns(runtime, loading) : runtime;
   },
 };

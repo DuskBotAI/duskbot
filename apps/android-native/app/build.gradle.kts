@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.telephoto.coil3)
     implementation(libs.haze)
     implementation(libs.haze.blur)
+    implementation(libs.androidx.glance.appwidget)
     debugImplementation(libs.compose.ui.tooling)
     // perf: baseline profile install, debug jank logging, compose ui tests
     implementation(libs.androidx.profileinstaller)

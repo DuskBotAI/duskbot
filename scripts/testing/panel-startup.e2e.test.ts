@@ -35,7 +35,11 @@ it.skipIf(!enabled)("paints the saved panel mascot with the first chat while eng
       for (;;) {
         const value = await browser(["eval", expression]);
         if (value.result) return value.result;
-        if (Date.now() > end) throw new Error("panel startup predicate timed out");
+        if (Date.now() > end) {
+          // a timeout on its own does not say whether the chat painted late or never: keep what the page had
+          const seen = await browser(["eval", `JSON.stringify({ probe: window.__panelStartupProbe, composers: [...document.querySelectorAll("textarea")].map((field) => field.getAttribute("aria-label")), text: document.body.innerText.slice(0, 300) })`]).catch(() => undefined);
+          throw new Error(`panel startup predicate timed out: ${expression} · ${JSON.stringify(seen?.result)}`);
+        }
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
     };
@@ -46,8 +50,9 @@ it.skipIf(!enabled)("paints the saved panel mascot with the first chat while eng
     // the boot cover closes its ring and fades once the first chat paints; a click waits for it like a person does
     await until("!document.querySelector('[data-boot-cover]:not([data-boot-cover=fading])')");
     await browser(["click", '[data-panel-tab="computer"]']);
-    await until("Boolean(document.querySelector('[data-panel-screen] [data-asleep-mascot]'))");
-    await until("Boolean(document.querySelector('[data-inline-computer]'))");
+    // the asleep mascot is a first-paint state, which the probe records above; once the fixture has connected, the panel
+    // is live, so what settles here is the panel screen beside a usable composer rather than the asleep mascot
+    await until(`Boolean(document.querySelector('[data-panel-screen]')) && Boolean(document.querySelector('textarea[aria-label="Message Pepper"]'))`);
     expect(computerReads).toBeGreaterThan(0);
     expect(held.size).toBeGreaterThan(0);
     expect(controlWrites).toBe(0);

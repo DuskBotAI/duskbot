@@ -8,18 +8,22 @@
 
 /* Begin PBXBuildFile section */
 		035855D0C089D2D378D72A40 /* ChatMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A2CFA2A3C9CFF43BC5AEC3 /* ChatMotion.swift */; };
+		0545C5EF7283227C1FA55A09 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD3108D129F2FD3661384BE7 /* NotificationService.swift */; };
 		086AC7B212320A14CE21606D /* CallListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA9545B8B559157058F9E43 /* CallListener.swift */; };
 		0A745DDB0D032A2F8C0D6B16 /* PhonePrefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE3B5B9F1011F0303429DC1 /* PhonePrefs.swift */; };
 		0CF63047BD0BEEBD186FEFC8 /* WatchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71F5105AC5DB95AB39BDECF /* WatchRootView.swift */; };
+		0D797D9C21507522DF6960D3 /* ChatFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E2350C1943C050E22C70A35 /* ChatFiles.swift */; };
 		0DF30E5322D6F5DA5EA90A5C /* HomeBottomBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC785262A3C14743F39E0FC /* HomeBottomBar.swift */; };
 		1251FACD52847A912AC28AC8 /* CallAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A16916F40538D36C152082C /* CallAudio.swift */; };
 		12F5C57869C34DE5A64A83A2 /* pixel-key.webp in Resources */ = {isa = PBXBuildFile; fileRef = A3F1B7342040B4FE7588BE19 /* pixel-key.webp */; };
 		14C00366F15BB314ACC62F70 /* SystemLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06AFBBF557A9C8D212079D61 /* SystemLook.swift */; };
 		14D332E163A663D6C6E4B7A4 /* ComposerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EFA4CDC25C2962A1369B10 /* ComposerModel.swift */; };
 		15D29EDD2412BBF52677097E /* WatchVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27FD7CB8FF2C779122C178AA /* WatchVoice.swift */; };
+		15DC1126058F09B1C9EDBFFC /* SystemShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBBBF5C2F36FBB383C8C942B /* SystemShelf.swift */; };
 		16796E54C4106796210B0619 /* WatchMic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 688F563D64100F1F7279A93C /* WatchMic.swift */; };
 		186F33FC7E667A44BF823927 /* ChatWorkingLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74B52EAA858459830CD4988 /* ChatWorkingLine.swift */; };
 		1E5F5B1FDD449C1CF0E5233F /* Navigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9C8AE05D400BD3A53BE51B /* Navigator.swift */; };
+		1F9A7642381D0C82E5B48C54 /* PushPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB692D1F78311646B84AC1FD /* PushPresentation.swift */; };
 		1FD905943612A2727E57B62D /* AccountProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09B0ED9151C3CCE7C6258F55 /* AccountProviders.swift */; };
 		204D7AE7D2D1887D8A1B5A1C /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 3EDA6AA19855A2864D38D64F /* OFL.txt */; };
 		2214B672EE66ACF14A468141 /* ChatTopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266089180D72A642D208A3A4 /* ChatTopBar.swift */; };
@@ -59,6 +63,7 @@
 		63F050692147B650392B80D9 /* DuskWatchComplications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E265FD8C8297759B3B142618 /* DuskWatchComplications.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		68E4DEBBB047C7288012B1AA /* ConnectionStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403EECBFF8EC4C77F645F6FC /* ConnectionStates.swift */; };
 		692A0CC61EB4AE8A8F630477 /* DuskActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD73FACFAD1701956575E90 /* DuskActivity.swift */; };
+		714ACE643E478EE1B4B5DF40 /* PushPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB692D1F78311646B84AC1FD /* PushPresentation.swift */; };
 		719097B29A6F1D0269902444 /* PushCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B14181CFB4F32892380A40 /* PushCenter.swift */; };
 		788912FE4B6098ABDFD02783 /* BotsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E56821090B52F7D9DE6312C6 /* BotsWidget.swift */; };
 		79098B270C142C03771B008F /* DuskWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 658DC07836BACD043D2B227A /* DuskWatchApp.swift */; };
@@ -66,6 +71,7 @@
 		81D126184E454F98E5756852 /* SystemInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E60CE2CB4BACCDE75976B5 /* SystemInbox.swift */; };
 		8268F9B95213578280D3E216 /* MascotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1563C739845AA381C1B6641B /* MascotView.swift */; };
 		88A9F9241CCAECAD512FEF22 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFFAF377FFBDFFA2D372290B /* ChatView.swift */; };
+		89F416E65502525AC7103D8B /* DuskNotifications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 70F8CF6D3F9D7D0817DD58A8 /* DuskNotifications.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8B39E2B24658DA3C5311013D /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 392237E0B109F69BA55A3BCD /* HomeView.swift */; };
 		8EB18666B12F518B72BA4309 /* MascotSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB5BFFABFFE9B80D095A722 /* MascotSprite.swift */; };
 		910C416C50D250F2A1A98C20 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADD4B1D030803735F9310F66 /* ShareViewController.swift */; };
@@ -81,8 +87,10 @@
 		A56DE8A9FCD25606300D90E6 /* DuskWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E035CB1A62A3CCBBBD3BE3 /* DuskWidgets.swift */; };
 		A813EA3562C31F546C13B7C5 /* SystemShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBBBF5C2F36FBB383C8C942B /* SystemShelf.swift */; };
 		B04E5677C540A70D2583A80D /* HomeSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B5C19677B372A4947D74613 /* HomeSheets.swift */; };
+		B117665E5CF59C93E3EFBFA8 /* DuskKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5485665861313862D6F1E296 /* DuskKit */; };
 		B2FED19745E03BA4316DE57B /* AttachmentNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80490111B69EC589CB4784A8 /* AttachmentNormalizer.swift */; };
 		B411264EBB5772F6EF63D717 /* ChatBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D5F100EEB1C612CA6CFCD4 /* ChatBubble.swift */; };
+		B6A05E071DB412FE4630ACE7 /* SystemLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06AFBBF557A9C8D212079D61 /* SystemLook.swift */; };
 		B6E57EFCE209739E4CF5D80E /* pixel-signpost.webp in Resources */ = {isa = PBXBuildFile; fileRef = 548322ADEB9F4457F5074F7D /* pixel-signpost.webp */; };
 		B8F19A59C91D4568F3CF5823 /* DuskKit in Frameworks */ = {isa = PBXBuildFile; productRef = E3912F912867FB75853E4D40 /* DuskKit */; };
 		BA0468E94C43192F8CEC1089 /* PairingCodeStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F2F98CBC5E7FBB42195397E /* PairingCodeStep.swift */; };
@@ -113,6 +121,7 @@
 		E8C6114BB8E2097C93B3F15D /* ChatStreamText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 994DA13FBAED2BE17ABD0EA5 /* ChatStreamText.swift */; };
 		E9C512D79B2A23CB08B9CEA2 /* SettingsPanes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A536B1B996E060B3D320C49A /* SettingsPanes.swift */; };
 		ECC3B9E11EFC9F6B0062CECC /* MessageMarkdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD56FD9CE003DBDDC129A4A3 /* MessageMarkdown.swift */; };
+		EE67AEE8B19B326495C01C3C /* NotificationActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E45E60DBB3365591DA3E5F /* NotificationActions.swift */; };
 		F06FCD88C4E27942A421BFC7 /* pixel-computer.webp in Resources */ = {isa = PBXBuildFile; fileRef = 5121D2DB05A5C1D817D5F23A /* pixel-computer.webp */; };
 		F0F027A38843B32434FFDD12 /* SwipeBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224771F85FC1220AF530F8B8 /* SwipeBack.swift */; };
 		F29ED8DE0D611FE1AC3ACEAB /* SystemLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06AFBBF557A9C8D212079D61 /* SystemLook.swift */; };
@@ -134,6 +143,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		22F05AEE33704D437D48F97C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5D0C33342B92C2AF05684D0C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B1F763EBB5E058209A228234;
+			remoteInfo = DuskNotifications;
+		};
 		5ED65EF59E26C7159656E812 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5D0C33342B92C2AF05684D0C /* Project object */;
@@ -184,6 +200,7 @@
 			files = (
 				48DB9ADD5A986E835ACD7292 /* DuskWidgets.appex in Embed Foundation Extensions */,
 				5FF656940AC311B892E18717 /* DuskShare.appex in Embed Foundation Extensions */,
+				89F416E65502525AC7103D8B /* DuskNotifications.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -205,6 +222,7 @@
 		06AFBBF557A9C8D212079D61 /* SystemLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemLook.swift; sourceTree = "<group>"; };
 		09B0ED9151C3CCE7C6258F55 /* AccountProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountProviders.swift; sourceTree = "<group>"; };
 		0FDADBDCEF2CC9DEACB82E1B /* GeistMono-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "GeistMono-SemiBold.ttf"; sourceTree = "<group>"; };
+		11B201F2979EA505D303BF81 /* NotificationService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NotificationService.entitlements; sourceTree = "<group>"; };
 		12343F092E4B4CC513D0F381 /* VoiceCall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCall.swift; sourceTree = "<group>"; };
 		1563C739845AA381C1B6641B /* MascotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MascotView.swift; sourceTree = "<group>"; };
 		170BFC9AB20A75F0D7E42428 /* AttachmentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentPicker.swift; sourceTree = "<group>"; };
@@ -249,6 +267,7 @@
 		658DC07836BACD043D2B227A /* DuskWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuskWatchApp.swift; sourceTree = "<group>"; };
 		687C8EC9B6F379C3EEC79DD5 /* WatchTalk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTalk.swift; sourceTree = "<group>"; };
 		688F563D64100F1F7279A93C /* WatchMic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMic.swift; sourceTree = "<group>"; };
+		70F8CF6D3F9D7D0817DD58A8 /* DuskNotifications.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DuskNotifications.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7186168B23573E562CCEF194 /* pixel-cloud.webp */ = {isa = PBXFileReference; path = "pixel-cloud.webp"; sourceTree = "<group>"; };
 		74FED9FD1ECA723B8D853CD2 /* PairingScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingScannerView.swift; sourceTree = "<group>"; };
 		75FCD3E729DCC36B437043A9 /* DuskComplications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuskComplications.swift; sourceTree = "<group>"; };
@@ -264,6 +283,8 @@
 		839A25A4417EC678C4380460 /* ComposerTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerTextView.swift; sourceTree = "<group>"; };
 		84DCDAEAFAC5E4176BAFFF72 /* WatchGlance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGlance.swift; sourceTree = "<group>"; };
 		89F253D65D78C82012DAE766 /* VoiceStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceStrip.swift; sourceTree = "<group>"; };
+		8E2350C1943C050E22C70A35 /* ChatFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatFiles.swift; sourceTree = "<group>"; };
+		93E45E60DBB3365591DA3E5F /* NotificationActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationActions.swift; sourceTree = "<group>"; };
 		960B14F66882086B20FFC149 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		974A01B717B9BD45A158B876 /* ActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityWidget.swift; sourceTree = "<group>"; };
 		9874F8E06ABA6AB5D255764A /* CallTape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallTape.swift; sourceTree = "<group>"; };
@@ -283,11 +304,14 @@
 		ADD4B1D030803735F9310F66 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		B1D3754FBE8EEBD02CD302FD /* ChatColumn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatColumn.swift; sourceTree = "<group>"; };
 		B485E34DCEE9D352C6E752F1 /* FirstRunParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstRunParts.swift; sourceTree = "<group>"; };
+		B5BF27D13FAAE4402EC1430C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B614FF28EEF893012788DA10 /* DuskShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DuskShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B635CA1119C3FF0ACB1CA2F2 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		B7A2CFA2A3C9CFF43BC5AEC3 /* ChatMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMotion.swift; sourceTree = "<group>"; };
 		B7D97FBF4F65ADAB40185BA9 /* WatchDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDial.swift; sourceTree = "<group>"; };
+		BB692D1F78311646B84AC1FD /* PushPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushPresentation.swift; sourceTree = "<group>"; };
 		BBBBF5C2F36FBB383C8C942B /* SystemShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemShelf.swift; sourceTree = "<group>"; };
+		BD3108D129F2FD3661384BE7 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		BD56FD9CE003DBDDC129A4A3 /* MessageMarkdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageMarkdown.swift; sourceTree = "<group>"; };
 		BDD30237601AC7A69E7F2E4D /* Geist-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Geist-Medium.ttf"; sourceTree = "<group>"; };
 		BE49E75DD2DEE5A4A79AC960 /* DuskBotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuskBotApp.swift; sourceTree = "<group>"; };
@@ -323,6 +347,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		464F57E1834014DAF61A0AEE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B117665E5CF59C93E3EFBFA8 /* DuskKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6F3A5FBD0E6165E441C70698 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -418,6 +450,7 @@
 		481010C6878B7B3D8851D61E /* Push */ = {
 			isa = PBXGroup;
 			children = (
+				93E45E60DBB3365591DA3E5F /* NotificationActions.swift */,
 				F4B14181CFB4F32892380A40 /* PushCenter.swift */,
 			);
 			path = Push;
@@ -479,6 +512,7 @@
 			children = (
 				E666BDBDC84DAB72FB8364AC /* App */,
 				7CBD06C9492CB9D0944764A5 /* Intents */,
+				E20F30DB65C1B1DBD0CF5D41 /* NotificationService */,
 				4BB5824208EF949BB4A30E90 /* Packages */,
 				4FF27091C0CAD8126D0F6FFA /* ShareExtension */,
 				4FF07E0C2490B22C115CEE39 /* Watch */,
@@ -671,12 +705,24 @@
 			isa = PBXGroup;
 			children = (
 				4635EAC8736CBCE894A6D8F0 /* DuskBot.app */,
+				70F8CF6D3F9D7D0817DD58A8 /* DuskNotifications.appex */,
 				B614FF28EEF893012788DA10 /* DuskShare.appex */,
 				ACB652B9FFB6E535E84C8904 /* DuskWatch.app */,
 				E265FD8C8297759B3B142618 /* DuskWatchComplications.appex */,
 				55ADF51CD28C54E584F70C5A /* DuskWidgets.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		E20F30DB65C1B1DBD0CF5D41 /* NotificationService */ = {
+			isa = PBXGroup;
+			children = (
+				B5BF27D13FAAE4402EC1430C /* Info.plist */,
+				11B201F2979EA505D303BF81 /* NotificationService.entitlements */,
+				BD3108D129F2FD3661384BE7 /* NotificationService.swift */,
+				BB692D1F78311646B84AC1FD /* PushPresentation.swift */,
+			);
+			path = NotificationService;
 			sourceTree = "<group>";
 		};
 		E666BDBDC84DAB72FB8364AC /* App */ = {
@@ -696,6 +742,7 @@
 				585BE110AE7AFC604843AC67 /* ChatAvatar.swift */,
 				19D5F100EEB1C612CA6CFCD4 /* ChatBubble.swift */,
 				B1D3754FBE8EEBD02CD302FD /* ChatColumn.swift */,
+				8E2350C1943C050E22C70A35 /* ChatFiles.swift */,
 				E43269E0E4AED0C056182EF3 /* ChatPhrases.swift */,
 				994DA13FBAED2BE17ABD0EA5 /* ChatStreamText.swift */,
 				266089180D72A642D208A3A4 /* ChatTopBar.swift */,
@@ -743,6 +790,7 @@
 				3B198A6A300AD1959428EAC7 /* PBXTargetDependency */,
 				6FDF422AC8ACF4921C8087B6 /* PBXTargetDependency */,
 				F94A054524F0270D814FB506 /* PBXTargetDependency */,
+				9A3989811882E4B4A9EF684A /* PBXTargetDependency */,
 			);
 			name = DuskBot;
 			packageProductDependencies = (
@@ -774,6 +822,25 @@
 			productName = DuskWatch;
 			productReference = ACB652B9FFB6E535E84C8904 /* DuskWatch.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B1F763EBB5E058209A228234 /* DuskNotifications */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E032DC2138027C6C783635D5 /* Build configuration list for PBXNativeTarget "DuskNotifications" */;
+			buildPhases = (
+				A59D8E6B7E4C56F6E329290A /* Sources */,
+				464F57E1834014DAF61A0AEE /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DuskNotifications;
+			packageProductDependencies = (
+				5485665861313862D6F1E296 /* DuskKit */,
+			);
+			productName = DuskNotifications;
+			productReference = 70F8CF6D3F9D7D0817DD58A8 /* DuskNotifications.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		EE302D526FF4A618D0670EFF /* DuskShare */ = {
 			isa = PBXNativeTarget;
@@ -830,6 +897,10 @@
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
+					B1F763EBB5E058209A228234 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
 					EE302D526FF4A618D0670EFF = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
@@ -861,6 +932,7 @@
 				76408A2CEEF7125C4B91BD67 /* DuskBot */,
 				160622E9067C581674D71431 /* DuskWidgets */,
 				EE302D526FF4A618D0670EFF /* DuskShare */,
+				B1F763EBB5E058209A228234 /* DuskNotifications */,
 				9D7003CC69FC8472088A6CBE /* DuskWatch */,
 				F2AC07767EEF48968106D9D2 /* DuskWatchComplications */,
 			);
@@ -927,6 +999,17 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A59D8E6B7E4C56F6E329290A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0545C5EF7283227C1FA55A09 /* NotificationService.swift in Sources */,
+				1F9A7642381D0C82E5B48C54 /* PushPresentation.swift in Sources */,
+				B6A05E071DB412FE4630ACE7 /* SystemLook.swift in Sources */,
+				15DC1126058F09B1C9EDBFFC /* SystemShelf.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A8DFCF1D368DE00F6C74E0FB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -948,6 +1031,7 @@
 				E8354164F0F49FE2399AC680 /* ChatAvatar.swift in Sources */,
 				B411264EBB5772F6EF63D717 /* ChatBubble.swift in Sources */,
 				F2BD58297554169C3EBD8B2F /* ChatColumn.swift in Sources */,
+				0D797D9C21507522DF6960D3 /* ChatFiles.swift in Sources */,
 				035855D0C089D2D378D72A40 /* ChatMotion.swift in Sources */,
 				979518B29B83A02A7503A948 /* ChatPhrases.swift in Sources */,
 				E8C6114BB8E2097C93B3F15D /* ChatStreamText.swift in Sources */,
@@ -984,12 +1068,14 @@
 				8268F9B95213578280D3E216 /* MascotView.swift in Sources */,
 				ECC3B9E11EFC9F6B0062CECC /* MessageMarkdown.swift in Sources */,
 				1E5F5B1FDD449C1CF0E5233F /* Navigator.swift in Sources */,
+				EE67AEE8B19B326495C01C3C /* NotificationActions.swift in Sources */,
 				3BC70635A3BCBF99B395EF61 /* OnboardingView.swift in Sources */,
 				BA0468E94C43192F8CEC1089 /* PairingCodeStep.swift in Sources */,
 				39875A630E32502AD63981AD /* PairingScannerView.swift in Sources */,
 				0A745DDB0D032A2F8C0D6B16 /* PhonePrefs.swift in Sources */,
 				FB35C6137BED5217E330EDB1 /* PlaceSwitcher.swift in Sources */,
 				719097B29A6F1D0269902444 /* PushCenter.swift in Sources */,
+				714ACE643E478EE1B4B5DF40 /* PushPresentation.swift in Sources */,
 				5B853FAAEA539FA6F81491CF /* RecentPhotos.swift in Sources */,
 				2327EE4151A9D3BD22C50050 /* RootView.swift in Sources */,
 				E9C512D79B2A23CB08B9CEA2 /* SettingsPanes.swift in Sources */,
@@ -1049,6 +1135,11 @@
 			isa = PBXTargetDependency;
 			target = 160622E9067C581674D71431 /* DuskWidgets */;
 			targetProxy = FDFA0B647EF77F97357ED44F /* PBXContainerItemProxy */;
+		};
+		9A3989811882E4B4A9EF684A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B1F763EBB5E058209A228234 /* DuskNotifications */;
+			targetProxy = 22F05AEE33704D437D48F97C /* PBXContainerItemProxy */;
 		};
 		9FA50BAFAC47B4FC8AFF7F3D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -1148,6 +1239,46 @@
 				TARGETED_DEVICE_FAMILY = 4;
 			};
 			name = Debug;
+		};
+		6D209FED8E19C005E31086D9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NotificationService/NotificationService.entitlements;
+				INFOPLIST_FILE = NotificationService/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = bot.dusk.mobile.notifications;
+				PRODUCT_NAME = DuskNotifications;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DUSK_EXTENSION";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7349A1444CCFF03CFEFBFE54 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NotificationService/NotificationService.entitlements;
+				INFOPLIST_FILE = NotificationService/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = bot.dusk.mobile.notifications;
+				PRODUCT_NAME = DuskNotifications;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DUSK_EXTENSION";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
 		};
 		8682F3F056AFC0F3EFF1A141 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -1430,6 +1561,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		E032DC2138027C6C783635D5 /* Build configuration list for PBXNativeTarget "DuskNotifications" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6D209FED8E19C005E31086D9 /* Debug */,
+				7349A1444CCFF03CFEFBFE54 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		EE55A5D619F1BB73DABAD060 /* Build configuration list for PBXNativeTarget "DuskWidgets" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1460,6 +1600,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		5485665861313862D6F1E296 /* DuskKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DuskKit;
+		};
 		91ADF95C70B5D9BD9DCFF6BF /* DuskKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DuskKit;

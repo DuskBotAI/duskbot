@@ -459,6 +459,15 @@ extension APIClient {
     _ = try await data(.json(steer ? "POST" : "DELETE", path, ["threadId": .string(threadId)]))
   }
 
+  /// `POST /api/bots/:botId/messages/:messageId/truncate {threadId}`: hides the message and everything after it on the
+  /// active branch; the bot's next reply starts from what is left. Answers the new `activeLeafId`. 409 while a turn runs
+  /// or for the thread's first message.
+  public func truncate(botId: String, messageId: String, threadId: String) async throws(DuskError) -> String? {
+    let path = "/api/bots/\(try pathId(botId))/messages/\(try pathId(messageId))/truncate"
+    let answer = try await decode(JSONObject.self, .json("POST", path, ["threadId": .string(try pathId(threadId))]))
+    return answer["activeLeafId"]?.stringValue
+  }
+
   /// `POST /api/threads/:threadId/respond`: answer a card or approval (`allow`, `deny`, `answer`).
   public func respond(threadId: String, requestId: String, behavior: String, message: String? = nil, always: Bool? = nil) async throws(DuskError) {
     var body: JSONObject = ["requestId": .string(requestId), "behavior": .string(behavior)]

@@ -153,6 +153,11 @@ nonisolated enum ChatAttachmentTags {
     var basename: String { (path as NSString).lastPathComponent }
   }
 
+  /// The files a bot's reply carries as attachments (pictures, files, audio), in order.
+  static func attached(_ message: WireMessage) -> [File] {
+    message.attachments.map { File(name: $0.name ?? $0.basename, isImage: $0.kind == "image", path: $0.path) }
+  }
+
   /// The files a message's text attaches, in order.
   static func names(_ text: String) -> [File] {
     text.matches(of: /<attached-(image|file)\s[^>]*\/>/).map { match in

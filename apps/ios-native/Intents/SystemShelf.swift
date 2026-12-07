@@ -79,13 +79,31 @@ nonisolated enum SystemShelf {
 
   // MARK: share
 
-  /// Replaces any share still waiting; each picture is its own item.
-  static func hand(text: String, images: [Data], to bot: ShelfBot?) {
+  /// Shared pictures wait as files in the app group's container; the keychain holds only the small share record.
+  private static var shareFolder: URL? {
+    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.bot.dusk.mobile")?
+      .appendingPathComponent("Share", isDirectory: true)
+  }
+
+  private static func imageFile(_ index: Int) -> URL? { shareFolder?.appendingPathComponent("image-\(index).jpg") }
+
+  /// Replaces any share still waiting. Returns false when its pictures could not be kept.
+  @discardableResult
+  static func hand(text: String, images: [Data], to bot: ShelfBot?) -> Bool {
     clearShare()
-    let kept = Array(images.prefix(maxImages))
-    for (index, image) in kept.enumerated() { write(image, "share.image.\(index)") }
+    var kept = Array(images.prefix(maxImages))
+    if !kept.isEmpty {
+      guard let folder = shareFolder, (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { return false }
+      var written = 0
+      for (index, image) in kept.enumerated() {
+        guard let url = imageFile(index), (try? image.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil else { break }
+        written += 1
+      }
+      kept = Array(kept.prefix(written))
+    }
     let share = ShelfShare(botId: bot?.id, environmentId: bot?.environmentId, text: text, images: kept.count, at: Date())
     if let data = try? JSONEncoder().encode(share) { write(data, "share") }
+    return true
   }
 
   /// The waiting share, once.
@@ -93,13 +111,15 @@ nonisolated enum SystemShelf {
     guard let data = read("share") else { return nil }
     defer { clearShare() }
     guard let share = try? JSONDecoder().decode(ShelfShare.self, from: data), Date().timeIntervalSince(share.at) < shareKeptFor else { return nil }
-    let images = (0..<min(share.images, maxImages)).compactMap { read("share.image.\($0)") }
+    let images = (0..<min(share.images, maxImages)).compactMap { imageFile($0).flatMap { try? Data(contentsOf: $0) } }
     return (share, images)
   }
 
   private static func clearShare() {
     delete("share")
+    // pictures earlier builds kept in the keychain
     for index in 0..<maxImages { delete("share.image.\(index)") }
+    if let folder = shareFolder { try? FileManager.default.removeItem(at: folder) }
   }
 
   // MARK: keychain

@@ -103,42 +103,17 @@ public final class ChatStore {
     return bot.tasks.first { $0.threadId == threadId }?.busy ?? (bot.threadId == threadId && bot.busy)
   }
 
-  /// Opens a bot's thread (its current one when nil): newest page, marked read. Joins an open of the same thread that
-  /// `prefetch` started moments ago instead of asking twice.
+  /// Opens a bot's thread (its current one when nil): newest page, marked read.
   public func open(botId: String, threadId: String? = nil) async {
-    let thread = threadId ?? home?.bot(botId)?.threadId
-    if let opening, opening.botId == botId, opening.thread == thread, opening.token == openToken,
-       Date().timeIntervalSince(opening.at) < Self.joinWindow {
-      await opening.task.value
-      return
-    }
-    await start(botId: botId, thread: thread).value
-  }
-
-  /// Starts opening a bot's thread before its screen is up: the rows held for it show at once (synchronously, so the
-  /// screen's first frame has them) and the newest page is asked for in parallel with the push.
-  public func prefetch(botId: String, threadId: String? = nil) {
-    let thread = threadId ?? home?.bot(botId)?.threadId
-    if let opening, opening.botId == botId, opening.thread == thread, opening.token == openToken,
-       Date().timeIntervalSince(opening.at) < Self.joinWindow { return }
-    _ = start(botId: botId, thread: thread)
-  }
-
-  /// How long a started open stays joinable by the screen that asked for it.
-  static let joinWindow: TimeInterval = 2
-
-  @ObservationIgnored private var opening: (botId: String, thread: String?, token: Int, at: Date, task: Task<Void, Never>)?
-
-  private func start(botId: String, thread: String?) -> Task<Void, Never> {
     openToken += 1
     let token = openToken
+    let thread = threadId ?? home?.bot(botId)?.threadId
     remember()
     self.botId = botId
     self.threadId = thread
-    // a thread seen earlier shows its last rows at once while the place answers
+    // a thread seen earlier this launch shows its last rows at once while the place answers
     if let thread, let held = recent[thread] ?? cache?.loadThread(thread) {
       load(page: held)
-      DuskPerf.mark("chat.held rows=\(held.messages.count)")
     } else {
       messages = []
       activeLeafId = nil
@@ -146,17 +121,12 @@ public final class ChatStore {
     }
     error = nil
     historyMissing = false
-    let task: Task<Void, Never>
-    if let client, let thread {
-      isLoading = true
-      task = Task { await self.fetchHistory(client: client, botId: botId, thread: thread, token: token) }
-    } else {
+    guard let client, let thread else {
       historyMissing = thread != nil
       showHeld()
-      task = Task {}
+      return
     }
-    opening = (botId, thread, token, Date(), task)
-    return task
+    await fetchHistory(client: client, botId: botId, thread: thread, token: token)
   }
 
   private func fetchHistory(client: APIClient, botId: String, thread: String, token: Int) async {
@@ -175,7 +145,6 @@ public final class ChatStore {
       historyMissing = false
       cache?.saveThread(thread, page: page)
       showHeld()
-      DuskPerf.mark("chat.fetched rows=\(page.messages.count)")
     } catch {
       guard token == openToken else { return }
       self.error = error
@@ -280,7 +249,6 @@ public final class ChatStore {
     guard let botId, let threadId else { return nil }
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty || !attachments.isEmpty else { return nil }
-    DuskPerf.mark("send.start")
     let message = OutgoingMessage(text: trimmed, threadId: threadId, replyToId: replyToId, followUp: voiceCall == nil ? followUp : nil, voiceCall: voiceCall)
     let local = WireMessage(id: Self.localPrefix + message.sendId, role: "user", text: trimmed,
                             at: EpochMillis(Date().timeIntervalSince1970 * 1000), parentId: activeLeafId, sendId: message.sendId)
@@ -440,6 +408,29 @@ public final class ChatStore {
     messages.append(message)
     if activeLeafId == nil || message.parentId == activeLeafId || message.parentId == nil {
       activeLeafId = message.id
+    }
+  }
+
+  // MARK: delete from here down
+
+  /// Whether "Delete from here down" applies to `message`: a stored text row that is not the thread's first, while no
+  /// turn runs (the web's message menu rule).
+  public func canTruncate(from message: WireMessage) -> Bool {
+    message.kind == "text" && message.parentId != nil && !message.id.hasPrefix(Self.localPrefix) && !isWorking
+  }
+
+  /// Hides `message` and everything after it at once, then asks the place; the branch comes back if it refuses.
+  public func truncate(from message: WireMessage) async throws(DuskError) {
+    guard let client, let botId, let threadId else { throw .network(code: -1, description: "not connected") }
+    let before = activeLeafId
+    let token = openToken
+    if let parent = message.parentId { activeLeafId = parent }
+    do throws(DuskError) {
+      let leaf = try await client.truncate(botId: botId, messageId: message.id, threadId: threadId)
+      if token == openToken, let leaf { activeLeafId = leaf }
+    } catch {
+      if token == openToken { activeLeafId = before }
+      throw error
     }
   }
 

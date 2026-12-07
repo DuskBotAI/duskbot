@@ -80,9 +80,9 @@ private struct BotBubble: View {
   @Environment(ChatReplyState.self) private var reply
 
   var body: some View {
-    let attachments = ChatAttachmentTags.names(message.text ?? "")
+    let attachments = ChatAttachmentTags.names(message.text ?? "") + ChatAttachmentTags.attached(message)
     HStack(spacing: 0) {
-      BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false)
+      BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
         .modifier(BotBubbleShape())
         .modifier(MessageHold(message: message, text: text, isUser: false))
         .modifier(SwipeToReply(isUser: false) { reply.target = message })
@@ -154,7 +154,7 @@ private struct UserBubble: View {
               .font(.system(size: 40))
               .lineSpacing(48 - 40 * 1.19)
           } else {
-            BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: true)
+            BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: true, message: message)
               .frame(maxHeight: long && !expanded ? 160 : nil, alignment: .top)
               .mask {
                 if long && !expanded {
@@ -237,6 +237,9 @@ private struct BubbleContent: View {
   let media: [String: MediaSize]
   let isUser: Bool
   var live = false
+  /// The stored message the files belong to; their bytes are read through it.
+  var message: WireMessage?
+  @Environment(DuskSession.self) private var session
 
   var body: some View {
     let pictures = attachments.filter(\.isImage)
@@ -248,13 +251,19 @@ private struct BubbleContent: View {
       if !files.isEmpty {
         VStack(alignment: .leading, spacing: 6) {
           ForEach(Array(files.enumerated()), id: \.offset) { _, file in
-            Label(file.name, systemImage: "doc")
+            if let message, let threadId = session.chat.threadId {
+              let attached = message.attachments.first { $0.path == file.path }
+              ChatFileChip(file: ChatFile(name: file.name, path: file.path, mime: attached?.mime, bytes: attached?.bytes,
+                                          messageId: message.id, threadId: threadId), isUser: isUser)
+            } else {
+              Label(file.name, systemImage: "doc")
               .font(DuskFont.geist(13, .medium))
               .lineLimit(1)
               .truncationMode(.middle)
               .padding(.horizontal, 10)
               .frame(minHeight: 32)
               .background((isUser ? Color.white : DuskColor.ink).opacity(isUser ? 0.18 : 0.06), in: .rect(cornerRadius: 10, style: .continuous))
+            }
           }
         }
         .foregroundStyle(isUser ? DuskColor.onFill : DuskColor.ink)
@@ -490,6 +499,8 @@ private struct MessageHold: ViewModifier {
   @Environment(ChatActions.self) private var actions
   @Environment(DuskSession.self) private var session
   @State private var selecting = false
+  @State private var confirmingTruncate = false
+  @State private var truncateFailed = false
 
   func body(content: Content) -> some View {
     let link = Self.firstLink(in: text)
@@ -520,10 +531,38 @@ private struct MessageHold: ViewModifier {
             ShareLink(item: link) { Label("Share link", systemImage: "square.and.arrow.up") }
           }
         }
+        if session.chat.canTruncate(from: message) {
+          Section {
+            Button("Delete from here down", systemImage: "trash", role: .destructive) { confirmingTruncate = true }
+          }
+        }
+      }
+      .confirmationDialog("Delete from here down?", isPresented: $confirmingTruncate, titleVisibility: .visible) {
+        Button("Delete", role: .destructive) { truncate() }
+      } message: {
+        Text("This message and everything after it leave the chat, and the bot won't see them when it next replies.")
+      }
+      .alert("Couldn't delete these messages", isPresented: $truncateFailed) {
+        Button("Try again") { truncate() }
+        Button("Cancel", role: .cancel) {}
+      } message: {
+        Text("The server didn't answer. Check it's online, then try again.")
       }
       .accessibilityAction(named: "Reply to message") { reply.target = message }
       .accessibilityAction(named: "Copy message") { UIPasteboard.general.string = text }
       .sheet(isPresented: $selecting) { SelectTextSheet(text: text) }
+  }
+
+  private func truncate() {
+    Task {
+      do throws(DuskError) {
+        try await session.chat.truncate(from: message)
+        Haptics.play(.success)
+      } catch {
+        Haptics.play(.error)
+        truncateFailed = true
+      }
+    }
   }
 
   static func firstLink(in text: String) -> URL? {

@@ -1,9 +1,11 @@
+import ImageIO
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// dusk bot in the share sheet: pick a bot (no list with one bot or none saved), then the app opens on its chat with what
-/// was shared in the composer. The extension only hands the content over; the person sends it from the chat.
+/// dusk bot in the share sheet: pick a bot (no list with one bot or none saved), and what was shared waits in that bot's
+/// composer for the next time dusk bot comes to the front. A share extension cannot open its app, so it says so; the
+/// person sends it from the chat.
 final class ShareViewController: UIViewController {
   private var handed = false
 
@@ -33,33 +35,30 @@ final class ShareViewController: UIViewController {
   private func send(to bot: ShelfBot?) {
     guard !handed else { return }
     handed = true
-    Task { @MainActor in
-      let (text, images) = await ShareContent.read(extensionContext?.inputItems as? [NSExtensionItem] ?? [])
-      if !text.isEmpty || !images.isEmpty { SystemShelf.hand(text: text, images: images, to: bot) }
-      openApp(bot)
-      extensionContext?.completeRequest(returningItems: nil)
+    let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
+    Task { @MainActor [weak self] in
+      let (text, images) = await ShareContent.read(items)
+      guard let self else { return }
+      guard !text.isEmpty || !images.isEmpty else { return cancel() }
+      let kept = SystemShelf.hand(text: text, images: images, to: bot)
+      show(ShareHandedOff(botName: bot?.name, kept: kept) { [weak self] in
+        self?.extensionContext?.completeRequest(returningItems: nil)
+      })
     }
   }
 
-  /// Share extensions get no openURL API (iOS 17 and later); the host app's UIApplication on the responder chain still
-  /// opens our scheme. Should that stop working, the app takes the share the next time it comes to the front.
-  private func openApp(_ bot: ShelfBot?) {
-    var parts = URLComponents()
-    parts.scheme = "duskbot"
-    parts.host = "open"
-    if let bot { parts.queryItems = [URLQueryItem(name: "bot", value: bot.id)] }
-    guard let url = parts.url else { return }
-    let selector = NSSelectorFromString("openURL:options:completionHandler:")
-    var responder: UIResponder? = self
-    while let next = responder {
-      if let app = next as? NSObject, NSStringFromClass(type(of: app)).contains("Application"), app.responds(to: selector) {
-        typealias Open = @convention(c) (NSObject, Selector, NSURL, NSDictionary, (@convention(block) (Bool) -> Void)?) -> Void
-        let open = unsafeBitCast(app.method(for: selector), to: Open.self)
-        open(app, selector, url as NSURL, NSDictionary(), nil)
-        return
-      }
-      responder = next.next
+  private func show(_ content: some View) {
+    children.forEach { child in
+      child.willMove(toParent: nil)
+      child.view.removeFromSuperview()
+      child.removeFromParent()
     }
+    let host = UIHostingController(rootView: content)
+    addChild(host)
+    host.view.frame = view.bounds
+    host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    view.addSubview(host.view)
+    host.didMove(toParent: self)
   }
 }
 
@@ -89,23 +88,26 @@ enum ShareContent {
     return (String(text.prefix(8000)), images)
   }
 
+  /// The picture as a JPEG at most 2048 on its long side, read through ImageIO so a large photo is never fully decoded
+  /// (a share extension has little memory).
   private static func imageData(_ provider: NSItemProvider) async -> Data? {
     let loaded = try? await provider.loadItem(forTypeIdentifier: UTType.image.identifier)
-    let image: UIImage?
+    let source: CGImageSource?
     switch loaded {
-    case let url as URL: image = UIImage(contentsOfFile: url.path)
-    case let data as Data: image = UIImage(data: data)
-    case let picture as UIImage: image = picture
-    default: image = nil
+    case let url as URL: source = CGImageSourceCreateWithURL(url as CFURL, nil)
+    case let data as Data: source = CGImageSourceCreateWithData(data as CFData, nil)
+    case let picture as UIImage: source = picture.jpegData(compressionQuality: 0.9).flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
+    default: source = nil
     }
-    guard let image else { return nil }
-    let longest = max(image.size.width, image.size.height)
-    let scale = longest > 2048 ? 2048 / longest : 1
-    let size = CGSize(width: (image.size.width * scale).rounded(), height: (image.size.height * scale).rounded())
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
-    let drawn = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
-    return drawn.jpegData(compressionQuality: 0.85)
+    guard let source else { return nil }
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: 2048,
+      kCGImageSourceShouldCacheImmediately: true,
+    ]
+    guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+    return UIImage(cgImage: image).jpegData(compressionQuality: 0.85)
   }
 }
 
@@ -164,5 +166,38 @@ private struct ShareRowStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
       .background(configuration.isPressed ? SystemLook.card : .clear, in: .rect(cornerRadius: 18))
+  }
+}
+
+/// After the share is kept: the extension can't open dusk bot itself, so it says where the share waits.
+private struct ShareHandedOff: View {
+  let botName: String?
+  let kept: Bool
+  let onDone: () -> Void
+
+  var body: some View {
+    VStack(spacing: 8) {
+      Text(kept ? "Open dusk bot to send" : "Couldn't save the pictures")
+        .font(.system(size: 20, weight: .semibold))
+        .foregroundStyle(SystemLook.ink)
+      Text(kept ? (botName.map { "It's waiting in \($0)'s chat." } ?? "It's waiting in your chat.") : "dusk bot couldn't keep them for the chat. Share them again.")
+        .font(.system(size: 15))
+        .foregroundStyle(SystemLook.inkSecondary)
+        .multilineTextAlignment(.center)
+      Button(action: onDone) {
+        Text("Done")
+          .font(.system(size: 17, weight: .semibold))
+          .foregroundStyle(SystemLook.ground)
+          .frame(maxWidth: .infinity, minHeight: 50)
+          .background(SystemLook.ink, in: .capsule)
+      }
+      .buttonStyle(.plain)
+      .padding(.top, 16)
+    }
+    .padding(24)
+    .frame(maxWidth: 420)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(SystemLook.ground)
+    .accessibilityElement(children: .contain)
   }
 }

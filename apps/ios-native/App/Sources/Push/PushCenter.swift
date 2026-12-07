@@ -37,8 +37,11 @@ final class PushCenter {
   private(set) var test: TestResult?
   /// A chat a tapped notification or a `duskbot://open` link asked for. The app shell opens it, then sets this to nil.
   var pendingOpen: ChatTarget?
+  /// The chat on screen: its notifications are not shown while it is open, and opening it clears them.
+  @ObservationIgnored private(set) var viewingThread: String?
 
   @ObservationIgnored private var registeredPlace: String?
+  @ObservationIgnored private var badgeTask: Task<Void, Never>?
 
   private init() {
     Task { await refreshAuthorization() }
@@ -81,6 +84,39 @@ final class PushCenter {
 
   func didFailToRegister() {
     enrollmentFailed = true
+  }
+
+  /// The chat screen calls this as it opens a thread (nil as it leaves): that thread's delivered notifications go, since
+  /// opening it reads it (protocol.md 2.12).
+  func viewing(_ threadId: String?) {
+    viewingThread = threadId
+    guard let threadId else { return }
+    Task {
+      let center = UNUserNotificationCenter.current()
+      let ids = await center.deliveredNotifications()
+        .filter { NotificationPresentation.threadId(of: $0.request.content) == threadId }
+        .map(\.request.identifier)
+      if !ids.isEmpty { center.removeDeliveredNotifications(withIdentifiers: ids) }
+    }
+  }
+
+  /// What a notification shows while the app is in front: nothing for the chat on screen.
+  func presentation(threadId: String?) -> UNNotificationPresentationOptions {
+    NotificationPresentation.options(threadId: threadId, viewing: viewingThread)
+  }
+
+  /// Keeps the app icon's badge at the number of chats with an unread reply, here and when read elsewhere.
+  func followUnread(_ session: DuskSession) {
+    badgeTask?.cancel()
+    badgeTask = Task {
+      let counts = Observations { session.home.loaded ? session.home.bots.count { $0.unread && !$0.hidden } : nil }
+      var last: Int?
+      for await count in counts {
+        guard let count, count != last else { continue }
+        last = count
+        try? await UNUserNotificationCenter.current().setBadgeCount(count)
+      }
+    }
   }
 
   /// Sends the token to the active place once per place; call after each connect.
@@ -166,6 +202,12 @@ nonisolated struct ChatTarget: Equatable, Sendable {
 final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
     UNUserNotificationCenter.current().delegate = self
+    NotificationActions.register()
+    PushCenter.shared.followUnread(AppModel.shared.session)
+    #if DEBUG
+    PreviewKeyExport.runIfAsked()
+    PushPreviewDebug.runIfAsked()
+    #endif
     return true
   }
 
@@ -181,16 +223,48 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
   // async variants do, so they take the completion handler and call it on the main queue.
   nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                           withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void) {
-    DispatchQueue.main.async { completionHandler([.banner, .list, .sound, .badge]) }
+    let threadId = NotificationPresentation.threadId(of: notification.request.content)
+    DispatchQueue.main.async {
+      completionHandler(MainActor.assumeIsolated { PushCenter.shared.presentation(threadId: threadId) })
+    }
   }
 
   nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                           withCompletionHandler completionHandler: @escaping @Sendable () -> Void) {
-    let target = response.actionIdentifier == UNNotificationDefaultActionIdentifier
-      ? ChatTarget(userInfo: response.notification.request.content.userInfo) : nil
+    let content = response.notification.request.content
+    if let action = NotificationActions.action(response.actionIdentifier, text: (response as? UNTextInputNotificationResponse)?.userText,
+                                               userInfo: content.userInfo) {
+      let title = content.title
+      Task { @MainActor in
+        if await !NotificationActions.perform(action) { Self.notDelivered(action, botName: title) }
+        completionHandler()
+      }
+      return
+    }
+    let target = response.actionIdentifier == UNNotificationDefaultActionIdentifier || response.actionIdentifier == NotificationActions.answer
+      ? ChatTarget(userInfo: content.userInfo) : nil
     DispatchQueue.main.async {
       if let target { PushCenter.shared.pendingOpen = target }
       completionHandler()
     }
+  }
+
+  /// A reply or decision that could not reach the place says so, and a tap opens the chat to do it there.
+  @MainActor
+  private static func notDelivered(_ action: NotificationActions.Action, botName: String) {
+    let content = UNMutableNotificationContent()
+    var info: [String: String] = [:]
+    switch action {
+    case .reply(let botId, let threadId, let environmentId, _):
+      content.title = "Your reply to \(botName) didn't send"
+      info = ["botId": botId, "threadId": threadId, "environmentId": environmentId ?? ""]
+    case .decide(let threadId, let environmentId, _, _):
+      content.title = "Your answer didn't reach \(botName)"
+      info = ["threadId": threadId, "environmentId": environmentId ?? ""]
+    }
+    content.body = "Its server didn't answer. Open the chat to try again."
+    content.userInfo = ["dusk": info.filter { !$0.value.isEmpty }]
+    content.threadIdentifier = info["threadId"] ?? ""
+    UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
   }
 }

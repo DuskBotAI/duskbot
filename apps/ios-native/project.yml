@@ -33,21 +33,26 @@ targets:
       - App/Sources
       - App/Resources
       - Intents
+      - path: NotificationService/PushPresentation.swift
     dependencies:
       - package: DuskKit
       - package: MarkdownView
       - target: DuskWatch
       - target: DuskWidgets
       - target: DuskShare
+      - target: DuskNotifications
     entitlements:
       path: App/DuskBot.entitlements
       properties:
         aps-environment: development
+        com.apple.developer.usernotifications.communication: true
         com.apple.developer.applesignin: [Default]
         com.apple.developer.associated-domains: ["applinks:dusk.bot"]
         keychain-access-groups:
           - $(AppIdentifierPrefix)bot.dusk.mobile
           - $(AppIdentifierPrefix)bot.dusk.shared
+        com.apple.security.application-groups:
+          - group.bot.dusk.mobile
     info:
       path: App/Info.plist
       properties:
@@ -68,7 +73,8 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UIRequiredDeviceCapabilities: [arm64]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIBackgroundModes: [remote-notification]
+        UIBackgroundModes: [audio, remote-notification]
+        NSUserActivityTypes: [INSendMessageIntent]
         NSSupportsLiveActivities: true
         UIAppFonts:
           - Geist-Regular.ttf
@@ -136,6 +142,8 @@ targets:
       properties:
         keychain-access-groups:
           - $(AppIdentifierPrefix)bot.dusk.shared
+        com.apple.security.application-groups:
+          - group.bot.dusk.mobile
     info:
       path: ShareExtension/Info.plist
       properties:
@@ -158,6 +166,39 @@ targets:
         PRODUCT_NAME: DuskShare
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DUSK_EXTENSION
+  DuskNotifications:
+    type: app-extension
+    platform: iOS
+    sources:
+      - NotificationService
+      - path: Intents/SystemShelf.swift
+      - path: Intents/SystemLook.swift
+    dependencies:
+      - package: DuskKit
+    entitlements:
+      path: NotificationService/NotificationService.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
+    info:
+      path: NotificationService/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.notifications
+        PRODUCT_NAME: DuskNotifications
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DUSK_EXTENSION
   DuskWatch:
     type: application

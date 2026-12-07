@@ -33,6 +33,8 @@ struct ChatTopBar: View {
       ConnectionPill()
     }
     .padding(.bottom, 8)
+    .onChange(of: session.chat.threadId, initial: true) { _, thread in PushCenter.shared.viewing(thread) }
+    .onDisappear { PushCenter.shared.viewing(nil) }
   }
 
   private var namePill: some View {

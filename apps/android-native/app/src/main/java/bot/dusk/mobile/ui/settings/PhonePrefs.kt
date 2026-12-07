@@ -2,6 +2,18 @@ package bot.dusk.mobile.ui.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import bot.dusk.mobile.BuildConfig
+import bot.dusk.mobile.ui.home.PlaceStyle
 import bot.dusk.mobile.ui.theme.TextSize
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -71,6 +83,27 @@ class PhonePrefs private constructor(context: Context) {
         prefs.edit().putString(AI_CONSENT, value.wire).apply()
     }
 
+    private val _reduceEffects = MutableStateFlow(prefs.getString(REDUCE_EFFECTS, null)?.let { it == "on" })
+    /** "Reduce effects": null follows the phone (battery saver, animations off); true or false is the person's choice. */
+    val reduceEffects: StateFlow<Boolean?> = _reduceEffects.asStateFlow()
+
+    fun setReduceEffects(on: Boolean) {
+        _reduceEffects.value = on
+        prefs.edit().putString(REDUCE_EFFECTS, if (on) "on" else "off").apply()
+    }
+
+    private val _placeStyle = MutableStateFlow(
+        (if (BuildConfig.DEBUG) PlaceStyle.entries.firstOrNull { it.name == prefs.getString(PLACE_STYLE, null) } else null) ?: PlaceStyle.Readout,
+    )
+    /** The top-right place control's look; only a debug build can change it (the screen lab). */
+    val placeStyle: StateFlow<PlaceStyle> = _placeStyle.asStateFlow()
+
+    fun setPlaceStyle(value: PlaceStyle) {
+        if (!BuildConfig.DEBUG) return
+        _placeStyle.value = value
+        prefs.edit().putString(PLACE_STYLE, value.name).apply()
+    }
+
     /** Whether this phone already asked for the notification permission once, so a refusal reads as "off in settings". */
     internal var askedNotifications: Boolean
         get() = prefs.getBoolean(NOTIFY_ASKED, false)
@@ -82,6 +115,8 @@ class PhonePrefs private constructor(context: Context) {
         private const val HAPTICS = "dusk.mobile.haptics"
         private const val AI_CONSENT = "dusk.mobile.aiConsent"
         private const val NOTIFY_ASKED = "dusk.mobile.notifyAsked"
+        private const val PLACE_STYLE = "debug.placeStyle"
+        private const val REDUCE_EFFECTS = "dusk.mobile.reduceEffects"
 
         @Volatile private var instance: PhonePrefs? = null
 
@@ -94,3 +129,30 @@ class PhonePrefs private constructor(context: Context) {
 
 /** The web app's stored name for a text size: `system`, `small`, `default`, `large`, `larger`. */
 val TextSize.wire: String get() = name.lowercase()
+
+/** Whether the phone itself asks for fewer effects: battery saver on, or animations turned off. */
+fun systemReducesEffects(context: Context): Boolean {
+    val power = context.getSystemService(PowerManager::class.java)
+    if (power?.isPowerSaveMode == true) return true
+    return Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+}
+
+/** [systemReducesEffects], checked again whenever the screen comes back. */
+@Composable
+fun rememberSystemReduced(): Boolean {
+    val context = LocalContext.current
+    var reduced by remember { mutableStateOf(systemReducesEffects(context)) }
+    LifecycleResumeEffect(Unit) {
+        reduced = systemReducesEffects(context)
+        onPauseOrDispose { }
+    }
+    return reduced
+}
+
+/** Whether glass, morphs and breathing lamps stay off: the person's "Reduce effects" choice, else the phone's. */
+@Composable
+fun rememberReduceEffects(): Boolean {
+    val context = LocalContext.current
+    val choice by PhonePrefs.get(context).reduceEffects.collectAsStateWithLifecycle()
+    return choice ?: rememberSystemReduced()
+}

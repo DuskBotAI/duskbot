@@ -38,6 +38,8 @@ import bot.dusk.mobile.ui.glass.duskGlass
 import bot.dusk.mobile.ui.glass.duskGlassSource
 import bot.dusk.mobile.ui.onboarding.parts.pressedCorner
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -116,10 +118,9 @@ internal val RowValue = DuskType.rowPreview
 internal val SectionTitle = DuskType.section.copy(fontSize = 14.sp, fontWeight = FontWeight(500))
 
 /**
- * A settings page the way the phone's own Settings draws one: the title large under a back key, folding into a small
- * bar as the list scrolls, the bar turning to glass over the rows it covers. [content] is the page's lazy list.
+ * A settings page: a round back key and a small left-aligned title on a bar that turns to glass as rows slide under
+ * it, over the page's lazy list on the grey sheet ground. [content] is the page's lazy list.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SettingsPage(
     title: String,
@@ -128,46 +129,32 @@ internal fun SettingsPage(
     content: LazyListScope.() -> Unit,
 ) {
     val c = DuskTheme.colors
-    val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val fadePx = with(LocalDensity.current) { 24.dp.toPx() }
-    // a list that lands part way down (coming back from a page, or opened at a section) starts with the title folded,
-    // so rows never sit under the large title
-    LaunchedEffect(state, bar) {
-        snapshotFlow { (state.canScrollBackward && !state.isScrollInProgress) to bar.state.heightOffsetLimit }.collect { (jumped, limit) ->
-            // the limit is unbounded until the bar has measured once
-            if (jumped && limit > -10_000f && bar.state.heightOffset == 0f) bar.state.heightOffset = limit
-        }
-    }
-    Scaffold(
-        Modifier.fillMaxSize().nestedScroll(bar.nestedScrollConnection),
-        containerColor = c.sheetPage,
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }) },
-                navigationIcon = { BackKey(onBack) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                    titleContentColor = c.ink,
-                    navigationIconContentColor = c.ink,
-                ),
-                scrollBehavior = bar,
-                modifier = Modifier.duskGlass(DuskGlassStyle.Bar, progress = { state.coveredFraction(fadePx) }),
-            )
-        },
-    ) { inner ->
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + PageBar
+    Box(Modifier.fillMaxSize().background(c.sheetPage)) {
         LazyColumn(
             Modifier.fillMaxSize().duskGlassSource(),
             state = state,
             contentPadding = PaddingValues(
-                top = inner.calculateTopPadding() + 4.dp,
+                top = top + 4.dp,
                 bottom = 32.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
             ),
             content = content,
         )
+        Row(
+            Modifier.fillMaxWidth().duskGlass(DuskGlassStyle.Bar, progress = { state.coveredFraction(fadePx) })
+                .windowInsetsPadding(WindowInsets.statusBars).height(PageBar).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            BackKey(onBack)
+            Text(title, style = PageTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+        }
     }
 }
+
+private val PageBar = 60.dp
+private val PageTitle = DuskType.chatTitle.copy(fontSize = 16.sp, lineHeight = 22.sp)
 
 /** How far rows have slid under the bar: 0 at the top of the list, 1 after 24 of travel. Read while drawing. */
 private fun LazyListState.coveredFraction(fadePx: Float): Float =
@@ -180,7 +167,7 @@ private fun BackKey(onBack: () -> Unit) {
     val c = DuskTheme.colors
     FilledIconButton(
         onClick = onBack,
-        modifier = Modifier.padding(start = 4.dp).size(DuskSize.roundButton),
+        modifier = Modifier.size(DuskSize.roundButton),
         shapes = IconButtonDefaults.shapes(),
         colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.menu, contentColor = c.ink),
     ) { Icon(painterResource(R.drawable.onb_ic_arrow_back), "Back", Modifier.size(22.dp)) }
@@ -221,6 +208,15 @@ internal fun Modifier.segment(source: InteractionSource, color: Color): Modifier
     return graphicsLayer { shape = RoundedCornerShape(corner.value); clip = true }.background(color)
 }
 
+/** A row's fill: the row colour, tinting for a moment when a search hit lands on it. */
+@Composable
+internal fun rowColor(label: String): Color {
+    val c = DuskTheme.colors
+    val lit = LocalRowHighlight.current == label
+    val color by animateColorAsState(if (lit) c.menuActive else c.menu, tween(if (lit) DuskMotion.base else DuskMotion.slow, easing = DuskMotion.easeOutB), label = "highlight")
+    return color
+}
+
 @Composable
 internal fun SectionHint(text: String, danger: Boolean = false) {
     val c = DuskTheme.colors
@@ -259,7 +255,7 @@ internal fun SettingsRow(
         modifier
             .fillMaxWidth()
             .heightIn(min = DuskSize.groupedRow)
-            .segment(source, c.menu)
+            .segment(source, rowColor(label))
             .then(if (onClick != null) Modifier.clickable(source, ripple(color = c.ink), role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -295,7 +291,7 @@ internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> U
         Modifier
             .fillMaxWidth()
             .heightIn(min = DuskSize.groupedRow)
-            .segment(source, c.menu)
+            .segment(source, rowColor(label))
             .toggleable(checked, source, ripple(color = c.ink), enabled = enabled, role = Role.Switch) { on -> haptics.play(Haptic.Selection); onChange(on) }
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -312,8 +308,18 @@ internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> U
             enabled = enabled,
             interactionSource = source,
             thumbContent = {
-                AnimatedVisibility(checked, enter = fadeIn(DuskMotion.fadeFast()) + scaleIn(initialScale = 0.6f), exit = fadeOut(DuskMotion.fadeFast()) + scaleOut(targetScale = 0.6f)) {
-                    Icon(painterResource(R.drawable.onb_ic_check), null, Modifier.size(SwitchDefaults.IconSize), tint = c.ink)
+                // the thumb carries the state as a mark, so on and off read without colour
+                AnimatedContent(
+                    checked,
+                    transitionSpec = { (fadeIn(DuskMotion.fadeFast()) + scaleIn(initialScale = 0.6f)) togetherWith (fadeOut(DuskMotion.fadeFast()) + scaleOut(targetScale = 0.6f)) },
+                    label = "thumb",
+                ) { on ->
+                    Icon(
+                        painterResource(if (on) R.drawable.onb_ic_check else R.drawable.onb_ic_close),
+                        null,
+                        Modifier.size(SwitchDefaults.IconSize),
+                        tint = if (on) c.ink else c.inkSecondary,
+                    )
                 }
             },
             colors = SwitchDefaults.colors(

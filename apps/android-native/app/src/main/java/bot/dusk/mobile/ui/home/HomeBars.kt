@@ -1,6 +1,24 @@
 package bot.dusk.mobile.ui.home
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Spacer
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import bot.dusk.mobile.ui.settings.rememberReduceEffects
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -56,7 +74,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import bot.dusk.core.place.PlaceRecord
+import bot.dusk.core.Dusk
+import bot.dusk.mobile.DuskApplication
+import bot.dusk.mobile.ui.account.AccountStore
+import bot.dusk.mobile.ui.settings.SettingsJump
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.sp
 import bot.dusk.mobile.R
 import bot.dusk.mobile.ui.glass.DuskGlassStyle
 import bot.dusk.mobile.ui.glass.duskGlass
@@ -71,127 +95,111 @@ import bot.dusk.mobile.ui.theme.DuskType
 import bot.dusk.mobile.ui.theme.Haptic
 
 /**
- * The top bar. At the top of the list the place is the large title below it ([HomeLargeTitle]); once that scrolls
- * under, the compact place button rises into the bar. [collapse] (0 large, 1 compact) and [glass] (0 clear, 1 full
- * glass) are read while drawing only, so scrolling never recomposes the bar.
+ * The top bar, with no title: you and settings on the left and the connected place top right. [glass] (0 clear, 1 full
+ * glass, read while drawing) turns it to glass once the list slides under. Tapping the
+ * place grows its control into the place card on the slow spatial spring (a plain fade with Reduce effects on); a tap
+ * outside, back, or any action in the card shrinks it home. It fills the screen so the card can overlay the list,
+ * but takes no touches outside its bar and card.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun HomeTopBar(
-    place: PlaceRecord?,
-    places: List<PlaceRecord>,
-    activeId: String?,
-    collapse: () -> Float,
+    dusk: Dusk,
     glass: () -> Float,
-    status: String?,
     onSwitchPlace: (String) -> Unit,
+    onRetry: () -> Unit,
     onOpenSettings: () -> Unit,
-    switcherOpen: Boolean,
-    onSwitcherOpen: (Boolean) -> Unit,
+    onRelink: () -> Unit,
+    open: Boolean,
+    onOpen: (Boolean) -> Unit,
 ) {
     RecomposeProbe("topBar")
     val c = DuskTheme.colors
-    val rise = with(LocalDensity.current) { 6.dp.toPx() }
-    val compact by remember(collapse) { derivedStateOf { collapse() > 0.5f } }
-    Box(Modifier.fillMaxWidth().duskGlass(DuskGlassStyle.Bar, progress = glass)) {
-        Row(
-            Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(64.dp).padding(start = 12.dp, end = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // the compact button waits until the large title is mostly gone, so the two names never show at once
-            Box(Modifier.graphicsLayer { val p = ((collapse() - 0.4f) / 0.6f).coerceIn(0f, 1f); alpha = p; translationY = (1f - p) * rise }) {
-                PlaceSwitcher(place, places, activeId, compact && switcherOpen, onSwitcherOpen, onSwitchPlace, enabled = compact)
-            }
-            Box(Modifier.weight(1f)) {
-                if (status != null && compact) Text(status, Modifier.padding(start = 4.dp), style = DuskType.detail, color = c.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Disc(R.drawable.home_person, "You and settings", onOpenSettings)
-        }
-    }
-}
-
-/**
- * The place as the page's large title: its cloud or computer icon, its name and the switcher, with the waking line
- * under it. It sits in the list, so it scrolls away under the bar like any row.
- */
-@Composable
-fun HomeLargeTitle(
-    place: PlaceRecord?,
-    places: List<PlaceRecord>,
-    activeId: String?,
-    status: String?,
-    switcherOpen: Boolean,
-    onSwitcherOpen: (Boolean) -> Unit,
-    onSwitchPlace: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    RecomposeProbe("largeTitle")
-    val c = DuskTheme.colors
-    val haptics = DuskTheme.haptics
-    val interaction = remember { MutableInteractionSource() }
-    Column(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)) {
-        Box {
+    val context = LocalContext.current
+    val board = rememberPlaceBoard(dusk)
+    val style = rememberPlaceStyle()
+    val reduce = rememberReduceEffects()
+    val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Rect>()
+    val bounds = remember(spatial) { BoundsTransform { _, _ -> spatial } }
+    val close = { onOpen(false) }
+    BackHandler(open, close)
+    SharedTransitionLayout(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
             Row(
-                Modifier.heightIn(min = 52.dp).clip(DuskShapes.row).pressScale(interaction, DuskMotion.PRESS_SCALE_WIDE)
-                    .clickable(interaction, ripple(), role = Role.Button, onClickLabel = "Switch place") { onSwitcherOpen(true) }
-                    .padding(start = 8.dp, end = 8.dp)
-                    .semantics { heading() },
+                Modifier.fillMaxWidth().duskGlass(DuskGlassStyle.Bar, progress = glass).windowInsetsPadding(WindowInsets.statusBars).height(64.dp).padding(start = 12.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(painterResource(if (place?.isComputer == true) R.drawable.home_laptop_mac else R.drawable.home_cloud), null, Modifier.size(26.dp), tint = c.ink)
-                Text(place?.label ?: "dusk bot", Modifier.weight(1f, fill = false), style = DuskType.largeTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Icon(painterResource(R.drawable.home_expand_more), null, Modifier.size(24.dp), tint = c.inkTertiary)
+                YouDisc(onOpenSettings)
+                Spacer(Modifier.weight(1f))
+                AnimatedVisibility(!open, enter = fadeIn(DuskMotion.fadeBase()), exit = fadeOut(DuskMotion.fadeFast())) {
+                    val shared = if (reduce) Modifier else Modifier.sharedBounds(
+                        rememberSharedContentState(PLACE_KEY), this, boundsTransform = bounds,
+                        resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+                        clipInOverlayDuringTransition = OverlayClip(CircleShape),
+                    )
+                    Box(shared, contentAlignment = Alignment.TopEnd) {
+                        PlaceControl(board.current, style, onClick = { onOpen(true) }, Modifier.wrapContentSize(Alignment.TopEnd, unbounded = true))
+                    }
+                }
             }
-            PlaceMenu(places, activeId, switcherOpen, onSwitcherOpen) { haptics.play(Haptic.Selection); onSwitchPlace(it) }
+            AnimatedVisibility(open, enter = fadeIn(DuskMotion.fadeBase()), exit = fadeOut(DuskMotion.fadeBase())) {
+                Box(Modifier.fillMaxSize().background(c.scrim.copy(alpha = 0.22f)).pointerInput(Unit) { detectTapGestures { close() } })
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(top = 6.dp, start = 12.dp, end = 12.dp), contentAlignment = Alignment.TopEnd) {
+                val width = minOf(maxWidth, 420.dp)
+                AnimatedVisibility(open, enter = fadeIn(DuskMotion.fadeBase()), exit = fadeOut(DuskMotion.fadeFast())) {
+                    val shared = if (reduce) Modifier else Modifier.sharedBounds(
+                        rememberSharedContentState(PLACE_KEY), this, boundsTransform = bounds,
+                        resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+                        clipInOverlayDuringTransition = OverlayClip(PlaceCardShape),
+                    )
+                    Box(
+                        shared.width(width).placeSurface(PlaceCardShape)
+                            .pointerInput(Unit) { detectTapGestures { } },
+                        contentAlignment = Alignment.TopEnd,
+                    ) {
+                        PlaceCard(
+                            board,
+                            onSwitch = { id -> close(); onSwitchPlace(id) },
+                            onWake = { id -> PlaceWake.wake(context.applicationContext as DuskApplication, dusk, id) },
+                            onRetry = { onRetry() },
+                            onLink = { close(); onRelink() },
+                            onManage = { close(); SettingsJump.to("places"); onOpenSettings() },
+                            modifier = Modifier.wrapContentSize(Alignment.TopEnd, unbounded = true).width(width),
+                        )
+                    }
+                }
+            }
         }
-        if (status != null) Text(status, Modifier.padding(start = 8.dp), style = DuskType.detail, color = c.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** The compact place button: cloud or computer icon, its name, and a menu of the other places. */
+private const val PLACE_KEY = "place"
+private val PlaceCardShape = RoundedCornerShape(28.dp)
+
+/** The waking line at the top of the list while a cloud comes up. */
 @Composable
-private fun PlaceSwitcher(place: PlaceRecord?, places: List<PlaceRecord>, activeId: String?, open: Boolean, onOpen: (Boolean) -> Unit, onSwitch: (String) -> Unit, enabled: Boolean) {
+fun HomeStatusLine(status: String) {
+    Text(status, Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp), style = DuskType.detail, color = DuskTheme.colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+/** You and settings: the signed-in account's first letter on a tonal disc, or a person when signed out. */
+@Composable
+internal fun YouDisc(onClick: () -> Unit) {
     val c = DuskTheme.colors
-    val haptics = DuskTheme.haptics
+    val context = LocalContext.current
+    val account = remember { AccountStore.get(context) }
+    val grant by account.grant.collectAsStateWithLifecycle()
+    val initial = grant?.account?.let { a -> (a.name?.trim()?.ifEmpty { null } ?: a.email).firstOrNull { it.isLetterOrDigit() }?.uppercase() }
     val interaction = remember { MutableInteractionSource() }
-    Box {
-        Row(
-            Modifier.heightIn(min = DuskSize.touch).clip(CircleShape).background(c.tonal)
-                .pressScale(interaction)
-                .clickable(interaction, ripple(), enabled = enabled, role = Role.Button, onClickLabel = "Switch place") { onOpen(true) }
-                .padding(start = 12.dp, end = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(painterResource(if (place?.isComputer == true) R.drawable.home_laptop_mac else R.drawable.home_cloud), null, Modifier.size(18.dp), tint = c.ink)
-            Text(place?.label ?: "dusk bot", Modifier.widthIn(max = 200.dp), style = DuskType.chatTitle.copy(fontSize = DuskType.rowPreview.fontSize), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(painterResource(R.drawable.home_expand_more), null, Modifier.size(18.dp), tint = c.inkTertiary)
-        }
-        PlaceMenu(places, activeId, open, onOpen) { haptics.play(Haptic.Selection); onSwitch(it) }
-    }
-}
-
-@Composable
-private fun PlaceMenu(places: List<PlaceRecord>, activeId: String?, open: Boolean, onOpen: (Boolean) -> Unit, onSwitch: (String) -> Unit) {
-    val c = DuskTheme.colors
-    DropdownMenu(
-        expanded = open,
-        onDismissRequest = { onOpen(false) },
-        shape = DuskShapes.menu,
-        containerColor = c.menu,
-        shadowElevation = 8.dp,
-        tonalElevation = 0.dp,
+    Box(
+        Modifier.size(DuskSize.roundButton).clip(CircleShape).background(c.tonal).pressScale(interaction)
+            .clickable(interaction, ripple(), role = Role.Button) { onClick() }.semantics { contentDescription = "You and settings" },
+        contentAlignment = Alignment.Center,
     ) {
-        places.forEach { p ->
-            DropdownMenuItem(
-                text = { Text(p.label, style = DuskType.rowPreview, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingIcon = { Icon(painterResource(if (p.isComputer) R.drawable.home_laptop_mac else R.drawable.home_cloud), null, Modifier.size(20.dp), tint = c.ink) },
-                trailingIcon = { if (p.id == activeId) Icon(painterResource(R.drawable.home_check), "Current place", Modifier.size(20.dp), tint = c.accent) },
-                onClick = { onOpen(false); onSwitch(p.id) },
-                colors = MenuDefaults.itemColors(textColor = c.ink),
-            )
-        }
+        if (initial != null) Text(initial, style = DuskType.chatTitle, color = c.ink)
+        else Icon(painterResource(R.drawable.home_person), null, Modifier.size(22.dp), tint = c.ink)
     }
 }
 

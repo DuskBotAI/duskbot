@@ -54,6 +54,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import bot.dusk.mobile.ui.settings.PhonePrefs
+import bot.dusk.mobile.ui.settings.systemReducesEffects
+import androidx.compose.runtime.collectAsState
 import bot.dusk.mobile.ui.theme.DuskColors
 import bot.dusk.mobile.ui.theme.DuskTheme
 import dev.chrisbanes.haze.HazeInput
@@ -70,8 +73,8 @@ enum class DuskGlassStyle(internal val blur: Dp, internal val tintAlpha: Float, 
     Bar(28.dp, 0.80f, rim = false),
     /** The chat composer capsule. */
     Composer(28.dp, 0.80f, rim = true),
-    /** Fit sheets and the grouped panes inside them. */
-    Sheet(28.dp, 0.80f, rim = false),
+    /** Fit sheets and the grouped panes inside them: a wider blur under a denser tint, so bright art below reads as a soft wash. */
+    Sheet(40.dp, 0.92f, rim = false),
     /** Floating discs, the home toolbar, jump-to-bottom and status pills. */
     Pill(20.dp, 0.82f, rim = true),
 }
@@ -125,7 +128,9 @@ fun Modifier.duskGlass(
                 alpha(progress?.invoke()?.coerceIn(0f, 1f) ?: 1f)
             }
         }
-        base.hazeBlur(input = HazeInput.Backdrop(state.haze), style = blurStyle)
+        // a sheet lives in its own window: a solid base keeps what isn't blurred (the composer, other glass) from showing through
+        val under = if (style == DuskGlassStyle.Sheet) base.background(tint, shape) else base
+        under.hazeBlur(input = HazeInput.Backdrop(state.haze), style = blurStyle)
     } else if (progress == null) {
         base.background(tint, shape)
     } else {
@@ -165,9 +170,10 @@ private fun rimBrush(c: DuskColors): Brush = Brush.verticalGradient(
 private fun rememberGlassAllowed(): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
     val context = LocalContext.current.applicationContext
-    var allowed by remember { mutableStateOf(glassAllowed(context)) }
-    DisposableEffect(context) {
-        val refresh = { allowed = glassAllowed(context) }
+    val choice by PhonePrefs.get(context).reduceEffects.collectAsState()
+    var allowed by remember(choice) { mutableStateOf(glassAllowed(context, choice)) }
+    DisposableEffect(context, choice) {
+        val refresh = { allowed = glassAllowed(context, choice) }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, i: Intent?) = refresh()
         }
@@ -188,11 +194,10 @@ private fun rememberGlassAllowed(): Boolean {
 
 private const val HIGH_TEXT_CONTRAST = "high_text_contrast_enabled"
 
-private fun glassAllowed(context: Context): Boolean {
-    val power = context.getSystemService(PowerManager::class.java)
-    if (power?.isPowerSaveMode == true) return false
+/** [reduce] is the person's "Reduce effects" choice; null follows battery saver and the animator scale. */
+private fun glassAllowed(context: Context, reduce: Boolean?): Boolean {
+    if (reduce ?: systemReducesEffects(context)) return false
     val resolver = context.contentResolver
-    if (Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return false
     if (Settings.Secure.getInt(resolver, HIGH_TEXT_CONTRAST, 0) == 1) return false
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         val ui = context.getSystemService(android.app.UiModeManager::class.java)

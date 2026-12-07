@@ -121,8 +121,6 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
     val place by vm.place.collectAsStateWithLifecycle()
-    val places by vm.places.collectAsStateWithLifecycle()
-    val activeId by vm.activePlaceId.collectAsStateWithLifecycle()
     val home by vm.home.collectAsStateWithLifecycle()
     val stream by vm.stream.collectAsStateWithLifecycle()
     val collapsed by vm.collapsed.collectAsStateWithLifecycle()
@@ -143,7 +141,6 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     var newChat by rememberSaveable { mutableStateOf(false) }
     val list = rememberLazyListState()
     val density = LocalDensity.current
-    val titlePx = with(density) { 44.dp.toPx() }
     val glassPx = with(density) { 12.dp.toPx() }
 
     val focus = LocalFocusManager.current
@@ -175,10 +172,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     val bottomInsets = bottomBarInsets.asPaddingValues()
     val padding = PaddingValues(top = insets.calculateTopPadding() + 64.dp, bottom = bottomInsets.calculateBottomPadding() + 88.dp)
     val listShown = ready && home.loaded && !layout.isEmpty && !searching && !reordering
-    // both read only while drawing: the large title hands over to the bar's compact button, and the bar turns to glass
-    val collapse: () -> Float = remember(list, listShown) {
-        { if (!listShown || list.firstVisibleItemIndex > 0) 1f else (list.firstVisibleItemScrollOffset / titlePx).coerceIn(0f, 1f) }
-    }
+    // read only while drawing: the bar turns to glass once the list slides under it
     val glass: () -> Float = remember(list, listShown) {
         { if (list.firstVisibleItemIndex > 0) 1f else if (!listShown && !searching && !reordering) 0f else (list.firstVisibleItemScrollOffset / glassPx).coerceIn(0f, 1f) }
     }
@@ -218,12 +212,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                             else -> BoxWithConstraints(Modifier.fillMaxSize()) {
                               val columns = (maxWidth / TILE_SLOT).toInt().coerceIn(4, 6)
                               LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
-                                item(key = "title", contentType = "title") {
-                                    HomeLargeTitle(
-                                        record, places, activeId, status, switcherOpen && collapse() < 0.5f, { switcherOpen = it }, vm::switchPlace,
-                                        Modifier.graphicsLayer { alpha = 1f - collapse() },
-                                    )
-                                }
+                                if (status != null) item(key = "status", contentType = "status") { HomeStatusLine(status) }
                                 if (quiet != null) item(key = "problem", contentType = "problem") {
                                     ConnectionProblemCard(
                                         name = record?.label ?: "Your computer", quiet = quiet, trying = trying,
@@ -251,7 +240,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
 
       }
 
-        HomeTopBar(record, places, activeId, collapse, glass, status, vm::switchPlace, onOpenSettings, switcherOpen, { switcherOpen = it })
+        HomeTopBar(dusk, glass, vm::switchPlace, { vm.retryConnect() }, onOpenSettings, onRelink, switcherOpen, { switcherOpen = it })
 
         if (ready && home.loaded && !reordering) {
             HomeBottomBar(

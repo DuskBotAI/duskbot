@@ -83,6 +83,20 @@ import bot.dusk.mobile.ui.account.AccountGrant
 import bot.dusk.mobile.ui.account.AccountStore
 import bot.dusk.mobile.ui.fromSession
 import bot.dusk.mobile.ui.home.isComputer
+import bot.dusk.mobile.ui.home.PlaceGlyph
+import bot.dusk.mobile.ui.home.PlaceKind
+import bot.dusk.mobile.ui.home.PlaceLamp
+import bot.dusk.mobile.ui.home.PlaceView
+import bot.dusk.mobile.ui.home.PlaceWake
+import bot.dusk.mobile.ui.home.rememberPlaceBoard
+import bot.dusk.mobile.ui.home.statusWord
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalFocusManager
+import kotlinx.coroutines.delay
 import bot.dusk.mobile.ui.onboarding.parts.WorkingDots
 import bot.dusk.mobile.ui.onboarding.parts.rememberReduceMotion
 import bot.dusk.mobile.ui.theme.DuskMotion
@@ -105,13 +119,15 @@ enum class SettingsPane { TextSize, Model, Sharing, SignIn }
 /** The two confirmations Settings asks before it acts. */
 enum class SettingsAsk { SignOut, Delete }
 
+/** Settings. [onAddPlace] opens linking another computer; without it the row is left out. */
 @Composable
-fun SettingsScreen(dusk: Dusk, onBack: () -> Unit) = SettingsHost(dusk, onBack)
+fun SettingsScreen(dusk: Dusk, onBack: () -> Unit, onAddPlace: (() -> Unit)? = null) = SettingsHost(dusk, onBack, onAddPlace = onAddPlace)
 
 /**
- * Settings: the grouped list, with [SettingsPane]s pushed over it on the system spring. [startPane], [startAsk] and
- * [scrollTo] (a section key: identity, computers, notifications, phone, model, privacy, about, account) open it part way
- * in, for the screen lab.
+ * Settings: the current place's status, a search field, then the grouped list, with [SettingsPane]s pushed over it on
+ * the system spring. [startPane], [startAsk], [scrollTo] (a section key: identity, places, notifications, phone, ai,
+ * help, account) and [query] open it part way in, for the screen lab; another screen asks for a section through
+ * [SettingsJump].
  */
 @Composable
 internal fun SettingsHost(
@@ -120,8 +136,11 @@ internal fun SettingsHost(
     startPane: SettingsPane? = null,
     startAsk: SettingsAsk? = null,
     scrollTo: String? = null,
+    onAddPlace: (() -> Unit)? = null,
+    query: String? = null,
 ) {
     val context = LocalContext.current
+    val jump = remember { SettingsJump.take() }
     val prefs = remember { PhonePrefs.get(context) }
     val account = remember { AccountStore.get(context) }
     val reduce = rememberReduceMotion()
@@ -201,7 +220,9 @@ internal fun SettingsHost(
                         listState = listState,
                         notify = notify,
                         startAsk = startAsk,
-                        scrollTo = scrollTo,
+                        scrollTo = jump ?: scrollTo,
+                        startQuery = query,
+                        onAddPlace = onAddPlace,
                         push = { stack.add(it) },
                         onBack = onBack,
                     )
@@ -227,6 +248,8 @@ private fun SettingsList(
     notify: NotifyState,
     startAsk: SettingsAsk?,
     scrollTo: String?,
+    startQuery: String?,
+    onAddPlace: (() -> Unit)?,
     push: (SettingsPane) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -234,6 +257,7 @@ private fun SettingsList(
     val context = LocalContext.current
     val haptics = DuskTheme.haptics
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
 
     val grant by account.grant.collectAsStateWithLifecycle()
     val others by account.others.collectAsStateWithLifecycle()
@@ -243,6 +267,9 @@ private fun SettingsList(
     val hapticsOn by prefs.haptics.collectAsStateWithLifecycle()
     val textSize by prefs.textSize.collectAsStateWithLifecycle()
     val consent by prefs.aiConsent.collectAsStateWithLifecycle()
+    val reduceChoice by prefs.reduceEffects.collectAsStateWithLifecycle()
+    val reduceSystem = rememberSystemReduced()
+    val board = rememberPlaceBoard(dusk)
 
     val active = places.firstOrNull { it.id == activeId }
     val profileName = ((settings.config?.get("profile") as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull?.trim()?.ifEmpty { null }
@@ -257,32 +284,94 @@ private fun SettingsList(
     var askFailed by remember { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<PlaceRecord?>(null) }
     val logIn: () -> Unit = { push(SettingsPane.SignIn) }
+    val query = rememberTextFieldState(startQuery.orEmpty())
+    val typed = query.text.toString().trim()
+    var jumpTo by remember { mutableStateOf<SettingHit?>(null) }
+    var highlight by remember { mutableStateOf<String?>(null) }
+    val wake: (PlaceView) -> Unit = { view -> haptics.play(Haptic.Light); PlaceWake.wake(context.applicationContext as bot.dusk.mobile.DuskApplication, dusk, view.id) }
 
-    val keys = buildList {
+    val switchTo: (PlaceRecord) -> Unit = { place ->
+        haptics.play(Haptic.Selection)
+        switching = place.id
+        placeError = null
+        scope.launch {
+            dusk.connect(place.id)
+            val name = readableWorkspace(place.label) ?: "Your computer"
+            when (dusk.state.value) {
+                is PlaceState.Ready, is PlaceState.Asleep -> Unit
+                is PlaceState.Unreachable -> {
+                    haptics.play(Haptic.Error)
+                    placeError = "$name is asleep or not running right now. Try again in a moment."
+                }
+                else -> {
+                    haptics.play(Haptic.Error)
+                    placeError = "That computer could not be switched. Try again."
+                }
+            }
+            switching = null
+        }
+    }
+
+    val hits = remember(typed, grant != null, places.isNotEmpty()) {
+        if (typed.isEmpty()) emptyList() else settingHits(signedIn = grant != null, hasPlaces = places.isNotEmpty()).filter { it.matches(typed) }
+    }
+
+    val keys = if (typed.isNotEmpty()) listOf("search", "results") else buildList {
+        if (board.current != null) add("status")
+        add("search")
         add("identity")
-        if (places.isNotEmpty()) add("computers")
+        add("places")
         add("notifications")
         add("phone")
-        add("model")
-        add("privacy")
-        add("about")
-        if (computerPlace || grant != null) add("account")
+        add("ai")
+        add("help")
+        if (computerPlace || grant != null || active?.isComputer == true) add("account")
         if (grant != null) add("delete")
         add("version")
     }
     var scrolled by remember { mutableStateOf(false) }
     LaunchedEffect(keys, scrollTo) {
-        val at = scrollTo?.let(keys::indexOf) ?: -1
+        val at = scrollTo?.let { keys.indexOf(sectionAlias(it)) } ?: -1
         if (!scrolled && at >= 0) {
             scrolled = true
             listState.scrollToItem(at)
         }
     }
+    // a search hit lands on its section, then its row lights up for a moment
+    LaunchedEffect(jumpTo, keys) {
+        val hit = jumpTo ?: return@LaunchedEffect
+        val at = keys.indexOf((hit.go as? SettingGo.Section)?.key ?: return@LaunchedEffect)
+        if (at < 0) return@LaunchedEffect
+        listState.animateScrollToItem(at)
+        jumpTo = null
+        highlight = hit.row
+        delay(HIGHLIGHT_MS)
+        highlight = null
+    }
 
+    CompositionLocalProvider(LocalRowHighlight provides highlight) {
     SettingsPage("Settings", onBack, listState) {
             items(keys, key = { it }) { key ->
-                val gap = Modifier.padding(top = if (key == "identity") 0.dp else 28.dp)
+                val gap = Modifier.padding(top = if (key in FLUSH) 0.dp else 28.dp)
                 when (key) {
+                    "status" -> board.current?.let { view ->
+                        PlaceStatusCard(
+                            view,
+                            onWake = if (view.lamp == PlaceLamp.Asleep && view.kind == PlaceKind.Cloud) ({ wake(view) }) else null,
+                            onOpen = { jumpTo = SettingHit(view.name, "Your clouds and computers", R.drawable.home_cloud, "", SettingGo.Section("places")) },
+                            modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp),
+                        )
+                    }
+                    "search" -> SettingsSearchField(query, Modifier.padding(horizontal = 16.dp).padding(bottom = 20.dp))
+                    "results" -> SearchResults(typed, hits) { hit ->
+                        haptics.play(Haptic.Selection)
+                        when (val go = hit.go) {
+                            is SettingGo.Pane -> { query.clearText(); focus.clearFocus(force = true); push(go.pane) }
+                            is SettingGo.Section -> { query.clearText(); focus.clearFocus(force = true); jumpTo = hit }
+                            is SettingGo.Link -> openLink(context, go.url)
+                            SettingGo.Mail -> openMail(context)
+                        }
+                    }
                     "identity" -> SettingsSection(gap) {
                         IdentityCard(identity)
                         if (grant == null && active == null) {
@@ -302,41 +391,20 @@ private fun SettingsList(
                         }
                         if (grant != null) SettingsRow("Add another account", icon = R.drawable.settings_ic_person_add, onClick = logIn)
                     }
-                    "computers" -> SettingsSection(gap, title = "Computers", hint = placeHint(placeError)) {
-                        places.forEach { place ->
-                            val isActive = place.id == activeId
-                            val status = if (isActive) statusOf(placeState) else PlaceStatus.Offline
-                            val connecting = (isActive && placeState is PlaceState.Connecting) || switching == place.id
+                    "places" -> SettingsSection(gap, title = "Your clouds and computers", hint = placeHint(placeError)) {
+                        board.all.forEach { view ->
+                            val place = places.firstOrNull { it.id == view.id } ?: return@forEach
+                            val connecting = (view.current && placeState is PlaceState.Connecting) || switching == place.id
                             PlaceRow(
-                                name = readableWorkspace(place.label) ?: "Your computer",
-                                status = status,
-                                active = isActive,
+                                view = view,
                                 working = connecting,
+                                onWake = if (view.current && view.lamp == PlaceLamp.Asleep && view.kind == PlaceKind.Cloud) ({ wake(view) }) else null,
                                 onRemove = { removing = place },
-                                onClick = if (isActive || switching != null) null else {
-                                    {
-                                        haptics.play(Haptic.Selection)
-                                        switching = place.id
-                                        placeError = null
-                                        scope.launch {
-                                            dusk.connect(place.id)
-                                            when (dusk.state.value) {
-                                                is PlaceState.Ready -> Unit
-                                                is PlaceState.Asleep, is PlaceState.Unreachable -> {
-                                                    haptics.play(Haptic.Error)
-                                                    placeError = "${readableWorkspace(place.label) ?: "Your computer"} is asleep or not running right now. Try again in a moment."
-                                                }
-                                                else -> {
-                                                    haptics.play(Haptic.Error)
-                                                    placeError = "That computer could not be switched. Try again."
-                                                }
-                                            }
-                                            switching = null
-                                        }
-                                    }
-                                },
+                                onClick = if (view.current || switching != null) null else ({ switchTo(place) }),
                             )
                         }
+                        if (board.all.isEmpty()) SettingsRow("No computer on this phone yet", icon = R.drawable.home_laptop_mac, chevron = false, detail = "Link one with its QR or code.")
+                        if (onAddPlace != null) SettingsRow("Add a computer or server", icon = R.drawable.place_ic_add, chevron = false, onClick = onAddPlace)
                     }
                     "notifications" -> NotificationsSection(session, prefs, notify, gap)
                     "phone" -> SettingsSection(gap, title = "This phone") {
@@ -358,10 +426,17 @@ private fun SettingsList(
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        SwitchRow("Haptics", hapticsOn, prefs::setHaptics, icon = R.drawable.settings_ic_vibration)
                         SettingsRow("Text size", icon = R.drawable.onb_ic_text_fields, value = textSize.label, onClick = { push(SettingsPane.TextSize) })
+                        SwitchRow("Haptics", hapticsOn, prefs::setHaptics, icon = R.drawable.settings_ic_vibration)
+                        SwitchRow(
+                            "Reduce effects",
+                            reduceChoice ?: reduceSystem,
+                            prefs::setReduceEffects,
+                            icon = R.drawable.settings_ic_reduce,
+                            detail = if (reduceChoice == null) "Turns off glass and moving effects. Follows battery saver until you change it." else "Turns off glass and moving effects.",
+                        )
                     }
-                    "model" -> SettingsSection(gap) {
+                    "ai" -> SettingsSection(gap, title = "Your AI") {
                         val headline = models.headline()
                         val waiting: (@Composable RowScope.() -> Unit)? =
                             if (headline == null && models.error == null && (!modelsLoaded || models.loading)) ({ SkeletonValue() }) else null
@@ -372,8 +447,6 @@ private fun SettingsList(
                             trailing = waiting,
                             onClick = { push(SettingsPane.Model) },
                         )
-                    }
-                    "privacy" -> SettingsSection(gap, title = "Privacy") {
                         SettingsRow(
                             "Sharing with your AI",
                             icon = R.drawable.settings_ic_verified_user,
@@ -381,7 +454,7 @@ private fun SettingsList(
                             onClick = { push(SettingsPane.Sharing) },
                         )
                     }
-                    "about" -> SettingsSection(gap, title = "About") {
+                    "help" -> SettingsSection(gap, title = "Help and about") {
                         SettingsRow("Help and support", icon = R.drawable.settings_ic_help, onClick = { openLink(context, HELP) })
                         SettingsRow("Contact us", icon = R.drawable.onb_ic_mail, onClick = { openMail(context) })
                         SettingsRow("Privacy policy", icon = R.drawable.settings_ic_lock, onClick = { openLink(context, PRIVACY) })
@@ -422,6 +495,7 @@ private fun SettingsList(
                     )
                 }
             }
+    }
     }
 
     when (ask) {
@@ -545,26 +619,27 @@ private fun IdentityCard(identity: Identity) {
     }
 }
 
+/** A place: its glyph and lamp, its name, the status word; the current one says so; a "..." menu removes it. */
 @Composable
-private fun PlaceRow(name: String, status: PlaceStatus, active: Boolean, working: Boolean, onRemove: () -> Unit, onClick: (() -> Unit)?) {
+private fun PlaceRow(view: PlaceView, working: Boolean, onWake: (() -> Unit)?, onRemove: () -> Unit, onClick: (() -> Unit)?) {
     val c = DuskTheme.colors
     var menu by remember { mutableStateOf(false) }
+    val status = view.statusWord()
     SettingsRow(
-        name,
-        bold = active,
+        view.name,
+        detail = if (view.current) "$status, open on this phone" else status,
         chevron = false,
         onClick = onClick,
-        leading = { StatusDot(status) },
-        modifier = Modifier.semantics { if (active) contentDescription = "$name, ${status.label}, current" },
+        leading = { PlaceGlyph(view.kind, view.lamp, 22.dp, c.menu, tint = if (view.current) c.ink else c.inkSecondary) },
+        modifier = Modifier.semantics { if (view.current) contentDescription = "${view.name}, $status, current" },
         trailing = {
-            if (working) {
-                LoadingIndicator(Modifier.size(28.dp).semantics { contentDescription = "Working" }, color = c.inkSecondary)
-            } else {
-                Text(status.label, style = RowValue, color = c.inkSecondary)
+            when {
+                working -> LoadingIndicator(Modifier.size(28.dp).semantics { contentDescription = "Working" }, color = c.inkSecondary)
+                onWake != null -> SmallInkButton("Wake it", onWake)
             }
             Box {
                 Box(
-                    Modifier.size(DuskSize.touch).clip(CircleShape).clickable(role = Role.Button) { menu = true }.semantics { contentDescription = "More for $name" },
+                    Modifier.size(DuskSize.touch).clip(CircleShape).clickable(role = Role.Button) { menu = true }.semantics { contentDescription = "More for ${view.name}" },
                     contentAlignment = Alignment.Center,
                 ) { Icon(painterResource(R.drawable.chat_more), null, Modifier.size(20.dp), tint = c.inkSecondary) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = DuskShapes.menu, containerColor = c.menu) {
@@ -578,18 +653,48 @@ private fun PlaceRow(name: String, status: PlaceStatus, active: Boolean, working
     )
 }
 
-private val PlaceStatus.label: String
-    get() = when (this) {
-        PlaceStatus.Online -> "Online"
-        PlaceStatus.Asleep -> "Asleep"
-        PlaceStatus.Offline -> "Not connected"
+/**
+ * The first thing Settings shows: the place this phone is working in, its lamp and its state in words, and the one
+ * thing that helps when it is asleep. Tapping it goes to the places group.
+ */
+@Composable
+private fun PlaceStatusCard(view: PlaceView, onWake: (() -> Unit)?, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val c = DuskTheme.colors
+    val source = remember { MutableInteractionSource() }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(c.menu)
+            .clickable(source, ripple(color = c.ink), role = Role.Button, onClickLabel = "Show places", onClick = onOpen)
+            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(Modifier.size(44.dp).background(c.tonal, CircleShape), contentAlignment = Alignment.Center) {
+            PlaceGlyph(view.kind, view.lamp, 22.dp, c.menu.blendTonal(c.tonal), Modifier.padding(start = 2.dp, top = 2.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(view.name, style = RowLabel, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${view.kind.noun}, ${view.statusWord().lowercase()}", style = DuskType.detail, color = c.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (onWake != null) SmallInkButton("Wake it", onWake)
+        else Icon(painterResource(R.drawable.onb_ic_chevron_right), null, Modifier.size(18.dp), tint = c.inkTertiary)
     }
-
-private fun statusOf(state: PlaceState): PlaceStatus = when (state) {
-    is PlaceState.Ready -> PlaceStatus.Online
-    is PlaceState.Asleep -> PlaceStatus.Asleep
-    else -> PlaceStatus.Offline
 }
+
+/** Old lab and jump keys for the sections that were renamed. */
+private fun sectionAlias(key: String): String = when (key) {
+    "computers" -> "places"
+    "model", "privacy" -> "ai"
+    "about" -> "help"
+    else -> key
+}
+
+private val FLUSH = setOf("identity", "search", "results", "status")
+private const val HIGHLIGHT_MS = 1_400L
 
 /** A label a person would recognise for a place: never an address like 127.0.0.1:5331 or a URL. */
 internal fun readableWorkspace(label: String?): String? {
@@ -611,9 +716,6 @@ private fun versionLine(origin: String): String {
     return if (environment != null) "Version ${BuildConfig.VERSION_NAME} on $environment servers" else "Version ${BuildConfig.VERSION_NAME}"
 }
 
-private const val HELP = "https://dusk.bot/support"
-private const val PRIVACY = "https://dusk.bot/privacy"
-private const val TERMS = "https://dusk.bot/terms"
 
 private fun openLink(context: Context, url: String) {
     try {

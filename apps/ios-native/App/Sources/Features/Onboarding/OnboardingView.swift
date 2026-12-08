@@ -17,7 +17,7 @@ struct OnboardingView: View {
       if session.phase == .refused, session.place != nil, !relinking, onClose == nil {
         RefusedPlaceView(onRelink: { withAnimation(FirstRunMotion.step) { relinking = true } })
           .transition(.opacity)
-      } else {
+      } else if !(flow.classifying && flow.step == .welcome) {
         stepView(flow.step)
           .id(stepKey(flow.step))
           .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity))

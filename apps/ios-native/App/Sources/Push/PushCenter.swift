@@ -211,6 +211,14 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
     return true
   }
 
+  /// A cold start from a link carries it here, before SwiftUI draws; `onOpenURL` only hears it after the first frame.
+  func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
+                   options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+    let web = options.userActivities.first { $0.activityType == NSUserActivityTypeBrowsingWeb }?.webpageURL
+    if let url = options.urlContexts.first?.url ?? web { FirstRunFlow.shared.openAtLaunch(url) }
+    return UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+  }
+
   func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
     OrientationGate.mask
   }

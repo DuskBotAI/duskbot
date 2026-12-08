@@ -29,6 +29,8 @@ final class FirstRunFlow {
   var steps: [Step] = [.welcome]
   var step: Step { steps.last ?? .welcome }
   var linking = false
+  /// A link that opened the app is still being looked up: first run shows its ground, not Welcome, until it lands.
+  private(set) var classifying = false
   var problem: FirstRunProblem?
   /// The last scan failed: the code step offers "Scan again".
   var scanFailed = false
@@ -42,6 +44,8 @@ final class FirstRunFlow {
 
   @ObservationIgnored private var session: DuskSession { AppModel.shared.session }
   @ObservationIgnored private var placeAtLinkStart: String?
+  /// The link the app was launched with, already taken in before the first frame; its later delivery is skipped.
+  @ObservationIgnored private var launchLink: URL?
 
   /// A link was redeemed and its place is opening: first run has left the screen, Success should already cover it.
   var linkedPlaceOpening: Bool {
@@ -70,9 +74,19 @@ final class FirstRunFlow {
 
   // MARK: links from outside
 
+  /// The link a cold start carries, taken in as the scene connects so the first frame is already its step.
+  func openAtLaunch(_ url: URL) {
+    guard open(url) else { return }
+    launchLink = url
+  }
+
   /// A pairing, sign-in or open link opened the app. Returns false for anything that is not a dusk bot link.
   @discardableResult
   func open(_ url: URL) -> Bool {
+    if let launchLink, launchLink == url {
+      self.launchLink = nil
+      return true
+    }
     let parsed: ScannedInput
     do throws(DuskError) {
       parsed = try PairingLink.parse(url.absoluteString)
@@ -86,9 +100,11 @@ final class FirstRunFlow {
     case .storeLink:
       _ = fail(Self.problem(.storeQR, name: nil))
     case .typedCode(let code):
+      classifying = true
       Task {
         let resolved = try? await PairingLink.lookup(code: code)
         confirm(resolved.map(LinkConfirmation.init(pairing:)) ?? parsed.confirmation, link: link)
+        classifying = false
       }
     case .pairing, .legacy, .signIn:
       confirm(parsed.confirmation, link: link)

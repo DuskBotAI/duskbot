@@ -1,4 +1,5 @@
 import AVFoundation
+import DuskKit
 import Observation
 import Speech
 import Synchronization
@@ -22,6 +23,14 @@ final class DictationEngine {
     case unsupportedLanguage
     case noMicrophone
     case stopped
+
+    init(_ problem: DictationProblem) {
+      switch problem {
+      case .microphoneDenied: self = .microphoneDenied
+      case .noMicrophone: self = .noMicrophone
+      case .stopped: self = .stopped
+      }
+    }
   }
 
   static let barCount = 12
@@ -92,7 +101,10 @@ final class DictationEngine {
 
   private func run(_ current: Int) async {
     let live = { [weak self] in self?.generation == current && !Task.isCancelled }
-    guard await microphoneAllowed() else { return live() ? fail(.microphoneDenied) : () }
+    if let problem = await DictationAudioStart.run(Self.audioSteps) {
+      try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+      return live() ? fail(Failure(problem)) : ()
+    }
     guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current) else { return live() ? fail(.unsupportedLanguage) : () }
     let transcriber = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
     do {
@@ -158,12 +170,24 @@ final class DictationEngine {
     levels.append(level)
   }
 
-  private func microphoneAllowed() async -> Bool {
-    switch AVAudioApplication.shared.recordPermission {
-    case .granted: return true
-    case .denied: return false
-    default: return await AVAudioApplication.requestRecordPermission()
-    }
+  private static var audioSteps: CallAudioSteps {
+    CallAudioSteps(
+      microphoneAllowed: {
+        switch AVAudioApplication.shared.recordPermission {
+        case .granted: true
+        case .denied: false
+        default: await AVAudioApplication.requestRecordPermission()
+        }
+      },
+      inputAvailable: { AVAudioSession.sharedInstance().isInputAvailable },
+      activateSession: {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
+        try session.setActive(true, options: .notifyOthersOnDeactivation)
+      },
+      inputResponds: { await MicrophoneProbe.responds() },
+      startCapture: {}
+    )
   }
 
   private func fail(_ failure: Failure) {
@@ -232,6 +256,7 @@ nonisolated final class CaptureDictationSource: DictationSource, @unchecked Send
 
   @concurrent func stop() async {
     provider.captureSession.stopRunning()
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
 }
 

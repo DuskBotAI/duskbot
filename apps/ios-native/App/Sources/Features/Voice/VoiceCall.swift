@@ -193,7 +193,7 @@ final class VoiceCall {
       microphoneAllowed: { await CallAudioSession.requestMicrophone() },
       inputAvailable: { AVAudioSession.sharedInstance().isInputAvailable },
       activateSession: { [speakerOn] in try CallAudioSession.activate(speaker: speakerOn) },
-      inputResponds: { await CallInputCheck.responds() },
+      inputResponds: { await MicrophoneProbe.responds() },
       startCapture: { [microphone] in try microphone.start() }
     )
   }

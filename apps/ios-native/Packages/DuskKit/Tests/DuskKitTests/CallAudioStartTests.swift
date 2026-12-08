@@ -68,3 +68,47 @@ import Testing
     #expect(!missing.ran.contains("activate"))
   }
 }
+
+@MainActor
+@Suite struct DictationAudioStartTests {
+  private final class Ran {
+    var steps: [String] = []
+  }
+
+  private func steps(_ ran: Ran, allowed: Bool = true, input: Bool = true, responds: Bool = true, activates: Bool = true) -> CallAudioSteps {
+    struct Broken: Error {}
+    return CallAudioSteps(
+      microphoneAllowed: { ran.steps.append("allowed"); return allowed },
+      inputAvailable: { ran.steps.append("input"); return input },
+      activateSession: { ran.steps.append("activate"); if !activates { throw Broken() } },
+      inputResponds: { ran.steps.append("responds"); return responds },
+      startCapture: { ran.steps.append("capture") }
+    )
+  }
+
+  @Test func `an input that does not answer ends in the stopped notice without touching capture`() async {
+    let ran = Ran()
+    #expect(await DictationAudioStart.run(steps(ran, responds: false)) == .stopped)
+    #expect(!ran.steps.contains("capture"))
+  }
+
+  @Test func `a denied microphone maps to the microphone is off notice`() async {
+    let ran = Ran()
+    #expect(await DictationAudioStart.run(steps(ran, allowed: false)) == .microphoneDenied)
+    #expect(ran.steps == ["allowed"])
+  }
+
+  @Test func `a phone without an input maps to no microphone`() async {
+    #expect(await DictationAudioStart.run(steps(Ran(), input: false)) == .noMicrophone)
+  }
+
+  @Test func `a session that will not activate maps to stopped before the probe`() async {
+    let ran = Ran()
+    #expect(await DictationAudioStart.run(steps(ran, activates: false)) == .stopped)
+    #expect(!ran.steps.contains("responds"))
+  }
+
+  @Test func `a working microphone returns no problem`() async {
+    #expect(await DictationAudioStart.run(steps(Ran())) == nil)
+  }
+}

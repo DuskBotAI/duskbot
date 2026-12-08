@@ -989,7 +989,7 @@ On phone the buttons are 32 plain glyphs.
   - "Connecting…"
   - "Microphone is off" (narrow) / "Microphone access is off for dusk bot"
   - "No microphone found"
-  - "The microphone couldn't start"
+  - "Microphone didn't start"
   - "{name}'s voice couldn't start"
   - "Try again"
   - Screen reader: "Muted", "Hearing you", "{name} is thinking", "{name} is talking", "Listening".

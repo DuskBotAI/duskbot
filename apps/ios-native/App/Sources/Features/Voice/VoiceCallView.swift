@@ -14,11 +14,19 @@ struct ChatCallBar: View {
 
   private static let ease = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.25)
 
+  /// A problem or a pause has no tape to show, so its words get the room.
+  private var stalled: Bool {
+    switch call.phase {
+    case .failed, .paused: true
+    default: false
+    }
+  }
+
   var body: some View {
     GlassEffectContainer(spacing: 8) {
       HStack(spacing: 10) {
         CallStage(tape: call.tape, bot: call.bot, live: call.isLive, size: CallMetric.barAvatar)
-          .frame(width: CallMetric.barStage, alignment: .trailing)
+          .frame(width: stalled ? CallMetric.barAvatar + 4 : CallMetric.barStage, alignment: .trailing)
           .clipped()
         words
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -46,7 +54,7 @@ struct ChatCallBar: View {
       }
       .padding(.leading, 12)
       .padding(.trailing, 6)
-      .frame(height: CallMetric.barHeight)
+      .frame(minHeight: CallMetric.barHeight)
       .glassEffect(.regular, in: .capsule)
       .glassEffectID("call", in: glass)
     }
@@ -96,12 +104,14 @@ struct ChatCallBar: View {
       Text(title)
         .font(DuskFont.geist(15, .medium, relativeTo: .subheadline))
         .foregroundStyle(DuskColor.ink)
-        .lineLimit(1)
+        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
       Button(fix, action: action)
         .font(DuskFont.geist(13, .medium, relativeTo: .footnote))
         .foregroundStyle(DuskColor.accentText)
         .buttonStyle(CallPressStyle())
     }
+    .dynamicTypeSize(...DynamicTypeSize.xLarge)
     .accessibilityElement(children: .contain)
   }
 
@@ -193,7 +203,7 @@ struct CallProblem {
     switch problem {
     case .microphoneOff: self.init(title: "Microphone is off", fix: "Open Settings")
     case .noMicrophone: self.init(title: "No microphone found", fix: "Try again")
-    case .microphoneFailed: self.init(title: "The microphone couldn't start", fix: "Try again")
+    case .microphoneFailed: self.init(title: "Microphone didn't start", fix: "Try again")
     case .speechOff: self.init(title: "Speech recognition is off", fix: "Open Settings")
     case .notConnected: self.init(title: "Can't reach \(name)", fix: "Try again")
     }

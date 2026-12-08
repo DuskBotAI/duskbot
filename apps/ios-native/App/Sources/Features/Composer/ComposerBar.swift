@@ -174,6 +174,7 @@ struct ComposerBar: View {
     .padding(ComposerMetric.inset)
     .frame(maxWidth: .infinity, minHeight: ComposerMetric.height, alignment: .bottomLeading)
     .modifier(PillSurface(glass: glass))
+    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { flight?.composerTop = $0 }
   }
 
   /// + in its own glass circle at the pill's leading side, the height of the pill at rest.
@@ -325,7 +326,7 @@ struct ComposerBar: View {
       return CGPoint(x: frame.minX, y: frame.minY + ComposerTextView.verticalInset)
     } action: { flight?.fieldOrigin = $0 }
     .overlay(alignment: .leading) {
-      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.trip == nil {
+      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.riding == nil {
         Text(placeholder)
           .font(DuskFont.bubble)
           .foregroundStyle(DuskColor.placeholder)
@@ -336,7 +337,6 @@ struct ComposerBar: View {
           .transition(.opacity)
       }
     }
-    .animation(.easeOut(duration: 0.2), value: flight?.trip == nil)
   }
 
   // MARK: action disc

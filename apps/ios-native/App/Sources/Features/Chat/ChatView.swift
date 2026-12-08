@@ -37,14 +37,18 @@ struct ChatView: View {
   @State private var pinnedId: String?
   /// The transcript's visible height between the bars.
   @State private var viewport: CGFloat = 0
-  /// A send's glide to the top is running; the column's end anchor waits for it.
+  /// A send's lift is running; the column's end anchor waits for it.
   @State private var pinning = false
-  /// A reply that landed while a send was gliding to the top; an animated commit would cancel the glide.
-  @State private var heldLanding = false
+  /// How far the column is drawn below where it sits, easing to zero after a send's jump.
+  @State private var lift: CGFloat = 0
+  /// The sent row riding in from the field: it carries its own offset, so the lift is not drawn on it.
+  @State private var flyingRowId: String?
+  /// A change to the rows that arrived while a send was riding in; it is applied once the send lands.
+  @State private var heldUpdate = false
+  /// The working line's state asked for while a send was moving; it takes effect once the send lands.
+  @State private var heldLine: Bool?
   /// A landed reply keeps the working line away until then; a turn still running after it brings the line back.
   @State private var lineAwayUntil = Date.distantPast
-  /// A sent row waiting for its room to be laid out before it glides up.
-  @State private var pendingPin: String?
   /// The words of a send on their way from the composer to their bubble.
   @State private var flight = SendFlight()
   /// The thread whose read mark was already applied on open.
@@ -55,6 +59,8 @@ struct ChatView: View {
   /// Rows added to the stack per step back through the history.
   static let rowsPerPage = 30
   static let bottomPadding: CGFloat = 16
+  static let topPadding: CGFloat = 8
+  static let stackSpace = "chat.stack"
   /// Room the jump disc takes over the end of the transcript (its 32pt disc 14pt up its touch frame, 8pt over the
   /// composer, less the column's own bottom padding), so it never sits on the last message.
   static let jumpRoom: CGFloat = 40
@@ -82,6 +88,11 @@ struct ChatView: View {
           ForEach(shown) { row in
             if row.id == pinnedId { ChatPinMark() }
             ChatRowView(row: row, look: look)
+              .equatable()
+              .offset(y: row.id == flyingRowId ? 0 : lift)
+              .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.stackSpace)).maxY } action: { bottom in
+                if row.id == transcript.rows.last?.id { scroll.lastRowBottom = bottom }
+              }
           }
           if transcript.rows.isEmpty && session.chat.isLoading {
             ChatSkeleton()
@@ -94,11 +105,13 @@ struct ChatView: View {
               // the line steps down under a reply that starts above it instead of gliding through its first words
               .animation(nil, value: transcript.rows.last?.id)
               .transition(.chatLineExit)
+              .offset(y: lift)
           }
         }
         .scrollTargetLayout()
+        .coordinateSpace(.named(Self.stackSpace))
       }
-      .padding(.top, 8)
+      .padding(.top, Self.topPadding)
       .padding(.bottom, Self.bottomPadding)
     }
     .contentMargins(.bottom, jumpShown ? Self.jumpRoom : 0, for: .scrollContent)
@@ -117,7 +130,6 @@ struct ChatView: View {
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
       if abs(now.visibleHeight - viewport) > 0.5 { viewport = now.visibleHeight }
-      if let id = pendingPin, now.contentHeight != old.contentHeight { glide(to: id) }
       if pinning { return }
       if now.fromBottom <= 4 {
         if !following {
@@ -157,7 +169,7 @@ struct ChatView: View {
       }
       .animation(ChatMotion.callSwap, value: call == nil)
     }
-    .overlay { SendFlightLayer() }
+    .overlay { SendFlightMirror() }
     .onChange(of: callBotId) { _, id in
       guard let id, call == nil else { return }
       consent.run(allowed: AIConsentStore.shared.allows(session)) {
@@ -205,6 +217,10 @@ struct ChatView: View {
     .background {
       LiveTurnWatch(onReply: apply) { working in
         if working && Date() < lineAwayUntil { return }
+        if pinning {
+          heldLine = working
+          return
+        }
         withAnimation(working ? nil : ChatMotion.lineExit) { showLine = working }
       }
     }
@@ -264,22 +280,20 @@ struct ChatView: View {
   /// Rebuilds the rows and commits them with the motion the change calls for: a send enters on the send curve with the
   /// column following, a landed reply grows in whole on its spring, anything else lands without motion.
   private func apply() {
+    // like Telegram, nothing else moves the column while a send rides in: what arrives meanwhile lands after it
+    if pinning {
+      heldUpdate = true
+      return
+    }
+    heldUpdate = false
     let name = session.home.bot(botId)?.name ?? ""
     let change = transcript.rebuild(chat: session.chat, botName: name)
     if change.sent, let sent = change.rows.last(where: { $0.isUser && $0.arrives }) {
-      pin(sent.id) { transcript.commit(change) }
+      pin(sent.id, text: sent.message?.text) { transcript.commit(change) }
       Haptics.play(.light)
-    } else if (change.landed || heldLanding) && pinning {
-      heldLanding = true
-    } else if change.landed || heldLanding && !pinning {
-      // a reply held for a send's glide lands with the send pinned at the top, finishing a glide that was cut short
-      let repin = heldLanding ? pinnedId : nil
-      heldLanding = false
+    } else if change.landed {
       replyTakesLine()
-      withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.reply) {
-        transcript.commit(change)
-        if let repin, !userScrolling { position.scrollTo(id: repin, anchor: .top) }
-      }
+      withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.reply) { transcript.commit(change) }
     } else {
       var quiet = Transaction()
       quiet.disablesAnimations = true
@@ -318,31 +332,40 @@ struct ChatView: View {
     }
   }
 
-  /// Sends pin the new message to the top (design note: ChatGPT's best idea, done without jumps): the column gains room
-  /// under the message in the same layout pass as the message itself, then one glide brings it up. The end anchor is
-  /// off while it glides, so nothing else moves the column; once the glide lands at the end, following resumes.
-  private func pin(_ id: String, commit: () -> Void) {
+  /// Sends pin the new message to the top the way Telegram moves a send: in one step, with nothing animating, the row
+  /// goes in with room under it and the column jumps so the row sits at the top; every row is then drawn back down by
+  /// the distance it jumped and eased up on the send curve, a render offset only, while the sent bubble rides in from
+  /// the field on the same curve. Following is never dropped, so the jump disc stays away.
+  private func pin(_ id: String, text: String?, commit: () -> Void) {
+    let geometry = scroll.geometry
+    let rowTop = Self.topPadding + scroll.lastRowBottom
+    let jump = reduceMotion ? 0 : rowTop - geometry.insetTop - geometry.offsetY
     pinnedId = id
     pinning = true
-    following = false
-    pendingPin = id
-    withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.send) { commit() }
-    Task { @MainActor in
-      // the glide starts once the column reports its new height; this catches a column whose height did not change
-      try? await Task.sleep(for: .milliseconds(120))
-      if pendingPin == id { glide(to: id) }
+    flyingRowId = text.map { flight.board(ChatAttachmentTags.strip($0), row: id) } == true ? id : nil
+    var quiet = Transaction()
+    quiet.disablesAnimations = true
+    withTransaction(quiet) {
+      commit()
+      position.scrollTo(id: id, anchor: .top)
+      lift = jump
+    }
+    // the sent row is drawn at its start first (a view made inside an animation takes that animation's end value),
+    // and the ride waits for the frames that draw the new layout, so its first steps are never skipped
+    FrameSettle.after {
+      flight.go()
+      withAnimation(ChatMotion.sendY) { lift = 0 } completion: { landed() }
     }
   }
 
-  private func glide(to id: String) {
-    pendingPin = nil
-    withAnimation(reduceMotion ? nil : ChatMotion.pinGlide) {
-      position.scrollTo(id: id, anchor: .top)
-    } completion: {
-      pinning = false
-      // the room under the pinned row makes its place at the top the column's end
-      following = true
-      if heldLanding { apply() }
+  /// A send has ridden in: what was held while it moved lands now.
+  private func landed() {
+    pinning = false
+    flyingRowId = nil
+    if heldUpdate { apply() }
+    if let line = heldLine {
+      heldLine = nil
+      if line != showLine { withAnimation(line ? nil : ChatMotion.lineExit) { showLine = line } }
     }
   }
 
@@ -426,6 +449,8 @@ final class ChatScrollBox {
   var geometry = ChatScrollGeometry()
   /// Row ids at least half on screen.
   var visibleIds: [String] = []
+  /// The bottom of the newest row in the transcript's stack; a sent row goes in right under it.
+  var lastRowBottom: CGFloat = 0
 }
 
 /// How far the transcript sits from its end.
@@ -433,6 +458,8 @@ struct ChatScrollGeometry: Equatable {
   var fromBottom: CGFloat = 0
   var visibleHeight: CGFloat = 1
   var contentHeight: CGFloat = 0
+  var offsetY: CGFloat = 0
+  var insetTop: CGFloat = 0
 
   var overflows: Bool { contentHeight > visibleHeight + 1 }
 
@@ -443,6 +470,8 @@ struct ChatScrollGeometry: Equatable {
     let insets = geo.contentInsets
     visibleHeight = max(1, geo.visibleRect.height - insets.top - insets.bottom)
     contentHeight = geo.contentSize.height
+    offsetY = geo.contentOffset.y
+    insetTop = insets.top
     fromBottom = max(0, (geo.contentSize.height - (geo.visibleRect.maxY - insets.bottom)).rounded())
   }
 }

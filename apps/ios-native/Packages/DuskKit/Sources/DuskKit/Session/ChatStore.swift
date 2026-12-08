@@ -89,8 +89,22 @@ public final class ChatStore {
 
   /// The rows the chat draws: the active branch, filtered like the web chat (no digests, no tool chips, …).
   public var visibleMessages: [WireMessage] {
-    ChatRowFilter.visible(activeBranch(messages, leafId: activeLeafId), botId: botId ?? "")
+    let bot = botId ?? ""
+    if hiddenMemoBot != bot {
+      hiddenMemo = [:]
+      hiddenMemoBot = bot
+    }
+    // the filter reads each row's raw fields and runs a regex over its text; a send rebuilds the rows several times in
+    // its first frames, so each row's answer is kept until that row changes
+    return activeBranch(messages, leafId: activeLeafId).filter { message in
+      if let known = hiddenMemo[message.id], known.message == message { return !known.hidden }
+      let hidden = ChatRowFilter.isHidden(message, botId: bot)
+      hiddenMemo[message.id] = (message, hidden)
+      return !hidden
+    }
   }
+  @ObservationIgnored private var hiddenMemo: [String: (message: WireMessage, hidden: Bool)] = [:]
+  @ObservationIgnored private var hiddenMemoBot = ""
 
   /// The running turn of the open thread, for the status line.
   public var turn: TurnLive? { threadId.flatMap { live.turns[$0] } }
@@ -294,7 +308,7 @@ public final class ChatStore {
 
   // MARK: send
 
-  nonisolated static let localPrefix = "local-"
+  public nonisolated static let localPrefix = "local-"
 
   /// Sends text (and attachments, uploaded first) to the open thread. The message shows at once; `sendStates` tracks
   /// it until the place confirms it. While a turn runs, pass `.queue` (tap) or `.steer` (hold).

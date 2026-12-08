@@ -76,7 +76,7 @@ final class ChatTranscript {
     var sent = false
     for message in messages {
       guard let content = Self.content(message, botName: botName) else { continue }
-      let id = rowId(message)
+      let id = Self.rowId(message)
       let isUser = message.isUser
       var isNotice = false
       if case .notice = content { isNotice = true }
@@ -103,7 +103,7 @@ final class ChatTranscript {
     if change.rows != rows { rows = change.rows }
   }
 
-  private func rowId(_ message: WireMessage) -> String {
+  static func rowId(_ message: WireMessage) -> String {
     if let sendId = message.sendId, message.isUser { return "send-\(sendId)" }
     return message.id
   }

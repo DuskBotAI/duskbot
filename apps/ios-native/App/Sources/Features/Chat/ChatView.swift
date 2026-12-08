@@ -12,8 +12,6 @@ struct ChatView: View {
   var onOpenComputer: (() -> Void)?
 
   @Environment(DuskSession.self) private var session
-  @Environment(\.dismiss) private var dismiss
-  @Environment(\.isPresented) private var isPresented
   @Environment(Navigator.self) private var navigator
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.scenePhase) private var scenePhase
@@ -41,6 +39,8 @@ struct ChatView: View {
   @State private var viewport: CGFloat = 0
   /// A send's glide to the top is running; the column's end anchor waits for it.
   @State private var pinning = false
+  /// A reply that landed while a send was gliding to the top; an animated commit would cancel the glide.
+  @State private var heldLanding = false
   /// A sent row waiting for its room to be laid out before it glides up.
   @State private var pendingPin: String?
   /// The thread whose read mark was already applied on open.
@@ -75,12 +75,9 @@ struct ChatView: View {
           if (session.chat.hasMore || shown.count < transcript.rows.count) && !transcript.rows.isEmpty {
             OlderRowsSentinel(loading: session.chat.isLoadingOlder) { showOlder() }
           }
-          // the newest row, when it is a landed reply and nothing runs after it, carries the reply's action row
-          let newest = transcript.rows.last
-          let actionsId = !showLine && newest?.isUser == false && newest?.message?.kind == "text" ? newest?.id : nil
           ForEach(shown) { row in
             if row.id == pinnedId { ChatPinMark() }
-            ChatRowView(row: row, look: look, showsActions: row.id == actionsId)
+            ChatRowView(row: row, look: look)
           }
           if transcript.rows.isEmpty && session.chat.isLoading {
             ChatSkeleton()
@@ -143,9 +140,7 @@ struct ChatView: View {
       JumpToLatest(visible: jumpShown) { jumpToLatest() }
         .padding(.bottom, 8)
     }
-    .safeAreaBar(edge: .top) {
-      ChatTopBar(look: look, onBack: isPushed ? { dismiss() } : nil, onProfile: onOpenProfile, onComputer: onOpenComputer)
-    }
+    .safeAreaBar(edge: .top) { ChatTopBar() }
     .safeAreaBar(edge: .bottom) {
       ZStack {
         if let call {
@@ -187,8 +182,7 @@ struct ChatView: View {
       AIConsentSheet()
     }
     .background(DuskColor.app)
-    .toolbar(.hidden, for: .navigationBar)
-    .keepsSwipeBack()
+    .modifier(ChatBar(look: look, onProfile: onOpenProfile, onComputer: onOpenComputer))
     .environment(reply)
     .environment(actions)
     .environment(consent)
@@ -261,15 +255,23 @@ struct ChatView: View {
   }
 
   /// Rebuilds the rows and commits them with the motion the change calls for: a send enters on the send curve with the
-  /// column following, a new reply grows in on its spring, anything else lands without motion.
+  /// column following, a landed reply grows in whole on its spring, anything else lands without motion.
   private func apply() {
     let name = session.home.bot(botId)?.name ?? ""
     let change = transcript.rebuild(chat: session.chat, botName: name)
     if change.sent, let sent = change.rows.last(where: { $0.isUser && $0.arrives }) {
       pin(sent.id) { transcript.commit(change) }
       Haptics.play(.light)
-    } else if change.replyStarted {
-      withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.reply) { transcript.commit(change) }
+    } else if (change.landed || heldLanding) && pinning {
+      heldLanding = true
+    } else if change.landed || heldLanding && !pinning {
+      // a reply held for a send's glide lands with the send pinned at the top, finishing a glide that was cut short
+      let repin = heldLanding ? pinnedId : nil
+      heldLanding = false
+      withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.reply) {
+        transcript.commit(change)
+        if let repin, !userScrolling { position.scrollTo(id: repin, anchor: .top) }
+      }
     } else {
       var quiet = Transaction()
       quiet.disablesAnimations = true
@@ -319,6 +321,7 @@ struct ChatView: View {
       pinning = false
       // the room under the pinned row makes its place at the top the column's end
       following = true
+      if heldLanding { apply() }
     }
   }
 
@@ -365,12 +368,6 @@ struct ChatView: View {
       position.scrollTo(y: geometry.contentHeight - geometry.visibleHeight * 4)
     }
     withAnimation(reduceMotion ? nil : ChatMotion.jumpGlide) { position.scrollTo(edge: .bottom) }
-  }
-
-  /// Pushed over the list, so there is something to go back to. The route is in the path from the first frame of the
-  /// push; `isPresented` only turns true once it settles.
-  private var isPushed: Bool {
-    isPresented || navigator.path.contains { $0.botId == botId }
   }
 
   private var shownStart: Int {

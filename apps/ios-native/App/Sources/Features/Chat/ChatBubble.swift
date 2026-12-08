@@ -2,12 +2,10 @@ import DuskKit
 import SwiftUI
 import UIKit
 
-/// One transcript row: a bubble from either side, the streaming reply, or a status notice.
+/// One transcript row: a bubble from either side or a status notice.
 struct ChatRowView: View {
   let row: ChatRow
   let look: ChatBotLook
-  /// The newest reply, landed and not followed by work: it carries the action row.
-  var showsActions = false
   @Environment(DuskSession.self) private var session
 
   var body: some View {
@@ -18,23 +16,15 @@ struct ChatRowView: View {
           UserBubble(message: message, look: look, sendState: message.sendId.flatMap { session.chat.sendStates[$0] })
         } else {
           let text = ChatAttachmentTags.strip(message.text ?? "")
-          VStack(alignment: .leading, spacing: 2) {
-            BotBubble(message: message, text: text)
-            if showsActions, !text.isEmpty {
-              ReplyActionRow(message: message, text: text, botName: look.name)
-                .transition(.opacity)
-            }
-          }
+          BotBubble(message: message, text: text)
         }
-      case .live:
-        LiveBubble()
       case .notice(let notice):
         ChatNoticeView(notice: notice)
       }
     }
     .padding(.top, row.opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
     .padding(.horizontal, DuskMetric.sideInset)
-    .transition(row.arrives ? .chatSent : row.content == .live ? .chatReply : .identity)
+    .transition(row.arrives ? .chatSent : row.lands ? .chatReply : .identity)
   }
 }
 
@@ -89,20 +79,6 @@ private struct BotBubble: View {
             .modifier(BotBubbleShape()))
         })
         .modifier(SwipeToReply(isUser: false) { reply.target = message })
-      Spacer(minLength: DuskMetric.botBubbleRoom)
-    }
-  }
-}
-
-/// The reply as it streams: the same bubble, reading the live words so only this row redraws per word.
-private struct LiveBubble: View {
-  @Environment(DuskSession.self) private var session
-
-  var body: some View {
-    let text = session.chat.streamingReply?.text ?? ""
-    HStack(spacing: 0) {
-      BubbleContent(text: text, attachments: [], media: [:], isUser: false, live: true)
-        .modifier(BotBubbleShape())
       Spacer(minLength: DuskMetric.botBubbleRoom)
     }
   }

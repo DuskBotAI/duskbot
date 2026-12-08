@@ -105,7 +105,7 @@ enum DuskFont {
 /// Radii and sizes from design-spec sections 1.3 and 1.4.
 enum DuskMetric {
   static let bubbleRadius: CGFloat = 18
-  static let bubblePadV: CGFloat = 7
+  static let bubblePadV: CGFloat = 8
   static let bubblePadH: CGFloat = 12
   /// The room left beside a bubble: the person's stops 82 short of the column, the bot's 44.
   static let userBubbleRoom: CGFloat = 82

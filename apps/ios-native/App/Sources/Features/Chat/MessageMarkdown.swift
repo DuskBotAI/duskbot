@@ -211,7 +211,6 @@ private struct MarkdownBlockView: View, Equatable {
     switch block.kind {
     case .prose where block.isPlainParagraph:
       InlineParagraph(source: block.source, live: live)
-        .frame(maxWidth: .infinity, alignment: .leading)
     case .prose:
       MarkdownView(PlaceImage.marked(block.source))
         .lineSpacing(DuskFont.lineSpacing(DuskFont.proseLeading, size: DuskFont.bubbleSize))

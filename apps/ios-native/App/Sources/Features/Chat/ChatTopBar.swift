@@ -1,45 +1,70 @@
 import DuskKit
 import SwiftUI
 
-/// The chat's top bar (design-spec 2.8): back with the bot's name pill beside it, and the computer key at the far side, as
-/// real Liquid Glass grouped in one container, with the connection pill under it when the place is not reachable.
-struct ChatTopBar: View {
+/// The chat's bar (design-spec 2.8) is the system navigation bar's, so opening and closing a chat crossfades it with
+/// Home's in step with the slide: the system back key, the bot's name pill on the centre line, and the computer key.
+struct ChatBarItems: ToolbarContent {
   let look: ChatBotLook
-  /// Nil where the chat is not pushed (the side of a split), so there is nothing to go back to.
-  let onBack: (() -> Void)?
   let onProfile: (() -> Void)?
   let onComputer: (() -> Void)?
+
+  var body: some ToolbarContent {
+    ToolbarItem(placement: .principal) {
+      ChatNamePill(look: look, onProfile: onProfile)
+    }
+    .sharedBackgroundVisibility(.hidden)
+    if let onComputer {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button {
+          Haptics.play(.light)
+          onComputer()
+        } label: {
+          Image(systemName: "display")
+        }
+        .accessibilityLabel("Computer")
+      }
+    }
+  }
+}
+
+/// Puts the chat's items in the system bar, inline, with the swipe back kept.
+struct ChatBar: ViewModifier {
+  let look: ChatBotLook
+  let onProfile: (() -> Void)?
+  let onComputer: (() -> Void)?
+
+  func body(content: Content) -> some View {
+    content
+      .toolbar { ChatBarItems(look: look, onProfile: onProfile, onComputer: onComputer) }
+      .navigationBarTitleDisplayMode(.inline)
+      .keepsSwipeBack()
+  }
+}
+
+/// Under the bar: the connection pill when the place is not reachable. It also tells push which thread is on screen.
+struct ChatTopBar: View {
+  @Environment(DuskSession.self) private var session
+
+  var body: some View {
+    ConnectionPill()
+      .frame(maxWidth: .infinity)
+      .padding(.bottom, 4)
+      .onChange(of: session.chat.threadId, initial: true) { _, thread in PushCenter.shared.viewing(thread) }
+      .onDisappear { PushCenter.shared.viewing(nil) }
+  }
+}
+
+private struct ChatNamePill: View {
+  let look: ChatBotLook
+  let onProfile: (() -> Void)?
   @Environment(DuskSession.self) private var session
   @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
   @AppStorage(GlassPrefs.key) private var reduceGlass = ""
 
   var body: some View {
-    VStack(spacing: 8) {
-      GlassEffectContainer(spacing: 8) {
-        HStack(spacing: 8) {
-          if let onBack {
-            GlassDisc(symbol: "chevron.left", size: 19, label: "Back", action: onBack)
-          }
-          namePill
-          Spacer(minLength: 0)
-          if let onComputer {
-            GlassDisc(symbol: "display", size: 17, label: "Computer", action: onComputer)
-          }
-        }
-      }
-      .padding(.horizontal, 16)
-      .padding(.top, 4)
-      ConnectionPill()
-    }
-    .padding(.bottom, 8)
-    .onChange(of: session.chat.threadId, initial: true) { _, thread in PushCenter.shared.viewing(thread) }
-    .onDisappear { PushCenter.shared.viewing(nil) }
-  }
-
-  private var namePill: some View {
     let status = ChatPresence.status(session: session)
-    return Button {
+    Button {
       Haptics.play(.light)
       onProfile?()
     } label: {
@@ -103,33 +128,6 @@ enum ChatPresence {
     case "no-signal", "dead", "parked.computer": return "Away"
     default: return nil
     }
-  }
-}
-
-/// A 44pt glass disc with one symbol, swelling under the finger like the system's glass controls.
-struct GlassDisc: View {
-  let symbol: String
-  let size: CGFloat
-  let label: String
-  let action: () -> Void
-  @Environment(\.colorSchemeContrast) private var contrast
-  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
-  @AppStorage(GlassPrefs.key) private var reduceGlass = ""
-
-  var body: some View {
-    Button {
-      Haptics.play(.light)
-      action()
-    } label: {
-      Image(systemName: symbol)
-        .font(.system(size: size, weight: .semibold))
-        .foregroundStyle(DuskColor.ink)
-        .frame(width: DuskMetric.touch, height: DuskMetric.touch)
-        .contentShape(.circle)
-    }
-    .buttonStyle(.plain)
-    .surface(Circle(), solid: GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency), outline: contrast == .increased)
-    .accessibilityLabel(label)
   }
 }
 

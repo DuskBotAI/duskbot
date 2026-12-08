@@ -6,13 +6,10 @@ import Observation
 struct ChatRow: Identifiable, Equatable {
   enum Content: Equatable {
     case message(WireMessage)
-    /// The reply streaming in; the row reads its words from the live store so only it redraws per word.
-    case live
     case notice(ChatNotice)
   }
 
-  /// Stable across an optimistic send being confirmed (keyed by `sendId`) and a streamed reply landing (the landed
-  /// message keeps the live row's id), so neither swap rebuilds the row.
+  /// Stable across an optimistic send being confirmed (keyed by `sendId`), so the swap never rebuilds the row.
   let id: String
   var content: Content
   var isUser: Bool
@@ -20,6 +17,8 @@ struct ChatRow: Identifiable, Equatable {
   var opensGroup: Bool
   /// A row this phone just sent, which enters as a sent bubble.
   var arrives: Bool
+  /// A reply that landed while the chat was open: it grows in whole, like the desktop app, never word by word.
+  var lands = false
 
   var message: WireMessage? {
     if case .message(let message) = content { return message }
@@ -34,8 +33,8 @@ enum ChatNotice: Equatable {
   case info(String)
 }
 
-/// Builds the rows from the chat store: the active branch filtered like the web chat, grouped into runs, with the
-/// streaming reply as its own row. Rebuilt only when the stored rows or the live row's presence change, never per word.
+/// Builds the rows from the chat store: the active branch filtered like the web chat, grouped into runs. A reply shows
+/// once it is stored, whole; while it is written the working line stands in for it.
 @MainActor
 @Observable
 final class ChatTranscript {
@@ -44,9 +43,7 @@ final class ChatTranscript {
     var rows: [ChatRow]
     /// This phone just sent a message: it enters as a sent bubble and the column follows.
     var sent: Bool
-    /// A reply started streaming: its bubble grows in.
-    var replyStarted: Bool
-    /// A streamed reply landed as a stored message.
+    /// A reply landed while the chat was open: its bubble grows in.
     var landed: Bool
   }
 
@@ -54,9 +51,8 @@ final class ChatTranscript {
 
   @ObservationIgnored private var known: Set<String> = []
   @ObservationIgnored private var arrived: Set<String> = []
-  @ObservationIgnored private var liveId: String?
-  @ObservationIgnored private var liveSerial = 0
-  @ObservationIgnored private var aliases: [String: String] = [:]
+  @ObservationIgnored private var landing: Set<String> = []
+  @ObservationIgnored private var newestAt: EpochMillis = 0
   @ObservationIgnored private var threadId: String?
 
   func rebuild(chat: ChatStore, botName: String) -> Change {
@@ -64,27 +60,15 @@ final class ChatTranscript {
       threadId = chat.threadId
       known = []
       arrived = []
-      aliases = [:]
-      liveId = nil
+      landing = []
+      newestAt = 0
     }
     let messages = chat.visibleMessages
-    let hasLive = chat.streamingReply?.text.isEmpty == false
-
+    // the first build of a chat draws what it holds; after it only rows newer than everything seen can land, so an
+    // older page loading in never grows in
+    let settled = !known.isEmpty
+    let seenUpTo = newestAt
     var landed = false
-    var replyStarted = false
-    if let live = liveId, !hasLive {
-      // the reply landed: the newest bot text row not seen before keeps the live row's id
-      if let message = messages.last(where: { $0.isBot && $0.kind == "text" && !known.contains(rowId($0)) }) {
-        aliases[message.id] = live
-        landed = true
-      }
-      liveId = nil
-    }
-    if hasLive && liveId == nil {
-      liveSerial += 1
-      liveId = "live-\(liveSerial)"
-      replyStarted = true
-    }
 
     var next: [ChatRow] = []
     var lastIsUser: Bool?
@@ -101,15 +85,18 @@ final class ChatTranscript {
         sent = true
         arrived.insert(id)
       }
-      next.append(ChatRow(id: id, content: content, isUser: isUser, opensGroup: opens, arrives: arrived.contains(id)))
+      if settled, !isUser, message.kind == "text", !known.contains(id), message.at >= seenUpTo {
+        landing.insert(id)
+        landed = true
+      }
+      next.append(ChatRow(id: id, content: content, isUser: isUser, opensGroup: opens, arrives: arrived.contains(id),
+                          lands: landing.contains(id)))
       lastIsUser = isNotice ? nil : isUser
       lastAt = message.at
     }
-    if let liveId {
-      next.append(ChatRow(id: liveId, content: .live, isUser: false, opensGroup: lastIsUser != false, arrives: false))
-    }
     known.formUnion(next.map(\.id))
-    return Change(rows: next, sent: sent, replyStarted: replyStarted, landed: landed)
+    newestAt = max(newestAt, messages.last?.at ?? 0)
+    return Change(rows: next, sent: sent, landed: landed)
   }
 
   func commit(_ change: Change) {
@@ -117,7 +104,6 @@ final class ChatTranscript {
   }
 
   private func rowId(_ message: WireMessage) -> String {
-    if let alias = aliases[message.id] { return alias }
     if let sendId = message.sendId, message.isUser { return "send-\(sendId)" }
     return message.id
   }

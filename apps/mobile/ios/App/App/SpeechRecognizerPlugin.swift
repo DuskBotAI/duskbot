@@ -47,6 +47,7 @@ public class SpeechRecognizerPlugin: CAPPlugin, CAPBridgedPlugin {
 
     // all state below is touched on the main thread only
     private var session = 0
+    private var vocabulary: [String] = []
     private var active = false
     private var finishing = false
     private var recognizer: SFSpeechRecognizer?
@@ -124,10 +125,12 @@ public class SpeechRecognizerPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func start(_ call: CAPPluginCall) {
         let locale = call.getString("locale")
         let number = call.getInt("session") ?? 0
+        let names = (call.getArray("vocabulary") as? [String] ?? []).prefix(100).filter { !$0.isEmpty && $0.count <= 40 }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.teardown()
             self.session = number
+            self.vocabulary = Array(names)
             guard self.micState() == "granted", self.speechState() == "granted" else {
                 call.reject("the microphone or speech recognition is not allowed", "microphone-blocked")
                 return
@@ -231,6 +234,7 @@ public class SpeechRecognizerPlugin: CAPPlugin, CAPBridgedPlugin {
         request.shouldReportPartialResults = true
         request.taskHint = .dictation
         request.addsPunctuation = true
+        request.contextualStrings = vocabulary
         if recognizer.supportsOnDeviceRecognition && !serverOnly { request.requiresOnDeviceRecognition = true }
         self.request = request
         feed.set(request)

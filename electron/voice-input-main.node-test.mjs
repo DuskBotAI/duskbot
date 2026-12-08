@@ -45,7 +45,7 @@ const loud = ms => new Int16Array(Math.round(ms * 16)).fill(8_000);
 const quiet = ms => new Int16Array(Math.round(ms * 16));
 
 const VOICE_CHANNELS = ["voice-input:keys:status", "voice-input:keys:set", "voice-input:keys:clear", "voice-input:find-whisper",
-  "voice-input:start", "voice-input:finish", "voice-input:stop", "voice-input:audio"];
+  "voice-input:start", "voice-input:finish", "voice-input:stop", "voice-input:audio", "voice-input:prefs:read", "voice-input:prefs:write"];
 
 test("every channel answers this computer's page or a place the person chose, and nowhere else", async () => {
   const local = harness();
@@ -92,6 +92,32 @@ test("keys: bad services and bad keys are refused before anything is written", a
   assert.equal(h.writes, 0);
 });
 
+test("Settings > Voice's choices are one record for this computer, whichever page asks: kept, read back, junk refused", async () => {
+  let kept = null;
+  const prefsFile = {
+    read: () => { if (kept === null) throw Object.assign(new Error("missing"), { code: "ENOENT" }); return structuredClone(kept); },
+    write: value => { kept = structuredClone(value); },
+  };
+  // the person picks OpenAI on this computer's own page (port 8799)...
+  const local = harness({ prefsFile });
+  assert.equal(await local.invoke("voice-input:prefs:read"), null);
+  assert.deepEqual(local.log, []);
+  await local.invoke("voice-input:prefs:write", JSON.stringify({ engine: "openai", language: "en-US" }));
+  // ...and the same choice is there when the window shows their Cloud, or the page comes up on another port
+  const place = harness({ prefsFile, placePage: () => true });
+  assert.deepEqual(JSON.parse(await place.invoke("voice-input:prefs:read")), { engine: "openai", language: "en-US" });
+  assert.deepEqual(place.guards, []);
+
+  for (const bad of ["[]", "null", "\"openai\"", "{", "x".repeat(20_000), 42]) {
+    await assert.rejects(Promise.resolve().then(() => local.invoke("voice-input:prefs:write", bad)));
+  }
+  assert.deepEqual(kept, { engine: "openai", language: "en-US" });
+
+  const without = harness();
+  assert.equal(await without.invoke("voice-input:prefs:read"), null);
+  await assert.rejects(Promise.resolve().then(() => without.invoke("voice-input:prefs:write", "{}")));
+});
+
 test("voiceKeyStatus ignores junk in the stored document", () => {
   assert.deepEqual(voiceKeyStatus({ [VOICE_KEYS_CREDENTIAL_KEY]: { openai: 5, groq: "g", "whisper-cpp": "x", evil: "y" } }),
     { elevenlabs: false, openai: false, groq: true, deepgram: false, assemblyai: false, sarvam: false, soniox: false, "openai-compatible": false });
@@ -103,6 +129,7 @@ test("start options are checked field by field", () => {
     { provider: "groq", language: "en-US", model: "whisper-large-v3", realtime: false, baseUrl: undefined, whisperCpp: undefined });
   assert.deepEqual(sessionOptions({ provider: "sarvam", language: "hi-IN", model: "saaras:v4" }),
     { provider: "sarvam", language: "hi-IN", model: "saaras:v4", realtime: false, baseUrl: undefined, whisperCpp: undefined });
+  assert.deepEqual(sessionOptions({ provider: "openai", vocabulary: ["Juno", 5, "x".repeat(41), "dusk bot"] }).vocabulary, ["Juno", "dusk bot"]);
   for (const bad of [null, "groq", { provider: "nope" }, { provider: "groq", language: "en US; rm" }, { provider: "groq", model: "a b" },
     { provider: "groq", model: "m".repeat(101) }, { provider: "groq", language: 5 }, { provider: "openai-compatible", baseUrl: {} }]) {
     assert.throws(() => sessionOptions(bad));

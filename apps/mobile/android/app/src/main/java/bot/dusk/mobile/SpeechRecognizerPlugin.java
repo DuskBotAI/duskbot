@@ -12,6 +12,7 @@ import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -40,6 +41,7 @@ public class SpeechRecognizerPlugin extends Plugin {
     private boolean active;
     private boolean finishing;
     private String language;
+    private ArrayList<String> vocabulary = new ArrayList<>();
     private boolean preferOffline;
     private String committed = "";
     private String current = "";
@@ -70,6 +72,14 @@ public class SpeechRecognizerPlugin extends Plugin {
     public void start(PluginCall call) {
         String locale = call.getString("locale");
         int number = call.getInt("session", 0);
+        ArrayList<String> names = new ArrayList<>();
+        JSArray given = call.getArray("vocabulary");
+        if (given != null) {
+            for (int i = 0; i < given.length() && names.size() < 100; i += 1) {
+                String name = given.optString(i, "").trim();
+                if (!name.isEmpty() && name.length() <= 40) names.add(name);
+            }
+        }
         main.post(() -> {
             teardown();
             session = number;
@@ -82,6 +92,7 @@ public class SpeechRecognizerPlugin extends Plugin {
                 return;
             }
             language = locale == null || locale.isEmpty() ? null : locale;
+            vocabulary = names;
             committed = "";
             current = "";
             failures = 0;
@@ -137,6 +148,8 @@ public class SpeechRecognizerPlugin extends Plugin {
         intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, preferOffline);
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getContext().getPackageName());
         if (language != null) intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, language);
+        // Android 13 recognizers lean towards these names; older ones ignore the extra
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !vocabulary.isEmpty()) intent.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, vocabulary);
         listenStarted = SystemClock.elapsedRealtime();
         recognizer.startListening(intent);
     }

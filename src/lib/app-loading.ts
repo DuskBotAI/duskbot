@@ -13,7 +13,20 @@ export function loadingLine({ connected, hydrated, updating = window.duskDesktop
 }): { text: LocaleKey; busy: boolean; command: boolean; failed: boolean } {
   if (connected && hydrated) return { text: "app.loading.noBots", busy: false, command: false, failed: false };
   if (unreachable && !hydrated) return { text: "app.loading.unreachable", busy: false, command: developer, failed: true };
-  return { text: updating && !hydrated ? "app.loading.updating" : "app.loading.connecting", busy: true, command: developer && !connected, failed: false };
+  return { text: updating && !hydrated ? "app.loading.updating" : "app.loading.waking", busy: true, command: developer && !connected, failed: false };
+}
+
+/** How long a returning device's loading cover waits for the bots before it hands over to the app's own waking state. */
+export const BOOT_COVER_GRACE_MS = 1200;
+
+/** True once `ms` have passed since the first render. */
+export function useElapsed(ms: number): boolean {
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setOver(true), ms);
+    return () => clearTimeout(timer);
+  }, [ms]);
+  return over;
 }
 
 /** True once the first chat read has failed (`AppState.loadFailed`) and the window has been open LOAD_GIVE_UP_MS. */
@@ -39,4 +52,19 @@ export function useWakingLine(waking: boolean): LocaleKey | undefined {
     return () => clearTimeout(timer);
   }, [waking]);
   return waking ? (slow ? "cloudAsleep.wakingSlow" : "cloudAsleep.wakingUp") : undefined;
+}
+
+/** After this long on the saved list with no answer yet, the list says its bots are waking up. */
+export const WAKING_SAID_AFTER_MS = 800;
+
+/** Whether the saved list has been on screen, unanswered, long enough to say the bots are waking up. */
+export function useSavedListWaking(saved: boolean): boolean {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    setLate(false);
+    if (!saved) return;
+    const timer = setTimeout(() => setLate(true), WAKING_SAID_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [saved]);
+  return saved && late;
 }

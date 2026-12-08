@@ -16,6 +16,9 @@
 // `--locale en-US` listens in that language first; unset follows the person's
 // preferred languages.
 //
+// `--vocabulary-file PATH` holds names to listen for, one a line (the person's bots, the person, products); the
+// recognizer that takes hints gets them.
+//
 // `--finish-on-release control,option` finishes recognition once any of the
 // listed modifiers (control, option, shift, command) is no longer held.
 import AVFoundation
@@ -49,6 +52,14 @@ let endpointMs: Int = {
     let value = Int(args[index + 1])
   else { return 0 }
   return min(5_000, max(250, value))
+}()
+
+let vocabulary: [String] = {
+  let args = CommandLine.arguments
+  guard let index = args.firstIndex(of: "--vocabulary-file"), index + 1 < args.count,
+    let text = try? String(contentsOfFile: args[index + 1], encoding: .utf8)
+  else { return [] }
+  return Array(text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.prefix(100))
 }()
 
 let localeArg: String? = {
@@ -217,6 +228,9 @@ SFSpeechRecognizer.requestAuthorization { status in
 
   let request = SFSpeechAudioBufferRecognitionRequest()
   request.shouldReportPartialResults = true
+  request.taskHint = .dictation
+  request.contextualStrings = vocabulary
+  if #available(macOS 13.0, *) { request.addsPunctuation = true }
   if recognizer.supportsOnDeviceRecognition {
     request.requiresOnDeviceRecognition = true
   }

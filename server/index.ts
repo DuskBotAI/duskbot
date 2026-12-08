@@ -33,7 +33,7 @@ import { BOT_PROFILE_LIMITS } from "../shared/bot-profile.ts";
 import { ERROR_DUMP_REFUSAL, sendsErrorDump, withoutEchoedPrompt } from "../shared/failed-turn.ts"; import { failedTurnRow } from "./failed-turn-row.ts"; import { hasHiddenCharacters } from "../shared/hidden-characters.ts";
 import { plainComputerFailure } from "../shared/computer-unreachable.ts";
 import { routinePromptName, routineStartMark, routineStartOf } from "../shared/routine-run.ts";
-import { assistantTranscript, errorTranscript } from "../shared/client-cancel.ts"; import { PersonStops, stoppedTurnRow } from "./person-stops.ts"; import { LiveTurns } from "./live-turns.ts"; import { askedElsewhereAt, personClock, previousPersonMessageAt } from "./turn-gap.ts";
+import { assistantTranscript, errorTranscript } from "../shared/client-cancel.ts"; import { PersonStops, stoppedTurnRow } from "./person-stops.ts"; import { LiveTurns } from "./live-turns.ts"; import { askedElsewhereAt, personClock, previousPersonMessageAt, withoutStaleGreetingIn } from "./turn-gap.ts";
 import { phonePairingLink } from "../shared/pairing-link.ts"; import { personTagNames, withoutPersonTags } from "../shared/person-mention.ts";
 import { canWorkOnCloud, type CloudEngine } from "../shared/cloud-computer.ts";
 import {
@@ -564,7 +564,7 @@ import {
   resolveRequestAuth, resolveHttpRequestAuth, answerMobilePreflight, setPublicOriginSource,
   parseCookies,
   serializeSessionCookie,
-  sessionCookieName, ownerOrAdmin,
+  sessionCookieName, ownerOrAdmin, noteDesktopWindowRefusal,
 } from "./request-auth.ts";
 import { cookieMaxAgeSeconds, formatPairingCode, SessionRegistry, type Scope, type SessionRecord } from "./sessions.ts";
 import { ThreadStarters } from "./thread-starters.ts";
@@ -7213,7 +7213,7 @@ bus.subscribe((event: RuntimeEvent) => {
     if (bot && streamedReplies.passes(event.threadId, spoken.text)) return;
     const voiced = cleanBotVoice(streamedReplies.stripTrailingPass(event.threadId, spoken.text), (speaker ?? bot)?.name); if (voiced.taggedLine && turnId && group && !personTaggedTurns.has(`${event.threadId}:${turnId}`)) personTaggedTurns.set(`${event.threadId}:${turnId}`, voiced.taggedLine);
     // while a human-check card waits, it is the only ask: lines that only say it again never reach the chat
-    const shown = pendingCheckCard(store.activePath(event.threadId), speaker?.botId ?? bot?.id) ? withoutCheckAsk(voiced.text) : voiced.text;
+    const owner = bot ? directRequestOwners.get(event.threadId) : undefined; const shown = withoutStaleGreetingIn(store.activePath(event.threadId), owner?.automation ? undefined : owner?.messageId, pendingCheckCard(store.activePath(event.threadId), speaker?.botId ?? bot?.id) ? withoutCheckAsk(voiced.text) : voiced.text);
     if (!shown.trim()) return;
     streamedReplies.spoke(event.threadId);
     for (const bubble of replyBubbles(shown)) if (!repeatedBubble(store.activePath(event.threadId), bubble, Date.now(), speaker?.botId ?? bot?.id, turnId)) pushMessage({ role: "bot", kind: "text", text: bubble, turnId });
@@ -13587,7 +13587,8 @@ ROUTES.push(createInstanceRoutes({
   providerConfigBusy: { get: () => providerConfigBusy, set: (busy) => { providerConfigBusy = busy; } },
   providerInstancesChanging, describeInstances, persistProviderInstance, configStatus, broadcast, testCliBinary,
   cliProbeEnvironment, threadBusy, botForThread, activeGroupTurnForBot, checkInstance: testedAi.check, cloudHome: placeFromEnv(process.env) === "cloud",
-  releaseProvider, onAuthChanged: () => { clearPlanUsageCache(); limitClock.invalidate(); }, chooseProvider: (instanceId) => { const instances = withProviderChosen(cfg, instanceId); if (instances) { saveConfig({ instances }, { replaceInstances: true }); cfg.instances = instances; } },
+  releaseProvider, onAuthChanged: () => { clearPlanUsageCache(); limitClock.invalidate(); },
+  installFailed: (instanceId, reason) => experience("engine_install_failed", { engine: engineFamily(registry.get(instanceId)?.driverKind), reason }), chooseProvider: (instanceId) => { const instances = withProviderChosen(cfg, instanceId); if (instances) { saveConfig({ instances }, { replaceInstances: true }); cfg.instances = instances; } },
 }));
 const modelCatalog = new ModelCatalogStore({ dataDir: DATA_DIR });
 const modelProviderRoutes = createModelProviderRoutes({
@@ -13981,7 +13982,7 @@ const handleRequestInner = async (req: IncomingMessage, res: ServerResponse) => 
     if (method === "GET" && path === "/api/health" && !gate.auth) {
       return json(res, 200, { app: "duskbot" });
     }
-    if (!gate.auth) return json(res, gate.status, { error: gate.error });
+    if (!gate.auth) { noteDesktopWindowRefusal(req, path, gate.error, desktopMutationToken); return json(res, gate.status, { error: gate.error }); }
     if (cloudPower && gate.auth.kind === "session") cloudPower.request(path, req.headers, res); // someone using a Cloud home keeps it awake
     const auth = gate.auth;
     // A member reaches a restricted bot, its threads, rooms, routines and files exactly as an id that does not exist.

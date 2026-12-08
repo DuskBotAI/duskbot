@@ -58,6 +58,8 @@
   --color-focus: #1e86fc;
 }
 .settings-dialog:focus-visible { outline: none; }
+/* Connect an AI: a card over the window; on a phone, a page of its own (below) */
+.settings-dialog[data-connect-ai] { width: min(520px, 100vw - 32px); max-height: min(680px, 100vh - 32px); }
 .settings-layout {
   display: flex;
   box-sizing: border-box;
@@ -652,6 +654,11 @@
   .settings-nav-item > .ui-icon:not(.settings-nav-chevron) { color: color-mix(in srgb, var(--color-ink) 68%, transparent); }
   .settings-nav-chevron { display: block; flex-shrink: 0; margin-inline-start: auto; color: color-mix(in srgb, var(--color-ink) 40%, transparent); }
   .settings-dialog[data-phone-view] .settings-close { display: none; }
+  /* the whole screen, its close under the status bar's safe area beside the title, never a card with a dead strip under it */
+  .settings-dialog[data-connect-ai] { width: 100%; max-height: none; }
+  .settings-dialog[data-connect-ai] .settings-pane-header { padding-top: calc(var(--m-safe-top, env(safe-area-inset-top)) + 12px); }
+  .settings-dialog[data-connect-ai] .settings-close { top: calc(var(--m-safe-top, env(safe-area-inset-top)) + 3px); inset-inline-end: 6px; width: 44px; height: 44px; }
+  .settings-dialog[data-connect-ai] .settings-scroll { padding-bottom: calc(16px + var(--m-safe-bottom, env(safe-area-inset-bottom))); }
   .settings-dialog:not([data-phone-view]) .settings-pane-header { padding-inline-end: 44px; }
   .settings-panel { height: 100%; }
   .settings-wipe { background-color: var(--settings-phone-page); }

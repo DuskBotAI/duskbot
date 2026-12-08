@@ -36,6 +36,9 @@ export const CONFUSION_KINDS = ["repeat", "rephrase", "retried", "what_mean", "w
 export const CRASH_KINDS = ["page", "gpu", "utility", "server", "other"] as const;
 export const UPDATE_FAIL_STAGES = ["manifest", "checksum", "download", "install", "other"] as const;
 export const DOWNLOAD_FAIL_REASONS = ["network", "checksum", "http", "disk", "unsupported", "other"] as const;
+/** why an AI engine's install on this computer failed; "conflict" is the person's own copy of that AI running beside it */
+export const INSTALL_FAIL_REASONS = ["network", "checksum", "disk", "conflict", "blocked", "permission", "timeout", "start", "unsupported", "other"] as const;
+export type InstallFailReason = (typeof INSTALL_FAIL_REASONS)[number];
 
 /** where a signal may come from: the apps (as an app_action), the workspace (in its usage report), or either ("any": the
  * experience signals, which a desktop's workspace hands to its app and a cloud's rides its report) */
@@ -78,6 +81,8 @@ export const SIGNALS = {
   confused: { source: "any", props: { kind: oneOf(...CONFUSION_KINDS), after: oneOf("reply", "failed") } },
   /** an AI engine's sign-in failed */
   engine_sign_in_failed: { source: "any", props: { engine: oneOf(...USAGE_ENGINES), reason: oneOf(...USAGE_REASONS) } },
+  /** an AI engine's install on the computer the bots run on failed: the engine family and a reason code, never the error */
+  engine_install_failed: { source: "any", props: { engine: oneOf(...USAGE_ENGINES), reason: oneOf(...INSTALL_FAIL_REASONS) } },
   /** an @devs report left the workspace, or could not */
   devs_report: { source: "any", props: { outcome: oneOf("sent", "failed") } },
   /** a bot or a room came to be, from the app or by talking */

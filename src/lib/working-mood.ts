@@ -1,4 +1,5 @@
 import { TYPING_PHASE } from "./friendly-activity";
+import { STEP_PHASE_MARK } from "./live-step-words";
 
 /** How the chat's working mascot carries itself for what the bot is doing now. */
 export const WORKING_MOODS = ["thinking", "writing", "replying", "searching", "browsing", "running", "reading", "waiting", "error", "done"] as const;
@@ -40,7 +41,7 @@ export function workingMood({ phase, waiting = false, failed = false, done = fal
   if (!phase) return "thinking";
   if (phase === TYPING_PHASE) return "replying";
   if (phase.startsWith("friendly:service:")) return "browsing";
-  return BY_POOL[phase.startsWith("friendly:") ? phase.slice("friendly:".length) : ""] ?? "thinking";
+  return BY_POOL[phase.startsWith("friendly:") ? phase.slice("friendly:".length).split(STEP_PHASE_MARK, 1)[0]! : ""] ?? "thinking";
 }
 
 const WORD_GROUP: Record<WorkingMood, string> = {
@@ -57,7 +58,7 @@ const WORD_GROUP: Record<WorkingMood, string> = {
 };
 
 /** The coarse step a working line's words stand for (thinking, looking things up, working on it, writing): steps in
- * one group never change the words. The bot's own labels and notices each stand alone. */
+ * one group never change the words. The bot's own labels, notices and a step's specific words each stand alone. */
 export function wordGroup(phase: string): string {
-  return phase.startsWith("friendly:") ? WORD_GROUP[workingMood({ phase })] : phase;
+  return phase.startsWith("friendly:") && !phase.includes(STEP_PHASE_MARK) ? WORD_GROUP[workingMood({ phase })] : phase;
 }

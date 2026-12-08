@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { app } from "electron";
 import { tailFile } from "./speech-output.mjs";
+import { vocabularyList } from "./voice-providers.mjs";
 import { createSpeechTranscript } from "./speech-transcript.mjs";
 
 import {
@@ -127,6 +128,12 @@ export function startSpeech(target, options = {}) {
   const errorPath = path.join(sessionDir, "stderr.log");
   const stopPath = path.join(sessionDir, "stop");
   const finishPath = path.join(sessionDir, "finish");
+  const vocabulary = vocabularyList(options?.vocabulary);
+  if (vocabulary.length) {
+    const vocabularyPath = path.join(sessionDir, "vocabulary.txt");
+    writeFileSync(vocabularyPath, vocabulary.join("\n"));
+    args.push("--vocabulary-file", vocabularyPath);
+  }
   writeFileSync(outputPath, "");
   writeFileSync(errorPath, "");
 

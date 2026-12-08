@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { InstanceInfo, ModelSelection } from "@/state/store";
 import { starKey, toggleStar, parseStarred } from "./starred-models";
 import { withRecent } from "./recent-models";
-import { answeringModelName, isAutoFreeModel, modelName, notConnectedRows, providerName, simpleModelMenu, SIMPLE_SEARCH_AFTER } from "./simple-model-menu";
+import { answeringModelName, isAutoFreeModel, modelName, notConnectedRows, providerName, simpleModelMenu, SIMPLE_SEARCH_AFTER, withoutFoundTwins } from "./simple-model-menu";
 
 vi.hoisted(() => {
   vi.stubGlobal("window", {});
@@ -137,6 +137,19 @@ describe("the Simple model menu", () => {
     expect(body(loading)).toEqual({ kind: "empty", loading: true });
     expect(body(menu([unlisted]))).toEqual({ kind: "empty", loading: false });
     expect(menu([unlisted]).current).toMatchObject({ pending: false });
+  });
+
+  it("lists a provider whose model list didn't load as its own group, with one line saying why and Check again", () => {
+    const dagon = (problem: InstanceInfo["modelsProblem"]) => engine("dagon", "openai-compat", "Dagon", "api", [], { modelsProblem: problem });
+    const line = (built: Menu) => { const found = body(built, 1); return found.kind === "empty" ? found.problem : undefined; };
+    expect(menu([claude(), dagon("region")], { cloudHome: true }).groups[1]).toMatchObject({ label: "Dagon · API key", body: { kind: "empty", loading: false } });
+    expect(line(menu([claude(), dagon("region")], { cloudHome: true }))).toEqual({ kind: "region",
+      line: "Dagon doesn't serve the place your bots run. Use it on this computer, or ask Dagon to allow it." });
+    expect(line(menu([claude(), dagon("region")]))!.line).toBe("Dagon doesn't serve the place this computer is in. Ask Dagon to allow it, or pick another AI.");
+    expect(line(menu([claude(), dagon("auth")]))!.line).toBe("Dagon didn't accept the key. Check it in settings, under API keys.");
+    expect(line(menu([claude(), dagon("unreachable")]))!.line).toBe("Couldn't reach Dagon to get its models. Check its address, or try again in a bit.");
+    expect(line(menu([claude(), dagon(undefined)]))).toBeUndefined();
+    expect(menu([claude(), dagon("region")], { query: "son", searchAll: true }).groups.map((group) => group.instance.instanceId)).toEqual(["claude"]);
   });
 
   it("keeps a signed-out engine's local models with a way to sign in for its own", () => {
@@ -412,5 +425,47 @@ describe("OpenCode's free models", () => {
       expect(parseStarred("{oops")).toEqual([]);
       expect(parseStarred('["a",3,"a"]')).toEqual(["a"]);
     });
+  });
+});
+
+describe("an AI connected here before", () => {
+  const antigravity = (snapshot: InstanceInfo["snapshot"]) => engine("antigravity", "antigravityAgent", "Antigravity", "subscription", [], { snapshot, authentication: { method: "browser" } });
+  const states: Array<[string, InstanceInfo["snapshot"]]> = [
+    ["signed out", { state: "available", authenticated: false }],
+    ["not answering", { state: "unavailable", reason: "Antigravity isn't answering." }],
+  ];
+
+  it.each(states)("keeps its place when %s, says it is disconnected, and leaves Not connected", (_, snapshot) => {
+    const listed = [claude(), antigravity(snapshot), codex];
+    const built = menu(listed, { connectedBefore: new Set(["antigravity"]) });
+    expect(built.groups.map((group) => group.instance.instanceId)).toEqual(["claude", "antigravity", "codex"]);
+    expect(built.groups[1]!.body).toEqual({ kind: "disconnected" });
+    expect(built.connect).toEqual([]);
+    expect(notConnectedRows(listed, built.connect, built.groups).map((row) => row.key)).not.toContain("antigravity");
+  });
+
+  it("stays under Not connected when it was never connected on this device", () => {
+    const listed = [claude(), antigravity({ state: "available", authenticated: false })];
+    const built = menu(listed);
+    expect(built.groups.map((group) => group.instance.instanceId)).toEqual(["claude"]);
+    expect(notConnectedRows(listed, built.connect, built.groups).map((row) => [row.key, row.state])).toContainEqual(["antigravity", "signIn"]);
+  });
+});
+
+describe("withoutFoundTwins", () => {
+  const signedIn = (email?: string) => ({ state: "available" as const, version: "1.0.0", authenticated: true, ...(email ? { account: { email } } : {}) });
+  const codexOn = { ...codex, snapshot: signedIn("me@example.com") };
+  const plan = engine("chatgpt-plan", "codex", "ChatGPT plan", "subscription", codex.models.options, { found: true, snapshot: signedIn("Me@Example.com") });
+
+  it("lists one ChatGPT subscription once when the app also found its plan sign-in", () => {
+    expect(withoutFoundTwins([codexOn, plan], "codex").map((one) => one.instanceId)).toEqual(["codex"]);
+  });
+
+  it("keeps a found sign-in on another account, the one in use, and any the person chose", () => {
+    const other = { ...plan, snapshot: signedIn("work@example.com") };
+    expect(withoutFoundTwins([codexOn, other], "codex").map((one) => one.instanceId)).toEqual(["codex", "chatgpt-plan"]);
+    expect(withoutFoundTwins([codexOn, plan], "chatgpt-plan").map((one) => one.instanceId)).toEqual(["codex", "chatgpt-plan"]);
+    const chosen = { ...plan, found: undefined };
+    expect(withoutFoundTwins([codexOn, chosen], "codex").map((one) => one.instanceId)).toEqual(["codex", "chatgpt-plan"]);
   });
 });

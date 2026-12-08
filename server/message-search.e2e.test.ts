@@ -35,23 +35,32 @@ it("keeps independent fixture chats and health requests usable during queued his
     } finally { db.close(); }
     await Promise.all(bots.map((bot, i) => control(["send", "--bot", bot.id, "--text", `concurrent-search-probe-${i}`])));
     let completed = 0;
-    let signalSaturation!: () => void;
-    const saturated = new Promise<void>(resolve => { signalSaturation = resolve; });
-    const scans = Array.from({ length: 16 }, async () => {
-      const response = await fetch(`${fixture.info.url}/api/search?q=absent-benchmark-query`);
-      const body = await response.json();
-      if (response.status === 503) {
-        expect(body).toEqual({ error: "Search is busy. Try again shortly." });
-        signalSaturation();
-        return;
-      }
-      completed++;
-      expect(response.status).toBe(200);
-      expect(body).toEqual({ hits: [] });
-    });
-    const allScans = Promise.all(scans);
-    // Busy proves eight scans were admitted before health is sent; merely starting fetches could let health win.
-    await Promise.race([saturated, allScans.then(() => { throw new Error("Fixture never reached the bounded search queue"); })]);
+    const wave = () => {
+      let signalSaturation!: () => void;
+      const saturated = new Promise<void>(resolve => { signalSaturation = resolve; });
+      const scans = Array.from({ length: 24 }, async () => {
+        const response = await fetch(`${fixture.info.url}/api/search?q=absent-benchmark-query`);
+        const body = await response.json();
+        if (response.status === 503) {
+          expect(body).toEqual({ error: "Search is busy. Try again shortly." });
+          signalSaturation();
+          return;
+        }
+        completed++;
+        expect(response.status).toBe(200);
+        expect(body).toEqual({ hits: [] });
+      });
+      return { saturated, allScans: Promise.all(scans) };
+    };
+    // Busy proves eight scans were admitted before health is sent; merely starting fetches could let health win. A fast
+    // runner can finish one wave's scans before eight wait at once, so another wave is sent until the queue fills.
+    let allScans: Promise<unknown> | null = null;
+    for (let attempt = 0; attempt < 6 && !allScans; attempt++) {
+      const next = wave();
+      const full = await Promise.race([next.saturated.then(() => true), next.allScans.then(() => false)]);
+      if (full) allScans = next.allScans;
+    }
+    if (!allScans) throw new Error("Fixture never reached the bounded search queue");
     const at = performance.now();
     const health = await fetch(`${fixture.info.url}/api/health`);
     const healthMs = performance.now() - at;

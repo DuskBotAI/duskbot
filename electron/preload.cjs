@@ -82,7 +82,7 @@ const HOME_PAGE = ["home", "appUpdate", "onChatLink", "onPackageInstall", "expor
 /** Any place the person chose, open as this window's server (home too): its calls listen through this computer's speech
  * and speech services, its Settings shows this app's own update beside the server's, and its Vault copies items to the
  * person's other places. */
-const PLACE_PAGE = ["appUpdate", "vaultCopy", "callActive", "speechStart", "speechStop", "speechFinish", "onSpeechTranscript", "onSpeechEnd", "onSpeechLevel", "voiceInput"];
+const PLACE_PAGE = ["appUpdate", "vaultCopy", "callActive", "speechStart", "speechStop", "speechFinish", "onSpeechTranscript", "onSpeechEnd", "onSpeechLevel", "voiceInput", "spellingKnows"];
 function homePage() {
   try { return ipcRenderer.sendSync("home:page") === true; } catch { return false; }
 }
@@ -358,6 +358,11 @@ const bridge = {
     input: () => Promise.reject(new Error("android device view was removed")),
   },
   speechStart: (options) => ipcRenderer.invoke("speech:start", options),
+  /** Whether this computer's spelling dictionary knows a word (lowercase); null where it cannot tell. */
+  spellingKnows: (word) => {
+    if (typeof word !== "string" || !word || word.length > 64) return null;
+    try { return !webFrame.isWordMisspelled(word); } catch { return null; }
+  },
   speechStop: () => ipcRenderer.invoke("speech:stop"),
   speechFinish: () => ipcRenderer.invoke("speech:finish"),
   onSpeechTranscript: (cb) => {
@@ -407,6 +412,10 @@ const bridge = {
       return () => ipcRenderer.removeListener("voice-input:end", handler);
     },
     findWhisperCpp: () => ipcRenderer.invoke("voice-input:find-whisper"),
+    prefs: {
+      read: () => ipcRenderer.invoke("voice-input:prefs:read"),
+      write: raw => ipcRenderer.invoke("voice-input:prefs:write", String(raw)),
+    },
   },
   talkShortcut: {
     state: () => ipcRenderer.invoke("talk-shortcut:state"),
@@ -444,6 +453,8 @@ const bridge = {
     request: (kind) => ipcRenderer.invoke("mac-permissions:request", String(kind)),
   },
   relaunch: () => ipcRenderer.invoke("desktop:relaunch"),
+  /** Only this computer's own page: asks main to hand its server the desktop key again after the server refused the window. */
+  ownerResync: isLocalPage ? () => ipcRenderer.invoke("desktop:owner-resync") : undefined,
 
   openInstallTerminal: (command) => ipcRenderer.invoke("engine:open-terminal", command),
   copyText: (text) => ipcRenderer.invoke("clipboard:write-text", text),

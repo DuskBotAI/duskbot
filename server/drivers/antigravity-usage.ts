@@ -14,9 +14,11 @@ import {
   antigravityProfileAuthenticated,
   antigravityProfileDirectory,
   prepareAntigravityProfile,
+  validateAntigravityRuntime,
+  withAntigravityHome,
 } from "./antigravity-acp.ts";
-import { compareSemver } from "./antigravity-release.ts";
-import { resolveAntigravityRuntime, type AntigravityRuntime } from "./antigravity-runtime.ts";
+import { compareSemver, fetchAntigravityCliRelease } from "./antigravity-release.ts";
+import { installAntigravityRuntime, resolveAntigravityRuntime, type AntigravityRuntime } from "./antigravity-runtime.ts";
 import { whileAntigravityCliRuns } from "./antigravity-signin.ts";
 import { scheduleAntigravityTempSweep } from "./antigravity-temp.ts";
 
@@ -24,6 +26,7 @@ export const ANTIGRAVITY_USAGE_MIN_VERSION = "1.5.22";
 const USAGE_TIMEOUT_MS = 30_000;
 const USAGE_MAX_OUTPUT_BYTES = 256 * 1024;
 const CLI_HOME = "cli-home";
+const RUNTIME_UPDATE_RETRY_MS = 6 * 3600_000;
 
 // 1.4.4 answers `agy usage` with `unexpected argument "usage"` (exit 2); flag parsing in 1.5.x says "flags provided but not defined".
 const UNSUPPORTED_OUTPUT = /unexpected argument ["']?usage|flags? provided but not defined|unknown (?:sub)?command/iu;
@@ -113,13 +116,38 @@ export async function antigravityCliHome(profileDirectory: string, platform: Nod
   return home;
 }
 
-function withHome(environment: NodeJS.ProcessEnv, home: string): NodeJS.ProcessEnv {
-  const next: NodeJS.ProcessEnv = {};
-  for (const [key, value] of Object.entries(environment)) {
-    const upper = key.toUpperCase();
-    if (upper !== "HOME" && upper !== "USERPROFILE") next[key] = value;
-  }
-  return { ...next, HOME: home, USERPROFILE: home };
+export type AntigravityRuntimeUpdater = (dataDir: string) => Promise<AntigravityRuntime | null>;
+
+/** The managed runtime runs with AGY_CLI_DISABLE_AUTO_UPDATE, so it stays at the version Connect installed: one older
+ * than `agy usage` moves to Google's current release through the same checked install, when that release has it. */
+export function managedRuntimeUpdater(deps: {
+  fetchRelease?: typeof fetchAntigravityCliRelease;
+  install?: typeof installAntigravityRuntime;
+} = {}): AntigravityRuntimeUpdater {
+  const fetchRelease = deps.fetchRelease ?? fetchAntigravityCliRelease;
+  const install = deps.install ?? installAntigravityRuntime;
+  return async (dataDir) => {
+    const asset = await fetchRelease();
+    if (!asset || compareSemver(asset.version, ANTIGRAVITY_USAGE_MIN_VERSION) < 0) return null;
+    return install({ baseDir: dataDir, asset, validate: validateAntigravityRuntime });
+  };
+}
+
+const runtimeUpdateAttempts = new Map<string, number>();
+
+function startRuntimeUpdate(dataDir: string, update: AntigravityRuntimeUpdater): void {
+  const now = Date.now();
+  const last = runtimeUpdateAttempts.get(dataDir);
+  if (last !== undefined && now - last < RUNTIME_UPDATE_RETRY_MS) return;
+  runtimeUpdateAttempts.set(dataDir, now);
+  void update(dataDir).then(
+    (installed) => {
+      if (installed) console.warn(`antigravity: runtime updated to ${installed.version ?? "the current release"} so usage limits can be read`);
+    },
+    (error: unknown) => {
+      console.warn(`antigravity: runtime update for usage limits failed: ${error instanceof Error ? error.message : String(error)}`);
+    },
+  );
 }
 
 export interface AntigravityUsageReaderOptions {
@@ -129,6 +157,7 @@ export interface AntigravityUsageReaderOptions {
   timeoutMs?: number;
   resolveRuntime?: (binaryPath: string | undefined, env: NodeJS.ProcessEnv, baseDir: string) => Promise<AntigravityRuntime>;
   run?: AntigravityCliRunner;
+  updateRuntime?: AntigravityRuntimeUpdater;
 }
 
 export function createAntigravityUsageReader(options: AntigravityUsageReaderOptions = {}): AntigravityUsageReader {
@@ -137,6 +166,7 @@ export function createAntigravityUsageReader(options: AntigravityUsageReaderOpti
   const resolveRuntime = options.resolveRuntime ?? resolveAntigravityRuntime;
   const run = options.run ?? runAntigravityCli;
   const timeoutMs = options.timeoutMs ?? USAGE_TIMEOUT_MS;
+  const updateRuntime = options.updateRuntime ?? managedRuntimeUpdater();
   const reading = new Map<string, Promise<AntigravityUsageRead>>();
 
   const read = async (account: AntigravityUsageAccount): Promise<AntigravityUsageRead> => {
@@ -152,13 +182,16 @@ export function createAntigravityUsageReader(options: AntigravityUsageReaderOpti
     } catch {
       return { kind: "unsupported" };
     }
-    if (runtime.version && compareSemver(runtime.version, ANTIGRAVITY_USAGE_MIN_VERSION) < 0) return { kind: "unsupported" };
+    if (runtime.version && compareSemver(runtime.version, ANTIGRAVITY_USAGE_MIN_VERSION) < 0) {
+      if (runtime.source === "managed") startRuntimeUpdate(dataDir, updateRuntime);
+      return { kind: "unsupported" };
+    }
 
     const profile = await prepareAntigravityProfile({ instanceId: account.id, runtime, baseEnv: environment, baseDir: dataDir, platform });
     if (profile.tempDirectory) scheduleAntigravityTempSweep(account.id, { dataDir });
     const home = await antigravityCliHome(profile.directory, platform);
     const result = await whileAntigravityCliRuns(profile.tokenPath, () =>
-      run(runtime.executablePath, ["usage", "--json"], { cwd: home, env: withHome(profile.environment, home), timeoutMs }));
+      run(runtime.executablePath, ["usage", "--json"], { cwd: home, env: withAntigravityHome(profile.environment, home), timeoutMs }));
     const outcome = classifyAntigravityUsage(result);
     if (outcome.kind === "failed") console.warn(`antigravity: usage read failed (exit ${result.exitCode ?? "none"})`);
     return outcome;

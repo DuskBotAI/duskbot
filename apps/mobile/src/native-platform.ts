@@ -220,7 +220,7 @@ export interface SpeechPlugin {
   checkPermissions(): Promise<SpeechPermissions>;
   requestPermissions(): Promise<SpeechPermissions>;
   openSettings(): Promise<void>;
-  start(options: { locale?: string; session: number }): Promise<void>;
+  start(options: { locale?: string; session: number; vocabulary?: string[] }): Promise<void>;
   finish(): Promise<void>;
   stop(): Promise<void>;
   addListener(event: "transcript", listener: (event: { text?: string; partial?: boolean; session?: number }) => void): Promise<PluginListenerHandle>;
@@ -794,7 +794,7 @@ export function phoneSpeech(plugin: SpeechPlugin): VoiceBridge {
       }
       live = true;
       try {
-        await plugin.start({ locale: options?.locale, session: mine });
+        await plugin.start({ locale: options?.locale, session: mine, ...(options?.vocabulary?.length ? { vocabulary: options.vocabulary.slice(0, 100) } : {}) });
       } catch (error) {
         if (mine !== session || !live) return;
         const code = (error as { code?: unknown } | null)?.code;
@@ -1100,6 +1100,7 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     speech: speech ? phoneSpeech(DuskSpeech) : undefined,
     voice: voice ? phoneVoiceOut(DuskVoice) : undefined,
     secrets,
+    prefs,
     openSettings: speech ? () => DuskSpeech.openSettings() : undefined,
   });
 

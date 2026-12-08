@@ -3,7 +3,8 @@
 import { STATUS_LABEL_MAX, type LiveStep } from "../../shared/turn-progress.ts";
 import { USE_TOOL } from "../drivers/agents-bridge.ts";
 import { redactSecretsInText } from "../redact.ts";
-import { serverLine, type ServerLineKey } from "../server-lines.ts";
+import { hasServerLine, serverLine, type ServerLineKey } from "../server-lines.ts";
+import { commandKind, commandName, sayableName, sayableSite, type CommandKind } from "../../shared/step-words.ts";
 
 /** The least time a derived label shows before the next replaces it. */
 export const LABEL_HOLD_MS = 2_500;
@@ -73,11 +74,15 @@ export function searchTopic(query: string): string {
     .trim();
 }
 
+/** Words a cut phrase must not end on ("best desks under"). */
+const DANGLING = /(?:\s+(?:a|an|the|of|for|to|in|on|at|by|with|from|and|or|under|over|near|vs|about|into|than))+$/i;
+
 function cutWords(text: string, max: number): string {
   if (text.length <= max) return text;
   const cut = text.slice(0, max + 1);
   const space = cut.lastIndexOf(" ");
-  return (space > max / 3 ? cut.slice(0, space) : cut.slice(0, max)).replace(/[\s,;:.-]+$/, "");
+  const kept = space > max / 3 ? cut.slice(0, space).replace(DANGLING, "") : cut.slice(0, max);
+  return kept.replace(/[\s,;:.-]+$/, "");
 }
 
 /** The line with its one `{name}` filled, the filler cut at a word so the whole label fits. */
@@ -93,12 +98,37 @@ const BROWSER = /browser|navigate|playwright|open_url|goto|new_tab|tab_new/i;
 const COMPUTER = /computer|screenshot|screen|click|type_text|press_key|keypress|scroll|mouse|keyboard/i;
 const MEMORY = /memory|session_search|session_read|recall|notes?_search|knowledge/i;
 const SEARCH = /search|lookup|look_up|query/i;
-/** Commands that only read files: what they read is the bot's business, not a step worth naming. */
-const READING_COMMAND = /^(?:sed|cat|head|tail|less|rg|grep|ls|find|nl|wc|jq|tree|stat|file)\b/;
 const FILES_SEARCH = /^(?:grep|glob|find|search_files|list_files|ls)$/i;
 const PUBLISH = /publish_page|deploy/i;
 /** An engine looking up its own tools: machinery, never a step. */
 const TOOL_LOOKUP = /^(?:ToolSearch|tool_search|find_tool|search_tools?|tool_describe)$/i;
+
+/** A newer line where the person's language has it, else the line it has always had. */
+function line(language: string | undefined, key: ServerLineKey, older: ServerLineKey, params?: Readonly<Record<string, string | number>>): string {
+  return serverLine(language, hasServerLine(language, key) ? key : older, params);
+}
+
+const COMMAND_LINES: Record<CommandKind, ServerLineKey> = {
+  tests: "server.status.runningTests", install: "server.status.installing", check: "server.status.checkingCode",
+  build: "server.status.building", start: "server.status.startingApp", git: "server.status.usingGit", files: "server.status.lookingThroughFiles",
+};
+
+function commandLabel(target: string, language: string | undefined, max: number): string | undefined {
+  const kind = commandKind(target);
+  if (kind) return kind === "files" ? serverLine(language, COMMAND_LINES.files) : line(language, COMMAND_LINES[kind], "server.status.running", { target });
+  const named = commandName(target);
+  if (named && "site" in named) return filled(language, "server.status.reading", "target", named.site, max);
+  if (named) return filled(language, "server.status.running", "target", named.program, max);
+  return hasServerLine(language, "server.status.runningCommand") ? serverLine(language, "server.status.runningCommand") : undefined;
+}
+
+const NAVIGATE = /navigate|open_url|goto|new_tab|tab_new|browser_open/i;
+
+/** What the turn did before this call: how many pages it has read and whether it has used the browser. */
+export interface DerivedSeen {
+  pages?: number;
+  browser?: boolean;
+}
 
 export interface Derived {
   label: string;
@@ -107,7 +137,7 @@ export interface Derived {
 }
 
 /** The label for one tool call, or undefined when nothing short and true can be said about it. `max`: its length. */
-export function derivedLabel(call: DerivedCall, language: string | undefined, lastSite?: string, max = STATUS_LABEL_MAX): Derived | undefined {
+export function derivedLabel(call: DerivedCall, language: string | undefined, lastSite?: string, max = STATUS_LABEL_MAX, seen: DerivedSeen = {}): Derived | undefined {
   const { name, args } = unwrap(call);
   if (!name || TOOL_LOOKUP.test(name)) return undefined;
   const step = call.step;
@@ -118,18 +148,30 @@ export function derivedLabel(call: DerivedCall, language: string | undefined, la
     return { label: label ?? serverLine(language, "server.status.searchingWeb") };
   }
   if (BROWSER.test(name)) {
-    const site = hostOf(field(args, ["url", "uri", "href", "link"])) ?? lastSite;
+    const opened = sayableSite(hostOf(field(args, ["url", "uri", "href", "link"])));
+    if (opened && NAVIGATE.test(name) && hasServerLine(language, "server.status.opening")) {
+      return { label: filled(language, "server.status.opening", "site", opened, max)!, site: opened };
+    }
+    const site = opened ?? lastSite;
     const label = site ? filled(language, "server.status.checking", "site", site, max) : undefined;
-    return { label: label ?? serverLine(language, "server.status.usingBrowser"), ...(site ? { site } : {}) };
+    const first = !seen.browser && hasServerLine(language, "server.status.openingBrowser");
+    return { label: label ?? serverLine(language, first ? "server.status.openingBrowser" : "server.status.usingBrowser"), ...(site ? { site } : {}) };
   }
-  if (step?.activity === "fetch") return withLabel(filled(language, "server.status.reading", "target", step.target, max));
-  if (step?.activity === "write") return withLabel(filled(language, "server.status.writing", "file", step.target, max));
-  if (step?.activity === "edit") return withLabel(filled(language, "server.status.editing", "file", step.target, max));
-  if (step?.activity === "read") return withLabel(filled(language, "server.status.reading", "target", step.target, max));
-  if (step?.activity === "command") {
-    if (READING_COMMAND.test(step.target)) return { label: serverLine(language, "server.status.lookingThroughFiles") };
-    return withLabel(filled(language, "server.status.running", "target", step.target, max));
+  if (step?.activity === "fetch") {
+    const pages = (seen.pages ?? 0) + 1;
+    if (pages > 1 && hasServerLine(language, "server.status.readingPages")) return { label: serverLine(language, "server.status.readingPages", { count: pages }) };
+    return withLabel(filled(language, "server.status.reading", "target", sayableSite(step.target) ?? "", max));
   }
+  if (step?.activity === "write" || step?.activity === "edit") {
+    const file = sayableName(step.target);
+    if (!file) return hasServerLine(language, "server.status.editingFiles") ? { label: serverLine(language, "server.status.editingFiles") } : undefined;
+    return withLabel(filled(language, step.activity === "write" ? "server.status.writing" : "server.status.editing", "file", file, max));
+  }
+  if (step?.activity === "read") {
+    const file = sayableName(step.target);
+    return file ? withLabel(filled(language, "server.status.reading", "target", file, max)) : { label: serverLine(language, "server.status.lookingThroughFiles") };
+  }
+  if (step?.activity === "command") return withLabel(commandLabel(step.target, language, max));
   if (COMPUTER.test(name)) return { label: serverLine(language, "server.status.usingComputer") };
   if (MEMORY.test(name)) return { label: serverLine(language, "server.status.checkingNotes") };
   if (SEARCH.test(name)) {

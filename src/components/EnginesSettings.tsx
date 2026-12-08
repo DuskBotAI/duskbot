@@ -4,6 +4,7 @@ import { Check, Loader2 } from "../icons";
 
 import { api, useStore, type InstanceInfo } from "@/state/store";
 import { EngineCard, EngineSections, RefreshEngines, engineReady } from "./EngineLibrary";
+import { disconnectedAi, useConnectedBefore } from "@/lib/ai-connected-before";
 import { cn } from "@/lib/cn";
 import { inAiOrder, useAiOrder } from "@/lib/ai-order";
 import { t } from "@/lib/i18n";
@@ -391,12 +392,12 @@ function EngineRow({ instance, bare = false, autoSignIn = false, onAutoSignIn, o
   );
 }
 
-function simpleStatus(instance: InstanceInfo, ready: boolean): string {
+function simpleStatus(instance: InstanceInfo, ready: boolean, disconnected: boolean): string {
   const email = instance.snapshot.authenticated === true ? instance.snapshot.account?.email : undefined;
   if (instance.unknownDriver) return t("settings.simple.ai.unknownDriver");
   if (ready && instance.found) return t("engines.found.status");
   if (ready) return email ? t("settings.simple.ai.connectedAs", { email }) : t("settings.simple.ai.connected");
-  return t("settings.simple.ai.connect");
+  return t(disconnected ? "model.picker.disconnectedStatus" : "settings.simple.ai.connect");
 }
 
 const CUSTOM_PROVIDER_PAGE = "custom-provider";
@@ -408,7 +409,9 @@ function SimpleEngines({ rows, isReady, renderEngine, more }: {
   more: { id: string; open: boolean; onToggle: () => void };
 }) {
   const { at, open, back } = useSubPage();
-  const featured = rows.filter((instance) => isReady(instance) || instance.authentication !== undefined);
+  const connectedBefore = useConnectedBefore();
+  const disconnected = (instance: InstanceInfo) => !isReady(instance) && disconnectedAi(instance, connectedBefore);
+  const featured = rows.filter((instance) => isReady(instance) || instance.authentication !== undefined || disconnected(instance));
   const others = rows.filter((instance) => !featured.includes(instance));
   const shown = at?.startsWith("engine:") ? rows.find((instance) => `engine:${instance.instanceId}` === at) : undefined;
   const gone = Boolean(at?.startsWith("engine:")) && !shown;
@@ -427,7 +430,7 @@ function SimpleEngines({ rows, isReady, renderEngine, more }: {
       key={instance.instanceId}
       data-panel-page={`engine:${instance.instanceId}`}
       title={<span className="flex min-w-0 items-center gap-2.5"><span aria-hidden="true" className="flex shrink-0"><InstanceProviderMark instance={instance} size={16} /></span><span className="truncate">{instance.displayName}</span></span>}
-      value={simpleStatus(instance, isReady(instance))}
+      value={simpleStatus(instance, isReady(instance), disconnected(instance))}
       onClick={() => open(`engine:${instance.instanceId}`, instance.displayName)}
     />
   );

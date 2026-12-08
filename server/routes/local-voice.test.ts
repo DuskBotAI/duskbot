@@ -167,11 +167,22 @@ describe("built-in voice routes", () => {
     const { base, state } = await fixture();
     state.parakeet = { phase: "ready" };
     const wav = encodeWav(new Float32Array(16_000).fill(0.1), 16_000);
-    const res = await fetch(`${base}/api/voice/local/transcribe?model=parakeet-v3&language=pt-BR`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
+    const res = await fetch(`${base}/api/voice/local/transcribe?model=moonshine-base&language=pt-BR`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
     expect(res.status).toBe(200);
-    expect(state.heard).toEqual([[16_000, "parakeet-v3"]]);
-    await fetch(`${base}/api/voice/local/transcribe?language=zz-not-a-language`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
-    expect(state.heard.at(-1)).toEqual([16_000, "moonshine-base"]);
+    expect(state.heard).toEqual([[16_000, "moonshine-base"]]);
+    await fetch(`${base}/api/voice/local/transcribe?model=parakeet-v3&language=zz-not-a-language`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
+    expect(state.heard.at(-1)).toEqual([16_000, "parakeet-v3"]);
+  });
+
+  it("hears an unnamed turn with Parakeet once it is on this computer, else Moonshine", async () => {
+    const { base, state } = await fixture();
+    const wav = encodeWav(new Float32Array(16_000).fill(0.1), 16_000);
+    const unnamed = () => fetch(`${base}/api/voice/local/transcribe`, { method: "POST", headers: { "content-type": "audio/wav" }, body: wav });
+    state.parakeet = { phase: "downloading", received: 5, total: 670_619_706 };
+    await unnamed();
+    state.parakeet = { phase: "ready" };
+    await unnamed();
+    expect(state.heard).toEqual([[16_000, "moonshine-base"], [16_000, "parakeet-v3"]]);
   });
 
   it("answers 409 when the chosen hearing model is not downloaded, and 400 for one it does not know", async () => {

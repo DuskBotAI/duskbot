@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   BROWSER_SIGN_IN,
   clearSessionCookie,
+  desktopWindowRefusal,
+  noteDesktopWindowRefusal,
   fromBrowser,
   adminOnlyBotSetting,
   botProfileSettings,
@@ -825,6 +827,37 @@ describe("a browser on this machine is not the owner", () => {
     }
     expect(check({ ...navigation, ...owner }, "/api/bots", "GET", desktop).auth?.kind).toBe("loopback");
     expect(check({ ...ownUi, ...owner }, "/api/config", "PUT", desktop).auth?.kind).toBe("loopback");
+  });
+
+  it("lets the desktop window in with its owner header even when a stale session cookie is left in its session", () => {
+    const desktop = { desktopToken: "owner-token-123" };
+    const stale = { cookie: `${cookieName}=sess_revoked_or_from_another_install` };
+    expect(check({ ...ownUi, ...stale, "x-dusk-desktop-owner": "owner-token-123" }, "/api/session", "GET", desktop).auth?.kind).toBe("loopback");
+    // without the window's key the stale cookie is still refused, never loopback owner
+    expect(check({ ...ownUi, ...stale }, "/api/session", "GET", desktop).auth).toBeNull();
+    expect(check({ ...ownUi, ...stale, "x-dusk-desktop-owner": "owner-token-999" }, "/api/session", "GET", desktop).auth).toBeNull();
+    expect(check({ ...page, ...stale, "x-dusk-desktop-owner": "owner-token-123" }, "/api/session", "GET", desktop).auth).toBeNull();
+  });
+
+  it("says why the desktop window was refused, without the key", () => {
+    const options = { loopbackMutationToken: "owner-token-123" };
+    expect(desktopWindowRefusal(request(ownUi), options)).toContain("no desktop key header");
+    expect(desktopWindowRefusal(request({ ...ownUi, "x-dusk-desktop-owner": "nope" }), options)).toContain("does not match");
+    expect(desktopWindowRefusal(request({ ...ownUi, "x-dusk-desktop-owner": "owner-token-123" }), { loopbackMutationToken: "" })).toContain("has not reached this server");
+    expect(desktopWindowRefusal(request({ ...ownUi, "x-forwarded-for": "10.0.0.2" }), options)).toContain("forwarding headers present (x-forwarded-for)");
+    expect(desktopWindowRefusal(request({ ...page, "x-dusk-desktop-owner": "owner-token-123" }), options)).toContain("sec-fetch-site=cross-site");
+    expect(desktopWindowRefusal(request({ host: "127.0.0.1:8799" }), options)).toBeNull();
+    expect(desktopWindowRefusal(request({ ...ownUi, host: "example.com" }), options)).toBeNull();
+    expect(desktopWindowRefusal(request({ ...ownUi, "x-dusk-desktop-owner": "owner-token-999" }), options)).not.toContain("owner-token");
+  });
+
+  it("logs a refused session read once a minute per reason, and only on a desktop app's server", () => {
+    const at = 1_000_000;
+    expect(noteDesktopWindowRefusal(request(ownUi), "/api/session", "unauthorized: x", undefined, at)).toBeNull();
+    expect(noteDesktopWindowRefusal(request(ownUi), "/api/bots", "unauthorized: x", "k", at)).toBeNull();
+    expect(noteDesktopWindowRefusal(request(ownUi), "/api/session", "unauthorized: x", "k", at)).toBe("[auth] desktop window refused (unauthorized): no desktop key header on the request");
+    expect(noteDesktopWindowRefusal(request(ownUi), "/api/session", "unauthorized: x", "k", at + 30_000)).toBeNull();
+    expect(noteDesktopWindowRefusal(request(ownUi), "/api/session", "unauthorized: x", "k", at + 61_000)).not.toBeNull();
   });
 
   it("still admits a browser that signed in", () => {

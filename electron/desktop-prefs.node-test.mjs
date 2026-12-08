@@ -318,9 +318,13 @@ test("production wiring: main answers this computer's page, My Cloud's own page 
   options.languageChanged("en", windows[0].webContents);
   assert.deepEqual(sent, [["home", "desktop-language:changed", "en"], ["rail", "desktop-language:changed", "en"]], "every other open window hears the pick, and the window's rail");
   const navigate = main.slice(main.indexOf("function navigateMainWindow(url) {"), main.indexOf("\n}\n", main.indexOf("function navigateMainWindow(url) {")) + 3);
-  const load = vm.runInNewContext(`${navigate}; navigateMainWindow`, { servePlaceFrom: async () => {}, mainWindow: { isDestroyed: () => false, loadURL: async url => { if (url.endsWith("fail")) throw new Error("ERR_CONNECTION_REFUSED"); } } });
+  const load = vm.runInNewContext(`${navigate}; navigateMainWindow`, { servePlaceFrom: async () => {}, localPageNeedsServer: () => false, mainWindow: { isDestroyed: () => false, loadURL: async url => { if (url.endsWith("fail")) throw new Error("ERR_CONNECTION_REFUSED"); } } });
   assert.equal(await load(`${LOCAL}/ok`), true); assert.equal(await load(`${LOCAL}/fail`), false, "a failed load answers false, never throws");
-  assert.equal(await vm.runInNewContext(`${navigate}; navigateMainWindow`, { servePlaceFrom: async () => {}, mainWindow: null })(`${LOCAL}/`), false, "no window");
+  assert.equal(await vm.runInNewContext(`${navigate}; navigateMainWindow`, { servePlaceFrom: async () => {}, localPageNeedsServer: () => false, mainWindow: null })(`${LOCAL}/`), false, "no window");
+  const held = [];
+  const early = vm.runInNewContext(`${navigate}; navigateMainWindow`, { servePlaceFrom: async () => {}, localPageNeedsServer: () => true,
+    openLocalPageWhenServed: async url => { held.push(url); return true; }, mainWindow: { isDestroyed: () => false, loadURL: async () => { throw new Error("loaded before the server was confirmed"); } } });
+  assert.equal(await early(`${LOCAL}/`), true); assert.deepEqual(held, [`${LOCAL}/`], "this computer's page waits until its server is confirmed, so it never opens unpaired");
 });
 
 test("a railHidden kept by an older release is dropped on the next save: the window has no rail to hide", () => {

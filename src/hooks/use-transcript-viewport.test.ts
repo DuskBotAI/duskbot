@@ -138,6 +138,8 @@ class Scroller {
 type Props = Parameters<typeof useTranscriptViewport<Row>>[0];
 let scroller: Scroller;
 let frames: FrameRequestCallback[];
+let frameId: number;
+let cancelled: Set<number>;
 let keyListeners: Set<(event: Partial<KeyboardEvent>) => void>;
 let intersectionCallbacks: Array<(entries: Array<{ isIntersecting: boolean }>) => void>;
 let observers: number;
@@ -188,6 +190,8 @@ beforeEach(() => {
   react.runtime.slots = [];
   scroller = new Scroller();
   frames = [];
+  frameId = 0;
+  cancelled = new Set();
   keyListeners = new Set();
   intersectionCallbacks = [];
   observers = 0;
@@ -201,7 +205,12 @@ beforeEach(() => {
     addEventListener: (_: string, listener: (event: Partial<KeyboardEvent>) => void) => keyListeners.add(listener),
     removeEventListener: (_: string, listener: (event: Partial<KeyboardEvent>) => void) => keyListeners.delete(listener),
   });
-  vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => frames.push(frame));
+  vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => {
+    const id = ++frameId;
+    frames.push((time) => { if (!cancelled.has(id)) frame(time); });
+    return id;
+  });
+  vi.stubGlobal("cancelAnimationFrame", (id: number) => cancelled.add(id));
   vi.stubGlobal("ResizeObserver", class {
     constructor(callback: () => void) {
       observers++;
@@ -221,6 +230,18 @@ beforeEach(() => {
   vi.stubGlobal("HTMLInputElement", class {});
   return () => vi.unstubAllGlobals();
 });
+
+/** Runs the frames Jump to latest's glide asks for, 16 ms apart, and returns where the list was after each. */
+const glideFrames = (until = 2_000) => {
+  const seen: number[] = [];
+  for (let now = 16; frames.length > 0 && now <= until; now += 16) {
+    const queued = frames;
+    frames = [];
+    for (const frame of queued) frame(now);
+    seen.push(scroller.scrollTop);
+  }
+  return seen;
+};
 
 const press = (key: string, target: unknown = {}) => {
   for (const listener of keyListeners) listener({ key, target } as unknown as KeyboardEvent);
@@ -490,12 +511,33 @@ describe("transcript viewport", () => {
     expect(scroller.scrollTop).toBe(300 + 50 * ROW + 200);
   });
 
+  it("keeps the row being read in place when a row above it grows, with no page step behind it", () => {
+    const view = mount({ messages: rows(60) });
+    view.act(() => {
+      scroller.scrollTop = 1_000;
+      view.current.scrollHandlers.onTouchStart({ touches: [{ clientY: 100 }] } as never);
+      view.current.scrollHandlers.onTouchMove({ touches: [{ clientY: 200 }] } as never);
+      view.current.scrollHandlers.onScroll();
+      view.current.scrollHandlers.onTouchEnd();
+    });
+    expect(view.current.following).toBe(false);
+    // a picture above the reader loads
+    scroller.heights = new Map([["m3", ROW + 240]]);
+    for (const callback of resized) callback();
+    expect(scroller.scrollTop).toBe(1_000 + 240);
+    // and a reply growing below moves nothing
+    scroller.extra = 600;
+    for (const callback of resized) callback();
+    expect(scroller.scrollTop).toBe(1_000 + 240);
+  });
+
   it("lets go of the held row once the reader is back at the latest", () => {
     const view = mount({ messages: rows(50, 100) });
     scroller.scrollTop = 300;
     view.act(() => view.current.loadOlder());
     view.rerender({ messages: [...rows(50, 50), ...rows(50, 100)] });
     view.act(() => view.current.jumpToLatest());
+    glideFrames();
     expect(view.current.following).toBe(true);
     scroller.heights = new Map([["m60", ROW + 200]]);
     for (const callback of resized) callback();
@@ -698,7 +740,58 @@ describe("transcript viewport", () => {
     view.act(() => view.current.jumpToLatest());
     expect(view.current.following).toBe(true);
     expect(view.current.hiddenCount).toBe(180);
-    expect(scroller.calls.at(-1)).toEqual({ top: 120 * ROW, behavior: "smooth" });
+    glideFrames();
+    expect(scroller.scrollTop).toBe(scroller.bottom);
+    expect(frames).toHaveLength(0);
+  });
+
+  it("takes one tap to reach the true bottom while a reply keeps growing under the glide", () => {
+    const view = mount({ messages: rows(60) });
+    view.act(() => {
+      scroller.scrollTop = 200;
+      view.current.scrollHandlers.onTouchStart({ touches: [{ clientY: 100 }] } as never);
+      view.current.scrollHandlers.onTouchMove({ touches: [{ clientY: 200 }] } as never);
+      view.current.scrollHandlers.onScroll();
+      view.current.scrollHandlers.onTouchEnd();
+    });
+    expect(view.current.following).toBe(false);
+    view.act(() => view.current.jumpToLatest());
+    const halfway = glideFrames(80);
+    // a glide, not a cut: it is on its way down over several frames
+    expect(new Set(halfway).size).toBe(halfway.length);
+    expect(halfway.every((top, index) => index === 0 || top > halfway[index - 1]!)).toBe(true);
+    expect(halfway.at(-1)).toBeLessThan(scroller.bottom);
+    // the reply grows: the follow observer leaves the list to the glide instead of cutting it to the end
+    scroller.extra = 900;
+    for (const callback of resized) callback();
+    expect(scroller.scrollTop).toBe(halfway.at(-1));
+    glideFrames();
+    expect(view.current.following).toBe(true);
+    expect(scroller.scrollTop).toBe(scroller.bottom);
+    // and once there it follows on as before
+    scroller.extra = 1_400;
+    for (const callback of resized) callback();
+    expect(scroller.scrollTop).toBe(scroller.bottom);
+  });
+
+  it("stops the glide where it is when the reader puts a finger on the list", () => {
+    const view = mount({ messages: rows(60) });
+    view.act(() => {
+      scroller.scrollTop = 200;
+      view.current.scrollHandlers.onTouchStart({ touches: [{ clientY: 100 }] } as never);
+      view.current.scrollHandlers.onTouchMove({ touches: [{ clientY: 200 }] } as never);
+      view.current.scrollHandlers.onScroll();
+      view.current.scrollHandlers.onTouchEnd();
+    });
+    view.act(() => view.current.jumpToLatest());
+    glideFrames(48);
+    view.current.scrollHandlers.onTouchStart({ touches: [{ clientY: 100 }] } as never);
+    const held = scroller.scrollTop;
+    expect(held).toBeGreaterThan(200);
+    expect(held).toBeLessThan(scroller.bottom);
+    glideFrames();
+    expect(scroller.scrollTop).toBe(held);
+    expect(frames).toHaveLength(0);
   });
 
   it("keeps following when an upward momentum scroll arrives before jumpToLatest's frame runs", () => {
@@ -717,7 +810,8 @@ describe("transcript viewport", () => {
       view.current.scrollHandlers.onScroll();
     });
     expect(view.current.following).toBe(true);
-    expect(scroller.calls.at(-1)).toEqual({ top: 120 * ROW, behavior: "smooth" });
+    glideFrames();
+    expect(scroller.scrollTop).toBe(scroller.bottom);
   });
 
   it("jumps without the smooth animation when motion is reduced", () => {
@@ -730,7 +824,8 @@ describe("transcript viewport", () => {
     });
     view.act(() => view.current.jumpToLatest());
     expect(view.current.following).toBe(true);
-    expect(scroller.calls.at(-1)).toEqual({ top: 120 * ROW, behavior: "auto" });
+    expect(scroller.scrollTop).toBe(scroller.bottom);
+    expect(frames).toHaveLength(0);
   });
 
   it("keeps following a transcript too short to scroll, so Jump to latest never shows over nothing", () => {

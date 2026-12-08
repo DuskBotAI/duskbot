@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { followSystemTextSize, readTextSize, setTextSize, textScale, textScaleFor } from "./text-scale";
+import { appliedTextScale, followSystemTextSize, readTextSize, RESUME_REMEASURE_MS, setTextSize, textScale, textScaleFor } from "./text-scale";
 
 const saved = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => { saved.set(key, value); }, clear: () => saved.clear() });
@@ -31,17 +31,50 @@ describe("system text size", () => {
     expect(stop).toHaveBeenCalled();
   });
 
-  it("does not grow each time the app comes back, though the page's zoom inflates what it measures", () => {
-    let percent = 100;
-    const zoom = vi.fn((next: number) => { percent = next; });
+  it("gives the same size after any number of returns as at launch, however WebKit lets the page's zoom reach the probe", () => {
+    vi.useFakeTimers();
+    const systemBody = 19;
+    // happy-dom drops the WebKit-only property, so the root's inline style keeps it here
+    const root = new Map<string, string>();
+    const style = document.documentElement.style;
+    vi.spyOn(style, "setProperty").mockImplementation((name, value) => { root.set(name, String(value)); });
+    vi.spyOn(style, "getPropertyValue").mockImplementation((name) => root.get(name) ?? "");
+    // as WebKit computes it: every font, the probes' too, carries the zoom set on the page's root
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el) => {
+      const zoom = Number.parseFloat(document.documentElement.style.getPropertyValue("-webkit-text-size-adjust") || "100") / 100;
+      const font = (el as HTMLElement).style.font || (el as HTMLElement).style.cssText;
+      const size = font.includes("-apple-system-body") ? systemBody : Number.parseFloat((el as HTMLElement).style.fontSize || /(\d+)px/.exec(font)?.[1] || "16");
+      return { fontSize: `${size * zoom}px` } as CSSStyleDeclaration;
+    });
     let resumed: (() => void) | undefined;
-    const off = followSystemTextSize({ kind: "ios", onResume: (listener) => { resumed = listener; return () => {}; } }, () => 19 * percent / 100, zoom);
-    expect(zoom).toHaveBeenLastCalledWith(112);
+    const launch = followSystemTextSize({ kind: "ios", onResume: (listener) => { resumed = listener; return () => {}; } });
+    const atLaunch = document.documentElement.style.getPropertyValue("-webkit-text-size-adjust");
+    expect(atLaunch).toBe("112%");
+    for (let i = 0; i < 5; i++) {
+      resumed?.();
+      vi.advanceTimersByTime(RESUME_REMEASURE_MS);
+      expect(document.documentElement.style.getPropertyValue("-webkit-text-size-adjust")).toBe(atLaunch);
+    }
+    expect(appliedTextScale()).toBe(1.12);
+    launch();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it("reads the setting again a moment after the app comes back, when iOS has handed the web view its new size", () => {
+    vi.useFakeTimers();
+    let size = 17;
+    const zoom = vi.fn();
+    let resumed: (() => void) | undefined;
+    const off = followSystemTextSize({ kind: "ios", onResume: (listener) => { resumed = listener; return () => {}; } }, () => size, zoom);
+    expect(zoom).toHaveBeenLastCalledWith(100);
     resumed?.();
-    resumed?.();
-    resumed?.();
-    expect(zoom).toHaveBeenLastCalledWith(112);
+    size = 23;
+    vi.advanceTimersByTime(RESUME_REMEASURE_MS);
+    expect(zoom).toHaveBeenLastCalledWith(135);
+    expect(zoom).toHaveBeenCalledTimes(2);
     off();
+    vi.useRealTimers();
   });
 
   it("leaves Android's and the browser's own text zoom alone while the phone's setting is followed", () => {

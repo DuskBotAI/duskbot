@@ -5,6 +5,7 @@ import { filterCustomModels, partitionCustomModels, suggestedModels } from "./cu
 import { inAiOrder } from "./ai-order";
 import { isCustomOnly, SIGN_IN_FAMILY_LABEL, signInFamily, splitEngineRail } from "./engine-rail";
 import { freeFallback } from "../../shared/ai-ranking";
+import type { ModelsProblem } from "../../shared/models-problem";
 import { engineReady } from "@/components/EngineLibrary";
 import { aiTiles, type AiTileId } from "@/components/onboarding/funnel";
 import { connectsInApp, type ConnectInstance } from "@/components/onboarding/connect-flow";
@@ -44,7 +45,10 @@ export type MenuGroupBody =
   | { kind: "policy"; organization: string; team?: boolean }
   | { kind: "setUp" }
   | { kind: "signIn" }
-  | { kind: "empty"; loading: boolean; failed?: boolean }
+  /** connected here before, signed out or not answering now: it keeps its place, with Reconnect */
+  | { kind: "disconnected" }
+  /** problem: why its model list didn't load, with the one line that says what to do */
+  | { kind: "empty"; loading: boolean; failed?: boolean; problem?: { kind: ModelsProblem; line: string } }
   | {
     kind: "models";
     rows: MenuModelRow[];
@@ -116,6 +120,10 @@ export interface SimpleMenuInput {
   recent?: readonly string[];
   /** The person's own order of their AIs (instance ids), favourite first; their order then holds even for the AI in use. */
   order?: readonly string[];
+  /** The AIs this device has seen connected (instance ids). */
+  connectedBefore?: ReadonlySet<string>;
+  /** The bots run in the person's dusk cloud, not on this computer. */
+  cloudHome?: boolean;
 }
 
 export const RECENT_SHOWN = 3;
@@ -187,6 +195,12 @@ export function answeringModelName(instances: readonly InstanceInfo[], selection
   return unansweredReason(instances, selection) ?? modelName(instance, selection.model, selection.variant);
 }
 
+/** What a provider whose model list didn't load needs, in one plain line. */
+export function modelsProblemLine(problem: ModelsProblem, name: string, cloudHome: boolean): string {
+  if (problem === "region") return t(cloudHome ? "model.simple.problem.regionCloud" : "model.simple.problem.region", { name });
+  return t(problem === "auth" ? "model.simple.problem.auth" : "model.simple.problem.unreachable", { name });
+}
+
 export function repeatedModelLabels(options: readonly ModelOption[]): Set<string> {
   const seen = new Set<string>();
   const repeated = new Set<string>();
@@ -255,8 +269,21 @@ function modelRow(instance: InstanceInfo, provider: string, all: readonly ModelC
   };
 }
 
+/** A provider the app found by itself that signs in to an account another listed one already uses (Codex on this
+ * computer and the ChatGPT plan sign-in, both on one ChatGPT subscription) would list the same models twice. */
+export function withoutFoundTwins(listed: readonly InstanceInfo[], keep: string): InstanceInfo[] {
+  const email = (instance: InstanceInfo) => instance.snapshot.account?.email?.trim().toLowerCase() || null;
+  return listed.filter((instance) => {
+    const family = signInFamily(instance);
+    if (!instance.found || !family || instance.instanceId === keep) return true;
+    return !listed.some((other) => other !== instance && !other.found && signInFamily(other) === family &&
+      (email(other) === null || email(instance) === null || email(other) === email(instance)));
+  });
+}
+
 export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
-  const { listed, selection, bot, expanded, probing } = input;
+  const { selection, bot, expanded, probing } = input;
+  const listed = withoutFoundTwins(input.listed, selection.instanceId);
   const starred = input.starred ?? [];
   const models = new Map(listed.map((instance) => [instance.instanceId, listedModels(instance)]));
   const total = listed.filter((instance) => !instance.policy && !needsCli(instance))
@@ -271,7 +298,11 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
     if (instance.policy) return query ? null : { kind: "policy", organization: instance.policy.organizationName, ...(instance.policy.team ? { team: true } : {}) };
     if (needsCli(instance)) return query ? null : { kind: "setUp" };
     const { signedOut, own, all } = models.get(instance.instanceId)!;
-    if (all.length === 0) return query ? null : signedOut ? { kind: "signIn" } : { kind: "empty", loading: input.refreshing === instance.instanceId, ...(input.refreshFailed === instance.instanceId ? { failed: true } : {}) };
+    if (all.length === 0) return query ? null : signedOut ? { kind: "signIn" } : {
+      kind: "empty", loading: input.refreshing === instance.instanceId,
+      ...(input.refreshFailed === instance.instanceId ? { failed: true } : {}),
+      ...(instance.modelsProblem ? { problem: { kind: instance.modelsProblem, line: modelsProblemLine(instance.modelsProblem, provider, input.cloudHome === true) } } : {}),
+    };
     const currentSelection = instance.instanceId === selection.instanceId ? selection : undefined;
     const botSelection = bot.follows === false && bot.selection.instanceId === instance.instanceId ? bot.selection : undefined;
     const row = (option: ModelChoice) => modelRow(instance, provider, all, option, selection, starred);
@@ -329,6 +360,9 @@ export function simpleModelMenu(input: SimpleMenuInput): SimpleMenu {
   const built = (hoisted ? [hoisted, ...ordered.filter((instance) => instance !== hoisted)] : ordered).flatMap((instance): MenuGroup[] => {
     const named = heading(instance, listed);
     const body = groupBody(instance, named.provider);
+    if (body && (body.kind === "signIn" || body.kind === "setUp") && input.connectedBefore?.has(instance.instanceId)) {
+      return [{ instance, ...named, body: { kind: "disconnected" } }];
+    }
     return body ? [{ instance, ...named, body }] : [];
   });
   const waits = (group: MenuGroup) => group.body.kind === "signIn" || group.body.kind === "setUp";
@@ -382,8 +416,9 @@ const inApp = (instance: InstanceInfo) => connectsInApp(instance as unknown as C
 /** The picker's Not connected rows: the providers listed here that wait for a sign-in or a setup, then the Connect an AI
  * cards that aren't connected yet; a card connected through another of its accounts has none. A local model lives in
  * the directory, not here. */
-export function notConnectedRows(instances: readonly InstanceInfo[], waiting: readonly MenuGroup[]): NotConnectedRow[] {
-  const tiles = aiTiles(instances, engineReady, inApp).filter((tile) => tile.id !== "local");
+export function notConnectedRows(instances: readonly InstanceInfo[], waiting: readonly MenuGroup[], shown: readonly MenuGroup[] = []): NotConnectedRow[] {
+  const inPlace = shown.filter((group) => group.body.kind === "disconnected").map((group) => group.instance);
+  const tiles = aiTiles(instances, engineReady, inApp).filter((tile) => tile.id !== "local" && !tile.candidates.some((one) => inPlace.includes(one)));
   const rows: NotConnectedRow[] = [];
   for (const group of waiting) {
     const tile = tiles.find((one) => one.candidates.includes(group.instance));

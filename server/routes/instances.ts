@@ -23,6 +23,7 @@ import type { SessionRegistry } from "../sessions.ts";
 import type { Store } from "../store.ts";
 import type { BusyFlag, ConfigStatus } from "./config.ts";
 import { PASS, type RouteHandler } from "./table.ts";
+import { installFailureLog, installFailureReason, type InstallFailReason } from "../install-failure.ts";
 import { installProgress } from "../install-progress.ts";
 
 export interface InstanceRouteDeps {
@@ -53,6 +54,8 @@ export interface InstanceRouteDeps {
   /** Records the person's choice of a provider without reloading it: starting its sign-in here is that choice, so a
    * provider the app only found on this computer is no longer passed over for new bots and sends with no AI. */
   chooseProvider?(instanceId: string): void;
+  /** An engine install failed, with its reason code (never the error text): for the experience signal. */
+  installFailed?(instanceId: string, reason: InstallFailReason): void;
 }
 
 export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
@@ -224,6 +227,11 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
           installsRunning.set(instanceId, (installsRunning.get(instanceId) ?? 0) + 1);
           try {
             installed = await registry.installRuntime(instanceId, installProgress.sink(instanceId));
+          } catch (error) {
+            const reason = installFailureReason(error);
+            console.warn(installFailureLog(instanceId, reason, error));
+            deps.installFailed?.(instanceId, reason);
+            throw Object.assign(error instanceof Error ? error : new Error(String(error)), { installReason: reason });
           } finally {
             const left = (installsRunning.get(instanceId) ?? 1) - 1;
             if (left > 0) installsRunning.set(instanceId, left);
@@ -286,7 +294,8 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       } catch (error) {
         const requestedStatus = error && typeof error === "object" ? (error as { status?: unknown }).status : undefined;
         const status = typeof requestedStatus === "number" && [400, 401, 404, 409, 413, 415].includes(requestedStatus) ? requestedStatus : 500;
-        return json(res, status, { error: error instanceof Error ? error.message : String(error) });
+        const installReason = error && typeof error === "object" ? (error as { installReason?: unknown }).installReason : undefined;
+        return json(res, status, { error: error instanceof Error ? error.message : String(error), ...(typeof installReason === "string" ? { reason: installReason } : {}) });
       }
     }
 

@@ -741,12 +741,11 @@ export function useFirstPaintRows(key: string, rows: Message[], hold: boolean, s
     if (el.scrollHeight > el.clientHeight + 1) { filled.current = key; return; }
     setShown({ key, count: count + first >= total ? Infinity : count + first });
   }, [key, count, total, scrollRef, first]);
-  // older rows mount above the ones on screen: a chat held at its newest row stays there in the same frame, rather than
-  // a frame later when the transcript's resize is noticed, which would show the rows jumping down and back
-  useLayoutEffect(() => {
-    const el = scrollRef?.current;
-    if (el && pinned) el.scrollTop = el.scrollHeight;
-  }, [count, pinned, scrollRef]);
+  // older rows mounting above keep a chat held at its newest row there in the same frame, not a frame later (rows jumping
+  // down and back); following again is not a mount, Jump to latest glides there itself
+  const pinnedNow = useRef(pinned);
+  pinnedNow.current = pinned;
+  useLayoutEffect(() => { const el = scrollRef?.current; if (el && pinnedNow.current) el.scrollTop = el.scrollHeight; }, [count, scrollRef]);
   const staging = useContext(TranscriptStaging);
   useEffect(() => {
     if (count >= total) {

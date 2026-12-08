@@ -101,6 +101,8 @@ interface Derived {
   turnId?: string;
   shownAt: number;
   site?: string;
+  pages: Set<string>;
+  browser: boolean;
   /** When the bot last set its own label. */
   setAt?: number;
   timer?: ReturnType<typeof setTimeout>;
@@ -186,7 +188,9 @@ export class TurnStatus {
     const held = this.derivedFor(event.threadId, event.turnId);
     const now = this.now();
     if (held.setAt !== undefined && now - held.setAt < MODEL_HOLD_MS) return;
-    const found = derivedLabel(event, this.options.language?.(event.threadId), held.site);
+    const found = derivedLabel(event, this.options.language?.(event.threadId), held.site, undefined, { pages: held.pages.size, browser: held.browser });
+    if (event.step?.activity === "fetch" && !found?.site && event.itemId) held.pages.add(event.itemId);
+    if (found?.site || /browser|navigate|playwright/i.test(event.title ?? "")) held.browser = true;
     if (!found) return;
     if (found.site) held.site = found.site;
     clearTimeout(held.timer);
@@ -211,7 +215,7 @@ export class TurnStatus {
     let held = this.derived.get(threadId);
     if (!held || (turnId && held.turnId && held.turnId !== turnId)) {
       if (held) clearTimeout(held.timer);
-      held = { turnId, shownAt: -Infinity };
+      held = { turnId, shownAt: -Infinity, pages: new Set(), browser: false };
       this.derived.set(threadId, held);
     }
     return held;

@@ -210,12 +210,19 @@ export async function fetchAntigravityCliRelease(options: {
       redirect: "error",
       signal: AbortSignal.timeout(MANIFEST_TIMEOUT_MS),
     });
-    if (!response.ok) return pinned;
+    if (!response.ok) {
+      console.warn(`antigravity: release manifest answered ${response.status}; installing the pinned ${pinned?.version ?? "release"}`);
+      return pinned;
+    }
     const parsed = parseAntigravityCliRelease(await response.json(), platform, arch, musl);
-    if (!parsed) return pinned;
+    if (!parsed) {
+      console.warn(`antigravity: release manifest was not understood; installing the pinned ${pinned?.version ?? "release"}`);
+      return pinned;
+    }
     if (pinned && compareSemver(parsed.version, pinned.version) < 0) return pinned;
     return parsed.sha512 === pinned?.sha512 ? pinned : parsed;
-  } catch {
+  } catch (error) {
+    console.warn(`antigravity: release manifest unreachable (${error instanceof Error ? error.message : String(error)}); installing the pinned ${pinned?.version ?? "release"}`);
     return pinned;
   }
 }

@@ -26,8 +26,15 @@ hash-checked (`scripts/mirror-voice-models.sh` puts them on dusk.bot).
   voice; a short noise only dips it. A turn goes by how finished it sounds
   (`src/lib/voice-call/turn-end.ts`): a question as soon as the turn detector
   ends it (about 0.6 s after the last word), a full sentence 0.85 s after, words
-  with no ending 1.2 s after, a trailing "and" or "um" 2.2 s after. Words said
-  before then join the same line.
+  with no ending 1.2 s after, a turn past 22 words (someone thinking out loud)
+  1.5 s after, a trailing "and" or "um", or an opener such as "Here's the plan."
+  or "I want to workshop an idea", 2.2 s after. Words said before then join the
+  same line.
+- A reply that lands while the person is still talking waits for them to
+  finish; it is never started and then cut off as a barge-in.
+- A call hears with Parakeet TDT 0.6B v3 when it is on this computer (picked in
+  Settings > Voice), else Moonshine base. Heard names are mended against the
+  person's bots, their name and common products (`src/lib/voice-input/vocabulary.ts`).
 - Until the built-in voice has downloaded, a voice service set up in Settings
   (ElevenLabs, Fish Audio…) speaks for the whole call; with none, the
   computer's own voice does.
@@ -94,3 +101,11 @@ the reply's whole generation time; with a real model that is the model's time
 to finish a short spoken answer. Kokoro speaks a short sentence in about 150 ms
 and six seconds of speech in about 500 ms; Moonshine hears 3.7 s in about 70 ms.
 The samples measure -16.3 to -16.8 LUFS, peaks -0.8 to -1.3 dBTP.
+
+2026-12-06, macOS 27.2 on the M5 Pro, headless Chromium 1255 with a WAV as the
+microphone, fake engine, 5 alternating runs per side (first run is warm-up and
+left out). Clip "I want to workshop an idea." 1.1 s pause, then a 20-word
+question: before, the opener went alone at 0.85 to 1.2 s and the rest became a
+second turn in every run; after, one turn in every run. A plain statement went
+at 1.2 s with Moonshine (no full stop heard) and at 0.85 s with Parakeet.
+Questions unchanged (sent about 0.68 s after the person stopped).

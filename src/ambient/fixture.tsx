@@ -29,7 +29,7 @@ const make = (id: string, name: string, color: AmbientBot["color"], body: string
 });
 const said = (...lines: Array<[AmbientMessage["from"], string]>): AmbientMessage[] => lines.map(([from, text], index) => ({ id: `c${index}`, from, text, at: now - (lines.length - index) * 4 * min }));
 const CHATS: Record<string, AmbientMessage[]> = {
-  nova: said(["you", "Find me a flight to Lisbon on the 14th, morning if possible"], ["bot", "On it. I'll compare the direct ones first and check bag fees."]),
+  nova: said(["you", "Find me a flight to Lisbon on the 14th, morning if possible"], ["bot", "I'll compare the direct ones first and check bag fees."]),
   quill: said(["you", "Can you turn the release notes into a launch post?"], ["bot", "Here's a first draft: \"Faster turns, a calmer dock, and answers right where you are.\" I'd like to run the build to check the screenshots."]),
   rivet: said(["you", "The footer overlaps the cookie banner on mobile"], ["bot", "Fixed: the banner now sits above the footer, and I removed the old fixed positioning."], ["bot", "The footer is fixed and deployed. I also cleaned up the old styles."]),
   tally: said(["you", "How are we doing on the October budget?"]),

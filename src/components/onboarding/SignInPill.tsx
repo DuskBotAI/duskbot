@@ -4,6 +4,7 @@ import { openSignInPage } from "@/lib/app-links";
 import { cloudAsleep, cloudWaking } from "@/lib/cloud-power";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
+import { installFailedText } from "@/lib/install-failure";
 import { engineSignedIn, tileSignInEngine } from "@/lib/product-events";
 import { trail } from "@/lib/trail";
 import { api, useStore, type InstanceInfo } from "@/state/store";
@@ -271,7 +272,7 @@ export function ConnectPanel({ flow, name, driverKind, onTrouble }: {
       const installing = state.at === "installing";
       const plain = state.reason === "timeout" ? t(`connect.timeout.${state.at}`, { name })
         : state.reason === "lost" ? t("connect.lost")
-          : installing ? t("connect.installFailed", { name })
+          : installing ? (state.installReason && state.installReason !== "other" ? installFailedText(state.installReason, name) : t("connect.installFailed", { name }))
             : state.message ?? (state.reason === "unavailable" ? t("connect.unavailable", { name }) : t("connect.failed", { name }));
       body = <>
         <p role="alert" className="m-0 max-w-[400px] text-center text-[13px] leading-[18px] text-danger">{plain}</p>

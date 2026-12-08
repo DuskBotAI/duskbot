@@ -553,6 +553,7 @@ export class ProviderRegistry {
           snapshot,
           models: inst.models,
           ...(inst.modelsUnconfirmed ? { modelsUnconfirmed: true } : {}),
+          ...(inst.modelsProblem ? { modelsProblem: inst.modelsProblem } : {}),
           capabilities: {
             computerMcp: inst.adapter.capabilities.computerMcp === true,
             agentsMcp: inst.adapter.capabilities.agentsMcp === true,

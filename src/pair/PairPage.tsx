@@ -44,6 +44,12 @@ export function pairTitle(environment: EnvironmentDescriptor | null, mode: "emai
   return `${mode === "email" ? "Sign in to" : "Connect to"} ${environment?.label ?? `this ${productName()}`}`;
 }
 
+export const PAIRING_CODE_NEEDED = "Enter the 12-character pairing code. Get one from Settings → Remote access on the computer the server runs on.";
+
+export function pairingCodeComplete(code: string): boolean {
+  return code.replace(/[^a-z0-9]/gi, "").length >= 12;
+}
+
 export function PairPage({ initialCode, initialEmail = null, reason }: { initialCode: string | null; initialEmail?: string | null; reason?: string }) {
   const [code, setCode] = useState(initialCode ?? "");
   const [label, setLabel] = useState(defaultDeviceLabel());
@@ -91,6 +97,10 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
 
   async function submitCode(e: React.FormEvent) {
     e.preventDefault();
+    if (!pairingCodeComplete(code)) {
+      setError(PAIRING_CODE_NEEDED);
+      return;
+    }
     setBusy(true);
     setError(null);
     const result = await pairWithCode({ code, label, attemptId });
@@ -223,7 +233,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
             </label>
             <input id="pair-label" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} className={input} />
             {error ? <p className="mt-3 text-[13px] text-danger">{error}</p> : null}
-            <button type="submit" disabled={busy || code.replace(/[^a-z0-9]/gi, "").length < 12} className={button}>
+            <button type="submit" disabled={busy} className={button}>
               {busy ? "Connecting…" : "Connect"}
             </button>
             {emailOffered ? (

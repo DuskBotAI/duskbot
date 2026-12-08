@@ -20,6 +20,8 @@ public struct WatchHandoff: Codable, Sendable, Hashable {
   static let contextKey = "dusk.handoff.v1"
   /// The id of a place the phone forgot: the watch forgets it too (its token copy included).
   static let forgetKey = "dusk.handoff.forget.v1"
+  /// The watch asking the phone for the current handoff, when it has none.
+  static let askKey = "dusk.handoff.ask.v1"
 
   /// The application-context dictionary carrying this handoff.
   public var context: [String: Any] {
@@ -52,8 +54,9 @@ public struct WatchHandoff: Codable, Sendable, Hashable {
 #if canImport(WatchConnectivity)
 import WatchConnectivity
 
-/// The WatchConnectivity link on both sides. The phone calls `send(_:)` whenever its active place connects; the watch
-/// gets `onHandoff` (also for the context received while it was not running).
+/// The WatchConnectivity link on both sides. The phone calls `send(_:)` whenever its active place connects and sends
+/// again when the watch's pairing or install state changes; the watch gets `onHandoff` (also for the context received
+/// while it was not running) and asks the phone for one when it starts with none.
 @MainActor
 public final class WatchLink: NSObject {
   public static let shared = WatchLink()
@@ -63,7 +66,11 @@ public final class WatchLink: NSObject {
   /// Called on the main actor with the id of a place the phone forgot.
   public var onForget: ((String) -> Void)?
 
+  /// Phone side: the current handoff, for a watch that asks or whose app was just installed.
+  public var currentHandoff: (() -> WatchHandoff?)?
+
   private var pending: [String: Any]?
+  private var latest: [String: Any]?
 
   /// Activates the session; safe to call more than once.
   public func activate() {
@@ -85,6 +92,7 @@ public final class WatchLink: NSObject {
 
   private func update(_ context: [String: Any]) {
     guard WCSession.isSupported() else { return }
+    latest = context
     let session = WCSession.default
     guard session.activationState == .activated else {
       pending = context
@@ -92,10 +100,37 @@ public final class WatchLink: NSObject {
       return
     }
     #if os(iOS)
-    guard session.isPaired, session.isWatchAppInstalled else { return }
+    // an install the phone has not heard of yet fails here; the watch-state callback sends `latest` again
+    guard session.isPaired else { return }
     #endif
     try? session.updateApplicationContext(context)
   }
+
+  /// Phone side: the context to give a watch that asks: the live handoff, else the last one sent.
+  fileprivate func answer() -> [String: Any] {
+    currentHandoff?()?.context ?? latest ?? [:]
+  }
+
+  /// Phone side: the watch was paired, or its app installed, after the last send.
+  fileprivate func watchStateChanged() {
+    let context = answer()
+    if !context.isEmpty { update(context) }
+  }
+
+  #if os(watchOS)
+  /// Watch side: asks the phone for the current handoff; a phone that is not reachable sends it when it next opens.
+  fileprivate func ask() {
+    let session = WCSession.default
+    guard session.activationState == .activated, session.isReachable else { return }
+    session.sendMessage([WatchHandoff.askKey: true], replyHandler: Self.takeReply, errorHandler: nil)
+  }
+
+  // WatchConnectivity answers on its own queue, so the handler must not be main-actor isolated
+  nonisolated private static let takeReply: @Sendable ([String: Any]) -> Void = { reply in
+    guard let data = reply[WatchHandoff.contextKey] as? Data else { return }
+    Task { @MainActor in WatchLink.shared.received([WatchHandoff.contextKey: data]) }
+  }
+  #endif
 
   private func deliver(_ context: [String: Any]) {
     if let placeId = context[WatchHandoff.forgetKey] as? String {
@@ -112,7 +147,11 @@ public final class WatchLink: NSObject {
       update(pending)
     }
     #if os(watchOS)
-    deliver(WCSession.default.receivedApplicationContext)
+    let held = WCSession.default.receivedApplicationContext
+    if WatchHandoff(context: held) == nil { ask() }
+    deliver(held)
+    #else
+    watchStateChanged()
     #endif
   }
 
@@ -134,7 +173,30 @@ extension WatchLink: WCSessionDelegate {
     }
   }
 
+  nonisolated public func session(_ session: WCSession, didReceiveMessage message: [String: Any],
+                                  replyHandler: @escaping ([String: Any]) -> Void) {
+    guard message[WatchHandoff.askKey] != nil else { return replyHandler([:]) }
+    nonisolated(unsafe) let reply = replyHandler
+    Task { @MainActor in
+      let context = WatchLink.shared.answer()
+      reply(context.isEmpty ? [:] : context)
+    }
+  }
+
+  #if os(watchOS)
+  nonisolated public func sessionReachabilityDidChange(_ session: WCSession) {
+    guard session.isReachable else { return }
+    Task { @MainActor in
+      if WatchHandoff(context: WCSession.default.receivedApplicationContext) == nil { WatchLink.shared.ask() }
+    }
+  }
+  #endif
+
   #if os(iOS)
+  nonisolated public func sessionWatchStateDidChange(_ session: WCSession) {
+    Task { @MainActor in WatchLink.shared.watchStateChanged() }
+  }
+
   nonisolated public func sessionDidBecomeInactive(_ session: WCSession) {}
   nonisolated public func sessionDidDeactivate(_ session: WCSession) {
     session.activate()

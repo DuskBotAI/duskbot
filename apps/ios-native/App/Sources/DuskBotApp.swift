@@ -26,7 +26,9 @@ struct DuskBotApp: App {
     }
     .onChange(of: scenePhase) { _, phase in
       switch phase {
-      case .active: session.willEnterForeground()
+      case .active:
+        session.willEnterForeground()
+        AppModel.shared.handOffToWatch()
       case .background: session.didEnterBackground()
       default: break
       }
@@ -62,6 +64,7 @@ final class AppModel {
 
   private func start() async {
     DuskPerf.mark("launch.task")
+    WatchLink.shared.currentHandoff = { [session] in session.watchHandoff(aiAllowed: AIConsentStore.shared.allows(session)) }
     WatchLink.shared.activate()
     if let direct = LaunchOptions.direct {
       await session.useDirect(url: direct.url, token: direct.token)

@@ -138,9 +138,11 @@ private fun UiDevice.flingTranscript(direction: Direction) {
 /** Sends one message and waits until the streamed reply has finished (the screen goes quiet). */
 fun UiDevice.sendAndWaitForReply(text: String) {
     retryStale {
-        val field = wait(Until.findObject(By.descStartsWith("Message ")), 10_000) ?: error("no composer; on screen: ${onScreen()}")
+        val field = wait(Until.findObject(By.desc(Pattern.compile("(Message|Ask) .*"))), 10_000) ?: error("no composer; on screen: ${onScreen()}")
         field.click()
-        field.text = text
+        // the focused field is a separate EditText node; the labelled node is only its placeholder
+        val edit = wait(Until.findObject(By.clazz("android.widget.EditText")), 3_000) ?: field
+        edit.text = text
     }
     tap(By.desc("Send message"), "send button")
     // the fixture streams a reply in about 3.5 to 5 s; the screen stays busy while words arrive
@@ -155,7 +157,8 @@ fun UiDevice.toggleFolder(name: String = Dusk.FOLDER) {
 }
 
 fun UiDevice.searchFor(query: String) {
-    tap(By.text("Search"), "search")
+    // older Home has a "Search" text pill, newer Home a "Search" icon button
+    tap(if (hasObject(By.text("Search"))) By.text("Search") else By.desc("Search"), "search")
     retryStale { (wait(Until.findObject(By.desc("Search chats")), 5_000) ?: error("no search field")).text = query }
     wait(Until.hasObject(By.descStartsWith("Tally")), 5_000)
     waitForIdle(800)

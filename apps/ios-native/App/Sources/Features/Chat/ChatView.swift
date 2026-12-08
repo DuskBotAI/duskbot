@@ -51,6 +51,11 @@ struct ChatView: View {
   /// Rows added to the stack per step back through the history.
   static let rowsPerPage = 30
   static let bottomPadding: CGFloat = 16
+  /// Room the jump disc takes over the end of the transcript (its 32pt disc 14pt up its touch frame, 8pt over the
+  /// composer, less the column's own bottom padding), so it never sits on the last message.
+  static let jumpRoom: CGFloat = 40
+
+  private var jumpShown: Bool { !following && !transcript.rows.isEmpty }
 
   init(botId: String, threadId: String? = nil, onOpenProfile: (() -> Void)? = nil, onOpenComputer: (() -> Void)? = nil) {
     self.botId = botId
@@ -95,6 +100,8 @@ struct ChatView: View {
       .padding(.top, 8)
       .padding(.bottom, Self.bottomPadding)
     }
+    .contentMargins(.bottom, jumpShown ? Self.jumpRoom : 0, for: .scrollContent)
+    .animation(ChatMotion.jumpIn, value: jumpShown)
     .scrollPosition($position)
     .defaultScrollAnchor(.bottom, for: .initialOffset)
     .defaultScrollAnchor(.top, for: .alignment)
@@ -133,7 +140,7 @@ struct ChatView: View {
       }
     }
     .overlay(alignment: .bottom) {
-      JumpToLatest(visible: !following && !transcript.rows.isEmpty) { jumpToLatest() }
+      JumpToLatest(visible: jumpShown) { jumpToLatest() }
         .padding(.bottom, 8)
     }
     .safeAreaBar(edge: .top) {

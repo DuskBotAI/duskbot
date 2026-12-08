@@ -142,13 +142,15 @@ object ChatMotion {
     val easeOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
     val easeEmphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     const val SEND_MS = 280
+    /** a row landing with no glide rises into place: no fade, no scale */
+    val rowEnter = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
+    const val ROW_ENTER_MS = 240
+    val rowRise = 12.dp
     const val WORD_SWAP_MS = 880
 
     /** k / c / m to Compose through [DuskMotion.springOf], so these settle at critical like every other spring. */
     fun <T> kc(k: Float, c: Float, m: Float = 1f, visibilityThreshold: T? = null) = DuskMotion.springOf(k, c, m, visibilityThreshold)
 
-    /** reply bubble grow, paced 420/32 */
-    fun <T> reply() = kc<T>(214.3f, 29.3f)
     /** a held item lifting */
     fun <T> lift() = kc<T>(460f, 26f)
     /** letting go of a press early */

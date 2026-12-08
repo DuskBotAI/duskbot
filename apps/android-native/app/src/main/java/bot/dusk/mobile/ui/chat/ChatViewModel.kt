@@ -69,6 +69,9 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
     private val _awaiting = MutableStateFlow(false)
     val awaiting: StateFlow<Boolean> = _awaiting.asStateFlow()
     private var awaitJob: Job? = null
+    /** Wall-clock ms of the last send from this screen: the start of the turn it brings. */
+    var sentAt: Long? = null
+        private set
 
     private val uploadBytes = HashMap<String, ByteArray>()
     private val uploadJobs = HashMap<String, Job>()
@@ -145,6 +148,7 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
         PerfMark.mark("send")
         _attachments.value = emptyList()
         ready.forEach { uploadBytes.remove(it.id) }
+        sentAt = System.currentTimeMillis()
         _awaiting.value = true
         awaitJob?.cancel()
         awaitJob = viewModelScope.launch { delay(20_000); _awaiting.value = false }

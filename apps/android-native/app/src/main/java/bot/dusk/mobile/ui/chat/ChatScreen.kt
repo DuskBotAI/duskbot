@@ -151,6 +151,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.flow.collectLatest
@@ -240,6 +241,21 @@ fun ChatScreen(
     }
     val working = (turn.turnId != null && !turn.ended) || awaiting
     val lastBotKey = rows.lastOrNull { !it.mine }?.key
+    val now = System.currentTimeMillis()
+    val turnSince = remember(threadId) { TurnClock() }.since(working || streaming, turn.turnId, vm.sentAt, bot?.tasks?.firstOrNull { it.threadId == threadId }?.turnStartedAt, now)
+    val landing = remember(threadId) { ReplyLanding() }
+    var lineBackTick by remember { mutableIntStateOf(0) }
+    val sinceReply = lineBackTick.let { landing.sinceMs(lastBotKey, thread.loaded, now) }
+    LaunchedEffect(landing.at) {
+        val left = TurnTail.LINE_BACK_AFTER_REPLY_MS - (System.currentTimeMillis() - landing.at)
+        if (landing.at > 0L && left > 0L) { delay(left); lineBackTick++ }
+    }
+    val quietPhase = WorkingWords.step(turn.status).let { it == null || it.second == MascotMood.Replying } && turn.label == null
+    val lineShown = (working || streaming) && !TurnTail.replyHidesLine(sinceReply, quietPhase)
+    // a reply landing while the line shows takes its place in that frame, with no exit under the new bubble
+    val rowUnderLine = remember(threadId) { arrayOfNulls<String>(1) }
+    if (lineShown) rowUnderLine[0] = rows.lastOrNull()?.key
+    val replyTookLine = !lineShown && rows.lastOrNull()?.let { !it.mine && it.key != rowUnderLine[0] } == true
 
     // a send that failed plays the error haptic once and stops waiting for its turn
     val failedCount = thread.sends.values.count { it == SendStatus.Failed }
@@ -290,6 +306,7 @@ fun ChatScreen(
     Box(Modifier.fillMaxSize().background(c.app)) {
         Transcript(
             vm = vm, rows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
+            line = WorkingLineState(lineShown, replyTookLine, turnSince ?: now),
             loaded = thread.loaded, cached = thread.cached, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
             heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name,
             reopenAt = reopenAt,
@@ -754,6 +771,7 @@ private fun Transcript(
     body: String?,
     working: Boolean,
     turnLive: bot.dusk.core.chat.TurnLive,
+    line: WorkingLineState,
     chrome: ChromeHeights,
     loaded: Boolean,
     cached: Boolean,
@@ -861,16 +879,16 @@ private fun Transcript(
         }
     }
     val streaming by vm.streaming.collectAsStateWithLifecycle()
-    val workingLine: @Composable () -> Unit = {
-        // a reply arrives whole: the line holds until its words land as a row
+    val workingLine: @Composable () -> Unit = workingLine@{
+        if (line.cut) return@workingLine
         AnimatedVisibility(
-            visible = working || streaming,
+            visible = line.shown,
             enter = fadeIn(tween(1)),
             exit = fadeOut(tween(280, easing = ChatMotion.easeOut)) + scaleOut(tween(280, easing = ChatMotion.easeOut), targetScale = 0.97f, transformOrigin = TransformOrigin(0f, 0.5f)),
         ) {
             RecomposeProbe("working")
             Box(Modifier.fillMaxWidth().padding(horizontal = ChatDims.side).padding(top = 8.dp).testTag("working")) {
-                WorkingLine(turnLive, streaming = streaming, body = body, fill = fill, reduceMotion = reduceMotion)
+                WorkingLine(turnLive, streaming = streaming, since = line.since, body = body, fill = fill, reduceMotion = reduceMotion)
             }
         }
     }
@@ -955,6 +973,10 @@ private fun Modifier.bubbleWidth(inset: Dp): Modifier = layout { m, k ->
 
 private enum class Entrance { None, Send, Reply }
 
+/** Whether the working line shows; [cut] when a reply took its place, so it leaves with no exit. [since] is the turn's start. */
+@Immutable
+private data class WorkingLineState(val shown: Boolean, val cut: Boolean, val since: Long)
+
 private val FOLLOW_REACH = 360.dp
 
 /**
@@ -995,17 +1017,14 @@ private fun Modifier.followTrack(follow: Follow, key: String, fromTop: Boolean =
     follow.report(key, parent.size.height - (c.positionInParent().y + if (fromTop) 0 else c.size.height))
 }
 
-/**
- * Send: from scale .9 at the bottom end corner, rising 16dp, 280ms on the B curve. Reply: from .94 at the top start
- * corner on the reply spring.
- */
+/** Send: from scale .9 at the bottom end corner, rising 16dp, 280ms on the B curve. Reply: a 12dp rise at full opacity. */
 @Composable
 private fun Modifier.entrance(kind: Entrance): Modifier {
     if (kind == Entrance.None) return this
     val p = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         if (kind == Entrance.Send) p.animateTo(1f, tween(ChatMotion.SEND_MS, easing = ChatMotion.easeOutB))
-        else p.animateTo(1f, ChatMotion.reply())
+        else p.animateTo(1f, tween(ChatMotion.ROW_ENTER_MS, easing = ChatMotion.rowEnter))
     }
     return graphicsLayer {
         val v = p.value
@@ -1016,10 +1035,7 @@ private fun Modifier.entrance(kind: Entrance): Modifier {
             translationY = (1f - v) * 16.dp.toPx()
             alpha = (v * 1.6f).coerceAtMost(1f)
         } else {
-            transformOrigin = TransformOrigin(0f, 0f)
-            val s = 0.94f + 0.06f * v
-            scaleX = s; scaleY = s
-            alpha = (v * 1.4f).coerceAtMost(1f)
+            translationY = (1f - v) * ChatMotion.rowRise.toPx()
         }
     }
 }

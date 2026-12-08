@@ -82,12 +82,14 @@ async function waitForUrl(pid) {
 
 const makeApi = (url, token) => async (method, path, body, raw) => {
   for (let attempt = 0; ; attempt++) {
-    const headers = { ...(token ? { authorization: `Bearer ${token}` } : {}) };
+    const headers = token ? { authorization: `Bearer ${token}` } : {};
     let payload;
     if (raw) { headers["content-type"] = raw.mime; payload = raw.bytes; }
     else if (body !== undefined) { headers["content-type"] = "application/json"; payload = JSON.stringify(body); }
     let res;
-    try { res = await fetch(`${url}${path}`, { method, headers, body: payload }); }
+    const init = { method, headers };
+    if (payload !== undefined) init.body = payload;
+    try { res = await fetch(`${url}${path}`, init); }
     catch (e) { if (attempt < 5) { console.error(`retry ${method} ${path}: ${e.cause?.code ?? e.message}`); await sleep(500); continue; } throw e; }
     const json = await res.json().catch(() => null);
     if (res.status === 409 && json?.code === "desktop_only" && attempt < 60) { await sleep(500); continue; }
@@ -228,7 +230,7 @@ const cmd = process.argv[2];
 async function resume() {
   const s = readState();
   const seeded = await seed(makeApi(s.url), Number(arg("--turns") ?? 520));
-  Object.assign(s, { bots: { ...(s.bots ?? {}), ...seeded.bots }, seededAt: new Date().toISOString() });
+  Object.assign(s, { bots: { ...s.bots, ...seeded.bots }, seededAt: new Date().toISOString() });
   writeFileSync(stateFile, JSON.stringify(s, null, 2));
   console.log("seeded", Object.keys(s.bots).length, "bots");
 }

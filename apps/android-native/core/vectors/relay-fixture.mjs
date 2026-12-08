@@ -32,7 +32,12 @@ const harness = await new Promise((resolve, reject) => {
   child.once("exit", (code) => reject(new Error(`fixture exited ${code}`)));
 });
 const owner = async (method, path, body) => {
-  const response = await fetch(`${harness}${path}`, { method, headers: body === undefined ? {} : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const init = { method, headers: {} };
+  if (body !== undefined) {
+    init.headers = { "content-type": "application/json" };
+    init.body = JSON.stringify(body);
+  }
+  const response = await fetch(`${harness}${path}`, init);
   return { status: response.status, body: await response.json().catch(() => null) };
 };
 

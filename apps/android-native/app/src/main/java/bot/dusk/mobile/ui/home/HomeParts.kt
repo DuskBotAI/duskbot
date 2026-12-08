@@ -31,10 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toPath
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,13 +39,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.graphics.shapes.Morph
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
@@ -226,31 +218,15 @@ fun FolderHeaderContent(name: String, unread: Int, collapsed: Boolean, trailing:
     }
 }
 
-/**
- * The folder's open or folded mark: one value springs between them and drives the chevron's turn and the tonal shape
- * under it, a circle while open and a four-lobed cookie while folded.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** The folder's open or folded mark: a bare chevron that springs a quarter turn; the whole header row is the tap target. */
 @Composable
 private fun FolderMark(collapsed: Boolean) {
-    val c = DuskTheme.colors
-    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Cookie4Sided) }
     val fold = remember { Animatable(if (collapsed) 1f else 0f) }
     LaunchedEffect(collapsed) { fold.animateTo(if (collapsed) 1f else 0f, DuskMotion.pacedSpring(420f, 30f, 0.5f)) }
-    val path = remember { Path() }
-    val matrix = remember { Matrix() }
-    Box(
-        // an offscreen layer keeps the morph path out of every frame Home draws: the path is drawn into a small cached
-        // texture only while it changes, and the turn rotates that texture
-        Modifier.size(24.dp).graphicsLayer { rotationZ = -90f * fold.value; compositingStrategy = CompositingStrategy.Offscreen }.drawBehind {
-            morph.toPath(fold.value, path)
-            matrix.reset()
-            matrix.scale(size.width, size.height)
-            path.transform(matrix)
-            drawPath(path, c.tonalStrong)
-        },
-        contentAlignment = Alignment.Center,
-    ) { Icon(painterResource(R.drawable.home_expand_more), null, Modifier.size(18.dp), tint = c.inkSecondary) }
+    Icon(
+        painterResource(R.drawable.home_expand_more), null,
+        Modifier.size(18.dp).graphicsLayer { rotationZ = -90f * fold.value }, tint = DuskTheme.colors.inkSecondary,
+    )
 }
 
 /** What the detail pane shows before a chat is picked. */

@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
@@ -239,7 +240,9 @@ private fun FolderMark(collapsed: Boolean) {
     val path = remember { Path() }
     val matrix = remember { Matrix() }
     Box(
-        Modifier.size(24.dp).graphicsLayer { rotationZ = -90f * fold.value }.drawBehind {
+        // an offscreen layer keeps the morph path out of every frame Home draws: the path is drawn into a small cached
+        // texture only while it changes, and the turn rotates that texture
+        Modifier.size(24.dp).graphicsLayer { rotationZ = -90f * fold.value; compositingStrategy = CompositingStrategy.Offscreen }.drawBehind {
             morph.toPath(fold.value, path)
             matrix.reset()
             matrix.scale(size.width, size.height)

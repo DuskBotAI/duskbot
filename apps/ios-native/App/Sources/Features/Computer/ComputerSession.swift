@@ -11,6 +11,10 @@ final class ComputerSession {
   let botId: String
   private(set) var connected = false
   private(set) var gone = false
+  /// Why the view is gone, said once in the middle of the screen.
+  private(set) var goneReason: String?
+  /// Reconnect can bring the view back (false when the place has no browser).
+  private(set) var canReconnect = true
   private(set) var painted = false
   private(set) var alert: String?
   private(set) var toast: String?
@@ -40,7 +44,7 @@ final class ComputerSession {
     guard live == nil else { return }
     guard let client else {
       gone = true
-      alert = "Your computer didn't answer. Check that it's online, then try again."
+      goneReason = "Your computer didn't answer. Check that it's online, then try again."
       return
     }
     let live = BrowserLive(client: client, botId: botId) { [weak self] event in self?.hear(event) }
@@ -50,6 +54,8 @@ final class ComputerSession {
 
   func reconnect() {
     gone = false
+    goneReason = nil
+    canReconnect = true
     alert = nil
     if let live { live.reconnect() } else { open() }
   }
@@ -81,6 +87,7 @@ final class ComputerSession {
       connected = on
       if on {
         gone = false
+        goneReason = nil
         alert = nil
       }
     case .frame(let seq, let jpeg, let viewport):
@@ -113,14 +120,16 @@ final class ComputerSession {
         say("Copied to phone")
       }
     case .notice(let message):
-      if message != "asleep" { alert = message }
-    case .gone(let reason):
+      if message != "asleep", !gone { alert = message }
+    case .gone(let reason, let canRetry):
       connected = false
       gone = true
       painted = false
       lastFrame = nil
       canvas?.clear()
-      alert = reason
+      goneReason = reason
+      canReconnect = canRetry
+      alert = nil
     }
   }
 

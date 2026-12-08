@@ -209,3 +209,38 @@ private func near(_ expected: Double, _ actual: Double, _ eps: Double = 0.01) ->
     #expect(try bot(#","computer":"browser""#).opensBrowser(cloudHome: true))
   }
 }
+
+@MainActor
+@Suite(.serialized) struct BrowserLiveRefusalTests {
+  let host = "browser-refused.example.com"
+
+  private func open(engine: String) async throws -> (events: [BrowserLiveEvent], live: BrowserLive) {
+    StubProtocol.reset(host: host, ["GET /api/bots/b1/browser/live": (503, #"{"error":"Install the browser first."}"#),
+                                    "GET /api/config": (200, engine)])
+    let client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+    var events: [BrowserLiveEvent] = []
+    let live = BrowserLive(client: client, botId: "b1") { events.append($0) }
+    live.start()
+    try await Task.sleep(for: .milliseconds(600))
+    return (events, live)
+  }
+
+  @Test func `a place with no browser is told once at the first refusal, with no retry offered`() async throws {
+    let (events, live) = try await open(engine: #"{"browserEngine":{"kind":"unavailable","installable":true}}"#)
+    defer { live.stop() }
+    let gone = events.compactMap { event -> (String?, Bool)? in
+      if case .gone(let reason, let canRetry) = event { return (reason, canRetry) }
+      return nil
+    }
+    #expect(gone.count == 1)
+    #expect(gone.first?.1 == false)
+    #expect(gone.first?.0?.contains("isn't set up yet") == true)
+    #expect(StubProtocol.seen(host: host).filter { $0.url.path == "/api/bots/b1/browser/live" }.count == 1)
+  }
+
+  @Test func `a refusal while the place has a browser keeps retrying`() async throws {
+    let (events, live) = try await open(engine: #"{"browserEngine":{"kind":"engine"}}"#)
+    defer { live.stop() }
+    #expect(!events.contains { if case .gone = $0 { true } else { false } })
+  }
+}

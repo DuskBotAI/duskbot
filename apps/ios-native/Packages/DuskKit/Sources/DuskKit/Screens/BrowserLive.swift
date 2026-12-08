@@ -23,8 +23,9 @@ public enum BrowserLiveEvent: Sendable {
   case clipboard(String)
   /// A problem worth a line on screen; `asleep` is the cloud going to sleep.
   case notice(String)
-  /// The view is gone for good (retries ran out or it was refused); the server's words when it gave any.
-  case gone(String?)
+  /// The view is gone for good (retries ran out or it was refused); the server's words when it gave any. `canRetry`
+  /// is false when the place has no browser to show, so another try cannot help.
+  case gone(String?, canRetry: Bool)
 }
 
 /// A bot's built-in browser as the v1 live view serves it (protocol.md 2.15): `GET /api/bots/:id/browser/live` (named
@@ -61,6 +62,8 @@ public final class BrowserLive {
   struct Drop: Sendable {
     var retryable: Bool
     var reason: String?
+    /// The place answered the request with an error status, rather than the stream breaking.
+    var answered = false
   }
 
   public init(client: APIClient, botId: String, size: Extent = Extent(1280, 800), onEvent: @escaping @MainActor (BrowserLiveEvent) -> Void) {
@@ -103,7 +106,7 @@ public final class BrowserLive {
       if !resume.isEmpty { query.insert(URLQueryItem(name: "resume", value: resume), at: 0) }
       let path: String
       do throws(DuskError) { path = "/api/bots/\(try pathId(botId))/browser/live" } catch {
-        onEvent(.gone(nil))
+        onEvent(.gone(nil, canRetry: true))
         return
       }
       let outcome = await Self.read(client: client, path: path, query: query) { [weak self] event in
@@ -111,6 +114,13 @@ public final class BrowserLive {
       }
       guard turn == generation, !Task.isCancelled else { return }
       let drop = errorDrop ?? outcome
+      if drop.answered, drop.retryable, attempts == 0, let missing = await Self.browserMissing(client: client) {
+        guard turn == generation, !Task.isCancelled else { return }
+        stopped = true
+        onEvent(.gone(missing, canRetry: false))
+        return
+      }
+      guard turn == generation, !Task.isCancelled else { return }
       let wasConnected = !viewerId.isEmpty
       if wasConnected { resume = viewerId }
       viewerId = ""
@@ -121,11 +131,21 @@ public final class BrowserLive {
       attempts += 1
       guard let delay else {
         stopped = true
-        onEvent(.gone(drop.reason))
+        onEvent(.gone(drop.reason, canRetry: true))
         return
       }
       try? await Task.sleep(for: delay)
     }
+  }
+
+  /// Why the place has no browser to show, as the web client tells it from the place's `browserEngine`; nil when it
+  /// has one (or the config did not answer), so a refused view is a passing failure worth retrying.
+  static func browserMissing(client: APIClient) async -> String? {
+    guard let config = try? await client.config(), let engine = config["browserEngine"], engine["kind"]?.stringValue == "unavailable" else {
+      return nil
+    }
+    if engine["installable"].isTruthy { return "The browser isn't set up yet. Open this bot's screen on your computer to install it." }
+    return engine["reason"]?.stringValue ?? "The browser isn't available here."
   }
 
   /// One parsed event off the stream. Frames arrive with their bytes already decoded.
@@ -168,7 +188,7 @@ public final class BrowserLive {
       }
       return Drop(retryable: true, reason: nil)
     } catch {
-      if case .http(let status, _, let message) = error { return Drop(retryable: status >= 500, reason: message ?? error.userMessage) }
+      if case .http(let status, _, let message) = error { return Drop(retryable: status >= 500, reason: message ?? error.userMessage, answered: true) }
       if error == .unauthorized || error == .gone { return Drop(retryable: false, reason: error.userMessage) }
       return Drop(retryable: error != .cancelled, reason: nil)
     }

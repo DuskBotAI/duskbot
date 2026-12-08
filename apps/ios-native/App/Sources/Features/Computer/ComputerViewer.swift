@@ -223,24 +223,26 @@ private struct ComputerStates: View {
   var body: some View {
     if session.gone {
       VStack(spacing: 12) {
-        Text(session.alert ?? "Browser disconnected")
+        Text(session.goneReason ?? "Browser disconnected")
           .font(DuskFont.geist(15, relativeTo: .body))
           .foregroundStyle(.white.opacity(0.7))
           .multilineTextAlignment(.center)
           .frame(maxWidth: 280)
-        Button {
-          Haptics.play(.light)
-          session.reconnect()
-        } label: {
-          Text("Reconnect")
-            .font(DuskFont.geist(15, .medium, relativeTo: .body))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 20)
-            .frame(height: DuskMetric.touch)
-            .contentShape(.capsule)
+        if session.canReconnect {
+          Button {
+            Haptics.play(.light)
+            session.reconnect()
+          } label: {
+            Text("Reconnect")
+              .font(DuskFont.geist(15, .medium, relativeTo: .body))
+              .foregroundStyle(.white)
+              .padding(.horizontal, 20)
+              .frame(height: DuskMetric.touch)
+              .contentShape(.capsule)
+          }
+          .buttonStyle(TakeoverPress())
+          .takeoverSurface(Capsule())
         }
-        .buttonStyle(TakeoverPress())
-        .takeoverSurface(Capsule())
       }
       .padding(24)
       .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -9,9 +9,13 @@ enum ChatMotion {
   /// The glide that brings a sent message to the top of the screen: the main move of a translate, 420ms on the
   /// default out curve.
   static let pinGlide = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.42)
-  /// Reply bubble: grows from 0.94 at its top leading corner on the spec's k420 spring, critically damped (response 0.31s).
-  static let reply = DuskMotion.pacedSpring(stiffness: 420, damping: 32)
-  static let replyScale: CGFloat = 0.94
+  /// A landed reply takes the working line's place: a 12pt rise at full opacity, 240ms (desktop use-arrival-flow rowEnter).
+  static let reply = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.24)
+  static let replyRise: CGFloat = 12
+  /// The line's words come 1.8 to 2.6s after the send; the mascot shows alone until then (desktop STATUS_QUIET_MS).
+  static let lineQuiet: ClosedRange<Double> = 1.8...2.6
+  /// After a reply lands the line stays away this long; a turn still working then brings it back (LINE_BACK_AFTER_REPLY_MS).
+  static let lineBackAfterReply: Duration = .milliseconds(1500)
   /// Working line: mascot in 340ms from 15% below, label rises 3pt over 320ms after 80ms, exit 200ms to 0.97.
   static let lineMascotIn = Animation.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.34)
   static let lineLabelIn = Animation.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.32).delay(0.08)

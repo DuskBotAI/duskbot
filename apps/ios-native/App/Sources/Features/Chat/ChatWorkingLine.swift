@@ -11,6 +11,7 @@ struct ChatWorkingLine: View {
   @State private var clock: ChatPhraseClock
   @State private var phrase: ChatPhraseClock.Phrase
   @State private var arrived = false
+  @State private var wordsShown = false
 
   init(look: ChatBotLook, seed: String) {
     self.look = look
@@ -32,9 +33,9 @@ struct ChatWorkingLine: View {
           .transition(.chatWordSwap)
       }
       .animation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.wordSwap, value: phrase.text)
-      .offset(y: arrived || reduceMotion ? 0 : 3)
-      .opacity(arrived ? 1 : 0)
-      .animation(ChatMotion.lineLabelIn, value: arrived)
+      .offset(y: wordsShown || reduceMotion ? 0 : 3)
+      .opacity(wordsShown ? 1 : 0)
+      .animation(ChatMotion.lineLabelIn, value: wordsShown)
     }
     .frame(height: 36)
     .padding(.leading, 8)
@@ -43,6 +44,14 @@ struct ChatWorkingLine: View {
     .accessibilityLabel(phrase.text)
     .accessibilityAddTraits(.updatesFrequently)
     .onAppear { arrived = true }
+    .task {
+      // the mascot comes alone; its words follow once the bot has had a moment, as on the desktop
+      let started = session.chat.botId.flatMap { session.home.bot($0)?.raw["turnStartedAt"]?.doubleValue }
+      let elapsed = started.map { max(0, Date().timeIntervalSince1970 - $0 / 1000) } ?? 0
+      let quiet = clock.quietDelay(sinceStart: elapsed)
+      if quiet > 0 { try? await Task.sleep(for: .seconds(quiet)) }
+      wordsShown = true
+    }
     .task(id: TurnKey(turn: session.chat.turn)) {
       while !Task.isCancelled {
         let next = clock.update(turn: session.chat.turn)

@@ -41,6 +41,8 @@ struct ChatView: View {
   @State private var pinning = false
   /// A reply that landed while a send was gliding to the top; an animated commit would cancel the glide.
   @State private var heldLanding = false
+  /// A landed reply keeps the working line away until then; a turn still running after it brings the line back.
+  @State private var lineAwayUntil = Date.distantPast
   /// A sent row waiting for its room to be laid out before it glides up.
   @State private var pendingPin: String?
   /// The thread whose read mark was already applied on open.
@@ -198,6 +200,7 @@ struct ChatView: View {
     .background { LongTurnActivity(botId: botId) }
     .background {
       LiveTurnWatch(onReply: apply) { working in
+        if working && Date() < lineAwayUntil { return }
         withAnimation(working ? nil : ChatMotion.lineExit) { showLine = working }
       }
     }
@@ -268,6 +271,7 @@ struct ChatView: View {
       // a reply held for a send's glide lands with the send pinned at the top, finishing a glide that was cut short
       let repin = heldLanding ? pinnedId : nil
       heldLanding = false
+      replyTakesLine()
       withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.reply) {
         transcript.commit(change)
         if let repin, !userScrolling { position.scrollTo(id: repin, anchor: .top) }
@@ -295,6 +299,19 @@ struct ChatView: View {
       }
     }
     restoreReadMark()
+  }
+
+  /// The reply takes the working line's place in the frame it lands: the line goes at once, never fading on under the
+  /// new bubble, and comes back after a moment only if the bot is still at work.
+  private func replyTakesLine() {
+    lineAwayUntil = Date().addingTimeInterval(1.5)
+    var quiet = Transaction()
+    quiet.disablesAnimations = true
+    withTransaction(quiet) { showLine = false }
+    Task {
+      try? await Task.sleep(for: ChatMotion.lineBackAfterReply)
+      if session.chat.isWorking && !showLine { withTransaction(quiet) { showLine = true } }
+    }
   }
 
   /// Sends pin the new message to the top (design note: ChatGPT's best idea, done without jumps): the column gains room
@@ -435,7 +452,8 @@ private struct LiveTurnWatch: View {
 
   var body: some View {
     let streaming = session.chat.streamingReply?.text.isEmpty == false
-    let working = session.chat.isWorking
+    // the reply is being written until it is stored, so the line holds through the whole write
+    let working = session.chat.isWorking || streaming
     Color.clear
       .onChange(of: streaming) { onReply() }
       .onChange(of: working, initial: true) { _, now in onWorking(now) }

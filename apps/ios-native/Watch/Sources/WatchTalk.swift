@@ -106,7 +106,7 @@ final class WatchTalk {
   private(set) var botId: String?
   /// What the person said this turn, shown under the dial.
   private(set) var said = ""
-  /// The reply for this turn (streaming or landed), markdown.
+  /// The reply for this turn once it has landed whole, markdown.
   private(set) var reply = ""
   /// After a spoken reply, listen again without a tap.
   var handsFree = true
@@ -460,11 +460,14 @@ final class WatchTalk {
     let text = live ?? landed.last?.text ?? ""
     let finished = !landed.isEmpty && live == nil && !chat.isWorking
     guard !text.isEmpty else { return }
-    if !replyArrived {
-      replyArrived = true
-      Haptic.play(.notification)
+    // the words show once the reply is whole, as on the desktop; speaking may start on the live words before that
+    if let whole = landed.last?.text, !whole.isEmpty, whole != reply {
+      if !replyArrived {
+        replyArrived = true
+        Haptic.play(.notification)
+      }
+      reply = whole
     }
-    reply = text
     phase = .replying
     let sentences = speech.next(landed: landed.map { ($0.id, $0.text ?? "") }, live: live)
     if !reading { for sentence in sentences { speaker.enqueue(sentence) } }

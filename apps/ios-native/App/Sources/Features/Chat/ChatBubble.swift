@@ -37,10 +37,10 @@ extension AnyTransition {
       removal: .identity)
   }
 
-  /// The reply bubble grows from 0.94 at its top leading corner, its words with it.
+  /// A landed reply rises 12pt into the working line's place at full opacity, whole.
   static var chatReply: AnyTransition {
     .asymmetric(
-      insertion: .modifier(active: ChatEnter(scale: ChatMotion.replyScale, rise: 0, anchor: .topLeading, opacity: 0),
+      insertion: .modifier(active: ChatEnter(scale: 1, rise: ChatMotion.replyRise, anchor: .topLeading, opacity: 1),
                            identity: ChatEnter(scale: 1, rise: 0, anchor: .topLeading, opacity: 1)),
       removal: .identity)
   }

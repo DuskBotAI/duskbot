@@ -69,6 +69,13 @@ struct ChatPhraseClock {
     }
   }
 
+  /// How much longer the line stays wordless, given how long the turn has run: a seeded 1.8 to 2.6s from its start.
+  func quietDelay(sinceStart elapsed: TimeInterval) -> TimeInterval {
+    let range = ChatMotion.lineQuiet
+    let quiet = range.lowerBound + unit("\(seed)|quiet") * (range.upperBound - range.lowerBound)
+    return max(0, quiet - elapsed)
+  }
+
   /// When the line may next change without a new status, so a timer can wait for it.
   var nextChange: Date { holdUntil }
 

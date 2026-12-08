@@ -343,7 +343,7 @@ struct WatchProblemCard: View {
           .buttonStyle(.glass)
       case .type:
         TextFieldLink(prompt: Text("Message \(name)")) {
-          Label(problem.fixLabel, systemImage: "mic.fill")
+          Label(problem.fixLabel, systemImage: "keyboard")
             .frame(maxWidth: .infinity)
         } onSubmit: { text in
           Task { await talk.send(text) }

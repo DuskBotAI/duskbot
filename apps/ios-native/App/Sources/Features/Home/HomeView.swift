@@ -286,6 +286,11 @@ struct HomeView: View {
       ToolbarItem(placement: .topBarLeading) { Color.clear.frame(width: 1, height: 1) }
         .sharedBackgroundVisibility(.hidden)
       ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
+      // one stand-in per trailing item, so each is swapped out at once instead of riding out with the push
+      ForEach(0..<3) { _ in
+        ToolbarItem(placement: .topBarTrailing) { Color.clear.frame(width: 1, height: 1) }
+          .sharedBackgroundVisibility(.hidden)
+      }
     }
   }
 

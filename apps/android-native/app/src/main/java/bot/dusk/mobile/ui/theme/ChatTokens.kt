@@ -158,8 +158,6 @@ object ChatMotion {
     /** menus from a source */
     fun <T> surface() = kc<T>(380f, 30f, 0.9f)
     fun <T> settle() = kc<T>(380f, 34f)
-    /** a sent message's words riding from the composer into their bubble: critically damped, settled in about 500ms */
-    fun sendFlight() = androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 180f, visibilityThreshold = 0.002f)
 }
 
 /** Every chat text style starts here, so the transcript and composer set in Geist like the rest of the app. */

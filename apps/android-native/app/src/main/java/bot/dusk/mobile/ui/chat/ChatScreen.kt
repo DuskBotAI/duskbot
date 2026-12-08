@@ -82,6 +82,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -208,7 +210,7 @@ fun ChatScreen(
     val fieldFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val list = rememberLazyListState()
-    val flight = remember(threadId) { SendFlight() }
+    val motion = remember(threadId) { SendMotion() }
     val oneLineMax = with(LocalDensity.current) { ChatDims.bodyLine.toPx() * 1.5f }
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -232,7 +234,9 @@ fun ChatScreen(
     val voice = rememberReadAloud()
     val reopenAt = remember(threadId) { ChatPositions.read(context, threadId) }
 
-    val rows = remember(thread.rows, thread.sends) { ChatRowModel.rows(thread.rows, thread.sends) }
+    val allRows = remember(thread.rows, thread.sends) { ChatRowModel.rows(thread.rows, thread.sends) }
+    // a reply landing while a send moves waits for it, so nothing relayouts under the words
+    val rows = remember(allRows, motion.busy) { motion.admit(allRows) }
     // the picture or file open when the phone turned opens again once its row is back
     var viewingPath by androidx.compose.runtime.saveable.rememberSaveable(threadId) { mutableStateOf<String?>(null) }
     var restoringViewer by remember { mutableStateOf(viewingPath != null) }
@@ -282,13 +286,18 @@ fun ChatScreen(
             return
         }
         val text = draft.text.toString()
-        val flies = attachments.isEmpty() && !reduceMotion && flight.launch(text, fill)
+        val moving = !reduceMotion
+        if (moving) {
+            motion.arm(rows.mapTo(HashSet()) { it.key })
+            // a send while the bot works goes out as a follow-up with no row of its own to land in
+            if (!working && attachments.isEmpty()) motion.fly(text, fill)
+        }
         if (vm.send(text, replyTo?.messageId)) {
             haptics.play(Haptic.Light)
             draft.clearText()
             replyTo = null
-            scope.launch { delay(16); list.animateScrollToItem(0) }
-        } else if (flies) flight.cancel()
+            list.requestScrollToItem(0)
+        } else if (moving) motion.cancel()
     }
     fun transcript(): String = rows.joinToString("\n\n") { r -> (if (r.mine) "**You:** " else "**$name:** ") + r.text }
     // a new chat of this bot, opened with the message quoted in its composer
@@ -313,7 +322,7 @@ fun ChatScreen(
             vm = vm, rows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
             line = WorkingLineState(lineShown, replyTookLine, turnSince ?: now),
             loaded = thread.loaded, cached = thread.cached, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
-            heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name, flight = flight,
+            heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name, motion = motion,
             reopenAt = reopenAt,
             onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
             onRetry = { vm.retry(it) },
@@ -347,7 +356,7 @@ fun ChatScreen(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            JumpToLatest(list, Modifier.padding(bottom = 4.dp))
+            JumpToLatest(list, hidden = motion.busy, Modifier.padding(bottom = 4.dp))
             Composer(
                 state = draft, focusRequester = fieldFocus, botName = name, fill = fill, attachments = attachments, replyTo = replyTo, haptics = haptics,
                 onSend = {
@@ -362,13 +371,14 @@ fun ChatScreen(
                 modifier = Modifier.fillMaxWidth().onSizeChanged { chrome.bottom = it.height }
                     .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp).testTag("composer"),
                 onFieldPlaced = { field ->
-                    flight.fieldOrigin = field.positionInRoot()
-                    flight.fieldOneLine = field.size.height < oneLineMax
+                    motion.field = field.boundsInRoot()
+                    motion.fieldOneLine = field.size.height < oneLineMax
                 },
-                placeholderHidden = flight.trip != null,
+                // the field's words leave as the flying ones and the field comes back on the send's clock
+                fieldAlpha = { if (motion.ghost != null) motion.t else 1f },
             )
         }
-        SendFlightLayer(flight)
+        SendMotionLayer(motion, listTop = { chrome.top })
 
         held?.let { h ->
             val row = h.row
@@ -735,7 +745,7 @@ private fun LoadError(modifier: Modifier, onRetry: () -> Unit) {
 
 /** A 32 glass disc with an arrow, shown while the list is not following the end; 150ms in from 6dp below. */
 @Composable
-private fun JumpToLatest(list: LazyListState, modifier: Modifier) {
+private fun JumpToLatest(list: LazyListState, hidden: Boolean, modifier: Modifier) {
     val c = chatColors
     val density = LocalDensity.current
     val away by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > with(density) { 4.dp.toPx() } } }
@@ -750,7 +760,7 @@ private fun JumpToLatest(list: LazyListState, modifier: Modifier) {
         list.animateScrollToItem(0)
     }
     AnimatedVisibility(
-        away, modifier,
+        away && !hidden, modifier,
         enter = slideInVertically(tween(150, easing = ChatMotion.easeEmphasized)) { with(density) { 6.dp.roundToPx() } } + fadeIn(tween(150, easing = ChatMotion.easeEmphasized)),
         exit = slideOutVertically(tween(130, easing = ChatMotion.easeOut)) { with(density) { 6.dp.roundToPx() } } + fadeOut(tween(130)),
     ) {
@@ -791,7 +801,7 @@ private fun Transcript(
     heldKey: String?,
     reduceMotion: Boolean,
     name: String,
-    flight: SendFlight,
+    motion: SendMotion,
     reopenAt: ChatPositions.At?,
     onHold: (ChatRow, androidx.compose.ui.geometry.Rect) -> Unit,
     onRetry: (String) -> Unit,
@@ -842,6 +852,8 @@ private fun Transcript(
     follow.reduceMotion = reduceMotion
     follow.following = { stick }
     val extra = with(density) { FOLLOW_REACH.roundToPx() }
+    follow.hold = motion.busy
+    val newestKey = rows.lastOrNull()?.key
     follow.reach = extra.toFloat()
     val navBars = WindowInsets.navigationBars
     val padding = remember(chrome, density, navBars) { ChromePadding(chrome, density, navBars, FOLLOW_REACH) }
@@ -861,11 +873,11 @@ private fun Transcript(
         RecomposeProbe("row:${row.key.takeLast(6)}")
         // older pages loading above are not new
         val fresh = primed && row.key !in seen && row.at >= primedAt
-        // the words of a send fly in from the composer: the row holds still and hidden until they land
-        val flown = remember(row.key) { fresh && row.mine && row.attachments.isEmpty() && flight.claim(row.key, row.text) }
+        // this screen's send: it rides in on the list's slide, hidden while its words fly to it
+        val sent = remember(row.key) { fresh && row.mine && motion.claim(row.key, row.text) }
         val entrance = remember(row.key) {
             when {
-                !fresh || reduceMotion || flown -> Entrance.None
+                !fresh || reduceMotion || sent -> Entrance.None
                 row.mine -> Entrance.Send
                 else -> Entrance.Reply
             }
@@ -876,6 +888,7 @@ private fun Transcript(
                 .fillMaxWidth()
                 .then(if (fresh && row.mine) Modifier.markFirstDraw("bubble") else Modifier)
                 .then(if (row.key == trackKey) Modifier.followTrack(follow, row.key) else Modifier)
+                .then(if (row.key == newestKey) Modifier.onPlaced { motion.newest = it } else Modifier)
                 .padding(horizontal = ChatDims.side)
                 .padding(top = if (row.groupStart) ChatDims.groupGap else ChatDims.inGroupGap),
             horizontalAlignment = if (row.mine) Alignment.End else Alignment.Start,
@@ -885,7 +898,7 @@ private fun Transcript(
                 row, fill, onOpenImage = onOpenImage, onCopyCode = onCopyCode,
                 modifier = (if (row.mine) userWidth else botWidth)
                     .entrance(entrance)
-                    .flightTarget(flight, row.key, flown)
+                    .sendTarget(motion, row.key, sent)
                     .sendingDim(row.status)
                     .alpha(if (heldKey == row.key) 0f else 1f)
                     .holdToOpen(enabled = heldKey == null) { bounds -> onHold(row, bounds) },
@@ -916,12 +929,15 @@ private fun Transcript(
             contentPadding = padding,
             modifier = Modifier
                 .fillMaxSize()
-                // the list reaches FOLLOW_REACH above its clip, so a follow never shows an empty band at the top
+                // the list reaches FOLLOW_REACH above its clip, so a follow never shows an empty band at the top; while a
+                // send slides it up, a screen more, so the rows it pushes off stay drawn
                 .layout { m, k ->
-                    val p = m.measure(k.copy(minHeight = k.maxHeight + extra, maxHeight = k.maxHeight + extra))
-                    layout(k.maxWidth, k.maxHeight) { p.place(0, -extra) }
+                    val reach = if (motion.busy) extra + boxHeight[0] else extra
+                    val p = m.measure(k.copy(minHeight = k.maxHeight + reach, maxHeight = k.maxHeight + reach))
+                    layout(k.maxWidth, k.maxHeight) { p.place(0, -reach) }
                 }
-                .graphicsLayer { translationY = follow.offset }
+                .graphicsLayer { translationY = follow.offset + motion.listOffset() }
+                .onPlaced { motion.list = it }
                 .pointerInput(Unit) { detectTapGestures { onTapEmpty() } }
                 .markFirstDraw("chat-content", ready = rows.isNotEmpty())
                 .testTag("transcript"),
@@ -931,20 +947,15 @@ private fun Transcript(
             } else {
                 item(key = "turn:$pinKey", contentType = "turn") {
                     RecomposeProbe("turn")
-                    val room = remember { Animatable(if (reduceMotion) 1f else 0f) }
-                    val rise = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-                    LaunchedEffect(Unit) {
-                        follow.hold = true
-                        try { room.animateTo(1f, rise) } finally { follow.hold = false }
-                    }
                     Column(
                         Modifier
                             .fillMaxWidth()
                             .followTrack(follow, "turn:$pinKey", fromTop = true)
-                            // at least the screen between the bar and the composer, so the sent message sits at its top
+                            // at least the screen between the bar and the composer, so the sent message sits at its top with
+                            // the room under it for the reply, set at once so the list's place never moves after the jump
                             .layout { m, k ->
                                 val screen = boxHeight[0] - chrome.top - padding.calculateBottomPadding().roundToPx() - 12.dp.roundToPx()
-                                val min = (screen * room.value).roundToInt().coerceAtLeast(0).coerceIn(k.minHeight, k.maxHeight)
+                                val min = screen.coerceAtLeast(0).coerceIn(k.minHeight, k.maxHeight)
                                 val p = m.measure(k.copy(minHeight = min))
                                 layout(p.width, p.height) { p.place(0, 0) }
                             },

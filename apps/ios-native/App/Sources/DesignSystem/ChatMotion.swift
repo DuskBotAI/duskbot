@@ -2,13 +2,16 @@ import SwiftUI
 
 /// Chat screen motion from design-spec section 3.1, at native speed.
 enum ChatMotion {
-  /// A send, as Telegram moves it: the column's lift and the sent bubble's vertical ride share one 300ms curve, so they
-  /// add up to one path; the bubble's x settles sooner on an out curve. The fill forms round the words in 100ms.
-  static let sendY = Animation.timingCurve(0.1992, 0.0106, 0.2792, 0.9103, duration: 0.3)
-  static let sendDuration: Double = 0.3
+  /// A send, as Telegram moves it: the column's lift and the sent bubble's vertical ride share one 400ms curve, so they
+  /// add up to one path; the bubble's x settles sooner on an out curve. The fill forms round the words in 140ms, from the tap.
+  static let sendY = Animation.timingCurve(0.1992, 0.0106, 0.2792, 0.9103, duration: 0.4)
+  static let sendDuration: Double = 0.4
+  /// The sent bubble grows into its place over the ride, from its trailing bottom corner.
+  static let sendGrowFrom: CGFloat = 0.96
   static let sendYCurve = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.1992, y: 0.0106), endControlPoint: UnitPoint(x: 0.2792, y: 0.9103))
-  static let sendXCurve = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.23, y: 1), endControlPoint: UnitPoint(x: 0.32, y: 1))
-  static let sendBloom: Double = 0.1
+  /// x still settles before y, so the path arcs, but it leaves the field gently instead of with Telegram's lurch.
+  static let sendXCurve = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.33, y: 0.6), endControlPoint: UnitPoint(x: 0.25, y: 1))
+  static let sendBloom: Double = 0.14
   /// The glide that brings a sent message to the top of the screen: the main move of a translate, 420ms on the
   /// default out curve.
   static let pinGlide = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.42)

@@ -41,6 +41,8 @@ struct ChatView: View {
   @State private var pinning = false
   /// How far the column is drawn below where it sits, easing to zero after a send's jump.
   @State private var lift: CGFloat = 0
+  /// Where the column sat when a send went in; the first move after it becomes the lift.
+  @State private var liftFrom: CGFloat?
   /// The sent row riding in from the field: it carries its own offset, so the lift is not drawn on it.
   @State private var flyingRowId: String?
   /// A change to the rows that arrived while a send was riding in; it is applied once the send lands.
@@ -58,9 +60,8 @@ struct ChatView: View {
 
   /// Rows added to the stack per step back through the history.
   static let rowsPerPage = 30
-  static let bottomPadding: CGFloat = 16
+  static let bottomPadding: CGFloat = 24
   static let topPadding: CGFloat = 8
-  static let stackSpace = "chat.stack"
   /// Room the jump disc takes over the end of the transcript (its 32pt disc 14pt up its touch frame, 8pt over the
   /// composer, less the column's own bottom padding), so it never sits on the last message.
   static let jumpRoom: CGFloat = 40
@@ -90,9 +91,6 @@ struct ChatView: View {
             ChatRowView(row: row, look: look)
               .equatable()
               .offset(y: row.id == flyingRowId ? 0 : lift)
-              .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.stackSpace)).maxY } action: { bottom in
-                if row.id == transcript.rows.last?.id { scroll.lastRowBottom = bottom }
-              }
           }
           if transcript.rows.isEmpty && session.chat.isLoading {
             ChatSkeleton()
@@ -109,7 +107,6 @@ struct ChatView: View {
           }
         }
         .scrollTargetLayout()
-        .coordinateSpace(.named(Self.stackSpace))
       }
       .padding(.top, Self.topPadding)
       .padding(.bottom, Self.bottomPadding)
@@ -119,7 +116,7 @@ struct ChatView: View {
     .scrollPosition($position)
     .defaultScrollAnchor(.bottom, for: .initialOffset)
     .defaultScrollAnchor(.top, for: .alignment)
-    .defaultScrollAnchor(following && !pinning ? .bottom : nil, for: .sizeChanges)
+    .defaultScrollAnchor(following ? .bottom : nil, for: .sizeChanges)
     .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.5) { ids in scroll.visibleIds = ids }
     .scrollDismissesKeyboard(.interactively)
     .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
@@ -130,6 +127,13 @@ struct ChatView: View {
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
       if abs(now.visibleHeight - viewport) > 0.5 { viewport = now.visibleHeight }
+      // the column moved to keep a send in view: the rows are drawn back where they were, then eased up
+      if let from = liftFrom, now.offsetY != from {
+        liftFrom = nil
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet) { lift = now.offsetY - from }
+      }
       if pinning { return }
       if now.fromBottom <= 4 {
         if !following {
@@ -332,27 +336,28 @@ struct ChatView: View {
     }
   }
 
-  /// Sends pin the new message to the top the way Telegram moves a send: in one step, with nothing animating, the row
-  /// goes in with room under it and the column jumps so the row sits at the top; every row is then drawn back down by
-  /// the distance it jumped and eased up on the send curve, a render offset only, while the sent bubble rides in from
-  /// the field on the same curve. Following is never dropped, so the jump disc stays away.
+  /// A send moves the way Telegram moves one: in one step, with nothing animating, the row goes in at the end and the
+  /// column keeps its end in view; every other row is then drawn back down by the distance the column moved and eased up
+  /// on the send curve, a render offset only, while the sent bubble rides in from the field on the same clock.
   private func pin(_ id: String, text: String?, commit: () -> Void) {
-    let geometry = scroll.geometry
-    let rowTop = Self.topPadding + scroll.lastRowBottom
-    let jump = reduceMotion ? 0 : rowTop - geometry.insetTop - geometry.offsetY
-    pinnedId = id
+    // a reader scrolled up is brought down to the send without a ride
+    let near = following || scroll.geometry.fromBottom <= 20
     pinning = true
-    flyingRowId = text.map { flight.board(ChatAttachmentTags.strip($0), row: id) } == true ? id : nil
+    flyingRowId = near ? (text.map { flight.board(ChatAttachmentTags.strip($0), row: id) } == true ? id : nil) : nil
+    // the window keeps its oldest row, so the column grows by the sent row alone and its move is the lift
+    if firstShownId == nil, transcript.rows.indices.contains(shownStart) { firstShownId = transcript.rows[shownStart].id }
+    liftFrom = reduceMotion ? nil : scroll.geometry.offsetY
+    following = true
     var quiet = Transaction()
     quiet.disablesAnimations = true
     withTransaction(quiet) {
       commit()
-      position.scrollTo(id: id, anchor: .top)
-      lift = jump
+      if !near { position.scrollTo(edge: .bottom) }
     }
     // the sent row is drawn at its start first (a view made inside an animation takes that animation's end value),
     // and the ride waits for the frames that draw the new layout, so its first steps are never skipped
     FrameSettle.after {
+      liftFrom = nil
       flight.go()
       withAnimation(ChatMotion.sendY) { lift = 0 } completion: { landed() }
     }
@@ -449,8 +454,6 @@ final class ChatScrollBox {
   var geometry = ChatScrollGeometry()
   /// Row ids at least half on screen.
   var visibleIds: [String] = []
-  /// The bottom of the newest row in the transcript's stack; a sent row goes in right under it.
-  var lastRowBottom: CGFloat = 0
 }
 
 /// How far the transcript sits from its end.

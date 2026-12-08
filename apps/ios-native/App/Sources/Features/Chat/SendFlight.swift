@@ -29,6 +29,9 @@ final class SendFlight {
   /// The trip's clock, 0 to 1 over its 300ms in linear time; the curves and the bloom are read from it, so one change a
   /// frame moves the bubble, its mirror and its fill together.
   var t: CGFloat = 1
+  /// The fill forming round the words and the ink turning white. It starts at the tap, on its own clock, so the moment
+  /// the transcript takes to place the row reads as the bubble forming rather than as a pause.
+  var bloom: CGFloat = 1
 
   static let maxLength = 600
 
@@ -39,6 +42,10 @@ final class SendFlight {
     riding = trip
     home = nil
     t = 0
+    bloom = 0
+    DispatchQueue.main.async { [weak self] in
+      withAnimation(.easeOut(duration: ChatMotion.sendBloom)) { self?.bloom = 1 }
+    }
     // a send that never reaches the transcript lets its words go
     Task { [weak self] in
       try? await Task.sleep(for: .seconds(1))
@@ -65,11 +72,10 @@ final class SendFlight {
     }
   }
 
-  /// Where the trip's clock puts x, y and the bloom.
-  static func progress(_ t: CGFloat) -> (x: CGFloat, y: CGFloat, bloom: CGFloat) {
+  /// Where the trip's clock puts x and y.
+  static func progress(_ t: CGFloat) -> (x: CGFloat, y: CGFloat) {
     let clamped = min(1, max(0, t))
-    return (CGFloat(ChatMotion.sendXCurve.value(at: clamped)), CGFloat(ChatMotion.sendYCurve.value(at: clamped)),
-            min(1, clamped * ChatMotion.sendDuration / ChatMotion.sendBloom))
+    return (CGFloat(ChatMotion.sendXCurve.value(at: clamped)), CGFloat(ChatMotion.sendYCurve.value(at: clamped)))
   }
 
 }
@@ -82,7 +88,7 @@ struct SendFlightRide: ViewModifier {
   func body(content: Content) -> some View {
     if let flight, let trip = flight.riding, let row, flight.rider == row {
       content
-        .modifier(SendFlightOffset(from: trip.from, t: flight.t))
+        .modifier(SendFlightOffset(from: trip.from, t: flight.t, composerTop: flight.composerTop))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if flight.home != $0 { flight.home = $0 } }
     } else {
       content
@@ -93,6 +99,7 @@ struct SendFlightRide: ViewModifier {
 private struct SendFlightOffset: ViewModifier, Animatable {
   let from: CGPoint
   var t: CGFloat
+  let composerTop: CGFloat
 
   var animatableData: CGFloat {
     get { t }
@@ -101,11 +108,16 @@ private struct SendFlightOffset: ViewModifier, Animatable {
 
   func body(content: Content) -> some View {
     let start = SendFlight.bubbleOrigin(for: from)
-    let (x, y, _) = SendFlight.progress(t)
-    return content.visualEffect { [start, x, y] effect, proxy in
+    let (x, y) = SendFlight.progress(t)
+    let grow = ChatMotion.sendGrowFrom + (1 - ChatMotion.sendGrowFrom) * y
+    return content.visualEffect { [start, x, y, grow, composerTop] effect, proxy in
       // the frame is where the bubble rests: the lift is not drawn on the riding row
       let frame = proxy.frame(in: .global)
-      return effect.offset(x: (start.x - frame.minX) * (1 - x), y: (start.y - frame.minY) * (1 - y))
+      let top = start.y + (frame.minY - start.y) * y
+      return effect
+        .scaleEffect(grow, anchor: .bottomTrailing)
+        .offset(x: (start.x - frame.minX) * (1 - x), y: (start.y - frame.minY) * (1 - y))
+        .opacity(SendFlight.clear(top: top, height: frame.height, composerTop: composerTop) ? 1 : 0)
     }
   }
 }
@@ -144,13 +156,19 @@ final class FrameSettle: NSObject {
 }
 
 extension SendFlight {
+  /// The bubble has left the composer: the mirror drawn over the composer hands it to the bubble in the transcript in
+  /// this frame, so the two are never seen together (one through the composer's glass).
+  nonisolated static func clear(top: CGFloat, height: CGFloat, composerTop: CGFloat) -> Bool {
+    top + height <= composerTop
+  }
+
   static func bubbleOrigin(for textOrigin: CGPoint) -> CGPoint {
     CGPoint(x: textOrigin.x - DuskMetric.bubblePadH, y: textOrigin.y - DuskMetric.bubblePadV)
   }
 }
 
-/// The bubble's mirror over the composer: the same frame on the same progress, drawn only where the composer covers
-/// the transcript, so the words are seen leaving the field and never cut by its edge.
+/// The bubble's mirror over the composer: the same frame on the same progress, drawn above the composer until the
+/// bubble has cleared it, so the words are seen forming in the field and leaving it whole.
 struct SendFlightMirror: View {
   @Environment(SendFlight.self) private var flight
 
@@ -160,12 +178,9 @@ struct SendFlightMirror: View {
       if let trip = flight.riding {
         let start = SendFlight.bubbleOrigin(for: trip.from)
         MirrorBubble(text: trip.text, fill: trip.fill, size: flight.home?.size, start: start,
-                     home: flight.home?.origin ?? start, t: flight.t)
+                     home: flight.home?.origin ?? start, t: flight.t, bloom: flight.bloom, composerTop: flight.composerTop)
           .offset(x: -space.x, y: -space.y)
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-          .mask(alignment: .top) {
-            Rectangle().padding(.top, max(0, flight.composerTop - space.y))
-          }
       }
     }
     .ignoresSafeArea()
@@ -181,15 +196,20 @@ private struct MirrorBubble: View, Animatable {
   let start: CGPoint
   let home: CGPoint
   var t: CGFloat
+  var bloom: CGFloat
+  let composerTop: CGFloat
   @Environment(\.colorScheme) private var scheme
 
-  var animatableData: CGFloat {
-    get { t }
-    set { t = newValue }
+  var animatableData: AnimatablePair<CGFloat, CGFloat> {
+    get { AnimatablePair(t, bloom) }
+    set {
+      t = newValue.first
+      bloom = newValue.second
+    }
   }
 
   var body: some View {
-    let (x, y, bloom) = SendFlight.progress(t)
+    let (x, y) = SendFlight.progress(t)
     let words = Text(text)
       .font(DuskFont.bubble)
       .lineSpacing(DuskFont.lineSpacing(DuskFont.bubbleLeading, size: DuskFont.bubbleSize))
@@ -207,6 +227,8 @@ private struct MirrorBubble: View, Animatable {
         .overlay { shape.fill(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.01 : 0.06), .clear], startPoint: .top, endPoint: .bottom)) }
         .opacity(bloom)
     }
+    .scaleEffect(ChatMotion.sendGrowFrom + (1 - ChatMotion.sendGrowFrom) * y, anchor: .bottomTrailing)
     .offset(x: start.x + (home.x - start.x) * x, y: start.y + (home.y - start.y) * y)
+    .opacity(size.map { SendFlight.clear(top: start.y + (home.y - start.y) * y, height: $0.height, composerTop: composerTop) } == true ? 0 : 1)
   }
 }

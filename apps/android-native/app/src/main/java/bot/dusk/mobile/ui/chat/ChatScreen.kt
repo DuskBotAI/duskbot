@@ -376,6 +376,7 @@ fun ChatScreen(
                 onCancelReply = { replyTo = null },
                 onVoice = { haptics.play(Haptic.Light); onVoice() },
                 modifier = Modifier.fillMaxWidth().onSizeChanged { chrome.bottom = it.height }
+                    .onGloballyPositioned { motion.composerTop = it.positionInRoot().y }
                     .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp).testTag("composer"),
                 onFieldPlaced = { field ->
                     motion.field = field.boundsInRoot()
@@ -710,7 +711,7 @@ private class ChromePadding(private val chrome: ChromeHeights, private val densi
     override fun calculateTopPadding() = with(density) { chrome.top.toDp() } + 12.dp + reach
     override fun calculateBottomPadding(): Dp {
         val nav = insets.getBottom(density)
-        return with(density) { (chrome.bottom + nav).toDp() } + 12.dp
+        return with(density) { (chrome.bottom + nav).toDp() } + 24.dp
     }
 }
 

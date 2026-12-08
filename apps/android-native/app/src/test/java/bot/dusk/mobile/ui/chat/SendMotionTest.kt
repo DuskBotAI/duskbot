@@ -88,8 +88,13 @@ class SendMotionTest {
             val s = (0..50).map { ease(it / 50f) }
             assertTrue(s.zipWithNext().all { (a, b) -> b >= a - 1e-4f })
         }
+        // x runs ahead of y so the path arcs, but with no lurch: under a quarter of the way after the first 60fps frame
         assertTrue(SendMotion.easeX(0.2f) > SendMotion.easeY(0.2f))
-        assertEquals(1f, SendMotion.bloom(0.4f), 0.0001f)
-        assertEquals(0.5f, SendMotion.bloom(0.2f), 0.0001f)
+        assertTrue(SendMotion.easeX(16f / SendMotion.DURATION_MS) < 0.25f)
+        assertEquals(0f, SendMotion.bloomAt(0f), 0.0001f)
+        assertEquals(1f, SendMotion.bloomAt(SendMotion.BLOOM_MS.toFloat()), 0.0001f)
+        assertEquals(1f, SendMotion.scale(0f, 0f), 0.0001f)
+        assertEquals(0.96f, SendMotion.scale(1f, 0f), 0.0001f)
+        assertEquals(1f, SendMotion.scale(1f, 1f), 0.0001f)
     }
 }

@@ -34,6 +34,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.graphics.TransformOrigin
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import bot.dusk.mobile.ui.theme.BotFill
 import bot.dusk.mobile.ui.theme.ChatBase
@@ -42,8 +45,9 @@ import bot.dusk.mobile.ui.theme.chatColors
 import kotlin.math.roundToInt
 
 /**
- * One send's motion, on one 250ms clock: the list jumps to its end and the rows that were there slide up by what the
- * send added, while the words fly from the field into their bubble, which draws only once they land. Rows that arrive
+ * One send's motion, on one 400ms clock: the list jumps to its end and the rows that were there slide up by what the
+ * send added, while the words fly from the field into their bubble, which draws only once they land. The bubble forms
+ * round the words from the tap, on its own short clock, so the wait for the row reads as it forming. Rows that arrive
  * meanwhile (a reply) wait for the clock to finish, so nothing relayouts under the flight.
  */
 @Stable
@@ -65,6 +69,9 @@ class SendMotion {
     /** How far below its place the list sits when the clock starts, in px. */
     var slideBy by mutableFloatStateOf(0f)
         private set
+    /** The bubble forming round the words, 0 to 1, eased; from the tap. */
+    var bloom by mutableFloatStateOf(0f)
+        internal set
     internal var started by mutableStateOf(false)
     internal var run by mutableIntStateOf(0)
 
@@ -81,6 +88,8 @@ class SendMotion {
     /** The most the list can slide without showing an empty band at its top. */
     var maxSlide = Float.MAX_VALUE
     internal var list: LayoutCoordinates? = null
+    /** The composer's top in root space: the real row never shows while any of the bubble is below it. */
+    var composerTop = Float.MAX_VALUE
 
     /** Starts a send's motion; [rows] are the rows on screen now, shown as they are until it ends. */
     fun arm(rows: List<ChatRow>) {
@@ -93,6 +102,7 @@ class SendMotion {
         anchorY = anchor?.let { a -> list?.takeIf { it.isAttached }?.localPositionOf(a, Offset.Zero)?.y } ?: 0f
         slideBy = 0f
         t = 0f
+        bloom = 0f
         started = false
         ghost = null
         busy = true
@@ -157,13 +167,15 @@ class SendMotion {
         target = null
         anchor = null
         t = 0f
+        bloom = 0f
         held = emptyList()
         heldKeys = emptySet()
         sentRow = null
     }
 
     companion object {
-        const val DURATION_MS = 250L
+        const val DURATION_MS = 400L
+        const val BLOOM_MS = 140L
         /** a send whose row is not laid out by then only jumps */
         const val ROW_WAIT_MS = 300L
         internal const val SETTLE_FRAMES = 4
@@ -171,13 +183,18 @@ class SendMotion {
 
         /** The list's slide and the words' vertical path. */
         val easeY = CubicBezierEasing(0.1992f, 0.0106f, 0.2792f, 0.9103f)
-        private val quint = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
-        private val out = CubicBezierEasing(0f, 0f, 0.58f, 1f)
+        /** The words' horizontal path and the bubble's sides: ahead of y, so the path arcs, with no lurch at the start. */
+        private val easeX = CubicBezierEasing(0.33f, 0.6f, 0.25f, 1f)
+        private val bloomEase = CubicBezierEasing(0f, 0f, 0.58f, 1f)
         fun easeY(t: Float) = easeY.transform(t)
-        /** The words' horizontal path and the bubble's sides. */
-        fun easeX(t: Float) = out.transform(quint.transform(t))
-        /** The fill coming in and the ink turning to the bubble's white. */
-        fun bloom(t: Float) = (t / 0.4f).coerceAtMost(1f)
+        fun easeX(t: Float) = easeX.transform(t)
+        /** The fill coming in and the ink turning to the bubble's white, over [BLOOM_MS] from the tap. */
+        fun bloomAt(ms: Float) = bloomEase.transform((ms / BLOOM_MS).coerceIn(0f, 1f))
+        /** The fill leads and the ink turns white only once it is mostly there, so the words never sit pale on pale. */
+        fun fillShown(bloom: Float) = (bloom * 1.6f).coerceAtMost(1f)
+        fun inkToWhite(bloom: Float) = ((bloom - 0.4f) / 0.6f).coerceIn(0f, 1f)
+        /** A little smaller while it forms, growing back to full size on the way up. */
+        fun scale(bloom: Float, t: Float) = 1f - 0.04f * bloom * (1f - easeY(t))
 
         fun flies(text: String, oneLine: Boolean): Boolean =
             oneLine && text.isNotBlank() && !text.first().isWhitespace() && '\n' !in text.trim() && !ChatRowModel.emojiOnly(text.trim())
@@ -199,6 +216,13 @@ fun SendMotionLayer(motion: SendMotion, listTop: () -> Int, modifier: Modifier =
     LaunchedEffect(motion.run) {
         if (!motion.busy) return@LaunchedEffect
         val armed = withFrameNanos { it }
+        if (motion.ghost != null) launch {
+            while (true) {
+                val now = withFrameNanos { it }
+                motion.bloom = SendMotion.bloomAt((now - armed) / 1_000_000f)
+                if (motion.bloom >= 1f) break
+            }
+        }
         while (!motion.started) {
             val now = withFrameNanos { it }
             if ((now - armed) / 1_000_000 > SendMotion.ROW_WAIT_MS) { motion.finish(); return@LaunchedEffect }
@@ -218,8 +242,15 @@ fun SendMotionLayer(motion: SendMotion, listTop: () -> Int, modifier: Modifier =
             motion.t = t
             if (t >= 1f) break
         }
-        // one frame with the words exactly over their bubble, then the bubble in their place: the same pixels
+        // one frame with the words exactly over their bubble, then the bubble in their place, the same pixels; never while
+        // any of it is still under the composer, where the real row would show through the glass
         withFrameNanos { }
+        for (i in 0 until SendMotion.SETTLE_FRAMES) {
+            val t = motion.target?.takeIf { it.isAttached } ?: break
+            if (t.localToRoot(Offset(0f, t.size.height.toFloat())).y <= motion.composerTop) break
+            withFrameNanos { }
+        }
+        motion.bloom = 1f
         motion.finish()
     }
     val ghost = motion.ghost ?: return
@@ -246,12 +277,15 @@ private fun Words(motion: SendMotion, ghost: SendMotion.Ghost, origin: Array<Off
     val onFill = ghost.fill.onFill
     val ring = c.ink.copy(alpha = if (c.dark) 0.05f else 0.06f)
     val gloss = if (c.dark) 0.01f else 0.06f
+    val measurer = rememberTextMeasurer()
+    val words = remember(ghost, maxText) { measurer.measure(ghost.text, style, constraints = Constraints(maxWidth = maxText)).size }
 
     // the bubble's box this frame: from the field's box to the bubble's live place, sides on the x path, edges on the y path
     fun box(padX: Float, padY: Float): Rect {
         // read before anything can return early, so the layout follows the clock from its first pass
         val t = motion.t
-        val from = ghost.field.translate(-origin[0]).let { Rect(it.left - padX, it.top - padY, it.right + padX, it.bottom + padY) }
+        // the bubble round the words where they sat in the field
+        val from = ghost.field.translate(-origin[0]).let { Rect(it.left - padX, it.top - padY, it.left + words.width + padX, it.top + words.height + padY) }
         val to = motion.target?.takeIf { it.isAttached }?.let { Rect(it.localToRoot(Offset.Zero) - origin[0], Size(it.size.width.toFloat(), it.size.height.toFloat())) }
             ?: return from
         val x = SendMotion.easeX(t)
@@ -271,8 +305,13 @@ private fun Words(motion: SendMotion, ghost: SendMotion.Ghost, origin: Array<Off
                 val p = m.measure(Constraints.fixed(w, h))
                 layout(w, h) { p.place(b.left.roundToInt(), b.top.roundToInt()) }
             }
+            .graphicsLayer {
+                val s = SendMotion.scale(motion.bloom, motion.t)
+                scaleX = s; scaleY = s
+                transformOrigin = TransformOrigin(1f, 1f)
+            }
             .drawBehind {
-                val a = SendMotion.bloom(motion.t)
+                val a = SendMotion.fillShown(motion.bloom)
                 if (a <= 0f) return@drawBehind
                 val r = CornerRadius(ChatDims.bubbleRadius.toPx())
                 drawRoundRect(ghost.fill.bubble, cornerRadius = r, alpha = a)
@@ -284,7 +323,7 @@ private fun Words(motion: SendMotion, ghost: SendMotion.Ghost, origin: Array<Off
         BasicText(
             ghost.text,
             style = style,
-            color = { lerp(ink, onFill, SendMotion.bloom(motion.t)) },
+            color = { lerp(ink, onFill, SendMotion.inkToWhite(motion.bloom)) },
             modifier = Modifier.layout { m, k ->
                 // the words keep the bubble's line breaks however narrow the box is on the way
                 val p = m.measure(Constraints(maxWidth = maxText))

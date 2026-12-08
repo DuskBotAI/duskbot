@@ -14,7 +14,7 @@ class SendMotionTest {
     private fun armed() = SendMotion().apply {
         field = Rect(60f, 900f, 700f, 940f)
         fieldOneLine = true
-        arm(setOf("a", "b"))
+        arm(listOf(row("a", false), row("b", true)))
     }
 
     private fun row(key: String, mine: Boolean) = ChatRow(
@@ -50,12 +50,16 @@ class SendMotionTest {
         assertFalse(m.hides("s:2"))
     }
 
-    @Test fun repliesWaitWhileASendMoves() {
+    @Test fun theTranscriptHoldsStillWhileASendMoves() {
         val m = armed()
-        val rows = listOf(row("a", false), row("b", true), row("s:1", true), row("reply", false))
-        assertEquals(listOf("a", "b", "s:1"), m.admit(rows).map { it.key })
+        assertEquals(listOf("a", "b"), m.admit(listOf(row("a", false), row("b", true))).map { it.key })
+        val first = m.admit(listOf(row("a", false), row("b", true), row("s:1", true)))
+        assertEquals(listOf("a", "b", "s:1"), first.map { it.key })
+        // a status change and a reply inside the flight change nothing on screen
+        val later = listOf(row("a", false), row("b", true), row("s:1", true).copy(text = "y"), row("reply", false))
+        assertTrue(m.admit(later) === first)
         m.finish()
-        assertEquals(rows, m.admit(rows))
+        assertEquals(later, m.admit(later))
     }
 
     @Test fun finishingShowsTheRowAndRestoresTheList() {

@@ -37,17 +37,7 @@ object ChatRowModel {
             val mine = m.role == "user"
             // only a send this phone is still holding may point at a file on the phone; a path a message names never does
             val ownPending = mine && m.id.startsWith("local:") && m.sendId != null && m.sendId in sends
-            val raw = if (mine) m.text.orEmpty() else ChatRows.botTextForDisplay(m.text).ifEmpty { m.card?.title.orEmpty() }
-            val found = ArrayList<RowAttachment>()
-            m.attachments.orEmpty().forEach { a ->
-                if (a.kind == "image" || a.kind == "file") found += RowAttachment(a.kind == "image", a.path, a.name ?: a.path.substringAfterLast('/'), m.id)
-            }
-            val stripped = tag.replace(raw) { r ->
-                val path = unescape(r.groupValues[2])
-                if (found.none { it.path == path }) found += RowAttachment(r.groupValues[1] == "image", path, unescape(r.groupValues[3]), m.id)
-                ""
-            }.let { pasted.replace(it, "") }.trim()
-            found.removeAll { !LocalPaths.attachmentAllowed(it.path, ownPending) }
+            val (stripped, found) = body(m, mine, ownPending)
             val row = ChatRow(
                 key = if (mine && m.sendId != null) "s:${m.sendId}" else m.id,
                 id = m.id,
@@ -62,6 +52,32 @@ object ChatRowModel {
             lastMine = mine
             row
         }.filter { it.text.isNotEmpty() || it.attachments.isNotEmpty() }.let(::markSessions)
+    }
+
+    private data class BodyKey(val id: String, val text: String?, val attachments: Any?, val card: String?, val mine: Boolean, val ownPending: Boolean)
+
+    /** A message's shown text and attachments, parsed once per message as it is: a send's status changing reuses them. */
+    private val bodies = object : LinkedHashMap<BodyKey, Pair<String, List<RowAttachment>>>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<BodyKey, Pair<String, List<RowAttachment>>>) = size > 2_000
+    }
+
+    private fun body(m: WireMessage, mine: Boolean, ownPending: Boolean): Pair<String, List<RowAttachment>> {
+        val key = BodyKey(m.id, m.text, m.attachments, m.card?.title, mine, ownPending)
+        synchronized(bodies) { bodies[key] }?.let { return it }
+        val raw = if (mine) m.text.orEmpty() else ChatRows.botTextForDisplay(m.text).ifEmpty { m.card?.title.orEmpty() }
+        val found = ArrayList<RowAttachment>()
+        m.attachments.orEmpty().forEach { a ->
+            if (a.kind == "image" || a.kind == "file") found += RowAttachment(a.kind == "image", a.path, a.name ?: a.path.substringAfterLast('/'), m.id)
+        }
+        val stripped = tag.replace(raw) { r ->
+            val path = unescape(r.groupValues[2])
+            if (found.none { it.path == path }) found += RowAttachment(r.groupValues[1] == "image", path, unescape(r.groupValues[3]), m.id)
+            ""
+        }.let { pasted.replace(it, "") }.trim()
+        found.removeAll { !LocalPaths.attachmentAllowed(it.path, ownPending) }
+        val parsed = stripped to (found as List<RowAttachment>)
+        synchronized(bodies) { bodies[key] = parsed }
+        return parsed
     }
 
     /** The first drawn row, and any an hour after the one before it, start a session. */

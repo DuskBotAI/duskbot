@@ -39,7 +39,6 @@ import bot.dusk.mobile.ui.theme.BotFill
 import bot.dusk.mobile.ui.theme.ChatBase
 import bot.dusk.mobile.ui.theme.ChatDims
 import bot.dusk.mobile.ui.theme.chatColors
-import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
@@ -55,7 +54,7 @@ class SendMotion {
     var field: Rect? = null
     var fieldOneLine = false
 
-    /** A send is moving: incoming rows wait, the list renders a screen further up, jump-to-latest stays away. */
+    /** A send is moving: incoming rows and the working line wait, jump-to-latest stays away. */
     var busy by mutableStateOf(false)
         private set
     var ghost by mutableStateOf<Ghost?>(null)
@@ -71,17 +70,23 @@ class SendMotion {
 
     internal var claimed: String? = null
     internal var target: LayoutCoordinates? = null
-    private var held: Set<String> = emptySet()
+    private var held: List<ChatRow> = emptyList()
+    private var heldKeys: Set<String> = emptySet()
+    private var sentRow: ChatRow? = null
     private var anchor: LayoutCoordinates? = null
     private var anchorY = 0f
 
     /** The newest row's layout and the list's own, kept current by the transcript. */
     internal var newest: LayoutCoordinates? = null
+    /** The most the list can slide without showing an empty band at its top. */
+    var maxSlide = Float.MAX_VALUE
     internal var list: LayoutCoordinates? = null
 
-    /** Starts a send's motion; [rowKeys] are the rows on screen now, the only ones shown until it ends. */
-    fun arm(rowKeys: Set<String>) {
-        held = rowKeys
+    /** Starts a send's motion; [rows] are the rows on screen now, shown as they are until it ends. */
+    fun arm(rows: List<ChatRow>) {
+        held = rows
+        heldKeys = rows.mapTo(HashSet()) { it.key }
+        sentRow = null
         claimed = null
         target = null
         anchor = newest?.takeIf { it.isAttached }
@@ -105,8 +110,19 @@ class SendMotion {
     /** A send that never went out. */
     fun cancel() = finish()
 
-    /** The rows to show: while a send moves, only those already there and the user's own. */
-    fun admit(rows: List<ChatRow>): List<ChatRow> = if (!busy) rows else rows.filter { it.key in held || it.mine }
+    /**
+     * The rows to show. While a send moves the transcript holds still: the rows that were there as they were, and the
+     * sent row as it first came; its status changes and any reply apply once the words have landed.
+     */
+    fun admit(rows: List<ChatRow>): List<ChatRow> {
+        if (!busy) return rows
+        sentRow?.let { return shown }
+        val sent = rows.lastOrNull { it.mine && it.key !in heldKeys } ?: return held
+        sentRow = sent
+        shown = held + sent
+        return shown
+    }
+    private var shown: List<ChatRow> = emptyList()
 
     /** Called once as a new row of the user's first composes: true when it is this send's row. */
     fun claim(key: String, text: String): Boolean {
@@ -125,7 +141,7 @@ class SendMotion {
         target = at
         val l = list?.takeIf { it.isAttached }
         val a = anchor?.takeIf { it.isAttached }
-        slideBy = if (l != null && a != null) max(0f, anchorY - l.localPositionOf(a, Offset.Zero).y) else 0f
+        slideBy = if (l != null && a != null) (anchorY - l.localPositionOf(a, Offset.Zero).y).coerceIn(0f, maxSlide) else 0f
         started = true
     }
 
@@ -141,12 +157,17 @@ class SendMotion {
         target = null
         anchor = null
         t = 0f
+        held = emptyList()
+        heldKeys = emptySet()
+        sentRow = null
     }
 
     companion object {
         const val DURATION_MS = 250L
         /** a send whose row is not laid out by then only jumps */
         const val ROW_WAIT_MS = 300L
+        internal const val SETTLE_FRAMES = 4
+        internal const val ON_TIME_NS = 20_000_000L
 
         /** The list's slide and the words' vertical path. */
         val easeY = CubicBezierEasing(0.1992f, 0.0106f, 0.2792f, 0.9103f)
@@ -182,7 +203,15 @@ fun SendMotionLayer(motion: SendMotion, listTop: () -> Int, modifier: Modifier =
             val now = withFrameNanos { it }
             if ((now - armed) / 1_000_000 > SendMotion.ROW_WAIT_MS) { motion.finish(); return@LaunchedEffect }
         }
-        val start = withFrameNanos { it }
+        // the row's first frame and the jump are slow ones: the clock starts on the first frame that comes on time, so
+        // none of the trip is skipped
+        var start = withFrameNanos { it }
+        for (i in 0 until SendMotion.SETTLE_FRAMES) {
+            val now = withFrameNanos { it }
+            val onTime = now - start < SendMotion.ON_TIME_NS
+            start = now
+            if (onTime) break
+        }
         while (true) {
             val now = withFrameNanos { it }
             val t = ((now - start) / 1_000_000f / SendMotion.DURATION_MS).coerceAtMost(1f)
@@ -220,11 +249,13 @@ private fun Words(motion: SendMotion, ghost: SendMotion.Ghost, origin: Array<Off
 
     // the bubble's box this frame: from the field's box to the bubble's live place, sides on the x path, edges on the y path
     fun box(padX: Float, padY: Float): Rect {
+        // read before anything can return early, so the layout follows the clock from its first pass
+        val t = motion.t
         val from = ghost.field.translate(-origin[0]).let { Rect(it.left - padX, it.top - padY, it.right + padX, it.bottom + padY) }
         val to = motion.target?.takeIf { it.isAttached }?.let { Rect(it.localToRoot(Offset.Zero) - origin[0], Size(it.size.width.toFloat(), it.size.height.toFloat())) }
             ?: return from
-        val x = SendMotion.easeX(motion.t)
-        val y = SendMotion.easeY(motion.t)
+        val x = SendMotion.easeX(t)
+        val y = SendMotion.easeY(t)
         return Rect(
             from.left + (to.left - from.left) * x, from.top + (to.top - from.top) * y,
             from.right + (to.right - from.right) * x, from.bottom + (to.bottom - from.bottom) * y,

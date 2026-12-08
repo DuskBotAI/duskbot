@@ -212,6 +212,7 @@ fun ChatScreen(
     val list = rememberLazyListState()
     val motion = remember(threadId) { SendMotion() }
     val oneLineMax = with(LocalDensity.current) { ChatDims.bodyLine.toPx() * 1.5f }
+    val atEndSlack = with(LocalDensity.current) { 20.dp.roundToPx() }
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     var held by remember { mutableStateOf<HeldMessage?>(null) }
@@ -258,7 +259,11 @@ fun ChatScreen(
         if (landing.at > 0L && left > 0L) { delay(left); lineBackTick++ }
     }
     val quietPhase = WorkingWords.step(turn.status).let { it == null || it.second == MascotMood.Replying } && turn.label == null
-    val lineShown = (working || streaming) && !TurnTail.replyHidesLine(sinceReply, quietPhase)
+    val lineLive = (working || streaming) && !TurnTail.replyHidesLine(sinceReply, quietPhase)
+    // the working line shows or goes once a send's words have landed, not under them
+    val lineHeld = remember(threadId) { booleanArrayOf(false) }
+    if (!motion.busy) lineHeld[0] = lineLive
+    val lineShown = lineHeld[0]
     // a reply landing while the line shows takes its place in that frame, with no exit under the new bubble
     val rowUnderLine = remember(threadId) { arrayOfNulls<String>(1) }
     if (lineShown) rowUnderLine[0] = rows.lastOrNull()?.key
@@ -286,9 +291,11 @@ fun ChatScreen(
             return
         }
         val text = draft.text.toString()
-        val moving = !reduceMotion
+        // read away from the end: the send jumps there with no motion
+        val atEnd = list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset <= atEndSlack
+        val moving = !reduceMotion && atEnd
         if (moving) {
-            motion.arm(rows.mapTo(HashSet()) { it.key })
+            motion.arm(rows)
             // a send while the bot works goes out as a follow-up with no row of its own to land in
             if (!working && attachments.isEmpty()) motion.fly(text, fill)
         }
@@ -778,9 +785,8 @@ private fun JumpToLatest(list: LazyListState, hidden: Boolean, modifier: Modifie
 }
 
 /**
- * The transcript, newest at the bottom (index 0 of a reversed list). After a send the turn it starts is one item at the
- * bottom: the sent message, its reply rows and the working line, held at least one screen tall so the message rises to
- * the top and the reply lands in the room under it with nothing moving.
+ * The transcript, newest at the bottom (index 0 of a reversed list, under the working line). A send settles just above
+ * the composer and the rows before it slide up by its height.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -815,13 +821,12 @@ private fun Transcript(
     val density = LocalDensity.current
     // keys present when the chat first showed arrive without an entrance and never pin
     val seen = remember { HashSet<String>() }
-    val opened = remember { HashSet<String>() }
     var primed by remember { mutableStateOf(false) }
     var primedAt by remember { mutableStateOf(0L) }
     var primedFromCache by remember { mutableStateOf(false) }
-    if (!primed && loaded) { rows.forEach { seen += it.key; opened += it.key }; primedAt = rows.maxOfOrNull { it.at } ?: 0L; primed = true; primedFromCache = cached }
+    if (!primed && loaded) { rows.forEach { seen += it.key }; primedAt = rows.maxOfOrNull { it.at } ?: 0L; primed = true; primedFromCache = cached }
     // the place's page replacing the cached rows is not news: what it adds never pins or plays an entrance
-    if (primedFromCache && !cached) { rows.forEach { seen += it.key; opened += it.key }; primedAt = maxOf(primedAt, rows.maxOfOrNull { it.at } ?: 0L); primedFromCache = false }
+    if (primedFromCache && !cached) { rows.forEach { seen += it.key }; primedAt = maxOf(primedAt, rows.maxOfOrNull { it.at } ?: 0L); primedFromCache = false }
 
     // follow the end while the reader is there
     var stick by remember { mutableStateOf(true) }
@@ -853,19 +858,14 @@ private fun Transcript(
     follow.following = { stick }
     val extra = with(density) { FOLLOW_REACH.roundToPx() }
     follow.hold = motion.busy
+    motion.maxSlide = extra.toFloat()
     val newestKey = rows.lastOrNull()?.key
     follow.reach = extra.toFloat()
     val navBars = WindowInsets.navigationBars
     val padding = remember(chrome, density, navBars) { ChromePadding(chrome, density, navBars, FOLLOW_REACH) }
-    val boxHeight = remember { IntArray(1) }
 
-    // the last message sent from this screen pins its turn
-    val pinKey = if (primed) rows.lastOrNull { it.mine && it.key !in opened && it.at >= primedAt }?.key else null
-    val pinAt = if (pinKey != null) rows.indexOfLast { it.key == pinKey } else -1
-    val older = if (pinAt >= 0) rows.subList(0, pinAt) else rows
-    val turn = if (pinAt >= 0) rows.subList(pinAt, rows.size) else emptyList()
     // the newest row already on screen: how far it moves without a scroll is what the follow smooths
-    val trackKey = if (pinKey != null) null else rows.lastOrNull { it.key in seen }?.key
+    val trackKey = rows.lastOrNull { it.key in seen }?.key
     val userWidth = Modifier.bubbleWidth(ChatDims.userMaxInset)
     val botWidth = Modifier.bubbleWidth(ChatDims.bubbleMaxInset)
 
@@ -922,19 +922,17 @@ private fun Transcript(
     }
 
     // the transcript is what the bar and composer glass blur; its own ground keeps that blur opaque
-    Box(modifier.clipToBounds().background(c.app).duskGlassSource().onSizeChanged { boxHeight[0] = it.height }) {
+    Box(modifier.clipToBounds().background(c.app).duskGlassSource()) {
         LazyColumn(
             state = list,
             reverseLayout = true,
             contentPadding = padding,
             modifier = Modifier
                 .fillMaxSize()
-                // the list reaches FOLLOW_REACH above its clip, so a follow never shows an empty band at the top; while a
-                // send slides it up, a screen more, so the rows it pushes off stay drawn
+                // the list reaches FOLLOW_REACH above its clip, so a follow or a send's slide never shows an empty band at the top
                 .layout { m, k ->
-                    val reach = if (motion.busy) extra + boxHeight[0] else extra
-                    val p = m.measure(k.copy(minHeight = k.maxHeight + reach, maxHeight = k.maxHeight + reach))
-                    layout(k.maxWidth, k.maxHeight) { p.place(0, -reach) }
+                    val p = m.measure(k.copy(minHeight = k.maxHeight + extra, maxHeight = k.maxHeight + extra))
+                    layout(k.maxWidth, k.maxHeight) { p.place(0, -extra) }
                 }
                 .graphicsLayer { translationY = follow.offset + motion.listOffset() }
                 .onPlaced { motion.list = it }
@@ -942,30 +940,8 @@ private fun Transcript(
                 .markFirstDraw("chat-content", ready = rows.isNotEmpty())
                 .testTag("transcript"),
         ) {
-            if (pinKey == null) {
-                item(key = "working", contentType = "working") { workingLine() }
-            } else {
-                item(key = "turn:$pinKey", contentType = "turn") {
-                    RecomposeProbe("turn")
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .followTrack(follow, "turn:$pinKey", fromTop = true)
-                            // at least the screen between the bar and the composer, so the sent message sits at its top with
-                            // the room under it for the reply, set at once so the list's place never moves after the jump
-                            .layout { m, k ->
-                                val screen = boxHeight[0] - chrome.top - padding.calculateBottomPadding().roundToPx() - 12.dp.roundToPx()
-                                val min = screen.coerceAtLeast(0).coerceIn(k.minHeight, k.maxHeight)
-                                val p = m.measure(k.copy(minHeight = min))
-                                layout(p.width, p.height) { p.place(0, 0) }
-                            },
-                    ) {
-                        turn.forEach { row -> key(row.key) { rowContent(row) } }
-                        workingLine()
-                    }
-                }
-            }
-            items(older.asReversed(), key = { it.key }, contentType = { if (it.mine) "user" else "bot" }) { row -> rowContent(row) }
+            item(key = "working", contentType = "working") { workingLine() }
+            items(rows.asReversed(), key = { it.key }, contentType = { if (it.mine) "user" else "bot" }) { row -> rowContent(row) }
             if (loaded && rows.isEmpty()) {
                 item(key = "empty", contentType = "empty") { EmptyChat(name, fill, body, reduceMotion) }
             }
@@ -980,7 +956,7 @@ private fun Transcript(
     }
 }
 
-/** Items under the rows when no turn is pinned: the working line. */
+/** Items under the rows: the working line. */
 private const val TAIL_ITEMS = 1
 
 /** The reading position to keep for [list]: the newest row in view and how far it is scrolled; null at the end. */

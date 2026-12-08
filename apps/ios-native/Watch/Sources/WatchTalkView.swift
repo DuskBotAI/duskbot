@@ -2,8 +2,8 @@ import DuskKit
 import SwiftUI
 
 /// One bot on the wrist, voice first: the dial listens as soon as it opens, what was said goes out on its own, the
-/// reply streams in large and is said aloud, then the dial listens again until you go quiet. Quick replies and
-/// dictation sit under the reply; a question the bot asks takes the screen with its answers.
+/// reply comes in large and is said aloud, then the dial listens again until you go quiet. Quick replies sit under the
+/// reply; the corners keep the whole chat and the keyboard a thumb away; a question the bot asks takes the screen.
 struct WatchTalkView: View {
   @Environment(DuskSession.self) private var session
   @Environment(WatchTalk.self) private var talk
@@ -69,6 +69,21 @@ struct WatchTalkView: View {
     }
     .navigationTitle(name)
     .toolbar {
+      ToolbarItemGroup(placement: .bottomBar) {
+        NavigationLink {
+          WatchChatView(botId: botId)
+        } label: {
+          Image(systemName: "bubble.left.and.text.bubble.right")
+        }
+        .accessibilityLabel("Chat with \(name)")
+        Spacer()
+        TextFieldLink(prompt: Text("Message \(name)")) {
+          Image(systemName: "keyboard")
+        } onSubmit: { text in
+          Task { await talk.send(text) }
+        }
+        .accessibilityLabel("Type to \(name)")
+      }
       ToolbarItem(placement: .topBarTrailing) {
         if talk.isSpeaking || talk.mic.isOn {
           Button {
@@ -181,13 +196,10 @@ struct WatchTalkView: View {
       WatchProblemCard(problem: problem, name: name)
     case .listening:
       if !talk.reply.isEmpty { reply(dimmed: true) }
-      dictate(label: "Dictate instead")
     case .idle:
       if !talk.reply.isEmpty {
         reply(dimmed: false)
         WatchQuickReplies(name: name)
-      } else if talk.said.isEmpty {
-        dictate(label: "Dictate")
       }
     default:
       if !talk.reply.isEmpty {
@@ -207,18 +219,6 @@ struct WatchTalkView: View {
       .contentTransition(.opacity)
   }
 
-  private func dictate(label: String) -> some View {
-    TextFieldLink(prompt: Text("Message \(name)")) {
-      Label(label, systemImage: "keyboard")
-        .font(.footnote)
-        .frame(maxWidth: .infinity)
-    } onSubmit: { text in
-      Task { await talk.send(text) }
-    }
-    .buttonStyle(.glass)
-    .padding(.top, 4)
-  }
-
   static func markdown(_ text: String) -> AttributedString {
     let cleaned = text.replacing(/```[a-zA-Z0-9]*\n?/, with: "")
     return (try? AttributedString(markdown: cleaned, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(cleaned)
@@ -234,7 +234,7 @@ private struct DialPress: ButtonStyle {
   }
 }
 
-/// Four answers a thumb can give without talking, and dictation for anything else.
+/// Four answers a thumb can give without talking.
 struct WatchQuickReplies: View {
   @Environment(WatchTalk.self) private var talk
   let name: String
@@ -252,13 +252,6 @@ struct WatchQuickReplies: View {
           quick(Self.replies[3])
         }
       }
-      TextFieldLink(prompt: Text("Reply to \(name)")) {
-        Label("Reply", systemImage: "mic.fill")
-          .frame(maxWidth: .infinity)
-      } onSubmit: { text in
-        Task { await talk.send(text) }
-      }
-      .buttonStyle(.glass)
     }
     .padding(.top, 6)
     .transition(.opacity.combined(with: .offset(y: 8)))

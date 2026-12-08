@@ -73,8 +73,8 @@ struct WatchProblem: Equatable {
     WatchProblem(title: "Not sent", message: "Your computer didn't answer. Try again once it's back.", fix: .resend(words), fixLabel: "Try again")
   }
 
-  static let cannotHear = WatchProblem(title: "Can't hear you here", message: "Your computer has no voice model ready yet. Dictate instead.", fix: .type, fixLabel: "Dictate")
-  static let micDenied = WatchProblem(title: "Microphone is off", message: "Turn on the microphone for dusk bot in Settings, or dictate instead.", fix: .type, fixLabel: "Dictate")
+  static let cannotHear = WatchProblem(title: "Can't hear you here", message: "Your computer has no voice model ready yet. Type instead.", fix: .type, fixLabel: "Type")
+  static let micDenied = WatchProblem(title: "Microphone is off", message: "Turn on the microphone for dusk bot in Settings, or type instead.", fix: .type, fixLabel: "Type")
   static let notAllowed = WatchProblem(title: "Allow on your iPhone", message: "Open dusk bot on your iPhone and allow sharing with your AI, then talk here.", fix: .listen, fixLabel: "Try again")
   static let notHeard = WatchProblem(title: "Didn't catch that", message: "Your computer couldn't make out the words.", fix: .listen, fixLabel: "Say it again")
 }
@@ -110,6 +110,10 @@ final class WatchTalk {
   private(set) var reply = ""
   /// After a spoken reply, listen again without a tap.
   var handsFree = true
+  /// The person is reading the chat: replies stay quiet and nothing listens until they come back to the dial.
+  var reading = false {
+    didSet { if reading { hush() } }
+  }
 
   @ObservationIgnored let session: DuskSession
   @ObservationIgnored let mic = WatchMic()
@@ -196,7 +200,7 @@ final class WatchTalk {
 
   func listen() async {
     talkLog.info("listen")
-    guard botId != nil else { return }
+    guard botId != nil, !reading else { return }
     guard aiAllowed else {
       phase = .failed(.notAllowed)
       return
@@ -462,7 +466,8 @@ final class WatchTalk {
     }
     reply = text
     phase = .replying
-    for sentence in speech.next(landed: landed.map { ($0.id, $0.text ?? "") }, live: live) { speaker.enqueue(sentence) }
+    let sentences = speech.next(landed: landed.map { ($0.id, $0.text ?? "") }, live: live)
+    if !reading { for sentence in sentences { speaker.enqueue(sentence) } }
     if finished {
       sendId = nil
       anchorId = nil
@@ -481,7 +486,7 @@ final class WatchTalk {
     guard phase != .asking(ask) else { return }
     phase = .asking(ask)
     Haptic.play(.notification)
-    if spokenAsk != ask.requestId {
+    if spokenAsk != ask.requestId, !reading {
       spokenAsk = ask.requestId
       speaker.begin()
       speaker.enqueue(ask.spoken)
@@ -505,7 +510,7 @@ final class WatchTalk {
 
   /// Listens for a spoken answer while the question stays on screen.
   private func listenForAnswer() async {
-    guard case .asking(let ask) = phase else { return }
+    guard case .asking(let ask) = phase, !reading else { return }
     do throws(WatchMic.Failure) {
       try await mic.start(script: nil)
       Haptic.play(.start)

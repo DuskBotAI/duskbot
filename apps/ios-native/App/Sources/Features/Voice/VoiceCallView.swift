@@ -142,19 +142,13 @@ private struct CallStage: View {
   }
 }
 
-/// The bot's face for the call: its picture when the place has one, else its colour with its initial.
+/// The bot's face for the call: its own mascot at rest, as the chat draws it.
 struct CallAvatar: View {
   let bot: WireBot?
   let size: CGFloat
 
   var body: some View {
-    Circle()
-      .fill(DuskColor.identity(bot?.color))
-      .overlay {
-        Text(String((bot?.name ?? "d").prefix(1)).uppercased())
-          .font(DuskFont.geist(size * 0.42, .medium))
-          .foregroundStyle(DuskColor.onFill)
-      }
+    ChatAvatar(look: ChatBotLook(bot: bot), size: size)
       .frame(width: size, height: size)
       .accessibilityHidden(true)
   }

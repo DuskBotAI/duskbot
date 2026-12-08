@@ -24,6 +24,14 @@ final class VoiceCall {
     case microphoneFailed
     case speechOff
     case notConnected
+
+    init(_ problem: CallAudioProblem) {
+      switch problem {
+      case .microphoneOff: self = .microphoneOff
+      case .noMicrophone: self = .noMicrophone
+      case .microphoneFailed: self = .microphoneFailed
+      }
+    }
   }
 
   let botId: String
@@ -170,14 +178,7 @@ final class VoiceCall {
       listener = script.listener()
       return
     }
-    guard await CallAudioSession.requestMicrophone() else { throw Problem.microphoneOff }
-    guard AVAudioSession.sharedInstance().isInputAvailable else { throw Problem.noMicrophone }
-    do {
-      try CallAudioSession.activate(speaker: speakerOn)
-      try microphone.start()
-    } catch {
-      throw Problem.microphoneFailed
-    }
+    if let problem = await CallAudioStart.run(audioSteps) { throw Problem(problem) }
     do {
       listener = try await makeCallListener(vocabulary: [name, "dusk bot"])
     } catch CallListenerFailure.speechDenied {
@@ -185,6 +186,16 @@ final class VoiceCall {
     } catch {
       throw Problem.microphoneFailed
     }
+  }
+
+  private var audioSteps: CallAudioSteps {
+    CallAudioSteps(
+      microphoneAllowed: { await CallAudioSession.requestMicrophone() },
+      inputAvailable: { AVAudioSession.sharedInstance().isInputAvailable },
+      activateSession: { [speakerOn] in try CallAudioSession.activate(speaker: speakerOn) },
+      inputResponds: { await CallInputCheck.responds() },
+      startCapture: { [microphone] in try microphone.start() }
+    )
   }
 
   /// Listens until the person has said something and gone quiet; nil when the call ended.

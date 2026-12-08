@@ -1,3 +1,4 @@
+import AudioToolbox
 import AVFAudio
 import Synchronization
 
@@ -34,6 +35,54 @@ enum CallAudioSession {
   }
 }
 
+/// Whether the input answers before the engine touches it. In the simulator the input is the Mac's: when the Mac's
+/// audio system does not answer (its microphone permission unanswered, coreaudiod stuck), AURemoteIO's setup call
+/// times out and calls abort(), on any thread. An audio queue on the same input blocks instead, so it asks first. A
+/// device's input answers from the phone's own audio server, so the check is skipped there.
+nonisolated enum CallInputCheck {
+  static func responds(within seconds: Double = 4) async -> Bool {
+    #if targetEnvironment(simulator)
+    await withCheckedContinuation { continuation in
+      let answered = Answered()
+      let answer: @Sendable (Bool) -> Void = { ok in
+        if answered.first() { continuation.resume(returning: ok) }
+      }
+      DispatchQueue.global(qos: .userInitiated).async { answer(queueStarts()) }
+      DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { answer(false) }
+    }
+    #else
+    true
+    #endif
+  }
+
+  #if targetEnvironment(simulator)
+  private final class Answered: Sendable {
+    private let done = Mutex(false)
+
+    func first() -> Bool {
+      done.withLock { done in
+        defer { done = true }
+        return !done
+      }
+    }
+  }
+
+  private static func queueStarts() -> Bool {
+    var format = AudioStreamBasicDescription(
+      mSampleRate: 16000, mFormatID: kAudioFormatLinearPCM,
+      mFormatFlags: kLinearPCMFormatFlagIsSignedInteger | kLinearPCMFormatFlagIsPacked,
+      mBytesPerPacket: 2, mFramesPerPacket: 1, mBytesPerFrame: 2, mChannelsPerFrame: 1, mBitsPerChannel: 16, mReserved: 0)
+    var queue: AudioQueueRef?
+    guard AudioQueueNewInputWithDispatchQueue(&queue, &format, 0, DispatchQueue.global()) { _, _, _, _, _ in } == noErr,
+          let queue else { return false }
+    defer { AudioQueueDispose(queue, true) }
+    guard AudioQueueStart(queue, nil) == noErr else { return false }
+    AudioQueueStop(queue, true)
+    return true
+  }
+  #endif
+}
+
 /// Microphone capture on its own engine. The tap runs on the audio thread: it measures each buffer and hands it to
 /// whoever is transcribing; the call reads the latest measure from the main actor.
 nonisolated final class CallMicrophone: @unchecked Sendable {
@@ -47,6 +96,7 @@ nonisolated final class CallMicrophone: @unchecked Sendable {
   }
 
   private let engine = AVAudioEngine()
+  private var running = false
   private let state = Mutex<(measure: Measure, sink: (@Sendable (AVAudioPCMBuffer) -> Void)?)>((Measure(), nil))
 
   var measure: Measure { state.withLock { $0.measure } }
@@ -58,10 +108,12 @@ nonisolated final class CallMicrophone: @unchecked Sendable {
 
   var format: AVAudioFormat { engine.inputNode.outputFormat(forBus: 0) }
 
+  /// Starts capture. The session must already be active: the input node takes its format from the session's route.
   func start() throws {
     let input = engine.inputNode
-    try? input.setVoiceProcessingEnabled(true)
-    input.voiceProcessingOtherAudioDuckingConfiguration = .init(enableAdvancedDucking: false, duckingLevel: .min)
+    if Self.usesVoiceProcessing, (try? input.setVoiceProcessingEnabled(true)) != nil {
+      input.voiceProcessingOtherAudioDuckingConfiguration = .init(enableAdvancedDucking: false, duckingLevel: .min)
+    }
     let format = input.outputFormat(forBus: 0)
     guard format.sampleRate > 0, format.channelCount > 0 else { throw Failure.noInput }
     input.removeTap(onBus: 0)
@@ -69,13 +121,31 @@ nonisolated final class CallMicrophone: @unchecked Sendable {
       self?.captured(buffer)
     }
     engine.prepare()
-    try engine.start()
+    do {
+      try engine.start()
+    } catch {
+      input.removeTap(onBus: 0)
+      throw error
+    }
+    running = true
   }
 
   func stop() {
+    guard running else { return }
+    running = false
     engine.inputNode.removeTap(onBus: 0)
     engine.stop()
     state.withLock { $0.measure = Measure() }
+  }
+
+  /// The simulator records through the Mac's audio system, where voice processing would set up the input a second
+  /// time and there is no device echo path to cancel.
+  private static var usesVoiceProcessing: Bool {
+    #if targetEnvironment(simulator)
+    false
+    #else
+    true
+    #endif
   }
 
   private func captured(_ buffer: AVAudioPCMBuffer) {

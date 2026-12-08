@@ -1,3 +1,4 @@
+import AVFAudio
 import DuskKit
 import Foundation
 import OSLog
@@ -139,7 +140,8 @@ final class WatchTalk {
 
   // MARK: open
 
-  /// Opens a bot to talk to. `listen` starts the microphone at once (opening the app, a complication, double tap).
+  /// Opens a bot to talk to. `listen` starts the microphone at once (opening the app, a complication, double tap) once
+  /// the person has answered the microphone question; before that the first tap on the dial asks it.
   func open(botId: String, listen: Bool, script: String? = nil) async {
     if self.botId != botId { reset() }
     self.botId = botId
@@ -152,7 +154,7 @@ final class WatchTalk {
     startFollowing()
     if let ask = pendingAsk(after: nil) {
       present(ask)
-    } else if listen {
+    } else if listen, self.script != nil || AVAudioApplication.shared.recordPermission != .undetermined {
       await self.listen()
     }
   }

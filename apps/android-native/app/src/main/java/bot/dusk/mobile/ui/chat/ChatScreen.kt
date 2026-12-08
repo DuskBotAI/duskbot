@@ -85,6 +85,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -290,11 +291,8 @@ fun ChatScreen(
         Transcript(
             vm = vm, rows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
             loaded = thread.loaded, cached = thread.cached, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
-            lastBotKey = lastBotKey, heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name,
-            reopenAt = reopenAt, speaking = voice.speaking,
-            onCopyReply = { copy(it.text) },
-            onSpeak = { voice.toggle(it.key, it.text) },
-            onContinue = continueIn,
+            heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name,
+            reopenAt = reopenAt,
             onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
             onRetry = { vm.retry(it) },
             onCopyCode = { copy(it) },
@@ -358,6 +356,10 @@ fun ChatScreen(
                         add(HoldAction("Copy", R.drawable.chat_copy, group = 1) { copy(row.text) })
                         add(HoldAction("Select text", R.drawable.chat_select, group = 1) { selecting = row.text })
                         add(HoldAction("Share", R.drawable.chat_share, group = 1) { share(row.text) })
+                        if (!row.mine) {
+                            val reading = voice.speaking == row.key
+                            add(HoldAction(if (reading) "Stop reading aloud" else "Read aloud", if (reading) R.drawable.onb_ic_volume_off else R.drawable.onb_ic_volume_up, group = 1) { voice.toggle(row.key, row.text) })
+                        }
                         continueIn?.let { go -> add(HoldAction("Continue in new chat", R.drawable.chat_continue, group = 2) { go(row) }) }
                     }
                     if (!working && canDeleteFrom(row, thread.branch)) add(HoldAction("Delete from here down", R.drawable.onb_ic_delete, group = 3) { deleting = row })
@@ -474,14 +476,10 @@ private fun TopBar(
 ) {
     val c = chatColors
     var more by remember { mutableStateOf(false) }
-    Row(
-        modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // beside home in two panes there is no back, so the name starts at the edge
-        val twoPane = LocalTwoPane.current
-        if (!twoPane) GlassDisc(R.drawable.chat_back, "Back", iconSize = 22.dp, onClick = onBack)
-        Box(Modifier.weight(1f).padding(start = if (twoPane) 0.dp else 8.dp, end = 8.dp), contentAlignment = Alignment.CenterStart) {
+    CenteredBar(modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 6.dp)) {
+        // beside home in two panes there is no back
+        Box { if (!LocalTwoPane.current) GlassDisc(R.drawable.chat_back, "Back", iconSize = 22.dp, onClick = onBack) }
+        Box {
             Row(
                 Modifier.height(ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape).padding(start = 10.dp, end = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -504,44 +502,68 @@ private fun TopBar(
                 }
             }
         }
-        if (onComputer != null) {
-            GlassDisc(R.drawable.onb_ic_computer, "Computer", iconSize = 20.dp, onClick = onComputer)
-            Spacer(Modifier.size(8.dp))
-        }
-        Box {
-            GlassDisc(R.drawable.chat_more, "More", iconSize = 20.dp) { more = true }
-            DropdownMenuPopup(expanded = more, onDismissRequest = { more = false }) {
-                val colors = menuItemColors()
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2), containerColor = c.menu) {
-                    DropdownMenuItem(
-                        text = { Text("Model", style = MenuText.copy(color = c.ink)) },
-                        supportingText = modelLabel?.let { label -> { Text(label, style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-                        shape = MenuDefaults.standaloneItemShape,
-                        leadingIcon = { Icon(painterResource(R.drawable.settings_ic_memory), null, modifier = Modifier.size(20.dp)) },
-                        colors = colors,
-                        onClick = { more = false; onModel() },
-                    )
-                }
-                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 2), containerColor = c.menu) {
-                    DropdownMenuItem(
-                        text = { Text("Copy chat", style = MenuText) },
-                        shape = MenuDefaults.leadingItemShape,
-                        leadingIcon = { Icon(painterResource(R.drawable.chat_copy), null, modifier = Modifier.size(20.dp)) },
-                        enabled = canCopy,
-                        colors = colors,
-                        onClick = { more = false; onCopyChat() },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Share chat", style = MenuText) },
-                        shape = MenuDefaults.trailingItemShape,
-                        leadingIcon = { Icon(painterResource(R.drawable.chat_share), null, modifier = Modifier.size(20.dp)) },
-                        enabled = canCopy,
-                        colors = colors,
-                        onClick = { more = false; onShareChat() },
-                    )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onComputer != null) {
+                GlassDisc(R.drawable.onb_ic_computer, "Computer", iconSize = 20.dp, onClick = onComputer)
+                Spacer(Modifier.size(8.dp))
+            }
+            Box {
+                GlassDisc(R.drawable.chat_more, "More", iconSize = 20.dp) { more = true }
+                DropdownMenuPopup(expanded = more, onDismissRequest = { more = false }) {
+                    val colors = menuItemColors()
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2), containerColor = c.menu) {
+                        DropdownMenuItem(
+                            text = { Text("Model", style = MenuText.copy(color = c.ink)) },
+                            supportingText = modelLabel?.let { label -> { Text(label, style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+                            shape = MenuDefaults.standaloneItemShape,
+                            leadingIcon = { Icon(painterResource(R.drawable.settings_ic_memory), null, modifier = Modifier.size(20.dp)) },
+                            colors = colors,
+                            onClick = { more = false; onModel() },
+                        )
+                    }
+                    Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 2), containerColor = c.menu) {
+                        DropdownMenuItem(
+                            text = { Text("Copy chat", style = MenuText) },
+                            shape = MenuDefaults.leadingItemShape,
+                            leadingIcon = { Icon(painterResource(R.drawable.chat_copy), null, modifier = Modifier.size(20.dp)) },
+                            enabled = canCopy,
+                            colors = colors,
+                            onClick = { more = false; onCopyChat() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Share chat", style = MenuText) },
+                            shape = MenuDefaults.trailingItemShape,
+                            leadingIcon = { Icon(painterResource(R.drawable.chat_share), null, modifier = Modifier.size(20.dp)) },
+                            enabled = canCopy,
+                            colors = colors,
+                            onClick = { more = false; onShareChat() },
+                        )
+                    }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Three slots, start, centre and end: the centre sits in the middle of the bar whatever the sides hold, given the width
+ * left once the wider side is kept clear on both sides.
+ */
+@Composable
+private fun CenteredBar(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, k ->
+        val loose = k.copy(minWidth = 0, minHeight = 0)
+        val start = measurables[0].measure(loose)
+        val end = measurables[2].measure(loose)
+        val gap = 8.dp.roundToPx()
+        val side = maxOf(start.width, end.width) + gap
+        val centre = measurables[1].measure(loose.copy(maxWidth = (k.maxWidth - 2 * side).coerceAtLeast(0)))
+        val h = maxOf(start.height, centre.height, end.height)
+        layout(k.maxWidth, h) {
+            start.place(0, (h - start.height) / 2)
+            centre.place((k.maxWidth - centre.width) / 2, (h - centre.height) / 2)
+            end.place(k.maxWidth - end.width, (h - end.height) / 2)
         }
     }
 }
@@ -719,9 +741,8 @@ private fun JumpToLatest(list: LazyListState, modifier: Modifier) {
 
 /**
  * The transcript, newest at the bottom (index 0 of a reversed list). After a send the turn it starts is one item at the
- * bottom: the sent message, its reply rows, the streaming reply and the working line, held at least one screen tall so
- * the message rises to the top and the reply grows into the room under it with nothing moving. Only [LiveBubble] reads
- * the streaming text.
+ * bottom: the sent message, its reply rows and the working line, held at least one screen tall so the message rises to
+ * the top and the reply lands in the room under it with nothing moving.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -738,20 +759,15 @@ private fun Transcript(
     cached: Boolean,
     hasMore: Boolean,
     loadingOlder: Boolean,
-    lastBotKey: String?,
     heldKey: String?,
     reduceMotion: Boolean,
     name: String,
     reopenAt: ChatPositions.At?,
-    speaking: String?,
     onHold: (ChatRow, androidx.compose.ui.geometry.Rect) -> Unit,
     onRetry: (String) -> Unit,
     onCopyCode: (String) -> Unit,
     onOpenImage: (RowAttachment) -> Unit,
     onTapEmpty: () -> Unit,
-    onCopyReply: (ChatRow) -> Unit,
-    onSpeak: (ChatRow) -> Unit,
-    onContinue: ((ChatRow) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     RecomposeProbe("transcript")
@@ -819,7 +835,6 @@ private fun Transcript(
             when {
                 !fresh || reduceMotion -> Entrance.None
                 row.mine -> Entrance.Send
-                vm.replacedLiveReply(row.id) -> Entrance.None
                 else -> Entrance.Reply
             }
         }
@@ -843,25 +858,18 @@ private fun Transcript(
                     .holdToOpen(enabled = heldKey == null) { bounds -> onHold(row, bounds) },
             )
             if (row.mine) SendState(row.status) { row.sendId?.let(onRetry) }
-            if (!row.mine && row.key == lastBotKey && !working && row.text.isNotEmpty()) {
-                ReplyActions(
-                    speaking = speaking == row.key,
-                    onCopy = { onCopyReply(row) },
-                    onSpeak = { onSpeak(row) },
-                    onContinue = remember(onContinue, row) { onContinue?.let { go -> { go(row) } } },
-                )
-            }
         }
     }
+    val streaming by vm.streaming.collectAsStateWithLifecycle()
     val workingLine: @Composable () -> Unit = {
+        // a reply arrives whole: the line holds until its words land as a row
         AnimatedVisibility(
-            visible = working,
+            visible = working || streaming,
             enter = fadeIn(tween(1)),
             exit = fadeOut(tween(280, easing = ChatMotion.easeOut)) + scaleOut(tween(280, easing = ChatMotion.easeOut), targetScale = 0.97f, transformOrigin = TransformOrigin(0f, 0.5f)),
         ) {
             RecomposeProbe("working")
-            Box(Modifier.fillMaxWidth().padding(horizontal = ChatDims.side).padding(top = 8.dp)) {
-                val streaming by vm.streaming.collectAsStateWithLifecycle()
+            Box(Modifier.fillMaxWidth().padding(horizontal = ChatDims.side).padding(top = 8.dp).testTag("working")) {
                 WorkingLine(turnLive, streaming = streaming, body = body, fill = fill, reduceMotion = reduceMotion)
             }
         }
@@ -887,9 +895,6 @@ private fun Transcript(
         ) {
             if (pinKey == null) {
                 item(key = "working", contentType = "working") { workingLine() }
-                item(key = "live", contentType = "live") {
-                    LiveBubble(vm, lastBotKey, reduceMotion, onCopyCode)
-                }
             } else {
                 item(key = "turn:$pinKey", contentType = "turn") {
                     RecomposeProbe("turn")
@@ -912,7 +917,6 @@ private fun Transcript(
                             },
                     ) {
                         turn.forEach { row -> key(row.key) { rowContent(row) } }
-                        LiveBubble(vm, lastBotKey, reduceMotion, onCopyCode)
                         workingLine()
                     }
                 }
@@ -932,8 +936,8 @@ private fun Transcript(
     }
 }
 
-/** Items under the rows when no turn is pinned: the working line and the streaming reply. */
-private const val TAIL_ITEMS = 2
+/** Items under the rows when no turn is pinned: the working line. */
+private const val TAIL_ITEMS = 1
 
 /** The reading position to keep for [list]: the newest row in view and how far it is scrolled; null at the end. */
 private fun readingAt(list: LazyListState, rows: List<ChatRow>): ChatPositions.At? {
@@ -985,8 +989,6 @@ private class Follow(private val list: LazyListState, var scope: kotlinx.corouti
     }
 }
 
-private data class HeldReply(val text: String, val key: String?)
-
 /** Reports this row's distance from the list's bottom edge to [follow]; [fromTop] measures from its top instead. */
 private fun Modifier.followTrack(follow: Follow, key: String, fromTop: Boolean = false): Modifier = onGloballyPositioned { c ->
     val parent = c.parentLayoutCoordinates ?: return@onGloballyPositioned
@@ -1018,58 +1020,6 @@ private fun Modifier.entrance(kind: Entrance): Modifier {
             val s = 0.94f + 0.06f * v
             scaleX = s; scaleY = s
             alpha = (v * 1.4f).coerceAtMost(1f)
-        }
-    }
-}
-
-/**
- * The streaming reply. Reads [ChatViewModel.reply] itself so a delta recomposes only this bubble. Words land in chunks
- * that fade in; no haptics while it streams. When the words land as a message the bubble holds until that row is
- * drawn, so the swap is seamless.
- */
-@Composable
-private fun LiveBubble(vm: ChatViewModel, lastBotKey: String?, reduceMotion: Boolean, onCopyCode: (String) -> Unit) {
-    val c = chatColors
-    val reply by vm.reply.collectAsStateWithLifecycle()
-    val text = reply?.text?.takeIf { it.isNotEmpty() }
-    // the last words seen, kept in a plain holder: writing state on every delta would draw each delta twice
-    val last = remember { arrayOfNulls<HeldReply>(1) }
-    if (text != null) last[0] = HeldReply(text, last[0]?.key ?: lastBotKey)
-    var cleared by remember { mutableStateOf(false) }
-    LaunchedEffect(text == null) {
-        if (text != null) { cleared = false; return@LaunchedEffect }
-        delay(1500)
-        last[0] = null
-        cleared = true
-    }
-    val words = text ?: last[0]?.takeIf { !cleared && it.key == lastBotKey }?.text ?: return
-    RecomposeProbe("live")
-    val shown = rememberChunked(words, streaming = text != null)
-    val grow = remember { Animatable(if (reduceMotion) 1f else 0f) }
-    LaunchedEffect(Unit) { grow.animateTo(1f, ChatMotion.reply()) }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = ChatDims.side)
-            .padding(top = ChatDims.groupGap)
-            .testTag("streaming"),
-    ) {
-        Box(
-            Modifier
-                .bubbleWidth(ChatDims.bubbleMaxInset)
-                .graphicsLayer {
-                    transformOrigin = TransformOrigin(0f, 0f)
-                    val s = 0.94f + 0.06f * grow.value
-                    scaleX = s; scaleY = s
-                    alpha = (grow.value * 1.4f).coerceAtMost(1f)
-                }
-                .clip(RoundedCornerShape(ChatDims.bubbleRadius))
-                .background(c.botBubble)
-                .gloss(if (c.dark) 0.03f else 0.16f)
-                .innerRing(c.ink.copy(alpha = if (c.dark) 0.05f else 0.06f))
-                .padding(horizontal = ChatDims.bubbleX, vertical = ChatDims.bubbleY),
-        ) {
-            if (shown.isNotEmpty()) StreamingReplyMarkdown(shown, onCopy = onCopyCode, modifier = Modifier.chunkFade(shown.length, enabled = !reduceMotion))
         }
     }
 }

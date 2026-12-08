@@ -68,9 +68,9 @@ class FlowsTest {
         compose.onNode(hasSetTextAction()).performTextInput(text)
         compose.onNodeWithContentDescription("Send message").performClick()
         compose.waitUntilAtLeastOneExists(hasText(text, substring = true), LOAD_MS)
-        // the reply streams in (the streaming row), then settles into the transcript
-        compose.waitUntilAtLeastOneExists(hasTestTag("streaming"), LOAD_MS)
-        compose.waitUntilDoesNotExist(hasTestTag("streaming"), REPLY_MS)
+        // the working line holds until the reply lands whole in the transcript
+        compose.waitUntilAtLeastOneExists(hasTestTag("working"), LOAD_MS)
+        compose.waitUntilDoesNotExist(hasTestTag("working"), REPLY_MS)
         compose.waitUntilAtLeastOneExists(hasText(text, substring = true), LOAD_MS)
     }
 

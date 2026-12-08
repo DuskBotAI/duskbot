@@ -121,7 +121,7 @@ object ChatDims {
     val bubbleMaxInset = 44.dp
     /** bubble padding, both speakers */
     val bubbleX = 12.dp
-    val bubbleY = 7.dp
+    val bubbleY = 8.5.dp
     val disc = 28.dp
     val touch = 44.dp
     val composerMin = 44.dp

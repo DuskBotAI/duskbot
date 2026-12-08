@@ -44,20 +44,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-/**
- * One chat. [reply] is the streaming text and changes many times a second: read it in the one composable that draws
- * the streaming bubble, never in the list.
- */
+/** One chat. A reply is drawn only once it lands as a row; while it streams, [streaming] keeps the working line up. */
 class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: String, context: Context) : ViewModel() {
     private val app = context.applicationContext
 
     // starts from what is already known (memory or the disk cache) so the chat's first frame has its rows
     val thread: StateFlow<ThreadState> = dusk.thread(threadId, botId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), dusk.threadNow(threadId, botId))
-    val reply: StateFlow<LiveReply?> = dusk.fromSession<LiveReply?>(null) { it.chats.reply(threadId) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    /** Whether words are streaming in: flips twice a reply, so the working line can read it without following [reply]. */
-    val streaming: StateFlow<Boolean> = reply.map { !it?.text.isNullOrEmpty() }.distinctUntilChanged()
+    /** Whether a reply's words are streaming in: flips twice a reply, never per word. */
+    val streaming: StateFlow<Boolean> = dusk.fromSession<LiveReply?>(null) { it.chats.reply(threadId) }.map { !it?.text.isNullOrEmpty() }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     val turn: StateFlow<TurnLive> =dusk.fromSession(TurnLive.UNKNOWN) { it.chats.turn(threadId) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TurnLive.UNKNOWN)
@@ -131,8 +126,6 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
 
     /** A fresh chat of this bot for "Continue in new chat"; null when the place can't make one now. */
     suspend fun newThread(): String? = try { dusk.session?.home?.newThread(botId)?.task?.threadId } catch (_: DuskException) { null }
-
-    fun replacedLiveReply(messageId: String): Boolean = dusk.session?.chats?.replies?.replacedLiveReply(messageId) == true
 
     /** True while a place session is open, so a send has somewhere to go (its outbox holds it while the place is away). */
     fun connected(): Boolean = dusk.session != null

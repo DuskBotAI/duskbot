@@ -16,8 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -60,7 +58,6 @@ import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownDimens
 import com.mikepenz.markdown.model.markdownPadding
 import com.mikepenz.markdown.model.rememberMarkdownState
-import com.mikepenz.markdown.model.rememberStreamingMarkdownState
 import kotlinx.coroutines.delay
 
 /** A finished reply's markdown at the chat's type (design-spec 2.8). Parsed in place so a landing reply never blinks. */
@@ -89,31 +86,6 @@ private fun Modifier.dropLeadingSpacer(block: Dp) = layout { measurable, constra
     val placeable = measurable.measure(constraints)
     val cut = block.roundToPx().coerceAtMost(placeable.height)
     layout(placeable.width, placeable.height - cut) { placeable.place(0, -cut) }
-}
-
-/**
- * The reply while it streams. Only the unstable tail is parsed again per delta; text that stops extending what was
- * shown (an edit, a new reply) starts a fresh parse.
- */
-@Composable
-fun StreamingReplyMarkdown(text: String, modifier: Modifier = Modifier, onCopy: (String) -> Unit = {}) {
-    val look = rememberReplyLook(onCopy)
-    var generation by remember { mutableIntStateOf(0) }
-    key(generation) {
-        val state = rememberStreamingMarkdownState()
-        LaunchedEffect(text) {
-            val shown = state.content
-            when {
-                text.length >= shown.length && text.startsWith(shown) -> if (text.length > shown.length) state.append(text.substring(shown.length))
-                else -> generation++
-            }
-        }
-        Markdown(
-            streamingMarkdownState = state,
-            colors = look.colors, typography = look.typography, padding = look.padding, dimens = look.dimens,
-            components = look.components, imageTransformer = ReplyImages, modifier = modifier.dropLeadingSpacer(look.padding.block),
-        )
-    }
 }
 
 /**

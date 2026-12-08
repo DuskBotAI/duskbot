@@ -6,6 +6,13 @@ enum ChatMotion {
   static let send = Animation.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.28)
   static let sendRise: CGFloat = 16
   static let sendScale: CGFloat = 0.9
+  /// The words' trip from the composer into their bubble: a 500ms spring with no bounce. The fill blooms over its first
+  /// 120ms.
+  static let sendFlight = Spring(duration: 0.5, bounce: 0)
+  /// A bubble that has not come into view this long after the send is not flown to; the words fade out in place.
+  static let sendFlightWait: TimeInterval = 0.6
+  static let sendFlightFade: TimeInterval = 0.2
+  static let sendFlightBloom: Double = 0.12
   /// The glide that brings a sent message to the top of the screen: the main move of a translate, 420ms on the
   /// default out curve.
   static let pinGlide = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.42)

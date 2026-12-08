@@ -45,6 +45,8 @@ struct ChatView: View {
   @State private var lineAwayUntil = Date.distantPast
   /// A sent row waiting for its room to be laid out before it glides up.
   @State private var pendingPin: String?
+  /// The words of a send on their way from the composer to their bubble.
+  @State private var flight = SendFlight()
   /// The thread whose read mark was already applied on open.
   @State private var restoredThread: String?
   /// Rows the first layout of a chat holds: a screenful, so the push lands at once; the rest of the page follows.
@@ -155,6 +157,7 @@ struct ChatView: View {
       }
       .animation(ChatMotion.callSwap, value: call == nil)
     }
+    .overlay { SendFlightLayer() }
     .onChange(of: callBotId) { _, id in
       guard let id, call == nil else { return }
       consent.run(allowed: AIConsentStore.shared.allows(session)) {
@@ -186,6 +189,7 @@ struct ChatView: View {
     .background(DuskColor.app)
     .modifier(ChatBar(look: look, onProfile: onOpenProfile, onComputer: onOpenComputer))
     .environment(reply)
+    .environment(flight)
     .environment(actions)
     .environment(consent)
     .alert("Couldn't start a new chat", isPresented: Binding(get: { actions.failedBranch != nil }, set: { if !$0 { actions.failedBranch = nil } }),

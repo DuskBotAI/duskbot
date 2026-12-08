@@ -21,6 +21,7 @@ struct ComposerBar: View {
   @Environment(ChatReplyState.self) private var reply
   @Environment(ChatActions.self) private var actions
   @Environment(ConsentHold.self) private var consent
+  @Environment(SendFlight.self) private var flight: SendFlight?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.openURL) private var openURL
   @Environment(\.colorSchemeContrast) private var contrast
@@ -319,8 +320,12 @@ struct ComposerBar: View {
     )
     .frame(maxWidth: .infinity)
     .frame(height: fieldHeight)
+    .onGeometryChange(for: CGPoint.self) { proxy in
+      let frame = proxy.frame(in: .global)
+      return CGPoint(x: frame.minX, y: frame.minY + ComposerTextView.verticalInset)
+    } action: { flight?.fieldOrigin = $0 }
     .overlay(alignment: .leading) {
-      if model.text.isEmpty, dictation.volatile.isEmpty {
+      if model.text.isEmpty, dictation.volatile.isEmpty, flight?.trip == nil {
         Text(placeholder)
           .font(DuskFont.bubble)
           .foregroundStyle(DuskColor.placeholder)
@@ -328,8 +333,10 @@ struct ComposerBar: View {
           .truncationMode(.tail)
           .allowsHitTesting(false)
           .accessibilityHidden(true)
+          .transition(.opacity)
       }
     }
+    .animation(.easeOut(duration: 0.2), value: flight?.trip == nil)
   }
 
   // MARK: action disc
@@ -413,6 +420,10 @@ struct ComposerBar: View {
     let files = model.uploaded
     let mode = followUp ?? (store.isWorking ? .queue : nil)
     let replyTo = reply.target?.id
+    if mode == nil, files.isEmpty, !reduceMotion, fieldHeight <= ComposerTextView.minHeight + 1, let botId = store.botId,
+       !text.contains("\n"), !UserBubble.isEmojiOnly(text) {
+      flight?.launch(text: text, fill: ChatBotLook(bot: session.home.bot(botId)).fill)
+    }
     model.clear()
     reply.target = nil
     attach.close()

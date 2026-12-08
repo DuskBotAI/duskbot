@@ -7,6 +7,7 @@ struct ChatRowView: View {
   let row: ChatRow
   let look: ChatBotLook
   @Environment(DuskSession.self) private var session
+  @Environment(SendFlight.self) private var flight: SendFlight?
 
   var body: some View {
     Group {
@@ -24,7 +25,13 @@ struct ChatRowView: View {
     }
     .padding(.top, row.opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
     .padding(.horizontal, DuskMetric.sideInset)
-    .transition(row.arrives ? .chatSent : row.lands ? .chatReply : .identity)
+    .transition(row.arrives ? (flies ? .chatFlown : .chatSent) : row.lands ? .chatReply : .identity)
+  }
+
+  /// A sent row whose words are flying in from the composer: it holds still and hidden until they land.
+  private var flies: Bool {
+    guard case .message(let message) = row.content, message.isUser, let flight else { return false }
+    return flight.carries(ChatAttachmentTags.strip(message.text ?? ""))
   }
 }
 
@@ -37,12 +44,36 @@ extension AnyTransition {
       removal: .identity)
   }
 
+  /// A sent row whose words fly in from the composer: hidden until they land, it only rises, so the column follows the
+  /// insert as it does for any send and the words' target keeps its final size.
+  static var chatFlown: AnyTransition {
+    .asymmetric(
+      insertion: .modifier(active: ChatEnter(scale: 1, rise: ChatMotion.sendRise, anchor: .bottomTrailing, opacity: 1),
+                           identity: ChatEnter(scale: 1, rise: 0, anchor: .bottomTrailing, opacity: 1)),
+      removal: .identity)
+  }
+
   /// A landed reply rises 12pt into the working line's place at full opacity, whole.
   static var chatReply: AnyTransition {
     .asymmetric(
       insertion: .modifier(active: ChatEnter(scale: 1, rise: ChatMotion.replyRise, anchor: .topLeading, opacity: 1),
                            identity: ChatEnter(scale: 1, rise: 0, anchor: .topLeading, opacity: 1)),
       removal: .identity)
+  }
+}
+
+/// Keeps a bubble hidden while its words are still flying to it, and tells the flight where it is.
+private struct FlightTarget: ViewModifier {
+  let text: String
+  @Environment(SendFlight.self) private var flight: SendFlight?
+
+  func body(content: Content) -> some View {
+    let awaited = flight?.carries(text) ?? false
+    content
+      .opacity(awaited ? 0 : 1)
+      .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+        if flight?.carries(text) == true { flight?.arrive(at: frame) }
+      }
   }
 }
 
@@ -108,7 +139,7 @@ private struct BotBubbleShape: ViewModifier {
 }
 
 /// The person's words: the bot's colour, white text, a long message folded at 160pt.
-private struct UserBubble: View {
+struct UserBubble: View {
   let message: WireMessage
   let look: ChatBotLook
   let sendState: SendState?
@@ -157,6 +188,7 @@ private struct UserBubble: View {
         }
         .opacity(sending ? 0.6 : 1)
         .animation(.easeOut(duration: 0.22), value: sending)
+        .modifier(FlightTarget(text: text))
         .modifier(MessageHold(message: message, text: text, isUser: true))
         .modifier(SwipeToReply(isUser: true) { reply.target = message })
       }

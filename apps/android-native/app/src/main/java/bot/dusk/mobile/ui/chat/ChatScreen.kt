@@ -81,6 +81,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -207,6 +208,8 @@ fun ChatScreen(
     val fieldFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val list = rememberLazyListState()
+    val flight = remember(threadId) { SendFlight() }
+    val oneLineMax = with(LocalDensity.current) { ChatDims.bodyLine.toPx() * 1.5f }
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     var held by remember { mutableStateOf<HeldMessage?>(null) }
@@ -278,12 +281,14 @@ fun ChatScreen(
             if (draft.text.isNotBlank() || attachments.isNotEmpty()) failNote("Not connected. Your message is still here")
             return
         }
-        if (vm.send(draft.text.toString(), replyTo?.messageId)) {
+        val text = draft.text.toString()
+        val flies = attachments.isEmpty() && !reduceMotion && flight.launch(text, fill)
+        if (vm.send(text, replyTo?.messageId)) {
             haptics.play(Haptic.Light)
             draft.clearText()
             replyTo = null
             scope.launch { delay(16); list.animateScrollToItem(0) }
-        }
+        } else if (flies) flight.cancel()
     }
     fun transcript(): String = rows.joinToString("\n\n") { r -> (if (r.mine) "**You:** " else "**$name:** ") + r.text }
     // a new chat of this bot, opened with the message quoted in its composer
@@ -308,7 +313,7 @@ fun ChatScreen(
             vm = vm, rows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
             line = WorkingLineState(lineShown, replyTookLine, turnSince ?: now),
             loaded = thread.loaded, cached = thread.cached, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
-            heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name,
+            heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name, flight = flight,
             reopenAt = reopenAt,
             onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
             onRetry = { vm.retry(it) },
@@ -356,8 +361,14 @@ fun ChatScreen(
                 onVoice = { haptics.play(Haptic.Light); onVoice() },
                 modifier = Modifier.fillMaxWidth().onSizeChanged { chrome.bottom = it.height }
                     .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp).testTag("composer"),
+                onFieldPlaced = { field ->
+                    flight.fieldOrigin = field.positionInRoot()
+                    flight.fieldOneLine = field.size.height < oneLineMax
+                },
+                placeholderHidden = flight.trip != null,
             )
         }
+        SendFlightLayer(flight)
 
         held?.let { h ->
             val row = h.row
@@ -780,6 +791,7 @@ private fun Transcript(
     heldKey: String?,
     reduceMotion: Boolean,
     name: String,
+    flight: SendFlight,
     reopenAt: ChatPositions.At?,
     onHold: (ChatRow, androidx.compose.ui.geometry.Rect) -> Unit,
     onRetry: (String) -> Unit,
@@ -849,9 +861,11 @@ private fun Transcript(
         RecomposeProbe("row:${row.key.takeLast(6)}")
         // older pages loading above are not new
         val fresh = primed && row.key !in seen && row.at >= primedAt
+        // the words of a send fly in from the composer: the row holds still and hidden until they land
+        val flown = remember(row.key) { fresh && row.mine && row.attachments.isEmpty() && flight.claim(row.key, row.text) }
         val entrance = remember(row.key) {
             when {
-                !fresh || reduceMotion -> Entrance.None
+                !fresh || reduceMotion || flown -> Entrance.None
                 row.mine -> Entrance.Send
                 else -> Entrance.Reply
             }
@@ -871,6 +885,7 @@ private fun Transcript(
                 row, fill, onOpenImage = onOpenImage, onCopyCode = onCopyCode,
                 modifier = (if (row.mine) userWidth else botWidth)
                     .entrance(entrance)
+                    .flightTarget(flight, row.key, flown)
                     .sendingDim(row.status)
                     .alpha(if (heldKey == row.key) 0f else 1f)
                     .holdToOpen(enabled = heldKey == null) { bounds -> onHold(row, bounds) },

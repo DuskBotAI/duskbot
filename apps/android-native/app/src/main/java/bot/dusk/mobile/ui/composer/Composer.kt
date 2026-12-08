@@ -36,6 +36,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -145,6 +149,8 @@ fun Composer(
     onCancelReply: () -> Unit,
     onVoice: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onFieldPlaced: ((LayoutCoordinates) -> Unit)? = null,
+    placeholderHidden: Boolean = false,
 ) {
     val c = chatColors
     val context = LocalContext.current
@@ -262,11 +268,15 @@ fun Composer(
                     keyboardOptions = KeyboardOptions(showKeyboardOnFocus = false),
                     textStyle = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink),
                     cursorBrush = SolidColor(c.ink),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).focusRequester(focusRequester).semantics { contentDescription = placeholder },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                        .then(if (onFieldPlaced != null) Modifier.onGloballyPositioned(onFieldPlaced) else Modifier)
+                        .focusRequester(focusRequester).semantics { contentDescription = placeholder },
                     decorator = { field ->
                         Box {
                             if (state.text.isEmpty()) {
-                                Text(placeholder, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink.copy(alpha = if (c.dark) ChatDims.PLACEHOLDER_DARK else ChatDims.PLACEHOLDER_LIGHT)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                // a sent message's words fly from where the placeholder sits; it fades back once they land
+                                val shown by animateFloatAsState(if (placeholderHidden) 0f else 1f, if (placeholderHidden) snap() else tween(150, easing = ChatMotion.easeOut), label = "placeholder")
+                                Text(placeholder, modifier = Modifier.graphicsLayer { alpha = shown }, style = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink.copy(alpha = if (c.dark) ChatDims.PLACEHOLDER_DARK else ChatDims.PLACEHOLDER_LIGHT)), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             field()
                         }

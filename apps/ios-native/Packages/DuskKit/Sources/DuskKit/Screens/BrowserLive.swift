@@ -144,7 +144,7 @@ public final class BrowserLive {
     guard let config = try? await client.config(), let engine = config["browserEngine"], engine["kind"]?.stringValue == "unavailable" else {
       return nil
     }
-    if engine["installable"].isTruthy { return "The browser isn't set up yet. Open this bot's screen on your computer to install it." }
+    if engine["installable"].isTruthy { return "The browser isn't set up yet. Install it from this bot's screen on your computer." }
     return engine["reason"]?.stringValue ?? "The browser isn't available here."
   }
 

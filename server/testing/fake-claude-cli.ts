@@ -51,6 +51,8 @@
 //     {"ifSteered": "..."} reads the messages steered in so far and says its text, only when there were any
 //   FAKE_CLAUDE_STREAM_CADENCE  "chars:ms" (happy mode): stream each scripted reply as
 //     text_delta chunks of `chars` chars every `ms` ms before its assistant message, after FAKE_CLAUDE_TOOL_CALLS_FILE's calls
+//   FAKE_CLAUDE_THINK_MS  "min:max" (with FAKE_CLAUDE_STREAM_CADENCE): think a random while in that range before writing,
+//     as a real model does, so clients show their thinking line for a real length of time
 //   FAKE_CLAUDE_USES_CLOUD_COMPUTER  1: claim the mounted computer's control gate before continuing
 //   FAKE_CLAUDE_CONNECT_APPS  toolkits (gmail,slack): first call COMPOSIO_MANAGE_CONNECTIONS via `composio`
 //   FAKE_CLAUDE_MCP_TOOLS  JSON [{server?, tool, arguments?}] each turn first calls on its launch's MCP servers (server
@@ -113,6 +115,12 @@ const streamCadence = (() => {
   const [chars, ms] = raw.split(":");
   const parsed = { chars: Number(chars), ms: Number(ms) };
   return Number.isSafeInteger(parsed.chars) && parsed.chars > 0 && Number.isSafeInteger(parsed.ms) && parsed.ms >= 0 ? parsed : null;
+})();
+
+const thinkMs = (() => {
+  const [min, max] = (process.env.FAKE_CLAUDE_THINK_MS ?? "").split(":").map(Number);
+  if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < min) return null;
+  return () => Math.round(min + Math.random() * (max - min));
 })();
 
 // Concurrent turns share a capture path: publish whole JSON in one rename.
@@ -1238,11 +1246,13 @@ const playTurn = (prompt: JsonValue, late = false) => {
     // Deterministic delta replay for the voice-latency harness: stream each
     // scripted reply part as fixed-size text_delta chunks at a fixed interval,
     // then the assistant message (the driver dedups the streamed text).
-    for (const call of process.env.FAKE_CLAUDE_TOOL_CALLS_FILE ? turnToolCalls() ?? [] : []) {
-      const id = call.id ?? `tu-${process.pid}-${++toolUseCount}`;
-      out({ type: "assistant", message: { content: [{ type: "tool_use", id, name: call.name, input: call.input }], usage } });
-      out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error: !call.ok, content: call.output }] } });
-    }
+    const runTools = () => {
+      for (const call of process.env.FAKE_CLAUDE_TOOL_CALLS_FILE ? turnToolCalls() ?? [] : []) {
+        const id = call.id ?? `tu-${process.pid}-${++toolUseCount}`;
+        out({ type: "assistant", message: { content: [{ type: "tool_use", id, name: call.name, input: call.input }], usage } });
+        out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error: !call.ok, content: call.output }] } });
+      }
+    };
     const emitPart = (part: number) => {
       const text = replyParts[part] ?? "";
       let at = 0;
@@ -1260,7 +1270,15 @@ const playTurn = (prompt: JsonValue, late = false) => {
       };
       step();
     };
-    emitPart(0);
+    if (thinkMs) {
+      setTimeout(() => {
+        runTools();
+        emitPart(0);
+      }, thinkMs());
+    } else {
+      runTools();
+      emitPart(0);
+    }
     return;
   }
   const scriptedToolCalls = turnToolCalls();

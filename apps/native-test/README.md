@@ -19,9 +19,10 @@ Logs: `apps/native-test/.fixture.log`.
 - Folders `Work` and `Home`; six chats: Nova, Quill (pinned), Rivet in Work, Tally, Echo in Home, Basil unfiled.
   Quill and Echo have two turns of history, the others one. Plus the fixture's own "Fixture Starter" bot.
 - Onboarding marked done, so no welcome sheet over the list.
-- The fake engine replies in order. The first 8 replies are used by the seeded history; every later reply is a
-  multi-paragraph markdown answer (bold, list, fenced code) that streams in about 3.5 to 5 s (`FAKE_CLAUDE_STREAM_CADENCE=5:40`).
-  Replies are global to the fixture, not per chat; after 20 total it falls back to "hello from fake claude". Restart for a clean counter.
+- The fake engine replies in order, at a real model's pace: it thinks 1.5 to 4.5 s (`FAKE_CLAUDE_THINK_MS`, override it in
+  the environment of `start`), then writes about 130 characters a second (`FAKE_CLAUDE_STREAM_CADENCE=6:45`). The first 8
+  replies are used by the seeded history; every later one is a multi-paragraph markdown answer (bold, list, fenced code).
+  Replies are global to the fixture, not per chat; there are 400 before it falls back to "hello from fake claude".
 
 ## .fixture.json
 

@@ -39,7 +39,8 @@ const RICH = (n) => [
   `Good catch, that is a real bug. The cause is a **race** between the upload finishing and the send button enabling.\n\nWhat happens today:\n\n- the upload resolves after the text is already queued\n- the queue reads the attachment list once, before the upload lands\n- the message goes out without the file\n\nThe fix reads the list at send time:\n\n\`\`\`ts\nasync function send(text: string) {\n  const files = await uploads.settled();\n  return api.post("/messages", { text, files });\n}\n\`\`\`\n\nI added a regression test that sends before the upload ends. It fails on the old code and passes now.`,
   `Here is a quick summary of the options, from cheapest to most flexible:\n\n- **Local only**: free, fastest, but nothing syncs\n- **Relay**: small monthly cost, works anywhere, end to end sealed\n- **Direct**: free on the same network, falls back to the relay\n\nFor most people the default is right. If you travel a lot, pick the relay and forget about it.\n\nIf you want numbers, I can price each one for your usage.`,
 ];
-const REPLIES = [...SEED_REPLIES, ...Array.from({ length: 12 }, (_, i) => RICH(i)[i % 6])];
+// enough that a long test session never runs out and falls back to the engine's one-line default
+const REPLIES = [...SEED_REPLIES, ...Array.from({ length: 400 }, (_, i) => RICH(i)[i % 6])];
 
 const FOLDERS = ["Work", "Home"];
 // [name, color, folder, first message, optional follow-up]
@@ -67,7 +68,9 @@ function launch() {
   const env = { ...process.env };
   delete env.npm_lifecycle_event;
   Object.assign(env, {
-    FAKE_CLAUDE_STREAM_CADENCE: "5:40",
+    // a real model's pace: thinks 1.5 to 4.5 s, then writes about 130 characters a second
+    FAKE_CLAUDE_THINK_MS: process.env.FAKE_CLAUDE_THINK_MS ?? "1500:4500",
+    FAKE_CLAUDE_STREAM_CADENCE: "6:45",
     FAKE_CLAUDE_REPLIES: JSON.stringify(REPLIES),
     FAKE_CLAUDE_REPLY_STATE: join(here, ".fixture-replies"),
     DUSK_PUSH_RELAY: localPushRelay(process.env.DUSK_PUSH_RELAY),
@@ -147,8 +150,11 @@ async function seed(api) {
       for (;;) {
         const list = await api("GET", "/api/bots?messages=20");
         const mine = list.bots.find((b) => b.id === bot.id);
-        if (mine && !mine.busy && (mine.messages?.length ?? 0) >= expected) break;
-        if (Date.now() > until) throw new Error(`seeding ${name} timed out`);
+        // the bot's greeting counts as a message too, so the turn is done only once its reply is the newest row
+        // (a turn's hidden digest row comes after it)
+        const last = mine?.messages?.findLast((m) => m.kind !== "digest");
+        if (mine && !mine.busy && (mine.messages?.length ?? 0) >= expected && last?.role === "bot" && last?.kind === "text") break;
+        if (Date.now() > until) throw new Error(`seeding ${name} timed out (busy ${mine?.busy}, newest ${last?.role}/${last?.kind})`);
         await sleep(250);
       }
     }

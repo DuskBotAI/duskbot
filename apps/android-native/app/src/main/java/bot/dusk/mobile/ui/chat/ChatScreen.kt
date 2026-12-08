@@ -326,8 +326,8 @@ fun ChatScreen(
     val chrome = remember { ChromeHeights() }
     Box(Modifier.fillMaxSize().background(c.app)) {
         Transcript(
-            vm = vm, rows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
-            line = WorkingLineState(lineShown, replyTookLine, turnSince ?: now),
+            vm = vm, liveRows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
+            liveLine = WorkingLineState(lineShown, replyTookLine, turnSince ?: now),
             loaded = thread.loaded, cached = thread.cached, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
             heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name, motion = motion,
             reopenAt = reopenAt,
@@ -793,13 +793,13 @@ private fun JumpToLatest(list: LazyListState, hidden: Boolean, modifier: Modifie
 @Composable
 private fun Transcript(
     vm: ChatViewModel,
-    rows: List<ChatRow>,
+    liveRows: List<ChatRow>,
     list: LazyListState,
     fill: BotFill,
     body: String?,
     working: Boolean,
     turnLive: bot.dusk.core.chat.TurnLive,
-    line: WorkingLineState,
+    liveLine: WorkingLineState,
     chrome: ChromeHeights,
     loaded: Boolean,
     cached: Boolean,
@@ -820,6 +820,13 @@ private fun Transcript(
     RecomposeProbe("transcript")
     val c = chatColors
     val density = LocalDensity.current
+    val follow = remember(list) { Follow(list, scope = null) }
+    // a glide holds the transcript still: rows and the working line that change meanwhile apply once it lands
+    val heldRows = remember { arrayOf(liveRows) }
+    val heldLine = remember { arrayOf(liveLine) }
+    if (!follow.gliding) { heldRows[0] = liveRows; heldLine[0] = liveLine }
+    val rows = heldRows[0]
+    val line = heldLine[0]
     // keys present when the chat first showed arrive without an entrance and never pin
     val seen = remember { HashSet<String>() }
     var primed by remember { mutableStateOf(false) }
@@ -853,17 +860,22 @@ private fun Transcript(
     val nearTop by remember { derivedStateOf { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it >= list.layoutInfo.totalItemsCount - 3 } == true } }
     LaunchedEffect(nearTop, hasMore) { if (nearTop && hasMore && !loadingOlder) vm.loadOlder() }
 
-    val follow = remember(list) { Follow(list, scope = null) }
     follow.scope = rememberCoroutineScope()
     follow.reduceMotion = reduceMotion
     follow.following = { stick }
-    val extra = with(density) { FOLLOW_REACH.roundToPx() }
+    // while the bot works the list draws a screen above its top, so a reply taller than the usual reach still glides
+    // from where everything was; it stays wide a moment after, for the reply that lands as the turn ends
+    var wide by remember { mutableStateOf(working) }
+    LaunchedEffect(working) { if (working) wide = true else { delay(WIDE_AFTER_MS); wide = false } }
+    val viewport = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+    val extra = if (wide) maxOf(with(density) { FOLLOW_REACH.roundToPx() }, viewport) else with(density) { FOLLOW_REACH.roundToPx() }
     follow.hold = motion.busy
     motion.maxSlide = extra.toFloat()
     val newestKey = rows.lastOrNull()?.key
     follow.reach = extra.toFloat()
     val navBars = WindowInsets.navigationBars
-    val padding = remember(chrome, density, navBars) { ChromePadding(chrome, density, navBars, FOLLOW_REACH) }
+    val reachDp = with(density) { extra.toDp() }
+    val padding = remember(chrome, density, navBars, reachDp) { ChromePadding(chrome, density, navBars, reachDp) }
 
     // the newest row already on screen: how far it moves without a scroll is what the follow smooths
     val trackKey = rows.lastOrNull { it.key in seen }?.key
@@ -981,6 +993,7 @@ private enum class Entrance { None, Send, Reply }
 private data class WorkingLineState(val shown: Boolean, val cut: Boolean, val since: Long)
 
 private val FOLLOW_REACH = 360.dp
+private const val WIDE_AFTER_MS = 1_500L
 
 /**
  * The column following a new row: while the reader is at the end, whatever appears at the bottom pushes the transcript
@@ -995,7 +1008,11 @@ private class Follow(private val list: LazyListState, var scope: kotlinx.corouti
     var following: () -> Boolean = { true }
     /** While set, movement is the layout's own animation: noted, never smoothed. */
     var hold = false
+    /** A glide is running: the transcript holds still until it lands. */
+    var gliding by mutableStateOf(false)
+        private set
     private var job: kotlinx.coroutines.Job? = null
+    private var run = 0
 
     private var lastKey: String? = null
     private var lastGap = 0f
@@ -1008,9 +1025,29 @@ private class Follow(private val list: LazyListState, var scope: kotlinx.corouti
         if (delta == 0f || hold || reduceMotion || !following() || list.isScrollInProgress) return
         offset = (offset + delta).coerceIn(-reach, reach)
         job?.cancel()
+        val mine = ++run
+        gliding = true
         job = scope?.launch {
-            androidx.compose.animation.core.animate(offset, 0f, animationSpec = tween(ChatMotion.SEND_MS, easing = ChatMotion.easeOutB)) { v, _ -> offset = v }
+            try {
+                // the frame that took the new row is a slow one: the glide starts on the first frame that comes on time
+                var last = withFrameNanos { it }
+                repeat(SETTLE_FRAMES) {
+                    val now = withFrameNanos { it }
+                    val onTime = now - last < ON_TIME_NS
+                    last = now
+                    if (onTime) return@repeat
+                }
+                androidx.compose.animation.core.animate(offset, 0f, animationSpec = tween(GLIDE_MS, easing = ChatMotion.easeOut)) { v, _ -> offset = v }
+            } finally {
+                if (run == mine) gliding = false
+            }
         }
+    }
+
+    private companion object {
+        const val GLIDE_MS = 500
+        const val SETTLE_FRAMES = 4
+        const val ON_TIME_NS = 20_000_000L
     }
 }
 
@@ -1020,14 +1057,14 @@ private fun Modifier.followTrack(follow: Follow, key: String, fromTop: Boolean =
     follow.report(key, parent.size.height - (c.positionInParent().y + if (fromTop) 0 else c.size.height))
 }
 
-/** Send: from scale .9 at the bottom end corner, rising 16dp, 280ms on the B curve. Reply: a 12dp rise at full opacity. */
+/** Send: from scale .9 at the bottom end corner, rising 16dp, 280ms on the B curve. Reply: fades in while the list glides it up. */
 @Composable
 private fun Modifier.entrance(kind: Entrance): Modifier {
     if (kind == Entrance.None) return this
     val p = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         if (kind == Entrance.Send) p.animateTo(1f, tween(ChatMotion.SEND_MS, easing = ChatMotion.easeOutB))
-        else p.animateTo(1f, tween(ChatMotion.ROW_ENTER_MS, easing = ChatMotion.rowEnter))
+        else p.animateTo(1f, tween(REPLY_FADE_MS, delayMillis = REPLY_FADE_DELAY_MS, easing = replyFade))
     }
     return graphicsLayer {
         val v = p.value
@@ -1038,10 +1075,14 @@ private fun Modifier.entrance(kind: Entrance): Modifier {
             translationY = (1f - v) * 16.dp.toPx()
             alpha = (v * 1.6f).coerceAtMost(1f)
         } else {
-            translationY = (1f - v) * ChatMotion.rowRise.toPx()
+            alpha = v
         }
     }
 }
+
+private const val REPLY_FADE_MS = 400
+private const val REPLY_FADE_DELAY_MS = 60
+private val replyFade = androidx.compose.animation.core.CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
 @Composable
 private fun EmptyChat(name: String, fill: BotFill, body: String?, reduceMotion: Boolean) {

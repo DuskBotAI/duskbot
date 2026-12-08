@@ -225,7 +225,7 @@ struct ChatView: View {
           heldLine = working
           return
         }
-        withAnimation(working ? nil : ChatMotion.lineExit) { showLine = working }
+        setLine(working)
       }
     }
     .task(id: "\(botId)|\(threadId ?? "")") {
@@ -388,9 +388,19 @@ struct ChatView: View {
     pinning = false
     flyingRowId = nil
     if heldUpdate { apply() }
-    if let line = heldLine {
+    if let line = heldLine, !pinning {
       heldLine = nil
-      if line != showLine { withAnimation(line ? nil : ChatMotion.lineExit) { showLine = line } }
+      setLine(line)
+    }
+  }
+
+  /// The working line comes in under the last row with the column gliding up to make its room, and fades out on leaving.
+  private func setLine(_ on: Bool) {
+    guard on != showLine else { return }
+    if on {
+      glideColumn { showLine = true }
+    } else {
+      withAnimation(ChatMotion.lineExit) { showLine = false }
     }
   }
 

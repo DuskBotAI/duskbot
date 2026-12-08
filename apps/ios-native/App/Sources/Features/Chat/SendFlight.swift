@@ -5,7 +5,7 @@ import SwiftUI
 /// the top, and its rows are drawn back down by a lift that eases to zero; the sent bubble starts where its words sat
 /// in the field and rides the same vertical curve home, with x settling sooner on its own curve. Everything after the
 /// jump is a render offset, so nothing is laid out again while it moves. The composer sits over the transcript, so a
-/// mirror of the bubble is drawn over the composer's own area while the bubble is still under it.
+/// mirror of the bubble, drawn over everything, carries the words for the whole trip.
 @MainActor @Observable
 final class SendFlight {
   struct Trip: Equatable {
@@ -72,16 +72,6 @@ final class SendFlight {
     }
   }
 
-  /// The vertical progress at which the bubble has cleared the composer: the mirror hands it to the transcript there.
-  /// Both read this one number, so exactly one of them is drawn on every frame.
-  var handoff: CGFloat {
-    guard let trip = riding, let home else { return 1 }
-    let start = Self.bubbleOrigin(for: trip.from).y
-    let travel = home.minY - start
-    guard abs(travel) > 0.5 else { return 0 }
-    return min(1, max(0, (composerTop - home.height - start) / travel))
-  }
-
   /// Where the trip's clock puts x and y.
   static func progress(_ t: CGFloat) -> (x: CGFloat, y: CGFloat) {
     let clamped = min(1, max(0, t))
@@ -98,7 +88,7 @@ struct SendFlightRide: ViewModifier {
   func body(content: Content) -> some View {
     if let flight, let trip = flight.riding, let row, flight.rider == row {
       content
-        .modifier(SendFlightOffset(from: trip.from, t: flight.t, handoff: flight.handoff))
+        .modifier(SendFlightOffset(from: trip.from, t: flight.t))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if flight.home != $0 { flight.home = $0 } }
     } else {
       content
@@ -109,7 +99,6 @@ struct SendFlightRide: ViewModifier {
 private struct SendFlightOffset: ViewModifier, Animatable {
   let from: CGPoint
   var t: CGFloat
-  let handoff: CGFloat
 
   var animatableData: CGFloat {
     get { t }
@@ -120,14 +109,14 @@ private struct SendFlightOffset: ViewModifier, Animatable {
     let start = SendFlight.bubbleOrigin(for: from)
     let (x, y) = SendFlight.progress(t)
     let grow = ChatMotion.sendGrowFrom + (1 - ChatMotion.sendGrowFrom) * y
-    let shown = y >= handoff
-    return content.visualEffect { [start, x, y, grow, shown] effect, proxy in
+    return content.visualEffect { [start, x, y, grow] effect, proxy in
       // the frame is where the bubble rests: the lift is not drawn on the riding row
       let frame = proxy.frame(in: .global)
       return effect
         .scaleEffect(grow, anchor: .bottomTrailing)
         .offset(x: (start.x - frame.minX) * (1 - x), y: (start.y - frame.minY) * (1 - y))
-        .opacity(shown ? 1 : 0)
+        // the mirror carries the words the whole way; this bubble shows in the frame the trip ends, where the two meet
+        .opacity(0)
     }
   }
 }
@@ -171,8 +160,8 @@ extension SendFlight {
   }
 }
 
-/// The bubble's mirror over the composer: the same frame on the same progress, drawn above the composer until the
-/// bubble has cleared it, so the words are seen forming in the field and leaving it whole.
+/// The bubble's mirror, drawn over the whole chat for the whole trip (as Telegram draws its ghost): the transcript's own
+/// bubble stays hidden until the trip ends, when the two sit on the same frame, so nothing is handed over mid-flight.
 struct SendFlightMirror: View {
   @Environment(SendFlight.self) private var flight
 
@@ -182,7 +171,7 @@ struct SendFlightMirror: View {
       if let trip = flight.riding {
         let start = SendFlight.bubbleOrigin(for: trip.from)
         MirrorBubble(text: trip.text, fill: trip.fill, size: flight.home?.size, start: start,
-                     home: flight.home?.origin ?? start, t: flight.t, bloom: flight.bloom, handoff: flight.handoff)
+                     home: flight.home?.origin ?? start, t: flight.t, bloom: flight.bloom)
           .offset(x: -space.x, y: -space.y)
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       }
@@ -201,7 +190,6 @@ private struct MirrorBubble: View, Animatable {
   let home: CGPoint
   var t: CGFloat
   var bloom: CGFloat
-  let handoff: CGFloat
   @Environment(\.colorScheme) private var scheme
 
   var animatableData: AnimatablePair<CGFloat, CGFloat> {
@@ -233,6 +221,5 @@ private struct MirrorBubble: View, Animatable {
     }
     .scaleEffect(ChatMotion.sendGrowFrom + (1 - ChatMotion.sendGrowFrom) * y, anchor: .bottomTrailing)
     .offset(x: start.x + (home.x - start.x) * x, y: start.y + (home.y - start.y) * y)
-    .opacity(size != nil && y >= handoff ? 0 : 1)
   }
 }

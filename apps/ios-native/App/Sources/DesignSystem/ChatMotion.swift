@@ -15,9 +15,9 @@ enum ChatMotion {
   /// The glide that brings a sent message to the top of the screen: the main move of a translate, 420ms on the
   /// default out curve.
   static let pinGlide = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.42)
-  /// A landed reply takes the working line's place: a 12pt rise at full opacity, 240ms (desktop use-arrival-flow rowEnter).
-  static let reply = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.24)
-  static let replyRise: CGFloat = 12
+  /// The column gliding up to show a reply (or the working line coming back), and the reply's fade in as it comes.
+  static let replyGlide = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.5)
+  static let replyFade = Animation.easeOut(duration: 0.4).delay(0.06)
   /// The line's words come 1.8 to 2.6s after the send; the mascot shows alone until then (desktop STATUS_QUIET_MS).
   static let lineQuiet: ClosedRange<Double> = 1.8...2.6
   /// After a reply lands the line stays away this long; a turn still working then brings it back (LINE_BACK_AFTER_REPLY_MS).

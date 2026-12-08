@@ -31,33 +31,30 @@ struct ChatRowView: View, Equatable {
     }
     .padding(.top, row.opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
     .padding(.horizontal, DuskMetric.sideInset)
-    // a sent row rides in with the column's lift, or flies from the field; it needs no entrance of its own
-    .transition(row.lands ? .chatReply : .identity)
+    // a sent row rides in with the column's lift, or flies from the field; a landed reply fades in as the column glides
+    .modifier(ArrivalFade(active: row.lands))
+    .transition(.identity)
   }
 }
 
-extension AnyTransition {
-  /// A landed reply rises 12pt into the working line's place at full opacity, whole.
-  static var chatReply: AnyTransition {
-    .asymmetric(
-      insertion: .modifier(active: ChatEnter(scale: 1, rise: ChatMotion.replyRise, anchor: .topLeading, opacity: 1),
-                           identity: ChatEnter(scale: 1, rise: 0, anchor: .topLeading, opacity: 1)),
-      removal: .identity)
-  }
-}
-
-private struct ChatEnter: ViewModifier {
-  let scale: CGFloat
-  let rise: CGFloat
-  let anchor: UnitPoint
-  let opacity: Double
+/// A reply that landed while the chat was open fades in over the column's glide.
+private struct ArrivalFade: ViewModifier {
+  let active: Bool
+  @State private var shown: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  init(active: Bool) {
+    self.active = active
+    _shown = State(initialValue: !active)
+  }
 
   func body(content: Content) -> some View {
     content
-      .scaleEffect(reduceMotion ? 1 : scale, anchor: anchor)
-      .offset(y: reduceMotion ? 0 : rise)
-      .opacity(opacity)
+      .opacity(shown ? 1 : 0)
+      .onAppear {
+        guard !shown else { return }
+        withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.replyFade) { shown = true }
+      }
   }
 }
 

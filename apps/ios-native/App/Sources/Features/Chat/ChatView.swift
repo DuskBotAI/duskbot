@@ -296,8 +296,11 @@ struct ChatView: View {
       pin(sent.id, text: sent.message?.text) { transcript.commit(change) }
       Haptics.play(.light)
     } else if change.landed {
-      replyTakesLine()
-      withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.reply) { transcript.commit(change) }
+      // the reply takes the working line's place in one step, then the column glides up to show it, as a send does
+      glideColumn {
+        replyTakesLine()
+        transcript.commit(change)
+      }
     } else {
       var quiet = Transaction()
       quiet.disablesAnimations = true
@@ -327,12 +330,29 @@ struct ChatView: View {
   /// new bubble, and comes back after a moment only if the bot is still at work.
   private func replyTakesLine() {
     lineAwayUntil = Date().addingTimeInterval(1.5)
-    var quiet = Transaction()
-    quiet.disablesAnimations = true
-    withTransaction(quiet) { showLine = false }
+    showLine = false
     Task {
       try? await Task.sleep(for: ChatMotion.lineBackAfterReply)
-      if session.chat.isWorking && !showLine { withTransaction(quiet) { showLine = true } }
+      if session.chat.isWorking && !showLine && !pinning { glideColumn { showLine = true } }
+    }
+  }
+
+  /// Changes the end of the column in one step with nothing animating, then draws the rows back where they were and
+  /// glides them up to their new place: how a reply lands and the working line comes back, so the column never jumps.
+  private func glideColumn(_ change: () -> Void) {
+    var quiet = Transaction()
+    quiet.disablesAnimations = true
+    guard !reduceMotion, following, !pinning else {
+      withTransaction(quiet) { change() }
+      return
+    }
+    if firstShownId == nil, transcript.rows.indices.contains(shownStart) { firstShownId = transcript.rows[shownStart].id }
+    pinning = true
+    liftFrom = scroll.geometry.offsetY
+    withTransaction(quiet) { change() }
+    FrameSettle.after {
+      liftFrom = nil
+      withAnimation(ChatMotion.replyGlide) { lift = 0 } completion: { landed() }
     }
   }
 

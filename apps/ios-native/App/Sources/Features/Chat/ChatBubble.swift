@@ -84,7 +84,10 @@ private struct BotBubble: View {
     HStack(spacing: 0) {
       BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
         .modifier(BotBubbleShape())
-        .modifier(MessageHold(message: message, text: text, isUser: false))
+        .modifier(MessageHold(message: message, text: text, isUser: false) {
+          AnyView(BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
+            .modifier(BotBubbleShape()))
+        })
         .modifier(SwipeToReply(isUser: false) { reply.target = message })
       Spacer(minLength: DuskMetric.botBubbleRoom)
     }
@@ -495,48 +498,37 @@ private struct MessageHold: ViewModifier {
   let message: WireMessage
   let text: String
   let isUser: Bool
+  /// A fresh copy of a long bubble to lift instead of the bubble itself, cut to `previewHeight`.
+  var preview: (() -> AnyView)?
   @Environment(ChatReplyState.self) private var reply
   @Environment(ChatActions.self) private var actions
   @Environment(DuskSession.self) private var session
   @State private var selecting = false
   @State private var confirmingTruncate = false
   @State private var truncateFailed = false
+  @State private var size = CGSize.zero
 
   func body(content: Content) -> some View {
     let link = Self.firstLink(in: text)
     let botName = session.chat.botId.flatMap { session.home.bot($0)?.name } ?? ""
-    content
-      .contextMenu {
-        Button("Reply to message", systemImage: "arrowshape.turn.up.left") { reply.target = message }
-        Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
-        if !text.isEmpty {
-          Button("Select text", systemImage: "selection.pin.in.out") { selecting = true }
-          ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
-        }
-        Section {
-          if !isUser, !text.isEmpty {
-            Button(actions.speakingId == message.id ? "Stop reading" : "Read aloud",
-                   systemImage: actions.speakingId == message.id ? "stop.circle" : "speaker.wave.2") {
-              actions.toggleSpeech(message, text: text, client: session.client)
-            }
+    Group {
+      if let preview {
+        content
+          .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+          .contextMenu {
+            menu(link: link, botName: botName)
+          } preview: {
+            preview()
+              .environment(session)
+              .environment(actions)
+              .environment(reply)
+              .frame(width: size.width, height: min(size.height, Self.previewHeight), alignment: .top)
+              .clipped()
           }
-          Button("Continue in new chat", systemImage: "arrow.triangle.branch") {
-            Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: botName) }
-          }
-        }
-        if let link {
-          Section {
-            Link(destination: link) { Label("Open link", systemImage: "safari") }
-            Button("Copy link", systemImage: "link") { UIPasteboard.general.url = link }
-            ShareLink(item: link) { Label("Share link", systemImage: "square.and.arrow.up") }
-          }
-        }
-        if session.chat.canTruncate(from: message) {
-          Section {
-            Button("Delete from here down", systemImage: "trash", role: .destructive) { confirmingTruncate = true }
-          }
-        }
+      } else {
+        content.contextMenu { menu(link: link, botName: botName) }
       }
+    }
       .confirmationDialog("Delete from here down?", isPresented: $confirmingTruncate, titleVisibility: .visible) {
         Button("Delete", role: .destructive) { truncate() }
       } message: {
@@ -553,6 +545,39 @@ private struct MessageHold: ViewModifier {
       .sheet(isPresented: $selecting) { SelectTextSheet(text: text) }
   }
 
+  @ViewBuilder
+  private func menu(link: URL?, botName: String) -> some View {
+    Button("Reply to message", systemImage: "arrowshape.turn.up.left") { reply.target = message }
+    Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
+    if !text.isEmpty {
+      Button("Select text", systemImage: "selection.pin.in.out") { selecting = true }
+      ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
+    }
+    Section {
+      if !isUser, !text.isEmpty {
+        Button(actions.speakingId == message.id ? "Stop reading" : "Read aloud",
+               systemImage: actions.speakingId == message.id ? "stop.circle" : "speaker.wave.2") {
+          actions.toggleSpeech(message, text: text, client: session.client)
+        }
+      }
+      Button("Continue in new chat", systemImage: "arrow.triangle.branch") {
+        Task { await actions.continueInNewChat(from: message, chat: session.chat, botName: botName) }
+      }
+    }
+    if let link {
+      Section {
+        Link(destination: link) { Label("Open link", systemImage: "safari") }
+        Button("Copy link", systemImage: "link") { UIPasteboard.general.url = link }
+        ShareLink(item: link) { Label("Share link", systemImage: "square.and.arrow.up") }
+      }
+    }
+    if session.chat.canTruncate(from: message) {
+      Section {
+        Button("Delete from here down", systemImage: "trash", role: .destructive) { confirmingTruncate = true }
+      }
+    }
+  }
+
   private func truncate() {
     Task {
       do throws(DuskError) {
@@ -564,6 +589,9 @@ private struct MessageHold: ViewModifier {
       }
     }
   }
+
+  /// A long reply's lifted copy stops here, so the whole menu fits under it on a phone.
+  static let previewHeight: CGFloat = 280
 
   static func firstLink(in text: String) -> URL? {
     guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return nil }

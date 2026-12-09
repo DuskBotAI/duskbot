@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { createStartupScreen, STARTUP_TRY_AGAIN } from "./startup-screen.mjs";
-import { createSystemTray, trayIcon } from "./system-tray.mjs";
+import { closesToTray, createSystemTray, hasSystemTray, trayIcon } from "./system-tray.mjs";
 
 const iconPath = fileURLToPath(new URL("./resources/app-icon.png", import.meta.url));
 class Window extends EventEmitter {
@@ -296,4 +296,9 @@ test("hold pauses the stuck timer across reloads and keeps update waits out of t
   clock = 68_500;
   splash.progress("loaded");
   assert.deepEqual(loads, [3_500]);
+});
+
+test("Windows and Linux get a tray icon, but only Windows hides the window to it on close", () => {
+  assert.deepEqual(["win32", "linux", "darwin"].map(platform => [hasSystemTray(platform), closesToTray(platform)]),
+    [[true, true], [true, false], [false, false]]);
 });

@@ -20,7 +20,7 @@ import bot.dusk.mobile.ui.voice.VoiceLab
 /**
  * Debug builds only: opens one screen or state on its own so it can be screenshotted.
  * `adb shell am start -n bot.dusk.mobile/.ui.onboarding.lab.ScreenLabActivity --es screen settings[:pane] --ez dark true`
- * Screens: `onboarding[:state]`, `settings[:pane]`, `voice[:state]` (with `--es botId --es threadId`).
+ * Screens: `onboarding[:state]`, `settings[:pane]`, `voice[:state]`, `profile[:tab[:page]]` (with `--es botId --es threadId`).
  * `--es accountOrigin http://10.0.2.2:PORT` points account sign-in at a local stand-in (empty string clears it).
  */
 class ScreenLabActivity : ComponentActivity() {
@@ -41,6 +41,7 @@ class ScreenLabActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().background(DuskTheme.colors.app)) {
                         when (name) {
                             "settings" -> SettingsLab(dusk, state, onBack = ::finish)
+                            "profile" -> bot.dusk.mobile.ui.profile.ProfileLab(dusk, state, intent.getStringExtra("botId"), intent.getStringExtra("threadId"), onBack = ::finish)
                             "voice" -> VoiceLab(dusk, state, intent.getStringExtra("botId"), intent.getStringExtra("threadId"), onBack = ::finish)
                             else -> OnboardingLab(dusk, state, intent.getStringExtra("link"), onBack = ::finish)
                         }

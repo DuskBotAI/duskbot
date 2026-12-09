@@ -88,7 +88,62 @@ data class WireBot(
     val browser: Boolean? = null,
     /** Where the bot's computer runs (`auto`, `browser`, `vm`, `cloud`...) or `off`. */
     val computer: String? = null,
+    /** Standing instructions (the persona body); absent or empty reads as none. */
+    val soul: String? = null,
+    /** Absent or true: the bot uses memory. Patching it while the bot works answers 409 `bot_busy`. */
+    val memoryEnabled: Boolean? = null,
+    /** When a direct chat starts fresh by itself; absent = never. Patch `null` to clear. */
+    val freshSession: FreshSession? = null,
+    /** Fraction of the context window at which a chat compacts, 0.3–0.9 (choices 0.5, 0.7, 0.9); absent = the place's default. */
+    val compactAt: Double? = null,
+    /** Absolute working folder on the place; absent = each conversation's own folder. Patch `null` or `""` to clear. */
+    val cwd: String? = null,
+    /** Backup AIs in order. Absent: automatic; empty: no backup. Patch `null` for automatic. */
+    val fallback: List<Backup>? = null,
+    /** One of [LimitMode.ALL]; absent reads as [LimitMode.WAIT]. */
+    val limitMode: String? = null,
+    /** The bot's own TTS voice id; absent = the place's default voice. Patch `""` to clear. */
+    val voice: String? = null,
+    /** Team Cloud only: `view`, `chat` or `edit` for the person this copy was sent to; absent = full access. */
+    val yourAccess: String? = null,
 )
+
+/**
+ * `freshSession` on the wire: exactly `{"every":"day"}` (the first message of a new day, from 4 am in the person's zone)
+ * or `{"idleHours":N}` with 0 < N ≤ 720 (after N hours without a message). Build patch values with [day] and [idle].
+ */
+@Serializable
+data class FreshSession(val every: String? = null, val idleHours: Double? = null) {
+    val daily: Boolean get() = every == "day"
+
+    companion object {
+        const val MAX_IDLE_HOURS = 720.0
+        /** The idle choices the old settings offered. */
+        val IDLE_CHOICES = listOf(6.0, 24.0)
+        val COMPACT_AT_CHOICES = listOf(0.5, 0.7, 0.9)
+
+        fun day(): JsonObject = JsonObject(mapOf("every" to JsonPrimitive("day")))
+        fun idle(hours: Double): JsonObject {
+            require(hours > 0 && hours <= MAX_IDLE_HOURS) { "idle hours must be in (0, $MAX_IDLE_HOURS]" }
+            return JsonObject(mapOf("idleHours" to JsonPrimitive(hours)))
+        }
+    }
+}
+
+/** One backup AI in a bot's `fallback` list. */
+@Serializable
+data class Backup(val instanceId: String, val model: String)
+
+/** What a turn does when its AI hits a usage limit and no backup takes it (shared/wire.ts LIMIT_MODES). */
+object LimitMode {
+    /** Hold the turn and carry on by itself at the reset (the default). */
+    const val WAIT = "wait"
+    /** Offer the free model or the wait on a card. */
+    const val ASK = "ask"
+    /** Move to the free model. */
+    const val FREE = "free"
+    val ALL = listOf(WAIT, ASK, FREE)
+}
 
 @Serializable
 data class WireGroup(

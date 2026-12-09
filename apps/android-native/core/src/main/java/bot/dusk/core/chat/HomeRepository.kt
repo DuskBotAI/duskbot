@@ -26,8 +26,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 
 /** One row of the home list: a bot or a room. */
@@ -255,6 +258,53 @@ class HomeRepository(private val api: ApiClient, private val cache: DiskCache? =
         keep()
     }
 
+    /**
+     * `PATCH /api/bots/:id` with any partial bot fields. The list shows the change at once; a refused patch puts the bot
+     * back as it was (unless something newer landed meanwhile) and rethrows. Returns the place's bot, which the list takes.
+     */
+    suspend fun patchBot(botId: String, fields: JsonObject): WireBot? {
+        val undo = optimistic(botId) { merged(WireBot.serializer(), it, fields) }
+        val answer = try {
+            api.json<JsonObject, BotAnswer>("PATCH", "/api/bots/$botId", fields)
+        } catch (t: Throwable) {
+            undo()
+            throw t
+        }
+        answer.bot?.let { apply(ServerFrame.Bot(it)) }
+        return answer.bot
+    }
+
+    /**
+     * Shows [change] of bot [botId] on the list now. The returned undo restores the bot as it was, only while the list
+     * still holds this change (a newer bot from the place is never rolled back).
+     */
+    fun optimistic(botId: String, change: (WireBot) -> WireBot): () -> Unit {
+        var before: WireBot? = null
+        var after: WireBot? = null
+        _state.update { s ->
+            val at = s.bots.indexOfFirst { it.id == botId }
+            if (at < 0) return@update s.also { before = null; after = null }
+            val old = s.bots[at]
+            val new = change(old)
+            before = old
+            after = new
+            if (new == old) s else rebuild(s.copy(bots = s.bots.toMutableList().also { it[at] = new }))
+        }
+        if (before != null && before != after) keep()
+        return undo@{
+            val old = before ?: return@undo
+            val new = after ?: return@undo
+            if (old == new) return@undo
+            var restored = false
+            _state.update { s ->
+                val at = s.bots.indexOfFirst { it.id == botId }
+                restored = at >= 0 && s.bots[at] == new
+                if (!restored) s else rebuild(s.copy(bots = s.bots.toMutableList().also { it[at] = old }))
+            }
+            if (restored) keep()
+        }
+    }
+
     private suspend fun patchBot(botId: String, patch: BotPatch) {
         val answer = api.json<BotPatch, BotAnswer>("PATCH", "/api/bots/$botId", patch)
         answer.bot?.let { apply(ServerFrame.Bot(it)) }
@@ -291,6 +341,20 @@ class HomeRepository(private val api: ApiClient, private val cache: DiskCache? =
         /** Rows per chat a plain snapshot asks for: the preview line needs the newest drawn one. */
         const val PREVIEW_ROWS = 6
         private val IDS = ListSerializer(String.serializer())
+
+        /**
+         * [value] with [fields] laid over it as the place would store them: a JSON null drops the field. Fields the type
+         * does not know are ignored; a field of the wrong shape leaves [value] as it was.
+         */
+        fun <T> merged(serializer: KSerializer<T>, value: T, fields: JsonObject): T = try {
+            val base = DuskJson.encodeToJsonElement(serializer, value) as JsonObject
+            val next = (base + fields).filterValues { it !is JsonNull }
+            DuskJson.decodeFromJsonElement(serializer, JsonObject(next))
+        } catch (_: SerializationException) {
+            value
+        } catch (_: IllegalArgumentException) {
+            value
+        }
 
         /** The list as the cache last saw it, shown while the place answers. */
         fun cachedState(c: DiskCache.Home): HomeState =

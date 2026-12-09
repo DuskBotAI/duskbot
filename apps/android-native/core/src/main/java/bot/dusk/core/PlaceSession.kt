@@ -3,6 +3,7 @@ package bot.dusk.core
 import bot.dusk.core.chat.ChatRepository
 import bot.dusk.core.chat.HomeRepository
 import bot.dusk.core.data.ModelsRepository
+import bot.dusk.core.data.ProfileRepository
 import bot.dusk.core.data.PushRepository
 import bot.dusk.core.data.SearchRepository
 import bot.dusk.core.data.SettingsRepository
@@ -44,6 +45,7 @@ class PlaceSession(
     val settings = SettingsRepository(api)
     val push = PushRepository(api, prefs, record.id, device)
     val search = SearchRepository(api)
+    val profile = ProfileRepository(api, home)
 
     private val stream = EventStream(api, scope, ::onFrame, http = api.streamHttp)
     val streamState: StateFlow<StreamState> = stream.state

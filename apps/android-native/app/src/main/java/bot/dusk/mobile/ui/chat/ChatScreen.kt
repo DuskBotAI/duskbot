@@ -2,6 +2,7 @@ package bot.dusk.mobile.ui.chat
 
 import androidx.compose.runtime.saveable.rememberSaveable
 import bot.dusk.mobile.ui.computer.ComputerViewer
+import bot.dusk.mobile.ui.profile.BotProfileSheet
 import bot.dusk.mobile.ui.computer.hasComputer
 import bot.dusk.mobile.ui.theme.*
 import android.content.ClipData
@@ -226,6 +227,7 @@ fun ChatScreen(
     var deleting by remember { mutableStateOf<ChatRow?>(null) }
     var choosingModel by remember { mutableStateOf(false) }
     var computerOpen by rememberSaveable(botId) { mutableStateOf(false) }
+    var profileOpen by rememberSaveable(botId) { mutableStateOf(false) }
     var askingConsent by remember { mutableStateOf(false) }
     val prefs = remember { PhonePrefs.get(context) }
     val consent by prefs.aiConsent.collectAsStateWithLifecycle()
@@ -346,6 +348,7 @@ fun ChatScreen(
             canCopy = rows.isNotEmpty(),
             modelLabel = models.labelOf(model),
             onModel = { haptics.play(Haptic.Light); choosingModel = true },
+            onProfile = { haptics.play(Haptic.Light); focus.clearFocus(); profileOpen = true },
             onBack = { haptics.play(Haptic.Light); onBack() },
             onCopyChat = { copy(transcript(), "Chat copied") },
             onShareChat = { share(transcript()) },
@@ -454,6 +457,16 @@ fun ChatScreen(
         else AttachmentViewer(dusk, SharedFile(threadId, a.messageId, a.path, a.name)) { viewing = null }
     }
     if (computerOpen) bot?.let { b -> ComputerViewer(dusk, b) { computerOpen = false } }
+    if (profileOpen) {
+        BotProfileSheet(
+            dusk, botId, threadId,
+            onDismiss = { profileOpen = false },
+            onOpenChat = onOpenChat,
+            onCopyChat = { copy(transcript(), "Chat copied") }.takeIf { rows.isNotEmpty() },
+            onShareChat = { share(transcript()) }.takeIf { rows.isNotEmpty() },
+            onOpenComputer = bot?.takeIf { it.hasComputer() }?.let { { computerOpen = true } },
+        )
+    }
     deleting?.let { row ->
         DeleteFromHereDialog(
             onDismiss = { deleting = null },
@@ -514,6 +527,7 @@ private fun TopBar(
     canCopy: Boolean,
     modelLabel: String?,
     onModel: () -> Unit,
+    onProfile: () -> Unit,
     onBack: () -> Unit,
     onCopyChat: () -> Unit,
     onShareChat: () -> Unit,
@@ -527,7 +541,9 @@ private fun TopBar(
         Box { if (!LocalTwoPane.current) GlassDisc(R.drawable.chat_back, "Back", iconSize = 22.dp, onClick = onBack) }
         Box {
             Row(
-                Modifier.height(ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape).padding(start = 10.dp, end = 14.dp),
+                Modifier.height(ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape)
+                    .clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Open $name's profile", onClick = onProfile)
+                    .padding(start = 10.dp, end = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Mascot(body, ink = fill.mascot, eye = Color.White, mood = MascotMood.Waiting, still = true, modifier = Modifier.size(24.dp))

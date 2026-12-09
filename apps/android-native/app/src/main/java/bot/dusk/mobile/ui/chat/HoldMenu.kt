@@ -72,6 +72,10 @@ import kotlin.coroutines.cancellation.CancellationException
 @Immutable
 data class HeldMessage(val row: ChatRow, val bounds: Rect)
 
+/** The reaction row over a held message: [chosen] is the person's own, [onPick] puts one on or takes it off. */
+@Immutable
+data class HoldReactions(val chosen: String?, val onPick: (String) -> Unit)
+
 @Immutable
 data class HoldAction(val label: String, val icon: Int, val group: Int = 0, val run: () -> Unit)
 
@@ -139,6 +143,7 @@ fun HoldOverlay(
     held: HeldMessage,
     actions: List<HoldAction>,
     onDismiss: () -> Unit,
+    reactions: HoldReactions? = null,
     content: @Composable () -> Unit,
 ) {
     val c = chatColors
@@ -200,15 +205,59 @@ fun HoldOverlay(
 
         val gap = with(density) { 10.dp.toPx() }
         val margin = with(density) { 16.dp.toPx() }
+        // the reaction row sits over the bubble, or under it when the bubble is at the top; the menu makes room for it
+        val barH = with(density) { REACTION_BAR.toPx() }
+        val barBelow = reactions != null && b.top - gap - barH < margin * 4
+        val belowExtra = if (barBelow) barH + gap else 0f
+        if (reactions != null) {
+            Row(
+                Modifier
+                    .layout { m, k ->
+                        val p = m.measure(k.copy(minWidth = 0, minHeight = 0))
+                        val y = if (barBelow) b.bottom + gap else b.top - gap - p.height
+                        val x = if (held.row.mine) (b.right - p.width).coerceAtLeast(margin) else b.left.coerceAtMost(screenW - p.width - margin).coerceAtLeast(margin)
+                        layout(k.maxWidth, k.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
+                    }
+                    .graphicsLayer {
+                        val p = menu.value
+                        alpha = p.coerceIn(0f, 1f)
+                        val s = (if (leaving) 0.96f + 0.04f * p else 0.9f + 0.1f * p) * (1f - 0.1f * back.value)
+                        scaleX = s; scaleY = s
+                        translationY = (1f - p) * 6.dp.toPx() * if (barBelow) -1 else 1
+                        transformOrigin = TransformOrigin(originX, if (barBelow) 0f else 1f)
+                    }
+                    .height(REACTION_BAR)
+                    .clip(RoundedCornerShape(50))
+                    .background(c.menu)
+                    .padding(horizontal = 4.dp)
+                    .semantics { contentDescription = "Reactions" },
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                REACTIONS.forEachIndexed { i, emoji ->
+                    val pop = remember { Animatable(0f) }
+                    LaunchedEffect(Unit) { delay(30L + 22L * i); pop.animateTo(1f, tween(200, easing = ChatMotion.easeOut)) }
+                    val chosen = reactions.chosen == emoji
+                    Box(
+                        Modifier.size(44.dp).graphicsLayer { alpha = pop.value; val s = 0.8f + 0.2f * pop.value; scaleX = s; scaleY = s }
+                            .clip(RoundedCornerShape(50))
+                            .background(if (chosen) c.ink.copy(alpha = if (c.dark) 0.16f else 0.1f) else Color.Transparent)
+                            .clickable(role = Role.Button, onClickLabel = if (chosen) "Remove reaction" else "React") { leave { reactions.onPick(emoji) } }
+                            .semantics { contentDescription = REACTION_NAMES[i] + if (chosen) ", chosen" else "" },
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                    ) { Text(emoji, style = TextStyle(fontSize = 24.sp, lineHeight = 28.sp)) }
+                }
+            }
+        }
         var below by remember { mutableStateOf(true) }
         val groups = remember(actions) { actions.groupBy { it.group }.values.toList() }
         Column(
             Modifier
                 .layout { m, k ->
                     val p = m.measure(k.copy(minWidth = 0, minHeight = 0))
-                    val fits = b.bottom + gap + p.height < screenH - margin * 4
+                    val fits = b.bottom + belowExtra + gap + p.height < screenH - margin * 4
                     below = fits
-                    val y = if (fits) b.bottom + gap else (b.top - gap - p.height).coerceAtLeast(margin * 4)
+                    val aboveBar = if (reactions != null && !barBelow) barH + gap else 0f
+                    val y = if (fits) b.bottom + belowExtra + gap else (b.top - aboveBar - gap - p.height).coerceAtLeast(margin * 4)
                     val x = if (held.row.mine) (b.right - p.width).coerceAtLeast(margin) else b.left.coerceAtMost(screenW - p.width - margin)
                     layout(k.maxWidth, k.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
                 }
@@ -252,3 +301,6 @@ fun HoldOverlay(
         }
     }
 }
+
+private val REACTION_BAR = 52.dp
+private val REACTION_NAMES = listOf("Thumbs up", "Thumbs down", "Heart", "Laughing", "Party", "Eyes")

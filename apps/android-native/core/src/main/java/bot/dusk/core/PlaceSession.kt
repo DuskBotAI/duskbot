@@ -46,6 +46,7 @@ class PlaceSession(
     val push = PushRepository(api, prefs, record.id, device)
     val search = SearchRepository(api)
     val profile = ProfileRepository(api, home)
+    val inbox = bot.dusk.core.data.NotificationsRepository(api)
 
     private val stream = EventStream(api, scope, ::onFrame, http = api.streamHttp)
     val streamState: StateFlow<StreamState> = stream.state
@@ -94,6 +95,7 @@ class PlaceSession(
                 scope.launch { chats.flushOutbox() }
             }
             is ServerFrame.Notify -> _notifications.tryEmit(frame)
+            is ServerFrame.NotificationsRead -> inbox.readElsewhere(frame.ids)
             is ServerFrame.Other -> if (frame.kind == UI_PREFS) scope.launch { home.refreshFolderOrder() }
             else -> Unit
         }

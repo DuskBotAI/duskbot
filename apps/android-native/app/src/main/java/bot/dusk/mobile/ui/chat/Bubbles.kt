@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +79,7 @@ fun MessageBubble(
                     UserText(row.text, fill)
                 }
             }
+            if (row.reactions.isNotEmpty()) ReactionChips(row.reactions)
         }
     } else {
         Column(modifier) {
@@ -93,9 +96,39 @@ fun MessageBubble(
                     ReplyMarkdown(row.text, onCopy = onCopyCode)
                 }
             }
+            if (row.reactions.isNotEmpty()) ReactionChips(row.reactions)
         }
     }
 }
+
+/** The reactions on a message, under its bubble: each emoji once with how many, the person's own on a deeper ground. */
+@Composable
+private fun ReactionChips(chips: List<ReactionChip>) {
+    val c = chatColors
+    val said = chips.joinToString(", ") { chip -> (if (chip.mine) "you reacted " else "") + chip.emoji + if (chip.count > 1) " ${chip.count}" else "" }
+    Row(
+        Modifier.padding(top = 4.dp).reactionsLabel("Reactions: $said"),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        chips.forEach { chip ->
+            Row(
+                Modifier.heightIn(min = 26.dp).clip(RoundedCornerShape(50))
+                    .background(if (chip.mine) c.ink.copy(alpha = if (c.dark) 0.16f else 0.1f) else c.botBubble)
+                    .innerRing(c.ink.copy(alpha = if (chip.mine) 0.14f else 0.06f))
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(chip.emoji, style = ChatBase.copy(fontSize = 14.sp, lineHeight = 18.sp))
+                if (chip.count > 1) Text("${chip.count}", style = ChatBase.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, color = c.inkSecondary))
+            }
+        }
+    }
+}
+
+private fun Modifier.reactionsLabel(label: String) = this.then(
+    Modifier.clearAndSetSemantics { contentDescription = label },
+)
 
 @Composable
 private fun UserText(text: String, fill: BotFill) {

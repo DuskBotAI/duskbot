@@ -11,6 +11,7 @@ import bot.dusk.core.model.SendBody
 import bot.dusk.core.model.ServerFrame
 import bot.dusk.core.model.TruncateAnswer
 import bot.dusk.core.model.TruncateBody
+import bot.dusk.core.model.Reaction
 import bot.dusk.core.model.WireMessage
 import bot.dusk.core.net.ApiClient
 import bot.dusk.core.net.DuskException
@@ -55,6 +56,18 @@ data class ThreadState(
     /** The rows came from the disk cache and the place has not answered for this thread yet. */
     val cached: Boolean = false,
 )
+
+@Serializable
+private data class EditBody(val text: String, val threadId: String, val sendId: String)
+
+@Serializable
+private data class ReactBody(val emoji: String, val on: Boolean)
+
+@Serializable
+private data class ReactAnswer(val message: WireMessage? = null, val delivery: String? = null)
+
+@Serializable
+private data class BranchBody(val messageId: String, val threadId: String)
 
 @Serializable
 data class OutboxEntry(
@@ -302,6 +315,126 @@ class ChatRepository(
         }
     }
 
+    /**
+     * Sends [text] in place of the person's message [messageId] (`POST /api/bots/:id/messages/:mid/edit`): the branch
+     * forks there and the bot answers again. The same text is a regenerate. The new row shows at once and goes again,
+     * with the branch as it was, when the place refuses.
+     */
+    suspend fun edit(botId: String, threadId: String, messageId: String, text: String) {
+        val clean = text.trim()
+        require(clean.isNotEmpty() && !clean.contains('\u0000')) { "empty message" }
+        val sendId = newSendId()
+        val local = "local:$sendId"
+        val before = lock.withLock {
+            val d = dataOf(threadId)
+            val source = d.byId[messageId]
+            val leaf = d.leaf
+            d.byId[local] = WireMessage(id = local, role = "user", kind = "text", text = clean, at = clock(), sendId = sendId, parentId = source?.parentId, replyToId = source?.replyToId)
+            d.leaf = local
+            publish(d)
+            leaf
+        }
+        try {
+            val answer = api.json<EditBody, SendAnswer>("POST", "/api/bots/$botId/messages/$messageId/edit", EditBody(clean, threadId, sendId))
+            lock.withLock {
+                val d = dataOf(threadId)
+                answer.message?.let { landed ->
+                    upsert(d, landed)
+                    if (d.byId.remove(local) != null && d.leaf == local) d.leaf = landed.id
+                }
+                publish(d)
+            }
+        } catch (e: DuskException) {
+            lock.withLock {
+                val d = dataOf(threadId)
+                d.byId.remove(local)
+                if (d.leaf == local) d.leaf = before
+                publish(d)
+            }
+            throw e
+        }
+    }
+
+    /**
+     * Puts [emoji] on [messageId] for the person, or takes it off (`on` false). The chip shows at once; a refusal puts the
+     * reactions back as they were. The place keys the person's reaction; [reactor] learns that key from its answer.
+     */
+    suspend fun react(threadId: String, messageId: String, emoji: String, on: Boolean) {
+        val me = reactor
+        val before = lock.withLock {
+            val d = dataOf(threadId)
+            val m = d.byId[messageId] ?: return
+            d.byId[messageId] = m.copy(reactions = ownReaction(m.reactions, me, if (on) Reaction(emoji, me, at = clock()) else null))
+            publish(d)
+            m.reactions
+        }
+        try {
+            val answer = api.json<ReactBody, ReactAnswer>("POST", "/api/threads/$threadId/messages/$messageId/reactions", ReactBody(emoji, on))
+            val landed = answer.message ?: return
+            if (on) landed.reactions?.filter { it.emoji == emoji && !it.by.startsWith(BOT_REACTOR) }?.maxByOrNull { it.at ?: 0 }?.let { reactor = it.by }
+            lock.withLock { dataOf(threadId).let { d -> if (messageId in d.byId) { d.byId[messageId] = landed; publish(d) } } }
+        } catch (e: DuskException) {
+            lock.withLock {
+                val d = dataOf(threadId)
+                d.byId[messageId]?.let { d.byId[messageId] = it.copy(reactions = before) }
+                publish(d)
+            }
+            throw e
+        }
+    }
+
+    /** The key of this person's own reactions, as the place reported it; `user` on a personal install. */
+    @Volatile var reactor: String = "user"
+        private set
+
+    /**
+     * Makes sure [messageId] is loaded so the chat can land on it: the window `around` it when that window meets the rows
+     * already here, else older pages until it shows (at most [maxPages]). True when it is in the thread's rows now.
+     */
+    suspend fun loadThrough(threadId: String, messageId: String, maxPages: Int = 20): Boolean {
+        val d = dataOf(threadId)
+        if (messageId in d.byId) return true
+        val window = try {
+            api.get<HistoryPage>("/api/threads/$threadId/messages", mapOf("around" to messageId, "limit" to "50"))
+        } catch (e: DuskException.NotFound) {
+            return false
+        }
+        val meets = lock.withLock { window.messages.any { it.id in d.byId } }
+        if (meets) {
+            lock.withLock {
+                val merged = LinkedHashMap<String, WireMessage>()
+                window.messages.forEach { merged[it.id] = it }
+                merged.putAll(d.byId)
+                d.byId.clear(); d.byId.putAll(merged)
+                if (!window.hasMore.orFalse()) d.hasMore = false
+                publish(d)
+            }
+            return true
+        }
+        repeat(maxPages) {
+            if (messageId in d.byId) return true
+            if (!d.hasMore) return false
+            val oldest = lock.withLock { branchOf(d).firstOrNull()?.id } ?: return false
+            val page = api.get<HistoryPage>("/api/threads/$threadId/messages", mapOf("limit" to "200", "before" to oldest))
+            lock.withLock {
+                val merged = LinkedHashMap<String, WireMessage>()
+                page.messages.forEach { merged[it.id] = it }
+                merged.putAll(d.byId)
+                d.byId.clear(); d.byId.putAll(merged)
+                d.hasMore = page.hasMore == true && page.messages.isNotEmpty()
+                publish(d)
+            }
+        }
+        return messageId in d.byId
+    }
+
+    /** Shows the branch that holds [messageId] (`POST /api/bots/:id/active-branch`), for a search hit on another branch. */
+    suspend fun switchBranch(botId: String, threadId: String, messageId: String) {
+        val answer = api.json<BranchBody, TruncateAnswer>("POST", "/api/bots/$botId/active-branch", BranchBody(messageId, threadId))
+        val leaf = answer.activeLeafId ?: return
+        lock.withLock { dataOf(threadId).let { d -> d.leaf = leaf; publish(d) } }
+    }
+
     /** Answers a card from outside the chat (a notification's reply): `behavior` is allow, deny or answer. */
     suspend fun respond(threadId: String, requestId: String, behavior: String, message: String? = null): OkAnswer =
         api.json<RespondBody, OkAnswer>("POST", "/api/threads/$threadId/respond", RespondBody(requestId, behavior, message))
@@ -344,6 +477,10 @@ class ChatRepository(
     fun loadedThreads(): List<Pair<String?, String>> = data.values.filter { flow(it.threadId).value.loaded }.map { it.botId to it.threadId }
 
     private fun upsert(d: Data, m: WireMessage) {
+        m.sendId?.let { sent ->
+            val local = "local:$sent"
+            if (d.byId.remove(local) != null && d.leaf == local) d.leaf = m.id
+        }
         val isNew = m.id !in d.byId
         d.byId[m.id] = m
         if (isNew && (d.leaf == null || m.parentId == d.leaf || m.parentId == null)) d.leaf = m.id
@@ -358,7 +495,7 @@ class ChatRepository(
 
     private fun publish(d: Data, loaded: Boolean? = null, error: DuskException? = null) {
         flow(d.threadId).update { stateOf(d, it, loaded, error) }
-        if (d.fetched) cache?.saveThread(d.threadId, branchOf(d), d.hasMore, d.leaf)
+        if (d.fetched) cache?.saveThread(d.threadId, branchOf(d).filterNot { it.id.startsWith("local:") }, d.hasMore, d.leaf?.takeUnless { it.startsWith("local:") })
     }
 
 
@@ -385,6 +522,13 @@ class ChatRepository(
         fun outboxKey(placeId: String) = "dusk.mobile.outbox.$placeId"
         fun newSendId(): String = UUID.randomUUID().toString()
         private val OUTBOX = ListSerializer(OutboxEntry.serializer())
+        private const val BOT_REACTOR = "bot:"
+
+        /** [reactions] with [by]'s own entry replaced by [entry] (none when null); null when nothing is left. */
+        fun ownReaction(reactions: List<Reaction>?, by: String, entry: Reaction?): List<Reaction>? =
+            (reactions.orEmpty().filterNot { it.by == by } + listOfNotNull(entry)).ifEmpty { null }
+
+        private fun Boolean?.orFalse() = this == true
 
         /** A thread's state from a cached page alone (no session yet): the same rows the session would show first. */
         fun cachedState(threadId: String, botId: String?, page: HistoryPage): ThreadState {

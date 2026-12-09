@@ -126,6 +126,7 @@ internal fun SettingsPage(
     title: String,
     onBack: () -> Unit,
     state: LazyListState = rememberLazyListState(),
+    action: (@Composable RowScope.() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val c = DuskTheme.colors
@@ -148,7 +149,8 @@ internal fun SettingsPage(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BackKey(onBack)
-            Text(title, style = PageTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+            Text(title, style = PageTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
+            action?.invoke(this)
         }
     }
 }

@@ -128,10 +128,22 @@ fun MoveToSheet(entry: HomeEntry, folders: List<String>, onPick: (String?) -> Un
 /** "New chat": pick the bot, get a fresh thread with it. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun NewChatSheet(entries: List<HomeEntry>, starting: String?, onPick: (HomeEntry) -> Unit, onDismiss: () -> Unit) {
+fun NewChatSheet(entries: List<HomeEntry>, starting: String?, onPick: (HomeEntry) -> Unit, onNewBot: (() -> Unit)?, onDismiss: () -> Unit) {
     val c = DuskTheme.colors
     DuskSheet(onDismiss = onDismiss, title = "New chat", detail = "Pick who it's with") {
         LazyColumn(Modifier.weight(1f, fill = false).padding(top = 4.dp).padding(horizontal = 16.dp).clip(DuskShapes.groupedCard).background(c.menu)) {
+            if (onNewBot != null) item(key = "new-bot") {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(enabled = starting == null, role = Role.Button, onClick = onNewBot).padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(c.ink.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.place_ic_add), null, Modifier.size(22.dp), tint = c.ink)
+                    }
+                    Text("New bot", style = DuskType.rowName, color = c.ink, modifier = Modifier.weight(1f))
+                }
+            }
             items(entries.filterIsInstance<HomeEntry.Bot>(), key = { it.id }) { entry ->
                 val subtitle = (entry.bot.title?.takeIf { it.isNotBlank() } ?: entry.bot.description)?.trim()?.takeIf { it.isNotEmpty() }
                 Row(

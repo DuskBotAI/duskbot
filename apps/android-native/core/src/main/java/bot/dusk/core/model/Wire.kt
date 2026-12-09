@@ -42,6 +42,8 @@ data class WireTask(
     val projectId: String? = null,
     val background: Boolean? = null,
     val routineRunId: String? = null,
+    /** The message pinned over this conversation; absent when none. Patch `""` to unpin. */
+    val pinnedMessageId: String? = null,
 ) {
     /** A run's own thread or one the bot works in apart: no list shows it. */
     val apart: Boolean get() = routineRunId != null || background == true

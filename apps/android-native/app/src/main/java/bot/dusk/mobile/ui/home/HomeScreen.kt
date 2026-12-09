@@ -87,6 +87,8 @@ import bot.dusk.core.PlaceState
 import bot.dusk.core.chat.HomeEntry
 import bot.dusk.core.net.StreamState
 import bot.dusk.core.model.SearchHit
+import bot.dusk.mobile.ui.chat.ChatFocus
+import bot.dusk.mobile.ui.chat.ChatFocusTarget
 import bot.dusk.mobile.R
 import bot.dusk.mobile.ui.glass.duskGlassSource
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
@@ -143,6 +145,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     var reordering by rememberSaveable { mutableStateOf(false) }
     var moveTarget by remember { mutableStateOf<HomeEntry?>(null) }
     var newChat by rememberSaveable { mutableStateOf(false) }
+    var newBot by rememberSaveable { mutableStateOf(false) }
     val list = rememberLazyListState()
     val density = LocalDensity.current
     val glassPx = with(density) { 12.dp.toPx() }
@@ -211,10 +214,10 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                     val density = LocalDensity.current
                     Box(Modifier.fillMaxSize().graphicsLayer { translationY = refresh.distanceFraction.coerceIn(0f, 1.6f) * with(density) { pull.dp.toPx() } }) {
                         when {
-                            searching -> SearchResults(layout, query.text.toString(), search, selectedBotId, open, { hit -> (hit.botId ?: hit.groupId)?.let { id -> haptics.play(Haptic.Light); onOpenChat(id, hit.threadId) } }, vm::retrySearch, padding, list)
+                            searching -> SearchResults(layout, query.text.toString(), search, selectedBotId, open, { hit -> (hit.botId ?: hit.groupId)?.let { id -> haptics.play(Haptic.Light); ChatFocus.put(hit.threadId, ChatFocusTarget(hit.messageId, hit.onActivePath)); onOpenChat(id, hit.threadId) } }, vm::retrySearch, padding, list)
                             reordering -> ReorderList(layout, list, padding, onDone = { reordering = false }, onDrop = vm::reorderFolders)
                             layout.isEmpty && home.error != null -> HomeNotice("Your chats didn't load", "Your computer didn't answer this time. It keeps trying by itself, or you can try again now.", "Try again", vm::refresh, Modifier.align(Alignment.Center))
-                            layout.isEmpty -> HomeNotice("No bots yet", "Make your first bot on your computer and its chat shows up here.", modifier = Modifier.align(Alignment.Center))
+                            layout.isEmpty -> HomeNotice("No bots yet", "Make your first bot here or on your computer, and its chat shows up here.", "New bot", { haptics.play(Haptic.Light); newBot = true }, Modifier.align(Alignment.Center))
                             else -> BoxWithConstraints(Modifier.fillMaxSize()) {
                               val columns = (maxWidth / TILE_SLOT).toInt().coerceIn(4, 6)
                               LazyColumn(Modifier.fillMaxSize().markFirstDraw("home-content"), state = list, contentPadding = padding) {
@@ -272,7 +275,10 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     if (newChat) {
         NewChatSheet(layout.all, starting, onPick = { entry ->
             vm.newChat(entry.id) { botId, threadId -> newChat = false; haptics.play(Haptic.Light); onOpenChat(botId, threadId) }
-        }, onDismiss = { newChat = false })
+        }, onNewBot = { haptics.play(Haptic.Light); newChat = false; newBot = true }, onDismiss = { newChat = false })
+    }
+    if (newBot) {
+        CreateBotSheet(dusk, onCreated = { bot -> onOpenChat(bot.id, bot.threadId) }, onDismiss = { newBot = false })
     }
     // asked once, over Home, as soon as there are bots to send to (design-spec 2.6)
     if (consent == AiConsent.Unset && !consentClosed && ready && home.loaded && !layout.isEmpty) {

@@ -55,6 +55,7 @@ internal fun settingHits(signedIn: Boolean, hasPlaces: Boolean): List<SettingHit
     if (hasPlaces) add(SettingHit("Your clouds and computers", "Places", R.drawable.home_cloud, "place server vps mac computer laptop switch wake asleep online remove", SettingGo.Section("places")))
     if (signedIn) add(SettingHit("Add another account", "Account", R.drawable.settings_ic_person_add, "sign in log in email switch account", SettingGo.Section("identity")))
     else add(SettingHit("Sign in to dusk cloud", "Account", R.drawable.settings_ic_login, "log in sign in account email", SettingGo.Section("account")))
+    add(SettingHit("All notifications", "Notifications", R.drawable.onb_ic_notifications, "inbox alerts unread read all", SettingGo.Pane(SettingsPane.Inbox)))
     add(SettingHit("Turn on notifications", "Notifications", R.drawable.onb_ic_notifications, "alerts push notify sound", SettingGo.Section("notifications")))
     add(SettingHit("Send a test notification", "Notifications", R.drawable.onb_ic_notifications, "alerts push notify test", SettingGo.Section("notifications")))
     add(SettingHit("Appearance", "This phone", R.drawable.onb_ic_palette, "dark light theme mode night colour color", SettingGo.Section("phone")))

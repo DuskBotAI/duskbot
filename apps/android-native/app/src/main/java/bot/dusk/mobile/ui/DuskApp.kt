@@ -228,7 +228,7 @@ fun DuskApp(dusk: Dusk) {
                         }
                         entry<Settings> {
                             Box(Modifier.fillMaxSize().markFirstDraw("settings-content")) {
-                                SettingsScreen(dusk, onBack = { backStack.close(Settings) }, onAddPlace = { backStack.add(Relink) })
+                                SettingsScreen(dusk, onBack = { backStack.close(Settings) }, onAddPlace = { backStack.add(Relink) }, onOpenChat = { owner, thread -> backStack.close(Settings); backStack.openChat(Chat(owner, thread)) })
                             }
                             MarkSettled("settings")
                         }

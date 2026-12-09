@@ -3,6 +3,8 @@ package bot.dusk.mobile.ui.chat
 import androidx.compose.runtime.saveable.rememberSaveable
 import bot.dusk.mobile.ui.computer.ComputerViewer
 import bot.dusk.mobile.ui.profile.BotProfileSheet
+import bot.dusk.mobile.ui.profile.BotVoicePrefs
+import bot.dusk.mobile.ui.profile.ConversationsSheet
 import bot.dusk.mobile.ui.computer.hasComputer
 import bot.dusk.mobile.ui.theme.*
 import android.content.ClipData
@@ -109,6 +111,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -235,9 +240,19 @@ fun ChatScreen(
     val model by vm.model.collectAsStateWithLifecycle()
     val streaming by vm.streaming.collectAsStateWithLifecycle()
     val voice = rememberReadAloud()
+    val voicePrefs = remember { BotVoicePrefs(context) }
+    val tone by voicePrefs.of(botId).collectAsStateWithLifecycle()
     val reopenAt = remember(threadId) { ChatPositions.read(context, threadId) }
+    val pinnedId by vm.pinnedId.collectAsStateWithLifecycle()
+    val crumb by vm.conversationTitle.collectAsStateWithLifecycle()
+    var switching by remember { mutableStateOf(false) }
+    var finding by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<ChatRow?>(null) }
+    var focusTarget by remember(threadId) { mutableStateOf(ChatFocus.take(threadId)) }
+    var landOn by remember { mutableStateOf<String?>(null) }
 
-    val allRows = remember(thread.rows, thread.sends) { ChatRowModel.rows(thread.rows, thread.sends) }
+    val reactor = vm.reactor()
+    val allRows = remember(thread.rows, thread.sends, reactor) { ChatRowModel.rows(thread.rows, thread.sends, reactor) }
     // a reply landing while a send moves waits for it, so nothing relayouts under the words
     val rows = remember(allRows, motion.busy) { motion.admit(allRows) }
     // the picture or file open when the phone turned opens again once its row is back
@@ -322,6 +337,20 @@ fun ChatScreen(
         }
     }
     LaunchedEffect(threadId) { ChatDrafts.take(threadId)?.let { draft.setTextAndPlaceCursorAtEnd(it) } }
+    // a search hit, Find in chat or the pinned line: load through the message, then the transcript lands on it
+    LaunchedEffect(focusTarget) {
+        val target = focusTarget ?: return@LaunchedEffect
+        if (vm.land(target.messageId, target.onActivePath)) landOn = target.messageId else failNote("That message isn't in this chat anymore")
+        focusTarget = null
+    }
+    val newConversation: () -> Unit = {
+        scope.launch {
+            val fresh = vm.newThread()
+            if (fresh == null) failNote("Couldn't start a new conversation") else if (fresh != threadId) onOpenChat?.invoke(botId, fresh)
+        }
+    }
+    val lastBotTextId = thread.branch.lastOrNull { it.role == "bot" && it.kind == "text" }?.id
+    val canRegenerate = thread.branch.any { it.role == "user" && it.kind == "text" && !it.id.startsWith("local:") }
 
     RecomposeProbe("screen")
     // the bar and the composer float over the transcript as glass; the transcript pads itself by their measured heights
@@ -332,7 +361,7 @@ fun ChatScreen(
             liveLine = WorkingLineState(lineShown, replyTookLine, turnSince ?: now),
             loaded = thread.loaded, cached = thread.cached, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
             heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name, motion = motion,
-            reopenAt = reopenAt,
+            reopenAt = reopenAt, landOn = landOn, onLanded = { landOn = null },
             onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
             onRetry = { vm.retry(it) },
             onCopyCode = { copy(it) },
@@ -342,10 +371,15 @@ fun ChatScreen(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
         )
         EdgeFades(list)
+        Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { chrome.top = it.height }) {
         TopBar(
             name = name, fill = fill, body = body, working = working, reduceMotion = reduceMotion,
             status = when { streaming -> "Writing"; working -> "Working"; else -> null },
             canCopy = rows.isNotEmpty(),
+            crumb = crumb,
+            onConversations = { haptics.play(Haptic.Light); focus.clearFocus(); switching = true },
+            onFind = { haptics.play(Haptic.Light); focus.clearFocus(); finding = true },
+            onNewConversation = onOpenChat?.let { { haptics.play(Haptic.Light); newConversation() } },
             modelLabel = models.labelOf(model),
             onModel = { haptics.play(Haptic.Light); choosingModel = true },
             onProfile = { haptics.play(Haptic.Light); focus.clearFocus(); profileOpen = true },
@@ -353,8 +387,17 @@ fun ChatScreen(
             onCopyChat = { copy(transcript(), "Chat copied") },
             onShareChat = { share(transcript()) },
             onComputer = bot?.takeIf { it.hasComputer() }?.let { { haptics.play(Haptic.Light); focus.clearFocus(); computerOpen = true } },
-            modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { chrome.top = it.height },
         )
+        pinnedId?.let { id ->
+            val pinned = thread.branch.firstOrNull { it.id == id }
+            PinnedLine(
+                text = pinned?.let { m -> plainLine(ChatRowModel.rows(listOf(m), emptyMap()).firstOrNull()?.text?.lineSequence()?.firstOrNull { it.isNotBlank() }.orEmpty()) },
+                onJump = { haptics.play(Haptic.Light); focusTarget = ChatFocusTarget(id, onActivePath = pinned != null) },
+                onUnpin = { haptics.play(Haptic.Light); scope.launch { if (!vm.pin(null)) failNote("Couldn't unpin it. Try again") } },
+                modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 4.dp),
+            )
+        }
+        }
         ConnectionPill(stream, Modifier.align(Alignment.TopCenter).layout { m, k ->
             val p = m.measure(k)
             layout(p.width, p.height + chrome.top) { p.place(0, chrome.top) }
@@ -393,23 +436,42 @@ fun ChatScreen(
 
         held?.let { h ->
             val row = h.row
+            val landed = row.status == null && !row.id.startsWith("local:")
             HoldOverlay(
                 held = h,
+                reactions = if (landed) HoldReactions(row.myReaction) { emoji ->
+                    haptics.play(Haptic.Light)
+                    scope.launch { if (!vm.react(row.id, emoji, on = row.myReaction != emoji)) failNote("Couldn't react. Try again") }
+                } else null,
                 actions = buildList {
                     add(HoldAction("Reply", R.drawable.chat_reply) {
                         val plain = plainLine(row.text.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty())
                         replyTo = ReplyTarget(row.id, if (row.mine) "yourself" else name, plain.trimStart('#', ' ', '>', '-', '*'))
                         scope.launch { delay(180); fieldFocus.requestFocus(); keyboard?.show() }
                     })
+                    if (row.mine && landed && !working && row.text.isNotEmpty() && row.attachments.isEmpty()) {
+                        add(HoldAction("Edit", R.drawable.onb_ic_edit) { editing = row })
+                    }
+                    if (!row.mine && row.id == lastBotTextId && !working && canRegenerate) {
+                        add(HoldAction("Regenerate", R.drawable.chat_refresh) {
+                            scope.launch { if (!vm.regenerate()) failNote("Couldn't regenerate. Try again when the bot is done") }
+                        })
+                    }
                     if (row.text.isNotEmpty()) {
                         add(HoldAction("Copy", R.drawable.chat_copy, group = 1) { copy(row.text) })
                         add(HoldAction("Select text", R.drawable.chat_select, group = 1) { selecting = row.text })
                         add(HoldAction("Share", R.drawable.chat_share, group = 1) { share(row.text) })
                         if (!row.mine) {
                             val reading = voice.speaking == row.key
-                            add(HoldAction(if (reading) "Stop reading aloud" else "Read aloud", if (reading) R.drawable.onb_ic_volume_off else R.drawable.onb_ic_volume_up, group = 1) { voice.toggle(row.key, row.text) })
+                            add(HoldAction(if (reading) "Stop reading aloud" else "Read aloud", if (reading) R.drawable.onb_ic_volume_off else R.drawable.onb_ic_volume_up, group = 1) { voice.toggle(row.key, row.text, tone.first.toFloatOrNull() ?: 1f, tone.second.takeUnless { it == "auto" }) })
                         }
                         continueIn?.let { go -> add(HoldAction("Continue in new chat", R.drawable.chat_continue, group = 2) { go(row) }) }
+                    }
+                    if (landed) {
+                        val isPinned = pinnedId == row.id
+                        add(HoldAction(if (isPinned) "Unpin" else "Pin", if (isPinned) R.drawable.home_keep_off else R.drawable.home_keep, group = 2) {
+                            scope.launch { if (!vm.pin(if (isPinned) null else row.id)) failNote(if (isPinned) "Couldn't unpin it. Try again" else "Couldn't pin it. Try again") }
+                        })
                     }
                     if (!working && canDeleteFrom(row, thread.branch)) add(HoldAction("Delete from here down", R.drawable.onb_ic_delete, group = 3) { deleting = row })
                 },
@@ -476,6 +538,15 @@ fun ChatScreen(
             },
         )
     }
+    if (switching) {
+        ConversationsSheet(dusk, botId, threadId, onOpen = { t -> onOpenChat?.invoke(botId, t) }, onDismiss = { switching = false })
+    }
+    if (finding) {
+        FindInChatSheet(find = vm::find, onPick = { hit -> focusTarget = ChatFocusTarget(hit.messageId, hit.onActivePath) }, onDismiss = { finding = false })
+    }
+    editing?.let { row ->
+        EditMessageSheet(row.text, onSend = { text -> vm.edit(row.id, text) }, onDismiss = { editing = null })
+    }
     if (choosingModel) {
         ModelSheet(models, model, onRetry = { vm.loadModels() }, onPick = { vm.selectModel(it, busy = working) }, onDismiss = { choosingModel = false })
     }
@@ -525,6 +596,10 @@ private fun TopBar(
     reduceMotion: Boolean,
     status: String?,
     canCopy: Boolean,
+    crumb: String?,
+    onConversations: () -> Unit,
+    onFind: () -> Unit,
+    onNewConversation: (() -> Unit)?,
     modelLabel: String?,
     onModel: () -> Unit,
     onProfile: () -> Unit,
@@ -542,7 +617,10 @@ private fun TopBar(
         Box {
             Row(
                 Modifier.height(ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape)
-                    .clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Open $name's profile", onClick = onProfile)
+                    .clip(CircleShape)
+                    .then(if (crumb != null) Modifier.crumbTap(onConversations) else Modifier)
+                    .clickable(role = Role.Button, onClickLabel = "Open $name's profile", onClick = onProfile)
+                    .then(if (crumb != null) Modifier.semantics { customActions = listOf(CustomAccessibilityAction("Switch conversation") { onConversations(); true }) } else Modifier)
                     .padding(start = 10.dp, end = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -550,7 +628,19 @@ private fun TopBar(
                 Spacer(Modifier.size(8.dp))
                 Column {
                     Text(name, style = ChatBase.copy(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    // what the bot is doing right now, under its name; the line folds away when it is idle
+                    // what the bot is doing right now, under its name; idle, the conversation it is in when it has several
+                    AnimatedVisibility(
+                        visible = status == null && crumb != null,
+                        enter = expandVertically(tween(220, easing = ChatMotion.easeOut), expandFrom = Alignment.Top) + fadeIn(tween(220, 60, easing = ChatMotion.easeOut)),
+                        exit = shrinkVertically(tween(220, easing = ChatMotion.easeOut), shrinkTowards = Alignment.Top) + fadeOut(tween(120)),
+                    ) {
+                        val last = remember { arrayOf(crumb.orEmpty()) }
+                        if (crumb != null) last[0] = crumb
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(last[0], style = ChatBase.copy(fontSize = 12.sp, lineHeight = 14.sp, color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            Icon(painterResource(R.drawable.home_expand_more), null, tint = c.inkSecondary, modifier = Modifier.size(14.dp))
+                        }
+                    }
                     AnimatedVisibility(
                         visible = status != null,
                         enter = expandVertically(tween(220, easing = ChatMotion.easeOut), expandFrom = Alignment.Top) + fadeIn(tween(220, 60, easing = ChatMotion.easeOut)),
@@ -573,7 +663,7 @@ private fun TopBar(
                 GlassDisc(R.drawable.chat_more, "More", iconSize = 20.dp) { more = true }
                 DropdownMenuPopup(expanded = more, onDismissRequest = { more = false }) {
                     val colors = menuItemColors()
-                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2), containerColor = c.menu) {
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 3), containerColor = c.menu) {
                         DropdownMenuItem(
                             text = { Text("Model", style = MenuText.copy(color = c.ink)) },
                             supportingText = modelLabel?.let { label -> { Text(label, style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis) } },
@@ -584,7 +674,25 @@ private fun TopBar(
                         )
                     }
                     Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 2), containerColor = c.menu) {
+                    val middle = if (onNewConversation != null) 2 else 1
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 3), containerColor = c.menu) {
+                        DropdownMenuItem(
+                            text = { Text("Find in chat", style = MenuText) },
+                            shape = if (middle == 1) MenuDefaults.standaloneItemShape else MenuDefaults.leadingItemShape,
+                            leadingIcon = { Icon(painterResource(R.drawable.home_search), null, modifier = Modifier.size(20.dp)) },
+                            colors = colors,
+                            onClick = { more = false; onFind() },
+                        )
+                        if (onNewConversation != null) DropdownMenuItem(
+                            text = { Text("New conversation", style = MenuText) },
+                            shape = MenuDefaults.trailingItemShape,
+                            leadingIcon = { Icon(painterResource(R.drawable.home_edit_square), null, modifier = Modifier.size(20.dp)) },
+                            colors = colors,
+                            onClick = { more = false; onNewConversation() },
+                        )
+                    }
+                    Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(2, 3), containerColor = c.menu) {
                         DropdownMenuItem(
                             text = { Text("Copy chat", style = MenuText) },
                             shape = MenuDefaults.leadingItemShape,
@@ -826,6 +934,8 @@ private fun Transcript(
     name: String,
     motion: SendMotion,
     reopenAt: ChatPositions.At?,
+    landOn: String?,
+    onLanded: () -> Unit,
     onHold: (ChatRow, androidx.compose.ui.geometry.Rect) -> Unit,
     onRetry: (String) -> Unit,
     onCopyCode: (String) -> Unit,
@@ -868,6 +978,26 @@ private fun Transcript(
         if (i < 0 || (i == rows.lastIndex && at.offset <= 0)) return@LaunchedEffect
         stick = false
         list.requestScrollToItem(TAIL_ITEMS + rows.lastIndex - i, at.offset)
+    }
+    // a message to land on: brought a third of the way up the screen, then lit for a moment
+    var lit by remember { mutableStateOf<String?>(null) }
+    val flash = remember { Animatable(0f) }
+    LaunchedEffect(landOn, rows) {
+        val id = landOn ?: return@LaunchedEffect
+        val i = rows.indexOfFirst { it.id == id }
+        if (i < 0) return@LaunchedEffect
+        stick = false
+        list.scrollToItem(TAIL_ITEMS + rows.lastIndex - i)
+        list.scrollBy(-list.layoutInfo.viewportSize.height * 0.3f)
+        lit = rows[i].key
+        onLanded()
+    }
+    LaunchedEffect(lit) {
+        if (lit == null) return@LaunchedEffect
+        flash.snapTo(1f)
+        delay(600)
+        flash.animateTo(0f, tween(900, easing = ChatMotion.easeOut))
+        lit = null
     }
     // dragging the transcript puts the keyboard away
     val dragged by list.interactionSource.collectIsDraggedAsState()
@@ -918,6 +1048,10 @@ private fun Transcript(
                 .then(if (fresh && row.mine) Modifier.markFirstDraw("bubble") else Modifier)
                 .then(if (row.key == trackKey) Modifier.followTrack(follow, row.key) else Modifier)
                 .then(if (row.key == newestKey) Modifier.onPlaced { motion.newest = it } else Modifier)
+                .then(if (row.key == lit) Modifier.drawBehind {
+                    drawRoundRect(c.ink.copy(alpha = (if (c.dark) 0.12f else 0.07f) * flash.value), topLeft = androidx.compose.ui.geometry.Offset(6.dp.toPx(), 0f),
+                        size = androidx.compose.ui.geometry.Size(size.width - 12.dp.toPx(), size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx()))
+                } else Modifier)
                 .padding(horizontal = ChatDims.side)
                 .padding(top = if (row.groupStart) ChatDims.groupGap else ChatDims.inGroupGap),
             horizontalAlignment = if (row.mine) Alignment.End else Alignment.Start,
@@ -1109,5 +1243,57 @@ private fun EmptyChat(name: String, fill: BotFill, body: String?, reduceMotion: 
         Text(name, style = ChatBase.copy(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = c.ink))
         Spacer(Modifier.height(4.dp))
         Text("Ask for anything, or add a photo or file.", style = ChatBase.copy(fontSize = 15.sp, lineHeight = 22.sp, color = c.inkSecondary), textAlign = TextAlign.Center)
+    }
+}
+
+/** The message pinned over the chat: one line under the bar; tapping it lands on the message, the cross unpins it. */
+@Composable
+private fun PinnedLine(text: String?, onJump: () -> Unit, onUnpin: () -> Unit, modifier: Modifier = Modifier) {
+    val c = chatColors
+    Row(
+        modifier.fillMaxWidth().heightIn(min = ChatDims.touch).glassLift(RoundedCornerShape(50), c.dark).duskGlass(DuskGlassStyle.Pill, RoundedCornerShape(50))
+            .clip(RoundedCornerShape(50)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            Modifier.weight(1f).heightIn(min = ChatDims.touch).clickable(role = Role.Button, onClickLabel = "Go to the pinned message", onClick = onJump).padding(start = 14.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(painterResource(R.drawable.home_keep), null, tint = c.inkSecondary, modifier = Modifier.size(16.dp))
+            Text(
+                text?.takeIf { it.isNotBlank() } ?: "Pinned message",
+                style = ChatBase.copy(fontSize = 14.sp, lineHeight = 18.sp, color = c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { contentDescription = "Pinned: ${text.orEmpty()}" },
+            )
+        }
+        Box(
+            Modifier.size(ChatDims.touch).clickable(role = Role.Button, onClick = onUnpin).semantics { contentDescription = "Unpin" },
+            contentAlignment = Alignment.Center,
+        ) { Icon(painterResource(R.drawable.home_close), null, tint = c.inkSecondary, modifier = Modifier.size(16.dp)) }
+    }
+}
+
+/** On the name pill, a tap on its lower half (the conversation's title) opens the conversations instead of the profile. */
+private fun Modifier.crumbTap(onConversations: () -> Unit): Modifier = pointerInput(onConversations) {
+    awaitPointerEventScope {
+        while (true) {
+            val down = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.firstOrNull { it.pressed && it.previousPressed.not() } ?: continue
+            if (down.position.y < size.height * 0.55f) continue
+            val up = waitForUpOrCancellationInitial() ?: continue
+            if ((up.position - down.position).getDistance() < viewConfiguration.touchSlop) {
+                up.consume()
+                onConversations()
+            }
+        }
+    }
+}
+
+private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.waitForUpOrCancellationInitial(): androidx.compose.ui.input.pointer.PointerInputChange? {
+    while (true) {
+        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+        val change = event.changes.firstOrNull() ?: return null
+        if (!change.pressed) return change
+        if (change.isConsumed) return null
     }
 }

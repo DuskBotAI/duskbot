@@ -48,15 +48,15 @@ class ReadAloud(context: Context) {
 
     private class PlaceRoutes(val voice: PlaceVoice, val builtIn: Boolean, val account: Boolean, val at: Long)
 
-    /** Starts [text] for [key], or stops it when [key] is already speaking. */
-    fun toggle(key: String, text: String) {
+    /** Starts [text] for [key] at [speed] in [language] (null: the reply's own), or stops it when [key] is already speaking. */
+    fun toggle(key: String, text: String, speed: Float = 1f, language: String? = null) {
         if (speaking == key) { stop(); return }
         stop()
         speaking = key
         val sentences = SpokenText.sentencesOf(text)
         job = scope.launch {
             val place = place()
-            val sp = CallSpeaker(app, scope, { language -> place?.let { placeRoute(it.builtIn, it.account, language) } }, place?.voice, ReadingAttributes) {}
+            val sp = CallSpeaker(app, scope, { lang -> place?.let { placeRoute(it.builtIn, it.account, lang) } }, place?.voice, ReadingAttributes, speed, language) {}
             speaker = sp
             audio?.requestAudioFocus(focus)
             try {

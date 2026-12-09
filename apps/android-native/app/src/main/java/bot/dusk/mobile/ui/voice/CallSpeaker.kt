@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -88,9 +89,9 @@ internal class PlaceVoice(val api: ApiClient) {
     suspend fun transcribe(wav: ByteArray, server: Boolean, partial: Boolean = false): String =
         if (server) client.transcribeServer(wav, Locale.getDefault().language) else client.transcribe(wav, partial)
 
-    /** Audio bytes of [text]: the built-in voice, or the account's voice when [account]. */
-    suspend fun speak(text: String, account: Boolean): ByteArray =
-        if (account) client.speakAccount(text, null).bytes else client.speak(text, speed = 1.0).bytes
+    /** Audio bytes of [text]: the built-in voice at [speed], or the account's voice when [account]. */
+    suspend fun speak(text: String, account: Boolean, speed: Float = 1f): ByteArray =
+        if (account) client.speakAccount(text, null).bytes else client.speak(text, speed = speed.toDouble()).bytes
 
     private companion object {
         const val TAG = "DuskCall"
@@ -124,6 +125,9 @@ internal class CallSpeaker(
     private val placeVoice: suspend (language: String?) -> Boolean?,
     private val place: PlaceVoice?,
     private val attributes: AudioAttributes = CallAttributes,
+    /** How fast it talks, 0.5 to 2, and the language it says replies in (BCP 47); null tells it from the words. */
+    private val speed: Float = 1f,
+    private val fixedLanguage: String? = null,
     private val onSentence: (String) -> Unit,
 ) {
     private var queue = Channel<String>(Channel.UNLIMITED)
@@ -188,13 +192,13 @@ internal class CallSpeaker(
     private suspend fun say(sentence: String) {
         if (said.isNotEmpty()) said.append(' ')
         said.append(sentence)
-        language = BestVoice.language(said.toString(), language ?: Locale.getDefault().toLanguageTag())
+        language = fixedLanguage ?: BestVoice.language(said.toString(), language ?: Locale.getDefault().toLanguageTag())
         val account = if (placeGaveUp) null else runCatching { placeVoice(language) }.getOrNull()
         Log.i(TAG, "say ${sentence.length} chars in $language with ${when (account) { null -> "the phone's voice"; true -> "the account voice"; false -> "the built-in voice" }}")
         if (account != null && place != null) {
             val started = SystemClock.uptimeMillis()
             val audio = try {
-                place.speak(sentence, account)
+                place.speak(sentence, account, speed)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -202,17 +206,18 @@ internal class CallSpeaker(
                 null
             }
             if (audio == null || SystemClock.uptimeMillis() - started > SLOW_PLACE_MS) placeGaveUp = true
-            if (audio != null) { play(audio); return }
+            // the account's voice has no speed of its own: the player sets it
+            if (audio != null) { play(audio, if (account) speed else 1f); return }
         }
-        device.say(sentence, language) { meter = it }
+        device.say(sentence, language, speed) { meter = it }
     }
 
-    private suspend fun play(bytes: ByteArray) {
+    private suspend fun play(bytes: ByteArray, rate: Float) {
         val wav = Wav.parse(bytes)
-        if (wav != null) playPcm(wav) else playEncoded(bytes)
+        if (wav != null) playPcm(wav, rate) else playEncoded(bytes, rate)
     }
 
-    private suspend fun playPcm(wav: Wav) = withContext(Dispatchers.IO) {
+    private suspend fun playPcm(wav: Wav, rate: Float) = withContext(Dispatchers.IO) {
         val channelMask = if (wav.channels == 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO
         val min = AudioTrack.getMinBufferSize(wav.rate, channelMask, AudioFormat.ENCODING_PCM_16BIT)
         val track = AudioTrack.Builder()
@@ -229,6 +234,7 @@ internal class CallSpeaker(
             levels.getOrElse((head / chunk).toInt()) { 0f }
         }
         try {
+            if (rate != 1f) runCatching { track.playbackParams = PlaybackParams().setSpeed(rate) }
             track.play()
             var at = 0
             while (at < wav.pcm.size && isActive) {
@@ -237,7 +243,7 @@ internal class CallSpeaker(
                 at += n
             }
             val total = wav.pcm.size / frameBytes
-            val deadline = SystemClock.uptimeMillis() + 2_000 + total * 1000L / wav.rate
+            val deadline = SystemClock.uptimeMillis() + 2_000 + (total * 1000L / wav.rate / rate.coerceAtLeast(0.25f)).toLong()
             while (isActive && track.playbackHeadPosition < total && SystemClock.uptimeMillis() < deadline) delay(20)
         } finally {
             meter = { 0f }
@@ -246,7 +252,7 @@ internal class CallSpeaker(
         }
     }
 
-    private suspend fun playEncoded(bytes: ByteArray) {
+    private suspend fun playEncoded(bytes: ByteArray, rate: Float) {
         val file = withContext(Dispatchers.IO) { File.createTempFile("call-", ".audio", context.cacheDir).apply { writeBytes(bytes) } }
         val player = MediaPlayer()
         val started = SystemClock.uptimeMillis()
@@ -266,6 +272,7 @@ internal class CallSpeaker(
                 player.setOnCompletionListener { if (cont.isActive) cont.resume(Unit) }
                 player.setOnErrorListener { _, _, _ -> if (cont.isActive) cont.resume(Unit); true }
                 cont.invokeOnCancellation { runCatching { player.stop() } }
+                if (rate != 1f) runCatching { player.playbackParams = player.playbackParams.setSpeed(rate) }
                 player.start()
             }
         } catch (e: CancellationException) {
@@ -339,10 +346,11 @@ internal class DeviceVoice(private val context: Context, private val attributes:
     var picked: String? = null
         private set
 
-    suspend fun say(text: String, language: String?, setMeter: (() -> Float) -> Unit) {
+    suspend fun say(text: String, language: String?, speed: Float = 1f, setMeter: (() -> Float) -> Unit) {
         if (!ready()) return
         val t = tts ?: return
         use(t, language ?: Locale.getDefault().toLanguageTag())
+        t.setSpeechRate(speed)
         val id = UUID.randomUUID().toString()
         pulse = 0.5f
         pulseAt = SystemClock.uptimeMillis()

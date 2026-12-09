@@ -25,13 +25,23 @@ data class ChatRow(
     val at: Long,
     /** a session starts here (the first row, or an hour after the last): the centred time above it */
     val sessionStart: Boolean = false,
+    /** Reactions on it, one chip per emoji in the picker's order. */
+    val reactions: List<ReactionChip> = emptyList(),
+    /** The emoji the person put on it, if any. */
+    val myReaction: String? = null,
 )
+
+@Immutable
+data class ReactionChip(val emoji: String, val count: Int, val mine: Boolean)
+
+/** Every reaction the place takes, in the order the picker shows them (shared/reactions.ts REACTIONS). */
+val REACTIONS = listOf("👍", "👎", "❤️", "😂", "🎉", "👀")
 
 object ChatRowModel {
     private val tag = Regex("<attached-(image|file) path=\"([^\"]*)\" name=\"([^\"]*)\"\\s*/>")
     private val pasted = Regex("<pasted-text index=\"\\d+\">[\\s\\S]*?</pasted-text>")
 
-    fun rows(messages: List<WireMessage>, sends: Map<String, SendStatus>): List<ChatRow> {
+    fun rows(messages: List<WireMessage>, sends: Map<String, SendStatus>, reactor: String = "user"): List<ChatRow> {
         var lastMine: Boolean? = null
         return messages.map { m ->
             val mine = m.role == "user"
@@ -48,6 +58,8 @@ object ChatRowModel {
                 status = m.sendId?.let { sends[it] },
                 groupStart = lastMine != mine,
                 at = m.at,
+                reactions = chips(m, reactor),
+                myReaction = m.reactions?.firstOrNull { it.by == reactor }?.emoji,
             )
             lastMine = mine
             row
@@ -78,6 +90,13 @@ object ChatRowModel {
         val parsed = stripped to (found as List<RowAttachment>)
         synchronized(bodies) { bodies[key] = parsed }
         return parsed
+    }
+
+    private fun chips(m: WireMessage, reactor: String): List<ReactionChip> {
+        val all = m.reactions ?: return emptyList()
+        return all.groupBy { it.emoji }
+            .map { (emoji, by) -> ReactionChip(emoji, by.size, by.any { it.by == reactor }) }
+            .sortedBy { REACTIONS.indexOf(it.emoji).let { i -> if (i < 0) REACTIONS.size else i } }
     }
 
     /** The first drawn row, and any an hour after the one before it, start a session. */

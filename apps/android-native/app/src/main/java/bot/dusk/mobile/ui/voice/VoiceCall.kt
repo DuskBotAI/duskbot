@@ -197,7 +197,8 @@ internal class VoiceCall(
         speakerOn = r.activate(speakerOn)
         listener = makeListener(place).also { it.setMuted(muted) }
         Log.i(TAG, "call connected: hears with ${listener?.javaClass?.simpleName}, built-in hears ${builtIn?.hear}, server hears ${keys.serverHears}")
-        val sp = CallSpeaker(context, scope, ::placeVoice, place) { caption = it }
+        val tone = bot.dusk.mobile.ui.profile.BotVoicePrefs(context).of(botId).value
+        val sp = CallSpeaker(context, scope, ::placeVoice, place, speed = tone.first.toFloatOrNull() ?: 1f, fixedLanguage = tone.second.takeUnless { it == "auto" }) { caption = it }
         speaker = sp
         if (placeVoice() == null && !sp.warm()) return fail(Problem.VoiceFailed)
         phase = Phase.Listening

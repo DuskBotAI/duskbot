@@ -114,14 +114,15 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /** Pages pushed over the Settings list. */
-enum class SettingsPane { TextSize, Model, Sharing, SignIn }
+enum class SettingsPane { TextSize, Model, Sharing, SignIn, Inbox }
 
 /** The two confirmations Settings asks before it acts. */
 enum class SettingsAsk { SignOut, Delete }
 
 /** Settings. [onAddPlace] opens linking another computer; without it the row is left out. */
 @Composable
-fun SettingsScreen(dusk: Dusk, onBack: () -> Unit, onAddPlace: (() -> Unit)? = null) = SettingsHost(dusk, onBack, onAddPlace = onAddPlace)
+fun SettingsScreen(dusk: Dusk, onBack: () -> Unit, onAddPlace: (() -> Unit)? = null, onOpenChat: ((ownerId: String, threadId: String) -> Unit)? = null) =
+    SettingsHost(dusk, onBack, onAddPlace = onAddPlace, onOpenChat = onOpenChat)
 
 /**
  * Settings: the current place's status, a search field, then the grouped list, with [SettingsPane]s pushed over it on
@@ -138,6 +139,7 @@ internal fun SettingsHost(
     scrollTo: String? = null,
     onAddPlace: (() -> Unit)? = null,
     query: String? = null,
+    onOpenChat: ((ownerId: String, threadId: String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val jump = remember { SettingsJump.take() }
@@ -200,6 +202,7 @@ internal fun SettingsHost(
                 when (key) {
                     SettingsPane.TextSize -> TextSizePane(prefs, pop)
                     SettingsPane.SignIn -> bot.dusk.mobile.ui.account.SignInFlow(onDone = pop, onBack = pop)
+                    SettingsPane.Inbox -> InboxPane(session, onOpenChat = { owner, thread -> onOpenChat?.invoke(owner, thread) }, onBack = pop)
                     SettingsPane.Model -> ModelPane(models, modelsLoaded, refreshModels, pop)
                     SettingsPane.Sharing -> SharingPane(
                         prefs,
@@ -406,7 +409,14 @@ private fun SettingsList(
                         if (board.all.isEmpty()) SettingsRow("No computer on this phone yet", icon = R.drawable.home_laptop_mac, chevron = false, detail = "Link one with its QR or code.")
                         if (onAddPlace != null) SettingsRow("Add a computer or server", icon = R.drawable.place_ic_add, chevron = false, onClick = onAddPlace)
                     }
-                    "notifications" -> NotificationsSection(session, prefs, notify, gap)
+                    "notifications" -> NotificationsSection(session, prefs, notify, gap) {
+                        val unread = rememberInboxUnread(session)
+                        SettingsRow(
+                            "All notifications", icon = R.drawable.onb_ic_notifications,
+                            value = unread?.takeIf { it > 0 }?.let { if (it > 99) "99+" else "$it" },
+                            onClick = { push(SettingsPane.Inbox) },
+                        )
+                    }
                     "phone" -> SettingsSection(gap, title = "This phone") {
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = DuskSize.groupedRow).clip(RoundedCornerShape(4.dp)).background(rowColor("Appearance")).padding(horizontal = 16.dp, vertical = 10.dp),

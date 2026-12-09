@@ -18,12 +18,17 @@ import bot.dusk.core.data.AttachmentRef
 import bot.dusk.core.data.UploadsRepository
 import bot.dusk.core.data.ModelsState
 import bot.dusk.core.model.ModelSelection
+import bot.dusk.core.model.SearchHit
 import bot.dusk.core.model.ServerFrame
 import bot.dusk.core.model.WireBot
 import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.StreamState
 import bot.dusk.mobile.ui.composer.ComposerAttachment
 import bot.dusk.mobile.ui.fromSession
+import bot.dusk.mobile.ui.profile.conversationsOf
+import bot.dusk.mobile.ui.profile.titleOf
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import bot.dusk.mobile.ui.session
 import bot.dusk.mobile.ui.sessions
 import kotlinx.coroutines.flow.filterNotNull
@@ -129,6 +134,66 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
 
     /** A fresh chat of this bot for "Continue in new chat"; null when the place can't make one now. */
     suspend fun newThread(): String? = try { dusk.session?.home?.newThread(botId)?.task?.threadId } catch (_: DuskException) { null }
+
+    /** The message pinned over this conversation, by id. */
+    val pinnedId: StateFlow<String?> = bot.map { b -> b?.tasks?.firstOrNull { it.threadId == threadId }?.pinnedMessageId?.takeIf { it.isNotEmpty() } }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** This conversation's title, shown under the bot's name once the bot has two or more. */
+    val conversationTitle: StateFlow<String?> = bot.map { b ->
+        val open = b?.let(::conversationsOf).orEmpty()
+        if (open.size < 2) null else open.firstOrNull { it.threadId == threadId }?.let(::titleOf)
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The person's key in a message's reactions. */
+    fun reactor(): String = dusk.session?.chats?.reactor ?: "user"
+
+    /** Sends [text] in place of the person's message [messageId]; false when the place refused it. */
+    suspend fun edit(messageId: String, text: String): Boolean = try {
+        val chats = dusk.session?.chats ?: return false
+        sentAt = System.currentTimeMillis()
+        _awaiting.value = true
+        awaitJob?.cancel()
+        awaitJob = viewModelScope.launch { delay(20_000); _awaiting.value = false }
+        chats.edit(botId, threadId, messageId, text)
+        true
+    } catch (_: DuskException) {
+        settleAwaiting(); false
+    } catch (_: IllegalArgumentException) {
+        settleAwaiting(); false
+    }
+
+    /** Asks for the last reply again: the person's last message, sent again as it was. */
+    suspend fun regenerate(): Boolean {
+        val last = thread.value.branch.lastOrNull { it.role == "user" && it.kind == "text" && !it.id.startsWith("local:") && !it.text.isNullOrBlank() } ?: return false
+        return edit(last.id, last.text.orEmpty())
+    }
+
+    /** Puts [emoji] on [messageId] or takes it off; false when the place refused. */
+    suspend fun react(messageId: String, emoji: String, on: Boolean): Boolean = try {
+        dusk.session?.chats?.react(threadId, messageId, emoji, on) != null
+    } catch (_: DuskException) { false }
+
+    /** Pins [messageId] over the conversation, or unpins with null; false when the place refused. */
+    suspend fun pin(messageId: String?): Boolean = try {
+        val profile = dusk.session?.profile ?: return false
+        profile.patchThread(botId, threadId, JsonObject(mapOf("pinnedMessageId" to JsonPrimitive(messageId.orEmpty()))))
+        true
+    } catch (_: DuskException) { false }
+
+    /** Loads the transcript through [messageId] (switching to its branch first when it is on another); false when it is gone. */
+    suspend fun land(messageId: String, onActivePath: Boolean): Boolean = try {
+        val chats = dusk.session?.chats ?: (dusk.sessions().filterNotNull().first()).chats
+        if (!onActivePath) chats.switchBranch(botId, threadId, messageId)
+        chats.loadThrough(threadId, messageId)
+    } catch (_: DuskException) { false }
+
+    /** Messages of this conversation that match [query], newest first. Throws so the sheet can say it failed. */
+    suspend fun find(query: String): List<SearchHit> {
+        val search = dusk.session?.search ?: throw DuskException.Network(java.io.IOException("not connected"))
+        return search.search(query, limit = 60, threadId = threadId)
+    }
 
     /** True while a place session is open, so a send has somewhere to go (its outbox holds it while the place is away). */
     fun connected(): Boolean = dusk.session != null

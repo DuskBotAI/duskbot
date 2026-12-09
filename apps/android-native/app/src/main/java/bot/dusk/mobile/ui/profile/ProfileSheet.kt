@@ -424,7 +424,7 @@ private fun Tabs(pager: PagerState, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-private fun NotePill(model: ProfileModel, modifier: Modifier = Modifier) {
+internal fun NotePill(model: ProfileModel, modifier: Modifier = Modifier) {
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
     val note = model.note ?: return

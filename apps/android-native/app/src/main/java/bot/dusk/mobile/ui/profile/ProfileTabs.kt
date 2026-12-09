@@ -87,7 +87,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 
 private const val SHOWN = 5
-private const val SEARCH_FROM = 6
+internal const val SEARCH_FROM = 6
 
 @Composable
 private fun TabList(content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
@@ -224,7 +224,7 @@ internal fun titleOf(t: WireTask) = t.title.trim().ifEmpty { "New conversation" 
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ConversationRow(
+internal fun ConversationRow(
     task: WireTask,
     main: Boolean,
     here: Boolean,
@@ -286,7 +286,7 @@ internal fun MenuItem(text: String, icon: Int, danger: Boolean = false, onClick:
 }
 
 @Composable
-private fun SearchRow(state: androidx.compose.foundation.text.input.TextFieldState, label: String) {
+internal fun SearchRow(state: androidx.compose.foundation.text.input.TextFieldState, label: String) {
     val c = DuskTheme.colors
     val source = remember { MutableInteractionSource() }
     Row(
@@ -310,7 +310,7 @@ private fun SearchRow(state: androidx.compose.foundation.text.input.TextFieldSta
 }
 
 @Composable
-private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+internal fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     val c = DuskTheme.colors
     var text by remember { mutableStateOf(current) }
     val ok = text.trim().isNotEmpty()

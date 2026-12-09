@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -199,6 +200,17 @@ class HomeRepository(private val api: ApiClient, private val cache: DiskCache? =
         return answer
     }
 
+    /**
+     * `POST /api/bots {name, settings: {color, mascotBody}}`: a new bot in that look, put on the list at once. A Starter plan's limit
+     * answers 409 with code `bot_limit` and a sentence meant for the person.
+     */
+    suspend fun createBot(name: String, color: String, mascotBody: String): WireBot {
+        val answer = api.json<NewBotBody, BotAnswer>("POST", "/api/bots", NewBotBody(name.trim(), NewBotLook(color, mascotBody)))
+        val bot = answer.bot ?: throw DuskException.Protocol("bot create answered without a bot")
+        apply(ServerFrame.Bot(bot))
+        return bot
+    }
+
     suspend fun markRoomRead(groupId: String) {
         clearUnread(groupId, null)
         api.json<ReadBody, OkAnswer>("POST", "/api/groups/$groupId/read", ReadBody())
@@ -369,3 +381,9 @@ class HomeRepository(private val api: ApiClient, private val cache: DiskCache? =
         }
     }
 }
+
+@Serializable
+private data class NewBotBody(val name: String, val settings: NewBotLook)
+
+@Serializable
+private data class NewBotLook(val color: String, val mascotBody: String)

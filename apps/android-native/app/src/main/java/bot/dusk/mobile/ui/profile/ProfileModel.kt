@@ -125,14 +125,17 @@ internal class ProfileModel(
     }
 
     fun deleteThread(threadId: String) {
-        scope.launch {
-            try {
-                repo().deleteThread(botId, threadId)
-                say("Conversation deleted")
-            } catch (e: DuskException) {
-                say("Couldn't delete that conversation. Try again.", error = true)
-            }
-        }
+        scope.launch { deleteThreadNow(threadId) }
+    }
+
+    /** True when the place deleted it. */
+    suspend fun deleteThreadNow(threadId: String): Boolean = try {
+        repo().deleteThread(botId, threadId)
+        say("Conversation deleted")
+        true
+    } catch (e: DuskException) {
+        say("Couldn't delete that conversation. Try again.", error = true)
+        false
     }
 
     /** Every conversation of the bot; true when the place took them all. */

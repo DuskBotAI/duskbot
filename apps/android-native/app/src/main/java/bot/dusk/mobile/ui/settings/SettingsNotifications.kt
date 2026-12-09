@@ -103,7 +103,7 @@ internal class NotifyState {
  * notification. A phone the place cannot push to says so, with the one way to fix it.
  */
 @Composable
-internal fun NotificationsSection(session: PlaceSession?, prefs: PhonePrefs, state: NotifyState, modifier: Modifier = Modifier) {
+internal fun NotificationsSection(session: PlaceSession?, prefs: PhonePrefs, state: NotifyState, modifier: Modifier = Modifier, inbox: (@Composable () -> Unit)? = null) {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val haptics = DuskTheme.haptics
@@ -174,6 +174,7 @@ internal fun NotificationsSection(session: PlaceSession?, prefs: PhonePrefs, sta
         title = "Notifications",
         hint = enrollHint(enrollFailed && !granted),
     ) {
+        inbox?.invoke()
         if (!granted) {
             SettingsRow(
                 "Turn on notifications",

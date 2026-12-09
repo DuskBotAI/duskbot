@@ -58,7 +58,7 @@ function FileRow({ bot, doc, now, onOpen, onChanged }: {
     onChanged(meta);
   });
   const remove = () => act(async () => { await documentApi.remove(bot.id, doc.id); onChanged(null); });
-  const download = () => act(async () => downloadDocument(await documentApi.get(bot.id, doc.id)));
+  const download = () => act(async () => await downloadDocument(await documentApi.get(bot.id, doc.id)));
 
   if (mode === "rename") {
     const onKey = (event: KeyboardEvent<HTMLInputElement>) => {

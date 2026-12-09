@@ -1,11 +1,13 @@
 import { useState } from "react";
 
 import { cn } from "@/lib/cn";
+import { phoneBridge } from "@/lib/phone-bridge";
 import { t } from "@/lib/i18n";
 import { useStore, type Message } from "@/state/store";
 import { Download, LoaderCircle, RotateCcw } from "../../icons";
 import { openBotSettingsPage } from "../bot-panel/panel-link";
 import { FileKindIcon } from "../bot-panel/FileKindIcon";
+import { DocumentPage } from "./DocumentPage";
 import { documentApi, documentShapeLine, downloadDocument, glyphName, setOpenDocument, type ChatDocumentCard } from "./document-data";
 
 /** The card's peek at the file: the top of the page, fading out where the card ends. Spans only, inside the button. */
@@ -40,7 +42,7 @@ function DownloadButton({ card }: { card: ChatDocumentCard }) {
   const download = async () => {
     setState("saving");
     try {
-      downloadDocument(await documentApi.get(card.botId, card.id));
+      await downloadDocument(await documentApi.get(card.botId, card.id));
       setState("idle");
     } catch (error) {
       console.warn("document download failed", error);
@@ -68,11 +70,18 @@ function DownloadButton({ card }: { card: ChatDocumentCard }) {
 /** A document the bot made, in the chat: its name, what it is, a peek at the top, Open, which shows it in the bot's panel
  * to read and edit, and a download. Neither starts a turn. */
 export function DocumentCard({ message }: { message: Message }) {
-  const { dispatch } = useStore();
+  const { state, dispatch } = useStore();
   const card = message.document;
   if (!card) return null;
   const open = () => {
     setOpenDocument({ botId: card.botId, id: card.id });
+    const phone = phoneBridge();
+    const bot = phone && state.bots.find((entry) => entry.id === card.botId);
+    if (phone && bot) {
+      phone.haptic("light");
+      phone.view({ kind: "page", title: card.title, body: <div className="px-3 pb-6"><DocumentPage bot={bot} /></div> });
+      return;
+    }
     openBotSettingsPage(dispatch, card.botId, "document");
   };
   const shape = documentShapeLine(card);

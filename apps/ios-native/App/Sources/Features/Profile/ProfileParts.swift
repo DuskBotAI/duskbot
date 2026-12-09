@@ -1,0 +1,236 @@
+import SwiftUI
+
+/// A group of profile rows: white segments 2pt apart on the grey page, 16pt corners on the ends and 4pt between, with an
+/// optional label above and a footnote below.
+struct ProfileGroup<Content: View>: View {
+  var label: String?
+  var footnote: String?
+  @ViewBuilder var content: Content
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if let label {
+        Text(label)
+          .font(DuskFont.geist(14, .semibold, relativeTo: .subheadline))
+          .foregroundStyle(DuskColor.ink.opacity(0.6))
+          .padding(.horizontal, 16)
+          .accessibilityAddTraits(.isHeader)
+      }
+      Group(subviews: content) { rows in
+        VStack(spacing: 2) {
+          ForEach(rows.indices, id: \.self) { index in
+            rows[index]
+              .background(ProfileRowShape(first: index == 0, last: index == rows.count - 1).fill(DuskColor.profileRow))
+              .clipShape(ProfileRowShape(first: index == 0, last: index == rows.count - 1))
+          }
+        }
+      }
+      if let footnote {
+        Text(footnote)
+          .font(DuskFont.geist(14, relativeTo: .footnote))
+          .foregroundStyle(DuskColor.ink.opacity(0.64))
+          .padding(.horizontal, 16)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+  }
+}
+
+nonisolated struct ProfileRowShape: Shape {
+  let first: Bool
+  let last: Bool
+
+  func path(in rect: CGRect) -> Path {
+    let big: CGFloat = 16, small: CGFloat = 4
+    return UnevenRoundedRectangle(topLeadingRadius: first ? big : small, bottomLeadingRadius: last ? big : small,
+                                  bottomTrailingRadius: last ? big : small, topTrailingRadius: first ? big : small,
+                                  style: .continuous).path(in: rect)
+  }
+}
+
+extension DuskColor {
+  static let profileRow = DuskColor.dynamic(0xFFFFFF, 0x262626)
+  static let profilePage = DuskColor.dynamic(0xF2F2F3, 0x141414)
+}
+
+/// A row that opens a page or a choice: title, grey value, chevron.
+struct ProfileNavRow: View {
+  let title: String
+  var value: String?
+  var hint: String?
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 12) {
+        ProfileRowTitle(title: title, hint: hint)
+        Spacer(minLength: 8)
+        if let value {
+          Text(value)
+            .font(DuskFont.geist(16, relativeTo: .body))
+            .foregroundStyle(DuskColor.inkSecondary)
+            .lineLimit(1)
+        }
+        Image(systemName: "chevron.right")
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(DuskColor.inkTertiary)
+      }
+      .profileRowPadding()
+    }
+    .buttonStyle(ProfileRowPress())
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// A row with a switch.
+struct ProfileSwitchRow: View {
+  let title: String
+  var hint: String?
+  @Binding var isOn: Bool
+  var disabled = false
+
+  var body: some View {
+    Toggle(isOn: $isOn) { ProfileRowTitle(title: title, hint: hint) }
+      .tint(DuskColor.ink)
+      .disabled(disabled)
+      .profileRowPadding()
+  }
+}
+
+/// A row that does something at once; red when it removes.
+struct ProfileActionRow: View {
+  let title: String
+  var role: ButtonRole?
+  var busy = false
+  let action: () -> Void
+
+  var body: some View {
+    Button(role: role, action: action) {
+      HStack {
+        Text(title)
+          .font(DuskFont.geist(16, .medium))
+          .foregroundStyle(role == .destructive ? DuskColor.danger : DuskColor.ink)
+        Spacer()
+        if busy { ProgressView() }
+      }
+      .profileRowPadding()
+    }
+    .buttonStyle(ProfileRowPress())
+    .disabled(busy)
+  }
+}
+
+/// A row of plain text: a note, an empty state or a problem.
+struct ProfileNoteRow: View {
+  let text: String
+  var tone: Color = DuskColor.inkSecondary
+
+  var body: some View {
+    Text(text)
+      .font(DuskFont.geist(15, relativeTo: .subheadline))
+      .foregroundStyle(tone)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .fixedSize(horizontal: false, vertical: true)
+      .profileRowPadding()
+  }
+}
+
+/// A choice in a list of choices, ticked when chosen.
+struct ProfileChoiceRow: View {
+  let title: String
+  var hint: String?
+  let selected: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      HStack {
+        ProfileRowTitle(title: title, hint: hint)
+        Spacer()
+        if selected {
+          Image(systemName: "checkmark")
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(DuskColor.ink)
+        }
+      }
+      .profileRowPadding()
+    }
+    .buttonStyle(ProfileRowPress())
+    .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+}
+
+struct ProfileRowTitle: View {
+  let title: String
+  var hint: String?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(title)
+        .font(DuskFont.geist(16, .medium))
+        .foregroundStyle(DuskColor.ink)
+        .multilineTextAlignment(.leading)
+      if let hint {
+        Text(hint)
+          .font(DuskFont.geist(14, relativeTo: .subheadline))
+          .foregroundStyle(DuskColor.inkSecondary)
+          .multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+  }
+}
+
+/// A pressed row darkens a little, as the old panel's did.
+struct ProfileRowPress: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .contentShape(.rect)
+      .background(DuskColor.ink.opacity(configuration.isPressed ? 0.04 : 0))
+  }
+}
+
+extension View {
+  func profileRowPadding() -> some View {
+    padding(.horizontal, 16)
+      .padding(.vertical, 12)
+      .frame(minHeight: 52)
+  }
+
+  /// A pushed profile page: the grey page with its groups 22pt apart.
+  func profilePage(_ title: String) -> some View {
+    background(DuskColor.profilePage.ignoresSafeArea())
+      .navigationTitle(title)
+      .navigationBarTitleDisplayMode(.inline)
+  }
+}
+
+/// The scroll of groups every profile page uses.
+struct ProfileScroll<Content: View>: View {
+  @ViewBuilder var content: Content
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 22) { content }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 32)
+    }
+    .scrollDismissesKeyboard(.interactively)
+  }
+}
+
+/// A short line under a failed save: title-free, one plain sentence.
+struct ProfileProblem: View {
+  let text: String?
+
+  var body: some View {
+    if let text {
+      Label(text, systemImage: "exclamationmark.circle")
+        .font(DuskFont.geist(14, relativeTo: .footnote))
+        .foregroundStyle(DuskColor.danger)
+        .padding(.horizontal, 16)
+        .transition(.opacity)
+    }
+  }
+}

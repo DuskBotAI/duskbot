@@ -214,6 +214,45 @@ public final class HomeStore {
     replace(try await requireClient().patchBot(botId: botId, ["section": name.isEmpty ? .null : .string(name)]))
   }
 
+  /// Saves any of a bot's settings (`PATCH /api/bots/:id`), showing them here at once and taking the place's answer;
+  /// rolled back if the place refuses.
+  public func patch(botId: String, _ fields: JSONObject) async throws(DuskError) {
+    let before = bot(botId)
+    if var shown = before {
+      for (key, value) in fields { shown.raw[key] = value }
+      if let name = fields["name"]?.stringValue { shown.name = name }
+      if let title = fields["title"]?.stringValue { shown.title = title }
+      if let description = fields["description"]?.stringValue { shown.description = description }
+      if let color = fields["color"]?.stringValue { shown.color = color }
+      if let chief = fields["chiefOfStaff"]?.boolValue { shown.chiefOfStaff = chief }
+      replace(shown)
+    }
+    do throws(DuskError) {
+      replace(try await requireClient().patchBot(botId: botId, fields))
+    } catch {
+      if let before { replace(before) }
+      throw error
+    }
+  }
+
+  /// A new bot set up like this one, added to the list at once.
+  public func duplicate(botId: String) async throws(DuskError) -> WireBot {
+    guard let source = bot(botId) else { throw .invalidInput("unknown bot") }
+    let client = try requireClient()
+    var create: JSONObject = ["name": .string("\(source.name) copy"), "color": .string(source.color)]
+    if let body = source.raw["mascotBody"], !body.isNull { create["mascotBody"] = body }
+    let made = try await client.createBot(create)
+    var profile: JSONObject = ["name": .string("\(source.name) copy"), "title": .string(source.title), "description": .string(source.description)]
+    for key in ["color", "mascotBody", "mascotFaceColor", "voice", "fallback", "notifications", "modelSelection", "computer", "cloudBackend",
+                "autoStartVps", "vpsAlias", "avatarUrl", "avatarCrop", "avatarZoom", "avatarFocusX", "avatarFocusY"] {
+      if let value = source.raw[key] { profile[key] = value }
+    }
+    if let soul = try? await client.soul(botId: botId), !soul.isEmpty { profile["soul"] = .string(soul) }
+    let copy = (try? await client.patchBot(botId: made.id, profile)) ?? made
+    if bot(copy.id) == nil { bots.append(copy) } else { replace(copy) }
+    return copy
+  }
+
   /// Pins or unpins a chat.
   public func setPinned(botId: String, _ pinned: Bool) async throws(DuskError) {
     replace(try await requireClient().patchBot(botId: botId, ["pinned": .bool(pinned)]))

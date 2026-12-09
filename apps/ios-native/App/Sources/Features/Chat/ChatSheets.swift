@@ -44,6 +44,7 @@ struct EditMessageSheet: View {
               dismiss()
             }
             .disabled(trimmed.isEmpty || trimmed == ChatAttachmentTags.strip(message.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
+            .tint(DuskColor.ink)
           }
         }
     }

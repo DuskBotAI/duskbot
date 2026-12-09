@@ -82,6 +82,7 @@ struct ConversationsSheet: View {
               TextField("Search conversations", text: $query)
                 .font(DuskFont.geist(16))
                 .submitLabel(.search)
+                .textInputAutocapitalization(.never)
                 .onSubmit { if found.count == 1, let only = found.first { choose(only) } }
                 .accessibilityLabel("Search \(bot?.name ?? "")'s conversations")
             }
@@ -180,7 +181,8 @@ struct ConversationsSheet: View {
     .accessibilityAddTraits(conversation.current ? .isSelected : [])
     .contextMenu {
       Button("Rename", systemImage: "pencil") {
-        draft = conversation.task.title
+        let title = conversation.task.title
+        draft = title == "New thread" ? "" : title
         renaming = conversation
       }
       if !conversation.main {

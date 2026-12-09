@@ -67,6 +67,7 @@ struct ChatFindBar: View {
           .font(DuskFont.geist(16))
           .foregroundStyle(DuskColor.ink)
           .submitLabel(.search)
+          .textInputAutocapitalization(.never)
           .focused($fieldFocused)
           .onSubmit { step(1) }
         if !query.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -85,11 +86,16 @@ struct ChatFindBar: View {
       .frame(maxWidth: .infinity)
       .background(DuskColor.composer, in: .capsule)
       .overlay { Capsule().strokeBorder(DuskColor.edge, lineWidth: 0.5) }
-      key("chevron.up", "Previous result") { step(-1) }
-        .disabled(hits.count < 2)
-      key("chevron.down", "Next result") { step(1) }
-        .disabled(hits.count < 2)
-      key("xmark", "Close find") { withAnimation(.easeOut(duration: 0.2)) { focus.finding = false } }
+      HStack(spacing: 0) {
+        key("chevron.up", "Previous result") { step(-1) }
+          .disabled(hits.count < 2)
+        key("chevron.down", "Next result") { step(1) }
+          .disabled(hits.count < 2)
+        key("xmark", "Close find") { withAnimation(.easeOut(duration: 0.2)) { focus.finding = false } }
+      }
+      .frame(height: 40)
+      .background(DuskColor.composer, in: .capsule)
+      .overlay { Capsule().strokeBorder(DuskColor.edge, lineWidth: 0.5) }
     }
     .padding(.horizontal, DuskMetric.sideInset)
     .onAppear { fieldFocused = true }
@@ -110,8 +116,8 @@ struct ChatFindBar: View {
       Image(systemName: symbol)
         .font(.system(size: 15, weight: .semibold))
         .foregroundStyle(DuskColor.ink)
-        .frame(width: DuskMetric.touch, height: DuskMetric.touch)
-        .contentShape(.circle)
+        .frame(width: 40, height: DuskMetric.touch)
+        .contentShape(.rect)
     }
     .buttonStyle(.plain)
     .accessibilityLabel(label)

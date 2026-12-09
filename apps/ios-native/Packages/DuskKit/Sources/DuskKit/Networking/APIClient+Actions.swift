@@ -50,10 +50,12 @@ public enum Reactions {
 }
 
 extension APIClient {
-  /// `POST /api/bots {name, color, mascotBody, greeting: false}`: a new bot with an empty chat. A full plan answers 409
-  /// with `code: bot_limit`.
+  /// `POST /api/bots {name, greeting: false, settings: {color, mascotBody}}`: a new bot with an empty chat. The look
+  /// goes in `settings`; top-level look fields are dropped by the place's new-bot defaults. A full plan answers 409 with
+  /// `code: bot_limit`.
   public func createBot(name: String, color: String, mascotBody: String) async throws(DuskError) -> WireBot {
-    try await createBot(["name": .string(String(name.prefix(80))), "color": .string(color), "mascotBody": .string(mascotBody), "greeting": .bool(false)])
+    try await createBot(["name": .string(String(name.prefix(80))), "greeting": .bool(false),
+                         "settings": .object(["color": .string(color), "mascotBody": .string(mascotBody)])])
   }
 
   /// `POST /api/bots/:id/messages/:mid/edit {text, threadId, sendId}`: the edited words go in as a sibling of the

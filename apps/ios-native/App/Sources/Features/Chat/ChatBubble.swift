@@ -528,15 +528,20 @@ private struct MessageHold: ViewModifier {
   @ViewBuilder
   private func menu(link: URL?, botName: String) -> some View {
     if !isUser, message.kind == "text", !message.id.hasPrefix(ChatStore.localPrefix), !message.id.hasPrefix("live-") {
-      Picker("Add reaction", selection: Binding(get: { session.chat.ownReaction(message) ?? "" }, set: { emoji in
-        guard !emoji.isEmpty else { return }
-        actions.react(message, emoji: emoji, chat: session.chat)
-      })) {
+      let own = session.chat.ownReaction(message)
+      ControlGroup {
         ForEach(Reactions.all, id: \.self) { emoji in
-          Image(uiImage: EmojiImage.make(emoji)).tag(emoji).accessibilityLabel(Reactions.label(emoji))
+          Button {
+            actions.react(message, emoji: emoji, chat: session.chat)
+          } label: {
+            Image(uiImage: EmojiImage.make(emoji, chosen: emoji == own))
+          }
+          .accessibilityLabel(Reactions.label(emoji))
+          .accessibilityAddTraits(emoji == own ? .isSelected : [])
         }
       }
-      .pickerStyle(.palette)
+      .controlGroupStyle(.palette)
+      .menuActionDismissBehavior(.enabled)
     }
     Button("Reply to message", systemImage: "arrowshape.turn.up.left") { reply.target = message }
     Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
@@ -805,15 +810,24 @@ extension Reactions {
 enum EmojiImage {
   @MainActor private static var cache: [String: UIImage] = [:]
 
+  /// The person's own reaction sits on a soft grey disc.
   @MainActor
-  static func make(_ emoji: String) -> UIImage {
-    if let hit = cache[emoji] { return hit }
+  static func make(_ emoji: String, chosen: Bool = false) -> UIImage {
+    let key = "\(emoji)|\(chosen)"
+    if let hit = cache[key] { return hit }
     let font = UIFont.systemFont(ofSize: 26)
     let text = emoji as NSString
-    let size = text.size(withAttributes: [.font: font])
-    let image = UIGraphicsImageRenderer(size: size).image { _ in text.draw(at: .zero, withAttributes: [.font: font]) }
-      .withRenderingMode(.alwaysOriginal)
-    cache[emoji] = image
+    let glyph = text.size(withAttributes: [.font: font])
+    let side = max(glyph.width, glyph.height) + 10
+    let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+      if chosen {
+        UIColor.label.withAlphaComponent(0.12).setFill()
+        UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: side, height: side)).fill()
+      }
+      text.draw(at: CGPoint(x: (side - glyph.width) / 2, y: (side - glyph.height) / 2), withAttributes: [.font: font])
+    }
+    .withRenderingMode(.alwaysOriginal)
+    cache[key] = image
     return image
   }
 }

@@ -68,15 +68,19 @@ private struct BotBubble: View {
 
   var body: some View {
     let attachments = ChatAttachmentTags.names(message.text ?? "") + ChatAttachmentTags.attached(message)
-    HStack(spacing: 0) {
-      BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
-        .modifier(BotBubbleShape())
-        .modifier(MessageHold(message: message, text: text, isUser: false) {
-          AnyView(BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
-            .modifier(BotBubbleShape()))
-        })
-        .modifier(SwipeToReply(isUser: false) { reply.target = message })
-      Spacer(minLength: DuskMetric.botBubbleRoom)
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 0) {
+        BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
+          .modifier(BotBubbleShape())
+          .modifier(FocusRing(messageId: message.id))
+          .modifier(MessageHold(message: message, text: text, isUser: false) {
+            AnyView(BubbleContent(text: text, attachments: attachments, media: ChatMedia.sizes(message), isUser: false, message: message)
+              .modifier(BotBubbleShape()))
+          })
+          .modifier(SwipeToReply(isUser: false) { reply.target = message })
+        Spacer(minLength: DuskMetric.botBubbleRoom)
+      }
+      ReactionChips(message: message)
     }
   }
 }
@@ -154,10 +158,12 @@ struct UserBubble: View {
         }
         .opacity(sending ? 0.6 : 1)
         .animation(.easeOut(duration: 0.22), value: sending)
+        .modifier(FocusRing(messageId: message.id))
         .modifier(SendFlightRide(row: ChatTranscript.rowId(message)))
         .modifier(MessageHold(message: message, text: text, isUser: true))
         .modifier(SwipeToReply(isUser: true) { reply.target = message })
       }
+      ReactionChips(message: message)
       if long {
         Button(expanded ? "Show less" : "Show full message") {
           withAnimation(.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.308)) { expanded.toggle() }
@@ -521,6 +527,17 @@ private struct MessageHold: ViewModifier {
 
   @ViewBuilder
   private func menu(link: URL?, botName: String) -> some View {
+    if !isUser, message.kind == "text", !message.id.hasPrefix(ChatStore.localPrefix), !message.id.hasPrefix("live-") {
+      Picker("Add reaction", selection: Binding(get: { session.chat.ownReaction(message) ?? "" }, set: { emoji in
+        guard !emoji.isEmpty else { return }
+        actions.react(message, emoji: emoji, chat: session.chat)
+      })) {
+        ForEach(Reactions.all, id: \.self) { emoji in
+          Image(uiImage: EmojiImage.make(emoji)).tag(emoji).accessibilityLabel(Reactions.label(emoji))
+        }
+      }
+      .pickerStyle(.palette)
+    }
     Button("Reply to message", systemImage: "arrowshape.turn.up.left") { reply.target = message }
     Button("Copy message", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
     if !text.isEmpty {
@@ -532,6 +549,18 @@ private struct MessageHold: ViewModifier {
         Button(actions.speakingId == message.id ? "Stop reading" : "Read aloud",
                systemImage: actions.speakingId == message.id ? "stop.circle" : "speaker.wave.2") {
           actions.toggleSpeech(message, text: text, client: session.client)
+        }
+      }
+      if session.chat.regenerateSource(for: message) != nil {
+        Button("Regenerate response", systemImage: "arrow.clockwise") { actions.regenerate(message, chat: session.chat) }
+      }
+      if session.chat.canEdit(message) {
+        Button("Edit message", systemImage: "pencil") { actions.editing = message }
+      }
+      if message.kind == "text", !message.id.hasPrefix(ChatStore.localPrefix), !message.id.hasPrefix("live-") {
+        let pinned = session.chat.pinnedMessageId == message.id
+        Button(pinned ? "Unpin message" : "Pin message", systemImage: pinned ? "pin.slash" : "pin") {
+          actions.setPinned(pinned ? nil : message.id, chat: session.chat)
         }
       }
       Button("Continue in new chat", systemImage: "arrow.triangle.branch") {
@@ -696,5 +725,95 @@ private struct HorizontalPan: UIGestureRecognizerRepresentable {
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
       false
     }
+  }
+}
+
+// MARK: reactions
+
+/// The reactions under a bubble, one chip per emoji with its count; the person's own is filled, and tapping a chip
+/// sets or clears theirs.
+private struct ReactionChips: View {
+  let message: WireMessage
+  @Environment(DuskSession.self) private var session
+  @Environment(ChatActions.self) private var actions
+
+  var body: some View {
+    let counts = Self.counts(message)
+    if !counts.isEmpty {
+      let own = session.chat.ownReaction(message)
+      HStack(spacing: 6) {
+        ForEach(counts, id: \.emoji) { entry in
+          let mine = entry.emoji == own
+          Button {
+            Haptics.play(.selection)
+            actions.react(message, emoji: entry.emoji, chat: session.chat)
+          } label: {
+            HStack(spacing: 4) {
+              Text(entry.emoji).font(.system(size: 14))
+              if entry.count > 1 {
+                Text("\(entry.count)")
+                  .font(DuskFont.geist(12, .medium, relativeTo: .caption))
+                  .monospacedDigit()
+                  .foregroundStyle(DuskColor.inkSecondary)
+              }
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 28)
+            .background(DuskColor.ink.opacity(mine ? 0.1 : 0.04), in: .capsule)
+            .overlay { Capsule().strokeBorder(DuskColor.ink.opacity(mine ? 0.24 : 0.08), lineWidth: 0.5) }
+            .frame(minHeight: 36)
+            .contentShape(.capsule)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("\(Reactions.label(entry.emoji)), \(entry.count)")
+          .accessibilityValue(mine ? "Yours" : "")
+          .accessibilityHint(mine ? "Remove your reaction" : "React with this")
+        }
+      }
+      .padding(.top, -2)
+      .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top)))
+    }
+  }
+
+  static func counts(_ message: WireMessage) -> [(emoji: String, count: Int)] {
+    var order: [String] = []
+    var counts: [String: Int] = [:]
+    for entry in message.reactions?.arrayValue ?? [] {
+      guard let emoji = entry.objectValue?["emoji"]?.stringValue else { continue }
+      if counts[emoji] == nil { order.append(emoji) }
+      counts[emoji, default: 0] += 1
+    }
+    return order.map { ($0, counts[$0] ?? 0) }
+  }
+}
+
+extension Reactions {
+  static func label(_ emoji: String) -> String {
+    switch emoji {
+    case "👍": "Thumbs up: yes, go ahead"
+    case "👎": "Thumbs down: no, not that"
+    case "❤️": "Heart"
+    case "😂": "Laughing"
+    case "🎉": "Celebrate"
+    case "👀": "Eyes"
+    default: emoji
+    }
+  }
+}
+
+/// An emoji drawn as an image, for menu palettes that only show images.
+enum EmojiImage {
+  @MainActor private static var cache: [String: UIImage] = [:]
+
+  @MainActor
+  static func make(_ emoji: String) -> UIImage {
+    if let hit = cache[emoji] { return hit }
+    let font = UIFont.systemFont(ofSize: 26)
+    let text = emoji as NSString
+    let size = text.size(withAttributes: [.font: font])
+    let image = UIGraphicsImageRenderer(size: size).image { _ in text.draw(at: .zero, withAttributes: [.font: font]) }
+      .withRenderingMode(.alwaysOriginal)
+    cache[emoji] = image
+    return image
   }
 }

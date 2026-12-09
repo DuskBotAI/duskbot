@@ -437,8 +437,9 @@ extension APIClient {
   }
 
   /// `GET /api/search`: stored messages matching `query`, best first.
-  public func search(_ query: String, limit: Int = 40) async throws(DuskError) -> [SearchHit] {
-    let items = [URLQueryItem(name: "q", value: query), URLQueryItem(name: "limit", value: String(min(max(limit, 1), 100)))]
+  public func search(_ query: String, limit: Int = 40, threadId: String? = nil) async throws(DuskError) -> [SearchHit] {
+    var items = [URLQueryItem(name: "q", value: query), URLQueryItem(name: "limit", value: String(min(max(limit, 1), 100)))]
+    if let threadId { items.append(URLQueryItem(name: "threadId", value: try pathId(threadId))) }
     return try await decode(SearchAnswer.self, APIRequest("GET", "/api/search", query: items)).hits
   }
 

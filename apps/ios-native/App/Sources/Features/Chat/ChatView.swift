@@ -18,6 +18,8 @@ struct ChatView: View {
   @State private var transcript = ChatTranscript()
   @State private var reply = ChatReplyState()
   @State private var actions = ChatActions()
+  @State private var focus = ChatFocus()
+  @State private var sheet: ChatSheet?
   @State private var attach = AttachPanelModel()
   @State private var position = ScrollPosition()
   @State private var following = true
@@ -160,7 +162,7 @@ struct ChatView: View {
       JumpToLatest(visible: jumpShown) { jumpToLatest() }
         .padding(.bottom, 8)
     }
-    .safeAreaBar(edge: .top) { ChatTopBar() }
+    .safeAreaBar(edge: .top) { ChatTopBar(botName: look.name) }
     .safeAreaBar(edge: .bottom) {
       ZStack {
         if let call {
@@ -203,7 +205,10 @@ struct ChatView: View {
       AIConsentSheet()
     }
     .background(DuskColor.app)
-    .modifier(ChatBar(look: look, onProfile: onOpenProfile, onComputer: onOpenComputer))
+    .modifier(ChatSheets(bar: ChatBar(look: look, crumb: crumb, onProfile: onOpenProfile, onConversations: { sheet = .conversations },
+                                      onComputer: onOpenComputer, more: moreActions(botName: look.name)),
+                         botId: botId, sheet: $sheet, actions: actions, focus: focus, startNew: startConversation, land: land))
+    .environment(focus)
     .environment(reply)
     .environment(flight)
     .environment(actions)
@@ -233,6 +238,10 @@ struct ChatView: View {
       session.reportPresence()
       apply()
       opened = true
+      if let id = navigator.focusMessageId {
+        navigator.focusMessageId = nil
+        focus.request = id
+      }
       if let name = VoiceCallLaunch.botName, name == session.home.bot(botId)?.name { callBotId = botId }
     }
     .onChange(of: session.chat.messages) { apply() }
@@ -244,6 +253,7 @@ struct ChatView: View {
       openPage = 12
       restoredThread = nil
       following = true
+      focus.finding = false
     }
     .onChange(of: scenePhase) { _, phase in
       if phase == .background { saveReadMark(thread: session.chat.threadId) }
@@ -258,6 +268,62 @@ struct ChatView: View {
       // the keyboard keeps the newest row in view only for a reader already there, never pulls one reading back down
       guard following else { return }
       pinToEnd()
+    }
+  }
+
+  /// The open conversation's name beside the bot's, for a bot with two or more.
+  private var crumb: String? {
+    let all = BotConversation.all(of: session.home.bot(botId), current: session.chat.botId == botId ? session.chat.threadId : nil)
+    guard all.count > 1 else { return nil }
+    return all.first(where: \.current)?.label ?? "Main chat"
+  }
+
+  private func moreActions(botName: String) -> ChatMoreActions {
+    ChatMoreActions(
+      find: { withAnimation(.easeOut(duration: 0.2)) { focus.finding = true } },
+      transcript: { session.chat.botId == botId ? ChatTranscriptText.markdown(session.chat, botName: botName) : nil },
+      model: { sheet = .model },
+      newConversation: startConversation
+    )
+  }
+
+  private func startConversation() {
+    Task {
+      do throws(DuskError) {
+        try await session.chat.newThread(botId: botId)
+        Haptics.play(.success)
+      } catch {
+        Haptics.play(.error)
+        actions.problem = ChatProblem(title: "Couldn't start a new conversation", retry: startConversation)
+      }
+    }
+  }
+
+  /// Loads a message if it is not held yet, scrolls it to the middle of the screen and rings it for a moment.
+  private func land(on messageId: String) {
+    focus.request = nil
+    Task {
+      guard await session.chat.reveal(messageId) else {
+        Haptics.play(.error)
+        actions.problem = ChatProblem(title: "Couldn't open that message", sentence: "It may have been deleted. Try again in a moment.") {
+          focus.request = messageId
+        }
+        return
+      }
+      apply()
+      guard let index = transcript.rows.firstIndex(where: { $0.message?.id == messageId }) else { return }
+      let rowId = transcript.rows[index].id
+      var quiet = Transaction()
+      quiet.disablesAnimations = true
+      withTransaction(quiet) {
+        openPage = Self.rowsPerPage
+        if index < shownStart { firstShownId = transcript.rows[max(0, index - 6)].id }
+      }
+      following = false
+      readerScrolled = true
+      try? await Task.sleep(for: .milliseconds(60))
+      withAnimation(reduceMotion ? nil : ChatMotion.jumpGlide) { position.scrollTo(id: rowId, anchor: .center) }
+      focus.ring(messageId)
     }
   }
 
@@ -657,5 +723,47 @@ private struct JumpSurface: ViewModifier {
         .glassEffect(.regular.interactive(), in: .circle)
         .glassEffectID("jump", in: glass)
     }
+  }
+}
+
+enum ChatSheet: String, Identifiable {
+  case conversations, model
+  var id: String { rawValue }
+}
+
+/// The chat's sheets and its refused-save alert: conversations, model, editing a message.
+private struct ChatSheets: ViewModifier {
+  let bar: ChatBar
+  let botId: String
+  @Binding var sheet: ChatSheet?
+  let actions: ChatActions
+  let focus: ChatFocus
+  let startNew: () -> Void
+  let land: (String) -> Void
+  @Environment(DuskSession.self) private var session
+  @Environment(Navigator.self) private var navigator
+
+  func body(content: Content) -> some View {
+    content
+      .modifier(bar)
+      .onChange(of: focus.request) { _, id in if let id { land(id) } }
+      .sheet(item: $sheet) { which in
+        switch which {
+        case .conversations:
+          ConversationsSheet(botId: botId, open: { navigator.openChat(botId, threadId: $0) }, startNew: startNew)
+        case .model:
+          ChatModelSheet(botId: botId)
+        }
+      }
+      .sheet(item: Binding(get: { actions.editing }, set: { actions.editing = $0 })) { message in
+        EditMessageSheet(message: message) { text in actions.edit(message, text: text, chat: session.chat) }
+      }
+      .alert(actions.problem?.title ?? "", isPresented: Binding(get: { actions.problem != nil }, set: { if !$0 { actions.problem = nil } }),
+             presenting: actions.problem) { problem in
+        Button("Try again") { problem.retry() }
+        Button("Cancel", role: .cancel) {}
+      } message: { problem in
+        Text(problem.sentence)
+      }
   }
 }

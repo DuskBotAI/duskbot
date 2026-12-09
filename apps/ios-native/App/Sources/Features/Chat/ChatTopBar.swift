@@ -1,18 +1,35 @@
 import DuskKit
 import SwiftUI
+import UIKit
+
+/// What the chat bar's ⋯ menu does.
+struct ChatMoreActions {
+  var find: () -> Void
+  var transcript: () -> String?
+  var model: () -> Void
+  var newConversation: () -> Void
+}
 
 /// The chat's bar (design-spec 2.8) is the system navigation bar's, so opening and closing a chat crossfades it with
-/// Home's in step with the slide: the system back key, the bot's name pill on the centre line, and the computer key.
+/// Home's in step with the slide: the system back key, the bot's name pill on the centre line, the ⋯ menu and the
+/// computer key.
 struct ChatBarItems: ToolbarContent {
   let look: ChatBotLook
+  /// The open conversation's name, for a bot with two or more.
+  let crumb: String?
   let onProfile: (() -> Void)?
+  let onConversations: () -> Void
   let onComputer: (() -> Void)?
+  let more: ChatMoreActions
 
   var body: some ToolbarContent {
     ToolbarItem(placement: .principal) {
-      ChatNamePill(look: look, onProfile: onProfile)
+      ChatNamePill(look: look, crumb: crumb, onProfile: onProfile, onConversations: onConversations)
     }
     .sharedBackgroundVisibility(.hidden)
+    ToolbarItem(placement: .topBarTrailing) {
+      ChatMoreMenu(actions: more)
+    }
     if let onComputer {
       ToolbarItem(placement: .topBarTrailing) {
         Button {
@@ -27,28 +44,81 @@ struct ChatBarItems: ToolbarContent {
   }
 }
 
+/// Find in chat, Copy chat, Share chat, Model and New conversation.
+private struct ChatMoreMenu: View {
+  let actions: ChatMoreActions
+
+  var body: some View {
+    Menu {
+      Button("Find in chat", systemImage: "magnifyingglass") { actions.find() }
+      if let transcript = actions.transcript() {
+        Button("Copy chat", systemImage: "doc.on.doc") {
+          UIPasteboard.general.string = transcript
+          Haptics.play(.success)
+        }
+        ShareLink(item: transcript) { Label("Share chat", systemImage: "square.and.arrow.up") }
+      }
+      Section {
+        Button("Model", systemImage: "cpu") { actions.model() }
+        Button("New conversation", systemImage: "square.and.pencil") { actions.newConversation() }
+      }
+    } label: {
+      Image(systemName: "ellipsis")
+    }
+    .accessibilityLabel("More")
+  }
+}
+
 /// Puts the chat's items in the system bar, inline, with the swipe back kept.
 struct ChatBar: ViewModifier {
   let look: ChatBotLook
+  let crumb: String?
   let onProfile: (() -> Void)?
+  let onConversations: () -> Void
   let onComputer: (() -> Void)?
+  let more: ChatMoreActions
 
   func body(content: Content) -> some View {
     content
-      .toolbar { ChatBarItems(look: look, onProfile: onProfile, onComputer: onComputer) }
+      .toolbar {
+        ChatBarItems(look: look, crumb: crumb, onProfile: onProfile, onConversations: onConversations, onComputer: onComputer, more: more)
+      }
       .navigationBarTitleDisplayMode(.inline)
       .keepsSwipeBack()
   }
 }
 
-/// Under the bar: the connection pill when the place is not reachable. It also tells push which thread is on screen.
+/// The open chat as Markdown: who said each line, in order.
+enum ChatTranscriptText {
+  static func markdown(_ chat: ChatStore, botName: String) -> String? {
+    let lines = chat.visibleMessages.compactMap { message -> String? in
+      guard let text = message.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+      return "**\(message.isUser ? "You" : botName):** \(text)"
+    }
+    return lines.isEmpty ? nil : lines.joined(separator: "\n\n")
+  }
+}
+
+/// Under the bar: the connection pill when the place is not reachable, the find bar, and the pinned message. It also
+/// tells push which thread is on screen.
 struct ChatTopBar: View {
+  let botName: String
   @Environment(DuskSession.self) private var session
+  @Environment(ChatFocus.self) private var focus
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    ConnectionPill()
-      .frame(maxWidth: .infinity)
-      .padding(.bottom, 4)
+    VStack(spacing: 8) {
+      ConnectionPill()
+        .frame(maxWidth: .infinity)
+      if focus.finding {
+        ChatFindBar()
+          .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
+      }
+      ChatPinnedStrip(botName: botName)
+    }
+    .padding(.bottom, 4)
+    .animation(.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.28), value: focus.finding)
       .onChange(of: session.chat.threadId, initial: true) { _, thread in PushCenter.shared.viewing(thread) }
       .onDisappear { PushCenter.shared.viewing(nil) }
   }
@@ -56,7 +126,9 @@ struct ChatTopBar: View {
 
 private struct ChatNamePill: View {
   let look: ChatBotLook
+  let crumb: String?
   let onProfile: (() -> Void)?
+  let onConversations: () -> Void
   @Environment(DuskSession.self) private var session
   @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
@@ -64,16 +136,45 @@ private struct ChatNamePill: View {
 
   var body: some View {
     let status = ChatPresence.status(session: session)
-    Button {
-      Haptics.play(.light)
-      onProfile?()
-    } label: {
-      NamePillLabel(look: look, status: status)
+    HStack(spacing: 0) {
+      Button {
+        Haptics.play(.light)
+        onProfile?()
+      } label: {
+        NamePillLabel(look: look, status: status, trailing: crumb == nil ? 14 : 2)
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(status.map { "\(look.name), \($0)" } ?? look.name)
+      .accessibilityHint("Opens \(look.name)'s profile")
+      .layoutPriority(1)
+      if let crumb {
+        Image(systemName: "chevron.right")
+          .font(.system(size: 9, weight: .semibold))
+          .foregroundStyle(DuskColor.ink.opacity(0.56))
+          .accessibilityHidden(true)
+        Button {
+          Haptics.play(.light)
+          onConversations()
+        } label: {
+          Text(crumb)
+            .font(DuskFont.geist(15, .medium, relativeTo: .subheadline))
+            .foregroundStyle(DuskColor.inkSecondary)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .padding(.leading, 4)
+            .padding(.trailing, 14)
+            .frame(minHeight: 44)
+            .contentShape(.capsule)
+            .contentTransition(.opacity)
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityLabel("Conversations, \(crumb)")
+        .accessibilityHint("Switch conversation")
+      }
     }
-    .buttonStyle(.plain)
     .surface(Capsule(), solid: GlassPrefs.reduced(reduceGlass, system: systemReduceTransparency), outline: contrast == .increased)
-    .accessibilityLabel(status.map { "\(look.name), \($0)" } ?? look.name)
-    .accessibilityHint("Opens \(look.name)'s profile")
+    .animation(.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.28), value: crumb)
   }
 }
 
@@ -82,6 +183,7 @@ private struct ChatNamePill: View {
 private struct NamePillLabel: View {
   let look: ChatBotLook
   let status: String?
+  var trailing: CGFloat = 14
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
@@ -106,7 +208,7 @@ private struct NamePillLabel: View {
       .animation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.statusSwap, value: status)
     }
     .padding(.leading, 10)
-    .padding(.trailing, 14)
+    .padding(.trailing, trailing)
     .frame(minHeight: 44)
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     .contentShape(.capsule)
@@ -174,5 +276,80 @@ private extension View {
       .padding(.horizontal, 12)
       .frame(height: 32)
       .glassEffect(.regular, in: .capsule)
+  }
+}
+
+/// The open thread's pinned message, one line under the bar: tap to land on it, the cross to unpin.
+private struct ChatPinnedStrip: View {
+  let botName: String
+  @Environment(DuskSession.self) private var session
+  @Environment(ChatFocus.self) private var focus
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var failed = false
+
+  var body: some View {
+    let chat = session.chat
+    let pinned = chat.pinnedMessageId.flatMap { id in chat.visibleMessages.first { $0.id == id && $0.kind == "text" } }
+    let text = pinned.map { ChatAttachmentTags.strip($0.text ?? "").replacing(/\s+/, with: " ").trimmingCharacters(in: .whitespaces) } ?? ""
+    Group {
+      if let pinned, !text.isEmpty {
+        HStack(spacing: 8) {
+          Image(systemName: "pin.fill")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(DuskColor.inkTertiary)
+            .accessibilityHidden(true)
+          Button {
+            Haptics.play(.light)
+            focus.request = pinned.id
+          } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+              Text(pinned.isUser ? "You" : botName)
+                .font(DuskFont.geist(12, .medium, relativeTo: .caption))
+                .foregroundStyle(DuskColor.ink)
+              Text(text)
+                .font(DuskFont.geist(13, relativeTo: .footnote))
+                .foregroundStyle(failed ? DuskColor.danger : DuskColor.inkSecondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+              Spacer(minLength: 0)
+            }
+            .frame(minHeight: 36)
+            .contentShape(.rect)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("Pinned: \(text)")
+          .accessibilityHint("Jump to the pinned message")
+          Button {
+            Haptics.play(.light)
+            unpin()
+          } label: {
+            Image(systemName: "xmark")
+              .font(.system(size: 11, weight: .semibold))
+              .foregroundStyle(DuskColor.inkTertiary)
+              .frame(width: 36, height: 36)
+              .contentShape(.circle)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("Unpin message")
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 2)
+        .background(DuskColor.composer, in: .rect(cornerRadius: 14, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(DuskColor.edge, lineWidth: 0.5) }
+        .padding(.horizontal, DuskMetric.sideInset)
+        .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
+      }
+    }
+    .animation(.timingCurve(0.25, 0.85, 0.3, 1, duration: 0.28), value: pinned?.id)
+  }
+
+  private func unpin() {
+    failed = false
+    Task {
+      do throws(DuskError) { try await session.chat.setPinned(nil) } catch {
+        Haptics.play(.error)
+        failed = true
+      }
+    }
   }
 }

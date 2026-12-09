@@ -235,6 +235,44 @@ public final class HomeStore {
     }
   }
 
+  /// Changes one of a bot's conversations (`title`, `archivedAt`, `pinned`, …), shown at once and rolled back if the
+  /// place refuses.
+  public func patchThread(botId: String, threadId: String, _ fields: JSONObject) async throws(DuskError) {
+    let before = bot(botId)
+    if var shown = before, let index = shown.tasks.firstIndex(where: { $0.threadId == threadId }) {
+      for (key, value) in fields { shown.tasks[index].raw[key] = value }
+      if let title = fields["title"]?.stringValue { shown.tasks[index].title = title }
+      if let archived = fields["archivedAt"] { shown.tasks[index].archivedAt = archived.millis }
+      replace(shown)
+    }
+    do throws(DuskError) {
+      replace(try await requireClient().patchThread(botId: botId, threadId: threadId, fields).bot)
+    } catch {
+      if let before { replace(before) }
+      throw error
+    }
+  }
+
+  /// Deletes one of a bot's conversations: it leaves the list at once and comes back if the place refuses.
+  public func deleteThread(botId: String, threadId: String) async throws(DuskError) {
+    let before = bot(botId)
+    if var shown = before {
+      shown.tasks.removeAll { $0.threadId == threadId }
+      replace(shown)
+    }
+    do throws(DuskError) {
+      replace(try await requireClient().deleteThread(botId: botId, threadId: threadId))
+    } catch {
+      if let before { replace(before) }
+      throw error
+    }
+  }
+
+  /// Adds a bot the place just made, or takes its newer copy.
+  public func add(_ made: WireBot) {
+    if bot(made.id) == nil { bots.append(made) } else { replace(made) }
+  }
+
   /// A new bot set up like this one, added to the list at once.
   public func duplicate(botId: String) async throws(DuskError) -> WireBot {
     guard let source = bot(botId) else { throw .invalidInput("unknown bot") }

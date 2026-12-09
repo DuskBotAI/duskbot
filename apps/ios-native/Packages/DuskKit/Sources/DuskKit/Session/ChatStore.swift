@@ -276,13 +276,13 @@ public final class ChatStore {
   }
 
   /// Loads the page before the oldest loaded row.
-  public func loadOlder() async {
+  public func loadOlder(limit: Int = 50) async {
     guard let client, let threadId, hasMore, !isLoadingOlder, let oldest = messages.first(where: { !$0.id.hasPrefix(Self.localPrefix) }) else { return }
     let token = openToken
     isLoadingOlder = true
     defer { isLoadingOlder = false }
     do throws(DuskError) {
-      let page = try await client.messages(threadId: threadId, limit: 50, before: oldest.id)
+      let page = try await client.messages(threadId: threadId, limit: limit, before: oldest.id)
       guard token == openToken else { return }
       let known = Set(messages.map(\.id))
       messages.insert(contentsOf: page.messages.filter { !known.contains($0.id) }, at: 0)
@@ -510,6 +510,139 @@ public final class ChatStore {
       if token == openToken { activeLeafId = before }
       throw error
     }
+  }
+
+  // MARK: edit, regenerate, react, pin
+
+  /// Whether the person can edit `message`: their own stored text with no files, while no turn runs.
+  public func canEdit(_ message: WireMessage) -> Bool {
+    message.isUser && message.kind == "text" && !message.id.hasPrefix(Self.localPrefix) && !isWorking
+      && !(message.text ?? "").contains("<attached-") && message.raw["from"] == nil
+  }
+
+  /// The person's message the last bot reply answers, when that reply can be asked again.
+  public func regenerateSource(for message: WireMessage) -> WireMessage? {
+    guard message.isBot, message.kind == "text", !isWorking else { return nil }
+    let rows = visibleMessages
+    guard rows.last(where: { $0.isBot && $0.kind == "text" })?.id == message.id,
+          let index = rows.firstIndex(where: { $0.id == message.id }) else { return nil }
+    return rows[..<index].last { $0.isUser && $0.kind == "text" }.flatMap { canEdit($0) ? $0 : nil }
+  }
+
+  /// Sends new words in place of `message`: they show at once as a sibling of it, and the bot answers them. Rolled back
+  /// if the place refuses.
+  public func edit(_ message: WireMessage, text: String) async throws(DuskError) {
+    guard let client, let botId, let threadId else { throw .network(code: -1, description: "not connected") }
+    let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !words.isEmpty else { throw .invalidInput("empty text") }
+    let sendId = UUID().uuidString
+    let before = activeLeafId
+    let local = WireMessage(id: Self.localPrefix + sendId, role: "user", text: words, at: EpochMillis(Date().timeIntervalSince1970 * 1000),
+                            parentId: message.parentId, sendId: sendId)
+    messages.append(local)
+    activeLeafId = local.id
+    sendStates[sendId] = .sending
+    do throws(DuskError) {
+      confirm(try await client.editMessage(botId: botId, messageId: message.id, text: words, threadId: threadId, sendId: sendId))
+    } catch {
+      sendStates[sendId] = nil
+      messages.removeAll { $0.id == local.id }
+      if activeLeafId == local.id { activeLeafId = before }
+      throw error
+    }
+  }
+
+  /// Asks the bot for `reply` again: its question goes in again with the same words.
+  public func regenerate(_ reply: WireMessage) async throws(DuskError) {
+    guard let source = regenerateSource(for: reply) else { throw .invalidInput("nothing to regenerate") }
+    try await edit(source, text: source.text ?? "")
+  }
+
+  /// Who the person is in a message's reactions.
+  public nonisolated static let ownReactor = "user"
+
+  /// The person's reaction on `message`, if any.
+  public func ownReaction(_ message: WireMessage) -> String? {
+    message.reactions?.arrayValue?.first { $0.objectValue?["by"]?.stringValue == Self.ownReactor }?.objectValue?["emoji"]?.stringValue
+  }
+
+  /// Sets or clears the person's reaction: shown at once, then the place's copy of the message; rolled back on refusal.
+  public func react(_ message: WireMessage, emoji: String) async throws(DuskError) {
+    guard let client, let threadId else { throw .network(code: -1, description: "not connected") }
+    let on = ownReaction(message) != emoji
+    var list = (message.reactions?.arrayValue ?? []).filter { $0.objectValue?["by"]?.stringValue != Self.ownReactor }
+    if on { list.append(.object(["emoji": .string(emoji), "by": .string(Self.ownReactor), "at": .number(Date().timeIntervalSince1970 * 1000)])) }
+    let before = message
+    replaceRow(message.with("reactions", list.isEmpty ? nil : .array(list)))
+    do throws(DuskError) {
+      replaceRow(try await client.react(threadId: threadId, messageId: message.id, emoji: emoji, on: on))
+    } catch {
+      replaceRow(before)
+      throw error
+    }
+  }
+
+  private func replaceRow(_ message: WireMessage) {
+    if let index = messages.firstIndex(where: { $0.id == message.id }) { messages[index] = message }
+  }
+
+  /// The open thread's pinned message.
+  public var pinnedMessageId: String? {
+    guard let threadId, let bot = botId.flatMap({ home?.bot($0) }) else { return nil }
+    let value = bot.tasks.first { $0.threadId == threadId }?.raw["pinnedMessageId"]?.stringValue
+      ?? (bot.threadId == threadId ? bot.raw["pinnedMessageId"]?.stringValue : nil)
+    return value?.isEmpty == false ? value : nil
+  }
+
+  /// Pins a message in the open thread (one per thread), or unpins with nil; shown at once, rolled back on refusal.
+  public func setPinned(_ messageId: String?) async throws(DuskError) {
+    guard let client, let botId, let threadId, let before = home?.bot(botId) else { throw .network(code: -1, description: "not connected") }
+    let value: JSONValue = .string(messageId ?? "")
+    var shown = before
+    if let index = shown.tasks.firstIndex(where: { $0.threadId == threadId }) { shown.tasks[index].raw["pinnedMessageId"] = value }
+    if shown.threadId == threadId { shown.raw["pinnedMessageId"] = value }
+    home?.replace(shown)
+    do throws(DuskError) {
+      home?.replace(try await client.patchThread(botId: botId, threadId: threadId, ["pinnedMessageId": value]).bot)
+    } catch {
+      home?.replace(before)
+      throw error
+    }
+  }
+
+  // MARK: land on a message
+
+  /// Makes sure `messageId` of the open thread is loaded and on the shown branch: the page around it is fetched when it
+  /// is older than what is held. False when the place no longer has it.
+  public func reveal(_ messageId: String) async -> Bool {
+    guard let client, let botId, let threadId else { return false }
+    let token = openToken
+    if !messages.contains(where: { $0.id == messageId }) {
+      do throws(DuskError) {
+        let page = try await client.messages(threadId: threadId, limit: 200, around: messageId)
+        guard token == openToken, page.messages.contains(where: { $0.id == messageId }) else { return false }
+        let known = Set(messages.map(\.id))
+        if messages.isEmpty || page.messages.contains(where: { known.contains($0.id) }) {
+          let older = page.messages.prefix { !known.contains($0.id) }
+          messages.insert(contentsOf: older, at: 0)
+          if !older.isEmpty { hasMore = page.hasMore }
+        } else {
+          var tries = 0
+          while !messages.contains(where: { $0.id == messageId }), hasMore, tries < 10, token == openToken {
+            await loadOlder(limit: 200)
+            tries += 1
+          }
+        }
+      } catch {
+        return false
+      }
+    }
+    guard token == openToken, messages.contains(where: { $0.id == messageId }) else { return false }
+    if !activeBranch(messages, leafId: activeLeafId).contains(where: { $0.id == messageId }) {
+      guard let leaf = try? await client.activeBranch(botId: botId, messageId: messageId, threadId: threadId), token == openToken else { return false }
+      activeLeafId = leaf
+    }
+    return true
   }
 
   // MARK: stop

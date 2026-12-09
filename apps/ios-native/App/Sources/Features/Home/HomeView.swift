@@ -25,6 +25,7 @@ struct HomeView: View {
   @State private var moveTarget: WireBot?
   @State private var deleteTarget: WireBot?
   @State private var showNewChat = false
+  @State private var showNewBot = false
   @State private var arrived = false
 
   var body: some View {
@@ -63,6 +64,7 @@ struct HomeView: View {
     .animation(DuskMotion.contentMove, value: rowSignature(layout))
     .sheet(item: $moveTarget) { bot in MoveToSheet(bot: bot) }
     .sheet(isPresented: $showNewChat) { NewChatSheet { navigator.openChat($0) }.sheetZoom("newChat", in: reduceMotion ? nil : sheetZoom) }
+    .sheet(isPresented: $showNewBot) { CreateBotSheet { navigator.openChat($0) }.sheetZoom("newChat", in: reduceMotion ? nil : sheetZoom) }
     .confirmationDialog(
       deleteTarget.map { "Delete \($0.name)?" } ?? "",
       isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
@@ -248,10 +250,18 @@ struct HomeView: View {
       Text("No bots yet")
         .font(DuskFont.geist(18, .semibold))
         .foregroundStyle(DuskColor.ink)
-      Text("Make your first bot on your computer and hand it something to do. Its chat shows up here.")
+      Text("Make your first bot and hand it something to do.")
         .font(DuskFont.geist(15, relativeTo: .subheadline))
         .foregroundStyle(DuskColor.inkSecondary)
         .multilineTextAlignment(.center)
+      Button("Create a bot") { showNewBot = true }
+        .font(DuskFont.geist(15, .semibold))
+        .foregroundStyle(DuskColor.ink)
+        .padding(.horizontal, 16)
+        .frame(minHeight: DuskMetric.touch)
+        .background(DuskColor.tonal, in: .capsule)
+        .buttonStyle(PressStyle())
+        .padding(.top, 8)
     }
     .frame(maxWidth: 300)
     .frame(maxWidth: .infinity)
@@ -338,9 +348,13 @@ struct HomeView: View {
   }
 
   private var newChatButton: some View {
-    Button { showNewChat = true } label: {
-      Label("New chat", systemImage: "plus")
+    Menu {
+      Button("New chat", systemImage: "bubble.left") { showNewChat = true }
+      Button("New bot", systemImage: "plus.circle") { showNewBot = true }
+    } label: {
+      Label("New", systemImage: "plus")
     }
+    .menuIndicator(.hidden)
   }
 
   // MARK: change keys

@@ -107,6 +107,7 @@ struct SettingsView: View {
       await push.refreshAuthorization()
       if session.models.instances.isEmpty { await session.models.load() }
     }
+    .task { await session.inbox.load() }
     .task { await watch.watch(session) }
   }
 
@@ -120,7 +121,7 @@ struct SettingsView: View {
       switch self {
       case .account: "account profile email name sign in log in switch account add another dusk cloud"
       case .places: "computers clouds servers vps mac pc places link add remove wake asleep online status connection"
-      case .notifications: "notifications push alerts live activity lock screen test notification"
+      case .notifications: "notifications inbox unread push alerts live activity lock screen test notification"
       case .appearance: "appearance dark light mode theme system"
       case .textSize: "text size font bigger smaller larger small large"
       case .haptics: "haptics vibration feel"
@@ -347,9 +348,10 @@ struct SettingsView: View {
     if visible(.notifications) || visible(.appearance) || visible(.textSize) || visible(.haptics) || visible(.glass) {
       Section {
         if visible(.notifications) {
-          NavigationLink { NotificationsPane() } label: {
-            LabeledContent("Notifications", value: notificationsOn ? "On" : "Off")
+          NavigationLink { NotificationInboxPage() } label: {
+            LabeledContent("Notifications", value: session.inbox.unreadCount > 0 ? "\(session.inbox.unreadCount)" : "")
           }
+          .accessibilityValue(session.inbox.unreadCount > 0 ? "\(session.inbox.unreadCount) unread" : "")
         }
         if visible(.appearance) {
           Picker("Appearance", selection: Binding(get: { appearance }, set: { value in
@@ -385,10 +387,6 @@ struct SettingsView: View {
         if !searching { VoiceHintRow() }
       } header: { SettingsSectionTitle("This phone") }
     }
-  }
-
-  private var notificationsOn: Bool {
-    [.authorized, .provisional, .ephemeral].contains(push.authorization)
   }
 
   // MARK: your bots

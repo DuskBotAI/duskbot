@@ -37,6 +37,7 @@ public final class DuskSession {
   public let home = HomeStore()
   public let live = LiveTurnsStore()
   public let chat: ChatStore
+  public let inbox = NotificationInbox()
   public let models = ModelStore()
   public let settings = SettingsStore()
   /// The dusk account: sign-in, the cloud and computer picker.
@@ -156,6 +157,7 @@ public final class DuskSession {
   /// The open chat and list belong to the place being left: its open thread is kept in its own cache first.
   private func leave() {
     chat.forget()
+    inbox.forget()
     home.forget()
     live.forgetAll()
   }
@@ -221,6 +223,7 @@ public final class DuskSession {
     self.client = client
     home.client = client
     chat.client = client
+    inbox.client = client
     chat.outbox = place.flatMap { $0.id == "direct" ? nil : Outbox(store: store, placeId: $0.id) }
     models.client = client
     settings.client = client
@@ -263,6 +266,7 @@ public final class DuskSession {
     chat.outbox = nil
     home.client = nil
     chat.client = nil
+    inbox.client = nil
     models.client = nil
     settings.client = nil
   }
@@ -385,6 +389,7 @@ public final class DuskSession {
     if leavingActive {
       disconnect()
       chat.forget()
+      inbox.forget()
     }
     for record in store.places() where ids.contains(record.id) {
       let cache = DiskCache(scope: record.id)
@@ -501,6 +506,10 @@ public final class DuskSession {
       if bot.id == chat.botId, bot.unread, let threadId = chat.threadId, inForeground, let client {
         Task { try? await client.markRead(botId: bot.id, threadId: threadId) }
       }
+    case .notify(let value):
+      inbox.apply(notify: value)
+    case .other(let kind, let raw) where kind == "notifications.read":
+      inbox.apply(read: raw)
     default:
       home.apply(frame)
     }

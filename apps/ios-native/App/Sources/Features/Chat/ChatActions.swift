@@ -17,6 +17,10 @@ final class ChatActions {
   var failedBranch: WireMessage?
   /// The person just spoke a message by holding the voice key: the reply is read aloud when it lands.
   var speakNextReply = false
+  /// The message whose words are being edited.
+  var editing: WireMessage?
+  /// A save that was shown at once and then refused: the alert says so and offers to try again.
+  var problem: ChatProblem?
 
   @ObservationIgnored private var speaker: CallSpeaker?
   @ObservationIgnored private var reading: Task<Void, Never>?
@@ -71,6 +75,48 @@ final class ChatActions {
     return voice
   }
 
+  // MARK: react, regenerate, pin
+
+  func react(_ message: WireMessage, emoji: String, chat: ChatStore) {
+    Task {
+      do throws(DuskError) { try await chat.react(message, emoji: emoji) } catch {
+        fail("Couldn't add that reaction") { [weak self] in self?.react(message, emoji: emoji, chat: chat) }
+      }
+    }
+  }
+
+  func regenerate(_ reply: WireMessage, chat: ChatStore) {
+    Task {
+      do throws(DuskError) { try await chat.regenerate(reply) } catch {
+        fail("Couldn't ask for a new reply") { [weak self] in self?.regenerate(reply, chat: chat) }
+      }
+    }
+  }
+
+  func edit(_ message: WireMessage, text: String, chat: ChatStore) {
+    Task {
+      do throws(DuskError) { try await chat.edit(message, text: text) } catch {
+        fail("Couldn't send your edit") { [weak self] in self?.edit(message, text: text, chat: chat) }
+      }
+    }
+  }
+
+  func setPinned(_ messageId: String?, chat: ChatStore) {
+    Task {
+      do throws(DuskError) {
+        try await chat.setPinned(messageId)
+        Haptics.play(.success)
+      } catch {
+        fail(messageId == nil ? "Couldn't unpin that message" : "Couldn't pin that message") { [weak self] in self?.setPinned(messageId, chat: chat) }
+      }
+    }
+  }
+
+  private func fail(_ title: String, retry: @escaping () -> Void) {
+    Haptics.play(.error)
+    problem = ChatProblem(title: title, retry: retry)
+  }
+
   // MARK: continue in a new chat
 
   /// Starts a new chat with the bot and opens it with the conversation up to `message` as its first message.
@@ -108,3 +154,11 @@ final class ChatActions {
   }
 }
 
+
+/// A refused save in the chat: a title, one plain sentence and Try again.
+struct ChatProblem: Identifiable {
+  let id = UUID()
+  let title: String
+  var sentence = "Your bot's computer didn't answer. Check that it's online, then try again."
+  let retry: () -> Void
+}

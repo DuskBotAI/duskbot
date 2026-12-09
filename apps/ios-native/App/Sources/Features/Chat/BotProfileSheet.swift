@@ -198,11 +198,7 @@ private struct ProfileShareMenu: View {
 
   private var transcript: String? {
     guard session.chat.botId == model.botId, let bot = model.bot else { return nil }
-    let lines = session.chat.visibleMessages.compactMap { message -> String? in
-      guard let text = message.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-      return "**\(message.isUser ? "You" : bot.name):** \(text)"
-    }
-    return lines.isEmpty ? nil : lines.joined(separator: "\n\n")
+    return ChatTranscriptText.markdown(session.chat, botName: bot.name)
   }
 
   private func duplicate() {

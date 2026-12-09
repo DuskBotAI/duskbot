@@ -120,7 +120,7 @@ struct HomeSearchResults: View {
       .homeRow()
   }
 
-  /// Switches the bot to the hit's thread, then opens the chat.
+  /// Switches the bot to the hit's thread, then opens the chat on the message.
   private func open(_ hit: SearchHit) {
     guard let botId = hit.botId else { return }
     openFailed = false
@@ -133,6 +133,7 @@ struct HomeSearchResults: View {
           return
         }
       }
+      navigator.focusMessageId = hit.messageId
       navigator.openChat(botId)
     }
   }

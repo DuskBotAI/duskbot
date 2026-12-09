@@ -19,6 +19,9 @@ final class Navigator {
     return path.last?.botId
   }
 
+  /// A message the next chat opened should land on (a search hit).
+  var focusMessageId: String?
+
   /// The bot whose chat has a voice call running; leaving that chat ends the call, so it is asked first.
   var callBotId: String?
   /// A chat waiting on "End the call?".

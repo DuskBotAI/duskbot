@@ -28,7 +28,7 @@ struct ProfilePageView: View {
 
 // MARK: look
 
-private struct ProfileAvatarPage: View {
+struct ProfileAvatarPage: View {
   let model: ProfileModel
   static let bodies = ["kit", "pip", "hop", "bruin", "boo", "mochi", "loaf", "cheep", "ribbit", "goo",
                        "puff", "sprout", "drip", "hearty", "starry", "hoot", "boxo", "egg", "wisp", "tofu"]
@@ -146,7 +146,7 @@ private struct ProfileRoutinePage: View {
 
 // MARK: model and thinking
 
-private struct ProfileModelPage: View {
+struct ProfileModelPage: View {
   let model: ProfileModel
   @Environment(DuskSession.self) private var session
   @State private var choosing: ModelSelection?

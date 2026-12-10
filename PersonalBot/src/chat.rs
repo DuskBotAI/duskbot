@@ -1,4 +1,4 @@
-use std::io::Read;
+use std::io::{BufRead, BufReader, Read};
 use std::sync::OnceLock;
 use std::time::Duration;
 
@@ -64,8 +64,10 @@ struct GenerationOptions {
 }
 
 #[derive(Deserialize)]
-struct ChatResponse {
-    message: AssistantMessage,
+#[serde(untagged)]
+enum ChatFrame {
+    Error { error: String },
+    Delta { done: bool, message: AssistantMessage },
 }
 
 #[derive(Deserialize)]
@@ -86,7 +88,7 @@ fn agent() -> &'static ureq::Agent {
     })
 }
 
-fn response<T: DeserializeOwned>(request: std::result::Result<ureq::Response, ureq::Error>) -> Result<T> {
+fn response(request: std::result::Result<ureq::Response, ureq::Error>) -> Result<ureq::Response> {
     let response = match request {
         Ok(response) => response,
         Err(ureq::Error::Status(status, _)) => bail!("Ollama returned HTTP {status}."),
@@ -95,7 +97,7 @@ fn response<T: DeserializeOwned>(request: std::result::Result<ureq::Response, ur
         }
     };
     ensure!(response.status() == 200, "Ollama returned HTTP {}.", response.status());
-    read_response(response.into_reader())
+    Ok(response)
 }
 
 fn read_response<T: DeserializeOwned>(body: impl Read) -> Result<T> {
@@ -120,8 +122,8 @@ fn installed_names(installed: InstalledModels) -> Vec<String> {
 }
 
 pub fn models() -> Result<Vec<String>> {
-    let installed = response(agent().get(&format!("{OLLAMA_URL}/api/tags")).call())?;
-    Ok(installed_names(installed))
+    let reply = response(agent().get(&format!("{OLLAMA_URL}/api/tags")).call())?;
+    Ok(installed_names(read_response(reply.into_reader())?))
 }
 
 fn clip(text: &str, max_bytes: usize) -> &str {
@@ -173,21 +175,51 @@ pub fn prepare_reply(model: &str, instructions: &str, history: &[Message]) -> Re
     Ok(ChatRequest {
         model: model.trim().to_owned(),
         messages: prompt(instructions, history)?,
-        stream: false,
+        stream: true,
         options: GenerationOptions { num_predict: MAX_RESPONSE_TOKENS },
     })
 }
 
-pub fn reply(request: ChatRequest) -> Result<String> {
+pub fn reply(request: ChatRequest, on_delta: impl FnMut(&str)) -> Result<String> {
     let model = &request.model;
     ensure!(
         !model.is_empty() && !cloud_name(model) && models()?.iter().any(|name| name == model),
         "Select an installed local Ollama model."
     );
-    let chat: ChatResponse = response(agent().post(&format!("{OLLAMA_URL}/api/chat")).send_json(request))?;
-    ensure!(chat.message.role == "assistant", "Ollama did not return an assistant message.");
-    ensure!(!chat.message.content.trim().is_empty(), "Ollama returned an empty reply.");
-    Ok(chat.message.content)
+    let reply = response(agent().post(&format!("{OLLAMA_URL}/api/chat")).send_json(request))?;
+    read_chat_stream(reply.into_reader(), on_delta)
+}
+
+fn read_chat_stream(body: impl Read, mut on_delta: impl FnMut(&str)) -> Result<String> {
+    let mut reader = BufReader::new(body.take((MAX_RESPONSE_BYTES + 1) as u64));
+    let mut line = Vec::new();
+    let mut total = 0;
+    let mut text = String::new();
+    loop {
+        line.clear();
+        let count = reader.read_until(b'\n', &mut line).context("Could not read the Ollama stream.")?;
+        ensure!(count != 0, "Ollama disconnected before completing the reply.");
+        total += count;
+        ensure!(total <= MAX_RESPONSE_BYTES, "The Ollama stream exceeded the size limit.");
+        if line.iter().all(u8::is_ascii_whitespace) {
+            continue;
+        }
+        let frame = serde_json::from_slice(&line).context("Ollama sent an invalid chat frame.")?;
+        match frame {
+            ChatFrame::Error { error } => bail!("Ollama stopped the reply: {}", clip(&error, 300)),
+            ChatFrame::Delta { done, message } => {
+                ensure!(message.role == "assistant", "Ollama did not return an assistant message.");
+                if !message.content.is_empty() {
+                    text.push_str(&message.content);
+                    on_delta(&message.content);
+                }
+                if done {
+                    ensure!(!text.trim().is_empty(), "Ollama returned an empty reply.");
+                    return Ok(text);
+                }
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -196,6 +228,31 @@ mod tests {
 
     fn message(role: &str, kind: &str, text: &str) -> Message {
         Message { role: role.into(), kind: kind.into(), text: text.into(), ..Message::default() }
+    }
+
+    #[test]
+    fn streams_only_visible_text_and_keeps_the_terminal_delta() {
+        let body = br#"{"done":false,"message":{"role":"assistant","content":"","thinking":"internal"}}
+{"done":false,"message":{"role":"assistant","content":"First"}}
+{"done":true,"message":{"role":"assistant","content":" and last"}}"#;
+        let mut deltas = Vec::new();
+        let text = read_chat_stream(&body[..], |s| deltas.push(s.to_owned())).unwrap();
+        assert_eq!(deltas, ["First", " and last"]);
+        assert_eq!(text, "First and last");
+    }
+
+    #[test]
+    fn rejects_interrupted_malformed_and_oversized_streams() {
+        for body in [
+            r#"{"done":false,"message":{"role":"assistant","content":"partial"}}"#,
+            r#"{"error":"model unavailable"}"#,
+            r#"{"done":true,"message":{"role":"user","content":"wrong role"}}"#,
+            r#"{"done":true,"message":{"role":"assistant","content":""}}"#,
+            "broken",
+        ] {
+            assert!(read_chat_stream(body.as_bytes(), |_| {}).is_err());
+        }
+        assert!(read_chat_stream(std::io::repeat(b'x'), |_| {}).is_err());
     }
 
     #[test]

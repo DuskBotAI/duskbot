@@ -1,8 +1,11 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod chat;
 mod import;
 mod model;
 mod provider;
 mod storage;
+mod subscription;
 mod ui;
 #[cfg(windows)]
 mod windows_api;
@@ -14,8 +17,23 @@ use std::path::{Path, PathBuf};
 use anyhow::{bail, Context, Result};
 
 fn main() {
-    if let Err(error) = run(env::args_os().skip(1).collect()) {
+    let arguments: Vec<_> = env::args_os().skip(1).collect();
+    #[cfg(all(windows, not(debug_assertions)))]
+    let desktop_launch = arguments.is_empty() || arguments.first().is_some_and(|arg| arg == "open");
+    #[cfg(all(windows, not(debug_assertions)))]
+    if !desktop_launch {
+        use windows_sys::Win32::System::Console::{AttachConsole, ATTACH_PARENT_PROCESS};
+        unsafe { AttachConsole(ATTACH_PARENT_PROCESS); }
+    }
+    if let Err(error) = run(arguments) {
         eprintln!("{error:#}");
+        #[cfg(all(windows, not(debug_assertions)))]
+        if desktop_launch {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+            let title: Vec<u16> = "Personal Bot".encode_utf16().chain([0]).collect();
+            let body: Vec<u16> = format!("{error:#}").encode_utf16().chain([0]).collect();
+            unsafe { MessageBoxW(std::ptr::null_mut(), body.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR); }
+        }
         std::process::exit(1);
     }
 }

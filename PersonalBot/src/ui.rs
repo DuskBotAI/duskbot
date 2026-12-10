@@ -1,3 +1,6 @@
+#[path = "transcript.rs"]
+mod transcript;
+
 use std::{
     collections::{HashMap, HashSet},
     path::PathBuf,
@@ -19,17 +22,18 @@ use crate::{
     storage,
 };
 
-const BACKGROUND: Color32 = Color32::from_rgb(17, 22, 26);
-const RAIL: Color32 = Color32::from_rgb(22, 28, 33);
-const SURFACE: Color32 = Color32::from_rgb(29, 37, 43);
-const BORDER: Color32 = Color32::from_rgb(49, 61, 67);
-const TEXT: Color32 = Color32::from_rgb(238, 243, 241);
-const MUTED: Color32 = Color32::from_rgb(158, 176, 177);
-const ACCENT: Color32 = Color32::from_rgb(119, 218, 187);
+const BACKGROUND: Color32 = Color32::from_rgb(20, 21, 26);
+const RAIL: Color32 = Color32::from_rgb(26, 27, 33);
+const SURFACE: Color32 = Color32::from_rgb(36, 38, 46);
+const BORDER: Color32 = Color32::from_rgb(59, 62, 73);
+const TEXT: Color32 = Color32::from_rgb(238, 241, 252);
+const MUTED: Color32 = Color32::from_rgb(168, 181, 205);
+const ACCENT: Color32 = Color32::from_rgb(179, 194, 255);
 const WARNING: Color32 = Color32::from_rgb(243, 187, 121);
-const USER_SURFACE: Color32 = Color32::from_rgb(29, 60, 56);
+const USER_SURFACE: Color32 = Color32::from_rgb(51, 55, 76);
 const MESSAGE_PAGE: usize = 100;
-const CHAT_ROW_HEIGHT: f32 = 38.0;
+const CHAT_ROW_HEIGHT: f32 = 51.0;
+const CHAT_CONTENT_WIDTH: f32 = 760.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum View {
@@ -76,8 +80,15 @@ impl ChatScope {
 #[derive(Default)]
 struct ChatSession {
     draft: String,
-    extra_messages: usize,
+    first_visible_page: Option<usize>,
+    older_page_anchor: Option<usize>,
+    jump_to_latest: bool,
+    layout_width: f32,
+    row_heights: HashMap<usize, f32>,
+    composing_ime: bool,
     pending: Option<Receiver<Result<Reply, String>>>,
+    progress: Option<Receiver<String>>,
+    partial_text: String,
     actions: Vec<Action>,
     failed: bool,
     unsaved_reply: Option<Message>,
@@ -87,6 +98,7 @@ struct ChatSession {
 enum ReplyRequest {
     Local(chat::ChatRequest),
     Cloud(provider::Request),
+    Plan(Provider, String, Vec<chat::Turn>),
 }
 
 pub struct App {
@@ -109,6 +121,8 @@ pub struct App {
     selected_provider: Provider,
     key_input: String,
     key_feedback: Option<(String, bool)>,
+    login_check: Option<(Provider, Receiver<Result<(), String>>)>,
+    login_status: HashMap<Provider, (String, bool)>,
     connection_edit: Option<(usize, BotConnection)>,
     connection_feedback: Option<(String, bool)>,
     review_chat: Option<usize>,
@@ -150,15 +164,25 @@ impl App {
                 .max_by_key(|&(index, _)| chat_activity(&workspace.chats[index]))
                 .map_or(ChatScope::Bot(0), |(_, scope)| scope)
         };
-        let selected_bot = workspace.bots.first().map(|bot| bot.id.clone());
+        let selected_bot = match scope {
+            ChatScope::Bot(index) => Some(workspace.bots[index].id.clone()),
+            _ => workspace.bots.first().map(|bot| bot.id.clone()),
+        };
         let selected_routine = workspace.routines.first().map(|routine| routine.id.clone());
+        let mut selected_chats: HashMap<ChatScope, usize> = HashMap::new();
+        for (index, &owner) in chat_scopes.iter().enumerate() {
+            let current = selected_chats.entry(owner).or_insert(index);
+            if chat_activity(&workspace.chats[index]) >= chat_activity(&workspace.chats[*current]) {
+                *current = index;
+            }
+        }
         let mut app = Self {
             workspace,
             data_path,
             view: View::Chats,
             scope,
             chat_scopes,
-            selected_chats: HashMap::new(),
+            selected_chats,
             sessions: HashMap::new(),
             selected_bot,
             selected_routine,
@@ -172,6 +196,8 @@ impl App {
             selected_provider: Provider::OpenAi,
             key_input: String::new(),
             key_feedback: None,
+            login_check: None,
+            login_status: HashMap::new(),
             connection_edit: None,
             connection_feedback: None,
             review_chat: None,
@@ -221,6 +247,11 @@ impl App {
     fn poll_replies(&mut self) {
         let mut completed = Vec::new();
         for (&index, session) in &mut self.sessions {
+            if let Some(progress) = &session.progress {
+                for delta in progress.try_iter() {
+                    session.partial_text.push_str(&delta);
+                }
+            }
             let Some(receiver) = &session.pending else {
                 continue;
             };
@@ -230,6 +261,8 @@ impl App {
                 Err(TryRecvError::Disconnected) => Err("The model stopped responding.".into()),
             };
             session.pending = None;
+            session.progress = None;
+            session.partial_text.clear();
             completed.push((index, result));
         }
 
@@ -266,6 +299,9 @@ impl App {
     }
 
     fn select_scope(&mut self, scope: ChatScope) {
+        if let ChatScope::Bot(index) = scope {
+            self.selected_bot = Some(self.workspace.bots[index].id.clone());
+        }
         if self.scope != scope {
             self.scope = scope;
             self.search.clear();
@@ -305,6 +341,9 @@ impl App {
         let session_key = self.session_keys.get(&connection.provider).cloned();
         let request = if connection.provider == Provider::Ollama {
             chat::prepare_reply(&connection.model, instructions, history).map(ReplyRequest::Local)
+        } else if connection.provider.is_plan() {
+            crate::subscription::prepare(instructions, history)
+                .map(|turns| ReplyRequest::Plan(connection.provider, connection.model, turns))
         } else {
             provider::prepare(&connection, instructions, history).map(ReplyRequest::Cloud)
         };
@@ -318,17 +357,29 @@ impl App {
         };
         let ctx = ctx.clone();
         let (sender, receiver) = mpsc::channel();
+        let (progress, deltas) = mpsc::channel();
         session.failed = false;
         session.error = None;
         match thread::Builder::new().name("model-reply".into()).spawn(move || {
+            let publish = |delta: &str| {
+                let _ = progress.send(delta.to_owned());
+                ctx.request_repaint();
+            };
             let result = match request {
-                ReplyRequest::Local(request) => chat::reply(request).map(|text| Reply { text, ..Reply::default() }),
-                ReplyRequest::Cloud(request) => provider::execute(request, session_key),
+                ReplyRequest::Local(request) => chat::reply(request, publish)
+                    .map(|text| Reply { text, ..Reply::default() }),
+                ReplyRequest::Cloud(request) => provider::execute(request, session_key, publish),
+                ReplyRequest::Plan(provider, model, turns) =>
+                    crate::subscription::reply(provider, &model, turns, publish),
             }.map_err(|error| format!("{error:#}"));
             let _ = sender.send(result);
             ctx.request_repaint();
         }) {
-            Ok(_) => session.pending = Some(receiver),
+            Ok(_) => {
+                session.pending = Some(receiver);
+                session.progress = Some(deltas);
+                session.partial_text.clear();
+            }
             Err(error) => {
                 session.failed = true;
                 session.error = Some(format!("Could not start a reply: {error}"));
@@ -362,6 +413,7 @@ impl App {
         }
 
         session.draft.clear();
+        session.jump_to_latest = true;
         self.search_dirty = true;
         self.launch_reply(index, bot_index, model, ctx);
     }
@@ -398,86 +450,59 @@ impl App {
         }
     }
 
-    fn render_header(&mut self, ctx: &Context) {
-        egui::TopBottomPanel::top("navigation")
-            .frame(panel_frame(RAIL, Margin::symmetric(24, 16)))
-            .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("PERSONAL BOT").strong().size(15.0).color(ACCENT));
-                    ui.add_space(24.0);
-                    for view in [View::Chats, View::Bots, View::Routines, View::Providers] {
-                        if nav_button(ui, view.label(), self.view == view).clicked() {
-                            self.view = view;
-                            self.key_input.clear();
-                        }
-                    }
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let (status, tone) = if self.model_request.is_some() {
-                            ("Checking Ollama", MUTED)
-                        } else if self.models.is_empty() {
-                            ("Local model unavailable", WARNING)
-                        } else {
-                            ("Local model ready", ACCENT)
-                        };
-                        ui.label(RichText::new(status).small().color(tone));
-                    });
-                });
-            });
+    fn change_view(&mut self, view: View) {
+        if self.view != view {
+            self.key_input.clear();
+            self.view = view;
+        }
     }
 
-    fn render_rail(&mut self, ctx: &Context) {
-        egui::SidePanel::left("collection")
-            .default_width(236.0)
-            .width_range(210.0..=310.0)
-            .frame(panel_frame(RAIL, Margin::same(18)))
-            .show(ctx, |ui| match self.view {
-                View::Chats => self.render_chat_list(ui),
-                View::Bots => self.render_bot_list(ui),
-                View::Routines => self.render_routine_list(ui),
-                View::Providers => self.render_provider_list(ui),
-            });
-    }
-
-    fn render_workspaces(&mut self, ctx: &Context) {
-        egui::SidePanel::left("workspaces")
-            .exact_width(175.0)
+    fn render_sidebar(&mut self, ctx: &Context) {
+        egui::SidePanel::left("sidebar")
+            .default_width(278.0)
+            .width_range(242.0..=338.0)
             .frame(panel_frame(RAIL, Margin::same(12)))
             .show(ctx, |ui| {
-                for scope in [ChatScope::All, ChatScope::Groups, ChatScope::Other] {
-                    if scope == ChatScope::Other && !self.chat_scopes.contains(&scope) {
-                        continue;
-                    }
-                    if rail_button(ui, scope.label(&self.workspace.bots), self.scope == scope)
-                        .clicked()
-                    {
-                        self.select_scope(scope);
-                    }
-                }
-
-                ui.add_space(12.0);
-                ui.label(RichText::new("Bots").strong().color(MUTED));
-                let mut selected = None;
-                ScrollArea::vertical().id_salt("workspace-bots").show(ui, |ui| {
-                    for (index, bot) in self.workspace.bots.iter().enumerate() {
-                        let scope = ChatScope::Bot(index);
-                        if rail_button(ui, &bot.name, self.scope == scope).clicked() {
-                            selected = Some(scope);
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Personal Bot").strong().size(19.0));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if self.view == View::Chats {
+                            self.render_new_chat(ui);
+                        } else if ui.button("Back to chats").clicked() {
+                            self.change_view(View::Chats);
                         }
-                    }
+                    });
                 });
-                if let Some(scope) = selected {
-                    self.select_scope(scope);
+                ui.add_space(5.0);
+                egui::TopBottomPanel::bottom("sidebar-footer")
+                    .exact_height(44.0)
+                    .frame(panel_frame(RAIL, Margin::symmetric(0, 6)))
+                    .show_inside(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.menu_button("Settings", |ui| {
+                                for view in [View::Bots, View::Providers] {
+                                    if ui.selectable_label(self.view == view, view.label()).clicked() {
+                                        self.change_view(view);
+                                        ui.close_menu();
+                                    }
+                                }
+                            });
+                            if nav_button(ui, View::Routines.label(), self.view == View::Routines).clicked() {
+                                self.change_view(View::Routines);
+                            }
+                        });
+                    });
+                match self.view {
+                    View::Chats => self.render_sidebar_chats(ui),
+                    View::Bots => self.render_bot_list(ui),
+                    View::Routines => self.render_routine_list(ui),
+                    View::Providers => self.render_provider_list(ui),
                 }
             });
     }
 
-    fn render_chat_list(&mut self, ui: &mut Ui) {
-        let scope = self.scope;
-        ui.add(
-            egui::Label::new(RichText::new(scope.label(&self.workspace.bots)).size(21.0).strong())
-                .truncate(),
-        );
-        if let ChatScope::Bot(index) = scope {
+    fn render_new_chat(&mut self, ui: &mut Ui) {
+        if let ChatScope::Bot(index) = self.scope {
             if ui.button("New chat").clicked() {
                 self.create_chat(index);
             }
@@ -495,49 +520,118 @@ impl App {
                 self.create_chat(index);
             }
         }
+    }
 
-        let query = TextEdit::singleline(&mut self.search)
+    fn render_sidebar_chats(&mut self, ui: &mut Ui) {
+        let search_hint = match self.scope {
+            ChatScope::Bot(_) => "Search this bot's chats",
+            ChatScope::Groups => "Search group chats",
+            ChatScope::Other => "Search unassigned chats",
+            ChatScope::All => "Search all chats",
+        };
+        let search = TextEdit::singleline(&mut self.search)
             .id_salt(("chat-search", self.scope))
-            .hint_text("Search chats and messages")
+            .hint_text(search_hint)
             .desired_width(f32::INFINITY);
-        self.search_dirty |= ui.add(query).changed();
-        self.refresh_search();
-        show_error(ui, self.create_error.as_deref());
+        self.search_dirty |= ui.add(search).changed();
+        ui.horizontal_wrapped(|ui| {
+            if !self.workspace.bots.is_empty()
+                && nav_button(ui, "Bots", matches!(self.scope, ChatScope::Bot(_))).clicked()
+            {
+                let index = self.selected_bot.as_ref()
+                    .and_then(|id| self.workspace.bots.iter().position(|bot| &bot.id == id))
+                    .unwrap_or(0);
+                self.select_scope(ChatScope::Bot(index));
+            }
+            if nav_button(ui, "All chats", self.scope == ChatScope::All).clicked() {
+                self.select_scope(ChatScope::All);
+            }
+            if nav_button(ui, "Groups", self.scope == ChatScope::Groups).clicked() {
+                self.select_scope(ChatScope::Groups);
+            }
+            if self.chat_scopes.contains(&ChatScope::Other)
+                && nav_button(ui, "Unassigned", self.scope == ChatScope::Other).clicked()
+            {
+                self.select_scope(ChatScope::Other);
+            }
+        });
         ui.separator();
+        show_error(ui, self.create_error.as_deref());
+        self.refresh_search();
 
+        if matches!(self.scope, ChatScope::Bot(_)) && self.search.trim().is_empty() {
+            self.render_bot_rows(ui);
+        } else {
+            self.render_chat_rows(ui);
+        }
+    }
+
+    fn render_bot_rows(&mut self, ui: &mut Ui) {
+        let mut clicked = None;
+        ScrollArea::vertical().id_salt("sidebar-bots").show_rows(
+            ui, CHAT_ROW_HEIGHT, self.workspace.bots.len(), |ui, rows| {
+                for index in rows {
+                    let bot = &self.workspace.bots[index];
+                    let scope = ChatScope::Bot(index);
+                    let subtitle = self.selected_chats.get(&scope)
+                        .map(|&chat| {
+                            let thread = &self.workspace.chats[chat];
+                            if self.sessions.get(&chat).is_some_and(|s| s.pending.is_some()) {
+                                return "Replying…".to_owned();
+                            }
+                            thread.messages.last().filter(|m| !m.text.trim().is_empty())
+                                .map(|m| {
+                                    let line = preview_line(&m.text, 60);
+                                    if m.role == "user" { format!("You · {line}") } else { line }
+                                }).unwrap_or_else(|| display_chat_title(thread).to_owned())
+                        }).unwrap_or_else(|| bot.connection.provider.label().into());
+                    if sidebar_row(ui, &bot.name, &subtitle, &bot.name, self.scope == scope).clicked() {
+                        clicked = Some(scope);
+                    }
+                }
+            },
+        );
+        if let Some(scope) = clicked {
+            self.select_scope(scope);
+            self.refresh_search();
+        }
+    }
+
+    fn render_chat_rows(&mut self, ui: &mut Ui) {
         if self.matching_chats.is_empty() {
-            let label = if !self.search.trim().is_empty() {
-                "No matching chats."
-            } else if matches!(self.scope, ChatScope::Bot(_)) {
-                "Start a new chat with this bot."
-            } else {
-                "No chats here yet."
-            };
-            ui.label(RichText::new(label).color(MUTED));
+            let text = if self.search.trim().is_empty() { "No chats yet." } else { "No matching chats." };
+            ui.label(RichText::new(text).color(MUTED));
             return;
         }
 
         let mut clicked = None;
         let selected = self.selected_chats.get(&self.scope).copied();
         ScrollArea::vertical()
-            .id_salt(("chat-list", self.scope))
+            .id_salt(("sidebar-chats", self.scope))
             .show_rows(ui, CHAT_ROW_HEIGHT, self.matching_chats.len(), |ui, rows| {
                 for row in rows {
                     let index = self.matching_chats[row];
                     let chat = &self.workspace.chats[index];
                     let title = display_chat_title(chat);
-                    let label = if self.scope == ChatScope::All {
-                        format!("{} · {title}", self.chat_scopes[index].label(&self.workspace.bots))
-                    } else {
-                        title.to_owned()
-                    };
-                    if rail_button(ui, &label, selected == Some(index)).clicked() {
+                    let scope = self.chat_scopes[index];
+                    let owner = scope.label(&self.workspace.bots);
+                    let badge = if matches!(scope, ChatScope::Bot(_)) { owner } else { title };
+                    if sidebar_row(ui, title, owner, badge, selected == Some(index)).clicked() {
                         clicked = Some(index);
                     }
                 }
             });
         if let Some(index) = clicked {
-            self.selected_chats.insert(self.scope, index);
+            self.select_chat(index);
+        }
+    }
+
+    fn select_chat(&mut self, index: usize) {
+        let owner = self.chat_scopes[index];
+        self.selected_chats.insert(self.scope, index);
+        self.selected_chats.insert(owner, index);
+        if let ChatScope::Bot(bot_index) = owner {
+            self.selected_bot = Some(self.workspace.bots[bot_index].id.clone());
         }
     }
 
@@ -569,88 +663,172 @@ impl App {
         });
     }
 
+    fn render_chat_header(&mut self, ui: &mut Ui, index: usize) {
+        let scope = self.chat_scopes[index];
+        let current = &self.workspace.chats[index];
+        let title = display_chat_title(current);
+        let owner = scope.label(&self.workspace.bots);
+        let mut profile = None;
+        let mut next_chat = None;
+        ui.horizontal(|ui| {
+            avatar(ui, if matches!(scope, ChatScope::Bot(_)) { owner } else { title }, 35.0);
+            if let ChatScope::Bot(bot_index) = scope {
+                ui.vertical(|ui| {
+                    ui.set_max_width(226.0);
+                    ui.add(egui::Label::new(RichText::new(owner).size(16.0).strong()).truncate());
+                    egui::ComboBox::from_id_salt(("conversation-switch", bot_index))
+                        .selected_text(preview_line(title, 31))
+                        .width(196.0)
+                        .height(345.0)
+                        .show_ui(ui, |ui| {
+                            let mut threads: Vec<_> = self.chat_scopes.iter().enumerate()
+                                .filter_map(|(index, &owner)| (owner == scope).then_some(index))
+                                .collect();
+                            threads.sort_by_key(|&index| std::cmp::Reverse((chat_activity(&self.workspace.chats[index]), index)));
+                            for thread in threads {
+                                let title = display_chat_title(&self.workspace.chats[thread]);
+                                if ui.selectable_label(thread == index, preview_line(title, 44))
+                                    .on_hover_text(title).clicked()
+                                {
+                                    next_chat = Some(thread);
+                                    ui.close_menu();
+                                }
+                            }
+                        })
+                        .response
+                        .on_hover_text("Switch conversation");
+                });
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if ui.button("Bot profile").clicked() {
+                        profile = Some(bot_index);
+                    }
+                });
+            } else {
+                ui.vertical(|ui| {
+                    ui.add(egui::Label::new(RichText::new(title).size(16.0).strong()).truncate());
+                    let names: Vec<_> = current.member_ids.iter()
+                        .filter_map(|id| self.workspace.bots.iter().find(|bot| &bot.id == id))
+                        .map(|bot| bot.name.as_str())
+                        .collect();
+                    let subtitle = if names.is_empty() { owner.to_owned() } else { names.join(", ") };
+                    ui.add(egui::Label::new(RichText::new(subtitle).small().color(MUTED)).truncate());
+                });
+            }
+        });
+        ui.separator();
+        if let Some(index) = next_chat {
+            self.select_chat(index);
+        }
+        if let Some(bot_index) = profile {
+            self.selected_bot = Some(self.workspace.bots[bot_index].id.clone());
+            self.change_view(View::Bots);
+        }
+    }
+
     fn render_chat(&mut self, ui: &mut Ui) {
         let Some(&index) = self.selected_chats.get(&self.scope) else {
             let title = self.scope.label(&self.workspace.bots);
-            section_title(ui, "CHATS", title);
+            ui.heading(title);
+            ui.label(RichText::new("Choose a bot or start a new chat.").color(MUTED));
             return;
         };
-        let current = &self.workspace.chats[index];
+        self.render_chat_header(ui, index);
+        let index = self.selected_chats[&self.scope];
         let scope = self.chat_scopes[index];
-        let parent = scope.label(&self.workspace.bots);
-        let title = display_chat_title(current);
-        ui.add(egui::Label::new(RichText::new(title).size(25.0).strong()).truncate());
-        let mut subtitle = match scope {
-            ChatScope::Bot(_) if parent == title => String::new(),
-            _ => parent.to_owned(),
-        };
-        if scope == ChatScope::Groups {
-            let names: Vec<_> = current
-                .member_ids
-                .iter()
-                .filter_map(|id| self.workspace.bots.iter().find(|bot| &bot.id == id))
-                .map(|bot| bot.name.as_str())
-                .collect();
-            if !names.is_empty() {
-                subtitle.push_str(" · ");
-                subtitle.push_str(&names.join(", "));
-            }
-        }
-        if !subtitle.is_empty() {
-            ui.add(egui::Label::new(RichText::new(subtitle).color(MUTED)).truncate());
-        }
-        ui.separator();
-
+        let current = &self.workspace.chats[index];
         let last_is_user = current.messages.last().is_some_and(|message| message.role == "user");
         egui::TopBottomPanel::bottom(egui::Id::new(("chat-actions", index)))
+            .show_separator_line(false)
             .frame(panel_frame(BACKGROUND, Margin::symmetric(0, 8)))
             .show_inside(ui, |ui| {
-                if let ChatScope::Bot(bot_index) = scope {
-                    self.render_composer(ui, index, bot_index, last_is_user);
-                } else {
-                    ui.label(RichText::new("Imported history · Read only").small().color(MUTED));
-                }
+                chat_column(ui, |ui| {
+                    if let ChatScope::Bot(bot_index) = scope {
+                        self.render_composer(ui, index, bot_index, last_is_user);
+                    } else {
+                        ui.label(RichText::new("Imported history \u{00b7} Read only").small().color(MUTED));
+                    }
+                });
             });
 
         let current = &self.workspace.chats[index];
         let count = current.messages.len();
-        let session = self.sessions.get(&index);
-        let extra_messages = session.map_or(0, |session| session.extra_messages);
-        let working_here = session.is_some_and(|session| session.pending.is_some());
+        let session = self.sessions.entry(index).or_default();
         let bot_label = match scope {
             ChatScope::Bot(bot_index) => self.workspace.bots[bot_index].name.as_str(),
             _ => "Assistant",
         };
-        let start = count.saturating_sub(MESSAGE_PAGE + extra_messages);
-        let mut load_older = false;
-        ScrollArea::vertical()
+        let start = *session.first_visible_page.get_or_insert_with(|| count.saturating_sub(MESSAGE_PAGE));
+        let anchor = session.older_page_anchor.take();
+        let jump = std::mem::take(&mut session.jump_to_latest);
+        let scroll = ScrollArea::vertical()
             .id_salt(("messages", &current.id))
             .auto_shrink([false, false])
             .stick_to_bottom(true)
             .show(ui, |ui| {
-                if start > 0 && ui.button(format!("Show older messages ({start})")).clicked() {
-                    load_older = true;
-                }
-                if count == 0 {
-                    ui.add_space(12.0);
-                    let text = match scope {
-                        ChatScope::Bot(_) => format!("Send a message to {} to begin.", scope.label(&self.workspace.bots)),
-                        _ => "This conversation is empty.".to_owned(),
-                    };
-                    ui.label(RichText::new(text).color(MUTED));
-                }
-                for message in &current.messages[start..] {
-                    render_message(ui, message, bot_label);
-                }
-                if working_here {
-                    ui.horizontal(|ui| {
-                        ui.spinner();
-                        ui.label(RichText::new("Waiting for the model.").color(MUTED));
-                    });
-                }
+                chat_column(ui, |ui| {
+                    let width = ui.available_width();
+                    if width != session.layout_width {
+                        session.row_heights.clear();
+                        session.layout_width = width;
+                    }
+                    ui.add_space(8.0);
+                    if start > 0 && ui.button(format!("Show older messages ({start})")).clicked() {
+                        session.first_visible_page = Some(start.saturating_sub(MESSAGE_PAGE));
+                        session.older_page_anchor = Some(start);
+                    }
+                    if count == 0 {
+                        ui.add_space(22.0);
+                        ui.vertical_centered(|ui| {
+                            avatar(ui, bot_label, 54.0);
+                            let text = match scope {
+                                ChatScope::Bot(_) => format!("Message {bot_label}"),
+                                _ => "This conversation is empty.".to_owned(),
+                            };
+                            ui.label(RichText::new(text).size(17.0).color(MUTED));
+                        });
+                    }
+                    let visible = ui.clip_rect().expand(64.0);
+                    for (offset, message) in current.messages[start..].iter().enumerate() {
+                        let position = start + offset;
+                        let top = ui.cursor().top();
+                        if anchor == Some(position) {
+                            ui.scroll_to_cursor_animation(Some(Align::Min), egui::style::ScrollAnimation::none());
+                        }
+                        // Off-screen messages keep their measured space without laying out Markdown.
+                        if let Some(&height) = session.row_heights.get(&position) {
+                            if top + height < visible.top() || top > visible.bottom() {
+                                ui.add_space(height);
+                                continue;
+                            }
+                        }
+                        ui.push_id(position, |ui| render_message(ui, message, bot_label));
+                        session.row_heights.insert(position, ui.cursor().top() - top);
+                    }
+                    if session.pending.is_some() && !session.partial_text.is_empty() {
+                        ui.push_id("in-progress", |ui| {
+                            ui.label(RichText::new(bot_label).small().strong().color(MUTED));
+                            transcript::show(ui, &session.partial_text);
+                        });
+                    } else if session.pending.is_some() {
+                        ui.horizontal(|ui| {
+                            ui.add(egui::Spinner::new().size(14.0).color(ACCENT));
+                            ui.label(RichText::new(format!("{bot_label} is thinking…")).small().color(MUTED));
+                        });
+                    }
+                    if jump {
+                        ui.scroll_to_cursor(Some(Align::Max));
+                    }
+                });
             });
-        if load_older {
-            self.sessions.entry(index).or_default().extra_messages += MESSAGE_PAGE;
+        let distance_to_end = scroll.content_size.y - scroll.state.offset.y - scroll.inner_rect.height();
+        if distance_to_end > scroll.inner_rect.height() * 0.75 {
+            let center = scroll.inner_rect.center_bottom() - egui::vec2(0.0, 19.0);
+            let rect = egui::Rect::from_center_size(center, Vec2::new(112.0, 27.0));
+            let button = Button::new("Go to latest").fill(SURFACE).corner_radius(13);
+            if ui.put(rect, button).clicked() {
+                session.jump_to_latest = true;
+                ui.ctx().request_repaint();
+            }
         }
     }
 
@@ -666,7 +844,7 @@ impl App {
                 .or_else(|| Some(&bot.model).filter(is_available))
                 .or_else(|| self.models.first())
         } else {
-            Some(&bot.connection.model).filter(|model| has_key && !model.trim().is_empty())
+            Some(&bot.connection.model).filter(|model| provider.is_plan() || (has_key && !model.trim().is_empty()))
         };
 
         let mut pick = None;
@@ -677,61 +855,63 @@ impl App {
         let mut retry_save = false;
         let mut review = false;
         let session = self.sessions.entry(index).or_default();
-        panel_frame(SURFACE, Margin::same(10)).corner_radius(10).show(ui, |ui| {
-            if local {
-                ui.horizontal_wrapped(|ui| {
-                    egui::ComboBox::from_id_salt("local-model")
-                        .selected_text(model.map_or("Choose a local model", String::as_str))
-                        .width(150.0)
-                        .show_ui(ui, |ui| {
-                            for available in &self.models {
-                                if ui.selectable_label(model == Some(available), available).clicked() {
-                                    pick = Some(available.clone());
-                                }
-                            }
-                        });
-                    refresh = ui.add_enabled(self.model_request.is_none(), Button::new("Refresh models")).clicked();
+        panel_frame(SURFACE, Margin::same(11))
+            .stroke(Stroke::new(1.0_f32, BORDER))
+            .corner_radius(14)
+            .show(ui, |ui| {
+                let enter = compose_draft(ui, index, session, &bot.name);
+
+                let persisted = session.unsaved_reply.is_none();
+                let ready = session.pending.is_none() && persisted && session.actions.is_empty() && model.is_some();
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let label = if local { "Send".to_owned() } else { format!("Send to {}", provider.label()) };
+                    let button = Button::new(RichText::new(label).strong().color(BACKGROUND))
+                        .fill(ACCENT)
+                        .corner_radius(9)
+                        .min_size(Vec2::new(58.0, 29.0));
+                    let can_send = ready && !session.draft.trim().is_empty();
+                    send = ui.add_enabled(can_send, button).on_hover_text("Enter to send · Shift+Enter for a new line").clicked()
+                        || (can_send && enter);
+                    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                        if local {
+                            egui::ComboBox::from_id_salt("local-model")
+                                .selected_text(model.map_or("Local Ollama".to_owned(), |name| preview_line(name, 24)))
+                                .width(137.0)
+                                .show_ui(ui, |ui| {
+                                    for available in &self.models {
+                                        if ui.selectable_label(model == Some(available), available).clicked() {
+                                            pick = Some(available.clone());
+                                        }
+                                    }
+                                });
+                            refresh = ui.add_enabled(self.model_request.is_none(), Button::new("Refresh")).clicked();
+                        } else if provider.is_plan() {
+                            open_providers = ui.small_button(provider.label()).on_hover_text("Subscription settings").clicked();
+                        } else if !has_key {
+                            open_providers = ui.button("Add API key").clicked();
+                        } else {
+                            ui.add(egui::Label::new(RichText::new(&bot.connection.model).small().color(MUTED)).truncate());
+                        }
+                    });
                 });
-                if self.models.is_empty() && self.model_request.is_none() {
+                if local && self.models.is_empty() && self.model_request.is_none() {
                     let hint = self.model_error.as_deref().unwrap_or("Install a local Ollama model and refresh.");
                     show_error(ui, Some(hint));
                 }
-            } else {
-                ui.horizontal_wrapped(|ui| {
-                    ui.add(egui::Label::new(format!("{} · {}", provider.label(), bot.connection.model)).truncate());
-                    if !has_key {
-                        open_providers = ui.button("Add API key").clicked();
-                    }
-                });
-            }
-
-            ScrollArea::vertical().max_height(94.0).show(ui, |ui| {
-                ui.add(
-                    TextEdit::multiline(&mut session.draft)
-                        .desired_width(f32::INFINITY)
-                        .desired_rows(2)
-                        .hint_text("Write a message"),
-                );
-            });
-            ui.horizontal_wrapped(|ui| {
-                let persisted = session.unsaved_reply.is_none();
-                let ready = session.pending.is_none() && persisted && session.actions.is_empty() && model.is_some();
-                let label = if local { "Send".to_owned() } else { format!("Send to {}", provider.label()) };
-                let button = Button::new(RichText::new(label).strong().color(BACKGROUND))
-                    .fill(ACCENT)
-                    .corner_radius(7);
-                send = ui.add_enabled(ready && !session.draft.trim().is_empty(), button).clicked();
-                if session.failed && last_is_user {
-                    retry = ui.add_enabled(ready, Button::new("Retry reply")).clicked();
+                if session.failed || !persisted || !session.actions.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        if session.failed && last_is_user {
+                            retry = ui.add_enabled(ready, Button::new("Retry reply")).clicked();
+                        }
+                        if !persisted {
+                            retry_save = ui.button("Retry saving reply").clicked();
+                        } else if !session.actions.is_empty() {
+                            review = ui.button(format!("Review actions ({})", session.actions.len())).clicked();
+                        }
+                    });
                 }
-                if !persisted {
-                    retry_save = ui.button("Retry saving reply").clicked();
-                } else if !session.actions.is_empty() {
-                    review = ui.button(format!("Review actions ({})", session.actions.len())).clicked();
-                }
+                show_error(ui, session.error.as_deref());
             });
-            show_error(ui, session.error.as_deref());
-        });
         if retry_save {
             if let Some(reply) = session.unsaved_reply.take() {
                 self.save_reply(index, reply);
@@ -763,8 +943,8 @@ impl App {
     }
 
     fn render_provider_list(&mut self, ui: &mut Ui) {
-        ui.heading("Provider API keys");
-        for provider in Provider::CLOUD {
+        ui.heading("Connections");
+        for provider in [Provider::ChatGptPlan, Provider::ClaudePlan].into_iter().chain(Provider::CLOUD) {
             if rail_button(ui, provider.label(), self.selected_provider == provider).clicked()
                 && provider != self.selected_provider
             {
@@ -777,6 +957,41 @@ impl App {
 
     fn render_provider(&mut self, ui: &mut Ui) {
         let provider = self.selected_provider;
+        if provider.is_plan() {
+            section_title(ui, "SUBSCRIPTION", provider.label());
+            let (client, install) = if provider == Provider::ChatGptPlan {
+                ("Codex CLI", "https://developers.openai.com/codex/cli/")
+            } else {
+                ("Claude Code", "https://code.claude.com/docs/en/quickstart")
+            };
+            ui.label(format!("Use an eligible subscription through {client}. Once signed in, choose this connection in a bot’s profile."));
+            ui.hyperlink_to(format!("Get {client}"), install);
+            ui.add_space(8.0);
+            if ui.add_enabled(self.login_check.is_none(), Button::new("Check connection")).clicked() {
+                let (sender, receiver) = mpsc::channel();
+                let ctx = ui.ctx().clone();
+                match thread::Builder::new().name("subscription-status".into()).spawn(move || {
+                    let _ = sender.send(crate::subscription::check_login(provider).map_err(|e| format!("{e:#}")));
+                    ctx.request_repaint();
+                }) {
+                    Ok(_) => self.login_check = Some((provider, receiver)),
+                    Err(error) => { self.login_status.insert(provider, (error.to_string(), true)); }
+                }
+            }
+            if self.login_check.as_ref().is_some_and(|(p, _)| *p == provider) {
+                ui.spinner();
+            } else {
+                show_feedback(ui, self.login_status.get(&provider));
+            }
+            if ui.button(format!("Sign in with {client}")).clicked() {
+                self.key_feedback = Some(match crate::subscription::sign_in(provider) {
+                    Ok(()) => ("Sign-in started. Complete the provider’s prompts, then open your bot’s chat.".into(), false),
+                    Err(error) => (format!("{error:#}"), true),
+                });
+            }
+            show_feedback(ui, self.key_feedback.as_ref());
+            return;
+        }
         section_title(ui, "PROVIDER API KEY", provider.label());
         let saved = self.configured_keys.contains(&provider);
         let temporary = self.session_keys.contains_key(&provider);
@@ -993,7 +1208,7 @@ impl App {
             egui::ComboBox::from_id_salt("profile-provider")
                 .selected_text(edit.provider.label())
                 .show_ui(ui, |ui| {
-                    for provider in [Provider::Ollama].into_iter().chain(Provider::CLOUD) {
+                    for provider in [Provider::Ollama, Provider::ChatGptPlan, Provider::ClaudePlan].into_iter().chain(Provider::CLOUD) {
                         ui.selectable_value(&mut edit.provider, provider, provider.label());
                     }
                 });
@@ -1003,22 +1218,26 @@ impl App {
             }
             let cloud = edit.provider != Provider::Ollama;
             if cloud {
-                ui.label("Model ID");
+                ui.label(if edit.provider.is_plan() { "Model override (optional)" } else { "Model ID" });
                 ui.add(TextEdit::singleline(&mut edit.model)
                     .hint_text("Model ID from your provider")
                     .char_limit(200)
                     .desired_width(320.0));
-                ui.checkbox(&mut edit.workspace_actions, "Allow this model to propose app actions");
+                if !edit.provider.is_plan() {
+                    ui.checkbox(&mut edit.workspace_actions, "Allow this model to propose app actions");
+                }
                 ui.label(RichText::new(format!(
                     "Replies send this bot’s instructions and recent chat messages to {}.",
                     edit.provider.label()
                 )).color(MUTED));
-                if !self.configured_keys.contains(&edit.provider) && !self.session_keys.contains_key(&edit.provider) {
+                if edit.provider.is_plan() {
+                    ui.label(RichText::new("Manage subscription sign-in in Settings → Providers. Leave the model blank to use the provider default.").color(MUTED));
+                } else if !self.configured_keys.contains(&edit.provider) && !self.session_keys.contains_key(&edit.provider) {
                     ui.label(RichText::new("Add this provider’s API key in Providers.").color(WARNING));
                 }
             }
             save_connection = ui.add_enabled(
-                edit != &bot.connection && (!cloud || !edit.model.trim().is_empty()),
+                edit != &bot.connection && (!cloud || edit.provider.is_plan() || !edit.model.trim().is_empty()),
                 Button::new("Save connection"),
             ).clicked();
             show_feedback(ui, self.connection_feedback.as_ref());
@@ -1083,13 +1302,9 @@ impl App {
     }
 
     fn render(&mut self, ctx: &Context) {
-        self.render_header(ctx);
-        if self.view == View::Chats {
-            self.render_workspaces(ctx);
-        }
-        self.render_rail(ctx);
+        self.render_sidebar(ctx);
         egui::CentralPanel::default()
-            .frame(panel_frame(BACKGROUND, Margin::symmetric(26, 20)))
+            .frame(panel_frame(BACKGROUND, Margin::symmetric(22, 12)))
             .show(ctx, |ui| match self.view {
                 View::Chats => self.render_chat(ui),
                 View::Bots => self.render_bot(ui),
@@ -1120,12 +1335,63 @@ impl eframe::App for App {
                 .collect();
         }
         self.poll_models();
+        if let Some((provider, receiver)) = &self.login_check {
+            let result = match receiver.try_recv() {
+                Ok(result) => Some(result),
+                Err(TryRecvError::Disconnected) => Some(Err("Connection check stopped.".into())),
+                Err(TryRecvError::Empty) => None,
+            };
+            if let Some(result) = result {
+                self.login_status.insert(*provider, match result {
+                    Ok(()) => ("Signed in and ready to use.".into(), false),
+                    Err(error) => (error, true),
+                });
+                self.login_check = None;
+            }
+        }
         self.poll_replies();
         if self.model_request.is_some() {
             ctx.request_repaint_after(Duration::from_millis(100));
         }
         self.render(ctx);
     }
+}
+
+fn compose_draft(ui: &mut Ui, index: usize, session: &mut ChatSession, bot: &str) -> bool {
+    let id = egui::Id::new(("composer", index));
+    let focused = ui.memory(|memory| memory.has_focus(id));
+    let mut submit = false;
+    if focused {
+        ui.input(|input| {
+            let mut ime_in_frame = session.composing_ime;
+            for event in &input.events {
+                match event {
+                    egui::Event::Ime(event) => {
+                        ime_in_frame = true;
+                        session.composing_ime = matches!(event, egui::ImeEvent::Enabled | egui::ImeEvent::Preedit(_));
+                    }
+                    egui::Event::Key { key: egui::Key::Enter, pressed: true, repeat: false, modifiers, .. }
+                        if modifiers.is_none() => submit = true,
+                    _ => {}
+                }
+            }
+            submit &= !ime_in_frame;
+        });
+    } else {
+        session.composing_ime = false;
+    }
+    ScrollArea::vertical().id_salt(("draft-scroll", index)).max_height(94.0).show(ui, |ui| {
+        ui.add(
+            TextEdit::multiline(&mut session.draft)
+                .id(id)
+                .return_key(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, egui::Key::Enter))
+                .desired_width(f32::INFINITY)
+                .desired_rows(2)
+                .hint_text(format!("Message {bot}"))
+                .frame(false),
+        );
+    });
+    submit
 }
 
 fn panel_frame(fill: Color32, margin: Margin) -> Frame {
@@ -1137,8 +1403,68 @@ fn nav_button(ui: &mut Ui, label: &str, selected: bool) -> egui::Response {
         Button::new(RichText::new(label).strong().color(if selected { ACCENT } else { MUTED }))
             .fill(if selected { USER_SURFACE } else { RAIL })
             .corner_radius(7)
-            .min_size(Vec2::new(70.0, 30.0)),
+            .min_size(Vec2::new(50.0, 29.0)),
     )
+}
+
+fn avatar(ui: &mut Ui, name: &str, size: f32) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::splat(size), egui::Sense::hover());
+    paint_avatar(ui.painter(), rect.center(), name, size);
+}
+
+fn paint_avatar(painter: &egui::Painter, center: egui::Pos2, name: &str, size: f32) {
+    let first = name.chars().find(|character| character.is_alphanumeric()).unwrap_or('?');
+    let palette = [
+        Color32::from_rgb(69, 85, 139),
+        Color32::from_rgb(99, 67, 120),
+        Color32::from_rgb(43, 98, 104),
+        Color32::from_rgb(117, 75, 87),
+    ];
+    let fill = palette[first as usize % palette.len()];
+    painter.circle_filled(center, size / 2.0, fill);
+    painter.text(
+        center,
+        egui::Align2::CENTER_CENTER,
+        first.to_uppercase().collect::<String>(),
+        egui::FontId::proportional((size * 0.44).round()),
+        TEXT,
+    );
+}
+
+fn sidebar_row(ui: &mut Ui, title: &str, subtitle: &str, badge: &str, selected: bool) -> egui::Response {
+    let size = Vec2::new(ui.available_width(), CHAT_ROW_HEIGHT);
+    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, title));
+
+    if ui.is_rect_visible(rect) {
+        if selected || response.hovered() || response.has_focus() {
+            let fill = if selected { USER_SURFACE } else { SURFACE };
+            ui.painter().rect_filled(rect, 9, fill);
+        }
+        if selected {
+            let indicator = egui::Rect::from_min_size(
+                rect.left_top() + Vec2::new(1.0, 11.0),
+                Vec2::new(3.0, CHAT_ROW_HEIGHT - 22.0),
+            );
+            ui.painter().rect_filled(indicator, 2, ACCENT);
+        }
+        paint_avatar(ui.painter(), rect.left_center() + Vec2::new(27.0, 0.0), badge, 32.0);
+        let x = rect.left() + 52.0;
+        let width = (rect.right() - x - 9.0).max(1.0);
+        for (offset, line, color) in [
+            (8.0, RichText::new(title).size(14.0).strong(), TEXT),
+            (29.0, RichText::new(subtitle).size(11.5), MUTED),
+        ] {
+            let galley = egui::WidgetText::from(line).into_galley(
+                ui,
+                Some(egui::TextWrapMode::Truncate),
+                width,
+                egui::TextStyle::Body,
+            );
+            ui.painter().galley(egui::pos2(x, rect.top() + offset), galley, color);
+        }
+    }
+    response.on_hover_text(title)
 }
 
 fn rail_button(ui: &mut Ui, label: &str, selected: bool) -> egui::Response {
@@ -1170,30 +1496,73 @@ fn detail_card(ui: &mut Ui, heading: &str, text: &str, code: bool) {
     ui.add_space(8.0);
 }
 
+fn chat_column(ui: &mut Ui, content: impl FnOnce(&mut Ui)) {
+    let available = ui.available_width();
+    let width = available.min(CHAT_CONTENT_WIDTH);
+    ui.horizontal(|ui| {
+        ui.add_space((available - width) / 2.0);
+        ui.allocate_ui_with_layout(Vec2::new(width, 0.0), Layout::top_down(Align::Min), |ui| {
+            ui.set_width(width);
+            content(ui);
+        });
+    });
+}
+
 fn render_message(ui: &mut Ui, message: &Message, bot_label: &str) {
-    let (label, fill, tone) = match message.role.as_str() {
-        "user" => ("You", USER_SURFACE, ACCENT),
-        "assistant" | "bot" => (bot_label, SURFACE, ACCENT),
-        "system" => ("System", RAIL, MUTED),
-        "tool" => ("Tool", RAIL, MUTED),
-        "app" => ("App action", RAIL, MUTED),
-        other => (other, RAIL, MUTED),
+    let label = match message.role.as_str() {
+        "user" => "You",
+        "assistant" | "bot" => bot_label,
+        "system" => "System",
+        "tool" => "Tool",
+        "app" => "App action",
+        other => other,
     };
-    panel_frame(fill, Margin::same(12))
-        .stroke(Stroke::new(1.0_f32, BORDER))
-        .corner_radius(9)
-        .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new(label).small().strong().color(tone));
-                if !message.kind.is_empty() && message.kind != "text" {
-                    ui.label(RichText::new(&message.kind).small().color(MUTED));
-                }
-            });
-            if !message.text.is_empty() {
-                ui.add(egui::Label::new(&message.text).wrap().selectable(true));
+    let contents = |ui: &mut Ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(label).small().strong().color(MUTED));
+            #[cfg(windows)]
+            if let Some((time, date)) = crate::windows_api::message_time(message.at) {
+                ui.label(RichText::new(time).small().color(MUTED)).on_hover_text(date);
+            }
+            if !message.kind.is_empty() && message.kind != "text" {
+                ui.label(RichText::new(&message.kind).small().color(MUTED));
             }
         });
+        if !message.text.is_empty() {
+            if matches!(message.role.as_str(), "assistant" | "bot") {
+                transcript::show(ui, &message.text);
+                if ui.add(Button::new(RichText::new("Copy reply").small().color(MUTED)).frame(false)).clicked() {
+                    ui.ctx().copy_text(message.text.clone());
+                }
+            } else {
+                ui.add(egui::Label::new(RichText::new(&message.text).size(15.0).color(TEXT)).wrap().selectable(true));
+            }
+        }
+    };
+    if message.role == "user" {
+        let width = ui.available_width() * 0.75;
+        ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+            panel_frame(USER_SURFACE, Margin::symmetric(13, 9))
+                .corner_radius(13)
+                .show(ui, |ui| {
+                    ui.with_layout(Layout::top_down(Align::Min), |ui| {
+                        ui.set_max_width(width);
+                        contents(ui);
+                    });
+                });
+        });
+    } else {
+        panel_frame(Color32::TRANSPARENT, Margin::symmetric(6, 7)).show(ui, contents);
+    }
+}
+
+fn preview_line(text: &str, max_chars: usize) -> String {
+    let mut chars = text.lines().next().unwrap_or_default().chars();
+    let mut preview: String = chars.by_ref().take(max_chars).collect();
+    if chars.next().is_some() {
+        preview.push('\u{2026}');
+    }
+    preview
 }
 
 fn show_feedback(ui: &mut Ui, feedback: Option<&(String, bool)>) {
@@ -1326,7 +1695,12 @@ mod tests {
 
     #[test]
     fn renders_chat_and_group_views_at_minimum_window_size() {
-        let mut app = App::new(workspace(), PathBuf::new());
+        let mut workspace = workspace();
+        workspace.chats[1].messages = vec![
+            new_message("user", "Example user message".into()),
+            new_message("assistant", "Example bot reply".into()),
+        ];
+        let mut app = App::new(workspace, PathBuf::new());
         let ctx = Context::default();
         let frame = || egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, Vec2::new(820.0, 570.0))),
@@ -1338,9 +1712,86 @@ mod tests {
             let output = ctx.run(frame(), |ctx| app.render(ctx));
             let panel = egui::Id::new(("chat-actions", app.selected_chats[&scope]));
             let actions = egui::containers::panel::PanelState::load(&ctx, panel).unwrap().rect;
+            let sidebar = egui::containers::panel::PanelState::load(&ctx, egui::Id::new("sidebar")).unwrap().rect;
             assert!(actions.top() > 200.0 && actions.bottom() <= 570.0);
+            assert!(sidebar.right() < 360.0 && actions.left() > sidebar.right());
             assert!(!output.shapes.is_empty());
+
+            if scope == ChatScope::Bot(0) {
+                let text_position = |text: &str| {
+                    output.shapes.iter().find_map(|shape| match &shape.shape {
+                        egui::Shape::Text(shape) if shape.galley.text() == text && shape.pos.x > sidebar.right() => Some(shape.pos),
+                        _ => None,
+                    }).unwrap_or_else(|| panic!("Missing UI text: {text}"))
+                };
+                let user = text_position("Example user message");
+                let bot = text_position("Example bot reply");
+                assert!(bot.x < user.x && user.x < 820.0);
+                assert!(text_position("Send").y > bot.y);
+                assert!(text_position("Notes").y < bot.y);
+            }
         }
+    }
+
+    #[test]
+    fn composer_submits_only_focused_plain_enter_and_preserves_multiline_input() {
+        let ctx = Context::default();
+        let mut session = ChatSession::default();
+        session.draft = "Hello".into();
+        let enter = |modifiers| [true, false].map(|pressed| egui::Event::Key {
+            key: egui::Key::Enter, physical_key: None, pressed, repeat: false, modifiers,
+        }).to_vec();
+        let mut frame = |events: Vec<egui::Event>, focus: bool| {
+            let mut submit = false;
+            let _ = ctx.run(egui::RawInput { events, ..Default::default() }, |ctx| {
+                if focus {
+                    ctx.memory_mut(|memory| memory.request_focus(egui::Id::new(("composer", 2usize))));
+                }
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    submit = compose_draft(ui, 2, &mut session, "Beta");
+                });
+            });
+            (submit, session.draft.clone())
+        };
+        assert!(!frame(enter(egui::Modifiers::NONE), false).0);
+        frame(vec![], true);
+        let (submit, draft) = frame(enter(egui::Modifiers::SHIFT), true);
+        assert!(!submit);
+        assert!(draft.contains('\n'));
+        let (submit, sent) = frame(enter(egui::Modifiers::NONE), true);
+        assert!(submit);
+        assert_eq!(draft, sent);
+        let mut composing = vec![egui::Event::Ime(egui::ImeEvent::Enabled)];
+        composing.extend(enter(egui::Modifiers::NONE));
+        assert!(!frame(composing, true).0);
+    }
+
+    #[test]
+    fn long_conversation_caches_row_layout_and_keeps_the_loaded_page_after_append() {
+        let mut workspace = workspace();
+        workspace.chats[1].messages = (0..350)
+            .map(|i| new_message("assistant", format!("Message {i} with a second line\nfor the layout.")))
+            .collect();
+        let mut app = App::new(workspace, PathBuf::new());
+        app.select_scope(ChatScope::Bot(0));
+        app.refresh_search();
+        app.select_chat(1);
+        let ctx = Context::default();
+        let frame = |app: &mut App| {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, Vec2::new(820.0, 570.0))),
+                ..Default::default()
+            };
+            let _ = ctx.run(input, |ctx| app.render(ctx));
+        };
+        frame(&mut app);
+        frame(&mut app);
+        assert_eq!(app.sessions[&1].row_heights.len(), MESSAGE_PAGE);
+        assert_eq!(app.sessions[&1].first_visible_page, Some(250));
+        app.workspace.chats[1].messages.push(new_message("assistant", "Latest reply".into()));
+        frame(&mut app);
+        assert_eq!(app.sessions[&1].first_visible_page, Some(250));
+        assert!(app.sessions[&1].row_heights[&350] > 0.0);
     }
 
     #[test]

@@ -7,10 +7,27 @@ use windows_sys::Win32::{
     Security::Credentials::*,
 };
 
-const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
-
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
+}
+
+pub fn message_time(unix_ms: i64) -> Option<(String, String)> {
+    use windows_sys::Win32::{
+        Foundation::{FILETIME, SYSTEMTIME},
+        System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTimeEx},
+    };
+    if unix_ms <= 0 { return None; }
+    let ticks = (unix_ms as u64).checked_mul(10_000)?.checked_add(116_444_736_000_000_000)?;
+    let file = FILETIME { dwLowDateTime: ticks as u32, dwHighDateTime: (ticks >> 32) as u32 };
+    // Both calls initialize their output on success. A null timezone selects the system timezone.
+    unsafe {
+        let mut utc: SYSTEMTIME = mem::zeroed();
+        let mut local: SYSTEMTIME = mem::zeroed();
+        if FileTimeToSystemTime(&file, &mut utc) == 0
+            || SystemTimeToTzSpecificLocalTimeEx(ptr::null(), &utc, &mut local) == 0 { return None; }
+        Some((format!("{:02}:{:02}", local.wHour, local.wMinute),
+            format!("{:04}-{:02}-{:02}", local.wYear, local.wMonth, local.wDay)))
+    }
 }
 
 fn success(result: i32) -> io::Result<()> {
@@ -40,7 +57,10 @@ impl Drop for HttpHandle {
     }
 }
 
-pub fn post(host: &str, path: &str, headers: &str, body: &[u8]) -> Result<(u32, Vec<u8>)> {
+pub fn post(
+    host: &str, path: &str, headers: &str, body: &[u8],
+    mut receive: impl FnMut(&[u8]) -> Result<()>,
+) -> Result<u32> {
     let agent = wide("PersonalBot");
     let host = wide(host);
     let verb = wide("POST");
@@ -79,22 +99,26 @@ pub fn post(host: &str, path: &str, headers: &str, body: &[u8]) -> Result<(u32, 
             request.0, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, ptr::null(),
             ptr::from_mut(&mut status).cast(), &mut status_size, ptr::null_mut(),
         )).context("Read provider HTTP status")?;
-        let mut response = Vec::new();
         if (200..300).contains(&status) {
             let mut buffer = [0u8; 8192];
             loop {
+                let mut available = 0;
+                success(WinHttpQueryDataAvailable(request.0, &mut available))
+                    .context("Wait for provider data")?;
+                if available == 0 {
+                    break;
+                }
                 let mut read = 0;
                 success(WinHttpReadData(
-                    request.0, buffer.as_mut_ptr().cast(), buffer.len() as u32, &mut read,
+                    request.0, buffer.as_mut_ptr().cast(), available.min(buffer.len() as u32), &mut read,
                 )).context("Read provider response")?;
                 if read == 0 {
                     break;
                 }
-                ensure!(response.len() + read as usize <= MAX_RESPONSE_BYTES, "Provider response is too large.");
-                response.extend_from_slice(&buffer[..read as usize]);
+                receive(&buffer[..read as usize])?;
             }
         }
-        Ok((status, response))
+        Ok(status)
     }
 }
 

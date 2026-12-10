@@ -46,6 +46,8 @@ pub struct BotConnection {
 pub enum Provider {
     #[default]
     Ollama,
+    ChatGptPlan,
+    ClaudePlan,
     OpenAi,
     Anthropic,
     Gemini,
@@ -55,8 +57,14 @@ pub enum Provider {
 impl Provider {
     pub const CLOUD: [Self; 4] = [Self::OpenAi, Self::Anthropic, Self::Gemini, Self::Xai];
 
+    pub fn is_plan(self) -> bool {
+        matches!(self, Self::ChatGptPlan | Self::ClaudePlan)
+    }
+
     pub fn label(self) -> &'static str {
         match self {
+            Self::ChatGptPlan => "ChatGPT plan",
+            Self::ClaudePlan => "Claude plan",
             Self::Ollama => "Local Ollama",
             Self::OpenAi => "OpenAI",
             Self::Anthropic => "Anthropic",

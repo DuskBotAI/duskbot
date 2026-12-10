@@ -2,6 +2,9 @@ use anyhow::{bail, ensure, Context, Result};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+#[path = "provider_stream.rs"]
+mod stream;
+
 use crate::{
     chat,
     model::{BotConnection, Message, Provider},
@@ -57,6 +60,7 @@ fn endpoint(provider: Provider) -> Result<Endpoint> {
             Protocol::Completions,
         ),
         Provider::Xai => ("api.x.ai", "/v1/responses", Protocol::Responses),
+        Provider::ChatGptPlan | Provider::ClaudePlan => bail!("Subscription plans use their signed-in CLI."),
         Provider::Ollama => bail!("Select a cloud provider."),
     };
     Ok(Endpoint { host, path, protocol })
@@ -141,11 +145,13 @@ pub fn prepare(connection: &BotConnection, instructions: &str, history: &[Messag
     };
     if connection.workspace_actions {
         body["tools"] = json!(tool_definitions(endpoint.protocol));
+    } else {
+        body["stream"] = json!(true);
     }
     Ok(Request { provider: connection.provider, endpoint, body, actions_enabled: connection.workspace_actions })
 }
 
-pub fn execute(request: Request, session_key: Option<String>) -> Result<Reply> {
+pub fn execute(request: Request, session_key: Option<String>, mut on_delta: impl FnMut(&str)) -> Result<Reply> {
     let key = match session_key {
         Some(key) => key,
         None => read_key(request.provider)?
@@ -158,7 +164,17 @@ pub fn execute(request: Request, session_key: Option<String>) -> Result<Reply> {
     };
     let headers = format!("Content-Type: application/json\r\n{headers}");
     let bytes = serde_json::to_vec(&request.body)?;
-    let (status, response) = post(&request.endpoint, &headers, &bytes)?;
+    let mut response = Vec::new();
+    let mut stream = stream::ChatStream::new(request.endpoint.protocol);
+    let status = post(&request.endpoint, &headers, &bytes, |chunk| {
+        if request.actions_enabled {
+            ensure!(response.len() + chunk.len() <= 1024 * 1024, "Provider response is too large.");
+            response.extend_from_slice(chunk);
+            Ok(())
+        } else {
+            stream.push(chunk, &mut on_delta)
+        }
+    })?;
     let label = request.provider.label();
     match status {
         200..=299 => {}
@@ -166,6 +182,9 @@ pub fn execute(request: Request, session_key: Option<String>) -> Result<Reply> {
         402 | 429 => bail!("{label} reported a billing, quota, or rate limit issue (HTTP {status})."),
         400 | 404 | 422 => bail!("{label} rejected the request (HTTP {status}). Check the model ID and its tool support."),
         _ => bail!("{label} returned HTTP {status}."),
+    }
+    if !request.actions_enabled {
+        return stream.finish();
     }
     let body = serde_json::from_slice(&response).context("Provider returned an unexpected response format.")?;
     parse_reply(request.endpoint.protocol, &body, request.actions_enabled)
@@ -276,6 +295,7 @@ fn key_target(provider: Provider) -> Result<&'static str> {
         Provider::Anthropic => Ok("PersonalBot/API/Anthropic"),
         Provider::Gemini => Ok("PersonalBot/API/Gemini"),
         Provider::Xai => Ok("PersonalBot/API/xAI"),
+        Provider::ChatGptPlan | Provider::ClaudePlan => bail!("Subscription plans use their signed-in CLI."),
         Provider::Ollama => bail!("Ollama uses the local connection."),
     }
 }
@@ -291,12 +311,12 @@ pub fn validate_key(key: &str) -> Result<&str> {
 }
 
 #[cfg(windows)]
-fn post(endpoint: &Endpoint, headers: &str, body: &[u8]) -> Result<(u32, Vec<u8>)> {
-    crate::windows_api::post(endpoint.host, endpoint.path, headers, body)
+fn post(endpoint: &Endpoint, headers: &str, body: &[u8], receive: impl FnMut(&[u8]) -> Result<()>) -> Result<u32> {
+    crate::windows_api::post(endpoint.host, endpoint.path, headers, body, receive)
 }
 
 #[cfg(not(windows))]
-fn post(_: &Endpoint, _: &str, _: &[u8]) -> Result<(u32, Vec<u8>)> {
+fn post(_: &Endpoint, _: &str, _: &[u8], _: impl FnMut(&[u8]) -> Result<()>) -> Result<u32> {
     bail!("Cloud provider connections are available in the Windows build.")
 }
 

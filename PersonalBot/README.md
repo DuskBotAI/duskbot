@@ -6,6 +6,8 @@ Click **Model** in a chat to change its bot’s provider and model. Choose **Use
 
 ## Build and open
 
+On first use Silas shows a welcome screen while it opens the workspace. Enter a display name and choose **Create profile** to open your chats. Each workspace remembers its own local profile on this device. Provider sign-in is managed separately in **Settings → Providers**.
+
 On Windows, use the stable Rust MSVC toolchain and Visual Studio C++ Build Tools. From this directory run:
 
 ```powershell

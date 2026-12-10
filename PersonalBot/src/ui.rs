@@ -102,6 +102,7 @@ enum ReplyRequest {
 }
 
 pub struct App {
+    display_name: String,
     workspace: Workspace,
     data_path: PathBuf,
     view: View,
@@ -134,6 +135,11 @@ pub struct App {
 }
 
 impl App {
+    pub(crate) fn with_display_name(workspace: Workspace, path: PathBuf, name: String) -> Self {
+        let mut app = Self::new(workspace, path);
+        app.display_name = name;
+        app
+    }
     pub fn new(workspace: Workspace, data_path: PathBuf) -> Self {
         let bot_indices: HashMap<_, _> = workspace
             .bots
@@ -178,6 +184,7 @@ impl App {
             }
         }
         let mut app = Self {
+            display_name: String::new(),
             workspace,
             data_path,
             view: View::Chats,
@@ -466,6 +473,7 @@ impl App {
             .frame(panel_frame(RAIL, Margin::same(12)))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
+                    crate::brand::show(ui, 28.0);
                     ui.label(RichText::new("Silas").strong().size(19.0));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if self.view == View::Chats {
@@ -489,6 +497,10 @@ impl App {
                     .show_inside(ui, |ui| {
                         ui.horizontal(|ui| {
                             ui.menu_button("Settings", |ui| {
+                                if !self.display_name.is_empty() {
+                                    ui.label(RichText::new(&self.display_name).strong());
+                                    ui.separator();
+                                }
                                 for view in [View::Bots, View::Providers] {
                                     if ui.selectable_label(self.view == view, view.label()).clicked() {
                                         self.change_view(view);

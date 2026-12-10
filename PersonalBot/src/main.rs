@@ -1,8 +1,10 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+mod brand;
 mod chat;
 mod import;
 mod model;
+mod onboarding;
 mod provider;
 mod storage;
 mod subscription;
@@ -40,14 +42,13 @@ fn main() {
 
 fn run(arguments: Vec<OsString>) -> Result<()> {
     match arguments.as_slice() {
-        [] => desktop(default_workspace()?, default_source()?),
+        [] => show(default_workspace()?, Some(default_source()?)),
         [flag] if flag == OsStr::new("--help") => {
             println!("Silas\n  Silas\n  Silas open <workspace.json>\n  Silas check-import <dusk-folder>\n  Silas import <dusk-folder> <new-workspace.json>");
             Ok(())
         }
         [command, path] if command == OsStr::new("open") => {
-            let path = PathBuf::from(path);
-            show(storage::load(&path)?, path)
+            show(PathBuf::from(path), None)
         }
         [command, source] if command == OsStr::new("check-import") => {
             let workspace = import::import(Path::new(source))?;
@@ -81,12 +82,12 @@ fn default_workspace() -> Result<PathBuf> {
     Ok(base.join("PersonalBot").join("workspace.json"))
 }
 
-fn desktop(path: PathBuf, source: PathBuf) -> Result<()> {
-    let workspace = if path.exists() {
-        storage::load(&path)?
+fn open_workspace(path: &Path, source: Option<&Path>) -> Result<model::Workspace> {
+    if source.is_none() || path.try_exists()? {
+        storage::load(path)
     } else {
-        let workspace = if source.join("bots.json").is_file() {
-            import::import(&source).context("Import the existing Dusk Bot setup")?
+        let workspace = if let Some(source) = source.filter(|dir| dir.join("bots.json").is_file()) {
+            import::import(source).context("Import the existing Dusk Bot setup")?
         } else {
             model::Workspace {
                 bots: vec![model::Bot {
@@ -98,15 +99,18 @@ fn desktop(path: PathBuf, source: PathBuf) -> Result<()> {
                 ..model::Workspace::default()
             }
         };
-        storage::create(&path, &workspace)?;
-        workspace
-    };
-    show(workspace, path)
+        match storage::create(path, &workspace) {
+            Ok(()) => Ok(workspace),
+            Err(_) if path.is_file() => storage::load(path),
+            Err(error) => Err(error),
+        }
+    }
 }
 
-fn show(workspace: model::Workspace, path: PathBuf) -> Result<()> {
+fn show(path: PathBuf, source: Option<PathBuf>) -> Result<()> {
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
+            .with_icon(brand::icon())
             .with_inner_size([1210.0, 790.0])
             .with_min_inner_size([820.0, 570.0]),
         ..eframe::NativeOptions::default()
@@ -114,7 +118,7 @@ fn show(workspace: model::Workspace, path: PathBuf) -> Result<()> {
     eframe::run_native(
         "Silas",
         options,
-        Box::new(move |_| Ok(Box::new(ui::App::new(workspace, path)))),
+        Box::new(move |_| Ok(Box::new(onboarding::Desktop::new(path, source)))),
     )
     .map_err(|error| anyhow::anyhow!("Open Silas: {error}"))
 }

@@ -1,5 +1,6 @@
 import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ActiveConnection } from "./connection/active";
+import { loadFailedBody } from "./load-failed-copy";
 import { PhoneUpdateLine } from "./connection/PhoneUpdateLine";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { BellDot, Check, ChevronDown, FolderInput, GripVertical, Loader2, MonitorSmartphone, Pin, PinOff, Plus, RotateCcw, Search, Star, UserRound } from "../icons";
@@ -255,7 +256,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
               </div>
             )}
             {wakingLine && shown && <p role="status" data-home-waking="" className="px-6 pb-3 pt-1 text-center text-[13px] leading-[18px] text-balance text-ink-secondary">{t(wakingLine)}</p>}
-            {state.loadFailed && <EmptyState tone="error" art="signpost" className={shown ? "pb-4 pt-2" : "pt-16"} title={t("mobile.home.loadFailedTitle")} body={t(offline ? "mobile.home.loadFailedOffline" : "mobile.home.loadFailedBody")}
+            {state.loadFailed && <EmptyState tone="error" art="signpost" className={shown ? "pb-4 pt-2" : "pt-16"} title={t("mobile.home.loadFailedTitle")} body={t(loadFailedBody(live.place.kind, offline))}
               action={{ label: t("mobile.home.retry"), icon: <RotateCcw size={17} aria-hidden />, onClick: retryLoad }} />}
             {!shown || !listIn ? null : pinned.length + entries.length === 0 ? (
               <EmptyState mascot="blue" className="pt-20" title={t("mobile.home.emptyTitle")} body={t("mobile.home.emptyBody")}

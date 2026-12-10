@@ -8500,6 +8500,7 @@
   "mobile.home.retry": "Try again",
   "mobile.home.loadFailedTitle": "Your chats didn't load",
   "mobile.home.loadFailedBody": "Your computer didn't answer this time. It keeps trying by itself, or you can try again now.",
+  "mobile.home.loadFailedBodyCloud": "Your dusk cloud didn't answer this time. It keeps trying by itself, or you can try again now.",
   "mobile.home.loadFailedOffline": "This phone is offline. Your chats load as soon as it's back online.",
   "mobile.home.refreshing": "Refreshing",
   "mobile.home.search": "Search",

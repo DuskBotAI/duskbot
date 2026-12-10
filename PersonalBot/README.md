@@ -1,6 +1,8 @@
-# Personal Bot
+# Silas
 
-Personal Bot is a native Rust desktop app for viewing a Dusk Bot migration and chatting with local or cloud models. It uses egui for the interface and SQLite to read the Dusk message snapshot.
+Silas is a native Rust desktop app for viewing a Dusk Bot migration and chatting with local or cloud models. It uses egui for the interface and SQLite to read the Dusk message snapshot.
+
+Click **Model** in a chat to change its bot’s provider and model. Choose **Use model** to save the selection for future sessions.
 
 ## Build and open
 
@@ -13,7 +15,7 @@ cargo run --release
 
 On the first launch, the app looks for `%USERPROFILE%\.duskbot` and writes its own workspace to `%LOCALAPPDATA%\PersonalBot\workspace.json`. Further launches open that workspace. To use local chat, run Ollama and choose an installed local model in the app.
 
-Choose a bot in the left sidebar. Use the conversation menu below its name in the chat header to switch chats, or choose **+ New → New chat** in the sidebar to start another. Choose **+ New → New bot** to give a bot a name, role and instructions and open its first conversation. **All chats** searches across the workspace and **Groups** opens imported group history. **Settings** at the bottom of the sidebar opens bot profiles and provider keys. Personal Bot remembers the open chat for each sidebar view, your drafts, and your local model choice for each bot while the app is open.
+Choose a bot in the left sidebar. Use the conversation menu below its name in the chat header to switch chats, or choose **+ New → New chat** in the sidebar to start another. Choose **+ New → New bot** to give a bot a name, role and instructions and open its first conversation. **All chats** searches across the workspace and **Groups** opens imported group history. **Settings** at the bottom of the sidebar opens bot profiles and provider keys. Silas remembers the open chat for each sidebar view, your drafts, while the app is open.
 
 Press **Enter** to send or **Shift+Enter** to add a line. Replies can contain headings, lists, links, tables and copyable code blocks. Scroll up to read older messages and choose **Go to latest** to return to the live conversation.
 

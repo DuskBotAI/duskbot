@@ -115,7 +115,7 @@ pub struct App {
     matching_chats: Vec<usize>,
     search_dirty: bool,
     models: Vec<String>,
-    bot_models: HashMap<usize, String>,
+    model_picker: Option<(usize, BotConnection)>,
     configured_keys: HashSet<Provider>,
     session_keys: HashMap<Provider, String>,
     selected_provider: Provider,
@@ -191,7 +191,7 @@ impl App {
             matching_chats: Vec::new(),
             search_dirty: true,
             models: Vec::new(),
-            bot_models: HashMap::new(),
+            model_picker: None,
             configured_keys: HashSet::new(),
             session_keys: HashMap::new(),
             selected_provider: Provider::OpenAi,
@@ -466,7 +466,7 @@ impl App {
             .frame(panel_frame(RAIL, Margin::same(12)))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Personal Bot").strong().size(19.0));
+                    ui.label(RichText::new("Silas").strong().size(19.0));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if self.view == View::Chats {
                             ui.menu_button("+ New", |ui| {
@@ -865,16 +865,15 @@ impl App {
         let has_key = self.configured_keys.contains(&provider) || self.session_keys.contains_key(&provider);
         let is_available = |model: &&String| self.models.contains(model);
         let model = if local {
-            self.bot_models.get(&bot_index)
-                .filter(is_available)
-                .or_else(|| Some(&bot.model).filter(is_available))
-                .or_else(|| self.models.first())
+            if bot.connection.model.is_empty() {
+                Some(&bot.model).filter(is_available).or_else(|| self.models.first())
+            } else {
+                Some(&bot.connection.model).filter(is_available)
+            }
         } else {
             Some(&bot.connection.model).filter(|model| provider.is_plan() || (has_key && !model.trim().is_empty()))
         };
 
-        let mut pick = None;
-        let mut refresh = false;
         let mut open_providers = false;
         let mut change_model = false;
         let mut send = false;
@@ -899,39 +898,21 @@ impl App {
                     send = ui.add_enabled(can_send, button).on_hover_text("Enter to send · Shift+Enter for a new line").clicked()
                         || (can_send && enter);
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                        if local {
-                            egui::ComboBox::from_id_salt("local-model")
-                                .selected_text(model.map_or("Local Ollama".to_owned(), |name| preview_line(name, 24)))
-                                .width(137.0)
-                                .show_ui(ui, |ui| {
-                                    for available in &self.models {
-                                        if ui.selectable_label(model == Some(available), available).clicked() {
-                                            pick = Some(available.clone());
-                                        }
-                                    }
-                                });
-                        } else if provider.is_plan() {
-                            open_providers = ui.small_button(provider.label()).on_hover_text("Subscription settings").clicked();
-                        } else if !has_key {
+                        let active = if !bot.connection.model.is_empty() { &bot.connection.model } else { model.filter(|m| !m.is_empty()).map_or(provider.label(), |m| m.as_str()) };
+                        change_model = ui.button(format!("Model · {}", preview_line(active, 22))).clicked();
+                        if !local && !provider.is_plan() && !has_key {
                             open_providers = ui.button("Add API key").clicked();
-                        } else {
-                            ui.add(egui::Label::new(RichText::new(&bot.connection.model).small().color(MUTED)).truncate());
+                        } else if provider.is_plan() {
+                            open_providers = ui.small_button("Account").clicked();
                         }
-                        ui.menu_button("Model options", |ui| {
-                            if ui.button("Change provider or model").clicked() {
-                                change_model = true;
-                                ui.close_menu();
-                            }
-                            if local && ui.add_enabled(self.model_request.is_none(), Button::new("Refresh local models")).clicked() {
-                                refresh = true;
-                                ui.close_menu();
-                            }
-                        });
                     });
                 });
                 if local && self.models.is_empty() && self.model_request.is_none() {
                     let hint = self.model_error.as_deref().unwrap_or("Install a local Ollama model and refresh.");
                     show_error(ui, Some(hint));
+                }
+                if local && !self.models.is_empty() && model.is_none() {
+                    show_error(ui, Some("Selected model is unavailable. Choose an installed model."));
                 }
                 if session.failed || !persisted || !session.actions.is_empty() {
                     ui.horizontal_wrapped(|ui| {
@@ -963,15 +944,9 @@ impl App {
         if review {
             self.review_chat = Some(index);
         }
-        if let Some(model) = pick {
-            self.bot_models.insert(bot_index, model);
-        }
-        if refresh {
-            self.refresh_models();
-        }
         if change_model {
-            self.selected_bot = Some(self.workspace.bots[bot_index].id.clone());
-            self.change_view(View::Bots);
+            self.connection_feedback = None;
+            self.model_picker = Some((bot_index, self.workspace.bots[bot_index].connection.clone()));
         }
         if open_providers {
             self.key_input.clear();
@@ -1319,7 +1294,7 @@ impl App {
             return;
         };
         section_title(ui, "ROUTINE", &routine.name);
-        ui.label(RichText::new("Paused in Personal Bot").color(WARNING).strong());
+        ui.label(RichText::new("Paused in Silas").color(WARNING).strong());
         if !routine.created_here {
             let state = if routine.was_enabled { "Enabled in Dusk Bot" } else { "Disabled in Dusk Bot" };
             ui.label(RichText::new(state).color(MUTED));
@@ -1352,6 +1327,62 @@ impl App {
             });
         self.render_action_review(ctx);
         self.render_new_bot(ctx);
+        self.render_model_picker(ctx);
+    }
+
+    fn render_model_picker(&mut self, ctx: &Context) {
+        let Some((index, edit)) = &mut self.model_picker else { return; };
+        let index = *index;
+        let mut apply = false;
+        let mut refresh = false;
+        let mut close = false;
+        egui::Modal::new(egui::Id::new("chat-model-picker")).show(ctx, |ui| {
+            ui.set_width(320.0);
+            ui.heading(format!("Model for {}", self.workspace.bots[index].name));
+            ui.label("Provider");
+            let previous = edit.provider;
+            egui::ComboBox::from_id_salt("chat-provider").selected_text(previous.label()).show_ui(ui, |ui| {
+                for p in [Provider::Ollama, Provider::ChatGptPlan, Provider::ClaudePlan].into_iter().chain(Provider::CLOUD) {
+                    ui.selectable_value(&mut edit.provider, p, p.label());
+                }
+            });
+            if previous != edit.provider { edit.model.clear(); edit.workspace_actions = false; }
+            if edit.provider == Provider::Ollama {
+                ui.label("Local model");
+                egui::ComboBox::from_id_salt("chat-local-model")
+                    .selected_text(if edit.model.is_empty() { "Automatic" } else { &edit.model })
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut edit.model, String::new(), "Automatic");
+                        for name in &self.models { ui.selectable_value(&mut edit.model, name.clone(), name); }
+                    });
+                refresh = ui.add_enabled(self.model_request.is_none(), Button::new("Refresh local models")).clicked();
+                show_error(ui, self.model_error.as_deref());
+            } else {
+                ui.label(if edit.provider.is_plan() { "Model ID (optional)" } else { "Model ID" });
+                ui.add(TextEdit::singleline(&mut edit.model).char_limit(200).hint_text(
+                    if edit.provider.is_plan() { "Use the plan default" } else { "Enter your provider’s model ID" }
+                ));
+            }
+            show_feedback(ui, self.connection_feedback.as_ref());
+            ui.horizontal(|ui| {
+                let valid = edit.provider == Provider::Ollama || edit.provider.is_plan() || !edit.model.trim().is_empty();
+                apply = ui.add_enabled(valid, Button::new("Use model")).clicked();
+                close = ui.button("Cancel").clicked();
+            });
+        });
+        if apply {
+            edit.model = edit.model.trim().to_owned();
+            let previous = std::mem::replace(&mut self.workspace.bots[index].connection, edit.clone());
+            match storage::save(&self.data_path, &self.workspace) {
+                Ok(()) => { self.connection_edit = None; close = true; }
+                Err(error) => {
+                    self.workspace.bots[index].connection = previous;
+                    self.connection_feedback = Some((format!("Could not save model: {error}"), true));
+                }
+            }
+        }
+        if close { self.model_picker = None; self.connection_feedback = None; }
+        if refresh { self.refresh_models(); }
     }
 
     fn render_new_bot(&mut self, ctx: &Context) {
@@ -1785,6 +1816,33 @@ mod tests {
         app.search_dirty = true;
         app.refresh_search();
         assert!(app.matching_chats.is_empty());
+    }
+
+    #[test]
+    fn use_model_saves_the_selected_bots_connection_from_chat() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("workspace.json");
+        let mut app = App::new(workspace(), file.clone());
+        let connection = BotConnection { provider: Provider::ChatGptPlan, model: "example".into(), workspace_actions: false };
+        app.model_picker = Some((1, connection.clone()));
+        let ctx = Context::default();
+        let mut frame = |events| ctx.run(egui::RawInput { events, ..Default::default() },
+            |ctx| app.render_model_picker(ctx));
+        frame(vec![]);
+        let output = frame(vec![]);
+        let pos = output.shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text() == "Use model" => Some(t.pos + t.galley.size() * 0.5),
+            _ => None,
+        }).unwrap();
+        for pressed in [true, false] {
+            frame(vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton {
+                pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default(),
+            }]);
+        }
+        assert!(app.model_picker.is_none());
+        let saved = storage::load(&file).unwrap();
+        assert_eq!(saved.bots[1].connection, connection);
+        assert_eq!(saved.bots[0].connection, BotConnection::default());
     }
 
     #[test]

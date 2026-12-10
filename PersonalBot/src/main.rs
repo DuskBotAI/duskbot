@@ -30,7 +30,7 @@ fn main() {
         #[cfg(all(windows, not(debug_assertions)))]
         if desktop_launch {
             use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
-            let title: Vec<u16> = "Personal Bot".encode_utf16().chain([0]).collect();
+            let title: Vec<u16> = "Silas".encode_utf16().chain([0]).collect();
             let body: Vec<u16> = format!("{error:#}").encode_utf16().chain([0]).collect();
             unsafe { MessageBoxW(std::ptr::null_mut(), body.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR); }
         }
@@ -42,7 +42,7 @@ fn run(arguments: Vec<OsString>) -> Result<()> {
     match arguments.as_slice() {
         [] => desktop(default_workspace()?, default_source()?),
         [flag] if flag == OsStr::new("--help") => {
-            println!("Personal Bot\n  personal-bot\n  personal-bot open <workspace.json>\n  personal-bot check-import <dusk-folder>\n  personal-bot import <dusk-folder> <new-workspace.json>");
+            println!("Silas\n  Silas\n  Silas open <workspace.json>\n  Silas check-import <dusk-folder>\n  Silas import <dusk-folder> <new-workspace.json>");
             Ok(())
         }
         [command, path] if command == OsStr::new("open") => {
@@ -61,7 +61,7 @@ fn run(arguments: Vec<OsString>) -> Result<()> {
             println!("Workspace written to {}", Path::new(destination).display());
             Ok(())
         }
-        _ => bail!("Run personal-bot --help for usage."),
+        _ => bail!("Run Silas --help for usage."),
     }
 }
 
@@ -91,7 +91,7 @@ fn desktop(path: PathBuf, source: PathBuf) -> Result<()> {
             model::Workspace {
                 bots: vec![model::Bot {
                     id: "personal".to_owned(),
-                    name: "Personal Bot".to_owned(),
+                    name: "Silas".to_owned(),
                     title: "Local assistant".to_owned(),
                     ..model::Bot::default()
                 }],
@@ -112,11 +112,11 @@ fn show(workspace: model::Workspace, path: PathBuf) -> Result<()> {
         ..eframe::NativeOptions::default()
     };
     eframe::run_native(
-        "Personal Bot",
+        "Silas",
         options,
         Box::new(move |_| Ok(Box::new(ui::App::new(workspace, path)))),
     )
-    .map_err(|error| anyhow::anyhow!("Open Personal Bot: {error}"))
+    .map_err(|error| anyhow::anyhow!("Open Silas: {error}"))
 }
 
 fn report(workspace: &model::Workspace) {

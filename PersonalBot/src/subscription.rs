@@ -51,7 +51,7 @@ fn client(provider: Provider) -> Result<Command> {
         _ => bail!("Select a subscription provider."),
     };
     let path = candidates(name).into_iter().find(|p| p.is_file())
-        .with_context(|| format!("Install the official {name} CLI, then reopen Personal Bot."))?;
+        .with_context(|| format!("Install the official {name} CLI, then reopen Silas."))?;
     let mut command = Command::new(path);
     // Subscription runs must never inherit credentials for usage-based billing or custom gateways.
     for key in ["OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL", "CODEX_ACCESS_TOKEN",

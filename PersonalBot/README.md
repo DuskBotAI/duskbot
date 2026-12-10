@@ -13,7 +13,7 @@ cargo run --release
 
 On the first launch, the app looks for `%USERPROFILE%\.duskbot` and writes its own workspace to `%LOCALAPPDATA%\PersonalBot\workspace.json`. Further launches open that workspace. To use local chat, run Ollama and choose an installed local model in the app.
 
-Choose a bot in the left sidebar. Use the conversation menu below its name in the chat header to switch chats, or choose **New chat** in the sidebar to start another. **All chats** searches across the workspace and **Groups** opens imported group history. **Settings** at the bottom of the sidebar opens bot profiles and provider keys. Personal Bot remembers the open chat for each sidebar view, your drafts, and your local model choice for each bot while the app is open.
+Choose a bot in the left sidebar. Use the conversation menu below its name in the chat header to switch chats, or choose **+ New → New chat** in the sidebar to start another. Choose **+ New → New bot** to give a bot a name, role and instructions and open its first conversation. **All chats** searches across the workspace and **Groups** opens imported group history. **Settings** at the bottom of the sidebar opens bot profiles and provider keys. Personal Bot remembers the open chat for each sidebar view, your drafts, and your local model choice for each bot while the app is open.
 
 Press **Enter** to send or **Shift+Enter** to add a line. Replies can contain headings, lists, links, tables and copyable code blocks. Scroll up to read older messages and choose **Go to latest** to return to the live conversation.
 
@@ -29,7 +29,7 @@ Ollama, Claude Code and text-only API replies display text as it arrives. Codex 
 
 1. On Windows, open **Settings → Providers** and choose OpenAI, Anthropic, Google Gemini, or xAI Grok. Paste your key and choose **Save on this device** to use Windows Credential Manager, or **Use for this session** to keep the key until the app closes. The workspace file stores model settings and chat data.
 2. In **Bot profiles**, select a bot. Under **Model connection**, select the provider, enter a model ID available to your API account, and select **Save connection**. Existing bots default to local Ollama.
-3. Open the bot’s chat and choose **Send to [provider]**. Cloud requests include the bot's instructions and bounded recent chat history. The provider handles API billing, quotas, and model access.
+3. Open the bot’s chat and choose **Send**. Cloud requests include the bot's instructions and bounded recent chat history. The provider handles API billing, quotas, and model access.
 
 For a model that supports function calling, enable **Allow this model to propose app actions**. The model can propose creating a chat, renaming the current chat, or saving a paused routine for that bot. Use **Review actions** to preview each request and approve or decline it. The result appears in the original chat.
 

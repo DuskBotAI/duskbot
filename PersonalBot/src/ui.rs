@@ -129,6 +129,7 @@ pub struct App {
     model_error: Option<String>,
     model_request: Option<Receiver<Result<Vec<String>, String>>>,
     create_error: Option<String>,
+    new_bot: Option<Bot>,
     styled: bool,
 }
 
@@ -204,6 +205,7 @@ impl App {
             model_error: None,
             model_request: None,
             create_error: None,
+            new_bot: None,
             styled: false,
         };
         app.refresh_search();
@@ -467,7 +469,14 @@ impl App {
                     ui.label(RichText::new("Personal Bot").strong().size(19.0));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if self.view == View::Chats {
-                            self.render_new_chat(ui);
+                            ui.menu_button("+ New", |ui| {
+                                if ui.button("New bot").clicked() {
+                                    self.new_bot = Some(Bot::default());
+                                    self.create_error = None;
+                                    ui.close_menu();
+                                }
+                                self.render_new_chat(ui);
+                            }).response.on_hover_text("Create a bot or conversation");
                         } else if ui.button("Back to chats").clicked() {
                             self.change_view(View::Chats);
                         }
@@ -505,6 +514,7 @@ impl App {
         if let ChatScope::Bot(index) = self.scope {
             if ui.button("New chat").clicked() {
                 self.create_chat(index);
+                ui.close_menu();
             }
         } else if !self.workspace.bots.is_empty() {
             let mut choice = None;
@@ -586,7 +596,7 @@ impl App {
                                     if m.role == "user" { format!("You · {line}") } else { line }
                                 }).unwrap_or_else(|| display_chat_title(thread).to_owned())
                         }).unwrap_or_else(|| bot.connection.provider.label().into());
-                    if sidebar_row(ui, &bot.name, &subtitle, &bot.name, self.scope == scope).clicked() {
+                    if sidebar_row(ui, &bot_display_name(bot), &subtitle, &bot.name, self.scope == scope).clicked() {
                         clicked = Some(scope);
                     }
                 }
@@ -676,7 +686,8 @@ impl App {
             if let ChatScope::Bot(bot_index) = scope {
                 ui.vertical(|ui| {
                     ui.set_max_width(226.0);
-                    ui.add(egui::Label::new(RichText::new(owner).size(16.0).strong()).truncate());
+                    let name = bot_display_name(&self.workspace.bots[bot_index]);
+                    ui.add(egui::Label::new(RichText::new(&name).size(17.0).strong()).truncate()).on_hover_text(name);
                     egui::ComboBox::from_id_salt(("conversation-switch", bot_index))
                         .selected_text(preview_line(title, 31))
                         .width(196.0)
@@ -857,6 +868,7 @@ impl App {
         let mut pick = None;
         let mut refresh = false;
         let mut open_providers = false;
+        let mut change_model = false;
         let mut send = false;
         let mut retry = false;
         let mut retry_save = false;
@@ -871,8 +883,7 @@ impl App {
                 let persisted = session.unsaved_reply.is_none();
                 let ready = session.pending.is_none() && persisted && session.actions.is_empty() && model.is_some();
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let label = if local { "Send".to_owned() } else { format!("Send to {}", provider.label()) };
-                    let button = Button::new(RichText::new(label).strong().color(BACKGROUND))
+                    let button = Button::new(RichText::new("Send").strong().color(BACKGROUND))
                         .fill(ACCENT)
                         .corner_radius(9)
                         .min_size(Vec2::new(58.0, 29.0));
@@ -891,7 +902,6 @@ impl App {
                                         }
                                     }
                                 });
-                            refresh = ui.add_enabled(self.model_request.is_none(), Button::new("Refresh")).clicked();
                         } else if provider.is_plan() {
                             open_providers = ui.small_button(provider.label()).on_hover_text("Subscription settings").clicked();
                         } else if !has_key {
@@ -899,6 +909,16 @@ impl App {
                         } else {
                             ui.add(egui::Label::new(RichText::new(&bot.connection.model).small().color(MUTED)).truncate());
                         }
+                        ui.menu_button("Model options", |ui| {
+                            if ui.button("Change provider or model").clicked() {
+                                change_model = true;
+                                ui.close_menu();
+                            }
+                            if local && ui.add_enabled(self.model_request.is_none(), Button::new("Refresh local models")).clicked() {
+                                refresh = true;
+                                ui.close_menu();
+                            }
+                        });
                     });
                 });
                 if local && self.models.is_empty() && self.model_request.is_none() {
@@ -940,6 +960,10 @@ impl App {
         }
         if refresh {
             self.refresh_models();
+        }
+        if change_model {
+            self.selected_bot = Some(self.workspace.bots[bot_index].id.clone());
+            self.change_view(View::Bots);
         }
         if open_providers {
             self.key_input.clear();
@@ -1319,6 +1343,55 @@ impl App {
                 View::Providers => self.render_provider(ui),
             });
         self.render_action_review(ctx);
+        self.render_new_bot(ctx);
+    }
+
+    fn render_new_bot(&mut self, ctx: &Context) {
+        let Some(bot) = self.new_bot.as_mut() else { return; };
+        let mut create = false;
+        let mut cancel = false;
+        egui::Modal::new(egui::Id::new("new-bot")).show(ctx, |ui| {
+            ui.set_width(350.0);
+            ui.heading("New bot");
+            ui.label("Name");
+            ui.add(TextEdit::singleline(&mut bot.name).hint_text("e.g. Atlas").char_limit(60).desired_width(f32::INFINITY));
+            ui.label("Role (optional)");
+            ui.add(TextEdit::singleline(&mut bot.title).hint_text("e.g. Research assistant").char_limit(100).desired_width(f32::INFINITY));
+            ui.label("Instructions (optional)");
+            ui.add(TextEdit::multiline(&mut bot.instructions).desired_rows(3).desired_width(f32::INFINITY));
+            show_error(ui, self.create_error.as_deref());
+            ui.horizontal(|ui| {
+                create = ui.add_enabled(!bot.name.trim().is_empty(), Button::new("Create bot")).clicked();
+                cancel = ui.button("Cancel").clicked();
+            });
+        });
+        if cancel { self.new_bot = None; self.create_error = None; }
+        else if create { self.save_new_bot(); }
+    }
+
+    fn save_new_bot(&mut self) {
+        let Some(mut bot) = self.new_bot.clone() else { return; };
+        bot.name = bot.name.trim().to_owned();
+        if bot.name.is_empty() { return; }
+        bot.id = Uuid::new_v4().to_string();
+        let chat = new_bot_chat(&bot.id, format!("Chat with {}", bot.name));
+        bot.primary_thread = chat.id.clone();
+        let index = self.workspace.bots.len();
+        let thread = self.workspace.chats.len();
+        self.workspace.bots.push(bot);
+        self.workspace.chats.push(chat);
+        if let Err(error) = storage::save(&self.data_path, &self.workspace) {
+            self.workspace.bots.pop();
+            self.workspace.chats.pop();
+            self.create_error = Some(format!("Could not save the bot: {error}"));
+            return;
+        }
+        let scope = ChatScope::Bot(index);
+        self.chat_scopes.push(scope);
+        self.select_scope(scope);
+        self.selected_chats.insert(scope, thread);
+        self.new_bot = None;
+        self.view = View::Chats;
     }
 }
 
@@ -1333,6 +1406,11 @@ impl eframe::App for App {
             style.visuals.selection.bg_fill = USER_SURFACE;
             style.visuals.widgets.inactive.bg_fill = SURFACE;
             style.visuals.widgets.hovered.bg_fill = USER_SURFACE;
+            style.spacing.button_padding = Vec2::new(10.0, 5.0);
+            for widgets in [&mut style.visuals.widgets.inactive, &mut style.visuals.widgets.hovered,
+                            &mut style.visuals.widgets.active, &mut style.visuals.widgets.open] {
+                widgets.corner_radius = egui::CornerRadius::same(8);
+            }
             style.spacing.item_spacing = Vec2::new(8.0, 8.0);
             ctx.set_style(style);
             self.styled = true;
@@ -1564,7 +1642,7 @@ fn render_message(ui: &mut Ui, message: &Message, bot_label: &str) {
                 });
         });
     } else {
-        panel_frame(Color32::TRANSPARENT, Margin::symmetric(6, 7)).show(ui, contents);
+        panel_frame(RAIL, Margin::symmetric(14, 10)).corner_radius(13).show(ui, contents);
     }
 }
 
@@ -1600,6 +1678,15 @@ fn new_bot_chat(bot_id: &str, title: String) -> Chat {
 
 fn display_chat_title(chat: &Chat) -> &str {
     if chat.title.trim().is_empty() { "Untitled conversation" } else { &chat.title }
+}
+
+fn bot_display_name(bot: &Bot) -> String {
+    let role = bot.title.trim();
+    if role.is_empty() || bot.name.to_lowercase().contains(&role.to_lowercase()) {
+        bot.name.clone()
+    } else {
+        format!("{} · {role}", bot.name)
+    }
 }
 
 fn chat_activity(chat: &Chat) -> i64 {
@@ -1650,6 +1737,21 @@ mod tests {
             ],
             ..Workspace::default()
         }
+    }
+
+    #[test]
+    fn new_bot_opens_its_own_saved_conversation() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("workspace.json");
+        let mut app = App::new(workspace(), path.clone());
+        app.new_bot = Some(Bot { name: " Echo ".into(), title: "Editor".into(), ..Default::default() });
+        app.save_new_bot();
+        let saved = storage::load(&path).unwrap();
+        let bot = saved.bots.last().unwrap();
+        let chat = &saved.chats[app.selected_chats[&app.scope]];
+        assert_eq!(bot_display_name(bot), "Echo · Editor");
+        assert_eq!(chat.bot_id.as_ref(), Some(&bot.id));
+        assert_eq!(bot.primary_thread, chat.id);
     }
 
     #[test]

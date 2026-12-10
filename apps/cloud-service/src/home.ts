@@ -554,6 +554,75 @@ if [ -n "$fixed" ]; then echo "healed$fixed"; else echo ok; fi
 `;
 export const computerCheckCommand = (refreshGate: boolean) => `sudo -n bash -c ${shellQuote(COMPUTER_CHECK_SCRIPT)} ${COMPUTER_CHECK_MARK}${refreshGate ? " refresh" : ""}`;
 
+/** marks the disk upkeep in a command line (the fake machine answers it by this) */
+export const DISK_UPKEEP_MARK = "dusk-disk-upkeep";
+/** a disk at or above this share used, or with less than this free, is under pressure */
+export const DISK_LINE = { pct: 90, freeKb: 1024 * 1024 } as const;
+/**
+ * Frees what can be had again on a home whose root disk (docker's images and volumes, a fixed 16 GiB on InstaBox) or
+ * /data is under pressure, safest first, measuring again after each step and stopping once both are under the line:
+ * docker's build cache, dangling images, the journal down to 200 MB, apt's cache, tags of the bot computers' image
+ * other than the one the installed package names (`docker image rm` refuses one a container uses), and, with the
+ * argument `snapshot` (sent only when no backup can be reading it), a backup's leftover snapshot tar and its scratch
+ * older than 30 minutes. Never containers, volumes or anything else of /data. Prints one line:
+ * `disk root <pct> <free kb> data <pct> <free kb> freed <kb> [step|step-failed]...`, or `disk unknown`.
+ */
+export const DISK_UPKEEP_SCRIPT = `set -u
+# ${DISK_UPKEEP_MARK}
+snapshot="\${1:-}"
+snap=${INSTABOX_SNAPSHOT_FILE}
+use() { df -Pk "$1" 2>/dev/null | awk 'NR==2 { sub("%", "", $5); print $5, $4, $1 }'; }
+measure() {
+  local r d
+  r="$(use /)"; d="$(use /data)"; [ -n "$d" ] || d="$r"
+  read -r root_pct root_kb root_fs <<< "$r"
+  read -r data_pct data_kb data_fs <<< "$d"
+}
+over() { [ "$1" -ge ${DISK_LINE.pct} ] || [ "$2" -lt ${DISK_LINE.freeKb} ]; }
+pressed() { if [ "$1" = root ]; then over "$root_pct" "$root_kb"; else over "$data_pct" "$data_kb"; fi; }
+steps=""
+# a step's own exit: 0 freed something, 2 had nothing to do, else failed
+step() {
+  local name="$1" disk="$2" rc; shift 2
+  pressed "$disk" || return 0
+  "$@" >/dev/null 2>&1; rc=$?
+  case "$rc" in 0) steps="$steps $name" ;; 2) ;; *) steps="$steps $name-failed" ;; esac
+  measure
+}
+docker_up() { command -v docker >/dev/null 2>&1 && [ -S /var/run/docker.sock ]; }
+old_images() {
+  local want img removed=""
+  want="$(sed -n 's/^export const BOT_DESKTOP_IMAGE = "\\(.*\\)";.*/\\1/p' ${APP}/shared/bot-desktop.ts 2>/dev/null | head -n 1)"
+  [[ "$want" =~ ^[a-z0-9./-]+:v[0-9]+$ ]] || return 2
+  while IFS= read -r img; do
+    [ "$img" = "$want" ] && continue
+    timeout 60 docker image rm "$img" >/dev/null 2>&1 && removed=1
+  done < <(timeout 30 docker image ls --format '{{.Repository}}:{{.Tag}}' "\${want%:*}" 2>/dev/null | grep -v ':<none>$')
+  [ -n "$removed" ] || return 2
+}
+old_snapshot() {
+  local found=""
+  [ -n "$(find "$snap.part" -maxdepth 0 -mmin +30 2>/dev/null)" ] && { rm -f "$snap.part"; found=1; }
+  [ -n "$(find ${INSTABOX_USER_HOME} -maxdepth 1 -name '.omb-dbs.*' -mmin +30 2>/dev/null)" ] && { find ${INSTABOX_USER_HOME} -maxdepth 1 -name '.omb-dbs.*' -mmin +30 -exec rm -rf {} +; found=1; }
+  if [ -n "$(find "$snap" -maxdepth 0 -mmin +30 2>/dev/null)" ]; then ${SNAPSHOT_DONE_COMMAND} || return 1; found=1; fi
+  [ -n "$found" ] || return 2
+}
+measure
+[ -n "$root_pct" ] || { echo "disk unknown"; exit 0; }
+root0=$root_kb; data0=$data_kb
+if docker_up; then
+  step build-cache root timeout 90 docker builder prune -f
+  step dangling-images root timeout 90 docker image prune -f
+fi
+command -v journalctl >/dev/null 2>&1 && step journal root timeout 90 journalctl --vacuum-size=200M
+command -v apt-get >/dev/null 2>&1 && step apt root timeout 90 apt-get clean
+docker_up && step old-images root old_images
+[ "$snapshot" = snapshot ] && step snapshot data old_snapshot
+freed=$((root_kb - root0)); [ "$data_fs" = "$root_fs" ] || freed=$((freed + data_kb - data0)); [ "$freed" -ge 0 ] || freed=0
+echo "disk root $root_pct $root_kb data $data_pct $data_kb freed $freed$steps"
+`;
+export const diskUpkeepCommand = (snapshot: boolean) => `sudo -n bash -c ${shellQuote(DISK_UPKEEP_SCRIPT)} ${DISK_UPKEEP_MARK}${snapshot ? " snapshot" : ""}`;
+
 /** marks the clock check in a command line (the fake machine answers it by this) */
 export const CLOCK_CHECK_MARK = "dusk-clock-check";
 const CLOCK_CHECK_SCRIPT = `set -u
@@ -570,5 +639,5 @@ export const HOME_IMAGE: MachineImage = {
   homeVolume: INSTABOX_HOME_VOLUME, packagePath: INSTABOX_PACKAGE_FILE, restorePath: INSTABOX_RESTORE_FILE,
   bootFile, claimBootFile, bootContent, setupScript: homeSetupScript,
   installCommand, startCommand, restoreCommand: RESTORE_COMMAND, rollbackCommand: ROLLBACK_COMMAND, desktopStatusCommand: DESKTOP_STATUS_COMMAND, phoneRelayAsideCommand: PHONE_RELAY_ASIDE_COMMAND,
-  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, runFailuresCommand, computerCheckCommand, clockCheckCommand,
+  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, runFailuresCommand, computerCheckCommand, diskUpkeepCommand, clockCheckCommand,
 };

@@ -127,3 +127,18 @@ describe("a bot on the signed-out ChatGPT account while the other one is signed 
     expect(document.querySelector("[data-ai-cards]")).not.toBeNull();
   });
 });
+
+describe("a failure for no named reason beside a sign-out notice", () => {
+  it("says the AI is signed out, never the generic 'couldn't finish this reply'", async () => {
+    fixture.instances = [copilot(false)];
+    const failed: Message = { id: "failed-401", role: "bot", kind: "activity", at: T0 + 2,
+      tool: { name: "error: API Error: 401 authentication_error", ok: false, reason: "other" } as Message["tool"] };
+    const notice: Message = { id: "notice-401", role: "bot", kind: "activity", at: T0 + 3,
+      tool: { name: "error: GitHub Copilot needs you to sign in again.", ok: false, setup: true } };
+    await mount(createElement(FailedReplyCard, { rows: { failures: [failed], notices: [notice] }, botId: "dusk", threadId: "main", onRetry: vi.fn() }));
+    const card = document.querySelector("[data-chat-error]")!;
+    expect(card.textContent).not.toMatch(/couldn't finish this reply/);
+    expect(card.textContent).toMatch(/isn't signed in/);
+    expect([...card.querySelectorAll<HTMLButtonElement>("button:not([aria-label])")].map((button) => button.textContent)).toContain("Sign in");
+  });
+});

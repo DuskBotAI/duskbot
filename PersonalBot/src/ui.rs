@@ -436,7 +436,7 @@ impl App {
                 self.scope.includes(self.chat_scopes[index])
                     && (query.is_empty()
                         || display_chat_title(chat).to_lowercase().contains(&query)
-                        || chat.messages.iter().any(|item| item.text.to_lowercase().contains(&query)))
+                        || chat.messages.iter().filter(|m| conversation_message(m)).any(|item| item.text.to_lowercase().contains(&query)))
             })
             .map(|(index, _)| index)
             .collect();
@@ -589,7 +589,7 @@ impl App {
                             if self.sessions.get(&chat).is_some_and(|s| s.pending.is_some()) {
                                 return "Replying…".to_owned();
                             }
-                            thread.messages.last().filter(|m| !m.text.trim().is_empty())
+                            thread.messages.iter().rev().find(|m| conversation_message(m))
                                 .map(|m| {
                                     let text = m.text.trim_start();
                                     let line = preview_line(text.trim_start_matches('#').trim_start(), 60);
@@ -769,7 +769,8 @@ impl App {
             });
 
         let current = &self.workspace.chats[index];
-        let count = current.messages.len();
+        let visible_messages: Vec<_> = current.messages.iter().filter(|m| conversation_message(m)).collect();
+        let count = visible_messages.len();
         let session = self.sessions.entry(index).or_default();
         let bot_label = match scope {
             ChatScope::Bot(bot_index) => self.workspace.bots[bot_index].name.as_str(),
@@ -806,7 +807,7 @@ impl App {
                         });
                     }
                     let visible = ui.clip_rect().expand(64.0);
-                    for (offset, message) in current.messages[start..].iter().enumerate() {
+                    for (offset, message) in visible_messages[start..].iter().enumerate() {
                         let position = start + offset;
                         let top = ui.cursor().top();
                         if anchor == Some(position) {
@@ -819,12 +820,19 @@ impl App {
                                 continue;
                             }
                         }
-                        ui.push_id(position, |ui| render_message(ui, message, bot_label));
+                        ui.push_id(position, |ui| {
+                            #[cfg(windows)]
+                            if let Some((time, date)) = group_time(position.checked_sub(1).map(|i| visible_messages[i]), message) {
+                                ui.vertical_centered(|ui| {
+                                    ui.label(RichText::new(format!("{date}   {time}")).small().color(MUTED));
+                                });
+                            }
+                            render_message(ui, message);
+                        });
                         session.row_heights.insert(position, ui.cursor().top() - top);
                     }
                     if session.pending.is_some() && !session.partial_text.is_empty() {
                         ui.push_id("in-progress", |ui| {
-                            ui.label(RichText::new(bot_label).small().strong().color(MUTED));
                             transcript::show(ui, &session.partial_text);
                         });
                     } else if session.pending.is_some() {
@@ -1593,32 +1601,36 @@ fn chat_column(ui: &mut Ui, content: impl FnOnce(&mut Ui)) {
     });
 }
 
-fn render_message(ui: &mut Ui, message: &Message, bot_label: &str) {
-    let label = match message.role.as_str() {
-        "user" => "You",
-        "assistant" | "bot" => bot_label,
-        "system" => "System",
-        "tool" => "Tool",
-        "app" => "App action",
-        other => other,
-    };
+fn conversation_message(message: &Message) -> bool {
+    if !matches!(message.role.as_str(), "assistant" | "bot" | "user" | "app")
+        || !matches!(message.kind.as_str(), "" | "text" | "options")
+        || message.text.trim().is_empty() {
+        return false;
+    }
+    let mut lines = message.text.lines();
+    let header = lines.next().unwrap_or_default().trim_end();
+    let routine = header.starts_with("[Scheduled routine \"") || header.starts_with("[Routine \"");
+    !(message.role == "user" && routine && header.ends_with("\", do this now:]")
+        && lines.next().is_some_and(|line| line.starts_with("Trigger id: ")))
+}
+
+#[cfg(windows)]
+fn group_time(previous: Option<&Message>, current: &Message) -> Option<(String, String)> {
+    let stamp = crate::windows_api::message_time(current.at)?;
+    if let Some(prev) = previous {
+        if current.at.saturating_sub(prev.at) < 30 * 60 * 1000
+            && crate::windows_api::message_time(prev.at).is_some_and(|(_, date)| date == stamp.1) {
+            return None;
+        }
+    }
+    Some(stamp)
+}
+
+fn render_message(ui: &mut Ui, message: &Message) {
     let contents = |ui: &mut Ui| {
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(label).small().strong().color(MUTED));
-            #[cfg(windows)]
-            if let Some((time, date)) = crate::windows_api::message_time(message.at) {
-                ui.label(RichText::new(time).small().color(MUTED)).on_hover_text(date);
-            }
-            if !message.kind.is_empty() && message.kind != "text" {
-                ui.label(RichText::new(&message.kind).small().color(MUTED));
-            }
-        });
         if !message.text.is_empty() {
             if matches!(message.role.as_str(), "assistant" | "bot") {
                 transcript::show(ui, &message.text);
-                if ui.add(Button::new(RichText::new("Copy reply").small().color(MUTED)).frame(false)).clicked() {
-                    ui.ctx().copy_text(message.text.clone());
-                }
             } else {
                 ui.add(egui::Label::new(RichText::new(&message.text).size(15.0).color(TEXT)).wrap().selectable(true));
             }
@@ -1642,7 +1654,18 @@ fn render_message(ui: &mut Ui, message: &Message, bot_label: &str) {
                 });
         });
     } else {
-        panel_frame(RAIL, Margin::symmetric(14, 10)).corner_radius(13).show(ui, contents);
+        let bubble = panel_frame(RAIL, Margin::symmetric(14, 10)).corner_radius(13).show(ui, contents);
+        // Capture only a right-click so text selection and links keep their normal input.
+        let response = if ui.rect_contains_pointer(bubble.response.rect)
+            && ui.input(|i| i.pointer.secondary_down() || i.pointer.button_released(egui::PointerButton::Secondary)) {
+            bubble.response.interact(egui::Sense::click())
+        } else { bubble.response };
+        response.context_menu(|ui| {
+            if ui.button("Copy message").clicked() {
+                ui.ctx().copy_text(message.text.clone());
+                ui.close_menu();
+            }
+        });
     }
 }
 
@@ -1690,7 +1713,7 @@ fn bot_display_name(bot: &Bot) -> String {
 }
 
 fn chat_activity(chat: &Chat) -> i64 {
-    chat.messages.last().map_or(0, |message| message.at)
+    chat.messages.iter().rev().find(|m| conversation_message(m)).map_or(0, |message| message.at)
 }
 
 fn title_from_message(text: &str) -> String {
@@ -1737,6 +1760,31 @@ mod tests {
             ],
             ..Workspace::default()
         }
+    }
+
+    #[test]
+    fn private_dusk_rows_are_absent_from_transcript_and_search() {
+        let mut workspace = workspace();
+        let mut digest = new_message("assistant", "[digest] · tools: hidden_trace".into());
+        digest.kind = "digest".into();
+        let trigger = new_message("user", "[Routine \"Daily\", do this now:]\nTrigger id: hidden_trigger\nInstructions".into());
+        let answer = new_message("assistant", "[Job list](https://example.org)".into());
+        assert!(conversation_message(&answer));
+        assert!(!conversation_message(&trigger));
+        assert!(!conversation_message(&digest));
+        workspace.chats[1].messages = vec![answer, trigger, digest];
+        let mut app = App::new(workspace, PathBuf::new());
+        app.select_scope(ChatScope::Bot(0));
+        app.refresh_search();
+        app.select_chat(1);
+        let ctx = Context::default();
+        let _ = ctx.run(Default::default(), |ctx| app.render(ctx));
+        assert_eq!(app.sessions[&1].row_heights.len(), 1);
+        assert_eq!(app.workspace.chats[1].messages.len(), 3);
+        app.search = "hidden_".into();
+        app.search_dirty = true;
+        app.refresh_search();
+        assert!(app.matching_chats.is_empty());
     }
 
     #[test]

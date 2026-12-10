@@ -61,7 +61,7 @@ struct SettingsView: View {
 
   var body: some View {
     Form {
-      if visible(.account) { identity }
+      if visible(.account) || (account.isSignedIn && visible(.plan)) { identity }
       if visible(.places) { places }
       phone
       bots
@@ -108,6 +108,7 @@ struct SettingsView: View {
       if session.models.instances.isEmpty { await session.models.load() }
     }
     .task { await session.inbox.load() }
+    .task(id: account.profile?.id) { if account.isSignedIn { try? await account.loadPlan() } }
     .task { await watch.watch(session) }
   }
 
@@ -115,11 +116,13 @@ struct SettingsView: View {
 
   /// Every row the search can find, with the words people might type for it (including what its pane holds).
   enum Row: CaseIterable {
-    case account, places, notifications, appearance, textSize, haptics, glass, models, sharing, help, contact, privacy, terms, signOut, delete
+    case account, plan, places, notifications, appearance, textSize, haptics, glass, models, sharing, routines, connectors, vault, advanced,
+         updates, whatsNew, feedback, help, contact, privacy, terms, signOut, delete
 
     var words: String {
       switch self {
       case .account: "account profile email name sign in log in switch account add another dusk cloud"
+      case .plan: "plan billing subscription cancel manage card invoices payment usage limits pro starter"
       case .places: "computers clouds servers vps mac pc places link add remove wake asleep online status connection"
       case .notifications: "notifications inbox unread push alerts live activity lock screen test notification"
       case .appearance: "appearance dark light mode theme system"
@@ -128,6 +131,13 @@ struct SettingsView: View {
       case .glass: "reduce glass effects transparency blur solid"
       case .models: "models ai engines claude codex gemini default"
       case .sharing: "sharing with your ai privacy consent data"
+      case .routines: "routines schedule recurring every morning automations tasks"
+      case .connectors: "connected apps connectors gmail slack github notion integrations"
+      case .vault: "vault logins passwords secrets keys"
+      case .advanced: "advanced mode steps context tokens cost trace timing developer"
+      case .updates: "check for updates version server app store"
+      case .whatsNew: "what's new whats new release notes changelog"
+      case .feedback: "give feedback bug report idea sent feedback"
       case .help: "help and support questions"
       case .contact: "contact us email feedback"
       case .privacy: "privacy policy"
@@ -168,6 +178,11 @@ struct SettingsView: View {
   @ViewBuilder private var identity: some View {
     Section {
       identityCard
+      if account.isSignedIn && visible(.plan) {
+        NavigationLink { PlanPane() } label: {
+          LabeledContent("Plan and billing", value: account.plan?.name ?? "")
+        }
+      }
       if account.isSignedIn {
         Button {
           Haptics.play(.selection)
@@ -392,10 +407,16 @@ struct SettingsView: View {
   // MARK: your bots
 
   @ViewBuilder private var bots: some View {
-    if visible(.models) || visible(.sharing) {
+    if visible(.models) || visible(.sharing) || (session.place != nil && [.routines, .connectors, .vault, .advanced].contains(where: visible)) {
       Section {
         if visible(.models) {
           NavigationLink { ModelsPane() } label: { LabeledContent("Models", value: modelsValue) }
+        }
+        if session.place != nil {
+          if visible(.routines) { NavigationLink("Routines") { RoutinesPane() } }
+          if visible(.connectors) { NavigationLink("Connected apps") { ConnectorsPane() } }
+          if visible(.vault) { NavigationLink("Vault") { VaultPane() } }
+          if visible(.advanced) { NavigationLink("Advanced") { AdvancedPane() } }
         }
         if visible(.sharing) {
           Button { sheet = .consent } label: {
@@ -441,8 +462,15 @@ struct SettingsView: View {
       (.privacy, "Privacy policy", "https://dusk.bot/privacy"),
       (.terms, "Terms of use", "https://dusk.bot/terms"),
     ].filter { visible($0.0) }
-    if !rows.isEmpty || showServers {
+    let pages = [Row.updates, .whatsNew, .feedback].filter(visible)
+    if !rows.isEmpty || !pages.isEmpty || showServers {
       Section {
+        if visible(.updates) { NavigationLink("Check for updates") { UpdatesPane() } }
+        if visible(.whatsNew) { NavigationLink("What's new") { WhatsNewPane() } }
+        if visible(.feedback) {
+          NavigationLink("Give feedback") { FeedbackPane() }
+          if !searching && !SentFeedback.all().isEmpty { NavigationLink("Sent feedback") { SentFeedbackPane() } }
+        }
         ForEach(rows, id: \.1) { row in link(row.1, row.2) }
         if showServers && !searching { serversRow }
       } header: { SettingsSectionTitle("Help") }

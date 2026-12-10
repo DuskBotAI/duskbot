@@ -143,6 +143,39 @@ public struct AccountComputer: Sendable, Hashable, Identifiable {
   public var lastSeenAt: EpochMillis?
 }
 
+/// The account's plan: free, or paid with its package (`starter`, `plus`, `pro`, ...) and when the paid time runs to.
+public struct AccountPlan: Sendable, Hashable {
+  public var active: Bool
+  public var tier: String?
+  /// The end of the paid time: it renews then, unless it was cancelled.
+  public var expiresAt: EpochMillis?
+  public var clouds: [AccountCloud]
+
+  public init(active: Bool, tier: String?, expiresAt: EpochMillis?, clouds: [AccountCloud]) {
+    self.active = active
+    self.tier = tier
+    self.expiresAt = expiresAt
+    self.clouds = clouds
+  }
+
+  /// "Free", or the package's name.
+  public var name: String {
+    guard active else { return "Free" }
+    guard let tier, !tier.isEmpty else { return "Paid" }
+    return tier.prefix(1).uppercased() + tier.dropFirst()
+  }
+
+  /// A cloud whose renewal failed, the earliest to stop first.
+  public var owing: AccountCloud? {
+    clouds.filter { $0.paymentFixBy != nil }.min { ($0.paymentFixBy ?? 0) < ($1.paymentFixBy ?? 0) }
+  }
+}
+
+/// The website pages an app may open signed in (`HANDOFF_PAGES`, shared/account-api.ts).
+public enum AccountWebPage: String, Sendable, CaseIterable {
+  case billing, account, plans, usage, home
+}
+
 /// What the account has: its clouds, its teams' clouds and its computers.
 public struct AccountPlaces: Sendable, Hashable {
   public var clouds: [AccountCloud]

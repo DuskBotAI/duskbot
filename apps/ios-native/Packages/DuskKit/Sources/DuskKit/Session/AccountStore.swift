@@ -15,6 +15,8 @@ public final class AccountStore {
   /// Browser sign-in providers to show: the ones the service last said are on (all of them before the first answer).
   public private(set) var providers: [String]
   public private(set) var isLoadingPlaces = false
+  /// The account's plan, as last read; nil before the first read or when signed out.
+  public private(set) var plan: AccountPlan?
 
   @ObservationIgnored public let client: AccountClient
   @ObservationIgnored let store: PlaceStore
@@ -82,11 +84,13 @@ public final class AccountStore {
     defer { refreshProfile() }
     _ = try await client.switchAccount(id)
     places = nil
+    plan = nil
   }
 
   public func signOut() async {
     await client.signOut()
     places = nil
+    plan = nil
     refreshProfile()
   }
 
@@ -94,6 +98,7 @@ public final class AccountStore {
     defer { refreshProfile() }
     try await client.deleteAccount()
     places = nil
+    plan = nil
   }
 
   /// Reads the account's clouds and computers for the picker.
@@ -105,6 +110,30 @@ public final class AccountStore {
     } catch {
       if error == .signedOut { refreshProfile() }
       throw error
+    }
+  }
+
+  /// Reads the account's plan.
+  public func loadPlan() async throws(AccountError) {
+    do throws(AccountError) {
+      plan = try await client.plan()
+    } catch {
+      if error == .signedOut { refreshProfile(); plan = nil }
+      throw error
+    }
+  }
+
+  /// A signed-in link to a page of the website.
+  public func webPage(_ page: AccountWebPage) async throws(AccountError) -> URL {
+    try await client.webHandoff(page)
+  }
+
+  /// Renames one of the account's computers; the places list takes the new name at once.
+  public func renameComputer(_ id: String, name: String) async throws(AccountError) {
+    let renamed = try await client.renameComputer(id, name: name)
+    if var places, let index = places.computers.firstIndex(where: { $0.id == id }) {
+      places.computers[index] = renamed
+      self.places = places
     }
   }
 }

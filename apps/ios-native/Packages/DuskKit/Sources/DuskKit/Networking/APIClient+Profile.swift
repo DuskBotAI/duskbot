@@ -8,6 +8,7 @@ public struct BotRoutine: Sendable, Hashable, Identifiable {
   public var enabled: Bool
   public var schedule: JSONObject
   public var prompt: String
+  public var nextRunAt: Date?
 
   init?(raw: JSONObject) {
     guard let id = raw["id"]?.stringValue else { return nil }
@@ -17,6 +18,7 @@ public struct BotRoutine: Sendable, Hashable, Identifiable {
     enabled = raw["enabled"]?.boolValue ?? false
     schedule = raw["schedule"]?.objectValue ?? [:]
     prompt = raw["prompt"]?.stringValue ?? ""
+    nextRunAt = raw["nextRunAt"]?.doubleValue.map { Date(timeIntervalSince1970: $0 / 1000) }
   }
 }
 

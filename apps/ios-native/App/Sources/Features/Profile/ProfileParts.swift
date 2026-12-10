@@ -97,6 +97,54 @@ struct ProfileSwitchRow: View {
   }
 }
 
+/// A row that only shows a fact: title and grey value.
+struct ProfileValueRow: View {
+  let title: String
+  var hint: String?
+  let value: String
+
+  var body: some View {
+    HStack(spacing: 12) {
+      ProfileRowTitle(title: title, hint: hint)
+      Spacer(minLength: 8)
+      Text(value)
+        .font(DuskFont.geist(16, relativeTo: .body))
+        .foregroundStyle(DuskColor.inkSecondary)
+        .multilineTextAlignment(.trailing)
+    }
+    .profileRowPadding()
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// A row that opens a page outside the app, marked with an outward arrow.
+struct ProfileLinkRow: View {
+  let title: String
+  var hint: String?
+  var busy = false
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 12) {
+        ProfileRowTitle(title: title, hint: hint)
+        Spacer(minLength: 8)
+        if busy {
+          ProgressView()
+        } else {
+          Image(systemName: "arrow.up.right")
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(DuskColor.inkTertiary)
+        }
+      }
+      .profileRowPadding()
+    }
+    .buttonStyle(ProfileRowPress())
+    .disabled(busy)
+    .accessibilityHint("Opens outside the app")
+  }
+}
+
 /// A row that does something at once; red when it removes.
 struct ProfileActionRow: View {
   let title: String

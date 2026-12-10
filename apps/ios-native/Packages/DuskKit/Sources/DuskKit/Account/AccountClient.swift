@@ -573,6 +573,65 @@ public final class AccountClient: Sendable {
     return (enroll, dashboard)
   }
 
+  // MARK: plan, website and computers
+
+  /// The account's plan as the service gives it to apps (`GET /api/cloud/desktop/session`: entitlement and clouds).
+  public func plan() async throws(AccountError) -> AccountPlan {
+    guard let token = token(for: nil) else { throw .signedOut }
+    do {
+      return Self.parsePlan(try await request("/api/cloud/desktop/session", token: token))
+    } catch {
+      if Self.said(error, 401) { throw .signedOut }
+      throw Self.mapped(error)
+    }
+  }
+
+  /// A one-time link that opens the website signed in to this account on `page` (`POST /v1/app/web-handoff`): only an
+  /// https page of the service itself.
+  public func webHandoff(_ page: AccountWebPage) async throws(AccountError) -> URL {
+    guard let token = token(for: nil) else { throw .signedOut }
+    do {
+      let answer = try await request("/v1/app/web-handoff", method: "POST", body: ["next": .string(page.rawValue)], token: token)
+      guard let url = Self.handoffURL(answer, origin: origin) else { throw AccountError.failed("bad handoff") }
+      return url
+    } catch {
+      if Self.said(error, 401) { throw .signedOut }
+      throw Self.mapped(error)
+    }
+  }
+
+  /// Renames one of the account's computers (`PATCH /v1/app/computers/:id {name}`).
+  public func renameComputer(_ id: String, name: String) async throws(AccountError) -> AccountComputer {
+    guard let token = token(for: nil) else { throw .signedOut }
+    let name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+    guard !name.isEmpty, id.wholeMatch(of: /ws_[A-Za-z0-9_-]{1,64}/) != nil else { throw .failed("invalid name") }
+    do {
+      let answer = try await request("/v1/app/computers/\(id)", method: "PATCH", body: ["name": .string(name)], token: token)
+      guard let computer = Self.parseComputers(.object(["v": .number(1), "computers": .array([answer["computer"] ?? .null])])).first else {
+        throw AccountError.failed("bad computer")
+      }
+      return computer
+    } catch {
+      if Self.said(error, 401) { throw .signedOut }
+      throw Self.mapped(error)
+    }
+  }
+
+  static func handoffURL(_ answer: JSONValue, origin: URL) -> URL? {
+    guard answer["v"]?.intValue == 1, let text = answer["url"]?.stringValue, let url = URL(string: text), url.scheme == "https",
+          url.host() == origin.host(), url.port == origin.port, url.user == nil else { return nil }
+    return url
+  }
+
+  public static func parsePlan(_ session: JSONValue) -> AccountPlan {
+    let entitlement = session["entitlement"]
+    let active = entitlement?["status"]?.stringValue == "active"
+    let clouds = parseOwnClouds(session["clouds"])
+    let tier = entitlement?["tier"]?.stringValue ?? session["clouds"]?.arrayValue?.first?["tier"]?.stringValue
+    let expires = entitlement?["expiresAt"]?.doubleValue.flatMap { $0 > 0 ? EpochMillis($0) : nil }
+    return AccountPlan(active: active, tier: active ? tier.flatMap { $0 == "free" || $0 == "custom" ? nil : $0 } : nil, expiresAt: active ? expires : nil, clouds: clouds)
+  }
+
   // MARK: parsing (account-client.ts)
 
   private static func isCloudId(_ id: String) -> Bool { id.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9_-]{0,63}/) != nil }

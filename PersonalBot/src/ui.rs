@@ -108,6 +108,8 @@ pub struct App {
     view: View,
     scope: ChatScope,
     chat_scopes: Vec<ChatScope>,
+    bot_avatars: Vec<usize>,
+    header_opened: Option<(usize, f64)>,
     selected_chats: HashMap<ChatScope, usize>,
     sessions: HashMap<usize, ChatSession>,
     selected_bot: Option<String>,
@@ -183,7 +185,10 @@ impl App {
                 *current = index;
             }
         }
+        let bot_avatars = assign_avatars(&workspace.bots);
         let mut app = Self {
+            bot_avatars,
+            header_opened: None,
             display_name: String::new(),
             workspace,
             data_path,
@@ -463,6 +468,7 @@ impl App {
         if self.view != view {
             self.key_input.clear();
             self.view = view;
+            self.header_opened = None;
         }
     }
 
@@ -608,7 +614,7 @@ impl App {
                                     if m.role == "user" { format!("You · {line}") } else { line }
                                 }).unwrap_or_else(|| display_chat_title(thread).to_owned())
                         }).unwrap_or_else(|| bot.connection.provider.label().into());
-                    if sidebar_row(ui, &bot_display_name(bot), &subtitle, &bot.name, self.scope == scope).clicked() {
+                    if sidebar_row(ui, &bot_display_name(bot), &subtitle, Avatar::Bot(self.bot_avatars[index]), self.scope == scope).clicked() {
                         clicked = Some(scope);
                     }
                 }
@@ -638,7 +644,7 @@ impl App {
                     let title = display_chat_title(chat);
                     let scope = self.chat_scopes[index];
                     let owner = scope.label(&self.workspace.bots);
-                    let badge = if matches!(scope, ChatScope::Bot(_)) { owner } else { title };
+                    let badge = Avatar::for_scope(scope, &self.bot_avatars);
                     if sidebar_row(ui, title, owner, badge, selected == Some(index)).clicked() {
                         clicked = Some(index);
                     }
@@ -662,8 +668,8 @@ impl App {
         section_title(ui, "WORKSPACE", "Bot profiles");
         ui.add_space(12.0);
         ScrollArea::vertical().id_salt("bot-list").show(ui, |ui| {
-            for bot in &self.workspace.bots {
-                if rail_button(ui, &bot.name, self.selected_bot.as_ref() == Some(&bot.id)).clicked() {
+            for (i, bot) in self.workspace.bots.iter().enumerate() {
+                if sidebar_row(ui, &bot.name, &bot.title, Avatar::Bot(self.bot_avatars[i]), self.selected_bot.as_ref() == Some(&bot.id)).clicked() {
                     self.selected_bot = Some(bot.id.clone());
                 }
             }
@@ -693,8 +699,13 @@ impl App {
         let owner = scope.label(&self.workspace.bots);
         let mut profile = None;
         let mut next_chat = None;
+        let now = ui.input(|input| input.time);
+        let (active, opened) = self.header_opened.get_or_insert((index, now));
+        if *active != index { *active = index; *opened = now; }
+        let progress = entrance_pulse(now - *opened, ui.style().animation_time);
+        if progress.is_some() { ui.ctx().request_repaint(); }
         ui.horizontal(|ui| {
-            avatar(ui, if matches!(scope, ChatScope::Bot(_)) { owner } else { title }, 35.0);
+            avatar(ui, Avatar::for_scope(scope, &self.bot_avatars), 35.0, progress.unwrap_or(0.0));
             if let ChatScope::Bot(bot_index) = scope {
                 ui.vertical(|ui| {
                     ui.set_max_width(226.0);
@@ -751,7 +762,11 @@ impl App {
 
     fn render_chat(&mut self, ui: &mut Ui) {
         let Some(&index) = self.selected_chats.get(&self.scope) else {
+            self.header_opened = None;
             let title = self.scope.label(&self.workspace.bots);
+            if let ChatScope::Bot(i) = self.scope {
+                avatar(ui, Avatar::Bot(self.bot_avatars[i]), 54.0, 0.0);
+            }
             ui.heading(title);
             ui.label(RichText::new("Choose a bot or start a new chat.").color(MUTED));
             return;
@@ -810,7 +825,7 @@ impl App {
                     if count == 0 {
                         ui.add_space(22.0);
                         ui.vertical_centered(|ui| {
-                            avatar(ui, bot_label, 54.0);
+                            avatar(ui, Avatar::for_scope(scope, &self.bot_avatars), 54.0, 0.0);
                             let text = match scope {
                                 ChatScope::Bot(_) => format!("Message {bot_label}"),
                                 _ => "This conversation is empty.".to_owned(),
@@ -1214,7 +1229,10 @@ impl App {
             self.connection_feedback = None;
         }
         let (_, edit) = self.connection_edit.as_mut().unwrap();
-        section_title(ui, "BOT PROFILE", &bot.name);
+        ui.horizontal(|ui| {
+            avatar(ui, Avatar::Bot(self.bot_avatars[index]), 48.0, 0.0);
+            ui.vertical(|ui| section_title(ui, "BOT PROFILE", &bot.name));
+        });
         if !bot.title.trim().is_empty() {
             ui.label(RichText::new(&bot.title).size(16.0).color(MUTED));
         }
@@ -1437,6 +1455,7 @@ impl App {
             self.create_error = Some(format!("Could not save the bot: {error}"));
             return;
         }
+        self.bot_avatars = assign_avatars(&self.workspace.bots);
         let scope = ChatScope::Bot(index);
         self.chat_scopes.push(scope);
         self.select_scope(scope);
@@ -1543,31 +1562,110 @@ fn nav_button(ui: &mut Ui, label: &str, selected: bool) -> egui::Response {
     )
 }
 
-fn avatar(ui: &mut Ui, name: &str, size: f32) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::splat(size), egui::Sense::hover());
-    paint_avatar(ui.painter(), rect.center(), name, size);
+const ATLAS_COLS: usize = 3;
+const PORTRAITS: usize = ATLAS_COLS * ATLAS_COLS;
+
+// Bots are stored in creation order. Probe within each sheet of nine so appending a
+// bot or renaming one leaves all existing portraits in place.
+fn assign_avatars(bots: &[Bot]) -> Vec<usize> {
+    let mut assignments = Vec::with_capacity(bots.len());
+    for (sheet, group) in bots.chunks(PORTRAITS).enumerate() {
+        let mut used = [false; PORTRAITS];
+        for bot in group {
+            let hash = bot.id.bytes().fold(2166136261u32, |h, b| (h ^ u32::from(b)).wrapping_mul(16777619));
+            let mut slot = hash as usize % PORTRAITS;
+            while used[slot] { slot = (slot + 1) % PORTRAITS; }
+            used[slot] = true;
+            assignments.push(sheet * PORTRAITS + slot);
+        }
+    }
+    assignments
 }
 
-fn paint_avatar(painter: &egui::Painter, center: egui::Pos2, name: &str, size: f32) {
-    let first = name.chars().find(|character| character.is_alphanumeric()).unwrap_or('?');
-    let palette = [
-        Color32::from_rgb(69, 85, 139),
-        Color32::from_rgb(99, 67, 120),
-        Color32::from_rgb(43, 98, 104),
-        Color32::from_rgb(117, 75, 87),
-    ];
-    let fill = palette[first as usize % palette.len()];
-    painter.circle_filled(center, size / 2.0, fill);
-    painter.text(
-        center,
-        egui::Align2::CENTER_CENTER,
-        first.to_uppercase().collect::<String>(),
-        egui::FontId::proportional((size * 0.44).round()),
-        TEXT,
-    );
+#[derive(Clone, Copy)]
+enum Avatar { Bot(usize), Group, Other }
+
+impl Avatar {
+    fn for_scope(scope: ChatScope, assignments: &[usize]) -> Self {
+        match scope {
+            ChatScope::Bot(i) => Self::Bot(assignments[i]),
+            ChatScope::Groups => Self::Group,
+            _ => Self::Other,
+        }
+    }
 }
 
-fn sidebar_row(ui: &mut Ui, title: &str, subtitle: &str, badge: &str, selected: bool) -> egui::Response {
+fn portrait_texture(ctx: &Context) -> egui::TextureHandle {
+    let id = egui::Id::new("bot-portrait-sheet");
+    let cached = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id));
+    cached.unwrap_or_else(|| {
+        let sheet = eframe::icon_data::from_png_bytes(include_bytes!("../assets/avatars.png"))
+            .expect("invalid bundled bot portrait sheet");
+        let image = egui::ColorImage::from_rgba_unmultiplied(
+            [sheet.width as usize, sheet.height as usize], &sheet.rgba);
+        let texture = ctx.load_texture("Bot portraits", image, egui::TextureOptions::LINEAR);
+        ctx.data_mut(|d| d.insert_temp(id, texture.clone()));
+        texture
+    })
+}
+
+// A completed or disabled entrance never requests another frame.
+fn entrance_pulse(elapsed: f64, animation_time: f32) -> Option<f32> {
+    let duration = (animation_time * 3.0).min(0.45);
+    let elapsed = elapsed as f32;
+    (0.0..duration).contains(&elapsed)
+        .then(|| (std::f32::consts::PI * elapsed / duration).sin())
+}
+
+fn avatar(ui: &mut Ui, badge: Avatar, size: f32, pulse: f32) {
+    let (rect, response) = ui.allocate_exact_size(Vec2::splat(size), egui::Sense::hover());
+    paint_avatar(ui, rect.center(), badge, size, &response, pulse);
+}
+
+fn paint_avatar(ui: &Ui, center: egui::Pos2, badge: Avatar, size: f32, response: &egui::Response, pulse: f32) {
+    let hover = if ui.style().animation_time > 0.0 {
+        ui.ctx().animate_bool_responsive(response.id.with("avatar-hover"), response.hovered())
+    } else { 0.0 };
+    let motion = hover.max(pulse);
+    let center = center - Vec2::new(0.0, 1.5 * motion);
+    let size = size * (1.0 + 0.06 * motion);
+    let rect = egui::Rect::from_center_size(center, Vec2::splat(size));
+    let painter = ui.painter();
+    match badge {
+        Avatar::Bot(index) => {
+            let texture = portrait_texture(ui.ctx());
+            let slot = index % PORTRAITS;
+            let side = 1.0 / ATLAS_COLS as f32;
+            let origin = egui::pos2((slot % ATLAS_COLS) as f32 * side, (slot / ATLAS_COLS) as f32 * side);
+            let uv = egui::Rect::from_min_size(origin, Vec2::splat(side));
+            egui::Image::new((texture.id(), rect.size())).uv(uv).corner_radius(size * 0.25).paint_at(ui, rect);
+            if index >= PORTRAITS {
+                let pos = rect.right_bottom() - Vec2::splat(size * 0.17);
+                painter.circle_filled(pos, size * 0.23, BACKGROUND);
+                painter.text(pos, egui::Align2::CENTER_CENTER, (index / PORTRAITS + 1).to_string(),
+                    egui::FontId::proportional(size * 0.32), TEXT);
+            }
+        }
+        Avatar::Group => {
+            painter.circle_filled(center, size * 0.5, USER_SURFACE);
+            for offset in [-0.16, 0.16] {
+                let head = center + Vec2::new(size * offset, -size * 0.10);
+                painter.circle_filled(head, size * 0.10, ACCENT);
+                let shoulder = egui::Rect::from_center_size(head + Vec2::new(0.0, size * 0.22),
+                    Vec2::new(size * 0.27, size * 0.14));
+                painter.rect_filled(shoulder, size * 0.06, ACCENT);
+            }
+        }
+        Avatar::Other => {
+            painter.circle_filled(center, size * 0.5, SURFACE);
+            for x in [-0.18, 0.0, 0.18] {
+                painter.circle_filled(center + Vec2::new(size * x, 0.0), size * 0.05, MUTED);
+            }
+        }
+    }
+}
+
+fn sidebar_row(ui: &mut Ui, title: &str, subtitle: &str, badge: Avatar, selected: bool) -> egui::Response {
     let size = Vec2::new(ui.available_width(), CHAT_ROW_HEIGHT);
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, title));
@@ -1584,7 +1682,7 @@ fn sidebar_row(ui: &mut Ui, title: &str, subtitle: &str, badge: &str, selected: 
             );
             ui.painter().rect_filled(indicator, 2, ACCENT);
         }
-        paint_avatar(ui.painter(), rect.left_center() + Vec2::new(27.0, 0.0), badge, 32.0);
+        paint_avatar(ui, rect.left_center() + Vec2::new(27.0, 0.0), badge, 32.0, &response, 0.0);
         let x = rect.left() + 52.0;
         let width = (rect.right() - x - 9.0).max(1.0);
         for (offset, line, color) in [
@@ -1786,6 +1884,27 @@ fn new_message(role: &str, text: String) -> Message {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn avatar_entrance_settles_and_respects_disabled_motion() {
+        assert_eq!(entrance_pulse(0.0, 0.1), Some(0.0));
+        assert!(entrance_pulse(0.15, 0.1).unwrap() > 0.99);
+        assert_eq!(entrance_pulse(0.31, 0.1), None);
+        assert_eq!(entrance_pulse(0.0, 0.0), None);
+    }
+
+    #[test]
+    fn portraits_are_distinct_and_stable_when_names_change_and_bots_are_added() {
+        let mut bots: Vec<_> = (0..22).map(|i| Bot {
+            id: format!("bot-{i}"), name: "Same name".into(), ..Bot::default()
+        }).collect();
+        let first = assign_avatars(&bots[..9]);
+        assert_eq!(first.iter().copied().collect::<HashSet<_>>().len(), 9);
+        bots[0].name = "Renamed".into();
+        let extended = assign_avatars(&bots);
+        assert_eq!(&extended[..9], first.as_slice());
+        assert_eq!(extended.iter().copied().collect::<HashSet<_>>().len(), bots.len());
+    }
 
     fn workspace() -> Workspace {
         Workspace {

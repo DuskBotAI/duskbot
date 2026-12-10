@@ -359,6 +359,8 @@ interface PendingApply {
   changes: ReviewChange[];
   steps: number;
   note: string;
+  /** the note as the log may say it: the model's own words about the chat are never logged */
+  logged: string;
 }
 
 interface Sighting {
@@ -529,7 +531,7 @@ export function createSkillReview(deps: SkillReviewDeps): SkillReview {
       else log(`${botId}: could not ${change.action} "${change.name}": ${result.error}`);
     }
     settleCounter(botId, pending.threadId, pending.steps);
-    log(`${botId}: ${applied.length ? `changed ${applied.join(", ")}` : pending.note || "Nothing to save."}`);
+    log(`${botId}: ${applied.length ? `changed ${applied.join(", ")}` : pending.logged || "Nothing to save."}`);
     return { state: applied.length ? "applied" : "nothing", applied, ...(pending.note ? { note: pending.note } : {}) };
   };
 
@@ -566,10 +568,11 @@ export function createSkillReview(deps: SkillReviewDeps): SkillReview {
     const parsed = parseSkillReview(typeof answer === "string" ? answer : "", skills, shown);
     const { kept: changes, held } = earnedCreates(botId, threadId, parsed.changes, conversation);
     const note = [...held, parsed.note].filter(Boolean).join("; ");
-    const pending: PendingApply = { threadId, changes, steps, note };
+    const logged = [...held, parsed.note ? `left a note (${parsed.note.length} chars)` : ""].filter(Boolean).join("; ");
+    const pending: PendingApply = { threadId, changes, steps, note, logged };
     if (!changes.length) {
       settleCounter(botId, threadId, steps);
-      log(`${botId}: ${note || "Nothing to save."}`);
+      log(`${botId}: ${logged || "Nothing to save."}`);
       return { state: "nothing", applied: [], ...(note ? { note } : {}) };
     }
     if (deps.busy(botId)) {

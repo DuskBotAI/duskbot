@@ -236,6 +236,17 @@ describe("the scheduler", () => {
     return { review, state, nextCall };
   }
 
+  it("never writes the model's note about the chat to the log, only that there was one", async () => {
+    const lines: string[] = [];
+    const { review } = harness({ log: (line) => lines.push(line), answer: () => JSON.stringify({ changes: [], note: "the person is planning a surprise for Priya" }) });
+    review.noteTurn(BOT.id, "thread-note", 3);
+    const report = await review.run(BOT.id, "thread-note");
+    expect(report).toEqual(expect.objectContaining({ state: "nothing", note: "the person is planning a surprise for Priya" }));
+    expect(lines.join("\n")).not.toMatch(/surprise|Priya/);
+    expect(lines).toContain(`skill review: ${BOT.id}: left a note (43 chars)`);
+    review.stop();
+  });
+
   it("counts across turns and restarts, then reviews once the threshold is reached", async () => {
     const first = harness();
     first.review.noteTurn(BOT.id, "thread-a", 2);

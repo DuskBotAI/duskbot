@@ -46,6 +46,7 @@ const OAUTH: readonly Row[] = [
   ["honeycomb", "Honeycomb", "https://mcp.honeycomb.io/mcp", "honeycomb.io", "developer monitoring", "Traces, queries and SLOs"],
   ["buildkite", "Buildkite", "https://mcp.buildkite.com/mcp", "buildkite.com", "developer", "Pipelines, builds and jobs"],
   ["railway", "Railway", "https://mcp.railway.com/mcp", "railway.com", "developer hosting", "Projects, services and deploys"],
+  ["floo", "Floo", "https://api.getfloo.com/mcp", "getfloo.com", "developer hosting", "Build and run production web apps with hosting, Postgres, auth, jobs and storage"],
   ["mercury", "Mercury", "https://mcp.mercury.com/mcp", "mercury.com", "banking", "Accounts, balances and transactions"],
   ["ramp", "Ramp", "https://mcp.ramp.com/mcp", "ramp.com", "finance", "Cards, spend and reimbursements"],
   ["todoist", "Todoist", "https://ai.todoist.net/mcp", "todoist.com", "productivity task", "Tasks, projects and due dates"],

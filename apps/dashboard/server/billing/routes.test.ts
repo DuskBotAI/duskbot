@@ -368,9 +368,10 @@ it("records late renewal payments anonymously without reviving a closed account"
   const checkout = await f.answer<CheckoutAnswer>("/v1/billing/checkout", { kind: "cart", cart: bundle("pro") }, owner.cookie);
   await f.complete(checkout.checkoutId); await f.reconcile();
   const sub = f.saved().subscriptions[0];
+  // a renewal the provider charged before the deletion's cancel reached it, delivered after
+  const deliveries = f.billing.fake!.renew(sub.providerSubscriptionId!);
   await f.answer("/v1/account/delete", { email: owner.account.email, cancelBilling: true }, owner.cookie);
   const destroyAt = f.billing.clouds.get(checkout.cloudId!)!.destroyAt;
-  const deliveries = f.billing.fake!.renew(sub.providerSubscriptionId!);
   for (const event of deliveries) { await f.deliver(event); await f.deliver(event); }
   await f.billing.service.drainProviderCancels();
   const saved = f.saved(), anonId = saved.closures![0].anonId;

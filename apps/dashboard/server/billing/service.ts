@@ -205,7 +205,14 @@ export function createBillingService(options: BillingServiceOptions) {
     }
     for (const row of state.duplicates ?? []) if (row.accountId === original) row.accountId = anonId;
     for (const action of state.cloudActions ?? []) if (action.kind === "order" && action.input.accountId === original) { action.input.accountId = anonId; action.input.name = "Deleted"; }
+    // its clouds are destroyed now, so nothing it still holds at the provider may renew or charge
+    for (const sub of state.subscriptions) if (sub.accountId === anonId && sub.status !== "ended" && sub.status !== "pending") {
+      if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
+      endClosedPlan(sub);
+      record(draft({ key: `subscription.expired:${sub.providerSubscriptionId ?? sub.id}`, at: now(), type: "subscription.expired", via: "app", ...subFields(sub), status: "ended", reason: "account_deleted" }));
+    }
     closure.accountId = anonId; closure.completedAt ??= now(); closure.steps.push("scrubbed"); store.commit();
+    kickProviderCancels();
     destroyDeleted();
   }
   /** every cloud of a deleted account is destroyed: right after the deletion, and again on a timer for any a failed
@@ -238,7 +245,7 @@ export function createBillingService(options: BillingServiceOptions) {
     try { await call(); }
     catch (error) {
       if (!(error instanceof BillingProviderError) || error.code !== "refused") throw error;
-      console.warn(`billing: ALERT the provider refused a duplicate subscription's ${what}; check it by hand`);
+      console.warn(`billing: ALERT the provider refused a subscription's ${what}; check it by hand`);
     }
   }
   let draining: Promise<void> | null = null;
@@ -683,6 +690,20 @@ export function createBillingService(options: BillingServiceOptions) {
     if (state.invoices.some(invoice => invoice.providerPaymentId === event.paymentId && invoice.status === "refunded") && !refunds.some(refund => refund.paymentId === event.paymentId)) return;
     if (!refunds.some(refund => refund.id === event.refundId)) refunds.push({ id: event.refundId, paymentId: event.paymentId, amountCents: event.amountCents, currency: event.currency });
     settleRefunds(event.paymentId);
+    endRefundedPlan(event.paymentId);
+  }
+  /** a plan whose newest charge was refunded in full is no longer paid for: it ends now, here and at the provider, so
+   *  the provider never charges it again */
+  function endRefundedPlan(paymentId: string) {
+    const invoice = state.invoices.find(row => row.providerPaymentId === paymentId);
+    const sub = invoice?.status === "refunded" && invoice.subscriptionId ? state.subscriptions.find(row => row.id === invoice.subscriptionId) : undefined;
+    if (!sub || sub.status === "ended" || sub.status === "pending") return;
+    const newest = state.invoices.filter(row => row.subscriptionId === sub.id && row.status !== "failed" && row.amountCents > 0).sort((a, b) => b.createdAt - a.createdAt)[0];
+    if (newest?.providerPaymentId !== paymentId) return;
+    if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
+    delete sub.pendingChange;
+    endSubscription(sub, state.checkouts.find(row => row.id === sub.checkoutId)?.email ?? ""); sub.updatedAt = now(); sub.version++;
+    record(draft({ key: `subscription.expired:${sub.providerSubscriptionId ?? sub.id}`, at: now(), type: "subscription.expired", via: "app", ...subFields(sub), status: "ended", reason: "refunded" }));
   }
   function settleRefunds(paymentId: string) {
     const invoice = state.invoices.find(invoice => invoice.providerPaymentId === paymentId);

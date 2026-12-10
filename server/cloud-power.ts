@@ -47,6 +47,9 @@ export interface CloudPowerProbes {
   /** Backup or restore, Move to Cloud, an engine or browser install, a provider sign-in. */
   maintenance(): boolean;
   nextDueAt(): number | null;
+  /** When a bot's work last moved here (any engine event: text, a tool, a wait starting or ending), or now while a turn
+   * waits on a person's answer; null until any has. Without it a turn or run counts as busy for as long as it lasts. */
+  progressAt?(): number | null;
   upcoming?(): Array<{ at: number; flexMs: number }>;
 }
 
@@ -64,6 +67,12 @@ export const CLOUD_SLEEP_PENDING_MS = 120_000;
  * most this long with no bot working, no input and (for transfers) no bytes moving; each also ends on its own idle timer. */
 export const CLOUD_HOLD_CAP_MS = 6 * 60 * 60_000;
 const CAPPED: readonly CloudPowerBusy[] = ["maintenance", "computer", "live-call"];
+/** A turn or routine run with no progress at all for this long has lost its turn: the turn watchdog stops any turn it
+ * watches after at most two hours of silence (a tool running), so a hold past this is a busy mark nothing will clear. It
+ * stops counting as busy and the home is told once (`onStuckWork`) so it can heal. A paying cloud sat "busy with a
+ * turn" for hours with nothing running, twice (2026-12-02, 2026-12-10), and so never slept or updated. */
+export const CLOUD_STUCK_WORK_MS = 3 * 60 * 60_000;
+const WORK: readonly CloudPowerBusy[] = ["turn", "run"];
 /** The clock tick that notices a resume: a jump this much larger than the tick means the machine was suspended. */
 const TICK_MS = 5_000, RESUME_JUMP_MS = 15_000;
 /** The app pings `POST /api/cloud/focus` this often while its window is focused on the home. */
@@ -136,6 +145,8 @@ export function createCloudPower(options: {
   broadcast(payload: Record<string, unknown>): void;
   now?: () => number;
   log?: (line: string) => void;
+  /** A turn or run held past CLOUD_STUCK_WORK_MS with no progress: once per incident, with the codes it dropped. */
+  onStuckWork?: (codes: CloudPowerBusy[]) => void;
 }) {
   const now = options.now ?? Date.now;
   const bootedAt = now();
@@ -149,6 +160,8 @@ export function createCloudPower(options: {
   let lastTick = now();
   /** When each capped hold began, the last bytes any in-flight transfer moved, and the holds now past their cap. */
   const holdSince = new Map<CloudPowerBusy, number>(), stuck = new Set<CloudPowerBusy>();
+  /** When the current stretch of a bot's work began, and whether its wedge was already reported. */
+  let workSince: number | null = null, wedgeTold = false;
   const transfers = new Map<object, { bytes: () => number; seen: number }>();
   let progressAt = 0;
 
@@ -172,7 +185,25 @@ export function createCloudPower(options: {
     if (probes.liveCall()) busy.push("live-call");
     if (probes.computer()) busy.push("computer");
     if (probes.maintenance() || inFlight > 0) busy.push("maintenance");
-    const at = now(), botWorking = busy.includes("turn") || busy.includes("run");
+    const at = now();
+    let botWorking = busy.includes("turn") || busy.includes("run");
+    if (!botWorking) { workSince = null; wedgeTold = false; for (const code of WORK) stuck.delete(code); }
+    else {
+      workSince ??= at;
+      const moved = probes.progressAt?.() ?? null;
+      const wedged = probes.progressAt !== undefined && at - Math.max(workSince, moved ?? 0) >= CLOUD_STUCK_WORK_MS;
+      const codes = WORK.filter((code) => busy.includes(code));
+      for (const code of WORK) { if (wedged && codes.includes(code)) stuck.add(code); else stuck.delete(code); }
+      if (!wedged) wedgeTold = false;
+      else {
+        botWorking = false;
+        if (!wedgeTold) {
+          wedgeTold = true;
+          options.log?.(`cloud power: ${codes.join(" and ")} held ${Math.round((at - workSince) / 60_000)} minutes with no progress for ${Math.round((at - Math.max(workSince, moved ?? 0)) / 60_000)}; no longer counted as busy`);
+          try { options.onStuckWork?.(codes); } catch (error) { options.log?.(`cloud power: healing stuck work failed: ${error instanceof Error ? error.message : String(error)}`); }
+        }
+      }
+    }
     for (const [, transfer] of transfers) { const bytes = transfer.bytes(); if (bytes !== transfer.seen) { transfer.seen = bytes; progressAt = at; } }
     for (const code of CAPPED) {
       if (!busy.includes(code)) { holdSince.delete(code); stuck.delete(code); continue; }

@@ -12,7 +12,7 @@ import { accountRecap, ACCOUNT_RECAP_PATH, type AccountRecap } from "../../../sh
 import { MCP_CLIENT_METADATA, MCP_CLIENT_METADATA_PATH } from "../../../shared/mcp-client-metadata.ts";
 import { AuthError, createAuth, isAppCorsRoute, reviewAccountFromEnv, type ReviewAccount } from "./auth/index.ts";
 import type { ProviderConfigs } from "./auth/providers.ts";
-import { createTestMailbox, isTestAccount, isTestAddress, sinkTestMail } from "./auth/mail.ts";
+import { createTestMailbox, isTestAccount, isTestAddress, mailFailure, sinkTestMail } from "./auth/mail.ts";
 import { isOpsMade, withoutOps } from "./admin/money-mode.ts";
 import type { Mailer, MailMessage, TestMailbox } from "./auth/mail.ts";
 import type { RoutedMailer } from "./auth/mail-router.ts";
@@ -304,7 +304,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   analytics.onUsageChange(id => { for (const ws of state.workspaces) if (ws.ownerAccountId === id) waits.get(ws.id)?.finish(); });
   analytics.carryOver(options.analytics?.notesCarryOver ?? null);
   const send = (to: string | null | undefined, message: Rendered) => {
-    if (to) void mailer.send({ to, ...message }).catch(() => console.warn("account: an email failed"));
+    if (to) void mailer.send({ to, ...message }).catch(error => console.warn(`account: an email failed (${mailFailure(error)})`));
   };
   const emailOf = (accountId: string) => auth.account(accountId)?.email;
   const sendTo = (accountId: string, kind: "required" | keyof NotificationPrefs, message: Rendered) => {

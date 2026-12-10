@@ -10,7 +10,7 @@ import type { Message } from "./store.ts";
 import type { UsageTrigger } from "./usage-ledger.ts";
 import { ensureFactStore, ensureMemoryIndex } from "./message-db-memory-index.ts";
 import { MessageSearchWorker } from "./message-search-worker.ts";
-import { rowToMessage, threadPreviewRows, threadRowsBefore, type ThreadRows, type ThreadTailRows } from "./message-db-rows.ts";
+import { readableJson, rowToMessage, threadPreviewRows, threadRowsBefore, type ThreadRows, type ThreadTailRows } from "./message-db-rows.ts";
 import { searchMessagesInDatabase, type SearchHit } from "./message-search-query.ts";
 import { ensureMessageSearchIndex, ensureRecallIndex } from "./message-text-index.ts";
 import { rollbackKeeping } from "./sqlite-rollback.ts";
@@ -346,13 +346,8 @@ export function chatFollowups(kind?: ChatFollowup["kind"]): ChatFollowup[] {
       id: string; kind: ChatFollowup["kind"]; owner_id: string; thread_id: string; status: FollowupStatus; payload: string;
     }>;
   return rows.flatMap((row) => {
-    let payload: FollowupPayload;
-    // read at every boot: one unreadable row must not stop the server from starting
-    try { payload = JSON.parse(row.payload) as FollowupPayload; } catch {
-      console.warn(`[followups] skipped unreadable queued row ${row.id.slice(0, 8)}`);
-      return [];
-    }
-    return [{ id: row.id, kind: row.kind, ownerId: row.owner_id, threadId: row.thread_id, status: row.status, payload }];
+    const payload = readableJson<FollowupPayload>(row.payload, `queued row ${row.id.slice(0, 8)}`);
+    return payload ? [{ id: row.id, kind: row.kind, ownerId: row.owner_id, threadId: row.thread_id, status: row.status, payload }] : [];
   });
 }
 

@@ -5313,27 +5313,16 @@ const watchdog = new TurnWatchdog({
     const bot = botForThread(turn.botId, turn.threadId);
     const routineRun = activeRoutineRunForThread(turn.threadId);
     void runningTurnInstance(bot, turn.threadId)?.adapter.interruptTurn(turn.threadId).catch(() => {});
-    const minutes = Math.round(silentMs / 60_000), cause = reason === "stopped" ? "stopped by the person; its engine never confirmed the stop"
-      : engineMemory.stallCause(turn.threadId, `no activity for ${minutes} minutes: the turn was stopped`);
-    const stalledTurnId = liveTurnByThread.get(turn.threadId);
-    const stalled = stoppedTurnText(turn.threadId, stalledTurnId, cause);
+    const minutes = Math.round(silentMs / 60_000), cause = reason === "stopped" ? "stopped by the person; its engine never confirmed the stop" : engineMemory.stallCause(turn.threadId, `no activity for ${minutes} minutes: the turn was stopped`);
+    const stalledTurnId = liveTurnByThread.get(turn.threadId), stalled = stoppedTurnText(turn.threadId, stalledTurnId, cause);
     if (routineRun?.target === "bot") {
       routines?.failThread(turn.threadId, engineMemory.stallCause(turn.threadId, `No activity for ${minutes} minutes: the routine was stopped`), { cause: "stalled" });
     }
-    if (reason === "stopped") {
-      console.warn(`[turn] ${turn.threadId.slice(0, 8)}: Stop was not confirmed by the engine within ${Math.round(STOP_GRACE_MS / 1000)}s; freeing the bot`);
-      const row = stoppedTurnRow(store.messagesFor(turn.threadId), stalledTurnId, true);
-      if (row) store.appendMessage(turn.threadId, row);
-    } else {
-      store.appendMessage(turn.threadId, {
-        role: "bot",
-        kind: "activity",
-        tool: failedTurnRow(cause),
-      }); openAsks.failed(turn.threadId);
-      if (bot && routineRun?.target !== "bot") {
-        reportIncident({ kind: "stalled", bot, threadId: turn.threadId, detail: cause });
-      }
-    }
+    if (reason === "stopped") { console.warn(`[turn] ${turn.threadId.slice(0, 8)}: ${cause}; the bot is freed`); const row = stoppedTurnRow(store.messagesFor(turn.threadId), stalledTurnId, true); if (row) store.appendMessage(turn.threadId, row); } else {
+    store.appendMessage(turn.threadId, { role: "bot", kind: "activity", tool: failedTurnRow(cause) }); openAsks.failed(turn.threadId);
+    if (bot && routineRun?.target !== "bot") {
+      reportIncident({ kind: "stalled", bot, threadId: turn.threadId, detail: cause });
+    } }
     settleDirectFollowup(stalledGeneration, { ok: false, text: stalled, stalled: true });
     turnUsage.delete(turn.threadId);
     turnContext.delete(turn.threadId);

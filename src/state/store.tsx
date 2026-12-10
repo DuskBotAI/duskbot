@@ -4,7 +4,7 @@ import { storeApp } from "@/lib/store-app";
 import { aiSendAllowed } from "@/lib/ai-consent-gate";
 import { trailAction } from "@/lib/trail-actions";
 import { cloudAsleep, onCloudPower } from "../lib/cloud-power";
-import { cloudWakingLoad, WAKING_LOAD_MS } from "./waking-load";
+import { cloudWakingLoad, WAKING_LOAD_MS } from "./waking-load"; import { onDeviceBack } from "./device-back";
 import { awayFromChat, chatInFront, noteChatInFront } from "@/lib/chat-in-front";
 import { api, ApiError, snapshotArrays } from "./api";
 import { QueuedBehindError, sendOutbox } from "./send-outbox"; import { inThreadOrder } from "./send-order";
@@ -3355,11 +3355,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         else pendingFrames.push(withoutScreenPixels(frame as ServerFrame));
       },
     }); };
-    retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); wakeGaveUp = false; void hydrate(); } };
-    // a phone's timers sleep in the background: a failed first load asks again the moment it can be answered
-    const retryWhenBack = () => { if (!hydrated && !hydrationPromise && globalThis.document?.visibilityState !== "hidden") retryHydrate?.(); };
-    globalThis.window?.addEventListener("online", retryWhenBack);
-    globalThis.document?.addEventListener("visibilitychange", retryWhenBack);
+    retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); wakeGaveUp = false; void hydrate(); } }; const stopBackRetry = onDeviceBack(() => { if (!hydrationPromise) retryHydrate?.(); });
     rereadSnapshot = () => { if (!hydrationPromise) void hydrate(); };
     void readOnCurrentRoute((signal) => readFirstChat<ChatSnapshot>(selectedChat(), <T,>(path: string) => readSnapshot<T>(path, signal)), lifecycle.signal).then((first) => {
       if (!alive) return;
@@ -3384,10 +3380,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       lifecycle.abort();
       clearTimeout(hydrationFallback);
       clearTimeout(loadRetry);
-      retryHydrate = null;
+      retryHydrate = null; stopBackRetry();
       rereadSnapshot = null;
-      globalThis.window?.removeEventListener("online", retryWhenBack);
-      globalThis.document?.removeEventListener("visibilitychange", retryWhenBack);
       for (const refresh of peripheralRefresh.values()) {
         if (refresh.timer) clearTimeout(refresh.timer);
       }

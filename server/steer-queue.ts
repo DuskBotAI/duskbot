@@ -64,7 +64,11 @@ export function restoreSteeredMessages(): void {
   for (const row of chatFollowups("bot")) {
     if (row.status !== "pending") continue;
     const entry = queues.get(row.threadId) ?? { botId: row.ownerId, items: [] };
-    if (entry.botId !== row.ownerId) throw new Error("queued task belongs to another bot");
+    if (entry.botId !== row.ownerId) {
+      console.warn(`[steer-queue] dropped queued row ${row.id.slice(0, 8)}: its chat already queues for another bot`);
+      settleChatFollowups([row.id], "cancelled");
+      continue;
+    }
     const { via, callId, origin: storedOrigin, ...payload } = row.payload;
     const origin = workOriginSchema.safeParse(storedOrigin);
     entry.items.push({

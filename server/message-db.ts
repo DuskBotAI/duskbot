@@ -345,8 +345,15 @@ export function chatFollowups(kind?: ChatFollowup["kind"]): ChatFollowup[] {
     : db().prepare("SELECT * FROM chat_followups ORDER BY rowid").all()) as Array<{
       id: string; kind: ChatFollowup["kind"]; owner_id: string; thread_id: string; status: FollowupStatus; payload: string;
     }>;
-  return rows.map((row) => ({ id: row.id, kind: row.kind, ownerId: row.owner_id, threadId: row.thread_id,
-    status: row.status, payload: JSON.parse(row.payload) as FollowupPayload }));
+  return rows.flatMap((row) => {
+    let payload: FollowupPayload;
+    // read at every boot: one unreadable row must not stop the server from starting
+    try { payload = JSON.parse(row.payload) as FollowupPayload; } catch {
+      console.warn(`[followups] skipped unreadable queued row ${row.id.slice(0, 8)}`);
+      return [];
+    }
+    return [{ id: row.id, kind: row.kind, ownerId: row.owner_id, threadId: row.thread_id, status: row.status, payload }];
+  });
 }
 
 export function cancelledChatFollowup(kind: ChatFollowup["kind"], ownerId: string, threadId: string, sendId: string): boolean {

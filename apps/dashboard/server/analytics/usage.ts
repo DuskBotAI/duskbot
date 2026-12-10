@@ -54,6 +54,8 @@ export interface UsageStore {
   people(fromDay: string, toDay: string): Promise<PersonDay[]>;
   snapshots(): Promise<SnapshotRow[]>;
   records(kind: Kind, since: number, until: number, limit: number): Promise<UsageRecord[]>;
+  /** these workspaces' records of one kind, newest first (the customer health watch reads its clouds' turns and runs) */
+  workspaceRecords(kind: Kind, workspaceIds: readonly string[], since: number, until: number, limit: number): Promise<UsageRecord[]>;
   /** true the first time a key is seen; kept forever */
   once(key: string): Promise<boolean>;
   forget(accountId: string): Promise<void>;
@@ -92,6 +94,10 @@ export function memoryUsageStore(now: () => number = Date.now): UsageStore {
     async people(fromDay, toDay) { return [...people.values()].filter(row => row.day >= fromDay && row.day <= toDay); },
     async snapshots() { return [...snaps.values()]; },
     async records(kind, since, until, limit) { return [...records.values()].filter(r => r.kind === kind && r.at >= since && r.at < until).sort((a, b) => b.at - a.at).slice(0, limit); },
+    async workspaceRecords(kind, workspaceIds, since, until, limit) {
+      const ids = new Set(workspaceIds);
+      return [...records.values()].filter(r => r.kind === kind && ids.has(r.workspaceId) && r.at >= since && r.at < until).sort((a, b) => b.at - a.at).slice(0, limit);
+    },
     async once(key) { if (marks.has(key)) return false; marks.add(key); return true; },
     async forget(accountId) {
       for (const [key, record] of records) if (record.accountId === accountId) records.delete(key);
@@ -119,7 +125,7 @@ export async function mongoUsageStore(db: Db, retention: SweepOptions = {}): Pro
   const seconds = USAGE_RETENTION_DAYS * 86_400, ttl = await ttlIndex(events, seconds);
   const indexed = (name: string, step: Promise<unknown>) => step.catch((error: Error & { code?: number }) => console.warn(`usage: the ${name} indexes were not made (${error.code ?? error.name}); the service runs without them`));
   await Promise.all([
-    indexed("usage_events", events.createIndexes([...(ttl === "sweep" ? [] : [{ key: { at: 1 }, expireAfterSeconds: seconds }]), { key: { kind: 1, at: -1 } }, { key: { accountId: 1 } }, { key: { workspaceId: 1 } }])),
+    indexed("usage_events", events.createIndexes([...(ttl === "sweep" ? [] : [{ key: { at: 1 }, expireAfterSeconds: seconds }]), { key: { kind: 1, at: -1 } }, { key: { accountId: 1 } }, { key: { workspaceId: 1 } }, { key: { workspaceId: 1, kind: 1, at: -1 } }])),
     indexed("usage_people", people.createIndexes([{ key: { at: 1 }, expireAfterSeconds: PEOPLE_RETENTION_DAYS * 86_400 }, { key: { day: 1 } }, { key: { accountId: 1 } }])),
     indexed("usage_snapshots", snaps.createIndexes([{ key: { accountId: 1 } }])),
     indexed("usage_routines", spans.createIndexes([{ key: { last: 1 }, expireAfterSeconds: PEOPLE_RETENTION_DAYS * 86_400 }, { key: { accountId: 1 } }])),
@@ -161,6 +167,10 @@ export async function mongoUsageStore(db: Db, retention: SweepOptions = {}): Pro
     },
     async snapshots() { return (await snaps.find({}).toArray()).map(doc => ({ workspaceId: doc._id, accountId: doc.accountId, at: doc.at.getTime(), snapshot: doc.snapshot })); },
     async records(kind, since, until, limit) { return (await events.find({ kind, at: { $gte: new Date(since), $lt: new Date(until) } }).sort({ at: -1 }).limit(limit).toArray()).map(toRecord); },
+    async workspaceRecords(kind, workspaceIds, since, until, limit) {
+      if (!workspaceIds.length) return [];
+      return (await events.find({ workspaceId: { $in: [...workspaceIds] }, kind, at: { $gte: new Date(since), $lt: new Date(until) } }).sort({ at: -1 }).limit(limit).toArray()).map(toRecord);
+    },
     async once(key) { try { await marks.insertOne({ _id: key }); return true; } catch (error) { if ((error as { code?: number }).code === 11000) return false; throw error; } },
     async forget(accountId) { await Promise.all([events.deleteMany({ accountId }), people.deleteMany({ accountId }), snaps.deleteMany({ accountId }), spans.deleteMany({ accountId })]); },
     async forgetWorkspace(workspaceId) { await Promise.all([events.deleteMany({ workspaceId }), snaps.deleteOne({ _id: workspaceId })]); },

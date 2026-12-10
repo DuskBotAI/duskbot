@@ -49,6 +49,7 @@ import { opsFixture } from "./admin/ops/fixture.ts";
 import type { WarmStore } from "./admin/web-warm.ts";
 import { CANARY_IDS, cloudFleetOf, serverFleet, type FleetAnswer } from "./admin/ops/fleet.ts";
 import { createOps } from "./admin/ops/index.ts";
+import { createHealthWatch, healthCustomers, memoryHealthStore, type HealthStore } from "./admin/customer-health.ts";
 import { memoryOpsStore, type OpsStore } from "./admin/ops/store.ts";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { mongoAiStashStore } from "./clouds/ai-stash.ts";
@@ -107,7 +108,7 @@ export interface DashboardAppOptions {
   slackEdge?: { env?: NodeJS.ProcessEnv; socket?: EdgeSocketFactory };
   /** product analytics: MongoDB in production (main.ts), memory otherwise; the waitlist is dusk.waitlist when connected */
   /** `notesCarryOver`: accounts whose session notes setting carries over as on, applied once */
-  analytics?: { sink?: AnalyticsSink; waitlist?: WaitlistSource | null; trackOrigins?: string[]; usage?: UsageStore; infra?: InfraStore; ops?: OpsStore; db?: Db | null; notesCarryOver?: string[] | null };
+  analytics?: { sink?: AnalyticsSink; waitlist?: WaitlistSource | null; trackOrigins?: string[]; usage?: UsageStore; infra?: InfraStore; ops?: OpsStore; health?: HealthStore; db?: Db | null; notesCarryOver?: string[] | null };
   /** the owner's panel at /admin: DUSK_ADMIN_EMAILS by default */
   admin?: { emails?: string[]; growthEmails?: string[]; backupDir?: string | null; environment?: string; env?: NodeJS.ProcessEnv; opsFixture?: boolean; live?: LiveData | null;
     /** how long the admin keeps an analytics answer (main.ts: 30 s); none by default, so a fixture shows each event at once */
@@ -439,7 +440,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   infra.start();
   const bugReportStore = options.bugReports?.store ?? memoryBugReportStore();
   const admin = createAdmin({ emails: adminEmails, growthEmails, auth, billing, workspaces: () => state.workspaces, analytics, usage, bugReports: bugReportStore, infra: { store: infraStore },
-    ops: { answer: () => ops.answer(), collect: () => ops.collect(), accounts: (relays, query) => ops.accounts(relays, query) }, wakeStats: () => slackEdge?.edge.wakeStats() ?? {},
+    ops: { answer: () => ops.answer(), collect: () => ops.collect(), accounts: (relays, query) => ops.accounts(relays, query) }, atRisk: () => healthWatch.atRisk(), wakeStats: () => slackEdge?.edge.wakeStats() ?? {},
     waitlist: options.analytics?.waitlist ?? null, live: options.admin?.live ?? null, now, fetch: options.fetch, env: options.admin?.env, errors: errorsSeen, readBody, bodyObject, json, relayFixture: options.admin?.opsFixture, readCacheMs: options.admin?.readCacheMs ?? 0, warm: options.admin?.warm ?? null,
     service: { version: options.version ?? null, startedAt, environment: options.admin?.environment ?? (dev ? "development" : "production"), dataDir: options.dataDir,
       backupDir: options.admin?.backupDir ?? null, database: () => stateBackend()?.health() ?? null } });
@@ -462,6 +463,29 @@ export function createDashboardApp(options: DashboardAppOptions) {
     fixture: options.admin?.opsFixture ? () => opsFixture(now()) : undefined, host: !options.admin?.opsFixture && !!options.analytics?.ops,
     mailUsage: "usage" in options.mailer && typeof options.mailer.usage === "function" ? () => (options.mailer as RoutedMailer).usage() : null });
   if (options.analytics?.ops) ops.start();
+  const managedOps = billing.clouds.managed;
+  // DUSK_HEALTH_HEAL=off keeps the watch to detecting and emailing
+  const healthHeals = adminEnv.DUSK_HEALTH_HEAL === "off" ? null : {
+    async backup(cloud: StoredCloud) {
+      if (!managedOps?.backupNow) throw Object.assign(new Error("no backup path"), { code: "unsupported" });
+      return await managedOps.backupNow(cloud) ? "took a backup now" : "asked for a backup; it did not run yet (asked too soon or not awake)";
+    },
+    async update(cloud: StoredCloud) {
+      const answer = managedOps?.updateNow?.(cloud, "health_watch");
+      if (!answer || "refused" in answer) throw Object.assign(new Error("no update"), { code: answer?.refused ?? "unsupported" });
+      void billing.clouds.reconcile().catch(() => {});
+      return `installing ${answer.queued} while it is idle`;
+    },
+    async wake(cloud: StoredCloud) { await billing.clouds.power(cloud.accountId, cloud.id, "on"); return "asked its pending wake again"; },
+    async stop(cloud: StoredCloud) { await billing.clouds.power(cloud.accountId, cloud.id, "off"); },
+    async start(cloud: StoredCloud) { await billing.clouds.power(cloud.accountId, cloud.id, "on"); },
+  };
+  const healthReview = adminEnv.DUSK_REVIEW_EMAIL?.trim().toLowerCase() || null;
+  const healthWatch = createHealthWatch({ store: options.analytics?.health ?? memoryHealthStore(), now, heals: healthHeals, alerts: alerts.health, timer: !dev,
+    customers: () => healthCustomers({ clouds: billing.clouds.all?.() ?? [], subscriptions: billing.store.state.subscriptions, workspaces: state.workspaces, email: id => emailOf(id) ?? null, reviewEmail: healthReview, now: now(),
+      plan: cloud => BILLING_CONFIG.desktops[cloud.kind]?.label.toLowerCase() ?? cloud.kind, pendingUpdate: cloud => managedOps?.pendingUpdate?.(cloud) ?? null }),
+    records: (kind, ids, since, until) => usage.store.workspaceRecords(kind, ids, since, until, 20_000),
+    cloud: id => billing.clouds.get(id) });
   noteMail = message => {
     const to = message.to.trim().toLowerCase(), account = auth.directory().accounts.find(item => item.email.toLowerCase() === to);
     if (account) ops.noteMail(account.id, CODE_SUBJECT.test(message.subject));
@@ -1224,6 +1248,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
     close() {
       infra.close();
       ops.close();
+      healthWatch.close();
       edgeHost.close();
       billing.close();
       closed = true;

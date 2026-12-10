@@ -12,12 +12,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::{brand, model::Workspace, ui};
 
-const BACKGROUND: Color32 = Color32::from_rgb(20, 21, 26);
-const SURFACE: Color32 = Color32::from_rgb(30, 31, 39);
-const BORDER: Color32 = Color32::from_rgb(61, 63, 79);
-const INK: Color32 = Color32::from_rgb(246, 245, 255);
-const MUTED: Color32 = Color32::from_rgb(186, 183, 203);
-const ACCENT: Color32 = Color32::from_rgb(190, 191, 255);
+const BACKGROUND: Color32 = Color32::from_rgb(22, 27, 25);
+const INK: Color32 = Color32::from_rgb(243, 246, 240);
+const MUTED: Color32 = Color32::from_rgb(183, 193, 185);
+const ACCENT: Color32 = Color32::from_rgb(198, 224, 157);
 
 #[derive(Deserialize, Serialize)]
 struct Profile {
@@ -137,8 +135,6 @@ impl Desktop {
                     ui.vertical_centered(|ui| {
                         brand::show(ui, 72.0);
                         ui.add_space(12.0);
-                        ui.label(RichText::new("Silas").size(31.0).strong().color(INK));
-                        ui.add_space(14.0);
                         ui.add(egui::Spinner::new().size(17.0).color(ACCENT));
                         ui.label(RichText::new("Opening your workspace…").color(MUTED));
                     });
@@ -151,7 +147,7 @@ impl Desktop {
                     brand::show(ui, 58.0);
                     ui.add_space(15.0);
                     ui.label(RichText::new("Welcome to Silas").size(30.0).strong().color(INK));
-                    ui.label(RichText::new("Create a local profile for this workspace on your device.").size(15.0).color(MUTED));
+                    ui.label(RichText::new("Choose a name for this device.").size(15.0).color(MUTED));
                     ui.add_space(18.0);
                     ui.label(RichText::new("Display name").strong().color(INK));
                     let field = ui.add(egui::TextEdit::singleline(name)
@@ -194,8 +190,7 @@ fn card(ctx: &Context, height: f32, contents: impl FnOnce(&mut Ui)) {
         ui.add_space(((ui.available_height() - height) * 0.5).max(10.0));
         ui.horizontal_top(|ui| {
             ui.add_space(left);
-            egui::Frame::new().fill(SURFACE).stroke(egui::Stroke::new(1.0_f32, BORDER))
-                .corner_radius(20).inner_margin(egui::Margin::symmetric(30, 27))
+            egui::Frame::new().inner_margin(egui::Margin::symmetric(30, 27))
                 .show(ui, |ui| {
                     ui.vertical(|ui| {
                         ui.set_width((width - 62.0).max(1.0));

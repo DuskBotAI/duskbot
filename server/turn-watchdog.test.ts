@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { RuntimeEvent } from "./contracts.ts";
 import { EngineMemory } from "./engine-memory.ts";
 import type { Message } from "./store.ts";
+import { stoppedTurnRow } from "./person-stops.ts";
 import { TurnStops, stoppedTurnOutcome } from "./turn-outcome.ts";
 import { stallLimitMs, TurnWatchdog, type WatchedTurn } from "./turn-watchdog.ts";
 
@@ -24,10 +25,11 @@ function rig() {
     stallMs: STALL,
     toolStallMs: TOOL_STALL,
     checkMs: 60_000,
-    onStall: (turn, silentMs) => { stalls.push(turn); limits.push(silentMs); },
+    onStall: (turn, silentMs, reason) => { stalls.push(turn); limits.push(silentMs); reasons.push(reason); },
     now: () => now,
   });
-  return { dog, stalls, limits, tick: (ms: number) => (now += ms) };
+  const reasons: string[] = [];
+  return { dog, stalls, limits, reasons, tick: (ms: number) => (now += ms) };
 }
 
 describe("TurnWatchdog", () => {
@@ -49,6 +51,51 @@ describe("TurnWatchdog", () => {
       wall.mockRestore();
       monotonic.mockRestore();
     }
+  });
+
+  it("frees a stopped turn once the Stop grace passes, even while it streams, waits on a person or runs a tool", () => {
+    for (const hold of ["streams", "person", "tool"] as const) {
+      const { dog, stalls, reasons, tick } = rig();
+      dog.watch("t1", "bot1");
+      if (hold === "person") dog.setWaitingOnHuman("t1", true);
+      if (hold === "tool") dog.observe(toolStarted("x"));
+      dog.stopRequested("t1", 20_000);
+      tick(19_999);
+      if (hold === "streams") dog.observe(text);
+      dog.sweep();
+      expect(stalls).toHaveLength(0);
+      tick(2);
+      if (hold === "streams") dog.observe(text);
+      dog.sweep();
+      expect(reasons).toEqual(["stopped"]);
+      dog.sweep();
+      expect(stalls).toHaveLength(1);
+    }
+  });
+
+  it("keeps the Stop grace through a discarded-events rewatch, and never carries it to the next turn", () => {
+    const { dog, reasons, tick } = rig();
+    dog.watch("t1", "bot1");
+    dog.stopRequested("t1", 20_000);
+    tick(5_000);
+    dog.eventsDiscarded("t1");
+    tick(15_001);
+    dog.sweep();
+    expect(reasons).toEqual(["stopped"]);
+    dog.watch("t1", "bot1");
+    tick(STALL - 1);
+    dog.sweep();
+    expect(reasons).toEqual(["stopped"]);
+  });
+
+  it("does nothing for a Stop whose turn already ended", () => {
+    const { dog, stalls, tick } = rig();
+    dog.watch("t1", "bot1");
+    dog.stopRequested("t1", 20_000);
+    dog.settle("t1");
+    tick(30_000);
+    dog.sweep();
+    expect(stalls).toHaveLength(0);
   });
 
   it("stalls a silent turn once, and only once", () => {
@@ -237,26 +284,27 @@ describe("the stall handler", () => {
       { id: "a", role: "bot", kind: "activity", at: 1, turnId: "turn-1", tool: { name: "Bash", ok: true, itemId: "i1" } } as Message,
       { id: "b", role: "bot", kind: "text", at: 2, turnId: "turn-1", text: "Exporting the second half now." } as Message,
     ];
-    const settled: Array<{ generation?: string; text: string }> = [], delegations: string[] = [];
+    const settled: Array<{ generation?: string; text: string }> = [], delegations: string[] = [], appended: unknown[] = [], incidents: unknown[] = [];
     const context = vm.createContext({
       process: { env },
       RoomTurnStallRegistry: class { stall() {} },
       TurnStops, stoppedTurnOutcome, reportsToRequester: () => true, stallLimitMs,
       TurnWatchdog: class { options: unknown; constructor(options: { onStall: (turn: WatchedTurn) => void }) { this.options = options; } },
-      store: { messagesFor: () => messages, activePath: () => messages, appendMessage() {} },
+      store: { messagesFor: () => messages, activePath: () => messages, appendMessage: (_threadId: string, row: unknown) => { appended.push(row); } },
+      stoppedTurnRow, console: { warn: () => {} },
       turnResourceOwners: new Map(), directTurnGenerationByThread: new Map([["t1", "gen-1"]]), directRequestOwners: new Map(),
       localVmThreadTargets: new Map(), liveTurnByThread: new Map([["t1", "turn-1"]]), turnUsage: new Map(), turnContext: new Map(),
       cancelDirectTurnDispatch() {}, revokeInternalCapabilitiesForThread() {}, repeats: { settle() {} },
       botForThread: () => ({ id: "eli" }), activeRoutineRunForThread: () => undefined,
       runningTurnInstance: () => ({ adapter: { interruptTurn: async () => {} } }),
-      failedTurnRow: (name: string) => ({ name, ok: false }), reportIncident() {}, openAsks: { failed() {} },
+      failedTurnRow: (name: string) => ({ name, ok: false }), reportIncident: (incident: unknown) => { incidents.push(incident); }, openAsks: { failed() {} },
       settleDirectFollowup: (generation: string | undefined, outcome: { text: string }) => settled.push({ generation, text: outcome.text }),
       finalizeDelegationWatch: (_threadId: string, _ok: boolean, _reply: string, why: string) => delegations.push(why),
       setTimeout: () => ({ unref() {} }),
       engineMemory,
     });
     vm.runInContext(code, context, { filename: "index.ts (stall handler fixture)" });
-    return { context, settled, delegations };
+    return { context, settled, delegations, appended, incidents };
   }
 
   it("tells a stalled turn's requester why it stopped and what it did", () => {
@@ -265,6 +313,14 @@ describe("the stall handler", () => {
     const told = 'No activity for 20 minutes: the turn was stopped. Before it stopped it made 1 tool call: Bash ×1.\nIts last message, quoted: "Exporting the second half now."';
     expect(settled).toEqual([{ generation: "gen-1", text: told }]);
     expect(delegations).toEqual([]);
+  });
+
+  it("ends a Stop its engine never confirmed with the quiet stopped row, never a failure card or an incident", () => {
+    const { context, settled, appended, incidents } = load();
+    context.watchdog.options.onStall({ threadId: "t1", botId: "eli" }, 20_000, "stopped");
+    expect(appended).toEqual([{ role: "bot", kind: "activity", tool: { name: "stopped: You stopped this.", ok: true }, turnId: "turn-1" }]);
+    expect(incidents).toEqual([]);
+    expect(settled).toHaveLength(1);
   });
 
   it("names the silence that stopped a turn whose tool was running", () => {

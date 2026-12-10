@@ -27,6 +27,10 @@ final class CallSpeaker: NSObject {
   private var placeGaveUp = false
   /// Spoken silently (simulator tests), so a run never plays sound.
   var silent = false
+  /// The bot's speed, 1 for normal.
+  var speed: Double = 1
+  /// The bot's language; nil tells it from what is said.
+  var fixedLanguage: String?
 
   init(place: PlaceVoice?) {
     self.place = place
@@ -97,7 +101,7 @@ final class CallSpeaker: NSObject {
       current = sentence
       onSentence?(sentence)
       said += (said.isEmpty ? "" : " ") + sentence
-      language = BestVoice.language(of: said, hint: language ?? BestVoice.personLanguage)
+      language = fixedLanguage ?? BestVoice.language(of: said, hint: language ?? BestVoice.personLanguage)
       if let audio = await placeAudio(sentence), !Task.isCancelled {
         await play(audio)
       } else if !Task.isCancelled {
@@ -117,7 +121,7 @@ final class CallSpeaker: NSObject {
   private func placeAudio(_ sentence: String) async -> Data? {
     guard let place, !silent, !placeGaveUp, let route = place.route(for: language) else { return nil }
     let started = Date()
-    let audio = try? await place.speak(sentence, route: route)
+    let audio = try? await place.speak(sentence, route: route, speed: speed)
     if audio == nil || Date().timeIntervalSince(started) > PlaceVoice.slowAfter { placeGaveUp = true }
     return audio
   }
@@ -134,6 +138,7 @@ final class CallSpeaker: NSObject {
 
   private func say(_ sentence: String) async {
     let utterance = BestVoice.utterance(sentence, language: language)
+    utterance.rate = BotVoicePrefs.utteranceRate(speed)
     if silent { utterance.volume = 0 }
     synthesizer.speak(utterance)
     await withCheckedContinuation { utteranceDone = $0 }
@@ -244,9 +249,9 @@ struct PlaceVoice: Sendable {
   }
 
   /// Audio bytes of `text` in the place's voice.
-  func speak(_ text: String, route: Route) async throws(DuskError) -> Data {
+  func speak(_ text: String, route: Route, speed: Double = 1) async throws(DuskError) -> Data {
     var request = switch route {
-    case .builtIn: APIRequest.json("POST", "/api/voice/local/speak", ["text": .string(String(text.prefix(600))), "speed": .number(1)])
+    case .builtIn: APIRequest.json("POST", "/api/voice/local/speak", ["text": .string(String(text.prefix(600))), "speed": .number(speed)])
     case .account: APIRequest.json("POST", "/api/tts/speak", ["text": .string(String(text.prefix(500)))])
     }
     request.timeout = 12

@@ -22,7 +22,31 @@ struct ProfilePageView: View {
     case .folder: ProfileFolderPage(model: model).profilePage("Working folder")
     case .backups: ProfileBackupsPage(model: model).profilePage("Backup AIs")
     case .limit: ProfileLimitPage(model: model).profilePage("When the AI hits a limit")
+    case .voiceLanguage: ProfileVoiceLanguagePage(model: model).profilePage("Language")
     }
+  }
+}
+
+// MARK: voice language
+
+/// The language a bot's replies are spoken in and the call listens for, kept on this phone.
+private struct ProfileVoiceLanguagePage: View {
+  let model: ProfileModel
+  @State private var chosen: String?
+
+  var body: some View {
+    ProfileScroll {
+      ProfileGroup(footnote: "Kept on this phone. Auto-detect hears and speaks the language of each message.") {
+        ForEach(BotVoicePrefs.languages, id: \.self) { code in
+          ProfileChoiceRow(title: BotVoicePrefs.languageName(code), selected: (chosen ?? "auto") == code) {
+            Haptics.play(.selection)
+            chosen = code == "auto" ? nil : code
+            if let id = model.bot?.id { BotVoicePrefs.setLanguage(chosen, for: id) }
+          }
+        }
+      }
+    }
+    .onAppear { chosen = BotVoicePrefs.language(model.bot?.id) }
   }
 }
 

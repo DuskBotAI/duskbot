@@ -21,9 +21,10 @@ enum CallListenerFailure: Error {
 /// The best listener this phone has: Apple's on-device SpeechAnalyzer when it supports the person's language, else
 /// the older speech recognizer (on device when it can be).
 @MainActor
-func makeCallListener(vocabulary: [String]) async throws -> any CallListener {
-  if let analyzer = await AnalyzerListener.make() { return analyzer }
-  return try await RecognizerListener.make(vocabulary: vocabulary)
+func makeCallListener(vocabulary: [String], language: String? = nil) async throws -> any CallListener {
+  let locale = language.map { Locale(identifier: $0) } ?? .current
+  if let analyzer = await AnalyzerListener.make(locale: locale) { return analyzer }
+  return try await RecognizerListener.make(vocabulary: vocabulary, locale: locale)
 }
 
 // MARK: - SpeechAnalyzer
@@ -43,8 +44,8 @@ final class AnalyzerListener: CallListener {
     analyzerFormat = format
   }
 
-  static func make() async -> AnalyzerListener? {
-    guard SpeechTranscriber.isAvailable, let locale = await SpeechTranscriber.supportedLocale(equivalentTo: .current) else { return nil }
+  static func make(locale wanted: Locale = .current) async -> AnalyzerListener? {
+    guard SpeechTranscriber.isAvailable, let locale = await SpeechTranscriber.supportedLocale(equivalentTo: wanted) else { return nil }
     let probe = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
     do {
       if let request = try await AssetInventory.assetInstallationRequest(supporting: [probe]) { try await request.downloadAndInstall() }
@@ -174,12 +175,12 @@ final class RecognizerListener: CallListener {
     self.vocabulary = vocabulary
   }
 
-  static func make(vocabulary: [String]) async throws -> RecognizerListener {
+  static func make(vocabulary: [String], locale: Locale = .current) async throws -> RecognizerListener {
     let status = await withCheckedContinuation { continuation in
       SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
     }
     guard status == .authorized else { throw CallListenerFailure.speechDenied }
-    guard let recognizer = SFSpeechRecognizer(locale: .current) ?? SFSpeechRecognizer(), recognizer.isAvailable else {
+    guard let recognizer = SFSpeechRecognizer(locale: locale) ?? SFSpeechRecognizer(), recognizer.isAvailable else {
       throw CallListenerFailure.unavailable
     }
     return RecognizerListener(recognizer: recognizer, vocabulary: vocabulary)

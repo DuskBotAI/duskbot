@@ -162,6 +162,8 @@ final class VoiceCall {
     }
     let speaker = CallSpeaker(place: script == nil ? await PlaceVoice.ready(session.client) : nil)
     speaker.silent = script != nil
+    speaker.speed = BotVoicePrefs.speed(botId)
+    speaker.fixedLanguage = BotVoicePrefs.language(botId)
     speaker.onSentence = { [weak self] sentence in self?.caption = sentence }
     self.speaker = speaker
     observeAudioSession()
@@ -180,7 +182,7 @@ final class VoiceCall {
     }
     if let problem = await CallAudioStart.run(audioSteps) { throw Problem(problem) }
     do {
-      listener = try await makeCallListener(vocabulary: [name, "dusk bot"])
+      listener = try await makeCallListener(vocabulary: [name, "dusk bot"], language: BotVoicePrefs.language(botId))
     } catch CallListenerFailure.speechDenied {
       throw Problem.speechOff
     } catch {

@@ -30,7 +30,7 @@ final class ChatActions {
 
   /// Reads `text` with the same voices a call uses: the place's own when it is ready, else the phone's best voice for
   /// the reply's language.
-  func toggleSpeech(_ message: WireMessage, text: String, client: APIClient?) {
+  func toggleSpeech(_ message: WireMessage, text: String, client: APIClient?, botId: String?) {
     if speakingId == message.id {
       stopSpeaking()
       return
@@ -43,6 +43,8 @@ final class ChatActions {
       let speaker = CallSpeaker(place: await place(client))
       guard !Task.isCancelled, speakingId == message.id else { return }
       self.speaker = speaker
+      speaker.speed = BotVoicePrefs.speed(botId)
+      speaker.fixedLanguage = BotVoicePrefs.language(botId)
       speaker.begin()
       for sentence in sentences { speaker.enqueue(sentence) }
       speaker.close()

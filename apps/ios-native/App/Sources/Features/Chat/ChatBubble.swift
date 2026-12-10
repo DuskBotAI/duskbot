@@ -553,7 +553,7 @@ private struct MessageHold: ViewModifier {
       if !isUser, !text.isEmpty {
         Button(actions.speakingId == message.id ? "Stop reading" : "Read aloud",
                systemImage: actions.speakingId == message.id ? "stop.circle" : "speaker.wave.2") {
-          actions.toggleSpeech(message, text: text, client: session.client)
+          actions.toggleSpeech(message, text: text, client: session.client, botId: session.chat.botId)
         }
       }
       if session.chat.regenerateSource(for: message) != nil {

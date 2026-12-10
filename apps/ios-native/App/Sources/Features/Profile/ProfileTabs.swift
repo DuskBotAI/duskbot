@@ -2,7 +2,7 @@ import DuskKit
 import SwiftUI
 
 enum ProfileRoute: Hashable {
-  case avatar, routine(String), model, thinking, nameRole, instructions, memory, memoryNotes, skills, sessions, folder, backups, limit
+  case avatar, routine(String), model, thinking, nameRole, instructions, memory, memoryNotes, skills, sessions, folder, backups, limit, voiceLanguage
 }
 
 // MARK: Details
@@ -211,6 +211,8 @@ struct ProfileAdvancedTab: View {
   let push: (ProfileRoute) -> Void
   @State private var confirmDeleteAll = false
   @State private var deletingAll = false
+  @State private var speed: Double = 1
+  @State private var language: String?
 
   var body: some View {
     let bot = model.bot
@@ -235,8 +237,36 @@ struct ProfileAdvancedTab: View {
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
+      Menu {
+        Picker("Speed", selection: Binding(get: { speed }, set: { value in
+          Haptics.play(.selection)
+          speed = value
+          if let id = bot?.id { BotVoicePrefs.setSpeed(value, for: id) }
+        })) {
+          ForEach(BotVoicePrefs.speeds, id: \.self) { value in Text(BotVoicePrefs.speedLabel(value)).tag(value) }
+        }
+      } label: {
+        HStack {
+          ProfileRowTitle(title: "Speed")
+          Spacer()
+          Text(BotVoicePrefs.speedLabel(speed))
+            .font(DuskFont.geist(16))
+            .foregroundStyle(DuskColor.inkSecondary)
+          Image(systemName: "chevron.up.chevron.down")
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(DuskColor.inkTertiary)
+        }
+        .profileRowPadding()
+        .contentShape(.rect)
+      }
+      .buttonStyle(.plain)
+      ProfileNavRow(title: "Language", value: BotVoicePrefs.languageName(language)) { push(.voiceLanguage) }
     }
     .task { await model.loadVoices() }
+    .onAppear {
+      speed = BotVoicePrefs.speed(bot?.id)
+      language = BotVoicePrefs.language(bot?.id)
+    }
     ProfileGroup(label: "This bot") {
       ProfileNavRow(title: "Name and role", value: bot?.title.isEmpty == false ? bot?.title : nil) { push(.nameRole) }
       ProfileNavRow(title: "Instructions", value: model.soul.map { $0.isEmpty ? "None" : "Set" }) { push(.instructions) }

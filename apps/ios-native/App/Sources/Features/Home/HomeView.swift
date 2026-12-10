@@ -182,11 +182,28 @@ struct HomeView: View {
     Button(bot.unread ? "Mark as read" : "Mark as unread", systemImage: bot.unread ? "checkmark.message" : "message.badge") {
       model.setRead(bot, bot.unread)
     }
+    Button("Profile", systemImage: "person.crop.circle") { navigator.profileBotId = bot.id }
+    if let link = Self.desktopLink(bot) {
+      ShareLink(item: link, subject: Text(bot.name), message: Text(bot.name)) {
+        Label("Open on desktop", systemImage: "desktopcomputer")
+      }
+    }
     Button("Move to", systemImage: "folder") { moveTarget = bot }
     Button("Reorder chats", systemImage: "arrow.up.arrow.down") {
       model.search.close()
       withAnimation(DuskMotion.contentMove) { model.reordering = true }
     }
+  }
+
+  /// The chat's link the desktop app opens (`duskbot://thread/<thread>?bot=<bot>`), to send to a computer.
+  static func desktopLink(_ bot: WireBot) -> URL? {
+    guard !bot.threadId.isEmpty else { return nil }
+    var components = URLComponents()
+    components.scheme = "duskbot"
+    components.host = "thread"
+    components.path = "/" + bot.threadId
+    components.queryItems = [URLQueryItem(name: "bot", value: bot.id)]
+    return components.url
   }
 
   // MARK: reorder

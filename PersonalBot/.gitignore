@@ -1,0 +1,4 @@
+/target/
+/.personal-bot/
+/workspace.json
+/.env

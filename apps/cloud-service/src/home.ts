@@ -559,12 +559,13 @@ export const DISK_UPKEEP_MARK = "dusk-disk-upkeep";
 /** a disk at or above this share used, or with less than this free, is under pressure */
 export const DISK_LINE = { pct: 90, freeKb: 1024 * 1024 } as const;
 /**
- * Frees what can be had again on a home whose root disk (docker's images and volumes, a fixed 16 GiB on InstaBox) or
- * /data is under pressure, safest first, measuring again after each step and stopping once both are under the line:
- * docker's build cache, dangling images, the journal down to 200 MB, apt's cache, tags of the bot computers' image
- * other than the one the installed package names (`docker image rm` refuses one a container uses), and, with the
- * argument `snapshot` (sent only when no backup can be reading it), a backup's leftover snapshot tar and its scratch
- * older than 30 minutes. Never containers, volumes or anything else of /data. Prints one line:
+ * Frees what can be had again on a home whose root disk (docker's images and volumes, a fixed 16 GiB on InstaBox) is
+ * under pressure, safest first, measuring again after each step and stopping once it is under the line: docker's build
+ * cache, dangling images, the journal down to 200 MB, apt's cache, tags of the bot computers' image other than the one
+ * the installed package names (`docker image rm` refuses one a container uses). With the argument `snapshot` (sent only
+ * when no backup can be reading it) it also removes a backup's leftover snapshot tar and its scratch older than 30
+ * minutes, whatever the disks hold: the tar holds the home's secrets in clear. Never containers, volumes or anything
+ * else of /data. Prints one line:
  * `disk root <pct> <free kb> data <pct> <free kb> freed <kb> [step|step-failed]...`, or `disk unknown`.
  */
 export const DISK_UPKEEP_SCRIPT = `set -u
@@ -579,7 +580,7 @@ measure() {
   read -r data_pct data_kb data_fs <<< "$d"
 }
 over() { [ "$1" -ge ${DISK_LINE.pct} ] || [ "$2" -lt ${DISK_LINE.freeKb} ]; }
-pressed() { if [ "$1" = root ]; then over "$root_pct" "$root_kb"; else over "$data_pct" "$data_kb"; fi; }
+pressed() { case "$1" in root) over "$root_pct" "$root_kb" ;; data) over "$data_pct" "$data_kb" ;; *) true ;; esac; }
 steps=""
 # a step's own exit: 0 freed something, 2 had nothing to do, else failed
 step() {
@@ -617,7 +618,7 @@ fi
 command -v journalctl >/dev/null 2>&1 && step journal root timeout 90 journalctl --vacuum-size=200M
 command -v apt-get >/dev/null 2>&1 && step apt root timeout 90 apt-get clean
 docker_up && step old-images root old_images
-[ "$snapshot" = snapshot ] && step snapshot data old_snapshot
+[ "$snapshot" = snapshot ] && step snapshot always old_snapshot
 freed=$((root_kb - root0)); [ "$data_fs" = "$root_fs" ] || freed=$((freed + data_kb - data0)); [ "$freed" -ge 0 ] || freed=0
 echo "disk root $root_pct $root_kb data $data_pct $data_kb freed $freed$steps"
 `;

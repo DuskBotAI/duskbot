@@ -72,13 +72,25 @@ esac`);
     expect(diskUpkeepCommand(true)).toMatch(new RegExp(`' ${DISK_UPKEEP_MARK} snapshot$`));
   });
 
-  it("only measures disks under the line, an old snapshot tar included", async () => {
+  it("only measures disks under the line, and keeps a stale snapshot tar unless asked", async () => {
     const m = await machine();
     m.disks("89 2000000", "81 4000000");
     const tar = m.tar(120);
-    expect(m.run(true)).toBe("disk root 89 2000000 data 81 4000000 freed 0");
+    expect(m.run(false)).toBe("disk root 89 2000000 data 81 4000000 freed 0");
     expect(m.asked()).toEqual([]);
     expect(existsSync(tar)).toBe(true);
+  });
+
+  it("removes a stale snapshot tar and its scratch when asked, with both disks under the line", async () => {
+    const m = await machine();
+    m.disks("50 8000000", "40 9000000");
+    const tar = m.tar(120);
+    writeFileSync(`${tar}.part`, "part"); utimesSync(`${tar}.part`, Date.now() / 1000 - 3600, Date.now() / 1000 - 3600);
+    expect(m.run(true)).toBe("disk root 50 8000000 data 40 9000000 freed 0 snapshot");
+    expect(m.asked()).toEqual(["omb-home snapshot-done"]);
+    expect(existsSync(tar)).toBe(false);
+    expect(existsSync(`${tar}.part`)).toBe(false);
+    expect(m.run(true)).toBe("disk root 50 8000000 data 40 9000000 freed 0");
   });
 
   it("frees the root disk safest first and stops once it is under the line", async () => {
@@ -95,13 +107,13 @@ esac`);
     m.disks("100 0", "50 9000000");
     const tar = m.tar(120);
     m.after("old-images", "60 6000000");
-    expect(m.run(true)).toBe("disk root 60 6000000 data 50 9000000 freed 6000000 build-cache dangling-images journal apt old-images");
+    expect(m.run(false)).toBe("disk root 60 6000000 data 50 9000000 freed 6000000 build-cache dangling-images journal apt old-images");
     expect(m.asked()).toEqual(["build-cache builder prune -f", "dangling-images image prune -f", "journal --vacuum-size=200M", "apt clean",
       "old-images image rm ghcr.io/duskbotai/dusk-desktop:v5"]);
     expect(existsSync(tar)).toBe(true);
   });
 
-  it("removes a leftover snapshot tar on a pressed /data only when asked and only once it is 30 minutes old", async () => {
+  it("removes a leftover snapshot tar only when asked and only once it is 30 minutes old", async () => {
     const m = await machine();
     m.disks("50 8000000", "95 500000");
     let tar = m.tar(120);
@@ -131,10 +143,11 @@ describe("the reconciler's disk upkeep", () => {
     await pass(61_000);
     expect(upkeeps(f)).toHaveLength(1);
     expect(c.managed!.disk!.last).toMatchObject({ root: { pct: 40 }, data: { pct: 20 }, steps: [] });
+    expect(upkeeps(f).at(-1)).toBe("snapshot");
     c.managed!.lastBackupTryAt = f.now();
     await pass(DISK_UPKEEP_MS);
     expect(upkeeps(f).at(-1)).toBe("plain");
-    await pass(SNAPSHOT_BUSY_MS);
+    await pass(SNAPSHOT_BUSY_MS - DISK_UPKEEP_MS);
     expect(upkeeps(f).at(-1)).toBe("snapshot");
 
     await f.asleep(c);

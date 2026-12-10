@@ -76,9 +76,6 @@ interface State { v: 1; clouds: StoredCloud[] }
 const UPKEEP_CONCURRENCY = 4;
 const UPKEEP_STEP_WAIT_MS = 20_000;
 const PAIR_RETRY_MS = [15_000, 30_000, 60_000, 120_000], PAIR_SLOW_RETRY_MS = [3_000, 15_000, 30_000, 60_000, 120_000];
-/** InstaBox bills /data while a machine sleeps and creates every size with 20 GiB (GET /v1/usage machineSpecs, 2026-11-24);
- *  a managed home gets that whatever its plan, and one set up larger keeps its disk */
-const MANAGED_DISK_GB = 20;
 const failureOf = (error: unknown) => error instanceof Error ? `${error.name}: ${error.message}`.replace(/\s+/g, " ").slice(0, 300) : String(error).slice(0, 300);
 const sameSpec = (a: MachineSpec, b: MachineSpec) => a.vcpu === b.vcpu && a.ramGb === b.ramGb && a.diskGb === b.diskGb;
 const sameQuota = (a: SlotQuota | undefined, b: SlotQuota) => a && (Object.keys(b) as Array<keyof SlotQuota>).every(k => a[k] === b[k]);
@@ -184,11 +181,13 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
   function requireOwned(accountId: string, id: string) { const cloud = get(id); if (!cloud || cloud.accountId !== accountId) throw new CloudError(404, "not_found"); return cloud; }
   /** a managed cloud is one backend machine of any kind, so it can move between placements; the others cannot */
   function movable(c: StoredCloud, plan: DesktopPlan) { return c.placement === plan.placement || c.backend === "managed" && !!managed?.kinds.includes(plan.kind); }
-  function applyPlan(c: StoredCloud, plan: DesktopPlan) {
+  /** a new cloud gets the disk its plan sells; a bought plan (a change or a revive) grows a smaller one to it; a disk never
+   *  shrinks, and the same plan applied again (a replayed activation) leaves it as it is */
+  function applyPlan(c: StoredCloud, plan: DesktopPlan, disk: "plan" | "keep") {
     if (!movable(c, plan)) throw new CloudError(409, "placement_change_unavailable");
     c.placement = plan.placement; c.kind = plan.kind; c.botComputers = plan.botComputers;
-    const disk = managed?.kinds.includes(plan.kind) ? MANAGED_DISK_GB : plan.spec.diskGb;
-    c.desiredSpec = { ...plan.spec, diskGb: managed?.kinds.includes(plan.kind) && c.status === "checkout" ? disk : Math.max(c.spec.diskGb, disk) };
+    const diskGb = c.status === "checkout" ? plan.spec.diskGb : Math.max(c.spec.diskGb, disk === "plan" ? plan.spec.diskGb : c.desiredSpec.diskGb);
+    c.desiredSpec = { ...plan.spec, diskGb };
   }
   function kick() { void service.reconcile().catch(() => {}); }
   // a wake is a few provider steps (resume, ready, start, health): followed every second, not every 15 s, until it answers
@@ -389,7 +388,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       const c = requireCloud(id);
       if (c.status === "destroyed" || c.status === "destroying" || c.ended) return;
       if (c.subscriptionId && c.subscriptionId !== subscriptionId) throw new CloudError(409, "unavailable");
-      applyPlan(c, plan); c.subscriptionId = subscriptionId;
+      applyPlan(c, plan, "keep"); c.subscriptionId = subscriptionId;
       if (c.status !== "checkout") { save(c); return; }
       if (managed?.kinds.includes(plan.kind)) { c.backend = "managed"; c.managed = managed.fresh(); }
       const keys = linkKeys();
@@ -399,7 +398,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     },
     changePlan(id, plan, options) {
       const c = requireCloud(id); if (c.status === "destroyed" || c.status === "destroying" || c.ended) throw new CloudError(409, "unavailable");
-      applyPlan(c, plan); c.nextAttemptAt = 0; save(c);
+      applyPlan(c, plan, "plan"); c.nextAttemptAt = 0; save(c);
       if (options?.now && c.backend && managed?.resizing(c)) { managed.resizeNow(c); hurry(c.id); }
     },
     setPaymentProblem(id, problem) { const c = requireCloud(id); if (problem && c.review) return; c.paymentProblem = problem; save(c); },
@@ -436,7 +435,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     revive(id, subscriptionId, plan) {
       const c = get(id);
       if (!c || !service.revivable(id, plan)) return false;
-      applyPlan(c, plan);
+      applyPlan(c, plan, "plan");
       c.subscriptionId = subscriptionId; delete c.ended; delete c.endedAt; delete c.endsAt; delete c.reopenedUntil;
       c.destroyAt = null; c.wantPower = "on"; c.paymentProblem = false; c.hidden = false; c.revivedAt = now();
       c.attempts = 0; c.nextAttemptAt = 0; c.error = null;

@@ -344,7 +344,7 @@ import { Handoffs, handedStateUsable, isContextMessage, recordHanded, renderUnse
 import { engineRefusedImage, extractReplayImages, extractTurnImages, TURN_IMAGE_MAX_COUNT } from "./turn-images.ts"; import { prepareAttachedDocuments, withAttachedDocuments, withReplayedDocuments } from "./attached-documents.ts";
 import { callTitleExcerpt } from "./thread-title.ts";
 import { generateThreadTitle, llmThreadTitlesEnabled } from "./thread-title-generate.ts";
-import { stallLimitMs, TurnWatchdog } from "./turn-watchdog.ts";
+import { stallLimitMs, TurnWatchdog } from "./turn-watchdog.ts"; import { healStuckWork } from "./stuck-work.ts";
 import { TurnResources, type TurnOwner } from "./turn-resources.ts";
 import {
   ensureWorkspace,
@@ -5371,13 +5371,10 @@ const watchdog = new TurnWatchdog({
   },
 });
 watchdog.start();
-
-/** When any bot's work last moved on this server (cloud-power.ts `progressAt`): every engine event counts. */
-let workProgressAt: number | null = null;
+let workProgressAt: number | null = null; // cloud-power.ts `progressAt`: when any bot's work last moved here
 bus.subscribe((event: RuntimeEvent) => {
   if (shouldIgnoreProviderEvent(event)) return;
-  workProgressAt = Date.now();
-  turnStops.note(event);
+  workProgressAt = Date.now(); turnStops.note(event);
   if (event.type === "request.opened") watchdog.setWaitingOnHuman(event.threadId, true);
   else if (event.type === "request.resolved") watchdog.setWaitingOnHuman(event.threadId, false);
   else if (event.type === "turn.wait_started") watchdog.setWaitingOnComputer(event.threadId, true);
@@ -16732,21 +16729,6 @@ restoreChannelMessages();
   if (movedAutoPins) console.log(`Works on: moved ${movedAutoPins} auto-pinned thread(s) to their bot's current Works on`);
 }
 
-/** A turn or run that held this home busy with no progress for hours (cloud-power.ts CLOUD_STUCK_WORK_MS): what held it
- * goes to the log as ids and codes, then the home restarts, which is the one way to drop a busy mark nothing will clear.
- * Its routines pick up as after any restart. */
-function healStuckWork(): void {
-  const held = store.bots.filter((bot) => botHasActiveTurn(bot.id)).map((bot) => {
-    const tasks = store.tasks(bot.id).filter((task) => threadBusy(bot.id, task.threadId));
-    return `${bot.id.slice(0, 8)}(${[bot.busy === true ? "busy" : "", hasDirectDispatch(bot.id) ? "dispatch" : "", activeGroupTurnForBot(bot.id) !== null ? "room" : "",
-      ...tasks.map((task) => `task:${task.threadId.slice(0, 8)}:${task.activity ?? "?"}:${watchdog.watching(task.threadId) ? "watched" : "unwatched"}`)].filter(Boolean).join(" ")})`;
-  });
-  const rooms = store.groups.filter(groupIsWorking).map((group) => group.id.slice(0, 8));
-  const runs = (routines?.listRuns() ?? []).filter((run) => run.status === "running").map((run) => `${run.id.slice(0, 8)}:${run.botId.slice(0, 8)}`);
-  console.warn(`[cloud power] stuck work: bots ${held.join(", ") || "none"}; rooms ${rooms.join(", ") || "none"}; runs ${runs.join(", ") || "none"}; vps threads ${activeVpsThreads.size}; restarting the home to clear it`);
-  restartRequested = true;
-  gracefulShutdown();
-}
 const workProbes = {
   turn: () => store.bots.some((bot) => botHasActiveTurn(bot.id)) || store.groups.some(groupIsWorking), run: () => Boolean(routines?.hasActiveRuns()),
   liveCall: () => liveCalls.current() !== null, computer: () => activeVpsThreads.size > 0 || vps.vpsLifecycleBusy() || remoteComputerLifecycleBusyOwners.size > 0,
@@ -16754,7 +16736,7 @@ const workProbes = {
 const updateHolds = (): string[] => (Object.entries({ turn: workProbes.turn, run: workProbes.run, "live-call": workProbes.liveCall, computer: workProbes.computer, maintenance: workProbes.maintenance }) as Array<[string, () => boolean]>).filter(([, probe]) => probe()).map(([code]) => code);
 if (CLOUD_HOME) registerCloudPower(cloudPower = createCloudPower({ dataDir: DATA_DIR, team: CLOUD_TEAM !== null, broadcast: (payload) => broadcast(payload), log: (line) => console.warn(line), probes: {
   ...workProbes, job: () => jobs.busy(), progressAt: () => (watchdog.anyWaitingOnHuman() ? Date.now() : workProgressAt), nextDueAt: () => { const due = [routines?.nextDueAt() ?? null, botWaits.nextWakeAt()].filter((at): at is number => at !== null); return due.length ? Math.min(...due) : null; }, upcoming: () => routines?.upcoming() ?? [],
- }, onStuckWork: () => healStuckWork() })); if (!DESKTOP_MANAGED) updateState = createUpdateHost({ dataDir: DATA_DIR, version: serverVersion(), log: (line) => console.log(line), health: () => Array.isArray(store.bots), browser: async () => (builtInBrowserEnabled(cfg) ? (await chromeLauncher.binary()).path : null), connected: async () => { if (!composio.configured(cfg)) return null; const services = await composio.connectedServices(cfg); return { gmail: services.gmail?.connected === true, googlecalendar: services.googlecalendar?.connected === true }; }, relay: (payload, session, signal) => composio.relayMcp(cfg, payload as never, session, undefined, signal), runs: () => routines?.listRuns() ?? [] }); // the Mac app's server never updates itself
+ }, onStuckWork: () => healStuckWork({ bots: () => store.bots.filter((bot) => botHasActiveTurn(bot.id)).map((bot) => ({ id: bot.id, busy: bot.busy === true, dispatch: hasDirectDispatch(bot.id), room: activeGroupTurnForBot(bot.id) !== null, threads: store.tasks(bot.id).filter((task) => threadBusy(bot.id, task.threadId)).map((task) => ({ id: task.threadId, activity: task.activity ?? "?", watched: watchdog.watching(task.threadId) })) })), rooms: () => store.groups.filter(groupIsWorking).map((group) => group.id), runs: () => (routines?.listRuns() ?? []).filter((run) => run.status === "running"), vpsThreads: () => activeVpsThreads.size, log: (line) => console.warn(line), restart: () => { restartRequested = true; gracefulShutdown(); } }) })); if (!DESKTOP_MANAGED) updateState = createUpdateHost({ dataDir: DATA_DIR, version: serverVersion(), log: (line) => console.log(line), health: () => Array.isArray(store.bots), browser: async () => (builtInBrowserEnabled(cfg) ? (await chromeLauncher.binary()).path : null), connected: async () => { if (!composio.configured(cfg)) return null; const services = await composio.connectedServices(cfg); return { gmail: services.gmail?.connected === true, googlecalendar: services.googlecalendar?.connected === true }; }, relay: (payload, session, signal) => composio.relayMcp(cfg, payload as never, session, undefined, signal), runs: () => routines?.listRuns() ?? [] }); // the Mac app's server never updates itself
 
 server.on("error", (error: NodeJS.ErrnoException) => {
   console.error(error.code === "EADDRINUSE"

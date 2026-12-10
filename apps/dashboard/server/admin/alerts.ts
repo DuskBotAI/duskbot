@@ -46,7 +46,9 @@ export function isSpike(lastHour: number, hours: number[]): boolean {
   return lastHour >= 20 && lastHour >= 4 * Math.max(1, median);
 }
 
-const MAX_PER_HOUR = 30;
+/** emails an hour; health has its own, so a fleet of clouds going wrong never crowds out a payment email */
+const MAX_PER_HOUR = { main: 30, health: 10 } as const;
+type Bucket = keyof typeof MAX_PER_HOUR;
 const REASON = "you got this because your address is in DUSK_ADMIN_EMAILS and DUSK_ADMIN_ALERTS turns this kind on.";
 interface AlertMail { say: string; accent: Accent; status?: Email["status"]; heading: string; blocks: Block[]; link?: { label: string; href: string } }
 
@@ -70,15 +72,27 @@ export interface AlertsOptions {
  */
 export function createAlerts(options: AlertsOptions) {
   const { kinds, sink, now } = options;
-  const sent: number[] = [];
+  const sent: Record<Bucket, number[]> = { main: [], health: [] };
   const cfg = options.email ?? emailConfig({}, { publicUrl: options.panelUrl });
+  /** a slot in this hour's emails, taken before an email's mark so an email over the cap is never marked as sent */
+  function reserve(bucket: Bucket): boolean {
+    const time = now(), list = sent[bucket];
+    while (list.length && list[0]! < time - HOUR) list.shift();
+    if (list.length >= MAX_PER_HOUR[bucket]) return false;
+    list.push(time);
+    return true;
+  }
+  const release = (bucket: Bucket) => { sent[bucket].pop(); };
+  /** true once for this key, and only with room this hour to send its email */
+  async function claim(key: string, expiresAt: number | null, bucket: Bucket = "main"): Promise<boolean> {
+    if (!reserve(bucket)) return false;
+    if (await sink.once(key, expiresAt)) return true;
+    release(bucket);
+    return false;
+  }
   async function send(subject: string, mail: AlertMail) {
     const to = options.emails();
     if (!to.length) return;
-    const time = now();
-    while (sent.length && sent[0]! < time - HOUR) sent.shift();
-    if (sent.length >= MAX_PER_HOUR) return;
-    sent.push(time);
     const first = mail.blocks.find(block => block.t === "p");
     const { html, text } = render(cfg, { subject, preheader: first?.t === "p" ? first.text.replace(/\*\*/g, "").slice(0, 120) : subject, tag: "admin", say: mail.say, accent: mail.accent,
       status: mail.status, blocks: [{ t: "h1", text: mail.heading }, ...mail.blocks, { t: "button", label: mail.link?.label ?? "open admin", href: mail.link?.href ?? options.panelUrl }], reason: REASON });
@@ -87,7 +101,7 @@ export function createAlerts(options: AlertsOptions) {
   /** the first payment ever; each later new customer is in the daily digest instead */
   function paid(accountId: string, email: string | null, amountCents: number) {
     if (!kinds.has("paid") || amountCents <= 0) return;
-    void sink.once("alert|paid|first-ever", null).then(first => {
+    void claim("alert|paid|first-ever", null).then(first => {
       if (first) void send(`first payment ever: ${email ?? "an account"}`, { say: "first money in!", accent: "lime", heading: "first payment ever",
         blocks: [{ t: "total", label: "paid", value: usd(amountCents) }, { t: "p", text: `**${email ?? accountId}** just paid. that's dusk bot's first money in.` }] });
     }, () => {});
@@ -97,28 +111,31 @@ export function createAlerts(options: AlertsOptions) {
     if (!kinds.has("paid")) return;
     const who = facts.email ?? entry.accountId ?? "a customer", time = now();
     const failure = entry.type === "payment.failed" || entry.type === "subscription.on_hold" || entry.type === "subscription.failed";
-    if (failure && facts.paidBefore && await sink.once(`alert|failed|${entry.subscriptionId ?? entry.accountId ?? entry.providerPaymentId}`, time + 30 * DAY)) {
+    if (failure && facts.paidBefore && await claim(`alert|failed|${entry.subscriptionId ?? entry.accountId ?? entry.providerPaymentId}`, time + 30 * DAY)) {
       await send(`payment failed: ${who}`, { say: "uh oh, a payment bounced", accent: "pink", status: ["failed", "bad"], heading: "a payment didn't go through", blocks: [
         { t: "p", text: `a payment from **${who}** didn't go through${entry.amountCents ? ` (${usd(entry.amountCents)})` : ""}${entry.reason ? `: ${entry.reason.replace(/_/g, " ")}` : ""}.` },
         { t: "p", small: true, text: "dodo retries it on its own. you'll hear again only if it fails again after a month." }] });
     }
-    if (entry.type === "dispute.opened" && await sink.once(`alert|dispute|${entry.providerRef ?? entry.id}`, null)) {
+    if (entry.type === "dispute.opened" && await claim(`alert|dispute|${entry.providerRef ?? entry.id}`, null)) {
       await send(`dispute opened: ${who}`, { say: "heads up, a dispute", accent: "pink", status: ["dispute", "bad"], heading: "a payment is disputed", blocks: [
         { t: "p", text: `**${who}** disputed a payment${entry.amountCents ? ` of ${usd(entry.amountCents)}` : ""}. answer it in the dodo dashboard before its deadline.` }] });
     }
-    if (entry.type === "refund.succeeded" && await sink.once(`alert|refund|${entry.providerRef ?? entry.id}`, null)) {
+    if (entry.type === "refund.succeeded" && await claim(`alert|refund|${entry.providerRef ?? entry.id}`, null)) {
       await send(`refund: ${usd(entry.amountCents ?? 0)} to ${who}`, { say: "money went back", accent: "lemon", heading: "a refund went out", blocks: [
         { t: "total", label: "refunded", value: usd(entry.amountCents ?? 0) }, { t: "p", text: `it went back to **${who}**${entry.reason ? ` (${entry.reason})` : ""}.` }] });
     }
     const churn = entry.type === "subscription.cancelled" || entry.type === "subscription.expired";
     // a plan that never paid (a trial whose first charge failed) is no lost customer: it is in the digest's trials lost
-    if (churn && facts.paidBefore && (entry.mrrCents ?? 0) >= (options.churnCents ?? 5_000) && await sink.once(`alert|churn|${entry.subscriptionId ?? entry.id}`, null)) {
+    if (churn && facts.paidBefore && (entry.mrrCents ?? 0) >= (options.churnCents ?? 5_000) && await claim(`alert|churn|${entry.subscriptionId ?? entry.id}`, null)) {
       await send(`customer lost: ${who} (${usd(entry.mrrCents ?? 0)}/mo)`, { say: "aw, someone left", accent: "pink", heading: "a big customer stopped paying", blocks: [
         { t: "p", text: `**${who}** stopped paying for ${entry.plan ?? "their plan"}, worth ${usd(entry.mrrCents ?? 0)} a month.` }] });
     }
     const reached = MRR_MILESTONES.filter(cents => facts.mrr >= cents);
     const fresh: number[] = [];
-    for (const cents of reached) if (await sink.once(`alert|mrr|${cents}`, null)) fresh.push(cents);
+    if (reached.length && reserve("main")) {
+      for (const cents of reached) if (await sink.once(`alert|mrr|${cents}`, null)) fresh.push(cents);
+      if (!fresh.length) release("main");
+    }
     if (fresh.length) await send(`mrr passed ${usd(fresh.at(-1)!).replace(/\.00$/, "")} a month`, { say: "a new milestone!", accent: "lime", heading: `mrr passed ${usd(fresh.at(-1)!).replace(/\.00$/, "")} a month`, blocks: [
       { t: "total", label: "mrr", value: usd(facts.mrr) }, { t: "p", text: `dusk bot now makes ${usd(facts.mrr)} a month in recurring revenue.` }] });
   }
@@ -129,23 +146,34 @@ export function createAlerts(options: AlertsOptions) {
   const healthLink = { label: "open at risk", href: `${options.panelUrl}/health` };
   /** a cloud crossed a health line: one email per incident, behind a mark taken before it is sent */
   async function healthProblem(row: HealthMail): Promise<boolean> {
-    if (!kinds.has("health") || !await sink.once(`alert|health|${row.id}|${row.openedAt}`, now() + 90 * DAY)) return false;
+    if (!kinds.has("health") || !await claim(`alert|health|${row.id}|${row.openedAt}`, now() + 90 * DAY, "health")) return false;
     await send(`cloud at risk: ${who(row)} (${row.label})`, { say: "a customer's cloud needs a look", accent: "pink", status: [row.label, "bad"], heading: `${row.label} for ${who(row)}`, link: healthLink, blocks: [
       { t: "facts", rows: [["customer", who(row)], ["plan", kindOf(row)], ["cloud", row.cloudName]] }, { t: "p", text: row.value }, ...healLines(row)] });
     return true;
   }
   /** the same incident cleared: one email, behind its own mark */
   async function healthRecovered(row: HealthMail): Promise<boolean> {
-    if (!kinds.has("health") || !await sink.once(`alert|health-ok|${row.id}|${row.openedAt}`, now() + 90 * DAY)) return false;
+    if (!kinds.has("health") || !await claim(`alert|health-ok|${row.id}|${row.openedAt}`, now() + 90 * DAY, "health")) return false;
     const minutes = Math.max(1, Math.round((now() - row.openedAt) / 60_000));
     await send(`cloud recovered: ${who(row)} (${row.label})`, { say: "back to normal", accent: "lime", status: ["recovered", "ok"], heading: `${row.label} is over for ${who(row)}`, link: healthLink, blocks: [
       { t: "facts", rows: [["customer", who(row)], ["plan", kindOf(row)], ["lasted", minutes < 120 ? `${minutes} minutes` : `${Math.round(minutes / 60)} hours`]] }, { t: "p", text: row.value }, ...healLines(row)] });
     return true;
   }
-  /** once a day, every cloud still at risk; nothing when there are none */
+  /** one signal on many clouds at once (a release, an outage): one email when it opens, one when it is over */
+  async function healthFleet(label: string, key: string, rows: HealthMail[], over: boolean): Promise<boolean> {
+    if (!kinds.has("health") || !await claim(`alert|health-fleet|${key}|${over ? "over" : "open"}`, now() + 90 * DAY, "health")) return false;
+    if (over) await send(`fleet recovered: ${label}`, { say: "back to normal", accent: "lime", status: ["recovered", "ok"], heading: `${label} is over across the fleet`, link: healthLink,
+      blocks: [{ t: "p", text: `no cloud has it any more.` }] });
+    else await send(`fleet problem: ${label} on ${rows.length} clouds`, { say: "many clouds at once", accent: "pink", status: [label, "bad"], heading: `${label} on ${rows.length} clouds at once`, link: healthLink, blocks: [
+      { t: "p", text: "likely one cause (a release, an outage), so they share this email and get no automatic heals for it until it is over." },
+      { t: "facts", rows: rows.slice(0, 30).map(row => [`${who(row)} (${kindOf(row)})`, row.value, "bad"] as [string, string, "bad"]) },
+      ...(rows.length > 30 ? [{ t: "p", small: true, text: `and ${rows.length - 30} more in admin.` } as Block] : [])] });
+    return true;
+  }
+  /** once a day, the clouds that went at risk in the day before it and still are; nothing on a day without */
   async function healthDigest(rows: HealthMail[], day: number): Promise<boolean> {
-    if (!kinds.has("health") || !rows.length || !await sink.once(`alert|health-digest|${day}`, now() + 7 * DAY)) return false;
-    await send(`clouds at risk: ${rows.length}`, { say: "today's clouds at risk", accent: "lemon", heading: `${rows.length} ${rows.length === 1 ? "cloud is" : "clouds are"} at risk`, link: healthLink, blocks: [
+    if (!kinds.has("health") || !rows.length || !await claim(`alert|health-digest|${day}`, now() + 7 * DAY, "health")) return false;
+    await send(`clouds at risk: ${rows.length} new`, { say: "today's clouds at risk", accent: "lemon", heading: `${rows.length} ${rows.length === 1 ? "cloud" : "clouds"} went at risk since yesterday`, link: healthLink, blocks: [
       { t: "facts", rows: rows.slice(0, 30).map(row => [`${who(row)} (${kindOf(row)})`, `${row.label}: ${row.value}`, "bad"] as [string, string, "bad"]) },
       ...(rows.length > 30 ? [{ t: "p", small: true, text: `and ${rows.length - 30} more in admin.` } as Block] : [])] });
     return true;
@@ -160,13 +188,13 @@ export function createAlerts(options: AlertsOptions) {
         if (visit.start >= time - HOUR) last.add(visit.visitor);
         else { const index = Math.floor((time - HOUR - visit.start) / HOUR); hours[index]?.add(visit.visitor); }
       }
-      if (isSpike(last.size, hours.map(set => set.size)) && await sink.once(`alert|spike|${Math.floor(time / (6 * HOUR))}`, time + 7 * DAY)) {
+      if (isSpike(last.size, hours.map(set => set.size)) && await claim(`alert|spike|${Math.floor(time / (6 * HOUR))}`, time + 7 * DAY)) {
         await send(`traffic spike: ${last.size} visitors in the last hour`, { say: "whoa, lots of visitors", accent: "lemon", heading: "a traffic spike", blocks: [
           { t: "total", label: "last hour", value: `${last.size} visitors` }, { t: "p", text: "at least 4 times a usual hour this week." }] });
       }
     }
     const today = Math.floor(time / DAY) * DAY;
-    if (kinds.has("digest") && time >= today + 8 * HOUR && await sink.once(`alert|digest|${today}`, time + 7 * DAY)) {
+    if (kinds.has("digest") && time >= today + 8 * HOUR && await claim(`alert|digest|${today}`, time + 7 * DAY)) {
       const from = today - DAY, events = await sink.scan(from, today, ["site_view", "site_goal", "site_leave"]);
       const visits = visitsOf(events), visitors = new Set(visits.map(visit => visit.visitor)).size;
       const channels = new Map<string, number>();
@@ -196,5 +224,5 @@ export function createAlerts(options: AlertsOptions) {
   const timer = kinds.size ? setInterval(() => { void tick().catch(() => console.warn("alerts: a check failed")); }, 10 * 60_000) : null;
   timer?.unref();
   return { paid, money: (entry: LedgerEntry, facts: { email: string | null; paidBefore: boolean; mrr: number }) => { void money(entry, facts).catch(() => console.warn("alerts: a money alert failed")); }, tick,
-    health: { problem: healthProblem, recovered: healthRecovered, digest: healthDigest }, close() { if (timer) clearInterval(timer); } };
+    health: { problem: healthProblem, recovered: healthRecovered, fleet: healthFleet, digest: healthDigest }, close() { if (timer) clearInterval(timer); } };
 }

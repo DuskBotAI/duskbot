@@ -3,7 +3,7 @@
 // the clouds service's own operator paths, the owner gets one "at risk" email and, when it clears, one "recovered" email,
 // never a reminder. every step leaves one `health:` log line whose wording is fixed, so log-doctor groups each signal.
 import type { Db } from "mongodb";
-import type { UsageRecord } from "../analytics/usage.ts";
+import type { UsageCount } from "../analytics/usage.ts";
 import type { UsageOutcome, UsageReason } from "../../../../shared/usage-signals.ts";
 import type { StoredCloud } from "../clouds/types.ts";
 import type { StoredSubscription } from "../billing/store.ts";
@@ -24,7 +24,8 @@ export const HEALTH_RULES = {
   routines: { windowMs: DAY, min: 4, failShare: 0.5, clearShare: 0.2 },
   /** a bot marked busy with nothing moving this long is wedged: the home's own turn watchdog stops a silent turn by 2 hours */
   staleBusyMs: 2 * HOUR + 15 * MINUTE,
-  /** a wedged bot still wedged this long after the incident opened is restarted (the home heals itself first) */
+  /** a wedged home still wedged this long after the incident opened is restarted (the home heals itself first), and
+   *  only while nothing but the stuck work holds it: no other bot busy, no person on it, no call, computer or upkeep */
   restartAfterMs: 30 * MINUTE,
   /** the latest report counts for the bots' state only while this fresh */
   reportFreshMs: 15 * MINUTE,
@@ -42,8 +43,15 @@ export const HEALTH_RULES = {
   clearMs: HOUR,
   /** heals: tries per incident, the gap between tries, and how many the whole fleet may get in one pass */
   heal: { tries: 2, gapMs: 30 * MINUTE, perPass: 5, restartsPerPass: 2, restartWaitMs: 20 * MINUTE },
-  /** the daily list of clouds at risk, after this hour (utc) */
+  /** this many clouds at risk for one signal at once is a fleet problem (a release, an outage): one email for all of them
+   *  and no heals for that signal until it is over */
+  fleet: { min: 3 },
+  /** an open incident with nothing to judge it by for this long closes without an email */
+  noDataCloseMs: 3 * DAY,
+  /** the daily list, after this hour (utc): the incidents still open that opened in the day before it, none on a day without */
   digestHourUtc: 8,
+  /** usage count groups read in one pass; past it the rates are read from what came back and a warning is logged */
+  maxGroups: 20_000,
 } as const;
 
 export const HEALTH_SIGNALS = ["replies", "routines", "stale_busy", "backups", "wakes", "version", "silent", "disk"] as const;
@@ -52,7 +60,7 @@ export const SIGNAL_LABELS: Record<HealthSignal, string> = {
   replies: "replies failing", routines: "routines failing", stale_busy: "bot stuck busy", backups: "backups failing", wakes: "wakes failing",
   version: "version behind", silent: "cloud not reporting", disk: "disk nearly full",
 };
-export type HealKind = "restart" | "backup" | "update" | "wake";
+export type HealKind = "restart" | "backup" | "wake";
 
 /** failures caused by the customer's own AI account: ours to report, not to heal */
 const THEIRS: ReadonlySet<string> = new Set(["rate_limit", "quota", "auth"]);
@@ -81,28 +89,30 @@ export interface HealthCustomer {
   plan: string;
   trial: boolean;
   workspace: StoredWorkspace | null;
-  /** the home release "update now" would install, else null */
+  /** the newest home release offered to this cloud, else null */
   pendingUpdate: string | null;
 }
 /** the clouds the watch reads: a live plan (paying, in trial, or with a payment problem) on a cloud that is not ended,
- *  never a test account's (test-accounts.ts) or App Review's demo cloud */
+ *  never a test account's (test-accounts.ts), an admin's, App Review's demo cloud or a plan the operator gave (`opsMade`) */
 export function healthCustomers(input: {
   clouds: readonly StoredCloud[]; subscriptions: readonly StoredSubscription[]; workspaces: readonly StoredWorkspace[];
   email(accountId: string): string | null; plan(cloud: StoredCloud): string; pendingUpdate(cloud: StoredCloud): string | null;
-  reviewEmail: string | null; now: number;
+  reviewEmail: string | null; adminEmails: readonly string[]; opsMade(sub: StoredSubscription): boolean; now: number;
 }): HealthCustomer[] {
+  const admins = new Set(input.adminEmails.map(email => email.trim().toLowerCase()));
   const subs = new Map(input.subscriptions.map(sub => [sub.id, sub])), workspaces = new Map(input.workspaces.map(row => [row.id, row]));
   return input.clouds.flatMap(cloud => {
     const sub = cloud.subscriptionId ? subs.get(cloud.subscriptionId) : undefined;
     if (!sub || (sub.status !== "active" && sub.status !== "payment_problem") || cloud.review || cloud.ended || cloud.suspended !== null) return [];
     if (["checkout", "destroyed", "destroying"].includes(cloud.status)) return [];
     const email = input.email(cloud.accountId);
-    if (isAdminTestAccount(email, input.reviewEmail)) return [];
+    if (isAdminTestAccount(email, input.reviewEmail) || (email && admins.has(email.trim().toLowerCase())) || input.opsMade(sub)) return [];
     return [{ cloud, email, plan: input.plan(cloud), trial: sub.trialEndsAt !== undefined && input.now < sub.trialEndsAt, workspace: cloud.workspaceId ? workspaces.get(cloud.workspaceId) ?? null : null,
       pendingUpdate: cloud.status === "running" ? input.pendingUpdate(cloud) : null }];
   });
 }
-interface TurnLike { outcome: UsageOutcome; reason?: UsageReason; detail?: string; engine?: string }
+/** a number of turns or runs that ended the same way */
+interface TurnLike { outcome: UsageOutcome; reason?: UsageReason; detail?: string; engine?: string; count?: number }
 export interface HealthFacts { customer: HealthCustomer; turns: TurnLike[]; runs: TurnLike[]; now: number }
 export interface HealthReading {
   signal: HealthSignal;
@@ -132,23 +142,28 @@ export function releasesBehind(running: string | null, target: string | null): n
 }
 
 function failureShare(signal: "replies" | "routines", rows: TurnLike[], rule: { min: number; failShare: number; clearShare: number }, window: string): HealthReading {
-  const done = rows.filter(row => row.outcome !== "cancelled" && !(signal === "routines" && row.reason && NOT_A_RUN_FAILURE.has(row.reason)));
-  const failed = done.filter(row => row.outcome === "failed");
+  const n = (row: TurnLike) => row.count ?? 1, sum = (list: TurnLike[]) => list.reduce((total, row) => total + n(row), 0);
+  const doneRows = rows.filter(row => row.outcome !== "cancelled" && !(signal === "routines" && row.reason && NOT_A_RUN_FAILURE.has(row.reason)));
+  const failedRows = doneRows.filter(row => row.outcome === "failed"), done = sum(doneRows), failed = sum(failedRows);
   const base = { signal, forMs: 0, theirs: false, heal: null } as const;
-  if (done.length < rule.min) return { ...base, breach: null, held: false, value: `${plural(done.length, signal === "replies" ? "reply" : "routine run", signal === "replies" ? "replies" : "routine runs")} in the last ${window}, too few to judge` };
+  if (done < rule.min) return { ...base, breach: null, held: false, value: `${plural(done, signal === "replies" ? "reply" : "routine run", signal === "replies" ? "replies" : "routine runs")} in the last ${window}, too few to judge` };
   const reasons = new Map<string, number>(), details = new Map<string, number>(), engines = new Map<string, number>();
-  for (const row of failed) {
+  for (const row of failedRows) {
     const reason = row.reason ?? "unknown";
-    reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
-    if (row.detail) details.set(row.detail, (details.get(row.detail) ?? 0) + 1);
-    if (row.engine) engines.set(row.engine, (engines.get(row.engine) ?? 0) + 1);
+    reasons.set(reason, (reasons.get(reason) ?? 0) + n(row));
+    if (row.detail) details.set(row.detail, (details.get(row.detail) ?? 0) + n(row));
+    if (row.engine) engines.set(row.engine, (engines.get(row.engine) ?? 0) + n(row));
   }
   const top = most(reasons), detail = most(details)?.[0], engine = most(engines)?.[0];
-  const share = failed.length / done.length, theirs = !!top && THEIRS.has(top[0]);
-  const what = signal === "replies" ? `${failed.length} of ${done.length} replies failed` : `${failed.length} of ${done.length} routine runs failed`;
+  const share = failed / done, theirs = !!top && THEIRS.has(top[0]);
+  const what = signal === "replies" ? `${failed} of ${done} replies failed` : `${failed} of ${done} routine runs failed`;
   const why = top ? `, mostly ${reasonLabel(top[0])} (${top[1]}${detail ? `, ${detail}` : ""}${engine && engine !== "other" ? `, on ${engine}` : ""})` : "";
-  return { ...base, theirs, breach: share >= rule.failShare, held: share >= rule.clearShare, value: `${what} in the last ${window} (${pct(failed.length, done.length)})${why}.` };
+  return { ...base, theirs, breach: share >= rule.failShare, held: share >= rule.clearShare, value: `${what} in the last ${window} (${pct(failed, done)})${why}.` };
 }
+
+/** home busy codes a restart may cut: the stuck work itself and its afterglow; anything else (a person on it, a call,
+ *  a computer, upkeep, a Team Cloud) means a restart would hurt more than the stuck bot does */
+const RESTARTABLE_BUSY: ReadonlySet<string> = new Set(["turn", "run", "recent-work"]);
 
 /** every signal of one cloud, from what is already stored; pure, so the tests drive it with plain records */
 export function assess(facts: HealthFacts): HealthReading[] {
@@ -161,10 +176,14 @@ export function assess(facts: HealthFacts): HealthReading[] {
   ];
 
   const stuck = (m?.stuckAlert ?? "").split(",").filter(code => code === "turn" || code === "run");
-  const wedged = running && fresh ? (report?.bots ?? []).filter(bot => bot.busy && now - (bot.lastActiveAt ?? 0) >= HEALTH_RULES.staleBusyMs) : [];
-  const quietFor = wedged.length ? now - Math.max(...wedged.map(bot => bot.lastActiveAt ?? 0)) : 0;
-  out.push({ signal: "stale_busy", forMs: 0, theirs: false, held: false, heal: "restart",
-    breach: !running ? null : wedged.length || stuck.length ? true : fresh ? false : null,
+  // a bot with no activity time can't be judged: it is neither wedged nor proof of health
+  const busyBots = running && fresh ? (report?.bots ?? []).filter(bot => bot.busy) : [];
+  const wedged = busyBots.filter(bot => bot.lastActiveAt !== null && now - bot.lastActiveAt >= HEALTH_RULES.staleBusyMs);
+  const unknown = busyBots.some(bot => bot.lastActiveAt === null);
+  const quietFor = wedged.length ? now - Math.max(...wedged.map(bot => bot.lastActiveAt!)) : 0;
+  const onlyStuck = wedged.length === busyBots.length && (m?.busy ?? []).every(code => RESTARTABLE_BUSY.has(code));
+  out.push({ signal: "stale_busy", forMs: 0, theirs: false, held: false, heal: onlyStuck ? "restart" : null,
+    breach: !running ? null : wedged.length || stuck.length ? true : fresh && !unknown ? false : null,
     value: wedged.length ? `${plural(wedged.length, "bot")} marked busy with nothing moving for ${minutes(quietFor)}; new messages wait behind ${wedged.length === 1 ? "it" : "them"}.`
       : stuck.length ? `its home reports a ${stuck.join(" and ")} hold stuck with nothing moving for hours.` : "no bot is stuck busy." });
 
@@ -185,9 +204,9 @@ export function assess(facts: HealthFacts): HealthReading[] {
       breach: failures >= HEALTH_RULES.wakes.failures || slow || breaker,
       value: [failures ? `${plural(failures, "start")} failed in the last day` : "", slow ? `a wake has been pending ${minutes(pendingFor)}` : "", breaker ? "the start breaker is open" : ""].filter(Boolean).join(", ") + "." });
 
+    // the home's own updater installs at idle; the watch only reports a cloud left behind, never forces an install
     const version = m.update?.guard?.current?.version ?? customer.workspace?.version ?? null, behind = releasesBehind(version, customer.pendingUpdate);
-    const idle = (m.busy ?? []).length === 0;
-    out.push({ signal: "version", forMs: behind >= HEALTH_RULES.version.releases ? 0 : HEALTH_RULES.version.forMs, theirs: false, held: false, heal: idle ? "update" : null,
+    out.push({ signal: "version", forMs: behind >= HEALTH_RULES.version.releases ? 0 : HEALTH_RULES.version.forMs, theirs: false, held: false, heal: null,
       breach: running ? behind > 0 : null,
       value: behind > 0 ? `runs ${version ?? "an unknown version"} while ${customer.pendingUpdate} is out (${plural(behind, "release")} behind).` : `runs ${version ?? "an unknown version"}, the newest it can take.` });
   }
@@ -207,18 +226,24 @@ export function assess(facts: HealthFacts): HealthReading[] {
 }
 
 export interface HealRecord { kind: HealKind; at: number; ok: boolean | null; note: string }
-/** one cloud's one signal: the rule state (ops/math.ts `step`) plus what an email and the admin list need */
+/** one cloud's one signal, or a fleet row (`cloudId` "fleet"): the rule state (ops/math.ts `step`) plus what an email
+ *  and the admin list need */
 export interface HealthState extends OpsRuleState {
   cloudId: string; accountId: string; signal: HealthSignal;
-  /** when the incident fired; the key of its two emails together with `id` */
+  /** when the incident's line was first crossed; with `id`, the key of its emails */
   openedAt: number | null;
   /** the last reading past the clear line, for HEALTH_RULES.clearMs */
   lastBreachAt: number | null;
+  /** the last reading with anything to judge by, for HEALTH_RULES.noDataCloseMs */
+  lastDataAt?: number | null;
+  /** how the owner heard of this incident: its own email, the fleet email, or not at all (version, the daily list only) */
+  mailed?: "cloud" | "fleet" | null;
   email: string | null; plan: string; trial: boolean; cloudName: string; theirs: boolean;
   heals: HealRecord[];
   /** a restart in flight: asked to stop, then to start; survives a restart of this service */
   restart: { phase: "stopping" | "starting"; at: number } | null;
 }
+const FLEET = "fleet";
 
 export interface HealthStore { all(): Promise<HealthState[]>; put(rows: readonly HealthState[]): Promise<void> }
 export function memoryHealthStore(): HealthStore {
@@ -229,10 +254,11 @@ export function memoryHealthStore(): HealthStore {
   };
 }
 type HealthDoc = Omit<HealthState, "id"> & { _id: string };
-/** health_watch: one document per cloud and signal; bounded by the clouds, so nothing expires */
+/** health_watch: one document per cloud and signal (and per fleet signal); bounded by the clouds, so nothing expires */
 export async function mongoHealthStore(db: Db): Promise<HealthStore> {
   const rows = db.collection<HealthDoc>("health_watch");
-  await rows.createIndexes([{ key: { state: 1 } }, { key: { cloudId: 1 } }]);
+  // an index step never holds the service's start
+  void rows.createIndexes([{ key: { state: 1 } }, { key: { cloudId: 1 } }]).catch((error: Error & { code?: number }) => console.warn(`health: the health_watch indexes were not made (${error.code ?? error.name})`));
   return {
     async all() { return (await rows.find({}).toArray()).map(({ _id, ...rest }) => ({ id: _id, ...rest })); },
     async put(list) {
@@ -245,26 +271,28 @@ export async function mongoHealthStore(db: Db): Promise<HealthStore> {
 /** the clouds service's own operator paths the watch heals through; each answers what it did in one plain line */
 export interface HealthHeals {
   backup(cloud: StoredCloud): Promise<string>;
-  update(cloud: StoredCloud): Promise<string>;
   /** asks a pending wake again */
   wake(cloud: StoredCloud): Promise<string>;
   /** a restart of the home: stopped through the operator's pause, started again once it is down */
   stop(cloud: StoredCloud): Promise<void>;
+  /** starts the home and gives it back its wanted power "on", whatever a stop left */
   start(cloud: StoredCloud): Promise<void>;
 }
 export interface HealthAlerts {
   problem(row: HealthMail): Promise<boolean>;
   recovered(row: HealthMail): Promise<boolean>;
+  fleet(label: string, key: string, rows: HealthMail[], over: boolean): Promise<boolean>;
   digest(rows: HealthMail[], day: number): Promise<boolean>;
 }
 export interface HealthWatchOptions {
   store: HealthStore;
   /** every paying or trial customer's live cloud, test accounts already left out */
   customers(): HealthCustomer[];
-  /** these workspaces' usage records of one kind since `since` */
-  records(kind: "turn" | "run", workspaceIds: string[], since: number, until: number): Promise<UsageRecord[]>;
+  /** these workspaces' turns or runs since `since`, counted by how they ended */
+  counts(kind: "turn" | "run", workspaceIds: string[], since: number, until: number, limit: number): Promise<UsageCount[]>;
   /** a cloud by id now, for a restart that outlives a pass */
   cloud(id: string): StoredCloud | null;
+  /** null: the watch detects and emails, and heals nothing */
   heals: HealthHeals | null;
   alerts: HealthAlerts;
   now: () => number;
@@ -277,7 +305,11 @@ export interface HealthWatchOptions {
 function freshState(customer: HealthCustomer, signal: HealthSignal, now: number): HealthState {
   const cloud = customer.cloud;
   return { id: `${cloud.id}|${signal}`, state: "ok", since: null, value: null, incidentId: null, lastFiredAt: null, updatedAt: now, cloudId: cloud.id, accountId: cloud.accountId,
-    signal, openedAt: null, lastBreachAt: null, email: customer.email, plan: customer.plan, trial: customer.trial, cloudName: cloud.name, theirs: false, heals: [], restart: null };
+    signal, openedAt: null, lastBreachAt: null, lastDataAt: null, mailed: null, email: customer.email, plan: customer.plan, trial: customer.trial, cloudName: cloud.name, theirs: false, heals: [], restart: null };
+}
+function fleetState(signal: HealthSignal, now: number): HealthState {
+  return { id: `${FLEET}|${signal}`, state: "ok", since: null, value: null, incidentId: null, lastFiredAt: null, updatedAt: now, cloudId: FLEET, accountId: "", signal, openedAt: null,
+    lastBreachAt: null, lastDataAt: null, mailed: null, email: null, plan: "", trial: false, cloudName: "", theirs: false, heals: [], restart: null };
 }
 const mailOf = (row: HealthState): HealthMail => ({ id: row.id, openedAt: row.openedAt ?? row.since ?? 0, email: row.email, accountId: row.accountId, cloudName: row.cloudName, plan: row.plan,
   trial: row.trial, label: SIGNAL_LABELS[row.signal], value: row.value ?? "", heals: row.heals.filter(heal => heal.at >= (row.openedAt ?? 0)).map(heal => heal.note), theirs: row.theirs });
@@ -286,7 +318,8 @@ export function createHealthWatch(options: HealthWatchOptions) {
   const { store, now } = options;
   const log = options.log ?? { warn: (line: string) => console.warn(line), info: (line: string) => console.info(line) };
   /** the one line per step; its words are fixed and its numbers vary, so log-doctor's signature groups by signal and event */
-  const line = (event: string, row: Pick<HealthState, "signal" | "cloudId">, text: string) => `health: ${event} ${row.signal} /clouds/${row.cloudId}: ${text}`;
+  const line = (event: string, row: Pick<HealthState, "signal" | "cloudId">, text: string) => `health: ${event} ${row.signal} ${row.cloudId === FLEET ? "fleet" : `/clouds/${row.cloudId}`}: ${text}`;
+  const code = (error: unknown) => (error as { code?: string }).code ?? (error instanceof Error ? error.name : "error");
   let running: Promise<void> | null = null, closed = false;
 
   async function heal(row: HealthState, kind: HealKind, cloud: StoredCloud, budget: { left: number; restarts: number }) {
@@ -301,104 +334,170 @@ export function createHealthWatch(options: HealthWatchOptions) {
     budget.left--;
     const record: HealRecord = { kind, at: time, ok: null, note: "" };
     row.heals = [...row.heals, record].slice(-10);
-    try {
-      if (kind === "restart") {
-        // the intent is saved before the stop, so a pass after a crash here still starts the home again
-        row.restart = { phase: "stopping", at: time };
-        await store.put([row]);
+    if (kind === "restart") {
+      // the intent is saved before the stop, so a pass after a crash here still starts the home again
+      row.restart = { phase: "stopping", at: time };
+      await store.put([row]);
+      try {
         await heals.stop(cloud);
-        record.note = "restarting its home (stopped, starts again once it is down)";
-      } else record.note = await heals[kind](cloud);
+        record.ok = true; record.note = "restarting its home (stopped, starts again once it is down)";
+        log.info(line("heal", row, record.note));
+      } catch (error) {
+        record.ok = false; record.note = `restart could not run (${code(error)})`;
+        log.warn(line("heal_failed", row, record.note));
+        await restore(row, cloud);
+      }
+      return;
+    }
+    try {
+      record.note = await heals[kind](cloud);
       record.ok = true;
       log.info(line("heal", row, record.note));
     } catch (error) {
       record.ok = false;
-      record.note = `${kind} could not run (${error instanceof Error ? (error as { code?: string }).code ?? error.name : "error"})`;
-      if (kind === "restart") row.restart = null;
+      record.note = `${kind} could not run (${code(error)})`;
       log.warn(line("heal_failed", row, record.note));
     }
   }
 
-  /** a restart started in an earlier pass: start the home once it is down, give up after restartWaitMs */
+  /** a restart that stopped short: the home is started again so it never stays down because of the watch */
+  async function restore(row: HealthState, cloud: StoredCloud) {
+    try { await options.heals!.start(cloud); row.restart = null; log.info(line("heal", row, "the restart was given up; its home was started again")); }
+    catch (error) { row.restart = { phase: "starting", at: now() }; log.warn(line("heal_failed", row, `starting its home again after a restart could not run (${code(error)}); it is asked again next pass`)); }
+  }
+
+  /** a restart started in an earlier pass: start the home once it is down; past restartWaitMs, start it anyway and stop */
   async function finishRestart(row: HealthState) {
     const restart = row.restart, cloud = options.cloud(row.cloudId);
     if (!restart || !options.heals) return;
-    const time = now(), late = time - restart.at > HEALTH_RULES.heal.restartWaitMs;
     if (!cloud || cloud.ended || cloud.status === "destroyed" || cloud.status === "destroying") { row.restart = null; return; }
+    const time = now(), late = time - restart.at > HEALTH_RULES.heal.restartWaitMs;
+    if (restart.phase === "starting" && cloud.status === "running" && cloud.wantPower === "on") { row.restart = null; log.info(line("heal", row, "home running again after its restart")); return; }
     if (restart.phase === "stopping" && (cloud.status === "stopped" || cloud.status === "sleeping")) {
       try { await options.heals.start(cloud); row.restart = { phase: "starting", at: time }; log.info(line("heal", row, "home stopped; starting it again")); }
-      catch (error) { log.warn(line("heal_failed", row, `the start after a restart could not run (${(error as { code?: string }).code ?? "error"}); it is asked again next pass`)); }
+      catch (error) { log.warn(line("heal_failed", row, `the start after a restart could not run (${code(error)}); it is asked again next pass`)); }
       return;
     }
-    if (restart.phase === "starting" && cloud.status === "running") { row.restart = null; log.info(line("heal", row, "home running again after its restart")); return; }
+    if (restart.phase === "starting" && cloud.wantPower !== "on") { await restore(row, cloud); return; }
     if (late) {
-      row.restart = null;
       log.warn(line("heal_failed", row, `the restart did not finish in ${HEALTH_RULES.heal.restartWaitMs / MINUTE} minutes (status ${cloud.status})`));
+      await restore(row, cloud);
     }
   }
 
+  const byWorkspace = (list: UsageCount[]) => {
+    const map = new Map<string, TurnLike[]>();
+    for (const row of list) { const rows = map.get(row.workspaceId) ?? []; rows.push(row); map.set(row.workspaceId, rows); }
+    return map;
+  };
+
   async function pass() {
-    const time = now(), customers = options.customers();
+    const time = now(), customers = options.customers(), limit = HEALTH_RULES.maxGroups;
     const ids = customers.map(c => c.cloud.workspaceId).filter((id): id is string => !!id);
     const [turns, runs, stored] = await Promise.all([
-      options.records("turn", ids, time - HEALTH_RULES.replies.windowMs, time + 1),
-      options.records("run", ids, time - HEALTH_RULES.routines.windowMs, time + 1),
+      options.counts("turn", ids, time - HEALTH_RULES.replies.windowMs, time + 1, limit),
+      options.counts("run", ids, time - HEALTH_RULES.routines.windowMs, time + 1, limit),
       store.all(),
     ]);
+    for (const [kind, list] of [["turns", turns], ["runs", runs]] as const) if (list.length >= limit) log.warn(`health: truncated ${kind}: more than ${limit} usage groups; rates are read from the first ${limit}`);
     const states = new Map(stored.map(row => [row.id, row]));
-    const byWorkspace = (list: UsageRecord[]) => {
-      const map = new Map<string, TurnLike[]>();
-      for (const record of list) { const rows = map.get(record.workspaceId) ?? []; rows.push(record.data as TurnLike); map.set(record.workspaceId, rows); }
-      return map;
-    };
     const turnsOf = byWorkspace(turns), runsOf = byWorkspace(runs);
-    const changed = new Map<string, HealthState>(), budget = { left: HEALTH_RULES.heal.perPass, restarts: HEALTH_RULES.heal.restartsPerPass };
-    const seen = new Set<string>();
+    const changed = new Map<string, HealthState>(), save = (row: HealthState) => { states.set(row.id, row); changed.set(row.id, row); };
+    const budget = { left: HEALTH_RULES.heal.perPass, restarts: HEALTH_RULES.heal.restartsPerPass };
 
-    for (const row of states.values()) if (row.restart) { await finishRestart(row); changed.set(row.id, row); }
+    for (const row of states.values()) if (row.restart) { await finishRestart(row); save(row); }
 
+    // every reading first, so a signal firing on many clouds at once is seen as one fleet problem before any email or heal
+    type Step = { row: HealthState; prev: HealthState; reading: HealthReading; event: "fire" | "recover" | "close" | null; cloud: StoredCloud };
+    const steps: Step[] = [], seen = new Set<string>();
     for (const customer of customers) {
       const workspace = customer.cloud.workspaceId ?? "";
-      const readings = assess({ customer, now: time, turns: turnsOf.get(workspace) ?? [], runs: runsOf.get(workspace) ?? [] });
-      for (const reading of readings) {
+      for (const reading of assess({ customer, now: time, turns: turnsOf.get(workspace) ?? [], runs: runsOf.get(workspace) ?? [] })) {
         const id = `${customer.cloud.id}|${reading.signal}`;
         seen.add(id);
         const prev = states.get(id) ?? freshState(customer, reading.signal, time);
         const breachNow = reading.breach === true || (reading.breach !== null && reading.held);
         const lastBreachAt = breachNow ? time : prev.lastBreachAt;
+        const lastDataAt = reading.breach !== null ? time : prev.lastDataAt ?? prev.since ?? time;
         const held = reading.held || (lastBreachAt !== null && time - lastBreachAt < HEALTH_RULES.clearMs);
         const { next, event } = step(prev, { breach: reading.breach, value: reading.value, held }, reading.forMs, time);
-        const row: HealthState = { ...prev, ...next, lastBreachAt, email: customer.email, plan: customer.plan, trial: customer.trial, cloudName: customer.cloud.name,
+        const row: HealthState = { ...prev, ...next, lastBreachAt, lastDataAt, email: customer.email, plan: customer.plan, trial: customer.trial, cloudName: customer.cloud.name,
           theirs: event === "fire" || prev.state !== "firing" ? reading.theirs : prev.theirs, heals: prev.heals, restart: prev.restart };
-        if (event === "fire") {
-          row.openedAt = time;
-          if (reading.heal && !reading.theirs) await heal(row, reading.heal, customer.cloud, budget);
-          log.warn(line("problem", row, `${reading.value}${row.theirs ? " (their own AI account; not healed)" : ""}`));
-          await options.alerts.problem(mailOf(row)).catch(() => log.warn(line("mail_failed", row, "the at-risk email could not be sent")));
-        } else if (event === "recover") {
-          log.info(line("recovered", row, reading.value));
-          await options.alerts.recovered(mailOf({ ...prev, ...row, value: reading.value })).catch(() => log.warn(line("mail_failed", row, "the recovered email could not be sent")));
-          row.openedAt = null;
-        } else if (row.state === "firing" && reading.heal && !reading.theirs && reading.breach) await heal(row, reading.heal, customer.cloud, budget);
-        if (event || row.value !== prev.value || row.state !== prev.state || row.heals !== prev.heals || row.restart !== prev.restart || !states.has(id)) changed.set(id, row);
-        states.set(id, row);
+        let kind: Step["event"] = event;
+        if (row.state === "firing" && !event && reading.breach === null && time - lastDataAt >= HEALTH_RULES.noDataCloseMs) {
+          kind = "close";
+          Object.assign(row, { state: "ok", since: null });
+        }
+        steps.push({ row, prev, reading, event: kind, cloud: customer.cloud });
+        if (kind || row.value !== prev.value || row.state !== prev.state || !states.has(id)) save(row);
+        else states.set(id, row);
       }
+    }
+
+    const firingBy = new Map<HealthSignal, Step[]>();
+    for (const one of steps) if (one.row.state === "firing") firingBy.set(one.row.signal, [...(firingBy.get(one.row.signal) ?? []), one]);
+    const fleet = new Set([...firingBy].filter(([, list]) => list.length >= HEALTH_RULES.fleet.min).map(([signal]) => signal));
+
+    for (const one of steps) {
+      const { row, prev, reading } = one, fleetWide = fleet.has(row.signal);
+      if (one.event === "fire") {
+        row.openedAt = row.since ?? time;
+        row.mailed = fleetWide ? "fleet" : row.signal === "version" ? null : "cloud";
+        if (!fleetWide && reading.heal && !reading.theirs) await heal(row, reading.heal, one.cloud, budget);
+        log.warn(line("problem", row, `${reading.value}${row.theirs ? " (their own AI account; not healed)" : ""}${fleetWide ? " (part of a fleet problem; not healed)" : ""}`));
+        // saved before the email: a failed write sends nothing rather than sending twice
+        await store.put([row]);
+        if (row.mailed === "cloud") await options.alerts.problem(mailOf(row)).catch(() => log.warn(line("mail_failed", row, "the at-risk email could not be sent")));
+      } else if (one.event === "recover" || one.event === "close") {
+        const was = prev.mailed, opened = prev.openedAt;
+        log.info(line(one.event === "recover" ? "recovered" : "closed", row, one.event === "recover" ? reading.value : "nothing to judge it by for 3 days; closed without an email"));
+        row.openedAt = null; row.mailed = null;
+        await store.put([row]);
+        if (one.event === "recover" && was === "cloud") await options.alerts.recovered(mailOf({ ...prev, ...row, openedAt: opened, value: reading.value }))
+          .catch(() => log.warn(line("mail_failed", row, "the recovered email could not be sent")));
+      } else if (row.state === "firing" && !fleetWide && reading.heal && !reading.theirs && reading.breach) {
+        const before = row.heals;
+        await heal(row, reading.heal, one.cloud, budget);
+        if (row.heals !== before) save(row);
+      }
+    }
+
+    // one email per fleet problem: it opens when enough clouds share a signal, and is over when none is left
+    for (const signal of HEALTH_SIGNALS) {
+      const list = firingBy.get(signal) ?? [], id = `${FLEET}|${signal}`, prev = states.get(id) ?? fleetState(signal, time);
+      if (!list.length && prev.state === "ok") continue;
+      const { next, event } = step(prev, { breach: list.length >= HEALTH_RULES.fleet.min, value: `${plural(list.length, "cloud")}`, held: list.length > 0 }, 0, time);
+      const row: HealthState = { ...prev, ...next };
+      if (event === "fire") {
+        row.openedAt = row.since ?? time; row.mailed = "fleet";
+        log.warn(line("problem", row, `${plural(list.length, "cloud")} at once; one email for all of them, no heals for this signal until it is over`));
+        await store.put([row]);
+        await options.alerts.fleet(SIGNAL_LABELS[signal], `${id}|${row.openedAt}`, list.map(one => mailOf(one.row)), false).catch(() => log.warn(line("mail_failed", row, "the fleet email could not be sent")));
+      } else if (event === "recover") {
+        log.info(line("recovered", row, "no cloud has it any more"));
+        const opened = prev.openedAt;
+        row.openedAt = null; row.mailed = null;
+        await store.put([row]);
+        await options.alerts.fleet(SIGNAL_LABELS[signal], `${id}|${opened}`, [], true).catch(() => log.warn(line("mail_failed", row, "the fleet recovered email could not be sent")));
+      }
+      if (event || row.value !== prev.value) save(row);
     }
 
     // a cloud that stopped being a paying or trial customer's (ended, deleted, a test account) closes without an email
     for (const row of states.values()) {
-      if (seen.has(row.id) || row.state === "ok") continue;
-      log.info(line("closed", row, "no longer a paying or trial cloud; the incident is closed without an email"));
+      if (row.cloudId === FLEET || seen.has(row.id) || row.state === "ok") continue;
+      log.info(line("closed", row, "no longer a paying or trial cloud; closed without an email"));
       // a restart in flight still finishes: closing never leaves a home stopped
-      changed.set(row.id, { ...row, state: "ok", since: null, openedAt: null, updatedAt: time });
-      states.set(row.id, changed.get(row.id)!);
+      save({ ...row, state: "ok", since: null, openedAt: null, mailed: null, updatedAt: time });
     }
     await store.put([...changed.values()]);
 
-    const today = Math.floor(time / DAY) * DAY;
-    if (time >= today + HEALTH_RULES.digestHourUtc * HOUR) {
-      const atRisk = [...states.values()].filter(row => row.state === "firing").map(mailOf);
-      await options.alerts.digest(atRisk, today).catch(() => log.warn("health: mail_failed digest: the at-risk list could not be sent"));
+    // the daily list holds only what is new since the last one: an incident still open from before is never a reminder
+    const today = Math.floor(time / DAY) * DAY, digestAt = today + HEALTH_RULES.digestHourUtc * HOUR;
+    if (time >= digestAt) {
+      const since = digestAt - DAY;
+      const fresh = [...states.values()].filter(row => row.cloudId !== FLEET && row.state === "firing" && (row.openedAt ?? 0) >= since && (row.openedAt ?? 0) < digestAt);
+      await options.alerts.digest(fresh.map(mailOf), today).catch(() => log.warn("health: mail_failed digest: the at-risk list could not be sent"));
     }
   }
 
@@ -412,7 +511,7 @@ export function createHealthWatch(options: HealthWatchOptions) {
 
   /** the incidents open now, for the admin's at-risk list */
   async function atRisk() {
-    const rows = (await store.all()).filter(row => row.state === "firing");
+    const rows = (await store.all()).filter(row => row.state === "firing" && row.cloudId !== FLEET);
     return rows.sort((a, b) => (a.openedAt ?? 0) - (b.openedAt ?? 0)).map(row => ({ id: row.id, cloudId: row.cloudId, accountId: row.accountId, email: row.email, plan: row.plan, trial: row.trial,
       cloudName: row.cloudName, signal: row.signal, label: SIGNAL_LABELS[row.signal], value: row.value ?? "", openedAt: row.openedAt ?? row.since ?? null, theirs: row.theirs,
       lastHeal: row.heals.at(-1) ? { note: row.heals.at(-1)!.note, at: row.heals.at(-1)!.at, ok: row.heals.at(-1)!.ok } : null }));

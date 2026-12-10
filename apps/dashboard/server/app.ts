@@ -353,7 +353,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const ledgerState = () => withoutOps({ subscriptions: billing.store.state.subscriptions, invoices: billing.store.state.invoices, checkouts: billing.store.state.checkouts, ledger: billing.store.state.ledger ?? [] });
   function ledgerRow(entry: LedgerEntry) {
     const accountId = entry.accountId;
-    const paidBefore = !!accountId && ledgerState().invoices.some(invoice => invoice.accountId === accountId && invoice.status !== "failed" && invoice.amountCents > 0);
+    const paidBefore = !!accountId && ledgerState().invoices.some(invoice => invoice.accountId === accountId && invoice.status === "paid" && invoice.amountCents > 0);
     const email = accountId ? auth.account(accountId)?.email ?? null : null;
     // a payment's row is written before its invoice and subscription link it to a grant: judge it once the webhook settles.
     // a grant, a comp or App Review's plan is our own action: no analytics event and no money alert
@@ -464,17 +464,12 @@ export function createDashboardApp(options: DashboardAppOptions) {
     mailUsage: "usage" in options.mailer && typeof options.mailer.usage === "function" ? () => (options.mailer as RoutedMailer).usage() : null });
   if (options.analytics?.ops) ops.start();
   const managedOps = billing.clouds.managed;
-  // DUSK_HEALTH_HEAL=off keeps the watch to detecting and emailing
-  const healthHeals = adminEnv.DUSK_HEALTH_HEAL === "off" ? null : {
+  // heals act on customers' clouds: production only unless DUSK_HEALTH_HEAL says otherwise ("off" keeps the watch to emails)
+  const healOn = adminEnv.DUSK_HEALTH_HEAL === "on" || (adminEnv.DUSK_HEALTH_HEAL !== "off" && alertsEnv === "production");
+  const healthHeals = !healOn ? null : {
     async backup(cloud: StoredCloud) {
       if (!managedOps?.backupNow) throw Object.assign(new Error("no backup path"), { code: "unsupported" });
       return await managedOps.backupNow(cloud) ? "took a backup now" : "asked for a backup; it did not run yet (asked too soon or not awake)";
-    },
-    async update(cloud: StoredCloud) {
-      const answer = managedOps?.updateNow?.(cloud, "health_watch");
-      if (!answer || "refused" in answer) throw Object.assign(new Error("no update"), { code: answer?.refused ?? "unsupported" });
-      void billing.clouds.reconcile().catch(() => {});
-      return `installing ${answer.queued} while it is idle`;
     },
     async wake(cloud: StoredCloud) { await billing.clouds.power(cloud.accountId, cloud.id, "on"); return "asked its pending wake again"; },
     async stop(cloud: StoredCloud) { await billing.clouds.power(cloud.accountId, cloud.id, "off"); },
@@ -482,9 +477,10 @@ export function createDashboardApp(options: DashboardAppOptions) {
   };
   const healthReview = adminEnv.DUSK_REVIEW_EMAIL?.trim().toLowerCase() || null;
   const healthWatch = createHealthWatch({ store: options.analytics?.health ?? memoryHealthStore(), now, heals: healthHeals, alerts: alerts.health, timer: !dev,
-    customers: () => healthCustomers({ clouds: billing.clouds.all?.() ?? [], subscriptions: billing.store.state.subscriptions, workspaces: state.workspaces, email: id => emailOf(id) ?? null, reviewEmail: healthReview, now: now(),
+    customers: () => healthCustomers({ clouds: billing.clouds.all?.() ?? [], subscriptions: billing.store.state.subscriptions, workspaces: state.workspaces, email: id => emailOf(id) ?? null,
+      reviewEmail: healthReview, adminEmails: [...adminEmails, ...growthEmails], opsMade: sub => isOpsMade(sub), now: now(),
       plan: cloud => BILLING_CONFIG.desktops[cloud.kind]?.label.toLowerCase() ?? cloud.kind, pendingUpdate: cloud => managedOps?.pendingUpdate?.(cloud) ?? null }),
-    records: (kind, ids, since, until) => usage.store.workspaceRecords(kind, ids, since, until, 20_000),
+    counts: (kind, ids, since, until, limit) => usage.store.workspaceCounts(kind, ids, since, until, limit),
     cloud: id => billing.clouds.get(id) });
   noteMail = message => {
     const to = message.to.trim().toLowerCase(), account = auth.directory().accounts.find(item => item.email.toLowerCase() === to);

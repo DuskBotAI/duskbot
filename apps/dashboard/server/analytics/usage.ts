@@ -5,7 +5,7 @@
 // whose it is; only the workspace that wrote it knows the id, and that is how it asks for it to be deleted.
 import { createHash } from "node:crypto";
 import type { Collection, Db } from "mongodb";
-import { EXPECTED_TOOL_ERRORS, USAGE_RETENTION_DAYS, type UsageForget, USAGE_REASONS, type UsagePlace, type UsageDigest, type UsageFrustration, type UsageReport, type UsageRun, type UsageSession, type UsageSignal, type UsageSnapshot, type UsageTurn } from "../../../../shared/usage-signals.ts";
+import { EXPECTED_TOOL_ERRORS, USAGE_RETENTION_DAYS, type UsageForget, USAGE_REASONS, type UsagePlace, type UsageDigest, type UsageFrustration, type UsageReport, type UsageRun, type UsageSession, type UsageSignal, type UsageSnapshot, type UsageTurn, type UsageOutcome, type UsageReason } from "../../../../shared/usage-signals.ts";
 import { DAY_MS, dayOf } from "./events.ts";
 
 export { USAGE_RETENTION_DAYS };
@@ -39,6 +39,9 @@ export const toolFailKey = (tool: string, error: string) => `${tool.replace(".",
 type PersonCounts = Partial<Pick<PersonDay, "turns" | "failed" | "runs" | "frustrations" | "appTurns">>;
 /** one routine by its salted hash: its first and last run, for "still running a week later" */
 export interface RoutineSpan { workspaceId: string; accountId: string; routine: string; first: number; last: number; runs: number }
+/** how many of a workspace's turns or runs ended one way */
+export interface UsageCount { workspaceId: string; outcome: UsageOutcome; reason?: UsageReason; detail?: string; engine?: string; count: number }
+const countKey = (row: Omit<UsageCount, "count">) => [row.workspaceId, row.outcome, row.reason ?? "", row.detail ?? "", row.engine ?? ""].join("|");
 export interface SnapshotRow { workspaceId: string; accountId: string; at: number; snapshot: UsageSnapshot }
 
 export interface UsageStore {
@@ -54,8 +57,8 @@ export interface UsageStore {
   people(fromDay: string, toDay: string): Promise<PersonDay[]>;
   snapshots(): Promise<SnapshotRow[]>;
   records(kind: Kind, since: number, until: number, limit: number): Promise<UsageRecord[]>;
-  /** these workspaces' records of one kind, newest first (the customer health watch reads its clouds' turns and runs) */
-  workspaceRecords(kind: Kind, workspaceIds: readonly string[], since: number, until: number, limit: number): Promise<UsageRecord[]>;
+  /** these workspaces' turns or runs counted by how they ended (the customer health watch reads its clouds' rates); at most `limit` groups */
+  workspaceCounts(kind: "turn" | "run", workspaceIds: readonly string[], since: number, until: number, limit: number): Promise<UsageCount[]>;
   /** true the first time a key is seen; kept forever */
   once(key: string): Promise<boolean>;
   forget(accountId: string): Promise<void>;
@@ -94,9 +97,16 @@ export function memoryUsageStore(now: () => number = Date.now): UsageStore {
     async people(fromDay, toDay) { return [...people.values()].filter(row => row.day >= fromDay && row.day <= toDay); },
     async snapshots() { return [...snaps.values()]; },
     async records(kind, since, until, limit) { return [...records.values()].filter(r => r.kind === kind && r.at >= since && r.at < until).sort((a, b) => b.at - a.at).slice(0, limit); },
-    async workspaceRecords(kind, workspaceIds, since, until, limit) {
-      const ids = new Set(workspaceIds);
-      return [...records.values()].filter(r => r.kind === kind && ids.has(r.workspaceId) && r.at >= since && r.at < until).sort((a, b) => b.at - a.at).slice(0, limit);
+    async workspaceCounts(kind, workspaceIds, since, until, limit) {
+      const ids = new Set(workspaceIds), groups = new Map<string, UsageCount>();
+      for (const r of records.values()) {
+        if (r.kind !== kind || !ids.has(r.workspaceId) || r.at < since || r.at >= until) continue;
+        const data = r.data as UsageRun & { engine?: string };
+        const row = { workspaceId: r.workspaceId, outcome: data.outcome, ...(data.reason ? { reason: data.reason } : {}), ...(data.detail ? { detail: data.detail } : {}), ...(data.engine ? { engine: data.engine } : {}) };
+        const key = countKey(row), had = groups.get(key);
+        if (had) had.count++; else groups.set(key, { ...row, count: 1 });
+      }
+      return [...groups.values()].slice(0, limit);
     },
     async once(key) { if (marks.has(key)) return false; marks.add(key); return true; },
     async forget(accountId) {
@@ -125,11 +135,13 @@ export async function mongoUsageStore(db: Db, retention: SweepOptions = {}): Pro
   const seconds = USAGE_RETENTION_DAYS * 86_400, ttl = await ttlIndex(events, seconds);
   const indexed = (name: string, step: Promise<unknown>) => step.catch((error: Error & { code?: number }) => console.warn(`usage: the ${name} indexes were not made (${error.code ?? error.name}); the service runs without them`));
   await Promise.all([
-    indexed("usage_events", events.createIndexes([...(ttl === "sweep" ? [] : [{ key: { at: 1 }, expireAfterSeconds: seconds }]), { key: { kind: 1, at: -1 } }, { key: { accountId: 1 } }, { key: { workspaceId: 1 } }, { key: { workspaceId: 1, kind: 1, at: -1 } }])),
+    indexed("usage_events", events.createIndexes([...(ttl === "sweep" ? [] : [{ key: { at: 1 }, expireAfterSeconds: seconds }]), { key: { kind: 1, at: -1 } }, { key: { accountId: 1 } }, { key: { workspaceId: 1 } }])),
     indexed("usage_people", people.createIndexes([{ key: { at: 1 }, expireAfterSeconds: PEOPLE_RETENTION_DAYS * 86_400 }, { key: { day: 1 } }, { key: { accountId: 1 } }])),
     indexed("usage_snapshots", snaps.createIndexes([{ key: { accountId: 1 } }])),
     indexed("usage_routines", spans.createIndexes([{ key: { last: 1 }, expireAfterSeconds: PEOPLE_RETENTION_DAYS * 86_400 }, { key: { accountId: 1 } }])),
   ]);
+  // built in the background: on a large collection it would hold the service's start
+  void indexed("usage_events health", events.createIndex({ workspaceId: 1, kind: 1, at: -1 }));
   if (ttl === "sweep") startSweep(events, seconds, retention);
   // notes stored before they were kept apart get their account and workspace taken off, in the background
   void unlinkNotes(events).catch(error => console.warn(`usage: unlinking stored notes stopped (${(error as Error).message}); it resumes at the next start`));
@@ -167,9 +179,14 @@ export async function mongoUsageStore(db: Db, retention: SweepOptions = {}): Pro
     },
     async snapshots() { return (await snaps.find({}).toArray()).map(doc => ({ workspaceId: doc._id, accountId: doc.accountId, at: doc.at.getTime(), snapshot: doc.snapshot })); },
     async records(kind, since, until, limit) { return (await events.find({ kind, at: { $gte: new Date(since), $lt: new Date(until) } }).sort({ at: -1 }).limit(limit).toArray()).map(toRecord); },
-    async workspaceRecords(kind, workspaceIds, since, until, limit) {
+    async workspaceCounts(kind, workspaceIds, since, until, limit) {
       if (!workspaceIds.length) return [];
-      return (await events.find({ workspaceId: { $in: [...workspaceIds] }, kind, at: { $gte: new Date(since), $lt: new Date(until) } }).sort({ at: -1 }).limit(limit).toArray()).map(toRecord);
+      const groups = await events.aggregate<{ _id: { w: string; o: UsageOutcome; r?: UsageReason; d?: string; e?: string }; n: number }>([
+        { $match: { workspaceId: { $in: [...workspaceIds] }, kind, at: { $gte: new Date(since), $lt: new Date(until) } } },
+        { $group: { _id: { w: "$workspaceId", o: "$data.outcome", r: "$data.reason", d: "$data.detail", e: "$data.engine" }, n: { $sum: 1 } } },
+        { $limit: limit },
+      ]).toArray();
+      return groups.map(({ _id, n }) => ({ workspaceId: _id.w, outcome: _id.o, ...(_id.r ? { reason: _id.r } : {}), ...(_id.d ? { detail: _id.d } : {}), ...(_id.e ? { engine: _id.e } : {}), count: n }));
     },
     async once(key) { try { await marks.insertOne({ _id: key }); return true; } catch (error) { if ((error as { code?: number }).code === 11000) return false; throw error; } },
     async forget(accountId) { await Promise.all([events.deleteMany({ accountId }), people.deleteMany({ accountId }), snaps.deleteMany({ accountId }), spans.deleteMany({ accountId })]); },

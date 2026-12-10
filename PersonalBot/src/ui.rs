@@ -581,7 +581,8 @@ impl App {
                             }
                             thread.messages.last().filter(|m| !m.text.trim().is_empty())
                                 .map(|m| {
-                                    let line = preview_line(&m.text, 60);
+                                    let text = m.text.trim_start();
+                                    let line = preview_line(text.trim_start_matches('#').trim_start(), 60);
                                     if m.role == "user" { format!("You · {line}") } else { line }
                                 }).unwrap_or_else(|| display_chat_title(thread).to_owned())
                         }).unwrap_or_else(|| bot.connection.provider.label().into());
@@ -737,7 +738,13 @@ impl App {
         let scope = self.chat_scopes[index];
         let current = &self.workspace.chats[index];
         let last_is_user = current.messages.last().is_some_and(|message| message.role == "user");
+        let footer_height = if let ChatScope::Bot(bot_index) = scope {
+            let extra = self.sessions.get(&index).is_some_and(|s| s.error.is_some() || s.unsaved_reply.is_some() || !s.actions.is_empty());
+            let missing_model = self.workspace.bots[bot_index].connection.provider == Provider::Ollama && self.models.is_empty();
+            if extra { 218.0 } else if missing_model { 167.0 } else { 138.0 }
+        } else { 44.0 };
         egui::TopBottomPanel::bottom(egui::Id::new(("chat-actions", index)))
+            .exact_height(footer_height)
             .show_separator_line(false)
             .frame(panel_frame(BACKGROUND, Margin::symmetric(0, 8)))
             .show_inside(ui, |ui| {
@@ -1540,12 +1547,17 @@ fn render_message(ui: &mut Ui, message: &Message, bot_label: &str) {
         }
     };
     if message.role == "user" {
-        let width = ui.available_width() * 0.75;
+        let limit = ui.available_width() * 0.75;
+        let width = ui.fonts(|fonts| fonts.layout(
+            message.text.clone(), egui::FontId::proportional(15.0), TEXT, limit,
+        ).size().x.ceil()).clamp(85.0, limit.max(85.0));
         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+            ui.set_max_width(width + 26.0);
             panel_frame(USER_SURFACE, Margin::symmetric(13, 9))
                 .corner_radius(13)
                 .show(ui, |ui| {
                     ui.with_layout(Layout::top_down(Align::Min), |ui| {
+                        ui.set_width(width);
                         ui.set_max_width(width);
                         contents(ui);
                     });
@@ -1728,6 +1740,7 @@ mod tests {
                 let bot = text_position("Example bot reply");
                 assert!(bot.x < user.x && user.x < 820.0);
                 assert!(text_position("Send").y > bot.y);
+                assert!(text_position("Send").y + 16.0 <= actions.bottom());
                 assert!(text_position("Notes").y < bot.y);
             }
         }

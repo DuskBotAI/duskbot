@@ -85,9 +85,43 @@ describe("margin report", () => {
     expect(report).toMatchObject({ month: "2026-11", days: 10 });
   });
 
+  it("leaves a plan set to end out of the month's mrr and fees, shown on its own row", () => {
+    const leaving = marginReport({ now, customers: customers.map(row => row.accountId === "a1" ? { ...row, status: "cancelling" } : row), rows });
+    expect(leaving.totals).toMatchObject({ mrr: 18900 - 2000, cancellingMrr: 2000, feeCents: report.totals.feeCents - Math.round(2000 * 0.06 + 40) });
+    expect(leaving.customers.find(row => row.accountId === "a1")).toMatchObject({ mrr: 2000, status: "cancelling" });
+  });
+
   it("lists the worst margins first, only for paying customers", () => {
     expect(report.worst.map(row => row.accountId)).toEqual(["a2", "a1", "a3"]);
     expect(marginReport({ now, customers, rows, worst: 1 }).worst).toHaveLength(1);
+  });
+
+  describe("with the provider workspace's bill", () => {
+    const month = { periodStart: Date.parse("2026-11-01T00:00:00Z"), periodEnd: Date.parse("2026-12-01T00:00:00Z") };
+    // rated to the end of day 10, a third of the month: $40 so far, $25 of it compute, $3 disk beyond the pool, $12 egress
+    const workspace = { ...month, ratedUntil: Date.parse("2026-11-11T00:00:00Z"), costCents: 4000, computeCents: 2500, storageCents: 300, egressCents: 1200, egressGiB: 600, allowanceCents: 2000 };
+    const billed = marginReport({ now, customers, rows, workspace });
+    it("takes the month's cost from the workspace's projected bill, with machines no customer explains and egress in it", () => {
+      expect(billed.workspace).toMatchObject({ costCents: 4000, projectedCents: 12000, billCents: 12000, computeCents: 7500, storageCents: 900, egressCents: 3600, egressGiB: 1800 });
+      const customerCompute = report.customers.reduce((sum, row) => sum + row.computeCents, 0) * 3;
+      expect(Math.abs(billed.workspace!.otherCents - (7500 - customerCompute))).toBeLessThanOrEqual(2);
+      expect(billed.totals).toMatchObject({ projectedCents: 12000, marginCents: 18900 - billed.totals.feeCents - 12000 });
+      expect(billed.assumptions.diskUpperBound).toBe(false);
+    });
+    it("bills the plan fee when usage stays under it", () => {
+      expect(marginReport({ now, customers, rows, workspace: { ...workspace, costCents: 300, computeCents: 300, storageCents: 0, egressCents: 0 } }).workspace).toMatchObject({ projectedCents: 900, billCents: 2000 });
+    });
+    it("scales each cloud's list-price disk down to what the workspace was billed for disk", () => {
+      const listDisk = report.customers.reduce((sum, row) => sum + row.diskCents, 0);
+      const a1 = billed.customers.find(row => row.accountId === "a1")!, a1List = report.customers.find(row => row.accountId === "a1")!;
+      expect(a1.computeCents).toBe(a1List.computeCents);
+      expect(a1.diskCents).toBe(Math.round(a1List.diskCents * Math.min(1, 300 / listDisk)));
+    });
+    it("is ignored for another month", () => {
+      const october = marginReport({ now, customers, rows, workspace: { ...workspace, periodStart: Date.parse("2026-10-01T00:00:00Z"), periodEnd: month.periodStart } });
+      expect(october.workspace).toBeNull();
+      expect(october.totals.projectedCents).toBe(report.totals.projectedCents);
+    });
   });
 
   it("buckets clouds by their average awake hours a day this month", () => {

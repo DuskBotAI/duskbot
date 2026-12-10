@@ -23,6 +23,7 @@ import { AnalyticsRouteError, createAnalyticsRoutes } from "./analytics-routes.t
 import { BillingError } from "../billing/service.ts";
 import { PlanError, createPlanEditor } from "./plans.ts";
 import { marginReport, type InfraStore } from "./infra.ts";
+import type { WorkspaceCost } from "../../../cloud-service/src/provider.ts";
 import { RelayError, createRelays } from "./ops/relays.ts";
 import { SHARING_LOOKBACK_DAYS, sharingOf } from "./sharing.ts";
 import { EXPERIENCE_EVENTS, experienceAnswer, itemsOf, timelineAnswer } from "./experience.ts";
@@ -71,7 +72,7 @@ export interface AdminOptions {
   env?: NodeJS.ProcessEnv;
   errors: ErrorCounter;
   /** daily InstaBox usage per managed cloud, for the revenue page's cost and margin */
-  infra?: { store: InfraStore };
+  infra?: { store: InfraStore; workspaceCost?: () => Promise<WorkspaceCost | null> };
   /** the ops page: spend, health, outliers and alert rules, from what the ops collectors stored */
   ops?: { answer(): Promise<unknown>; collect(): Promise<unknown>; accounts(relays: readonly OpsRelayCard[], query?: { range?: OpsAccountsRange; limit?: number }): Promise<OpsAccountsAnswer> };
   /** how long an analytics answer is kept for the panel's refreshes (default 30 s); 0 keeps none, only joins identical reads in flight */
@@ -595,16 +596,26 @@ export function createAdmin(options: AdminOptions) {
       next: list.length > limit ? list[limit - 1]!.at : null };
   }
 
+  let workspaceRead: { at: number; cost: Promise<WorkspaceCost | null> } | null = null;
+  /** the provider rates usage hourly: one read per 10 minutes is enough, and a failed read is a null, never an error */
+  function workspaceCost(time: number) {
+    const read = options.infra?.workspaceCost;
+    if (!read) return Promise.resolve(null);
+    if (!workspaceRead || time - workspaceRead.at >= 10 * 60_000) {
+      workspaceRead = { at: time, cost: read().catch(error => { console.warn(`admin: the provider's workspace cost could not be read (${(error as Error).message})`); workspaceRead = null; return null; }) };
+    }
+    return workspaceRead.cost;
+  }
   /** this month's InstaBox cost and gross margin, per customer and in total */
   async function infraAnswer(view: View) {
     const time = now(), start = Date.UTC(new Date(time).getUTCFullYear(), new Date(time).getUTCMonth(), 1);
-    const rows = options.infra ? await options.infra.store.range(dayKey(start), dayKey(time)) : [];
+    const [rows, workspace] = await Promise.all([options.infra ? options.infra.store.range(dayKey(start), dayKey(time)) : [], workspaceCost(time)]);
     const egress = new Map<string, "slowed" | "paused">();
     for (const c of allClouds()) {
       const state = c.managed ? billing.clouds.view(c).egress?.state : undefined;
       if (state === "paused" || state === "slowed" && egress.get(c.accountId) !== "paused") egress.set(c.accountId, state);
     }
-    return { now: time, collected: !!options.infra, ...marginReport({ now: time, customers: view.deep.customers(), rows, egress }) };
+    return { now: time, collected: !!options.infra, ...marginReport({ now: time, customers: view.deep.customers(), rows, egress, workspace }) };
   }
 
   async function health() {

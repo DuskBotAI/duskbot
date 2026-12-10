@@ -54,7 +54,7 @@ it("seals a stream to disk, reads it back a piece at a time, and catches a chang
   expect(record.plainBytes).toBe(tar.length);
   expect(backups.list(ID)).toEqual([record.file]); expect(readdirSync(join(dir, ID))).toEqual([record.file]);
   expect(backups.read(ID, KEY, record.file).equals(tar)).toBe(true);
-  expect(await backups.check(ID, KEY, record.file)).toEqual({ problem: null, sha256: record.sha256 });
+  expect(await backups.check(ID, KEY, record.file)).toEqual({ problem: null, sha256: record.sha256, plainBytes: tar.length });
   expect(backups.sha256(ID, record.file)).toBe(record.sha256);
   expect((await backups.check(ID, homeBackupKey(Buffer.alloc(32, 8), ID), record.file)).problem).toBe("unreadable");
   const path = join(dir, ID, record.file), sealed = readFileSync(path); sealed[sealed.length >> 1] ^= 1;
@@ -85,8 +85,22 @@ it("streams a volume far larger than the memory it uses", async () => {
   expect(record.plainBytes).toBeGreaterThan(size);
   expect(peak).toBeLessThan(48 * 1024 * 1024);
   const checked = await backups.check(ID, KEY, record.file);
-  expect(checked).toEqual({ problem: null, sha256: record.sha256 });
+  expect(checked).toEqual({ problem: null, sha256: record.sha256, plainBytes: record.plainBytes });
+  // a restore reads it back a piece at a time too: never the whole tar in memory
+  const opened = process.memoryUsage().arrayBuffers;
+  let read = 0, openPeak = 0;
+  for await (const piece of backups.openStream(ID, KEY, record.file)) { read += piece.length; openPeak = Math.max(openPeak, process.memoryUsage().arrayBuffers - opened); }
+  expect(read).toBe(record.plainBytes);
+  expect(openPeak).toBeLessThan(48 * 1024 * 1024);
 }, 60_000);
+
+it("a restore's stream of a generation with a changed byte fails at its end", async () => {
+  const { dir, backups } = store(), tar = home();
+  const record = await backups.writeStream(ID, KEY, pieces(tar, 256));
+  const path = join(dir, ID, record.file), sealed = readFileSync(path);
+  sealed[sealed.length - 40] ^= 1; chmodSync(path, 0o600); writeFileSync(path, sealed);
+  await expect((async () => { for await (const _ of backups.openStream(ID, KEY, record.file)) { /* read it all */ } })()).rejects.toThrow();
+});
 
 it("checks a backup of many read pieces without piling up listeners on its unzip stream", async () => {
   const { backups } = store();

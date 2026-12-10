@@ -67,6 +67,7 @@ export interface ManagedSettings {
   publicDomain: string | null;
   /** the machine redeems a one-time claim for its secrets, so the provider's API never carries them; off where no machine can reach this service */
   claims: boolean;
+  /** the most one backup may take on disk, gzipped and sealed (DUSK_MANAGED_BACKUP_MAX_MB) */
   maxBackupBytes: number;
   /** a backup is skipped (and one being written stopped) rather than leave less than this free on the backup disk, which
    *  holds this service's database too (DUSK_MANAGED_BACKUP_MIN_FREE_GB) */
@@ -447,15 +448,16 @@ export function createLifecycle(deps: LifecycleDeps) {
     const kept = tarWithout(pieces(), skippedInBackup);
     let written: Awaited<ReturnType<BackupStore["writeStream"]>>;
     try {
+      // the limit is on what the backup takes on disk (gzipped and sealed), never the tar: a home's chats, data and files
+      // compress four to five times, and a 4 GiB tar cap stopped every backup of a 20 GB cloud holding 800 MB (2026-12-06)
       written = await deps.backups.writeStream(c.id, key, kept.stream, chunk => {
         size += chunk.length;
-        if (size > settings.maxBackupBytes) { stopped = "too_large"; throw new Error(stopped); }
         if (size >= nextDiskCheck) { nextDiskCheck += DISK_CHECK_BYTES; if (deps.backups.freeBytes() < settings.minFreeBytes) { stopped = "disk_low"; throw new Error(stopped); } }
         scan.push(chunk);
-      });
+      }, bytes => { if (bytes > settings.maxBackupBytes) { stopped = "too_large"; throw new Error(stopped); } });
     } catch (error) {
       await reader.cancel().catch(() => {});
-      if (stopped === "too_large") { b.backupProblem = "too_large"; deps.save(c); log(c, "backup_skipped", "reconciler", "too_large"); return false; }
+      if (stopped === "too_large") { b.backupProblem = "too_large"; deps.save(c); log(c, "backup_skipped", "reconciler", "too_large", { bytes_tar: size }); return false; }
       if (stopped === "disk_low") { diskLow(c); return false; }
       throw error;
     } finally { reader.releaseLock(); }
@@ -601,9 +603,10 @@ export function createLifecycle(deps: LifecycleDeps) {
   }
 
   async function restored(c: StoredCloud, file: string): Promise<boolean> {
-    let tar: Buffer;
-    try { tar = deps.backups.read(c.id, keyOf(c), file); } catch { return false; }
-    await provider.upload(c.serverId!, image.restorePath, tar);
+    // checked whole first, then sent a piece at a time: a backup is never held in this service's memory, whatever its size
+    const key = keyOf(c), checked = await deps.backups.check(c.id, key, file);
+    if (checked.problem !== null || checked.plainBytes === undefined) return false;
+    await provider.upload(c.serverId!, image.restorePath, { stream: deps.backups.openStream(c.id, key, file), bytes: checked.plainBytes });
     const done = await provider.run(c.serverId!, image.restoreCommand, 600);
     return done.ok && done.stdout.includes("restored");
   }

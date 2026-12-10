@@ -228,7 +228,8 @@ export function createBackupStore(options: { dir: string; now?: () => number; fr
     /** seals one generation as it arrives, a piece at a time (the volume is never held whole); `inspect` sees each plain
      *  piece first and may throw to stop. written beside its name and linked into place once whole, so a generation
      *  either exists complete or not at all, and never overwrites */
-    async writeStream(cloudId: string, key: Buffer, source: AsyncIterable<Uint8Array>, inspect: (chunk: Uint8Array) => void = () => {}): Promise<BackupRecord & { plainBytes: number }> {
+    /** `stored`: told the bytes written so far after each write, so a caller can stop a backup past its size (by throwing) */
+    async writeStream(cloudId: string, key: Buffer, source: AsyncIterable<Uint8Array>, inspect: (chunk: Uint8Array) => void = () => {}, stored: (bytes: number) => void = () => {}): Promise<BackupRecord & { plainBytes: number }> {
       const dir = dirOf(cloudId), at = now();
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       const file = `${String(at).padStart(13, "0")}-${randomBytes(4).toString("hex")}.ombb`, path = join(dir, file), part = join(dir, `.${file}.part`);
@@ -236,7 +237,7 @@ export function createBackupStore(options: { dir: string; now?: () => number; fr
       cipher.setAAD(aadOf(cloudId, "gzip"));
       const fh = await open(part, "wx", 0o600);
       let bytes = 0, plainBytes = 0;
-      const put = async (piece: Buffer) => { if (!piece.length) return; hash.update(piece); bytes += piece.length; for (let off = 0; off < piece.length;) off += (await fh.write(piece, off, piece.length - off)).bytesWritten; };
+      const put = async (piece: Buffer) => { if (!piece.length) return; stored(bytes + piece.length); hash.update(piece); bytes += piece.length; for (let off = 0; off < piece.length;) off += (await fh.write(piece, off, piece.length - off)).bytesWritten; };
       async function* plain() { for await (const chunk of source) { inspect(chunk); plainBytes += chunk.length; yield chunk; } }
       try {
         await put(Buffer.concat([MAGIC_GZIP, iv]));
@@ -252,7 +253,7 @@ export function createBackupStore(options: { dir: string; now?: () => number; fr
     },
     /** opens one generation a piece at a time and checks it end to end: authenticated, bound to its cloud, this cloud's
      *  volume (homeVolumeScan), and the sha256 of the file as stored. memory stays at one read buffer */
-    async check(cloudId: string, key: Buffer, file: string): Promise<{ problem: string | null; sha256: string | null }> {
+    async check(cloudId: string, key: Buffer, file: string): Promise<{ problem: string | null; sha256: string | null; plainBytes?: number }> {
       const path = pathOf(cloudId, file);
       let fh;
       try { fh = await open(path, "r"); } catch { return { problem: "unreadable", sha256: null }; }
@@ -265,7 +266,9 @@ export function createBackupStore(options: { dir: string; now?: () => number; fr
         if (!format) return { problem: "unreadable", sha256: null };
         const decipher = createDecipheriv("aes-256-gcm", key, head.subarray(MAGIC.length));
         decipher.setAAD(aadOf(cloudId, format)); decipher.setAuthTag(tag);
-        const scan = homeVolumeScan(cloudId), bodyEnd = size - TAG_BYTES;
+        const volume = homeVolumeScan(cloudId), bodyEnd = size - TAG_BYTES;
+        let plainBytes = 0;
+        const scan = { push(chunk: Uint8Array) { plainBytes += chunk.length; volume.push(chunk); }, end: () => volume.end() };
         const unzip = format === "gzip" ? createGunzip() : null;
         let unzipFailed = false;
         unzip?.on("data", (chunk: Buffer) => scan.push(chunk)).on("error", () => { unzipFailed = true; });
@@ -290,7 +293,39 @@ export function createBackupStore(options: { dir: string; now?: () => number; fr
         await feed(last);
         if (unzip && !unzipFailed) { const ended = first(["end", "error"]); unzip.end(); await ended; }
         if (unzipFailed) return { problem: "unreadable", sha256: hash.digest("hex") };
-        return { problem: scan.end(), sha256: hash.digest("hex") };
+        return { problem: scan.end(), sha256: hash.digest("hex"), plainBytes };
+      } finally { await fh.close(); }
+    },
+    /** one generation's tar a piece at a time (a restore), memory at a piece or two whatever its size; a generation that
+     *  fails its integrity check throws at its end, so check() it first and act on what it held only once all was read */
+    async *openStream(cloudId: string, key: Buffer, file: string): AsyncGenerator<Buffer> {
+      const fh = await open(pathOf(cloudId, file), "r");
+      try {
+        const size = (await fh.stat()).size;
+        if (size < MAGIC.length + IV_BYTES + TAG_BYTES) throw new Error("Invalid backup.");
+        const head = Buffer.alloc(MAGIC.length + IV_BYTES), tag = Buffer.alloc(TAG_BYTES);
+        await fh.read(head, 0, head.length, 0); await fh.read(tag, 0, TAG_BYTES, size - TAG_BYTES);
+        const format = formatOf(head.subarray(0, MAGIC.length));
+        if (!format) throw new Error("Invalid backup.");
+        const decipher = createDecipheriv("aes-256-gcm", key, head.subarray(MAGIC.length));
+        decipher.setAAD(aadOf(cloudId, format)); decipher.setAuthTag(tag);
+        const bodyEnd = size - TAG_BYTES;
+        async function* opened() {
+          const buf = Buffer.alloc(CHUNK);
+          for (let pos = head.length; pos < bodyEnd;) {
+            const { bytesRead } = await fh.read(buf, 0, Math.min(CHUNK, bodyEnd - pos), pos);
+            if (bytesRead === 0) throw new Error("Invalid backup.");
+            yield Buffer.from(decipher.update(buf.subarray(0, bytesRead))); pos += bytesRead;
+          }
+          let last: Buffer;
+          try { last = decipher.final(); } catch { throw new Error("Backup failed its integrity check."); }
+          if (last.length) yield last;
+        }
+        if (format !== "gzip") { yield* opened(); return; }
+        const unzip = createGunzip(), piped = pipeline(Readable.from(opened()), unzip);
+        piped.catch(() => {});
+        for await (const piece of unzip) yield piece as Buffer;
+        await piped;
       } finally { await fh.close(); }
     },
     /** seals one generation; never overwrites */

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { StoredSubscription } from "../../dashboard/server/billing/store.ts";
 import { createBackupStore, homeBackupKey, makeTar, MARKER_FILE, skippedPath, tarEntries, tarWithout } from "./backups.ts";
-import { STREAM_SKIPPED } from "./home.ts";
+import { INSTABOX_SNAPSHOT_FILE, STREAM_SKIPPED } from "./home.ts";
 import { DAY_MS, prunableBackups } from "./retention.ts";
 import { homeFixture } from "./test-fixture.ts";
 
@@ -77,7 +77,8 @@ describe("compressed generations", () => {
     expect(record.bytes).toBeLessThan(tar.length / 20);
     expect(record.plainBytes).toBe(tar.length);
     expect(backups.read(ID, KEY, record.file).equals(tar)).toBe(true);
-    expect(await backups.check(ID, KEY, record.file)).toEqual({ problem: null, sha256: record.sha256 });
+    expect(await backups.check(ID, KEY, record.file)).toEqual({ problem: null, sha256: record.sha256, plainBytes: tar.length });
+    expect((await collect(backups.openStream(ID, KEY, record.file))).equals(tar)).toBe(true);
     // the header names the format inside the sealed data's authentication: relabelled as a plain tar, it no longer opens
     const relabelled = Buffer.from(sealed); relabelled.write("OMBB2\n", 0);
     const path = join(dir, ID, record.file); rmSync(path); writeFileSync(path, relabelled);
@@ -127,6 +128,29 @@ it("skips a backup rather than fill the disk, tells the operator once, and resum
   expect(c.managed!.backupProblem).toBeNull();
   expect(f.audit.entries().filter(e => e.action === "backup_disk_ok")).toHaveLength(1);
   expect(f.audit.entries().filter(e => e.action === "backup_disk_low")).toHaveLength(1);
+});
+
+it("measures a backup's size by what it takes on disk, and leaves no tar on the home when it stops one part way", async () => {
+  const f = await homeFixture({ settings: { maxBackupBytes: 256 * 1024 } });
+  const { c } = await f.paid();
+  const machine = f.api.machines.get(c.serverId!)!;
+  // chats and data compress well: a tar four times the limit is a backup well under it (a home's 3.5 GB tar was 780 MB)
+  machine.volume.set(`data/${D}/events/thread.ndjson`, Buffer.from(`${JSON.stringify({ kind: "text", text: "the same line again" })}\n`.repeat(30_000)));
+  const pass = async (ms: number) => { f.advance(ms); c.nextAttemptAt = 0; await f.service.reconcile(); await new Promise(r => setTimeout(r, 20)); };
+  await pass(2 * DAY_MS + 60_000);
+  expect(c.managed!.backupProblem).toBeNull();
+  expect(c.managed!.backups).toHaveLength(1);
+  const backup = f.audit.entries(c.id).find(e => e.action === "backup")!;
+  expect(Number(backup.detail!.bytes_tar)).toBeGreaterThan(4 * 256 * 1024);
+  expect(c.managed!.backups[0]!.bytes).toBeLessThan(256 * 1024);
+  expect(machine.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+  // data that does not compress, past the limit once sealed: refused, nothing kept here, nothing left on the home's disk
+  machine.volume.set(`data/${D}/workspaces/w/photo.jpg`, randomBytes(512 * 1024));
+  await pass(2 * DAY_MS + 60_000);
+  expect(c.managed!.backupProblem).toBe("too_large");
+  expect(f.audit.entries(c.id).some(e => e.action === "backup_skipped" && e.reason === "too_large")).toBe(true);
+  expect(f.backups.list(c.id)).toHaveLength(1);
+  expect(machine.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
 });
 
 it("an unpaid trial's backups go with its cloud after its 7 days, not 30 days later", async () => {

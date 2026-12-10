@@ -101,8 +101,9 @@ contacts, not sends.
   (mining or a runaway loop), so we look before InstaBox does.
 - **Memory:** the home service is held at 80% (soft) and 90% (hard) of the machine, bots at 65% / 75%.
 - **Backups:** daily (`DUSK_MANAGED_BACKUP_HOURS`), the newest of the latest 2 days (`DUSK_MANAGED_BACKUP_KEEP`) plus
-  the oldest while under two weeks older; an archived home keeps only its newest. At most 4 GiB of tar each
-  (`DUSK_MANAGED_BACKUP_MAX_MB`), on the account service's disk. Downloads and caches the home fetches again (package
+  the oldest while under two weeks older; an archived home keeps only its newest. At most 4 GiB each as stored
+  (gzipped and sealed, `DUSK_MANAGED_BACKUP_MAX_MB`; a home's tar is four to five times that), on the account service's
+  disk. A stopped backup leaves no snapshot tar on the home's own disk. Downloads and caches the home fetches again (package
   caches, Chrome for Testing, voice models, Chromium caches) are left out, the rest is gzipped, then sealed. Skipped,
   with one operator alert, while the disk would drop under `DUSK_MANAGED_BACKUP_MIN_FREE_GB` (20) free. Kept 30 days
   after a plan ends; an unpaid plan's (a trial's after 7 days, a paid plan's 30 days after the failed charge) go with
@@ -180,8 +181,8 @@ records, `workspaces`. At today's sizes this is years away from mattering; the 5
 ## 10. What is not limited (on purpose or not yet)
 
 - **Waitlist volume** (section 3): capped per network only, no cap across everyone.
-- **Restoring a cloud backup** still opens it whole in memory (up to 4 GiB) before it is uploaded to the new machine;
-  rare (a lost machine only), unlike the daily backups, which now stream.
+- **Resealing backups after a backup key rotation** still opens each generation whole in memory; rare (an operator's
+  rotation only). Restores stream a piece at a time, like the daily backups.
 - **Rate limit counters live in memory** and reset when the account service restarts (sign-in codes in flight are
   saved, so a deploy no longer kills them).
 - **Bot tools reaching private addresses** on a dusk cloud: the bot has a shell on its own machine by design, so this is

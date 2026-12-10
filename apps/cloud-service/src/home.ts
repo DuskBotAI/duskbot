@@ -464,7 +464,9 @@ export function startCommand(origin: string, upstream: string = origin): string 
 export const RESTORE_COMMAND = `sudo -n ${HOME_CONTROL} restore ${INSTABOX_RESTORE_FILE}`;
 export const ROLLBACK_COMMAND = `sudo -n ${HOME_CONTROL} rollback`;
 export const SNAPSHOT_COMMAND = `sudo -n ${HOME_CONTROL} snapshot`;
-export const SNAPSHOT_DONE_COMMAND = `sudo -n ${HOME_CONTROL} snapshot-done`;
+/** emptied before it is removed: a read the backup stopped part way can leave the provider's reader holding the file
+ *  open, and a removed file still held open keeps its 6 GB on the home's disk (2026-12-10) */
+export const SNAPSHOT_DONE_COMMAND = `sudo -n sh -c ${shellQuote(`if [ -f ${INSTABOX_SNAPSHOT_FILE} ]; then : > ${INSTABOX_SNAPSHOT_FILE}; fi; exec ${HOME_CONTROL} snapshot-done`)}`;
 export const DESKTOP_STATUS_COMMAND = `sudo -n ${HOME_CONTROL} desktop-status`;
 /** marks the self-test read in a command line (the fake machine answers it by this) */
 export const SELF_TEST_CHECKS_MARK = "dusk-selftest-checks";

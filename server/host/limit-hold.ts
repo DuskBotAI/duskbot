@@ -20,6 +20,10 @@ import type { LimitHoldState } from "../../shared/wire.ts";
 export const AFTER_RESET_MS = 30_000;
 export const UNKNOWN_RESET_RECHECK_MS = 15 * 60_000;
 export const MAX_RESUMES = 3;
+/** A rate limit clears in minutes, so a turn waiting one out is tried more often before the wait ends for good. */
+export const MAX_RATE_RESUMES = 24;
+/** The least a resumed turn a rate limit refused again waits. */
+export const RATE_RESUME_MIN_MS = 60_000;
 /** A weekly window plus a day: past this nothing the engine said is still worth waiting for. */
 export const MAX_HOLD_MS = 8 * 24 * 60 * 60_000;
 const BUSY_RECHECK_MS = 60_000;
@@ -53,6 +57,8 @@ export interface HeldTurn {
   resuming?: boolean;
   /** The person's request, quoted for the resumed turn. */
   request?: string;
+  /** It waits out a provider's rate limit, not a plan's usage limit. */
+  rate?: boolean;
   /** Checks of an engine only a call can test that found it still refusing; never saved. */
   checks?: number;
   checkedAt?: number;
@@ -76,6 +82,8 @@ export interface LimitHoldDeps {
   blockedUntil(engine: string): number | null;
   /** When the engine's limit resets, when known. */
   resetAt(engine: string): number | null;
+  /** The engine waits out a provider's rate limit. */
+  rateLimited?(engine: string): boolean;
   /** Reads plan usage again; called at most once per wake of a turn whose reset is unknown. */
   refreshUsage(): Promise<void>;
   /** Whether a call can tell this engine works again: an API-key engine held without a reset (its credit ran out). */
@@ -137,7 +145,8 @@ function savedTurn(value: unknown): HeldTurn | null {
   const resetsAt = typeof row.resetsAt === "number" && Number.isFinite(row.resetsAt) ? row.resetsAt : null;
   return {
     botId: row.botId!, threadId: row.threadId!, engine: row.engine!, engineName: row.engineName.slice(0, 80), resetsAt, wakeAt: row.wakeAt!,
-    since: row.since!, resumes: Math.max(0, Math.min(row.resumes!, MAX_RESUMES)), ...(typeof row.request === "string" ? { request: row.request.slice(0, 4_000) } : {}),
+    since: row.since!, resumes: Math.max(0, Math.min(row.resumes!, row.rate === true ? MAX_RATE_RESUMES : MAX_RESUMES)), ...(typeof row.request === "string" ? { request: row.request.slice(0, 4_000) } : {}),
+    ...(row.rate === true ? { rate: true } : {}),
   };
 }
 
@@ -155,6 +164,8 @@ export function wallClockTimer(ms: number, run: () => void, now: () => number = 
   arm(ms);
   return { cancel: () => { if (timer) clearTimeout(timer); timer = undefined; } };
 }
+
+const maxResumes = (turn: Pick<HeldTurn, "rate">) => turn.rate ? MAX_RATE_RESUMES : MAX_RESUMES;
 
 export function createLimitHold(deps: LimitHoldDeps) {
   const now = deps.now ?? Date.now;
@@ -212,7 +223,7 @@ export function createLimitHold(deps: LimitHoldDeps) {
   const wake = async (turn: HeldTurn): Promise<void> => {
     const at = now();
     if (deps.threadEngine(turn.botId, turn.threadId) !== turn.engine) { drop(turn.threadId); return; }
-    if (at - turn.since > MAX_HOLD_MS || turn.resumes >= MAX_RESUMES) {
+    if (at - turn.since > MAX_HOLD_MS || turn.resumes >= maxResumes(turn)) {
       drop(turn.threadId);
       say(turn.threadId, "server.limitHold.gaveUp", { engine: turn.engineName });
       return;
@@ -271,15 +282,17 @@ export function createLimitHold(deps: LimitHoldDeps) {
     hold(input: HoldInput): HeldTurn | null {
       const at = now();
       const resetsAt = input.resetsAt && input.resetsAt > at ? input.resetsAt : null;
+      const rate = deps.rateLimited?.(input.engine) === true;
       const known = turns.get(input.threadId);
       if (known?.resuming) {
         known.resuming = false;
-        if (known.resumes >= MAX_RESUMES) {
+        known.rate = rate;
+        if (known.resumes >= maxResumes(known)) {
           drop(input.threadId);
           say(input.threadId, "server.limitHold.gaveUp", { engine: known.engineName });
           return null;
         }
-        const backoff = at + UNKNOWN_RESET_RECHECK_MS * 2 ** (known.resumes - 1);
+        const backoff = at + (rate ? RATE_RESUME_MIN_MS : UNKNOWN_RESET_RECHECK_MS * 2 ** (known.resumes - 1));
         Object.assign(known, { resetsAt, wakeAt: Math.max(backoff, resetsAt !== null ? resetsAt + AFTER_RESET_MS : 0) });
         save();
         arm(known);
@@ -288,7 +301,7 @@ export function createLimitHold(deps: LimitHoldDeps) {
       }
       if (known && known.engine === input.engine) {
         const before = known.resetsAt;
-        Object.assign(known, { resetsAt: resetsAt ?? known.resetsAt, wakeAt: wakeFor(resetsAt ?? known.resetsAt, at, known), ...(input.request ? { request: input.request } : {}) });
+        Object.assign(known, { resetsAt: resetsAt ?? known.resetsAt, wakeAt: wakeFor(resetsAt ?? known.resetsAt, at, known), rate, ...(input.request ? { request: input.request } : {}) });
         save();
         arm(known);
         if (before !== known.resetsAt) pausedLine(known);
@@ -296,7 +309,7 @@ export function createLimitHold(deps: LimitHoldDeps) {
       }
       const turn: HeldTurn = {
         botId: input.botId, threadId: input.threadId, engine: input.engine, engineName: input.engineName, resetsAt, wakeAt: wakeFor(resetsAt, at, input), since: at, resumes: 0,
-        ...(input.request ? { request: input.request } : {}),
+        ...(input.request ? { request: input.request } : {}), ...(rate ? { rate: true } : {}),
       };
       disarm(input.threadId);
       turns.set(input.threadId, turn);

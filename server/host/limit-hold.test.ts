@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Checklist } from "../batch-checklist.ts";
 import type { RuntimeEvent } from "../contracts.ts";
 import type { LimitHoldState } from "../../shared/wire.ts";
-import { AFTER_RESET_MS, AFTER_START_MS, createLimitHold, MAX_HOLD_MS, MAX_RESUMES, OPEN_RECHECK_MS, PROBE_RECHECK_MS, probeEngine, refusedStartWaits, resumeNote, UNKNOWN_RESET_RECHECK_MS, wallClockTimer, type HeldTurn } from "./limit-hold.ts";
+import { AFTER_RESET_MS, AFTER_START_MS, createLimitHold, MAX_HOLD_MS, MAX_RATE_RESUMES, MAX_RESUMES, OPEN_RECHECK_MS, PROBE_RECHECK_MS, probeEngine, refusedStartWaits, resumeNote, UNKNOWN_RESET_RECHECK_MS, wallClockTimer, type HeldTurn } from "./limit-hold.ts";
 
 const START = Date.parse("2026-11-17T10:00:00Z");
 const HOUR = 3_600_000;
@@ -42,7 +42,7 @@ function fakeTime() {
   };
 }
 
-function harness(options: { file?: string; time?: ReturnType<typeof fakeTime>; blocked?: Map<string, number | null>; resets?: Map<string, number | null>; probe?: () => Promise<boolean | null> } = {}) {
+function harness(options: { file?: string; time?: ReturnType<typeof fakeTime>; blocked?: Map<string, number | null>; resets?: Map<string, number | null>; probe?: () => Promise<boolean | null>; rateLimited?: Set<string> } = {}) {
   const time = options.time ?? fakeTime();
   const blocked = options.blocked ?? new Map<string, number | null>();
   const resets = options.resets ?? new Map<string, number | null>();
@@ -62,6 +62,7 @@ function harness(options: { file?: string; time?: ReturnType<typeof fakeTime>; b
     after: time.after,
     blockedUntil: (id) => { const until = blocked.get(id) ?? null; return until !== null && until > time.now() ? until : null; },
     resetAt: (id) => resets.get(id) ?? null,
+    ...(options.rateLimited ? { rateLimited: (id: string) => options.rateLimited!.has(id) } : {}),
     refreshUsage: async () => { refreshes += 1; },
     threadEngine: () => engine,
     busy: () => busy,
@@ -326,6 +327,31 @@ describe("never looping", () => {
     expect(waits).toEqual([UNKNOWN_RESET_RECHECK_MS, 2 * UNKNOWN_RESET_RECHECK_MS]);
     await h.time.advance(10 * 24 * HOUR);
     expect(h.resumed).toHaveLength(MAX_RESUMES);
+  });
+
+  it("a rate limit refusing the resumed turn again waits for the engine's own next try, not 15 minutes, and keeps waiting far longer than a usage limit", async () => {
+    const minute = 60_000;
+    const h = harness({ rateLimited: new Set(["minimax"]) });
+    h.setEngine("minimax");
+    const hold = (resetsAt: number) => h.hold.hold({ botId: "kai", threadId: "t1", engine: "minimax", engineName: "MiniMax", resetsAt, request: "Reply to the leads" });
+    hold(START + minute);
+    expect(h.paused).toEqual([{ threadId: "t1", state: { resetsAt: START + minute } }]);
+    expect(h.time.pending()).toEqual([minute + AFTER_RESET_MS]);
+    const waits: number[] = [];
+    for (let resume = 1; resume <= MAX_RESUMES + 2; resume++) {
+      await h.time.advance(h.time.pending().at(-1)!);
+      expect(h.resumed).toHaveLength(resume);
+      h.hold.onEvent(completed("t1", false));
+      expect(hold(h.time.now() + Math.min(15, 2 ** resume) * minute)).not.toBeNull();
+      waits.push(h.time.pending().at(-1)!);
+    }
+    expect(waits).toEqual([2, 4, 8, 15, 15].map((minutes) => minutes * minute + AFTER_RESET_MS));
+    expect(h.lines).toEqual([]);
+    expect(h.hold.list()).toEqual([expect.objectContaining({ rate: true, resumes: MAX_RESUMES + 2, request: "Reply to the leads" })]);
+    expect(MAX_RATE_RESUMES).toBeGreaterThan(MAX_RESUMES + 2);
+    await h.time.advance(h.time.pending().at(-1)!);
+    h.hold.onEvent(completed("t1", true));
+    expect(h.hold.list()).toEqual([]);
   });
 
   it("never wakes sooner than the reset the engine names when refused again", async () => {

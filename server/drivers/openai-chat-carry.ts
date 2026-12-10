@@ -22,13 +22,11 @@ export function chatLimitFacts(error: unknown, now = Date.now()): { limit: "engi
   const reason = classifyError(error instanceof Error ? error : { text: String(error) }).reason;
   if (reason !== "rate_limited" && reason !== "quota") return null;
   const { retryAfterMs: asked, limitResetAt: named } = (error ?? {}) as { retryAfterMs?: unknown; limitResetAt?: unknown };
-  const at = typeof asked === "number" && asked > 0 ? now + asked : typeof named === "number" && named > now ? named
-    : reason === "rate_limited" ? now + RATE_LIMIT_WAIT_MS : undefined;
+  const at = typeof asked === "number" && asked > 0 ? now + asked : typeof named === "number" && named > now ? named : undefined;
   return { limit: "engine", ...(at ? { limitResetsAt: at } : {}) };
 }
 
 const RESULT_MAX = 2_000;
-const RATE_LIMIT_WAIT_MS = 60_000;
 const CARRY_MAX = 48_000;
 const KEEP_MS = 8 * 24 * 60 * 60_000;
 const THREADS_MAX = 64;

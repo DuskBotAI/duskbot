@@ -113,7 +113,7 @@ struct FeedbackPane: View {
           }
           Button { choosing = true } label: {
             HStack {
-              ProfileRowTitle(title: pictures.isEmpty ? "Add images" : "Add more images", hint: "Up to 3")
+              ProfileRowTitle(title: pictures.isEmpty ? "Add images" : "Add more images", hint: pictures.isEmpty ? "Up to 3" : pictures.count >= 3 ? "That's the most" : "\(3 - pictures.count) more")
               Spacer()
               Image(systemName: "photo.on.rectangle")
                 .font(.system(size: 16))
@@ -133,6 +133,7 @@ struct FeedbackPane: View {
       }
     }
     .profilePage("Give feedback")
+    .interactiveDismissDisabled(!sent && (!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !pictures.isEmpty))
     .animation(.easeOut(duration: 0.2), value: sent)
     .animation(.easeOut(duration: 0.2), value: problem)
     .photosPicker(isPresented: $choosing, selection: $picked, maxSelectionCount: max(1, 3 - pictures.count), matching: .images)

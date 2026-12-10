@@ -618,8 +618,8 @@ public final class AccountClient: Sendable {
   }
 
   static func handoffURL(_ answer: JSONValue, origin: URL) -> URL? {
-    guard answer["v"]?.intValue == 1, let text = answer["url"]?.stringValue, let url = URL(string: text), url.scheme == "https",
-          url.host() == origin.host(), url.port == origin.port, url.user == nil else { return nil }
+    guard answer["v"]?.intValue == 1, let text = answer["url"]?.stringValue, let url = URL(string: text), url.scheme == origin.scheme,
+          url.scheme == "https" || origin.host() == "127.0.0.1", url.host() == origin.host(), url.port == origin.port, url.user == nil else { return nil }
     return url
   }
 

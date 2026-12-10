@@ -235,6 +235,8 @@ struct ConnectorDetailPane: View {
       ProfileGroup(footnote: note) {
         if card.noAuth {
           ProfileNoteRow(text: "\(card.label) works without signing in. Your bots can use it already.")
+        } else if model.catalog?.configured == false && accounts.isEmpty {
+          ProfileNoteRow(text: "Connected apps aren't set up on \(session.place?.label ?? "this computer") yet. Open dusk bot there and turn them on in Settings, then come back.")
         } else {
           ProfileActionRow(title: accounts.isEmpty ? "Connect \(card.label)" : "Connect another account", busy: connecting) { connect() }
         }

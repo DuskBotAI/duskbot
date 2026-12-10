@@ -125,7 +125,7 @@ public struct VaultItem: Sendable, Hashable, Identifiable {
 
   static func login(_ raw: JSONObject) -> VaultItem? {
     guard let id = raw["id"]?.stringValue else { return nil }
-    let site = raw["site"]?.stringValue ?? (raw["hosts"]?.arrayValue?.first?.stringValue ?? "")
+    let site = raw["hosts"]?.arrayValue?.first?.stringValue ?? raw["site"]?.stringValue ?? ""
     let username = raw["username"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
     return VaultItem(id: id, kind: .login, title: site.isEmpty ? "Login" : site, username: username, bots: botList(raw["bots"]),
                      external: raw["source"]?.stringValue == "1password")

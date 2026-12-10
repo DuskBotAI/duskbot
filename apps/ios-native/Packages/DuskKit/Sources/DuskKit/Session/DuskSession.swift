@@ -73,12 +73,13 @@ public final class DuskSession {
 
   /// `appVersion` is sent with pairings; the install id comes from `store`. On first launch after the Capacitor app,
   /// its saved places, sign-in and unsent messages move over first (`migrate: false` skips that, for tests).
-  public init(store: PlaceStore = PlaceStore(), deviceName: String, appVersion: String, migrate: Bool = true, accountService: AccountService? = nil) {
+  /// `accountOrigin` replaces the service's address (debug runs against a local account service).
+  public init(store: PlaceStore = PlaceStore(), deviceName: String, appVersion: String, migrate: Bool = true, accountService: AccountService? = nil, accountOrigin: URL? = nil) {
     self.store = store
     if migrate { migration = try? CapacitorMigration(store: store).runIfNeeded() }
     device = DeviceDescription(name: deviceName, platform: "ios", app: appVersion, install: store.installId)
     let service = accountService ?? (store.local("account.service") == "preview" ? .preview : .production)
-    account = AccountStore(client: AccountClient(service: service, device: AccountDevice(name: deviceName, appVersion: appVersion), secrets: store.secrets), store: store)
+    account = AccountStore(client: AccountClient(service: service, device: AccountDevice(name: deviceName, appVersion: appVersion), secrets: store.secrets, origin: accountOrigin), store: store)
     chat = ChatStore(live: live)
     chat.home = home
     models.home = home

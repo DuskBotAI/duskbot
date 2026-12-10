@@ -47,7 +47,7 @@ final class AppModel {
 
   private init() {
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
-    session = DuskSession(deviceName: UIDevice.current.name, appVersion: version)
+    session = DuskSession(deviceName: UIDevice.current.name, appVersion: version, accountOrigin: LaunchOptions.accountOrigin)
     session.showCachedHome(directURL: LaunchOptions.direct?.url)
   }
 

@@ -14,4 +14,14 @@ enum LaunchOptions {
     return nil
     #endif
   }
+
+  /// `-duskAccountOrigin http://127.0.0.1:PORT`: a local account service in place of dusk.bot.
+  static var accountOrigin: URL? {
+    #if DEBUG
+    guard let address = UserDefaults.standard.string(forKey: "duskAccountOrigin"), let url = URL(string: address), url.host() == "127.0.0.1" else { return nil }
+    return url
+    #else
+    return nil
+    #endif
+  }
 }

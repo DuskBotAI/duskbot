@@ -145,6 +145,16 @@ struct RoutinesPane: View {
     .profileRowPadding()
   }
 
+  /// "Today, 8:30 AM", "Tomorrow, 8:30 AM", or the date and time.
+  static func when(_ date: Date) -> String {
+    let time = date.formatted(date: .omitted, time: .shortened)
+    let calendar = Calendar.current
+    if calendar.isDateInToday(date) { return "Today, \(time)" }
+    if calendar.isDateInTomorrow(date) { return "Tomorrow, \(time)" }
+    if calendar.isDateInYesterday(date) { return "Yesterday, \(time)" }
+    return date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)) + ", " + time
+  }
+
   static func nextLine(_ routine: BotRoutine, bot: WireBot?) -> String {
     let who = bot?.name ?? "A bot"
     guard routine.enabled else { return "\(who), off" }
@@ -196,7 +206,7 @@ struct RoutineDetailPane: View {
           ProfileSwitchRow(title: routine.name.isEmpty ? "Routine" : routine.name, hint: RoutineWhen.label(routine.schedule),
                            isOn: Binding(get: { routine.enabled }, set: { model.setEnabled(routine, $0, session: session) }))
           if routine.enabled, let next = routine.nextRunAt {
-            ProfileValueRow(title: "Next run", value: next.formatted(date: .abbreviated, time: .shortened))
+            ProfileValueRow(title: "Next run", value: RoutinesPane.when(next))
           }
         }
         if !routine.prompt.isEmpty {
@@ -244,7 +254,7 @@ struct RoutineDetailPane: View {
         ProfileNoteRow(text: "No runs yet")
       } else {
         ForEach(list.prefix(10)) { run in
-          ProfileValueRow(title: Self.status(run.status), hint: run.error, value: run.at.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "")
+          ProfileValueRow(title: Self.status(run.status), hint: run.error, value: run.at.map(RoutinesPane.when) ?? "")
         }
       }
     }

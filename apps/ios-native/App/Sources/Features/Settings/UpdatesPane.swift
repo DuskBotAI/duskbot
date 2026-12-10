@@ -122,6 +122,7 @@ struct WhatsNewPane: View {
                   .padding(.horizontal, 7)
                   .padding(.vertical, 2)
                   .background(DuskColor.ink.opacity(0.06), in: .capsule)
+                  .frame(width: 58, alignment: .leading)
                 Text(item.text)
                   .font(DuskFont.geist(15, relativeTo: .subheadline))
                   .foregroundStyle(DuskColor.ink)

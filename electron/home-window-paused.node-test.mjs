@@ -97,13 +97,13 @@ test("a cloud whose machine the provider paused shows waking, never Can't reach 
   assert.ok(w.clock - 1_000_000 <= 8_000 + 6_000, "within seconds of the machine answering");
 });
 
-test("a provider that keeps refusing is the offline screen after 5 min, and Try again resumes it once the provider answers", async () => {
+test("a provider that keeps refusing is the offline screen after 10 min, and Try again resumes it once the provider answers", async () => {
   const w = pausedWorld({ resumeMs: Infinity });
   await w.home.show();
   await w.flush();
   const seen = [];
-  for (let at = 0; at < 4 * 60_000; at += 1_000) { seen.push(w.seen()); await w.later(1_000); }
-  assert.ok(!seen.includes("offline") && !seen.includes("cloud"), "4 min in: still the waking screen");
+  for (let at = 0; at < 9 * 60_000; at += 1_000) { seen.push(w.seen()); await w.later(1_000); }
+  assert.ok(!seen.includes("offline") && !seen.includes("cloud"), "9 min in: still the waking screen");
   await w.later(70_000);
   assert.equal(w.home.view().screen, "offline");
   w.paused = false;

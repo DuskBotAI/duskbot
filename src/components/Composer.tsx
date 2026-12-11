@@ -99,7 +99,8 @@ import {
   composerCanSteerQueuedMessages,
 } from "./ComposerQueuedMessages";
 import { liveCallEnabled, voiceCallsEnabled, skillAuthoringEnabled, composerStopEnabled } from "@/lib/feature-flags";
-import { mentionChoicesForQuery, mentionQueryAt } from "@/lib/mentions"; import { mentionPicksFor, restoreMentionPicks } from "@/lib/mention-picks";
+import { mentionChoicesForQuery, mentionQueryAt } from "@/lib/mentions"; import { mentionPicksFor, refPicksFor, refsForSend, restoreMentionPicks, restoreRefPicks } from "@/lib/mention-picks";
+import { madeInChat, queryAfterTag, refChoices, useMentionRequest, useReferenceFiles } from "@/lib/mention-refs"; import { messageRefKey } from "../../shared/references";
 import { serializeThreadRefs, threadTokenFromPaste, threadTokenSpacing } from "@/lib/thread-refs";
 import {
   composerSlashTrigger,
@@ -199,7 +200,7 @@ export const Composer = memo(function Composer({
   );
   const attachmentPending = useDraftAttachmentPending(draftId);
   const unsentUpload = attachments.some((attachment) => attachment.kind !== "paste" && attachment.uploading);
-  const failedSends = useFailedComposerSends(draftId); const picks = mentionPicksFor(draftId);
+  const failedSends = useFailedComposerSends(draftId); const picks = mentionPicksFor(draftId); const refPicks = refPicksFor(draftId);
   const [channelMode, setChannelMode] = useComposerChannelMode(draftId);
   const editText = useCallback(
     (next: string) => {
@@ -218,7 +219,7 @@ export const Composer = memo(function Composer({
   const restoreDraft = useCallback(
     (sent: ComposerDraftSnapshot) => {
       if (recoverFailedComposerSend(sent) === "restored") {
-        restoreMentionPicks(sent.draftId, sent.mentions); if (sent.reply) onRestoreReply?.(sent.reply, sent.threadId);
+        restoreMentionPicks(sent.draftId, sent.mentions); restoreRefPicks(sent.draftId, sent.refs); if (sent.reply) onRestoreReply?.(sent.reply, sent.threadId);
         if (sent.quote) setSelectionQuote(sent.draftId, sent.quote);
       }
     },
@@ -401,6 +402,12 @@ export const Composer = memo(function Composer({
   }, [text, builtInCommands, group, bot?.color, locale]);
 
   const mention = mentionQueryAt(text, caret); const teammates = useTeammates(); const viewer = useViewerEmail();
+  const mentionOpen = Boolean(mention && mention.start !== dismissedAt);
+  const chatMessages = group ? group.messages : bot ? visibleMessages(bot) : undefined;
+  const made = useMemo(() => madeInChat(chatMessages ?? []), [chatMessages]);
+  const refLabels = refPicks.labels();
+  const refQuery = mentionOpen && mention && !queryAfterTag(mention.query, [...state.bots.map((one) => one.name), ...refLabels, ...made.map((one) => one.value.label)]) ? mention.query : null;
+  const referenceFiles = useReferenceFiles(threadId, refQuery);
   const candidates = useMemo(() => {
     if (!mention || mention.start === dismissedAt) return [];
     const pool: MentionChoice[] = group
@@ -411,8 +418,10 @@ export const Composer = memo(function Composer({
       : state.bots
           .filter((member) => member.id !== bot?.id && !member.hidden && !hiddenFromSidebar(member, viewer))
           .map((member) => ({ id: member.id, name: member.name, bot: member }));
-    return mentionChoicesForQuery([...pool, ...teammateChoices(teammates.people), DEVS_CHOICE], mention.query);
-  }, [mention, dismissedAt, state.bots, bot?.id, group, members, teammates, viewer]);
+    const things: MentionChoice[] = refQuery === null ? [] : refChoices({ query: refQuery, made, threads, threadId, files: referenceFiles })
+      .map((ref) => ({ id: `ref:${messageRefKey(ref.value)}`, name: ref.value.label, ref }));
+    return [...mentionChoicesForQuery([...pool, ...teammateChoices(teammates.people), DEVS_CHOICE], mention.query), ...things];
+  }, [mention, dismissedAt, state.bots, bot?.id, group, members, teammates, viewer, refQuery, made, threads, threadId, referenceFiles]);
   const mentionEveryoneCount = (members ?? []).filter((member) => !member.hidden).length;
   const mentionPickerOpen = candidates.length > 0;
   const commandMotion = useMenuMotion(commandPickerOpen);
@@ -446,7 +455,8 @@ export const Composer = memo(function Composer({
     if (!mention) return;
     const after = text.slice(caret);
     const next = `${text.slice(0, mention.start)}@${peer.name} ${after}`;
-    picks.pick(peer); editText(next);
+    if (peer.ref) refPicks.pick(peer.ref.value); else picks.pick(peer);
+    editText(next);
     const newCaret = mention.start + peer.name.length + 2;
     setCaret(newCaret);
     setDismissedAt(mention.start);
@@ -455,6 +465,22 @@ export const Composer = memo(function Composer({
       inputRef.current?.setSelectionRange(newCaret, newCaret);
     });
   };
+
+  const mentionRequest = useMentionRequest(threadId);
+  const handledMentionRequest = useRef(mentionRequest?.at);
+  useEffect(() => {
+    if (!mentionRequest || handledMentionRequest.current === mentionRequest.at) return;
+    handledMentionRequest.current = mentionRequest.at;
+    const next = `${text}${text && !/\s$/.test(text) ? " " : ""}@${mentionRequest.ref.label} `;
+    refPicks.pick(mentionRequest.ref);
+    editText(next);
+    setCaret(next.length);
+    setDismissedAt(next.lastIndexOf("@"));
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(next.length, next.length);
+    });
+  }, [mentionRequest?.at]);
 
   const pickCommand = (command: ComposerSlashCommand | undefined, enter = false) => {
     if (!slash || !command) return;
@@ -669,14 +695,14 @@ export const Composer = memo(function Composer({
       sendId: failed.sendId,
       text: failed.requestText,
       replyToId: failed.replyToId,
-      threadId: failed.threadId, mentions: failed.mentions,
+      threadId: failed.threadId, mentions: failed.mentions, refs: refsForSend(failed.refs),
       onError: () => {
         rememberFailedComposerSend(draftId, {
           sendId: failed.sendId,
           text: failed.text,
           requestText: failed.requestText,
           replyToId: failed.replyToId,
-          threadId: failed.threadId, mentions: failed.mentions,
+          threadId: failed.threadId, mentions: failed.mentions, refs: failed.refs,
           channelMode: failed.channelMode, attachments: failed.attachments,
         });
       },
@@ -688,7 +714,7 @@ export const Composer = memo(function Composer({
     }
   };
   const editFailedSend = (failed: FailedComposerSend) => {
-    const next = editFailedComposerSend(draftId, failed); restoreMentionPicks(draftId, failed.mentions); setCaret(next.length);
+    const next = editFailedComposerSend(draftId, failed); restoreMentionPicks(draftId, failed.mentions); restoreRefPicks(draftId, failed.refs); setCaret(next.length);
     requestAnimationFrame(() => { inputRef.current?.focus(); inputRef.current?.setSelectionRange(next.length, next.length); });
   };
   const keyGate = useKeyGate({ text, reset: `${threadId}\n${effectiveText}`, messages: group ? undefined : bot?.messages, botName: bot?.name ?? group?.name ?? "",
@@ -725,6 +751,7 @@ export const Composer = memo(function Composer({
       replyToId: replyTo?.id,
       threadId,
       channelMode: effectiveChannelMode, mentions: picks.ids(body),
+      ...(effectiveChannelMode === "goal" ? {} : { refs: refPicks.refs(body) }),
     };
     const sendId = sentDraft.sendId;
     const onSettled = phoneOffline() ? () => {} : holdSend(sendId);
@@ -736,7 +763,7 @@ export const Composer = memo(function Composer({
         sendId: sentDraft.sendId,
         replyToId: replyTo?.id,
         threadId,
-        mode: effectiveChannelMode, mentions: sentDraft.mentions,
+        mode: effectiveChannelMode, mentions: sentDraft.mentions, refs: refsForSend(sentDraft.refs),
         onError: () => restoreDraft(sentDraft), onSettled,
       });
       roomMessageSent(effectiveChannelMode, busy);
@@ -744,14 +771,14 @@ export const Composer = memo(function Composer({
       const points = effectiveChannelMode === "goal" ? null : takePointedChips(threadId);
       noteSendLaunch(sendId);
       dispatch({
-        type: "send", botId: bot.id, text: body, sendId: sentDraft.sendId, replyToId: replyTo?.id, threadId, mode: effectiveChannelMode, mentions: sentDraft.mentions,
+        type: "send", botId: bot.id, text: body, sendId: sentDraft.sendId, replyToId: replyTo?.id, threadId, mode: effectiveChannelMode, mentions: sentDraft.mentions, refs: refsForSend(sentDraft.refs),
         ...(points ? { pointed: points.pointed } : {}), ...(followUp ? { followUp } : {}),
         onError: () => { points?.restore(); restoreDraft(sentDraft); }, onSettled,
       });
       directMessageSent(state.instances, bot.modelSelection?.instanceId, busy && (followUp !== "steer" || !canSteer));
     }
     setText("");
-    setAttachments(attachments.filter(attachmentUnsent)); picks.clear(); setAttachmentNotice(null);
+    setAttachments(attachments.filter(attachmentUnsent)); picks.clear(); refPicks.clear(); setAttachmentNotice(null);
     onConsumeReply?.(); setSelectionQuote(draftId, null);
     setChannelMode("chat");
     // a click on the round button takes focus, and the button unmounts once the field is empty; grok hands it back
@@ -1029,7 +1056,7 @@ export const Composer = memo(function Composer({
           // grok keeps 80px clear at the field's end for its mic and voice buttons, whether or not the mic shows
           wrapperClassName={cn(singleRow ? "px-1.5" : simpleDock ? cn(stacked ? "order-first basis-full" : locked && "me-9") : cn("@max-[30rem]/composer:order-first @max-[30rem]/composer:basis-full", stacked && "order-first basis-full"), recording && "hidden")}
           inputRef={inputRef}
-          peers={[...(group ? members ?? [] : state.bots.filter((member) => member.id !== bot?.id)), ...teammates.peers]}
+          peers={[...(group ? members ?? [] : state.bots.filter((member) => member.id !== bot?.id)), ...teammates.peers, ...refLabels.map((name) => ({ name }))]}
           everyone={Boolean(group && !group.dm)}
           dir="auto"
           command={inlineCommand}

@@ -17,6 +17,7 @@ import { prepareWidgetPress, reopenCancelledPress } from "../chat-widgets.ts";
 import type { ModelSelection, RequestOutcome, SteerOutcome } from "../contracts.ts";
 import { parseDataContext, type DataContext } from "../data-context.ts";
 import { preparePointed } from "../pointed.ts";
+import { checkRefs, referenceContext, type ReferenceSources } from "../references.ts";
 import type { Handoffs } from "../delta-context.ts";
 import type { OneOnOneGoals } from "../host/one-on-one-goals.ts";
 import type { ProviderRegistry } from "../harness/registry.ts";
@@ -152,6 +153,8 @@ export interface BotMessageRouteDeps {
   relayRefusal?(bot: BotRecord, email: string | undefined): string | null;
   /** The answer to someone's ask to chat with a team bot; null for any other card. */
   resolveAccessRequest?(threadId: string, requestId: string, behavior: string, message: unknown): { status: number; body: unknown } | null;
+  /** What a message sent in `threadId` may point at with @, as `auth` may read it. */
+  referenceSources?(auth: RequestAuth, threadId: string, documentOwners: readonly string[]): ReferenceSources;
 }
 
 /** External interfaces (the Slack worker) opt in. `onBehalfOf`, advertised by /api/health as
@@ -214,6 +217,8 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (pressed && fromAnApp) return json(res, 400, { error: "send widgetAction or appMessage, not both" });
       const pointing = body.pointed !== undefined && body.pointed !== null;
       if (pointing && (guarded || pressed || fromAnApp)) return json(res, 400, { error: "only a typed message can carry what the person pointed at" });
+      const referring = body.refs !== undefined && body.refs !== null;
+      if (referring && (guarded || pressed || fromAnApp)) return json(res, 400, { error: "only a typed message can point at chats, documents or files" });
       const followUp = parseFollowUp(body.followUp);
       if (followUp === null) return json(res, 400, { error: "followUp must be steer, queue or restart" });
       const mentions = parseMentionPicks(body.mentions);
@@ -248,7 +253,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (notYours) return json(res, 403, { error: notYours });
       if (body.mode !== undefined && body.mode !== "chat" && body.mode !== "goal") return json(res, 400, { error: "mode must be chat or goal" });
       // `/new` and `/compact [focus]` act on the conversation instead of reaching the bot (shared/chat-commands.ts)
-      const command = !guarded && !pressed && !fromAnApp && !pointing && !voiceCall && body.mode !== "goal" ? parseChatCommand(typed) : null;
+      const command = !guarded && !pressed && !fromAnApp && !pointing && !referring && !voiceCall && body.mode !== "goal" ? parseChatCommand(typed) : null;
       if (command) {
         if (!store.taskByThread(bot.id, threadId)) return json(res, 404, { error: "no such conversation" });
         const refusedHere = cloudThreadRefusal(auth, threadId);
@@ -274,7 +279,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         return json(res, 202, receipt);
       }
       if (body.mode === "goal") {
-        if (guarded || pressed || fromAnApp || pointing) return json(res, 400, { error: "a goal is a plain typed message" });
+        if (guarded || pressed || fromAnApp || pointing || referring) return json(res, 400, { error: "a goal is a plain typed message" });
         if (!store.taskByThread(bot.id, threadId)) return json(res, 404, { error: "no such conversation" });
         const goalRefused = directSendRefusal(bot.id, threadId);
         if (goalRefused) return json(res, goalRefused.status, goalRefused.body);
@@ -285,6 +290,11 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         const message = goals.start(bot.id, threadId, typed, { sendId: goalSendId, sender: messageSender(auth) });
         return json(res, 202, { ok: true, threadId, message });
       }
+      const sources = referring ? deps.referenceSources?.(auth, threadId, [bot.id]) : undefined;
+      if (referring && !sources) return json(res, 400, { error: "this server cannot point at chats, documents or files" });
+      const referred = sources ? await checkRefs(body.refs, sources) : null;
+      if (referred && !referred.ok) return json(res, referred.status, { error: referred.error });
+      const referenceBlock = sources && referred ? await referenceContext(referred.refs, sources) : "";
       const onBehalfOf = guardedBody?.data?.onBehalfOf;
       const relayRefused = guardedBody && (onBehalfOf || auth.kind === "loopback") ? deps.relayRefusal?.(bot, onBehalfOf?.email) : null;
       if (relayRefused) return json(res, 403, { error: relayRefused });
@@ -311,9 +321,9 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const text = press ? press.text : appSent ? appSent.text : typed;
       const target = resolveReplyTarget(threadId, press ? press.messageId : appSent ? appSent.messageId : body.replyToId);
       if (relayed && target?.role !== "bot") return json(res, 400, { error: "a relayed reaction answers a bot's message" });
-      const passedBack = !guarded && !press && !appSent && !pointed && target ? deps.inboxReply?.(auth, threadId, target.id, text, { sendId, sender: messageSender(auth) }) : null;
+      const passedBack = !guarded && !press && !appSent && !pointed && !referred && target ? deps.inboxReply?.(auth, threadId, target.id, text, { sendId, sender: messageSender(auth) }) : null;
       const namesAnotherBot = resolveMentions(text, store.bots.filter((one) => one.id !== bot.id), mentions).bots.length > 0;
-      const typedAnswer = passedBack || guarded || press || appSent || pointed || voiceCall || namesAnotherBot ? null
+      const typedAnswer = passedBack || guarded || press || appSent || pointed || referred || voiceCall || namesAnotherBot ? null
         : await deps.typedCardAnswer?.(auth, threadId, text, target, { sendId, sender: messageSender(auth) });
       const answeredBack = passedBack ?? typedAnswer;
       if (answeredBack) return json(res, answeredBack.status, answeredBack.message ? { ok: true, threadId, message: answeredBack.message } : { error: answeredBack.error });
@@ -333,12 +343,13 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (appSent && !slot) return json(res, 429, { error: "This app has sent too many messages. Wait a while, or type your message." });
       // A relay is not the person at this screen: it never carries what their apps last showed.
       const appContext = guarded || retried ? null : appContextBlock(store, threadId);
-      const context = `${voiceCall ? VOICE_CALL_NOTE : ""}${appContext?.block ?? ""}${pointed?.block ?? ""}`;
-      const app = context || appSent || pointed
+      const context = `${voiceCall ? VOICE_CALL_NOTE : ""}${appContext?.block ?? ""}${pointed?.block ?? ""}${referenceBlock}`;
+      const app = context || appSent || pointed || referred
         ? {
             ...(context ? { context } : {}),
             ...(appSent ? { fromApp: { messageId: appSent.messageId, title: appSent.title } } : {}),
             ...(pointed ? { pointed: pointed.refs } : {}),
+            ...(referred?.ok ? { refs: referred.refs } : {}),
           }
         : undefined;
       const sender = messageSender(auth);

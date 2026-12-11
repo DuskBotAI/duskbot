@@ -341,7 +341,7 @@ import { TurnStops, cutTurnProgress, outwardActions, stoppedTurnOutcome, turnEvi
 import { replaysTranscriptNatively } from "./runtime/capabilities.ts";
 import { buildRecoveryText, buildTurnContext, engineIsFresh } from "./turn-context.ts";
 import { Handoffs, handedStateUsable, isContextMessage, recordHanded, renderUnseen, sessionStart, unseenMessages, withUnseenMessages, type ContextMessage } from "./delta-context.ts";
-import { engineRefusedImage, extractReplayImages, extractTurnImages, TURN_IMAGE_MAX_COUNT } from "./turn-images.ts"; import { prepareAttachedDocuments, withAttachedDocuments, withReplayedDocuments } from "./attached-documents.ts";
+import { engineRefusedImage, extractReplayImages, extractTurnImages, TURN_IMAGE_MAX_COUNT } from "./turn-images.ts"; import { prepareAttachedDocuments, withAttachedDocuments, withReplayedDocuments } from "./attached-documents.ts"; import { referenceContext, type ReferenceSources } from "./references.ts"; import type { MessageRef } from "../shared/references.ts";
 import { callTitleExcerpt } from "./thread-title.ts";
 import { generateThreadTitle, llmThreadTitlesEnabled } from "./thread-title-generate.ts";
 import { stallLimitMs, TurnWatchdog } from "./turn-watchdog.ts";
@@ -8091,7 +8091,7 @@ function drainQueuedSendsNow() {
   );
 }
 
-async function startOrQueueDirectMessage(botId: string, threadId: string, text: string, replyTo?: ReplyTarget, sendId?: string, sender?: ResolvedSender, trigger?: UsageTrigger, via?: "call", callId?: string, dataContext?: DataContext, app?: { context?: string; fromApp?: Message["fromApp"]; pointed?: Message["pointed"] }, mentions?: string[], relayed?: boolean, recorded?: Message) {
+async function startOrQueueDirectMessage(botId: string, threadId: string, text: string, replyTo?: ReplyTarget, sendId?: string, sender?: ResolvedSender, trigger?: UsageTrigger, via?: "call", callId?: string, dataContext?: DataContext, app?: { context?: string; fromApp?: Message["fromApp"]; pointed?: Message["pointed"]; refs?: Message["refs"] }, mentions?: string[], relayed?: boolean, recorded?: Message) {
   const decision = admit("direct", {}, {
     atCapacity: botAtThreadCapacity(botId, threadId),
     threadBusy: threadBusy(botId, threadId),
@@ -8273,7 +8273,7 @@ async function acceptDirectSend(
             text,
             replyToId: replyTo?.id,
             sendId,
-            ...(dataContext ? { dataContext } : {}), ...(app?.fromApp ? { fromApp: app.fromApp } : {}),
+            ...(dataContext ? { dataContext } : {}), ...(app?.fromApp ? { fromApp: app.fromApp } : {}), ...(app?.refs ? { refs: app.refs } : {}),
             steered: true, ...(relayed ? { relayed: true } : {}),
             sender,
             ...spokenLineFields(via, callId),
@@ -8629,7 +8629,7 @@ async function beginTurn(
     via?: "call"; callId?: string;
     relayed?: boolean;
     dataContext?: DataContext; mentions?: string[];
-    app?: { context?: string; fromApp?: Message["fromApp"]; pointed?: Message["pointed"] };
+    app?: { context?: string; fromApp?: Message["fromApp"]; pointed?: Message["pointed"]; refs?: Message["refs"] };
     onDispatchError?: (message: string) => void;
     compactOnly?: boolean; compactFocus?: string; // with compactOnly: `/compact <focus>`, what the summary must keep
     automaticRecoveryAttempted?: boolean;
@@ -8768,7 +8768,7 @@ async function beginTurn(
           replyToId: opts?.replyTo?.id,
           reaction: opts?.replyTo?.reactedWith,
           sendId: opts?.sendId,
-          ...(opts?.dataContext ? { dataContext: opts.dataContext } : {}), ...(opts?.app?.fromApp ? { fromApp: opts.app.fromApp } : {}), ...(opts?.app?.pointed ? { pointed: opts.app.pointed } : {}),
+          ...(opts?.dataContext ? { dataContext: opts.dataContext } : {}), ...(opts?.app?.fromApp ? { fromApp: opts.app.fromApp } : {}), ...(opts?.app?.pointed ? { pointed: opts.app.pointed } : {}), ...(opts?.app?.refs ? { refs: opts.app.refs } : {}),
           peerAsk: opts?.peerAsk,
           sender: opts?.sender,
           ...spokenLineFields(opts?.via, opts?.callId),
@@ -11405,6 +11405,7 @@ async function runClaimedGroupMemberTurn(
   );
   // A private chat reaches a room only through the explicit, disclosed session_search, never automatically.
   const roomRecalled = cardContinuation ? "" : await autoRecallPrompt(bot, threadId, resolvedLatestImages.text, { conversations: false, userName }); const roomDocuments = await prepareAttachedDocuments(cardContinuation ? "" : [...burstOverrides.map((line) => line.text), latestUser?.text ?? ""].join("\n"), { vision: usesNativeImageInput, imageRoom: TURN_IMAGE_MAX_COUNT - turnImages.length });
+  const roomRefs = cardContinuation || !latestUser?.refs?.length ? "" : await referenceContext(latestUser.refs, referenceSourcesFor(threadId, liveGroup.memberIds, () => false));
   const outcome = await new Promise<GroupMemberTurnOutcome>((resolve) => {
     let done = false;
     let unsub = () => {};
@@ -11483,7 +11484,7 @@ async function runClaimedGroupMemberTurn(
       threadId, botId: readyBot.id, claimId: internalGeneration, instance, guestConfined: roomGuestConfined, reset: Boolean(roomReset), hooks: Boolean(integrations.hooks),
       context: () => ({ ...roomMemberContexts.forThread(threadId)?.[readyBot.id], compactAt: nativeCompactTokens(instance) }),
       config: [roomSystem.stable, cwd, readyBot.modelSelection, turnApprovalMode, roomToolScope, roomUserMcp, integrations],
-      window: roomWindow, tail: roomTail, wrap: (body) => withTurnClock(clock, withRecalled(roomRecalled, attachmentsForBox(roomDocuments.apply(body), cwd) + roomShareNote.text + devsReports.note(threadId, Boolean(integrations.agents)))),
+      window: roomWindow, tail: roomTail, wrap: (body) => withTurnClock(clock, withRecalled(roomRecalled, attachmentsForBox(roomDocuments.apply(roomRefs + body), cwd) + roomShareNote.text + devsReports.note(threadId, Boolean(integrations.agents)))),
     });
     guardTurnDispatch(roomShareNote.after(instance.adapter.sendTurn({
         ...roomSession.send,
@@ -11940,6 +11941,7 @@ type StartGroupTurnOptions = {
   sender?: ResolvedSender;
   trigger?: UsageTrigger;
   queuedGroup?: ChannelQueueItem[];
+  refs?: MessageRef[];
 };
 
 function startGroupTurn(
@@ -12020,6 +12022,7 @@ function startGroupTurn(
           queueId: last.id,
           via: last.via,
           sender: last.sender,
+          ...(last.refs ? { refs: last.refs } : {}),
         });
       })()
     : store.appendMessage(threadId, {
@@ -12033,6 +12036,7 @@ function startGroupTurn(
         queueId,
         via: options.via,
         sender: options.sender,
+        ...(options.refs?.length ? { refs: options.refs } : {}),
       });
   if (options.trigger) turnTriggers.set(threadId, options.trigger);
   const titled = group.dm ? null : store.titleGroupTaskFromFirstMessage(group.id, text, threadId);
@@ -12265,6 +12269,29 @@ function attachmentNameInThread(threadId: string, path: string): string | null {
     if (name) return name;
   }
   return null;
+}
+
+function referenceSourcesFor(threadId: string, documentOwners: readonly string[], readsThread: (threadId: string) => boolean): ReferenceSources {
+  const documents = new BotDocuments(join(DATA_DIR, "bot-documents"));
+  return {
+    threadId, documentOwners, readsThread,
+    threadTitle: (id) => {
+      const bot = store.botByThread(id);
+      if (bot) return store.taskByThread(bot.id, id)?.title || bot.name;
+      const group = store.groupByThread(id);
+      return group ? store.groupTaskByThread(group.id, id)?.title || group.name : null;
+    },
+    threadMessages: (id) => store.activePath(id),
+    threadBotName: (id) => store.botByThread(id)?.name ?? null,
+    document: (botId, id) => documents.get(botId, id),
+    fileRoots: referenceFileRoots(threadId, documentOwners),
+  };
+}
+
+/** Security invariant: a guest's chat on someone's Cloud reaches none of the owner's files through @. */
+function referenceFileRoots(threadId: string, botIds: readonly string[]): string[] {
+  if (cloudGuestOpened(threadId)) return [];
+  return [...new Set(botIds.flatMap((botId) => messageFileRootsForThread(botId, threadId)))].filter((root) => root !== ATTACHMENTS_DIR);
 }
 
 function messageFileRootsForThread(senderId: string, threadId: string): string[] {
@@ -13312,6 +13339,7 @@ ROUTES.push(createBotMessageRoutes({ startNewChat: (botId, from, auth) => startN
   deliverLateQuestionAnswer, stopThreadForPerson, cancelDirectTurnDispatch, revokeInternalCapabilitiesForThread,
   cancelGroupTurnOperations, closeOpenApprovals, harnessCardOutcome, answeredIn: (threadId, requestId) => automationReports.answeredIn(teamMessages.inbox.answeredIn(threadId, requestId), requestId), pressRecords: proactive.brief.pressRecords, serverPress: proactive.brief.serverPress,
   goals: oneOnOneGoals, inboxReply: teamMessages.replyIn, typedCardAnswer: askCards.typed, ...(CLOUD_TEAM ? { teamAiOwnerName: () => teamAiOwner(teamOwners.people?.list() ?? [], teamHost.personName)?.name ?? "" } : {}),
+  referenceSources: (auth, threadId, owners) => referenceSourcesFor(threadId, owners, (id) => visibleTo(viewerFor(auth)).thread(id) && !cloudThreadRefusal(auth, id)),
   relayedReaction: (threadId, messageId, person, emoji) => void store.setReaction(threadId, messageId, relayedPersonKey(person),
     { emoji, name: person.name ?? person.email, at: Date.now() }),
 }));
@@ -13337,7 +13365,7 @@ ROUTES.push(createThreadRoutes({ attached: (mime, bytes) => usageSignal("attachm
   companionMutationToken: () => companionMutationToken,
   cliOwnerToken: () => cliOwnerToken,
   pageSize, messagePage, olderPage, messageWindow, publicBotQueuedMessages, publicGroupState, wireBot,
-  botComputerControlSnapshot, messageFileRootsForThread, viewerFor, visibleTo, coordinator, groupThreadIsWorking, memberDefaultBot: CLOUD_TEAM ? (email) => { const own = ensureDefaultBot(store, { dataDir: DATA_DIR, person: email, team: CLOUD_TEAM.name }); if (own) void duskOwnChat.claim(own); return own; } : undefined,
+  botComputerControlSnapshot, messageFileRootsForThread, referenceFileRoots, viewerFor, visibleTo, coordinator, groupThreadIsWorking, memberDefaultBot: CLOUD_TEAM ? (email) => { const own = ensureDefaultBot(store, { dataDir: DATA_DIR, person: email, team: CLOUD_TEAM.name }); if (own) void duskOwnChat.claim(own); return own; } : undefined,
   uploads: uploadsFor(createUploadOwners(DATA_DIR), Boolean(CLOUD_TEAM)),
   attachmentInUse: (name) => threadsReferencing(name).length > 0 || store.bots.some((bot) => bot.avatarUrl === `/api/attachments/${name}`),
   keptAttachments: CLOUD_TEAM ? undefined : () => { const routineFiles = routines?.attachmentPaths(); return routineFiles ? keptAttachmentNames([...store.bots.map((bot) => bot.avatarUrl), cfg.profile?.avatarUrl], [workspaceBannerStore.current()?.name, ...routineFiles,
@@ -13424,6 +13452,7 @@ ROUTES.push(createGroupRoutes({
 }));
 ROUTES.push(createChannelRoutes({
   store, threadRead: teamMessages.seen,
+  referenceSources: (auth, threadId, owners) => referenceSourcesFor(threadId, owners, (id) => visibleTo(viewerFor(auth)).thread(id) && !cloudThreadRefusal(auth, id)),
   personMarkRoom: personRooms.personMarkRoom,
   groupFor: personRooms.groupForAuth,
   userName: userNameFor,

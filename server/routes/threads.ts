@@ -23,6 +23,7 @@ import type { queuedSteerSnapshot } from "../steer-queue.ts";
 import type { BotRecord, GroupRecord, Message, Store } from "../store.ts";
 import type { ThreadPage } from "../thread-pages.ts";
 import { createJobRoutes } from "./jobs.ts";
+import { listReferenceFiles } from "../references.ts";
 import { PASS, type RouteContext, type RouteHandler } from "./table.ts";
 
 /** How many of each conversation's newest messages GET /api/transcripts sends when not asked for a number. */
@@ -82,6 +83,8 @@ export interface ThreadRouteDeps {
   wireBot(bot: BotRecord): WireBot;
   botComputerControlSnapshot(botId: string): ReturnType<ComputerControl["snapshot"]>;
   messageFileRootsForThread(senderId: string, threadId: string): string[];
+  /** The folders a message in `threadId` may point at files in with @, for the bots in it. */
+  referenceFileRoots?(threadId: string, botIds: readonly string[]): string[];
   viewerFor(auth: RequestAuth): Viewer;
   /** A room's unread mark as this person has read it (a Team Cloud); the room as it is anywhere else. */
   groupFor?(auth: RequestAuth, group: WireGroup): WireGroup;
@@ -567,6 +570,18 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
         })
         .filter((hit): hit is NonNullable<typeof hit> => hit !== null);
       return json(res, 200, { hits });
+    }
+
+    m = path.match(/^\/api\/threads\/([\w-]+)\/reference-files$/);
+    if (m && method === "GET") {
+      const threadId = m[1]!;
+      const bot = store.botByThread(threadId);
+      const group = bot ? undefined : store.groupByThread(threadId);
+      if ((!bot && !group) || !visible.thread(threadId)) return json(res, 404, { error: "no such conversation" });
+      const query = (url.searchParams.get("q") ?? "").slice(0, 80);
+      const roots = deps.referenceFileRoots?.(threadId, bot ? [bot.id] : group!.memberIds) ?? [];
+      res.setHeader("cache-control", "private, no-store");
+      return json(res, 200, { files: await listReferenceFiles(roots, query) });
     }
 
     m = path.match(/^\/api\/threads\/([\w-]+)\/export$/);

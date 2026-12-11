@@ -57,6 +57,8 @@ export function ComposerSendButton({ compact, waits, label, title, look, disable
         press.timer = window.setTimeout(() => { press.fired = true; onSend(true); }, HOLD_ALTERNATE_MS);
         hold.current = press;
       } : undefined}
+      // the field keeps focus through a Send, so a phone's keyboard stays up for the next message
+      onMouseDown={(event) => { if (event.button === 0) event.preventDefault(); }}
       onPointerUp={holdAlternate ? endHold : undefined}
       onPointerCancel={holdAlternate ? () => { endHold(); hold.current = null; } : undefined}
       onContextMenu={holdAlternate ? (event) => event.preventDefault() : undefined}

@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { failedTurnCause, failedTurnTool, type FailedReplyReason } from "./failed-turn";
-import { ERROR_KIND_OF, FAILURE_PLANS, plainCauseReason, failurePlan, isErrorRef, newErrorRef, type ErrorKind, type FailureKind } from "./failure-plan";
+import { ERROR_KIND_OF, FAILURE_PLANS, accountCheckUrl, plainCauseReason, failurePlan, isErrorRef, newErrorRef, type ErrorKind, type FailureKind } from "./failure-plan";
 import { hasRawDetail, rawDetailIn } from "./raw-detail";
 
 const REASONS: FailedReplyReason[] = ["signed_out", "credits", "usage_limit", "rate_limit", "overloaded", "timeout", "no_ai", "model_not_found",
-  "bad_request", "context", "session_lost", "provider_down", "cli_missing", "cli_exit", "key_rejected", "plan_limit", "folder_gone", "refused", "region_blocked"];
+  "bad_request", "context", "session_lost", "provider_down", "cli_missing", "cli_exit", "key_rejected", "plan_limit", "folder_gone", "refused", "region_blocked", "account_check"];
 const KINDS: FailureKind[] = [...REASONS, "claude_update", "place", "restart_interrupted", "no_answer", "blocker", "other"];
 
 /** What engines and the system really say when they fail, as people must never read it. */
@@ -20,7 +20,7 @@ const RAW_CAUSES = [
   "Traceback (most recent call last):\n  File \"agent.py\", line 3",
 ];
 
-const NAMED: ErrorKind[] = ["signed_out", "key_rejected", "out_of_credit", "usage_limit", "plan", "busy", "no_reply", "model", "region", "chat_full", "ai_setup",
+const NAMED: ErrorKind[] = ["signed_out", "account_check", "key_rejected", "out_of_credit", "usage_limit", "plan", "busy", "no_reply", "model", "region", "chat_full", "ai_setup",
   "folder", "no_ai", "computer", "repeating", "interrupted", "refused", "other"];
 
 describe("every way a reply can be lost", () => {
@@ -133,5 +133,15 @@ describe("the copy a failure card shows", () => {
       const leaks = Object.entries(pack).filter(([key, value]) => card.test(key) && hasRawDetail(value)).map(([key]) => `${file}: ${key}`);
       expect(leaks).toEqual([]);
     }
+  });
+});
+
+describe("accountCheckUrl", () => {
+  it("opens only Google's own pages over https", () => {
+    expect(accountCheckUrl("verify at https://accounts.google.com/signin/continue?sarp=1.")).toBe("https://accounts.google.com/signin/continue?sarp=1");
+    expect(accountCheckUrl("verify at http://accounts.google.com/x")).toBeUndefined();
+    expect(accountCheckUrl("verify at https://accounts.google.com.evil.test/x")).toBeUndefined();
+    expect(accountCheckUrl("verify at https://evil.test/?next=https://accounts.google.com")).toBeUndefined();
+    expect(accountCheckUrl("no link here")).toBeUndefined();
   });
 });

@@ -229,7 +229,7 @@ export interface AcpSupport {
   classifyError?(error: unknown): ProviderErrorCode | undefined;
   /** Plain words for an account failure (bad key, no credit, a used-up
    * quota, no subscription) in place of the provider's raw RPC text. */
-  describeAccountError?(code: AccountErrorCode, model?: string): string | undefined;
+  describeAccountError?(code: AccountErrorCode, model?: string, message?: string): string | undefined;
   /** Compose the session/prompt text. Default prepends the persona. */
   buildPromptText?(turn: SendTurnInput): string;
   /** Rewrite final text sent to `session/prompt` (normal turns and background one-shots) with the session's advertised commands. */
@@ -1718,7 +1718,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
               // After the person's Stop, a request the stop cut short is not an error.
               if (!state.stopped) emit({
                 ...base(threadId, turnId), type: "runtime.error",
-                message: (accountError ? support.describeAccountError?.(code, cliTurn.model) : undefined) ?? engineFailureMessage(support.displayName, message) ?? support.describeFailure?.(message) ?? message,
+                message: (accountError ? support.describeAccountError?.(code, cliTurn.model, message) : undefined) ?? engineFailureMessage(support.displayName, message) ?? support.describeFailure?.(message) ?? message,
                 ...((failureCode(code ?? (e as any)?.data?.errorName) ?? rpcFailureCode((e as any)?.code, message)) ? { errorCode: failureCode(code ?? (e as any)?.data?.errorName) ?? rpcFailureCode((e as any)?.code, message) } : {}),
                 ...(needsAuth ? { setup: true } : {}), ...((e as any)?.acpPromptStall === true ? { stalled: true } : {}),
                 ...((e as any)?.acpUsageLimit === true || (code === "quota_or_region_restriction" && LIMIT_WORDS.test(message)) ? { limit: "engine" as const } : {}), // waited out, or the engine gave up: another AI can carry on

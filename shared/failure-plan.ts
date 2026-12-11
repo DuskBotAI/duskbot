@@ -9,11 +9,12 @@ export type FailureKind = FailedReplyReason | "claude_update" | "place" | "resta
 
 /** The named kinds a person tells failures apart by. Every FailureKind is one of these, and each has one plain
  * sentence and one button; a usage limit is a notice, never an error. */
-export type ErrorKind = "signed_out" | "key_rejected" | "out_of_credit" | "usage_limit" | "plan" | "busy" | "no_reply" | "model" | "region" | "chat_full"
+export type ErrorKind = "signed_out" | "account_check" | "key_rejected" | "out_of_credit" | "usage_limit" | "plan" | "busy" | "no_reply" | "model" | "region" | "chat_full"
   | "ai_setup" | "folder" | "no_ai" | "computer" | "repeating" | "interrupted" | "refused" | "other";
 
 export const ERROR_KIND_OF: Readonly<Record<FailureKind, ErrorKind>> = {
   signed_out: "signed_out",
+  account_check: "account_check",
   key_rejected: "key_rejected",
   credits: "out_of_credit",
   plan_limit: "plan",
@@ -52,6 +53,7 @@ export type FailureHeal = "retry" | "backup" | "wait";
 export type FailureAction =
   | "retry"
   | "sign_in"
+  | "verify_account"
   | "connect_ai"
   | "switch_ai"
   | "update_engine"
@@ -78,6 +80,7 @@ export interface FailurePlan {
 
 export const FAILURE_PLANS: Readonly<Record<ErrorKind, FailurePlan>> = {
   signed_out: { heal: ["backup"], action: "sign_in", after: "retry", line: "Your AI is signed out. Sign in again to keep going." },
+  account_check: { heal: ["backup"], action: "verify_account", after: "retry", line: "Google needs you to verify this account. Open Google's page, finish the steps, then try again." },
   key_rejected: { heal: ["backup"], action: "update_key", after: "retry", line: "Your AI's provider turned down its API key. Update the key to keep going." },
   plan: { heal: [], action: "open_plan", line: "Your plan has reached its limit for this. See your plan to keep going." },
   folder: { heal: [], action: "open_folder", after: "retry", line: "This bot's folder was moved or deleted. Pick a folder to keep going." },
@@ -122,9 +125,31 @@ const FOLDER_WORDS = /\b(?:bot|room)'s folder .+ was moved or deleted\b|working 
 const MODEL_GONE_WORDS = /'s model is unavailable\b|\bis unavailable: pick another model\b|\ballows only company models\b|\bdoes not allow the .+ engine\b|\bChatGPT account can't use this model\b|\bisn't available on your ChatGPT plan\b/i;
 const NO_AI_WORDS = /\bConnect an AI first\b|\bno AI is connected yet\b|\bneeds to connect an AI\b/i;
 
+// Antigravity CLI 1.5.13 to 1.5.22: Google's VALIDATION_REQUIRED, a "Verification Required" state, older builds with no link
+const ACCOUNT_CHECK_WORDS = /\bverify your account\b|\bVALIDATION_REQUIRED\b|\bVerification Required\b|\bneeds you to verify this account\b/i;
+const URL_IN_TEXT = /https:\/\/[^\s"'<>)\]]+/g;
+
+/** Google asked the account's owner to verify it in a browser before its AI answers again. */
+export function accountCheckWords(cause: string): boolean {
+  return ACCOUNT_CHECK_WORDS.test(cause);
+}
+
+/** Google's own verification page named in a failure, the only link a failure card opens: https on a google.com host. */
+export function accountCheckUrl(cause: string): string | undefined {
+  for (const [candidate] of cause.matchAll(URL_IN_TEXT)) {
+    try {
+      const url = new URL(candidate.replace(/[.,;:]+$/, ""));
+      if (url.protocol === "https:" && (url.hostname === "google.com" || url.hostname.endsWith(".google.com"))) return url.href;
+    } catch {
+    }
+  }
+  return undefined;
+}
+
 /** What one of dusk bot's own refusals, or an engine's words for a bad key, says stopped a reply; undefined for any other
  * words. The server's classifier reads these first, so each gets the button that fixes it. */
 export function plainCauseReason(cause: string): FailedReplyReason | undefined {
+  if (accountCheckWords(cause)) return "account_check";
   if (KEY_WORDS.test(cause) && !LOGIN_WORDS.test(cause)) return "key_rejected";
   if (PLAN_WORDS.test(cause)) return "plan_limit";
   if (FOLDER_WORDS.test(cause)) return "folder_gone";

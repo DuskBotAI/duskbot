@@ -46,6 +46,9 @@ import * as antigravityTemp from "./antigravity-temp.ts";
 import { VERIFICATION_TEMP_KEY, antigravityTempDir, sweepAntigravityTemp } from "./antigravity-temp.ts";
 import {
   ANTIGRAVITY_INELIGIBLE_ACCOUNT,
+  ANTIGRAVITY_VERIFY_ACCOUNT,
+  antigravityVerifyAccount,
+  describeAntigravityFailure,
   ANTIGRAVITY_INTERNAL_ERROR,
   ANTIGRAVITY_MOMENTARY_AUTH,
   antigravityAuthenticateRetry,
@@ -1279,7 +1282,6 @@ describe("Antigravity driver over shared ACP", () => {
       "Internal error: failed to get user's project: INELIGIBLE_ACCOUNT (session/new)",
       "Internal error: OnboardUser operation failed: UNSUPPORTED_LOCATION (session/prompt)",
       "Internal error: RESTRICTED_AGE (session/new)",
-      "Please verify your account in your browser to continue: https://accounts.google.com/x",
       "[Auth Error] Failed to select license g1-pro (Project: p): denied",
     ]) expect(antigravityAccountIneligible(text)).toBe(true);
     for (const text of [
@@ -1310,6 +1312,40 @@ describe("Antigravity driver over shared ACP", () => {
     expect(done).toMatchObject({ ok: false });
     const error = recorder.events.find((event) => event.type === "runtime.error" && event.turnId === turnId);
     expect(error).toMatchObject({ message: ANTIGRAVITY_INELIGIBLE_ACCOUNT });
+  });
+
+  it("tells Google's verify-your-account hold from an ineligible account, and keeps only Google's own link", () => {
+    expect(antigravityAccountIneligible("Please verify your account in your browser to continue: https://accounts.google.com/x")).toBe(false);
+    expect(antigravityVerifyAccount("Please verify your account in your browser to continue: https://accounts.google.com/signin/continue?sarp=1."))
+      .toBe(`${ANTIGRAVITY_VERIFY_ACCOUNT} https://accounts.google.com/signin/continue?sarp=1`);
+    expect(antigravityVerifyAccount("Verify your account to continue.")).toBe(ANTIGRAVITY_VERIFY_ACCOUNT);
+    expect(antigravityVerifyAccount("VALIDATION_REQUIRED: verify at https://accounts.google.com.evil.test/x")).toBe(ANTIGRAVITY_VERIFY_ACCOUNT);
+    expect(antigravityVerifyAccount("Internal error: model not found")).toBeUndefined();
+    expect(describeAntigravityFailure("Internal error: Verification Required (session/prompt)")).toBe(ANTIGRAVITY_VERIFY_ACCOUNT);
+  });
+
+  it("ends a turn Google holds for verification with Google's link, not the ineligible sentence", async () => {
+    ensureDirs();
+    const fake = fakeRuntime();
+    const instanceId = "antigravity-verify";
+    const tokenDirectory = join(antigravityProfileDirectory(instanceId), "antigravity-acp");
+    mkdirSync(tokenDirectory, { recursive: true });
+    writeFileSync(join(tokenDirectory, "antigravity-oauth-token"), JSON.stringify({ token: { access_token: "ok" } }), { mode: 0o600 });
+    const failure = join(fake.directory, "failure.json");
+    writeFileSync(failure, JSON.stringify({ code: -32603, message: "Internal error",
+      data: { details: "Please verify your account in your browser to continue: https://accounts.google.com/signin/continue?sarp=1" } }));
+    instance = await AntigravityDriver.create({
+      instanceId,
+      displayName: "Antigravity",
+      environment: { FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODES: "default", FAKE_ACP_RPC_FAILURE_FILE: failure },
+      enabled: true,
+      config: { cli: fake.executable, fullAuto: false },
+    });
+    recorder = recordEvents(instance.adapter);
+    const { turnId } = await instance.adapter.sendTurn({ threadId: "thread-verify", text: "hello", approvalMode: "ask", cwd: fake.directory });
+    await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+    const error = recorder.events.find((event) => event.type === "runtime.error" && event.turnId === turnId);
+    expect(error).toMatchObject({ message: `${ANTIGRAVITY_VERIFY_ACCOUNT} https://accounts.google.com/signin/continue?sarp=1` });
   });
 
   it("tells a momentary sign-in failure from a lost login", () => {

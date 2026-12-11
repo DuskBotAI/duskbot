@@ -33,6 +33,7 @@ import {
 import { resolveAntigravityReleaseAsset } from "./antigravity-release.ts";
 import { VERIFICATION_TEMP_KEY, scheduleAntigravityTempSweep } from "./antigravity-temp.ts";
 import { augmentedPath } from "../env-path.ts";
+import { accountCheckUrl, accountCheckWords } from "../../shared/failure-plan.ts";
 
 /** Google retired Gemini 3.8 Flash from Antigravity on 2026-11-30; Gemini 4 Hydrogen is the one model both a free
  * personal account (`agy models` 1.5.x lists only it) and a paid one offer. */
@@ -207,7 +208,7 @@ export function neutralizeAntigravitySlashCommands(
 // Antigravity CLI 1.5.18 reports a Google account its Code Assist backend refuses with these tier reason codes
 // (INELIGIBLE_ACCOUNT, UNSUPPORTED_LOCATION, RESTRICTED_AGE, ...) or its own onboarding failures; a network failure
 // worded the same way is not the account's fault.
-const INELIGIBLE_ACCOUNT = /\b(?:INELIGIBLE_ACCOUNT|UNSUPPORTED_LOCATION|UNKNOWN_LOCATION|RESTRICTED_AGE|RESTRICTED_NETWORK|RESTRICTED_DASHER_USER|NON_USER_ACCOUNT)\b|\bnot (?:currently )?eligible\b|failed to get user's project|OnboardUser operation failed|Failed to select license|verify your account in your browser/iu;
+const INELIGIBLE_ACCOUNT = /\b(?:INELIGIBLE_ACCOUNT|UNSUPPORTED_LOCATION|UNKNOWN_LOCATION|RESTRICTED_AGE|RESTRICTED_NETWORK|RESTRICTED_DASHER_USER|NON_USER_ACCOUNT)\b|\bnot (?:currently )?eligible\b|failed to get user's project|OnboardUser operation failed|Failed to select license/iu;
 const NETWORK_CAUSE = /\b(?:dial tcp|i\/o timeout|connection (?:refused|reset)|no such host|ENOTFOUND|ECONNRESET|ETIMEDOUT|TLS handshake|context deadline exceeded)\b/iu;
 
 const MOMENTARY_CAUSE = /\b(?:timed? ?out|timeout|temporar(?:y|ily)|unavailable|bad gateway|gateway|overloaded|rate limit|(?:status|http|error)[ :]*5\d\d)\b|\b5\d\d (?:internal|bad|service|gateway)/iu;
@@ -234,6 +235,17 @@ export function antigravityAuthenticateRetry(error: unknown): "momentary" | "unc
 export const ANTIGRAVITY_INELIGIBLE_ACCOUNT =
   "Google won't let this account use Antigravity. Sign in at antigravity.google with it to see why, or add another Google account in Settings › Models.";
 
+/** Google holds the account until its owner verifies it in a browser; only Google's page fixes it, so the sentence
+ * keeps Google's link for the card's button. */
+export function antigravityVerifyAccount(message: string): string | undefined {
+  if (!accountCheckWords(message)) return undefined;
+  const url = accountCheckUrl(message);
+  return url ? `${ANTIGRAVITY_VERIFY_ACCOUNT} ${url}` : ANTIGRAVITY_VERIFY_ACCOUNT;
+}
+
+export const ANTIGRAVITY_VERIFY_ACCOUNT =
+  "Google needs you to verify this account before Antigravity can answer. Open Google's page, finish the steps, then try again.";
+
 export function antigravityAccountIneligible(message: string): boolean {
   return INELIGIBLE_ACCOUNT.test(message) && !NETWORK_CAUSE.test(message);
 }
@@ -245,6 +257,8 @@ export const ANTIGRAVITY_INTERNAL_ERROR =
 /** Antigravity CLI 1.5 answers a failed turn with JSON-RPC -32603 "Internal error", or ends `session/prompt` with the
  * non-standard stop reason `error` and nothing said; `trajectory not found` means its own copy of the chat is gone. */
 export function describeAntigravityFailure(message: string): string | undefined {
+  const verify = antigravityVerifyAccount(message);
+  if (verify) return verify;
   if (/\btrajectory not found\b/iu.test(message)) return ANTIGRAVITY_LOST_HISTORY;
   if (/^Internal error\b|\(stop reason: error\)/iu.test(message)) return ANTIGRAVITY_INTERNAL_ERROR;
   return undefined;
@@ -321,11 +335,11 @@ const support: AcpSupport = {
     if (code === -32000 || (code === -32603 && message.startsWith("No browser is available here"))) {
       return "invalid_credentials";
     }
-    if (antigravityAccountIneligible(message)) return "quota_or_region_restriction";
+    if (antigravityAccountIneligible(message) || accountCheckWords(message)) return "quota_or_region_restriction";
     return undefined;
   },
-  describeAccountError: (code) => code === "invalid_credentials" ? support.loginNote
-    : code === "quota_or_region_restriction" ? ANTIGRAVITY_INELIGIBLE_ACCOUNT
+  describeAccountError: (code, _model, message) => code === "invalid_credentials" ? support.loginNote
+    : code === "quota_or_region_restriction" ? antigravityVerifyAccount(message ?? "") ?? ANTIGRAVITY_INELIGIBLE_ACCOUNT
       : undefined,
   isAuthenticated: async (env, config, instanceId) => {
     try {

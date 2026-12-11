@@ -15,7 +15,7 @@ const MARKER = "error:";
  * requests from the region the AI runs in. */
 export type FailedReplyReason = "signed_out" | "credits" | "usage_limit" | "rate_limit" | "overloaded" | "timeout" | "no_ai"
   | "model_not_found" | "bad_request" | "context" | "session_lost" | "provider_down" | "cli_missing" | "cli_exit"
-  | "key_rejected" | "plan_limit" | "folder_gone" | "refused" | "region_blocked";
+  | "key_rejected" | "plan_limit" | "folder_gone" | "refused" | "region_blocked" | "account_check";
 
 /** Why dusk bot stopped a browser run itself: `loop`, the same step did nothing three times; the others, a page said
  * so in words a retry cannot change. */

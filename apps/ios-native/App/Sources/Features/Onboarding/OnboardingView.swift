@@ -14,7 +14,7 @@ struct OnboardingView: View {
   var body: some View {
     ZStack {
       DuskColor.app.ignoresSafeArea()
-      if session.phase == .refused, session.place != nil, !relinking, onClose == nil {
+      if session.phase == .refused, session.place != nil, !relinking, onClose == nil, !linkOpened {
         RefusedPlaceView(onRelink: { withAnimation(FirstRunMotion.step) { relinking = true } })
           .transition(.opacity)
       } else if !(flow.classifying && flow.step == .welcome) {
@@ -43,6 +43,12 @@ struct OnboardingView: View {
     case .paste: PairingCodeStep(mode: .paste)
     case .confirm(let confirmation, let link): PairingConfirmStep(confirmation: confirmation, link: link)
     }
+  }
+
+  /// A pairing or sign-in link opened from outside waits on its confirm step, in front of the refused screen.
+  private var linkOpened: Bool {
+    if case .confirm = flow.step { return true }
+    return false
   }
 
   private func stepKey(_ step: FirstRunFlow.Step) -> String {

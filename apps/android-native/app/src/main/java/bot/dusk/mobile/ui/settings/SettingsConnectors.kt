@@ -95,6 +95,11 @@ internal fun ConnectorsPane(session: PlaceSession?, onBack: () -> Unit) {
     var waiting by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<String?>(null) }
+    var refused by remember(session) { mutableStateOf(false) }
+    // the app whose next account is being named, what is typed, and why the place refused the last name
+    var naming by remember { mutableStateOf<ConnectorCard?>(null) }
+    var typed by remember { mutableStateOf("") }
+    var aliasLine by remember { mutableStateOf<String?>(null) }
     val query = rememberTextFieldState()
 
     suspend fun readConnected() {
@@ -110,12 +115,14 @@ internal fun ConnectorsPane(session: PlaceSession?, onBack: () -> Unit) {
         val r = repo ?: run { failed = true; return@LaunchedEffect }
         loading = true
         coroutineScope {
-            val cards = async { try { r.catalog() } catch (e: DuskException) { Log.w(TAG, "app catalog: ${e.javaClass.simpleName} ${e.detail}"); null } }
-            val on = async { try { r.connected() } catch (e: DuskException) { Log.w(TAG, "connected apps: ${e.javaClass.simpleName} ${e.detail}"); null } }
+            var owner = false
+            val cards = async { try { r.catalog() } catch (e: DuskException) { Log.w(TAG, "app catalog: ${e.javaClass.simpleName} ${e.detail}"); owner = owner || ownerOnly(e); null } }
+            val on = async { try { r.connected() } catch (e: DuskException) { Log.w(TAG, "connected apps: ${e.javaClass.simpleName} ${e.detail}"); owner = owner || ownerOnly(e); null } }
             val c = cards.await()
             val o = on.await()
             if (c != null) catalog = c
             if (o != null) connected = o
+            refused = owner
             failed = c == null && catalog == null
             partly = !failed && (c == null || o == null)
         }
@@ -131,24 +138,58 @@ internal fun ConnectorsPane(session: PlaceSession?, onBack: () -> Unit) {
         onPauseOrDispose { }
     }
 
-    fun connect(card: ConnectorCard) {
+    /**
+     * Opens [card]'s sign-in page. [alias] names a second account; [replacing] is the account that stopped working, taken
+     * off first so signing in again leaves no dead account (use-connectors.ts runOnce). A place that wants a name for
+     * the new account asks for one.
+     */
+    fun connect(card: ConnectorCard, alias: String? = null, replacing: ConnectorAccount? = null) {
         val r = repo ?: return
         if (starting != null) return
         haptics.play(Haptic.Selection)
         starting = card.slug
         line = null
+        aliasLine = null
         scope.launch {
             try {
-                val page = r.authorize(card.slug)
+                if (replacing != null) {
+                    try { r.removeAccount(card.slug, replacing.id) } catch (e: DuskException.NotFound) { /* already gone */ }
+                }
+                val page = r.authorize(card.slug, alias)
+                naming = null
                 waiting = true
                 openTab(context, page.url)
             } catch (e: DuskException) {
                 Log.w(TAG, "authorize ${card.slug}: ${e.javaClass.simpleName} ${e.detail}")
                 haptics.play(Haptic.Error)
-                line = if (e is DuskException.Forbidden && e.code == "managed_policy") "Your team doesn't allow ${card.label}." else "Couldn't start connecting ${card.label}. Try again."
+                when {
+                    ConnectorsRepository.needsAlias(e) -> {
+                        if (naming == null) typed = ConnectorsRepository.nextAccountName(connected?.services?.get(card.slug)?.accounts.orEmpty())
+                        naming = card
+                        aliasLine = "${card.label} already has an account. Give this one a name, like work or personal."
+                        readConnected()
+                    }
+                    ConnectorsRepository.aliasTaken(e) -> {
+                        naming = card
+                        aliasLine = "Another ${card.label} account already has that name. Choose another."
+                    }
+                    naming != null -> aliasLine = if (ownerOnly(e)) OWNER_ONLY else "Couldn't start connecting ${card.label}. Try again."
+                    e is DuskException.Forbidden && e.code == "managed_policy" -> line = "Your team doesn't allow ${card.label}."
+                    ownerOnly(e) -> line = OWNER_ONLY
+                    else -> line = "Couldn't start connecting ${card.label}. Try again."
+                }
             }
             starting = null
         }
+    }
+
+    /** Asks a name for one more account of [card], with the next free one filled in. */
+    fun nameAnother(card: ConnectorCard) {
+        if (starting != null) return
+        haptics.play(Haptic.Selection)
+        typed = ConnectorsRepository.nextAccountName(connected?.services?.get(card.slug)?.accounts.orEmpty())
+        aliasLine = null
+        naming = card
     }
 
     PaneStack(open, onClose = { open = null; line = null }, root = {
@@ -159,7 +200,8 @@ internal fun ConnectorsPane(session: PlaceSession?, onBack: () -> Unit) {
             when {
                 cat == null && failed -> item(key = "error") {
                     SettingsSection {
-                        NoticeRow(
+                        if (refused) NoticeRow(title = "Apps didn't load", body = OWNER_ONLY, action = null, onAction = {})
+                        else NoticeRow(
                             title = "Apps didn't load",
                             body = "Your computer didn't answer in time. Check it's online, then try again.",
                             action = "Try again",
@@ -229,28 +271,49 @@ internal fun ConnectorsPane(session: PlaceSession?, onBack: () -> Unit) {
         }
     }) { slug ->
         val card = catalog?.cards?.firstOrNull { it.slug == slug }
+        val accounts = connected?.services?.get(slug)?.accounts.orEmpty()
         AppPage(
             card = card,
-            accounts = connected?.services?.get(slug)?.accounts.orEmpty(),
+            accounts = accounts,
             line = line,
             starting = starting == slug,
             onBack = { open = null; line = null },
-            onConnect = { card?.let(::connect) },
+            onConnect = { again ->
+                if (card != null) {
+                    if (again) ConnectorsRepository.accountToReconnect(accounts).let { old -> connect(card, old?.alias, old) }
+                    else nameAnother(card)
+                }
+            },
             onRemove = { account, onDone ->
                 val r = repo
                 if (r == null) onDone("Couldn't remove this account. Try again.") else scope.launch {
                     val failure = try {
-                        r.removeAccount(slug, account.id)
+                        try { r.removeAccount(slug, account.id) } catch (e: DuskException.NotFound) { /* already gone */ }
                         readConnected()
                         null
                     } catch (e: DuskException) {
                         Log.w(TAG, "remove account: ${e.javaClass.simpleName} ${e.detail}")
                         haptics.play(Haptic.Error)
-                        "Couldn't remove this account. Try again."
+                        if (ownerOnly(e)) OWNER_ONLY else "Couldn't remove this account. Try again."
                     }
                     onDone(failure)
                 }
             },
+        )
+    }
+    naming?.let { card ->
+        val clean = typed.trim()
+        SettingsAskText(
+            title = "Name this account",
+            body = "A short name tells your ${card.label} accounts apart.",
+            label = "Account name",
+            value = typed,
+            onValueChange = { typed = it.take(ConnectorsRepository.ALIAS_MAX); aliasLine = null },
+            action = "Continue",
+            onAction = { if (clean.isNotEmpty()) connect(card, clean) },
+            onDismiss = { naming = null; aliasLine = null },
+            busy = starting == card.slug,
+            failure = aliasLine,
         )
     }
 }
@@ -348,7 +411,7 @@ private fun AppPage(
     line: String?,
     starting: Boolean,
     onBack: () -> Unit,
-    onConnect: () -> Unit,
+    onConnect: (again: Boolean) -> Unit,
     onRemove: (ConnectorAccount, onDone: (failure: String?) -> Unit) -> Unit,
 ) {
     var removing by remember { mutableStateOf<ConnectorAccount?>(null) }
@@ -385,7 +448,7 @@ private fun AppPage(
                 SettingsRow(
                     if (starting) "Opening…" else if (again) "Sign in again" else "Add another account",
                     chevron = false,
-                    onClick = { if (!starting) onConnect() },
+                    onClick = { if (!starting) onConnect(again) },
                 )
             }
         }

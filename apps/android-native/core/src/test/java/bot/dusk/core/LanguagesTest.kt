@@ -3,6 +3,7 @@ package bot.dusk.core
 import bot.dusk.core.data.LANGUAGES
 import bot.dusk.core.data.effectiveLanguage
 import bot.dusk.core.data.languageLabel
+import bot.dusk.core.data.languageTag
 import bot.dusk.core.data.serverLanguage
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -40,5 +41,14 @@ class LanguagesTest {
         assertEquals("Português (Brasil)", languageLabel("pt-br"))
         assertEquals("System", languageLabel(""))
         assertEquals("System", languageLabel("xx"))
+    }
+
+    @Test fun eachChoiceHasALocaleTagAndSystemHasNone() {
+        assertNull(languageTag(""))
+        assertNull(languageTag("xx"))
+        assertEquals("de", languageTag("de"))
+        assertEquals("pt-BR", languageTag("pt-br"))
+        assertEquals("zh-TW", languageTag("zh-tw"))
+        LANGUAGES.drop(1).forEach { assertEquals(it.code, languageTag(it.code)!!.lowercase()) }
     }
 }

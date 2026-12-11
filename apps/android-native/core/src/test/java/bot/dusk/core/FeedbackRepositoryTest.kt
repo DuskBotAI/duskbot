@@ -104,9 +104,9 @@ class FeedbackRepositoryTest {
         assertTrue((repo.send("x") as FeedbackResult.Failed).error is DuskException.Protocol)
     }
 
-    @Test(expected = IllegalArgumentException::class)
-    fun blankTextIsNeverSent() {
-        runBlocking { repo.send("   ") }
+    @Test fun blankTextIsNeverSent() = runBlocking {
+        assertTrue(repo.send("   ") is FeedbackResult.Refused)
+        assertEquals(0, server.requestCount)
     }
 
     @Test fun historyKeepsTheNewestFiftyNewestFirst() {

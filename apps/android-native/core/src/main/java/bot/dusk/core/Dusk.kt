@@ -252,8 +252,11 @@ class Dusk(
         } catch (e: DuskException) {
             Connection.Unreachable(listOf(e))
         }
+        // the session check on this connect says whether this phone holds the owner's rights; the record follows it
+        val held = (connection as? Connection.Ready)?.session?.let { "admin" in it.scopes }
+        val current = if (held != null) places.setSettingsWrite(record.id, held) ?: record else record
         _state.value = when (val c = connection) {
-            is Connection.Ready -> PlaceState.Ready(record, openSession(record, c.api).also { session ->
+            is Connection.Ready -> PlaceState.Ready(current, openSession(current, c.api).also { session ->
                 startSession(session)
                 sessionScope?.launch { learner.learn(record, c.api, c.route) }
                 if (pushAllowed()) sessionScope?.launch { registerPush(session) }

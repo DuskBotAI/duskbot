@@ -125,6 +125,21 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
         _places.value = next
     }
 
+    /**
+     * Keeps a place's owner rights as its session says them on each connect, so a record saved without them (an older
+     * build, a migrated install) catches up. Returns the record as saved, or null when there is no such place.
+     */
+    suspend fun setSettingsWrite(id: String, on: Boolean): PlaceRecord? = lock.withLock {
+        ready()
+        val record = _places.value.firstOrNull { it.id == id } ?: return@withLock null
+        if (record.capabilities.settingsWrite == on) return@withLock record
+        val updated = record.copy(capabilities = record.capabilities.copy(settingsWrite = on))
+        val next = _places.value.map { if (it.id == id) updated else it }
+        persist(next)
+        _places.value = next
+        updated
+    }
+
     /** Renames a place on this phone only. False when there is no such place or [name] is not a name ([cleanLabel]). */
     suspend fun rename(id: String, name: String): Boolean = lock.withLock {
         val label = cleanLabel(name) ?: return@withLock false

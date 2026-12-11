@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.settings
 
+import androidx.activity.compose.BackHandler
 import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -77,7 +78,9 @@ internal fun RenamePlacePane(dusk: Dusk, account: AccountStore, placeId: String,
         }
     }
 
-    SettingsPage("Rename", onBack) {
+    // the account learns the new name after this phone does: leaving halfway would rename it here only
+    BackHandler(busy) {}
+    SettingsPage("Rename", { if (!busy) onBack() }) {
         if (place == null) {
             item("gone") { SettingsSection { QuietGone() } }
             return@SettingsPage

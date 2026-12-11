@@ -62,9 +62,13 @@ class RoutinesRepository(private val api: ApiClient) {
         api.json<JsonObject, RunAnswer>("POST", "/api/routines/${id(id)}/run", JsonObject(emptyMap())).run
             ?: throw DuskException.Protocol("routine run answered without the run")
 
-    /** `DELETE /api/routines/:id`. */
+    /** `DELETE /api/routines/:id`. One already gone (404) counts as deleted. */
     suspend fun delete(id: String) {
-        api.send("DELETE", "/api/routines/${id(id)}")
+        try {
+            api.send("DELETE", "/api/routines/${id(id)}")
+        } catch (e: DuskException.NotFound) {
+            // already gone: what the person wanted
+        }
     }
 
     @Serializable private data class RoutinesAnswer(val routines: List<Routine> = emptyList(), val runs: List<RoutineRun> = emptyList())
@@ -75,7 +79,7 @@ class RoutinesRepository(private val api: ApiClient) {
         const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
         private val ID = Regex("[A-Za-z0-9_-]{1,200}")
 
-        private fun id(value: String): String = value.also { require(ID.matches(it)) { "bad id" } }
+        private fun id(value: String): String = value.also { if (!ID.matches(it)) throw DuskException.Protocol("bad id") }
     }
 }
 

@@ -72,6 +72,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import bot.dusk.mobile.ui.onboarding.parts.DuskField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -512,6 +517,60 @@ internal fun SettingsAlert(
         dismissButton = { AlertButton("Cancel", onDismiss, enabled = !busy) },
     )
 }
+
+/**
+ * [SettingsAlert] that asks for a few words: a short title and line, one field, then Cancel and [action]. [failure]
+ * reads under the field; Cancel and outside taps do nothing while [busy].
+ */
+@Composable
+internal fun SettingsAskText(
+    title: String,
+    body: String,
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    action: String,
+    onAction: () -> Unit,
+    onDismiss: () -> Unit,
+    busy: Boolean = false,
+    failure: String? = null,
+    canAct: Boolean = value.isNotBlank(),
+) {
+    val c = DuskTheme.colors
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        containerColor = c.menu,
+        tonalElevation = 0.dp,
+        title = { Text(title, style = DuskType.emptyTitle, color = c.ink) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(body, style = DuskType.emptyBody, color = c.inkSecondary)
+                DuskField(
+                    value,
+                    onValueChange,
+                    label,
+                    invalid = failure != null,
+                    enabled = !busy,
+                    autoFocus = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (canAct && !busy) onAction() }),
+                )
+                if (failure != null) {
+                    Text(failure, style = DuskType.emptyBody, color = c.danger, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
+                }
+            }
+        },
+        confirmButton = { AlertButton(action, onAction, busy = busy, enabled = canAct) },
+        dismissButton = { AlertButton("Cancel", onDismiss, enabled = !busy) },
+    )
+}
+
+/** What a pane says when the place refuses this phone because it lacks the owner's rights. */
+internal const val OWNER_ONLY = "Only the owner's phone can change this."
+
+/** A refusal for want of the owner's rights (403), not a team's policy about one app. */
+internal fun ownerOnly(e: bot.dusk.core.net.DuskException): Boolean =
+    e is bot.dusk.core.net.DuskException.Forbidden && e.code != "managed_policy"
 
 @Composable
 private fun AlertButton(text: String, onClick: () -> Unit, danger: Boolean = false, busy: Boolean = false, enabled: Boolean = true) {

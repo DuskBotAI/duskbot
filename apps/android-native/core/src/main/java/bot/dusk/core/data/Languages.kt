@@ -39,3 +39,10 @@ fun serverLanguage(config: JsonObject?): String? = (config?.get("language") as? 
 
 /** What the Language row shows for [code]: its own name, or System for "" and anything unknown. */
 fun languageLabel(code: String): String = LANGUAGES.firstOrNull { it.code == code }?.label ?: "System"
+
+/** The BCP 47 tag the phone's own locale takes for [code] ("pt-br" is "pt-BR"), or null for "" (System) and anything unknown. */
+fun languageTag(code: String): String? {
+    if (code.isEmpty() || LANGUAGES.none { it.code == code }) return null
+    val parts = code.split('-')
+    return (listOf(parts[0]) + parts.drop(1).map { it.uppercase() }).joinToString("-")
+}

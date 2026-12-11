@@ -69,7 +69,7 @@ import kotlinx.coroutines.launch
  * how much of each AI subscription the computer runs on is used, a meter per window.
  */
 @Composable
-internal fun PlanPane(session: PlaceSession?, account: AccountStore, onBack: () -> Unit) {
+internal fun PlanPane(session: PlaceSession?, account: AccountStore, onBack: () -> Unit, showUsage: Boolean = true) {
     val context = LocalContext.current
     val haptics = DuskTheme.haptics
     val scope = rememberCoroutineScope()
@@ -99,7 +99,7 @@ internal fun PlanPane(session: PlaceSession?, account: AccountStore, onBack: () 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val seen = remember(session) { HashSet<String>() }
     suspend fun read(refresh: Boolean) {
-        val s = session ?: return
+        val s = session?.takeIf { showUsage } ?: return
         if (usage !is Load.Ready) usage = Load.Loading
         usage = try {
             Load.Ready(s.planUsage.load(refresh))
@@ -150,6 +150,8 @@ internal fun PlanPane(session: PlaceSession?, account: AccountStore, onBack: () 
                 }
             }
         }
+        // AI usage is read from the computer with the owner's rights; a phone without them leaves it out
+        if (!showUsage) return@SettingsPage
         val ready = usage.ready
         val readable = ready?.providers?.filter { it.ok }.orEmpty()
         if (ready == null || readable.isEmpty() || ready.providers.any { !it.ok }) {

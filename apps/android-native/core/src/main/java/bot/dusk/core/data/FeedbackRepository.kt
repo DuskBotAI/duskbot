@@ -50,7 +50,7 @@ sealed interface FeedbackResult {
 class FeedbackRepository(private val api: ApiClient) {
     suspend fun send(text: String, images: List<String> = emptyList(), email: String? = null): FeedbackResult {
         val trimmed = text.trim()
-        require(trimmed.isNotEmpty()) { "feedback needs text" }
+        if (trimmed.isEmpty()) return FeedbackResult.Refused("Write what happened first.")
         val body = FeedbackBody(trimmed.take(FeedbackLimits.TEXT), images.take(FeedbackLimits.IMAGES).ifEmpty { null }, email?.ifBlank { null })
         val answer = try {
             api.send("POST", "/api/feedback", body = api.jsonBody(FeedbackBody.serializer(), body), timeoutMs = 30_000)

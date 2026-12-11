@@ -41,7 +41,9 @@ class VaultRepositoryTest {
     @Test fun loadsLoginsThenSecrets() = runBlocking {
         ok(logins)
         ok("""{"secrets":[{"id":"s1","label":"Stripe key","bots":["b1"],"createdAt":1,"updatedAt":2}]}""")
-        val items = repo.load()
+        val loaded = repo.load()
+        val items = loaded.items
+        assertFalse(loaded.partly)
         assertEquals("/api/logins", take().url.encodedPath)
         assertEquals("/api/saved-secrets", take().url.encodedPath)
         assertEquals(listOf("l1", "l2", "1password:v1:i1", "s1"), items.map { it.id })
@@ -57,19 +59,35 @@ class VaultRepositoryTest {
     @Test fun aMissingSecretsListIsEmpty() = runBlocking {
         ok("""{"logins":[]}""")
         ok("""{}""")
-        assertTrue(repo.load().isEmpty())
+        assertTrue(repo.load().items.isEmpty())
     }
 
-    @Test fun aSecretStoreThatCannotOpenFails() = runBlocking {
-        ok("""{"logins":[]}""")
+    @Test fun aSecretStoreThatCannotOpenStillShowsTheLogins() = runBlocking {
+        ok(logins)
         ok("""{"error":"locked"}""", code = 503)
-        try { repo.load(); fail() } catch (e: DuskException.Http) { assertEquals(503, e.status) }
+        val loaded = repo.load()
+        assertTrue(loaded.partly)
+        assertEquals(listOf("l1", "l2", "1password:v1:i1"), loaded.items.map { it.id })
+    }
+
+    @Test fun loginsThatFailStillShowTheSecrets() = runBlocking {
+        ok("""{"error":"boom"}""", code = 500)
+        ok("""{"secrets":[{"id":"s1","label":"Stripe key","bots":[]}]}""")
+        val loaded = repo.load()
+        assertTrue(loaded.partly)
+        assertEquals(listOf("s1"), loaded.items.map { it.id })
+    }
+
+    @Test fun bothListsFailingFailsWithTheLoginsError() = runBlocking {
+        ok("""{"error":"Sign in as the server owner."}""", code = 403)
+        ok("""{"error":"locked"}""", code = 503)
+        try { repo.load(); fail() } catch (e: DuskException.Forbidden) { }
     }
 
     @Test fun deletesALoginOrASecretButNever1Password() = runBlocking {
         ok(logins)
         ok("""{"secrets":[{"id":"s1","label":"Stripe key","bots":[]}]}""")
-        val items = repo.load()
+        val items = repo.load().items
         take(); take()
 
         ok("""{"ok":true}""")
@@ -80,10 +98,14 @@ class VaultRepositoryTest {
         repo.delete(items[3])
         take().let { assertEquals("DELETE", it.method); assertEquals("/api/saved-secrets/s1", it.url.encodedPath) }
 
-        try { repo.delete(items[2]); fail() } catch (e: IllegalArgumentException) { }
+        try { repo.delete(items[2]); fail() } catch (e: DuskException.Conflict) { }
         assertEquals(4, server.requestCount)
 
         ok("""{"error":"no such login"}""", code = 404)
-        try { repo.delete(items[1]); fail() } catch (e: DuskException.NotFound) { }
+        repo.delete(items[1])
+        take().let { assertEquals("DELETE", it.method); assertEquals("/api/logins/l2", it.url.encodedPath) }
+
+        ok("""{"error":"locked"}""", code = 503)
+        try { repo.delete(items[3]); fail() } catch (e: DuskException.Http) { assertEquals(503, e.status) }
     }
 }

@@ -15,6 +15,7 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import kotlinx.coroutines.delay
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -39,6 +40,20 @@ data class ComposeStatus(
     val phase: String = "idle",
     val message: String? = null,
 )
+
+/** `GET /api/updates/compose`: the server's version and its updater's state. */
+@Serializable
+data class ComposeProgress(val current: String = "", val compose: ComposeStatus? = null)
+
+/** How an update the phone started ended. */
+sealed interface ApplyOutcome {
+    /** The updater finished: the server's check with its new version. */
+    data class Done(val check: ServerUpdateCheck) : ApplyOutcome
+    /** The updater said it failed, with its own words when it gave some. */
+    data class Failed(val message: String?) : ApplyOutcome
+    /** The server stopped answering, or the update never finished. */
+    data object Lost : ApplyOutcome
+}
 
 /** `GET /api/updates/check` (shared/server-update.ts UpdateCheck). */
 @Serializable
@@ -84,18 +99,27 @@ class UpdatesRepository(
         null
     }
 
-    /** Every release with notes, newest first: dusk.bot's changelog, else the place's; empty when neither can be read. */
+    /**
+     * Every release with notes, newest first: dusk.bot's changelog, else the place's. Empty when one of them was read and
+     * has none; throws when neither could be read, so What's new says it didn't load instead of that there are no notes.
+     */
     suspend fun changelog(place: ApiClient?): List<Release> {
+        var failure: DuskException? = null
         val direct = try {
             readSite("changelog.json")?.let(::parseChangelog)
         } catch (e: DuskException) {
+            failure = e
             null
         }
-        if (!direct.isNullOrEmpty() || place == null) return direct.orEmpty()
+        if (!direct.isNullOrEmpty()) return direct
+        if (place == null) {
+            failure?.let { throw it }
+            return direct.orEmpty()
+        }
         return try {
             parseChangelog(place.get<JsonObject>("/api/updates/changelog", background = true))
         } catch (e: DuskException) {
-            emptyList()
+            if (direct != null) direct else throw e
         }
     }
 
@@ -103,9 +127,53 @@ class UpdatesRepository(
     suspend fun check(place: ApiClient): ServerUpdateCheck =
         place.decode(ServerUpdateCheck.serializer(), place.send("GET", "/api/updates/check", timeoutMs = 20_000))
 
-    /** `POST /api/updates/apply {}`: the host updater takes it from here (202). Owner only; 409 when it can't. */
-    suspend fun apply(place: ApiClient) {
-        place.send("POST", "/api/updates/apply", body = place.jsonBody(JsonObject.serializer(), JsonObject(emptyMap())), timeoutMs = 30_000)
+    /** `POST /api/updates/apply {}`: the host updater takes it from here (202, its status). Owner only; 409 when it can't. */
+    suspend fun apply(place: ApiClient): ComposeStatus =
+        place.decode(ComposeStatus.serializer(), place.send("POST", "/api/updates/apply", body = place.jsonBody(JsonObject.serializer(), JsonObject(emptyMap())), timeoutMs = 30_000))
+
+    /** `GET /api/updates/compose`: the server's version and where the host updater is, while it updates. Owner only. */
+    suspend fun composeStatus(place: ApiClient): ComposeProgress =
+        place.decode(ComposeProgress.serializer(), place.send("GET", "/api/updates/compose", timeoutMs = 15_000))
+
+    /**
+     * After an update started: reads the updater's state every [everyMs] until it is no longer updating, as the desktop
+     * does (src/components/SidebarProfileMenu.tsx). A server that restarts stops answering for a while; one silent for
+     * [lostMs], or an update still going at [deadlineMs], ends [ApplyOutcome.Lost].
+     */
+    suspend fun waitForUpdate(
+        place: ApiClient,
+        before: ServerUpdateCheck,
+        everyMs: Long = 4_000,
+        deadlineMs: Long = 25 * 60_000L,
+        lostMs: Long = 120_000,
+        now: () -> Long = System::currentTimeMillis,
+    ): ApplyOutcome {
+        val deadline = now() + deadlineMs
+        var silentSince = 0L
+        while (true) {
+            delay(everyMs)
+            val status = try {
+                composeStatus(place)
+            } catch (e: DuskException) {
+                null
+            }
+            val compose = status?.compose
+            val answered = status != null && status.current.isNotBlank() && compose != null && (compose.supported || compose.phase == "failed")
+            if (answered) {
+                silentSince = 0L
+                when (compose!!.phase) {
+                    "failed" -> return ApplyOutcome.Failed(compose.message?.trim()?.ifEmpty { null })
+                    "updating" -> Unit
+                    else -> return ApplyOutcome.Done(
+                        before.copy(current = status!!.current, compose = compose, available = before.available && before.latest != status.current),
+                    )
+                }
+            } else if (silentSince == 0L) {
+                silentSince = now()
+            }
+            val at = now()
+            if (at >= deadline || (silentSince != 0L && at - silentSince > lostMs)) return ApplyOutcome.Lost
+        }
     }
 
     private suspend fun readSite(name: String): JsonElement? {
@@ -224,6 +292,8 @@ sealed interface ServerCheck {
     data object Failed : ServerCheck
     data class Done(val check: ServerUpdateCheck) : ServerCheck
     data object Updating : ServerCheck
+    /** An update that was refused or didn't finish; [message] is the server's own sentence when it gave one. */
+    data class ApplyFailed(val message: String?) : ServerCheck
 }
 
 /** What a row's tap does. */
@@ -242,23 +312,28 @@ fun phoneRow(check: PhoneCheck, version: String, build: Int?, product: String = 
     return UpdateRow(label, detail = "You're up to date")
 }
 
-/** The server's row, and what its tap does: the host updater, its update command, or its release page. */
-fun serverRow(row: ServerCheck, product: String = "dusk bot"): UpdateRow {
+/**
+ * The server's row, and what its tap does: the host updater, its update command, or its release page. [canApply] false
+ * (a phone without the owner's rights) leaves Update now out.
+ */
+fun serverRow(row: ServerCheck, product: String = "dusk bot", canApply: Boolean = true): UpdateRow {
     val title = "Server"
     return when (row) {
         ServerCheck.Checking -> UpdateRow(title, value = "Checking…")
         ServerCheck.Failed -> UpdateRow(title, detail = "Couldn't check for updates. Try again.", value = "Check for updates", act = UpdateAct.Check)
         ServerCheck.Updating -> UpdateRow(title, detail = "Updating server…")
+        is ServerCheck.ApplyFailed -> UpdateRow(title, detail = row.message ?: "The update didn't finish. Check again in a moment.", value = "Check again", act = UpdateAct.Check)
         is ServerCheck.Done -> {
             val check = row.check
             val label = "Server ${check.current}"
             val latest = check.latest
             val out = latest?.let { "$it is out." }
             when {
+                check.compose?.phase == "updating" -> UpdateRow(label, detail = "Updating server…")
                 check.install == "managed" -> UpdateRow(label, detail = "Kept up to date for you")
                 check.install == "desktop" -> UpdateRow(label, detail = if (check.available && out != null) out else "Updates with the $product app on that computer")
                 !check.available || out == null -> UpdateRow(label, detail = "You're up to date")
-                check.compose?.supported == true -> UpdateRow(label, detail = out, value = "Update now", act = UpdateAct.Apply)
+                check.compose?.supported == true && canApply -> UpdateRow(label, detail = out, value = "Update now", act = UpdateAct.Apply)
                 check.pinned != null -> UpdateRow(label, detail = "$out The operator pinned ${check.pinned}. Change the pin on the host to upgrade.")
                 check.command != null -> UpdateRow(label, detail = "$out Update with: ${check.command}", value = "Copy", act = UpdateAct.Copy)
                 check.releaseUrl != null -> UpdateRow(label, detail = out, value = "See the release", act = UpdateAct.Release, url = check.releaseUrl)

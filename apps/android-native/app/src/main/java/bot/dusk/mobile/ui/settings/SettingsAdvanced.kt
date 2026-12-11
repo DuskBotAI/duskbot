@@ -33,6 +33,7 @@ internal fun AdvancedPane(session: PlaceSession?, onBack: () -> Unit) {
     val state by (session?.settings?.state ?: remember { MutableStateFlow(null) }).collectAsStateWithLifecycle()
     var pending by remember(session) { mutableStateOf<JsonObject?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var reading by remember { mutableStateOf(false) }
     val saved = AdvancedSwitches.features(state?.config)
     val features = pending?.let { AdvancedSwitches.applied(saved, it) } ?: saved
     val ready = state?.config != null
@@ -49,13 +50,47 @@ internal fun AdvancedPane(session: PlaceSession?, onBack: () -> Unit) {
             } catch (e: DuskException) {
                 Log.w(TAG, "advanced: ${e.javaClass.simpleName} ${e.detail}")
                 haptics.play(Haptic.Error)
-                error = "Could not save this setting."
+                error = if (ownerOnly(e)) OWNER_ONLY else "Could not save this setting."
             }
             pending = null
         }
     }
 
+    fun readAgain() {
+        val settings = session?.settings ?: return
+        if (reading) return
+        haptics.play(Haptic.Selection)
+        reading = true
+        scope.launch {
+            try {
+                settings.refresh()
+            } catch (e: DuskException) {
+                Log.w(TAG, "advanced read: ${e.javaClass.simpleName} ${e.detail}")
+                haptics.play(Haptic.Error)
+            }
+            reading = false
+        }
+    }
+
+    // the list could not read the settings: say so instead of a skeleton that never fills
+    val unread = state?.config == null && (session == null || state?.error != null)
+
     SettingsPage("Advanced", onBack) {
+        if (unread) {
+            item(key = "error") {
+                val owner = state?.error?.let(::ownerOnly) == true
+                SettingsSection {
+                    NoticeRow(
+                        title = "Advanced didn't load",
+                        body = if (owner) OWNER_ONLY else "Your computer didn't answer in time. Check it's online, then try again.",
+                        action = if (owner || session == null) null else "Try again",
+                        onAction = { readAgain() },
+                        busy = reading,
+                    )
+                }
+            }
+            return@SettingsPage
+        }
         item(key = "master") {
             val failure = error
             SettingsSection(hint = if (failure != null) ({ SectionHint(failure, danger = true) }) else null) {

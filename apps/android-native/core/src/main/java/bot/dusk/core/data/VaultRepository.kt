@@ -1,6 +1,7 @@
 package bot.dusk.core.data
 
 import bot.dusk.core.net.ApiClient
+import bot.dusk.core.net.DuskException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -69,22 +70,47 @@ internal fun vaultBots(raw: JsonElement): VaultBots = when (raw) {
     else -> VaultBots.All
 }
 
+/** What the Vault read: logins first, then secrets; [partly] when one of the two lists didn't load. */
+data class VaultLoad(val items: List<VaultItem>, val partly: Boolean = false)
+
 /** The Vault's logins and saved secrets (src/mobile/sheets/VaultSheet.tsx). Adding one is done on the computer. */
 class VaultRepository(private val api: ApiClient) {
-    /** `GET /api/logins` and `GET /api/saved-secrets`: logins first, then secrets. */
-    suspend fun load(): List<VaultItem> {
-        val logins = api.get<LoginsAnswer>("/api/logins").logins
-        val secrets = api.get<SecretsAnswer>("/api/saved-secrets").secrets
-        return logins.map(VaultItem::Login) + secrets.map(VaultItem::Secret)
+    /**
+     * `GET /api/logins` and `GET /api/saved-secrets`: logins first, then secrets. One list that fails leaves the other
+     * shown, marked [VaultLoad.partly]; only both failing throws (the logins' failure).
+     */
+    suspend fun load(): VaultLoad {
+        var failure: DuskException? = null
+        val logins = try {
+            api.get<LoginsAnswer>("/api/logins").logins
+        } catch (e: DuskException) {
+            failure = e
+            null
+        }
+        val secrets = try {
+            api.get<SecretsAnswer>("/api/saved-secrets").secrets
+        } catch (e: DuskException) {
+            failure?.let { throw it }
+            failure = e
+            null
+        }
+        return VaultLoad(logins.orEmpty().map(VaultItem::Login) + secrets.orEmpty().map(VaultItem::Secret), partly = failure != null)
     }
 
-    /** `DELETE /api/logins/:id` or `DELETE /api/saved-secrets/:id`. A 1Password login is never sent: the place answers 409. */
+    /**
+     * `DELETE /api/logins/:id` or `DELETE /api/saved-secrets/:id`. One already gone (404) counts as deleted. A
+     * 1Password login is never sent: it is refused here as the place would (409).
+     */
     suspend fun delete(item: VaultItem) {
-        require(!(item is VaultItem.Login && item.login.readOnly)) { "a 1Password login is changed in 1Password" }
-        require(ID.matches(item.id)) { "bad id" }
-        when (item) {
-            is VaultItem.Login -> api.send("DELETE", "/api/logins/${item.id}")
-            is VaultItem.Secret -> api.send("DELETE", "/api/saved-secrets/${item.id}")
+        if (item is VaultItem.Login && item.login.readOnly) throw DuskException.Conflict("409 a 1Password login is changed in 1Password", "read_only")
+        if (!ID.matches(item.id)) throw DuskException.Protocol("bad id")
+        try {
+            when (item) {
+                is VaultItem.Login -> api.send("DELETE", "/api/logins/${item.id}")
+                is VaultItem.Secret -> api.send("DELETE", "/api/saved-secrets/${item.id}")
+            }
+        } catch (e: DuskException.NotFound) {
+            // already gone: what the person wanted
         }
     }
 

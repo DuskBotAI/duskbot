@@ -1,6 +1,7 @@
 package bot.dusk.core
 
 import bot.dusk.core.data.ConnectedApps
+import bot.dusk.core.data.ConnectorAccount
 import bot.dusk.core.data.ConnectorCatalog
 import bot.dusk.core.data.ConnectorSetupNotice
 import bot.dusk.core.data.ConnectorsRepository
@@ -115,7 +116,46 @@ class ConnectorsRepositoryTest {
         try { repo.authorize("gmail"); fail() } catch (e: DuskException.Forbidden) { assertEquals("managed_policy", e.code) }
         ok("""{"url":"javascript:alert(1)"}""")
         try { repo.authorize("gmail"); fail() } catch (e: DuskException.Protocol) { }
-        try { repo.authorize("../x"); fail() } catch (e: IllegalArgumentException) { }
-        try { repo.removeAccount("gmail", "a/b"); fail() } catch (e: IllegalArgumentException) { }
+        try { repo.authorize("../x"); fail() } catch (e: DuskException.Protocol) { }
+        try { repo.removeAccount("gmail", "a/b"); fail() } catch (e: DuskException.Protocol) { }
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test fun aSecondAccountSendsItsNameAndARefusalSaysWhy() = runBlocking {
+        ok("""{"error":"Add an account alias so the existing connection is not replaced"}""", code = 400)
+        val refused = try { repo.authorize("gmail"); null } catch (e: DuskException) { e }!!
+        assertTrue(ConnectorsRepository.needsAlias(refused))
+        assertFalse(ConnectorsRepository.aliasTaken(refused))
+        assertTrue(take().json().isEmpty())
+
+        ok("""{"url":"https://connect.example/two"}""")
+        repo.authorize("gmail", "Personal")
+        assertEquals("Personal", take().json()["alias"]!!.jsonPrimitive.content)
+
+        ok("""{"error":"Account alias \"Personal\" is already in use for gmail"}""", code = 409)
+        val taken = try { repo.authorize("gmail", "Personal"); null } catch (e: DuskException) { e }!!
+        assertTrue(ConnectorsRepository.aliasTaken(taken))
+        assertFalse(ConnectorsRepository.needsAlias(taken))
+        take()
+
+        ok("""{"url":"https://connect.example/three"}""")
+        repo.authorize("gmail", "x".repeat(60))
+        assertEquals(ConnectorsRepository.ALIAS_MAX, take().json()["alias"]!!.jsonPrimitive.content.length)
+    }
+
+    @Test fun signInAgainPicksTheAccountThatStoppedWorking() {
+        val work = ConnectorAccount("ca_1", "work", "ACTIVE")
+        val dead = ConnectorAccount("ca_2", "home", "EXPIRED")
+        val starting = ConnectorAccount("ca_3", null, "INITIATED")
+        assertNull(ConnectorsRepository.accountToReconnect(listOf(work, dead)))
+        assertEquals(dead, ConnectorsRepository.accountToReconnect(listOf(starting, dead)))
+        assertNull(ConnectorsRepository.accountToReconnect(listOf(starting)))
+        assertNull(ConnectorsRepository.accountToReconnect(emptyList()))
+    }
+
+    @Test fun theNextAccountNameIsFree() {
+        assertEquals("Account 2", ConnectorsRepository.nextAccountName(listOf(ConnectorAccount("a", null, "ACTIVE"))))
+        assertEquals("Account 3", ConnectorsRepository.nextAccountName(listOf(ConnectorAccount("a", "account 2", "ACTIVE"))))
+        assertEquals("Account 3", ConnectorsRepository.nextAccountName(listOf(ConnectorAccount("a", "work", "ACTIVE"), ConnectorAccount("b", "home", "ACTIVE"))))
     }
 }

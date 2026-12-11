@@ -83,7 +83,7 @@ class ConnectorsRepository(private val api: ApiClient) {
 
     /** Starts a sign-in for [slug]; [alias] names a second account of the same app. 403 `managed_policy` when the team refuses it. */
     suspend fun authorize(slug: String, alias: String? = null): ConnectorAuthorization {
-        val body = JsonObject(alias?.trim()?.takeIf { it.isNotEmpty() }?.let { mapOf("alias" to JsonPrimitive(it)) } ?: emptyMap())
+        val body = JsonObject(alias?.trim()?.take(ALIAS_MAX)?.trim()?.takeIf { it.isNotEmpty() }?.let { mapOf("alias" to JsonPrimitive(it)) } ?: emptyMap())
         val answer = api.json<JsonObject, AuthorizeAnswer>("POST", "/api/connectors/${slug(slug)}/authorize", body)
         val url = answer.url?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
             ?: throw DuskException.Protocol("authorize answered without a page")
@@ -92,7 +92,7 @@ class ConnectorsRepository(private val api: ApiClient) {
 
     /** `DELETE /api/connectors/:slug/accounts/:accountId`; answers how many went. */
     suspend fun removeAccount(slug: String, accountId: String): Int {
-        require(ACCOUNT.matches(accountId)) { "bad account id" }
+        if (!ACCOUNT.matches(accountId)) throw DuskException.Protocol("bad account id")
         return api.decode(RemoveAnswer.serializer(), api.send("DELETE", "/api/connectors/${slug(slug)}/accounts/$accountId")).removed
     }
 
@@ -105,7 +105,31 @@ class ConnectorsRepository(private val api: ApiClient) {
         /** Apps a managed place cannot connect without the person's own developer app (shared/connector-availability.ts). */
         private val SELF_HOST_ONLY = setOf("twitter", "x")
 
-        private fun slug(value: String): String = value.also { require(SLUG.matches(it)) { "bad app" } }
+        private fun slug(value: String): String = value.also { if (!SLUG.matches(it)) throw DuskException.Protocol("bad app") }
+
+        private val ALIAS_REQUIRED = Regex("account alias.*existing connection.*not replaced", RegexOption.IGNORE_CASE)
+        private val ALIAS_TAKEN = Regex("account alias .* is already in use", RegexOption.IGNORE_CASE)
+
+        /** The longest account name the phone sends. */
+        const val ALIAS_MAX = 40
+
+        /** The account Sign in again replaces: one that stopped working, when the app has no working one (src/lib/connector-status.ts). */
+        fun accountToReconnect(accounts: List<ConnectorAccount>): ConnectorAccount? =
+            if (accounts.any { it.active }) null else accounts.firstOrNull { !it.active && !it.unfinished }
+
+        /** A free name for one more account: "Account 2", then the next one not taken (account-choices.ts nextAccountName). */
+        fun nextAccountName(accounts: List<ConnectorAccount>, word: String = "Account"): String {
+            val taken = accounts.mapNotNull { it.alias?.trim()?.lowercase() }.toSet()
+            var n = maxOf(2, accounts.size + 1)
+            while ("$word $n".lowercase() in taken) n++
+            return "$word $n"
+        }
+
+        /** The place refused a sign-in because the app already has a working account and the new one has no name. */
+        fun needsAlias(e: DuskException): Boolean = ALIAS_REQUIRED.containsMatchIn(e.detail)
+
+        /** The place refused a sign-in because another account of the app already has that name. */
+        fun aliasTaken(e: DuskException): Boolean = ALIAS_TAKEN.containsMatchIn(e.detail)
 
         /** The notice the page shows instead of its list, or null when apps can be connected (connector-helpers.ts). */
         fun setupNotice(catalog: ConnectorCatalog?, connected: ConnectedApps?): ConnectorSetupNotice? {

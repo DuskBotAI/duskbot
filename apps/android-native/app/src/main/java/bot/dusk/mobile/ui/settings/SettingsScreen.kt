@@ -184,6 +184,8 @@ internal fun SettingsHost(
     val listState = rememberLazyListState()
     val notify = remember(session) { NotifyState() }
     val activePlace = dusk.places.active
+    // a phone linked without the owner's rights (a team member's) can't change the place's apps, vault or settings
+    val ownerPhone = canChangePlace(session, activePlace)
     val move = DuskMotion.system(IntOffset.VisibilityThreshold)
     val fade = fadeIn(tween(DuskMotion.fast)) togetherWith fadeOut(tween(DuskMotion.fast))
     val push = if (reduce) fade else slideInHorizontally(move) { it } togetherWith slideOutHorizontally(move) { -it * 3 / 10 }
@@ -205,14 +207,14 @@ internal fun SettingsHost(
                     SettingsPane.SignIn -> bot.dusk.mobile.ui.account.SignInFlow(onDone = pop, onBack = pop)
                     SettingsPane.Inbox -> InboxPane(session, onOpenChat = { owner, thread -> onOpenChat?.invoke(owner, thread) }, onBack = pop)
                     SettingsPane.Model -> ModelPane(models, modelsLoaded, refreshModels, pop)
-                    SettingsPane.Plan -> PlanPane(session, account, pop)
+                    SettingsPane.Plan -> PlanPane(session, account, pop, showUsage = ownerPhone)
                     SettingsPane.Avatar -> AvatarPane(session, account, pop)
                     is RenamePlaceKey -> RenamePlacePane(dusk, account, key.placeId, pop)
                     SettingsPane.Routines -> RoutinesPane(session, onBack = pop, onOpenChat = { owner, thread -> onOpenChat?.invoke(owner, thread) })
                     SettingsPane.Connectors -> ConnectorsPane(session, onBack = pop)
                     SettingsPane.Vault -> VaultPane(session, onBack = pop)
                     SettingsPane.Advanced -> AdvancedPane(session, onBack = pop)
-                    SettingsPane.Updates -> UpdatesPane(session, pop)
+                    SettingsPane.Updates -> UpdatesPane(session, pop, canApply = ownerPhone)
                     SettingsPane.WhatsNew -> WhatsNewPane(session, pop)
                     SettingsPane.Feedback -> FeedbackPane(session, pop)
                     SettingsPane.SentFeedback -> SentFeedbackPane(pop)
@@ -249,6 +251,10 @@ internal fun SettingsHost(
 }
 
 private data object SettingsRoot
+
+/** Whether this phone holds the owner's rights on the place shown (its record's settingsWrite); a place not yet known counts as yes. */
+private fun canChangePlace(session: PlaceSession?, active: PlaceRecord?): Boolean =
+    (session?.record ?: active)?.capabilities?.settingsWrite != false
 
 @Composable
 private fun SettingsList(
@@ -291,6 +297,7 @@ private fun SettingsList(
     val profileName = ((settings.config?.get("profile") as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull?.trim()?.ifEmpty { null }
     val identity = identityOf(grant, profileName, active)
     val computerPlace = grant == null && active?.isComputer == true
+    val ownerPhone = canChangePlace(session, active)
     val keepsComputers = places.any { it.isComputer }
 
     var switching by remember { mutableStateOf<String?>(null) }
@@ -453,7 +460,7 @@ private fun SettingsList(
                             )
                         }
                         SettingsRow("Text size", icon = R.drawable.onb_ic_text_fields, value = textSize.label, onClick = { push(SettingsPane.TextSize) })
-                        SettingsRow("Language", icon = R.drawable.computer_globe, value = rememberLanguageLabel(session), onClick = { push(SettingsPane.Language) })
+                        SettingsRow("Language", icon = R.drawable.computer_globe, value = rememberLanguageLabel(session), detail = LANGUAGE_DETAIL, onClick = { push(SettingsPane.Language) })
                         SwitchRow("Haptics", hapticsOn, prefs::setHaptics, icon = R.drawable.settings_ic_vibration)
                         SwitchRow(
                             "Reduce effects",
@@ -465,9 +472,11 @@ private fun SettingsList(
                     }
                     "bots" -> SettingsSection(gap, title = "Your bots") {
                         SettingsRow("Routines", icon = R.drawable.settings_ic_schedule, onClick = { push(SettingsPane.Routines) })
-                        SettingsRow("Connected apps", icon = R.drawable.onb_ic_link, onClick = { push(SettingsPane.Connectors) })
-                        SettingsRow("Vault", icon = R.drawable.onb_ic_key, onClick = { push(SettingsPane.Vault) })
-                        SettingsRow("Advanced", icon = R.drawable.settings_ic_tune, onClick = { push(SettingsPane.Advanced) })
+                        if (ownerPhone) {
+                            SettingsRow("Connected apps", icon = R.drawable.onb_ic_link, onClick = { push(SettingsPane.Connectors) })
+                            SettingsRow("Vault", icon = R.drawable.onb_ic_key, onClick = { push(SettingsPane.Vault) })
+                            SettingsRow("Advanced", icon = R.drawable.settings_ic_tune, onClick = { push(SettingsPane.Advanced) })
+                        }
                     }
                     "ai" -> SettingsSection(gap, title = "Your AI") {
                         val headline = models.headline()
@@ -480,7 +489,7 @@ private fun SettingsList(
                             trailing = waiting,
                             onClick = { push(SettingsPane.Model) },
                         )
-                        if (grant != null || session != null) SettingsRow("Plan and usage", icon = R.drawable.onb_ic_graphic_eq, onClick = { push(SettingsPane.Plan) })
+                        if (grant != null || (session != null && ownerPhone)) SettingsRow("Plan and usage", icon = R.drawable.onb_ic_graphic_eq, onClick = { push(SettingsPane.Plan) })
                         SettingsRow(
                             "Sharing with your AI",
                             icon = R.drawable.settings_ic_verified_user,

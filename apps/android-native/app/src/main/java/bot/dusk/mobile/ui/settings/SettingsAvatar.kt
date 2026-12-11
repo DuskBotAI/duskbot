@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.settings
 
+import androidx.activity.compose.BackHandler
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -135,7 +136,9 @@ internal fun AvatarPane(session: PlaceSession?, account: AccountStore, onBack: (
         }
     }
 
-    SettingsPage("Your avatar", onBack) {
+    // the face is mirrored to the place after the account saves it: stay until both are done
+    BackHandler(saving) {}
+    SettingsPage("Your avatar", { if (!saving) onBack() }) {
         item("preview") {
             Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AccountFace(me.copy(avatar = choice), 96.dp)

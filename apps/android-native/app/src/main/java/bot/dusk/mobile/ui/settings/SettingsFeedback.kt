@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.settings
 
+import androidx.activity.compose.BackHandler
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -199,6 +200,8 @@ internal fun FeedbackPane(session: PlaceSession?, onBack: () -> Unit) {
         }
     }
 
+    // a send in flight finishes here: leaving would drop it from Sent feedback and invite sending it twice
+    BackHandler(sending) {}
     SettingsPage("Give feedback", { if (!sending) onBack() }) {
         if (sent) {
             item(key = "sent") {

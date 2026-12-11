@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import bot.dusk.core.PlaceSession
+import bot.dusk.core.data.ApplyOutcome
 import bot.dusk.core.data.NOTES_SHOWN_FIRST
 import bot.dusk.core.data.PhoneCheck
 import bot.dusk.core.data.Release
@@ -69,7 +70,7 @@ private val updates by lazy { UpdatesRepository() }
  * it (the APK in the browser, the server's own updater, its update command copied, or its release page).
  */
 @Composable
-internal fun UpdatesPane(session: PlaceSession?, onBack: () -> Unit) {
+internal fun UpdatesPane(session: PlaceSession?, onBack: () -> Unit, canApply: Boolean = true) {
     val context = LocalContext.current
     val haptics = DuskTheme.haptics
     val scope = rememberCoroutineScope()
@@ -86,16 +87,20 @@ internal fun UpdatesPane(session: PlaceSession?, onBack: () -> Unit) {
     LaunchedEffect(session, serverTry) {
         val api = session?.api ?: return@LaunchedEffect
         server = ServerCheck.Checking
-        server = try {
-            ServerCheck.Done(updates.check(api))
+        val check = try {
+            updates.check(api)
         } catch (e: DuskException) {
             Log.w(TAG, "update check: ${e.javaClass.simpleName} ${e.detail}")
-            ServerCheck.Failed
+            server = ServerCheck.Failed
+            return@LaunchedEffect
         }
+        server = ServerCheck.Done(check)
+        // an update started earlier is still going: follow it here too
+        if (check.compose?.phase == "updating") server = settle(updates.waitForUpdate(api, check))
     }
 
     val app = phoneRow(phone, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
-    val srv = serverRow(server)
+    val srv = serverRow(server, canApply = canApply)
     val onApp: (() -> Unit)? = when (app.act) {
         UpdateAct.Download -> ({ haptics.play(Haptic.Light); app.url?.let { openInBrowser(context, it) } })
         UpdateAct.Check -> ({ haptics.play(Haptic.Light); phoneTry++ })
@@ -110,17 +115,22 @@ internal fun UpdatesPane(session: PlaceSession?, onBack: () -> Unit) {
         })
         UpdateAct.Apply -> ({
             val api = session?.api
-            if (api != null) {
+            val before = (server as? ServerCheck.Done)?.check
+            if (api != null && before != null) {
                 haptics.play(Haptic.Light)
                 server = ServerCheck.Updating
                 scope.launch {
-                    try {
+                    val started = try {
                         updates.apply(api)
                     } catch (e: DuskException) {
                         Log.w(TAG, "update apply: ${e.javaClass.simpleName} ${e.detail}")
                         haptics.play(Haptic.Error)
-                        server = ServerCheck.Failed
+                        server = ServerCheck.ApplyFailed(refusal(e))
+                        return@launch
                     }
+                    server = if (started.phase == "failed") ServerCheck.ApplyFailed(started.message?.trim()?.ifEmpty { null })
+                    else settle(updates.waitForUpdate(api, before))
+                    haptics.play(if (server is ServerCheck.Done) Haptic.Success else Haptic.Error)
                 }
             }
         })
@@ -153,16 +163,40 @@ internal fun UpdatesPane(session: PlaceSession?, onBack: () -> Unit) {
 internal fun WhatsNewPane(session: PlaceSession?, onBack: () -> Unit) {
     val c = DuskTheme.colors
     val context = LocalContext.current
+    val haptics = DuskTheme.haptics
     var releases by remember { mutableStateOf<List<Release>?>(null) }
     var expanded by remember { mutableStateOf(false) }
-    LaunchedEffect(session) {
-        releases = releasesFor(updates.changelog(session?.api)).take(1)
+    var failed by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(false) }
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(session, attempt) {
+        loading = true
+        failed = try {
+            releases = releasesFor(updates.changelog(session?.api)).take(1)
+            false
+        } catch (e: DuskException) {
+            Log.w(TAG, "changelog: ${e.javaClass.simpleName} ${e.detail}")
+            if (attempt > 0) haptics.play(Haptic.Error)
+            true
+        }
+        loading = false
     }
     val list = releases
     val release = list?.firstOrNull()
 
     SettingsPage("What's new", onBack) {
         when {
+            list == null && failed -> item(key = "error") {
+                SettingsSection {
+                    NoticeRow(
+                        title = "What's new didn't load",
+                        body = "Check your connection, then try again.",
+                        action = "Try again",
+                        onAction = { haptics.play(Haptic.Selection); attempt++ },
+                        busy = loading,
+                    )
+                }
+            }
             list == null -> item(key = "loading") {
                 SettingsSection(Modifier.semantics { contentDescription = "Loading what's new" }) {
                     listOf(0.62f, 0.48f, 0.56f).forEach { SkeletonRow(it, dot = false) }
@@ -202,7 +236,7 @@ internal fun WhatsNewPane(session: PlaceSession?, onBack: () -> Unit) {
                 }
             }
         }
-        if (list != null) item(key = "all") {
+        if (list != null || failed) item(key = "all") {
             SettingsSection(Modifier.padding(top = 20.dp)) {
                 SettingsRow("All releases", icon = R.drawable.onb_ic_open_in_new, onClick = { openPage(context, RELEASES_PAGE) }, chevron = false)
             }
@@ -232,6 +266,20 @@ private fun copyText(context: Context, text: String): Boolean {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return false
     clipboard.setPrimaryClip(ClipData.newPlainText("Update command", text))
     return true
+}
+
+/** Where the server's row lands once an update it started has ended. */
+private fun settle(outcome: ApplyOutcome): ServerCheck = when (outcome) {
+    is ApplyOutcome.Done -> ServerCheck.Done(outcome.check)
+    is ApplyOutcome.Failed -> ServerCheck.ApplyFailed(outcome.message)
+    ApplyOutcome.Lost -> ServerCheck.ApplyFailed("The server hasn't come back yet. Check it on its computer, then check again.")
+}
+
+/** Why the server refused to start an update, in its own words when it gave a sentence. */
+private fun refusal(e: DuskException): String? = when {
+    ownerOnly(e) -> OWNER_ONLY
+    e is DuskException.Conflict -> e.code?.trim()?.takeIf { it.isNotEmpty() && it.contains(' ') }
+    else -> null
 }
 
 private const val TAG = "Dusk"

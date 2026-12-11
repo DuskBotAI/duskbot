@@ -25,6 +25,7 @@ class DuskApplication : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         dusk = Dusk.create(this, BuildConfig.VERSION_NAME)
+        bot.dusk.mobile.ui.settings.applySavedLanguage(this)
         appScope.launch { runCatching { dusk.start() }.onFailure { Log.w(TAG, "start failed", it) } }
         Presence.start(dusk, appScope)
         SystemSurfaces.start(this, dusk, appScope)

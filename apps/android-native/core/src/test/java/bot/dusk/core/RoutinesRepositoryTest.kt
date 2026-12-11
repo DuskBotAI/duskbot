@@ -89,10 +89,18 @@ class RoutinesRepositoryTest {
 
     @Test fun failuresAreTyped() = runBlocking {
         ok("""{"error":"no such routine"}""", code = 404)
-        try { repo.delete("gone"); fail() } catch (e: DuskException.NotFound) { }
+        try { repo.run("gone"); fail() } catch (e: DuskException.NotFound) { }
         ok("""{}""")
         try { repo.run("r1"); fail() } catch (e: DuskException.Protocol) { }
-        try { repo.delete("../x"); fail() } catch (e: IllegalArgumentException) { }
+        try { repo.delete("../x"); fail() } catch (e: DuskException.Protocol) { }
+    }
+
+    @Test fun deletingARoutineAlreadyGoneIsDone() = runBlocking {
+        ok("""{"error":"no such routine"}""", code = 404)
+        repo.delete("gone")
+        take().let { assertEquals("DELETE", it.method); assertEquals("/api/routines/gone", it.url.encodedPath) }
+        ok("""{"error":"locked"}""", code = 500)
+        try { repo.delete("r1"); fail() } catch (e: DuskException.Http) { assertEquals(500, e.status) }
     }
 
     private fun run(status: String, at: Long, extra: Map<String, Any?> = emptyMap()) = RoutineRun(

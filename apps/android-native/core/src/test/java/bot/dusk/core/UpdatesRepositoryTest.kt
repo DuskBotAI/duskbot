@@ -11,6 +11,7 @@ import bot.dusk.core.data.ServerUpdateCheck
 import bot.dusk.core.data.UpdateAct
 import bot.dusk.core.data.UpdatesRepository
 import bot.dusk.core.data.ComposeStatus
+import bot.dusk.core.data.ApplyOutcome
 import bot.dusk.core.data.apkBehind
 import bot.dusk.core.data.compareRelease
 import bot.dusk.core.data.groupChanges
@@ -140,12 +141,26 @@ class UpdatesRepositoryTest {
         assertEquals(2, releases.size)
     }
 
-    @Test fun changelogIsEmptyWhenNeitherCanBeRead() = runBlocking {
+    @Test fun changelogFailsWhenNeitherCanBeRead() = runBlocking {
         answer(500, "{}")
         answer(502, """{"error":"no"}""")
-        assertTrue(repo.changelog(place).isEmpty())
+        try { repo.changelog(place); fail() } catch (e: DuskException.Http) { assertEquals(502, e.status) }
         answer(500, "{}")
+        try { repo.changelog(null); fail() } catch (e: DuskException.Http) { assertEquals(500, e.status) }
+    }
+
+    @Test fun changelogIsEmptyOnlyWhenOneWasReadWithNone() = runBlocking {
+        answer(404, "{}")
+        answer(200, """{"v":1,"releases":[]}""")
+        assertTrue(repo.changelog(place).isEmpty())
+        answer(200, """{"v":1,"releases":[]}""")
+        answer(502, """{"error":"no"}""")
+        assertTrue(repo.changelog(place).isEmpty())
+        answer(404, "{}")
         assertTrue(repo.changelog(null).isEmpty())
+        answer(404, "{}")
+        answer(503, """{"error":"no"}""")
+        try { repo.changelog(place); fail() } catch (e: DuskException.Http) { assertEquals(503, e.status) }
     }
 
     @Test fun phoneAreasKeepPhoneServerAndAll() {
@@ -193,7 +208,7 @@ class UpdatesRepositoryTest {
 
     @Test fun applyPostsAnEmptyObject() = runBlocking {
         answer(202, """{"supported":true,"automatic":false,"phase":"updating"}""")
-        repo.apply(place)
+        assertEquals("updating", repo.apply(place).phase)
         val req = take()
         assertEquals("POST", req.method)
         assertEquals("/api/updates/apply", req.url.encodedPath)
@@ -206,6 +221,47 @@ class UpdatesRepositoryTest {
         } catch (e: DuskException.Conflict) {
             assertTrue(e.detail.contains("operator"))
         }
+    }
+
+    @Test fun applyThenPollUntilTheUpdaterIsDone() = runBlocking {
+        val before = ServerUpdateCheck(current = "0.2.40", install = "docker", latest = "0.2.41", available = true, compose = ComposeStatus(supported = true))
+        answer(202, """{"supported":true,"phase":"updating"}""")
+        repo.apply(place)
+        take()
+        answer(200, """{"current":"0.2.40","compose":{"supported":true,"phase":"updating"}}""")
+        answer(502, """{"error":"restarting"}""")
+        answer(200, """{"current":"0.2.41","compose":{"supported":true,"phase":"updated"}}""")
+        val outcome = repo.waitForUpdate(place, before, everyMs = 1)
+        repeat(3) { take().let { assertEquals("GET", it.method); assertEquals("/api/updates/compose", it.url.encodedPath) } }
+        val done = outcome as ApplyOutcome.Done
+        assertEquals("0.2.41", done.check.current)
+        assertFalse(done.check.available)
+        assertEquals("You're up to date", serverRow(ServerCheck.Done(done.check)).detail)
+    }
+
+    @Test fun aFailedUpdateKeepsTheUpdatersWords() = runBlocking {
+        val before = ServerUpdateCheck(current = "0.2.40", latest = "0.2.41", available = true)
+        answer(200, """{"current":"0.2.40","compose":{"supported":true,"phase":"failed","message":"The new image did not start."}}""")
+        val outcome = repo.waitForUpdate(place, before, everyMs = 1)
+        assertEquals(ApplyOutcome.Failed("The new image did not start."), outcome)
+        val row = serverRow(ServerCheck.ApplyFailed("The new image did not start."))
+        assertEquals("The new image did not start.", row.detail)
+        assertEquals(UpdateAct.Check, row.act)
+    }
+
+    @Test fun aServerThatStaysSilentIsLost() = runBlocking {
+        var clock = 0L
+        repeat(3) { answer(502, """{"error":"gone"}""") }
+        val outcome = repo.waitForUpdate(place, ServerUpdateCheck(current = "0.2.40"), everyMs = 1, lostMs = 100, now = { clock.also { clock += 60 } })
+        assertEquals(ApplyOutcome.Lost, outcome)
+    }
+
+    @Test fun anUpdateStillGoingShowsAsUpdatingAndOnlyTheOwnerGetsUpdateNow() {
+        val out = ServerUpdateCheck(current = "0.2.40", install = "docker", latest = "0.2.41", available = true, compose = ComposeStatus(supported = true, phase = "updating"))
+        assertEquals("Updating server…", serverRow(ServerCheck.Done(out)).detail)
+        val idle = out.copy(compose = ComposeStatus(supported = true), releaseUrl = "https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.41")
+        assertEquals(UpdateAct.Apply, serverRow(ServerCheck.Done(idle)).act)
+        assertEquals(UpdateAct.Release, serverRow(ServerCheck.Done(idle), canApply = false).act)
     }
 
     @Test fun phoneRowSaysWhatToDo() {

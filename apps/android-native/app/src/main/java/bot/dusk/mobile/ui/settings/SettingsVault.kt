@@ -46,6 +46,8 @@ internal fun VaultPane(session: PlaceSession?, onBack: () -> Unit) {
     val home by (session?.home?.state ?: remember { MutableStateFlow(null) }).collectAsStateWithLifecycle()
     var items by remember(session) { mutableStateOf<List<VaultItem>?>(null) }
     var failed by remember(session) { mutableStateOf(false) }
+    var partly by remember(session) { mutableStateOf(false) }
+    var refused by remember(session) { mutableStateOf(false) }
     var loading by remember(session) { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf<String?>(null) }
@@ -53,11 +55,16 @@ internal fun VaultPane(session: PlaceSession?, onBack: () -> Unit) {
         val r = repo ?: run { failed = true; return@LaunchedEffect }
         loading = true
         failed = try {
-            items = r.load()
+            val loaded = r.load()
+            items = loaded.items
+            partly = loaded.partly
+            refused = false
+            if (loaded.partly) haptics.play(Haptic.Error)
             false
         } catch (e: DuskException) {
             Log.w(TAG, "vault: ${e.javaClass.simpleName} ${e.detail}")
             haptics.play(Haptic.Error)
+            refused = ownerOnly(e)
             true
         }
         loading = false
@@ -70,7 +77,8 @@ internal fun VaultPane(session: PlaceSession?, onBack: () -> Unit) {
             when {
                 list == null && failed -> item(key = "error") {
                     SettingsSection {
-                        NoticeRow(
+                        if (refused) NoticeRow(title = "Couldn't open your vault", body = OWNER_ONLY, action = null, onAction = {})
+                        else NoticeRow(
                             title = "Couldn't open your vault",
                             body = "Your computer didn't answer in time. Check it's online, then try again.",
                             action = "Try again",
@@ -80,6 +88,20 @@ internal fun VaultPane(session: PlaceSession?, onBack: () -> Unit) {
                     }
                 }
                 list == null -> item(key = "loading") { SettingsSection { repeat(3) { SkeletonRow(listOf(0.5f, 0.62f, 0.44f)[it]) } } }
+            }
+            if (list != null && partly) item(key = "partly") {
+                SettingsSection(Modifier.padding(bottom = 20.dp)) {
+                    NoticeRow(
+                        title = "Part of your vault didn't load",
+                        body = "The items below still work.",
+                        action = "Try again",
+                        onAction = { haptics.play(Haptic.Selection); attempt++ },
+                        busy = loading,
+                    )
+                }
+            }
+            when {
+                list == null || (list.isEmpty() && partly) -> Unit
                 list.isEmpty() -> item(key = "empty") {
                     SettingsSection(hint = { SectionHint(ADD_ON_COMPUTER) }) {
                         QuietRow("Your vault is empty. Save a login once and your bots can sign in for you.")
@@ -115,7 +137,7 @@ internal fun VaultPane(session: PlaceSession?, onBack: () -> Unit) {
                     } catch (e: DuskException) {
                         Log.w(TAG, "vault delete: ${e.javaClass.simpleName} ${e.detail}")
                         haptics.play(Haptic.Error)
-                        "Could not delete this item. Try again."
+                        if (ownerOnly(e)) OWNER_ONLY else "Could not delete this item. Try again."
                     }
                     onDone(failure)
                 }

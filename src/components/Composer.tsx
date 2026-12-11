@@ -99,7 +99,7 @@ import {
   composerCanSteerQueuedMessages,
 } from "./ComposerQueuedMessages";
 import { liveCallEnabled, voiceCallsEnabled, skillAuthoringEnabled, composerStopEnabled } from "@/lib/feature-flags";
-import { mentionChoicesForQuery, mentionQueryAt } from "@/lib/mentions"; import { mentionPicksFor, restoreMentionPicks } from "@/lib/mention-picks";
+import { mentionChoicesForQuery, mentionQueryAt } from "@/lib/mentions"; import { mentionPicksFor, refsForSend, restoreMentionPicks, restoreRefPicks } from "@/lib/mention-picks"; import { useCardMention, useRefMentions } from "@/lib/mention-refs";
 import { serializeThreadRefs, threadTokenFromPaste, threadTokenSpacing } from "@/lib/thread-refs";
 import {
   composerSlashTrigger,
@@ -218,7 +218,7 @@ export const Composer = memo(function Composer({
   const restoreDraft = useCallback(
     (sent: ComposerDraftSnapshot) => {
       if (recoverFailedComposerSend(sent) === "restored") {
-        restoreMentionPicks(sent.draftId, sent.mentions); if (sent.reply) onRestoreReply?.(sent.reply, sent.threadId);
+        restoreMentionPicks(sent.draftId, sent.mentions); restoreRefPicks(sent.draftId, sent.refs); if (sent.reply) onRestoreReply?.(sent.reply, sent.threadId);
         if (sent.quote) setSelectionQuote(sent.draftId, sent.quote);
       }
     },
@@ -400,7 +400,7 @@ export const Composer = memo(function Composer({
     return { end: found.end, color: group ? "var(--color-accent)" : botCommandText(bot?.color ?? "green"), hint: found.hint && hintKey ? t(hintKey) : null };
   }, [text, builtInCommands, group, bot?.color, locale]);
 
-  const mention = mentionQueryAt(text, caret); const teammates = useTeammates(); const viewer = useViewerEmail();
+  const mention = mentionQueryAt(text, caret); const teammates = useTeammates(); const viewer = useViewerEmail(); const { picks: refPicks, labels: refLabels, choices: refRows, enterGate } = useRefMentions({ draftId, threadId, query: mention && mention.start !== dismissedAt ? mention.query : null, messages: group ? group.messages : bot ? visibleMessages(bot) : undefined, names: state.bots.map((one) => one.name), threads }); useCardMention(threadId, (ref) => { const next = `${text}${text && !/\s$/.test(text) ? " " : ""}@${ref.label} `; refPicks.pick(ref); editText(next); setCaret(next.length); setDismissedAt(next.lastIndexOf("@")); requestAnimationFrame(() => { inputRef.current?.focus(); inputRef.current?.setSelectionRange(next.length, next.length); }); });
   const candidates = useMemo(() => {
     if (!mention || mention.start === dismissedAt) return [];
     const pool: MentionChoice[] = group
@@ -411,8 +411,8 @@ export const Composer = memo(function Composer({
       : state.bots
           .filter((member) => member.id !== bot?.id && !member.hidden && !hiddenFromSidebar(member, viewer))
           .map((member) => ({ id: member.id, name: member.name, bot: member }));
-    return mentionChoicesForQuery([...pool, ...teammateChoices(teammates.people), DEVS_CHOICE], mention.query);
-  }, [mention, dismissedAt, state.bots, bot?.id, group, members, teammates, viewer]);
+    return [...mentionChoicesForQuery([...pool, ...teammateChoices(teammates.people), DEVS_CHOICE], mention.query), ...refRows];
+  }, [mention, dismissedAt, state.bots, bot?.id, group, members, teammates, viewer, refRows]);
   const mentionEveryoneCount = (members ?? []).filter((member) => !member.hidden).length;
   const mentionPickerOpen = candidates.length > 0;
   const commandMotion = useMenuMotion(commandPickerOpen);
@@ -446,7 +446,7 @@ export const Composer = memo(function Composer({
     if (!mention) return;
     const after = text.slice(caret);
     const next = `${text.slice(0, mention.start)}@${peer.name} ${after}`;
-    picks.pick(peer); editText(next);
+    if (peer.ref) refPicks.pick(peer.ref.value); else picks.pick(peer); editText(next);
     const newCaret = mention.start + peer.name.length + 2;
     setCaret(newCaret);
     setDismissedAt(mention.start);
@@ -669,14 +669,14 @@ export const Composer = memo(function Composer({
       sendId: failed.sendId,
       text: failed.requestText,
       replyToId: failed.replyToId,
-      threadId: failed.threadId, mentions: failed.mentions,
+      threadId: failed.threadId, mentions: failed.mentions, refs: refsForSend(failed.refs),
       onError: () => {
         rememberFailedComposerSend(draftId, {
           sendId: failed.sendId,
           text: failed.text,
           requestText: failed.requestText,
           replyToId: failed.replyToId,
-          threadId: failed.threadId, mentions: failed.mentions,
+          threadId: failed.threadId, mentions: failed.mentions, refs: failed.refs,
           channelMode: failed.channelMode, attachments: failed.attachments,
         });
       },
@@ -688,7 +688,7 @@ export const Composer = memo(function Composer({
     }
   };
   const editFailedSend = (failed: FailedComposerSend) => {
-    const next = editFailedComposerSend(draftId, failed); restoreMentionPicks(draftId, failed.mentions); setCaret(next.length);
+    const next = editFailedComposerSend(draftId, failed); restoreMentionPicks(draftId, failed.mentions); restoreRefPicks(draftId, failed.refs); setCaret(next.length);
     requestAnimationFrame(() => { inputRef.current?.focus(); inputRef.current?.setSelectionRange(next.length, next.length); });
   };
   const keyGate = useKeyGate({ text, reset: `${threadId}\n${effectiveText}`, messages: group ? undefined : bot?.messages, botName: bot?.name ?? group?.name ?? "",
@@ -724,7 +724,7 @@ export const Composer = memo(function Composer({
       quote,
       replyToId: replyTo?.id,
       threadId,
-      channelMode: effectiveChannelMode, mentions: picks.ids(body),
+      channelMode: effectiveChannelMode, mentions: picks.ids(body), ...(effectiveChannelMode === "goal" ? {} : { refs: refPicks.refs(body) }),
     };
     const sendId = sentDraft.sendId;
     const onSettled = phoneApp() || phoneOffline() ? () => {} : holdSend(sendId); // the phone turns its button with the send
@@ -736,7 +736,7 @@ export const Composer = memo(function Composer({
         sendId: sentDraft.sendId,
         replyToId: replyTo?.id,
         threadId,
-        mode: effectiveChannelMode, mentions: sentDraft.mentions,
+        mode: effectiveChannelMode, mentions: sentDraft.mentions, refs: refsForSend(sentDraft.refs),
         onError: () => restoreDraft(sentDraft), onSettled,
       });
       roomMessageSent(effectiveChannelMode, busy);
@@ -744,14 +744,14 @@ export const Composer = memo(function Composer({
       const points = effectiveChannelMode === "goal" ? null : takePointedChips(threadId);
       noteSendLaunch(sendId);
       dispatch({
-        type: "send", botId: bot.id, text: body, sendId: sentDraft.sendId, replyToId: replyTo?.id, threadId, mode: effectiveChannelMode, mentions: sentDraft.mentions,
+        type: "send", botId: bot.id, text: body, sendId: sentDraft.sendId, replyToId: replyTo?.id, threadId, mode: effectiveChannelMode, mentions: sentDraft.mentions, refs: refsForSend(sentDraft.refs),
         ...(points ? { pointed: points.pointed } : {}), ...(followUp ? { followUp } : {}),
         onError: () => { points?.restore(); restoreDraft(sentDraft); }, onSettled,
       });
       directMessageSent(state.instances, bot.modelSelection?.instanceId, busy && (followUp !== "steer" || !canSteer));
     }
     setText("");
-    setAttachments(attachments.filter(attachmentUnsent)); picks.clear(); setAttachmentNotice(null);
+    setAttachments(attachments.filter(attachmentUnsent)); picks.clear(); refPicks.clear(); setAttachmentNotice(null);
     onConsumeReply?.(); setSelectionQuote(draftId, null);
     setChannelMode("chat");
     // a click on the round button takes focus, and the button unmounts once the field is empty; grok hands it back
@@ -957,7 +957,7 @@ export const Composer = memo(function Composer({
         <SlashCommandMenu listRef={commandListRef} motion={commandMotion} commands={commandCandidates} highlight={highlight}
           onPick={pickCommand} onHighlight={setHighlight} />
         <MentionMenu listRef={mentionListRef} motion={mentionMotion} choices={candidates} highlight={highlight}
-          everyoneCount={mentionEveryoneCount} onPick={pickMention} onHighlight={setHighlight} />
+          everyoneCount={mentionEveryoneCount} onPick={pickMention} onHighlight={(index) => { enterGate.moved(); setHighlight(index); }} />
         {approval && (
           <div data-approval-dock="" className={cn("mb-2 overflow-hidden rounded-[24px] shadow-[0_10px_32px_-14px_rgb(24_24_32/0.28),0_1px_3px_rgb(24_24_32/0.06)]", ELEVATED_CARD)}>
             <PendingApprovalPanel
@@ -1029,7 +1029,7 @@ export const Composer = memo(function Composer({
           // grok keeps 80px clear at the field's end for its mic and voice buttons, whether or not the mic shows
           wrapperClassName={cn(singleRow ? "px-1.5" : simpleDock ? cn(stacked ? "order-first basis-full" : locked && "me-9") : cn("@max-[30rem]/composer:order-first @max-[30rem]/composer:basis-full", stacked && "order-first basis-full"), recording && "hidden")}
           inputRef={inputRef}
-          peers={[...(group ? members ?? [] : state.bots.filter((member) => member.id !== bot?.id)), ...teammates.peers]}
+          peers={[...(group ? members ?? [] : state.bots.filter((member) => member.id !== bot?.id)), ...teammates.peers, ...refLabels.map((name) => ({ name }))]}
           everyone={Boolean(group && !group.dm)}
           dir="auto"
           command={inlineCommand}
@@ -1041,7 +1041,7 @@ export const Composer = memo(function Composer({
             editText(e.target.value);
             setCaret(e.target.selectionStart ?? e.target.value.length);
             setDismissedAt(null);
-            setDismissedSlashAt(null);
+            setDismissedSlashAt(null); enterGate.typed(candidates.length > 0);
           }}
           onPaste={handlePaste}
           onCompositionStart={() => setComposing(true)}
@@ -1077,10 +1077,10 @@ export const Composer = memo(function Composer({
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 e.preventDefault();
                 const delta = e.key === "ArrowDown" ? 1 : -1;
-                setHighlight((h) => (h + delta + candidates.length) % candidates.length);
+                setHighlight((h) => (h + delta + candidates.length) % candidates.length); enterGate.moved();
                 return;
               }
-              if (e.key === "Enter" || e.key === "Tab") {
+              if (e.key === "Tab" || (e.key === "Enter" && enterGate.takes(candidates[highlight]))) {
                 e.preventDefault();
                 pickMention(candidates[highlight]);
                 return;

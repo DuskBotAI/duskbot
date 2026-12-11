@@ -229,21 +229,32 @@ const startReads = new Map<string, SavedStartRead>();
 
 /** Starts reading a connection's saved list and the transcript of the chat it opens on, before the app that draws them
  * has mounted, so the first frame can already hold them. Taken once by {@link takeSavedStart}. */
-export function preloadSavedStart(scope: string, opensOn: (list: SavedChatList) => string, shelf: TranscriptShelf | null = indexedDbShelf(globalThis.indexedDB, scope)): SavedStartRead | null {
-  const held = startReads.get(scope);
+export function preloadSavedStart(scope: string | null, opensOn: (list: SavedChatList) => string, shelf: TranscriptShelf | null = indexedDbShelf(globalThis.indexedDB, scope)): SavedStartRead | null {
+  const key = scope ?? "";
+  const held = startReads.get(key);
   if (held) return held;
   if (!shelf) return null;
   const read: SavedStartRead = { shelf, started: readStart(shelf, opensOn).catch(() => null) };
   void read.started.then((value) => { read.value = value; });
-  startReads.set(scope, read);
+  startReads.set(key, read);
   return read;
 }
 
 export function takeSavedStart(scope: string | null): SavedStartRead | undefined {
-  if (scope === null) return undefined;
-  const read = startReads.get(scope);
-  startReads.delete(scope);
+  const key = scope ?? "";
+  const read = startReads.get(key);
+  startReads.delete(key);
   return read;
+}
+
+/** Waits for an early saved-start read, never longer than `capMs`: the first frame draws from the device or does not
+ * wait on it. */
+export function settledOrLate(read: SavedStartRead | null, capMs: number): Promise<void> {
+  if (!read || read.value !== undefined) return Promise.resolve();
+  return new Promise((resolve) => {
+    const late = setTimeout(resolve, capMs);
+    void read.started.finally(() => { clearTimeout(late); resolve(); });
+  });
 }
 
 const whenIdle = (): Promise<void> => new Promise((resolve) => {

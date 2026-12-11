@@ -408,10 +408,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
     async latestSnapshot(serverId) {
       const m = await get(serverId);
       if (!m || !awake(m)) return null;
-      const made = await exec(serverId, SNAPSHOT_COMMAND, 600);
-      if (made.exitCode !== 0 || !/^snapshot \d+/m.test(made.stdout)) throw new RetryableCloudError("InstaBox live snapshot failed.");
+      const made = await exec(serverId, SNAPSHOT_COMMAND, 600), size = /^snapshot (\d+)/m.exec(made.stdout);
+      if (made.exitCode !== 0 || !size) throw new RetryableCloudError("InstaBox live snapshot failed.");
       const at = Date.now();
-      return { id: `live-${serverId.slice(2)}-${at}`, at };
+      return { id: `live-${serverId.slice(2)}-${at}`, at, bytes: Number(size[1]) };
     },
     async snapshotTar(snapshotId, path) {
       const live = LIVE_SNAPSHOT.exec(snapshotId);
@@ -422,6 +422,11 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       if (!response.ok || !response.body) { await response.body?.cancel(); throw new InstaboxError(response.status, "snapshot_read_failed"); }
       // the tar holds the home's secrets in clear: removed from the machine once read
       return response.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({ flush() { void exec(serverId, SNAPSHOT_DONE_COMMAND, 60).catch(() => {}); } }));
+    },
+    async discardSnapshot(snapshotId) {
+      const live = LIVE_SNAPSHOT.exec(snapshotId);
+      if (!live) throw new Error("Invalid snapshot read.");
+      await exec(`m_${live[1]}`, SNAPSHOT_DONE_COMMAND, 60);
     },
     upload,
     async deletion(operationId) {

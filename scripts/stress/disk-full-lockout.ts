@@ -95,8 +95,13 @@ try {
   results.freeKbBeforeWake = freeKb();
   await server.stop(); await server.start();
   results.afterWake = { health: (await api("GET", "/api/health")).status, ...(await actions(bot, routineId, "after wake")) };
+  rmSync(personFiles, { force: true });
+  writeBytes(join(server.dataDir, "cache", "npm", "_cacache", "again.bin"), 8 * MIB);
   fillToFull();
+  results.freeKbBeforeClean = freeKb();
+  results.storageBeforeClean = await api("GET", "/api/storage");
   const cleaned = await api("POST", "/api/storage/clean");
+  results.freeKbAfterClean = freeKb();
   results.clean = { status: cleaned.status, freedBytes: cleaned.freedBytes, almostFullAfter: cleaned.storage?.almostFull, items: cleaned.storage?.items };
   results.kept = { personFiles: existsSync(personFiles), notes: existsSync(join(server.dataDir, "my-notes.txt")), cacheGone: !existsSync(join(server.dataDir, "cache", "npm")), leftoverGone: !existsSync(leftover) };
   const page = await api("GET", `/api/threads/${bot.threadId}/messages?limit=200`);

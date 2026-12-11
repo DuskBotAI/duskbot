@@ -3236,7 +3236,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           break;
         }
         case "notify":
-          receiveNotification(frame.notification, "phone" in frame ? frame.phone : undefined, () => stateRef.current, dispatch, rawDispatch);
+          receiveNotification(frame.notification, frame.phones, () => stateRef.current, dispatch, rawDispatch);
           break;
         case "notifications.read":
           bumpPeripheralVersion("notifications");

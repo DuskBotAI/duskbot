@@ -134,5 +134,10 @@ function presentNotification(
     title, body: frame.body, tag: options.tag, silent: options.silent === true, picture: options.icon, botId: frame.botId, threadId: frame.threadId,
     ...(ASKS.has(frame.kind) ? { ask: true } : {}),
     ...(frame.id ? { id: frame.id } : {}),
-  }).then((shown) => { if (!shown) return shownByPage(); play(); onShown?.(); }, shownByPage);
+  }).then((shown) => {
+    if (shown === "withdrawn") return;
+    if (!shown) return shownByPage();
+    play();
+    onShown?.();
+  }, shownByPage);
 }

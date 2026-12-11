@@ -5,35 +5,54 @@ import { createDesktopPresence, personHere, type SystemIdle } from "./desktop-pr
 beforeEach(() => vi.useFakeTimers({ now: 0 }));
 afterEach(() => vi.useRealTimers());
 
-function setup({ focused = false, idle = null as SystemIdle, bridge = true, permission = "granted", status = 200 } = {}) {
-  const at = { focused, idle, permission, status };
+function setup({ focused = false, idle = null as SystemIdle, bridge = true, permission = "granted", status = 200, pageIdleMs = 0 } = {}) {
+  const at = { focused, idle, permission, status, pageIdleMs };
   const sent: Array<{ report: DesktopPresenceReport; keepalive: boolean }> = [];
   const presence = createDesktopPresence({
     client: "client-1",
     focused: () => at.focused,
     idle: bridge ? async () => at.idle : undefined,
     permission: () => at.permission,
-    send: async (report, keepalive) => { sent.push({ report, keepalive }); return at.status; },
+    pageIdleMs: () => at.pageIdleMs,
+    send: async (report, keepalive) => { sent.push({ report, keepalive }); return { status: at.status, person: "token-mine" }; },
   });
   return { at, sent, presence };
 }
 
-it("counts the person here with the window focused, or near an unlocked computer that may show them a banner", () => {
-  expect(personHere(true, null, null)).toBe(true);
-  expect(personHere(false, { idleSeconds: 10, locked: false }, "granted")).toBe(true);
-  expect(personHere(false, { idleSeconds: 60, locked: false }, "granted")).toBe(false);
-  expect(personHere(false, { idleSeconds: 10, locked: true }, "granted")).toBe(false);
-  expect(personHere(false, { idleSeconds: 10, locked: false }, "denied")).toBe(false);
-  expect(personHere(false, null, "granted")).toBe(false);
+it("counts the person here only with recent input on an unlocked computer, focused or able to show them a banner", () => {
+  expect(personHere(true, { idleSeconds: 10, locked: false }, null, 0)).toBe(true);
+  expect(personHere(false, { idleSeconds: 10, locked: false }, "granted", 0)).toBe(true);
+  expect(personHere(false, { idleSeconds: 60, locked: false }, "granted", 0)).toBe(false);
+  expect(personHere(false, { idleSeconds: 10, locked: true }, "granted", 0)).toBe(false);
+  expect(personHere(false, { idleSeconds: 10, locked: false }, "denied", 0)).toBe(false);
+  expect(personHere(false, null, "granted", 0)).toBe(false);
 });
 
-it("in a browser, only focus counts", async () => {
+it("a focused window counts for nothing once the computer has gone idle or locked: a display asleep with dusk in front", () => {
+  expect(personHere(true, { idleSeconds: 61, locked: false }, "granted", 0)).toBe(false);
+  expect(personHere(true, { idleSeconds: 2, locked: true }, "granted", 0)).toBe(false);
+  expect(personHere(true, null, "granted", 61_000)).toBe(false);
+});
+
+it("in a browser, a focused page with input within the minute counts", async () => {
   const { at, sent, presence } = setup({ bridge: false });
   await presence.check();
   expect(sent.map(({ report }) => report.here)).toEqual([false]);
   at.focused = true;
   await presence.check();
   expect(sent.at(-1)!.report).toEqual({ client: "client-1", here: true });
+  at.pageIdleMs = 60_000;
+  await presence.check();
+  expect(sent.at(-1)!.report).toEqual({ client: "client-1", here: false });
+});
+
+it("reads only its own person's phone in a notify frame, once the server said whose it is", async () => {
+  const { presence } = setup();
+  expect(presence.phone({ "token-mine": "viewing" })).toBeUndefined();
+  await presence.check();
+  expect(presence.phone({ "token-mine": "viewing", "token-theirs": "open" })).toBe("viewing");
+  expect(presence.phone({ "token-theirs": "viewing" })).toBeUndefined();
+  expect(presence.phone(undefined)).toBeUndefined();
 });
 
 it("reports each change at once, says here again every 20 s, and stays quiet while away and unchanged", async () => {
@@ -56,9 +75,8 @@ it("reports each change at once, says here again every 20 s, and stays quiet whi
 });
 
 it("names a notification it put in front of the person once, and leaves with keepalive", async () => {
-  const { at, sent, presence } = setup();
+  const { sent, presence } = setup({ idle: { idleSeconds: 1, locked: false } });
   await presence.check();
-  at.focused = true;
   presence.shown("n-1");
   presence.shown("n-1");
   expect(sent.at(-1)!.report).toEqual({ client: "client-1", here: true, shown: ["n-1"] });
@@ -70,7 +88,7 @@ it("names a notification it put in front of the person once, and leaves with kee
 });
 
 it("stops for the page's life once the server has no such route", async () => {
-  const { at, sent, presence } = setup({ focused: true, status: 404 });
+  const { at, sent, presence } = setup({ focused: true, status: 404, idle: { idleSeconds: 1, locked: false } });
   await presence.check();
   await vi.runAllTimersAsync();
   at.focused = false;

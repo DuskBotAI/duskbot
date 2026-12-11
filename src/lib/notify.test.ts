@@ -213,6 +213,20 @@ describe("on the desktop app, where main shows the banner so its click outlives 
     expect(notices).toHaveLength(0);
   });
 
+  it("never reports shown what nobody saw: notifications denied, or read before main could put the banner up", async () => {
+    const onShown = vi.fn();
+    const withdrawn = installBridge(async () => "withdrawn" as never);
+    showNotification({ ...frame, id: "n-read" }, vi.fn(), undefined, null, { onShown });
+    await flush();
+    expect(withdrawn.show).toHaveBeenCalledOnce();
+    expect(withdrawn.notices).toHaveLength(0);
+    installBridge(async () => true);
+    vi.stubGlobal("Notification", class { static permission = "denied"; });
+    showNotification({ ...frame, id: "n-off" }, vi.fn(), undefined, null, { onShown });
+    await flush();
+    expect(onShown).not.toHaveBeenCalled();
+  });
+
   it("marks an approval or a question as an ask, so main closes its banner once it is answered anywhere", async () => {
     const { show } = installBridge(async () => true);
     showNotification({ ...frame, kind: "question" }, vi.fn());

@@ -246,6 +246,21 @@ test("a notification read anywhere closes its banner, only the one with that id 
   assert.equal(w.banners[2].closed, false, "a banner shown with no id is never withdrawn");
 });
 
+test("a read that lands while a banner is still loading its picture, or before it was asked for, keeps it from going up", async () => {
+  let release;
+  const w = world({ picture: () => new Promise((resolve) => { release = resolve; }) });
+  const pending = w.show({ ...NOTE, id: "n-1", picture: "/face.png" });
+  await new Promise((resolve) => setImmediate(resolve));
+  w.withdraw(["n-1"]);
+  release("png-bytes");
+  assert.equal(await pending, "withdrawn");
+  assert.equal(await w.show({ ...NOTE, id: "n-1" }), "withdrawn");
+  assert.equal(w.banners.length, 0);
+  assert.equal(await w.show({ ...NOTE, id: "n-2" }), true);
+  w.webContents.mainFrame.url = `${COMPUTER}/`;
+  assert.equal(await w.show({ ...NOTE, id: "n-1" }), true, "a read in one place never cancels another place's banner");
+});
+
 test("this computer's idle time and lock reach only the window's own page, and nothing when main cannot tell", async () => {
   const idle = { seconds: 12, state: "active", thresholds: [] };
   const powerMonitor = { getSystemIdleTime: () => idle.seconds, getSystemIdleState: (threshold) => { idle.thresholds.push(threshold); return idle.state; } };

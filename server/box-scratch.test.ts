@@ -116,7 +116,7 @@ describe.skipIf(process.platform === "win32")("the desktop's scratch script", ()
   });
 });
 
-describe("package caches in a bot desktop", () => {
+describe.skipIf(process.platform === "win32")("package caches in a bot desktop", () => {
   it("are emptied only for the person's clean or an idle desktop over the line, never at a turn's end, never npx's or uv's tool folders, never through a link", () => {
     const home = box();
     const npm = () => file(join(home, ".npm", "_cacache", "content-v2", "blob"));

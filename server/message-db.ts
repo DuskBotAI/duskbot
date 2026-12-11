@@ -16,7 +16,6 @@ import { ensureMessageSearchIndex, ensureRecallIndex } from "./message-text-inde
 import { rollbackKeeping } from "./sqlite-rollback.ts";
 import { ensureRoom } from "./disk-room.ts";
 import type { Notification, NotificationLogEntry } from "../shared/notification.ts";
-import { ensurePhonePushTables } from "./mobile/push-log.ts";
 export type { SearchHit } from "./message-search-query.ts";
 export type { ThreadRows, ThreadTailRows } from "./message-db-rows.ts"; import { missingMediaRows, setMediaRow } from "./message-media-rows.ts";
 
@@ -109,7 +108,6 @@ function open(): DatabaseSync {
   ensureMessageSearchIndex(db);
   ensureMemoryIndex(db);
   ensureFactStore(db);
-  ensurePhonePushTables(db);
   return db;
 }
 

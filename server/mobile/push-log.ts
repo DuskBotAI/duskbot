@@ -1,9 +1,17 @@
 import type { DatabaseSync } from "node:sqlite";
-import { phonePushDb } from "../message-db.ts";
+import { phonePushDb as openDb } from "../message-db.ts";
 import type { HeldPush } from "./desktop-holds.ts";
 import type { PhonePushLog } from "./link.ts";
 
-export function ensurePhonePushTables(db: DatabaseSync): void {
+const ready = new WeakSet<DatabaseSync>();
+/** the message database, with this module's tables made the first time each open one is used */
+function phonePushDb(): DatabaseSync {
+  const db = openDb();
+  if (!ready.has(db)) { ensurePhonePushTables(db); ready.add(db); }
+  return db;
+}
+
+function ensurePhonePushTables(db: DatabaseSync): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS phone_shown (
       device_id TEXT NOT NULL,

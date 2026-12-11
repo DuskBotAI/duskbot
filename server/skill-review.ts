@@ -528,7 +528,7 @@ export function createSkillReview(deps: SkillReviewDeps): SkillReview {
         applied.push(change.name);
         appliedAt.set(botId, [...(appliedAt.get(botId) ?? []), now()].slice(-DAILY_CHANGE_CAP));
       }
-      else log(`${botId}: could not ${change.action} a skill: ${result.error}`);
+      else log(`${botId}: could not ${change.action} a skill: ${result.error.replace(/"[^"]*"/g, "…")}`); // quoted names come from the chat
     }
     settleCounter(botId, pending.threadId, pending.steps);
     log(`${botId}: ${applied.length ? `changed ${applied.length} skill${applied.length === 1 ? "" : "s"}` : pending.logged || "Nothing to save."}`);

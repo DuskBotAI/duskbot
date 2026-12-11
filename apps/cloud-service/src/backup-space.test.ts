@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { StoredSubscription } from "../../dashboard/server/billing/store.ts";
 import { createBackupStore, homeBackupKey, makeTar, MARKER_FILE, skippedPath, tarEntries, tarWithout } from "./backups.ts";
-import { INSTABOX_SNAPSHOT_FILE, STREAM_SKIPPED } from "./home.ts";
+import { HOME_CONTROL, INSTABOX_SNAPSHOT_FILE, STREAM_SKIPPED } from "./home.ts";
 import { EGRESS_LIFT_COMMAND, freshEgress } from "./egress.ts";
 import { DAY_MS, prunableBackups } from "./retention.ts";
 import { homeFixture } from "./test-fixture.ts";
@@ -191,4 +191,26 @@ it("an unpaid trial's backups go with its cloud after its 7 days, not 30 days la
   c.nextAttemptAt = 0; await f.service.reconcile();
   expect(f.backups.list(c.id)).toEqual([]);
   expect(f.audit.entries(c.id).find(e => e.action === "backups_deleted")?.reason).toBe("trial_unpaid");
+});
+
+it("puts this service's omb-home on a running home set up with an older one, once per machine, and never again while it matches", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  const refreshes = () => f.api.requests.filter(r => r.method === "POST" && r.path.endsWith("/exec") && /^want=[a-f0-9]{64}; have=/.test(String((r.body as { cmd?: string })?.cmd))).length;
+  const pass = async (ms: number) => { f.advance(ms); c.nextAttemptAt = 0; await f.service.reconcile(); };
+  for (let n = 0; n < 3; n++) await pass(2 * 60_000);
+  const machine = f.api.machines.get(c.serverId!)!, want = c.managed!.control!.sha256;
+  expect(want).toMatch(/^[a-f0-9]{64}$/);
+  expect(machine.files.get(HOME_CONTROL)?.toString()).toBe(want);
+  expect(c.managed!.control).toEqual({ serverId: c.serverId, sha256: want });
+  expect(f.audit.entries(c.id).filter(e => e.action === "control_updated")).toHaveLength(1);
+  const sent = refreshes();
+  expect(sent).toBe(1);
+  for (let n = 0; n < 5; n++) await pass(2 * 60_000);
+  expect(refreshes()).toBe(sent);
+  // what was recorded for another machine (a recovery, a revived archive) is asked again on this one, and changes nothing
+  c.managed!.control = { serverId: "m_earlier", sha256: want };
+  await pass(2 * 60_000);
+  expect(refreshes()).toBe(sent + 1);
+  expect(f.audit.entries(c.id).filter(e => e.action === "control_updated")).toHaveLength(1);
 });

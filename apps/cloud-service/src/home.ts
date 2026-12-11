@@ -6,6 +6,7 @@
 // platform's own folders and swap; the root disk (Docker's images and volumes) persists across a stop and a reboot; exec
 // and file uploads run as that user; a pause keeps memory and processes, so nothing has to stop before it.
 import { CLOUD_HOME } from "../../../electron/legacy-names.mjs";
+import { createHash } from "node:crypto";
 import { CLOUD_HOME_MARKER_FILE, homeEnv, shellQuote, type DashboardLink } from "../../dashboard/server/clouds/bootstrap.ts";
 import type { MachineImage, HomeBootInput } from "./provider.ts";
 import { machineVerifyScript, type ReleaseKey } from "./release-signing.ts";
@@ -576,9 +577,28 @@ export function clockCheckCommand(nowMs: number): string {
   return `sudo -n bash -c ${shellQuote(CLOCK_CHECK_SCRIPT)} ${CLOCK_CHECK_MARK} ${Math.floor(nowMs / 1000)}`;
 }
 
+/**
+ * Puts this service's omb-home on a home that runs another one, in place: omb-home is written once at setup, so its
+ * fixes (the snapshot's link checks, 2026-12-11) reached no home set up before them. Prints `control current` when the
+ * file already matches, `control updated` once replaced, else `control failed`. The new file is checked against its
+ * sha256 before it goes in, and goes in under a new name renamed over the old, so a run of the old one finishes as it
+ * began. Nothing restarts: each omb-home command reads the file anew. `sudo` and `owner` are for tests only.
+ */
+export function controlRefresh(options: { releaseKeys: readonly ReleaseKey[]; requireSigned: boolean }, at = { path: HOME_CONTROL, sudo: "sudo -n ", owner: "-o root -g root " }): { sha256: string; command: string } {
+  const script = homeControlScript(options), sha256 = createHash("sha256").update(script).digest("hex");
+  const { path, sudo, owner } = at, next = shellQuote(`${path}.new`), dest = shellQuote(path);
+  const command = [
+    `want=${sha256}; have=$(${sudo}sha256sum ${dest} 2>/dev/null | cut -c1-64)`,
+    `if [ "$have" = "$want" ]; then echo "control current"; exit 0; fi`,
+    `t=$(mktemp) || { echo "control failed"; exit 3; }`,
+    `if printf '%s' ${shellQuote(Buffer.from(script).toString("base64"))} | base64 -d > "$t" && [ "$(sha256sum "$t" | cut -c1-64)" = "$want" ] && ${sudo}install ${owner}-m 0755 "$t" ${next} && ${sudo}mv -f ${next} ${dest}; then rm -f "$t"; echo "control updated"; else rm -f "$t"; ${sudo}rm -f ${next}; echo "control failed"; exit 3; fi`,
+  ].join("; ");
+  return { sha256, command };
+}
+
 export const HOME_IMAGE: MachineImage = {
   homeVolume: INSTABOX_HOME_VOLUME, packagePath: INSTABOX_PACKAGE_FILE, restorePath: INSTABOX_RESTORE_FILE,
   bootFile, claimBootFile, bootContent, setupScript: homeSetupScript,
   installCommand, startCommand, restoreCommand: RESTORE_COMMAND, rollbackCommand: ROLLBACK_COMMAND, desktopStatusCommand: DESKTOP_STATUS_COMMAND, phoneRelayAsideCommand: PHONE_RELAY_ASIDE_COMMAND,
-  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, runFailuresCommand, computerCheckCommand, clockCheckCommand,
+  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, runFailuresCommand, computerCheckCommand, clockCheckCommand, controlRefresh: options => controlRefresh(options),
 };

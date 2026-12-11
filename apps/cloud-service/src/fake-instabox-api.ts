@@ -5,7 +5,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { makeTar, tarEntries } from "./backups.ts";
-import { COMPUTER_CHECK_MARK, INSTABOX_RESTORE_FILE, INSTABOX_SETUP_STATUS, INSTABOX_SNAPSHOT_FILE } from "./home.ts";
+import { COMPUTER_CHECK_MARK, HOME_CONTROL as CONTROL_FILE, INSTABOX_RESTORE_FILE, INSTABOX_SETUP_STATUS, INSTABOX_SNAPSHOT_FILE } from "./home.ts";
 
 export interface FakeMachine {
   id: string; name: string; state: string; ready: boolean; metadata: Record<string, string>; vcpus: number; memMiB: number; template: string | null; snapshotId: string | null;
@@ -44,6 +44,13 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
     if (custom) return custom;
     if (cmd.includes("setsid nohup bash -c")) { machine.setupPolls = 0; return { exitCode: 0, stdout: "launched\n" }; }
     if (cmd === "sync") return { exitCode: 0, stdout: "" };
+    // home.ts controlRefresh: the machine's omb-home, kept as the sha256 it would hash to
+    const control = /^want=([a-f0-9]{64}); have=/.exec(cmd);
+    if (control) {
+      if (machine.files.get(CONTROL_FILE)?.toString() === control[1]) return { exitCode: 0, stdout: "control current\n" };
+      machine.files.set(CONTROL_FILE, Buffer.from(control[1]!));
+      return { exitCode: 0, stdout: "control updated\n" };
+    }
     if (cmd.includes(COMPUTER_CHECK_MARK)) return { exitCode: 0, stdout: `${computerAnswers.shift() ?? "ok"}\n` };
     if (cmd.includes("omb-home install")) return { exitCode: 0, stdout: "installed\n" };
     if (cmd.includes("omb-home start")) { machine.memory.add("home"); return { exitCode: 0, stdout: "started\n" }; }

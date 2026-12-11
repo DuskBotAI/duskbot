@@ -32,6 +32,9 @@ export interface HomeLifecycleState {
   viewedAt?: number | null;
   /** the stuck holds the operator was last alerted about (one alert per incident), "" for none */
   stuckAlert?: string | null;
+  /** the home control script last put on (or found on) this machine, by sha256; `tryAt` the last failed try */
+  control?: { serverId: string; sha256: string } | null;
+  controlTryAt?: number | null;
   /** this UTC day's awake time and the part of it a bot worked (a turn or a run), from the power reads; `flagged`: a
    *  finished day awake over half of it without work, until the daily check alerts about it */
   awakeDay?: { day: string; at: number; awakeMs: number; workMs: number } | null;

@@ -36,6 +36,8 @@ export const VIEW_FRESH_MS = 2 * 60_000;
 const skippedInBackup = skippedPath(STREAM_SKIPPED);
 /** how often a backup being written looks at the disk again, in bytes of tar */
 const DISK_CHECK_BYTES = 128 * 1024 ** 2;
+/** a home whose control script could not be put in is tried again after this */
+const CONTROL_RETRY_MS = 60 * 60_000;
 const ENTITLE_RETRY_MS = [2 * 60_000, 5 * 60_000, 10 * 60_000, 20 * 60_000, 30 * 60_000];
 const ENTITLE_ALERT_LEFT_MS = 6 * 3_600_000;
 const when = (at: number) => `${new Date(at).toISOString().slice(0, 16).replace("T", " ")} utc`;
@@ -419,6 +421,28 @@ export function createLifecycle(deps: LifecycleDeps) {
     return deletionVerdict({ now: now(), retentionDays: settings.retentionDays, entitlement, finalBackup: final ? { at: final.snapshotAt, verifiedAt: final.verifiedAt } : null,
       lastStopAt: b.lastStopAt, ownerRequest: b.deleteRequest, endedSeenAt: b.endSeenAt ?? b.endedAt, neverSetUp: neverSetUp(c), hold: b.hold || c.suspended !== null && c.suspended !== "Account deleted" });
   }
+
+  /** this service's omb-home on a running home set up with an older one (home.ts controlRefresh): once per machine and
+   *  script, checked on the machine by sha256 so a second run changes nothing; a failed try waits CONTROL_RETRY_MS */
+  async function refreshControl(c: StoredCloud): Promise<void> {
+    const b = state(c), serverId = c.serverId;
+    if (!serverId || !image.controlRefresh) return;
+    const want = controlOf();
+    if (b.control?.serverId === serverId && b.control.sha256 === want.sha256) return;
+    if (b.controlTryAt != null && now() - b.controlTryAt < CONTROL_RETRY_MS) return;
+    const done = await provider.run(serverId, want.command, 60).catch(() => null);
+    const said = done?.stdout.includes("control updated") ? "updated" : done?.stdout.includes("control current") ? "current" : null;
+    if (done?.ok && said) {
+      b.control = { serverId, sha256: want.sha256 }; b.controlTryAt = null;
+      if (said === "updated") log(c, "control_updated", "reconciler", "release", { sha256: want.sha256.slice(0, 12) });
+    } else {
+      b.controlTryAt = now();
+      log(c, "control_failed", "reconciler", (done?.stdout ?? "no answer").trim().slice(0, 40) || "failed");
+    }
+    deps.save(c);
+  }
+  let control: { sha256: string; command: string } | null = null;
+  const controlOf = () => (control ??= image.controlRefresh!({ releaseKeys: deps.releaseKeys, requireSigned: settings.requireSigned }));
 
   /** a backup of the volume, read from the running home */
   async function backup(c: StoredCloud, reason: string): Promise<boolean> {
@@ -1117,6 +1141,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     b.lastPowerAt = now();
     await entitle(c, false).catch(() => {});
     const power = deps.home.power ? await deps.home.power(homeOrigin(c), secret(c), Math.max(1, Math.round(rails.minIdleMs / MINUTE))).catch(() => null) : null;
+    await refreshControl(c);
     if (deps.computer?.due(c)) await deps.computer.check(c, "periodic", now(), power?.idle === true && power.busy.length === 0);
     if (await deps.updates?.step(c, { origin: c.origin!, upstream: homeOrigin(c), secret: secret(c), busy: power?.busy ?? null, nextDueAt: power ? power.nextDueAt : b.nextDueAt })) { deps.save(c); return; }
     if (!power) { deps.save(c); return; }

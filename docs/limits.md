@@ -106,7 +106,8 @@ contacts, not sends.
   the oldest while under two weeks older; an archived home keeps only its newest. At most 4 GiB each as stored
   (gzipped and sealed, `DUSK_MANAGED_BACKUP_MAX_MB`; a home's tar is four to five times that), on the account service's
   disk. A backup that stops or fails to read leaves no snapshot tar on the home's own disk. Restores, a key rotation's
-  reseal and its startup check all read a backup a piece at a time, never whole in memory. Downloads and caches the home fetches again (package
+  reseal and its startup check all read a backup a piece at a time, never whole in memory. A running home set up with
+  an older omb-home gets this service's in place on its next awake pass (checked by sha256, no restart). Downloads and caches the home fetches again (package
   caches, Chrome for Testing, voice models, Chromium caches) are left out, the rest is gzipped, then sealed. Skipped,
   with one operator alert, while the disk would drop under `DUSK_MANAGED_BACKUP_MIN_FREE_GB` (20) free. Kept 30 days
   after a plan ends; an unpaid plan's (a trial's after 7 days, a paid plan's 30 days after the failed charge) go with

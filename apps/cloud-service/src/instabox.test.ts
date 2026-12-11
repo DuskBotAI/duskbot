@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { closeSync, existsSync, fstatSync, mkdtempSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, mkdtempSync, openSync, readFileSync, readSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
@@ -7,7 +7,7 @@ import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import { makeTar, tarEntries } from "./backups.ts";
 import { startFakeInstaboxApi, type FakeInstaboxApi } from "./fake-instabox-api.ts";
 import { createInstaboxProvider, uploadTimeoutMs, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError } from "./instabox.ts";
-import { HOME_IMAGE as INSTABOX_IMAGE, homeControlScript, INSTABOX_BOOT_FILE, INSTABOX_SETUP_FILE, INSTABOX_SNAPSHOT_FILE, SNAPSHOT_DONE_COMMAND, snapshotDoneCommand } from "./home.ts";
+import { HOME_IMAGE as INSTABOX_IMAGE, homeControlScript, INSTABOX_BOOT_FILE, INSTABOX_SETUP_FILE, INSTABOX_SNAPSHOT_FILE, SNAPSHOT_DONE_COMMAND, snapshotDoneCommand, controlRefresh } from "./home.ts";
 import { ProviderBusyError, ProviderLimitError } from "./provider.ts";
 
 const apis: FakeInstaboxApi[] = [];
@@ -270,4 +270,21 @@ it("gives a new machine the disk that was sold and keeps it in step with plan ch
 it("gives a large upload time in step with its size", () => {
   expect(uploadTimeoutMs(10 * 1024 * 1024)).toBe(30 * 60_000);
   expect(uploadTimeoutMs(18 * 1024 ** 3)).toBe(Math.ceil(18 * 1024 / 2) * 1000);
+});
+
+it("replaces an older omb-home in place, checked by its sha256, and leaves a run of the old one reading the old file", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dusk-control-"));
+  try {
+    const path = join(dir, "omb-home"), options = { releaseKeys: [], requireSigned: false };
+    writeFileSync(path, "#!/bin/bash\necho old\n");
+    const running = openSync(path, "r");
+    const { command, sha256 } = controlRefresh(options, { path, sudo: "", owner: "" });
+    expect(execFileSync("bash", ["-c", command], { encoding: "utf8" })).toBe("control updated\n");
+    expect(readFileSync(path, "utf8")).toBe(homeControlScript(options));
+    expect(execFileSync("sha256sum", [path], { encoding: "utf8" }).slice(0, 64)).toBe(sha256);
+    const old = Buffer.alloc(20); readSync(running, old, 0, 20, 0); closeSync(running);
+    expect(old.toString()).toContain("echo old");
+    expect(execFileSync("bash", ["-c", command], { encoding: "utf8" })).toBe("control current\n");
+    expect(existsSync(`${path}.new`)).toBe(false);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

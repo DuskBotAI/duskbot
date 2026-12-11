@@ -105,6 +105,9 @@ export interface MachineImage {
   computerCheckCommand(refreshGate: boolean): string;
   /** sets the machine's clock to `nowMs` when it is more than 30 s off (prints ok, set <offset seconds> or failed) */
   clockCheckCommand(nowMs: number): string;
+  /** puts this service's home control script on a home that runs another (prints control current, updated or failed),
+   *  with the sha256 it checks against */
+  controlRefresh?(options: HomeSetupOptions): { sha256: string; command: string };
 }
 
 /** a body read a piece at a time, `bytes` long in all */

@@ -5,7 +5,8 @@ import { runUnderway, runWaitingOnYou, type Automation } from "@/lib/automations
 import { t } from "@/lib/i18n";
 import { copyText } from "@/lib/copy-text";
 import { confirmWithSystem } from "@/lib/system-dialog";
-import type { RoutineRun } from "@/lib/routines";
+import type { Routine, RoutineRun } from "@/lib/routines";
+import { duplicateRoutineInput } from "@/lib/routine-duplicate";
 import { keptWebhookAddress, loadWebhookCredentials, removeWebhookCredential, saveWebhookCredential, webhookCredentialStore } from "@/lib/webhook-credentials";
 import type { WebhookCredential } from "@/lib/webhooks";
 import { api, openBot, openBotThread, useStore, type Bot } from "@/state/store";
@@ -67,6 +68,17 @@ export function useAutomationActions() {
     return true;
   };
 
+  /** Makes a paused copy of a routine; resolves to the copy, or null when it could not be made. */
+  const duplicate = async (routine: Routine): Promise<Routine | null> => {
+    let copy: Routine | null = null;
+    await attempt(`duplicate:${routine.id}`, async () => {
+      const response = await api<{ routine: Routine }>("/api/routines", { method: "POST", body: JSON.stringify(duplicateRoutineInput(routine)) });
+      dispatch({ type: "routinePatched", routine: response.routine });
+      copy = response.routine;
+    });
+    return copy;
+  };
+
   /** The address another app sends to, as the server keeps it: the owning bot may already have given it to an app, so
    * copying never replaces it. Only one from before addresses were kept, and not copied here before, gets a new one. */
   const copyAddress = (webhookId: string, replace = false) => attempt(`copy:${webhookId}`, async () => {
@@ -122,5 +134,5 @@ export function useAutomationActions() {
     if (!thread || thread.activity !== "waiting-on-you") dispatch({ type: "notice", notice: { kind: "note", botName: bot?.name ?? null, text: t("automations.answer.nothingWaiting") } });
   };
 
-  return { busy, error, errorFor, setError, copied, toggle, runNow, test, remove, copyAddress, copyRoutineAddress, openRun, answerRun };
+  return { busy, error, errorFor, setError, copied, toggle, runNow, test, remove, duplicate, copyAddress, copyRoutineAddress, openRun, answerRun };
 }

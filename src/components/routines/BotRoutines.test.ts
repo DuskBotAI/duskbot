@@ -92,7 +92,7 @@ describe("a bot's routines in its panel", () => {
     const text = sheet().textContent!;
     for (const part of ["When", "Every day at 9 AM", "Next:", "What to do", "Send me a summary of my inbox.", "Uses", "New mail", "Recent runs", "Three new emails, none urgent."]) expect(text).toContain(part);
     for (const part of ["Works on", "This computer", "Results go to", "Last runs", "Address", "Weekly cap"]) expect(text).not.toContain(part);
-    expect([...sheet().querySelectorAll("[data-routine-action]")].map((button) => button.getAttribute("data-routine-action"))).toEqual(["run", "edit", "delete"]);
+    expect([...sheet().querySelectorAll("[data-routine-action]")].map((button) => button.getAttribute("data-routine-action"))).toEqual(["run", "edit", "duplicate", "delete"]);
     flushSync(() => sheet().querySelector<HTMLButtonElement>("[data-routine-run]")!.click());
     expect(fixture.dispatch).toHaveBeenCalled();
   });
@@ -243,6 +243,36 @@ describe("a bot's routines in its panel", () => {
     ]);
   });
 
+  it("duplicates a routine as a paused copy with none of its runs, and opens the copy", async () => {
+    fixture.state.routines = [{ ...routine, failureStreak: 2, weekRuns: { ok: 1, total: 3 } }];
+    fixture.state.routineRuns = [{ id: "run-1", routineId: "routine-1", routineName: "Morning summary", target: "bot", botId: "bot-a", runOn: "maus", scheduledFor: now - 60_000, status: "completed", manual: false, output: "Three new emails, none urgent.", createdAt: now - 60_000 }];
+    fixture.api.mockImplementation(async (_path: unknown, init: unknown) => ({ routine: { ...JSON.parse((init as { body: string }).body), id: "routine-2", nextRunAt: null, createdAt: now + 1, updatedAt: now + 1 } }));
+    mount();
+    open("routine-1");
+    flushSync(() => action("routine-1", "duplicate").click());
+    await vi.waitFor(() => expect(row("routine-2")).not.toBeNull());
+    expect(writes()).toEqual([["/api/routines", "POST", {
+      name: "Morning summary copy", prompt: "Send me a summary of my inbox.", target: "bot", botId: "bot-a", runOn: "maus", enabled: false,
+      schedule: { type: "daily", time: "09:00", weekdays: [0, 1, 2, 3, 4, 5, 6] }, durationMinutes: 30,
+    }]]);
+    expect(row("routine-1").querySelector("[role=switch]")!.getAttribute("aria-checked")).toBe("true");
+    expect(row("routine-2").textContent).toBe("Morning summary copyPaused");
+    expect(row("routine-2").querySelector("[role=switch]")!.getAttribute("aria-checked")).toBe("false");
+    expect(row("routine-2").dataset.routineOpen).toBe("true");
+    expect(row("routine-1").dataset.routineOpen).toBeUndefined();
+    await vi.waitFor(() => expect(sheet().textContent).toContain("It hasn't run yet."));
+    expect(sheet().textContent).not.toContain("Three new emails, none urgent.");
+  });
+
+  it("says why beside the routine when its copy cannot be made, and adds none", async () => {
+    fixture.api.mockRejectedValue(new Error("Choose a bot"));
+    mount();
+    open("routine-1");
+    flushSync(() => action("routine-1", "duplicate").click());
+    await vi.waitFor(() => expect(sheet().querySelector("[role=alert]")?.textContent).toBe("Choose a bot"));
+    expect(container.querySelectorAll("[data-panel-routine]")).toHaveLength(1);
+  });
+
   it("says why beside a closed routine when turning it on is refused, and keeps it off", async () => {
     fixture.state.routines = [{ ...routine, enabled: false, nextRunAt: null }];
     fixture.api.mockRejectedValue(new Error("The assigned bot no longer exists"));
@@ -347,6 +377,7 @@ describe("a bot's routines in its panel", () => {
       open("routine-1");
       expect(document.querySelector('[data-phone-pushed-page="routine"]')).not.toBeNull();
       expect(document.querySelector("[data-phone-modal-layer]")).toBeNull();
+      expect(document.querySelector('[data-phone-pushed-page="routine"] [data-routine-action="duplicate"]')).not.toBeNull();
       flushSync(() => document.querySelector<HTMLButtonElement>('[data-phone-pushed-page="routine"] [data-routine-action="edit"]')!.click());
       expect(document.querySelector('[data-phone-pushed-page="routine-edit"] form')).not.toBeNull();
     } finally {

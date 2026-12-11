@@ -26,6 +26,8 @@ export interface TurnWatchdogOptions {
   checkMs: number;
   /** silentMs: the silence that stopped the turn, stallMs or toolStallMs. */
   onStall: (turn: WatchedTurn, silentMs: number) => void;
+  /** How long since a running tool of the thread last printed or used the CPU; null when it never has. */
+  toolQuietMs?: (threadId: string) => number | null;
   now?: () => number;
 }
 
@@ -118,6 +120,11 @@ export class TurnWatchdog {
       if (parked(turn)) continue;
       const silentMs = turn.runningTools.size > 0 ? Math.max(this.opts.stallMs, this.opts.toolStallMs) : this.opts.stallMs;
       if (at - turn.lastEventAt < silentMs) continue;
+      const quiet = turn.runningTools.size > 0 ? this.opts.toolQuietMs?.(turn.threadId) ?? null : null;
+      if (quiet !== null && quiet < silentMs) {
+        turn.lastEventAt = at - quiet;
+        continue;
+      }
       this.turns.delete(turn.threadId);
       this.opts.onStall(turn, silentMs);
     }

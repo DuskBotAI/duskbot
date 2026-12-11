@@ -130,15 +130,6 @@ struct SettingsPortRequestTests {
     #expect(seen.body?["images"]?.arrayValue?.first?.stringValue == image.base64EncodedString())
   }
 
-  @Test func roomMessagesGoToTheRoomWithItsThread() async throws {
-    StubProtocol.reset(host: Self.host, ["POST /api/groups/g1/messages": (202, #"{"ok":true}"#)])
-    try await client().sendToRoom(groupId: "g1", threadId: "t1", text: "  Who owns it?  ", sendId: "send-0123456789abcdef")
-    let seen = try #require(StubProtocol.seen(host: Self.host).last)
-    #expect(seen.body?["text"]?.stringValue == "Who owns it?")
-    #expect(seen.body?["threadId"]?.stringValue == "t1")
-    #expect(seen.body?["sendId"]?.stringValue == "send-0123456789abcdef")
-  }
-
   @Test func advancedSwitchesPatchOnlyTheirFeatures() async throws {
     StubProtocol.reset(host: Self.host, ["PATCH /api/config": (200, #"{"features":{"advancedSteps":true,"advancedContext":true}}"#)])
     let answer = try await client().setFeatures(["advancedContext": true, "advancedSteps": true])

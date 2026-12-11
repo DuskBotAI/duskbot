@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 import { BotDocuments } from "../bot-documents.ts";
@@ -17,7 +17,8 @@ import { dispatchRoutes } from "./table.ts";
 import { createThreadRoutes, type ThreadRouteDeps } from "./threads.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
-const base = realpathSync(mkdtempSync(join(tmpdir(), "dusk-refs-route-")));
+// the native realpath, as the server uses: the JS one keeps Windows 8.3 short names (C:\Users\RUNNER~1)
+const base = realpathSync.native(mkdtempSync(join(tmpdir(), "dusk-refs-route-")));
 const servers: Server[] = [];
 let sends = 0;
 const sendId = () => `send-${String(++sends).padStart(16, "0")}`;
@@ -177,7 +178,7 @@ describe("POST /api/bots/:id/messages with refs", () => {
 describe("GET /api/threads/:id/reference-files", () => {
   it("lists the bot's files for the owner and refuses a member or a guest", async () => {
     const { bot, root, call } = await fixture();
-    expect(await call(`/api/threads/${bot.threadId}/reference-files?q=quote`)).toEqual({ status: 200, body: { files: [{ path: join(root, "quote.txt"), name: "quote.txt", folder: root.split("/").pop() }] } });
+    expect(await call(`/api/threads/${bot.threadId}/reference-files?q=quote`)).toEqual({ status: 200, body: { files: [{ path: join(root, "quote.txt"), name: "quote.txt", folder: basename(root) }] } });
     expect((await call(`/api/threads/${bot.threadId}/reference-files?q=env`)).body).toEqual({ files: [] });
     expect((await call(`/api/threads/${bot.threadId}/reference-files`, { who: "member" })).status).toBe(403);
     expect((await call(`/api/threads/${bot.threadId}/reference-files`, { who: "guest" })).status).toBe(403);

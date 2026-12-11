@@ -58,10 +58,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +73,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -113,6 +116,7 @@ import bot.dusk.core.screens.Extent
 import bot.dusk.core.screens.PadFeedback
 import bot.dusk.core.screens.PadOutput
 import bot.dusk.core.screens.ScreenGeometry
+import bot.dusk.core.screens.ScreenPad
 import bot.dusk.core.screens.TypingDiff
 import bot.dusk.mobile.R
 import bot.dusk.mobile.ui.chat.Mascot
@@ -135,40 +139,110 @@ import kotlinx.serialization.json.put
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Whether a bot's chat offers its computer key: it has a browser and its computer is not switched off. */
-fun WireBot.hasComputer(): Boolean = browser != false && computer != "off"
+/** Whether a bot's chat offers its computer key: it has a browser or a whole desktop, and its computer is not switched off. */
+fun WireBot.hasComputer(): Boolean = (browser != false || hasDesktop()) && computer != "off"
+
+/** Whether the bot may run on a whole desktop the phone can watch: its VPS or its Local VM. */
+fun WireBot.hasDesktop(): Boolean = computer == "cloud" || computer == "vm" || computer == "auto"
+
+/** What the viewer draws and drives: the bot's browser or its whole desktop. */
+internal interface RemoteScreen {
+    val pad: ScreenPad
+    /** Bumped whenever the pad's view or cursor moves: read while drawing, so only the canvas redraws. */
+    val moved: MutableIntState
+    val picture: ImageBitmap?
+    val painted: Boolean
+    val gone: Boolean
+    val alert: String?
+    val toast: String?
+    val controller: Controller
+    val trackpad: Boolean
+    val finishing: Boolean
+    val goneText: String
+    val waitingText: String
+    var clipboardOut: ((String) -> Unit)?
+    fun apply(out: PadOutput): PadOutput
+    fun useTrackpad(on: Boolean)
+    fun recenter()
+    fun type(text: String)
+    fun backspace()
+    fun enter()
+    fun takeControl()
+    fun reconnect()
+    fun dismissAlert()
+    fun say(message: String)
+    fun copyFromRemote()
+    fun handBack(then: () -> Unit)
+}
+
+private class BrowserScreen(val session: ComputerSession) : RemoteScreen {
+    override val pad get() = session.pad
+    override val moved get() = session.moved
+    override val picture get() = session.picture
+    override val painted get() = session.painted
+    override val gone get() = session.gone
+    override val alert get() = session.alert
+    override val toast get() = session.toast
+    override val controller get() = session.controller
+    override val trackpad get() = session.trackpad
+    override val finishing get() = session.finishing
+    override val goneText get() = "Browser disconnected"
+    override val waitingText get() = "Connecting…"
+    override var clipboardOut: ((String) -> Unit)?
+        get() = session.clipboardOut
+        set(value) { session.clipboardOut = value }
+    override fun apply(out: PadOutput) = session.apply(out)
+    override fun useTrackpad(on: Boolean) = session.useTrackpad(on)
+    override fun recenter() = session.recenter()
+    override fun type(text: String) = session.type(text)
+    override fun backspace() = session.backspace()
+    override fun enter() = session.enter()
+    override fun takeControl() = session.takeControl()
+    override fun reconnect() = session.reconnect()
+    override fun dismissAlert() = session.dismissAlert()
+    override fun say(message: String) = session.say(message)
+    override fun copyFromRemote() = session.copyFromRemote()
+    override fun handBack(then: () -> Unit) = session.handBack(then)
+}
 
 private val Label = ChatBase.copy(color = Color.White)
 
 /**
- * A bot's browser full screen on black (design-spec 2.17): watch it, take it over with a direct touch or a trackpad
- * pointer, type, copy and paste, and hand it back. Opening takes control; I'm done and Back hand it back to the bot.
+ * A bot's browser, or its whole desktop, full screen on black (design-spec 2.17): watch it, take it over with a direct
+ * touch or a trackpad pointer, type, copy and paste, and hand it back. Opening takes control; I'm done and Back hand
+ * it back to the bot. A bot with a desktop switches between the two from the ••• menu.
  */
 @Composable
 fun ComputerViewer(dusk: Dusk, bot: WireBot, onClose: () -> Unit) {
     val density = LocalDensity.current.density
     val session = viewModel(key = "computer:${bot.id}") { ComputerSession(dusk, bot.id, density) }
+    val desktop = if (bot.hasDesktop()) viewModel(key = "desktop:${bot.id}") { DesktopSession(dusk, bot.id, bot.threadId, bot.computer, density) } else null
+    val browser = remember(session) { BrowserScreen(session) }
+    var whole by rememberSaveable(bot.id) { mutableStateOf(desktop != null && bot.browser == false) }
+    val screen: RemoteScreen = if (whole && desktop != null) desktop else browser
     val context = LocalContext.current
-    DisposableEffect(session) {
-        session.clipboardOut = { text ->
+    DisposableEffect(screen) {
+        screen.clipboardOut = { text ->
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("dusk bot", text))
-            session.say("Copied to phone")
+            screen.say("Copied to phone")
         }
-        session.open()
-        onDispose { session.clipboardOut = null }
+        if (screen is DesktopSession) screen.open() else session.open()
+        onDispose { screen.clipboardOut = null }
     }
-    val leave = { session.handBack(onClose) }
+    val leave = { screen.handBack(onClose) }
+    // switching hands the one being left back first, so the bot is never held twice
+    val switch: ((Boolean) -> Unit)? = if (desktop != null && bot.browser != false) { next -> if (next != whole) screen.handBack { whole = next } } else null
     Dialog(onDismissRequest = leave, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         CompositionLocalProvider(LocalDuskColors provides DarkDuskColors) {
             BackHandler(onBack = leave)
-            Viewer(session, bot, leave)
+            Viewer(screen, session.takeIf { screen === browser }, bot, switch, leave)
         }
     }
 }
 
 @Composable
-private fun Viewer(session: ComputerSession, bot: WireBot, leave: () -> Unit) {
+private fun Viewer(session: RemoteScreen, browser: ComputerSession?, bot: WireBot, switch: ((Boolean) -> Unit)?, leave: () -> Unit) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val haze = rememberHazeState()
     val haptics = DuskTheme.haptics
@@ -193,12 +267,12 @@ private fun Viewer(session: ComputerSession, bot: WireBot, leave: () -> Unit) {
 
     // the keys only overlap the picture in landscape; in portrait they sit on black bars and need no blur
     CompositionLocalProvider(LocalTakeoverHaze provides haze.takeIf { landscape }) {
-        Box(Modifier.fillMaxSize().background(Color.Black).semantics { contentDescription = "${bot.name}’s browser" }) {
+        Box(Modifier.fillMaxSize().background(Color.Black).semantics { contentDescription = if (browser != null) "${bot.name}’s browser" else "${bot.name}’s computer" }) {
             val frame: @Composable (Modifier) -> Unit = { m ->
                 Frame(session, if (landscape) m.hazeSource(haze) else m)
             }
             val control: @Composable (Boolean) -> Unit = { compact -> ControlCapsule(session, compact, leave) }
-            val menus = Menus(session, onUrl = { askUrl = true }, onPaste = paste)
+            val menus = Menus(session, browser, switch, onUrl = { askUrl = true }, onPaste = paste)
             if (landscape) {
                 frame(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime))
                 Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -238,7 +312,7 @@ private fun Viewer(session: ComputerSession, bot: WireBot, leave: () -> Unit) {
         }
     }
     if (help) HelpSheet { help = false }
-    if (askUrl) UrlDialog(session.url, onOpen = { session.navigate(it); askUrl = false }, onDismiss = { askUrl = false })
+    if (askUrl && browser != null) UrlDialog(browser.url, onOpen = { browser.navigate(it); askUrl = false }, onDismiss = { askUrl = false })
 }
 
 @Composable
@@ -253,7 +327,7 @@ private fun Identity(bot: WireBot, modifier: Modifier) {
 
 /** The remote picture, the cursor and every touch, all through the pad's one geometry. */
 @Composable
-private fun Frame(session: ComputerSession, modifier: Modifier) {
+private fun Frame(session: RemoteScreen, modifier: Modifier) {
     val haptics = DuskTheme.haptics
     val scope = rememberCoroutineScope()
     val pad = session.pad
@@ -336,10 +410,10 @@ private fun arrowPath() = Path().apply {
 }
 
 @Composable
-private fun BoxScope.States(session: ComputerSession) {
+private fun BoxScope.States(session: RemoteScreen) {
     if (session.gone) {
         Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(session.alert ?: "Browser disconnected", style = Label.copy(fontSize = 15.sp, lineHeight = 20.sp, color = Color.White.copy(alpha = 0.7f)), textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 280.dp))
+            Text(session.alert ?: session.goneText, style = Label.copy(fontSize = 15.sp, lineHeight = 20.sp, color = Color.White.copy(alpha = 0.7f)), textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 280.dp))
             val interaction = remember { MutableInteractionSource() }
             Box(
                 Modifier.takeoverPress(interaction).height(DuskSize.touch).takeoverGlass(CircleShape)
@@ -353,7 +427,7 @@ private fun BoxScope.States(session: ComputerSession) {
         Column(Modifier.fillMaxSize().background(Color.Black).semantics { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.5.dp)
             Spacer(Modifier.size(12.dp))
-            Text("Connecting…", style = Label.copy(fontSize = 15.sp, lineHeight = 20.sp, color = Color.White.copy(alpha = 0.85f)))
+            Text(session.waitingText, style = Label.copy(fontSize = 15.sp, lineHeight = 20.sp, color = Color.White.copy(alpha = 0.85f)))
         }
     }
     val pill = session.alert ?: session.toast
@@ -377,7 +451,7 @@ private fun BoxScope.States(session: ComputerSession) {
 
 /** I'm done while this phone holds the browser; Take control while the bot or another view does. */
 @Composable
-private fun ControlCapsule(session: ComputerSession, compact: Boolean, leave: () -> Unit) {
+private fun ControlCapsule(session: RemoteScreen, compact: Boolean, leave: () -> Unit) {
     val haptics = DuskTheme.haptics
     val held = session.controller == Controller.You
     val title = if (held || session.controller == Controller.Unclaimed) "I'm done" else "Take control"
@@ -399,7 +473,15 @@ private fun ControlCapsule(session: ComputerSession, compact: Boolean, leave: ()
     }
 }
 
-private class Menus(private val session: ComputerSession, private val onUrl: () -> Unit, private val onPaste: () -> Unit) {
+private class Menus(
+    private val session: RemoteScreen,
+    /** The browser's own session while the browser is shown; its toolbar items go with it. */
+    private val browser: ComputerSession?,
+    /** Switches to the whole computer (true) or the browser; null when the bot has only one of them. */
+    private val switch: ((Boolean) -> Unit)?,
+    private val onUrl: () -> Unit,
+    private val onPaste: () -> Unit,
+) {
     @Composable
     fun More() {
         val haptics = DuskTheme.haptics
@@ -407,19 +489,26 @@ private class Menus(private val session: ComputerSession, private val onUrl: () 
         Box {
             GlassKey(R.drawable.computer_more, "More options") { haptics.play(Haptic.Light); open = true }
             TakeoverMenu(open, { open = false }) {
+                val switch = switch
+                if (switch != null) {
+                    Item("Browser", R.drawable.computer_globe, checked = browser != null) { switch(false) }
+                    Item("Whole computer", R.drawable.computer_monitor, checked = browser == null) { switch(true) }
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp), color = Color.White.copy(alpha = 0.1f))
+                }
                 Item("Trackpad mode", R.drawable.computer_pointer, checked = session.trackpad) { session.useTrackpad(!session.trackpad) }
                 Item("Recenter pointer", R.drawable.computer_recenter, enabled = session.trackpad) { session.recenter() }
+                val browser = browser ?: return@TakeoverMenu
                 HorizontalDivider(Modifier.padding(vertical = 4.dp), color = Color.White.copy(alpha = 0.1f))
-                Item("Reload", R.drawable.computer_reload) { session.command(cmd("reload")) }
-                Item("Back", R.drawable.computer_back) { session.command(cmd("back")) }
-                Item("Forward", R.drawable.computer_forward) { session.command(cmd("forward")) }
+                Item("Reload", R.drawable.computer_reload) { browser.command(cmd("reload")) }
+                Item("Back", R.drawable.computer_back) { browser.command(cmd("back")) }
+                Item("Forward", R.drawable.computer_forward) { browser.command(cmd("forward")) }
                 Item("Go to URL…", R.drawable.computer_globe) { onUrl() }
-                Item("New tab", R.drawable.computer_plus) { session.command(buildJsonObject { put("type", "tab-new"); put("url", START_PAGE) }) }
-                if (session.tabs.size > 1) {
+                Item("New tab", R.drawable.computer_plus) { browser.command(buildJsonObject { put("type", "tab-new"); put("url", START_PAGE) }) }
+                if (browser.tabs.size > 1) {
                     HorizontalDivider(Modifier.padding(vertical = 4.dp), color = Color.White.copy(alpha = 0.1f))
-                    session.tabs.forEach { tab ->
+                    browser.tabs.forEach { tab ->
                         Item(tab.title.ifBlank { tab.url }, null, checked = tab.active) {
-                            session.command(buildJsonObject { put("type", "tab-select"); put("tabId", tab.tabId) })
+                            browser.command(buildJsonObject { put("type", "tab-select"); put("tabId", tab.tabId) })
                         }
                     }
                 }
@@ -477,7 +566,7 @@ private class Menus(private val session: ComputerSession, private val onUrl: () 
 
 /** The phone keyboard's typing goes to the page as it is typed; the field itself never shows. */
 @Composable
-private fun HiddenKeyboard(session: ComputerSession, focus: FocusRequester, onTyping: (Boolean) -> Unit) {
+private fun HiddenKeyboard(session: RemoteScreen, focus: FocusRequester, onTyping: (Boolean) -> Unit) {
     val blank = remember { TextFieldValue(SENTINEL, TextRange(SENTINEL.length)) }
     var value by remember { mutableStateOf(blank) }
     // the field keeps what was typed (resetting it under a typing keyboard races the keyboard); the page gets each change

@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DirectRefusedError, sendIdOf, withDirect } from "./direct";
+import { DirectRefusedError, resendableSend, withDirect } from "./direct";
 import type { DirectConn } from "./direct-rtc";
 import { frameGuard, type RelayChannel, type RelayFrame } from "./relay";
 
@@ -42,7 +42,7 @@ async function app() {
         res.end(`direct ${req.method} ${req.url} ${body}`);
       };
       if (req.url === "/reset") req.socket.destroy();
-      else if (req.url?.startsWith("/slow")) setTimeout(answer, 2000); else answer();
+      else if (req.url?.startsWith("/slow") || req.url?.endsWith("/messages")) setTimeout(answer, 2000); else answer();
     });
   });
   await new Promise<void>((resolve) => server!.listen(0, "127.0.0.1", resolve));
@@ -187,22 +187,27 @@ describe("the phone's direct link", () => {
     const phone = linked(relay, async () => (current = pipe(port)).conn);
     await until(() => phone.direct!.ready());
     const body = new TextEncoder().encode(JSON.stringify({ text: "hi", sendId: "send_0123456789abcdef" }));
-    const send = phone.request("POST", "/slow-send", { "content-type": "application/json" }, body);
+    const send = phone.request("POST", "/api/bots/b1/messages", { "content-type": "application/json" }, body);
     await until(() => seen.length === 1);
     current!.cut();
-    expect(await (await send).text()).toBe("relay POST /slow-send");
+    expect(await (await send).text()).toBe("relay POST /api/bots/b1/messages");
     expect(relay.request).toHaveBeenCalledTimes(1);
   });
 
-  it("reads a sendId only from a JSON body's top level", () => {
+  it("sends again only a chat or room send with its sendId, never an edit, a slash command or another route", () => {
     const json = { "content-type": "application/json" };
     const body = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
-    expect(sendIdOf(json, body({ sendId: "send_0123456789abcdef" }))).toBe("send_0123456789abcdef");
-    expect(sendIdOf({ "content-type": "text/plain" }, body({ sendId: "send_0123456789abcdef" }))).toBeNull();
-    expect(sendIdOf(json, body({ sendId: "short" }))).toBeNull();
-    expect(sendIdOf(json, body({ inner: { sendId: "send_0123456789abcdef" } }))).toBeNull();
-    expect(sendIdOf(json, new TextEncoder().encode("{not json"))).toBeNull();
-    expect(sendIdOf(json, null)).toBeNull();
+    const send = body({ text: "hi", sendId: "send_0123456789abcdef" });
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, send)).toBe("send_0123456789abcdef");
+    expect(resendableSend("POST", "/api/groups/g1/messages?x=1", json, send)).toBe("send_0123456789abcdef");
+    expect(resendableSend("POST", "/api/bots/b1/messages/m1/edit", json, send)).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/compact", json, send)).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, body({ text: "/compact focus", sendId: "send_0123456789abcdef" }))).toBeNull();
+    expect(resendableSend("PUT", "/api/bots/b1/messages", json, send)).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", { "content-type": "text/plain" }, send)).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, body({ sendId: "short" }))).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, body({ inner: { sendId: "send_0123456789abcdef" } }))).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, new TextEncoder().encode("{not json"))).toBeNull();
   });
 
   it("uses the relay while the link is not up, and a GET answered by an agent error is not sent twice", async () => {

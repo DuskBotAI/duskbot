@@ -37,14 +37,20 @@ export class DirectRefusedError extends Error {
 
 
 const SEND_ID = /^[A-Za-z0-9_-]{16,80}$/;
-/** the sendId of a chat send (a JSON body's top-level `sendId`): the server answers every request for one sendId with
- * the one receipt (server/send-idempotency.ts), so such a send may go again after its link was lost */
-export function sendIdOf(headers: HeadersInit, body: Uint8Array | null | undefined): string | null {
-  if (!body?.length || body.length > 256 * 1024 || !/json/i.test(new Headers(headers).get("content-type") ?? "")) return null;
+/** the routes that answer every request for one sendId with one receipt even while the first is still running (a chat
+ * or room send: server/send-idempotency.ts, under the send sequencer). An edit or a slash command checks its sendId and
+ * then waits, so a copy sent meanwhile would run twice: those are never sent again here */
+const SEND_ROUTE = /^\/api\/(?:bots|groups)\/[\w-]+\/messages$/;
+/** the sendId of a send that may go again after its link was lost, or null */
+export function resendableSend(method: string, path: string, headers: HeadersInit, body: Uint8Array | null | undefined): string | null {
+  if (method !== "POST" || !SEND_ROUTE.test(path.split("?")[0]) || !body?.length || body.length > 256 * 1024) return null;
+  if (!/json/i.test(new Headers(headers).get("content-type") ?? "")) return null;
   try {
     const value: unknown = JSON.parse(new TextDecoder().decode(body));
-    const id = value && typeof value === "object" ? (value as { sendId?: unknown }).sendId : undefined;
-    return typeof id === "string" && SEND_ID.test(id) ? id : null;
+    if (!value || typeof value !== "object") return null;
+    const { sendId, text } = value as { sendId?: unknown; text?: unknown };
+    if (typeof text === "string" && text.trim().startsWith("/")) return null;
+    return typeof sendId === "string" && SEND_ID.test(sendId) ? sendId : null;
   } catch { return null; }
 }
 
@@ -330,7 +336,7 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
   const viaDirect: RelayChannel["request"] = (method, path, headers = {}, body, signal, onBodyProgress) => {
     const r = randomId();
     const idempotent = (method === "GET" || method === "HEAD") && !body?.length;
-    const resendable = sendIdOf(headers, body) !== null;
+    const resendable = resendableSend(method, path, headers, body) !== null;
     stats.direct += 1;
     return new Promise<Response>((resolve, reject) => {
       let controller: ReadableStreamDefaultController<Uint8Array>;

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { flightLanded, setSendFlyer, type FlightTarget } from "@/lib/composer-words";
-import { enterFromComposer, noteSendLaunch } from "./bubble-entrance";
+import { dropSendLaunch, enterFromComposer, noteSendLaunch } from "./bubble-entrance";
 
 const box = (top: number, left: number, width: number, height: number) =>
   ({ top, left, width, height, bottom: top + height, right: left + width, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
@@ -33,7 +33,7 @@ describe("a send from the phone's native composer", () => {
     document.documentElement.dataset.nativeGlassComposer = "";
     const targets: FlightTarget[] = [];
     const ended: number[] = [];
-    setSendFlyer({ fly: async (target) => { targets.push(target); return 7; }, shift: vi.fn(), end: (id) => ended.push(id) });
+    setSendFlyer({ fly: async (target) => { targets.push(target); return 7; }, shift: vi.fn(), end: (id) => ended.push(id), plan: vi.fn(), drop: vi.fn() });
     const frames: FrameRequestCallback[] = [];
     vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((run) => { frames.push(run); return frames.length; });
     const bubble = sentBubble();
@@ -49,6 +49,7 @@ describe("a send from the phone's native composer", () => {
     expect(targets[0]!.reduced).toBe(false);
 
     flightLanded(7);
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
     expect(bubble.style.opacity).toBe("");
     expect(ended, "the native copy stays until the bubble has been drawn").toEqual([]);
     while (frames.length) frames.shift()!(0);
@@ -58,7 +59,7 @@ describe("a send from the phone's native composer", () => {
 
   it("shows its bubble at once when no words wait natively", async () => {
     document.documentElement.dataset.nativeGlassComposer = "";
-    setSendFlyer({ fly: async () => null, shift: vi.fn(), end: vi.fn() });
+    setSendFlyer({ fly: async () => null, shift: vi.fn(), end: vi.fn(), plan: vi.fn(), drop: vi.fn() });
     const bubble = sentBubble();
     noteSendLaunch("s2");
     enterFromComposer(bubble, "s2", false);
@@ -69,7 +70,7 @@ describe("a send from the phone's native composer", () => {
   it("under reduced motion fades the bubble in while the native words fade where they sat", async () => {
     document.documentElement.dataset.nativeGlassComposer = "";
     const targets: FlightTarget[] = [];
-    setSendFlyer({ fly: async (target) => { targets.push(target); return 3; }, shift: vi.fn(), end: vi.fn() });
+    setSendFlyer({ fly: async (target) => { targets.push(target); return 3; }, shift: vi.fn(), end: vi.fn(), plan: vi.fn(), drop: vi.fn() });
     const bubble = sentBubble();
     noteSendLaunch("s3");
     enterFromComposer(bubble, "s3", true);
@@ -77,5 +78,16 @@ describe("a send from the phone's native composer", () => {
     expect(bubble.animate).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], expect.anything());
     await Promise.resolve(); await Promise.resolve();
     expect(targets[0]!.reduced).toBe(true);
+  });
+
+  it("lets the words in flight go when the send draws no entrance of its own, instead of leaving them to time out", () => {
+    document.documentElement.dataset.nativeGlassComposer = "";
+    const drop = vi.fn();
+    setSendFlyer({ fly: async () => null, shift: vi.fn(), end: vi.fn(), plan: vi.fn(), drop });
+    noteSendLaunch("s4");
+    expect(dropSendLaunch("s4")).toBeNull();
+    expect(dropSendLaunch("s4"), "once per send, however often the row renders").toBeNull();
+    expect(dropSendLaunch("other")).toBeNull();
+    expect(drop).toHaveBeenCalledTimes(1);
   });
 });

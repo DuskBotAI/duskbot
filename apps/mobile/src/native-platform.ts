@@ -25,7 +25,7 @@ import { BarcodeScanner, BarcodeFormat, GoogleBarcodeScannerModuleInstallState, 
 import { keychainSecrets } from "@/mobile/keychain";
 import { guardCleartext } from "@/mobile/cleartext";
 import { friendlyError } from "@/lib/plain-error";
-import type { FlightTarget } from "@/lib/composer-words";
+import type { FlightGlide, FlightTarget } from "@/lib/composer-words";
 import { handleBack, type AppleCredential, type BackGestureEvent, type BarConfig, type CameraPermission, type CameraScanner, type DeliveredNotification, type MobileChrome, type NotificationAvatar, type MobilePlatform, type OrientationBridge, type ScanOverlay, type SystemMenuAction, type TurnActivityBridge } from "@/mobile/platform";
 import type { ControlPlace, SystemControl } from "@/lib/system-control";
 import type { SystemAlertOptions, SystemAlertOutcome, SystemDialogs, SystemFormOptions, SystemFormResult } from "@/lib/system-dialog";
@@ -266,7 +266,9 @@ interface GlassPlugin {
   glyphs(): Promise<GlassGlyphs>;
   flight(target: FlightTarget): Promise<{ id?: number }>;
   endFlight(options: { id: number }): Promise<void>;
-  shiftFlight(options: { id: number; dx: number; dy: number; duration: number }): Promise<void>;
+  shiftFlight(options: { id: number; dx: number; dy: number } & FlightGlide): Promise<void>;
+  planFlight(options: { target: FlightTarget | null }): Promise<void>;
+  dropFlight(): Promise<void>;
   home(options: { state: HomeGlassState | null }): Promise<void>;
   takeover(options: { state: TakeoverGlassState | null }): Promise<void>;
   swipeReply(options: { state: SwipeReplyGlassState | null; instant?: boolean }): Promise<void>;
@@ -394,7 +396,9 @@ export function glassBridge(plugin: GlassPlugin, caps: GlassCapabilities = {}): 
     ...(caps.flight ? {
       flight: (target: FlightTarget) => plugin.flight(target).then((done) => done.id ?? null, () => null),
       endFlight: (id: number) => quiet(plugin.endFlight({ id })),
-      shiftFlight: (id: number, dx: number, dy: number, duration: number) => quiet(plugin.shiftFlight({ id, dx, dy, duration })),
+      shiftFlight: (id: number, dx: number, dy: number, glide: FlightGlide) => quiet(plugin.shiftFlight({ id, dx, dy, ...glide })),
+      planFlight: (target: FlightTarget | null) => quiet(plugin.planFlight({ target })),
+      dropFlight: () => quiet(plugin.dropFlight()),
     } : {}),
     home: (state) => quiet(plugin.home({ state })),
     ...(caps.takeover ? { takeover: (state: TakeoverGlassState | null) => quiet(plugin.takeover({ state })) } : {}),

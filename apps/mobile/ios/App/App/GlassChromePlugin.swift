@@ -32,6 +32,8 @@ public class GlassChromePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "flight", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "endFlight", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "shiftFlight", returnType: CAPPluginReturnNone),
+        CAPPluginMethod(name: "planFlight", returnType: CAPPluginReturnNone),
+        CAPPluginMethod(name: "dropFlight", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "home", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "takeover", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "swipeReply", returnType: CAPPluginReturnNone),
@@ -205,34 +207,37 @@ public class GlassChromePlugin: CAPPlugin, CAPBridgedPlugin {
     /// `radii` the corners from top-left clockwise, `ground` and `ink` CSS rgb() colours, `duration` in ms. Resolves
     /// with the flight's id, or none when no words wait; a `flight` event with phase "landed" follows.
     @objc func flight(_ call: CAPPluginCall) {
-        guard #available(iOS 26.0, *) else { call.resolve([:]); return }
-        func rect(_ key: String) -> CGRect? {
-            guard let box = call.options[key] as? [String: Any] else { return nil }
-            let n = { (k: String) in CGFloat((box[k] as? NSNumber)?.doubleValue ?? .nan) }
-            let r = CGRect(x: n("x"), y: n("y"), width: n("w"), height: n("h"))
-            return [r.minX, r.minY, r.width, r.height].allSatisfy(\.isFinite) && r.width > 0 && r.height > 0 ? r : nil
-        }
-        guard let bubble = rect("bubble"), let words = rect("text") else { call.resolve([:]); return }
-        let radii = (call.options["radii"] as? [Any] ?? []).compactMap { ($0 as? NSNumber).map { CGFloat($0.doubleValue) } }
-        let ground = Self.cssColor(call.getString("ground")) ?? .clear
-        let ink = Self.cssColor(call.getString("ink")) ?? .label
-        let fontSize = CGFloat(call.getDouble("fontSize") ?? 17)
-        let lineHeight = CGFloat(call.getDouble("lineHeight") ?? 24)
-        let duration = (call.getDouble("duration") ?? 250) / 1000
-        let reduced = call.getBool("reduced") ?? false
+        guard #available(iOS 26.0, *), let target = Self.flightTarget(call.options) else { call.resolve([:]); return }
         withChrome { chrome in
-            let id = chrome.fly(bubble: bubble, text: words, radii: radii, ground: ground, ink: ink, fontSize: fontSize, lineHeight: lineHeight, duration: duration, reduced: reduced)
-            KeyboardTrace.log("flight", ["id": CGFloat(id ?? -1), "y": bubble.minY])
+            let id = chrome.fly(target)
+            KeyboardTrace.log("flight", ["id": CGFloat(id ?? -1), "y": target.bubble.minY])
             call.resolve(id.map { ["id": $0] } ?? [:])
         }
     }
 
-    /// The bubble's resting place moved by `dx`, `dy` (page px) since `flight` resolved; follows over `duration` ms.
+    /// Where the page's bubble for the field's words would rest if they were sent now, in the shape `flight` takes,
+    /// or no `target` once there is none: a press then sends the words on their way before the page has drawn it.
+    @objc func planFlight(_ call: CAPPluginCall) {
+        guard #available(iOS 26.0, *) else { return }
+        let plan = (call.options["target"] as? [String: Any]).flatMap { Self.flightTarget($0) }
+        withChrome { $0.planFlight(plan) }
+    }
+
+    /// The page took the send and draws no bubble for its words.
+    @objc func dropFlight(_ call: CAPPluginCall) {
+        guard #available(iOS 26.0, *) else { return }
+        withChrome { $0.dropFlight() }
+    }
+
+    /// The bubble's resting place moved by `dx`, `dy` (page px) since `flight` resolved, on the page's glide: its
+    /// `duration` in ms, `curve` as four cubic-bezier numbers and the epoch ms `at` it began.
     @objc func shiftFlight(_ call: CAPPluginCall) {
         guard #available(iOS 26.0, *), let id = call.getInt("id") else { return }
         let offset = CGPoint(x: call.getDouble("dx") ?? 0, y: call.getDouble("dy") ?? 0)
         let duration = (call.getDouble("duration") ?? 240) / 1000
-        withChrome { $0.shiftFlight(id, by: offset, duration: duration) }
+        let curve = (call.options["curve"] as? [Any])?.compactMap { ($0 as? NSNumber)?.floatValue }
+        let lag = call.getDouble("at").map { max(0, Date().timeIntervalSince1970 - $0 / 1000) } ?? 0
+        withChrome { $0.shiftFlight(id, to: offset, duration: duration, curve: curve, lag: lag) }
     }
 
     @objc func endFlight(_ call: CAPPluginCall) {
@@ -240,8 +245,29 @@ public class GlassChromePlugin: CAPPlugin, CAPBridgedPlugin {
         withChrome { $0.endFlight(id) }
     }
 
-    /// `rgb(r, g, b)` or `rgba(r, g, b, a)` as the page computes it.
+    static func flightTarget(_ options: [AnyHashable: Any]) -> SendFlightTarget? {
+        func rect(_ key: String) -> CGRect? {
+            guard let box = options[key] as? [String: Any] else { return nil }
+            let n = { (k: String) in CGFloat((box[k] as? NSNumber)?.doubleValue ?? .nan) }
+            let r = CGRect(x: n("x"), y: n("y"), width: n("w"), height: n("h"))
+            return [r.minX, r.minY, r.width, r.height].allSatisfy(\.isFinite) && r.width > 0 && r.height > 0 ? r : nil
+        }
+        guard let bubble = rect("bubble"), let words = rect("text") else { return nil }
+        let number = { (key: String) in (options[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
+        return SendFlightTarget(
+            bubble: bubble, text: words,
+            radii: (options["radii"] as? [Any] ?? []).compactMap { ($0 as? NSNumber).map { CGFloat($0.doubleValue) } },
+            ground: cssColor(options["ground"] as? String) ?? .clear, ink: cssColor(options["ink"] as? String) ?? .label,
+            fontSize: number("fontSize") ?? 17, lineHeight: number("lineHeight") ?? 24,
+            duration: TimeInterval(number("duration") ?? 250) / 1000, reduced: options["reduced"] as? Bool ?? false)
+    }
+
+    /// `rgb(r, g, b)` or `rgba(r, g, b, a)` as the page computes it, or `#rrggbb` / `#rrggbbaa`.
     static func cssColor(_ css: String?) -> UIColor? {
+        if let css, css.hasPrefix("#"), css.count == 7 || css.count == 9, let value = UInt64(css.dropFirst(), radix: 16) {
+            let rgba = css.count == 7 ? value << 8 | 0xFF : value
+            return UIColor(red: CGFloat(rgba >> 24 & 0xFF) / 255, green: CGFloat(rgba >> 16 & 0xFF) / 255, blue: CGFloat(rgba >> 8 & 0xFF) / 255, alpha: CGFloat(rgba & 0xFF) / 255)
+        }
         guard let css, let open = css.firstIndex(of: "("), let close = css.lastIndex(of: ")") else { return nil }
         let parts = css[css.index(after: open)..<close].split(whereSeparator: { ", /".contains($0) }).compactMap { Double($0) }
         guard parts.count >= 3 else { return nil }
@@ -798,8 +824,13 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         self.root = root
         self.isInSheet = isInSheet
         self.emit = emit
-        flights = SendFlights(emit: emit)
+        weak var chrome: ChatGlassChrome?
+        flights = SendFlights(emit: emit) {
+            guard let page = chrome?.page else { return (0, 0) }
+            return (page.transform.ty, page.layer.presentation()?.affineTransform().ty ?? page.transform.ty)
+        }
         super.init()
+        chrome = self
         build(mainHost: mainHost, webHost: webHost)
         flights.view.frame = mainHost.bounds
         flights.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -852,7 +883,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         text.isScrollEnabled = false
         if let font = text.font { text.typingAttributes = fieldAttributes(font) }
         text.returnKeyType = .send
-        text.onHardwareReturn = { [weak self] in self?.emit(["type": "submit"]) }
+        text.onHardwareReturn = { [weak self] in self?.submit() }
         text.delegate = self
         text.onPasteImages = { [weak self] files in self?.emit(["type": "paste", "files": files]) }
         placeholder.font = text.font
@@ -1920,12 +1951,11 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         }
     }
 
-    /// The words leave the field the moment Send is pressed: the page draws them in the bubble a bridge hop later, and the
-    /// field held them meanwhile, two copies at once. They come back if the page does not take the send.
     /// The words leave the field with the press: the flight draws them over everything where they sat and carries
-    /// them to their bubble once the page says where it rests, so the field empties at once. A send the page never
-    /// takes (no clear from it) puts the words back.
+    /// them toward their bubble, on the page's plan when it has one, so the field empties at once. A send the page
+    /// never takes (no clear from it) puts the words back.
     private var pageTookSend = false
+    private var flightPlan: SendFlightTarget?
     private func launchFlight() {
         let words = text.text ?? ""
         guard !words.isEmpty else { return }
@@ -1934,7 +1964,10 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
             host.bringSubviewToFront(flights.view)
         }
         pageTookSend = false
-        flights.launch(from: text) { [weak self] in
+        let plan = flightPlan.flatMap(inFlights)
+        flightPlan = nil
+        if plan == nil { flights.seedLook(ground: GlassChromePlugin.cssColor(sendPaint["fill"] as? String), ink: GlassChromePlugin.cssColor(sendPaint["ink"] as? String)) }
+        flights.launch(from: text, plan: plan) { [weak self] in
             guard let self else { return false }
             self.placeholder.alpha = 1
             guard !self.pageTookSend, (self.text.text ?? "").isEmpty else { return false }
@@ -1946,20 +1979,39 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         }
         // the words wait over the field for their bubble; the field's hint would show through them meanwhile
         placeholder.alpha = 0
+        if let plan { revealPlaceholder(after: plan.duration) }
         emptyField()
     }
 
-    /// The page's bubble rect, its words' rect and its look, in the page's coordinates.
-    func fly(bubble: CGRect, text words: CGRect, radii: [CGFloat], ground: UIColor, ink: UIColor, fontSize: CGFloat, lineHeight: CGFloat, duration: TimeInterval, reduced: Bool) -> Int? {
-        guard let page else { return nil }
+    private func revealPlaceholder(after duration: TimeInterval) {
         UIView.animate(withDuration: 0.15, delay: duration * 0.3) { self.placeholder.alpha = 1 }
-        let target = SendFlightTarget(bubble: page.convert(bubble, to: flights.view), text: page.convert(words, to: flights.view), radii: radii,
-                                      ground: ground, ink: ink, fontSize: fontSize, lineHeight: lineHeight, duration: duration, reduced: reduced)
-        return flights.fly(to: target)
     }
 
-    func shiftFlight(_ id: Int, by offset: CGPoint, duration: TimeInterval) {
-        flights.shift(id, by: offset, duration: duration)
+    /// A target in the page's coordinates, in the flights' own.
+    private func inFlights(_ target: SendFlightTarget) -> SendFlightTarget? {
+        guard let page else { return nil }
+        var moved = target
+        moved.bubble = page.convert(target.bubble, to: flights.view)
+        moved.text = page.convert(target.text, to: flights.view)
+        return moved
+    }
+
+    func planFlight(_ plan: SendFlightTarget?) {
+        flightPlan = plan
+    }
+
+    func dropFlight() {
+        flights.drop()
+    }
+
+    func fly(_ target: SendFlightTarget) -> Int? {
+        guard let converted = inFlights(target) else { return nil }
+        if placeholder.alpha == 0 { revealPlaceholder(after: target.duration) }
+        return flights.fly(to: converted)
+    }
+
+    func shiftFlight(_ id: Int, to offset: CGPoint, duration: TimeInterval, curve: [Float]?, lag: TimeInterval) {
+        flights.shift(id, to: offset, duration: duration, curve: curve, lag: lag)
     }
 
     func endFlight(_ id: Int) {
@@ -2099,13 +2151,18 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         }
     }
 
+    private func submit() {
+        launchFlight()
+        emit(["type": "submit"])
+    }
+
     private func updatePlaceholder() {
         placeholder.isHidden = !(text.text ?? "").isEmpty
     }
 
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText replacement: String) -> Bool {
         if returnSends && replacement == "\n" {
-            emit(["type": "submit"])
+            submit()
             return false
         }
         return true

@@ -1,7 +1,8 @@
 import { FOLLOW, SEND_CURVE, SEND_FLOW, glideOffset, springTiming } from "@/hooks/use-arrival-flow";
 import { easeAt } from "@/hooks/use-transcript-viewport";
 import { morphFrames, type Box } from "./send-morph";
-import { composerWords, onFlightLanded, sendFlyer, type SendFlyer } from "@/lib/composer-words";
+import { composerWords, onFlightLanded, sendFlyer, type FlightGlide, type SendFlyer } from "@/lib/composer-words";
+import { noteRestingBubble } from "./flight-plan";
 import { pacedSpring } from "@/lib/motion-speed";
 import { phoneApp } from "@/lib/store-app";
 import { holdUpdatesFor } from "@/state/send-hold";
@@ -69,6 +70,35 @@ export function noteSendLaunch(sendId: string): void {
 
 export function hasSendLaunch(sendId: string | undefined): boolean {
   return Boolean(sendId && launch?.sendId === sendId && Date.now() - launch.at < STALE_MS);
+}
+
+/** This send draws no bubble of its own entrance (it carries attachments): its words in flight go. Always null, the
+ * entrance it has instead. */
+export function dropSendLaunch(sendId: string | undefined): null {
+  if (!hasSendLaunch(sendId)) return null;
+  launch = null;
+  if (html()?.dataset.nativeGlassComposer !== undefined) sendFlyer()?.drop();
+  return null;
+}
+
+/** The glide the column runs now, the newest one when several add up; FOLLOW's own when none runs. */
+function currentGlide(column: HTMLElement | null): FlightGlide {
+  const anims = column && typeof column.getAnimations === "function" ? column.getAnimations() : [];
+  const glide = anims[anims.length - 1];
+  const timing = glide?.effect?.getTiming();
+  const curve = /cubic-bezier\(([^)]+)\)/.exec(String(timing?.easing ?? FOLLOW.easing))?.[1]?.split(",").map(Number);
+  const elapsed = typeof glide?.currentTime === "number" ? glide.currentTime : 0;
+  return { duration: Number(timing?.duration) || FOLLOW.duration, curve: curve?.length === 4 ? curve : [0.25, 0.46, 0.45, 0.94], at: Date.now() - elapsed };
+}
+
+/** Resolves once the column's glides have run out, or after `cap` ms if new ones keep it moving. */
+function glidesDone(column: HTMLElement | null, cap: number): Promise<void> {
+  const anims = column && typeof column.getAnimations === "function" ? column.getAnimations() : [];
+  if (!anims.length) return Promise.resolve();
+  return Promise.race([
+    Promise.all(anims.map((anim) => anim.finished.catch(() => undefined))).then(() => undefined),
+    new Promise<void>((done) => setTimeout(done, cap)),
+  ]);
 }
 
 const canAnimate = (el: Element) => typeof (el as HTMLElement).animate === "function";
@@ -155,6 +185,7 @@ function flyFromNativeField(bubble: HTMLElement, flyer: SendFlyer, reduced: bool
     const n = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
     const bubbleBox = { x: rect.left, y: rect.top - glide, w: rect.width, h: rect.height };
     const text = { x: bubbleBox.x + n("padding-left"), y: bubbleBox.y + n("padding-top"), w: rect.width - n("padding-left") - n("padding-right"), h: rect.height - n("padding-top") - n("padding-bottom") };
+    noteRestingBubble(bubbleBox);
     void flyer.fly({
       bubble: bubbleBox, text,
       radii: [n("border-top-left-radius"), n("border-top-right-radius"), n("border-bottom-right-radius"), n("border-bottom-left-radius")],
@@ -169,15 +200,16 @@ function flyFromNativeField(bubble: HTMLElement, flyer: SendFlyer, reduced: bool
         if (shown || !bubble.isConnected) return;
         const now = rest();
         const moved = { x: now.x - start.x, y: now.y - start.y };
-        if (Math.abs(moved.x - sent.x) > 0.5 || Math.abs(moved.y - sent.y) > 0.5) { sent = moved; flyer.shift(id, moved.x, moved.y, FOLLOW.duration); }
+        if (Math.abs(moved.x - sent.x) > 0.5 || Math.abs(moved.y - sent.y) > 0.5) { sent = moved; flyer.shift(id, moved.x, moved.y, currentGlide(column)); }
         requestAnimationFrame(follow);
       };
       follow();
-      onFlightLanded(id, () => {
+      // the words may come home before the list has risen under them: the bubble shows once both rest
+      onFlightLanded(id, () => void glidesDone(column, FOLLOW.duration).then(() => {
         clearTimeout(safety);
         show();
         requestAnimationFrame(() => requestAnimationFrame(() => flyer.end(id)));
-      });
+      }));
     });
   });
 }

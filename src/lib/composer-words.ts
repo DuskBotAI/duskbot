@@ -15,7 +15,15 @@ export function composerWords(): ComposerWords | null {
 type Rect = { x: number; y: number; w: number; h: number };
 /** Where a sent message's bubble rests and how it is drawn, for a native composer that flies the words there. */
 export type FlightTarget = { bubble: Rect; text: Rect; radii: number[]; ground: string; ink: string; fontSize: number; lineHeight: number; duration: number; reduced: boolean };
-export type SendFlyer = { fly(target: FlightTarget): Promise<number | null>; shift(id: number, dx: number, dy: number, duration: number): void; end(id: number): void };
+/** The page's own glide that moves a bubble's resting place: `curve` as cubic-bezier numbers, `at` its start (epoch ms). */
+export type FlightGlide = { duration: number; curve: number[]; at: number };
+export type SendFlyer = {
+  fly(target: FlightTarget): Promise<number | null>;
+  shift(id: number, dx: number, dy: number, glide: FlightGlide): void;
+  end(id: number): void;
+  plan(target: FlightTarget | null): void;
+  drop(): void;
+};
 
 let flyer: SendFlyer | null = null;
 const landings = new Map<number, () => void>();

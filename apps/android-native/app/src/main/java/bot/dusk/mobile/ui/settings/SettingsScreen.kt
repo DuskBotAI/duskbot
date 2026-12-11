@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceSession
 import bot.dusk.core.PlaceState
+import bot.dusk.core.account.WebPage
 import bot.dusk.core.data.ModelsState
 import bot.dusk.core.data.SettingsState
 import bot.dusk.core.model.Instance
@@ -114,7 +115,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /** Pages pushed over the Settings list. */
-enum class SettingsPane { TextSize, Model, Sharing, SignIn, Inbox }
+enum class SettingsPane { TextSize, Model, Sharing, SignIn, Inbox, Plan, Avatar, Routines, Connectors, Vault, Advanced, Updates, WhatsNew, Feedback, SentFeedback, Language }
 
 /** The two confirmations Settings asks before it acts. */
 enum class SettingsAsk { SignOut, Delete }
@@ -204,6 +205,18 @@ internal fun SettingsHost(
                     SettingsPane.SignIn -> bot.dusk.mobile.ui.account.SignInFlow(onDone = pop, onBack = pop)
                     SettingsPane.Inbox -> InboxPane(session, onOpenChat = { owner, thread -> onOpenChat?.invoke(owner, thread) }, onBack = pop)
                     SettingsPane.Model -> ModelPane(models, modelsLoaded, refreshModels, pop)
+                    SettingsPane.Plan -> PlanPane(session, account, pop)
+                    SettingsPane.Avatar -> AvatarPane(session, account, pop)
+                    is RenamePlaceKey -> RenamePlacePane(dusk, account, key.placeId, pop)
+                    SettingsPane.Routines -> RoutinesPane(session, onBack = pop, onOpenChat = { owner, thread -> onOpenChat?.invoke(owner, thread) })
+                    SettingsPane.Connectors -> ConnectorsPane(session, onBack = pop)
+                    SettingsPane.Vault -> VaultPane(session, onBack = pop)
+                    SettingsPane.Advanced -> AdvancedPane(session, onBack = pop)
+                    SettingsPane.Updates -> UpdatesPane(session, pop)
+                    SettingsPane.WhatsNew -> WhatsNewPane(session, pop)
+                    SettingsPane.Feedback -> FeedbackPane(session, pop)
+                    SettingsPane.SentFeedback -> SentFeedbackPane(pop)
+                    SettingsPane.Language -> LanguagePane(session, pop)
                     SettingsPane.Sharing -> SharingPane(
                         prefs,
                         computer = readableWorkspace(activePlace?.label),
@@ -253,7 +266,7 @@ private fun SettingsList(
     scrollTo: String?,
     startQuery: String?,
     onAddPlace: (() -> Unit)?,
-    push: (SettingsPane) -> Unit,
+    push: (Any) -> Unit,
     onBack: () -> Unit,
 ) {
     val c = DuskTheme.colors
@@ -326,6 +339,7 @@ private fun SettingsList(
         add("places")
         add("notifications")
         add("phone")
+        add("bots")
         add("ai")
         add("help")
         if (computerPlace || grant != null || active?.isComputer == true) add("account")
@@ -376,7 +390,8 @@ private fun SettingsList(
                         }
                     }
                     "identity" -> SettingsSection(gap) {
-                        IdentityCard(identity)
+                        IdentityCard(identity, face = grant?.account, onAvatar = if (grant != null) ({ push(SettingsPane.Avatar) }) else null)
+                        if (grant != null) SettingsRow("Account dashboard", icon = R.drawable.onb_ic_person, onClick = { scope.launch { openSignedIn(context, account, WebPage.Account) } })
                         if (grant == null && active == null) {
                             SettingsRow("Log in", icon = R.drawable.settings_ic_login, detail = "Only needed for dusk cloud", onClick = logIn)
                         }
@@ -403,6 +418,7 @@ private fun SettingsList(
                                 working = connecting,
                                 onWake = if (view.current && view.lamp == PlaceLamp.Asleep && view.kind == PlaceKind.Cloud) ({ wake(view) }) else null,
                                 onRemove = { removing = place },
+                                onRename = { push(RenamePlaceKey(place.id)) },
                                 onClick = if (view.current || switching != null) null else ({ switchTo(place) }),
                             )
                         }
@@ -437,6 +453,7 @@ private fun SettingsList(
                             )
                         }
                         SettingsRow("Text size", icon = R.drawable.onb_ic_text_fields, value = textSize.label, onClick = { push(SettingsPane.TextSize) })
+                        SettingsRow("Language", icon = R.drawable.computer_globe, value = rememberLanguageLabel(session), onClick = { push(SettingsPane.Language) })
                         SwitchRow("Haptics", hapticsOn, prefs::setHaptics, icon = R.drawable.settings_ic_vibration)
                         SwitchRow(
                             "Reduce effects",
@@ -445,6 +462,12 @@ private fun SettingsList(
                             icon = R.drawable.settings_ic_reduce,
                             detail = if (reduceChoice == null) "Turns off glass and moving effects. Follows battery saver until you change it." else "Turns off glass and moving effects.",
                         )
+                    }
+                    "bots" -> SettingsSection(gap, title = "Your bots") {
+                        SettingsRow("Routines", icon = R.drawable.settings_ic_schedule, onClick = { push(SettingsPane.Routines) })
+                        SettingsRow("Connected apps", icon = R.drawable.onb_ic_link, onClick = { push(SettingsPane.Connectors) })
+                        SettingsRow("Vault", icon = R.drawable.onb_ic_key, onClick = { push(SettingsPane.Vault) })
+                        SettingsRow("Advanced", icon = R.drawable.settings_ic_tune, onClick = { push(SettingsPane.Advanced) })
                     }
                     "ai" -> SettingsSection(gap, title = "Your AI") {
                         val headline = models.headline()
@@ -457,6 +480,7 @@ private fun SettingsList(
                             trailing = waiting,
                             onClick = { push(SettingsPane.Model) },
                         )
+                        if (grant != null || session != null) SettingsRow("Plan and usage", icon = R.drawable.onb_ic_graphic_eq, onClick = { push(SettingsPane.Plan) })
                         SettingsRow(
                             "Sharing with your AI",
                             icon = R.drawable.settings_ic_verified_user,
@@ -465,7 +489,11 @@ private fun SettingsList(
                         )
                     }
                     "help" -> SettingsSection(gap, title = "Help and about") {
+                        SettingsRow("Check for updates", icon = R.drawable.onb_ic_refresh, onClick = { push(SettingsPane.Updates) })
+                        SettingsRow("What's new", icon = R.drawable.settings_ic_sparkles, onClick = { push(SettingsPane.WhatsNew) })
                         SettingsRow("Help and support", icon = R.drawable.settings_ic_help, onClick = { openLink(context, HELP) })
+                        SettingsRow("Give feedback", icon = R.drawable.settings_ic_feedback, onClick = { push(SettingsPane.Feedback) })
+                        if (rememberSentFeedback()) SettingsRow("Sent feedback", icon = R.drawable.settings_ic_history, onClick = { push(SettingsPane.SentFeedback) })
                         SettingsRow("Contact us", icon = R.drawable.onb_ic_mail, onClick = { openMail(context) })
                         SettingsRow("Privacy policy", icon = R.drawable.settings_ic_lock, onClick = { openLink(context, PRIVACY) })
                         SettingsRow("Terms of use", icon = R.drawable.settings_ic_description, onClick = { openLink(context, TERMS) })
@@ -604,14 +632,16 @@ private fun identityOf(grant: AccountGrant?, profileName: String?, active: Place
 
 /** Who this phone is: a 56 disc with the first letter (or a person), the name, then the email or the place. */
 @Composable
-private fun IdentityCard(identity: Identity) {
+private fun IdentityCard(identity: Identity, face: bot.dusk.core.account.Account? = null, onAvatar: (() -> Unit)? = null) {
     val c = DuskTheme.colors
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(c.menu).padding(horizontal = 16.dp, vertical = 14.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(Modifier.size(56.dp).background(c.tonalStrong, DuskShapes.capsule), contentAlignment = Alignment.Center) {
+        if (face != null && onAvatar != null) {
+            AccountFace(face, 56.dp, Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Change avatar") { onAvatar() }.semantics { contentDescription = "Change avatar" })
+        } else Box(Modifier.size(56.dp).background(c.tonalStrong, DuskShapes.capsule), contentAlignment = Alignment.Center) {
             if (identity.initial != null) {
                 Text(identity.initial, style = DuskType.mdH1.copy(fontSize = 20.sp, lineHeight = 24.sp), color = c.ink)
             } else {
@@ -631,7 +661,7 @@ private fun IdentityCard(identity: Identity) {
 
 /** A place: its glyph and lamp, its name, the status word; the current one says so; a "..." menu removes it. */
 @Composable
-private fun PlaceRow(view: PlaceView, working: Boolean, onWake: (() -> Unit)?, onRemove: () -> Unit, onClick: (() -> Unit)?) {
+private fun PlaceRow(view: PlaceView, working: Boolean, onWake: (() -> Unit)?, onRemove: () -> Unit, onRename: () -> Unit, onClick: (() -> Unit)?) {
     val c = DuskTheme.colors
     var menu by remember { mutableStateOf(false) }
     val status = view.statusWord()
@@ -653,6 +683,10 @@ private fun PlaceRow(view: PlaceView, working: Boolean, onWake: (() -> Unit)?, o
                     contentAlignment = Alignment.Center,
                 ) { Icon(painterResource(R.drawable.chat_more), null, Modifier.size(20.dp), tint = c.inkSecondary) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = DuskShapes.menu, containerColor = c.menu) {
+                    DropdownMenuItem(
+                        text = { Text("Rename", style = DuskType.rowPreview, color = c.ink) },
+                        onClick = { menu = false; onRename() },
+                    )
                     DropdownMenuItem(
                         text = { Text("Remove connection", style = DuskType.rowPreview, color = c.danger) },
                         onClick = { menu = false; onRemove() },
@@ -727,7 +761,7 @@ private fun versionLine(origin: String): String {
 }
 
 
-private fun openLink(context: Context, url: String) {
+internal fun openLink(context: Context, url: String) {
     try {
         CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse(url))
     } catch (e: ActivityNotFoundException) {

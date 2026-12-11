@@ -238,6 +238,39 @@ object AccountParsing {
         return out
     }
 
+    /** The plan in a session read: paid only for an active `pro` entitlement; anything else is free. */
+    fun parsePlan(input: JsonElement?): AccountPlan? {
+        val session = input.obj() ?: return null
+        val entitlement = session["entitlement"].obj() ?: return AccountPlan(false, null, null)
+        val active = entitlement.str("plan") == "pro" && entitlement.str("status") == "active"
+        if (!active) return AccountPlan(false, null, null)
+        val tier = entitlement.str("tier")?.takeIf { TIER.matches(it) }
+        val expiresAt = entitlement["expiresAt"].safeLong()?.takeIf { it > 0 }
+        val trial = session["trial"].obj()
+        val trialEndsAt = if (trial?.str("state") in TRIAL_RUNNING) trial?.get("endsAt").safeLong()?.takeIf { it > 0 } else null
+        return AccountPlan(true, tier, expiresAt, trialEndsAt)
+    }
+
+    /**
+     * A web handoff link the app may open: `{origin}/handoff#t=<token>` (or `/dashboard/handoff`) on the account service
+     * itself, nothing in the query, the one-time token only in the fragment (electron/cloud-web-pages.mjs).
+     */
+    fun parseHandoff(input: JsonElement?, origin: String): String? {
+        val o = input.obj() ?: return null
+        if (o["v"].safeLong() != 1L) return null
+        val value = o.str("url")?.takeIf { it.length <= 512 } ?: return null
+        val url = value.toHttpUrlOrNull() ?: return null
+        if (originOf(url) != origin || url.username.isNotEmpty() || url.password.isNotEmpty() || url.encodedQuery != null) return null
+        val path = url.encodedPath.takeIf { it in HANDOFF_PATHS } ?: return null
+        val fragment = url.encodedFragment?.takeIf { HANDOFF_FRAGMENT.matches(it) } ?: return null
+        return value.takeIf { it == "$origin$path#$fragment" }
+    }
+
+    private val TIER = Regex("^[a-z][a-z0-9_-]{0,31}$")
+    private val TRIAL_RUNNING = setOf("active", "ending", "processing")
+    private val HANDOFF_PATHS = setOf("/handoff", "/dashboard/handoff")
+    private val HANDOFF_FRAGMENT = Regex("^t=[A-Za-z0-9_-]{43}$")
+
     internal fun JsonElement?.obj(): JsonObject? = this as? JsonObject
     internal fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
     internal fun JsonObject.bool(key: String): Boolean? = (this[key] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBooleanStrictOrNull()

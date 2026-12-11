@@ -424,6 +424,34 @@ class AccountClient(
         }
     }
 
+    /** The account's dusk plan from the session read; null when signed out or unreadable. */
+    suspend fun plan(accountId: String? = null): AccountPlan? {
+        val token = token(accountId) ?: return null
+        return try {
+            AccountParsing.parsePlan(api.request(api.url(APP_SESSION), token = token))
+        } catch (e: AccountRequestError) {
+            null
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    /**
+     * A one-time link that opens [page] of the website already signed in to this account (`POST /v1/app/web-handoff`):
+     * only the service's own handoff page, the token in the fragment. Null when signed out or refused; the caller then
+     * opens the page plain.
+     */
+    suspend fun webHandoff(page: WebPage, accountId: String? = null): String? {
+        val token = token(accountId) ?: return null
+        return try {
+            AccountParsing.parseHandoff(api.request(api.url(WEB_HANDOFF), "POST", buildJsonObject { put("next", page.wire) }, token), origin)
+        } catch (e: AccountRequestError) {
+            null
+        } catch (e: IOException) {
+            null
+        }
+    }
+
     /** A one-time token a place takes to enroll into this account's dashboard (`POST {place}/api/dashboard/link`). */
     suspend fun enrollGrant(): EnrollGrant? {
         val signedIn = grant ?: return null
@@ -645,6 +673,7 @@ class AccountClient(
         private const val ENROLL_GRANT = "/v1/app/enroll-grant"
         private const val SCREEN_ICE = "/v1/app/screen-ice"
         private const val APP_AVATAR = "/v1/app/avatar"
+        private const val WEB_HANDOFF = "/v1/app/web-handoff"
 
         /** Only the service's own JSON answer names a reason; a page from in between is a failure to reach it. */
         private fun said(e: AccountRequestError, status: Int, code: String? = null) = !e.opaque && e.status == status && (code == null || e.code == code)

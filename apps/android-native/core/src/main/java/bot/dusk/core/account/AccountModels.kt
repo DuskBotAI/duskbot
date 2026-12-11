@@ -124,6 +124,26 @@ enum class DeleteAccount { Deleted, SignedOut, Failed }
 
 enum class AvatarSave { Saved, SignedOut, Failed }
 
+/**
+ * The account's dusk plan (`entitlement` of the session read). [tier] is starter, personal, pro or max while [active];
+ * [expiresAt] is the end of the paid time; [trialEndsAt] is set while a free trial runs.
+ */
+data class AccountPlan(val active: Boolean, val tier: String?, val expiresAt: Long?, val trialEndsAt: Long? = null) {
+    /** "Free", or the plan's name as the apps print it (src/lib/cloud-plan.ts). */
+    val label: String
+        get() = if (!active) "Free" else when (tier) {
+            null -> "Pro"
+            "starter" -> "Plus"
+            "personal" -> "Personal"
+            "pro" -> "Pro"
+            "max" -> "Max"
+            else -> "Cloud"
+        }
+}
+
+/** The website pages the app opens signed in (shared/account-api.ts HANDOFF_PAGES), by their wire name. */
+enum class WebPage(val wire: String) { Plans("plans"), Home("home"), Cloud("cloud"), Billing("billing"), Account("account"), Usage("usage") }
+
 @Serializable
 internal data class StoredGrant(
     val origin: String,

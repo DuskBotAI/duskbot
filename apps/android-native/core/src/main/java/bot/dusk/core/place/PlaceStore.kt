@@ -125,6 +125,17 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
         _places.value = next
     }
 
+    /** Renames a place on this phone only. False when there is no such place or [name] is not a name ([cleanLabel]). */
+    suspend fun rename(id: String, name: String): Boolean = lock.withLock {
+        val label = cleanLabel(name) ?: return@withLock false
+        ready()
+        if (_places.value.none { it.id == id }) return@withLock false
+        val next = _places.value.map { if (it.id == id) it.copy(label = label) else it }
+        persist(next)
+        _places.value = next
+        true
+    }
+
     suspend fun token(id: String): String? = secrets.get(tokenKey(id))
 
     /** This phone's relay keys for a place (or a pairing attempt), as the Capacitor app kept them. */
@@ -164,6 +175,12 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
         fun tokenKey(id: String) = "token.$id"
         fun relayKey(id: String) = "relay.$id"
         fun lastRouteKey(id: String) = "dusk.mobile.route.$id"
+
+        /** A place name as typed: trimmed, at most 60 characters, never empty and with no control characters; else null. */
+        fun cleanLabel(raw: String): String? {
+            val name = raw.trim().take(60).trimEnd()
+            return name.takeIf { it.isNotEmpty() && it.none { ch -> ch.code < 32 || ch.code == 127 } }
+        }
 
         /**
          * The record as it may sit in plain prefs: a pairing payload's relay route carries the one-time grant channel's

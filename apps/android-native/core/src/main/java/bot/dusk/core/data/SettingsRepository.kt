@@ -8,6 +8,7 @@ import bot.dusk.core.net.DuskException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -35,11 +36,18 @@ class SettingsRepository(private val api: ApiClient) {
         }
     }
 
-    /** The phone's own config write (src/mobile/sheets/SettingsSheet.tsx). */
-    suspend fun setAccountFace(face: String) {
-        val body = buildJsonObject { putJsonObject("profile") { put("accountFace", face) } }
+    /** The phone's own config write (src/mobile/sheets/SettingsSheet.tsx): the account's face, or null to clear it. */
+    suspend fun setAccountFace(face: JsonObject?) {
+        val body = buildJsonObject { putJsonObject("profile") { put("accountFace", face ?: JsonNull) } }
         val config = api.json<JsonObject, JsonObject>("PUT", "/api/config", body)
         _state.value = _state.value.copy(config = config)
+    }
+
+    /** `PATCH /api/config` with a partial config (e.g. `{features:{...}}`); keeps the full config the place answers with. */
+    suspend fun patchConfig(body: JsonObject): JsonObject {
+        val config = api.json<JsonObject, JsonObject>("PATCH", "/api/config", body)
+        _state.value = _state.value.copy(config = config)
+        return config
     }
 
     /** A UI pref shared with the desktop (`/api/settings-sync/ui`); the newest `at` wins on the place. */

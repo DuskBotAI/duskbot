@@ -500,4 +500,58 @@ class AccountClientTest {
         assertNull(c.account.value)
         assertEquals(emptyList<IceServer>(), c.screenIce())
     }
+
+    @Test fun planReadsTheEntitlement() = runBlocking {
+        val c = client()
+        assertNull("signed out", c.plan())
+        signIn(c, tokenA)
+        val session = "/api/cloud/desktop/session"
+        service.on("GET", session, json(200, """{"expiresAt":${clock + day},"entitlement":{"plan":"pro","tier":"starter","status":"active","expiresAt":${clock + 30 * day}}}"""))
+        assertEquals(AccountPlan(true, "starter", clock + 30 * day), c.plan())
+        assertEquals("Plus", c.plan()?.label)
+        assertEquals("Bearer $tokenA", service.requests("GET", session).last().headers["Authorization"])
+        service.on("GET", session, json(200, """{"entitlement":{"plan":"pro","status":"active","expiresAt":null},"trial":{"state":"ending","endsAt":${clock + 3 * day}}}"""))
+        assertEquals(AccountPlan(true, null, null, clock + 3 * day), c.plan())
+        service.on("GET", session, json(200, """{"entitlement":{"plan":"free","status":"inactive","expiresAt":null}}"""))
+        assertEquals(AccountPlan(false, null, null), c.plan())
+        service.on("GET", session, json(200, """{"entitlement":{"plan":"pro","tier":"max","status":"inactive","expiresAt":${clock + day}}}"""))
+        assertEquals("an ended plan is free", "Free", c.plan()?.label)
+        service.on("GET", session, json(200, """{"account":{}}"""))
+        assertEquals(AccountPlan(false, null, null), c.plan())
+        service.on("GET", session, json(500, """{"error":"failed"}"""))
+        assertNull(c.plan())
+    }
+
+    @Test fun webHandoffOnlyOpensTheServicesOwnHandoffPage() = runBlocking {
+        val c = client()
+        assertNull("signed out", c.webHandoff(WebPage.Billing))
+        signIn(c, tokenA)
+        val path = "/v1/app/web-handoff"
+        val token = "h".repeat(43)
+        service.on("POST", path, json(200, """{"v":1,"url":"$origin/handoff#t=$token","expiresAt":${clock + 120_000}}"""))
+        assertEquals("$origin/handoff#t=$token", c.webHandoff(WebPage.Billing))
+        val r = service.requests("POST", path).last()
+        assertEquals("billing", body(r).s("next"))
+        assertEquals("Bearer $tokenA", r.headers["Authorization"])
+        service.on("POST", path, json(200, """{"v":1,"url":"$origin/dashboard/handoff#t=$token"}"""))
+        assertEquals("$origin/dashboard/handoff#t=$token", c.webHandoff(WebPage.Account))
+        assertEquals("account", body(service.requests("POST", path).last()).s("next"))
+
+        for (bad in listOf(
+            "https://evil.example/handoff#t=$token",
+            "$origin/account#t=$token",
+            "$origin/handoff?next=x#t=$token",
+            "$origin/handoff#t=short",
+            "$origin/handoff",
+            origin.replace("://", "://user:pw@") + "/handoff#t=$token",
+        )) {
+            service.on("POST", path, json(200, """{"v":1,"url":"$bad"}"""))
+            assertNull(bad, c.webHandoff(WebPage.Plans))
+        }
+        service.on("POST", path, json(200, """{"v":2,"url":"$origin/handoff#t=$token"}"""))
+        assertNull("another contract version", c.webHandoff(WebPage.Plans))
+        service.on("POST", path, json(401, """{"error":"invalid_token"}"""))
+        assertNull(c.webHandoff(WebPage.Plans))
+        assertEquals("a refused handoff leaves the sign-in alone", "acc_a", c.account.value?.id)
+    }
 }

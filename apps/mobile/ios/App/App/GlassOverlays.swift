@@ -780,3 +780,247 @@ final class GlassFloatingPill: NSObject {
         }
     }
 }
+
+/// Where the page's bubble for a sent message rests once the list has settled, in the overlay's coordinates, and how
+/// it is drawn there.
+struct SendFlightTarget {
+    var bubble: CGRect
+    var text: CGRect
+    var radii: [CGFloat]
+    var ground: UIColor
+    var ink: UIColor
+    var fontSize: CGFloat
+    var lineHeight: CGFloat
+    var duration: TimeInterval
+    var reduced: Bool
+}
+
+/// A sent message's words on their way out of the composer's field into their bubble, drawn over the glass and the
+/// page: the words show where they sat from the press on, the bubble's ground grows around them, and they travel and
+/// take the bubble's ink and size. The page hides its bubble until a flight lands, shows it, then ends the flight, so
+/// the hand-off never flashes. Several can be in flight at once; a page target goes to the oldest flight without one.
+final class SendFlights {
+    let view: UIView = {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }()
+
+    /// the messenger curve both the list and the bubble move on
+    private static let curve = (CGPoint(x: 0.199, y: 0.011), CGPoint(x: 0.279, y: 0.910))
+    /// the ground fills first; the bubble's ink comes in over the filled ground, and only then does the field's ink
+    /// go from under it, so the words are never two half-faded copies
+    private static let fadeShare = 0.1
+    private static let inkIn = (start: 0.15, share: 0.25)
+    private static let inkOut = (start: 0.4, share: 0.15)
+    /// words that break into other lines in the bubble than in the field swap layouts early and fast, so the two
+    /// layouts overlap for as few frames as possible
+    private static let reflowIn = (start: 0.08, share: 0.12)
+    private static let reflowOut = (start: 0.14, share: 0.08)
+    /// how long words wait for their bubble before the send counts as refused
+    private static let refuseAfter: TimeInterval = 0.6
+    /// a landed flight the page never ends goes on its own
+    private static let endAfter: TimeInterval = 0.5
+
+    private final class Flight {
+        let id: Int
+        /// everything this flight draws, so a move of the bubble's resting place shifts it all at once
+        let stage: UIView
+        let words: UIView
+        let wordsRect: CGRect
+        let fieldFont: UIFont
+        var landed = false
+        var targeted = false
+        init(id: Int, stage: UIView, words: UIView, wordsRect: CGRect, fieldFont: UIFont) {
+            self.id = id
+            self.stage = stage
+            self.words = words
+            self.wordsRect = wordsRect
+            self.fieldFont = fieldFont
+        }
+    }
+
+    private var flights: [Flight] = []
+    private var nextId = 1
+    private let emit: ([String: Any]) -> Void
+
+    init(emit: @escaping ([String: Any]) -> Void) {
+        self.emit = emit
+    }
+
+    var busy: Bool { !flights.isEmpty }
+
+    /// The words leave the field as they are: a copy laid out exactly as the field lays them out, clipped to what the
+    /// field shows, so the first frame is the field's own. `refused` runs when no bubble comes for them and says
+    /// whether it put the words back in the field.
+    func launch(from field: UITextView, refused: @escaping () -> Bool) {
+        guard let host = view.superview, let font = field.font, let attributed = field.attributedText, attributed.length > 0 else { return }
+        view.frame = host.bounds
+        let inset = field.textContainerInset
+        let pad = field.textContainer.lineFragmentPadding
+        let visible = CGRect(x: inset.left + pad, y: inset.top, width: field.bounds.width - inset.left - inset.right - pad * 2, height: field.bounds.height - inset.top - inset.bottom)
+        let clip = UIView(frame: field.convert(visible, to: view))
+        clip.clipsToBounds = true
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.attributedText = attributed
+        let size = label.sizeThatFits(CGSize(width: visible.width, height: .greatestFiniteMagnitude))
+        label.frame = CGRect(x: 0, y: -(field.contentOffset.y), width: visible.width, height: ceil(size.height))
+        clip.addSubview(label)
+        let stage = UIView(frame: view.bounds)
+        stage.isUserInteractionEnabled = false
+        stage.addSubview(clip)
+        view.addSubview(stage)
+        let words = clip.convert(CGRect(x: 0, y: label.frame.minY, width: min(visible.width, ceil(size.width)), height: label.frame.height), to: view)
+        let flight = Flight(id: nextId, stage: stage, words: clip, wordsRect: words, fieldFont: font)
+        nextId += 1
+        flights.append(flight)
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.refuseAfter) { [weak self, weak flight] in
+            guard let self, let flight, !flight.targeted else { return }
+            self.refuse(flight, fieldHasWords: refused())
+        }
+    }
+
+    /// The field still holds the words: the copy is the field's own image, so it goes in the frame the field shows
+    /// them again. Otherwise the send went out without a bubble of its own and the copy fades where it sat.
+    private func refuse(_ flight: Flight, fieldHasWords: Bool) {
+        if fieldHasWords { remove(flight); return }
+        UIView.animate(withDuration: 0.2, animations: { flight.words.alpha = 0 }, completion: { [weak self] _ in self?.remove(flight) })
+    }
+
+    /// Flies the oldest waiting words to their bubble. Returns the flight's id, or nil when nothing waits.
+    func fly(to target: SendFlightTarget) -> Int? {
+        guard let flight = flights.first(where: { !$0.targeted }) else { return nil }
+        flight.targeted = true
+        if target.reduced {
+            UIView.animate(withDuration: target.duration, animations: { flight.words.alpha = 0 }, completion: { [weak self] _ in self?.land(flight) })
+            return flight.id
+        }
+
+        let start = flight.wordsRect
+        let pad = UIEdgeInsets(top: target.text.minY - target.bubble.minY, left: target.text.minX - target.bubble.minX,
+                               bottom: target.bubble.maxY - target.text.maxY, right: target.bubble.maxX - target.text.maxX)
+        let groundFrom = CGRect(x: start.minX - pad.left, y: start.minY - pad.top, width: start.width + pad.left + pad.right, height: start.height + pad.top + pad.bottom)
+        let pill = min(groundFrom.height / 2, target.radii.max() ?? 0)
+
+        let ground = UIView(frame: view.bounds)
+        let shape = CAShapeLayer()
+        shape.path = Self.roundedPath(target.bubble, radii: target.radii)
+        shape.fillColor = target.ground.cgColor
+        ground.layer.addSublayer(shape)
+        flight.stage.insertSubview(ground, belowSubview: flight.words)
+
+        let ink = Self.label(text: (flight.words.subviews.first as? UILabel)?.text ?? "", font: flight.fieldFont.withSize(target.fontSize), color: target.ink, lineHeight: target.lineHeight)
+        ink.frame = CGRect(origin: .zero, size: CGSize(width: target.text.width + 1, height: target.text.height))
+        flight.stage.addSubview(ink)
+
+        let grow = target.fontSize / max(1, flight.fieldFont.pointSize)
+        Self.place(ink, topLeft: start.origin, scale: 1 / grow)
+        ink.alpha = 0
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let timing = CAMediaTimingFunction(controlPoints: Float(Self.curve.0.x), Float(Self.curve.0.y), Float(Self.curve.1.x), Float(Self.curve.1.y))
+        let path = CABasicAnimation(keyPath: "path")
+        path.fromValue = Self.roundedPath(groundFrom, radii: target.radii.map { _ in pill })
+        path.toValue = shape.path
+        path.duration = target.duration
+        path.timingFunction = timing
+        shape.add(path, forKey: "flight")
+        let fill = CABasicAnimation(keyPath: "fillColor")
+        fill.fromValue = target.ground.withAlphaComponent(0).cgColor
+        fill.toValue = target.ground.cgColor
+        fill.duration = target.duration * Self.fadeShare
+        shape.add(fill, forKey: "fill")
+        CATransaction.commit()
+
+        let move = UIViewPropertyAnimator(duration: target.duration, timingParameters: UICubicTimingParameters(controlPoint1: Self.curve.0, controlPoint2: Self.curve.1))
+        let wordsTo = target.text.origin
+        move.addAnimations {
+            Self.place(flight.words, topLeft: CGPoint(x: wordsTo.x - (start.minX - flight.words.frame.minX) * grow, y: wordsTo.y - (start.minY - flight.words.frame.minY) * grow), scale: grow)
+            Self.place(ink, topLeft: wordsTo, scale: 1)
+        }
+        move.addCompletion { [weak self] _ in self?.land(flight) }
+        let reflows = abs(start.height * grow - target.text.height) > 1 || abs(start.width * grow - target.text.width) > 2
+        let timesIn = reflows ? Self.reflowIn : Self.inkIn
+        let timesOut = reflows ? Self.reflowOut : Self.inkOut
+        let inkIn = UIViewPropertyAnimator(duration: target.duration * timesIn.share, curve: .easeOut) { ink.alpha = 1 }
+        let inkOut = UIViewPropertyAnimator(duration: target.duration * timesOut.share, curve: .linear) { flight.words.alpha = 0 }
+        move.startAnimation()
+        inkIn.startAnimation(afterDelay: target.duration * timesIn.start)
+        inkOut.startAnimation(afterDelay: target.duration * timesOut.start)
+        return flight.id
+    }
+
+    /// The bubble's resting place moved by (dx, dy) since the flight took off (a row arrived under it, the list
+    /// scrolled): the whole flight follows on the list's own follow.
+    func shift(_ id: Int, by offset: CGPoint, duration: TimeInterval) {
+        guard let flight = flights.first(where: { $0.id == id }) else { return }
+        UIView.animate(withDuration: duration, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+            flight.stage.transform = CGAffineTransform(translationX: offset.x, y: offset.y)
+        }
+    }
+
+    /// The page shows its bubble, waits a committed frame, then ends the flight.
+    func end(_ id: Int) {
+        guard let flight = flights.first(where: { $0.id == id }) else { return }
+        remove(flight)
+    }
+
+    func cancelAll() {
+        for flight in flights { remove(flight) }
+    }
+
+    private func land(_ flight: Flight) {
+        flight.landed = true
+        KeyboardTrace.log("flight landed", ["id": CGFloat(flight.id)])
+        emit(["type": "flight", "id": flight.id, "phase": "landed"])
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.endAfter) { [weak self, weak flight] in
+            guard let self, let flight else { return }
+            self.remove(flight)
+        }
+    }
+
+    private func remove(_ flight: Flight) {
+        flight.stage.removeFromSuperview()
+        flights.removeAll { $0 === flight }
+    }
+
+    /// Sets a view's top start corner and scale without moving its anchor off the centre, so position and scale
+    /// animate together in one property animator.
+    private static func place(_ view: UIView, topLeft: CGPoint, scale: CGFloat) {
+        let size = view.bounds.size
+        view.transform = CGAffineTransform(scaleX: scale, y: scale)
+        view.center = CGPoint(x: topLeft.x + size.width * scale / 2, y: topLeft.y + size.height * scale / 2)
+    }
+
+    private static func label(text: String, font: UIFont, color: UIColor, lineHeight: CGFloat) -> UILabel {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.minimumLineHeight = lineHeight
+        paragraph.maximumLineHeight = lineHeight
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.attributedText = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color, .paragraphStyle: paragraph, .baselineOffset: (lineHeight - font.lineHeight) / 4])
+        return label
+    }
+
+    /// One rounded rect with a radius per corner (top-left, top-right, bottom-right, bottom-left), always drawn with
+    /// the same segments, so two of them interpolate point by point.
+    static func roundedPath(_ rect: CGRect, radii: [CGFloat]) -> CGPath {
+        let limit = min(rect.width, rect.height) / 2
+        let r = (0..<4).map { min(radii.indices.contains($0) ? radii[$0] : 0, limit) }
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: rect.minX + r[0], y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - r[1], y: rect.minY))
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.minY), tangent2End: CGPoint(x: rect.maxX, y: rect.minY + r[1]), radius: r[1])
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r[2]))
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.maxY), tangent2End: CGPoint(x: rect.maxX - r[2], y: rect.maxY), radius: r[2])
+        path.addLine(to: CGPoint(x: rect.minX + r[3], y: rect.maxY))
+        path.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.maxY), tangent2End: CGPoint(x: rect.minX, y: rect.maxY - r[3]), radius: r[3])
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r[0]))
+        path.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.minY), tangent2End: CGPoint(x: rect.minX + r[0], y: rect.minY), radius: r[0])
+        path.closeSubpath()
+        return path
+    }
+}

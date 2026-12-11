@@ -1,5 +1,5 @@
 import { appliedTextScale } from "./text-scale";
-import { noteComposerWords, type ComposerWords } from "@/lib/composer-words";
+import { flightLanded, noteComposerWords, setSendFlyer, type ComposerWords, type FlightTarget } from "@/lib/composer-words";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { hasStrips, readAttachments, readReply, type ThumbCache } from "./native-glass-strips";
 import type { SlidePath } from "./NavStack";
@@ -141,6 +141,7 @@ export type GlassEvent =
   | { type: "text"; text: string; edit?: number }
   /** where the native field draws its words, after each edit (src/lib/composer-words.ts) */
   | { type: "words"; words: ComposerWords }
+  | { type: "flight"; id: number; phase: "landed" }
   | { type: "submit" }
   | { type: "focus"; focused: boolean }
   | { type: "height"; height: number }
@@ -178,6 +179,10 @@ export interface GlassBridge {
   slide(path: SlidePath | null, at?: number): void;
   /** The native header's own symbols, for the page's header to draw while it stands in for the glass. */
   glyphs?(): Promise<GlassGlyphs>;
+  /** Flies the newest sent words from the native field to their bubble; null when no words wait (src/lib/composer-words.ts). */
+  flight?(target: FlightTarget): Promise<number | null>;
+  endFlight?(id: number): void;
+  shiftFlight?(id: number, dx: number, dy: number, duration: number): void;
   /** Home's top buttons, or null to hide them at once (apps before 1.3 have no home bar). */
   home?(state: HomeGlassState | null): void;
   /** Fullscreen takeover buttons in Liquid Glass, or null to hide them at once. */
@@ -686,6 +691,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     let nativeFocused = false;
     let sentAt = 0;
     let composerShown = false;
+    let flying = false;
     const handoff = composerHandoff();
     const sends = sendClearing();
     const thumbCache: ThumbCache = { src: "", data: null };
@@ -802,6 +808,8 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       flag("nativeGlassHeader", Boolean(header));
       const nativeOwns = glass.acks ? handoff.pageHidden() : Boolean(next.composer);
       flag("nativeGlassComposer", nativeOwns);
+      const flies = Boolean(nativeOwns && glass.flight && glass.endFlight && glass.shiftFlight);
+      if (flies !== flying) { flying = flies; setSendFlyer(flies ? { fly: glass.flight!, shift: glass.shiftFlight!, end: glass.endFlight! } : null); }
       flag("nativeGlassJump", Boolean(nativeJump));
       if (nativeOwns !== composerShown) {
         composerShown = nativeOwns;
@@ -896,6 +904,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         }
         case "height": shell()?.style.setProperty("--glass-composer-h", `${event.height}px`); break;
         case "words": noteComposerWords(event.words); break;
+        case "flight": flightLanded(event.id); break;
         case "composer": {
           if (event.text) noteComposerWords(event.text);
           handoff.ack(event);

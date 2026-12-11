@@ -1,0 +1,81 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { flightLanded, setSendFlyer, type FlightTarget } from "@/lib/composer-words";
+import { enterFromComposer, noteSendLaunch } from "./bubble-entrance";
+
+const box = (top: number, left: number, width: number, height: number) =>
+  ({ top, left, width, height, bottom: top + height, right: left + width, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+
+function sentBubble(): HTMLElement {
+  const log = document.createElement("div");
+  log.setAttribute("role", "log");
+  const bubble = document.createElement("div");
+  bubble.style.padding = "8px 14px";
+  bubble.style.borderRadius = "20px";
+  bubble.textContent = "Move it to 11";
+  bubble.getBoundingClientRect = () => box(500, 200, 160, 40);
+  bubble.animate = vi.fn() as unknown as HTMLElement["animate"];
+  log.append(bubble);
+  document.body.append(log);
+  return bubble;
+}
+
+afterEach(() => {
+  setSendFlyer(null);
+  delete document.documentElement.dataset.nativeGlassComposer;
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+});
+
+describe("a send from the phone's native composer", () => {
+  it("keeps its bubble unseen while the native side flies the words there, then shows it and ends the flight a frame later", async () => {
+    document.documentElement.dataset.mobileApp = "ios";
+    document.documentElement.dataset.nativeGlassComposer = "";
+    const targets: FlightTarget[] = [];
+    const ended: number[] = [];
+    setSendFlyer({ fly: async (target) => { targets.push(target); return 7; }, shift: vi.fn(), end: (id) => ended.push(id) });
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((run) => { frames.push(run); return frames.length; });
+    const bubble = sentBubble();
+
+    noteSendLaunch("s1");
+    enterFromComposer(bubble, "s1", false);
+    expect(bubble.style.opacity, "unseen from the first frame, so the words are never drawn twice").toBe("0");
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+
+    expect(targets).toHaveLength(1);
+    expect(targets[0]!.bubble).toEqual({ x: 200, y: 500, w: 160, h: 40 });
+    expect(targets[0]!.text).toEqual({ x: 214, y: 508, w: 132, h: 24 });
+    expect(targets[0]!.reduced).toBe(false);
+
+    flightLanded(7);
+    expect(bubble.style.opacity).toBe("");
+    expect(ended, "the native copy stays until the bubble has been drawn").toEqual([]);
+    while (frames.length) frames.shift()!(0);
+    expect(ended).toEqual([7]);
+    delete document.documentElement.dataset.mobileApp;
+  });
+
+  it("shows its bubble at once when no words wait natively", async () => {
+    document.documentElement.dataset.nativeGlassComposer = "";
+    setSendFlyer({ fly: async () => null, shift: vi.fn(), end: vi.fn() });
+    const bubble = sentBubble();
+    noteSendLaunch("s2");
+    enterFromComposer(bubble, "s2", false);
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    expect(bubble.style.opacity).toBe("");
+  });
+
+  it("under reduced motion fades the bubble in while the native words fade where they sat", async () => {
+    document.documentElement.dataset.nativeGlassComposer = "";
+    const targets: FlightTarget[] = [];
+    setSendFlyer({ fly: async (target) => { targets.push(target); return 3; }, shift: vi.fn(), end: vi.fn() });
+    const bubble = sentBubble();
+    noteSendLaunch("s3");
+    enterFromComposer(bubble, "s3", true);
+    expect(bubble.style.opacity).toBe("");
+    expect(bubble.animate).toHaveBeenCalledWith([{ opacity: 0 }, { opacity: 1 }], expect.anything());
+    await Promise.resolve(); await Promise.resolve();
+    expect(targets[0]!.reduced).toBe(true);
+  });
+});

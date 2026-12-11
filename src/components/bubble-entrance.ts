@@ -1,7 +1,7 @@
-import { SEND_CURVE, SEND_FLOW, glideOffset, springTiming } from "@/hooks/use-arrival-flow";
+import { FOLLOW, SEND_CURVE, SEND_FLOW, glideOffset, springTiming } from "@/hooks/use-arrival-flow";
 import { easeAt } from "@/hooks/use-transcript-viewport";
 import { morphFrames, type Box } from "./send-morph";
-import { composerWords } from "@/lib/composer-words";
+import { composerWords, onFlightLanded, sendFlyer, type SendFlyer } from "@/lib/composer-words";
 import { pacedSpring } from "@/lib/motion-speed";
 import { phoneApp } from "@/lib/store-app";
 import { holdUpdatesFor } from "@/state/send-hold";
@@ -76,6 +76,8 @@ export function enterFromComposer(bubble: HTMLElement, sendId: string | undefine
   if (!hasSendLaunch(sendId) || !canAnimate(bubble)) return;
   const field = launch?.field ?? null;
   launch = null;
+  const flyer = html()?.dataset.nativeGlassComposer !== undefined ? sendFlyer() : null;
+  if (flyer) { flyFromNativeField(bubble, flyer, reduced); return; }
   if (reduced) { bubble.animate([{ opacity: 0 }, { opacity: 1 }], SEND_ENTER); return; }
   if (field) queueMicrotask(() => morphOut(bubble, field));
 }
@@ -119,6 +121,55 @@ function morphOut(bubble: HTMLElement, field: Field): void {
   const restore = () => { for (const [el, origin] of origins) el.style.transformOrigin = origin; };
   played.addEventListener("finish", restore);
   played.addEventListener("cancel", restore);
+}
+
+/** The native composer carries the words over its glass to where this bubble rests, so the bubble waits unseen until
+ * they land, shows, and a committed frame later the native copy goes. */
+function flyFromNativeField(bubble: HTMLElement, flyer: SendFlyer, reduced: boolean): void {
+  if (reduced) bubble.animate([{ opacity: 0 }, { opacity: 1 }], SEND_ENTER);
+  else bubble.style.opacity = "0";
+  let shown = reduced;
+  const show = () => { if (!shown) { shown = true; bubble.style.opacity = ""; } };
+  const safety = setTimeout(show, SEND_ENTER.duration + 700);
+  const column = bubble.closest<HTMLElement>("[role=log]");
+  const rest = () => {
+    const box = bubble.getBoundingClientRect();
+    return { x: box.left, y: box.top - (column ? glideOffset(column) : 0), box };
+  };
+  queueMicrotask(() => {
+    if (!bubble.isConnected) { clearTimeout(safety); return; }
+    const start = rest();
+    const rect = start.box;
+    const glide = rect.top - start.y;
+    const style = getComputedStyle(bubble);
+    const n = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
+    const bubbleBox = { x: rect.left, y: rect.top - glide, w: rect.width, h: rect.height };
+    const text = { x: bubbleBox.x + n("padding-left"), y: bubbleBox.y + n("padding-top"), w: rect.width - n("padding-left") - n("padding-right"), h: rect.height - n("padding-top") - n("padding-bottom") };
+    void flyer.fly({
+      bubble: bubbleBox, text,
+      radii: [n("border-top-left-radius"), n("border-top-right-radius"), n("border-bottom-right-radius"), n("border-bottom-left-radius")],
+      ground: style.backgroundColor, ink: style.color,
+      fontSize: parseFloat(style.fontSize) || 17, lineHeight: parseFloat(style.lineHeight) || 24,
+      duration: SEND_ENTER.duration, reduced,
+    }).then((id) => {
+      if (id === null) { clearTimeout(safety); show(); return; }
+      // a row arriving under the bubble mid-flight (the bot's working line) moves where it rests: the words follow
+      let sent = { x: 0, y: 0 };
+      const follow = () => {
+        if (shown || !bubble.isConnected) return;
+        const now = rest();
+        const moved = { x: now.x - start.x, y: now.y - start.y };
+        if (Math.abs(moved.x - sent.x) > 0.5 || Math.abs(moved.y - sent.y) > 0.5) { sent = moved; flyer.shift(id, moved.x, moved.y, FOLLOW.duration); }
+        requestAnimationFrame(follow);
+      };
+      follow();
+      onFlightLanded(id, () => {
+        clearTimeout(safety);
+        show();
+        requestAnimationFrame(() => requestAnimationFrame(() => flyer.end(id)));
+      });
+    });
+  });
 }
 
 /** A bubble too tall to morph starts wholly under the composer and rises into its place with the column. */

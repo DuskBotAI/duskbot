@@ -11,3 +11,29 @@ export function noteComposerWords(words: ComposerWords | null): void {
 export function composerWords(): ComposerWords | null {
   return latest;
 }
+
+type Rect = { x: number; y: number; w: number; h: number };
+/** Where a sent message's bubble rests and how it is drawn, for a native composer that flies the words there. */
+export type FlightTarget = { bubble: Rect; text: Rect; radii: number[]; ground: string; ink: string; fontSize: number; lineHeight: number; duration: number; reduced: boolean };
+export type SendFlyer = { fly(target: FlightTarget): Promise<number | null>; shift(id: number, dx: number, dy: number, duration: number): void; end(id: number): void };
+
+let flyer: SendFlyer | null = null;
+const landings = new Map<number, () => void>();
+
+export function setSendFlyer(next: SendFlyer | null): void {
+  flyer = next;
+}
+
+export function sendFlyer(): SendFlyer | null {
+  return flyer;
+}
+
+export function onFlightLanded(id: number, run: () => void): void {
+  landings.set(id, run);
+}
+
+export function flightLanded(id: number): void {
+  const run = landings.get(id);
+  landings.delete(id);
+  run?.();
+}

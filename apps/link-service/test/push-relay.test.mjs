@@ -137,11 +137,12 @@ describe("push relay", () => {
       return session;
     };
     await start(createPushRelay({ env: { DUSK_APNS_KEY_FILE: "/keys/apns.p8", DUSK_APNS_KEY_ID: "key", DUSK_APNS_TEAM_ID: "team", DUSK_APNS_TOPIC: "com.example.omb", DUSK_FCM_SERVICE_ACCOUNT_FILE: "/keys/account.json" }, http2Connect, readFile, fetch: fakeFetch() }));
-    const read = { ...message, kind: "read", badge: 1 };
+    const read = { ...message, kind: "read", badge: 1, ids: "n0,n1" };
     expect(await (await post({ service: "apns", token: "abcdef0123456789", message: read })).json()).toEqual({ outcome: "sent" });
     expect(requests[0].headers).toMatchObject({ "apns-push-type": "background", "apns-priority": "5", "apns-topic": "com.example.omb" });
     expect(requests[0].headers["apns-collapse-id"]).toBeUndefined();
-    expect(requests[0].body).toEqual({ aps: { "content-available": 1, badge: 1 }, dusk: { id: "n1", kind: "read", botId: "b1", threadId: "t1" } });
+    expect(requests[0].body).toEqual({ aps: { "content-available": 1 }, dusk: { id: "n1", kind: "read", botId: "b1", threadId: "t1", ids: "n0,n1" } });
+    expect((await post({ service: "apns", token: "abcdef0123456789", message: { ...read, ids: "n0,bad id" } })).status).toBe(400);
     expect((await post({ service: "fcm", token: "fixture-token", message: read })).status).toBe(400);
     expect(await (await post({ service: "fcm", token: "fixture-token", draws: true, message: read })).json()).toEqual({ outcome: "sent" });
   });

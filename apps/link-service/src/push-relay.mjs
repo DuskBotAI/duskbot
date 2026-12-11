@@ -18,6 +18,7 @@ const PER_IP_PER_MINUTE = 600;
 /** one APNs or FCM request; under the workspace's own wait (server/mobile/push.ts RELAY_TIMEOUT_MS) even tried twice */
 export const SERVICE_TIMEOUT_MS = 6_000;
 const PREVIEW = /^[A-Za-z0-9_-]{80,2000}$/;
+const IDS = /^[\w:.-]{1,128}(?:,[\w:.-]{1,128}){0,19}$/;
 
 function jwt(header, claims, key) {
   const input = [header, claims].map((part) => Buffer.from(JSON.stringify(part)).toString("base64url")).join(".");
@@ -30,17 +31,18 @@ const optionalId = (value) => value === undefined || (typeof value === "string" 
 /** the message a workspace asks to push, or null; the bot's name is cut to what a lock screen shows */
 export function pushMessage(value) {
   if (!value || typeof value !== "object") return null;
-  const { id, kind, botId, threadId, environmentId, groupId, requestId, sealed, badge } = value;
+  const { id, kind, botId, threadId, environmentId, groupId, requestId, sealed, badge, ids } = value;
   if (![id, botId, threadId].every((one) => typeof one === "string" && ID.test(one)) || typeof kind !== "string" || !KIND.test(kind)) return null;
   if (!optionalId(environmentId) || !optionalId(groupId) || !optionalId(requestId)) return null;
   if (sealed !== undefined && (typeof sealed !== "string" || !PREVIEW.test(sealed))) return null;
   if (badge !== undefined && !(Number.isSafeInteger(badge) && badge >= 0 && badge <= 9999)) return null;
+  if (ids !== undefined && (typeof ids !== "string" || !IDS.test(ids))) return null;
   const botName = cleanName(value.botName);
   if (!botName) return null;
   return {
     id, kind, botId, botName, threadId, ...(environmentId !== undefined ? { environmentId } : {}),
     ...(groupId !== undefined ? { groupId } : {}), ...(requestId !== undefined ? { requestId } : {}),
-    ...(sealed !== undefined ? { sealed } : {}), ...(badge !== undefined ? { badge } : {}),
+    ...(sealed !== undefined ? { sealed } : {}), ...(badge !== undefined ? { badge } : {}), ...(ids !== undefined ? { ids } : {}),
   };
 }
 
@@ -55,9 +57,10 @@ export const READ_KIND = "read";
 /** what APNs makes the notification's identifier, so the app can take away exactly the ones read */
 export const collapseId = (message) => Buffer.byteLength(message.id) <= 64 ? message.id : undefined;
 
-/** the iPhone's background push for a read: the app wakes, shows nothing, and removes that conversation's notifications */
+/** the iPhone's background push for a read: the app wakes, shows nothing, and removes the notifications it names (`ids`);
+ * Apple wants no badge in one */
 export function readBody(message) {
-  return { aps: { "content-available": 1, ...(message.badge !== undefined ? { badge: message.badge } : {}) }, dusk: idsOf(message) };
+  return { aps: { "content-available": 1 }, dusk: idsOf(message) };
 }
 
 /** the APNs alert: stacked under its conversation, opened by the app's extension (mutable-content) to show the preview */

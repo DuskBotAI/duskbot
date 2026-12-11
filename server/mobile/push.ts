@@ -21,6 +21,8 @@ export interface PushMessage {
   sealed?: string;
   /** the app icon's count: unread notifications */
   badge?: number;
+  /** a read: every notification of the conversation it takes away, `id` the newest */
+  ids?: string[];
 }
 
 /** One Live Activity push: an update, the end, or (push-to-start) the start of one. Never carries `line`. */
@@ -107,6 +109,7 @@ function messageData(message: PushMessage): Record<string, string> {
     ...(message.groupId !== undefined ? { groupId: message.groupId } : {}),
     ...(message.requestId !== undefined ? { requestId: message.requestId } : {}),
     ...(message.sealed !== undefined ? { sealed: message.sealed } : {}),
+    ...(message.ids?.length ? { ids: message.ids.join(",") } : {}),
   };
 }
 
@@ -133,8 +136,7 @@ export const READ_KIND = "read";
 /** Apple wakes the app for it in the background (content-available), shows nothing, and may hold or drop it: an iPhone
  * also clears what was read each time the app runs. */
 export function apnsReadBody(message: PushMessage): object {
-  const badge = badgeOf(message);
-  return { aps: { "content-available": 1, ...(badge !== undefined ? { badge } : {}) }, dusk: messageData(message) };
+  return { aps: { "content-available": 1 }, dusk: messageData(message) };
 }
 
 /** APNs makes it the notification's identifier, so the app removes exactly the ones read; a retried push replaces itself. */
@@ -319,7 +321,7 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
   }
 
   /** the relay sees the device token, the bot's name and the ids a tap opens; never a title or message text */
-  async function sendRelay(base: string, target: PushTarget, what: { message: Omit<PushMessage, "title"> } | { activity: ActivityPush }): Promise<PushOutcome> {
+  async function sendRelay(base: string, target: PushTarget, what: { message: Omit<PushMessage, "title" | "ids"> & { ids?: string } } | { activity: ActivityPush }): Promise<PushOutcome> {
     const response = await fetch(`${base}/v1/push`, {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ service: target.service, token: target.token, ...(target.environment ? { environment: target.environment } : {}), ...(target.draws ? { draws: true } : {}), ...what }),
@@ -391,7 +393,8 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
       }
       if (!configured.includes(target.service) && !relay) return "skipped";
       try {
-        const { title: _title, ...shown } = message;
+        const { title: _title, ids, ...rest } = message;
+        const shown = { ...rest, ...(ids?.length ? { ids: ids.join(",") } : {}) };
         const iphoneRead = target.service === "apns" && message.kind === READ_KIND;
         if (relay) return iphoneRead && !await relayDraws(relay, "reads") ? "skipped" : await sendRelay(relay, target, { message: shown });
         if (iphoneRead) return await sendApns(target, { type: "background" }, apnsReadBody(message));

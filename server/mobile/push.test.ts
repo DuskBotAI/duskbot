@@ -130,14 +130,14 @@ describe("APNs push", () => {
     });
   });
 
-  it("sends an iPhone a read as a background push that shows nothing", async () => {
-    expect(await sender().send(target, { ...message, kind: "read", badge: 2 })).toBe("sent");
+  it("sends an iPhone a read as a background push that shows nothing, names what it takes away, and carries no count", async () => {
+    expect(await sender().send(target, { ...message, kind: "read", badge: 2, ids: ["n0", message.id] })).toBe("sent");
     const { headers, body } = received[0];
     expect(headers).toMatchObject({ "apns-push-type": "background", "apns-priority": "5", "apns-topic": "com.example.dusk" });
     expect(headers["apns-collapse-id"]).toBeUndefined();
     const sent = JSON.parse(body);
-    expect(sent.aps).toEqual({ "content-available": 1, badge: 2 });
-    expect(sent.dusk).toMatchObject({ kind: "read", id: message.id, threadId: message.threadId });
+    expect(sent.aps).toEqual({ "content-available": 1 });
+    expect(sent.dusk).toMatchObject({ kind: "read", id: message.id, threadId: message.threadId, ids: `n0,${message.id}` });
   });
 
   it("sends an iPhone's count alone with its own keys: no alert, no sound, the low priority", async () => {
@@ -484,7 +484,7 @@ describe("push relay", () => {
 
   it("sends an iPhone's read through a relay that says it sends one, and never through one that would show it as an alert", async () => {
     const answers = (reads: boolean) => vi.fn<typeof fetch>(async (_url, init) => new Response(JSON.stringify(init?.method === "POST" ? { outcome: "sent" } : { services: ["apns", "fcm"], badges: true, ...(reads ? { reads: true } : {}) }), { status: 200 }));
-    const read = { id: "n1", kind: "read", title: "", botId: "b1", botName: "Nova", threadId: "t1" };
+    const read = { id: "n1", kind: "read", title: "", botId: "b1", botName: "Nova", threadId: "t1", ids: ["n0", "n1"] };
     const older = answers(false);
     const old = createPushSender({}, { fetch: older, relay: () => "https://relay.example" });
     expect(await old.send({ service: "apns", token: "abcdef0123456789" }, read)).toBe("skipped");
@@ -492,7 +492,7 @@ describe("push relay", () => {
     expect(older.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(String(init?.body)).service)).toEqual(["fcm"]);
     const current = answers(true);
     expect(await createPushSender({}, { fetch: current, relay: () => "https://relay.example" }).send({ service: "apns", token: "abcdef0123456789" }, read)).toBe("sent");
-    expect(current.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(String(init?.body)).message)).toEqual([{ id: "n1", kind: "read", botId: "b1", botName: "Nova", threadId: "t1" }]);
+    expect(current.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(String(init?.body)).message)).toEqual([{ id: "n1", kind: "read", botId: "b1", botName: "Nova", threadId: "t1", ids: "n0,n1" }]);
   });
 
   it("keeps its own keys ahead of the relay", async () => {

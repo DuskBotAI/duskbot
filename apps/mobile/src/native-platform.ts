@@ -1358,6 +1358,7 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     pushDraws: notificationsOn && kind === "android",
     cacheNotificationAvatars: notificationsOn ? async (avatars) => { try { await DuskNotifications.cacheAvatars({ avatars: [...avatars] }); } catch {} } : undefined,
     onNotificationOpen: (listener) => taps.onOpen(listener),
+    launchOpens: () => taps.waiting() || Boolean(pendingLaunchUrl),
     onPhoneAction(listener) {
       const stops = [taps.onAction(listener)];
       if (kind === "ios" && Capacitor.isPluginAvailable("DuskTurnActivity")) stops.push(unsubscribe([DuskTurnActivity.addListener("action", listener)]));

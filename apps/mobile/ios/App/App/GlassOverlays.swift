@@ -838,7 +838,8 @@ final class SendFlights: NSObject {
         var offset = CGPoint.zero
         var shifted = CGPoint.zero
         var grounds: [CAShapeLayer] = []
-        var groundFrom: CGPath?
+        var groundFrom: (rect: CGRect, radii: [CGFloat])?
+        var prepared: (target: SendFlightTarget, start: CGRect, ink: UILabel, grow: CGFloat, reflows: Bool)?
         var moved = false
         var targeted = false
         var landed = false
@@ -928,13 +929,7 @@ final class SendFlights: NSObject {
             label.attributedText = inked
         }
         if let planned {
-            // the copy is committed where the field drew it first: a view added and moved in one transaction never
-            // takes its animator's motion
-            flight.aim = planned
-            DispatchQueue.main.async { [weak self] in
-                guard let self, self.flights.contains(where: { $0 === flight }) else { return }
-                self.begin(flight, planned)
-            }
+            begin(flight, planned)
             return
         }
         UIView.animate(withDuration: Self.liftOffTime, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
@@ -978,7 +973,17 @@ final class SendFlights: NSObject {
         return flight.id
     }
 
+    /// The flight's views stand at their start in one turn and move from the next: a view added and animated in the
+    /// same transaction does not take the motion.
     private func begin(_ flight: Flight, _ target: SendFlightTarget) {
+        prepare(flight, target)
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.flights.contains(where: { $0 === flight }) else { return }
+            self.move(flight)
+        }
+    }
+
+    private func prepare(_ flight: Flight, _ target: SendFlightTarget) {
         // carry on from wherever the lift-off has got to, with no step
         let lifted = flight.stage.layer.presentation()?.affineTransform().ty ?? flight.stage.transform.ty
         flight.stage.layer.removeAllAnimations()
@@ -986,18 +991,18 @@ final class SendFlights: NSObject {
         flight.words.center.y += lifted
         flight.aim = target
         flight.aimedAtLift = pageLift().model
-        flight.began = CACurrentMediaTime()
         let start = flight.wordsRect.offsetBy(dx: 0, dy: lifted)
         let pad = UIEdgeInsets(top: target.text.minY - target.bubble.minY, left: target.text.minX - target.bubble.minX,
                                bottom: target.bubble.maxY - target.text.maxY, right: target.bubble.maxX - target.text.maxX)
         let groundFrom = CGRect(x: start.minX - pad.left, y: start.minY - pad.top, width: start.width + pad.left + pad.right, height: start.height + pad.top + pad.bottom)
         let pill = min(groundFrom.height / 2, target.radii.max() ?? 0)
         lastLook = (target.ground, target.ink, pad, target.radii.max() ?? 0)
+        flight.groundFrom = (groundFrom, target.radii.map { _ in pill })
 
         flight.stage.viewWithTag(Self.earlyGroundTag)?.removeFromSuperview()
         let ground = UIView(frame: view.bounds)
         let shape = CAShapeLayer()
-        shape.path = Self.roundedPath(target.bubble, radii: target.radii)
+        shape.path = Self.roundedPath(groundFrom, radii: target.radii.map { _ in pill })
         shape.fillColor = target.ground.cgColor
         ground.layer.addSublayer(shape)
         flight.stage.insertSubview(ground, belowSubview: flight.words)
@@ -1014,16 +1019,20 @@ final class SendFlights: NSObject {
         let ink = Self.label(text: (flight.words.subviews.first as? UILabel)?.text ?? "", font: flight.fieldFont.withSize(target.fontSize), color: target.ink, lineHeight: target.lineHeight)
         ink.frame = CGRect(origin: .zero, size: CGSize(width: target.text.width + 1, height: target.text.height))
         inside.addSubview(ink)
-
         let grow = target.fontSize / max(1, flight.fieldFont.pointSize)
         Self.place(ink, topLeft: start.origin, scale: 1 / grow)
-        ink.alpha = 0
+        // words that break into other lines take the bubble's layout from the start, as two layouts crossing read as
+        // doubled words; otherwise the bubble's ink is drawn in over the field's, which stays whole under it
+        let reflows = abs(start.height * grow - target.text.height) > 1 || abs(start.width * grow - target.text.width) > 2
+        ink.alpha = reflows ? 1 : 0
+        if reflows { flight.words.alpha = 0 }
+        flight.prepared = (target, start, ink, grow, reflows)
+    }
 
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        flight.groundFrom = Self.roundedPath(groundFrom, radii: target.radii.map { _ in pill })
-        for layer in flight.grounds { layer.add(groundGrowth(flight, on: layer, to: shape.path, duration: target.duration), forKey: "flight") }
-        CATransaction.commit()
+    private func move(_ flight: Flight) {
+        guard let (target, start, ink, grow, reflows) = flight.prepared else { return }
+        flight.began = CACurrentMediaTime()
+        growGround(flight, to: (target.bubble, target.radii), duration: target.duration)
 
         let move = UIViewPropertyAnimator(duration: target.duration, timingParameters: UICubicTimingParameters(controlPoint1: Self.curve.0, controlPoint2: Self.curve.1))
         let wordsTo = target.text.origin
@@ -1035,15 +1044,8 @@ final class SendFlights: NSObject {
             flight.moved = true
             self?.landIfDone(flight)
         }
-        // the bubble's ink is drawn in over the field's, which stays whole under it until the new one is whole, so the
-        // words never thin out; words that break into other lines take the bubble's layout on the first frame, as two
-        // layouts crossing read as doubled words
-        let reflows = abs(start.height * grow - target.text.height) > 1 || abs(start.width * grow - target.text.width) > 2
         move.startAnimation()
-        if reflows {
-            ink.alpha = 1
-            flight.words.alpha = 0
-        } else {
+        if !reflows {
             let inkIn = UIViewPropertyAnimator(duration: target.duration * Self.ink.share, curve: .easeOut) { ink.alpha = 1 }
             inkIn.addCompletion { _ in flight.words.alpha = 0 }
             inkIn.startAnimation(afterDelay: target.duration * Self.ink.start)
@@ -1064,27 +1066,50 @@ final class SendFlights: NSObject {
         lastLook = (target.ground, target.ink, lastLook?.pad ?? Self.pagePad, target.radii.max() ?? Self.pageRadius)
         guard abs(real.width - aim.bubble.width) > 0.5 || abs(real.height - aim.bubble.height) > 0.5 || target.radii != aim.radii else { return }
         // the ground keeps the words' clock, only its end changes, so the words never slip out of it
-        let path = Self.roundedPath(CGRect(origin: aim.bubble.origin, size: real.size), radii: target.radii)
+        growGround(flight, to: (CGRect(origin: aim.bubble.origin, size: real.size), target.radii), duration: aim.duration)
+    }
+
+    /// The ground and the words' mask grow from the field to `end` on the words' own curve: sampled from where the
+    /// clock stands now, so a new end mid-flight carries on from the shape on screen.
+    private func growGround(_ flight: Flight, to end: (rect: CGRect, radii: [CGFloat]), duration: TimeInterval) {
+        guard let from = flight.groundFrom else { return }
+        let elapsed = flight.began > 0 ? min(duration, CACurrentMediaTime() - flight.began) : 0
+        let left = max(1.0 / 60, duration - elapsed)
+        let steps = 30
+        var paths: [CGPath] = []
+        for step in 0...steps {
+            let clock = (elapsed + left * Double(step) / Double(steps)) / duration
+            let p = Self.curveValue(CGFloat(min(1, clock)))
+            let mix = { (a: CGFloat, b: CGFloat) in a + (b - a) * p }
+            let rect = CGRect(x: mix(from.rect.minX, end.rect.minX), y: mix(from.rect.minY, end.rect.minY),
+                              width: mix(from.rect.width, end.rect.width), height: mix(from.rect.height, end.rect.height))
+            let radii = (0..<4).map { mix(from.radii.indices.contains($0) ? from.radii[$0] : 0, end.radii.indices.contains($0) ? end.radii[$0] : 0) }
+            paths.append(Self.roundedPath(rect, radii: radii))
+        }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         for layer in flight.grounds {
-            layer.path = path
-            layer.add(groundGrowth(flight, on: layer, to: path, duration: aim.duration), forKey: "flight")
+            let grow = CAKeyframeAnimation(keyPath: "path")
+            grow.values = paths
+            grow.keyTimes = (0...steps).map { NSNumber(value: Double($0) / Double(steps)) }
+            grow.calculationMode = .linear
+            grow.duration = left
+            layer.path = paths.last
+            layer.add(grow, forKey: "flight")
         }
         CATransaction.commit()
     }
 
-    /// The ground's growth from the field to `path`, on the words' own curve and clock.
-    private func groundGrowth(_ flight: Flight, on layer: CALayer, to path: CGPath?, duration: TimeInterval) -> CABasicAnimation {
-        let grow = CABasicAnimation(keyPath: "path")
-        grow.fromValue = flight.groundFrom
-        grow.toValue = path
-        grow.duration = duration
-        grow.timingFunction = Self.timing
-        // a layer mask keeps time of its own, so the flight's start is put in each layer's time
-        grow.beginTime = layer.convertTime(flight.began, from: nil)
-        grow.fillMode = .backwards
-        return grow
+    /// The messenger curve's progress at `x` of its time.
+    private static func curveValue(_ x: CGFloat) -> CGFloat {
+        let (p1, p2) = curve
+        let at = { (t: CGFloat, a: CGFloat, b: CGFloat) in 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t }
+        var low: CGFloat = 0, high: CGFloat = 1
+        for _ in 0..<32 {
+            let mid = (low + high) / 2
+            if at(mid, p1.x, p2.x) < x { low = mid } else { high = mid }
+        }
+        return at((low + high) / 2, p1.y, p2.y)
     }
 
     /// The bubble's resting place has moved `offset` since its target, on the page's own glide: `curve` and
@@ -1171,7 +1196,6 @@ final class SendFlights: NSObject {
         CATransaction.commit()
     }
 
-    private static let timing = CAMediaTimingFunction(controlPoints: Float(curve.0.x), Float(curve.0.y), Float(curve.1.x), Float(curve.1.y))
 
     /// Sets a view's top start corner and scale without moving its anchor off the centre, so position and scale
     /// animate together in one property animator.

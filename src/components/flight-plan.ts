@@ -3,7 +3,7 @@ import { sendFlyer, type FlightTarget } from "@/lib/composer-words";
 
 type Rect = FlightTarget["bubble"];
 
-const GAP_KEY = "dusk.sendRestGap";
+const GAP_KEY = "dusk.sendRestGapBelow";
 const OWN_BUBBLE = "[role=log] [data-own-row] > [data-chat-bubble].chat-bubble-user";
 
 let restGap: number | null = null;
@@ -18,31 +18,34 @@ function storedGap(): number | null {
   }
 }
 
-const composerTop = (): number | null => {
+/** The composer's bottom edge: it grows upward as the field takes lines and gives them back on a send, so its top is no
+ * measure of where the list will end. */
+const composerBottom = (): number | null => {
   const box = globalThis.document?.querySelector<HTMLElement>("[data-tour=composer]")?.getBoundingClientRect();
-  return box && box.height > 0 ? box.top : null;
+  return box && box.height > 0 ? box.bottom : null;
 };
 
-/** How far above the composer a sent bubble came to rest, so the next one can be planned before the page draws it. */
+/** How far above the composer's bottom a sent bubble came to rest, so the next one can be planned before the page draws
+ * it. */
 export function noteRestingBubble(bubble: Rect): void {
-  const top = composerTop();
-  if (top === null) return;
-  const gap = top - (bubble.y + bubble.h);
-  if (!(gap > 0) || gap > 400 || gap === restGap) return;
+  const bottom = composerBottom();
+  if (bottom === null) return;
+  const gap = bottom - (bubble.y + bubble.h);
+  if (!(gap > 0) || gap > 600 || gap === restGap) return;
   restGap = gap;
   try { globalThis.localStorage?.setItem(GAP_KEY, String(Math.round(gap * 10) / 10)); } catch { /* private mode */ }
 }
 
-/** The gap the list leaves above the composer when it rests at its end: the last row's bottom, once the list is
+/** The gap the list leaves above the composer's bottom when it rests at its end: the last row's bottom, once the list is
  * scrolled all the way down. */
-function gapFromList(bubble: HTMLElement, top: number): number | null {
+function gapFromList(bubble: HTMLElement, bottom: number): number | null {
   const log = bubble.closest<HTMLElement>("[role=log]");
   let scroller: HTMLElement | null = log;
   while (scroller && scroller.scrollHeight <= scroller.clientHeight + 1) scroller = scroller.parentElement;
   if (!log || !scroller || scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 2) return null;
   const last = log.lastElementChild?.getBoundingClientRect();
-  const gap = last ? top - (last.bottom - glideOffset(log)) : NaN;
-  return gap > 0 && gap < 400 ? gap : null;
+  const gap = last ? bottom - (last.bottom - glideOffset(log)) : NaN;
+  return gap > 0 && gap < 600 ? gap : null;
 }
 
 /** A hidden box inside the chat, where the phone's own bubble styles apply, kept for the chat's life so measuring never
@@ -78,9 +81,9 @@ export function planFlight(text: string, duration: number, reduced: boolean): Fl
   const bubbles = doc?.querySelectorAll<HTMLElement>(OWN_BUBBLE);
   const last = bubbles?.[bubbles.length - 1];
   const row = last?.parentElement;
-  const top = composerTop();
-  if (!doc || !last || !row || top === null || !text.trim()) return null;
-  const gap = storedGap() ?? gapFromList(last, top);
+  const bottom = composerBottom();
+  if (!doc || !last || !row || bottom === null || !text.trim()) return null;
+  const gap = storedGap() ?? gapFromList(last, bottom);
   if (gap === null) return null;
   const host = probeHost(last);
   if (!host) return null;
@@ -103,7 +106,7 @@ export function planFlight(text: string, duration: number, reduced: boolean): Fl
   const probeStyle = getComputedStyle(probe);
   const n = (name: string) => parseFloat(probeStyle.getPropertyValue(name)) || 0;
   const right = last.getBoundingClientRect().right;
-  const bubble = { x: right - box.width, y: top - gap - box.height, w: box.width, h: box.height };
+  const bubble = { x: right - box.width, y: bottom - gap - box.height, w: box.width, h: box.height };
   const target: FlightTarget = {
     bubble,
     text: { x: bubble.x + n("padding-left"), y: bubble.y + n("padding-top"), w: box.width - n("padding-left") - n("padding-right"), h: box.height - n("padding-top") - n("padding-bottom") },

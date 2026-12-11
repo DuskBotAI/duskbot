@@ -193,7 +193,7 @@ struct FeedbackPane: View {
     case .http(404, _, _): "This server is too old to take feedback. Update it and try again, or report it at github.com/DuskBotAI/duskbot/issues."
     case .http(413, _, _): "That's too much to send at once. Try fewer or smaller pictures."
     case .http(429, _, _): "You've sent a lot of feedback this hour. Try again later."
-    case .http(400, _, let message?): message
+    case .http(400, _, let message?), .http(502, _, let message?): message
     default: "That didn't send. Check your connection and try again."
     }
   }

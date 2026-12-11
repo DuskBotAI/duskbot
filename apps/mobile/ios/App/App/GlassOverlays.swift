@@ -919,7 +919,7 @@ final class SendFlights: NSObject {
         if let look {
             // the words sit on the bubble's ground in the bubble's ink from the press on, so the later swap of layouts
             // is ink to the same ink and never thins them
-            let early = UIView(frame: words.inset(by: UIEdgeInsets(top: -look.pad.top, left: -look.pad.left, bottom: -look.pad.bottom, right: -look.pad.right)))
+            let early = UIView(frame: Self.shown(words, in: clip.frame).inset(by: UIEdgeInsets(top: -look.pad.top, left: -look.pad.left, bottom: -look.pad.bottom, right: -look.pad.right)))
             early.backgroundColor = look.ground
             early.layer.cornerRadius = min(early.bounds.height / 2, look.radius)
             early.tag = Self.earlyGroundTag
@@ -998,7 +998,12 @@ final class SendFlights: NSObject {
         // words that break into other lines take the bubble's layout from the start, as two layouts crossing read as
         // doubled words, and the ground starts round that layout
         let reflows = abs(start.height * grow - target.text.height) > 1 || abs(start.width * grow - target.text.width) > 2
-        let laid = reflows ? CGRect(origin: start.origin, size: CGSize(width: target.text.width / grow, height: target.text.height / grow)) : start
+        // a field scrolled to its end shows the last lines, so there the bubble's layout ends where the field's text
+        // ends; lines scrolled out of the field stay inside the ground, which starts round what the field showed
+        let scrolled = start.height > flight.words.frame.height + 1
+        let inkSize = CGSize(width: target.text.width / grow, height: target.text.height / grow)
+        let inkFrom = reflows ? CGRect(origin: CGPoint(x: start.minX, y: scrolled ? start.maxY - inkSize.height : start.minY), size: inkSize) : start
+        let laid = Self.shown(inkFrom, in: flight.words.frame)
         let groundFrom = CGRect(x: laid.minX - pad.left, y: laid.minY - pad.top, width: laid.width + pad.left + pad.right, height: laid.height + pad.top + pad.bottom)
         let pill = min(groundFrom.height / 2, target.radii.max() ?? 0)
         lastLook = (target.ground, target.ink, pad, target.radii.max() ?? 0)
@@ -1024,7 +1029,7 @@ final class SendFlights: NSObject {
         let ink = Self.label(text: (flight.words.subviews.first as? UILabel)?.text ?? "", font: flight.fieldFont.withSize(target.fontSize), color: target.ink, lineHeight: target.lineHeight)
         ink.frame = CGRect(origin: .zero, size: CGSize(width: target.text.width + 1, height: target.text.height))
         inside.addSubview(ink)
-        Self.place(ink, topLeft: start.origin, scale: 1 / grow)
+        Self.place(ink, topLeft: inkFrom.origin, scale: 1 / grow)
         // otherwise the bubble's ink is drawn in over the field's, which stays whole under it
         ink.alpha = reflows ? 1 : 0
         if reflows { flight.words.alpha = 0 }
@@ -1100,6 +1105,12 @@ final class SendFlights: NSObject {
             layer.add(grow, forKey: "flight")
         }
         CATransaction.commit()
+    }
+
+    /// The part of `words` a field of `frame` shows.
+    private static func shown(_ words: CGRect, in frame: CGRect) -> CGRect {
+        let part = words.intersection(frame)
+        return part.isNull || part.height < 1 ? words : part
     }
 
     /// The messenger curve's progress at `x` of its time.

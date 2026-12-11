@@ -308,6 +308,8 @@ export function frameQueue(onPush = () => {}, memory = { bytes: 0 }, now = Date.
       }
     },
     get length() { return frames.length + lane.length; },
+    /** a numbered post this queue already took (a retry whose answer was lost) or one past its gap: nothing to queue */
+    taken: (from, at) => (from === order.epoch ? at < order.next || order.held.has(at) : order.retired.includes(from)),
     wait(ms, signal) {
       return new Promise((resolve) => {
         const done = () => { clearTimeout(timer); waiters.delete(done); signal?.removeEventListener("abort", done); resolve(); };
@@ -886,11 +888,13 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
     if (!Array.isArray(frames) || frames.length === 0 || frames.length > 256 || frames.some((frame) => typeof frame !== "string" || frame.length > FRAME_MAX || !B64URL.test(frame))) {
       return fail(res, 400, "frames must be 1-256 base64url strings");
     }
+    const ordered = typeof body.epoch === "string" && EPOCH.test(body.epoch) && Number.isSafeInteger(body.seq) && body.seq >= 0;
+    const q = queue(id, dir);
+    // a post sent again is answered as before and charged nothing: its frames were counted when they were queued
+    if (ordered && q.taken(body.epoch, body.seq)) { q.pushInOrder(frames, body.epoch, body.seq); return send(res, 200, { ok: true, ordered: true }); }
     if (phone && !phoneRate(res, channel, "BYTES", frames.reduce((sum, frame) => sum + frame.length, 0))) return;
     const turn = roomFor(res, frames) && await tunnelBudget(res, channel.tunnel, frames, false);
     if (!turn) return;
-    const ordered = typeof body.epoch === "string" && EPOCH.test(body.epoch) && Number.isSafeInteger(body.seq) && body.seq >= 0;
-    const q = queue(id, dir);
     if (!(ordered ? q.pushInOrder(frames, body.epoch, body.seq) : q.push(frames, body.lane === true))) { turn.refund(); return fail(res, 429, "the other side is behind; try again", "queue_full"); }
     turn.charge();
     return send(res, 200, { ok: true, ordered: true });

@@ -7,7 +7,7 @@ import type { RuntimeEvent } from "./contracts.ts";
 import { EngineMemory } from "./engine-memory.ts";
 import type { Message } from "./store.ts";
 import { TurnStops, stoppedTurnOutcome } from "./turn-outcome.ts";
-import { stallLimitMs, TurnWatchdog, type WatchedTurn } from "./turn-watchdog.ts";
+import { TOOL_LIFE_CEILING, stallLimitMs, TurnWatchdog, type WatchedTurn } from "./turn-watchdog.ts";
 
 const STALL = 10_000;
 const TOOL_STALL = 50_000;
@@ -170,7 +170,7 @@ describe("TurnWatchdog", () => {
     const { dog, stalls, limits, tick } = rig(() => quiet);
     dog.watch("t1", "bot1");
     dog.observe(toolStarted("npm-install"));
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < TOOL_LIFE_CEILING - 1; i++) {
       tick(TOOL_STALL);
       dog.sweep();
     }
@@ -180,6 +180,18 @@ describe("TurnWatchdog", () => {
     dog.sweep();
     expect(stalls).toEqual([expect.objectContaining({ threadId: "t1" })]);
     expect(limits).toEqual([TOOL_STALL]);
+  });
+
+  it("stops a turn whose tool keeps printing forever once it has run TOOL_LIFE_CEILING tool limits, so answering() ends", () => {
+    const { dog, stalls, tick } = rig(() => 1_000);
+    dog.watch("t1", "bot1");
+    dog.observe(toolStarted("tail-f"));
+    for (let i = 0; i < TOOL_LIFE_CEILING - 1; i++) { tick(TOOL_STALL); dog.sweep(); }
+    expect(dog.answering("bot1")).toBe(true);
+    tick(TOOL_STALL);
+    dog.sweep();
+    expect(stalls).toEqual([expect.objectContaining({ threadId: "t1" })]);
+    expect(dog.answering("bot1")).toBe(false);
   });
 
   it("never lets a tool's sign of life keep a turn with no tool running", () => {

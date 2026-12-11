@@ -281,6 +281,9 @@ export interface MobilePlatform {
   /** A push's button, its reply field, a tap on a push from the bot host, or a Live Activity's button; one that arrived
    * before a listener waits for the first. */
   onPhoneAction?(listener: (action: NativeAction) => void): () => void;
+  /** A notification tap, a push's button or a link that opened the app is waiting for the page to take it: what it opens
+   * is shown first, never the chat the app was left on. */
+  launchOpens?(): boolean;
   /** The iPhone's Live Activities (ActivityKit), where the system allows them. */
   turnActivity?: TurnActivityBridge;
   /** The chat header and composer drawn in the OS's own glass, where the app has it. */

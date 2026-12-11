@@ -150,6 +150,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
   const followRef = useRef(true);
   const previousScrollTop = useRef(0);
   const touchY = useRef(0);
+  const touchX = useRef(0);
 
   const visibleIndices = useMemo(() => {
     if (!isVisible) return null;
@@ -577,6 +578,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
     onTouchStart: (e: TouchEvent<HTMLDivElement>) => {
       stopGlide();
       touchY.current = e.touches[0]?.clientY ?? 0;
+      touchX.current = e.touches[0]?.clientX ?? 0;
       fling.current.touching = true;
     },
     onTouchEnd: () => {
@@ -588,7 +590,9 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
       restLater();
     },
     onTouchMove: (e: TouchEvent<HTMLDivElement>) => {
+      // a page swipe back or a swipe to reply owns the finger: its drift is not the reader leaving the latest
       const y = e.touches[0]?.clientY ?? 0;
+      if (e.defaultPrevented || Math.abs((e.touches[0]?.clientX ?? 0) - touchX.current) > Math.abs(y - touchY.current)) return;
       if (y > touchY.current + 4 && canScrollUp()) {
         suppressEarlierRef.current = false;
         setBottomFollow(false);

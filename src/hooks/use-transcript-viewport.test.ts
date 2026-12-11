@@ -297,6 +297,15 @@ describe("transcript viewport", () => {
     expect(view.current.following).toBe(false);
   });
 
+  it("stays at the latest while a swipe back or a swipe to reply owns the finger", () => {
+    const view = mount({ messages: rows(30) });
+    view.act(() => view.current.scrollHandlers.onTouchStart({ touches: [{ clientX: 10, clientY: 100 }] } as never));
+    view.act(() => view.current.scrollHandlers.onTouchMove({ touches: [{ clientX: 160, clientY: 110 }] } as never));
+    expect(view.current.following).toBe(true);
+    view.act(() => view.current.scrollHandlers.onTouchMove({ touches: [{ clientX: 12, clientY: 130 }], defaultPrevented: true } as never));
+    expect(view.current.following).toBe(true);
+  });
+
   it("leaves the bottom and pages back when the list is sent to its top with no finger on it, as a tap on the iPhone's status bar does", () => {
     const view = mount({ messages: rows(2_000) });
     expect(view.current.following).toBe(true);

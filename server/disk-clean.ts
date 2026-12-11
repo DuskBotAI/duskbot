@@ -5,6 +5,7 @@
 import { lstat, opendir, rm, statfs } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve, sep } from "node:path";
+import type { DiskNumbers, StorageItem, StorageReport } from "../shared/storage-api.ts";
 import { DISK_ROOM_FILE } from "./disk-room.ts";
 
 const GIB = 1024 ** 3;
@@ -23,18 +24,8 @@ export const BROWSER_PROFILE_CACHES = ["Cache", "Code Cache", "GPUCache", "GrSha
   "Service Worker/CacheStorage", "Service Worker/ScriptCache", "component_crx_cache", "optimization_guide_model_store"] as const;
 const OWN_TEMP_PREFIXES = ["dusk-", "duskbot-"];
 
-export type StorageKind = "cache" | "browserCache" | "temp" | "computerCache" | "app" | "folder";
-export interface StorageItem { kind: StorageKind; /** a folder's own name, for kind "folder" */ name?: string; bytes: number; cleanable: boolean }
-export interface DiskNumbers { totalBytes: number; freeBytes: number; usedPercent: number }
-export interface StorageReport {
-  disk: DiskNumbers;
-  /** the machine's system disk (a cloud's bot computers live there), when it is not the app's disk */
-  system: DiskNumbers | null;
-  almostFull: boolean;
-  items: StorageItem[];
-  cleanableBytes: number;
-}
-
+export type { DiskNumbers, StorageItem, StorageReport } from "../shared/storage-api.ts";
+type StorageKind = StorageItem["kind"];
 export interface CleanPlan {
   dataDir: string;
   /** the home whose package caches and top folders count: a dusk cloud's machine home; null on a person's own computer */

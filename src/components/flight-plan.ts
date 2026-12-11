@@ -45,6 +45,32 @@ function gapFromList(bubble: HTMLElement, top: number): number | null {
   return gap > 0 && gap < 400 ? gap : null;
 }
 
+/** A hidden box inside the chat, where the phone's own bubble styles apply, kept for the chat's life so measuring never
+ * adds or removes anything the chat's observers watch. */
+function probeHost(bubble: HTMLElement): HTMLElement | null {
+  const chat = bubble.closest<HTMLElement>("[data-mobile-chat]") ?? bubble.closest<HTMLElement>("[role=log]")?.parentElement;
+  if (!chat) return null;
+  let host = chat.querySelector<HTMLElement>(":scope > [data-flight-probe]");
+  if (!host) {
+    host = chat.ownerDocument.createElement("div");
+    host.dataset.flightProbe = "";
+    host.setAttribute("aria-hidden", "true");
+    host.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;contain:layout style";
+    chat.append(host);
+  }
+  return host;
+}
+
+/** Child indexes from `root` down to `el`. */
+function pathTo(root: Element, el: Element): number[] {
+  const path: number[] = [];
+  for (let at: Element | null = el; at && at !== root; at = at.parentElement) {
+    if (!at.parentElement) return [];
+    path.unshift([...at.parentElement.children].indexOf(at));
+  }
+  return path;
+}
+
 /** Where the person's bubble for `text` would rest if it were sent now, and how it would look: measured on a copy of
  * their last bubble, laid out away from the page. Null when the chat has none to copy. */
 export function planFlight(text: string, duration: number, reduced: boolean): FlightTarget | null {
@@ -56,23 +82,23 @@ export function planFlight(text: string, duration: number, reduced: boolean): Fl
   if (!doc || !last || !row || top === null || !text.trim()) return null;
   const gap = storedGap() ?? gapFromList(last, top);
   if (gap === null) return null;
-  const style = getComputedStyle(last);
-  const host = doc.createElement("div");
-  host.setAttribute("aria-hidden", "true");
-  host.style.cssText = `position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;contain:layout style;width:${row.getBoundingClientRect().width}px`;
-  for (const name of ["--chat-bubble-max", "--chat-bubble-pct"]) host.style.setProperty(name, style.getPropertyValue(name));
-  const probeRow = row.cloneNode(false) as HTMLElement;
-  const probe = last.cloneNode(false) as HTMLElement;
+  const host = probeHost(last);
+  if (!host) return null;
+  // the whole message row, its other parts included: the phone lays the bubble out against them
+  const frame = last.closest<HTMLElement>("[data-message-row]") ?? row;
+  host.style.width = `${frame.getBoundingClientRect().width}px`;
+  const probeRow = frame.cloneNode(true) as HTMLElement;
+  const probe = pathTo(frame, last).reduce<Element | undefined>((at, index) => at?.children[index], probeRow) as HTMLElement | undefined;
+  if (!probe) return null;
   probe.removeAttribute("data-sending");
   probe.style.opacity = "";
   probe.style.transform = "";
-  probe.style.fontFamily = style.fontFamily;
-  probe.style.fontSize = style.fontSize;
-  probe.style.lineHeight = style.lineHeight;
-  probe.textContent = text;
-  probeRow.append(probe);
-  host.append(probeRow);
-  doc.body.append(host);
+  const words = probe.querySelector<HTMLElement>(".chat-text");
+  if (words) {
+    for (const extra of Array.from(probe.children)) if (!extra.contains(words)) extra.remove();
+    words.textContent = text;
+  } else probe.textContent = text;
+  host.replaceChildren(probeRow);
   const box = probe.getBoundingClientRect();
   const probeStyle = getComputedStyle(probe);
   const n = (name: string) => parseFloat(probeStyle.getPropertyValue(name)) || 0;
@@ -86,7 +112,7 @@ export function planFlight(text: string, duration: number, reduced: boolean): Fl
     fontSize: parseFloat(probeStyle.fontSize) || 17, lineHeight: parseFloat(probeStyle.lineHeight) || 24,
     duration, reduced,
   };
-  host.remove();
+  host.replaceChildren();
   return box.width > 0 && box.height > 0 ? target : null;
 }
 

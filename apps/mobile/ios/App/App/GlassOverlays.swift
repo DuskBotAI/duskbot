@@ -812,7 +812,6 @@ final class SendFlights: NSObject {
     private static let earlyGroundTag = 0x5E9D
     private static let liftOff: CGFloat = 16
     private static let liftOffTime: TimeInterval = 0.15
-    private static let reflowInk = (start: 0.0, share: 0.06)
     /// how long words wait for their bubble before the send counts as refused
     private static let refuseAfter: TimeInterval = 0.6
     /// a landed flight the page never ends goes on its own
@@ -1023,7 +1022,7 @@ final class SendFlights: NSObject {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         flight.groundFrom = Self.roundedPath(groundFrom, radii: target.radii.map { _ in pill })
-        for layer in flight.grounds { layer.add(groundGrowth(flight, to: shape.path, duration: target.duration), forKey: "flight") }
+        for layer in flight.grounds { layer.add(groundGrowth(flight, on: layer, to: shape.path, duration: target.duration), forKey: "flight") }
         CATransaction.commit()
 
         let move = UIViewPropertyAnimator(duration: target.duration, timingParameters: UICubicTimingParameters(controlPoint1: Self.curve.0, controlPoint2: Self.curve.1))
@@ -1037,13 +1036,18 @@ final class SendFlights: NSObject {
             self?.landIfDone(flight)
         }
         // the bubble's ink is drawn in over the field's, which stays whole under it until the new one is whole, so the
-        // words never thin out; words that break into other lines swap layouts sooner
+        // words never thin out; words that break into other lines take the bubble's layout on the first frame, as two
+        // layouts crossing read as doubled words
         let reflows = abs(start.height * grow - target.text.height) > 1 || abs(start.width * grow - target.text.width) > 2
-        let times = reflows ? Self.reflowInk : Self.ink
-        let inkIn = UIViewPropertyAnimator(duration: target.duration * times.share, curve: .easeOut) { ink.alpha = 1 }
-        inkIn.addCompletion { _ in flight.words.alpha = 0 }
         move.startAnimation()
-        inkIn.startAnimation(afterDelay: target.duration * times.start)
+        if reflows {
+            ink.alpha = 1
+            flight.words.alpha = 0
+        } else {
+            let inkIn = UIViewPropertyAnimator(duration: target.duration * Self.ink.share, curve: .easeOut) { ink.alpha = 1 }
+            inkIn.addCompletion { _ in flight.words.alpha = 0 }
+            inkIn.startAnimation(afterDelay: target.duration * Self.ink.start)
+        }
         startTicker()
     }
 
@@ -1053,6 +1057,8 @@ final class SendFlights: NSObject {
         let since = pageLift().model - flight.aimedAtLift
         let real = target.bubble.offsetBy(dx: 0, dy: -since)
         let left = max(Self.shortestCorrection, aim.duration - (CACurrentMediaTime() - flight.began))
+        KeyboardTrace.log("flight retarget", ["dx": real.minX - aim.bubble.minX, "dy": real.minY - aim.bubble.minY,
+                                              "dw": real.width - aim.bubble.width, "dh": real.height - aim.bubble.height, "left": CGFloat(left)])
         let ease = CAMediaTimingFunction(name: .easeOut)
         correct(flight, by: CGPoint(x: real.minX - aim.bubble.minX, y: real.minY - aim.bubble.minY), duration: left, timing: ease)
         lastLook = (target.ground, target.ink, lastLook?.pad ?? Self.pagePad, target.radii.max() ?? Self.pageRadius)
@@ -1063,19 +1069,20 @@ final class SendFlights: NSObject {
         CATransaction.setDisableActions(true)
         for layer in flight.grounds {
             layer.path = path
-            layer.add(groundGrowth(flight, to: path, duration: aim.duration), forKey: "flight")
+            layer.add(groundGrowth(flight, on: layer, to: path, duration: aim.duration), forKey: "flight")
         }
         CATransaction.commit()
     }
 
     /// The ground's growth from the field to `path`, on the words' own curve and clock.
-    private func groundGrowth(_ flight: Flight, to path: CGPath?, duration: TimeInterval) -> CABasicAnimation {
+    private func groundGrowth(_ flight: Flight, on layer: CALayer, to path: CGPath?, duration: TimeInterval) -> CABasicAnimation {
         let grow = CABasicAnimation(keyPath: "path")
         grow.fromValue = flight.groundFrom
         grow.toValue = path
         grow.duration = duration
         grow.timingFunction = Self.timing
-        grow.beginTime = flight.began
+        // a layer mask keeps time of its own, so the flight's start is put in each layer's time
+        grow.beginTime = layer.convertTime(flight.began, from: nil)
         grow.fillMode = .backwards
         return grow
     }

@@ -2,7 +2,7 @@ import { FOLLOW, SEND_CURVE, SEND_FLOW, glideOffset, springTiming } from "@/hook
 import { easeAt } from "@/hooks/use-transcript-viewport";
 import { morphFrames, type Box } from "./send-morph";
 import { composerWords, onFlightLanded, sendFlyer, type FlightGlide, type SendFlyer } from "@/lib/composer-words";
-import { noteRestingBubble } from "./flight-plan";
+import { distanceToEnd, noteRestingBubble } from "./flight-plan";
 import { pacedSpring } from "@/lib/motion-speed";
 import { phoneApp } from "@/lib/store-app";
 import { holdUpdatesFor } from "@/state/send-hold";
@@ -177,12 +177,16 @@ function flyFromNativeField(bubble: HTMLElement, flyer: SendFlyer, reduced: bool
   const show = () => { if (!shown) { shown = true; bubble.style.opacity = ""; } };
   const safety = setTimeout(show, SEND_ENTER.duration + 700);
   const column = bubble.closest<HTMLElement>("[role=log]");
+  let scrolledUp = false;
   const rest = () => {
     const box = bubble.getBoundingClientRect();
-    return { x: box.left, y: box.top - (column ? glideOffset(column) : 0), box };
+    // a list scrolled up goes to its end with the send: the bubble rests where that leaves it
+    const ahead = column && scrolledUp ? distanceToEnd(column) : 0;
+    return { x: box.left, y: box.top - (column ? glideOffset(column) : 0) - ahead, box };
   };
   queueMicrotask(() => {
     if (!bubble.isConnected) { clearTimeout(safety); return; }
+    scrolledUp = column !== null && distanceToEnd(column) > 2;
     const start = rest();
     const rect = start.box;
     const glide = rect.top - start.y;

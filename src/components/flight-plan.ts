@@ -36,13 +36,18 @@ export function noteRestingBubble(bubble: Rect): void {
   try { globalThis.localStorage?.setItem(GAP_KEY, String(Math.round(gap * 10) / 10)); } catch { /* private mode */ }
 }
 
+/** How far the list holding `log` still has to scroll to show its end. */
+export function distanceToEnd(log: HTMLElement): number {
+  let scroller: HTMLElement | null = log;
+  while (scroller && scroller.scrollHeight <= scroller.clientHeight + 1) scroller = scroller.parentElement;
+  return scroller ? Math.max(0, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight) : 0;
+}
+
 /** The gap the list leaves above the composer's bottom when it rests at its end: the last row's bottom, once the list is
  * scrolled all the way down. */
 function gapFromList(bubble: HTMLElement, bottom: number): number | null {
   const log = bubble.closest<HTMLElement>("[role=log]");
-  let scroller: HTMLElement | null = log;
-  while (scroller && scroller.scrollHeight <= scroller.clientHeight + 1) scroller = scroller.parentElement;
-  if (!log || !scroller || scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 2) return null;
+  if (!log || distanceToEnd(log) > 2) return null;
   const last = log.lastElementChild?.getBoundingClientRect();
   const gap = last ? bottom - (last.bottom - glideOffset(log)) : NaN;
   return gap > 0 && gap < 600 ? gap : null;

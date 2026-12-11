@@ -106,7 +106,7 @@ it("forms a send out of the composer's field, grows the reply out of the mascot,
   // the reply waits on its typing beat, then lands whole
   await act(async () => new Promise((resolve) => setTimeout(resolve, 520)));
   const replyBubble = host.querySelector('[data-mid="reply"] [data-chat-bubble]')!;
-  expect(played.find((one) => one.el === replyBubble)?.keyframes).toEqual([{ opacity: 0, transform: "scale(0.94)" }, { opacity: 1, transform: "scale(1)" }]);
+  expect(played.find((one) => one.el === replyBubble)?.keyframes).toEqual([{ opacity: 0.35, transform: "scale(0.94)" }, { opacity: 1, transform: "scale(1)" }]);
   expect((replyBubble as HTMLElement).style.transformOrigin).toBe("0% 0%");
   expect(played.filter((one) => replyBubble.contains(one.el) && one.el !== replyBubble), "its words come with it, never an empty bubble first").toHaveLength(0);
   const replyRow = host.querySelector('[data-mid="reply"]');

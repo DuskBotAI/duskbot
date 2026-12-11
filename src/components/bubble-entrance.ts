@@ -17,6 +17,9 @@ const MORPH_MAX_HEIGHT = 160;
 const REPLY_SPRING = pacedSpring({ stiffness: 420, damping: 32 });
 export const REPLY_GROW = springTiming(REPLY_SPRING.stiffness, REPLY_SPRING.damping);
 export const REPLY_GROW_FROM = 0.94;
+/** The reply takes the working line's place already drawn: from nothing, its first frame was an empty strip where the
+ * line had just been. */
+export const REPLY_FADE_FROM = 0.35;
 
 const STALE_MS = 2_000;
 /** Updates arriving while a phone send moves wait this much past its glide: one frame for the commit that starts it. */
@@ -194,6 +197,6 @@ export function growFromMascot(bubble: HTMLElement, reduced: boolean): void {
   const rtl = rightToLeft(bubble);
   bubble.style.transformOrigin = rtl ? "100% 0%" : "0% 0%";
   bubble.animate(reduced
-    ? [{ opacity: 0 }, { opacity: 1 }]
-    : [{ opacity: 0, transform: `scale(${REPLY_GROW_FROM})` }, { opacity: 1, transform: "scale(1)" }], REPLY_GROW);
+    ? [{ opacity: REPLY_FADE_FROM }, { opacity: 1 }]
+    : [{ opacity: REPLY_FADE_FROM, transform: `scale(${REPLY_GROW_FROM})` }, { opacity: 1, transform: "scale(1)" }], REPLY_GROW);
 }

@@ -32,7 +32,7 @@ export const FOLLOW: SpringTiming = { duration: pacedMs(240), easing: cssBezier(
 /** The person's own send, the app's most frequent action: the column follows on the messenger curve, the same clock the
  * words fly on, outside the app's slower pace; a send that lands with room to spare rises SEND_RISE_PX. */
 export const SEND_CURVE = [0.199, 0.011, 0.279, 0.91] as const;
-export const SEND_FLOW: SpringTiming = { duration: 250, easing: cssBezier(SEND_CURVE) };
+export const SEND_FLOW: SpringTiming = { duration: 250, easing: cssBezier(SEND_CURVE) }; // taste-ok: --duration-fast, one clock with the native flight
 export const SEND_RISE_PX = 8;
 
 /** The column's glide from where the rows were drawn to where they now rest: `from` px below its place, back to 0. */

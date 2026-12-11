@@ -99,6 +99,8 @@ export const MAX_HOLD_MS = 20_000;
  * ones went out on a new one arrive after their gap was skipped. a writer that gives a post up starts a new epoch
  */
 export const GAP_MS = 60_000 + 5_000 + MAX_HOLD_MS + 5_000;
+/** a request whose sender hung up before its body was read (nginx's code for it): not answered, not logged */
+const CLIENT_GONE = 499;
 /** the skipped stretches a queue remembers, so a post that comes after its gap was skipped is told from a retry */
 const SKIPPED_KEPT = 16;
 /** a tunnel is slowed to its fair share of the ceiling once this many bytes a second or more pass through it */
@@ -481,10 +483,16 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
     if (!/^application\/json\b/i.test(String(req.headers["content-type"] ?? ""))) throw Object.assign(new Error("send json"), { status: 415 });
     const chunks = [];
     let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > limit) throw Object.assign(new Error("too large"), { status: 413 });
-      chunks.push(chunk);
+    try {
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > limit) throw Object.assign(new Error("too large"), { status: 413 });
+        chunks.push(chunk);
+      }
+    } catch (error) {
+      // node fails a body whose sender hung up mid-way with ECONNRESET "aborted": nobody is left to answer
+      if (error?.code === "ECONNRESET" || req.aborted) throw Object.assign(new Error("the client closed the request"), { status: CLIENT_GONE });
+      throw error;
     }
     try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); }
     catch { throw Object.assign(new Error("bad json"), { status: 400 }); }
@@ -1694,6 +1702,7 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
         await handle(req, res);
       } catch (error) {
         const status = typeof error?.status === "number" ? error.status : 500;
+        if (status === CLIENT_GONE) return;
         if (status === 500) log(`link: ${error?.stack ?? error}`);
         if (!res.headersSent) fail(res, status, status === 500 ? "something went wrong" : error.message);
         else res.end();

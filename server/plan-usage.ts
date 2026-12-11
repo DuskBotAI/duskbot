@@ -74,8 +74,9 @@ export {
 const PROVIDER_TIMEOUT_MS = 8_000;
 const CURSOR_TIMEOUT_MS = 15_000;
 const PLAN_USAGE_CACHE_MS = 45_000;
-// Each read starts the Antigravity CLI, which unpacks ~1 GB into TEMP on Windows: background reads reuse a recent one.
-const ANTIGRAVITY_USAGE_CACHE_MS = 5 * 60_000;
+// Each read starts the Antigravity CLI, a one-file Windows exe that unpacks ~1 GB into TEMP and flashes a console
+// window from its inner process even when spawned hidden: background reads reuse a recent one.
+const ANTIGRAVITY_USAGE_CACHE_MS = 30 * 60_000;
 
 const CLAUDE_USAGE_URL = "https://api.anthropic.com/api/oauth/usage";
 const CODEX_USAGE_URL = "https://chatgpt.com/backend-api/wham/usage";

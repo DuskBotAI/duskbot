@@ -208,6 +208,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
         egressAllow: (c, gb, who) => lifecycle.egressAllow(c, gb, who),
         exportWake: c => { const answer = lifecycle.exportWake(c); if ("state" in answer && answer.state === "waking") ctx.kick?.(c.id); return answer; },
         usage: async (c, from) => c.serverId ? provider.usage(c.serverId, from).catch(() => null) : null,
+        workspaceCost: async () => provider.workspaceCost ? provider.workspaceCost() : null,
         handle,
         close: () => { sweep.close(); starts.close(); },
       };

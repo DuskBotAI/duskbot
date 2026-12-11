@@ -2,7 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import { makeTar, tarEntries } from "./backups.ts";
 import { startFakeInstaboxApi, type FakeInstaboxApi } from "./fake-instabox-api.ts";
-import { createInstaboxProvider, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError } from "./instabox.ts";
+import { createInstaboxProvider, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError, workspaceCostOf } from "./instabox.ts";
 import { HOME_IMAGE as INSTABOX_IMAGE, homeControlScript, INSTABOX_BOOT_FILE, INSTABOX_SETUP_FILE } from "./home.ts";
 import { ProviderBusyError, ProviderLimitError } from "./provider.ts";
 
@@ -218,4 +218,14 @@ it("gives a new machine the disk that was sold and keeps it in step with plan ch
   api.diskUsed(100);
   await provider.resize(team.id, { vcpu: 4, ramGb: 8, diskGb: 60 });
   expect([machine.vcpus, machine.diskGiB, machine.state]).toEqual([4, 160, "running"]);
+});
+
+it("reads the workspace's bill so far from /v1/usage, in cents", () => {
+  const cost = { periodStart: "2026-12-01T00:00:00Z", periodEnd: "2027-01-01T00:00:00Z", ratedUntil: "2026-12-10T23:00:00Z", costUSD: 60.751055,
+    vcpuUSD: 24.049615, memUSD: 27.055817, storageUSD: 9.645623, egressUSD: 0, egressGiB: 0, allowanceUSD: 85.41 };
+  expect(workspaceCostOf(cost)).toEqual({ periodStart: Date.parse(cost.periodStart), periodEnd: Date.parse(cost.periodEnd), ratedUntil: Date.parse(cost.ratedUntil),
+    costCents: 6075.11, computeCents: 2404.96 + 2705.58, storageCents: 964.56, egressCents: 0, egressGiB: 0, allowanceCents: 8541 });
+  expect(workspaceCostOf(null)).toBeNull();
+  expect(workspaceCostOf({ ...cost, costUSD: "60" })).toBeNull();
+  expect(workspaceCostOf({ ...cost, periodEnd: cost.periodStart })).toBeNull();
 });

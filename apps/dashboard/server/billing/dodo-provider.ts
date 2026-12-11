@@ -7,6 +7,7 @@ export interface DodoProviderOptions {
   /** loopback http only, for isolated provider fixtures */
   baseUrl?: string;
 }
+const RETRYABLE = new Set([401, 403, 408, 429]);
 export function createDodoProvider(options: DodoProviderOptions): BillingProvider {
   const base = options.baseUrl ?? `https://${options.mode}.dodopayments.com`;
   if (options.baseUrl) {
@@ -20,7 +21,8 @@ export function createDodoProvider(options: DodoProviderOptions): BillingProvide
       const response = await requestFetch(`${base.replace(/\/$/, "")}${path}`, { method, redirect: "error", signal: controller.signal,
         headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json", accept: pdf ? "application/pdf" : "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
       if (pdf && response.status === 404) { await response.body?.cancel(); return null; }
-      if (!response.ok) throw new BillingProviderError(response.status >= 500 ? "unavailable" : "refused", `${response.status} ${await errorCode(response)}`.trim());
+      // a rate limit, an auth failure or the provider's own fault is worth retrying; only another 4xx is a refusal
+      if (!response.ok) throw new BillingProviderError(RETRYABLE.has(response.status) || response.status >= 500 ? "unavailable" : "refused", `${response.status} ${await errorCode(response)}`.trim());
       const cap = pdf ? 5 * 1024 * 1024 : 256 * 1024;
       if (Number(response.headers.get("content-length")) > cap) { await response.body?.cancel(); throw new BillingProviderError("refused"); }
       const chunks: Uint8Array[] = []; let size = 0;

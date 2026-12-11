@@ -94,6 +94,8 @@ export interface ChannelRouteDeps {
   /** Stops the threads and jobs a room's turns in this thread opened. */
   stopRoomWorkers(threadId: string): Promise<unknown>;
   revokeInternalCapabilitiesForThread(threadId: string): void;
+  /** Frees a room thread within the Stop grace even if its engine never confirms the stop. */
+  stopGrace?(threadId: string): void;
   stagedSkillCleanupsForThread(threadId: string): Array<{ botId: string; stagedId: string }>;
   rejectDeletedThreadSkillStages(cleanups: Array<{ botId: string; stagedId: string }>): void;
 }
@@ -600,7 +602,7 @@ export function createChannelRoutes(deps: ChannelRouteDeps): RouteHandler {
         };
       });
       // Abort every queued operation before the first provider round trip, so none begins while Stop awaits.
-      for (const { threadId } of interruptTargets) cancelGroupTurnOperations(group.id, threadId);
+      for (const { threadId } of interruptTargets) { cancelGroupTurnOperations(group.id, threadId); deps.stopGrace?.(threadId); }
       for (const { threadId, instance } of interruptTargets) {
         revokeInternalCapabilitiesForThread(threadId);
         await instance?.adapter.interruptTurn(threadId).catch(() => {});

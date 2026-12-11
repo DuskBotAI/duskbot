@@ -10,8 +10,10 @@ export interface WatchedTurn {
   waitingOnHuman: boolean;
   waitingOnComputer: boolean;
   runningTools: Set<string>;
-  /** The person pressed Stop: past this the turn is over, whatever its engine still says or waits on. */
+  /** Stop was pressed: past this the turn is over, whatever its engine still says or waits on. */
   stopAt?: number;
+  /** that Stop was the person's own, not the app's (a bot removed, every turn stopped at once) */
+  stopByPerson?: boolean;
 }
 
 // Number() also reads "Infinity" and "1e309" as numbers, and an endless limit would switch the watchdog off.
@@ -100,15 +102,16 @@ export class TurnWatchdog {
     const turn = this.turns.get(threadId);
     if (!turn) return;
     this.watch(threadId, turn.botId);
-    if (turn.stopAt !== undefined) this.turns.get(threadId)!.stopAt = turn.stopAt;
+    if (turn.stopAt !== undefined) Object.assign(this.turns.get(threadId)!, { stopAt: turn.stopAt, stopByPerson: turn.stopByPerson });
   }
 
   /** A person's Stop frees the bot within graceMs even when the engine never reports the turn's end: an engine that
    * cannot be stopped must not keep the chat busy until the silence limit. */
-  stopRequested(threadId: string, graceMs: number): void {
+  stopRequested(threadId: string, graceMs: number, byPerson = true): void {
     const turn = this.turns.get(threadId);
     if (!turn || turn.stopAt !== undefined) return;
     turn.stopAt = this.now() + graceMs;
+    turn.stopByPerson = byPerson;
     const timer = setTimeout(() => this.sweep(), graceMs + 50);
     timer.unref?.();
   }

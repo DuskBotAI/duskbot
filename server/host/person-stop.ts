@@ -18,6 +18,8 @@ export interface PersonStopDeps {
   markStopped(threadId: string, said?: string): void;
   /** Ends a goal running in this one-on-one chat, so the interrupted turn is its last. */
   stopGoal(threadId: string): void;
+  /** Frees the thread within the Stop grace even if its engine never confirms the stop (turn-watchdog.ts stopRequested). */
+  stopGrace?(threadId: string): void;
   /** A turn runs, or teammates are at work, for this thread. */
   working(botId: string, threadId: string): boolean;
   /** The bot waits for the person's answer here: a parked question or an open card. */
@@ -54,6 +56,7 @@ export function createPersonStop(deps: PersonStopDeps) {
     const routines = deps.routines();
     const routine = routines?.activeBotRunForBot(botId);
     if (routine?.threadId === threadId) {
+      deps.stopGrace?.(threadId);
       await routines!.cancelRun(routine.id);
       return;
     }

@@ -88,6 +88,16 @@ describe("TurnWatchdog", () => {
     expect(reasons).toEqual(["stopped"]);
   });
 
+  it("remembers whose Stop it was, through a discarded-events rewatch", () => {
+    const { dog, stalls, tick } = rig();
+    dog.watch("t1", "bot1");
+    dog.stopRequested("t1", 20_000, false);
+    dog.eventsDiscarded("t1");
+    tick(20_001);
+    dog.sweep();
+    expect(stalls.map((turn) => turn.stopByPerson)).toEqual([false]);
+  });
+
   it("does nothing for a Stop whose turn already ended", () => {
     const { dog, stalls, tick } = rig();
     dog.watch("t1", "bot1");
@@ -284,7 +294,7 @@ describe("the stall handler", () => {
       { id: "a", role: "bot", kind: "activity", at: 1, turnId: "turn-1", tool: { name: "Bash", ok: true, itemId: "i1" } } as Message,
       { id: "b", role: "bot", kind: "text", at: 2, turnId: "turn-1", text: "Exporting the second half now." } as Message,
     ];
-    const settled: Array<{ generation?: string; text: string }> = [], delegations: string[] = [], appended: unknown[] = [], incidents: unknown[] = [];
+    const settled: Array<{ generation?: string; text: string }> = [], delegations: string[] = [], appended: unknown[] = [], incidents: unknown[] = [], killed: Array<number | undefined> = [];
     const context = vm.createContext({
       process: { env },
       RoomTurnStallRegistry: class { stall() {} },
@@ -296,7 +306,8 @@ describe("the stall handler", () => {
       localVmThreadTargets: new Map(), liveTurnByThread: new Map([["t1", "turn-1"]]), turnUsage: new Map(), turnContext: new Map(),
       cancelDirectTurnDispatch() {}, revokeInternalCapabilitiesForThread() {}, repeats: { settle() {} },
       botForThread: () => ({ id: "eli" }), activeRoutineRunForThread: () => undefined,
-      runningTurnInstance: () => ({ adapter: { interruptTurn: async () => {} } }),
+      runningTurnInstance: () => ({ adapter: { interruptTurn: async () => {}, enginePid: () => 4242 } }),
+      killStuckEngine: (pid: number | undefined) => { killed.push(pid); return true; },
       failedTurnRow: (name: string) => ({ name, ok: false }), reportIncident: (incident: unknown) => { incidents.push(incident); }, openAsks: { failed() {} },
       settleDirectFollowup: (generation: string | undefined, outcome: { text: string }) => settled.push({ generation, text: outcome.text }),
       finalizeDelegationWatch: (_threadId: string, _ok: boolean, _reply: string, why: string) => delegations.push(why),
@@ -304,23 +315,31 @@ describe("the stall handler", () => {
       engineMemory,
     });
     vm.runInContext(code, context, { filename: "index.ts (stall handler fixture)" });
-    return { context, settled, delegations, appended, incidents };
+    return { context, settled, delegations, appended, incidents, killed };
   }
 
   it("tells a stalled turn's requester why it stopped and what it did", () => {
-    const { context, settled, delegations } = load();
+    const { context, settled, delegations, killed } = load();
     context.watchdog.options.onStall({ threadId: "t1", botId: "eli" }, 20 * 60_000);
+    expect(killed, "a silent turn is interrupted as before, not killed").toEqual([]);
     const told = 'No activity for 20 minutes: the turn was stopped. Before it stopped it made 1 tool call: Bash ×1.\nIts last message, quoted: "Exporting the second half now."';
     expect(settled).toEqual([{ generation: "gen-1", text: told }]);
     expect(delegations).toEqual([]);
   });
 
   it("ends a Stop its engine never confirmed with the quiet stopped row, never a failure card or an incident", () => {
-    const { context, settled, appended, incidents } = load();
+    const { context, settled, appended, incidents, killed } = load();
     context.watchdog.options.onStall({ threadId: "t1", botId: "eli" }, 20_000, "stopped");
+    expect(killed, "the engine that ignored Stop is killed, so the next message can start").toEqual([4242]);
     expect(appended).toEqual([{ role: "bot", kind: "activity", tool: { name: "stopped: You stopped this.", ok: true }, turnId: "turn-1" }]);
     expect(incidents).toEqual([]);
     expect(settled).toHaveLength(1);
+  });
+
+  it("ends an app's own Stop (a bot removed) that its engine never confirmed with the plain stopped row, not 'You stopped this.'", () => {
+    const { context, appended } = load();
+    context.watchdog.options.onStall({ threadId: "t1", botId: "eli", stopByPerson: false }, 20_000, "stopped");
+    expect(appended).toEqual([{ role: "bot", kind: "activity", tool: { name: "stopped: Stopped", ok: true }, turnId: "turn-1" }]);
   });
 
   it("names the silence that stopped a turn whose tool was running", () => {

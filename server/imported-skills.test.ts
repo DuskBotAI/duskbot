@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { chmodSync, existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DATA_DIR, type AppConfig } from "./config.ts";
 import { createSkillsLibraryHost } from "./host/skills-library.ts";
@@ -125,6 +125,21 @@ describe("skills brought in from this computer", () => {
     expect(importedSkillListings(mine, new Set())).toEqual([expect.objectContaining({ name: "pdf", enabled: false })]);
     expect(names(importedSkillsFor(mine, new Set()))).toEqual([]);
     expect(names(importedSkillsFor(other, new Set()))).toEqual(["pdf"]);
+  });
+
+  it("still reports a removal done when switching off the copy from this computer fails", () => {
+    store([input("pdf")]);
+    const mine = newBot();
+    installSkill(mine, "mine", [{ path: "SKILL.md", content: skillMd("pdf", "Mine.") }]);
+    const choices = join(DATA_DIR, "skill-state", mine, "imported-skills.json");
+    mkdirSync(join(choices, "blocked"), { recursive: true });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(removeOwnSkill(mine, "pdf")).not.toHaveProperty("error");
+    } finally {
+      warn.mockRestore();
+      rmSync(choices, { recursive: true, force: true });
+    }
   });
 
   it("stays out of a turn whose engine loads the same folder itself, and only while the original is there", () => {

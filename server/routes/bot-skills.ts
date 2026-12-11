@@ -26,7 +26,12 @@ export interface BotSkillsRouteDeps {
  * switched off for this bot, so removing the skill takes it out of the bot's turns as the person meant. */
 export function removeOwnSkill(botId: string, name: string): ReturnType<typeof removeSkill> {
   const result = removeSkill(botId, name);
-  if (!("error" in result) && readImportedSkills()[name]) setImportedSkillEnabled(botId, name, false);
+  if ("error" in result) return result;
+  try {
+    if (readImportedSkills()[name]) setImportedSkillEnabled(botId, name, false);
+  } catch (error) {
+    console.warn(`skills: removed ${name} from ${botId}, but could not switch off the copy from this computer: ${error instanceof Error ? error.message : String(error)}`);
+  }
   return result;
 }
 

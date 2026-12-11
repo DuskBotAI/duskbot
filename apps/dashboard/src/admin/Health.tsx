@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Table, Td, Th } from "../ui/table";
 import { ago, duration } from "../lib/format";
 import { useNow } from "../lib/now";
-import { useAdmin, type AuditEntry, type Health } from "./api";
+import { useAdmin, type AtRiskRow, type AuditEntry, type Health } from "./api";
 import { AdminHeader, Failed, Loading, n, Section, stamp, Status } from "./ui";
 
 function Row({ label, state, children }: { label: string; state: "ok" | "error" | "not_configured" | "behind"; children: ReactNode }) {
@@ -12,6 +12,30 @@ function Row({ label, state, children }: { label: string; state: "ok" | "error" 
       <span className="max-md:justify-self-end"><Status value={state} label={state === "ok" ? "healthy" : state === "error" ? "needs a look" : state === "behind" ? "stale" : "not set up"} /></span>
       <span className="min-w-0 text-13 text-ink-3 max-md:col-span-2">{children}</span>
     </li>
+  );
+}
+
+function AtRisk({ rows, now }: { rows: AtRiskRow[] | null; now: number }) {
+  return (
+    <Section title={rows?.length ? `at risk (${rows.length})` : "at risk"}>
+      {rows === null ? <p className="text-13 text-ink-3">the health watch's list could not be read. it is retried on the next refresh.</p>
+        : !rows.length ? <p className="text-13 text-ink-3">no paying or trial cloud is past a health line.</p> : (
+          <Table label="clouds at risk">
+            <thead><tr><Th>customer</Th><Th>what</Th><Th>numbers</Th><Th>since</Th><Th>last heal</Th></tr></thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id}>
+                  <Td className="max-w-[220px]"><span className="block truncate text-14 text-ink">{row.email ?? row.accountId}</span><span className="text-12 text-ink-3">{row.trial ? "trial" : "paid"} · {row.plan} · {row.cloudName}</span></Td>
+                  <Td><Status value="failed" label={row.label} /></Td>
+                  <Td className="min-w-[260px] text-13 text-ink-2">{row.value}{row.theirs ? " their own AI account; the app shows them how to fix it." : ""}</Td>
+                  <Td className="whitespace-nowrap text-13 text-ink-3">{row.openedAt ? ago(row.openedAt, now) : "-"}</Td>
+                  <Td className="text-13 text-ink-3">{row.lastHeal ? `${row.lastHeal.note}, ${ago(row.lastHeal.at, now)}` : "none"}</Td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+    </Section>
   );
 }
 
@@ -44,6 +68,7 @@ export function HealthPage() {
             ))}
           </ul>
           {!data.checks.length && <p className="mt-4 text-13 text-ink-3">add other services to watch with DUSK_ADMIN_HEALTH_URLS, like link=https://link.dusk.bot/health.</p>}
+          {data.atRisk !== undefined && <AtRisk rows={data.atRisk} now={now} />}
         </>
       )}
     </>

@@ -72,10 +72,10 @@ export async function homeFixture(options: { costProfile?: ProviderCostProfile; 
     const sub = { id: `sub_${c.id}`, accountId: c.accountId, cloudId: c.id, status: "active", currentPeriodEnd: at + 30 * DAY_MS, currentPeriodStart: at, updatedAt: at, lastEventAt: at } as unknown as StoredSubscription;
     subscriptions.push(sub); return sub;
   }
-  async function paid(accountId = "acct_1") {
-    const c = service.order({ ...plan, accountId, name: "My Cloud", color: null, region: "eu" });
+  async function paid(accountId = "acct_1", bought: DesktopPlan = plan) {
+    const c = service.order({ ...bought, accountId, name: "My Cloud", color: null, region: "eu" });
     const sub = subscribe(c);
-    service.activate(c.id, sub.id, plan);
+    service.activate(c.id, sub.id, bought);
     for (let n = 0; n < 20 && c.status === "provisioning"; n++) { await service.reconcile(); c.nextAttemptAt = 0; }
     return { c, sub };
   }

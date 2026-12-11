@@ -13,7 +13,8 @@ import { DOCUMENT_EXTENSIONS, documentText, DocumentTextError } from "./document
 import { openMessageFile } from "./message-file.ts";
 import { clean, recordsText } from "./records-block.ts";
 import { inSecretFolder } from "./secret-folder.ts";
-import type { Message } from "./store.ts";
+import { BotDocuments } from "./bot-documents.ts";
+import type { Message, Store } from "./store.ts";
 
 const THREAD_ID = /^[\w-]{1,128}$/;
 const DOCUMENT_ID = /^d_[0-9a-f]{12}$/;
@@ -229,4 +230,34 @@ export async function listReferenceFiles(roots: readonly string[], query: string
   const unique = [...new Map(found.map((file) => [file.path, file])).values()];
   return unique.sort((a, b) => b.score - a.score || b.at - a.at).slice(0, REFERENCE_FILES_LISTED)
     .map(({ path, name, folder }) => ({ path, name, folder }));
+}
+
+/** What @ may reach on this server: `sources` for one send, `fileRoots` for the picker's file list. */
+export function createReferences(deps: {
+  store: Pick<Store, "botByThread" | "taskByThread" | "groupByThread" | "groupTaskByThread" | "activePath">;
+  documentsDir: string;
+  /** The folders a bot's message in that conversation may link files from. */
+  messageFileRoots(botId: string, threadId: string): string[];
+  attachmentsDir: string;
+  /** A guest's chat on someone's Cloud. Security invariant: it reaches none of the owner's files through @. */
+  guestChat(threadId: string): boolean;
+}) {
+  const { store } = deps;
+  const documents = new BotDocuments(deps.documentsDir);
+  const fileRoots = (threadId: string, botIds: readonly string[]): string[] => deps.guestChat(threadId) ? []
+    : [...new Set(botIds.flatMap((botId) => deps.messageFileRoots(botId, threadId)))].filter((root) => root !== deps.attachmentsDir);
+  const sources = (threadId: string, documentOwners: readonly string[], readsThread: (threadId: string) => boolean): ReferenceSources => ({
+    threadId, documentOwners, readsThread,
+    threadTitle: (id) => {
+      const bot = store.botByThread(id);
+      if (bot) return store.taskByThread(bot.id, id)?.title || bot.name;
+      const group = store.groupByThread(id);
+      return group ? store.groupTaskByThread(group.id, id)?.title || group.name : null;
+    },
+    threadMessages: (id) => store.activePath(id),
+    threadBotName: (id) => store.botByThread(id)?.name ?? null,
+    document: (botId, id) => documents.get(botId, id),
+    fileRoots: fileRoots(threadId, documentOwners),
+  });
+  return { sources, fileRoots };
 }

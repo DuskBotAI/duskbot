@@ -1,9 +1,10 @@
 // The @ list's rows for things rather than bots: documents and artifacts made in this chat, other chats, and files on
 // the computer the bot runs on.
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { api } from "@/state/api";
 import type { Message } from "@/state/store";
 import type { ThreadRefCandidate } from "./thread-refs";
+import { refPicksFor } from "./mention-picks";
 import { fileRefLabel, messageRefKey, type MessageRef, type ReferenceFile } from "../../shared/references";
 
 export type RefSection = "made" | "chats" | "files";
@@ -94,4 +95,36 @@ export function mentionInComposer(threadId: string, ref: MessageRef): void {
 export function useMentionRequest(threadId: string): Request | null {
   const current = useSyncExternalStore((listener) => { listeners.add(listener); return () => listeners.delete(listener); }, () => request, () => null);
   return current?.threadId === threadId ? current : null;
+}
+
+/** The composer's half of @ for things: the picks of one draft, and the rows the open @ list adds for `query`. */
+export function useRefMentions({ draftId, threadId, query, messages, names, threads }: {
+  draftId: string;
+  threadId: string;
+  /** The open @ list's query; null while it is closed. */
+  query: string | null;
+  messages: readonly Pick<Message, "document" | "artifact">[] | undefined;
+  /** Bots' names: a query that runs past one is the message going on. */
+  names: readonly string[];
+  threads: readonly ThreadRefCandidate[];
+}) {
+  const picks = refPicksFor(draftId);
+  const labels = picks.labels();
+  const made = useMemo(() => madeInChat(messages ?? []), [messages]);
+  const searching = query !== null && !queryAfterTag(query, [...names, ...labels, ...made.map((one) => one.value.label)]) ? query : null;
+  const files = useReferenceFiles(threadId, searching);
+  const choices = useMemo(() => searching === null ? [] : refChoices({ query: searching, made, threads, threadId, files })
+    .map((ref) => ({ id: `ref:${messageRefKey(ref.value)}`, name: ref.value.label, ref })), [searching, made, threads, threadId, files]);
+  return { picks, labels, choices };
+}
+
+/** Runs `insert` once for each card @ pressed while this chat's composer is mounted. */
+export function useCardMention(threadId: string, insert: (ref: MessageRef) => void): void {
+  const request = useMentionRequest(threadId);
+  const handled = useRef(request?.at);
+  useEffect(() => {
+    if (!request || handled.current === request.at) return;
+    handled.current = request.at;
+    insert(request.ref);
+  }, [request?.at]);
 }

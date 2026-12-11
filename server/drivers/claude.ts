@@ -2,7 +2,7 @@
 // each turn settled by the CLI's own `result` frame.
 import { outboundSendKey } from "../../shared/declined-sends.ts";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, unlinkSync } from "node:fs";
 import { createServer as createNetServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { join, dirname, isAbsolute, normalize } from "node:path";
@@ -71,8 +71,7 @@ import type { KeepWarmContract } from "./claude-keepwarm.ts"; import { claudeFor
 import { BACKGROUND_CALL_TIMEOUT_MS, backgroundCallArgs, spawnBackgroundCall } from "./claude-background.ts";
 import { permissionLaunchCwd, shellRequest } from "./permission-command.ts"; import { readToolPaths } from "../own-file-reads.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts"; import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
-import { claudeToolDraft } from "./tool-progress.ts";
-import { turnTempDir, withRoom } from "../disk-room.ts";
+import { claudeToolDraft } from "./tool-progress.ts"; import { turnTempDir, writeTurnFile } from "../disk-room.ts";
 import {
   ASK_USER_QUESTION_TOOL,
   ASK_USER_TOOL,
@@ -1227,8 +1226,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       try {
         if (launchSystem) {
           systemPromptPath = join(turnTempDir("dusk-system-"), "prompt.txt");
-          const promptPath = systemPromptPath;
-          withRoom(() => writeFileSync(promptPath, launchSystem, { mode: 0o600 }));
+          writeTurnFile(systemPromptPath, launchSystem);
           args.push("--append-system-prompt-file", systemPromptPath);
         }
         if (socketPath) {
@@ -1290,11 +1288,10 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
 
         // Write once, only after the broker has selected its real endpoint.
         if (mcpConfigPath) {
-          const path = mcpConfigPath;
-          withRoom(() => writeFileSync(path, JSON.stringify({ mcpServers }), { mode: 0o600 }));
+          writeTurnFile(mcpConfigPath, JSON.stringify({ mcpServers }));
         }
         if (authSettingsPath) {
-          withRoom(() => writeFileSync(authSettingsPath, JSON.stringify(settings), { mode: 0o600 }));
+          writeTurnFile(authSettingsPath, JSON.stringify(settings));
         }
         if (sessionId) args.push("--resume", sessionId);
         else args.push("--session-id", newSessionId!);

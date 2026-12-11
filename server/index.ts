@@ -7,7 +7,7 @@ import { reserveGmailDrafts } from "./gmail-draft-policy.ts";
 import { createGmailDrafts } from "./host/gmail-drafts.ts";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { existsSync, realpathSync, rmSync, statfsSync } from "node:fs";
+import { existsSync, realpathSync, rmSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { rm as removeDirectory } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -223,7 +223,7 @@ import { retryLine } from "./retry-line.ts";
 import { automaticBackups, recoveryCapabilityError, startupBackups } from "./automatic-recovery.ts"; import { backupsWithout, createTurnModels } from "./own-models.ts"; import { createGoneModel } from "./host/gone-model.ts"; import { chatBackups } from "./chat-backups.ts";
 import { createQuotaSwitchHost } from "./host/quota-switch.ts"; import { quotaSwitchEnabled } from "./quota-switch.ts";
 import { decodeGeneratedImage } from "./generated-image.ts";
-import { isDiskFull } from "./sqlite-rollback.ts"; import { configureDiskRoom, refillReserve, reserveBytesFromEnv } from "./disk-room.ts"; import { cleanRegenerable, diskNumbers, isAlmostFull, storageReport, type CleanPlan } from "./disk-clean.ts"; import { createMcpServersHost } from "./host/mcp-servers-host.ts"; import { createLimitTakeover, signedOutStop } from "./host/limit-takeover.ts";
+import { isDiskFull } from "./sqlite-rollback.ts"; import { configureDiskRoom, guardDiskFullRejections, reserveBytesFromEnv } from "./disk-room.ts"; import { createStorageHost } from "./host/storage-host.ts"; import { createMcpServersHost } from "./host/mcp-servers-host.ts"; import { createLimitTakeover, signedOutStop } from "./host/limit-takeover.ts";
 import {
   isRemoteMcpServer,
   parseMcpServerMutation,
@@ -681,15 +681,7 @@ const WEBHOOK_PUBLIC_URL = process.env.DUSK_WEBHOOK_PUBLIC_URL || undefined, STA
 
 ensureDirs();
 // Acquire before any durable identity, sessions, config or Store state is loaded.
-const dataDirLease = acquireDataDirLeaseForProcess(DATA_DIR);
-let diskPressure = () => {};
-// Node ends the process on an unhandled rejection; a background save the full disk refused must not, or a full cloud
-// restarts forever and never answers. Every other rejection still ends it.
-process.on("unhandledRejection", (reason) => {
-  if (!isDiskFull(reason)) throw reason;
-  console.error("[disk-room] a background save failed because the disk is full:", reason);
-});
-configureDiskRoom({ dataDir: DATA_DIR, reserveBytes: reserveBytesFromEnv(process.env.DUSK_DISK_RESERVE_MB), onPressure: () => diskPressure() });
+const dataDirLease = acquireDataDirLeaseForProcess(DATA_DIR); let diskPressure = () => {}; guardDiskFullRejections(); configureDiskRoom({ dataDir: DATA_DIR, reserveBytes: reserveBytesFromEnv(process.env.DUSK_DISK_RESERVE_MB), onPressure: () => diskPressure() });
 let dataDirLeaseReleaseAttempted = false;
 function releaseDataDirLeaseAtExit(): void {
   if (dataDirLeaseReleaseAttempted) return;
@@ -6197,31 +6189,7 @@ const sweepDesktopScratch = () => {
   })().finally(() => { desktopScratchSweep = null; });
 };
 setTimeout(sweepDesktopScratch, 2 * 60_000).unref();
-setInterval(sweepDesktopScratch, 15 * 60_000).unref();
-
-// A cloud's machine home holds its package caches and the person's folders; a person's own computer keeps its home to itself.
-const storagePlan: CleanPlan = { dataDir: DATA_DIR, home: CLOUD_HOME ? homedir() : null };
-let storageClean: Promise<Awaited<ReturnType<typeof cleanRegenerable>>> | null = null;
-let storageCleanedAt = 0;
-function cleanStorage(reason: "pressure" | "almostFull" | "person"): Promise<Awaited<ReturnType<typeof cleanRegenerable>>> {
-  storageClean ??= (async () => {
-    const result = await cleanRegenerable(storagePlan);
-    if (reason === "person") for (const target of vpsDesktopTargets()) await clearDesktopScratch(target.ownerId, target.config, vps.vpsContainerName(target.ownerId), "clean");
-    storageCleanedAt = Date.now();
-    if (result.freedBytes > 0 || reason !== "almostFull") console.log(`[disk-clean] ${reason}: freed ${Math.round(result.freedBytes / 1024 / 1024)} MiB (${result.kinds.map((k) => `${k.kind} ${Math.round(k.bytes / 1024 / 1024)} MiB`).join(", ") || "nothing to clear"})`);
-    refillReserve();
-    return result;
-  })().finally(() => { storageClean = null; });
-  return storageClean;
-}
-diskPressure = () => { void cleanStorage("pressure").catch((error) => console.warn("[disk-clean] failed:", error)); };
-const watchStorage = async () => {
-  refillReserve();
-  const disk = diskNumbers(statfsSync(DATA_DIR));
-  if (isAlmostFull(disk) && Date.now() - storageCleanedAt > 10 * 60_000) await cleanStorage("almostFull");
-};
-setTimeout(() => void watchStorage().catch((error) => console.warn("[disk-clean] failed:", error)), 5_000).unref();
-setInterval(() => void watchStorage().catch((error) => console.warn("[disk-clean] failed:", error)), 60_000).unref();
+setInterval(sweepDesktopScratch, 15 * 60_000).unref(); const storage = createStorageHost({ plan: { dataDir: DATA_DIR, home: CLOUD_HOME ? homedir() : null }, cloudHome: Boolean(CLOUD_HOME), cleanComputers: async () => { for (const target of vpsDesktopTargets()) await clearDesktopScratch(target.ownerId, target.config, vps.vpsContainerName(target.ownerId), "clean"); } }); diskPressure = storage.onPressure; storage.start(); ROUTES.push(storage.routes);
 
 onConfigSaved((before, after) => {
   vpsLifecycle.configure();
@@ -14103,15 +14071,6 @@ const handleRequestInner = async (req: IncomingMessage, res: ServerResponse) => 
       });
     }
     if (method === "GET" && path === "/api/auth/pairing") return json(res, 200, { pairings: sessions.openPairings(), publicUrl: publicUrl() });
-    // Admin-only by request-auth's default deny.
-    if (path === "/api/storage" && method === "GET") {
-      res.setHeader("cache-control", "no-store");
-      return json(res, 200, await storageReport(storagePlan, { system: Boolean(CLOUD_HOME) }));
-    }
-    if (path === "/api/storage/clean" && method === "POST") {
-      const cleaned = await cleanStorage("person");
-      return json(res, 200, { freedBytes: cleaned.freedBytes, storage: await storageReport(storagePlan, { system: Boolean(CLOUD_HOME) }) });
-    }
     // Admin-only by request-auth's default deny; only future pairing links change.
     if (path === "/api/settings/custom-domain") {
       res.setHeader("cache-control", "no-store");

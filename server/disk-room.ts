@@ -2,7 +2,7 @@
 // only the app's own state writes (atomic saves, the chat databases, a turn's temporary files) let it out, a slice at a
 // time, so a bot or a cache that filled the disk cannot take the room chat needs. Every slice let out asks for a clean of
 // what can be fetched again (disk-clean.ts), and the reserve fills back once there is room.
-import { closeSync, ftruncateSync, fstatSync, mkdirSync, mkdtempSync, openSync, statfsSync, unlinkSync, writeSync } from "node:fs";
+import { closeSync, ftruncateSync, fstatSync, mkdirSync, mkdtempSync, openSync, statfsSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isDiskFull } from "./sqlite-rollback.ts";
@@ -126,4 +126,18 @@ export function turnTempDir(prefix: string): string {
   }
   const r = room;
   return withRoom(() => { mkdirSync(r.spare, { recursive: true }); return mkdtempSync(join(r.spare, prefix)); });
+}
+
+/** A turn's private file (0600), written with the reserve's help when the disk is full. */
+export function writeTurnFile(path: string, data: string): void {
+  withRoom(() => writeFileSync(path, data, { mode: 0o600 }));
+}
+
+/** Node ends the process on an unhandled rejection; a background save the full disk refused must not, or a full cloud
+ *  restarts forever and never answers. Every other rejection still ends it. */
+export function guardDiskFullRejections(): void {
+  process.on("unhandledRejection", (reason) => {
+    if (!isDiskFull(reason)) throw reason;
+    console.error("[disk-room] a background save failed because the disk is full:", reason);
+  });
 }

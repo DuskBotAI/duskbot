@@ -9,6 +9,7 @@ const external = vi.fn(async (_url: string) => {});
 vi.mock("@/lib/app-links", () => ({ openExternalLink: (url: string) => external(url) }));
 
 const { ArtifactCard } = await import("./ArtifactCard");
+const { StoreContext } = await import("@/state/store");
 const { artifactMetaLine, openArtifact, safeArtifactUrl, shareLabel } = await import("./artifact-data");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -31,6 +32,23 @@ const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.
 
 beforeEach(() => { external.mockClear(); delete (window as { duskDesktop?: unknown }).duskDesktop; });
 afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ""; });
+
+describe("the card's @", () => {
+  const mountIn = (config: Record<string, unknown> | null) => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const card = createElement(ArtifactCard, { message: { id: "m1", role: "bot", kind: "text", text: "", at: 1, artifact: doc } as never, threadId: "t1" });
+    act(() => { root = createRoot(host); root.render(config ? createElement(StoreContext.Provider, { value: { state: { config }, dispatch: () => {} } as never }, card) : card); });
+    return host;
+  };
+  it("is offered only by a server that reads what a message points at", () => {
+    expect(mountIn({ references: { files: false } }).querySelector("[data-mention-card]")?.getAttribute("aria-label")).toBe("Mention Launch plan in your message");
+    act(() => root?.unmount()); document.body.innerHTML = "";
+    expect(mountIn({}).querySelector("[data-mention-card]")).toBeNull();
+    act(() => root?.unmount()); document.body.innerHTML = "";
+    expect(mountIn(null).querySelector("[data-mention-card]")).toBeNull();
+  });
+});
 
 describe("artifact data", () => {
   it("names who can see it", () => {

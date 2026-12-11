@@ -37,6 +37,8 @@ interface QueueEntry {
     via?: "call";
     callId?: string;
     fromApp?: Message["fromApp"];
+    /** What the line points at with @; the turn that drains it reads them, checked again. */
+    refs?: Message["refs"];
     reaction?: string;
     relay?: Message["relay"];
     /** An external interface relayed it (the Slack bridge): its line is stored relayed, and it never merges with a person's own. */
@@ -114,7 +116,7 @@ export function queueSteeredMessage(
   botId: string,
   threadId: string,
   text: string,
-  options: { prompt?: string; replyToId?: string; sendId?: string; dataContext?: Message["dataContext"]; reason?: SteerQueueReason; unattended?: boolean; peerAsk?: Message["peerAsk"]; origin?: WorkOrigin; sender?: ResolvedSender; trigger?: UsageTrigger; callId?: string; via?: "call"; reaction?: string; fromApp?: Message["fromApp"]; relay?: Message["relay"]; relayed?: boolean; rowId?: string; first?: boolean; queuedAt?: number; mentions?: string[] } = {},
+  options: { prompt?: string; replyToId?: string; sendId?: string; dataContext?: Message["dataContext"]; reason?: SteerQueueReason; unattended?: boolean; peerAsk?: Message["peerAsk"]; origin?: WorkOrigin; sender?: ResolvedSender; trigger?: UsageTrigger; callId?: string; via?: "call"; reaction?: string; fromApp?: Message["fromApp"]; refs?: Message["refs"]; relay?: Message["relay"]; relayed?: boolean; rowId?: string; first?: boolean; queuedAt?: number; mentions?: string[] } = {},
 ): QueuedSteer {
   const id = newId();
   const entry = queues.get(threadId) ?? { botId, items: [] };
@@ -135,6 +137,7 @@ export function queueSteeredMessage(
     queuedAt: options.queuedAt ?? Date.now(),
     ...spokenLineFields(options.via, options.callId),
     ...(options.fromApp ? { fromApp: options.fromApp } : {}),
+    ...(options.refs?.length ? { refs: options.refs } : {}),
     ...(options.reaction ? { reaction: options.reaction } : {}),
     ...(options.relay ? { relay: options.relay } : {}),
     ...(options.relayed ? { relayed: true } : {}),
@@ -228,6 +231,7 @@ export function drainSteeredMessages(
           sender: item.sender,
           ...spokenLineFields(item.via, item.callId),
           ...(item.fromApp ? { fromApp: item.fromApp } : {}),
+          ...(item.refs?.length ? { refs: item.refs } : {}),
           ...(item.relay ? { relay: item.relay } : {}),
           ...(item.relayed ? { relayed: true } : {}),
           ...(item.reaction ? { reaction: item.reaction } : {}),

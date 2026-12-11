@@ -9,6 +9,7 @@ import { isAbsolute, posix, resolve, win32 } from "node:path";
 import { createInterface } from "node:readline";
 
 import { WORKSPACE_CREDENTIAL_ENV } from "./credential-env.ts";
+import { execStopText } from "./exec-outcome.ts";
 import { AGENTS_NODE_FLAG, SPAWNED_PROXIES } from "./proxy-paths.ts";
 
 export const HOST_SHELL_SERVER = "shell";
@@ -76,7 +77,7 @@ export function hostShellTools(platform: NodeJS.Platform = process.platform) {
   ] as const;
 }
 
-export interface ExecResult { code: number | null; stdout: string; stderr: string; timedOut: boolean }
+export interface ExecResult { code: number | null; stdout: string; stderr: string; timedOut: boolean; signal?: NodeJS.Signals | null }
 
 function clip(text: string, limit = OUTPUT_LIMIT): string {
   return text.length > limit ? `${text.slice(0, limit)}\n…(cut at ${limit} characters)` : text;
@@ -136,7 +137,7 @@ export const runProcess: Runner = (file, args, { cwd, env, timeoutMs }) => new P
   };
   const timer = setTimeout(stop, timeoutMs);
   child.on("error", (error) => { clearTimeout(timer); done({ code: null, stdout, stderr: stderr + error.message, timedOut }); });
-  child.on("close", (code) => { clearTimeout(timer); done({ code, stdout, stderr, timedOut }); });
+  child.on("close", (code, signal) => { clearTimeout(timer); done({ code, stdout, stderr, timedOut, ...(signal ? { signal } : {}) }); });
 });
 
 export async function runCommand(
@@ -151,10 +152,11 @@ export async function runCommand(
   const env = commandEnvironment(options.env ?? process.env);
   const { file, args: argv } = shellInvocation(command, platform, env);
   const result = await (options.run ?? runProcess)(file, argv, { cwd: options.cwd, env, timeoutMs: seconds * 1000 });
-  const lines = [result.timedOut ? `The command was stopped: it ran past its ${seconds}-second limit.` : `exit code ${result.code ?? "unknown"}`];
+  const killed = !result.timedOut && (result.signal === "SIGKILL" || result.code === 137);
+  const lines = [result.timedOut ? `The command was stopped: it ran past its ${seconds}-second limit.` : killed ? execStopText("killed") : `exit code ${result.code ?? "unknown"}`];
   if (result.stdout) lines.push("--- stdout ---", clip(result.stdout).replace(/\s+$/, ""));
   if (result.stderr) lines.push("--- stderr ---", clip(result.stderr).replace(/\s+$/, ""));
-  if (!result.stdout && !result.stderr && !result.timedOut) lines.push("(no output)");
+  if (!result.stdout && !result.stderr && !result.timedOut && !killed) lines.push("(no output)");
   return { text: lines.join("\n"), ...(result.code !== 0 || result.timedOut ? { isError: true as const } : {}) };
 }
 

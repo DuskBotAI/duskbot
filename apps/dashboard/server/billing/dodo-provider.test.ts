@@ -126,6 +126,10 @@ describe("dodo HTTP provider fixture", () => {
       reply = { session_id: "s", checkout_url }; await expect(provider().createCheckout(input)).rejects.toMatchObject({ code: "refused" });
     }
   });
+  it("a rate limit, an auth failure or the provider's fault is retryable; any other 4xx is a refusal", async () => {
+    for (const code of [401, 403, 408, 429, 502]) { status = code; reply = { code: "X" }; await expect(provider().cancelNow("sub")).rejects.toMatchObject({ code: "unavailable" }); }
+    for (const code of [400, 404, 409, 422]) { status = code; reply = { code: "X" }; await expect(provider().cancelNow("sub")).rejects.toMatchObject({ code: "refused" }); }
+  });
   it("bounds responses and never leaks credentials or response bodies", async () => {
     status = 500; reply = { error: `private ${apiKey}`, code: `private ${apiKey}` };
     await expect(provider().createCheckout(input)).rejects.toMatchObject({ code: "unavailable", message: "500" });

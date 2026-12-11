@@ -14,7 +14,7 @@ import { boundedJson, RetryableCloudError } from "../../dashboard/server/clouds/
 import type { ProviderServer } from "../../dashboard/server/clouds/types.ts";
 import { INSTABOX_HOME_VOLUME, INSTABOX_SETUP_FILE, INSTABOX_SETUP_LOG, INSTABOX_SETUP_STATUS, INSTABOX_SNAPSHOT_FILE, INSTABOX_USER_HOME, SNAPSHOT_COMMAND, SNAPSHOT_DONE_COMMAND } from "./home.ts";
 import type { ProviderCostProfile } from "./power/cost.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineCreateInput, type MachineProvider, type MachineRecord, type MachineState } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineCreateInput, type MachineProvider, type MachineRecord, type MachineState, type WorkspaceCost } from "./provider.ts";
 
 export const INSTABOX_SIZES = [
   { vcpu: 2, memMiB: 4096 }, { vcpu: 4, memMiB: 8192 }, { vcpu: 8, memMiB: 16384 }, { vcpu: 16, memMiB: 32768 }, { vcpu: 32, memMiB: 65536 },
@@ -107,6 +107,18 @@ function serverOf(m: RawMachine): ProviderServer {
     suspending: "stopping", stopped: "off", suspended: "off", deleting: "deleting", error: "error" };
   const state = m.state === "running" && !m.ready ? "starting" : states[m.state] ?? "starting";
   return { id: m.id, state, ipv4: null, serverType: `${m.vcpus}x${m.memMiB}`, diskGb: m.diskGiB };
+}
+
+/** GET /v1/usage's `cost` (read 2026-12-11): dollars as floats, rated hourly */
+export function workspaceCostOf(cost: unknown): WorkspaceCost | null {
+  if (!cost || typeof cost !== "object") return null;
+  const c = cost as Record<string, unknown>;
+  const usd = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v * 10_000) / 100 : null;
+  const periodStart = time(c.periodStart), periodEnd = time(c.periodEnd), ratedUntil = time(c.ratedUntil), costCents = usd(c.costUSD);
+  if (periodStart === null || periodEnd === null || periodEnd <= periodStart || costCents === null) return null;
+  return { periodStart, periodEnd, ratedUntil: Math.min(periodEnd, Math.max(periodStart, ratedUntil ?? periodStart)), costCents,
+    computeCents: (usd(c.vcpuUSD) ?? 0) + (usd(c.memUSD) ?? 0), storageCents: usd(c.storageUSD) ?? 0, egressCents: usd(c.egressUSD) ?? 0,
+    egressGiB: typeof c.egressGiB === "number" && Number.isFinite(c.egressGiB) ? c.egressGiB : 0, allowanceCents: usd(c.allowanceUSD) ?? 0 };
 }
 
 export interface InstaboxProviderOptions {
@@ -446,6 +458,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       const n = (v: unknown) => typeof v === "number" && Number.isFinite(v) ? v : 0;
       return { from: time(data.from) ?? 0, to: time(data.to) ?? 0, runningSeconds: n(data.runningSeconds), vcpuSeconds: n(data.vcpuSeconds), memGiBSeconds: n(data.memGiBSeconds),
         diskGiBSeconds: n(data.diskGiBSeconds), egressBytes: n(data.egressBytes) };
+    },
+    async workspaceCost() {
+      const data = await call("GET", "/v1/usage");
+      return workspaceCostOf(data?.cost);
     },
     async archive(serverId, name) {
       if (!SNAPSHOT_NAME.test(name)) throw new Error("Invalid InstaBox snapshot name.");

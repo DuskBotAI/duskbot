@@ -15,6 +15,16 @@ import {
 import { conversationsDb, saveChatFollowup, settleChatFollowups } from "./message-db.ts";
 
 describe("channel queue", () => {
+  it("keeps each queued line's @ refs for the room turn that drains them", () => {
+    const refs = [{ kind: "file" as const, path: "/w/quote.txt", label: "quote.txt" }];
+    queueChannelMessage("group-refs", "thread-refs", "check @quote.txt", { refs });
+    queueChannelMessage("group-refs", "thread-refs", "and nothing else");
+    const run = vi.fn();
+    drainChannelMessages(() => false, run);
+    const items = run.mock.calls.flatMap(([input]) => input.items);
+    expect(items.find((item) => item.text === "check @quote.txt")).toMatchObject({ refs });
+    expect(items.find((item) => item.text === "and nothing else")).not.toHaveProperty("refs");
+  });
   it("keeps readable citation prompts byte-for-byte through room queue and steer hold", () => {
     const prompt = '<!--omb-citation-v1:fixture-->\n> Quoted message:\n> multiline 🐭\n>   code\n\nComment:\nCheck it';
     const queued = queueChannelMessage("group-citation", "thread-citation", prompt);

@@ -157,15 +157,18 @@ export function watchWake(deps) {
   const pause = (ms) => new Promise((resolve) => { const t = setTimeout(resolve, ms); t.unref?.(); });
 
   const tell = async (event) => {
+    let last = null;
     for (let attempt = 1; attempt <= NOTIFY_ATTEMPTS; attempt++) {
       try {
         await deps.notify(event);
         return true;
-      } catch {
-        if (attempt < NOTIFY_ATTEMPTS) await pause(1_000);
+      } catch (error) {
+        last = error;
+        if (attempt < NOTIFY_ATTEMPTS) await pause(deps.retryMs ?? 1_000);
       }
     }
-    deps.log?.(`routine wake: the server did not hear "${event}"`);
+    const cause = last instanceof Error ? `${last.message}${typeof last.cause?.code === "string" ? `: ${last.cause.code}` : ""}` : String(last);
+    deps.log?.(`routine wake: the server did not hear "${event}" after ${NOTIFY_ATTEMPTS} tries (${cause})`);
     return false;
   };
 

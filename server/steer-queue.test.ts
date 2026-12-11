@@ -86,6 +86,18 @@ describe("steer-queue module", () => {
     expect(store.messages[0].text).toBe(prompt);
   });
 
+  it("keeps a queued line's @ refs on the row its drained turn reads", () => {
+    const bot = fakeBot("bot-refs-queue", "thread-refs-queue", true);
+    const store = fakeStore([bot]);
+    const refs = [{ kind: "document" as const, id: "d_0123456789ab", botId: bot.id, label: "Q3 launch plan" }];
+    queueSteeredMessage(bot.id, bot.threadId, "what does @Q3 launch plan say", { refs });
+    bot.busy = false;
+    const run = vi.fn();
+    drainSteeredMessages(store, run);
+    expect(store.messages[0]).toMatchObject({ text: "what does @Q3 launch plan say", refs });
+    expect(run.mock.calls[0][3]).toMatchObject({ refs });
+  });
+
   // After a crash the first coordinator read opens the job runtime, whose restart changes drain the queue from inside it.
   it("drains a send once when the block check re-enters the drain", () => {
     const bot = fakeBot("bot-reentrant-drain", "thread-reentrant-drain", false);

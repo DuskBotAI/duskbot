@@ -1,4 +1,4 @@
-// dusk.bot's own copy of each release's installers and mac update zips, so a GitHub outage or a network that can't
+// dusk.bot's own copy of each release's installers, mac update zips and their block maps, so a GitHub outage or a network that can't
 // reach GitHub never blocks an update. scripts/mirror-release.sh puts them in DUSK_RELEASE_MIRROR/<version>/ under the
 // names SHA256SUMS gives them, outside the deployed site so a deploy never drops them. the signed latest.json and
 // SHA256SUMS still vouch for every byte. a single Range is honoured: the desktop app resumes a broken download.
@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
-export const MIRRORED = /^\/releases\/(\d+\.\d+\.\d+)\/(DuskBot-\1-[A-Za-z0-9_.-]+\.(?:zip|dmg|exe|deb|AppImage))$/;
+export const MIRRORED = /^\/releases\/(\d+\.\d+\.\d+)\/(DuskBot-\1-[A-Za-z0-9_.-]+\.(?:zip|dmg|exe|deb|AppImage)(?:\.blocks)?)$/;
 
 /** the start and end (inclusive) a Range header asks for in a file of `size` bytes; null for the whole file, false when unsatisfiable */
 export function byteRange(header, size) {

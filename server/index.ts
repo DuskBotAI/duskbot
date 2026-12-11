@@ -16717,7 +16717,7 @@ for (const row of chatFollowups()) {
   openAsks.failed(row.threadId); settleChatFollowups([row.id], null);
 }
 restoreSteeredMessages((botId, threadId) => Boolean(store.taskByThread(botId, threadId))); restoreChannelMessages((groupId, threadId) => store.groupByThread(threadId)?.id === groupId);
-{ const recovered = takeStartRecovery(), first = store.bots[0]; if (recovered && first) notify({ kind: "notice", botId: first.id, botName: first.name, threadId: first.threadId, title: "Your chats were repaired", body: "A damaged chat file was repaired when dusk bot started, and a copy of the damaged file is kept in its data folder." }); }
+{ const recovered = takeStartRecovery(), first = store.bots[0]; if (recovered && first) notify({ kind: "notice", botId: first.id, botName: first.name, threadId: first.threadId, title: serverLine(threadLanguage(first.threadId), "server.chatsRepaired.title"), body: serverLine(threadLanguage(first.threadId), "server.chatsRepaired.body") }); }
 
 {
   let movedAutoPins = 0;

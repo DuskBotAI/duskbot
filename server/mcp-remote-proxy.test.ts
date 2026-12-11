@@ -1,6 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter, once } from "node:events";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { connect, type AddressInfo, type Socket } from "node:net";
 import { tmpdir } from "node:os";
@@ -9,6 +9,7 @@ import { createInterface } from "node:readline";
 import { build } from "esbuild";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
+import { DATA_DIR } from "./config.ts";
 import { CALL_TOOL, DESCRIBE_TOOL, INSTRUCTIONS_CHARS, SEARCH_TOOL, SIGNATURE_CHARS } from "./mcp-directory.ts";
 import { gateServer, mcpStdioServer } from "./mcp-gate-config.ts";
 import { SERVER_ROOT } from "./proxy-paths.ts";
@@ -289,6 +290,8 @@ describe("remote MCP tool directory", () => {
     }
     child = undefined;
     await fake?.close(); fake = undefined;
+    // the proxy caches each server's catalog by its url and headers: a later fake on a reused port must not read this one's
+    rmSync(join(DATA_DIR, "remote-mcp-cache"), { recursive: true, force: true });
   });
 
   it("answers a big catalog with three tools that search, describe and run it", async () => {

@@ -48,6 +48,7 @@ struct SettingsView: View {
   @State private var versionTaps: [Date] = []
   @State private var showServers = false
   @State private var serversArmed = false
+  @State private var showAvatar = false
 
   enum Sheet: String, Identifiable {
     case signIn, link, consent
@@ -84,6 +85,7 @@ struct SettingsView: View {
     }
     .navigationTitle("Settings")
     .navigationBarTitleDisplayMode(.inline)
+    .navigationDestination(isPresented: $showAvatar) { AvatarPane() }
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search settings")
     .animation(.easeOut(duration: 0.16), value: query.isEmpty)
     .sheet(item: $sheet) { which in
@@ -231,7 +233,7 @@ struct SettingsView: View {
       }
     } label: {
       HStack(spacing: 12) {
-        AccountAvatar(initials: AccountAvatar.initials(name: other.name, email: other.email, fallback: nil), size: 30)
+        AccountAvatar(initials: AccountAvatar.initials(name: other.name, email: other.email, fallback: nil), size: 30, account: other)
         Text(switchingTo == other.id ? "Switching…" : other.email).foregroundStyle(DuskColor.ink).lineLimit(1)
         Spacer(minLength: 8)
         if current { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(DuskColor.accent) }
@@ -243,7 +245,25 @@ struct SettingsView: View {
 
   private var identityCard: some View {
     rowLayout(spacing: 14) {
-      AccountAvatar(initials: account.isSignedIn ? initials : nil, size: 56)
+      Group {
+        if let profile = account.profile {
+          Button { showAvatar = true } label: {
+            AccountAvatar(initials: initials, size: 56, account: profile)
+              .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "pencil")
+                  .font(.system(size: 10, weight: .bold))
+                  .foregroundStyle(DuskColor.inkSecondary)
+                  .frame(width: 20, height: 20)
+                  .background(DuskColor.profileRow, in: .circle)
+                  .overlay { Circle().strokeBorder(DuskColor.ink.opacity(0.08), lineWidth: 1) }
+              }
+          }
+          .buttonStyle(.borderless)
+          .accessibilityLabel("Change your picture")
+        } else {
+          AccountAvatar(initials: nil, size: 56)
+        }
+      }
         .scaleEffect(1 + min(pull, 140) / 420, anchor: .leading)
       VStack(alignment: .leading, spacing: 2) {
         Text(displayName)

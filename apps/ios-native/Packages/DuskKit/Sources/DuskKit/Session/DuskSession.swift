@@ -115,6 +115,22 @@ public final class DuskSession {
     }
   }
 
+  /// Renames a saved place on this phone, and on the account when it is one of the account's computers.
+  /// The phone keeps the new name even when the account can't be reached; that failure is thrown after.
+  public func renamePlace(_ id: String, to name: String) async throws(AccountError) {
+    let label = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+    guard !label.isEmpty, var record = places.first(where: { $0.id == id }) ?? (place?.id == id ? place : nil) else { return }
+    record.label = label
+    if record.id != "direct" { try? store.save(record, token: nil) }
+    places = store.places()
+    if place?.id == id { place?.label = label }
+    guard account.profile != nil else { return }
+    if account.places == nil { try? await account.loadPlaces() }
+    if let computer = account.places?.computers.first(where: { $0.environmentId != nil && $0.environmentId == record.environmentId }) {
+      try await account.renameComputer(computer.id, name: label)
+    }
+  }
+
   /// Switches to another saved place.
   public func switchPlace(_ id: String) async {
     guard let target = places.first(where: { $0.id == id }) else { return }

@@ -136,4 +136,10 @@ public final class AccountStore {
       self.places = places
     }
   }
+
+  /// Saves the account's picture: `g:<seed>` for a drawn head, `drawn` for the default head over a photo, nil for the default.
+  public func setAvatar(_ choice: String?) async throws(AccountError) {
+    defer { refreshProfile() }
+    try await client.setAvatar(choice)
+  }
 }

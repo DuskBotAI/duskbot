@@ -387,7 +387,7 @@ struct HomeView: View {
   }
 }
 
-/// The signed-in person's face for the toolbar: their photo, else their initials, else a person glyph.
+/// The signed-in person's face for the toolbar: the head or photo they picked, else a person glyph.
 private struct HomeAccountFace: View {
   let account: AccountStore
   let fallback: String?
@@ -395,18 +395,7 @@ private struct HomeAccountFace: View {
   var body: some View {
     let profile = account.profile
     let initials = account.isSignedIn ? AccountAvatar.initials(name: profile?.name, email: account.email, fallback: fallback) : nil
-    ZStack {
-      AccountAvatar(initials: initials, size: 32)
-      if let link = profile?.avatarUrl, let url = URL(string: link) {
-        AsyncImage(url: url) { image in
-          image.resizable().scaledToFill()
-        } placeholder: {
-          Color.clear
-        }
-        .frame(width: 32, height: 32)
-        .clipShape(.circle)
-      }
-    }
+    AccountAvatar(initials: initials, size: 32, account: profile)
     .frame(width: 32, height: 32)
   }
 }

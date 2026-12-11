@@ -69,7 +69,7 @@ public struct AccountProfile: Sendable, Hashable, Codable, Identifiable {
       guard let url = URL(string: value), url.scheme == "https", url.host() != nil, value.count <= 2048 else { return nil }
       return value
     }
-    avatar = raw["avatar"]?.stringValue.flatMap { $0.count <= 200 && $0.wholeMatch(of: /[a-z]+:[A-Za-z0-9_.:-]{1,190}/) != nil ? $0 : nil }
+    avatar = raw["avatar"]?.stringValue.flatMap { $0 == "drawn" || $0 == "photo" || ($0.count <= 200 && $0.wholeMatch(of: /[a-z]+:[A-Za-z0-9_.:-]{1,190}/) != nil) ? $0 : nil }
   }
 }
 

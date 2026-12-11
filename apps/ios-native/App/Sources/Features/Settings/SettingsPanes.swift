@@ -246,11 +246,15 @@ struct AccountAvatar: View {
   /// Nil draws a person glyph (not signed in).
   let initials: String?
   var size: CGFloat = 56
+  /// A signed-in account draws its face: the head it picked, or its sign-in photo.
+  var account: AccountProfile?
 
   var body: some View {
     ZStack {
       Circle().fill(DuskColor.ink.opacity(0.06))
-      if let initials {
+      if let account {
+        UserFaceView(face: UserAvatar.face(accountId: account.id, avatarUrl: account.avatarUrl, avatar: account.avatar), size: size)
+      } else if let initials {
         Text(initials)
           .font(.system(size: size * 0.375, weight: .semibold))
           .foregroundStyle(DuskColor.inkSecondary)
@@ -284,6 +288,8 @@ struct PlaceDetailPane: View {
   @State private var confirmRemove = false
   @State private var opening = false
   @State private var problem: String?
+  @State private var renaming = false
+  @State private var newName = ""
   private var watch: PlaceWatch { .shared }
 
   private var place: PlaceRecord? {
@@ -326,6 +332,18 @@ struct PlaceDetailPane: View {
           }
         }
         Section {
+          Button {
+            newName = place.label
+            renaming = true
+          } label: {
+            LabeledContent { Text(place.label).foregroundStyle(DuskColor.inkSecondary) } label: { Text("Name").foregroundStyle(DuskColor.ink) }
+          }
+          .accessibilityHint("Renames it")
+          if let problem, facts.isActive {
+            Text(problem).font(DuskFont.geist(14, relativeTo: .footnote)).foregroundStyle(DuskColor.danger)
+          }
+        }
+        Section {
           Button("Remove from this phone", role: .destructive) { confirmRemove = true }
         } footer: {
           Text(place.transport == "https"
@@ -336,6 +354,12 @@ struct PlaceDetailPane: View {
     }
     .navigationBarTitleDisplayMode(.inline)
     .task { await watch.learn(session) }
+    .alert("Rename", isPresented: $renaming) {
+      TextField("Name this computer", text: $newName)
+        .textInputAutocapitalization(.words)
+      Button("Save") { rename() }
+      Button("Cancel", role: .cancel) {}
+    }
     .alert(place.map { $0.id == session.place?.id ? "Remove \($0.label) from this phone?" : "Remove \($0.label)?" } ?? "",
            isPresented: $confirmRemove, presenting: place) { place in
       Button("Remove", role: .destructive) { Task { await remove(place) } }
@@ -344,6 +368,20 @@ struct PlaceDetailPane: View {
       Text(place.transport == "https"
            ? "This phone disconnects from \(place.label), and the chats saved here are cleared. Your dusk cloud stays on your account and can be opened again anytime."
            : "This phone stops reaching \(place.label), and the chats saved here are cleared. You can link it again with its QR or code.")
+    }
+  }
+
+  private func rename() {
+    let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !name.isEmpty, let place, name != place.label else { return }
+    problem = nil
+    Task {
+      do throws(AccountError) {
+        try await session.renamePlace(place.id, to: name)
+        Haptics.play(.success)
+      } catch {
+        problem = "Renamed on this phone. Couldn't rename it on your account. Check your connection and try again."
+      }
     }
   }
 
@@ -411,5 +449,45 @@ struct VoiceHintRow: View {
       BestVoice.reloadVoices()
       needed = BestVoice.needsBetterVoice
     }
+  }
+}
+
+/// A person's face: their drawn head (16 by 16 cells on its tile), or their sign-in photo, in a circle.
+struct UserFaceView: View {
+  let face: UserAvatar.Face
+  let size: CGFloat
+
+  var body: some View {
+    Group {
+      switch face {
+      case .drawn(let seed): UserHeadView(drawing: UserAvatar.draw(seed: seed))
+      case .photo(let url):
+        AsyncImage(url: url) { image in image.resizable().scaledToFill() } placeholder: { Color.clear }
+      }
+    }
+    .frame(width: size, height: size)
+    .clipShape(.circle)
+    .accessibilityHidden(true)
+  }
+}
+
+/// A drawn head as flat cells, crisp at any size.
+struct UserHeadView: View {
+  let drawing: UserAvatar.Drawing
+
+  var body: some View {
+    Canvas { context, canvas in
+      let side = min(canvas.width, canvas.height)
+      let cell = side / CGFloat(drawing.size)
+      context.fill(Path(CGRect(origin: .zero, size: canvas)), with: .color(Self.color(drawing.tile)))
+      for (index, value) in drawing.cells.enumerated() where value != drawing.tile {
+        let x = CGFloat(index % drawing.size) * cell, y = CGFloat(index / drawing.size) * cell
+        context.fill(Path(CGRect(x: x, y: y, width: cell + 0.5, height: cell + 0.5)), with: .color(Self.color(value)))
+      }
+    }
+  }
+
+  static func color(_ rgb: UInt32) -> Color {
+    Color(red: Double((rgb >> 16) & 0xFF) / 255, green: Double((rgb >> 8) & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255)
   }
 }

@@ -100,10 +100,18 @@ it("reads a live backup of the volume and removes it from the machine once read;
   const stream = await provider.snapshotTar(snap!.id, INSTABOX_IMAGE.homeVolume);
   const chunks: Uint8Array[] = [];
   for await (const chunk of stream as unknown as AsyncIterable<Uint8Array>) chunks.push(chunk);
+  // its size is the tar's, known before a byte of it is read
+  expect(snap!.bytes).toBe(Buffer.concat(chunks).length);
   const names = tarEntries(Buffer.concat(chunks)).map(e => e.name);
   expect(names).toEqual(expect.arrayContaining(["data/.omb-cloud-home.json", "data/.openmausbot/bots.json"]));
   await new Promise(r => setTimeout(r, 50));
   expect(m.files.has("/data/home/.omb-snapshot.tar")).toBe(false);
+  // one made and then not read is removed all the same
+  const unread = await provider.latestSnapshot(server.id);
+  expect(m.files.has("/data/home/.omb-snapshot.tar")).toBe(true);
+  await provider.discardSnapshot(unread!.id);
+  expect(m.files.has("/data/home/.omb-snapshot.tar")).toBe(false);
+  await expect(provider.discardSnapshot("live-x")).rejects.toThrow("Invalid");
   await provider.power(server.id, "off");
   expect(await provider.latestSnapshot(server.id)).toBeNull();
   await expect(provider.snapshotTar("live-x", "data")).rejects.toThrow("Invalid");

@@ -27,13 +27,19 @@ import type { HomeClient, HomePower, StoredCloud } from "../../dashboard/server/
 import type { HomeLifecycleState } from "./state.ts";
 import { homeVersion, relayExits, takesLinkGrant, type HomeUpdates } from "./home-update.ts";
 import type { ComputerHealthChecks } from "./computer-health.ts";
-import { createEgressGuard } from "./egress.ts";
+import { bytesPerSecond, createEgressGuard } from "./egress.ts";
 
 /** how long open apps have between the owner's pause notice and the machine stopping (the reconciler's next pass or so) */
 export const OWNER_SLEEP_GRACE_MS = 10_000;
 /** a dashboard view (its live pulse, polled only while the page shows an awake cloud) counts as an open app this long */
 export const VIEW_FRESH_MS = 2 * 60_000;
 const skippedInBackup = skippedPath(STREAM_SKIPPED);
+/** InstaBox's snapshot read gives up after this long: a read the machine's upload limit cannot finish in it is not started */
+const BACKUP_READ_MS = 30 * 60_000;
+/** failures the next try would repeat: tried again only once a backup period has passed */
+const BACKUP_REPEATS = new Set(["too_large", "egress_limited", "cost_ceiling"]);
+/** where a backup is, for the problem it records if it breaks off there */
+interface BackupProgress { step: "snapshot_failed" | "snapshot_read" | "read_failed" | "keep_failed"; read: number }
 /** how often a backup being written looks at the disk again, in bytes of tar */
 const DISK_CHECK_BYTES = 128 * 1024 ** 2;
 const ENTITLE_RETRY_MS = [2 * 60_000, 5 * 60_000, 10 * 60_000, 20 * 60_000, 30 * 60_000];
@@ -419,18 +425,57 @@ export function createLifecycle(deps: LifecycleDeps) {
       lastStopAt: b.lastStopAt, ownerRequest: b.deleteRequest, endedSeenAt: b.endSeenAt ?? b.endedAt, neverSetUp: neverSetUp(c), hold: b.hold || c.suspended !== null && c.suspended !== "Account deleted" });
   }
 
-  /** a backup of the volume, read from the running home */
+  /** `ms` after the last try; a backup period after a failure the next try would repeat; after reads that broke off,
+   *  twice as long for each in a row, up to a backup period */
+  function backupTryDue(b: HomeLifecycleState, ms = BACKUP_RETRY_MS) {
+    const period = Math.max(ms, settings.backupEveryMs), failures = b.backupFailures ?? 0;
+    const wait = BACKUP_REPEATS.has(b.backupProblem ?? "") ? period : Math.min(period, Math.max(ms, BACKUP_RETRY_MS * 2 ** failures));
+    return (b.lastBackupTryAt ?? 0) + wait <= now();
+  }
+  /** a read that cannot end well, known before a byte of it is read */
+  function hopelessRead(c: StoredCloud, tar: number | null): "too_large" | "egress_limited" | null {
+    const known = state(c).tooLarge;
+    if (tar !== null && known && known.max === settings.maxBackupBytes && tar >= known.tar) return "too_large";
+    const mbit = egress.limitMbit(c);
+    if (mbit !== null && (tar ?? Infinity) / bytesPerSecond(mbit) * 1000 > BACKUP_READ_MS) return "egress_limited";
+    return null;
+  }
+
+  /** a backup of the volume, read from the running home; one that breaks off is recorded and logged, then thrown */
   async function backup(c: StoredCloud, reason: string): Promise<boolean> {
-    const b = state(c), serverId = c.serverId;
-    if (!serverId) return false;
+    const b = state(c);
+    if (!c.serverId) return false;
     b.lastBackupTryAt = now(); deps.save(c);
+    const at: BackupProgress = { step: "snapshot_failed", read: 0 };
+    try {
+      const done = await readBackup(c, c.serverId, reason, at);
+      b.backupFailures = 0; deps.save(c);
+      return done;
+    } catch (error) {
+      b.backupProblem = at.step; b.backupFailures = (b.backupFailures ?? 0) + 1; deps.save(c);
+      log(c, "backup_failed", "reconciler", at.step, { error: (error as Error).name, read: at.read, failures: b.backupFailures });
+      console.warn(`managed: the backup of ${c.id} broke off (${at.step}, ${at.read} bytes read): ${(error as Error).message}`);
+      throw error;
+    }
+  }
+  async function readBackup(c: StoredCloud, serverId: string, reason: string, at: BackupProgress): Promise<boolean> {
+    const b = state(c);
     if (!diskRoomFor(c)) return false;
     // the volume is read from the running home as of now: what it held before this moment is in it
     const takenAt = now(), snapshot = await provider.latestSnapshot(serverId);
     if (!snapshot) { b.backupProblem = "no_snapshot"; deps.save(c); return false; }
+    const discard = () => provider.discardSnapshot(snapshot.id).catch(() => {});
+    const hopeless = hopelessRead(c, snapshot.bytes);
+    if (hopeless) {
+      await discard();
+      b.backupProblem = hopeless; deps.save(c); log(c, "backup_skipped", "reconciler", hopeless, { tar: snapshot.bytes, unread: true });
+      return false;
+    }
+    at.step = "snapshot_read";
     let stream: ReadableStream<Uint8Array>;
     try { stream = await provider.snapshotTar(snapshot.id, image.homeVolume); }
-    catch (error) { b.backupProblem = "snapshot_read"; deps.save(c); log(c, "backup_failed", "reconciler", "snapshot_read"); throw error; }
+    catch (error) { await discard(); throw error; }
+    at.step = "read_failed";
     // streamed to disk as it is read, sealed and hashed on the way, and checked as a tar on the way too: memory stays at
     // a chunk or two whatever the volume's size
     const layers: Record<string, number> = {};
@@ -441,6 +486,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) return;
+        egress.ownRead(c, value.length); at.read += value.length;
         yield value;
       }
     }
@@ -455,10 +501,16 @@ export function createLifecycle(deps: LifecycleDeps) {
       });
     } catch (error) {
       await reader.cancel().catch(() => {});
-      if (stopped === "too_large") { b.backupProblem = "too_large"; deps.save(c); log(c, "backup_skipped", "reconciler", "too_large"); return false; }
+      await discard();
+      if (stopped === "too_large") {
+        if (snapshot.bytes !== null) b.tooLarge = { tar: snapshot.bytes, max: settings.maxBackupBytes };
+        b.backupProblem = "too_large"; deps.save(c); log(c, "backup_skipped", "reconciler", "too_large", { tar: snapshot.bytes });
+        return false;
+      }
       if (stopped === "disk_low") { diskLow(c); return false; }
       throw error;
-    } finally { reader.releaseLock(); }
+    } finally { reader.releaseLock(); deps.save(c); }
+    at.step = "keep_failed";
     const { plainBytes, ...record } = written, problem = scan.end();
     if (problem) { deps.backups.remove(c.id, record.file); b.backupProblem = problem; deps.save(c); log(c, "backup_refused", "reconciler", problem); return false; }
     // its storage until the month ends is charged before it is kept (the pruning after only gives some back)
@@ -474,7 +526,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     const opened = await deps.backups.check(c.id, key, record.file);
     const verified = opened.problem === null && opened.sha256 === record.sha256;
     b.backups.push({ ...record, verifiedAt: verified ? now() : null, snapshotAt: takenAt });
-    b.backupProblem = verified ? null : "unverified";
+    b.backupProblem = verified ? null : "unverified"; b.tooLarge = null;
     log(c, "backup", "reconciler", reason, { file: record.file, bytes: record.bytes, verified, bytes_tar: plainBytes, bytes_skipped: kept.stats.skippedBytes, ...Object.fromEntries(Object.entries(layers).map(([k, v]) => [`bytes_${k}`, v])) });
     pruneBackups(c);
     syncBytes(c);
@@ -1100,7 +1152,7 @@ export function createLifecycle(deps: LifecycleDeps) {
         if (c.wantPower === "off" && deps.home.sleep && await ownerSleepNotice(c)) return;
         // the due backup is read from the home before it sleeps, as before an idle sleep
         const last = b.backups.at(-1), quiet = now();
-        if ((!last || now() - last.at >= settings.backupEveryMs) && (b.lastBackupTryAt ?? 0) + BACKUP_RETRY_MS <= now()) await backup(c, "before_sleep").catch(() => false);
+        if ((!last || now() - last.at >= settings.backupEveryMs) && backupTryDue(b)) await backup(c, "before_sleep").catch(() => false);
         return sleepNow(c, "owner", "owner", quiet);
       }
       costHeld(c, held.reason, "owner_stop");
@@ -1139,7 +1191,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     if (power.idle && decision.action === "stop" && !held && deps.home.sleep) {
       // backups are read from the running home: the due one is taken now, while it is idle
       const last = b.backups.at(-1), quiet = now();
-      if ((!last || now() - last.at >= settings.backupEveryMs) && (b.lastBackupTryAt ?? 0) + BACKUP_RETRY_MS <= now()) await backup(c, "before_sleep").catch(() => false);
+      if ((!last || now() - last.at >= settings.backupEveryMs) && backupTryDue(b)) await backup(c, "before_sleep").catch(() => false);
       const agreed = await deps.home.sleep(homeOrigin(c), secret(c), decision.idleMinutes);
       if (agreed.ok) {
         b.nextDueAt = agreed.nextDueAt ?? power.nextDueAt;
@@ -1149,7 +1201,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     }
     // a home that never sleeps still gets a backup
     const last = b.backups.at(-1);
-    if (now() - (last?.at ?? c.provisionedAt ?? c.createdAt) >= 2 * settings.backupEveryMs && (b.lastBackupTryAt ?? 0) + 6 * HOUR <= now()) await backup(c, "awake_overdue").catch(() => false);
+    if (now() - (last?.at ?? c.provisionedAt ?? c.createdAt) >= 2 * settings.backupEveryMs && backupTryDue(b, 6 * HOUR)) await backup(c, "awake_overdue").catch(() => false);
     deps.save(c);
   }
 
@@ -1262,10 +1314,10 @@ export function createLifecycle(deps: LifecycleDeps) {
     },
     backup: (c: StoredCloud) => backup(c, "manual"),
     /** a backup now, asked by its owner's app once a move into it was checked: only while it runs, and at most once per
-     *  BACKUP_RETRY_MS whoever asks, so asking again never costs more than the schedule's own tries */
+     *  BACKUP_RETRY_MS whoever asks (a backup period after a failure the next try would repeat), so asking again never
+     *  costs more than the schedule's own tries */
     async backupNow(c: StoredCloud): Promise<boolean> {
-      const b = state(c);
-      if (!c.managed || c.status !== "running" || (b.lastBackupTryAt ?? 0) + BACKUP_RETRY_MS > now()) return false;
+      if (!c.managed || c.status !== "running" || !backupTryDue(state(c))) return false;
       return backup(c, "after_move");
     },
     requestDelete(c: StoredCloud, link: (token: string) => string) {

@@ -38,8 +38,12 @@ export interface MachineProvider extends CloudProvider {
   origin(serverId: string): Promise<string>;
   run(serverId: string, command: string, timeoutSeconds?: number): Promise<MachineCommandResult>;
   lease(serverId: string, ttlSeconds: number | null): Promise<void>;
-  latestSnapshot(serverId: string): Promise<{ id: string; at: number } | null>;
+  /** `bytes`: the size of the tar the read will stream, when the provider knows it */
+  latestSnapshot(serverId: string): Promise<{ id: string; at: number; bytes: number | null } | null>;
   snapshotTar(snapshotId: string, path: string): Promise<ReadableStream<Uint8Array>>;
+  /** what a live snapshot left on the machine, removed when its read is skipped or stopped part way (a read to its end
+   *  removes it itself); it holds the home's secrets in clear */
+  discardSnapshot(snapshotId: string): Promise<void>;
   upload(serverId: string, path: string, body: Uint8Array): Promise<void>;
   deletion(operationId: string): Promise<MachineDeletion | null>;
   requestDelete(serverId: string): Promise<{ operationId: string | null; gone: boolean }>;

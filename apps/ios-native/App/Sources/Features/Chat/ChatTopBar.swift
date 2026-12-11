@@ -8,6 +8,8 @@ struct ChatMoreActions {
   var transcript: () -> String?
   var model: () -> Void
   var newConversation: () -> Void
+  /// Set while the bot works: stops it.
+  var stop: (() -> Void)?
 }
 
 /// The chat's bar (design-spec 2.8) is the system navigation bar's, so opening and closing a chat crossfades it with
@@ -50,6 +52,10 @@ private struct ChatMoreMenu: View {
 
   var body: some View {
     Menu {
+      if let stop = actions.stop {
+        Button("Stop", systemImage: "stop.circle") { stop() }
+        Divider()
+      }
       Button("Find in chat", systemImage: "magnifyingglass") { actions.find() }
       if let transcript = actions.transcript() {
         Button("Copy chat", systemImage: "doc.on.doc") {

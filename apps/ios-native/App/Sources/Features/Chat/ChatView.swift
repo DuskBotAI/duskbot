@@ -294,7 +294,11 @@ struct ChatView: View {
       find: { withAnimation(.easeOut(duration: 0.2)) { focus.finding = true } },
       transcript: { session.chat.botId == botId ? ChatTranscriptText.markdown(session.chat, botName: botName) : nil },
       model: { sheet = .model },
-      newConversation: startConversation
+      newConversation: startConversation,
+      stop: session.chat.botId == botId && session.chat.isWorking ? {
+        Haptics.play(.medium)
+        Task { try? await session.chat.stop() }
+      } : nil
     )
   }
 

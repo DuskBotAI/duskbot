@@ -175,10 +175,16 @@ final class RecognizerListener: CallListener {
     self.vocabulary = vocabulary
   }
 
-  static func make(vocabulary: [String], locale: Locale = .current) async throws -> RecognizerListener {
-    let status = await withCheckedContinuation { continuation in
-      SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
+  /// Speech's answer comes back on a background queue, so the callback must not be main-actor isolated (a
+  /// main-actor closure there traps in libdispatch's queue check).
+  nonisolated static func speechAuthorization() async -> SFSpeechRecognizerAuthorizationStatus {
+    await withCheckedContinuation { (continuation: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in
+      SFSpeechRecognizer.requestAuthorization { @Sendable status in continuation.resume(returning: status) }
     }
+  }
+
+  static func make(vocabulary: [String], locale: Locale = .current) async throws -> RecognizerListener {
+    let status = await Self.speechAuthorization()
     guard status == .authorized else { throw CallListenerFailure.speechDenied }
     guard let recognizer = SFSpeechRecognizer(locale: locale) ?? SFSpeechRecognizer(), recognizer.isAvailable else {
       throw CallListenerFailure.unavailable

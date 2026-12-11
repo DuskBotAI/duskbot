@@ -7,7 +7,6 @@ import SwiftUI
 /// level strip and the disc into keep. Placed by the chat screen in `.safeAreaBar(edge: .bottom)`.
 struct ComposerBar: View {
   /// Owner rule: the composer never shows Stop (design-spec section 0, item 4).
-  static let stopEnabled = false
   /// The action disc as tinted glass merging with the pill; off draws it as a crisp flat fill in the bot's colour.
   static var glassActionDisc = false
 
@@ -63,11 +62,17 @@ struct ComposerBar: View {
   private var name: String { bot?.name ?? "" }
   private var identity: Color { DuskColor.identity(bot?.color) }
 
+  /// Advanced's Stop while working: its own value, else on with Advanced mode.
+  private var stopInComposer: Bool {
+    let features = session.settings.config["features"]?.objectValue ?? [:]
+    return features["advancedStopInComposer"]?.boolValue ?? (features["advancedMode"]?.boolValue == true)
+  }
+
   private var action: Action {
     if talking { return .none }
     if dictation.isActive { return .keep }
     if model.hasText || !model.attachments.isEmpty { return .send }
-    if Self.stopEnabled, store.isWorking { return .stop }
+    if stopInComposer, store.isWorking { return .stop }
     return .none
   }
 

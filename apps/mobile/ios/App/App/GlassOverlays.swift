@@ -807,17 +807,10 @@ final class SendFlights {
         return view
     }()
 
-    /// the messenger curve both the list and the bubble move on
-    private static let curve = (CGPoint(x: 0.199, y: 0.011), CGPoint(x: 0.279, y: 0.910))
-    /// the ground fills first; the bubble's ink comes in over the filled ground, and only then does the field's ink
-    /// go from under it, so the words are never two half-faded copies
-    private static let fadeShare = 0.1
-    private static let inkIn = (start: 0.15, share: 0.25)
-    private static let inkOut = (start: 0.4, share: 0.15)
-    /// words that break into other lines in the bubble than in the field swap layouts early and fast, so the two
-    /// layouts overlap for as few frames as possible
-    private static let reflowIn = (start: 0.08, share: 0.12)
-    private static let reflowOut = (start: 0.14, share: 0.08)
+    /// the list and the bubble move on one front-loaded ease, so the words clear the field's line in the first frames
+    private static let curve = (CGPoint(x: 0.22, y: 1), CGPoint(x: 0.36, y: 1))
+    private static let ink = (start: 0.1, share: 0.25)
+    private static let reflowInk = (start: 0.04, share: 0.12)
     /// how long words wait for their bubble before the send counts as refused
     private static let refuseAfter: TimeInterval = 0.6
     /// a landed flight the page never ends goes on its own
@@ -911,9 +904,17 @@ final class SendFlights {
         ground.layer.addSublayer(shape)
         flight.stage.insertSubview(ground, belowSubview: flight.words)
 
+        // both inks are drawn only inside the forming bubble, so the field-width layout never shows past its edge
+        let inside = UIView(frame: view.bounds)
+        let mask = CAShapeLayer()
+        mask.path = shape.path
+        inside.layer.mask = mask
+        flight.stage.addSubview(inside)
+        inside.addSubview(flight.words)
+
         let ink = Self.label(text: (flight.words.subviews.first as? UILabel)?.text ?? "", font: flight.fieldFont.withSize(target.fontSize), color: target.ink, lineHeight: target.lineHeight)
         ink.frame = CGRect(origin: .zero, size: CGSize(width: target.text.width + 1, height: target.text.height))
-        flight.stage.addSubview(ink)
+        inside.addSubview(ink)
 
         let grow = target.fontSize / max(1, flight.fieldFont.pointSize)
         Self.place(ink, topLeft: start.origin, scale: 1 / grow)
@@ -922,17 +923,14 @@ final class SendFlights {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let timing = CAMediaTimingFunction(controlPoints: Float(Self.curve.0.x), Float(Self.curve.0.y), Float(Self.curve.1.x), Float(Self.curve.1.y))
-        let path = CABasicAnimation(keyPath: "path")
-        path.fromValue = Self.roundedPath(groundFrom, radii: target.radii.map { _ in pill })
-        path.toValue = shape.path
-        path.duration = target.duration
-        path.timingFunction = timing
-        shape.add(path, forKey: "flight")
-        let fill = CABasicAnimation(keyPath: "fillColor")
-        fill.fromValue = target.ground.withAlphaComponent(0).cgColor
-        fill.toValue = target.ground.cgColor
-        fill.duration = target.duration * Self.fadeShare
-        shape.add(fill, forKey: "fill")
+        for layer in [shape, mask] {
+            let path = CABasicAnimation(keyPath: "path")
+            path.fromValue = Self.roundedPath(groundFrom, radii: target.radii.map { _ in pill })
+            path.toValue = shape.path
+            path.duration = target.duration
+            path.timingFunction = timing
+            layer.add(path, forKey: "flight")
+        }
         CATransaction.commit()
 
         let move = UIViewPropertyAnimator(duration: target.duration, timingParameters: UICubicTimingParameters(controlPoint1: Self.curve.0, controlPoint2: Self.curve.1))
@@ -942,14 +940,14 @@ final class SendFlights {
             Self.place(ink, topLeft: wordsTo, scale: 1)
         }
         move.addCompletion { [weak self] _ in self?.land(flight) }
+        // the bubble's ink is drawn in over the field's, which stays whole under it until the new one is whole, so the
+        // words never thin out; words that break into other lines swap layouts sooner
         let reflows = abs(start.height * grow - target.text.height) > 1 || abs(start.width * grow - target.text.width) > 2
-        let timesIn = reflows ? Self.reflowIn : Self.inkIn
-        let timesOut = reflows ? Self.reflowOut : Self.inkOut
-        let inkIn = UIViewPropertyAnimator(duration: target.duration * timesIn.share, curve: .easeOut) { ink.alpha = 1 }
-        let inkOut = UIViewPropertyAnimator(duration: target.duration * timesOut.share, curve: .linear) { flight.words.alpha = 0 }
+        let times = reflows ? Self.reflowInk : Self.ink
+        let inkIn = UIViewPropertyAnimator(duration: target.duration * times.share, curve: .easeOut) { ink.alpha = 1 }
+        inkIn.addCompletion { _ in flight.words.alpha = 0 }
         move.startAnimation()
-        inkIn.startAnimation(afterDelay: target.duration * timesIn.start)
-        inkOut.startAnimation(afterDelay: target.duration * timesOut.start)
+        inkIn.startAnimation(afterDelay: target.duration * times.start)
         return flight.id
     }
 

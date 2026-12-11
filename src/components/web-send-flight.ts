@@ -77,7 +77,7 @@ const INK = { start: 0.1, share: 0.25 };
 const REFLOW_INK = { start: 0, share: 0.06 };
 /** how long words wait for their bubble before the send counts as refused */
 const REFUSE_MS = 600;
-const FADE_MS = 200;
+const FADE_MS = 150;
 /** a flight whose bubble never says it landed goes on its own */
 const SAFETY_MS = 700;
 

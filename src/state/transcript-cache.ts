@@ -398,6 +398,11 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
       put(threadId, before ? reconcileTranscript(before.messages, new Set(heldAtStart ?? before.messages), messages, Boolean(hasMore), before.hasMore).messages : messages, hasMore, activeLeafId);
       fresh.add(threadId);
     },
+    /** What a conversation switched to shows at once: the server's copy, or before the server has answered (`savedOnly`)
+     * this device's saved one, for the switch's own page to confirm. */
+    shown(threadId: string, savedOnly: boolean): CachedTranscript | undefined {
+      return fresh.has(threadId) || savedOnly ? memory.get(threadId) : undefined;
+    },
     /** A live frame: every conversation held here follows it, the one on screen or not. */
     follow(frame: { kind: string; threadId?: string; message?: unknown; activeLeafId?: string | null }) {
       const entry = frame.threadId ? memory.get(frame.threadId) : undefined;

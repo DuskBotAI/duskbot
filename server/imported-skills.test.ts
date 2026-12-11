@@ -12,6 +12,7 @@ import {
 import { skillCommandTurnText } from "../shared/skill-command.ts";
 import { ensureTaskWorkspaceWithSkills } from "./skill-task-links.ts";
 import { installSkill, setSkillEnabled } from "./skills.ts";
+import { removeOwnSkill } from "./routes/bot-skills.ts";
 import type { BotRecord, Store } from "./store.ts";
 import { noteTypedSend } from "./typed-sends.ts";
 import { ensureTaskWorkspace } from "./workspace.ts";
@@ -114,6 +115,16 @@ describe("skills brought in from this computer", () => {
     expect(setImportedSkillEnabled(mine, "review", true)).toMatchObject({ enabled: true });
     expect(names(importedSkillsFor(mine, new Set()))).toEqual(["pdf", "review"]);
     expect(setImportedSkillEnabled(mine, "missing", true)).toHaveProperty("error");
+  });
+
+  it("is switched off for a bot whose own skill of the same name the person removes, so the skill really leaves the bot", () => {
+    store([input("pdf")]);
+    const [mine, other] = [newBot(), newBot()];
+    installSkill(mine, "mine", [{ path: "SKILL.md", content: skillMd("pdf", "Mine.") }]);
+    expect(removeOwnSkill(mine, "pdf")).not.toHaveProperty("error");
+    expect(importedSkillListings(mine, new Set())).toEqual([expect.objectContaining({ name: "pdf", enabled: false })]);
+    expect(names(importedSkillsFor(mine, new Set()))).toEqual([]);
+    expect(names(importedSkillsFor(other, new Set()))).toEqual(["pdf"]);
   });
 
   it("stays out of a turn whose engine loads the same folder itself, and only while the original is there", () => {

@@ -9,7 +9,7 @@ import { installDesktopNotifications } from "./desktop-notifications.mjs";
 const CLOUD = "https://studio.example.com", COMPUTER = "http://127.0.0.1:8799";
 const NOTE = { title: "Scout resumed", body: "Results in", tag: "duskbot:scout", botId: "scout", threadId: "work-thread" };
 
-function world({ shown = CLOUD, supported = true, mayNotify = true, picture = async () => null } = {}) {
+function world({ shown = CLOUD, supported = true, mayNotify = true, picture = async () => null, powerMonitor } = {}) {
   const banners = [], log = [];
   class Banner extends EventEmitter {
     closed = false;
@@ -24,21 +24,27 @@ function world({ shown = CLOUD, supported = true, mayNotify = true, picture = as
     mainFrame, isLoadingMainFrame: () => at.shown === null, getURL: () => `${at.shown}/somewhere`,
     send: (channel, target) => { assert.equal(channel, "desktop-notifications:open"); log.push(`open ${target.botId}/${target.threadId}`); },
   };
-  let handler = null, report = null;
+  const handlers = new Map(), listeners = new Map();
   const asked = [];
   const installed = installDesktopNotifications({
     ipcMain: {
-      handle: (channel, run) => { assert.equal(channel, "desktop-notifications:show"); handler = run; },
-      on: (channel, run) => { assert.equal(channel, "desktop-notifications:asks"); report = run; },
+      handle: (channel, run) => { handlers.set(channel, run); },
+      on: (channel, run) => { listeners.set(channel, run); },
     },
     Notification: Banner,
     nativeImage: { createFromBuffer: (buffer) => ({ isEmpty: () => buffer.length === 0, bytes: buffer.length }) },
     fetch: async (url) => { asked.push(url); const body = await picture(url); return { ok: body !== null, arrayBuffer: async () => new TextEncoder().encode(body ?? "").buffer }; },
     window: () => ({ isDestroyed: () => false, webContents }), mayNotify: () => mayNotify,
-    reveal: () => log.push("reveal"), openPlace: (origin) => log.push(`place ${origin}`), now: () => at.now,
+    reveal: () => log.push("reveal"), openPlace: (origin) => log.push(`place ${origin}`), powerMonitor, now: () => at.now,
   });
   const fromPage = { sender: webContents, senderFrame: mainFrame };
-  return { ...installed, at, banners, log, asked, fromPage, webContents, show: (note = NOTE, event = fromPage) => handler(event, note), asks: (asks, event = fromPage) => report(event, asks) };
+  return {
+    ...installed, at, banners, log, asked, fromPage, webContents,
+    show: (note = NOTE, event = fromPage) => handlers.get("desktop-notifications:show")(event, note),
+    asks: (asks, event = fromPage) => listeners.get("desktop-notifications:asks")(event, asks),
+    withdraw: (list, event = fromPage) => listeners.get("desktop-notifications:withdraw")(event, list),
+    presence: (event = fromPage) => handlers.get("desktop-notifications:presence")(event),
+  };
 }
 
 test("a click with the place on screen raises the window and opens the thread", async () => {
@@ -217,4 +223,62 @@ test("only an ask closes this way, and only for the place whose page reports it"
   await w.show({ ...NOTE, tag: "other", ask: true });
   w.asks({ waiting: [], settled: ["scout"] }, { sender: {}, senderFrame: {} });
   assert.equal(w.banners[1].closed, false, "not this window's page");
+});
+
+test("a notification read anywhere closes its banner, only the one with that id and only from the place that reports it", async () => {
+  const w = world();
+  await w.show({ ...NOTE, id: "n-1" });
+  await w.show({ ...NOTE, tag: "atlas", botId: "atlas", id: "n-2" });
+  await w.show({ ...NOTE, tag: "plain" });
+  w.webContents.mainFrame.url = `${COMPUTER}/`;
+  await w.show({ ...NOTE, id: "n-1" });
+  w.webContents.mainFrame.url = `${CLOUD}/`;
+
+  w.withdraw(["n-1"], { sender: {}, senderFrame: w.webContents.mainFrame });
+  assert.deepEqual(w.banners.map((banner) => banner.closed), [false, false, false, false], "not this window's page");
+  w.withdraw(["n-1", "../bad", 7]);
+  assert.deepEqual(w.banners.map((banner) => banner.closed), [true, false, false, false], "the same id from another place stays");
+  w.withdraw("n-2");
+  w.withdraw(null);
+  assert.equal(w.banners[1].closed, false);
+  w.withdraw(["n-2"]);
+  assert.equal(w.banners[1].closed, true);
+  assert.equal(w.banners[2].closed, false, "a banner shown with no id is never withdrawn");
+});
+
+test("this computer's idle time and lock reach only the window's own page, and nothing when main cannot tell", async () => {
+  const idle = { seconds: 12, state: "active", thresholds: [] };
+  const powerMonitor = { getSystemIdleTime: () => idle.seconds, getSystemIdleState: (threshold) => { idle.thresholds.push(threshold); return idle.state; } };
+  const w = world({ powerMonitor });
+  assert.deepEqual(await w.presence(), { idleSeconds: 12, locked: false });
+  idle.state = "locked";
+  assert.deepEqual(await w.presence(), { idleSeconds: 12, locked: true });
+  assert.equal(await w.presence({ sender: {}, senderFrame: w.webContents.mainFrame }), null, "the rail or a viewer");
+  assert.equal(await w.presence({ sender: w.webContents, senderFrame: { url: `${CLOUD}/frame` } }), null, "a frame inside the page");
+  assert.equal(await world({ powerMonitor, mayNotify: false }).presence(), null, "a place that may not notify");
+  assert.equal(await world().presence(), null, "no power monitor");
+  assert.equal(await world({ powerMonitor: { getSystemIdleTime: () => { throw new Error("no X11"); }, getSystemIdleState: () => "unknown" } }).presence(), null);
+});
+
+test("the bridge sends withdrawals capped and as strings, and asks main for presence", async () => {
+  const require = createRequire(import.meta.url);
+  const sent = [], invoked = [];
+  let api = null;
+  const electron = require.resolve("electron");
+  const held = require.cache[electron];
+  require.cache[electron] = { id: electron, filename: electron, loaded: true, exports: {
+    ipcRenderer: { on: () => undefined, removeListener: () => undefined, invoke: async (...args) => { invoked.push(args); return { idleSeconds: 3, locked: false }; }, send: (...args) => sent.push(args), sendSync: () => undefined },
+    contextBridge: { exposeInMainWorld: (_name, exposed) => { api = exposed; } }, webUtils: { getPathForFile: () => "" },
+  } };
+  const preload = require.resolve("./preload.cjs");
+  delete require.cache[preload];
+  try { require(preload); } finally { if (held) require.cache[electron] = held; else delete require.cache[electron]; delete require.cache[preload]; }
+  api.desktopNotifications.withdraw(Array.from({ length: 300 }, (_, index) => index));
+  assert.equal(sent.at(-1)[0], "desktop-notifications:withdraw");
+  assert.equal(sent.at(-1)[1].length, 200);
+  assert.equal(sent.at(-1)[1][0], "0");
+  api.desktopNotifications.withdraw("n-1");
+  assert.deepEqual(sent.at(-1), ["desktop-notifications:withdraw", []]);
+  assert.deepEqual(await api.desktopNotifications.presence(), { idleSeconds: 3, locked: false });
+  assert.deepEqual(invoked.at(-1), ["desktop-notifications:presence"]);
 });

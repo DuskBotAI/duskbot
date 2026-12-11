@@ -9,6 +9,8 @@ export interface DesktopNotificationNote {
   threadId: string;
   /** An approval or a question: the banner closes once the bot stops waiting on the person. */
   ask?: boolean;
+  /** The notification's id: `withdraw` closes its banner once it is read anywhere. */
+  id?: string;
 }
 
 export interface DesktopNotificationsBridge {
@@ -18,4 +20,9 @@ export interface DesktopNotificationsBridge {
   onOpen(cb: (target: { botId: string; threadId: string }) => void): () => void;
   /** Which of this page's loaded bots wait on the person now, and which do not; absent before this app had it. */
   asks?(report: { waiting: string[]; settled: string[] }): void;
+  /** Closes the banners this page's place showed for these notification ids; absent before this app had it. */
+  withdraw?(ids: string[]): void;
+  /** Seconds since the last input to this computer and whether its screen is locked; null when main cannot tell.
+   * Absent before this app had it. */
+  presence?(): Promise<{ idleSeconds: number; locked: boolean } | null>;
 }

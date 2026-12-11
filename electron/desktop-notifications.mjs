@@ -17,6 +17,8 @@ const originOf = (url) => { try { return new URL(url).origin; } catch { return n
 
 const MAX_BOTS = 200;
 const ids = (value) => new Set(Array.isArray(value) ? value.slice(0, MAX_BOTS).filter((entry) => typeof entry === "string" && ID.test(entry)) : []);
+/** Electron's getSystemIdleState answers "locked" whatever the threshold; the threshold only splits idle from active. */
+const IDLE_THRESHOLD_S = 60;
 
 /**
  * @param {{ ipcMain: { handle(channel: string, handler: (event: any, note: any) => unknown): void,
@@ -28,11 +30,12 @@ const ids = (value) => new Set(Array.isArray(value) ? value.slice(0, MAX_BOTS).f
  *   mayNotify: (contents: unknown, url: string) => boolean,
  *   reveal: () => void,
  *   openPlace: (origin: string) => unknown,
+ *   powerMonitor?: { getSystemIdleTime(): number, getSystemIdleState(threshold: number): string },
  *   now?: () => number }} deps
  * `window`: the main window, if any. `mayNotify`: the same rule that lets its page use `new Notification`. `reveal`: raises
  * the window. `openPlace`: main's own switch to the place at an origin.
  */
-export function installDesktopNotifications({ ipcMain, Notification, nativeImage, fetch, window, mayNotify, reveal, openPlace, now = Date.now }) {
+export function installDesktopNotifications({ ipcMain, Notification, nativeImage, fetch, window, mayNotify, reveal, openPlace, powerMonitor, now = Date.now }) {
   // Electron drops a notification's handlers once nothing holds it, so each is held until it is replaced or dismissed.
   const live = new Map();
   /** Per origin, the bots its page last said wait on the person. */
@@ -72,13 +75,13 @@ export function installDesktopNotifications({ ipcMain, Notification, nativeImage
   ipcMain.handle("desktop-notifications:show", async (event, note) => {
     const origin = askingOrigin(event);
     if (!origin || !Notification.isSupported() || !note || typeof note !== "object") return false;
-    const { title, body, tag, silent, picture, botId, threadId, ask } = note;
+    const { title, body, tag, silent, picture, botId, threadId, ask, id } = note;
     if (!text(title) || !ID.test(String(botId)) || !ID.test(String(threadId))) return false;
     const key = `${origin}\n${text(tag) || threadId}`;
     const image = await pictureOf(origin, picture);
     const shown = new Notification({ title: text(title), body: text(body), silent: silent === true, ...(image ? { icon: image } : {}) });
     // `seen`: the page has said this bot waits, so its saying the bot no longer does means the ask was answered
-    const entry = { shown, origin, botId, ask: ask === true, seen: waitingAt.get(origin)?.has(botId) === true };
+    const entry = { shown, origin, botId, id: typeof id === "string" && ID.test(id) ? id : null, ask: ask === true, seen: waitingAt.get(origin)?.has(botId) === true };
     const replaced = live.get(key)?.shown;
     live.set(key, entry);
     replaced?.close();
@@ -100,6 +103,26 @@ export function installDesktopNotifications({ ipcMain, Notification, nativeImage
       if (waits.has(entry.botId)) entry.seen = true;
       else if (entry.seen && settled.has(entry.botId)) { live.delete(key); entry.shown.close(); }
     }
+  });
+
+  // `ids`: notifications read anywhere; their banners from this page's place close.
+  ipcMain.on("desktop-notifications:withdraw", (event, list) => {
+    const origin = askingOrigin(event);
+    if (!origin) return;
+    const read = ids(list);
+    for (const [key, entry] of live) {
+      if (entry.origin !== origin || !entry.id || !read.has(entry.id)) continue;
+      live.delete(key);
+      entry.shown.close();
+    }
+  });
+
+  ipcMain.handle("desktop-notifications:presence", (event) => {
+    if (!askingOrigin(event) || !powerMonitor) return null;
+    try {
+      const idleSeconds = powerMonitor.getSystemIdleTime();
+      return Number.isFinite(idleSeconds) ? { idleSeconds, locked: powerMonitor.getSystemIdleState(IDLE_THRESHOLD_S) === "locked" } : null;
+    } catch { return null; }
   });
 
   return {

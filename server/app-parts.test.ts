@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  createPartsDownloader, downloadPart, installPart, parsePartsManifest, partInstalled, partLock, partSources, verifyMacSignatures, type PartSpec,
+  createPartsDownloader, downloadPart, extractCommand, installPart, parsePartsManifest, partInstalled, partLock, partSources, verifyMacSignatures, type PartSpec,
 } from "./app-parts.ts";
 import { browserPartPending, browserEngineStatus, resolveAgentBrowserBinary } from "./browser-engine.ts";
 import { createBrowserPartHost, type BrowserPartFrame } from "./host/browser-part.ts";
@@ -19,6 +19,9 @@ afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: tru
  * busy Windows runner, so the wait is the host's own test budget. */
 const landsReady = (downloader: { state(name: "browser"): { phase: string } | null }) =>
   vi.waitFor(() => expect(downloader.state("browser")?.phase).toBe("ready"), { timeout: hostTimeout(10_000), interval: 20 });
+/** The platform whose unpack the host can really run: Windows has no unzip, so there the archive goes through its own
+ * tar.exe; macOS keeps unzip because ditto's path also codesigns, which the fake bundle has nothing to offer. */
+const unpacksAs: NodeJS.Platform = process.platform === "win32" ? "win32" : "linux";
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 function spec(bytes: Uint8Array, over: Partial<PartSpec> = {}): PartSpec {
@@ -134,13 +137,19 @@ describe("downloadPart", () => {
 });
 
 describe("installPart", () => {
+  it("unpacks with the host's own tool: ditto on macOS, tar.exe on Windows, unzip elsewhere", () => {
+    expect(extractCommand("a.zip", "out", "darwin")).toEqual({ file: "/usr/bin/ditto", args: ["-x", "-k", "a.zip", "out"] });
+    expect(extractCommand("a.zip", "out", "win32", "C:\\Windows")).toEqual({ file: "C:\\Windows\\System32\\tar.exe", args: ["-xf", "a.zip", "-C", "out"] });
+    expect(extractCommand("a.zip", "out", "linux")).toEqual({ file: "unzip", args: ["-q", "a.zip", "-d", "out"] });
+  });
+
   it("unpacks a verified archive and marks it ready", async () => {
     const root = temp();
     const zip = bundleZip();
     const archive = join(temp(), "a.zip");
     writeFileSync(archive, zip);
     const part = spec(zip);
-    const directory = await installPart(part, archive, { root, platform: "linux" });
+    const directory = await installPart(part, archive, { root, platform: unpacksAs });
     expect(readFileSync(join(directory, "agent-browser"), "utf8")).toBe("engine");
     expect(partInstalled(root, part)).toBe(true);
     expect(existsSync(archive)).toBe(false);
@@ -152,7 +161,7 @@ describe("installPart", () => {
     const archive = join(temp(), "a.zip");
     writeFileSync(archive, zip);
     const part = spec(zip);
-    await expect(installPart(part, archive, { root, platform: "linux", check: () => { throw new Error("wrong machine"); } })).rejects.toThrow("wrong machine");
+    await expect(installPart(part, archive, { root, platform: unpacksAs, check: () => { throw new Error("wrong machine"); } })).rejects.toThrow("wrong machine");
     expect(partInstalled(root, part)).toBe(false);
     expect(existsSync(join(root, "browser", part.id))).toBe(false);
   });
@@ -176,7 +185,7 @@ describe("createPartsDownloader", () => {
     const { fetchImpl } = server(zip, { failFirst: 1 });
     const states: string[] = [];
     const downloader = createPartsDownloader({
-      manifest: { v: 1, parts: [spec(zip)] }, root, platform: "linux", fetchImpl, retryMs: [10],
+      manifest: { v: 1, parts: [spec(zip)] }, root, platform: unpacksAs, fetchImpl, retryMs: [10],
       onChange: (_name, state) => states.push(state.phase),
     });
     downloader.start();
@@ -192,7 +201,7 @@ describe("createPartsDownloader", () => {
     const root = temp();
     const zip = bundleZip();
     const { fetchImpl, calls } = server(zip);
-    const make = () => createPartsDownloader({ manifest: { v: 1, parts: [spec(zip)] }, root, platform: "linux", fetchImpl, retryMs: [10] });
+    const make = () => createPartsDownloader({ manifest: { v: 1, parts: [spec(zip)] }, root, platform: unpacksAs, fetchImpl, retryMs: [10] });
     const first = make(), second = make();
     first.start(); second.start();
     const [a, b] = await Promise.all([first.ready("browser"), second.ready("browser")]);
@@ -231,7 +240,7 @@ describe("createPartsDownloader", () => {
       if (url === github && asked.length > 1) return new Response("unavailable", { status: 503 });
       return served(url, init);
     }) as unknown as typeof fetch;
-    const downloader = createPartsDownloader({ manifest: { v: 1, parts: [spec(zip, { url: github })] }, root, platform: "linux", fetchImpl, retryMs: [10] });
+    const downloader = createPartsDownloader({ manifest: { v: 1, parts: [spec(zip, { url: github })] }, root, platform: unpacksAs, fetchImpl, retryMs: [10] });
     downloader.start();
     await landsReady(downloader);
     expect(asked).toEqual([[github, null], [mirror, `bytes=${cut}-`]]);
@@ -242,7 +251,7 @@ describe("createPartsDownloader", () => {
     const root = temp();
     const zip = bundleZip();
     const { fetchImpl, calls } = server(zip, { cutAt: Math.floor(zip.length * 0.8) });
-    const downloader = createPartsDownloader({ manifest: { v: 1, parts: [spec(zip)] }, root, platform: "linux", fetchImpl, retryMs: [10] });
+    const downloader = createPartsDownloader({ manifest: { v: 1, parts: [spec(zip)] }, root, platform: unpacksAs, fetchImpl, retryMs: [10] });
     downloader.start();
     await landsReady(downloader);
     expect(calls).toEqual([null, `bytes=${Math.floor(zip.length * 0.8)}-`]);
@@ -257,7 +266,7 @@ describe("createPartsDownloader", () => {
     process.on("unhandledRejection", unhandled);
     try {
       const downloader = createPartsDownloader({
-        manifest: { v: 1, parts: [spec(zip)] }, root, platform: "linux", fetchImpl, retryMs: [10],
+        manifest: { v: 1, parts: [spec(zip)] }, root, platform: unpacksAs, fetchImpl, retryMs: [10],
         onChange: (_name, state) => { if (state.phase === "failed") throw new Error("listener broke"); },
       });
       downloader.start();
@@ -276,9 +285,9 @@ describe("createPartsDownloader", () => {
     const part = spec(zip);
     const archive = join(temp(), "a.zip");
     writeFileSync(archive, zip);
-    await installPart(part, archive, { root, platform: "linux" });
+    await installPart(part, archive, { root, platform: unpacksAs });
     const { fetchImpl } = server(zip);
-    const downloader = createPartsDownloader({ manifest: { v: 1, parts: [part] }, root, platform: "linux", fetchImpl });
+    const downloader = createPartsDownloader({ manifest: { v: 1, parts: [part] }, root, platform: unpacksAs, fetchImpl });
     downloader.start();
     expect(await downloader.ready("browser")).toBe(true);
     expect(fetchImpl).not.toHaveBeenCalled();

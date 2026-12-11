@@ -1,6 +1,6 @@
 // One page of a headless Chrome in a throwaway profile, driven over the DevTools protocol, for the verify-* scripts that
 // photograph a Vite preview.
-import { spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -21,13 +21,22 @@ export interface HeadlessPage {
 }
 
 export async function openHeadlessChrome(profile: string): Promise<HeadlessPage> {
+  // PROBE: process list before launch, Chrome's stderr, and how long its port file took (up to 90 s)
+  try { console.log(`[probe] processes before Chrome:\n${execSync("ps -eo pid,ppid,etime,pcpu,rss,args --sort=-pcpu | head -40", { encoding: "utf8" })}`); } catch (error) { console.log(`[probe] ps failed: ${(error as Error).message}`); }
+  try { console.log(`[probe] load: ${execSync("cat /proc/loadavg; free -m; df -h /tmp | tail -1", { encoding: "utf8" })}`); } catch {}
+  const started = Date.now();
   const chrome = spawn(CHROME_PATH, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--use-mock-keychain", "--password-store=basic",
-    `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: "ignore" });
+    `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  let stderr = "";
+  chrome.stderr?.on("data", (chunk) => { stderr += String(chunk); });
+  chrome.once("exit", (code, signal) => console.log(`[probe] Chrome exited code=${code} signal=${signal} after ${Date.now() - started} ms`));
   let port = "";
-  for (let i = 0; i < 100 && !port; i++) {
+  for (let i = 0; i < 900 && !port; i++) {
     await delay(100);
     try { port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]!.trim(); } catch {}
   }
+  console.log(`[probe] Chrome port file ${port ? "after" : "missing after"} ${Date.now() - started} ms (the check allows 10000)`);
+  console.log(`[probe] Chrome stderr:\n${stderr.slice(-4000)}`);
   if (!port) { chrome.kill(); throw new Error("Chrome did not start"); }
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as Array<{ type: string; webSocketDebuggerUrl: string }>;
   const socket = new WebSocket(targets.find((target) => target.type === "page")!.webSocketDebuggerUrl);

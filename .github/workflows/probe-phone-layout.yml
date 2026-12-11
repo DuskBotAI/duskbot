@@ -1,0 +1,53 @@
+# PROBE ONLY (branch probe/notif-phone-layout, never merged): why `pnpm test:phone-layout` says "Chrome did not start"
+# after the renderer smoke on fix/notification-seen-once. Same runner and steps as CI's renderer smoke job.
+name: probe phone layout
+on:
+  push:
+    branches: ["probe/notif-phone-layout"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [branch, dev]
+        mode: [alone, full]
+    name: phone layout (${{ matrix.base }}, ${{ matrix.mode }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Use dev's tree with the probe's Chrome launcher
+        if: matrix.base == 'dev'
+        run: |
+          cp scripts/testing/headless-chrome.ts /tmp/headless-chrome.ts
+          git checkout --force origin/dev
+          cp /tmp/headless-chrome.ts scripts/testing/headless-chrome.ts
+          git log --oneline -1
+      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Earlier renderer steps
+        if: matrix.mode == 'full'
+        continue-on-error: true
+        env: { DUSK_UI_E2E: "1", DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence, DUSK_GALLERY_SKINS: "grok,grok-dark,midnight" }
+        run: |
+          pnpm exec vitest run scripts/testing/control-dusk-ui.e2e.test.ts scripts/testing/bot-tools-ui.e2e.test.ts scripts/testing/thinking-timer-ui.e2e.test.ts scripts/testing/team-share-ui.e2e.test.ts scripts/testing/org-library-ui.e2e.test.ts scripts/testing/presets-ui.e2e.test.ts scripts/testing/browser-evidence.e2e.test.ts scripts/testing/browser-fill.e2e.test.ts scripts/testing/rich-table-composer-ui.e2e.test.ts scripts/testing/computer-panel-focus-ui.e2e.test.ts scripts/testing/mobile-code-blocks-ui.e2e.test.ts scripts/testing/panel-startup.e2e.test.ts || true
+          pnpm exec vitest run scripts/testing/chat-gallery.e2e.test.ts || true
+          pnpm exec vitest run scripts/testing/surface-gallery.e2e.test.ts || true
+          pnpm exec vitest run scripts/testing/dead-clicks.e2e.test.ts || true
+      - name: Processes left after the earlier steps
+        if: matrix.mode == 'full'
+        run: ps -eo pid,ppid,etime,pcpu,rss,args --sort=-pcpu | head -40; cat /proc/loadavg; free -m; df -h / /tmp
+      - name: Phone layout check
+        env:
+          DUSK_CDP_CHROME: /usr/bin/google-chrome
+        run: pnpm test:phone-layout

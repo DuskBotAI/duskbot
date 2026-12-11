@@ -35,10 +35,10 @@ let boot: { selected: string; since: number } | undefined;
 
 /** The session, the server's id (which the device's saved chats are kept under) and `GET /api/boot` for the open chat,
  * as src/lib/session.ts, the transcript shelf and the store would ask for them. */
-export function startBootReads(fetchImpl: typeof fetch = fetch, now = Date.now()): void {
+export function startBootReads(fetchImpl: typeof fetch = fetch, now = Date.now(), selected = readLastConversation() ?? ""): void {
   startRead(SESSION_PATH, { credentials: "same-origin" }, fetchImpl, now);
   startRead(ENVIRONMENT_PATH, { cache: "no-store" }, fetchImpl, now);
-  boot = { selected: readLastConversation() ?? "", since: now - ROUTINE_RUNS_WINDOW_MS };
+  boot = { selected, since: now - ROUTINE_RUNS_WINDOW_MS };
   startRead(bootPath(boot.selected, boot.since), { headers: { "content-type": "application/json" } }, fetchImpl, now);
 }
 

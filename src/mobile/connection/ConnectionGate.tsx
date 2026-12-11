@@ -23,6 +23,7 @@ import { forgetTranscriptShelf, preloadSavedStart, settledOrLate } from "@/state
 import { dropBootReads } from "@/state/boot-reads";
 import { savedSelection, type SavedChatList } from "@/state/saved-chat-list";
 import { readLastConversation } from "@/lib/last-conversation";
+import { readOpenChat } from "../open-chat-restore";
 import { reportPresence } from "./presence";
 import { registerPushForConnection } from "./push";
 import { PausedPlace, usePausedPlace } from "./PausedPlace";
@@ -66,7 +67,8 @@ export function fallbackPlace(others: readonly MobileConnectionRecord[], refused
 
 /** How long the app waits for the device's saved chats before it draws without them. */
 const SAVED_START_WAIT_MS = 200;
-const opensOn = (list: SavedChatList) => savedSelection(list, readLastConversation());
+/** The saved chat the app opens on: the one open when it closed, else the last one opened. */
+const opensOnFor = (place: string) => (list: SavedChatList) => savedSelection(list, readOpenChat(place) ?? readLastConversation());
 
 export function ConnectionGate({ children, forcePair }: { children: ReactNode; forcePair?: boolean }) {
   const platform = usePlatform();
@@ -126,7 +128,7 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
         // the page's own server is not this place: its early reads go unused. The place's saved chat list and open chat
         // are read from the device while its route opens, so the app's first frame can draw them
         dropBootReads();
-        const saved = preloadSavedStart(active.record.id, opensOn);
+        const saved = preloadSavedStart(active.record.id, opensOnFor(active.record.id));
         // at launch the route that worked last time carries the app at once, and the session check runs beside it; a
         // retry (a refused request, Try again) always checks first, so a session that ended never mounts the app again
         const early = attempt === 0 ? (await Promise.all([openLastRoute(active.record, active.token, platform), settledOrLate(saved, SAVED_START_WAIT_MS)]))[0] : null;
@@ -175,7 +177,7 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
       const session = await readSessionState();
       if (stopped) return;
       if (session.kind === "loopback" || session.kind === "session") {
-        await settledOrLate(preloadSavedStart(null, opensOn), SAVED_START_WAIT_MS);
+        await settledOrLate(preloadSavedStart(null, opensOnFor("same-origin")), SAVED_START_WAIT_MS);
         if (stopped) return;
         uninstall.current = installTransport({ kind: "same-origin", origin: window.location.origin });
         setState({ kind: "ready", id: "same-origin" });

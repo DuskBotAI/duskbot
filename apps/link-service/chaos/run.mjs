@@ -5,6 +5,7 @@
 //   node apps/link-service/chaos/run.mjs --quick          the short set (ci)
 //   node apps/link-service/chaos/run.mjs --only a,b       some scenarios
 //   --md file / --json file write the matrix; --verbose streams every process's log
+//   --client phone [--phone-via oracle-in]  the phone's relay transport, paired through a node of choice
 import { request as httpRequest } from "node:http";
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -75,7 +76,9 @@ async function bringUp() {
       for (let i = 0; i < 200 && !bot.agentPub(); i += 1) await sleep(100);
       if (!bot.agentPub()) throw new Error("the agent never asked the server for phone channels");
       await sleep(1500);
-      app = createApp({ link: { base, id: cid, token, key: sealKeyOf(pair.priv, pair.pub, bot.agentPub(), cid).toString("base64url") }, ca: certs.ca, log, runner: "phone-runner.mjs" });
+      // --phone-via <node>: the phone was paired through that node, whichever node the server lives on
+      const via = option("--phone-via");
+      app = createApp({ link: { base: via ? `https://localhost:${pub[via]}` : base, id: cid, token, key: sealKeyOf(pair.priv, pair.pub, bot.agentPub(), cid).toString("base64url") }, ca: certs.ca, log, runner: "phone-runner.mjs" });
     } else {
       if (rtc) process.env.DUSK_CHAOS_DIRECT = "rtc";
       app = createApp({ link, ca: certs.ca, log });

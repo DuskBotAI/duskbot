@@ -30,8 +30,8 @@ import { foldSnapshotOntoStreamed, patchedGroups, roomAnswers, snapshotPatch } f
 import { savedStateAction, type SavedOwner, type SavedSnapshot } from "./saved-state";
 import { reduceSwitchBranch, reduceTruncateFrom } from "./branch-actions";
 import { firstLivePage, heldTranscript, keepBotNavigation, keepGroupNavigation, navigatedSince, openElsewhere, pendingSendFollows, visibleMessages } from "./snapshot-navigation";
-import { createTranscriptCache, indexedDbShelf, reconcileTranscript, type CachedTranscript, type SavedStart } from "./transcript-cache";
-import { savedSelection, showSaved, type DataSource } from "./saved-chat-list";
+import { createTranscriptCache, indexedDbShelf, reconcileTranscript, takeSavedStart, type CachedTranscript, type SavedStart } from "./transcript-cache";
+import { savedSelection, showSaved, withSavedStart, type DataSource } from "./saved-chat-list";
 import { TranscriptShelfScope } from "./transcript-scope";
 export { shownTranscript, visibleMessages } from "./snapshot-navigation";
 export { awayFromMainThread, botOpensTo, markedThread, openBot, openBotRow, openBotThread, openRoomThread, openThread, visibleNotificationThread, type ThreadTarget } from "./thread-navigation";
@@ -71,7 +71,7 @@ import { parseComputerHelp } from "@/lib/computer-control";
 import { answerResponse, dismissResponse } from "@/lib/card-answer";
 import { forgetLiveTurns, forgetStopPress, noteRuntimeTurn, sendStop } from "@/lib/stop-turn"; import { forgetTurnStatuses } from "@/state/turn-status"; import { forgetLiveReplies } from "@/state/live-reply";
 import { readLastConversation, rememberConversation } from "@/lib/last-conversation";
-import { readBotPanelOpen, readLastBotSection, rememberBotPanelOpen, rememberBotSection } from "@/lib/last-bot-section";
+import { rememberBotPanelOpen, rememberBotSection, withLastBotSection } from "@/lib/last-bot-section";
 import { readOnArrival, showNotification } from "@/lib/notify";
 import { randomUuid } from "@/lib/random-uuid";
 import { callReplyEvent, callReplyOwner, callReplyStream, speechOwner, spokenReplyStream } from "@/lib/spoken-reply-stream";
@@ -86,6 +86,7 @@ import { olderRunsSince, ROUTINE_RUNS_WINDOW_MS, trimRoutineRuns, withOlderRouti
 import { reconcileSnapshotQueues, rememberConsumedQueueId, replaceBotQueues } from "./queue-receipts";
 import { useSelectedTranscript } from "./use-selected-transcript";
 import { useTranscriptCache } from "./use-transcript-cache";
+import { useReadOnArrival } from "./use-read-on-arrival";
 
 export type { MausColor } from "@/lib/mascot";
 export type { RoutineRunCardData } from "../../shared/routine-run";
@@ -425,8 +426,8 @@ function taskPatchFields(patch: TaskUpdatePatch): Partial<Task> {
     ...(link === undefined ? {} : { link: link ?? undefined }), ...(fallback === undefined ? {} : { fallback: fallback ?? undefined }) };
 }
 
-function openedUnreadDivider(state: AppState, threadId: string, unread: boolean, messages: readonly Message[], lastReadMessageId?: string): AppState["unreadDivider"] {
-  if (!unread || !awayFromChat(threadId)) return state.unreadDivider?.threadId === threadId ? state.unreadDivider : null;
+function openedUnreadDivider(state: AppState, threadId: string, unread: boolean, messages: readonly Message[], lastReadMessageId?: string, away = awayFromChat(threadId)): AppState["unreadDivider"] {
+  if (!unread || !away) return state.unreadDivider?.threadId === threadId ? state.unreadDivider : null;
   const messageId = firstUnreadMessageId(messages, lastReadMessageId);
   return messageId ? { threadId, messageId } : null;
 }
@@ -694,7 +695,7 @@ export type Action =
   /** Applied only if no live.call frame landed and no later lookup answered while it was out. */
   | { type: "liveCallLookup"; call: LiveCallState | null; since: number; seq: number }
   | { type: "profileSaved"; profile: Partial<NonNullable<ConfigStatus["profile"]>> }
-  | { type: "select"; id: string }
+  | { type: "select"; id: string; /** opened again as the server's copy lands: no hop, and its New line though it is on screen */ quiet?: true }
   | {
       type: "send";
       botId: string;
@@ -1112,7 +1113,7 @@ export function reducer(state: AppState, action: Action): AppState {
       if (room) {
         return {
           ...state,
-          unreadDivider: openedUnreadDivider(state, room.threadId, room.unread, room.messages, room.lastReadMessageId),
+          unreadDivider: openedUnreadDivider(state, room.threadId, room.unread, room.messages, room.lastReadMessageId, action.quiet || undefined),
           unreadDividerPending: (room.transcriptLoaded === false || room.transcriptStale) && room.unread && awayFromChat(room.threadId) ? room.threadId : undefined,
           activeView: "chat",
           selectedId: action.id,
@@ -1120,19 +1121,17 @@ export function reducer(state: AppState, action: Action): AppState {
         };
       }
       const opened = state.bots.find((b) => b.id === action.id);
+      const shown = {
+        ...state,
+        unreadDivider: opened
+          ? openedUnreadDivider(state, opened.threadId, threadOpensUnread(opened), visibleMessages(opened), threadReadCursor(opened), action.quiet || undefined)
+          : state.unreadDivider,
+        unreadDividerPending: botDividerPending(opened, reopensBot(state, action.id)),
+        activeView: "chat" as const,
+        selectedId: action.id,
+      };
       return updateBot(
-        withMascotMotion(
-          {
-            ...state,
-            unreadDivider: opened
-              ? openedUnreadDivider(state, opened.threadId, threadOpensUnread(opened), visibleMessages(opened), threadReadCursor(opened))
-              : state.unreadDivider,
-            unreadDividerPending: botDividerPending(opened, reopensBot(state, action.id)),
-            activeView: "chat",
-            selectedId: action.id,
-          },
-          action.id, "switch",
-        ),
+        action.quiet ? shown : withMascotMotion(shown, action.id, "switch"),
         action.id,
         (b) => openedBot(b, reopensBot(state, action.id)),
       );
@@ -2069,12 +2068,6 @@ export const StoreContext = createContext<{
   refreshModels: (instanceId: string) => Promise<void>;
 } | null>(null);
 
-function restoreBotSettingsSection(state: AppState): AppState {
-  const section = readLastBotSection();
-  const restored = readBotPanelOpen() ? { ...state, settingsOpen: true } : state;
-  return section ? { ...restored, botSettingsSection: section, botSettingsSectionStored: true } : restored;
-}
-
 let retryHydrate: (() => void) | null = null;
 /** Asks for the chat snapshot again now, when the first one failed (`AppState.loadFailed`). */
 export function retryLoad(): void {
@@ -2094,11 +2087,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ...bot,
     tasks: bot.tasks?.map((task) => ({ ...task, ...taskPatchFields(taskWrites.get(task.threadId)?.patch ?? {}) })),
   });
-  const [state, rawDispatch] = useReducer(reducer, initialState, restoreBotSettingsSection);
+  const shelfScope = useContext(TranscriptShelfScope);
+  const [[preread, transcriptCache]] = useState(() => { const read = takeSavedStart(shelfScope); return [read, createTranscriptCache(read?.shelf ?? indexedDbShelf(globalThis.indexedDB, shelfScope), { opensOn: (saved) => savedSelection(saved, readLastConversation()), started: read?.started })] as const; });
+  const [state, rawDispatch] = useReducer(reducer, initialState, (first) => withSavedStart(withLastBotSection(first), preread?.value, reducer));
   const stateRef = useRef(state), selectionRevision = useRef(0);
   stateRef.current = state; const hostTts = state.config?.tts; useEffect(() => noteHostVoice(hostTts), [hostTts]);
-  const shelfScope = useContext(TranscriptShelfScope);
-  const [transcriptCache] = useState(() => createTranscriptCache(indexedDbShelf(globalThis.indexedDB, shelfScope), { opensOn: (saved) => savedSelection(saved, readLastConversation()) }));
   const invalidateTranscripts = useSelectedTranscript(state, rawDispatch, MESSAGE_PAGE_SIZE, transcriptCache);
   useTranscriptCache(state, rawDispatch, transcriptCache);
   const clearChatError = useCallback(() => {
@@ -2286,7 +2279,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (["select", "newTask", "switchTask", "newGroupTask", "switchGroupTask", "showChat"].includes(action.type)) selectionRevision.current++;
       // Pin before any await or optimistic state change.
       action = pinBotThreadAction(action, stateRef.current.bots);
-      if (action.type === "switchTask" && !action.cached) action = { ...action, cached: transcriptCache.current(action.threadId) };
+      if (action.type === "switchTask" && !action.cached) action = { ...action, cached: transcriptCache.shown(action.threadId, stateRef.current.source === "saved") };
       if (action.type === "taskSwitched") action = { ...action, bot: withTaskWrites(action.bot) as Bot };
       if (action.type === "botPatched") action = { ...action, bot: withTaskWrites(action.bot) };
       if ((action.type === "send" || action.type === "sendGroup" || action.type === "editMessage") && !action.sendId) action = { ...action, sendId: randomUuid() };
@@ -2939,6 +2932,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
     return wrapped;
   }, [botPatchQueue]);
+  useReadOnArrival(state, dispatch);
 
   const launched = useRef(false);
   useEffect(() => {
@@ -3357,12 +3351,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }); };
     retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); wakeGaveUp = false; void hydrate(); } }; const stopBackRetry = onDeviceBack(() => { if (!hydrationPromise && (loadAttempts > 0 || wakeGaveUp)) retryHydrate?.(); });
     rereadSnapshot = () => { if (!hydrationPromise) void hydrate(); };
+    const navigationBeforeFirstRead = { navigationAtStart: selectionRevision.current, navigationSince: stateRef.current.transcriptGeneration };
     void readOnCurrentRoute((signal) => readFirstChat<ChatSnapshot>(selectedChat(), <T,>(path: string) => readSnapshot<T>(path, signal)), lifecycle.signal).then((first) => {
       if (!alive) return;
       // the stream resumes after the snapshot's own cursor, so nothing between the two is lost; a server that cannot
       // replay that far says so in its hello and the store reads a snapshot as it always did
       if (first?.chat.cursor && !hydrated && !hydrationPromise) {
-        applyChat(first.chat, beginLoad());
+        applyChat(first.chat, { ...beginLoad(), ...navigationBeforeFirstRead });
         hydrated = true;
         const boot = first.boot;
         for (const part of peripheralParts) {

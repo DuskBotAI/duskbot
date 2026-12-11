@@ -5,7 +5,7 @@
 // ask) and the app icon's count. never a title, a message or anything a person wrote in the clear: a push's preview
 // line comes sealed to a key only that phone holds. it keeps nothing and logs no token. a Live Activity push carries
 // only a fixed vocabulary (phase, step kind, counts, times) and, for the end, the reply's first line sealed the same way.
-import { createPrivateKey, sign } from "node:crypto";
+import { createHash, createPrivateKey, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { connect, constants } from "node:http2";
 
@@ -141,6 +141,11 @@ export function activityBody(push) {
   };
 }
 
+/** a retry of one message (a timeout, a dropped connection) replaces itself on the phone instead of showing twice; APNs takes 64 bytes */
+export function apnsCollapseId(id) {
+  return id.length <= 64 ? id : createHash("sha256").update(id).digest("hex");
+}
+
 export function createPushRelay({ env = process.env, now = Date.now, fetch: fetchImpl = fetch, http2Connect = connect, readFile = readFileSync, log = () => {}, serviceTimeoutMs = SERVICE_TIMEOUT_MS } = {}) {
   const services = [];
   let apns, fcm;
@@ -230,7 +235,7 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
   }
 
   function sendAlert(token, environment, message) {
-    return sendApns(token, environment, { "apns-topic": apns.topic, "apns-push-type": "alert", "apns-priority": message.kind === BADGE_KIND ? "5" : "10" }, alertBody(message));
+    return sendApns(token, environment, { "apns-topic": apns.topic, "apns-push-type": "alert", "apns-priority": message.kind === BADGE_KIND ? "5" : "10", "apns-collapse-id": apnsCollapseId(message.id) }, alertBody(message));
   }
 
   function sendActivity(token, environment, activity) {

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createLinkService } from "../src/app.mjs";
-import { activityMessage, createPushRelay, pushCategory, pushMessage } from "../src/push-relay.mjs";
+import { activityMessage, apnsCollapseId, createPushRelay, pushCategory, pushMessage } from "../src/push-relay.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -95,7 +95,8 @@ describe("push relay", () => {
     expect(requests[0].origin).toBe("https://api.sandbox.push.apple.com");
     expect(requests[0].headers[":path"]).toBe("/3/device/abcdef0123456789");
     expect(requests[0].headers["apns-topic"]).toBe("com.example.omb");
-    expect(requests[0].headers["apns-collapse-id"]).toBeUndefined();
+    // a retry of the same message (a timeout, a dropped connection) replaces the first on the phone, never shows twice
+    expect(requests[0].headers["apns-collapse-id"]).toBe("n1");
     expect(requests[0].body).toEqual({
       aps: { alert: { title: "Nova", body: "New message" }, sound: "default", "thread-id": "t1", "mutable-content": 1, category: "dusk.message" },
       dusk: { id: "n1", kind: "mention", botId: "b1", threadId: "t1" },
@@ -148,12 +149,13 @@ describe("push relay", () => {
   });
 
   it("tries once more a push whose connection another push's timeout dropped, instead of failing it", async () => {
-    const sessions = [];
+    const sessions = [], collapse = [];
     const http2Connect = () => {
       const streams = [];
       const session = Object.assign(new EventEmitter(), { closed: false, destroyed: false, unref() {}, close() {}, destroy() { session.destroyed = true; for (const stream of streams) stream.emit("close"); } });
       const answers = sessions.length > 0;
-      session.request = () => {
+      session.request = (headers) => {
+        collapse.push(headers["apns-collapse-id"]);
         const stream = Object.assign(new EventEmitter(), { setEncoding() {}, close() {} });
         stream.end = () => { if (answers) queueMicrotask(() => { stream.emit("response", { ":status": 200 }); stream.emit("end"); stream.emit("close"); }); };
         streams.push(stream);
@@ -170,6 +172,9 @@ describe("push relay", () => {
     expect(await (await first).json()).toEqual({ outcome: "sent" });
     expect(await (await second).json()).toEqual({ outcome: "sent" });
     expect(lines.filter((line) => line.includes("failed"))).toEqual([]);
+    // each retry carries its message's own collapse id, so the phone shows each message once
+    expect(collapse.filter((id) => id === "n1").length).toBeGreaterThan(1);
+    expect(new Set(collapse)).toEqual(new Set(["n1", "n2"]));
   });
 
   it("says why a push failed, never the device token, and refuses what sending again cannot fix", async () => {
@@ -221,6 +226,14 @@ describe("push relay", () => {
     for (let i = 0; i < 60; i++) expect((await post({ service: "fcm", token: "fixture-token", message })).status).toBe(200);
     expect((await post({ service: "fcm", token: "fixture-token", message })).status).toBe(429);
     expect((await post({ service: "fcm", token: "other-token", message })).status).toBe(200);
+  });
+
+  it("keeps a collapse id inside APNs' 64 bytes", () => {
+    expect(apnsCollapseId("n1")).toBe("n1");
+    const long = apnsCollapseId("x".repeat(128));
+    expect(long).toHaveLength(64);
+    expect(long).toBe(apnsCollapseId("x".repeat(128)));
+    expect(long).not.toBe(apnsCollapseId("y".repeat(128)));
   });
 
   it("cleans the bot's name for a lock screen", () => {

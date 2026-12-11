@@ -12,6 +12,7 @@ import { augmentedPath, resolveCliSpawn } from "./env-path.ts";
 import { workspacePreparationDockerfile } from "./container-workspace.ts";
 import { DATA_DIR } from "./config.ts";
 import { PIDS_LIMIT, raisePidsLimit } from "./container-limits.ts";
+import { execStop, type ExecStop } from "./exec-outcome.ts";
 import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 
 const run = promisify(execFile);
@@ -1085,6 +1086,10 @@ export interface ContainerExecResult {
   stdout: string;
   stderr: string;
   timedOut: boolean;
+  /** Set when the command did not finish on its own; "memory" and "killed" are not the time limit. */
+  stopped?: ExecStop;
+  /** The box's memory limit, when it could tell and the command was killed. */
+  memoryLimitBytes?: number;
 }
 
 type ContainerExecRunner = (
@@ -1133,7 +1138,7 @@ const defaultExecRunner: ContainerExecRunner = async (command, args, options) =>
 export async function containerExec(
   target: LocalVmTarget,
   command: string,
-  options: { timeoutSeconds?: number; runtime?: Runtime; exec?: ContainerExecRunner } = {},
+  options: { timeoutSeconds?: number; runtime?: Runtime; exec?: ContainerExecRunner; now?: () => number } = {},
 ): Promise<ContainerExecResult> {
   if (!command.trim()) throw Object.assign(new Error("command is required"), { status: 400 });
   if (command.length > 20_000) throw Object.assign(new Error("command is too long"), { status: 400 });
@@ -1143,6 +1148,8 @@ export async function containerExec(
   const runtime = options.runtime ?? (await containerRuntimeStatus()).runtime;
   if (!runtime) throw Object.assign(new Error("No container runtime is available for the Local VM"), { status: 409 });
   const seconds = Math.min(Math.max(Math.floor(options.timeoutSeconds ?? EXEC_DEFAULT_SECONDS), 1), EXEC_MAX_SECONDS);
+  const now = options.now ?? Date.now;
+  const started = now();
   const result = await (options.exec ?? defaultExecRunner)(
     runtime,
     [
@@ -1157,8 +1164,11 @@ export async function containerExec(
     ],
     { timeout: (seconds + 20) * 1000 },
   );
-  const timedOut = result.code === 124 || result.code === 137;
-  return { exitCode: result.code, stdout: clipExecOutput(result.stdout), stderr: clipExecOutput(result.stderr), timedOut };
+  const stopped = execStop({ exitCode: result.code, seconds, ranMs: now() - started });
+  return {
+    exitCode: result.code, stdout: clipExecOutput(result.stdout), stderr: clipExecOutput(result.stderr), timedOut: stopped === "timeout",
+    ...(stopped ? { stopped } : {}),
+  };
 }
 
 type ContainerMcpLaunch = {

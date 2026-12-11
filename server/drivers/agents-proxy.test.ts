@@ -965,6 +965,14 @@ describe("agents-proxy MCP surface", () => {
     expect(slow.result.content[0].text).toContain("ran past its time limit");
     expect(slow.result.content[0].text).toContain("partial");
 
+    execResponse = { exitCode: 137, stdout: "", stderr: "npm warn deprecated\n", timedOut: false, stopped: "memory", memoryLimitBytes: 5.5 * 1024 ** 3 };
+    const oom = await callTool("vm_exec", { command: "npm install" });
+    expect(oom.result.isError).toBe(true);
+    expect(oom.result.content[0].text).toMatch(/^The command was killed: the computer ran out of memory \(5\.5 GB limit/);
+    expect(oom.result.content[0].text).toContain("npm install --maxsockets=2");
+    expect(oom.result.content[0].text).not.toContain("time limit");
+    expect(oom.result.content[0].text).toContain("npm warn deprecated");
+
     execStatus = 409;
     execResponse = { error: "You have no Local VM desktop in this turn, so there is nowhere to run a command." };
     const none = await callTool("vm_exec", { command: "ls" });

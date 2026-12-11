@@ -14,6 +14,7 @@ import { rowToMessage, threadPreviewRows, threadRowsBefore, type ThreadRows, typ
 import { searchMessagesInDatabase, type SearchHit } from "./message-search-query.ts";
 import { ensureMessageSearchIndex, ensureRecallIndex } from "./message-text-index.ts";
 import { rollbackKeeping } from "./sqlite-rollback.ts";
+import { withRoom } from "./disk-room.ts";
 import type { Notification, NotificationLogEntry } from "../shared/notification.ts";
 export type { SearchHit } from "./message-search-query.ts";
 export type { ThreadRows, ThreadTailRows } from "./message-db-rows.ts"; import { missingMediaRows, setMediaRow } from "./message-media-rows.ts";
@@ -171,17 +172,19 @@ function transaction<T>(fn: (database: DatabaseSync) => T): T {
       throw error;
     } finally { transactionDepth -= 1; }
   }
-  database.exec("BEGIN IMMEDIATE");
-  transactionDepth = 1;
-  try {
-    const result = fn(database);
-    database.exec("COMMIT");
-    return result;
-  } catch (error) {
-    rollbackKeeping(database, error);
-  } finally {
-    transactionDepth = 0;
-  }
+  return withRoom(() => {
+    database.exec("BEGIN IMMEDIATE");
+    transactionDepth = 1;
+    try {
+      const result = fn(database);
+      database.exec("COMMIT");
+      return result;
+    } catch (error) {
+      rollbackKeeping(database, error);
+    } finally {
+      transactionDepth = 0;
+    }
+  });
 }
 
 export interface FollowupPayload {
@@ -218,9 +221,11 @@ function writeFollowups(write: (connection: DatabaseSync) => void): void {
   const connection = db();
   connection.exec("PRAGMA synchronous = FULL");
   try {
-    connection.exec("BEGIN IMMEDIATE");
-    try { write(connection); connection.exec("COMMIT"); }
-    catch (error) { rollbackKeeping(connection, error); }
+    withRoom(() => {
+      connection.exec("BEGIN IMMEDIATE");
+      try { write(connection); connection.exec("COMMIT"); }
+      catch (error) { rollbackKeeping(connection, error); }
+    });
   } finally { connection.exec("PRAGMA synchronous = NORMAL"); }
 }
 

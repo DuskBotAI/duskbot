@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { z } from "zod";
 import { rollbackKeeping } from "../sqlite-rollback.ts";
+import { withRoom } from "../disk-room.ts";
 
 import { APPROVAL_MODES } from "../../shared/approval-mode.ts";
 import { TERMINAL, type Assignment, type AssignmentEvent, type EventKind, type InboxItem, type Owner } from "./types.ts";
@@ -252,15 +253,17 @@ export function openRuntimeStore(path: string): RuntimeStore {
         throw error;
       } finally { depth -= 1; }
     }
-    db.exec("BEGIN IMMEDIATE");
-    depth = 1;
-    try {
-      const result = fn();
-      db.exec("COMMIT");
-      return result;
-    } catch (error) {
-      rollbackKeeping(db, error);
-    } finally { depth = 0; }
+    return withRoom(() => {
+      db.exec("BEGIN IMMEDIATE");
+      depth = 1;
+      try {
+        const result = fn();
+        db.exec("COMMIT");
+        return result;
+      } catch (error) {
+        rollbackKeeping(db, error);
+      } finally { depth = 0; }
+    });
   }
 
   const columns = (a: Assignment): SQLInputValue[] => [

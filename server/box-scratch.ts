@@ -1,5 +1,6 @@
 // Security invariant: inside a bot desktop only these allowlisted folders are ever emptied, a folder whose path runs
 // through a link is skipped, and find never follows links (-P) or leaves the volume (-xdev).
+import { PACKAGE_CACHES } from "./disk-clean.ts";
 import { DISK_GUARD_PERCENT } from "./scratch.ts";
 import { vpsDockerArgs } from "./vps-computer.ts";
 
@@ -8,8 +9,11 @@ export const BOX_SCRATCH_DIR = "/home/cua/scratch";
 
 const CONTAINER_REF = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
 
-/** $1: "turn" empties the scratch folder, "sweep" deletes what is a day old; both then hold the disk under $2 percent.
- * Chromium's crash dumps are swept and guarded, never emptied at a turn's end. Prints "disk <percent> <full|ok>". */
+const BOX_HOME = "/home/cua";
+
+/** $1: "turn" empties the scratch folder, "sweep" deletes what is a day old, "clean" (the person asked to free space)
+ * empties it and the package caches; all then hold the disk under $2 percent, package caches going once scratch is not
+ * enough. Chromium's crash dumps are swept and guarded, never emptied at a turn's end. Prints "disk <percent> <full|ok>". */
 export const BOX_SCRATCH_SCRIPT = [
   "set -u",
   "mode=\"$1\"; limit=\"$2\"",
@@ -19,7 +23,7 @@ export const BOX_SCRATCH_SCRIPT = [
   "for d in /home/cua/.config/omb/screens/*/chromium; do set -- \"$@\" \"$d/Crash Reports\"; done",
   "roots=()",
   "for r in \"$@\"; do plain \"$r\" && roots+=(\"$r\"); done",
-  "if [ \"$mode\" = turn ] && plain \"$scratch\"; then find -P \"$scratch\" -xdev -mindepth 1 -delete 2>/dev/null; fi",
+  "if { [ \"$mode\" = turn ] || [ \"$mode\" = clean ]; } && plain \"$scratch\"; then find -P \"$scratch\" -xdev -mindepth 1 -delete 2>/dev/null; fi",
   "if [ \"${#roots[@]}\" -gt 0 ]; then",
   "  find -P \"${roots[@]}\" -xdev -mindepth 1 ! -type d -mmin +1440 -delete 2>/dev/null",
   "  find -P \"${roots[@]}\" -xdev -mindepth 1 -type d -empty -mmin +1440 -delete 2>/dev/null",
@@ -35,10 +39,16 @@ export const BOX_SCRATCH_SCRIPT = [
   "  done < <(find -P \"${roots[@]}\" -xdev -mindepth 1 ! -type d -printf '%T@ %p\\0' 2>/dev/null | sort -z -n)",
   "  u=$(used); u=${u:-0}",
   "fi",
+  "caches=()",
+  `for c in ${PACKAGE_CACHES.map((cache) => `${BOX_HOME}/${cache}`).join(" ")}; do plain "$c" && caches+=("$c"); done`,
+  "if { [ \"$mode\" = clean ] || [ \"$u\" -gt \"$limit\" ]; } && [ \"${#caches[@]}\" -gt 0 ]; then",
+  "  find -P \"${caches[@]}\" -xdev -mindepth 1 -delete 2>/dev/null",
+  "  u=$(used); u=${u:-0}",
+  "fi",
   "if [ \"$u\" -gt \"$limit\" ]; then echo \"disk $u full\"; else echo \"disk $u ok\"; fi",
 ].join("\n");
 
-export type BoxScratchMode = "turn" | "sweep";
+export type BoxScratchMode = "turn" | "sweep" | "clean";
 
 export function boxScratchArgs(alias: string, container: string, mode: BoxScratchMode, limit = DISK_GUARD_PERCENT): string[] {
   if (!CONTAINER_REF.test(container)) throw new Error("invalid bot desktop identity");

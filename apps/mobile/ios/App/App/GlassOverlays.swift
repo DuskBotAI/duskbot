@@ -994,7 +994,12 @@ final class SendFlights: NSObject {
         let start = flight.wordsRect.offsetBy(dx: 0, dy: lifted)
         let pad = UIEdgeInsets(top: target.text.minY - target.bubble.minY, left: target.text.minX - target.bubble.minX,
                                bottom: target.bubble.maxY - target.text.maxY, right: target.bubble.maxX - target.text.maxX)
-        let groundFrom = CGRect(x: start.minX - pad.left, y: start.minY - pad.top, width: start.width + pad.left + pad.right, height: start.height + pad.top + pad.bottom)
+        let grow = target.fontSize / max(1, flight.fieldFont.pointSize)
+        // words that break into other lines take the bubble's layout from the start, as two layouts crossing read as
+        // doubled words, and the ground starts round that layout
+        let reflows = abs(start.height * grow - target.text.height) > 1 || abs(start.width * grow - target.text.width) > 2
+        let laid = reflows ? CGRect(origin: start.origin, size: CGSize(width: target.text.width / grow, height: target.text.height / grow)) : start
+        let groundFrom = CGRect(x: laid.minX - pad.left, y: laid.minY - pad.top, width: laid.width + pad.left + pad.right, height: laid.height + pad.top + pad.bottom)
         let pill = min(groundFrom.height / 2, target.radii.max() ?? 0)
         lastLook = (target.ground, target.ink, pad, target.radii.max() ?? 0)
         flight.groundFrom = (groundFrom, target.radii.map { _ in pill })
@@ -1019,11 +1024,8 @@ final class SendFlights: NSObject {
         let ink = Self.label(text: (flight.words.subviews.first as? UILabel)?.text ?? "", font: flight.fieldFont.withSize(target.fontSize), color: target.ink, lineHeight: target.lineHeight)
         ink.frame = CGRect(origin: .zero, size: CGSize(width: target.text.width + 1, height: target.text.height))
         inside.addSubview(ink)
-        let grow = target.fontSize / max(1, flight.fieldFont.pointSize)
         Self.place(ink, topLeft: start.origin, scale: 1 / grow)
-        // words that break into other lines take the bubble's layout from the start, as two layouts crossing read as
-        // doubled words; otherwise the bubble's ink is drawn in over the field's, which stays whole under it
-        let reflows = abs(start.height * grow - target.text.height) > 1 || abs(start.width * grow - target.text.width) > 2
+        // otherwise the bubble's ink is drawn in over the field's, which stays whole under it
         ink.alpha = reflows ? 1 : 0
         if reflows { flight.words.alpha = 0 }
         flight.prepared = (target, start, ink, grow, reflows)

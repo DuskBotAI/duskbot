@@ -19,7 +19,7 @@ import { connectToWorkspace, createConnectionStore, openLastRoute, PlaceGoneErro
 import { LINK_DEADLINE_MS, linkDeadline, PairError, parseTypedPairing, relaySecrets, type TypedPairing } from "./pair";
 import { ActiveConnection } from "./active";
 import { TranscriptShelfScope } from "@/state/transcript-scope";
-import { forgetTranscriptShelf, preloadSavedStart, settledOrLate } from "@/state/transcript-cache";
+import { dropSavedStart, forgetTranscriptShelf, preloadSavedStart, settledOrLate } from "@/state/transcript-cache";
 import { dropBootReads } from "@/state/boot-reads";
 import { savedSelection, type SavedChatList } from "@/state/saved-chat-list";
 import { readLastConversation } from "@/lib/last-conversation";
@@ -113,7 +113,9 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
     // a retry keeps the unreachable screen up while it tries
     setState((s) => s.kind === "offline" ? { ...s, trying: true } : { kind: "loading" });
     let stopWaiting: (() => void) | undefined;
-    const stop = () => { stopped = true; stopWaiting?.(); controller.abort(); };
+    // an early read of a place's saved chats that its app never mounts to take (refused, offline, a retry) is let go
+    let preloaded: string | null | undefined;
+    const stop = () => { stopped = true; stopWaiting?.(); controller.abort(); if (preloaded !== undefined) dropSavedStart(preloaded); };
     cancelAttempt.current = stop;
     const decide = async () => {
       if (forcePair) { setState({ kind: "pair" }); return; }
@@ -129,6 +131,7 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
         // the page's own server is not this place: its early reads go unused. The place's saved chat list and open chat
         // are read from the device while its route opens, so the app's first frame can draw them
         dropBootReads();
+        preloaded = active.record.id;
         const saved = preloadSavedStart(active.record.id, opensOnFor(active.record.id));
         // at launch the route that worked last time carries the app at once, and the session check runs beside it; a
         // retry (a refused request, Try again) always checks first, so a session that ended never mounts the app again
@@ -156,6 +159,7 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
           void learnRoutes(active.record, transport, store.setRoutes, fetch, () => relaySecrets(platform, active.record.id));
         } catch (error) {
           if (stopped) return;
+          dropSavedStart(active.record.id);
           if (early) { uninstall.current?.(); uninstall.current = null; route.current = null; }
           if (error instanceof PairError && error.code === "refused") {
             // a refusal is not a removal (a server starting up, a relay that lost its channels): the link stays, the phone
@@ -179,6 +183,7 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
       const session = await readSessionState();
       if (stopped) return;
       if (session.kind === "loopback" || session.kind === "session") {
+        preloaded = null;
         await settledOrLate(preloadSavedStart(null, opensOnFor("same-origin")), SAVED_START_WAIT_MS);
         if (stopped) return;
         uninstall.current = installTransport({ kind: "same-origin", origin: window.location.origin });

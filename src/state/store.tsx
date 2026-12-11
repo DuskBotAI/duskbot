@@ -86,6 +86,7 @@ import { olderRunsSince, ROUTINE_RUNS_WINDOW_MS, trimRoutineRuns, withOlderRouti
 import { reconcileSnapshotQueues, rememberConsumedQueueId, replaceBotQueues } from "./queue-receipts";
 import { useSelectedTranscript } from "./use-selected-transcript";
 import { useTranscriptCache } from "./use-transcript-cache";
+import { useReadOnArrival } from "./use-read-on-arrival";
 
 export type { MausColor } from "@/lib/mascot";
 export type { RoutineRunCardData } from "../../shared/routine-run";
@@ -425,8 +426,8 @@ function taskPatchFields(patch: TaskUpdatePatch): Partial<Task> {
     ...(link === undefined ? {} : { link: link ?? undefined }), ...(fallback === undefined ? {} : { fallback: fallback ?? undefined }) };
 }
 
-function openedUnreadDivider(state: AppState, threadId: string, unread: boolean, messages: readonly Message[], lastReadMessageId?: string): AppState["unreadDivider"] {
-  if (!unread || !awayFromChat(threadId)) return state.unreadDivider?.threadId === threadId ? state.unreadDivider : null;
+function openedUnreadDivider(state: AppState, threadId: string, unread: boolean, messages: readonly Message[], lastReadMessageId?: string, away = awayFromChat(threadId)): AppState["unreadDivider"] {
+  if (!unread || !away) return state.unreadDivider?.threadId === threadId ? state.unreadDivider : null;
   const messageId = firstUnreadMessageId(messages, lastReadMessageId);
   return messageId ? { threadId, messageId } : null;
 }
@@ -694,7 +695,7 @@ export type Action =
   /** Applied only if no live.call frame landed and no later lookup answered while it was out. */
   | { type: "liveCallLookup"; call: LiveCallState | null; since: number; seq: number }
   | { type: "profileSaved"; profile: Partial<NonNullable<ConfigStatus["profile"]>> }
-  | { type: "select"; id: string }
+  | { type: "select"; id: string; /** opened again as the server's copy lands: no hop, and its New line though it is on screen */ quiet?: true }
   | {
       type: "send";
       botId: string;
@@ -1112,7 +1113,7 @@ export function reducer(state: AppState, action: Action): AppState {
       if (room) {
         return {
           ...state,
-          unreadDivider: openedUnreadDivider(state, room.threadId, room.unread, room.messages, room.lastReadMessageId),
+          unreadDivider: openedUnreadDivider(state, room.threadId, room.unread, room.messages, room.lastReadMessageId, action.quiet || undefined),
           unreadDividerPending: (room.transcriptLoaded === false || room.transcriptStale) && room.unread && awayFromChat(room.threadId) ? room.threadId : undefined,
           activeView: "chat",
           selectedId: action.id,
@@ -1120,19 +1121,17 @@ export function reducer(state: AppState, action: Action): AppState {
         };
       }
       const opened = state.bots.find((b) => b.id === action.id);
+      const shown = {
+        ...state,
+        unreadDivider: opened
+          ? openedUnreadDivider(state, opened.threadId, threadOpensUnread(opened), visibleMessages(opened), threadReadCursor(opened), action.quiet || undefined)
+          : state.unreadDivider,
+        unreadDividerPending: botDividerPending(opened, reopensBot(state, action.id)),
+        activeView: "chat" as const,
+        selectedId: action.id,
+      };
       return updateBot(
-        withMascotMotion(
-          {
-            ...state,
-            unreadDivider: opened
-              ? openedUnreadDivider(state, opened.threadId, threadOpensUnread(opened), visibleMessages(opened), threadReadCursor(opened))
-              : state.unreadDivider,
-            unreadDividerPending: botDividerPending(opened, reopensBot(state, action.id)),
-            activeView: "chat",
-            selectedId: action.id,
-          },
-          action.id, "switch",
-        ),
+        action.quiet ? shown : withMascotMotion(shown, action.id, "switch"),
         action.id,
         (b) => openedBot(b, reopensBot(state, action.id)),
       );
@@ -2933,6 +2932,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
     return wrapped;
   }, [botPatchQueue]);
+  useReadOnArrival(state, dispatch);
 
   const launched = useRef(false);
   useEffect(() => {

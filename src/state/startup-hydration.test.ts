@@ -219,3 +219,61 @@ it("phone: with the place's saved chats read before the store mounts, its first 
   expect(fresh[0], "rows the server did not change keep their objects, so they never draw again").toBe(drawn[0]);
   expect(fresh[1]).toBe(drawn[1]);
 });
+
+it("phone: a chat opened from the saved copy is marked read, with its New line, once the server says it is unread", async () => {
+  vi.spyOn(document, "hasFocus").mockReturnValue(true);
+  const task = { threadId: bot.threadId, title: "Fixture", createdAt: 1 };
+  const savedBot = { ...bot, unread: false, tasks: [task], messages: [], transcriptLoaded: false } as unknown as AppState["bots"][number];
+  const seen = [{ id: "m1", role: "user", kind: "text", text: "hi", at: 1 }, { id: "m2", role: "bot", kind: "text", text: "old reply", at: 2 }];
+  const transcript = cacheEntry(bot.threadId, seen as never, false, "m2", 2);
+  const shelf = { read: async () => [transcript], readList: async () => ({ bots: [savedBot], groups: [], sections: [], savedAt: 2 }), readOne: async () => transcript, write: async () => {} };
+  await preloadSavedStart("place-unread", () => bot.id, shelf)!.started;
+  let answer!: (response: Response) => void;
+  const fetchMock = vi.fn(async (path: string, _init?: RequestInit) => path.startsWith("/api/boot?") ? new Promise<Response>((done) => { answer = done; }) : json({}));
+  vi.stubGlobal("EventSource", FixtureEventSource);
+  vi.stubGlobal("fetch", fetchMock);
+  const app = { state: undefined as unknown as AppState };
+  function Probe() { app.state = useStore().state; return null; }
+  await act(async () => {
+    root = createRoot(document.createElement("div"));
+    root.render(createElement(TranscriptShelfScope, { value: "place-unread" }, createElement(StoreProvider, null, createElement(Probe))));
+  });
+  expect(app.state.source).toBe("saved");
+  expect(fetchMock.mock.calls.some(([path]) => path.endsWith("/read")), "the saved copy said read: nothing to mark").toBe(false);
+
+  // a push arrived while the app was closed: the server has a newer reply and the chat unread
+  const sent = { ...bot, unread: true, tasks: [{ ...task, unread: true, lastReadMessageId: "m2" }],
+    messages: [...seen, { id: "m3", role: "bot", kind: "text", text: "the pushed reply", at: 3 }] };
+  await act(async () => answer(bootReply({ chat: { bots: [sent], groups: [], loadedThreads: [bot.threadId], cursor: "boot-7" } })));
+  await vi.waitFor(() => expect(app.state.hydrated).toBe(true));
+  await vi.waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path === `/api/bots/${bot.id}/read`)).toBe(true));
+  expect(app.state.bots[0]!.unread).toBe(false);
+  expect(app.state.unreadDivider).toEqual({ threadId: bot.threadId, messageId: "m3" });
+  expect(app.state.mascotMotion, "the chat already on screen does not hop").toBeNull();
+});
+
+it("phone: a room opened from the saved copy is marked read, with its New line, once the server says it is unread", async () => {
+  vi.spyOn(document, "hasFocus").mockReturnValue(true);
+  const seen = [{ id: "r1", role: "user", kind: "text", text: "hi all", at: 1 }];
+  const room = { id: "room-1", threadId: "room-thread", name: "Shop standup", memberIds: [bot.id], unread: false, lastReadMessageId: "r1" };
+  const savedRoom = { ...room, messages: [], transcriptLoaded: false };
+  const transcript = cacheEntry(room.threadId, seen as never, false, null, 2);
+  const shelf = { read: async () => [transcript], readList: async () => ({ bots: [{ ...bot, messages: [], transcriptLoaded: false }], groups: [savedRoom], sections: [], savedAt: 2 }), readOne: async () => transcript, write: async () => {} };
+  await preloadSavedStart("place-room", () => room.id, shelf)!.started;
+  let answer!: (response: Response) => void;
+  const fetchMock = vi.fn(async (path: string, _init?: RequestInit) => path.startsWith("/api/boot?") ? new Promise<Response>((done) => { answer = done; }) : json({}));
+  vi.stubGlobal("EventSource", FixtureEventSource);
+  vi.stubGlobal("fetch", fetchMock);
+  const app = { state: undefined as unknown as AppState };
+  function Probe() { app.state = useStore().state; return null; }
+  await act(async () => {
+    root = createRoot(document.createElement("div"));
+    root.render(createElement(TranscriptShelfScope, { value: "place-room" }, createElement(StoreProvider, null, createElement(Probe))));
+  });
+  expect(app.state.selectedId).toBe(room.id);
+  const sent = { ...room, unread: true, messages: [...seen, { id: "r2", role: "bot", kind: "text", text: "the pushed reply", at: 3 }] };
+  await act(async () => answer(bootReply({ chat: { bots: [bot], groups: [sent], loadedThreads: [bot.threadId, room.threadId], cursor: "boot-7" } })));
+  await vi.waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path === `/api/groups/${room.id}/read`)).toBe(true));
+  expect(app.state.groups[0]!.unread).toBe(false);
+  expect(app.state.unreadDivider).toEqual({ threadId: room.threadId, messageId: "r2" });
+});

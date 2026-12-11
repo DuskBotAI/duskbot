@@ -1,6 +1,6 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { shownTranscript } from "./snapshot-navigation";
-import { CACHED_THREAD_BYTES, CACHED_THREADS, SAVED_LIST_BYTES, cacheEntry, createTranscriptCache, preloadSavedStart, reconcileTranscript, reuseMessages, takeSavedStart, type CachedTranscript, type TranscriptShelf } from "./transcript-cache";
+import { CACHED_THREAD_BYTES, CACHED_THREADS, SAVED_LIST_BYTES, cacheEntry, createTranscriptCache, dropSavedStart, preloadSavedStart, reconcileTranscript, reuseMessages, settledOrLate, takeSavedStart, type CachedTranscript, type TranscriptShelf } from "./transcript-cache";
 import type { SavedChatList } from "./saved-chat-list";
 import type { Message } from "./store";
 
@@ -241,4 +241,52 @@ it("takes a saved start read before the store mounted, once, and reads nothing a
   const cache = createTranscriptCache(taken.shelf, { started: taken.started, opensOn: () => "a" });
   expect(await cache.started).toBe(early.value);
   expect(reads).toEqual(["list", "a"]);
+});
+
+it("waits at most its cap for the device's saved chats: a shelf that hangs or fails never holds the first frame", async () => {
+  vi.useFakeTimers();
+  try {
+    const hung = { read: () => new Promise<never>(() => {}), readList: () => new Promise<never>(() => {}), readOne: () => new Promise<never>(() => {}), write: async () => {} };
+    let waited = false;
+    void settledOrLate(preloadSavedStart("hung", () => "a", hung), 200).then(() => { waited = true; });
+    await vi.advanceTimersByTimeAsync(199);
+    expect(waited).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(waited).toBe(true);
+    const failing = { read: async () => [], readList: async () => { throw new Error("blocked"); }, readOne: async () => undefined, write: async () => {} };
+    let failed = false;
+    void settledOrLate(preloadSavedStart("failing", () => "a", failing), 200).then(() => { failed = true; });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(failed, "a read that fails lets go at once").toBe(true);
+    expect(takeSavedStart("failing")?.value).toBeNull();
+    dropSavedStart("hung");
+  } finally { vi.useRealTimers(); }
+});
+
+it("lets go of an early read nobody took, closing its connection, so the next launch of that place reads again", async () => {
+  const { shelf, reads } = memoryShelf([cacheEntry("a", [line("a1")], false, "a1", 1)], listOf("a"));
+  let closed = 0;
+  const early = preloadSavedStart("refused", () => "a", { ...shelf, close: () => { closed += 1; } })!;
+  await early.started;
+  dropSavedStart("refused");
+  expect(closed).toBe(1);
+  expect(takeSavedStart("refused")).toBeUndefined();
+  await preloadSavedStart("refused", () => "a", shelf)!.started;
+  expect(reads).toEqual(["list", "a", "list", "a"]);
+  dropSavedStart("refused");
+});
+
+it("chats kept before the settings said shared, with the app closed before they came, leave on the next start once they do", async () => {
+  const { stored, box, shelf } = memoryShelf([cacheEntry("a", [line("a1")], false, "a1", 1)], listOf("a"));
+  const first = createTranscriptCache(shelf, { delayMs: 0, opensOn: () => "a" });
+  await first.started;
+  first.follow({ kind: "message", threadId: "a", message: line("a2") });
+  await first.flush();
+  expect(stored.get("a")?.messages).toHaveLength(2);
+  const next = createTranscriptCache(shelf, { delayMs: 0, opensOn: () => "a" });
+  await next.started;
+  next.setEnabled(false);
+  await next.flush();
+  expect(stored.size).toBe(0);
+  expect(box.list).toBeUndefined();
 });

@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Group } from "@/state/store";
 import { placeForTarget, readOpenChat, rememberOpenChat, rereadDue, restoredChat } from "./open-chat-restore";
+import { notePageServer } from "@/lib/page-server";
 
 const bot = (id: string, transcriptLoaded = true) => ({ id, threadId: `t-${id}`, messages: [], transcriptLoaded }) as unknown as Bot;
 const room = (id: string) => ({ id, threadId: `t-${id}`, messages: [] }) as unknown as Group;
@@ -44,6 +45,16 @@ describe("reopening the chat open when the app closed", () => {
     expect(readOpenChat("cloud")).toBeNull();
     rememberOpenChat(null);
     expect(readOpenChat("mac")).toBeNull();
+  });
+
+  it("on a page's own workspace, reopens the chat only on the server it was kept for", () => {
+    notePageServer("env-one");
+    rememberOpenChat("nova", "same-origin");
+    expect(readOpenChat("same-origin")).toBe("nova");
+    notePageServer("env-two");
+    expect(readOpenChat("same-origin"), "another workspace on the same origin").toBeNull();
+    notePageServer(null);
+    expect(readOpenChat("same-origin"), "the server not known yet").toBeNull();
   });
 
   it("still reads a chat an older build kept for the session", () => {

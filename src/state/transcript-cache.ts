@@ -1,4 +1,5 @@
 import { ENVIRONMENT_PATH, takeBootRead } from "./boot-reads";
+import { notePageServer } from "@/lib/page-server";
 import { optimisticMessageId } from "./optimistic-send";
 import { foldSnapshotOntoStreamed } from "./room-frames";
 import { isSavedChatList, type SavedChatList } from "./saved-chat-list";
@@ -79,6 +80,8 @@ export interface TranscriptShelf {
   read(): Promise<Array<CachedTranscript & { bytes: number }>>;
   readList(): Promise<unknown>;
   readOne(threadId: string): Promise<unknown>;
+  /** Closes the connection to the device's storage. */
+  close?(): void;
   /** `list`: saved in place of the last one; null removes it; undefined leaves it as it is. */
   write(put: ReadonlyArray<CachedTranscript & { bytes: number }>, remove: readonly string[], list?: SavedChatList | null): Promise<void>;
 }
@@ -136,7 +139,9 @@ export async function pageServerId(fetchImpl: typeof fetch = fetch): Promise<str
   const early = fetchImpl === fetch ? takeBootRead(ENVIRONMENT_PATH) : undefined;
   const answer: unknown = await (early ?? fetchImpl(ENVIRONMENT_PATH, { cache: "no-store" })).then((res) => (res.ok ? res.json() : null)).catch(() => null);
   const id = typeof answer === "object" && answer !== null ? (answer as { environmentId?: unknown }).environmentId : undefined;
-  return typeof id === "string" && id ? id : null;
+  const known = typeof id === "string" && id ? id : null;
+  if (fetchImpl === fetch) notePageServer(known);
+  return known;
 }
 
 /** Keeps the shelf to one server: what another server left on it goes before anything is read. */
@@ -183,6 +188,10 @@ export function indexedDbShelf(
     return db;
   });
   return {
+    close() {
+      void opened?.then((db) => db.close(), () => {});
+      opened = null;
+    },
     async read() {
       const db = await open();
       return request(db.transaction(STORE, "readonly").objectStore(STORE).getAll()) as Promise<Array<CachedTranscript & { bytes: number }>>;
@@ -238,6 +247,14 @@ export function preloadSavedStart(scope: string | null, opensOn: (list: SavedCha
   void read.started.then((value) => { read.value = value; });
   startReads.set(key, read);
   return read;
+}
+
+/** Lets go of an early read nobody took (a place that refused the phone, or one the app moved on from), closing its
+ * connection to the shelf. */
+export function dropSavedStart(scope: string | null): void {
+  const read = startReads.get(scope ?? "");
+  startReads.delete(scope ?? "");
+  read?.shelf.close?.();
 }
 
 export function takeSavedStart(scope: string | null): SavedStartRead | undefined {

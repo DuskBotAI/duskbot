@@ -40,3 +40,15 @@ it("starts the hand-over as soon as the gate knows the next frame is the saved l
   while (frames.length) frames.shift()!();
   expect(done).toHaveBeenCalledTimes(1);
 });
+
+it("hands over on the first painted frame when no loader ever shows", () => {
+  const root = document.createElement("div");
+  root.innerHTML = `<ul><li>Nova</li></ul>`;
+  const frames: Array<() => void> = [];
+  const done = vi.fn();
+  whenContentShown(done, root, (callback) => frames.push(callback));
+  frames.shift()!();
+  expect(done).not.toHaveBeenCalled();
+  frames.shift()!();
+  expect(done).toHaveBeenCalledTimes(1);
+});

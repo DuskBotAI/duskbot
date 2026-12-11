@@ -6,7 +6,8 @@ import type { MobileConnectionRecord, MobileOpenTarget } from "../../shared/mobi
 import type { Action, AppState } from "@/state/store";
 import { LAST_CONVERSATION_KEY } from "@/lib/last-conversation";
 import type { MobilePlatform } from "./platform";
-import { usePhoneActions } from "./use-phone-actions";
+import { launchOpening, usePhoneActions } from "./use-phone-actions";
+import { createNotificationTaps } from "./notification-taps";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -168,5 +169,20 @@ describe("a tap before the server answers", () => {
     expect(localStorage.getItem(LAST_CONVERSATION_KEY)).toBe("new-bot");
     app.render({ ...saved, hydrated: true, source: "fresh", connected: true, bots: [{ id: "new-bot", threadId: "new-thread" }] } as unknown as AppState);
     expect(app.openTarget).toHaveBeenCalledWith({ environmentId: "env-home", botId: "new-bot", threadId: "new-thread" });
+  });
+});
+
+describe("what opened the app", () => {
+  it("says a tap or a link is waiting, or an action held across a reload, so the chat left open is not reopened over it", () => {
+    const taps = createNotificationTaps();
+    expect(launchOpening({ launchOpens: () => taps.waiting() })).toBe(false);
+    taps.feed({ actionId: "tap", data: { kind: "done", botId: "nova", threadId: "t", id: "n" } });
+    expect(launchOpening({ launchOpens: () => taps.waiting() })).toBe(true);
+    taps.onAction(() => {});
+    expect(taps.waiting(), "taken by the page").toBe(false);
+    sessionStorage.setItem("dusk.mobile.phoneAction.held", "{}");
+    expect(launchOpening({})).toBe(true);
+    sessionStorage.removeItem("dusk.mobile.phoneAction.held");
+    expect(launchOpening({})).toBe(false);
   });
 });

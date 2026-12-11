@@ -29,8 +29,6 @@ import { MobileApp } from "./MobileApp";
 import { installNativeAbort } from "./transport/native-abort";
 import { whenContentShown } from "./first-content";
 import { startBootReads } from "@/state/boot-reads";
-import { readLastConversation } from "@/lib/last-conversation";
-import { readOpenChat } from "./open-chat-restore";
 
 const PHONE_SKINS: readonly SkinChoice[] = ["system", THEME_SKINS.light, THEME_SKINS.dark];
 
@@ -58,7 +56,7 @@ export function mountMobile(platform: MobilePlatform, firstPaint?: () => void): 
   // the phone page in a browser loads parts of itself later; after a deploy one quiet reload fetches the new ones
   // the page's own server answers the session and the first chat read while the app's code still loads, as on the
   // desktop; a page that turns out to be linked to another place drops them (ConnectionGate)
-  if (!platform.native) { watchStaleChunks(); startBootReads(fetch, Date.now(), readOpenChat("same-origin") ?? readLastConversation() ?? ""); }
+  if (!platform.native) { watchStaleChunks(); startBootReads(); }
   else installNativeAbort();
   followSystemTextSize(platform);
   if (platform.chrome) document.documentElement.dataset.nativeChrome = "";

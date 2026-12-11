@@ -22,6 +22,13 @@ function discard(value: string): void {
   try { if (sessionStorage.getItem(HELD_KEY) === value) sessionStorage.removeItem(HELD_KEY); } catch {}
 }
 
+/** A notification tap, a push's button or a link is waiting to be done at launch, here or held across a reload to
+ * another place: the chat the app was left on is not reopened over it. */
+export function launchOpening(platform: Pick<MobilePlatform, "launchOpens">): boolean {
+  try { if (sessionStorage.getItem(HELD_KEY)) return true; } catch { /* storage off */ }
+  return platform.launchOpens?.() ?? false;
+}
+
 function takeHeld(): PhoneAction | null {
   try {
     const saved = sessionStorage.getItem(HELD_KEY);
@@ -133,4 +140,5 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
       else queue.current.push(item);
     }
   }, [opens, acts, listed, run]);
+  return useCallback(() => queue.current.length > 0, []);
 }

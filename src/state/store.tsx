@@ -3355,7 +3355,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         else pendingFrames.push(withoutScreenPixels(frame as ServerFrame));
       },
     }); };
-    retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); wakeGaveUp = false; void hydrate(); } }; const stopBackRetry = onDeviceBack(() => { if (!hydrationPromise) retryHydrate?.(); });
+    retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); wakeGaveUp = false; void hydrate(); } }; const stopBackRetry = onDeviceBack(() => { if (!hydrationPromise && (loadAttempts > 0 || wakeGaveUp)) retryHydrate?.(); });
     rereadSnapshot = () => { if (!hydrationPromise) void hydrate(); };
     void readOnCurrentRoute((signal) => readFirstChat<ChatSnapshot>(selectedChat(), <T,>(path: string) => readSnapshot<T>(path, signal)), lifecycle.signal).then((first) => {
       if (!alive) return;

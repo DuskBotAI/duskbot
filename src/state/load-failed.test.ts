@@ -173,3 +173,20 @@ it.each([
   expect(state.hydrated).toBe(true);
   expect(state.loadFailed).toBeUndefined();
 });
+
+it("leaves a first load that has not failed alone when the device comes back, so the fast first-chat start is never cut", async () => {
+  const fetcher = vi.fn(async (path: string) => {
+    if (path.startsWith("/api/bots?")) return json({ bots: [bot], groups: [] });
+    if (path === "/api/instances") return json({ instances: [] });
+    return json({});
+  });
+  vi.stubGlobal("EventSource", FixtureEventSource);
+  vi.stubGlobal("fetch", fetcher);
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  root = createRoot(document.createElement("div"));
+  await act(async () => root!.render(createElement(StoreProvider, null)));
+  const snapshotReads = () => fetcher.mock.calls.filter(([path]) => String(path).startsWith("/api/bots?")).length;
+  const before = snapshotReads();
+  await act(async () => { window.dispatchEvent(new Event("online")); document.dispatchEvent(new Event("visibilitychange")); await new Promise((resolve) => setTimeout(resolve, 20)); });
+  expect(snapshotReads()).toBe(before);
+});

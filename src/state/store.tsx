@@ -21,7 +21,7 @@ import { DATA_ROUTES, type DataSheet, type DataTable } from "../../shared/data-s
 import type { NotificationLogEntry } from "../../shared/notification";
 import { isNotificationFeedAction, reduceNotificationFeed, type NotificationFeedAction } from "./notification-feed";
 import { bumpThreadUpdatedAt, mergeTaskStamps, previewOtherThread, rewindThreadUpdatedAt } from "./thread-stamps";
-import { botOpensTo, openBot, openThread, visibleNotificationThread } from "./thread-navigation";
+import { botOpensTo, openBot } from "./thread-navigation";
 import { patchGroupTask } from "./thread-edits";
 import { optimisticMessageId, optimisticUserMessage, sendAnswerLost, sendArrived, sendNotDelivered, sendReconciled } from "./optimistic-send";
 import { dropSentTurn, followSendReceipt, noteSentTurn } from "./sent-turn";
@@ -72,8 +72,8 @@ import { answerResponse, dismissResponse } from "@/lib/card-answer";
 import { forgetLiveTurns, forgetStopPress, noteRuntimeTurn, sendStop } from "@/lib/stop-turn"; import { forgetTurnStatuses } from "@/state/turn-status"; import { forgetLiveReplies } from "@/state/live-reply";
 import { readLastConversation, rememberConversation } from "@/lib/last-conversation";
 import { readBotPanelOpen, readLastBotSection, rememberBotPanelOpen, rememberBotSection } from "@/lib/last-bot-section";
-import { hasUnreadNotification, readOnArrival, showNotification, withdrawNotifications } from "@/lib/notify";
-import { reportShown } from "@/lib/desktop-presence";
+import { hasUnreadNotification, withdrawNotifications } from "@/lib/notify";
+import { receiveNotification } from "./notify-frame";
 import { randomUuid } from "@/lib/random-uuid";
 import { callReplyEvent, callReplyOwner, callReplyStream, speechOwner, spokenReplyStream } from "@/lib/spoken-reply-stream";
 import { t } from "@/lib/i18n";
@@ -3235,31 +3235,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           rawDispatch({ type: "groupPatched", group });
           break;
         }
-        case "notify": {
-          const shown = visibleNotificationThread(stateRef.current);
-          const { id } = frame.notification;
-          // The wrapped dispatch: only it PATCHes unread:false back to the server.
-          showNotification(
-            frame.notification,
-            (target) => openThread(dispatch, target, stateRef.current),
-            stateRef.current.bots.find((bot) => bot.id === frame.notification.botId)?.avatarUrl,
-            shown,
-            {
-              phone: "phone" in frame ? frame.phone : undefined,
-              stillUnread: () => !stateRef.current.notifications.some((entry) => entry.id === id && entry.read),
-              visibleThread: () => visibleNotificationThread(stateRef.current),
-              onShown: () => reportShown(id),
-            },
-          );
-          if (document.hasFocus()) reportShown(id);
-          const seen = readOnArrival(frame.notification, shown, chatInFront());
-          rawDispatch({ type: "notificationReceived", entry: seen ? { ...frame.notification, read: true } : frame.notification });
-          if (seen) {
-            withdrawNotifications([id]);
-            fetch(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }).catch(() => {});
-          }
+        case "notify":
+          receiveNotification(frame.notification, "phone" in frame ? frame.phone : undefined, () => stateRef.current, dispatch, rawDispatch);
           break;
-        }
         case "notifications.read":
           bumpPeripheralVersion("notifications");
           rawDispatch({ type: "notificationsRead", ids: frame.ids });

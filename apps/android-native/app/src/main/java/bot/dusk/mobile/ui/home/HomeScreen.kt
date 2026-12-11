@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.home
 
+import bot.dusk.mobile.ui.rooms.HomeEntryContent
 import androidx.activity.compose.ReportDrawnWhen
 import android.content.Context
 import android.os.SystemClock
@@ -114,6 +115,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import android.content.Intent
+import bot.dusk.mobile.ui.onboarding.parts.rememberReduceMotion
+import bot.dusk.mobile.ui.profile.BotProfileSheet
 
 /**
  * Home: pinned bots as big swatches, then each folder in the desktop's order, then the chats in no folder. Search and
@@ -143,6 +147,11 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     var searching by rememberSaveable { mutableStateOf(false) }
     val query = rememberTextFieldState()
     var reordering by rememberSaveable { mutableStateOf(false) }
+    var reorderingChats by rememberSaveable { mutableStateOf(false) }
+    // either reorder mode puts the list, search and the bars aside
+    val arranging = reordering || reorderingChats
+    var profileOf by remember { mutableStateOf<HomeEntry.Bot?>(null) }
+    val reduceMotion = rememberReduceMotion()
     var moveTarget by remember { mutableStateOf<HomeEntry?>(null) }
     var newChat by rememberSaveable { mutableStateOf(false) }
     var newBot by rememberSaveable { mutableStateOf(false) }
@@ -155,6 +164,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     LaunchedEffect(query) { snapshotFlow { query.text.toString() }.collect(vm::setQuery) }
     BackHandler(searching) { closeSearch() }
     BackHandler(reordering) { reordering = false }
+    BackHandler(reorderingChats) { reorderingChats = false }
 
     val open: (HomeEntry) -> Unit = { PerfMark.mark("open"); haptics.play(Haptic.Light); onOpenChat(it.id, it.threadId) }
     val record = when (val p = place) {
@@ -180,10 +190,10 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     val bottomBarInsets = if (searching) WindowInsets.navigationBars.union(WindowInsets.ime) else WindowInsets.navigationBars
     val bottomInsets = bottomBarInsets.asPaddingValues()
     val padding = PaddingValues(top = insets.calculateTopPadding() + 64.dp, bottom = bottomInsets.calculateBottomPadding() + if (searching) 88.dp else 16.dp)
-    val listShown = shown && !layout.isEmpty && !searching && !reordering
+    val listShown = shown && !layout.isEmpty && !searching && !arranging
     // read only while drawing: the bar turns to glass once the list slides under it
     val glass: () -> Float = remember(list, listShown) {
-        { if (list.firstVisibleItemIndex > 0) 1f else if (!listShown && !searching && !reordering) 0f else (list.firstVisibleItemScrollOffset / glassPx).coerceIn(0f, 1f) }
+        { if (list.firstVisibleItemIndex > 0) 1f else if (!listShown && !searching && !arranging) 0f else (list.firstVisibleItemScrollOffset / glassPx).coerceIn(0f, 1f) }
     }
 
     Box(Modifier.fillMaxSize().background(c.app)) {
@@ -206,7 +216,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                     onRefresh = vm::refresh,
                     state = refresh,
                     threshold = DuskMotion.REFRESH_THRESHOLD_DP.dp,
-                    enabled = !searching && !reordering,
+                    enabled = !searching && !arranging,
                     modifier = Modifier.fillMaxSize().graphicsLayer { alpha = arrive.value; translationY = (1f - arrive.value) * sixDp },
                     indicator = { RefreshIndicator(refresh, refreshing, layout.tiles.firstOrNull() ?: layout.all.firstOrNull(), Modifier.align(Alignment.TopCenter).padding(top = insets.calculateTopPadding() + 64.dp)) },
                 ) {
@@ -216,6 +226,7 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                         when {
                             searching -> SearchResults(layout, query.text.toString(), search, selectedBotId, open, { hit -> (hit.botId ?: hit.groupId)?.let { id -> haptics.play(Haptic.Light); ChatFocus.put(hit.threadId, ChatFocusTarget(hit.messageId, hit.onActivePath)); onOpenChat(id, hit.threadId) } }, vm::retrySearch, padding, list)
                             reordering -> ReorderList(layout, list, padding, onDone = { reordering = false }, onDrop = vm::reorderFolders)
+                            reorderingChats -> ChatReorderList(layout, list, padding, reduceMotion, onDone = { reorderingChats = false }, onDrop = vm::reorderChats)
                             layout.isEmpty && home.error != null -> HomeNotice("Your chats didn't load", "Your computer didn't answer this time. It keeps trying by itself, or you can try again now.", "Try again", vm::refresh, Modifier.align(Alignment.Center))
                             layout.isEmpty -> HomeNotice("No bots yet", "Make your first bot here or on your computer, and its chat shows up here.", "New bot", { haptics.play(Haptic.Light); newBot = true }, Modifier.align(Alignment.Center))
                             else -> BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -239,6 +250,10 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                                     onRead = vm::setRead,
                                     onMove = { moveTarget = it },
                                     onReorder = { reordering = true },
+                                    canReorderChats = canReorderChats(layout),
+                                    onReorderChats = { reorderingChats = true },
+                                    onProfile = { haptics.play(Haptic.Light); profileOf = it },
+                                    onDesktop = { shareToDesktop(context, it) },
                                 )
                               }
                             }
@@ -252,12 +267,12 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
 
         HomeTopBar(
             dusk, glass, vm::switchPlace, { vm.retryConnect() }, onOpenSettings, onRelink, switcherOpen, { switcherOpen = it },
-            onSearch = if (ready && home.loaded && !reordering) ({ searching = true }) else null,
-            onNewChat = if (ready && home.loaded && !reordering) ({ newChat = true }) else null,
+            onSearch = if (ready && home.loaded && !arranging) ({ searching = true }) else null,
+            onNewChat = if (ready && home.loaded && !arranging) ({ newChat = true }) else null,
         )
 
         // the bottom bar is only the search field now: Search and New chat live in the top bar
-        if (shown && !reordering && searching) {
+        if (shown && !arranging && searching) {
             HomeBottomBar(
                 searching = searching,
                 query = query,
@@ -276,6 +291,16 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
         NewChatSheet(layout.all, starting, onPick = { entry ->
             vm.newChat(entry.id) { botId, threadId -> newChat = false; haptics.play(Haptic.Light); onOpenChat(botId, threadId) }
         }, onNewBot = { haptics.play(Haptic.Light); newChat = false; newBot = true }, onDismiss = { newChat = false })
+    }
+    profileOf?.let { entry ->
+        BotProfileSheet(
+            dusk, entry.id, entry.threadId,
+            onDismiss = { profileOf = null },
+            onOpenChat = { botId, threadId -> profileOf = null; onOpenChat(botId, threadId) },
+            onCopyChat = null,
+            onShareChat = null,
+            onOpenComputer = null,
+        )
     }
     if (newBot) {
         CreateBotSheet(dusk, onCreated = { bot -> onOpenChat(bot.id, bot.threadId) }, onDismiss = { newBot = false })
@@ -354,8 +379,12 @@ private fun LazyListScope.homeList(
     onRead: (HomeEntry, Boolean) -> Unit,
     onMove: (HomeEntry) -> Unit,
     onReorder: () -> Unit,
+    canReorderChats: Boolean,
+    onReorderChats: () -> Unit,
+    onProfile: (HomeEntry.Bot) -> Unit,
+    onDesktop: (HomeEntry) -> Unit,
 ) {
-    val rowActions = RowActions(canReorder, onOpen, onPrefetch, onPin, onRead, onMove, onReorder)
+    val rowActions = RowActions(canReorder, onOpen, onPrefetch, onPin, onRead, onMove, onReorder, canReorderChats, onReorderChats, onProfile, onDesktop)
     if (layout.tiles.isNotEmpty()) {
         // the list reads flat: no heading over the pinned row or over the chats in no folder
         layout.tiles.chunked(columns).forEachIndexed { i, chunk ->
@@ -400,6 +429,11 @@ private class RowActions(
     val read: (HomeEntry, Boolean) -> Unit,
     val move: (HomeEntry) -> Unit,
     val reorder: () -> Unit,
+    val canReorderChats: Boolean,
+    val reorderChats: () -> Unit,
+    val profile: (HomeEntry.Bot) -> Unit,
+    /** Hands the chat to the desktop app through the share sheet. */
+    val desktop: (HomeEntry) -> Unit,
 )
 
 /**
@@ -448,11 +482,14 @@ private fun ChatRow(entry: HomeEntry, selected: Boolean, actions: RowActions, mo
                         onLongClickLabel = "Actions for ${entry.name}",
                         onLongClick = { haptics.play(Haptic.Medium); menu = true },
                     ) { actions.open(entry) },
-            ) { HomeRowContent(entry, Modifier.chatZoomSource(entry.id)) }
+            ) { HomeEntryContent(entry, Modifier.chatZoomSource(entry.id)) }
         }
         RowMenu(
             entry, menu, actions.canReorder, onDismiss = { menu = false },
             onPin = { actions.pin(entry, it) }, onRead = { actions.read(entry, it) }, onMove = { actions.move(entry) }, onReorder = actions.reorder,
+            canReorderChats = actions.canReorderChats, onReorderChats = actions.reorderChats,
+            onProfile = (entry as? HomeEntry.Bot)?.let { bot -> { actions.profile(bot) } },
+            onDesktop = { actions.desktop(entry) },
         )
     }
 }
@@ -504,6 +541,9 @@ private fun PinnedTile(entry: HomeEntry, actions: RowActions) {
         RowMenu(
             entry, menu, actions.canReorder, onDismiss = { menu = false },
             onPin = { actions.pin(entry, it) }, onRead = { actions.read(entry, it) }, onMove = { actions.move(entry) }, onReorder = actions.reorder,
+            canReorderChats = actions.canReorderChats, onReorderChats = actions.reorderChats,
+            onProfile = (entry as? HomeEntry.Bot)?.let { bot -> { actions.profile(bot) } },
+            onDesktop = { actions.desktop(entry) },
         )
     }
 }
@@ -548,7 +588,7 @@ private fun SearchResults(
             Box(
                 Modifier.padding(horizontal = 8.dp).clip(DuskShapes.row).background(if (entry.id == selectedBotId) c.tonalStrong else c.app)
                     .combinedClickable(role = Role.Button) { open(entry) }.animateItem(),
-            ) { HomeRowContent(entry, Modifier.chatZoomSource(entry.id)) }
+            ) { HomeEntryContent(entry, Modifier.chatZoomSource(entry.id)) }
         }
         if (hits.isNotEmpty()) {
             item(key = "h:messages", contentType = "heading") { HomeHeading("Messages", Modifier.animateItem()) }
@@ -646,4 +686,14 @@ private fun ReorderList(layout: HomeLayout, list: androidx.compose.foundation.la
             }
         }
     }
+}
+
+/**
+ * "Open on desktop": the share sheet with the link the desktop app opens (duskbot://thread/...), so the person can send
+ * it to their computer however they like. There is no place call for it.
+ */
+private fun shareToDesktop(context: Context, entry: HomeEntry) {
+    val link = HomeReorder.desktopLink(entry.threadId, (entry as? HomeEntry.Bot)?.id)
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link).putExtra(Intent.EXTRA_TITLE, entry.name)
+    context.startActivity(Intent.createChooser(send, null))
 }

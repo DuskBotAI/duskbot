@@ -43,6 +43,9 @@ import bot.dusk.mobile.ui.chat.ChatScreen
 import bot.dusk.mobile.ui.glass.ProvideDuskGlass
 import bot.dusk.mobile.ui.home.ChatPlaceholder
 import bot.dusk.mobile.ui.home.HomeScreen
+import bot.dusk.mobile.ui.rooms.ProvideRoomBots
+import bot.dusk.mobile.ui.rooms.RoomScreen
+import bot.dusk.mobile.ui.rooms.isRoom
 import bot.dusk.mobile.ui.onboarding.OnboardingScreen
 import bot.dusk.mobile.ui.onboarding.PendingLink
 import bot.dusk.mobile.ui.onboarding.Step
@@ -194,13 +197,15 @@ fun DuskApp(dusk: Dusk) {
                     entryProvider = entryProvider {
                         entry<Onboarding>(metadata = NavDisplay.transitionSpec { fade }) { OnboardingScreen(dusk) }
                         entry<Home>(metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { ChatPlaceholder() })) {
-                            HomeScreen(
-                                dusk = dusk,
-                                selectedBotId = if (twoPane) selected else null,
-                                onOpenChat = { botId, threadId -> backStack.openChat(Chat(botId, threadId)) },
-                                onOpenSettings = { PerfMark.mark("settings"); backStack.add(Settings) },
-                                onRelink = { backStack.add(Relink) },
-                            )
+                            ProvideRoomBots(dusk) {
+                                HomeScreen(
+                                    dusk = dusk,
+                                    selectedBotId = if (twoPane) selected else null,
+                                    onOpenChat = { botId, threadId -> backStack.openChat(Chat(botId, threadId)) },
+                                    onOpenSettings = { PerfMark.mark("settings"); backStack.add(Settings) },
+                                    onRelink = { backStack.add(Relink) },
+                                )
+                            }
                             MarkSettled("home")
                         }
                         entry<Chat>(
@@ -210,8 +215,12 @@ fun DuskApp(dusk: Dusk) {
                                 NavDisplay.predictivePopTransitionSpec { predictivePop },
                         ) { key ->
                             Box(Modifier.fillMaxSize().chatZoomTarget(key.botId).background(DuskTheme.colors.app)) {
-                                ChatScreen(dusk, key.botId, key.threadId, onBack = { PerfMark.mark("back"); backStack.close(key) }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) }, onOpenChat = { b, t -> backStack.openChat(Chat(b, t)) })
-                                ComposeHandoffEffect(dusk, key.botId, key.threadId)
+                                if (remember(key.botId) { dusk.isRoom(key.botId) }) {
+                                    RoomScreen(dusk, key.botId, key.threadId, onBack = { PerfMark.mark("back"); backStack.close(key) })
+                                } else {
+                                    ChatScreen(dusk, key.botId, key.threadId, onBack = { PerfMark.mark("back"); backStack.close(key) }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) }, onOpenChat = { b, t -> backStack.openChat(Chat(b, t)) })
+                                    ComposeHandoffEffect(dusk, key.botId, key.threadId)
+                                }
                             }
                             MarkSettled("chat")
                         }

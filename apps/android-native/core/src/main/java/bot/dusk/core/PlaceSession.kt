@@ -47,6 +47,8 @@ class PlaceSession(
     val search = SearchRepository(api)
     val profile = ProfileRepository(api, home)
     val inbox = bot.dusk.core.data.NotificationsRepository(api)
+    val planUsage = bot.dusk.core.data.PlanUsageRepository(api)
+    val rooms = bot.dusk.core.chat.RoomsRepository(api, chats, home)
 
     private val stream = EventStream(api, scope, ::onFrame, http = api.streamHttp)
     val streamState: StateFlow<StreamState> = stream.state
@@ -68,6 +70,7 @@ class PlaceSession(
 
     private suspend fun loadSnapshot(selected: String?) {
         val snapshot = home.refresh(selected)
+        chats.syncQueues(snapshot.botQueuedMessages)
         snapshotCursor = snapshot.cursor
         snapshot.bots.firstOrNull { it.id == selected }?.let { bot ->
             chats.seed(bot.id, bot.threadId, HistoryPage(bot.messages.orEmpty(), bot.hasMore, bot.activeLeafId))
@@ -106,7 +109,7 @@ class PlaceSession(
     /** Frames were missed: reload the list and every thread a screen holds. */
     private suspend fun refreshAfterGap() {
         try {
-            home.refresh()
+            chats.syncQueues(home.refresh().botQueuedMessages)
             for ((botId, threadId) in chats.loadedThreads()) {
                 try { chats.open(botId, threadId, markRead = false) } catch (_: DuskException) { /* kept in that thread's state */ }
             }

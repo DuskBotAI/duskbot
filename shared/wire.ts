@@ -1006,7 +1006,7 @@ export type ServerFrame =
   | { kind: "thread"; threadId: string; activeLeafId: string }
   | { kind: "bot"; bot: WireBot }
   | { kind: "group"; group: WireGroup }
-  | { kind: "notify"; notification: NotificationLogEntry; phone?: NotifyPhoneState }
+  | { kind: "notify"; notification: NotificationLogEntry; phones?: Record<string, NotifyPhoneState> }
   | { kind: "notifications.read"; threadId: string; ids: string[] }
   | { kind: "group.deleted"; groupId: string }
   | { kind: "routine"; routine: Routine }

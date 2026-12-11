@@ -43,21 +43,25 @@ export function createPhonePresence(deps: { now?: () => number } = {}) {
   };
 }
 
-const MAX_DESKTOPS = 32;
+const MAX_DESKTOPS = 64;
 const MAX_SEEN = 1_000;
 
-/** Which desktop app pages say the person is at their computer, and which notifications each put in front of them. A
- * page that stops saying so (a closed lid, a quit app, a lost connection) counts as away once its lease runs out. */
+/** Which desktop app pages say their person is at the computer, and which notifications each put in front of them. A
+ * page that stops saying so (a closed lid, a quit app, a lost connection) counts as away once its lease runs out. A
+ * desktop only ever speaks for its own person. */
 export function createDesktopPresence(deps: { now?: () => number } = {}) {
   const now = deps.now ?? Date.now;
-  const leases = new Map<string, number>();
+  const leases = new Map<string, { person: string; until: number }>();
   const seen = new Map<string, Set<string>>();
-  const here = (client: string) => (leases.get(client) ?? 0) > now();
+  const here = (client: string, person: string) => {
+    const lease = leases.get(client);
+    return lease !== undefined && lease.person === person && lease.until > now();
+  };
 
   return {
-    report(client: string, isHere: boolean) {
+    report(client: string, person: string, isHere: boolean) {
       leases.delete(client);
-      if (isHere) leases.set(client, now() + DESKTOP_PRESENCE_LEASE_MS);
+      leases.set(client, { person, until: isHere ? now() + DESKTOP_PRESENCE_LEASE_MS : 0 });
       if (leases.size > MAX_DESKTOPS) leases.delete(leases.keys().next().value!);
     },
     saw(client: string, ids: readonly string[]) {
@@ -70,11 +74,13 @@ export function createDesktopPresence(deps: { now?: () => number } = {}) {
     },
     /** the desktops this notification was put in front of */
     seenBy: (id: string): string[] => [...(seen.get(id) ?? [])],
-    /** it was put in front of the person on a desktop they are still at */
-    seenHere: (id: string): boolean => [...(seen.get(id) ?? [])].some(here),
-    /** when the first desktop that says the person is here lapses, if one does */
+    /** it was put in front of `person` on a desktop they are still at */
+    seenHere: (id: string, person: string): boolean => [...(seen.get(id) ?? [])].some((client) => here(client, person)),
+    /** `person` is at one of their desktops */
+    anyHere: (person: string): boolean => [...leases.keys()].some((client) => here(client, person)),
+    /** when the first desktop that says its person is here lapses, if one does */
     nextLapse(): number | null {
-      const live = [...leases.values()].filter((until) => until > now());
+      const live = [...leases.values()].map((lease) => lease.until).filter((until) => until > now());
       return live.length ? Math.min(...live) : null;
     },
     forget(id: string) {

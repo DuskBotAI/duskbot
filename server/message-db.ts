@@ -13,7 +13,7 @@ import { MessageSearchWorker } from "./message-search-worker.ts";
 import { readableJson, rowToMessage, threadPreviewRows, threadRowsBefore, type ThreadRows, type ThreadTailRows } from "./message-db-rows.ts";
 import { searchMessagesInDatabase, type SearchHit } from "./message-search-query.ts";
 import { ensureMessageSearchIndex, ensureRecallIndex } from "./message-text-index.ts";
-import { rollbackKeeping } from "./sqlite-rollback.ts"; import { openMessageDb } from "./message-db-recover.ts";
+import { rollbackKeeping } from "./sqlite-rollback.ts"; import { openAtStart } from "./message-db-recover.ts";
 import type { Notification, NotificationLogEntry } from "../shared/notification.ts";
 export type { SearchHit } from "./message-search-query.ts";
 export type { ThreadRows, ThreadTailRows } from "./message-db-rows.ts"; import { missingMediaRows, setMediaRow } from "./message-media-rows.ts";
@@ -36,7 +36,7 @@ let closingSearch: Promise<void> = Promise.resolve();
 
 function open(): DatabaseSync {
   mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
-  return openMessageDb(DB_FILE(), openAt).db;
+  return openAtStart(DB_FILE(), openAt);
 }
 
 function openAt(file: string): DatabaseSync {

@@ -9,10 +9,13 @@ vi.mock("./notification-preferences", () => ({
 }));
 
 import {
+  bannerTiming,
   buildNotificationOptions,
+  hasUnreadNotification,
   readOnArrival,
   requestNotificationPermission,
   showNotification,
+  withdrawNotifications,
   type NotifyFrame,
 } from "./notify";
 
@@ -271,5 +274,80 @@ describe("buildNotificationOptions", () => {
       tag: "duskbot:bot-9",
       icon: undefined,
     });
+  });
+});
+
+describe("while the person's phone app is open", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("a phone on that chat keeps this computer quiet, a phone open elsewhere holds the banner, no phone shows it at once", () => {
+    expect(bannerTiming(frame, "viewing")).toBe("skip");
+    expect(bannerTiming(frame, "open")).toBe("hold");
+    expect(bannerTiming(frame, undefined)).toBe("now");
+    expect(bannerTiming(frame, "something newer")).toBe("now");
+    expect(bannerTiming({ kind: "spend" }, "viewing")).toBe("hold");
+  });
+
+  it("shows nothing for a phone on that chat, and a held banner only if it is still unread when the grace ends", () => {
+    vi.useFakeTimers();
+    const { notices } = installNotification("granted");
+    const onShown = vi.fn();
+    showNotification({ ...frame, id: "n-viewed" }, vi.fn(), undefined, null, { phone: "viewing", onShown });
+    vi.advanceTimersByTime(10_000);
+    expect(notices).toHaveLength(0);
+
+    let unread = true;
+    showNotification({ ...frame, id: "n-held" }, vi.fn(), undefined, null, { phone: "open", stillUnread: () => unread, onShown });
+    vi.advanceTimersByTime(3_999);
+    expect(notices).toHaveLength(0);
+    vi.advanceTimersByTime(1);
+    expect(notices).toHaveLength(1);
+    expect(onShown).toHaveBeenCalledOnce();
+
+    showNotification({ ...frame, id: "n-read" }, vi.fn(), undefined, null, { phone: "open", stillUnread: () => unread, onShown });
+    unread = false;
+    vi.advanceTimersByTime(4_000);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("a held banner checks the chat on screen when its grace ends, not when it came", () => {
+    vi.useFakeTimers();
+    const { notices } = installNotification("granted", true);
+    showNotification(frame, vi.fn(), undefined, null, { phone: "open", visibleThread: () => frame.threadId });
+    vi.advanceTimersByTime(4_000);
+    expect(notices).toHaveLength(0);
+  });
+});
+
+describe("a notification read anywhere", () => {
+  it("closes the banner this page drew for it, and asks main to close its own", () => {
+    const { notices } = installNotification("granted");
+    const close = vi.fn();
+    const withdraw = vi.fn();
+    showNotification({ ...frame, id: "n-1" }, vi.fn());
+    (notices[0] as unknown as { close: () => void }).close = close;
+    vi.stubGlobal("window", { focus: vi.fn(), duskDesktop: { desktopNotifications: { show: vi.fn(), withdraw } } });
+    withdrawNotifications(["n-1", "n-2"]);
+    expect(close).toHaveBeenCalledOnce();
+    expect(withdraw).toHaveBeenCalledWith(["n-1", "n-2"]);
+    withdrawNotifications(["n-1"]);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("sends main the id with the banner, so it can be withdrawn there", async () => {
+    installNotification("granted");
+    const show = vi.fn(async () => true);
+    const onShown = vi.fn();
+    vi.stubGlobal("window", { focus: vi.fn(), duskDesktop: { desktopNotifications: { show } } });
+    showNotification({ ...frame, id: "n-9" }, vi.fn(), undefined, null, { onShown });
+    await vi.waitFor(() => expect(onShown).toHaveBeenCalledOnce());
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ id: "n-9" }));
+  });
+
+  it("tells a chat with an unread notification from one without", () => {
+    const feed = [{ threadId: "a", read: true }, { threadId: "b", read: false }];
+    expect(hasUnreadNotification(feed, "a")).toBe(false);
+    expect(hasUnreadNotification(feed, "b")).toBe(true);
+    expect(hasUnreadNotification(feed, "c")).toBe(false);
   });
 });

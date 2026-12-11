@@ -196,7 +196,8 @@ it("a tap before the service answers waits for it, and goes on only to a sign-in
   await press("Continue with Google");
   expect(platform.openExternal).not.toHaveBeenCalled();
   await answer(providers("google"));
-  expect(platform.openExternal).toHaveBeenCalledWith(expect.stringContaining("provider=google"));
+  // the sign-in link is built after the answer, a few async steps on: a loaded runner takes longer than one tick
+  await vi.waitFor(() => expect(platform.openExternal).toHaveBeenCalledWith(expect.stringContaining("provider=google")));
 });
 it("a tap on a sign-in the service turned off opens nothing and the button goes", async () => {
   platform.kind = "android";

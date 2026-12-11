@@ -104,7 +104,7 @@ struct WatchTalkView: View {
 
   @ViewBuilder
   private var head: some View {
-    let dialSize: CGFloat = compact ? 44 : 112
+    let dialSize: CGFloat = compact ? 44 : 100
     HStack(spacing: 10) {
       Button {
         tapDial()

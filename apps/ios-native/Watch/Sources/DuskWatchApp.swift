@@ -45,6 +45,17 @@ final class WatchModel {
   }
 
   func launch() async {
+    #if DEBUG
+    // a debug launch's place is the only one: a handoff the phone queued earlier would replace it
+    let environment = ProcessInfo.processInfo.environment
+    let defaults = UserDefaults.standard
+    if let address = defaults.string(forKey: "duskURL") ?? environment["DUSK_URL"], let url = URL(string: address),
+       let token = defaults.string(forKey: "duskToken") ?? environment["DUSK_TOKEN"] {
+      keepGlance()
+      await session.useDirect(url: url, token: token)
+      return
+    }
+    #endif
     WatchLink.shared.onHandoff = { [weak self] handoff in
       guard let self else { return }
       let changed = self.session.place?.id != handoff.place.id
@@ -59,15 +70,6 @@ final class WatchModel {
     WatchLink.shared.activate()
     keepGlance()
     scheduleRefresh()
-    #if DEBUG
-    let environment = ProcessInfo.processInfo.environment
-    let defaults = UserDefaults.standard
-    if let address = defaults.string(forKey: "duskURL") ?? environment["DUSK_URL"], let url = URL(string: address),
-       let token = defaults.string(forKey: "duskToken") ?? environment["DUSK_TOKEN"] {
-      await session.useDirect(url: url, token: token)
-      return
-    }
-    #endif
     await session.start()
   }
 

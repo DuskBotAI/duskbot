@@ -101,7 +101,7 @@ function slideLayers(layers: { page: HTMLElement; base: HTMLElement | null; dim:
 
 /** Two layers: the list, and a page pushed over it. The page follows the finger back to the list from anywhere on it
  * (a horizontal scroller inside keeps its own drag), and a release finishes or returns by where the flick would land. */
-export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSettled, onSlide, onLeave, snappy = false }: {
+export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKeep, onSettled, onSlide, onLeave, snappy = false }: {
   base: ReactNode;
   /** The pushed page, or null for the list alone. */
   page: ReactNode | null;
@@ -110,6 +110,8 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
    * transcript: for a chat a notification tap opened or the app restored. Read when `pageKey` changes. */
   entrance?: "slide" | "instant";
   onBack: () => void;
+  /** A finger took hold of a page on its way back to the list: the app shows that page again, so a later back leaves. */
+  onKeep?: (key: string) => void;
   /** The pushed page is fully in (true) or gone (false). */
   onSettled?: (shown: boolean) => void;
   /** Each slide the page starts, with the path it plays, so native layers riding on the page play the same one in the
@@ -139,6 +141,10 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
   slid.current = onSlide;
   const leaving = useRef(onLeave);
   leaving.current = onLeave;
+  const kept = useRef(onKeep);
+  kept.current = onKeep;
+  const shownNow = useRef(shownKey);
+  shownNow.current = shownKey;
   if (page) lastPage.current = page;
 
   // the page's older rows wait while it moves: they mount once it lands, and never for a page on its way out
@@ -303,6 +309,7 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
 
   const takeHold = useCallback(() => {
     run.current?.stop();
+    if (popping.current && shownNow.current) kept.current?.(shownNow.current);
     popping.current = false;
     setLeavingPage(false);
     lockSafeTop();
@@ -320,8 +327,6 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
   const platform = useContext(PlatformContext);
   const backed = useRef(onBack);
   backed.current = onBack;
-  const shownNow = useRef(shownKey);
-  shownNow.current = shownKey;
   const gesture = useRef(false);
   useEffect(() => platform?.onBackGesture?.((event) => {
     if (event.phase === "start") {

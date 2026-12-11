@@ -27,6 +27,8 @@ import { moveLegacyStorage } from "./legacy-storage";
 import { ConnectionGate } from "./connection/ConnectionGate";
 import { MobileApp } from "./MobileApp";
 import { installNativeAbort } from "./transport/native-abort";
+import { whenContentShown } from "./first-content";
+import { startBootReads } from "@/state/boot-reads";
 
 const PHONE_SKINS: readonly SkinChoice[] = ["system", THEME_SKINS.light, THEME_SKINS.dark];
 
@@ -39,19 +41,22 @@ function phoneSkin(params: URLSearchParams): SkinChoice {
   return PHONE_SKINS.includes(stored) ? stored : "system";
 }
 
-/** Runs `done` once the first render has been committed and painted. */
+/** Runs `done` once the app has painted its first screen that is not a wait. */
 function FirstPaint({ done }: { done: () => void }): null {
-  useEffect(() => { requestAnimationFrame(() => requestAnimationFrame(done)); }, [done]);
+  useEffect(() => whenContentShown(done), [done]);
   return null;
 }
 
-/** `firstPaint` runs once the app has drawn its first screen (the native splash goes away then). */
+/** `firstPaint` runs once the app has drawn its first screen (the native splash goes away then): the chat list, a chat,
+ * a sign-in or pairing screen, or a wait long enough to show its mascot. */
 export function mountMobile(platform: MobilePlatform, firstPaint?: () => void): void {
   // the preview page's switches (?frame, ?scheme, ?pair) are for the browser preview: the installed app reads none of them
   const params = new URLSearchParams(platform.native ? "" : location.search);
   if (params.has("frame")) document.documentElement.dataset.phoneFrame = "";
   // the phone page in a browser loads parts of itself later; after a deploy one quiet reload fetches the new ones
-  if (!platform.native) watchStaleChunks();
+  // the page's own server answers the session and the first chat read while the app's code still loads, as on the
+  // desktop; a page that turns out to be linked to another place drops them (ConnectionGate)
+  if (!platform.native) { watchStaleChunks(); startBootReads(); }
   else installNativeAbort();
   followSystemTextSize(platform);
   if (platform.chrome) document.documentElement.dataset.nativeChrome = "";

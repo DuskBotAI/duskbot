@@ -3,12 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { checkRefs, createReferences, FILE_REFUSED, listReferenceFiles, referenceContext, refsOfTurn, type ReferenceSources } from "./references.ts";
+import { checkRefs, createReferences, fileRefShapeAllowed, hiddenOrSecret, insideRoot, FILE_REFUSED, listReferenceFiles, referenceContext, refsOfTurn, type ReferenceSources } from "./references.ts";
 import type { RequestAuth } from "./request-auth.ts";
 import { Store } from "./store.ts";
 import type { Message } from "./store.ts";
 
-const base = realpathSync(mkdtempSync(join(tmpdir(), "dusk-refs-")));
+// the native realpath, as the server uses: the JS one keeps Windows 8.3 short names (C:\Users\RUNNER~1)
+const base = realpathSync.native(mkdtempSync(join(tmpdir(), "dusk-refs-")));
 const root = join(base, "workspace");
 const outside = join(base, "elsewhere");
 mkdirSync(join(root, "notes"), { recursive: true });
@@ -187,6 +188,55 @@ describe("who may point at files", () => {
       guestChat: () => true, readsThread: () => true, filesAllowed: () => true,
     });
     expect(guarded.listRoots(owner, bot.threadId, [bot.id])).toEqual([]);
+  });
+});
+
+describe("file refs on a Windows server, by the path rules alone", () => {
+  const ROOT = "C:\\Users\\sid\\work";
+  const allowed = (path: string) => fileRefShapeAllowed(path, [ROOT], "win32");
+
+  it("takes an absolute path inside the root, in either slash and any case", () => {
+    expect(allowed("C:\\Users\\sid\\work\\notes\\quote.txt")).toBe(true);
+    expect(allowed("C:/Users/sid/work/notes/quote.txt")).toBe(true);
+    expect(allowed("c:\\USERS\\SID\\WORK\\notes\\quote.txt")).toBe(true);
+  });
+
+  it("refuses relative, drive-relative, UNC and device paths before touching the disk", () => {
+    for (const path of [
+      "notes\\quote.txt", ".env", "..\\work\\.env", "C:notes\\quote.txt", "C:..\\secret.txt",
+      "\\\\attacker\\share\\quote.txt", "//attacker/share/quote.txt", "\\\\?\\C:\\Users\\sid\\work\\quote.txt",
+      "\\\\.\\C:\\Users\\sid\\work\\quote.txt", "\\\\.\\pipe\\dusk", "\\\\?\\UNC\\attacker\\share\\x",
+    ]) expect(allowed(path), path).toBe(false);
+  });
+
+  it("refuses a way out of the root: up, another drive, a sibling with the same start", () => {
+    for (const path of [
+      "C:\\Users\\sid\\work\\..\\.ssh\\id_ed25519", "C:\\Users\\sid\\work\\notes\\..\\..\\secrets.txt", "D:\\work\\quote.txt",
+      "C:\\Users\\sid\\workshop\\quote.txt", "C:\\Users\\sid\\work",
+    ]) expect(allowed(path), path).toBe(false);
+    expect(insideRoot(ROOT, "D:\\elsewhere\\quote.txt", "win32")).toBe(false);
+  });
+
+  it("refuses an alternate data stream", () => {
+    for (const path of ["C:\\Users\\sid\\work\\quote.txt:hidden", "C:\\Users\\sid\\work\\quote.txt::$DATA", "C:\\Users\\sid\\work\\notes::$INDEX_ALLOCATION\\x"]) {
+      expect(allowed(path), path).toBe(false);
+    }
+  });
+
+  it("refuses hidden files and the secrets folder whatever their case", () => {
+    for (const target of [
+      "C:\\Users\\sid\\work\\.env", "C:\\Users\\sid\\work\\.ENV", "C:\\Users\\sid\\work\\notes\\.Config\\gcloud\\creds.json",
+      "C:\\Users\\sid\\work\\.duskbot-secrets\\key.txt", "C:\\Users\\sid\\work\\notes\\.DuskBot-Secrets\\key.txt",
+    ]) expect(hiddenOrSecret(ROOT, target, "win32"), target).toBe(true);
+    expect(hiddenOrSecret(ROOT, "C:\\Users\\sid\\work\\notes\\quote.txt", "win32")).toBe(false);
+  });
+
+  it("keeps the same rules on POSIX", () => {
+    expect(fileRefShapeAllowed("/home/sid/work/notes/quote.txt", ["/home/sid/work"], "linux")).toBe(true);
+    for (const path of ["notes/quote.txt", "/home/sid/work/../.ssh/id", "/home/sid/workshop/x", "//attacker/share/x"]) {
+      expect(fileRefShapeAllowed(path, ["/home/sid/work"], "linux"), path).toBe(false);
+    }
+    expect(hiddenOrSecret("/home/sid/work", "/home/sid/work/a/.env", "linux")).toBe(true);
   });
 });
 

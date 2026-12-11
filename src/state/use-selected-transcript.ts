@@ -26,15 +26,21 @@ export function threadsNeedingPages(state: Pick<AppState, "bots" | "groups">): s
   return [...state.bots, ...state.groups].filter(needsPage).map((owner) => owner.threadId).sort();
 }
 
-/** `threadIds` with the most recently active first, by their newest task stamp or message. */
+/** `threadIds` with the unread ones first (the chats a person opens next), then the most recently active, by their
+ * newest task stamp or message. */
 export function recentFirst(state: Pick<AppState, "bots" | "groups">, threadIds: readonly string[]): string[] {
   const at = new Map<string, number>();
+  const unread = new Set<string>();
   const note = (threadId: string, stamp = 0) => at.set(threadId, Math.max(at.get(threadId) ?? 0, stamp));
   for (const owner of [...state.bots, ...state.groups]) {
-    note(owner.threadId, owner.messages.at(-1)?.at);
-    for (const task of owner.tasks ?? []) note(task.threadId, task.updatedAt);
+    note(owner.threadId, owner.messages.at(-1)?.at ?? owner.previewMessages?.at(-1)?.at);
+    if (owner.unread && !owner.tasks?.some((task) => "unread" in task && task.unread)) unread.add(owner.threadId);
+    for (const task of owner.tasks ?? []) {
+      note(task.threadId, task.updatedAt);
+      if ("unread" in task && task.unread) unread.add(task.threadId);
+    }
   }
-  return [...threadIds].sort((a, b) => (at.get(b) ?? 0) - (at.get(a) ?? 0) || a.localeCompare(b));
+  return [...threadIds].sort((a, b) => Number(unread.has(b)) - Number(unread.has(a)) || (at.get(b) ?? 0) - (at.get(a) ?? 0) || a.localeCompare(b));
 }
 
 /** The main threads a bot's chat opens to while another of its threads is current, that the cache does not hold current. */

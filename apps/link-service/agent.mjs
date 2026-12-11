@@ -518,7 +518,14 @@ export function relayFetch({ tls: tlsOptions = {}, maxSockets = 8, dial = null, 
       check(one);
     }, checkMs);
     quiet.unref?.();
-    const stop = () => { stream.close(h2Constants.NGHTTP2_CANCEL); if (!answered) reject(signal.reason); };
+    const stop = () => {
+      stream.close(h2Constants.NGHTTP2_CANCEL);
+      if (answered) return;
+      reject(signal.reason);
+      // a post its caller gave up waiting on sat on a connection that stopped carrying it (pings may still pass, so the
+      // check above keeps it): it goes, and the retry and the posts behind it take a new one
+      if (body && signal.reason?.name === "TimeoutError" && session === one) { session = null; one.destroy(); }
+    };
     signal?.addEventListener("abort", stop, { once: true });
     const unanswered = (error) => {
       if (answered) return;
@@ -2304,6 +2311,16 @@ export function envProxy(env = process.env) {
   return (target) => (skip.some((item) => item === "*" || target.hostname === item.replace(/^\./, "") || target.hostname.endsWith(item.startsWith(".") ? item : `.${item}`)) ? null : proxy);
 }
 
+/**
+ * the relay stopped waiting for this post and delivered the later ones: sending it again cannot put its frames back in
+ * order. the app tells a reply that lost bytes by its counts and fails it
+ */
+function lateAfterSkip(status, said, at, log) {
+  if (status !== 409 || !/"code":"gap_skipped"/.test(said)) return false;
+  log(`link: post ${at} reached the relay after it had moved past it; what it carried is lost`);
+  return true;
+}
+
 /** the agent's standby read on the relay: as long as the node allows (55 s), the next one 4 s before it ends */
 export const STANDBY_WAIT_S = 55;
 const STANDBY_AHEAD_MS = 51_000;
@@ -2345,11 +2362,12 @@ export function createTunnelAgent({ base, id, key: keyText, token, origin = null
     let fullSince = null;
     for (let attempt = 0; !stopped; attempt += 1) {
       try {
-        const response = await fetchImpl(`${base}/v1/tunnels/${id}/to-app`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(lane ? { frames, lane: true } : { frames, epoch, seq: at }), signal: AbortSignal.any([abort.signal, AbortSignal.timeout(60_000)]) });
+        const response = await fetchImpl(`${base}/v1/tunnels/${id}/to-app`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(lane ? { frames, lane: true } : { frames, epoch, seq: at, tellLate: true }), signal: AbortSignal.any([abort.signal, AbortSignal.timeout(60_000)]) });
         // read, not cancelled: a cancelled body closes the socket the next post would reuse
         const said = await response.text().catch(() => "");
         if (response.ok && !ordered && !lane) ordered = /"ordered":true/.test(said);
         if (response.ok) { successfulPosts += 1; lastOkAt = Date.now(); pollRetry?.abort(); return true; }
+        if (lateAfterSkip(response.status, said, at, log)) { lastOkAt = Date.now(); return true; }
         if (response.status === 404) { stop("unlinked"); return false; }
         if (response.status === 503 && /"relay_busy"/.test(said)) busyAt = Date.now();
         // the relay holds later posts for this one, or the app reads a moment behind: soon, not after a growing backoff
@@ -2551,10 +2569,11 @@ export function createPhoneHub({ base, id, token, keys, server = SERVER, sync = 
     const post = async (frames, at) => {
       for (let attempt = 0; !closed.signal.aborted; attempt += 1) {
         try {
-          const response = await fetchImpl(`${route}/${cid}/to-app`, { method: "POST", headers, body: JSON.stringify({ frames, epoch, seq: at }), signal: AbortSignal.any([closed.signal, AbortSignal.timeout(60_000)]) });
+          const response = await fetchImpl(`${route}/${cid}/to-app`, { method: "POST", headers, body: JSON.stringify({ frames, epoch, seq: at, tellLate: true }), signal: AbortSignal.any([closed.signal, AbortSignal.timeout(60_000)]) });
           const said = await response.text().catch(() => "");
           if (response.ok && !ordered) ordered = /"ordered":true/.test(said);
           if (response.ok) { successfulPosts += 1; pollRetry?.abort(); return true; }
+          if (lateAfterSkip(response.status, said, at, log)) return true;
           if (response.status === 404) { if (channels.get(cid) === channel) drop(cid); return false; }
         } catch { if (closed.signal.aborted) return false; }
         if (closed.signal.aborted) break;

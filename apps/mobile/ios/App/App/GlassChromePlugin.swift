@@ -662,6 +662,9 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
     private var listening = false
     private var actions: [UIButton] = []
     private var actionKinds: [String] = []
+    /// the page's last buttons, and the colours it last gave Send, so the field's first character can show Send at once
+    private var lastButtons: [[String: Any]] = []
+    private var sendPaint: [String: Any] = [:]
     /// the page's text size over the system body size; 0 until the page says, and the field follows Larger Text alone
     private var fontScale: CGFloat = 0
     /// The page's 24 line for 17 text, times its scale: the field's lines stand as tall as the page's, so a wrapping
@@ -1392,7 +1395,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         setListening(data["voice"] as? String, spoken: data["voiceHeard"] as? Bool ?? true)
         applyReply(data["reply"] as? [String: Any])
         applyAttachments(data["attachments"] as? [[String: Any]])
-        applyActions(data["buttons"] as? [[String: Any]] ?? [])
+        applyActions(withSendForText(data["buttons"] as? [[String: Any]] ?? []))
         updatePlaceholder()
         layoutComposer()
         show(composer, true, \.composerShown)
@@ -1534,11 +1537,13 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
 
     /// the round button at the end of the pill: the mic at rest, Send once there is text, Stop while the bot works, keep
     /// while listening
-    private static let slotKinds: Set<String> = ["mic", "send", "micSend", "stop", "waits", "keep"]
+    private static let slotKinds: Set<String> = ["mic", "send", "micSend", "stop", "waits", "keep", "call"]
     /// the small control beside it: the mic, or discard while listening; one turns into the other in place
     private static let besideKinds: Set<String> = ["mic", "discard"]
 
     private func applyActions(_ buttons: [[String: Any]]) {
+        lastButtons = buttons
+        if let send = buttons.first(where: { ($0["kind"] as? String) == "send" }) { sendPaint = send }
         let kinds = buttons.map { $0["kind"] as? String ?? "" }
         if kinds != actionKinds {
             let oldKinds = actionKinds
@@ -1993,6 +1998,28 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         updatePlaceholder()
         layoutComposer()
         emit(["type": "text", "text": textView.text ?? "", "edit": nativeEdit])
+        showSendForFirstCharacter(textView.text ?? "")
+    }
+
+    /// The page turns the end of the pill into Send a bridge round trip after the first character lands; a tap in that
+    /// gap pressed the call or the mic. The field shows Send itself as the text arrives, as the page will.
+    private func showSendForFirstCharacter(_ value: String) {
+        let buttons = withSendForText(lastButtons, value)
+        if buttons.map({ $0["kind"] as? String ?? "" }) != actionKinds { applyActions(buttons) }
+    }
+
+    /// While the field holds words the end of the pill is Send: a page update still on its way from before they landed
+    /// (its mic or its call) never turns it back for a frame.
+    private func withSendForText(_ buttons: [[String: Any]], _ value: String? = nil) -> [[String: Any]] {
+        let typed = value ?? text.text ?? ""
+        guard !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let last = buttons.last?["kind"] as? String,
+              last == "call" || last == "mic" else { return buttons }
+        var send = sendPaint
+        send["kind"] = "send"
+        send["disabled"] = false
+        var next = buttons
+        if next.count == 1 { next.append(send) } else { next[next.count - 1] = send }
+        return next
     }
 
     /// UIKit asks this before the field takes focus, so the keyboard's first frame notification already knows it is ours

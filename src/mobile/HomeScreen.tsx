@@ -31,6 +31,7 @@ import { refreshSnapshot } from "./refresh";
 import { usePlatform, type BarItem } from "./platform";
 import { rasterAvatar } from "./native-glass";
 import { ConnectionPill, ConnectionProblemCard, connectionNoticeLabel, useLiveConnection } from "./connection/ConnectionProblem";
+import { useSteadyNotice } from "./connection/connection-notice";
 import { BAR_RANK, useNativeBar, usePictureTaken } from "./chrome";
 import { listTime } from "./time";
 import { EmptyState } from "./Illustration";
@@ -82,6 +83,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
   const offline = useOffline();
   const wakingLine = useWakingLine(state.loadWaking === true);
   const live = useLiveConnection();
+  const liveNotice = useSteadyNotice(live.notice);
   const you = useGroupYou();
   const phone = useMobileAccount()?.account ?? null;
   // the phone's own account first: its photo, else its drawn head; the desktop's profile otherwise
@@ -354,7 +356,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
           {backgroundSyncing(state) && <Loader2 size={14} data-home-syncing className="shrink-0 animate-spin text-ink-tertiary motion-reduce:animate-none" aria-label={waking ? undefined : t("sidebar.syncing")} aria-hidden={waking || undefined} />}
           {waking && <span role="status" data-home-waking="" className="ms-1.5 min-w-0 truncate text-[13px] leading-[18px] text-ink-tertiary">{t("app.loading.waking")}</span>}
         </div>
-        <ConnectionPill notice={live.notice} trying={live.trying} onRetry={live.retry} testId="mobile-connection-status" />
+        <ConnectionPill notice={liveNotice} trying={live.trying} onRetry={live.retry} testId="mobile-connection-status" />
         <RoundButton floating glass data-home-glass="search" label={t("mobile.home.search")} onClick={() => onOpenSheet({ kind: "search" })} className="pointer-events-auto"><Search size={19} strokeWidth={1.9} /></RoundButton>
         <RoundButton floating glass data-home-glass="newBot" label={t("mobile.home.newBot")} onClick={() => onOpenSheet({ kind: "create" })} className="pointer-events-auto"><Plus size={21} strokeWidth={1.9} /></RoundButton>
       </header>}

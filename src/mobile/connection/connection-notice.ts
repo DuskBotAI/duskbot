@@ -91,3 +91,24 @@ export function useConnectionNotice(input: Omit<NoticeInput, "downSince" | "waki
   }, [clock]);
   return { notice, restart };
 }
+
+/** A status shows only once it has held this long, so a link that drops and recovers within it says nothing */
+export const NOTICE_SHOW_AFTER_MS = 400;
+/** and once shown it stays at least this long, so it never flashes */
+export const NOTICE_KEEP_MS = 400;
+
+/** The notice as a pill shows it: late to appear, slow to go, and switched at once between two statuses. */
+export function useSteadyNotice(notice: ConnectionNotice, clock: () => number = Date.now): ConnectionNotice {
+  const [shown, setShown] = useState<ConnectionNotice>(null);
+  const [shownAt, setShownAt] = useState(0);
+  useEffect(() => {
+    if (notice === shown) return;
+    if (notice !== null && shown !== null) { setShown(notice); return; }
+    const wait = notice !== null ? NOTICE_SHOW_AFTER_MS : shownAt + NOTICE_KEEP_MS - clock();
+    const settle = () => { if (notice !== null) setShownAt(clock()); setShown(notice); };
+    if (wait <= 0) { settle(); return; }
+    const timer = setTimeout(settle, wait);
+    return () => clearTimeout(timer);
+  }, [notice, shown, shownAt, clock]);
+  return shown;
+}

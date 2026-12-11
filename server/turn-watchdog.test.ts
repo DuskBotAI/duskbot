@@ -294,7 +294,7 @@ describe("the stall handler", () => {
       { id: "a", role: "bot", kind: "activity", at: 1, turnId: "turn-1", tool: { name: "Bash", ok: true, itemId: "i1" } } as Message,
       { id: "b", role: "bot", kind: "text", at: 2, turnId: "turn-1", text: "Exporting the second half now." } as Message,
     ];
-    const settled: Array<{ generation?: string; text: string }> = [], delegations: string[] = [], appended: unknown[] = [], incidents: unknown[] = [], killed: Array<number | undefined> = [];
+    const settled: Array<{ generation?: string; text: string }> = [], delegations: string[] = [], appended: unknown[] = [], incidents: unknown[] = [], killed: string[] = [];
     const context = vm.createContext({
       process: { env },
       RoomTurnStallRegistry: class { stall() {} },
@@ -306,8 +306,7 @@ describe("the stall handler", () => {
       localVmThreadTargets: new Map(), liveTurnByThread: new Map([["t1", "turn-1"]]), turnUsage: new Map(), turnContext: new Map(),
       cancelDirectTurnDispatch() {}, revokeInternalCapabilitiesForThread() {}, repeats: { settle() {} },
       botForThread: () => ({ id: "eli" }), activeRoutineRunForThread: () => undefined,
-      runningTurnInstance: () => ({ adapter: { interruptTurn: async () => {}, enginePid: () => 4242 } }),
-      killStuckEngine: (pid: number | undefined) => { killed.push(pid); return true; },
+      runningTurnInstance: () => ({ adapter: { interruptTurn: async () => {}, forceStop: (threadId: string) => { killed.push(threadId); } } }),
       failedTurnRow: (name: string) => ({ name, ok: false }), reportIncident: (incident: unknown) => { incidents.push(incident); }, openAsks: { failed() {} },
       settleDirectFollowup: (generation: string | undefined, outcome: { text: string }) => settled.push({ generation, text: outcome.text }),
       finalizeDelegationWatch: (_threadId: string, _ok: boolean, _reply: string, why: string) => delegations.push(why),
@@ -330,7 +329,7 @@ describe("the stall handler", () => {
   it("ends a Stop its engine never confirmed with the quiet stopped row, never a failure card or an incident", () => {
     const { context, settled, appended, incidents, killed } = load();
     context.watchdog.options.onStall({ threadId: "t1", botId: "eli" }, 20_000, "stopped");
-    expect(killed, "the engine that ignored Stop is killed, so the next message can start").toEqual([4242]);
+    expect(killed, "the engine that ignored Stop is ended through its own driver, so the next message can start").toEqual(["t1"]);
     expect(appended).toEqual([{ role: "bot", kind: "activity", tool: { name: "stopped: You stopped this.", ok: true }, turnId: "turn-1" }]);
     expect(incidents).toEqual([]);
     expect(settled).toHaveLength(1);

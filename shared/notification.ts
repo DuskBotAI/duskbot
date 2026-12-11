@@ -64,3 +64,37 @@ export interface NotificationLogEntry extends Notification {
   at: number;
   read: boolean;
 }
+
+/** How long a notification waits before it goes to a phone, so one read right away on any device never buzzes it. A
+ * desktop holds its banner this long while a phone app is open. */
+export const NOTIFY_GRACE_MS = 4_000;
+
+/** Where the person's phone app was as a notification went out: open on this conversation, or open in the foreground on
+ * another. Absent when no phone app is open, and from older servers. */
+export type NotifyPhoneState = "viewing" | "open";
+
+/** The `notify` live frame. */
+export interface NotifyLiveFrame {
+  kind: "notify";
+  notification: NotificationLogEntry;
+  phone?: NotifyPhoneState;
+}
+
+/** The desktop counts the person as at the computer while its window has focus, or the system has had input within this
+ * long and the screen is not locked. */
+export const DESKTOP_HERE_IDLE_MS = 60_000;
+
+/** A desktop that says the person is here says so again at least this often; the server lets the claim lapse after
+ * DESKTOP_PRESENCE_LEASE_MS of silence, so a closed lid or a quit app counts as away. */
+export const DESKTOP_PRESENCE_BEAT_MS = 20_000;
+export const DESKTOP_PRESENCE_LEASE_MS = 60_000;
+
+/** PUT /api/mobile/desktop, from a desktop app's page: whether the person is at this computer now (`client`: one id per
+ * page load), and the notifications it just put in front of them (a banner it showed, or the app had focus). A
+ * notification shown on a desktop where the person is holds its phone push until they leave that computer with it
+ * still unread. Owner and admins only; a paired phone may not. Older servers answer 404. */
+export interface DesktopPresenceReport {
+  client: string;
+  here: boolean;
+  shown?: string[];
+}

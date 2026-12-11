@@ -19,6 +19,9 @@ export const MOVE_AFTER_MS = 3000;
 /** how long a phone at start waits before it dials: the app's first requests have the relay to themselves meanwhile */
 export const DIAL_AFTER_START_MS = 2500;
 const HEAD_TIMEOUT_MS = 15_000;
+/** a link silent this long, or four round trips, gets no new requests (they take the relay, and an event stream moves
+ * there) until it answers a ping again */
+export const PING_WARY_MS = 4000;
 /** a busy or jittery link answers pings late: only this much silence, or four round trips, means it is gone */
 export const PING_SILENCE_MS = 10_000;
 const BODY_PIECE = 128 * 1024;
@@ -90,19 +93,22 @@ export function createDirectLink({ channel, key, guard, connect, onFrame, onChan
     retry();
   }
 
-  function ping(limit = Math.max(PING_SILENCE_MS, (rtt ?? 1000) * 4)) {
+  function ping(limit = Math.max(PING_SILENCE_MS, (rtt ?? 1000) * 4), wary = Math.max(PING_WARY_MS, (rtt ?? 1000) * 4)) {
     const on = conn;
     if (!on) return;
     const n = (pingSeq += 1);
     outstanding.set(n, now());
     void push({ t: "ping", r: "", n });
     // a busy link answers late but keeps delivering: only silence means it is gone
+    const step = Math.min(limit, wary);
     const check = () => {
       if (!outstanding.has(n) || conn !== on) return;
-      if (now() - heardAt >= limit) drop("no answer");
-      else setTimeout(check, limit / 2);
+      const silent = now() - heardAt;
+      if (silent >= limit) { drop("no answer"); return; }
+      if (silent >= wary && !suspect && state === "up") { suspect = true; set("up"); }
+      setTimeout(check, step / 2);
     };
-    setTimeout(check, limit);
+    setTimeout(check, step);
   }
 
   /** sealed in order; resolves once its record is handed to the channel */
@@ -241,6 +247,8 @@ type Entry = {
   frame?(frame: RelayFrame): void;
   /** a relay event stream: ended so it reconnects, now over the direct link */
   move?(): void;
+  /** a direct event stream on a link gone quiet: ended so it reconnects over the relay */
+  retreat?(): void;
 };
 
 type Lifecycle = { onResume?(listener: () => void): () => void; onPause?(listener: () => void): () => void };
@@ -284,6 +292,8 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
     onChange: ({ state, lost }) => {
       if (lost) for (const entry of Array.from(entries.values())) if (entry.via === "direct") entry.lost();
       clearTimeout(moveTimer);
+      // a link gone quiet: its event streams move to the relay now rather than wait out the silence
+      if (state === "up" && !link.ready()) for (const entry of Array.from(entries.values())) if (entry.via === "direct") entry.retreat?.();
       if (state === "up" && link.ready()) moveTimer = setTimeout(() => { if (link.ready()) for (const entry of Array.from(entries.values())) entry.move?.(); }, MOVE_AFTER_MS);
     },
   });
@@ -358,8 +368,10 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
         if ((controller.desiredSize ?? 0) < bytes.length) { cancel(new Error("relay response too large")); return; }
         controller.enqueue(bytes);
       };
+      const eventStream = /text\/event-stream/i.test(new Headers(headers).get("accept") ?? "");
       entries.set(r, {
         via: "direct",
+        ...(eventStream ? { retreat: () => { if (headed) cancel(new StreamMovedError()); else again(new StreamMovedError()); } } : {}),
         lost: () => again(new Error("The connection to your server changed. Try again."), true),
         frame(frame) {
           if (finished) return;

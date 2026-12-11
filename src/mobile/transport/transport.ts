@@ -87,6 +87,10 @@ export function rewriteApiUrl(input: string, pageOrigin: string, workspaceOrigin
   }
 }
 
+/** a quiet resume answered later than this is a lost stream after all: the error shows, and with it the usual
+ * reconnecting state, rather than a screen that waits on nothing */
+export const RESUME_MS = 2000;
+
 type StreamContext = { fetch: typeof fetch; token: string; url: string; failed?: () => void };
 let installed: { transport: PhoneTransport; streamFetch: typeof fetch } | null = null;
 
@@ -138,12 +142,14 @@ export class BearerEventSource extends EventTarget {
       let barren = 0, resumedAt: string | null = null;
       for (let opened = 0; ; opened += 1) {
         const moved = opened > 0;
+        const slow = new AbortController();
+        const slowTimer = moved ? setTimeout(() => slow.abort(new Error("the event stream did not resume in time")), RESUME_MS) : undefined;
         const response = await context.fetch(context.url, {
           // only safelisted headers next to Authorization: a workspace's CORS preflight refuses any other one. a stream
           // only moves on the relay, which never leaves the page
           headers: { Authorization: `Bearer ${context.token}`, Accept: "text/event-stream", ...(moved && lastId ? { "Last-Event-ID": lastId } : {}) }, cache: "no-store",
-          credentials: "omit", mode: "cors", redirect: "error", signal: this.controller.signal,
-        });
+          credentials: "omit", mode: "cors", redirect: "error", signal: moved ? AbortSignal.any([this.controller.signal, slow.signal]) : this.controller.signal,
+        }).finally(() => clearTimeout(slowTimer));
         if (this.controller.signal.aborted) return;
         if (!moved) {
           // a stream refused for its credential is the one request a quiet phone makes: it asks whether the session still stands
@@ -162,7 +168,8 @@ export class BearerEventSource extends EventTarget {
         }
         const parser = createSseParser((message) => {
           if (this.readyState !== this.OPEN) return;
-          lastId = message.lastEventId;
+          // an event with no id of its own (a stream's hello) leaves the place where it resumes as it was
+          if (message.lastEventId) lastId = message.lastEventId;
           const event = new MessageEvent(message.type, { data: message.data, lastEventId: message.lastEventId, origin: new URL(this.url).origin });
           this.dispatchEvent(event);
           if (message.type === "message") this.onmessage?.(event);

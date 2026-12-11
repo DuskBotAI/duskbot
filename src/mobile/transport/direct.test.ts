@@ -37,6 +37,7 @@ async function app() {
       seen.push({ method: req.method!, url: req.url!, body });
       const answer = () => {
         if (req.url === "/big") { res.writeHead(200, { "content-type": "application/octet-stream" }); res.end(big); return; }
+        if (req.url === "/events-direct") { res.writeHead(200, { "content-type": "text/event-stream" }); res.write("data: direct\n\n"); return; }
         res.writeHead(200, { "content-type": "text/plain" });
         res.end(`direct ${req.method} ${req.url} ${body}`);
       };
@@ -158,6 +159,25 @@ describe("the phone's direct link", () => {
     await new Promise((resolve) => setTimeout(resolve, 7000));
     expect(connect).toHaveBeenCalledTimes(1);
     expect(phone.direct!.ready()).toBe(true);
+  });
+
+  it("a link silent past PING_WARY_MS takes no new requests and its event stream moves to the relay, without being dropped", { timeout: 20_000 }, async () => {
+    const { port } = await app();
+    const relay = fakeRelay();
+    let current: ReturnType<typeof pipe> | null = null;
+    const connect = vi.fn(async () => (current = pipe(port)).conn);
+    const phone = linked(relay, connect, { linkOptions: { backoff: [50], pingMs: 500 } });
+    await until(() => phone.direct!.ready());
+    const events = await phone.request("GET", "/events-direct", { accept: "text/event-stream" });
+    const reader = events.body!.getReader();
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe("data: direct\n\n");
+    current!.hold(7000);
+    const quietAt = Date.now();
+    await expect(reader.read()).rejects.toMatchObject({ name: "StreamMovedError" });
+    expect(Date.now() - quietAt).toBeLessThan(6500);
+    expect(await (await phone.request("GET", "/during")).text()).toBe("relay GET /during");
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    expect(connect).toHaveBeenCalledTimes(1);
   });
 
   it("sends a chat send that carries its sendId again over the relay when the link is cut", async () => {

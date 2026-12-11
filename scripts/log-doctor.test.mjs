@@ -25,6 +25,9 @@ describe("scripts/log-doctor.mjs", () => {
     expect(levelOf("two places: this computer was not told where the other bots live (fetch failed)")).toBe("error");
     expect(levelOf("vps link: tunnel retrying (the relay closed the stream)")).toBe("warn");
     expect(levelOf("startup: ready 262ms")).toBe("info");
+    // no network on this computer is worth a look when it repeats, not an error of ours
+    expect(levelOf("two places: My Cloud did not say which bots it has (net::ERR_INTERNET_DISCONNECTED)")).toBe("warn");
+    expect(levelOf("home egress: could not link https://x.dusk.bot (getaddrinfo ENOTFOUND x.dusk.bot); trying again quietly")).toBe("warn");
     expect(levelOf("dashboard service listening", "error")).toBe("warn");
   });
 
@@ -38,6 +41,10 @@ describe("scripts/log-doctor.mjs", () => {
     expect(access).toEqual({ at: Date.parse("2026-11-12T23:38:37Z"), text: "http 502 GET /v1/health (uptime check)", hint: "error" });
     expect(parseNginxAccess('1.2.3.4 - - [13/Nov/2026:23:17:00 +0530] "GET / HTTP/2.0" 502 1 "-" "dusk-loadtest/1 (qa)"')).toBeNull();
     expect(parseNginxAccess('1.2.3.4 - - [13/Nov/2026:23:17:00 +0530] "GET / HTTP/2.0" 200 1 "-" "x"')).toBeNull();
+    // the box's access log is shared with other sites: their answers are not dusk's
+    expect(parseNginxAccess('1.2.3.4 - - [10/Dec/2026:00:21:53 +0530] "GET /api/generations/showcase-collection?tag=a HTTP/2.0" 500 21 "-" "node"')).toBeNull();
+    expect(parseNginxAccess('1.2.3.4 - - [11/Dec/2026:04:13:45 +0530] "POST /api/telemetry HTTP/2.0" 500 21 "https://make.design/signup" "Mozilla"')).toBeNull();
+    expect(parseNginxAccess('1.2.3.4 - - [11/Dec/2026:04:13:45 +0530] "GET /api/cloud/desktop/session HTTP/2.0" 502 21 "https://dusk.bot/app" "Mozilla"')).toMatchObject({ text: "http 502 GET /api/cloud/desktop/session" });
     expect(parseJournal(JSON.stringify({ MESSAGE: "docker gate: refused", _SYSTEMD_UNIT: "omb-docker-gate.service", __REALTIME_TIMESTAMP: "1763000000000000" })))
       .toEqual({ at: 1763000000000, text: "docker gate: refused", unit: "omb-docker-gate" });
   });
@@ -113,6 +120,15 @@ describe("scripts/log-doctor.mjs", () => {
     ].join("\n"));
     expect(contabo.map((line) => line.source)).toEqual(["contabo:dusk-account", "contabo:dusk-account", "contabo:nginx-error", "contabo:nginx-access"]);
     expect(group(contabo)).toHaveLength(3);
+  });
+
+  it("reads every nginx rotation that reaches into the window, not only the last two files", async () => {
+    const since = Date.parse("2026-12-04T00:00:00Z");
+    let command = "";
+    await readContabo(since, async (_host, asked) => { command = asked; return ""; });
+    expect(command).toContain(`find /var/log/nginx -maxdepth 1 -name 'access.log*' -newermt @${since / 1000}`);
+    expect(command).toContain(`find /var/log/nginx -maxdepth 1 -name 'error.log*' -newermt @${since / 1000}`);
+    expect(command).toMatch(/nice -n 19 zcat -f/);
   });
 
   it("reads a log too long to spread into one push (two weeks of a busy service)", async () => {

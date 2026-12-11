@@ -247,6 +247,17 @@ describe("the scheduler", () => {
     review.stop();
   });
 
+  it("logs how many skills changed, never their names (a name is drawn from the chat)", async () => {
+    const lines: string[] = [];
+    const { review, state } = harness({ log: (line) => lines.push(line) });
+    review.noteTurn(BOT.id, "thread-names", 3);
+    await review.run(BOT.id, "thread-names");
+    expect(state.applied).toHaveLength(1);
+    expect(lines.join("\n")).not.toContain("chart-making");
+    expect(lines).toContain(`skill review: ${BOT.id}: changed 1 skill`);
+    review.stop();
+  });
+
   it("counts across turns and restarts, then reviews once the threshold is reached", async () => {
     const first = harness();
     first.review.noteTurn(BOT.id, "thread-a", 2);

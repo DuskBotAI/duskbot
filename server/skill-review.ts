@@ -359,7 +359,7 @@ interface PendingApply {
   changes: ReviewChange[];
   steps: number;
   note: string;
-  /** the note as the log may say it: the model's own words about the chat are never logged */
+  /** the note as the log may say it: counts only, never the model's words about the chat or the skills it named */
   logged: string;
 }
 
@@ -520,7 +520,7 @@ export function createSkillReview(deps: SkillReviewDeps): SkillReview {
     for (const change of pending.changes) {
       if (capped(botId)) break;
       if (change.action === "update" && deps.currentSha(botId, change.name) !== change.baseSha256) {
-        log(`${botId}: left "${change.name}" alone because it changed after the review read it`);
+        log(`${botId}: left a skill alone because it changed after the review read it`);
         continue;
       }
       const result = deps.apply(botId, pending.threadId, change);
@@ -528,10 +528,10 @@ export function createSkillReview(deps: SkillReviewDeps): SkillReview {
         applied.push(change.name);
         appliedAt.set(botId, [...(appliedAt.get(botId) ?? []), now()].slice(-DAILY_CHANGE_CAP));
       }
-      else log(`${botId}: could not ${change.action} "${change.name}": ${result.error}`);
+      else log(`${botId}: could not ${change.action} a skill: ${result.error}`);
     }
     settleCounter(botId, pending.threadId, pending.steps);
-    log(`${botId}: ${applied.length ? `changed ${applied.join(", ")}` : pending.logged || "Nothing to save."}`);
+    log(`${botId}: ${applied.length ? `changed ${applied.length} skill${applied.length === 1 ? "" : "s"}` : pending.logged || "Nothing to save."}`);
     return { state: applied.length ? "applied" : "nothing", applied, ...(pending.note ? { note: pending.note } : {}) };
   };
 
@@ -568,7 +568,7 @@ export function createSkillReview(deps: SkillReviewDeps): SkillReview {
     const parsed = parseSkillReview(typeof answer === "string" ? answer : "", skills, shown);
     const { kept: changes, held } = earnedCreates(botId, threadId, parsed.changes, conversation);
     const note = [...held, parsed.note].filter(Boolean).join("; ");
-    const logged = [...held, parsed.note ? `left a note (${parsed.note.length} chars)` : ""].filter(Boolean).join("; ");
+    const logged = [held.length ? `held back ${held.length} skill${held.length === 1 ? "" : "s"} until the work repeats` : "", parsed.note ? `left a note (${parsed.note.length} chars)` : ""].filter(Boolean).join("; ");
     const pending: PendingApply = { threadId, changes, steps, note, logged };
     if (!changes.length) {
       settleCounter(botId, threadId, steps);

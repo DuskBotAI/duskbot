@@ -10,6 +10,8 @@ export const HOST_RESERVE_BYTES = 2.5 * GIB;
 /** one bot desktop: xvfb, the cua driver and chromium with a few tabs */
 export const DESKTOP_BYTES = 1.5 * GIB;
 export const MAX_DESKTOPS = 20;
+/** of its memory limit, how much more a desktop may keep in swap */
+export const DESKTOP_SWAP_SHARE = 0.5;
 /** below the server and sshd: when memory runs out the kernel takes a desktop first */
 export const DESKTOP_OOM_SCORE = 500;
 /** host services win the cpu from desktops under contention (docker's default weight is 1024) */
@@ -65,15 +67,19 @@ export function desktopLimits(memoryBytes: number, shared: boolean): VpsDesktopL
   return { memoryMb: shared ? Math.max(perDesktop, Math.floor((memoryBytes - HOST_RESERVE_BYTES) / 1024 ** 2)) : perDesktop };
 }
 
+/** memory plus swap: a burst (an npm install beside a browser) spills into the host's swap, a Cloud home's compressed zram,
+ * instead of being oom-killed at the memory line; a host without swap keeps the plain memory cap */
+function memoryAndSwap(limits: VpsDesktopLimits): string[] {
+  return ["--memory", `${limits.memoryMb}m`, "--memory-swap", `${Math.floor(limits.memoryMb * (1 + DESKTOP_SWAP_SHARE))}m`];
+}
+
 export function desktopLimitArgs(limits: VpsDesktopLimits): string[] {
-  const memory = `${limits.memoryMb}m`;
-  return ["--memory", memory, "--memory-swap", memory, "--cpu-shares", String(DESKTOP_CPU_SHARES), "--oom-score-adj", String(DESKTOP_OOM_SCORE)];
+  return [...memoryAndSwap(limits), "--cpu-shares", String(DESKTOP_CPU_SHARES), "--oom-score-adj", String(DESKTOP_OOM_SCORE)];
 }
 
 /** a desktop made under the old 4 GB cap, or set to come back after a reboot, changes in place before it starts */
 export function desktopUpdateArgs(containerRef: string, limits: VpsDesktopLimits): string[] {
-  const memory = `${limits.memoryMb}m`;
-  return ["update", "--memory", memory, "--memory-swap", memory, "--cpu-shares", String(DESKTOP_CPU_SHARES), "--restart", "no", containerRef];
+  return ["update", ...memoryAndSwap(limits), "--cpu-shares", String(DESKTOP_CPU_SHARES), "--restart", "no", containerRef];
 }
 
 const memoryByHost = new Map<string, { bytes: number; at: number }>();

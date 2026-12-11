@@ -37,11 +37,12 @@ describe("desktops a VPS keeps awake", () => {
     expect(desktopCapacity(12 * GB, { DUSK_VPS_MAX_DESKTOPS: "2" })).toBe(2);
   });
 
-  it("caps each desktop's memory with no swap, below the host's services for cpu and the oom killer, and never restarts it after a reboot", () => {
+  it("caps each desktop's memory, lets a burst spill into the host's swap up to half of it, below the host's services for cpu and the oom killer, and never restarts it after a reboot", () => {
     expect(desktopLimits(12 * GB, false)).toEqual({ memoryMb: 1536 });
     expect(desktopLimits(12 * GB, true)).toEqual({ memoryMb: 9728 });
-    expect(desktopLimitArgs({ memoryMb: 1536 })).toEqual(["--memory", "1536m", "--memory-swap", "1536m", "--cpu-shares", "256", "--oom-score-adj", "500"]);
-    expect(desktopUpdateArgs("abc", { memoryMb: 1536 })).toEqual(["update", "--memory", "1536m", "--memory-swap", "1536m", "--cpu-shares", "256", "--restart", "no", "abc"]);
+    expect(desktopLimitArgs({ memoryMb: 1536 })).toEqual(["--memory", "1536m", "--memory-swap", "2304m", "--cpu-shares", "256", "--oom-score-adj", "500"]);
+    expect(desktopUpdateArgs("abc", { memoryMb: 1536 })).toEqual(["update", "--memory", "1536m", "--memory-swap", "2304m", "--cpu-shares", "256", "--restart", "no", "abc"]);
+    expect(desktopLimitArgs({ memoryMb: 9728 })).toEqual(expect.arrayContaining(["--memory", "9728m", "--memory-swap", "14592m"]));
   });
 
   it("starts at once while the host has room", async () => {

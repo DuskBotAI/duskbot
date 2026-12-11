@@ -120,7 +120,7 @@ export function reserveStatus(): { reserveBytes: number; targetBytes: number } |
  *  small memory disk that a busy computer can fill), letting the reserve out when even that is full. */
 export function turnTempDir(prefix: string): string {
   const system = tmpdir();
-  const systemRoom = statDisk(system);
+  const systemRoom = (room?.space ?? statDisk)(system);
   if (!room || !systemRoom || systemRoom.freeBytes >= TURN_TEMP_MIN_BYTES) {
     try { return mkdtempSync(join(system, prefix)); } catch (error) { if (!room || !isDiskFull(error)) throw error; }
   }

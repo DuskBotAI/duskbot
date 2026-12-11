@@ -23,7 +23,7 @@ function file(path: string, ageMs = 0): string {
   return path;
 }
 /** The script exactly as a desktop runs it, with its home moved into a temporary folder. */
-function run(home: string, mode: "turn" | "sweep", limit = 100): string {
+function run(home: string, mode: "turn" | "sweep" | "clean", limit = 100): string {
   return execFileSync("bash", ["-c", BOX_SCRATCH_SCRIPT.replaceAll("/home/cua", home), "dusk-scratch", mode, String(limit)], { encoding: "utf8" });
 }
 afterEach(() => { for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true }); });
@@ -113,5 +113,27 @@ describe.skipIf(process.platform === "win32")("the desktop's scratch script", ()
     expect(existsSync(old)).toBe(false);
     expect(existsSync(report)).toBe(true);
     expect(result?.full).toBe(true);
+  });
+});
+
+describe("package caches in a bot desktop", () => {
+  it("empties them when the person asks, and when scratch alone leaves the disk over the line, never through a link", () => {
+    const home = box();
+    const npm = file(join(home, ".npm", "_cacache", "content-v2", "blob"));
+    const pip = file(join(home, ".cache", "pip", "http", "wheel"));
+    const kept = file(join(home, "projects", "app", "package.json"));
+    const config = file(join(home, ".npm", "_logs", "keep.log"));
+    run(home, "sweep", 100);
+    expect([existsSync(npm), existsSync(pip)]).toEqual([true, true]);
+    run(home, "clean", 100);
+    expect([existsSync(npm), existsSync(pip), existsSync(kept), existsSync(config)]).toEqual([false, false, true, true]);
+    const pnpm = file(join(home, ".cache", "pnpm", "metadata", "x.json"));
+    run(home, "sweep", 0);
+    expect([existsSync(pnpm), existsSync(kept)]).toEqual([false, true]);
+    const outside = file(join(box(), "precious.txt"));
+    rmSync(join(home, ".cache", "uv"), { recursive: true, force: true });
+    symlinkSync(join(outside, ".."), join(home, ".cache", "uv"));
+    run(home, "clean", 100);
+    expect(existsSync(outside)).toBe(true);
   });
 });

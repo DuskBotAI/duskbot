@@ -30,6 +30,8 @@ export interface CleanPlan {
   dataDir: string;
   /** the home whose package caches and top folders count: a dusk cloud's machine home; null on a person's own computer */
   home: string | null;
+  /** the system's temporary folder, swept for the app's own old leftovers on a dusk cloud only */
+  systemTemp?: string;
   now?: () => number;
 }
 
@@ -84,8 +86,8 @@ async function targets(plan: CleanPlan): Promise<Target[]> {
 }
 
 /** The app's own leftovers in the system's temporary folder: named for the app, and old enough that no turn holds them. */
-async function systemTemp(now: number): Promise<string[]> {
-  const root = tmpdir(), found: string[] = [];
+async function systemTemp(root: string, now: number): Promise<string[]> {
+  const found: string[] = [];
   const dir = await opendir(root).catch(() => null);
   if (!dir) return found;
   for await (const entry of dir) {
@@ -117,7 +119,8 @@ async function entriesOf(target: Target, now: number): Promise<string[]> {
 async function cleanable(plan: CleanPlan): Promise<Array<{ kind: Target["kind"]; paths: string[] }>> {
   const now = (plan.now ?? Date.now)();
   const groups = await Promise.all((await targets(plan)).map(async (target) => ({ kind: target.kind, paths: await entriesOf(target, now) })));
-  if (resolve(tmpdir()) !== resolve(plan.dataDir, "tmp")) groups.push({ kind: "temp", paths: await systemTemp(now) });
+  const system = resolve(plan.systemTemp ?? tmpdir());
+  if (plan.home && system !== resolve(plan.dataDir, "tmp")) groups.push({ kind: "temp", paths: await systemTemp(system, now) });
   return groups.filter((group) => group.paths.length > 0);
 }
 
@@ -145,7 +148,7 @@ export async function storageReport(plan: CleanPlan, options: { system?: boolean
   items.push({ kind: "app", bytes: appBytes, cleanable: false });
   if (plan.home) {
     const dir = await opendir(plan.home).catch(() => null);
-    const skip = new Set([resolve(plan.dataDir), ...PACKAGE_CACHES.map((cache) => resolve(plan.home!, cache.split("/")[0]!))]);
+    const skip = new Set([resolve(plan.dataDir), resolve(plan.systemTemp ?? tmpdir()), ...PACKAGE_CACHES.map((cache) => resolve(plan.home!, cache.split("/")[0]!))]);
     if (dir) for await (const entry of dir) {
       const path = resolve(plan.home, entry.name);
       if (!entry.isDirectory() || skip.has(path)) continue;

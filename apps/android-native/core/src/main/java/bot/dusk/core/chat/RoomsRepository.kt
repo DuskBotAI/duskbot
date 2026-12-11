@@ -107,6 +107,8 @@ class RoomsRepository(
         }
         // the row lands in the transcript before the stand-in leaves, so nothing blinks
         answer.message?.let { chats.apply(ServerFrame.Message(answer.threadId ?: entry.threadId, it)) }
+        // a queued line has no row yet: it waits in the thread's queue, where Send now and Delete reach it
+        if (answer.queued == true) answer.queueId?.let { chats.queueRoom(answer.threadId ?: entry.threadId, QueuedSend(it, entry.text)) }
         discard(entry.threadId, entry.sendId)
         return if (answer.queued == true) RoomSent.Queued(answer.queueId) else RoomSent.Landed(answer.message)
     }
@@ -146,6 +148,12 @@ class RoomsRepository(
         home.apply(ServerFrame.Group(group))
         return group
     }
+
+    /** "Send now": the room's first queued line joins the running turn; a room that can't take it keeps it queued. */
+    suspend fun sendNow(groupId: String, threadId: String, queueId: String): SteerResult = chats.steerRoom(groupId, threadId, queueId)
+
+    /** Deletes a queued line; false when it had already gone into a turn. */
+    suspend fun deleteQueued(groupId: String, threadId: String, queueId: String): Boolean = chats.cancelRoomQueued(groupId, threadId, queueId)
 
     /** Stops every turn running in the room's [threadId] (all of them when null). */
     suspend fun interrupt(groupId: String, threadId: String? = null): OkAnswer =

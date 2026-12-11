@@ -104,6 +104,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import bot.dusk.core.Dusk
 import bot.dusk.core.chat.Mentions
 import bot.dusk.core.chat.RoomSend
+import bot.dusk.core.chat.SteerResult
 import bot.dusk.core.chat.roomMembers
 import bot.dusk.core.chat.speakerStarts
 import bot.dusk.core.data.UploadsRepository
@@ -111,6 +112,7 @@ import bot.dusk.core.model.MessageFrom
 import bot.dusk.core.model.WireBot
 import bot.dusk.core.model.WireGroup
 import bot.dusk.core.net.DuskException
+import bot.dusk.mobile.DuskApplication
 import bot.dusk.mobile.R
 import bot.dusk.mobile.push.ChatNotifications
 import bot.dusk.mobile.ui.chat.ChatRow
@@ -123,6 +125,7 @@ import bot.dusk.mobile.ui.chat.HoldReactions
 import bot.dusk.mobile.ui.chat.Mascot
 import bot.dusk.mobile.ui.chat.MascotMood
 import bot.dusk.mobile.ui.chat.MessageBubble
+import bot.dusk.mobile.ui.chat.QueuedSends
 import bot.dusk.mobile.ui.chat.SendState
 import bot.dusk.mobile.ui.chat.SessionTime
 import bot.dusk.mobile.ui.chat.WorkingLine
@@ -155,6 +158,7 @@ import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.theme.Haptic
 import bot.dusk.mobile.ui.theme.botFill
 import bot.dusk.mobile.ui.theme.chatColors
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -169,8 +173,14 @@ fun Dusk.isRoom(id: String): Boolean = homeNow().groups.any { it.id == id }
 /** What came of a member change. */
 enum class MembersChange { Saved, Queued, NotAllowed, Failed }
 
-/** A room's own state and actions; its transcript, live turn and attachments come from a [ChatViewModel] of its thread. */
-class RoomViewModel(private val dusk: Dusk, val groupId: String, val threadId: String) : ViewModel() {
+/** How a queued line's Send now went, for the screen to say. */
+enum class RoomSendNow { Steered, HeldForPictures, StillQueued, Failed }
+
+/**
+ * A room's own state and actions; its transcript, live turn and attachments come from a [ChatViewModel] of its thread.
+ * Sends run on [appScope], so leaving the room never cuts one off halfway.
+ */
+class RoomViewModel(private val dusk: Dusk, val groupId: String, val threadId: String, private val appScope: CoroutineScope) : ViewModel() {
     val group: StateFlow<WireGroup?> = dusk.home.map { h -> h.groups.firstOrNull { it.id == groupId } }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), dusk.homeNow().groups.firstOrNull { it.id == groupId })
     val bots: StateFlow<List<WireBot>> = dusk.home.map { it.bots }.distinctUntilChanged()
@@ -182,14 +192,33 @@ class RoomViewModel(private val dusk: Dusk, val groupId: String, val threadId: S
     fun send(text: String, replyToId: String?, mentions: List<String>): Boolean {
         val rooms = dusk.session?.rooms ?: return false
         if (text.isBlank()) return false
-        viewModelScope.launch {
+        appScope.launch {
             // a refusal stays on the line as "Not sent. Try again"
             try { rooms.send(groupId, threadId, text, replyToId, mentions) } catch (_: DuskException) {} catch (_: IllegalArgumentException) {}
         }
         return true
     }
 
-    fun retry(sendId: String) = viewModelScope.launch { try { dusk.session?.rooms?.retry(threadId, sendId) } catch (_: DuskException) {} }
+    fun retry(sendId: String) = appScope.launch { try { dusk.session?.rooms?.retry(threadId, sendId) } catch (_: DuskException) {} }
+
+    /** Send now for the first queued line: it joins the room's running turn, which is never stopped for it. */
+    suspend fun sendNow(queueId: String): RoomSendNow = try {
+        when (val r = dusk.session?.rooms?.sendNow(groupId, threadId, queueId)) {
+            null -> RoomSendNow.Failed
+            SteerResult.Steered -> RoomSendNow.Steered
+            is SteerResult.StillQueued -> if (r.blockedBy == "images") RoomSendNow.HeldForPictures else RoomSendNow.StillQueued
+        }
+    } catch (_: DuskException) {
+        RoomSendNow.Failed
+    }
+
+    /** Deletes a queued line: true when removed, false when it had already gone into a turn, null when the place refused. */
+    suspend fun deleteQueued(queueId: String): Boolean? = try {
+        dusk.session?.rooms?.deleteQueued(groupId, threadId, queueId)
+    } catch (_: DuskException) { null }
+
+    /** False on a phone without the admin scope: the place refuses its member changes. */
+    val canEditMembers: Boolean get() = dusk.places.active?.capabilities?.settingsWrite == true
 
     /** Stops the room's running turns; false when the place refused. */
     suspend fun stop(): Boolean = try { dusk.session?.rooms?.interrupt(groupId, threadId)?.ok == true } catch (_: DuskException) { false }
@@ -227,7 +256,7 @@ private data class Speaker(val name: String, val bot: WireBot?, val color: Strin
 fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val chat = viewModel(key = "chat:$threadId") { ChatViewModel(dusk, groupId, threadId, context) }
-    val room = viewModel(key = "room:$threadId") { RoomViewModel(dusk, groupId, threadId) }
+    val room = viewModel(key = "room:$threadId") { RoomViewModel(dusk, groupId, threadId, (context.applicationContext as DuskApplication).appScope) }
     val thread by chat.thread.collectAsStateWithLifecycle()
     val turn by chat.turn.collectAsStateWithLifecycle()
     val streaming by chat.streaming.collectAsStateWithLifecycle()
@@ -235,6 +264,8 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
     val group by room.group.collectAsStateWithLifecycle()
     val bots by room.bots.collectAsStateWithLifecycle()
     val pending by room.pending.collectAsStateWithLifecycle()
+    val queued by chat.queued.collectAsStateWithLifecycle()
+    var sendingNow by remember { mutableStateOf(false) }
     val c = chatColors
     val haptics = DuskTheme.haptics
     val reduceMotion = rememberReduceEffects()
@@ -261,6 +292,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
     var note by remember { mutableStateOf<String?>(null) }
     var noteIsError by remember { mutableStateOf(false) }
     fun failNote(text: String) { haptics.play(Haptic.Error); noteIsError = true; note = text }
+    fun infoNote(text: String) { noteIsError = false; note = text }
     // bots picked from the @ list for this draft, by id, so a send reaches the one chosen among same-named bots
     val picked = remember { mutableStateMapOf<String, String>() }
 
@@ -379,6 +411,29 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
                 .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
                 .onSizeChanged { bottomPx = it.height },
         ) {
+            QueuedSends(
+                items = queued,
+                canSendNow = working,
+                sending = sendingNow,
+                reduceMotion = reduceMotion,
+                onSendNow = {
+                    val head = queued.firstOrNull()
+                    if (head != null && !sendingNow) scope.launch {
+                        sendingNow = true
+                        when (room.sendNow(head.queueId)) {
+                            RoomSendNow.Failed -> failNote("Couldn't send it now. Try again")
+                            RoomSendNow.HeldForPictures -> infoNote("Pictures can't join a turn that's already running. Your message goes out when the room is done.")
+                            RoomSendNow.StillQueued -> infoNote("Your message goes out when the room is done.")
+                            RoomSendNow.Steered -> Unit
+                        }
+                        sendingNow = false
+                    }
+                },
+                onEdit = {},
+                editable = { false },
+                onDelete = { item -> scope.launch { if (room.deleteQueued(item.queueId) == null) failNote("Couldn't delete it. Try again") } },
+                modifier = Modifier.fillMaxWidth(),
+            )
             MentionRow(draft, members) { bot, query ->
                 haptics.play(Haptic.Selection)
                 val (next, caret) = Mentions.insert(draft.text.toString(), query, draft.selection.end, bot.name)
@@ -442,7 +497,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
             enter = slideInHorizontally(DuskMotion.nav(IntOffset(1, 1))) { it },
             exit = slideOutHorizontally(DuskMotion.nav(IntOffset(1, 1))) { it },
         ) {
-            group?.let { g -> RoomMembersPage(g, bots, room, onBack = { membersOpen = false }) }
+            group?.let { g -> RoomMembersPage(g, bots, room, canEdit = room.canEditMembers, onBack = { membersOpen = false }) }
         }
     }
     BackHandler(membersOpen) { membersOpen = false }

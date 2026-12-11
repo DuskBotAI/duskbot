@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -70,11 +71,14 @@ import bot.dusk.mobile.system.confirmed
 import bot.dusk.mobile.system.needsAsking
 import bot.dusk.mobile.system.resolve
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 
 @Serializable data object Onboarding : NavKey
 @Serializable data object Home : NavKey
-@Serializable data class Chat(val botId: String, val threadId: String) : NavKey
+/** A chat of a bot, or of a room when [room] ([botId] is then the room's id). */
+@Serializable data class Chat(val botId: String, val threadId: String, val room: Boolean = false) : NavKey
 @Serializable data object Settings : NavKey
 @Serializable data class Voice(val botId: String, val threadId: String) : NavKey
 @Serializable data object Relink : NavKey
@@ -114,7 +118,7 @@ private fun NavBackStack<NavKey>.close(key: NavKey) { if (size > 1 && lastIndexO
 
 /** Opens [key] as the chat: pushed on a phone, swapped into the detail pane when home and a chat share the window. */
 private fun NavBackStack<NavKey>.openChat(key: Chat) {
-    if (lastOrNull() == key) return
+    if ((lastOrNull() as? Chat)?.let { it.botId == key.botId && it.threadId == key.threadId } == true) return
     if (lastOrNull() is Chat) removeAt(lastIndex)
     add(key)
 }
@@ -144,7 +148,7 @@ fun DuskApp(dusk: Dusk) {
         if (backStack.firstOrNull() != Home) return
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         when (to) {
-            is Destination.Chat -> backStack.openChat(Chat(to.botId, to.threadId))
+            is Destination.Chat -> backStack.openChat(Chat(to.botId, to.threadId, to.room))
             is Destination.Call -> { backStack.openChat(Chat(to.botId, to.threadId)); backStack.add(Voice(to.botId, to.threadId)) }
         }
     }
@@ -201,7 +205,7 @@ fun DuskApp(dusk: Dusk) {
                                 HomeScreen(
                                     dusk = dusk,
                                     selectedBotId = if (twoPane) selected else null,
-                                    onOpenChat = { botId, threadId -> backStack.openChat(Chat(botId, threadId)) },
+                                    onOpenChat = { botId, threadId -> backStack.openChat(Chat(botId, threadId, dusk.isRoom(botId))) },
                                     onOpenSettings = { PerfMark.mark("settings"); backStack.add(Settings) },
                                     onRelink = { backStack.add(Relink) },
                                 )
@@ -214,8 +218,14 @@ fun DuskApp(dusk: Dusk) {
                                 NavDisplay.popTransitionSpec { zoomOut } +
                                 NavDisplay.predictivePopTransitionSpec { predictivePop },
                         ) { key ->
+                            // the key says so when the room was known at the tap; after a restart the live home list does,
+                            // and once a room the page stays one
+                            val listed by remember(key.botId) { dusk.home.map { h -> h.groups.any { it.id == key.botId } }.distinctUntilChanged() }
+                                .collectAsStateWithLifecycle(initialValue = key.room || dusk.isRoom(key.botId))
+                            var wasRoom by rememberSaveable(key.botId) { mutableStateOf(key.room) }
+                            LaunchedEffect(listed) { if (listed) wasRoom = true }
                             Box(Modifier.fillMaxSize().chatZoomTarget(key.botId).background(DuskTheme.colors.app)) {
-                                if (remember(key.botId) { dusk.isRoom(key.botId) }) {
+                                if (key.room || wasRoom || listed) {
                                     RoomScreen(dusk, key.botId, key.threadId, onBack = { PerfMark.mark("back"); backStack.close(key) })
                                 } else {
                                     ChatScreen(dusk, key.botId, key.threadId, onBack = { PerfMark.mark("back"); backStack.close(key) }, onVoice = { backStack.add(Voice(key.botId, key.threadId)) }, onOpenChat = { b, t -> backStack.openChat(Chat(b, t)) })
@@ -237,7 +247,7 @@ fun DuskApp(dusk: Dusk) {
                         }
                         entry<Settings> {
                             Box(Modifier.fillMaxSize().markFirstDraw("settings-content")) {
-                                SettingsScreen(dusk, onBack = { backStack.close(Settings) }, onAddPlace = { backStack.add(Relink) }, onOpenChat = { owner, thread -> backStack.close(Settings); backStack.openChat(Chat(owner, thread)) })
+                                SettingsScreen(dusk, onBack = { backStack.close(Settings) }, onAddPlace = { backStack.add(Relink) }, onOpenChat = { owner, thread -> backStack.close(Settings); backStack.openChat(Chat(owner, thread, dusk.isRoom(owner))) })
                             }
                             MarkSettled("settings")
                         }

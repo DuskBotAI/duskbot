@@ -3,6 +3,8 @@ package bot.dusk.core
 import bot.dusk.core.chat.ChatRepository
 import bot.dusk.core.chat.HomeRepository
 import bot.dusk.core.chat.MemberDiff
+import bot.dusk.core.chat.QueuedSend
+import bot.dusk.core.chat.SteerResult
 import bot.dusk.core.chat.Mentions
 import bot.dusk.core.chat.RoomNames
 import bot.dusk.core.chat.RoomSent
@@ -10,8 +12,11 @@ import bot.dusk.core.chat.RoomsRepository
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.core.chat.roomMembers
 import bot.dusk.core.chat.speakerStarts
+import bot.dusk.core.model.QueuedFollowUp
+import bot.dusk.core.model.ServerFrame
 import bot.dusk.core.model.WireBot
 import bot.dusk.core.model.WireGroup
+import bot.dusk.core.model.WireMessage
 import bot.dusk.core.net.ApiClient
 import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.DuskJson
@@ -92,6 +97,72 @@ class RoomsRepositoryTest {
         assertEquals(RoomSent.Queued("q7"), sent)
         assertTrue(rooms.pending("rt").value.isEmpty())
         assertTrue(chats.thread("rt").value.branch.isEmpty())
+    }
+
+    @Test fun aQueuedLineStaysVisibleInTheThreadsQueue() = runBlocking {
+        answer(202, """{"ok":true,"queued":true,"queueId":"q7","threadId":"rt"}""")
+        rooms.send("g1", "rt", "later")
+        take()
+        assertEquals(listOf(QueuedSend("q7", "later")), chats.queued("rt").value.items)
+    }
+
+    @Test fun aRoomQueueOutlivesABotQueuedFrameAndLeavesWhenItsLineLands() = runBlocking {
+        answer(202, """{"ok":true,"queued":true,"queueId":"q7","threadId":"rt"}""")
+        rooms.send("g1", "rt", "later")
+        take()
+        // room queues are never in `bot.queued`, so a frame without this thread must not empty it
+        chats.syncQueues(mapOf("other" to listOf(QueuedFollowUp("q1", "x"))))
+        chats.apply(ServerFrame.BotQueued(emptyMap()))
+        assertEquals(listOf("q7"), chats.queued("rt").value.items.map { it.queueId })
+        chats.apply(ServerFrame.Message("rt", WireMessage(id = "u1", role = "user", text = "later", at = 9, queueId = "q7")))
+        assertTrue(chats.queued("rt").value.items.isEmpty())
+    }
+
+    @Test fun sendNowSteersTheRoomQueueWithTheThread() = runBlocking {
+        answer(202, """{"ok":true,"queued":true,"queueId":"q7","threadId":"rt"}""")
+        rooms.send("g1", "rt", "later")
+        take()
+        answer(200, """{"ok":true,"steered":true,"threadId":"rt","messages":[{"id":"u1","role":"user","text":"later","at":9,"queueId":"q7","steered":true}],"queueIds":["q7"]}""")
+        assertEquals(SteerResult.Steered, rooms.sendNow("g1", "rt", "q7"))
+        val req = take()
+        assertEquals("POST", req.method)
+        assertEquals("/api/groups/g1/queue/q7/steer", req.url.encodedPath)
+        assertEquals("rt", req.json()["threadId"]!!.jsonPrimitive.content)
+        assertEquals(listOf("u1"), chats.thread("rt").value.branch.map { it.id })
+        assertTrue(chats.queued("rt").value.items.isEmpty())
+    }
+
+    @Test fun sendNowTheRoomCantTakeKeepsTheLineQueued() = runBlocking {
+        answer(202, """{"ok":true,"queued":true,"queueId":"q7","threadId":"rt"}""")
+        rooms.send("g1", "rt", "later")
+        take()
+        answer(200, """{"ok":true,"queued":true,"threadId":"rt","blockedBy":"images"}""")
+        assertEquals(SteerResult.StillQueued("images"), rooms.sendNow("g1", "rt", "q7"))
+        take()
+        assertEquals(listOf("q7"), chats.queued("rt").value.items.map { it.queueId })
+    }
+
+    @Test fun deleteQueuedDeletesWithTheThread() = runBlocking {
+        answer(202, """{"ok":true,"queued":true,"queueId":"q7","threadId":"rt"}""")
+        rooms.send("g1", "rt", "later")
+        take()
+        answer(200, """{"ok":true}""")
+        assertTrue(rooms.deleteQueued("g1", "rt", "q7"))
+        val req = take()
+        assertEquals("DELETE", req.method)
+        assertEquals("/api/groups/g1/queue/q7", req.url.encodedPath)
+        assertEquals("rt", req.json()["threadId"]!!.jsonPrimitive.content)
+        assertTrue(chats.queued("rt").value.items.isEmpty())
+    }
+
+    @Test fun deletingALineThatAlreadyWentSaysSo() = runBlocking {
+        answer(202, """{"ok":true,"queued":true,"queueId":"q7","threadId":"rt"}""")
+        rooms.send("g1", "rt", "later")
+        take()
+        answer(404, """{"error":"no such queued message"}""")
+        assertFalse(rooms.deleteQueued("g1", "rt", "q7"))
+        take()
+        assertTrue(chats.queued("rt").value.items.isEmpty())
     }
 
     @Test fun refusedSendStaysFailedAndRetriesWithTheSameSendId() = runBlocking {

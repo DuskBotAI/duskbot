@@ -167,6 +167,8 @@ class ChatRepository(
     private val outboxLock = Mutex()
     private val fetches = ConcurrentHashMap<String, Deferred<HistoryPage>>()
     private val queues = ConcurrentHashMap<String, MutableStateFlow<QueueState>>()
+    /** Room threads: the place keeps their queues apart and never lists them in `bot.queued`. */
+    private val roomThreads: MutableSet<String> = ConcurrentHashMap.newKeySet()
     val replies = LiveReplies(scope, frameMs)
 
     fun thread(threadId: String): StateFlow<ThreadState> = flow(threadId).asStateFlow()
@@ -355,7 +357,13 @@ class ChatRepository(
 
     /** Every thread's queue as the place lists it (a `bot.queued` frame, or `botQueuedMessages` of a fresh snapshot). */
     fun syncQueues(all: Map<String, List<QueuedFollowUp>>) {
-        (queues.keys + all.keys).forEach { t -> queueFlow(t).update { it.server(all[t].orEmpty()) } }
+        (queues.keys + all.keys).filterNot { it in roomThreads }.forEach { t -> queueFlow(t).update { it.server(all[t].orEmpty()) } }
+    }
+
+    /** A room line the place queued behind the room's running turn; it leaves when its message lands or on [steerRoom]. */
+    fun queueRoom(threadId: String, item: QueuedSend) {
+        roomThreads += threadId
+        queueFlow(threadId).update { it.queued(item) }
     }
 
     /**
@@ -371,8 +379,13 @@ class ChatRepository(
      * "Send now": the queued send [queueId] joins the running turn without stopping it. Its rows show at once. An engine
      * that can't steer, or pictures that can't join a running turn, leave it queued ([SteerResult.StillQueued]).
      */
-    suspend fun steer(botId: String, threadId: String, queueId: String): SteerResult {
-        val answer = api.json<QueueBody, SteerAnswer>("POST", "/api/bots/$botId/queue/$queueId/steer", QueueBody(threadId))
+    suspend fun steer(botId: String, threadId: String, queueId: String): SteerResult = steerAt("/api/bots/$botId", threadId, queueId)
+
+    /** "Send now" for a room's queued line (`POST /api/groups/:id/queue/:queueId/steer`); the room's turn is never stopped. */
+    suspend fun steerRoom(groupId: String, threadId: String, queueId: String): SteerResult = steerAt("/api/groups/$groupId", threadId, queueId)
+
+    private suspend fun steerAt(owner: String, threadId: String, queueId: String): SteerResult {
+        val answer = api.json<QueueBody, SteerAnswer>("POST", "$owner/queue/$queueId/steer", QueueBody(threadId))
         if (answer.steered != true) return SteerResult.StillQueued(answer.blockedBy)
         val landed = answer.threadId ?: threadId
         lock.withLock {
@@ -388,9 +401,14 @@ class ChatRepository(
      * Deletes the queued send [queueId] (`DELETE /api/bots/:id/queue/:queueId`). False when it had already gone into a
      * turn, so its words must not be handed back for sending again.
      */
-    suspend fun cancelQueued(botId: String, threadId: String, queueId: String): Boolean {
+    suspend fun cancelQueued(botId: String, threadId: String, queueId: String): Boolean = cancelAt("/api/bots/$botId", threadId, queueId)
+
+    /** Deletes a room's queued line (`DELETE /api/groups/:id/queue/:queueId`); false when it had already gone out. */
+    suspend fun cancelRoomQueued(groupId: String, threadId: String, queueId: String): Boolean = cancelAt("/api/groups/$groupId", threadId, queueId)
+
+    private suspend fun cancelAt(owner: String, threadId: String, queueId: String): Boolean {
         val removed = try {
-            api.send("DELETE", "/api/bots/$botId/queue/$queueId", body = api.jsonBody(QueueBody.serializer(), QueueBody(threadId)))
+            api.send("DELETE", "$owner/queue/$queueId", body = api.jsonBody(QueueBody.serializer(), QueueBody(threadId)))
             true
         } catch (_: DuskException.NotFound) {
             false

@@ -64,10 +64,11 @@ import kotlinx.coroutines.launch
 
 /**
  * A room's members page: its name, the bots in it and the bots that could join, each with a switch. A change shows at
- * once and goes back as it was when the place refuses it.
+ * once and goes back as it was when the place refuses it. A phone that may not change members ([canEdit] false) sees
+ * the room's bots as a plain list.
  */
 @Composable
-internal fun RoomMembersPage(group: WireGroup, bots: List<WireBot>, room: RoomViewModel, onBack: () -> Unit) {
+internal fun RoomMembersPage(group: WireGroup, bots: List<WireBot>, room: RoomViewModel, canEdit: Boolean, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     // the list as switched here; a `group` frame with new members starts it again from the place's
     var members by remember(group.memberIds) { mutableStateOf(group.memberIds) }
@@ -77,10 +78,14 @@ internal fun RoomMembersPage(group: WireGroup, bots: List<WireBot>, room: RoomVi
     var renaming by remember { mutableStateOf(false) }
     val byId = remember(bots) { bots.associateBy { it.id } }
     val inRoom = members.mapNotNull { byId[it] }
+    // a change names only bots the place still has: it refuses ids it no longer knows
+    val known = inRoom.map { it.id }
+    // the place keeps at least one active bot in a room
+    val active = inRoom.count { it.hidden != true }
     val others = bots.filter { it.id !in members && it.hidden != true }
 
     fun save(next: List<String>) {
-        if (next.isEmpty() || MemberDiff.of(members, next).empty) return
+        if (next.isEmpty() || MemberDiff.of(known, next).empty) return
         val before = members
         members = next
         lastTry = next
@@ -104,7 +109,11 @@ internal fun RoomMembersPage(group: WireGroup, bots: List<WireBot>, room: RoomVi
             SettingsSection(
                 Modifier.padding(top = 28.dp),
                 title = "In this room",
-                hint = if (outcome == MembersChange.Queued) { { SectionHint("The change applies once the room finishes what it is doing.") } } else null,
+                hint = when {
+                    !canEdit -> { { SectionHint("Only the owner's phone can change who is in this room.") } }
+                    outcome == MembersChange.Queued -> { { SectionHint("The change applies once the room finishes what it is doing.") } }
+                    else -> null
+                },
             ) {
                 when (outcome) {
                     MembersChange.NotAllowed -> NoticeRow(
@@ -123,14 +132,16 @@ internal fun RoomMembersPage(group: WireGroup, bots: List<WireBot>, room: RoomVi
                     else -> Unit
                 }
                 inRoom.forEach { bot ->
-                    MemberRow(bot, checked = true, enabled = !saving && members.size > 1) { on -> save(MemberDiff.toggle(members, bot.id, on)) }
+                    if (!canEdit) MemberRow(bot) else {
+                        MemberRow(bot, checked = true, enabled = !saving && (bot.hidden == true || active > 1)) { on -> save(MemberDiff.toggle(known, bot.id, on)) }
+                    }
                 }
             }
         }
-        if (others.isNotEmpty()) item("others") {
+        if (canEdit && others.isNotEmpty()) item("others") {
             SettingsSection(Modifier.padding(top = 28.dp), title = "Add to this room") {
                 others.forEach { bot ->
-                    MemberRow(bot, checked = false, enabled = !saving) { on -> save(MemberDiff.toggle(members, bot.id, on)) }
+                    MemberRow(bot, checked = false, enabled = !saving) { on -> save(MemberDiff.toggle(known, bot.id, on)) }
                 }
             }
         }
@@ -139,9 +150,12 @@ internal fun RoomMembersPage(group: WireGroup, bots: List<WireBot>, room: RoomVi
     if (renaming) RenameRoomDialog(group.name, rename = room::rename, onDismiss = { renaming = false })
 }
 
-/** A bot with a switch for being in the room: its face, its name, the house switch. The whole row toggles. */
+/**
+ * A bot with a switch for being in the room: its face, its name, the house switch. The whole row toggles. Without
+ * [onChange] it is the bot alone, with no switch.
+ */
 @Composable
-private fun MemberRow(bot: WireBot, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+private fun MemberRow(bot: WireBot, checked: Boolean = true, enabled: Boolean = true, onChange: ((Boolean) -> Unit)? = null) {
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
     val source = remember { MutableInteractionSource() }
@@ -150,7 +164,10 @@ private fun MemberRow(bot: WireBot, checked: Boolean, enabled: Boolean, onChange
             .fillMaxWidth()
             .heightIn(min = DuskSize.groupedRow)
             .segment(source, rowColor(bot.name))
-            .toggleable(checked, source, ripple(color = c.ink), enabled = enabled, role = Role.Switch) { on -> haptics.play(Haptic.Selection); onChange(on) }
+            .then(
+                if (onChange == null) Modifier
+                else Modifier.toggleable(checked, source, ripple(color = c.ink), enabled = enabled, role = Role.Switch) { on -> haptics.play(Haptic.Selection); onChange(on) },
+            )
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -162,7 +179,7 @@ private fun MemberRow(bot: WireBot, checked: Boolean, enabled: Boolean, onChange
                 Text(it, style = DuskType.detail, color = c.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             }
         }
-        Switch(
+        if (onChange != null) Switch(
             checked = checked,
             onCheckedChange = null,
             enabled = enabled,

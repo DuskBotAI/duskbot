@@ -28,7 +28,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** Where a [Launch] lands, once the place and its home list are known. */
 sealed interface Destination {
-    data class Chat(val botId: String, val threadId: String) : Destination
+    /** [room] when [botId] names a group chat, so it opens as one before the home list has loaded. */
+    data class Chat(val botId: String, val threadId: String, val room: Boolean = false) : Destination
     data class Call(val botId: String, val threadId: String) : Destination
 }
 
@@ -39,38 +40,40 @@ suspend fun Launch.resolve(dusk: Dusk, context: Context): Destination? {
     val home = withTimeoutOrNull(WAIT_MS) { session.home.state.first { it.loaded } } ?: return null
     return when (this) {
         is Launch.Open -> {
-            val (id, current) = home.pick(botId) ?: return null
+            val (id, current, room) = home.pick(botId) ?: return null
             val thread = threadId ?: current
             shared?.text?.let { ComposeHandoff.putDraft(thread, it) }
             if (compose || shared != null) ComposeHandoff.put(thread, ComposeHandoff.Ask(focus = true, shared = shared))
             BotShortcuts.used(context, id)
-            Destination.Chat(id, thread)
+            Destination.Chat(id, thread, room)
         }
         is Launch.Call -> {
             val (id, current) = home.pick(botId) ?: return null
             Destination.Call(id, threadId ?: current)
         }
         is Launch.NewChat -> {
-            val (id, current) = home.pick(botId) ?: return null
+            val (id, current, room) = home.pick(botId) ?: return null
             val thread = try { session.home.newThread(id).task.threadId } catch (_: DuskException) { current }
             ComposeHandoff.put(thread, ComposeHandoff.Ask(focus = true, shared = null))
-            Destination.Chat(id, thread)
+            Destination.Chat(id, thread, room)
         }
     }
 }
 
+private data class Picked(val id: String, val threadId: String, val room: Boolean = false)
+
 /** [id]'s bot or room with its open thread; no id means the default bot, else the one spoken to last. */
-private fun HomeState.pick(id: String?): Pair<String, String>? {
+private fun HomeState.pick(id: String?): Picked? {
     if (id != null) {
-        bots.firstOrNull { it.id == id }?.let { return it.id to it.threadId }
-        groups.firstOrNull { it.id == id }?.let { return it.id to it.threadId }
+        bots.firstOrNull { it.id == id }?.let { return Picked(it.id, it.threadId) }
+        groups.firstOrNull { it.id == id }?.let { return Picked(it.id, it.threadId, room = true) }
         return null
     }
     val visible = bots.filter { it.hidden != true }
     val chosen = visible.firstOrNull { it.defaultBot != null }
         ?: RecentBots.from(this).firstOrNull()?.let { r -> visible.firstOrNull { it.id == r.id } }
         ?: visible.firstOrNull()
-    return chosen?.let { it.id to it.threadId }
+    return chosen?.let { Picked(it.id, it.threadId) }
 }
 
 /**

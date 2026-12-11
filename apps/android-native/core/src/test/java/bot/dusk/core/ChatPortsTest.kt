@@ -131,6 +131,28 @@ class ChatPortsTest {
         assertTrue(queuedIds().isEmpty())
     }
 
+    @Test fun aBotQueuedFrameLeavesRoomQueuesAlone() = runBlocking {
+        queueOne()
+        chats.queueRoom("room", QueuedSend("r1", "in the room"))
+        chats.apply(ServerFrame.BotQueued(mapOf("room" to listOf(QueuedFollowUp("q9", "not a room line")))))
+        assertEquals(listOf("r1"), queuedIds("room"))
+        assertTrue(queuedIds().isEmpty())
+    }
+
+    @Test fun roomSteerAndCancelUseTheGroupRoutes() = runBlocking {
+        chats.queueRoom("rt", QueuedSend("r1", "hi"))
+        chats.queueRoom("rt", QueuedSend("r2", "and this"))
+        server.enqueue(json(200, """{"ok":true,"steered":true,"threadId":"rt","messages":[{"id":"u1","role":"user","text":"hi","at":3,"queueId":"r1"}],"queueIds":["r1"]}"""))
+        assertEquals(SteerResult.Steered, chats.steerRoom("g1", "rt", "r1"))
+        assertEquals("/api/groups/g1/queue/r1/steer", take().url.encodedPath)
+        server.enqueue(json(200, """{"ok":true}"""))
+        assertTrue(chats.cancelRoomQueued("g1", "rt", "r2"))
+        val req = take()
+        assertEquals("DELETE", req.method)
+        assertEquals("/api/groups/g1/queue/r2", req.url.encodedPath)
+        assertTrue(queuedIds("rt").isEmpty())
+    }
+
     @Test fun aBotQueuedFrameIsTheTruthForEveryThread() = runBlocking {
         queueOne()
         chats.apply(ServerFrame.BotQueued(mapOf("other" to listOf(QueuedFollowUp("q7", "later")))))

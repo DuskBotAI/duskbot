@@ -201,7 +201,7 @@ function signInAgain(driver: PlanDriver): string {
 
 /** A row that failed because the AI's sign-in no longer reads usage, not because a read timed out or a network blipped. */
 export function usageNeedsSignIn(row: Pick<PlanProviderRow, "ok" | "error">): boolean {
-  return !row.ok && /^Sign in again in /.test(row.error ?? "");
+  return !row.ok && (row.error ?? "").startsWith("Sign in again in ");
 }
 
 function couldNotReach(driver: PlanDriver): string {

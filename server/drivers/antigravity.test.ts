@@ -47,7 +47,7 @@ import { VERIFICATION_TEMP_KEY, antigravityTempDir, sweepAntigravityTemp } from 
 import {
   ANTIGRAVITY_INELIGIBLE_ACCOUNT,
   ANTIGRAVITY_VERIFY_ACCOUNT,
-  antigravityVerifyAccount,
+  antigravityAccountCheck,
   describeAntigravityFailure,
   ANTIGRAVITY_INTERNAL_ERROR,
   ANTIGRAVITY_MOMENTARY_AUTH,
@@ -1316,11 +1316,14 @@ describe("Antigravity driver over shared ACP", () => {
 
   it("tells Google's verify-your-account hold from an ineligible account, and keeps only Google's own link", () => {
     expect(antigravityAccountIneligible("Please verify your account in your browser to continue: https://accounts.google.com/x")).toBe(false);
-    expect(antigravityVerifyAccount("Please verify your account in your browser to continue: https://accounts.google.com/signin/continue?sarp=1."))
-      .toBe(`${ANTIGRAVITY_VERIFY_ACCOUNT} https://accounts.google.com/signin/continue?sarp=1`);
-    expect(antigravityVerifyAccount("Verify your account to continue.")).toBe(ANTIGRAVITY_VERIFY_ACCOUNT);
-    expect(antigravityVerifyAccount("VALIDATION_REQUIRED: verify at https://accounts.google.com.evil.test/x")).toBe(ANTIGRAVITY_VERIFY_ACCOUNT);
-    expect(antigravityVerifyAccount("Internal error: model not found")).toBeUndefined();
+    expect(antigravityAccountCheck("Please verify your account in your browser to continue: https://accounts.google.com/signin/continue?sarp=1&authuser=a%40b.c."))
+      .toEqual({ url: "https://accounts.google.com/signin/continue" });
+    expect(antigravityAccountCheck("Verify your account to continue.")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at https://accounts.google.com.evil.test/x")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at https://support.google.com/x")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at http://accounts.google.com/x")).toEqual({});
+    expect(antigravityAccountCheck("VALIDATION_REQUIRED: verify at https://accounts.google.com/signin/contin…")).toEqual({});
+    expect(antigravityAccountCheck("Internal error: model not found")).toBeUndefined();
     expect(describeAntigravityFailure("Internal error: Verification Required (session/prompt)")).toBe(ANTIGRAVITY_VERIFY_ACCOUNT);
   });
 
@@ -1345,7 +1348,7 @@ describe("Antigravity driver over shared ACP", () => {
     const { turnId } = await instance.adapter.sendTurn({ threadId: "thread-verify", text: "hello", approvalMode: "ask", cwd: fake.directory });
     await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
     const error = recorder.events.find((event) => event.type === "runtime.error" && event.turnId === turnId);
-    expect(error).toMatchObject({ message: `${ANTIGRAVITY_VERIFY_ACCOUNT} https://accounts.google.com/signin/continue?sarp=1` });
+    expect(error).toMatchObject({ message: ANTIGRAVITY_VERIFY_ACCOUNT, accountCheck: { url: "https://accounts.google.com/signin/continue" } });
   });
 
   it("tells a momentary sign-in failure from a lost login", () => {

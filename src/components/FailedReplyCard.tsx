@@ -10,7 +10,7 @@ import { providerName } from "@/lib/simple-model-menu";
 import { openPlaceAction, placeRowViewFor, usePlaceSeat, worksOnSimpleLabel } from "@/lib/place-view";
 import { useStore, type Message, type ModelSelection } from "@/state/store";
 import { failedTurnCause } from "../../shared/failed-turn";
-import { accountCheckUrl, failurePlan, type FailureAction } from "../../shared/failure-plan";
+import { failurePlan, type FailureAction } from "../../shared/failure-plan";
 import { openExternalLink } from "@/lib/app-links";
 import { freeFallback } from "../../shared/ai-ranking";
 import { engineReady } from "./EngineLibrary";
@@ -64,6 +64,8 @@ export function foldedNoticeIds(rows: TrailingRows | null): ReadonlySet<string> 
 const noticeText = (m: Message) => (m.bugReport && bugReportFixedText(m.bugReport)) ?? statusActivity(m)?.text ?? "";
 const openEngines = { type: "toggleAppSettings", open: true, section: "engines" } as const;
 const ANTIGRAVITY_HOME = "https://antigravity.google";
+/** Google's page from the server's row, or Antigravity's own site; any other address is never opened. */
+export const verifyPage = (url: string | undefined): string => url?.startsWith("https://accounts.google.com/") ? url : ANTIGRAVITY_HOME;
 const openKeys = { type: "toggleAppSettings", open: true, section: "connections" } as const;
 const openPlan = { type: "toggleAppSettings", open: true, section: "cloudAccount" } as const;
 
@@ -244,7 +246,7 @@ export function FailedReplyCard({ rows, group = false, botId: ownBotId, threadId
         const tile = (canOfferSignIn(lead.kind, lead.engine) || signInNotice) && lead.engine && aiTileOf(lead.engine);
         return { label: t("chat.notice.signIn"), onClick: switchChatGpt ?? (() => tile ? setConnecting(tile) : dispatch(openEngines)) };
       }
-      if (action === "verify_account") return { label: t("failedReply.verifyAccount"), onClick: () => void openExternalLink(accountCheckUrl(failedTurnCause(tool.name) ?? tool.name) ?? ANTIGRAVITY_HOME) };
+      if (action === "verify_account") return { label: t("failedReply.verifyAccount"), onClick: () => void openExternalLink(verifyPage(tool.verifyUrl)) };
       // a key saved in Settings never reaches an AI that keeps its own: its setup shows the command that changes it
       if (action === "update_key") return ownKeys ? { label: t("failedReply.setUp", { engine: engineName }), onClick: () => dispatch(openEngines) }
         : { label: t("failedReply.updateKey"), onClick: () => dispatch(openKeys) };

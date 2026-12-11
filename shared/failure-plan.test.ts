@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { failedTurnCause, failedTurnTool, type FailedReplyReason } from "./failed-turn";
-import { ERROR_KIND_OF, FAILURE_PLANS, accountCheckUrl, plainCauseReason, failurePlan, isErrorRef, newErrorRef, type ErrorKind, type FailureKind } from "./failure-plan";
+import { ERROR_KIND_OF, FAILURE_PLANS, plainCauseReason, failurePlan, isErrorRef, newErrorRef, type ErrorKind, type FailureKind } from "./failure-plan";
 import { hasRawDetail, rawDetailIn } from "./raw-detail";
 
 const REASONS: FailedReplyReason[] = ["signed_out", "credits", "usage_limit", "rate_limit", "overloaded", "timeout", "no_ai", "model_not_found",
@@ -136,12 +136,3 @@ describe("the copy a failure card shows", () => {
   });
 });
 
-describe("accountCheckUrl", () => {
-  it("opens only Google's own pages over https", () => {
-    expect(accountCheckUrl("verify at https://accounts.google.com/signin/continue?sarp=1.")).toBe("https://accounts.google.com/signin/continue?sarp=1");
-    expect(accountCheckUrl("verify at http://accounts.google.com/x")).toBeUndefined();
-    expect(accountCheckUrl("verify at https://accounts.google.com.evil.test/x")).toBeUndefined();
-    expect(accountCheckUrl("verify at https://evil.test/?next=https://accounts.google.com")).toBeUndefined();
-    expect(accountCheckUrl("no link here")).toBeUndefined();
-  });
-});

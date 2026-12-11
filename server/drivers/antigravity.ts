@@ -33,7 +33,6 @@ import {
 import { resolveAntigravityReleaseAsset } from "./antigravity-release.ts";
 import { VERIFICATION_TEMP_KEY, scheduleAntigravityTempSweep } from "./antigravity-temp.ts";
 import { augmentedPath } from "../env-path.ts";
-import { accountCheckUrl, accountCheckWords } from "../../shared/failure-plan.ts";
 
 /** Google retired Gemini 3.8 Flash from Antigravity on 2026-11-30; Gemini 4 Hydrogen is the one model both a free
  * personal account (`agy models` 1.5.x lists only it) and a paid one offer. */
@@ -235,12 +234,25 @@ export function antigravityAuthenticateRetry(error: unknown): "momentary" | "unc
 export const ANTIGRAVITY_INELIGIBLE_ACCOUNT =
   "Google won't let this account use Antigravity. Sign in at antigravity.google with it to see why, or add another Google account in Settings › Models.";
 
-/** Google holds the account until its owner verifies it in a browser; only Google's page fixes it, so the sentence
- * keeps Google's link for the card's button. */
-export function antigravityVerifyAccount(message: string): string | undefined {
-  if (!accountCheckWords(message)) return undefined;
-  const url = accountCheckUrl(message);
-  return url ? `${ANTIGRAVITY_VERIFY_ACCOUNT} ${url}` : ANTIGRAVITY_VERIFY_ACCOUNT;
+// Antigravity CLI 1.5.13 to 1.5.22: Google's VALIDATION_REQUIRED, a "Verification Required" state, and older builds
+// "Verify your account to continue." with no link
+const ACCOUNT_CHECK_WORDS = /\bverify your account\b|\bVALIDATION_REQUIRED\b|\bVerification Required\b/i;
+const URL_IN_TEXT = /https:\/\/[^\s"'<>)\]]+/g;
+
+/** Google holds the account until its owner verifies it in a browser, and only Google's page clears that. The page, when
+ * named, is kept for the card's button: https on accounts.google.com only (a phishing guard on engine output), without
+ * its query, which can carry the account or a token, and never a link cut short. */
+export function antigravityAccountCheck(message: string): { url?: string } | undefined {
+  if (!ACCOUNT_CHECK_WORDS.test(message)) return undefined;
+  for (const [candidate] of message.matchAll(URL_IN_TEXT)) {
+    if (candidate.includes("…")) continue;
+    try {
+      const url = new URL(candidate.replace(/[.,;:]+$/, ""));
+      if (url.protocol === "https:" && url.hostname === "accounts.google.com" && !url.username && !url.password) return { url: `${url.origin}${url.pathname}` };
+    } catch {
+    }
+  }
+  return {};
 }
 
 export const ANTIGRAVITY_VERIFY_ACCOUNT =
@@ -257,8 +269,7 @@ export const ANTIGRAVITY_INTERNAL_ERROR =
 /** Antigravity CLI 1.5 answers a failed turn with JSON-RPC -32603 "Internal error", or ends `session/prompt` with the
  * non-standard stop reason `error` and nothing said; `trajectory not found` means its own copy of the chat is gone. */
 export function describeAntigravityFailure(message: string): string | undefined {
-  const verify = antigravityVerifyAccount(message);
-  if (verify) return verify;
+  if (antigravityAccountCheck(message)) return ANTIGRAVITY_VERIFY_ACCOUNT;
   if (/\btrajectory not found\b/iu.test(message)) return ANTIGRAVITY_LOST_HISTORY;
   if (/^Internal error\b|\(stop reason: error\)/iu.test(message)) return ANTIGRAVITY_INTERNAL_ERROR;
   return undefined;
@@ -292,6 +303,7 @@ const support: AcpSupport = {
   backgroundWakes: true,
   retryUntouchedFailureOnce: true,
   describeFailure: describeAntigravityFailure,
+  failureDetails: (message) => { const accountCheck = antigravityAccountCheck(message); return accountCheck ? { accountCheck } : {}; },
   resumeMethod: "resume",
   clientFileSystem: true,
   sanitizeToolPayload: true,
@@ -335,11 +347,11 @@ const support: AcpSupport = {
     if (code === -32000 || (code === -32603 && message.startsWith("No browser is available here"))) {
       return "invalid_credentials";
     }
-    if (antigravityAccountIneligible(message) || accountCheckWords(message)) return "quota_or_region_restriction";
+    if (antigravityAccountIneligible(message) || antigravityAccountCheck(message)) return "quota_or_region_restriction";
     return undefined;
   },
   describeAccountError: (code, _model, message) => code === "invalid_credentials" ? support.loginNote
-    : code === "quota_or_region_restriction" ? antigravityVerifyAccount(message ?? "") ?? ANTIGRAVITY_INELIGIBLE_ACCOUNT
+    : code === "quota_or_region_restriction" ? (antigravityAccountCheck(message ?? "") ? ANTIGRAVITY_VERIFY_ACCOUNT : ANTIGRAVITY_INELIGIBLE_ACCOUNT)
       : undefined,
   isAuthenticated: async (env, config, instanceId) => {
     try {

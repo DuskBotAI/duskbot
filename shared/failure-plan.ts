@@ -125,31 +125,9 @@ const FOLDER_WORDS = /\b(?:bot|room)'s folder .+ was moved or deleted\b|working 
 const MODEL_GONE_WORDS = /'s model is unavailable\b|\bis unavailable: pick another model\b|\ballows only company models\b|\bdoes not allow the .+ engine\b|\bChatGPT account can't use this model\b|\bisn't available on your ChatGPT plan\b/i;
 const NO_AI_WORDS = /\bConnect an AI first\b|\bno AI is connected yet\b|\bneeds to connect an AI\b/i;
 
-// Antigravity CLI 1.5.13 to 1.5.22: Google's VALIDATION_REQUIRED, a "Verification Required" state, older builds with no link
-const ACCOUNT_CHECK_WORDS = /\bverify your account\b|\bVALIDATION_REQUIRED\b|\bVerification Required\b|\bneeds you to verify this account\b/i;
-const URL_IN_TEXT = /https:\/\/[^\s"'<>)\]]+/g;
-
-/** Google asked the account's owner to verify it in a browser before its AI answers again. */
-export function accountCheckWords(cause: string): boolean {
-  return ACCOUNT_CHECK_WORDS.test(cause);
-}
-
-/** Google's own verification page named in a failure, the only link a failure card opens: https on a google.com host. */
-export function accountCheckUrl(cause: string): string | undefined {
-  for (const [candidate] of cause.matchAll(URL_IN_TEXT)) {
-    try {
-      const url = new URL(candidate.replace(/[.,;:]+$/, ""));
-      if (url.protocol === "https:" && (url.hostname === "google.com" || url.hostname.endsWith(".google.com"))) return url.href;
-    } catch {
-    }
-  }
-  return undefined;
-}
-
 /** What one of dusk bot's own refusals, or an engine's words for a bad key, says stopped a reply; undefined for any other
  * words. The server's classifier reads these first, so each gets the button that fixes it. */
 export function plainCauseReason(cause: string): FailedReplyReason | undefined {
-  if (accountCheckWords(cause)) return "account_check";
   if (KEY_WORDS.test(cause) && !LOGIN_WORDS.test(cause)) return "key_rejected";
   if (PLAN_WORDS.test(cause)) return "plan_limit";
   if (FOLDER_WORDS.test(cause)) return "folder_gone";

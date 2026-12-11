@@ -145,6 +145,8 @@ export interface AcpSupport {
    * or question reached the person runs once more on a new process, unseen; a second failure shows as usual. */
   retryUntouchedFailureOnce?: boolean;
   /** Plain words for a failure the shared engine wording does not know; undefined keeps the engine's text. */ describeFailure?(message: string): string | undefined;
+  /** What a failure carries beyond its words, read from the engine's own text before it is reworded. */
+  failureDetails?(message: string): Pick<Extract<RuntimeEvent, { type: "runtime.error" }>, "accountCheck">;
   /** False when this engine cannot run memory upkeep's one-shot text call cleanly; oneShotFolder holds a one-shot's folder. */
   backgroundText?: false; oneShotFolder?(): Promise<string>;
   /** Mutate the child env in place. `instanceEnvironment` tells a key put there on purpose from one
@@ -1629,6 +1631,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
                 ...base(threadId, turnId),
                 type: "runtime.error",
                 message: engineFailureMessage(support.displayName, errorMessage) ?? support.describeFailure?.(errorMessage) ?? errorMessage,
+                ...support.failureDetails?.(errorMessage),
               });
               settle(threadId, session, false, reason ?? "failed");
             }
@@ -1719,6 +1722,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
               if (!state.stopped) emit({
                 ...base(threadId, turnId), type: "runtime.error",
                 message: (accountError ? support.describeAccountError?.(code, cliTurn.model, message) : undefined) ?? engineFailureMessage(support.displayName, message) ?? support.describeFailure?.(message) ?? message,
+                ...support.failureDetails?.(message),
                 ...((failureCode(code ?? (e as any)?.data?.errorName) ?? rpcFailureCode((e as any)?.code, message)) ? { errorCode: failureCode(code ?? (e as any)?.data?.errorName) ?? rpcFailureCode((e as any)?.code, message) } : {}),
                 ...(needsAuth ? { setup: true } : {}), ...((e as any)?.acpPromptStall === true ? { stalled: true } : {}),
                 ...((e as any)?.acpUsageLimit === true || (code === "quota_or_region_restriction" && LIMIT_WORDS.test(message)) ? { limit: "engine" as const } : {}), // waited out, or the engine gave up: another AI can carry on

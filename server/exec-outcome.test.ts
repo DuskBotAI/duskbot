@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import { EXEC_WRAPPER, execStop, execStopText, parseExecMarker } from "./exec-outcome.ts";
 
 describe("why a bot's command stopped", () => {
-  it("names an oom kill counted by the box's cgroup, whatever the exit code", () => {
+  it("names an oom kill counted by the box's cgroup only when the command itself was SIGKILLed (exit 137)", () => {
     const memory = { oomKillsBefore: 2, oomKillsAfter: 3, limitBytes: null };
     expect(execStop({ exitCode: 137, seconds: 300, ranMs: 2_000, memory })).toBe("memory");
-    expect(execStop({ exitCode: 1, seconds: 300, ranMs: 2_000, memory })).toBe("memory");
+    // the kill hit another process in the box (a browser tab): this command failed on its own, its own error stands
+    expect(execStop({ exitCode: 1, seconds: 300, ranMs: 2_000, memory })).toBeNull();
+    expect(execStop({ exitCode: 124, seconds: 60, ranMs: 61_000, memory })).toBe("timeout");
     expect(execStop({ exitCode: 0, seconds: 300, ranMs: 2_000, memory })).toBeNull();
   });
 

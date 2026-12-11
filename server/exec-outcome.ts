@@ -50,7 +50,8 @@ export function parseExecMarker(rest: string): { exitCode: number; memory: ExecM
 export function execStop(input: { exitCode: number; seconds: number; ranMs: number; memory?: ExecMemory }): ExecStop | null {
   if (input.exitCode === 0) return null;
   const { oomKillsBefore: before = null, oomKillsAfter: after = null } = input.memory ?? {};
-  if (before !== null && after !== null && after > before) return "memory";
+  // a count that grew while the command failed some other way was another process's kill: the command's own error stands
+  if (input.exitCode === SIGKILL_EXIT && before !== null && after !== null && after > before) return "memory";
   if (input.exitCode === TIMEOUT_EXIT) return "timeout";
   if (input.exitCode !== SIGKILL_EXIT) return null;
   return input.ranMs >= input.seconds * 1000 ? "timeout" : "killed";

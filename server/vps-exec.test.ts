@@ -33,9 +33,11 @@ describe("vm_exec on a VPS desktop", () => {
     await expect(vpsContainerExec("workspace-vps", id, "npm install", { runner, timeoutSeconds: 300 })).resolves.toEqual({
       exitCode: 137, stdout: "", stderr: "npm warn\n", timedOut: false, stopped: "memory", memoryLimitBytes: 5905580032,
     });
-    // a child killed for memory while npm itself exits 1
+    // the box counted a kill but the command exited 1 on its own: that kill was another process's, npm's own error stands
     runner.mockImplementation(async (args) => ({ stdout: "", stderr: `\n${markerOf(args)}1 4 5 max\n` }));
-    await expect(vpsContainerExec("workspace-vps", id, "npm install", { runner })).resolves.toMatchObject({ exitCode: 1, timedOut: false, stopped: "memory" });
+    const own = await vpsContainerExec("workspace-vps", id, "npm install", { runner });
+    expect(own).toMatchObject({ exitCode: 1, timedOut: false });
+    expect(own.stopped).toBeUndefined();
   });
   it("reads a SIGKILL before the limit as killed, not timed out, where the box can't count oom kills (gVisor)", async () => {
     let clock = 0;

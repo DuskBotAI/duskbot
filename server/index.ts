@@ -344,7 +344,7 @@ import { Handoffs, handedStateUsable, isContextMessage, recordHanded, renderUnse
 import { engineRefusedImage, extractReplayImages, extractTurnImages, TURN_IMAGE_MAX_COUNT } from "./turn-images.ts"; import { prepareAttachedDocuments, withAttachedDocuments, withReplayedDocuments } from "./attached-documents.ts";
 import { callTitleExcerpt } from "./thread-title.ts";
 import { generateThreadTitle, llmThreadTitlesEnabled } from "./thread-title-generate.ts";
-import { stallLimitMs, TurnWatchdog } from "./turn-watchdog.ts"; import { killStuckEngine } from "./stop-grace.ts";
+import { stallLimitMs, TurnWatchdog } from "./turn-watchdog.ts"; import { takeStartRecovery } from "./message-db-recover.ts";
 import { TurnResources, type TurnOwner } from "./turn-resources.ts";
 import {
   ensureWorkspace,
@@ -5318,7 +5318,7 @@ const watchdog = new TurnWatchdog({
     if (routineRun?.target === "bot") {
       routines?.failThread(turn.threadId, engineMemory.stallCause(turn.threadId, `No activity for ${minutes} minutes: the routine was stopped`), { cause: "stalled" });
     }
-    if (reason === "stopped") { killStuckEngine(runningTurnInstance(bot, turn.threadId)?.adapter.enginePid?.(turn.threadId)); console.warn(`[turn] ${turn.threadId.slice(0, 8)}: ${cause}; its engine was killed and the bot is freed`); const row = stoppedTurnRow(store.messagesFor(turn.threadId), stalledTurnId, turn.stopByPerson !== false); if (row) store.appendMessage(turn.threadId, row); } else {
+    if (reason === "stopped") { runningTurnInstance(bot, turn.threadId)?.adapter.forceStop?.(turn.threadId); console.warn(`[turn] ${turn.threadId.slice(0, 8)}: ${cause}; its engine was killed and the bot is freed`); const row = stoppedTurnRow(store.messagesFor(turn.threadId), stalledTurnId, turn.stopByPerson !== false); if (row) store.appendMessage(turn.threadId, row); } else {
     store.appendMessage(turn.threadId, { role: "bot", kind: "activity", tool: failedTurnRow(cause) }); openAsks.failed(turn.threadId);
     if (bot && routineRun?.target !== "bot") {
       reportIncident({ kind: "stalled", bot, threadId: turn.threadId, detail: cause });
@@ -16717,6 +16717,7 @@ for (const row of chatFollowups()) {
   openAsks.failed(row.threadId); settleChatFollowups([row.id], null);
 }
 restoreSteeredMessages((botId, threadId) => Boolean(store.taskByThread(botId, threadId))); restoreChannelMessages((groupId, threadId) => store.groupByThread(threadId)?.id === groupId);
+{ const recovered = takeStartRecovery(), first = store.bots[0]; if (recovered && first) notify({ kind: "notice", botId: first.id, botName: first.name, threadId: first.threadId, title: "Your chats were repaired", body: "A damaged chat file was repaired when dusk bot started, and a copy of the damaged file is kept in its data folder." }); }
 
 {
   let movedAutoPins = 0;

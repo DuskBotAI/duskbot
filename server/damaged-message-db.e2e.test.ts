@@ -30,6 +30,8 @@ it("starts on a damaged messages.db, keeps the damaged file, and chats work afte
     }, { timeout: 30_000 }).toBe(true);
     expect(server.exitCode).toBeNull();
     expect(readdirSync(dataDir).filter((name) => /^messages\.db\.damaged-\d+$/.test(name))).toHaveLength(1);
+    const feed = await api("GET", "/api/notifications");
+    expect(JSON.stringify(feed.body)).toContain("Your chats were repaired");
     const bots = await api("GET", "/api/bots");
     expect(bots.status).toBe(200);
     const bot = bots.body.bots[0];

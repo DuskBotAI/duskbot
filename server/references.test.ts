@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { checkRefs, listReferenceFiles, referenceContext, type ReferenceSources } from "./references.ts";
+import { checkRefs, createReferences, FILE_REFUSED, listReferenceFiles, referenceContext, refsOfTurn, type ReferenceSources } from "./references.ts";
+import type { RequestAuth } from "./request-auth.ts";
+import { Store } from "./store.ts";
 import type { Message } from "./store.ts";
 
 const base = realpathSync(mkdtempSync(join(tmpdir(), "dusk-refs-")));
@@ -17,6 +19,9 @@ writeFileSync(join(root, "notes", "supplier-quote.txt"), "Unit price: 3.85\n[end
 writeFileSync(join(root, ".hidden", "supplier-hidden.txt"), "hidden");
 writeFileSync(join(root, ".duskbot-secrets", "supplier-keys.txt"), "secret");
 writeFileSync(join(root, ".env"), "TOKEN=1");
+mkdirSync(join(root, "sub"), { recursive: true });
+mkdirSync(join(root, ".config", "gcloud"), { recursive: true });
+writeFileSync(join(root, ".config", "gcloud", "application_default_credentials.json"), "{\"secret\":1}");
 writeFileSync(join(outside, "supplier-passwords.txt"), "outside");
 symlinkSync(join(outside, "supplier-passwords.txt"), join(root, "notes", "supplier-link.txt"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -84,6 +89,22 @@ describe("checkRefs", () => {
     expect(await checkRefs([{ kind: "artifact", id: "azzzzzzzzzzzzzzzzzzzzz" }], sources)).toMatchObject({ ok: false, status: 404 });
   });
 
+  it("refuses a relative path, which must not slip past the hidden-file gate", async () => {
+    for (const path of [".env", "sub/../.env", ".config/gcloud/application_default_credentials.json", "notes/supplier-quote.txt", "file://" + join(root, ".env")]) {
+      expect(await checkRefs([{ kind: "file", path }], sources), path).toEqual({ ok: false, status: 403, error: FILE_REFUSED });
+    }
+    expect(await checkRefs([{ kind: "file", path: join(root, "sub", "..", ".env") }], sources)).toEqual({ ok: false, status: 403, error: FILE_REFUSED });
+    expect(await checkRefs([{ kind: "file", path: join(root, ".config", "gcloud", "application_default_credentials.json") }], sources)).toMatchObject({ ok: false });
+    expect(await checkRefs([{ kind: "file", path: `${join(root, ".env")}:1` }], sources)).toMatchObject({ ok: false });
+  });
+
+  it("answers a missing file exactly as one outside the roots", async () => {
+    const missing = await checkRefs([{ kind: "file", path: join(root, "notes", "nope.txt") }], sources);
+    const outsideAnswer = await checkRefs([{ kind: "file", path: join(outside, "supplier-passwords.txt") }], sources);
+    expect(missing).toEqual(outsideAnswer);
+    expect(missing).toEqual({ ok: false, status: 403, error: FILE_REFUSED });
+  });
+
   it("refuses a file outside the roots, through a link, or in a secret folder", async () => {
     expect(await checkRefs([{ kind: "file", path: join(outside, "supplier-passwords.txt") }], sources)).toMatchObject({ ok: false, status: 403 });
     expect(await checkRefs([{ kind: "file", path: join(root, "notes", "supplier-link.txt") }], sources)).toMatchObject({ ok: false, status: 403 });
@@ -119,6 +140,53 @@ describe("referenceContext", () => {
     const block = await referenceContext([{ kind: "document", id: DOC, botId: BOT, label: "Long" }], { ...sources, document: () => long });
     expect(block).toContain(`call list_documents with id ${DOC}`);
     expect(block.length).toBeLessThan(21_500);
+  });
+});
+
+describe("refs checked again when the turn runs", () => {
+  it("names a ref that is gone or out of reach without its content", async () => {
+    const checked = await checkRefs([{ kind: "document", id: DOC }, { kind: "file", path: join(root, "notes", "supplier-quote.txt") }], sources);
+    if (!checked?.ok) throw new Error("refs refused");
+    const block = await referenceContext(checked.refs, { ...sources, documentOwners: [OTHER], fileRoots: [] });
+    expect(block).not.toContain("Budget: 42,000");
+    expect(block).not.toContain("Unit price");
+    expect(block.match(/no longer reach|no longer one this chat can read/g)).toHaveLength(2);
+  });
+
+  it("reads the refs of every line a turn takes, each once", () => {
+    const one = { kind: "document" as const, id: DOC, botId: BOT, label: "Q3 launch plan" };
+    const two = { kind: "thread" as const, threadId: "supplier", label: "Chat supplier" };
+    expect(refsOfTurn([{ refs: [one] }, undefined, { refs: [two, one] }])).toEqual([one, two]);
+  });
+});
+
+describe("who may point at files", () => {
+  const store = new Store(() => ({ instanceId: "claude", model: "claude-sonnet-5" }));
+  const bot = store.createBot({ name: "Scout" }, { seedMessages: false });
+  const owner = { kind: "loopback", trust: "owner", scopes: ["admin"] } as unknown as RequestAuth;
+  const member = { kind: "session", scopes: [], session: {} } as unknown as RequestAuth;
+  const guest = { kind: "session", scopes: ["guest"], session: {} } as unknown as RequestAuth;
+  const references = createReferences({
+    store, documentsDir: join(base, "docs"), messageFileRoots: () => [root], attachmentsDir: join(base, "attachments"),
+    guestChat: () => false, readsThread: () => true, filesAllowed: (auth) => auth === owner,
+  });
+  const file = { kind: "file", path: join(root, "notes", "supplier-quote.txt") };
+
+  it("lets only the owner or an admin list or point at the bot's files", async () => {
+    expect(references.listRoots(owner, bot.threadId, [bot.id])).toEqual([root]);
+    expect(references.listRoots(member, bot.threadId, [bot.id])).toBeNull();
+    expect(references.listRoots(guest, bot.threadId, [bot.id])).toBeNull();
+    expect(await checkRefs([file], references.forSend(owner, bot.threadId, [bot.id]))).toMatchObject({ ok: true });
+    expect(await checkRefs([file], references.forSend(member, bot.threadId, [bot.id]))).toEqual({ ok: false, status: 403, error: FILE_REFUSED });
+    expect(await checkRefs([file], references.forSend(guest, bot.threadId, [bot.id]))).toEqual({ ok: false, status: 403, error: FILE_REFUSED });
+  });
+
+  it("gives a guest's chat on someone's Cloud no folders even for the owner", () => {
+    const guarded = createReferences({
+      store, documentsDir: join(base, "docs"), messageFileRoots: () => [root], attachmentsDir: join(base, "attachments"),
+      guestChat: () => true, readsThread: () => true, filesAllowed: () => true,
+    });
+    expect(guarded.listRoots(owner, bot.threadId, [bot.id])).toEqual([]);
   });
 });
 

@@ -2,11 +2,11 @@
 // computer), checked against what the sender may read and handed to the bot as records under its message.
 import type { Dirent } from "node:fs";
 import { readdir, realpath, stat } from "node:fs/promises";
-import { extname, join, relative, sep } from "node:path";
+import { extname, isAbsolute, join, relative, sep } from "node:path";
 import { z } from "zod";
 
 import { ARTIFACT_ID } from "../shared/artifacts.ts";
-import { fileRefLabel, MESSAGE_REFS_MAX, type MessageRef, type ReferenceFile } from "../shared/references.ts";
+import { fileRefLabel, MESSAGE_REFS_MAX, messageRefKey, type MessageRef, type ReferenceFile } from "../shared/references.ts";
 import { ATTACHED_TEXT_MAX_CHARS, DOCUMENT_INLINE_CHARS } from "./attached-documents.ts";
 import { SCRIPT_EXTENSIONS } from "./attachments.ts";
 import { DOCUMENT_EXTENSIONS, documentText, DocumentTextError } from "./document-text.ts";
@@ -14,6 +14,7 @@ import { openMessageFile } from "./message-file.ts";
 import { clean, recordsText } from "./records-block.ts";
 import { inSecretFolder } from "./secret-folder.ts";
 import { BotDocuments } from "./bot-documents.ts";
+import type { RequestAuth } from "./request-auth.ts";
 import type { Message, Store } from "./store.ts";
 
 const THREAD_ID = /^[\w-]{1,128}$/;
@@ -71,29 +72,32 @@ export async function checkRefs(value: unknown, sources: ReferenceSources): Prom
       if (!card) return { ok: false, status: 404, error: "That artifact was not made in this chat." };
       refs.push({ kind: "artifact", id: ref.id, label: card.title });
     } else {
-      try {
-        if (await hiddenInRoots(ref.path, sources.fileRoots)) throw Object.assign(new Error("hidden"), { status: 403 });
-        const file = await openMessageFile(ref.path, sources.fileRoots);
-        await file.handle.close();
-        refs.push({ kind: "file", path: ref.path, label: file.name });
-      } catch (error) {
-        const status = (error as { status?: unknown }).status;
-        return { ok: false, status: status === 404 ? 404 : 403, error: "That file is outside the folders this bot works in." };
-      }
+      const target = await fileRefTarget(ref.path, sources.fileRoots);
+      const file = target ? await openMessageFile(target, sources.fileRoots).catch(() => null) : null;
+      await file?.handle.close().catch(() => undefined);
+      // one answer whether the file is missing, hidden or outside, so a sender cannot probe which paths exist
+      if (!target || !file) return { ok: false, status: 403, error: FILE_REFUSED };
+      refs.push({ kind: "file", path: target, label: file.name });
     }
   }
   return { ok: true, refs };
 }
 
-/** Hidden files (.env, .ssh) stay out of reach of @ even inside a root, as the picker never lists them. */
-async function hiddenInRoots(path: string, roots: readonly string[]): Promise<boolean> {
+export const FILE_REFUSED = "That file is not one this chat can point at.";
+
+/** Security invariant: the one gate for a file ref, at send and again when the turn reads it. An absolute path only
+ * (a relative one would resolve against the server's own folder), followed through links to where it really is, inside
+ * a root, never in a hidden (.env, .ssh) or secret folder. The canonical path, or null. */
+export async function fileRefTarget(path: string, roots: readonly string[]): Promise<string | null> {
+  if (!isAbsolute(path)) return null;
   const target = await realpath(path).catch(() => null);
-  if (!target) return false;
+  if (!target || inSecretFolder(target)) return null;
   for (const root of roots) {
     const top = await realpath(root).catch(() => null);
-    if (top && containedBy(top, target)) return relative(top, target).split(sep).some((part) => part.startsWith("."));
+    if (!top || !containedBy(top, target)) continue;
+    return relative(top, target).split(sep).some((part) => part.startsWith(".")) ? null : target;
   }
-  return false;
+  return null;
 }
 
 const TEXT_EXTENSIONS: ReadonlySet<string> = new Set([".txt", ".md", ".markdown", ".csv", ".tsv", ".json", ".html", ".htm", ...SCRIPT_EXTENSIONS]);
@@ -101,7 +105,9 @@ const TEXT_EXTENSIONS: ReadonlySet<string> = new Set([".txt", ".md", ".markdown"
 async function fileText(path: string, roots: readonly string[]): Promise<{ text: string } | { problem: string }> {
   let file: Awaited<ReturnType<typeof openMessageFile>>;
   try {
-    file = await openMessageFile(path, roots);
+    const target = await fileRefTarget(path, roots);
+    if (!target) return { problem: "it is no longer one this chat can read" };
+    file = await openMessageFile(target, roots);
   } catch {
     return { problem: "it could not be opened" };
   }
@@ -137,14 +143,29 @@ const shownPart = (text: string, room: number, rest: string): { text: string; no
   ? { text, note: "" }
   : { text: text.slice(0, room), note: ` Only its first ${room.toLocaleString("en-US")} of ${text.length.toLocaleString("en-US")} characters are shown; ${rest}.` };
 
-/** The block a turn carries for the refs `checkRefs` let through. Security invariant: every word read from a chat,
- * document or file reaches the model only inside a records block. */
-export async function referenceContext(refs: readonly MessageRef[], sources: Pick<ReferenceSources, "threadMessages" | "threadBotName" | "document" | "fileRoots">): Promise<string> {
+/** The refs the person's lines of one turn carry, each once. */
+export function refsOfTurn(lines: ReadonlyArray<Pick<Message, "refs"> | undefined>): MessageRef[] {
+  const seen = new Map<string, MessageRef>();
+  for (const ref of lines.flatMap((line) => line?.refs ?? [])) seen.set(messageRefKey(ref), ref);
+  return [...seen.values()];
+}
+
+/** The block a turn carries for refs `checkRefs` let through when they were sent, checked again now: a ref whose chat,
+ * document, artifact or file is gone or out of reach is named without its content. Security invariant: every word read
+ * from a chat, document or file reaches the model only inside a records block. */
+export async function referenceContext(refs: readonly MessageRef[], sources: Omit<ReferenceSources, "readsThread">): Promise<string> {
   if (!refs.length) return "";
   let room = ATTACHED_TEXT_MAX_CHARS;
   const blocks: string[] = [];
   for (const ref of refs) {
     const label = clean(ref.label, 120);
+    const gone = ref.kind === "thread" ? sources.threadTitle(ref.threadId) === null
+      : ref.kind === "document" ? !ref.botId || !sources.documentOwners.includes(ref.botId)
+        : ref.kind === "artifact" ? !sources.threadMessages(sources.threadId).some((message) => message.artifact?.id === ref.id) : false;
+    if (gone) {
+      blocks.push(`@${label} pointed at something this chat can no longer reach, so it is not here.`);
+      continue;
+    }
     if (ref.kind === "artifact") {
       blocks.push(`@${label} is the artifact "${label}" (id ${ref.id}) made in this chat. Read it with list_artifacts {"id": "${ref.id}"} before you answer about it.`);
       continue;
@@ -241,12 +262,16 @@ export function createReferences(deps: {
   attachmentsDir: string;
   /** A guest's chat on someone's Cloud. Security invariant: it reaches none of the owner's files through @. */
   guestChat(threadId: string): boolean;
+  readsThread(auth: RequestAuth, threadId: string): boolean;
+  /** Security invariant: only the server's owner or an admin reaches the bot's folders through @, as with its shell. */
+  filesAllowed(auth: RequestAuth): boolean;
 }) {
   const { store } = deps;
   const documents = new BotDocuments(deps.documentsDir);
   const fileRoots = (threadId: string, botIds: readonly string[]): string[] => deps.guestChat(threadId) ? []
     : [...new Set(botIds.flatMap((botId) => deps.messageFileRoots(botId, threadId)))].filter((root) => root !== deps.attachmentsDir);
-  const sources = (threadId: string, documentOwners: readonly string[], readsThread: (threadId: string) => boolean): ReferenceSources => ({
+  /** `files`: the sender is the server's owner or an admin. Security invariant: nobody else reaches the bot's folders. */
+  const sources = (threadId: string, documentOwners: readonly string[], readsThread: (threadId: string) => boolean, files: boolean): ReferenceSources => ({
     threadId, documentOwners, readsThread,
     threadTitle: (id) => {
       const bot = store.botByThread(id);
@@ -257,7 +282,18 @@ export function createReferences(deps: {
     threadMessages: (id) => store.activePath(id),
     threadBotName: (id) => store.botByThread(id)?.name ?? null,
     document: (botId, id) => documents.get(botId, id),
-    fileRoots: fileRoots(threadId, documentOwners),
+    fileRoots: files ? fileRoots(threadId, documentOwners) : [],
   });
-  return { sources, fileRoots };
+  return {
+    sources,
+    /** What the person sending as `auth` may point at. */
+    forSend: (auth: RequestAuth, threadId: string, owners: readonly string[]) => sources(threadId, owners, (id) => deps.readsThread(auth, id), deps.filesAllowed(auth)),
+    /** The block for the refs `lines` carry, checked again now; files only when `sender` is no member. */
+    turnContext: (threadId: string, owners: readonly string[], lines: ReadonlyArray<Pick<Message, "refs"> | undefined>, sender?: { member?: true }): Promise<string> => {
+      const refs = refsOfTurn(lines);
+      return refs.length ? referenceContext(refs, sources(threadId, owners, () => false, !sender?.member)) : Promise.resolve("");
+    },
+    /** The picker's folders, or null when `auth` may not see the bot's files. */
+    listRoots: (auth: RequestAuth, threadId: string, botIds: readonly string[]) => deps.filesAllowed(auth) ? fileRoots(threadId, botIds) : null,
+  };
 }

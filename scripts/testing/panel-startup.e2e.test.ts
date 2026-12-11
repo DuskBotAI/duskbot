@@ -50,9 +50,8 @@ it.skipIf(!enabled)("paints the saved panel mascot with the first chat while eng
     // the boot cover closes its ring and fades once the first chat paints; a click waits for it like a person does
     await until("!document.querySelector('[data-boot-cover]:not([data-boot-cover=fading])')");
     await browser(["click", '[data-panel-tab="computer"]']);
-    // the asleep mascot is a first-paint state, which the probe records above; once the fixture has connected, the panel
-    // is live, so what settles here is the panel screen beside a usable composer rather than the asleep mascot
-    await until(`Boolean(document.querySelector('[data-panel-screen]')) && Boolean(document.querySelector('textarea[aria-label="Message Pepper"]'))`);
+    // opening the tab wakes the computer: the grey waking mascot shows while its status is held, with no control write
+    await until("Boolean(document.querySelector('[data-panel-screen] [data-computer-waking] [data-waking-mascot]'))");
     expect(computerReads).toBeGreaterThan(0);
     expect(held.size).toBeGreaterThan(0);
     expect(controlWrites).toBe(0);

@@ -53,6 +53,13 @@ final class Navigator {
     }
   }
 
+  /// Opens a room over the list, in place of an open chat or room.
+  func openRoom(_ groupId: String) {
+    Haptics.play(.light)
+    let route = Route.room(groupId: groupId)
+    if path.last != nil { path[path.count - 1] = route } else { path.append(route) }
+  }
+
   /// "End call" on the question `leavingCall` asked: the call's chat goes, the asked-for chat opens.
   func endCallAndOpen() {
     guard case .chat(let botId, let threadId)? = leavingCall else { return }

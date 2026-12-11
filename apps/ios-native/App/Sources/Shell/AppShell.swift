@@ -72,6 +72,7 @@ struct AppShell: View {
       break
     case .drop:
       PushCenter.shared.pendingOpen = nil
+      if let threadId = target.threadId, let room = session.home.groups.first(where: { $0.threadId == threadId }) { navigator.openRoom(room.id) }
     case .open(let botId, let threadId):
       PushCenter.shared.pendingOpen = nil
       navigator.openChat(botId, threadId: threadId)
@@ -101,6 +102,8 @@ private struct StackShell: View {
           case .chat(let botId, let threadId):
             ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
               .perfProbe("chat")
+          case .room(let groupId):
+            RoomView(groupId: groupId)
           }
         }
     }
@@ -124,6 +127,7 @@ private struct SplitShell: View {
           .navigationDestination(for: Route.self) { route in
             switch route {
             case .chat(let botId, let threadId): ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
+            case .room(let groupId): RoomView(groupId: groupId)
             }
           }
       }

@@ -213,3 +213,49 @@ private extension AnyTransition {
     )
   }
 }
+
+/// A room on Home: its first members' faces overlapped, its name, and its newest message.
+struct RoomRow: View {
+  let group: WireGroup
+  let bots: [WireBot]
+
+  var body: some View {
+    let members = group.memberIds.compactMap { id in bots.first { $0.id == id } }
+    HStack(spacing: 14) {
+      ZStack {
+        ForEach(Array(members.prefix(2).enumerated()), id: \.element.id) { index, bot in
+          ChatAvatar(look: ChatBotLook(bot: bot), size: 30)
+            .offset(x: index == 0 ? -7 : 7, y: index == 0 ? -7 : 7)
+        }
+      }
+      .frame(width: 44, height: 44)
+      .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          Text(group.name.isEmpty ? "Room" : group.name)
+            .font(group.unread ? DuskFont.geist(16, .semibold) : DuskFont.rowName)
+            .foregroundStyle(DuskColor.ink)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          if group.unread {
+            Circle().fill(DuskColor.ink).frame(width: 10, height: 10).accessibilityLabel("Unread")
+          }
+        }
+        Text(preview(members))
+          .font(DuskFont.rowPreview)
+          .foregroundStyle(group.unread || group.working ? DuskColor.ink : DuskColor.inkTertiary)
+          .lineLimit(1)
+      }
+    }
+    .padding(12)
+    .contentShape(.rect)
+  }
+
+  private func preview(_ members: [WireBot]) -> String {
+    if group.working { return "Answering…" }
+    if let last = group.messages?.last, let text = last.text, !text.isEmpty {
+      return ChatAttachmentTags.strip(text).replacingOccurrences(of: "\n", with: " ")
+    }
+    return members.map(\.name).joined(separator: ", ")
+  }
+}

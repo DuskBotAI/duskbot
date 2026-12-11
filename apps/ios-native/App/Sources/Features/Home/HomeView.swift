@@ -5,10 +5,13 @@ import SwiftUI
 enum Route: Hashable {
   /// A bot's chat, on the thread a link or notification named (its current one when nil).
   case chat(botId: String, threadId: String? = nil)
+  /// A room of several bots.
+  case room(groupId: String)
 
-  var botId: String {
+  var botId: String? {
     switch self {
     case .chat(let botId, _): botId
+    case .room: nil
     }
   }
 }
@@ -123,8 +126,16 @@ struct HomeView: View {
     }
     if !layout.loose.isEmpty {
       ForEach(layout.loose) { bot in row(bot) }
-    } else if !layout.tiles.isEmpty && layout.folders.isEmpty {
+    } else if !layout.tiles.isEmpty && layout.folders.isEmpty && session.home.groups.isEmpty {
       onlyPinnedCard
+    }
+    if !session.home.groups.isEmpty {
+      HomeHeading(title: "Rooms").homeRow()
+      ForEach(session.home.groups.sorted { Self.roomActivity($0) > Self.roomActivity($1) }) { group in
+        Button { navigator.openRoom(group.id) } label: { RoomRow(group: group, bots: session.home.bots) }
+          .buttonStyle(RowPressStyle())
+          .homeRow()
+      }
     }
     Color.clear.frame(height: 12).homeRow()
   }
@@ -193,6 +204,10 @@ struct HomeView: View {
       model.search.close()
       withAnimation(DuskMotion.contentMove) { model.reordering = true }
     }
+  }
+
+  static func roomActivity(_ group: WireGroup) -> Double {
+    group.messages?.last.map { Double($0.at) } ?? group.raw["createdAt"]?.doubleValue ?? 0
   }
 
   /// The chat's link the desktop app opens (`duskbot://thread/<thread>?bot=<bot>`), to send to a computer.

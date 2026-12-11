@@ -362,3 +362,24 @@ extension APIClient {
     return ProviderUsage.parse(try await decode(JSONObject.self, APIRequest("GET", "/api/plan-usage", query: query, timeout: 20)))
   }
 }
+
+extension APIClient {
+  /// `POST /api/groups/:id/messages {text, threadId, sendId}`: a message to a room; its bots answer in turn.
+  public func sendToRoom(groupId: String, threadId: String, text: String, sendId: String = UUID().uuidString) async throws(DuskError) {
+    let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !words.isEmpty else { throw .invalidInput("empty text") }
+    _ = try await data(.json("POST", "/api/groups/\(try pathId(groupId))/messages", [
+      "text": .string(words), "threadId": .string(try pathId(threadId)), "sendId": .string(sendId), "mode": .string("chat"),
+    ]))
+  }
+
+  /// `POST /api/groups/:id/read`.
+  public func readRoom(groupId: String) async throws(DuskError) {
+    _ = try await data(.json("POST", "/api/groups/\(try pathId(groupId))/read", [:], background: true))
+  }
+
+  /// `POST /api/groups/:id/interrupt`: stops the bot answering in a room.
+  public func stopRoom(groupId: String, threadId: String) async throws(DuskError) {
+    _ = try await data(.json("POST", "/api/groups/\(try pathId(groupId))/interrupt", ["threadId": .string(try pathId(threadId))]))
+  }
+}

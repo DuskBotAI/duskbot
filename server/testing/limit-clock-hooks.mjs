@@ -1,5 +1,5 @@
 // Loaded with --import in isolated fixtures when DUSK_TEST_LIMIT_CLOCK=1: a limit-reset automation and a held turn start
-// a second after the reset instead of a minute or 30 s, and a routine still due is retried every 250 ms instead of every
+// a second after the reset instead of a minute or 30 s, a rate limit's first wait is 3 s instead of a minute, and a routine still due is retried every 250 ms instead of every
 // 10 s, so a fixture can watch one run without waiting. No authorization or dispatch decision changes.
 import { registerHooks } from 'node:module';
 
@@ -10,6 +10,7 @@ if (!dataDir || dataDir !== process.env.HOME || process.env.DUSK_TEST_LIMIT_CLOC
 const seams = new Map([
   [new URL('../../shared/limit-reset.ts', import.meta.url).href, [['export const AFTER_RESET_MS = 60_000;', 'export const AFTER_RESET_MS = 1_000;']]],
   [new URL('../routines.ts', import.meta.url).href, [['startDueTimer({ run: () => this.tick(),', 'startDueTimer({ retryMs: 250, run: () => this.tick(),']]],
+  [new URL('../rate-limit-wait.ts', import.meta.url).href, [['export const RATE_LIMIT_FIRST_WAIT_MS = 60_000;', 'export const RATE_LIMIT_FIRST_WAIT_MS = 3_000;']]],
   [new URL('../host/limit-hold.ts', import.meta.url).href, [
     ['export const AFTER_RESET_MS = 30_000;', 'export const AFTER_RESET_MS = 1_000;'],
     ['export const AFTER_START_MS = 30_000;', 'export const AFTER_START_MS = 1_000;'],

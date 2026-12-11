@@ -225,7 +225,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       }
       const steps = compatAnswer === "steps";
       const delta = steps
-        ? { content: "Still exporting.", tool_calls: [{ index: 0, id: `call_${randomUUID()}`, type: "function", function: { name: "missing_tool", arguments: JSON.stringify({ call: randomUUID() }) } }] }
+        ? { content: "Still exporting.", tool_calls: [{ index: 0, id: `call_${randomUUID()}`, type: "function", function: { name: `missing_tool_${randomUUID().slice(0, 8)}`, arguments: JSON.stringify({ call: randomUUID() }) } }] }
         : { content: "ping from fake" };
       res.writeHead(200, { "content-type": "text/event-stream" });
       res.end(`data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: steps ? "tool_calls" : "stop" }] })}\n\ndata: [DONE]\n\n`);
@@ -1021,6 +1021,29 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
   );
 
   it(
+    "answers the person when their own chat spends its steps, as a finished reply and never a failed row",
+    async () => {
+      compatAnswer = "steps";
+      try {
+        await hideAll();
+        const solo = await named("StepBot", { modelSelection: { instanceId: "helperCompat", model: "fake-model" } });
+        expect((await api("POST", `/api/bots/${solo.id}/messages`, { text: "export every report" })).status).toBe(202);
+        const summary = /^I reached the step limit for one reply before I finished, so I stopped here\. I ran 64 steps/;
+        await waitUntil(async () => (await bot(solo.id)).messages.some((m: any) => m.kind === "text" && summary.test(m.text ?? "")), 90_000, "the capped chat never answered");
+        const shown = (await bot(solo.id)).messages.filter((m: any) => m.role === "bot" && (m.kind === "text" || m.tool?.ok === false));
+        const answered = shown.findIndex((m: any) => m.kind === "text" && summary.test(m.text ?? ""));
+        expect(shown.slice(0, answered).filter((m: any) => m.tool?.errorRef)).toEqual([]);
+        // a loop with no successful step at all is continued once, then stopped as stalled; it never shows the old bare step-limit error
+        await waitUntil(async () => !(await bot(solo.id)).busy && !rows().some((node) => node.botId === solo.id && ["source", "queued", "running", "resume"].includes(node.status)), 60_000, "the capped chat never settled");
+        expect((await bot(solo.id)).messages.filter((m: any) => m.kind === "activity" && /Stopped after 64 steps/.test(m.tool?.name ?? ""))).toEqual([]);
+      } finally {
+        compatAnswer = "hang";
+      }
+    },
+    120_000,
+  );
+
+  it(
     "continues a delegated teammate's step cap in place and returns the stall to its delegator",
     async () => {
       compatAnswer = "steps";
@@ -1036,14 +1059,14 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
           failed = askerBot.messages.find((m: any) => m.kind === "activity" && m.tool?.ok === false && m.from?.botId === helper.id);
           return Boolean(failed) && lastText(askerBot.messages)?.text === WOKE_WITH_FAILURE && !askerBot.busy;
         }, 90_000, "the stall never reached the delegator");
-        expect(failed.tool.name).toMatch(/^CapHelper · failed: Stopped after 64 steps without a final answer\./);
+        expect(failed.tool.name).toMatch(/^CapHelper · failed: I reached the step limit for one reply before I finished/);
         expect(failed.tool.name).not.toContain("\n");
         const tasks = (await bot(helper.id)).tasks;
         expect(tasks.map((task: any) => task.title).filter((title: string) => title?.startsWith("Continue:"))).toEqual([]);
         const handed = assignments(helper.id, asker.id);
         expect(handed).toHaveLength(1);
         expect(handed[0]).toMatchObject({ status: "failed", outcome: "stalled", executions: 2 });
-        expect(handed[0]!.outcomeDetail).toMatch(/^Stopped after 2 continuations without progress: Stopped after 64 steps/);
+        expect(handed[0]!.outcomeDetail).toMatch(/^Stopped after 2 continuations without progress: I reached the step limit for one reply/);
       } finally {
         compatAnswer = "hang";
       }

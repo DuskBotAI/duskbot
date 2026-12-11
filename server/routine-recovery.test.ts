@@ -93,7 +93,7 @@ describe("classifyRoutineFailure", () => {
     [STALL, { cause: "stalled" }, { kind: "final" }],
     ["OpenCode sent nothing for 10 minutes with no tool running, so the turn was stopped as stuck.", { stalled: true, stopReason: "rpc_error" }, { kind: "retry", cause: "stalled" }],
     [BUSY, { cause: "busy" }, { kind: "busy" }],
-    ["xAI hit a rate limit (HTTP 429). Wait a minute, then run it again.", {}, { kind: "retry", cause: "rate_limited" }],
+    ["xAI hit a rate limit (HTTP 429). Wait a minute, then run it again.", {}, { kind: "owner", cause: "usage_limit" }],
     ["Claude is overloaded right now (HTTP 529). This is usually temporary, so try again in a few minutes.", {}, { kind: "retry", cause: "provider" }],
     [ROUTING, {}, { kind: "retry", cause: "provider" }],
     [SIGNED_OUT, { setup: true, stopReason: "auth_required" }, { kind: "owner", cause: "signed_out" }],
@@ -123,7 +123,7 @@ describe("classifyRoutineFailure", () => {
     [NO_HOURS, { cause: "refused" }, { kind: "final" }],
     [CRASH, { cause: "refused" }, { kind: "final" }],
     [SIGNED_OUT, { cause: "refused" }, { kind: "owner", cause: "signed_out" }],
-    ["xAI hit a rate limit (HTTP 429). Wait a minute, then run it again.", { cause: "refused" }, { kind: "retry", cause: "rate_limited" }],
+    ["xAI hit a rate limit (HTTP 429). Wait a minute, then run it again.", { cause: "refused" }, { kind: "owner", cause: "usage_limit" }],
   ])("%s", (failure, facts, verdict) => {
     expect(classifyRoutineFailure(failure, facts)).toEqual(verdict);
   });
@@ -180,11 +180,32 @@ describe("an unattended run that fails for a passing reason", () => {
     const h = harness();
     const run = await h.start(h.routine().id);
     h.fail("thread-1", "Claude hit a rate limit (HTTP 429). Wait a minute, then run it again.");
-    expect(h.run(run.id)).toMatchObject({ status: "queued", retried: "rate_limited", retryAt: START + MINUTE });
+    expect(h.run(run.id)).toMatchObject({ status: "queued", retried: "usage_limit", retryAt: START + MINUTE });
     await h.advance(59 * SECOND);
     expect(h.started).toHaveLength(1);
     await h.advance(2 * SECOND);
     expect(h.started).toHaveLength(2);
+  });
+
+  it("defers again and again on a rate limit that keeps refusing, backing off, quietly, and never fails for it", async () => {
+    const h = harness();
+    const run = await h.start(h.routine().id);
+    const limited = "MiniMax hit a rate limit (HTTP 429). Wait a minute, then run it again.";
+    h.fail("thread-1", limited);
+    const waits: number[] = [];
+    let at = START;
+    for (let refusal = 0; refusal < 4; refusal += 1) {
+      const queued = h.run(run.id);
+      expect(queued).toMatchObject({ status: "queued", attention: expect.stringContaining("rate limit") });
+      waits.push(queued.retryAt! - at);
+      await h.advance(queued.retryAt! - at + SECOND);
+      at = queued.retryAt! + SECOND;
+      h.fail(h.started.at(-1)!.threadId, limited);
+    }
+    expect(waits).toEqual([MINUTE, 2 * MINUTE, 4 * MINUTE, 8 * MINUTE]);
+    expect(h.run(run.id).status).toBe("queued");
+    expect(h.failed).toEqual([]);
+    expect(h.deferred).toEqual([]);
   });
 
   it("starts again once after its engine stalled, ignores the stalled turn's own end, and fails on a second stall", async () => {

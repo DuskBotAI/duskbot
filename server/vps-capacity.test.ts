@@ -2,7 +2,7 @@ import { DOCKER_NAMES } from "../electron/legacy-names.mjs";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   admitVpsDesktop, createVpsCapacityHost, desktopCapacity, desktopLimitArgs, desktopLimits, desktopUpdateArgs, knownScreenCapacity,
-  resetVpsCapacityForTests, setVpsCapacityHost, type VpsDocker,
+  resetVpsCapacityForTests, setVpsCapacityHost, swapIsZram, type VpsDocker,
 } from "./vps-capacity.ts";
 import { vpsTurnStartPlan } from "./vps-turn-start.ts";
 
@@ -37,11 +37,29 @@ describe("desktops a VPS keeps awake", () => {
     expect(desktopCapacity(12 * GB, { DUSK_VPS_MAX_DESKTOPS: "2" })).toBe(2);
   });
 
-  it("caps each desktop's memory with no swap, below the host's services for cpu and the oom killer, and never restarts it after a reboot", () => {
+  it("caps each desktop's memory, below the host's services for cpu and the oom killer, and never restarts it after a reboot", () => {
     expect(desktopLimits(12 * GB, false)).toEqual({ memoryMb: 1536 });
     expect(desktopLimits(12 * GB, true)).toEqual({ memoryMb: 9728 });
     expect(desktopLimitArgs({ memoryMb: 1536 })).toEqual(["--memory", "1536m", "--memory-swap", "1536m", "--cpu-shares", "256", "--oom-score-adj", "500"]);
     expect(desktopUpdateArgs("abc", { memoryMb: 1536 })).toEqual(["update", "--memory", "1536m", "--memory-swap", "1536m", "--cpu-shares", "256", "--restart", "no", "abc"]);
+    expect(desktopLimitArgs({ memoryMb: 9728 })).toEqual(expect.arrayContaining(["--memory", "9728m", "--memory-swap", "9728m"]));
+  });
+
+  it("lets a burst spill into swap up to half the memory only on a host whose swap is zram, never disk swap", async () => {
+    expect(desktopLimitArgs(desktopLimits(12 * GB, false, true))).toEqual(expect.arrayContaining(["--memory", "1536m", "--memory-swap", "2304m"]));
+    const zram = "Filename\tType\tSize\tUsed\tPriority\n/dev/zram0 partition 6291452 0 100\n";
+    const disk = "Filename\tType\tSize\tUsed\tPriority\n/swapfile file 4194300 0 -2\n";
+    expect(swapIsZram(zram)).toBe(true);
+    expect(swapIsZram(disk)).toBe(false);
+    expect(swapIsZram(`${zram}/swapfile file 4194300 0 -2\n`)).toBe(false);
+    expect(swapIsZram("Filename\tType\tSize\tUsed\tPriority\n")).toBe(false);
+    expect(swapIsZram(null)).toBe(false);
+    const docker = async (args: string[]) => ({ stdout: args[0] === "info" ? String(12 * GB) : "", stderr: "" });
+    const admitted = (local: boolean, swaps: string) =>
+      admitVpsDesktop({ alias: `h-${local}-${swaps.length}`, containerName: "c", shared: false, local, environmentId: "e", docker, readSwaps: () => swaps }, async limits => desktopLimitArgs(limits));
+    expect(await admitted(true, zram)).toEqual(expect.arrayContaining(["--memory-swap", "2304m"]));
+    expect(await admitted(true, disk)).toEqual(expect.arrayContaining(["--memory-swap", "1536m"]));
+    expect(await admitted(false, zram)).toEqual(expect.arrayContaining(["--memory-swap", "1536m"]));
   });
 
   it("starts at once while the host has room", async () => {

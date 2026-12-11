@@ -22,7 +22,7 @@ export interface CustomerRow {
 }
 export type FeedKind = "new" | "renewal" | "payment" | "failed" | "refund" | "dispute" | "dispute_closed" | "cancel_scheduled" | "kept" | "churned" | "upgrade" | "downgrade" | "recovered" | "abandoned";
 export interface FeedItem { id: string; at: number; kind: FeedKind; accountId: string | null; email: string | null; amountCents: number | null; mrrDelta: number | null; plan: string | null; detail: string | null }
-export interface RiskRow { accountId: string; email: string | null; plan: string; mrr: number; reason: "payment_failed" | "cancel_scheduled" | "low_usage"; renewsAt: number | null; activeDays: number | null }
+export interface RiskRow { accountId: string; email: string | null; plan: string; mrr: number; reason: "refunded" | "paid_after_end" | "payment_failed" | "cancel_scheduled" | "low_usage"; renewsAt: number | null; activeDays: number | null }
 export interface BreakdownRow { key: string; mrr: number; customers: number; revenue: number }
 export interface Upcoming { accountId: string; email: string | null; plan: string; interval: "month" | "year" | null; amountCents: number; mrr: number; at: number; activeDays: number | null }
 export interface RevenueFunnelStep { id: string; label: string; count: number; of?: number }
@@ -31,6 +31,8 @@ export interface Headline {
   mrr: number; arr: number; netNewMrr: number; customers: number; arpu: number | null; customerChurn: number | null;
   /** failed charges: left out of mrr and customers; absent from an older service */
   atRisk?: { mrr: number; customers: number };
+  /** plans set to end: left out of mrr and customers; absent from an older service */
+  cancelling?: { mrr: number; customers: number };
   revenueChurn: number | null; netRevenueChurn: number | null; nrr: number | null; grr: number | null; ltv: number | null; ltvRealised: number | null;
   previous: { mrr: number; netNewMrr: number; customers: number; arpu: number | null; customerChurn: number | null; ltv: number | null };
 }
@@ -75,7 +77,9 @@ export interface InfraCustomer {
 }
 export interface InfraReport {
   now: number; collected: boolean; month: string; days: number; elapsed: number;
-  totals: { mrr: number; feeCents: number; computeCents: number; diskCents: number; costCents: number; projectedCents: number; marginCents: number; margin: number | null; unbilledCents: number; clouds: number };
+  totals: { mrr: number; feeCents: number; computeCents: number; diskCents: number; costCents: number; projectedCents: number; marginCents: number; margin: number | null; unbilledCents: number; clouds: number; cancellingMrr?: number };
+  /** the provider workspace's bill for the month (preview's machines, disk and egress beyond what is included, the plan fee); null when unread */
+  workspace?: { costCents: number; projectedCents: number; billCents: number; allowanceCents: number; computeCents: number; storageCents: number; egressCents: number; egressGiB: number; otherCents: number; ratedUntil: number } | null;
   customers: InfraCustomer[]; worst: InfraCustomer[];
   awake: Array<{ label: string; clouds: number }>;
   assumptions: { dodo: { rate: number; fixedCents: number }; diskCentsPerGiBMonth: number; diskUpperBound: boolean };

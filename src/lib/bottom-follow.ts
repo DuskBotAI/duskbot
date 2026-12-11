@@ -44,21 +44,33 @@ export function useBottomFollowResize(
   onUnfollowedResize?: () => void,
   /** set while Jump to latest glides to the end: the glide follows the growth itself */
   gliding?: RefObject<unknown>,
+  /** the rows grew under a view that follows them (a reply's next line, a working line settling): the view, already at
+   * the new end, glides there from `from` instead of jumping */
+  glideFrom?: (from: number) => void,
 ): void {
   const hold = useRef(onHold);
   hold.current = onHold;
   const unfollowed = useRef(onUnfollowedResize);
   unfollowed.current = onUnfollowedResize;
+  const glide = useRef(glideFrom);
+  glide.current = glideFrom;
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
     const transcript = transcriptRef.current;
     if (!scroller || !transcript || observeKey === null) return;
 
-    const observer = new ResizeObserver(() => {
+    const observer = new ResizeObserver((entries) => {
       if (!followingRef.current) { unfollowed.current?.(); return; }
       if (gliding?.current != null) return;
       const top = growthHold(scroller, transcript);
-      if (top === null) { followBottomGrowth(scroller, followingRef.current); return; }
+      if (top === null) {
+        const before = scroller.scrollTop;
+        followBottomGrowth(scroller, followingRef.current);
+        // the view itself changing size (the keyboard, the composer) stays pinned with no glide
+        const rowsGrew = Boolean(entries?.length) && entries.every((entry) => entry.target === transcript);
+        if (rowsGrew && scroller.scrollTop - before > 0.5) glide.current?.(before);
+        return;
+      }
       scroller.scrollTop = top;
       hold.current?.();
     });

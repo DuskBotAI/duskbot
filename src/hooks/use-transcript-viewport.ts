@@ -230,6 +230,24 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
     if (glide.current !== undefined) globalThis.cancelAnimationFrame?.(glide.current);
     glide.current = undefined;
   };
+  /** Rows that grew under a reader at the latest are scrolled to on the page's own clock, aimed at the end again each
+   * frame: on iOS a scroll written beside a transform lands a frame apart from it, and the rows were seen to step back. */
+  const glideToEnd = (from: number) => {
+    const el = scrollRef.current;
+    if (!el || reducedMotion()) return;
+    stopGlide();
+    el.scrollTop = from;
+    previousScrollTop.current = from;
+    const ms = pacedMs(JUMP_MS);
+    const curve = pacedOut(JUMP_EASE);
+    glide.current = requestAnimationFrame(function step(began: number, now = began) {
+      const t = Math.min(1, Math.max(0, (now - began) / ms));
+      const end = el.scrollHeight - el.clientHeight;
+      el.scrollTop = t < 1 ? from + (end - from) * easeAt(curve, t) : end;
+      previousScrollTop.current = el.scrollTop;
+      glide.current = t < 1 ? requestAnimationFrame((next) => step(began, next)) : undefined;
+    });
+  };
 
   const settleLift = () => {
     const el = scrollRef.current;
@@ -304,7 +322,8 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
     scrollBy(el, shift, held);
     anchorRef.current = scrollAnchor(el, transcriptKey, held.edge, lift.current);
   };
-  useBottomFollowResize(scrollRef, transcriptRef, followRef, transcriptShown ? transcriptKey : null, holdAtReply, holdAnchorRow, glide);
+  useBottomFollowResize(scrollRef, transcriptRef, followRef, transcriptShown ? transcriptKey : null, holdAtReply, holdAnchorRow, glide,
+    (from) => glideToEnd(from));
 
   const openedAtUnread = useRef<{ key: string; at: string } | null>(null);
   useEffect(() => {

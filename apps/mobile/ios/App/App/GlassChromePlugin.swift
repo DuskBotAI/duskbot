@@ -1560,6 +1560,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
                 return actions.first
             }()
             let leaving = zip(actions, oldKinds).filter { $0.0 !== keep && $0.0 !== besideKept }
+            let oldLast = actions.last
             actions = kinds.enumerated().map { index, kind in
                 if index == kinds.count - 1, let keep {
                     configure(keep, kind: kind, index: index)
@@ -1576,10 +1577,14 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
             }
             actionKinds = kinds
             layoutComposer()
+            let slotTaken = actions.last.map { last in !leaving.contains { $0.0 === last } } ?? false
             for (button, kind) in leaving {
                 button.isUserInteractionEnabled = false
                 if Self.besideKinds.contains(kind) && hadBeside && !hasBeside && keep != nil {
                     ComposerMotion.leave(button) { button.removeFromSuperview() }
+                } else if button === oldLast && slotTaken {
+                    // the end of the pill is never empty: what was there shrinks out as its successor grows in over it
+                    ComposerMotion.slotOut(button) { button.removeFromSuperview() }
                 } else {
                     button.removeFromSuperview()
                 }
@@ -2070,6 +2075,12 @@ private enum ComposerMotion {
         if reduced { run(0.2, glyphEase) { button.alpha = 1 }; return }
         button.transform = CGAffineTransform(scaleX: 0.9, y: 0.9)
         UIView.animate(springDuration: 0.34, bounce: 0.2) { button.alpha = 1; button.transform = .identity }
+    }
+
+    /// the round button's successor taking the end of the pill: the old one shrinks to .9 and fades on the glyph curve
+    /// while the new one pops in over it, so the slot never shows a frame with nothing in it
+    static func slotOut(_ button: UIButton, done: @escaping () -> Void) {
+        run(reduced ? 0.12 : 0.16, glyphEase, { button.alpha = 0; if !reduced { button.transform = CGAffineTransform(scaleX: 0.9, y: 0.9) } }, done: done)
     }
 
     /// composer-mic-out: the mic beside the round button slips back into it (150ms) as the field empties or the turn ends

@@ -257,6 +257,16 @@ export function jumpCovered(el: Element, chat: Element): boolean {
   return hit !== el && !el.contains(hit) && Boolean(hit.closest(JUMP_COVER));
 }
 
+const SEND_KINDS: ReadonlySet<string> = new Set(["send", "micSend", "waits"]);
+
+/** The control that stood at a tapped place, unless the page has since put another kind of control there: a Send must
+ * never press the mic or start a call. */
+function pressableAt(el: HTMLElement | undefined, kind: GlassButtonKind | undefined): HTMLElement | null {
+  if (!el) return null;
+  const now = buttonKind(el);
+  return !kind || !SEND_KINDS.has(kind) || now === null || now === kind ? el : null;
+}
+
 /** Which native control stands in for a button in the composer's actions, or null when it has no native twin. */
 export function buttonKind(el: HTMLElement): GlassButtonKind | null {
   if (el.matches("[data-composer-stop]")) return "stop";
@@ -708,6 +718,17 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       else if (!on && html.dataset[name] !== undefined) delete html.dataset[name];
     };
 
+    /** The page took a send and emptied its field: the native field empties too, as soon as the page has. */
+    const emptyNativeAfterSend = () => {
+      const took = sends.taken(liveField()?.value ?? "", performance.now());
+      if (!took) return;
+      kbTrace("send taken", { id: took.id, length: took.text.length });
+      // a draft put back after a failed send differs from both, so it goes to the native field again
+      fromNative = null;
+      toNative = "";
+      glass.setText("", took.id, took.edit);
+      glass.clearText?.(took.id, took.edit);
+    };
     const syncPageText = () => {
       if (field?.isConnected && field.value !== fromNative && field.value !== toNative) {
         toNative = field.value;
@@ -718,15 +739,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       frame = requestAnimationFrame(tick);
       if (document.hidden) return;
       count += 1;
-      const took = sends.taken(liveField()?.value ?? "", performance.now());
-      if (took) {
-        kbTrace("send taken", { id: took.id, length: took.text.length });
-        // a draft put back after a failed send differs from both, so it goes to the native field again
-        fromNative = null;
-        toNative = "";
-        glass.setText("", took.id, took.edit);
-        glass.clearText?.(took.id, took.edit);
-      }
+      emptyNativeAfterSend();
       // what the page itself put in its field (a draft, a cleared send, a picked mention) goes to the native field
       syncPageText();
       const now = performance.now();
@@ -822,9 +835,22 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
             kbTrace("send tap", { kind: event.kind, keyboard: root.dataset.keyboard ?? "down" });
             sends.tapped(liveField()?.value ?? "", performance.now(), nativeEdit);
           }
-          const target = (event.kind && elements.find((el) => buttonKind(el) === event.kind)) || elements[event.index];
-          if (event.alternate && target instanceof HTMLElement) target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true, ctrlKey: true }));
-          else click(target);
+          // the page's own control of that kind as it is now: a Send tapped right after the last keystroke can reach the
+          // page before its field has rendered that text, so a send waits a frame for it rather than pressing what sat in
+          // that place before (the mic, or the call)
+          const press = (): boolean => {
+            const target = (event.kind && (elements.find((el) => el.isConnected && buttonKind(el) === event.kind)
+              ?? [...shell()?.querySelectorAll<HTMLElement>("button") ?? []].find((el) => buttonKind(el) === event.kind)))
+              || pressableAt(elements[event.index], event.kind);
+            if (!target) return false;
+            if (event.alternate) target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true, ctrlKey: true }));
+            else click(target);
+            return true;
+          };
+          // the page renders the send in a microtask the click queued; this one runs right after it, so the native field
+          // empties in the same frame the bubble is drawn instead of a frame or two later
+          if (press()) { if (SEND_KINDS.has(event.kind ?? "")) queueMicrotask(emptyNativeAfterSend); }
+          else if (SEND_KINDS.has(event.kind ?? "")) requestAnimationFrame(() => { if (press()) queueMicrotask(emptyNativeAfterSend); });
           break;
         }
         case "text": {
@@ -857,6 +883,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
           const sendButton = elements.find((el) => buttonKind(el) === "send" || buttonKind(el) === "micSend");
           if (sendButton) click(sendButton);
           else target?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", bubbles: true, cancelable: true }));
+          queueMicrotask(emptyNativeAfterSend);
           break;
         }
         case "focus": {

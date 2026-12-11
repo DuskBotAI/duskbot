@@ -2493,8 +2493,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               }).catch((error: unknown) => { if (threadId && sendNotDelivered(error)) dropSentTurn(threadId, sendId); throw error; }), arrived, undefined, threadId ? { threadId, sendId, text: action.text, replyToId: action.replyToId, channelMode: action.mode } : undefined)))
             .then((sent) => {
               outbox?.release(sendId);
-              afterSendMotion(() => { if (threadId) followSendReceipt(sent, threadId, sendId); applySendReceipt(sent, sendId, action.text, rawDispatch); });
-              action.onSettled?.();
+              afterSendMotion(() => { if (threadId) followSendReceipt(sent, threadId, sendId); applySendReceipt(sent, sendId, action.text, rawDispatch); action.onSettled?.(); });
             })
             .catch((error) => {
               action.onSettled?.();

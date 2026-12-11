@@ -443,7 +443,10 @@ describe("useNativeGlass", () => {
 
   /** the page's Send: what a tap on the native one presses, and what the page then does with its field */
   function pageSends($: (id: string) => HTMLElement, takes = true) {
-    $("mic").addEventListener("click", () => { if (takes) typeInto($("field") as HTMLTextAreaElement, ""); });
+    const sendButton = document.createElement("button");
+    sendButton.dataset.composerSend = "";
+    sendButton.addEventListener("click", () => { if (takes) typeInto($("field") as HTMLTextAreaElement, ""); });
+    $("mic").after(sendButton);
   }
 
   it("clears the native field outright once the page takes a long send, and never types its old text back", () => {
@@ -531,6 +534,23 @@ describe("useNativeGlass", () => {
     for (let i = 0; i < 3; i += 1) runFrame();
     expect(glass.clearText).not.toHaveBeenCalled();
     expect(($("field") as HTMLTextAreaElement).value).toBe(LONG);
+  });
+
+  it("never presses the mic or a call for a Send the page has not drawn yet, and presses Send once it has", () => {
+    const { send, $ } = mount();
+    runFrame();
+    const mic = vi.fn();
+    $("mic").addEventListener("click", mic);
+    send({ type: "button", index: 0, kind: "send" });
+    expect(mic).not.toHaveBeenCalled();
+    const sent = vi.fn();
+    const sendButton = document.createElement("button");
+    sendButton.dataset.composerSend = "";
+    sendButton.addEventListener("click", sent);
+    $("mic").after(sendButton);
+    runFrame();
+    expect(sent).toHaveBeenCalledOnce();
+    expect(mic).not.toHaveBeenCalled();
   });
 
   it("puts a failed send's text back in the native field after clearing it", () => {

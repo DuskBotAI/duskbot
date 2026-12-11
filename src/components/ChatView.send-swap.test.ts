@@ -49,7 +49,7 @@ it("keeps the person's bubble as the same element when the server's copy replace
   expect(host.textContent?.match(/plan my week/g)).toHaveLength(1);
 });
 
-it("carries a send out of the composer, grows the reply out of the mascot, and keeps its copy row for a hover", async () => {
+it("raises a send out from under the composer, grows the reply out of the mascot, and keeps its copy row for a hover", async () => {
   vi.stubGlobal("fetch", () => new Promise(() => {}));
   const { noteSendLaunch } = await import("./bubble-entrance");
   type Played = { el: Element; keyframes: Keyframe[]; done: () => void };
@@ -72,18 +72,19 @@ it("carries a send out of the composer, grows the reply out of the mascot, and k
   await act(async () => draw());
   expect(played.filter((one) => one.el.closest('[data-mid="hello"]')), "a row already there never animates").toHaveLength(0);
 
+  const composer = document.querySelector<HTMLElement>("[data-tour=composer]")!;
+  composer.getBoundingClientRect = () => ({ top: 700, bottom: 760, height: 60, left: 0, right: 390, width: 390, x: 0, y: 700, toJSON: () => ({}) });
   noteSendLaunch("s1");
   const optimistic: Message = { id: "optimistic-s1", kind: "text", role: "user", text: "plan my week", at: Date.now() + 5, sendId: "s1", parentId: "hello" };
   state = { ...state, bots: [{ ...bot, messages: [hello, optimistic], activeLeafId: optimistic.id }] };
   await act(async () => draw());
   const sent = host.querySelector('[data-mid="optimistic-s1"] [data-chat-bubble]')!;
   expect(sent.closest("[data-arrival-own]"), "the bubble rises on its own, so its row never rises as well").not.toBeNull();
-  // one fade, a grow from 0.9 and a 16px rise from its tail corner, by the composer
+  // one rise from wholly under the composer, its words never faded
   expect(played.filter((one) => one.el === sent).map((one) => one.keyframes)).toEqual([[
-    { opacity: 0, transform: "translateY(16px) scale(0.9)" }, { opacity: 1, transform: "translateY(0px) scale(1)" },
+    { transform: "translateY(760px)" }, { transform: "translateY(0px)" },
   ]]);
   expect(played.filter((one) => one.el === sent.closest("[data-arrival]")), "nor does its row").toHaveLength(0);
-  expect((sent as HTMLElement).style.transformOrigin).toBe("100% 100%");
 
   const before = played.length;
   const confirmed: Message = { ...optimistic, id: "server-1" };

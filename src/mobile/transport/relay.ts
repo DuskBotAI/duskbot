@@ -111,8 +111,10 @@ export interface RelayChannel {
 
 /** a reply's body ended or broke in a way that means bytes went missing: it fails rather than end short */
 export const LOST_REPLY = "Part of this reply was lost on the way. Try again.";
-/** the waits before a failed post or read goes again: at once, then about 1 s, 4 s and 8 s (spread) */
+/** the waits before a failed post or read goes again: within FIRST_RETRY_MS, then about 1 s, 4 s and 8 s (spread) */
 export const RELAY_RETRY_MS = [0, 1000, 4000, 8000];
+/** the first retry comes at a random moment within this, so phones that lost the same node do not all return at once */
+export const FIRST_RETRY_MS = 250;
 /** a post or a read failing this long ends the link and what waits on it */
 export const RELAY_GIVE_UP_MS = 30_000;
 /** a streamed read lasts 25 s (wait=25); the next goes out this long into it and takes over, as the agent's do */
@@ -123,7 +125,19 @@ export const HEAD_MS = 15_000;
 export const RELAY_ASK_AGAIN = 4;
 /** a wait between half and all of `ms`, so phones that lost the same node do not all come back in the same instant */
 export const spread = (ms: number, random = Math.random): number => Math.round(ms * (0.5 + random() / 2));
-const retryable = (status: number) => status === 408 || status === 429 || status >= 500;
+/** answers that end the request at once: the server is not reading its relay (asleep or off), or the relay is full */
+const FINAL_CODES = new Set(["server_away", "relay_busy"]);
+/** how long to wait before trying again after `status`, or null when the answer is final. A timeout or a proxy that lost
+ * the relay is tried again on the usual steps; a busy or rate-limited answer only after the wait it names */
+export function retryAfter(status: number, headers: Headers, text: string): number | null {
+  if (status === 408 || status === 502 || status === 504) return 0;
+  if (status !== 429 && status !== 503) return null;
+  let code: unknown;
+  try { code = (JSON.parse(text) as { code?: unknown } | null)?.code; } catch { /* not json */ }
+  if (typeof code === "string" && FINAL_CODES.has(code)) return null;
+  const seconds = Number(headers.get("retry-after") ?? "");
+  return headers.has("retry-after") && Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : null;
+}
 const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve) => {
   if (ms <= 0 || signal.aborted) { resolve(); return; }
   const done = () => { clearTimeout(timer); signal.removeEventListener("abort", done); resolve(); };
@@ -230,9 +244,10 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
     gone = true;
     return new RelayGoneError();
   };
-  /** the next wait after `tries` failures since `since`, or null once that would pass RELAY_GIVE_UP_MS */
-  const backoff = (tries: number, since: number): number | null => {
-    const ms = spread(retryMs[Math.min(tries, retryMs.length - 1)]);
+  /** the next wait after `tries` failures since `since` (at least `floor`), or null once that would pass RELAY_GIVE_UP_MS */
+  const backoff = (tries: number, since: number, floor = 0): number | null => {
+    const step = retryMs[Math.min(tries, retryMs.length - 1)];
+    const ms = Math.max(floor ? spread(floor * 1.2) : 0, step ? spread(step) : Math.round(Math.random() * FIRST_RETRY_MS));
     return Date.now() - since + ms > giveUpMs ? null : ms;
   };
   // learn the other nodes now, while the one it was given answers: after that node dies is too late to ask it
@@ -251,7 +266,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
     const box: Outbox = { frames: [...frames], size, waiters: [waiter] };
     on.outbox = box;
     const next = sendBox(on, box);
-    on.posts = next.catch((error) => drop(on, error instanceof RelayGoneError ? error : undefined));
+    on.posts = next.catch((error) => drop(on, error instanceof Error && !on.abort.signal.aborted ? error : undefined));
     next.then(() => { for (const one of box.waiters) one.resolve(); }, (error) => { for (const one of box.waiters) one.reject(error); });
   });
   const sendBox = (on: Link, box: Outbox): Promise<void> => {
@@ -273,7 +288,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
       };
       const since = Date.now();
       for (let tries = 0; ; tries += 1) {
-        let failure: unknown, sent: Awaited<ReturnType<typeof attempt>> | null = null;
+        let failure: unknown, sent: Awaited<ReturnType<typeof attempt>> | null = null, floor = 0;
         try {
           sent = await attempt();
           // dropping the link on a move would fail this very request, so it is kept: the post goes again to the node it lives on
@@ -285,11 +300,13 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         if (sent) {
           noteRelayDate(sent.response.headers.get("date"));
           if (sent.response.ok) { rtt = rtt === null ? sent.ms : rtt * 0.7 + sent.ms * 0.3; return; }
-          if (!retryable(sent.response.status)) throw refused(sent.response.status);
-          failure = new Error(`relay ${sent.response.status}`);
+          const after = retryAfter(sent.response.status, sent.response.headers, sent.text);
+          if (after === null) throw refused(sent.response.status);
+          floor = after;
+          failure = refused(sent.response.status);
         }
         if (tries === 0) void relocate();
-        const wait = backoff(tries, since);
+        const wait = backoff(tries, since, floor);
         if (wait === null) throw failure;
         await pause(wait, on.abort.signal);
         if (on.abort.signal.aborted) throw new Error("relay closed");
@@ -315,10 +332,10 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
     };
     let ahead: ReturnType<typeof dial> | null = null;
     let tries = 0, failingSince: number | null = null;
-    const failed = async (error: unknown) => {
+    const failed = async (error: unknown, floor = 0) => {
       failingSince ??= Date.now();
       if (tries === 0) void relocate();
-      const wait = backoff(tries++, failingSince);
+      const wait = backoff(tries++, failingSince, floor);
       if (wait === null) throw error;
       await pause(wait, on.abort.signal);
     };
@@ -339,9 +356,9 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
           throw refused(409);
         }
         if (!response.ok) {
-          await response.body?.cancel().catch(() => {});
-          if (!retryable(response.status)) throw refused(response.status);
-          await failed(new Error(`relay ${response.status}`));
+          const after = retryAfter(response.status, response.headers, await response.text().catch(() => ""));
+          if (after === null) throw refused(response.status);
+          await failed(refused(response.status), after);
           continue;
         }
         noteRelayDate(response.headers.get("date"));

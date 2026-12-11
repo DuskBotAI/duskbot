@@ -394,6 +394,58 @@ describe("relay channel", () => {
     } finally { client.close(); }
   });
 
+  for (const [code, headers] of [["server_away", {}], ["relay_busy", { "retry-after": "60" }]] as const) {
+    it(`a post answered 503 ${code} fails at once with one post, so the phone shows the place is away`, async () => {
+      const fixture = relayFixture();
+      const base = fixture.fetcher.getMockImplementation()!;
+      let posted = 0;
+      fixture.fetcher.mockImplementation(async (input, init) => {
+        if (!String(input).endsWith("/to-vps")) return base(input, init);
+        posted += 1;
+        return new Response(JSON.stringify({ error: "away", code }), { status: 503, headers });
+      });
+      const client = open("https://relay.test", channel, "channel-secret", key);
+      try {
+        const started = Date.now();
+        await expect(client.request("GET", "/api/bots")).rejects.toThrow("relay 503");
+        expect(Date.now() - started).toBeLessThan(500);
+        expect(posted).toBe(1);
+      } finally { client.close(); }
+    });
+  }
+
+  it("a post answered 429 with retry-after goes again after that wait, and one answered 502 on the usual steps", async () => {
+    const fixture = relayFixture();
+    const base = fixture.fetcher.getMockImplementation()!;
+    let posted = 0;
+    fixture.fetcher.mockImplementation(async (input, init) => {
+      if (!String(input).endsWith("/to-vps")) return base(input, init);
+      posted += 1;
+      if (posted === 1) return new Response(JSON.stringify({ code: "rate_limited" }), { status: 429, headers: { "retry-after": "0.1" } });
+      if (posted === 2) return new Response("bad gateway", { status: 502 });
+      return base(input, init);
+    });
+    const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 10] });
+    try {
+      const started = Date.now();
+      expect((await client.request("GET", "/api/bots")).status).toBe(200);
+      expect(Date.now() - started).toBeGreaterThanOrEqual(100);
+      expect(posted).toBe(3);
+    } finally { client.close(); }
+  });
+
+  it("a read answered 503 busy with retry-after dials again after it, with nothing failed", async () => {
+    const fixture = relayFixture();
+    const origin = fixture.streamFetch.getMockImplementation()!;
+    let calls = 0;
+    fixture.streamFetch.mockImplementation(async (input, init) => ((calls += 1) === 1 ? new Response(JSON.stringify({ code: "busy" }), { status: 503, headers: { "retry-after": "0.05" } }) : origin(input, init)));
+    const client = open("https://relay.test", channel, "channel-secret", key);
+    try {
+      expect((await client.request("GET", "/api/bots")).status).toBe(200);
+      expect(calls).toBe(2);
+    } finally { client.close(); }
+  });
+
   it("a channel the relay no longer has is gone for good, not a lost connection", async () => {
     vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify({ error: "not found", code: "not_found" }), { status: 404 })));
     const client = open("https://relay.test", channel, "channel-secret", key);

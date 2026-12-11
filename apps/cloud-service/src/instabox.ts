@@ -129,6 +129,11 @@ export interface InstaboxProviderOptions {
 }
 
 
+/** an upload's time limit: 30 minutes, or longer for a body that needs it at 2 MiB/s (a large home's restore) */
+export function uploadTimeoutMs(bytes: number): number {
+  return Math.max(30 * 60_000, Math.ceil(bytes / (2 * 1024 * 1024)) * 1000);
+}
+
 export function createInstaboxProvider(options: InstaboxProviderOptions): MachineProvider {
   const fetcher = options.fetch ?? fetch, key = options.apiKey;
   if (!key || /[\r\n\s]/.test(key)) throw new Error("Invalid INSTABOX_API_KEY.");
@@ -224,7 +229,7 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
   async function upload(id: string, path: string, body: Uint8Array | UploadStream) {
     if (!path.startsWith(`${INSTABOX_USER_HOME}/`) || !/^[A-Za-z0-9._/-]{1,200}$/.test(path) || path.includes("..")) throw new Error("Invalid upload path.");
     checkId(id);
-    await call("PUT", `/v1/machines/${id}/files?path=${encodeURIComponent(path)}&parents=true&mode=0600`, { ...(body instanceof Uint8Array ? { raw: body } : { stream: body }), timeoutMs: 30 * 60_000 });
+    await call("PUT", `/v1/machines/${id}/files?path=${encodeURIComponent(path)}&parents=true&mode=0600`, { ...(body instanceof Uint8Array ? { raw: body } : { stream: body }), timeoutMs: uploadTimeoutMs(body instanceof Uint8Array ? body.length : body.bytes) });
   }
   async function publish(id: string): Promise<string> {
     const known = origins.get(id);
@@ -419,15 +424,17 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       const live = LIVE_SNAPSHOT.exec(snapshotId);
       if (!live || path !== INSTABOX_HOME_VOLUME) throw new Error("Invalid snapshot read.");
       const serverId = `m_${live[1]}`;
-      const response = await send("GET", `/v1/machines/${serverId}/files/content?path=${encodeURIComponent(INSTABOX_SNAPSHOT_FILE)}`, { timeoutMs: 30 * 60_000 });
-      if (response.status === 429 || response.status >= 500) { await response.body?.cancel(); throw new RetryableCloudError(); }
-      if (!response.ok || !response.body) { await response.body?.cancel(); throw new InstaboxError(response.status, "snapshot_read_failed"); }
       // the tar holds the home's secrets in clear and takes the size of the volume on the home's own disk: removed from
-      // the machine once read, and when the read stops part way too (a backup past its size, the backup disk low, an
-      // error). A refused backup left a 6 GB tar on a 20 GB home until its next try (2026-12-10)
-      const reader = response.body.getReader();
+      // the machine once read, when the read stops part way (a backup past its size, the backup disk low, an error), and
+      // when it never starts. A refused backup left a 6 GB tar on a 20 GB home until its next try (2026-12-10)
       let removed = false;
       const remove = () => { if (!removed) { removed = true; void exec(serverId, SNAPSHOT_DONE_COMMAND, 60).catch(() => {}); } };
+      let response: Response;
+      try { response = await send("GET", `/v1/machines/${serverId}/files/content?path=${encodeURIComponent(INSTABOX_SNAPSHOT_FILE)}`, { timeoutMs: 30 * 60_000 }); }
+      catch (error) { remove(); throw error; }
+      if (response.status === 429 || response.status >= 500) { await response.body?.cancel(); remove(); throw new RetryableCloudError(); }
+      if (!response.ok || !response.body) { await response.body?.cancel(); remove(); throw new InstaboxError(response.status, "snapshot_read_failed"); }
+      const reader = response.body.getReader();
       return new ReadableStream<Uint8Array>({
         async pull(controller) {
           let piece: Awaited<ReturnType<typeof reader.read>>;

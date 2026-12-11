@@ -405,9 +405,12 @@ case "\${1:-}" in
   stop) systemctl stop omb-home.service; echo stopped ;;
   status) systemctl is-active omb-home.service || true; [ -f ${ROOT}/installed ] && cat ${ROOT}/installed || echo none ;;
   snapshot)
-    # the volume as a backup reads it, from the running home: each SQLite database through an online backup, the rest as it is
-    out=${INSTABOX_SNAPSHOT_FILE}; part="$out.part"; rm -f "$out" "$part"
-    dbs="$(mktemp -d ${INSTABOX_USER_HOME}/.omb-dbs.XXXXXX)"
+    # the volume as a backup reads it, from the running home: each SQLite database through an online backup, the rest as it is.
+    # /data is the home user's own, so the machine user's folder in it is entered once and must be that user's real
+    # folder; everything after is relative to it, so nothing swapped in under its name is ever written through as root
+    cd ${INSTABOX_USER_HOME} && [ "$(stat -c %U .)" = user ] || { echo "snapshot failed"; exit 3; }
+    out=${INSTABOX_SNAPSHOT_FILE.split("/").at(-1)}; part="$out.part"; rm -f "$out" "$part"
+    dbs="$(mktemp -d ./.omb-dbs.XXXXXX)"
     sync
     while IFS= read -r -d '' db; do
       install -d "$dbs/$(dirname "$db")"
@@ -420,7 +423,7 @@ case "\${1:-}" in
     if [ -d "$dbs/data" ]; then tar -C "$dbs" --numeric-owner -rf "$part" data; fi
     rm -rf "$dbs"; chown user:user "$part"; chmod 0600 "$part"; mv "$part" "$out"
     echo "snapshot $(stat -c %s "$out")" ;;
-  snapshot-done) rm -f ${INSTABOX_SNAPSHOT_FILE}; echo removed ;;
+  snapshot-done) cd ${INSTABOX_USER_HOME} && [ "$(stat -c %U .)" = user ] && rm -f ${INSTABOX_SNAPSHOT_FILE.split("/").at(-1)}; echo removed ;;
   desktop-status)
     s="$(cat ${DESKTOP_IMAGE_STATUS} 2>/dev/null || echo none)"
     if [ "$s" != ready ] && systemctl is-active --quiet omb-desktop-image.service; then echo building; else echo "$s"; fi ;;
@@ -464,9 +467,14 @@ export function startCommand(origin: string, upstream: string = origin): string 
 export const RESTORE_COMMAND = `sudo -n ${HOME_CONTROL} restore ${INSTABOX_RESTORE_FILE}`;
 export const ROLLBACK_COMMAND = `sudo -n ${HOME_CONTROL} rollback`;
 export const SNAPSHOT_COMMAND = `sudo -n ${HOME_CONTROL} snapshot`;
-/** emptied before it is removed: a read the backup stopped part way can leave the provider's reader holding the file
- *  open, and a removed file still held open keeps its 6 GB on the home's disk (2026-12-10) */
-export const SNAPSHOT_DONE_COMMAND = `sudo -n sh -c ${shellQuote(`if [ -f ${INSTABOX_SNAPSHOT_FILE} ]; then : > ${INSTABOX_SNAPSHOT_FILE}; fi; exec ${HOME_CONTROL} snapshot-done`)}`;
+/** The tar emptied before it is removed: a read the backup stopped part way can leave the provider's reader holding it
+ *  open, and a removed file still held open keeps its 6 GB on the home's disk (2026-12-10). Emptied as the machine user,
+ *  who owns it, and only when it is a plain file: as root, a link planted in its place would empty whatever it named */
+export function snapshotDoneCommand(file = INSTABOX_SNAPSHOT_FILE, done = `sudo -n ${HOME_CONTROL} snapshot-done`): string {
+  const f = shellQuote(file);
+  return `if [ -f ${f} ] && [ ! -L ${f} ]; then : > ${f}; fi; ${done}`;
+}
+export const SNAPSHOT_DONE_COMMAND = snapshotDoneCommand();
 export const DESKTOP_STATUS_COMMAND = `sudo -n ${HOME_CONTROL} desktop-status`;
 /** marks the self-test read in a command line (the fake machine answers it by this) */
 export const SELF_TEST_CHECKS_MARK = "dusk-selftest-checks";

@@ -15,6 +15,7 @@ import { mongoSink } from "./analytics/sink.ts";
 import { mongoUsageStore } from "./analytics/usage.ts";
 import { mongoInfraStore } from "./admin/infra.ts";
 import { mongoOpsStore } from "./admin/ops/store.ts";
+import { mongoHealthStore } from "./admin/customer-health.ts";
 import { mongoWaitlist } from "./admin/waitlist.ts";
 import { openLiveData } from "./admin/live.ts";
 import { mongoWarmStore } from "./admin/web-warm.ts";
@@ -75,7 +76,7 @@ const waitlistDb = process.env.DUSK_WAITLIST_DB?.trim();
 const trackOrigins = (process.env.DUSK_TRACK_ORIGINS ?? "").split(",").map(item => item.trim()).filter(Boolean);
 // DUSK_NOTES_CARRY_OVER names a file of account ids, one per line, whose session notes setting carries over as on
 const notesCarryOver = readCarryOver(process.env.DUSK_NOTES_CARRY_OVER?.trim());
-const analytics = { notesCarryOver, ...(database ? { sink: await mongoSink(database.db), usage: await mongoUsageStore(database.db), infra: await mongoInfraStore(database.db), ops: await mongoOpsStore(database.db), db: database.db, waitlist: waitlistDb === "off" ? null : mongoWaitlist(waitlistDb ? database.sibling(waitlistDb) : database.db) } : {}), trackOrigins };
+const analytics = { notesCarryOver, ...(database ? { sink: await mongoSink(database.db), usage: await mongoUsageStore(database.db), infra: await mongoInfraStore(database.db), ops: await mongoOpsStore(database.db), health: await mongoHealthStore(database.db), db: database.db, waitlist: waitlistDb === "off" ? null : mongoWaitlist(waitlistDb ? database.sibling(waitlistDb) : database.db) } : {}), trackOrigins };
 // preview's admin shows dusk.bot's analytics: DUSK_ADMIN_ANALYTICS_URI is a user with only read on DUSK_ADMIN_ANALYTICS_DB (dusk_prod)
 const liveUri = process.env.DUSK_ADMIN_ANALYTICS_URI?.trim(), liveDb = process.env.DUSK_ADMIN_ANALYTICS_DB?.trim();
 const live = liveUri && liveDb ? await openLiveData(liveUri, liveDb, "dusk.bot")

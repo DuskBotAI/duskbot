@@ -21,6 +21,17 @@ describe("scripts/log-doctor.mjs", () => {
     expect(signature("local ui: could not answer file (Invalid InterceptionId.)")).toBe("local ui: could not answer file (Invalid InterceptionId.)");
   });
 
+  it("the customer health watch's lines group by signal and event, whatever the cloud and the numbers", () => {
+    const same = (a, b) => expect(signature(a)).toBe(signature(b));
+    same("health: problem replies /clouds/c6b4a64262b15c15cc92cb100: 47 of 52 replies failed in the last 6 hours (90%), mostly rate limit on their AI account (47, http_429, on api). (their own AI account; not healed)",
+      "health: problem replies /clouds/ceead4ba35e89a0cfa224fb6f: 12 of 20 replies failed in the last 6 hours (60%), mostly rate limit on their AI account (12, http_429, on api). (their own AI account; not healed)");
+    same("health: heal_failed backups /clouds/c6b4a64262b15c15cc92cb100: backup could not run (unavailable)", "health: heal_failed backups /clouds/ceead4ba35e89a0cfa224fb6f: backup could not run (unavailable)");
+    same("health: recovered disk /clouds/c6b4a64262b15c15cc92cb100: disk 71% full (71 of 100 gb).", "health: recovered disk /clouds/ceead4ba35e89a0cfa224fb6f: disk 40% full (80 of 200 gb).");
+    expect(signature("health: problem backups /clouds/c1: x")).not.toBe(signature("health: problem disk /clouds/c1: x"));
+    expect(levelOf("health: heal_failed backups /clouds/c1: backup could not run (unavailable)")).toBe("error");
+    expect(levelOf("health: problem replies /clouds/c1: 47 of 52 replies failed in the last 6 hours")).toBe("error");
+  });
+
   it("errors, warnings and the rest, from the words a line uses", () => {
     expect(levelOf("two places: this computer was not told where the other bots live (fetch failed)")).toBe("error");
     expect(levelOf("vps link: tunnel retrying (the relay closed the stream)")).toBe("warn");

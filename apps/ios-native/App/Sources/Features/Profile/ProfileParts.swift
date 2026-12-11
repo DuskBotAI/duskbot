@@ -51,6 +51,9 @@ nonisolated struct ProfileRowShape: Shape {
 extension DuskColor {
   static let profileRow = DuskColor.dynamic(0xFFFFFF, 0x262626)
   static let profilePage = DuskColor.dynamic(0xF2F2F3, 0x141414)
+  /// An on switch: ink in light; in dark the ink is near-white like the knob, so the track takes the success green the
+  /// Settings list's switches use there.
+  static let switchOn = DuskColor.dynamic(0x1C1C1C, 0x00BA69)
 }
 
 /// A row that opens a page or a choice: title, grey value, chevron.
@@ -91,7 +94,7 @@ struct ProfileSwitchRow: View {
 
   var body: some View {
     Toggle(isOn: $isOn) { ProfileRowTitle(title: title, hint: hint) }
-      .tint(DuskColor.ink)
+      .tint(DuskColor.switchOn)
       .disabled(disabled)
       .profileRowPadding()
   }

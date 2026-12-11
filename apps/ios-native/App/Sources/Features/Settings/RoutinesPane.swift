@@ -140,7 +140,7 @@ struct RoutinesPane: View {
       .accessibilityHint("Opens the routine")
       Toggle("Turn on \(routine.name)", isOn: Binding(get: { routine.enabled }, set: { model.setEnabled(routine, $0, session: session) }))
         .labelsHidden()
-        .tint(DuskColor.ink)
+        .tint(DuskColor.switchOn)
     }
     .profileRowPadding()
   }

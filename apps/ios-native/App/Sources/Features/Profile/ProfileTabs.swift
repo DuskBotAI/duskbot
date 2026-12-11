@@ -40,7 +40,7 @@ struct ProfileDetailsTab: View {
               .buttonStyle(.plain)
               Toggle(routine.name, isOn: Binding(get: { routine.enabled }, set: { model.setRoutine(routine, enabled: $0) }))
                 .labelsHidden()
-                .tint(DuskColor.ink)
+                .tint(DuskColor.switchOn)
             }
             .profileRowPadding()
           }

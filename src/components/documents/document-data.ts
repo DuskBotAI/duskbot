@@ -4,6 +4,7 @@ import {
   documentFileName, parseSheet, sheetExportCsv, type ChatDocumentCard, type DocumentKind, type DocumentMeta, type DocumentWithContent,
 } from "../../../shared/documents";
 import { t } from "@/lib/i18n";
+import { phoneBridge } from "@/lib/phone-bridge";
 import { api } from "@/state/api";
 import { visibleMessages, type Bot } from "@/state/store";
 
@@ -43,10 +44,17 @@ export function documentShapeLine(doc: Pick<DocumentMeta, "kind" | "bytes" | "ro
   return `${kindLabel(doc.kind)} · ${formatBytes(doc.bytes)}`;
 }
 
-/** Saves the document to the computer as a file: Markdown, CSV (formulas quoted as text) or HTML. */
-export function downloadDocument(doc: Pick<DocumentWithContent, "title" | "kind" | "content">): void {
+/** Saves the document to the computer as a file: Markdown, CSV (formulas quoted as text) or HTML. On the phone app the
+ * web view ignores a link download, so the file goes to the system share sheet (Save to Files, another app). */
+export async function downloadDocument(doc: Pick<DocumentWithContent, "title" | "kind" | "content">): Promise<void> {
   const body = doc.kind === "sheet" ? ["﻿", sheetExportCsv(parseSheet(doc.content))] : [doc.content];
   const type = doc.kind === "sheet" ? "text/csv;charset=utf-8" : doc.kind === "html" ? "text/html;charset=utf-8" : "text/markdown;charset=utf-8";
+  const phone = phoneBridge();
+  if (phone) {
+    if (!phone.shareFile) throw new Error(t("mobile.file.cannotSave"));
+    await phone.shareFile(new File(body, documentFileName(doc.title, doc.kind), { type }));
+    return;
+  }
   const url = URL.createObjectURL(new Blob(body, { type }));
   const link = document.createElement("a");
   link.href = url;

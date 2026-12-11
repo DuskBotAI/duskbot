@@ -168,7 +168,7 @@ export function DocumentPage({ bot }: { bot: Bot }) {
   const author = doc.by === "person" ? t("documents.byYou") : t("documents.byBot", { name: bot.name });
   const menu = [
     { key: "rename", label: t("documents.rename"), icon: <Pencil size={14} aria-hidden="true" />, onSelect: () => { setName(doc.title); setMode("rename"); } },
-    { key: "download", label: t("documents.download"), icon: <Download size={14} aria-hidden="true" />, onSelect: () => downloadDocument(doc) },
+    { key: "download", label: t("documents.download"), icon: <Download size={14} aria-hidden="true" />, onSelect: () => void downloadDocument(doc).catch((reason) => setError({ text: friendlyError(reason, t("documents.error.load")) })) },
     ...(doc.versions.length
       ? [{ key: "restore", label: t("documents.restore"), icon: <History size={14} aria-hidden="true" />, onSelect: () => void restore() }]
       : []),

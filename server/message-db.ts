@@ -13,7 +13,7 @@ import { MessageSearchWorker } from "./message-search-worker.ts";
 import { readableJson, rowToMessage, threadPreviewRows, threadRowsBefore, type ThreadRows, type ThreadTailRows } from "./message-db-rows.ts";
 import { searchMessagesInDatabase, type SearchHit } from "./message-search-query.ts";
 import { ensureMessageSearchIndex, ensureRecallIndex } from "./message-text-index.ts";
-import { rollbackKeeping } from "./sqlite-rollback.ts"; import { openAtStart } from "./message-db-recover.ts";
+import { rollbackKeeping } from "./sqlite-rollback.ts"; import { closedOnThrow, openAtStart } from "./message-db-recover.ts";
 import type { Notification, NotificationLogEntry } from "../shared/notification.ts";
 export type { SearchHit } from "./message-search-query.ts";
 export type { ThreadRows, ThreadTailRows } from "./message-db-rows.ts"; import { missingMediaRows, setMediaRow } from "./message-media-rows.ts";
@@ -42,10 +42,11 @@ function open(): DatabaseSync {
 function openAt(file: string): DatabaseSync {
   // Transcripts are private: owner-only mode, also repairing an existing file's permissive umask.
   closeSync(openSync(file, "a", 0o600));
-  try {
-    chmodSync(file, 0o600);
-  } catch {}
-  const db = new DatabaseSync(file);
+  try { chmodSync(file, 0o600); } catch {}
+  return closedOnThrow(new DatabaseSync(file), schemaOn);
+}
+
+function schemaOn(db: DatabaseSync): DatabaseSync {
   db.exec("PRAGMA journal_mode = WAL");
   db.exec("PRAGMA synchronous = NORMAL");
   db.exec(`

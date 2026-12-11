@@ -16,6 +16,26 @@ const SIDE_FILES = ["-wal", "-shm"];
 
 export interface MessageDbRecovery { movedTo: string; rows: number }
 
+/** `build` on a freshly opened database, which is closed again when `build` throws: Windows cannot rename a file
+ * this process still holds open, so a damaged file failing its schema must let go before it is moved aside. */
+export function closedOnThrow(db: DatabaseSync, build: (db: DatabaseSync) => DatabaseSync): DatabaseSync {
+  try { return build(db); } catch (error) {
+    try { db.close(); } catch {}
+    throw error;
+  }
+}
+
+/** Windows antivirus and indexers hold a just-closed file for a moment: a rename that finds it busy is tried again. */
+function renameRetrying(from: string, to: string): void {
+  for (let attempt = 0; ; attempt++) {
+    try { renameSync(from, to); return; } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (attempt >= 20 || (code !== "EBUSY" && code !== "EPERM" && code !== "EACCES")) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+}
+
 const damaged = (error: unknown): boolean => {
   const code = (error as { errcode?: unknown })?.errcode;
   return code === 11 || code === 26 || /malformed|not a database|corrupt|file is encrypted/i.test(error instanceof Error ? error.message : String(error));
@@ -30,8 +50,8 @@ function checked(db: DatabaseSync, file: string): void {
 
 /** Moves a database file and its -wal and -shm (those first, so a crash between never leaves a log beside the wrong file). */
 function move(from: string, to: string): void {
-  for (const suffix of SIDE_FILES) if (existsSync(from + suffix)) renameSync(from + suffix, to + suffix);
-  renameSync(from, to);
+  for (const suffix of SIDE_FILES) if (existsSync(from + suffix)) renameRetrying(from + suffix, to + suffix);
+  renameRetrying(from, to);
 }
 
 function drop(file: string): void {
@@ -80,15 +100,16 @@ function salvage(from: string, into: DatabaseSync): number {
         for (;;) {
           let chunk: Array<Record<string, never> & { _rowid: number }>;
           try { chunk = after.all(at) as typeof chunk; } catch {
-            // a damaged range: keep the rows around it one by one, then look for where readable rows start again
-            for (let id = at + 1; id <= at + POINT_LOOKUPS; id++) {
-              try { const row = one.get(id) as Record<string, never> | undefined; if (row) put(row); } catch {}
-            }
+            // a damaged range: find where readable rows start again, then keep the rows before that one by one
             let skip = CHUNK, resumed = false;
             while (skip < SKIP_LIMIT) {
-              try { after.all(at + skip); at += skip; resumed = true; break; } catch { skip *= 2; }
+              try { after.all(at + skip); resumed = true; break; } catch { skip *= 2; }
+            }
+            for (let id = at + 1; id <= at + Math.min(resumed ? skip : CHUNK, POINT_LOOKUPS); id++) {
+              try { const row = one.get(id) as Record<string, never> | undefined; if (row) put(row); } catch {}
             }
             if (!resumed) break;
+            at += skip;
             continue;
           }
           if (!chunk.length) break;

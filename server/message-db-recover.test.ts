@@ -3,13 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
-import { openMessageDb } from "./message-db-recover.ts";
+import { closedOnThrow, openMessageDb } from "./message-db-recover.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) removeTempDir(dir); vi.restoreAllMocks(); });
 const scratch = () => { const dir = mkdtempSync(join(tmpdir(), "dusk-msgdb-")); dirs.push(dir); return dir; };
-const schema = (db: DatabaseSync) => { db.exec("CREATE TABLE IF NOT EXISTS messages (thread_id TEXT NOT NULL, id TEXT NOT NULL, json TEXT NOT NULL, PRIMARY KEY (thread_id, id))"); return db; };
+const schema = (db: DatabaseSync) => closedOnThrow(db, (db) => { db.exec("CREATE TABLE IF NOT EXISTS messages (thread_id TEXT NOT NULL, id TEXT NOT NULL, json TEXT NOT NULL, PRIMARY KEY (thread_id, id))"); return db; });
 
 it("moves a file that is not a database aside, keeps it, and opens a fresh one instead of throwing", () => {
   const dir = scratch(), file = join(dir, "messages.db");
@@ -26,13 +26,15 @@ it("carries every readable row into the fresh database when the old one fails it
   const dir = scratch(), file = join(dir, "messages.db");
   const old = schema(new DatabaseSync(file));
   const insert = old.prepare("INSERT INTO messages VALUES (?, ?, ?)");
+  old.exec("BEGIN");
   for (let i = 0; i < 500; i++) insert.run("t1", `m${i}`, JSON.stringify({ id: `m${i}`, text: "x".repeat(200) }));
+  old.exec("COMMIT");
   old.close();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   let first = true;
   const { db, recovered } = openMessageDb(file, (path) => {
     const opened = schema(new DatabaseSync(path));
-    if (first) { first = false; throw Object.assign(new Error("database disk image is malformed"), { errcode: 11 }); }
+    if (first) { first = false; opened.close(); throw Object.assign(new Error("database disk image is malformed"), { errcode: 11 }); }
     return opened;
   });
   expect(recovered?.rows).toBe(500);
@@ -55,7 +57,9 @@ it("finds pages damaged on disk at start, and keeps the rows that can still be r
   const old = schema(new DatabaseSync(file));
   old.exec("PRAGMA journal_mode = DELETE");
   const insert = old.prepare("INSERT INTO messages VALUES (?, ?, ?)");
+  old.exec("BEGIN");
   for (let i = 0; i < 2000; i++) insert.run("t1", `m${String(i).padStart(5, "0")}`, JSON.stringify({ text: "y".repeat(300) }));
+  old.exec("COMMIT");
   old.close();
   const bytes = readFileSync(file);
   bytes.fill(0x5a, bytes.length / 2, bytes.length / 2 + 8192);
@@ -73,7 +77,9 @@ const filled = (file: string, count: number) => {
   const old = schema(new DatabaseSync(file));
   old.exec("PRAGMA journal_mode = DELETE");
   const insert = old.prepare("INSERT INTO messages VALUES (?, ?, ?)");
+  old.exec("BEGIN");
   for (let i = 0; i < count; i++) insert.run("t1", `m${String(i).padStart(5, "0")}`, JSON.stringify({ text: "y".repeat(300) }));
+  old.exec("COMMIT");
   return old;
 };
 
@@ -109,7 +115,7 @@ it("carries every table of the person's own, standing rules and memory included,
   let first = true;
   const { db } = openMessageDb(file, (path) => {
     const opened = schema(new DatabaseSync(path));
-    if (first) { first = false; throw Object.assign(new Error("database disk image is malformed"), { errcode: 11 }); }
+    if (first) { first = false; opened.close(); throw Object.assign(new Error("database disk image is malformed"), { errcode: 11 }); }
     return opened;
   });
   expect(db.prepare("SELECT owner, ident FROM standing_rules").all()).toEqual([{ owner: "ada", ident: "rule-1" }]);

@@ -1,8 +1,8 @@
 // The @ list's rows for things rather than bots: documents and artifacts made in this chat, other chats, and files on
 // the computer the bot runs on.
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { api } from "@/state/api";
-import type { Message } from "@/state/store";
+import { StoreContext, type Message } from "@/state/store";
 import type { ThreadRefCandidate } from "./thread-refs";
 import { refPicksFor } from "./mention-picks";
 import { fileRefLabel, messageRefKey, type MessageRef, type ReferenceFile } from "../../shared/references";
@@ -108,14 +108,37 @@ export function useRefMentions({ draftId, threadId, query, messages, names, thre
   names: readonly string[];
   threads: readonly ThreadRefCandidate[];
 }) {
+  const offered = useRefsOffered();
   const picks = refPicksFor(draftId);
   const labels = picks.labels();
   const made = useMemo(() => madeInChat(messages ?? []), [messages]);
-  const searching = query !== null && !queryAfterTag(query, [...names, ...labels, ...made.map((one) => one.value.label)]) ? query : null;
-  const files = useReferenceFiles(threadId, searching);
+  const searching = offered.refs && query !== null && !queryAfterTag(query, [...names, ...labels, ...made.map((one) => one.value.label)]) ? query : null;
+  const files = useReferenceFiles(threadId, offered.files ? searching : null);
   const choices = useMemo(() => searching === null ? [] : refChoices({ query: searching, made, threads, threadId, files })
     .map((ref) => ({ id: `ref:${messageRefKey(ref.value)}`, name: ref.value.label, ref })), [searching, made, threads, threadId, files]);
-  return { picks, labels, choices };
+  const gate = useRef<EnterGate>({ moved: false, rowsWhenTyped: false });
+  const enterGate = useMemo(() => ({
+    /** The person changed the text; `rowsShown`: the @ list showed rows as they typed it. */
+    typed: (rowsShown: boolean) => { gate.current = { moved: false, rowsWhenTyped: rowsShown }; },
+    moved: () => { gate.current = { ...gate.current, moved: true }; },
+    takes: (choice: { ref?: RefChoice } | undefined) => enterTakesRow(choice, gate.current),
+  }), []);
+  return { picks, labels, choices, enterGate };
+}
+
+type EnterGate = { moved: boolean; rowsWhenTyped: boolean };
+
+/** Rows that arrive from the server after a key (files) never take Enter by themselves: Enter picks one only once the
+ * person moved the selection, or when the list already showed rows as they typed. Otherwise Enter sends, as it did. */
+export function enterTakesRow(choice: { ref?: RefChoice } | undefined, gate: EnterGate): boolean {
+  return choice?.ref?.section !== "files" || gate.moved || gate.rowsWhenTyped;
+}
+
+/** What this server reads with @: nothing on an older server, or drawn outside any store; files only for its owner
+ * or an admin. */
+export function useRefsOffered(): { refs: boolean; files: boolean } {
+  const references = useContext(StoreContext)?.state.config?.references;
+  return { refs: Boolean(references), files: references?.files === true };
 }
 
 /** Runs `insert` once for each card @ pressed while this chat's composer is mounted. */

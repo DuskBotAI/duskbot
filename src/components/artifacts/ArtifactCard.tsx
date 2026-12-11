@@ -8,6 +8,7 @@ import { AppWindow, Globe, Link, Lock, Users } from "../../icons";
 import { FileKindIcon } from "../bot-panel/FileKindIcon";
 import { CopyGlyph } from "../MessageActions";
 import { MentionCardButton } from "../MentionCardButton";
+import { useRefsOffered } from "@/lib/mention-refs";
 import { VersionRun } from "./VersionRun";
 import { artifactMetaParts, openArtifact, peekLines, safeArtifactUrl, shareLabel, type ChatArtifactCard, type ShareLevel } from "./artifact-data";
 
@@ -59,6 +60,8 @@ function CopyLinkButton({ card, url }: { card: ChatArtifactCard; url: string }) 
 /** An app or doc the bot made, in the chat: its name, its run of versions, who can see it, a doc's opening, Open and Copy link. Neither starts a turn. */
 export function ArtifactCard({ message, threadId }: { message: Message; threadId?: string }) {
   const [arrived] = useState(() => Math.abs(Date.now() - message.at) < ARRIVAL_MS);
+  const refsOffered = useRefsOffered().refs;
+  const mentionable = Boolean(threadId) && refsOffered;
   const card = message.artifact;
   if (!card) return null;
   const url = safeArtifactUrl(card.url);
@@ -89,12 +92,12 @@ export function ArtifactCard({ message, threadId }: { message: Message; threadId
             {t("documents.open")}
           </span>
           {url && <span aria-hidden="true" className="size-8 shrink-0" />}
-          {threadId && <span aria-hidden="true" className="size-8 shrink-0" />}
+          {mentionable && <span aria-hidden="true" className="size-8 shrink-0" />}
         </span>
         <Peek card={card} />
       </button>
       {url && <CopyLinkButton card={card} url={url} />}
-      {threadId && <MentionCardButton threadId={threadId} value={{ kind: "artifact", id: card.id, label: card.title }} className={url ? "end-12" : "end-3.5"} />}
+      {mentionable && threadId && <MentionCardButton threadId={threadId} value={{ kind: "artifact", id: card.id, label: card.title }} className={url ? "end-12" : "end-3.5"} />}
     </div>
   );
 }

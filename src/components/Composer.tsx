@@ -400,7 +400,7 @@ export const Composer = memo(function Composer({
     return { end: found.end, color: group ? "var(--color-accent)" : botCommandText(bot?.color ?? "green"), hint: found.hint && hintKey ? t(hintKey) : null };
   }, [text, builtInCommands, group, bot?.color, locale]);
 
-  const mention = mentionQueryAt(text, caret); const teammates = useTeammates(); const viewer = useViewerEmail(); const { picks: refPicks, labels: refLabels, choices: refRows } = useRefMentions({ draftId, threadId, query: mention && mention.start !== dismissedAt ? mention.query : null, messages: group ? group.messages : bot ? visibleMessages(bot) : undefined, names: state.bots.map((one) => one.name), threads }); useCardMention(threadId, (ref) => { const next = `${text}${text && !/\s$/.test(text) ? " " : ""}@${ref.label} `; refPicks.pick(ref); editText(next); setCaret(next.length); setDismissedAt(next.lastIndexOf("@")); requestAnimationFrame(() => { inputRef.current?.focus(); inputRef.current?.setSelectionRange(next.length, next.length); }); });
+  const mention = mentionQueryAt(text, caret); const teammates = useTeammates(); const viewer = useViewerEmail(); const { picks: refPicks, labels: refLabels, choices: refRows, enterGate } = useRefMentions({ draftId, threadId, query: mention && mention.start !== dismissedAt ? mention.query : null, messages: group ? group.messages : bot ? visibleMessages(bot) : undefined, names: state.bots.map((one) => one.name), threads }); useCardMention(threadId, (ref) => { const next = `${text}${text && !/\s$/.test(text) ? " " : ""}@${ref.label} `; refPicks.pick(ref); editText(next); setCaret(next.length); setDismissedAt(next.lastIndexOf("@")); requestAnimationFrame(() => { inputRef.current?.focus(); inputRef.current?.setSelectionRange(next.length, next.length); }); });
   const candidates = useMemo(() => {
     if (!mention || mention.start === dismissedAt) return [];
     const pool: MentionChoice[] = group
@@ -957,7 +957,7 @@ export const Composer = memo(function Composer({
         <SlashCommandMenu listRef={commandListRef} motion={commandMotion} commands={commandCandidates} highlight={highlight}
           onPick={pickCommand} onHighlight={setHighlight} />
         <MentionMenu listRef={mentionListRef} motion={mentionMotion} choices={candidates} highlight={highlight}
-          everyoneCount={mentionEveryoneCount} onPick={pickMention} onHighlight={setHighlight} />
+          everyoneCount={mentionEveryoneCount} onPick={pickMention} onHighlight={(index) => { enterGate.moved(); setHighlight(index); }} />
         {approval && (
           <div data-approval-dock="" className={cn("mb-2 overflow-hidden rounded-[24px] shadow-[0_10px_32px_-14px_rgb(24_24_32/0.28),0_1px_3px_rgb(24_24_32/0.06)]", ELEVATED_CARD)}>
             <PendingApprovalPanel
@@ -1041,7 +1041,7 @@ export const Composer = memo(function Composer({
             editText(e.target.value);
             setCaret(e.target.selectionStart ?? e.target.value.length);
             setDismissedAt(null);
-            setDismissedSlashAt(null);
+            setDismissedSlashAt(null); enterGate.typed(candidates.length > 0);
           }}
           onPaste={handlePaste}
           onCompositionStart={() => setComposing(true)}
@@ -1077,10 +1077,10 @@ export const Composer = memo(function Composer({
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 e.preventDefault();
                 const delta = e.key === "ArrowDown" ? 1 : -1;
-                setHighlight((h) => (h + delta + candidates.length) % candidates.length);
+                setHighlight((h) => (h + delta + candidates.length) % candidates.length); enterGate.moved();
                 return;
               }
-              if (e.key === "Enter" || e.key === "Tab") {
+              if (e.key === "Tab" || (e.key === "Enter" && enterGate.takes(candidates[highlight]))) {
                 e.preventDefault();
                 pickMention(candidates[highlight]);
                 return;

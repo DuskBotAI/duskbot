@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { madeInChat, queryAfterTag, refChoices } from "./mention-refs";
+import { enterTakesRow, madeInChat, queryAfterTag, refChoices } from "./mention-refs";
 import { refPicksFor, refsForSend, restoreRefPicks, withRefPeers } from "./mention-picks";
 import type { Message } from "@/state/store";
 
@@ -56,5 +56,21 @@ describe("ref picks", () => {
 
   it("paints a sent message's refs as mentions", () => {
     expect(withRefPeers([{ name: "Nova" }], [{ kind: "file", path: "/a.txt", label: "a.txt" }])).toEqual([{ name: "Nova" }, { name: "a.txt" }]);
+  });
+});
+
+describe("Enter and rows that arrive late", () => {
+  const file = { ref: { section: "files" as const, value: { kind: "file" as const, path: "/w/john.txt", label: "john.txt" } } };
+  const chat = { ref: { section: "chats" as const, value: { kind: "thread" as const, threadId: "t", label: "John" } } };
+  it("sends when a file row arrived after the last key and the person never moved to it", () => {
+    expect(enterTakesRow(file, { moved: false, rowsWhenTyped: false })).toBe(false);
+  });
+  it("picks it once the person moved the selection, or rows already showed as they typed", () => {
+    expect(enterTakesRow(file, { moved: true, rowsWhenTyped: false })).toBe(true);
+    expect(enterTakesRow(file, { moved: false, rowsWhenTyped: true })).toBe(true);
+  });
+  it("keeps Enter on bots, people and rows that never wait for the server", () => {
+    expect(enterTakesRow(chat, { moved: false, rowsWhenTyped: false })).toBe(true);
+    expect(enterTakesRow({}, { moved: false, rowsWhenTyped: false })).toBe(true);
   });
 });

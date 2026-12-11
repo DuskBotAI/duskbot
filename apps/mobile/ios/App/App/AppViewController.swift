@@ -22,11 +22,17 @@ final class PageWebView: WKWebView {
         }
     }
 
-    /// Back at rest, once the move down has finished: the safe area follows the screen again.
+    /// Back at rest, once the move down has finished: the page keeps the insets it had before the lift until UIKit next
+    /// reports them. UIKit works a view's insets out from where it sits on screen and keeps them until it lays the view
+    /// out again, which a transform never asks for, so the ones it found while the page was lifted outlive the lift.
     func landed() {
-        guard keyboardLift <= 0, let resting = restingSafeArea else { return }
-        restingSafeArea = nil
-        if super.safeAreaInsets != resting { safeAreaInsetsDidChange() }
+        guard keyboardLift <= 0, restingSafeArea != nil else { return }
+        superview?.setNeedsLayout()
+    }
+
+    override func safeAreaInsetsDidChange() {
+        if keyboardLift <= 0, transform.isIdentity { restingSafeArea = nil }
+        super.safeAreaInsetsDidChange()
     }
 }
 

@@ -51,7 +51,7 @@ async function setup(model: string, reply: (request: FakeProviderRequest) => Fak
 }
 
 describe("a picture for a model that takes none", () => {
-  it("answers in words when the provider refuses the picture, and sends that model no picture again", async () => {
+  it("answers in words when the provider refuses the picture, and sends that model no picture again in the same run only", async () => {
     const { instance, turn } = await setup("reflection/beam-1.0:free", (request) => hasImage(request)
       ? { status: 400, json: { error: { message: "model reflection/beam-1.0:free does not accept images", code: 400 } } }
       : { stream: sseText("I can't see pictures with this model.") });
@@ -64,9 +64,11 @@ describe("a picture for a model that takes none", () => {
       expect(userText(provider!.requests[1]!)).toContain("What is in this picture?");
       expect(userText(provider!.requests[1]!)).toContain("this model cannot see images");
 
+      // the refusal is remembered for that run, not for the life of the process: the next run asks again
       const second = await turn();
       expect(second.errors).toEqual([]);
-      expect(provider!.requests.map(hasImage)).toEqual([true, false, false]);
+      expect(second.text).toBe("I can't see pictures with this model.");
+      expect(provider!.requests.map(hasImage)).toEqual([true, false, true, false]);
     } finally { await instance.dispose(); }
   });
 

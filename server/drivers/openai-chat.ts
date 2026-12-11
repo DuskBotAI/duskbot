@@ -107,7 +107,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     /** Mid-turn input parked by adapter.steer, spliced in at the next round, never mid-tool-batch. */
     asides: string[];
   }>();
-  const reasoningReplayRejected = new Set<string>(), toolChoiceRefused = new Set<string>(), imagesRefused = new Set<string>(), routes = createModelRoutes(options.apiUrl);
+  const reasoningReplayRejected = new Set<string>(), toolChoiceRefused = new Set<string>(), routes = createModelRoutes(options.apiUrl);
   const wireOf = toolWiresFor(options.apiUrl);
   /** Beside the messages, not on them, so encrypted reasoning never reaches a Chat Completions body, a log or a handoff. */
   const responseOutputs = new WeakMap<OpenAIChatMessage, ResponseItem[]>();
@@ -383,9 +383,11 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     }
   };
 
+  // models that refused a picture, per run: the next run asks again (a provider's refusal can be passing, a model can gain sight)
+  const imagesRefused = new WeakMap<SendTurnInput, Set<string>>();
   const seesImages = (turn: SendTurnInput) => {
     const model = turn.model || options.models().default;
-    return !imagesRefused.has(model) && (options.imageInput?.(model) ?? true);
+    return !imagesRefused.get(turn)?.has(model) && (options.imageInput?.(model) ?? true);
   };
   const messagesFor = (turn: SendTurnInput): OpenAIChatMessage[] => {
     const halves = promptHalves(turn);
@@ -603,7 +605,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               // A model that takes no pictures refused the request before running anything: it goes again in words, with a
               // note in place of each picture, and this model gets none for the rest of this run.
               if (!streamed && !abort.signal.aborted && engineRefusedImage(error.message) && carriesImages(messages)) {
-                imagesRefused.add(carrier?.model ?? model);
+                imagesRefused.set(turn, (imagesRefused.get(turn) ?? new Set<string>()).add(carrier?.model ?? model));
                 retainImages.release(dropImages(messages, request));
                 console.warn(`${options.driverKind}: ${carrier?.model ?? model} takes no images; resending in words`);
                 continue;

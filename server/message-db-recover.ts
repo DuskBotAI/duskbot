@@ -1,7 +1,7 @@
 // A damaged messages.db must never stop the server from starting: the file is kept beside it, renamed, and every row
 // that can still be read goes into a new database built at <file>.recovering, which takes the file's place only once
 // it is complete. A start cut off mid-recovery finds <file>.recovering and does it again from the kept copy.
-import { existsSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { chmodSync, closeSync, existsSync, openSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
@@ -15,6 +15,12 @@ const POINT_LOOKUPS = 4_096;
 const SIDE_FILES = ["-wal", "-shm"];
 
 export interface MessageDbRecovery { movedTo: string; rows: number }
+
+/** Transcripts are private: the file is created owner-only, and an existing file's permissive umask is repaired. */
+export function ownerOnly(file: string): void {
+  closeSync(openSync(file, "a", 0o600));
+  try { chmodSync(file, 0o600); } catch {}
+}
 
 /** `build` on a freshly opened database, which is closed again when `build` throws: Windows cannot rename a file
  * this process still holds open, so a damaged file failing its schema must let go before it is moved aside. */

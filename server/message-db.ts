@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 
@@ -13,8 +13,7 @@ import { MessageSearchWorker } from "./message-search-worker.ts";
 import { readableJson, rowToMessage, threadPreviewRows, threadRowsBefore, type ThreadRows, type ThreadTailRows } from "./message-db-rows.ts";
 import { searchMessagesInDatabase, type SearchHit } from "./message-search-query.ts";
 import { ensureMessageSearchIndex, ensureRecallIndex } from "./message-text-index.ts";
-import { rollbackKeeping } from "./sqlite-rollback.ts"; import { closedOnThrow, openAtStart } from "./message-db-recover.ts";
-import { ensureRoom } from "./disk-room.ts";
+import { rollbackKeeping } from "./sqlite-rollback.ts"; import { closedOnThrow, openAtStart, ownerOnly } from "./message-db-recover.ts"; import { ensureRoom } from "./disk-room.ts";
 import type { Notification, NotificationLogEntry } from "../shared/notification.ts";
 export type { SearchHit } from "./message-search-query.ts";
 export type { ThreadRows, ThreadTailRows } from "./message-db-rows.ts"; import { missingMediaRows, setMediaRow } from "./message-media-rows.ts";
@@ -41,9 +40,7 @@ function open(): DatabaseSync {
 }
 
 function openAt(file: string): DatabaseSync {
-  // Transcripts are private: owner-only mode, also repairing an existing file's permissive umask.
-  closeSync(openSync(file, "a", 0o600));
-  try { chmodSync(file, 0o600); } catch {}
+  ownerOnly(file);
   return closedOnThrow(new DatabaseSync(file), schemaOn);
 }
 

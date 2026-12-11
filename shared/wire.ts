@@ -510,7 +510,7 @@ export interface WireMessage extends HelperIntroField, SetupCardFields, WaitLine
   /** user rows sent by an app's ui/message: the app row that sent them. Every client draws "Sent from <title>". */
   fromApp?: AppFromRef;
   /** user rows sent with parts of a bot's page the person pointed at in the preview: what each chip said. */
-  pointed?: AppPointedRef[];
+  pointed?: AppPointedRef[]; /** user rows that pointed at chats, documents, artifacts or files with @: what each one was. */ refs?: import("./references.ts").MessageRef[];
   connector?: ConnectorCardData;
   secret?: SecretRequestCardData;
   /** signin rows: the bot asked the person to sign in to a site themselves. */

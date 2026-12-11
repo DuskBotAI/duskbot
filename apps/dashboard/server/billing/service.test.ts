@@ -67,6 +67,9 @@ beforeEach(() => {
   dataDir = mkdtempSync(join(tmpdir(), "dusk-billing-fixture-")); time = Date.UTC(2026, 10, 8); config = structuredClone(BILLING_CONFIG);
   store = createBillingStore(dataDir); provider = createFakeBillingProvider({ now: () => time }); clouds = fakeClouds();
   service = createBillingService({ store, provider, clouds, config, publicUrl: "https://dashboard.test", now: () => time });
+  // the service reports every alert and retry it makes, hundreds of lines a run; a line forwarded as the file ends
+  // fails the whole run with a worker teardown error (it did on a shard), so the expected noise stays in the process
+  for (const level of ["log", "warn", "error"] as const) vi.spyOn(console, level).mockImplementation(() => {});
 });
 afterEach(() => { service.close(); rmSync(dataDir, { recursive: true, force: true }); vi.restoreAllMocks(); });
 

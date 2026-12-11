@@ -1,6 +1,20 @@
 /** Why a bot's command stopped before it finished on its own. */
 export type ExecStop = "timeout" | "memory" | "killed";
 
+const EXEC_OUTPUT_LIMIT = 20_000;
+
+/** The line standing in for the middle of a long output: how much is gone and the one way to read it, since running
+ * the same command again prints the same cut. */
+export function execOmission(chars: number): string {
+  return `[… ${chars} characters omitted here. To read them, run the command again with its output saved to a file (… > out.txt 2>&1), then read just the part you need: grep -n 'word' out.txt, sed -n '200,300p' out.txt or tail -n 100 out.txt. …]`;
+}
+
+export function clipExecOutput(text: string, limit = EXEC_OUTPUT_LIMIT): string {
+  if (text.length <= limit) return text;
+  const head = Math.floor(limit / 5);
+  return `${text.slice(0, head)}\n${execOmission(text.length - limit)}\n${text.slice(text.length - (limit - head))}`;
+}
+
 const SIGKILL_EXIT = 137;
 const TIMEOUT_EXIT = 124;
 

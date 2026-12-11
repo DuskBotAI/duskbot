@@ -12,7 +12,8 @@ import { augmentedPath, resolveCliSpawn } from "./env-path.ts";
 import { workspacePreparationDockerfile } from "./container-workspace.ts";
 import { DATA_DIR } from "./config.ts";
 import { PIDS_LIMIT, raisePidsLimit } from "./container-limits.ts";
-import { execStop, type ExecStop } from "./exec-outcome.ts";
+import { clipExecOutput, execStop, type ExecStop } from "./exec-outcome.ts";
+export { clipExecOutput, execOmission } from "./exec-outcome.ts";
 import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 
 const run = promisify(execFile);
@@ -1086,10 +1087,8 @@ export interface ContainerExecResult {
   stdout: string;
   stderr: string;
   timedOut: boolean;
-  /** Set when the command did not finish on its own; "memory" and "killed" are not the time limit. */
-  stopped?: ExecStop;
-  /** The box's memory limit, when it could tell and the command was killed. */
-  memoryLimitBytes?: number;
+  /** set when the command did not finish on its own ("memory" and "killed" are not the time limit), with the box's limit when known */
+  stopped?: ExecStop; memoryLimitBytes?: number;
 }
 
 type ContainerExecRunner = (
@@ -1100,20 +1099,6 @@ type ContainerExecRunner = (
 
 const EXEC_DEFAULT_SECONDS = 60;
 const EXEC_MAX_SECONDS = 300;
-const EXEC_OUTPUT_LIMIT = 20_000;
-
-/** The line standing in for the middle of a long output: how much is gone and the one way to read it, since running
- * the same command again prints the same cut. */
-export function execOmission(chars: number): string {
-  return `[… ${chars} characters omitted here. To read them, run the command again with its output saved to a file (… > out.txt 2>&1), then read just the part you need: grep -n 'word' out.txt, sed -n '200,300p' out.txt or tail -n 100 out.txt. …]`;
-}
-
-export function clipExecOutput(text: string, limit = EXEC_OUTPUT_LIMIT): string {
-  if (text.length <= limit) return text;
-  const head = Math.floor(limit / 5);
-  return `${text.slice(0, head)}\n${execOmission(text.length - limit)}\n${text.slice(text.length - (limit - head))}`;
-}
-
 const defaultExecRunner: ContainerExecRunner = async (command, args, options) => {
   const resolved = resolveCliSpawn(command, args);
   try {
@@ -1148,8 +1133,7 @@ export async function containerExec(
   const runtime = options.runtime ?? (await containerRuntimeStatus()).runtime;
   if (!runtime) throw Object.assign(new Error("No container runtime is available for the Local VM"), { status: 409 });
   const seconds = Math.min(Math.max(Math.floor(options.timeoutSeconds ?? EXEC_DEFAULT_SECONDS), 1), EXEC_MAX_SECONDS);
-  const now = options.now ?? Date.now;
-  const started = now();
+  const now = options.now ?? Date.now, started = now();
   const result = await (options.exec ?? defaultExecRunner)(
     runtime,
     [
@@ -1165,10 +1149,7 @@ export async function containerExec(
     { timeout: (seconds + 20) * 1000 },
   );
   const stopped = execStop({ exitCode: result.code, seconds, ranMs: now() - started });
-  return {
-    exitCode: result.code, stdout: clipExecOutput(result.stdout), stderr: clipExecOutput(result.stderr), timedOut: stopped === "timeout",
-    ...(stopped ? { stopped } : {}),
-  };
+  return { exitCode: result.code, stdout: clipExecOutput(result.stdout), stderr: clipExecOutput(result.stderr), timedOut: stopped === "timeout", ...(stopped ? { stopped } : {}) };
 }
 
 type ContainerMcpLaunch = {

@@ -518,14 +518,7 @@ export function relayFetch({ tls: tlsOptions = {}, maxSockets = 8, dial = null, 
       check(one);
     }, checkMs);
     quiet.unref?.();
-    const stop = () => {
-      stream.close(h2Constants.NGHTTP2_CANCEL);
-      if (answered) return;
-      reject(signal.reason);
-      // a post its caller gave up waiting on sat on a connection that stopped carrying it (pings may still pass, so the
-      // check above keeps it): it goes, and the retry and the posts behind it take a new one
-      if (body && signal.reason?.name === "TimeoutError" && session === one) { session = null; one.destroy(); }
-    };
+    const stop = () => { stream.close(h2Constants.NGHTTP2_CANCEL); if (answered) return; reject(signal.reason); if (body && signal.reason?.name === "TimeoutError" && session === one) { session = null; one.destroy(); } }; // a timed-out post's connection may still pass pings: it goes, so the retry takes a new one
     signal?.addEventListener("abort", stop, { once: true });
     const unanswered = (error) => {
       if (answered) return;

@@ -1,7 +1,6 @@
-import { completionImages, MAX_STREAM_FRAME_CHARS } from "./openai-chat-images.ts";
+import { carriesImages, completionImages, dropImages, MAX_STREAM_FRAME_CHARS, TEXT_ONLY_ATTACHMENT_NOTE, TEXT_ONLY_SCREENSHOT_NOTE } from "./openai-chat-images.ts";
+import { FETCH_LIMIT_MS, fetchPastLimit, LIVENESS_MISSES, type RuntimeOptions } from "./openai-chat-options.ts";
 import type {
-  DriverCreateInput,
-  ModelCatalog,
   ProviderInstance,
   RuntimeEvent,
   RuntimeEventListener,
@@ -29,7 +28,7 @@ import { appendNative } from "./native.ts"; import { backupNotice, movesToBackup
 import { classifyError, interruptibleDelay, RETRY_MAX_ATTEMPTS } from "./retry.ts";
 import { carriedSteps, carriedWorkFile, chatLimitFacts, sharedCarriedWork } from "./openai-chat-carry.ts";
 import { CORRECTIVE_ROUND, CORRECTIVE_ROUNDS, announcesAction, ownsFailure, withoutRepeats, claimsUnmadeChange, effectfulCall, leakedReasoning, leakedToolSyntax, LeakHoldback, NUDGE_ANNOUNCED_ACTION, REASONING_AGAIN, NUDGE_CLAIMED_CHANGE, retryAttempts, retryDelay, withRetryAfter } from "./openai-chat-habits.ts";
-import { plainFailureMessage } from "./engine-errors.ts"; import { toolFailureMessage } from "./tool-failure.ts"; import { chosenEffort, withModelEfforts, type ModelEffort } from "./api-effort.ts";
+import { plainFailureMessage } from "./engine-errors.ts"; import { toolFailureMessage } from "./tool-failure.ts"; import { chosenEffort, withModelEfforts } from "./api-effort.ts";
 import { refusesRequestSize, RequestTooLargeError, sizeChange, smallerResend } from "./chat-size-limit.ts";
 import { requestTooLargeMessage } from "../../shared/request-too-large.ts"; import { thrownCode, toolErrorClass } from "../../shared/usage-signals.ts"; import { continuesCut, CUT_OFF_NOTE, failureCodeOf, inPlainWords, noReplyError, nudgeOnce, STEP_LIMIT_NOTE, stepLimitSummary, unfinishedReply } from "./openai-chat-final.ts";
 import { toolSchemaProfileFor } from "../tool-schema-profile.ts";
@@ -38,7 +37,7 @@ import { classifyContinuable, writeTurnHandoff } from "../turn-continuation.ts";
 import { repairToolArguments } from "../tool-argument-repair.ts"; import { TurnGates } from "../turn-stop-gates.ts"; import { outboundSendKey } from "../../shared/declined-sends.ts";
 import { KEY_REJECTED_REASON, keyRejected, noteKeyAccepted, noteKeyRejected, rejectsKey } from "../key-rejections.ts";
 import { cancelChatTool, interruptChatTurn, TOOL_CANCELLED, TOOL_INTERRUPTED, type ActiveChatTurn } from "./openai-chat-tool-cancel.ts";
-import type { Agent } from "undici"; import { conversationSession, opencodeSessionHeaders } from "./opencode-session.ts";
+import { conversationSession, opencodeSessionHeaders } from "./opencode-session.ts";
 
 export interface OpenAIChatMessage {
   role: "system" | "user" | "assistant" | "tool";
@@ -83,65 +82,6 @@ interface CompletionJson extends ProviderBody {
   x_groq?: { usage?: CompletionJson["usage"] };
 }
 
-interface NativeLog {
-  source: string;
-  outgoing(turn: SendTurnInput, messages: OpenAIChatMessage[], model: string, tools: ChatToolDefinition[]): unknown;
-  incoming(completion: Completion): unknown;
-}
-
-// Node's fetch (undici 7.29 in Electron 43, 8.9 in Node 26) fails a request after 300 s without response headers or body bytes, whatever its signal allows. A local model sends nothing until its first token.
-const FETCH_LIMIT_MS = 300_000;
-const LIVENESS_MISSES = 3;
-let unlimitedAgent: Agent | undefined;
-async function fetchPastLimit(url: string, init: RequestInit): Promise<Response> {
-  const { Agent: UndiciAgent, fetch: fetchWithoutLimits } = await import("undici");
-  unlimitedAgent ??= new UndiciAgent({ headersTimeout: 0, bodyTimeout: 0 });
-  return fetchWithoutLimits(url, { ...init, dispatcher: unlimitedAgent } as Parameters<typeof fetchWithoutLimits>[1]) as unknown as Promise<Response>;
-}
-
-interface RuntimeOptions<Config> {
-  input: DriverCreateInput<Config>;
-  driverKind: string;
-  apiKey: string;
-  apiUrl: string;
-  models: () => ModelCatalog;
-  requestBody(model: string, messages: OpenAIChatMessage[], stream: boolean): Record<string, unknown>;
-  httpErrorLabel: string;
-  missingKeyError: string;
-  unavailableReason: string;
-  timeoutMs: number;
-  /** Ask a server on this machine or network for its models this often while a reply is pending, and stop the reply
-   * when it misses LIVENESS_MISSES checks in a row: it crashed, froze or left the network. */
-  livenessEveryMs?: number;
-  nativeLog: NativeLog;
-  refreshModels?: () => Promise<void>;
-  generateModel?: () => string;
-  reasoning?: boolean;
-  /** Cerebras rejects `reasoning_content` and takes `reasoning`. */
-  reasoningReplayField?: "reasoning_content" | "reasoning";
-  contentText?: (content: unknown) => string;
-  billing?: "metered";
-  includeUsageInCompleted?: boolean;
-  noBodyError?: string;
-  retryScale?: number;
-  tools?: boolean;
-  computerUse?: boolean;
-  /** A text-only model keeps the computer and browser tools but never receives a screenshot or attachment. */
-  imageInput?: (model: string) => boolean;
-  /** The name to send for a model, when its server knows it by another. */
-  servedModel?: (model: string) => Promise<string>;
-  /** A reply that announces a step without calling a tool gets a nudge, at most three per turn and each only after tool
-   * progress since the last, and one that claims a change no tool made gets one; on unless false. */
-  nudgeAnnouncedAction?: boolean;
-  /** A model on this machine or network: read a tool call it wrote as text, stop it repeating itself, and send it back
-   * to fix a failed call instead of ending the turn on it. */
-  localModel?: boolean;
-  /** Which models take a reasoning effort, and at which levels; any other model is sent none. */
-  effort?: ModelEffort;
-  /** The models the server lists now, and the one of them a model it refused clearly means; null when it lists none. */
-  resolveModel?: (model: string) => Promise<{ use?: string; listed: string[] } | null>;
-}
-
 const usageFrom = (usage: CompletionJson["usage"]): Usage | null =>
   usage
     ? { input: usage.prompt_tokens ?? 0, output: usage.completion_tokens ?? 0 }
@@ -158,26 +98,6 @@ const MAX_ANNOUNCEMENT_NUDGES = 8;
 const STEP_LIMIT_ANSWER_MS = 90_000;
 
 const UNREADABLE_CALL = "[dusk bot: your last tool call could not be read, so nothing ran. Call the tool again using only the tools you were given, with valid JSON arguments.]";
-
-const TEXT_ONLY_ATTACHMENT_NOTE = "[The person attached image(s), but this model cannot see images. Say so if the request depends on them.]";
-const TEXT_ONLY_SCREENSHOT_NOTE = "[Screenshot not shown: this model cannot see images. Read the page with a snapshot or a text tool instead.]";
-
-const carriesImages = (messages: readonly OpenAIChatMessage[]) =>
-  messages.some((message) => Array.isArray(message.content) && message.content.some((part) => part.type === "image_url"));
-
-/** The same messages as words only, each picture replaced by a note saying the model cannot see it; returns the bytes freed. */
-function dropImages(messages: OpenAIChatMessage[], request: OpenAIChatMessage): number {
-  let freed = 0;
-  for (const [index, message] of messages.entries()) {
-    if (!Array.isArray(message.content) || !message.content.some((part) => part.type === "image_url")) continue;
-    const texts = message.content.flatMap((part) => {
-      if (part.type === "image_url") { freed += part.image_url.url.length; return []; }
-      return [part.text];
-    });
-    messages[index] = { ...message, content: [...texts, message === request ? TEXT_ONLY_ATTACHMENT_NOTE : TEXT_ONLY_SCREENSHOT_NOTE].join("\n\n") };
-  }
-  return freed;
-}
 
 export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>): ProviderInstance {
   const { input } = options;

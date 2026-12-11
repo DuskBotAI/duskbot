@@ -111,3 +111,45 @@ struct SettingsPortTests {
     #expect(AccountClient.handoffURL(plain, origin: origin) == nil)
   }
 }
+
+@Suite("Settings port requests", .serialized)
+struct SettingsPortRequestTests {
+  static let host = "ports.test"
+
+  func client() throws -> APIClient {
+    try APIClient(baseURL: URL(string: "https://\(Self.host)")!, token: "dusk_sess_x", session: StubProtocol.session())
+  }
+
+  @Test func feedbackSendsAtMostThreeImagesAsRawBase64() async throws {
+    StubProtocol.reset(host: Self.host, ["POST /api/feedback": (201, #"{"id":"f1"}"#)])
+    let image = Data([0x89, 0x50, 0x4E, 0x47])
+    try await client().sendFeedback(text: "It froze", images: [image, image, image, image])
+    let seen = try #require(StubProtocol.seen(host: Self.host).last)
+    #expect(seen.body?["text"]?.stringValue == "It froze")
+    #expect(seen.body?["images"]?.arrayValue?.count == 3)
+    #expect(seen.body?["images"]?.arrayValue?.first?.stringValue == image.base64EncodedString())
+  }
+
+  @Test func roomMessagesGoToTheRoomWithItsThread() async throws {
+    StubProtocol.reset(host: Self.host, ["POST /api/groups/g1/messages": (202, #"{"ok":true}"#)])
+    try await client().sendToRoom(groupId: "g1", threadId: "t1", text: "  Who owns it?  ", sendId: "send-0123456789abcdef")
+    let seen = try #require(StubProtocol.seen(host: Self.host).last)
+    #expect(seen.body?["text"]?.stringValue == "Who owns it?")
+    #expect(seen.body?["threadId"]?.stringValue == "t1")
+    #expect(seen.body?["sendId"]?.stringValue == "send-0123456789abcdef")
+  }
+
+  @Test func advancedSwitchesPatchOnlyTheirFeatures() async throws {
+    StubProtocol.reset(host: Self.host, ["PATCH /api/config": (200, #"{"features":{"advancedSteps":true,"advancedContext":true}}"#)])
+    let answer = try await client().setFeatures(["advancedContext": true, "advancedSteps": true])
+    let seen = try #require(StubProtocol.seen(host: Self.host).last)
+    #expect(seen.method == "PATCH")
+    #expect(seen.body?["features"]?["advancedContext"]?.boolValue == true)
+    #expect(answer["features"]?["advancedSteps"]?.boolValue == true)
+  }
+
+  @Test func connectorSignInPageMustBeHttps() async throws {
+    StubProtocol.reset(host: Self.host, ["POST /api/connectors/gmail/authorize": (200, #"{"url":"http://broker.example/sign-in"}"#)])
+    await #expect(throws: DuskError.self) { try await client().authorizeConnector("gmail") }
+  }
+}

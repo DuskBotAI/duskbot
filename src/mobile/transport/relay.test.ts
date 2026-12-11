@@ -130,7 +130,16 @@ function relayFixture() {
     // what the broken read had taken but not yet delivered is gone; what comes after waits for the next read
     dropPoll: () => { const dead = incoming!; incoming = null; dead.error(new TypeError("network changed")); },
     /** what a read took from the queue before its connection failed: gone */
-    swallow: () => backlog.splice(0).length };
+    swallow: () => backlog.splice(0).length,
+    /** a read the phone gave up on reaches the relay late: it takes over (the phone's read ends cleanly) and what is
+     * queued until the phone's next read goes to it, and is lost */
+    stale: () => {
+      const was = incoming;
+      let sink!: ReadableStreamDefaultController<Uint8Array>;
+      void new ReadableStream<Uint8Array>({ start(controller) { sink = controller; } });
+      incoming = sink;
+      try { was?.close(); } catch { /* ended */ }
+    } };
 }
 
 describe("relay channel", () => {
@@ -267,6 +276,48 @@ describe("relay channel", () => {
       if ((calls += 1) > 1) return origin(input, init);
       for (let i = 0; i < 200 && !fixture.swallow(); i += 1) await new Promise((resolve) => setTimeout(resolve, 5));
       throw new TypeError("connection reset");
+    });
+    const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 10] });
+    try {
+      expect((await client.request("GET", "/api/bots")).status).toBe(200);
+      expect(fixture.controls.filter((frame) => frame.t === "req")).toHaveLength(2);
+    } finally { client.close(); }
+  });
+
+  it("a stale read that takes over the queue and swallows an answer has its GET asked again, not left to time out", async () => {
+    const fixture = relayFixture();
+    const base = fixture.fetcher.getMockImplementation()!;
+    let once = true;
+    fixture.fetcher.mockImplementation(async (input, init) => {
+      if (once && String(input).endsWith("/to-vps")) { once = false; fixture.stale(); }
+      return base(input, init);
+    });
+    const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 10] });
+    try {
+      const started = Date.now();
+      expect((await client.request("GET", "/api/bots")).status).toBe(200);
+      expect(Date.now() - started).toBeLessThan(3000);
+      expect(fixture.controls.filter((frame) => frame.t === "req")).toHaveLength(2);
+    } finally { client.close(); }
+  }, 20_000);
+
+  it("one cut that breaks the read and its read-ahead together counts once: a GET is asked again once", async () => {
+    const fixture = relayFixture();
+    const base = fixture.fetcher.getMockImplementation()!;
+    const origin = fixture.streamFetch.getMockImplementation()!;
+    let reads = 0;
+    // the read-ahead went out into the cut and fails without an answer
+    fixture.streamFetch.mockImplementation(async (input, init) => ((reads += 1) === 2 ? Promise.reject(new TypeError("network lost")) : origin(input, init)));
+    let once = true;
+    fixture.fetcher.mockImplementation(async (input, init) => {
+      if (once && String(input).endsWith("/to-vps")) {
+        once = false;
+        fixture.sealed([]);
+        const answer = await base(input, init);
+        fixture.dropPoll();
+        return answer;
+      }
+      return base(input, init);
     });
     const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 10] });
     try {

@@ -119,6 +119,9 @@ export const FIRST_RETRY_MS = 250;
 export const RELAY_GIVE_UP_MS = 30_000;
 /** a streamed read lasts 25 s (wait=25); the next goes out this long into it and takes over, as the agent's do */
 export const STREAM_AHEAD_MS = 21_000;
+const STREAM_WAIT_MS = 25_000;
+/** a read with no answer in this long is given up and dialled again */
+const READ_CONNECT_MS = 40_000;
 /** an answer waits this long from when its request reached the relay, or eight round trips on a slow network */
 export const HEAD_MS = 15_000;
 /** how many times a GET left unanswered by a broken read is asked again */
@@ -299,7 +302,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         }
         if (sent) {
           noteRelayDate(sent.response.headers.get("date"));
-          if (sent.response.ok) { rtt = rtt === null ? sent.ms : rtt * 0.7 + sent.ms * 0.3; return; }
+          if (sent.response.ok) { exposed = true; rtt = rtt === null ? sent.ms : rtt * 0.7 + sent.ms * 0.3; return; }
           const after = retryAfter(sent.response.status, sent.response.headers, sent.text);
           if (after === null) throw refused(sent.response.status);
           floor = after;
@@ -313,8 +316,17 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
       }
     });
   };
-  /** a read broke after some of it came through: what it carried for a request may be gone */
-  const lostRead = (on: Link) => { for (const request of Array.from(pending.values())) if (request.link === on) (request.lost ?? (() => {}))(); };
+  /** something went out since the last loss was handled (a post the relay took, a read it answered), so a failing read
+   * may have taken frames: one cut that breaks a read and the read after it is handled once */
+  let exposed = true;
+  /** GETs to ask again once a read is answered: asked before then, their answer could go to a read already lost */
+  const reasks = new Set<() => void>();
+  /** a read failed or the relay handed the queue to another reader: what it carried for a request may be gone */
+  const lostRead = (on: Link) => {
+    if (!exposed) return;
+    exposed = false;
+    for (const request of Array.from(pending.values())) if (request.link === on) (request.lost ?? (() => {}))();
+  };
   const poll = async (on: Link) => {
     if (on.polling) return;
     on.polling = true;
@@ -323,11 +335,13 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
       // switch leaves it silent, not closed): the read ends and the next one dials afresh
       const quiet = new AbortController();
       const used = route;
+      // the limit is on the answer only: a read-ahead may wait behind a slow read, and the body's beats show it is alive
+      const unanswered = setTimeout(() => quiet.abort(new Error("relay read did not answer")), READ_CONNECT_MS);
       const response = streamFetch(`${used}/to-app?wait=25&stream=1`, {
         headers: { Authorization: `Bearer ${token}` }, credentials: "omit", redirect: "error",
-        signal: AbortSignal.any([on.abort.signal, quiet.signal, AbortSignal.timeout(aheadMs + 40_000)]),
+        signal: AbortSignal.any([on.abort.signal, quiet.signal]),
       });
-      response.catch(() => {});
+      response.catch(() => {}).finally(() => clearTimeout(unanswered));
       return { quiet, used, response };
     };
     let ahead: ReturnType<typeof dial> | null = null;
@@ -363,10 +377,17 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         }
         noteRelayDate(response.headers.get("date"));
         on.reading = current.quiet;
+        exposed = true;
+        const due = [...reasks];
+        reasks.clear();
+        for (const reask of due) reask();
         const beatMs = Number(response.headers.get("x-link-beat")) * 1000;
         const openedAt = Date.now();
         let heardAt = openedAt, carried = false;
-        const beat = beatMs > 0 ? setInterval(() => { if (Date.now() - heardAt > beatMs * 2 + 3000) current.quiet.abort(new Error("relay read went silent")); }, Math.min(1000, beatMs)) : null;
+        // a relay that does not beat gets the read's own length and the usual answer wait
+        const beat = beatMs > 0
+          ? setInterval(() => { if (Date.now() - heardAt > beatMs * 2 + 3000) current.quiet.abort(new Error("relay read went silent")); }, Math.min(1000, beatMs))
+          : setTimeout(() => current.quiet.abort(new Error("relay read went silent")), STREAM_WAIT_MS + READ_CONNECT_MS);
         // the next read reaches the relay before this one ends, so no frame waits a round trip between two reads; this
         // one is read to its end first, so frames keep their order
         const aheadTimer = setTimeout(() => { if (!on.abort.signal.aborted) ahead = dial(); }, aheadMs);
@@ -396,12 +417,17 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
               else if (frame.t === "ctl") request.ctl?.(frame);
             }
           });
-        } catch (error) { broke = error; } finally { if (beat) clearInterval(beat); clearTimeout(aheadTimer); }
+        } catch (error) { broke = error; } finally { clearInterval(beat); clearTimeout(beat); clearTimeout(aheadTimer); }
         if (on.abort.signal.aborted) break;
         if (broke) {
           lostRead(on);
           await failed(broke);
-        } else if (!carried && Date.now() - openedAt < 1000 && !ahead) {
+          continue;
+        }
+        // the relay ends a read early only when another reader took the queue over; with no read-ahead of ours, that
+        // was a read this phone gave up on, reaching the relay late, and what it took is lost
+        if (!ahead && Date.now() - openedAt < STREAM_WAIT_MS - 2000) lostRead(on);
+        if (!carried && Date.now() - openedAt < 1000 && !ahead) {
           // a read the relay ended at once, with nothing in it, is not one to dial again straight away
           await failed(new Error("relay read ended at once"));
         } else if (!carried) { tries = 0; failingSince = null; }
@@ -446,7 +472,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         let headed = false, finished = false, empty = false, got = 0, asked = 0;
         let timer: ReturnType<typeof setTimeout> | undefined, stream = false;
         const arm = (ms: number) => { clearTimeout(timer); timer = setTimeout(() => { void relocate(); cancel(new Error("relay request timed out")); }, ms); };
-        const cleanup = () => { finished = true; clearTimeout(timer); pending.delete(r); settled(); signal?.removeEventListener("abort", onAbort); };
+        const cleanup = () => { finished = true; clearTimeout(timer); reasks.delete(reask); pending.delete(r); settled(); signal?.removeEventListener("abort", onAbort); };
         const fail = (error: unknown) => { if (finished) return; cleanup(); controller.error(error); reject(error); };
         const cancel = (error: unknown) => { const was = r; fail(error); void post(on, [{ t: "cancel", r: was }]).catch(() => {}); };
         const onAbort = () => cancel(signal?.reason);
@@ -492,15 +518,8 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
           fail,
           lost() {
             if (finished) return;
-            // nothing came back yet and asking again changes nothing: asked again under a new id
-            if (!headed && idempotent && asked < RELAY_ASK_AGAIN) {
-              asked += 1;
-              const was = r;
-              pending.delete(was);
-              void post(on, [{ t: "cancel", r: was }]).catch(() => {});
-              begin();
-              return;
-            }
+            // nothing came back yet and asking again changes nothing: asked again under a new id once a read is answered
+            if (!headed && idempotent && asked < RELAY_ASK_AGAIN) { reasks.add(reask); return; }
             cancel(stream ? new StreamMovedError() : new Error("relay closed"));
           },
         });
@@ -518,6 +537,14 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
             }
           }
         };
+        function reask() {
+          if (finished || headed) return;
+          asked += 1;
+          const was = r;
+          pending.delete(was);
+          void post(on, [{ t: "cancel", r: was }]).catch(() => {});
+          begin();
+        }
         const begin = () => {
           r = randomId();
           on = link ??= startLink();

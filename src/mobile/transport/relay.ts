@@ -119,6 +119,8 @@ export const RELAY_GIVE_UP_MS = 30_000;
 export const STREAM_AHEAD_MS = 21_000;
 /** an answer waits this long from when its request reached the relay, or eight round trips on a slow network */
 export const HEAD_MS = 15_000;
+/** how many times a GET left unanswered by a broken read is asked again */
+export const RELAY_ASK_AGAIN = 4;
 /** a wait between half and all of `ms`, so phones that lost the same node do not all come back in the same instant */
 export const spread = (ms: number, random = Math.random): number => Math.round(ms * (0.5 + random() / 2));
 const retryable = (status: number) => status === 408 || status === 429 || status >= 500;
@@ -472,7 +474,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
           lost() {
             if (finished) return;
             // nothing came back yet and asking again changes nothing: asked again under a new id
-            if (!headed && idempotent && asked < 2) {
+            if (!headed && idempotent && asked < RELAY_ASK_AGAIN) {
               asked += 1;
               const was = r;
               pending.delete(was);

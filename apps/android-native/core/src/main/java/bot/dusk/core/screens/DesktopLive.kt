@@ -122,7 +122,10 @@ class DesktopLive(
     @Volatile private var socket: WebSocket? = null
     @Volatile private var rfb: RfbClient? = null
     private var opening: Job? = null
+    private var taking: Job? = null
     private var heartbeat: Job? = null
+    /** Bumped by [stop]: a hold granted to an earlier run is let go instead of kept. */
+    private var epoch = 0
     private var retry: Job? = null
     private var attempts = 0
     @Volatile private var stopped = false
@@ -143,7 +146,9 @@ class DesktopLive(
         val lease: String?
         synchronized(lock) {
             stopped = true
+            epoch++
             opening?.cancel()
+            taking?.cancel()
             retry?.cancel()
             heartbeat?.cancel()
             socket?.close(1000, null)
@@ -212,17 +217,27 @@ class DesktopLive(
 
     private suspend fun takeLease(): Boolean {
         val id = newLeaseId()
-        val answer = control("take", id)
+        val asked = synchronized(lock) { epoch }
+        val answer = try {
+            control("take", id)
+        } catch (e: CancellationException) {
+            // the server may have granted it before the view closed
+            enqueueRelease(id)
+            throw e
+        }
         if (answer.owned == true) {
-            synchronized(lock) { leaseId = id }
+            val kept = synchronized(lock) {
+                (!stopped && epoch == asked && leaseId == null).also { if (it) { leaseId = id; startHeartbeat() } }
+            }
+            if (!kept) { enqueueRelease(id); return false }
             setController(Controller.You)
-            startHeartbeat()
             return true
         }
         setController(if (answer.held) Controller.AnotherViewer else Controller.Unclaimed)
         return false
     }
 
+    /** Called under [lock]. */
     private fun startHeartbeat() {
         heartbeat?.cancel()
         heartbeat = scope.launch {
@@ -247,22 +262,31 @@ class DesktopLive(
     /** Takes control: on a shared desktop the server's refusal comes back as a notice instead. */
     fun take() {
         val at = target ?: return
-        scope.launch {
-            try {
-                if (DesktopTargets.shared(at)) {
-                    // the proxy refuses a hold on a shared desktop, so none is asked for
-                    events.onNotice(SHARED)
-                    return@launch
-                }
-                if (leaseId != null) return@launch
-                if (!takeLease()) { events.onNotice(SOMEONE_ELSE); return@launch }
-                // a Local VM's picture is bound to the hold: the socket opens again under it
-                if (!at.startsWith("vps/")) reopenSocket()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: DuskException) {
-                events.onNotice(serverWords(e) ?: TAKE_FAILED)
+        synchronized(lock) {
+            // the first hold is asked for while opening; one more tap at a time after that
+            if (stopped || opening?.isActive == true || taking?.isActive == true) return
+            taking = scope.launch { take(at) }
+        }
+    }
+
+    private suspend fun take(at: String) {
+        try {
+            if (DesktopTargets.shared(at)) {
+                // the proxy refuses a hold on a shared desktop, so none is asked for
+                events.onNotice(SHARED)
+                return
             }
+            if (leaseId != null) return
+            if (!takeLease()) {
+                if (!stopped && leaseId == null) events.onNotice(if (controller == Controller.AnotherViewer) SOMEONE_ELSE else TAKE_FAILED)
+                return
+            }
+            // a Local VM's picture is bound to the hold: the socket opens again under it
+            if (!at.startsWith("vps/")) reopenSocket()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: DuskException) {
+            events.onNotice(serverWords(e) ?: TAKE_FAILED)
         }
     }
 
@@ -338,7 +362,7 @@ class DesktopLive(
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 if (!current(webSocket)) return
                 if (response != null && response.code != 101) {
-                    val words = runCatching { response.body.string() }.getOrNull()?.let(::errorText)
+                    val words = if (response.code == 403) OWNER_ONLY else runCatching { response.body.string() }.getOrNull()?.let(::errorText)
                     dropped(words, response.code >= 500)
                 } else dropped(null, true)
             }
@@ -443,10 +467,12 @@ class DesktopLive(
         const val SHARED = "This computer is shared, so you can only watch it from your phone."
         const val SOMEONE_ELSE = "Someone else is using this computer right now."
         const val TAKE_FAILED = "Couldn't take control."
+        const val OWNER_ONLY = "Only the owner's phone can use this computer."
 
-        /** The server's own sentence from a refusal (`409 Take control of this computer first`). */
+        /** The server's own sentence from a refusal (`409 Take control of this computer first`); a 403 is a phone without owner rights. */
         fun serverWords(e: DuskException): String? = when (e) {
-            is DuskException.Conflict, is DuskException.Forbidden, is DuskException.NotFound, is DuskException.Gone, is DuskException.Http ->
+            is DuskException.Forbidden -> OWNER_ONLY
+            is DuskException.Conflict, is DuskException.NotFound, is DuskException.Gone, is DuskException.Http ->
                 Regex("^\\d{3} (.+)$").matchEntire(e.detail)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("{") && !it.startsWith("<") }
             else -> null
         }

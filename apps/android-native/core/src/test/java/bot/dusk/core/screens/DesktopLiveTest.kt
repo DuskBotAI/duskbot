@@ -40,6 +40,10 @@ class DesktopLiveTest {
     private val key = "a".repeat(64)
     private var localKey = "bot:$key"
     private val challenge = ByteArray(16) { it.toByte() }
+    @Volatile private var takeAnswer = """{"held":true,"owned":true,"acquired":true}"""
+    @Volatile private var takeDelayMs = 0L
+    @Volatile private var checkAnswer = """{"held":true,"owned":true}"""
+    @Volatile private var forbidden = false
 
     private fun json(body: String) = MockResponse.Builder().addHeader("content-type", "application/json").body(body).build()
 
@@ -74,6 +78,9 @@ class DesktopLiveTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 requests += request
                 val path = request.url.encodedPath
+                if (forbidden && path.startsWith("/api/bots/")) {
+                    return MockResponse.Builder().code(403).addHeader("content-type", "application/json").body("""{"error":"forbidden"}""").build()
+                }
                 return when {
                     path == "/api/bots/b1/computer" -> json("""{"surface":"cloud","backend":"vps","resourceKey":"vps:b1","state":"ready"}""")
                     path == "/api/bots/b2/computer" -> json("""{"surface":"cloud","backend":"vps","state":"stopped"}""")
@@ -82,8 +89,9 @@ class DesktopLiveTest {
                     path.endsWith("/computer/control") -> {
                         val action = DuskJson.parseToJsonElement(request.body!!.utf8()).jsonObject["action"]!!.jsonPrimitive.content
                         when (action) {
-                            "take" -> json("""{"held":true,"owned":true,"acquired":true}""")
-                            "check" -> json("""{"held":true,"owned":true}""")
+                            "take" -> MockResponse.Builder().addHeader("content-type", "application/json").body(takeAnswer)
+                                .headersDelay(takeDelayMs, TimeUnit.MILLISECONDS).build()
+                            "check" -> json(checkAnswer)
                             else -> json("""{"held":false,"released":true}""")
                         }
                     }
@@ -123,6 +131,26 @@ class DesktopLiveTest {
     private fun api() = ApiClient(server.url("/"), { "dusk_sess_test" })
     private fun named(path: String) = requests.filter { it.url.encodedPath == path }
     private fun controlActions() = named("/api/bots/b1/computer/control").map { DuskJson.parseToJsonElement(it.body!!.utf8()).jsonObject }
+    private fun actions(name: String) = controlActions().filter { it["action"]!!.jsonPrimitive.content == name }
+    private fun waitFor(what: String, ms: Long = 5_000, done: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + ms
+        while (!done()) {
+            if (System.currentTimeMillis() > deadline) error("timed out waiting for $what")
+            Thread.sleep(20)
+        }
+    }
+
+    /** A VPS view whose first hold was refused (the bot has it), connected and waiting for a tap. */
+    private fun watching(heard: Heard, heartbeatMs: Long = 100): DesktopLive {
+        takeAnswer = """{"held":true,"owned":false}"""
+        val live = DesktopLive(api(), "b1", "t1", "cloud", scope, heard, heartbeatMs = heartbeatMs)
+        live.start()
+        assertTrue(heard.connected.await(5, TimeUnit.SECONDS))
+        assertEquals(Controller.AnotherViewer, live.controller)
+        assertEquals(1, actions("take").size)
+        return live
+    }
+
     private fun next(): ByteArray = fromPhone.poll(5, TimeUnit.SECONDS) ?: error("the phone sent nothing")
 
     @Test fun vpsTakesTheLeaseJoinsAndSpeaksRfb() {
@@ -260,6 +288,61 @@ class DesktopLiveTest {
         val url = live.socketUrl("vps/b1", null)
         assertEquals("/api/desktop-viewer/vps/b1/websockify", url.encodedPath)
         assertEquals("server", url.queryParameter("rfb"))
+    }
+
+    @Test fun takeThenStopBeforeTheAnswerLetsTheNewHoldGo() {
+        val heard = Heard()
+        val live = watching(heard)
+        takeAnswer = """{"held":true,"owned":true,"acquired":true}"""
+        takeDelayMs = 400
+        live.take()
+        waitFor("the second take") { actions("take").size == 2 }
+        live.stop()
+        val lease = actions("take")[1]["controlLeaseId"]!!.jsonPrimitive.content
+        waitFor("the release") { actions("release").any { it["controlLeaseId"]!!.jsonPrimitive.content == lease } }
+        Thread.sleep(600)
+        assertTrue(actions("check").isEmpty())
+        assertTrue(Controller.You !in heard.controls)
+    }
+
+    @Test fun aDoubleTapAsksForTheHoldOnce() {
+        val heard = Heard()
+        val live = watching(heard)
+        takeAnswer = """{"held":true,"owned":true,"acquired":true}"""
+        takeDelayMs = 300
+        live.take()
+        live.take()
+        waitFor("the hold") { live.controller == Controller.You }
+        live.take()
+        Thread.sleep(200)
+        assertEquals(2, actions("take").size)
+        live.stop()
+    }
+
+    @Test fun aLapsedHoldCanBeTakenAgain() {
+        val heard = Heard()
+        val live = DesktopLive(api(), "b1", "t1", "cloud", scope, heard, heartbeatMs = 100)
+        live.start()
+        assertTrue(heard.connected.await(5, TimeUnit.SECONDS))
+        assertEquals(Controller.You, live.controller)
+        checkAnswer = """{"held":false,"owned":false}"""
+        waitFor("the lapse") { live.controller == Controller.Unclaimed }
+        assertTrue(!live.input(RemoteEvent.Mouse("mouseMoved", 1f, 0f)))
+        checkAnswer = """{"held":true,"owned":true}"""
+        live.take()
+        waitFor("the hold again") { live.controller == Controller.You }
+        assertEquals(2, actions("take").size)
+        assertTrue(live.mayInput())
+        live.stop()
+    }
+
+    @Test fun aPhoneWithoutOwnerRightsHearsOnePlainSentence() {
+        forbidden = true
+        val heard = Heard()
+        DesktopLive(api(), "b1", "t1", "cloud", scope, heard).start()
+        assertTrue(heard.gone.await(5, TimeUnit.SECONDS))
+        assertEquals(DesktopLive.OWNER_ONLY, heard.goneReason)
+        assertEquals("Only the owner's phone can use this computer.", DesktopLive.serverWords(bot.dusk.core.net.DuskException.Forbidden("403 forbidden", null)))
     }
 
     @Test fun serverWordsComeFromTheRefusal() {

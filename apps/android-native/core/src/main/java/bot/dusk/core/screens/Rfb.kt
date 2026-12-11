@@ -30,7 +30,16 @@ class Framebuffer(width: Int, height: Int) {
         else for (row in 0 until h) System.arraycopy(pixels, (sy + row) * width + sx, pixels, (dy + row) * width + dx, w)
     }
 
-    companion object { const val OPAQUE = 0xff000000.toInt() }
+    companion object {
+        const val OPAQUE = 0xff000000.toInt()
+        const val MAX_SIDE = 8192
+        const val MAX_PIXELS = 40_000_000
+
+        /** Refuses a screen too big to hold in memory before anything is allocated for it. */
+        fun checkSize(w: Int, h: Int) {
+            if (w > MAX_SIDE || h > MAX_SIDE || w.toLong() * h > MAX_PIXELS) throw RfbException("The computer's screen is too big to show on this phone.")
+        }
+    }
 }
 
 /** What the RFB client says and hears; all on the thread that calls [RfbClient.feed], except [send] after [RfbClient.requestUpdate]. */
@@ -343,6 +352,7 @@ class RfbClient(private val password: String?, private val events: RfbEvents) {
                 else {
                     val w = u16(0)
                     val h = u16(2)
+                    Framebuffer.checkSize(w, h)
                     name = text(24, n, Charsets.UTF_8)
                     take(24 + n)
                     framebuffer = Framebuffer(w, h)
@@ -392,6 +402,7 @@ class RfbClient(private val password: String?, private val events: RfbEvents) {
                     }
                     RfbMessages.COPY_RECT -> { inBounds(); state = State.CopyRect }
                     RfbMessages.DESKTOP_SIZE -> {
+                        Framebuffer.checkSize(rw, rh)
                         framebuffer.resize(rw, rh)
                         events.onResize(rw, rh)
                         nextRect()

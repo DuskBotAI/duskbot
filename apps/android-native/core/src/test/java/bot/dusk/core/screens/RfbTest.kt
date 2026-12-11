@@ -209,6 +209,27 @@ class RfbTest {
         assertTrue(heard.failure != null)
     }
 
+    @Test fun anOversizeScreenFailsBeforeAnythingIsAllocated() {
+        val heard = Heard()
+        val rfb = RfbClient(null, heard)
+        val huge = cat(bytes(255, 255, 255, 255, 32, 24, 0, 1, 0, 255, 0, 255, 0, 255, 16, 8, 0, 0, 0, 0), s32(0))
+        rfb.feed(cat(version, bytes(1, 1), s32(0), huge))
+        assertEquals("The computer's screen is too big to show on this phone.", heard.failure)
+        assertNull(heard.ready)
+        assertTrue(!rfb.ready)
+        assertEquals(0, rfb.framebuffer.width)
+
+        // 8192 wide is allowed on its own, but not 8192 by 8192
+        val square = Heard()
+        RfbClient(null, square).feed(cat(version, bytes(1, 1), s32(0), cat(u16(8192), u16(8192), bytes(32, 24, 0, 1, 0, 255, 0, 255, 0, 255, 16, 8, 0, 0, 0, 0), s32(0))))
+        assertTrue(square.failure != null)
+
+        val resized = Heard()
+        RfbClient(null, resized).feed(cat(version, bytes(1, 1), s32(0), serverInit, update(rect(0, 0, 9000, 2, -223))))
+        assertTrue(resized.failure != null)
+        assertNull(resized.resized)
+    }
+
     @Test fun nextUpdateOnlyWhenAsked() {
         val heard = Heard()
         val rfb = RfbClient(null, heard)

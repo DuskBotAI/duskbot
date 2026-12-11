@@ -108,6 +108,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import bot.dusk.core.Dusk
 import bot.dusk.core.model.WireBot
@@ -156,6 +157,8 @@ internal interface RemoteScreen {
     val alert: String?
     val toast: String?
     val controller: Controller
+    /** Whether the control key says Take control rather than I'm done. */
+    val offersTake: Boolean get() = controller != Controller.You && controller != Controller.Unclaimed
     val trackpad: Boolean
     val finishing: Boolean
     val goneText: String
@@ -216,7 +219,7 @@ private val Label = ChatBase.copy(color = Color.White)
 fun ComputerViewer(dusk: Dusk, bot: WireBot, onClose: () -> Unit) {
     val density = LocalDensity.current.density
     val session = viewModel(key = "computer:${bot.id}") { ComputerSession(dusk, bot.id, density) }
-    val desktop = if (bot.hasDesktop()) viewModel(key = "desktop:${bot.id}") { DesktopSession(dusk, bot.id, bot.threadId, bot.computer, density) } else null
+    val desktop = if (bot.hasDesktop()) viewModel(key = "desktop:${bot.id}:${bot.threadId}") { DesktopSession(dusk, bot.id, bot.threadId, bot.computer, density) } else null
     val browser = remember(session) { BrowserScreen(session) }
     var whole by rememberSaveable(bot.id) { mutableStateOf(desktop != null && bot.browser == false) }
     val screen: RemoteScreen = if (whole && desktop != null) desktop else browser
@@ -229,6 +232,11 @@ fun ComputerViewer(dusk: Dusk, bot: WireBot, onClose: () -> Unit) {
         }
         if (screen is DesktopSession) screen.open() else session.open()
         onDispose { screen.clipboardOut = null }
+    }
+    // the whole computer is not watched or held from the background
+    if (desktop != null) LifecycleStartEffect(desktop) {
+        desktop.resume()
+        onStopOrDispose { desktop.pause() }
     }
     val leave = { screen.handBack(onClose) }
     // switching hands the one being left back first, so the bot is never held twice
@@ -449,12 +457,11 @@ private fun BoxScope.States(session: RemoteScreen) {
     }
 }
 
-/** I'm done while this phone holds the browser; Take control while the bot or another view does. */
+/** Take control while the screen offers it (see [RemoteScreen.offersTake]); otherwise I'm done. */
 @Composable
 private fun ControlCapsule(session: RemoteScreen, compact: Boolean, leave: () -> Unit) {
     val haptics = DuskTheme.haptics
-    val held = session.controller == Controller.You
-    val title = if (held || session.controller == Controller.Unclaimed) "I'm done" else "Take control"
+    val title = if (session.offersTake) "Take control" else "I'm done"
     val interaction = remember { MutableInteractionSource() }
     Box(
         Modifier.takeoverPress(interaction).height(if (compact) 36.dp else DuskSize.touch).takeoverGlass(CircleShape)

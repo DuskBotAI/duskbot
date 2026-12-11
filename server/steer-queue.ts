@@ -59,14 +59,15 @@ export interface HeldSteerQueue {
   items: QueueEntry["items"];
 }
 
-export function restoreSteeredMessages(): void {
+/** `owns`: whether the bot owns that chat now. A row for a chat its bot no longer owns, or for a chat already queueing
+ * for another bot, is skipped and kept as it is: boot never throws on it and never drops it. */
+export function restoreSteeredMessages(owns: (botId: string, threadId: string) => boolean = () => true): void {
   queues.clear();
   for (const row of chatFollowups("bot")) {
     if (row.status !== "pending") continue;
     const entry = queues.get(row.threadId) ?? { botId: row.ownerId, items: [] };
-    if (entry.botId !== row.ownerId) {
-      console.warn(`[steer-queue] dropped queued row ${row.id.slice(0, 8)}: its chat already queues for another bot`);
-      settleChatFollowups([row.id], "cancelled");
+    if (entry.botId !== row.ownerId || !owns(row.ownerId, row.threadId)) {
+      console.warn(`[steer-queue] skipped queued row ${row.id.slice(0, 8)}: its bot does not own that chat now`);
       continue;
     }
     const { via, callId, origin: storedOrigin, ...payload } = row.payload;

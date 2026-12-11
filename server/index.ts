@@ -16716,8 +16716,7 @@ for (const row of chatFollowups()) {
   }
   openAsks.failed(row.threadId); settleChatFollowups([row.id], null);
 }
-restoreSteeredMessages();
-restoreChannelMessages();
+restoreSteeredMessages((botId, threadId) => Boolean(store.taskByThread(botId, threadId))); restoreChannelMessages((groupId, threadId) => store.groupByThread(threadId)?.id === groupId);
 
 {
   let movedAutoPins = 0;

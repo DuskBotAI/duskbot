@@ -117,7 +117,12 @@ export function enterFromComposer(bubble: HTMLElement, sendId: string | undefine
   launch = null;
   const flyer = html()?.dataset.nativeGlassComposer !== undefined ? sendFlyer() : null;
   if (flyer) { flyFromNativeField(bubble, flyer, reduced); return; }
-  if (flyWebFlight(bubble, reduced)) return;
+  if (flyWebFlight(bubble, reduced)) {
+    // the words fly from the frame this commit draws, which a slow phone reaches well after the press: what waits on
+    // the send waits on that clock, or the working line lands under a bubble still in flight
+    if (!reduced) holdUpdatesFor(SEND_ENTER.duration + HOLD_PAST_MS);
+    return;
+  }
   if (reduced) { bubble.animate([{ opacity: 0 }, { opacity: 1 }], SEND_ENTER); return; }
   if (field) queueMicrotask(() => morphOut(bubble, field));
 }

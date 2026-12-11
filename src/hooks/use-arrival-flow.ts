@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { probeMotion } from "@/lib/motion-probe";
 import { cssBezier, pacedMs, pacedOut, springTiming, type SpringTiming } from "@/lib/motion-speed";
+import { settleDockPad } from "@/lib/composer-dock";
 import { contentTop, holdsLongReplies, readingInset, landingReply, replyHoldTop } from "@/lib/reply-hold";
 
 import { usePrefersReducedMotion } from "@/components/mascot-clock";
 
 const ARRIVAL = "[data-arrival]";
+const MESSAGE_ROW = "[data-message-row]";
 
 /** A new row with no entrance of its own (a card, a chip): inserted whole at full opacity, rising this far into place (px)
  * over ROW_ENTER_MS on ROW_ENTER_EASE. */
@@ -76,6 +78,18 @@ interface Snapshot {
   /** the furthest the transcript could scroll then, and where it was scrolled */
   max: number;
   top: number;
+  /** the newest row then and where it was drawn, its glide taken out: rows let go above it as new ones arrive (a long
+   * chat's window moving on) shift the scroll by their height, so how far the rows moved on screen is read from it */
+  last: { row: Element; at: number } | null;
+}
+
+/** The transcript's last message row, found from the end: the working line's slot and other trailing parts sit after it. */
+function newestRow(column: Element | null): Element | null {
+  for (let child = column?.lastElementChild ?? null; child; child = child.previousElementSibling) {
+    const row = child.matches(MESSAGE_ROW) ? child : child.querySelector(MESSAGE_ROW);
+    if (row) return row;
+  }
+  return null;
 }
 
 const canAnimate = (el: Element) => typeof (el as HTMLElement).animate === "function";
@@ -119,7 +133,9 @@ export function useArrivalFlow({
   const take = (key: string): void => {
     const scroller = scrollRef.current;
     if (!scroller) return;
-    snapshot.current = { key, max: scroller.scrollHeight - scroller.clientHeight, top: scroller.scrollTop };
+    const row = newestRow(columnRef.current);
+    const at = row ? row.getBoundingClientRect().top - (glide.current ? glideOffset(columnRef.current!) : 0) : 0;
+    snapshot.current = { key, max: scroller.scrollHeight - scroller.clientHeight, top: scroller.scrollTop, last: row ? { row, at } : null };
   };
 
   // a size change outside a render (an image loading, the window resizing) moves the end without an arrival: re-measure
@@ -166,9 +182,17 @@ export function useArrivalFlow({
       return;
     }
 
+    const send = arrivals.some((row) => row.getAttribute("data-arrival") === "end");
+    // the working line's room opening with a send is part of the send's rise: it opens at once and the column glides the
+    // whole way on the send's clock, instead of the list creeping on under a bubble that has already landed
+    if (send && following) for (const opening of scroller.querySelector(".turn-status-slot")?.getAnimations() ?? []) opening.finish();
+    // the field emptying with the send gives the composer's lines back in this same commit: the end moves with them now,
+    // inside the send's glide, not a frame later as a jump the glide then climbs back from
+    if (send) settleDockPad(scroller);
     const max = scroller.scrollHeight - scroller.clientHeight;
-    // a transcript resting at its end stays there; mid-scroll (a jump to the latest in progress) is left alone
-    const atEnd = scroller.scrollTop >= Math.min(before.max, max) - 2;
+    // a transcript resting at its end stays there; mid-scroll (a jump to the latest in progress) is left alone. Rows let go
+    // above as the window moves on pull the scroll back by their height, so where it rested before counts too
+    const atEnd = before.top >= before.max - 2 || scroller.scrollTop >= Math.min(before.max, max) - 2;
     if (following && atEnd && scroller.scrollTop !== max) scroller.scrollTop = max;
     const reply = following && atEnd && holdsLongReplies() ? landingReply(arrivals) : null;
     const hold = reply && replyHoldTop({ replyTop: contentTop(scroller, reply, glideOffset(column)), inset: readingInset(scroller), end: max, current: before.top });
@@ -177,7 +201,9 @@ export function useArrivalFlow({
       onHold?.();
     }
     // what the rows added under a view that was resting at its end (another hook may already have pinned it there)
-    const shift = before.top >= before.max - 2 ? Math.max(0, scroller.scrollTop - before.top) : 0;
+    const kept = before.last?.row.isConnected ? before.last : null;
+    const moved = kept ? kept.at - (kept.row.getBoundingClientRect().top - (glide.current ? glideOffset(column) : 0)) : scroller.scrollTop - before.top;
+    const shift = before.top >= before.max - 2 ? Math.max(0, moved) : 0;
 
     const track = (anim: Animation) => {
       if (clip) clip.style.overflowY = "clip";
@@ -193,7 +219,6 @@ export function useArrivalFlow({
       // running carries on from where it is drawn now
       const carried = glide.current ? glideOffset(column) : 0;
       if (glide.current) { glide.current.cancel(); rising.current.delete(glide.current); glide.current = null; }
-      const send = arrivals.some((row) => row.getAttribute("data-arrival") === "end");
       const glided = columnGlide(column, shift + carried, send ? SEND_FLOW : FOLLOW);
       if (glided) {
         glide.current = glided;

@@ -71,9 +71,10 @@ export function flightFrames({ from, to, bubbleText, fieldText, grow, radii, ink
   return { ground, bubbleInk, fieldInk };
 }
 
-const INK = { start: 0.08, share: 0.12 };
-/** words that break into other lines in the bubble swap layouts sooner */
-const REFLOW_INK = { start: 0.04, share: 0.1 };
+/** the native flight's own timings: both copies wear the bubble's ink, so the swap only trades one layout for the other */
+const INK = { start: 0.1, share: 0.25 };
+/** words that break into other lines in the bubble swap layouts while they still sit where they were */
+const REFLOW_INK = { start: 0, share: 0.06 };
 /** how long words wait for their bubble before the send counts as refused */
 const REFUSE_MS = 600;
 const FADE_MS = 200;
@@ -279,8 +280,12 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
     const glide = column ? glideOffset(column) : 0;
     const scroller = scrollerOf(bubble);
     const ahead = () => scroller ? Math.max(0, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop) : 0;
+    // only a list scrolled up as the send went is still on its way to the end; one resting there that grows later (the
+    // bot's working line) carries the bubble with it, so the words follow where it is drawn
+    const scrolledUp = ahead() > 2;
+    const remaining = () => scrolledUp ? ahead() : 0;
     // the bubble's place once the column has glided home and a list scrolled up has reached its end
-    const to = { x: start.left, y: start.top - glide - ahead(), w: start.width, h: start.height };
+    const to = { x: start.left, y: start.top - glide - remaining(), w: start.width, h: start.height };
     if (to.w < 1 || to.h < 1) { clearTimeout(safety); show(); remove(flight); return; }
     const style = getComputedStyle(bubble);
     const n = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
@@ -291,6 +296,9 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
     words.style.left = "0";
     words.style.top = "0";
     words.style.width = `${field.width}px`;
+    // on the bubble's ground from the first frame, the words wear its ink at once
+    words.style.color = style.color;
+    words.style.setProperty("-webkit-text-fill-color", style.color);
     const inks = make({ position: "absolute", left: "0", top: "0", width: "100%", height: "100%", isolation: "isolate" });
     text.remove();
     inks.append(text, words);
@@ -305,7 +313,10 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
     const pad = { left: at.x, top: at.y, right: n("padding-right") + n("border-right-width"), bottom: n("padding-bottom") + n("border-bottom-width") };
     const from = { x: field.extent.x - pad.left, y: field.extent.y - pad.top, w: field.extent.w + pad.left + pad.right, h: field.extent.h + pad.top + pad.bottom };
     const fieldTextH = words.scrollHeight;
-    const reflows = Math.abs(field.width * grow - width) > 2 && (fieldTextH * grow > text.scrollHeight + 1 || fieldTextH * grow < text.scrollHeight - 1);
+    // at another width, words past one line break elsewhere even when the line count holds, and two layouts crossing
+    // mid-flight read as doubled words
+    const line = (parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.3 || 22) * 1.5;
+    const reflows = Math.abs(field.width * grow - width) > 2 && (fieldTextH * grow > line || text.scrollHeight > line);
     const frames = flightFrames({
       from, to,
       bubbleText: { at, anchor: bubbleAnchor },
@@ -315,19 +326,14 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
       ink: reflows ? REFLOW_INK : INK,
       ease: (t) => easeAt(SEND_CURVE, t),
     });
-    const timing = { duration: SEND_FLOW.duration, easing: "linear", fill: "forwards" as const };
-    // the corners repaint, so they run apart from the move, which can then run off the main thread
+    const timing = { duration: SEND_FLOW.duration, easing: "linear", fill: "both" as const };
+    // the corners repaint, so they run apart from the move, which can then run off the main thread; all of it starts
+    // on the frame the column's glide starts, the messenger curve's gentle start covering the commit's frame, and holds
+    // its first frame until then, so a frame drawn while the corners wait for a busy main thread never shows them square
     const moved = ground.animate(frames.ground.map(({ offset, transform }) => ({ offset, transform })), timing);
-    const played = [
-      moved,
-      ground.animate(frames.ground.map(({ offset, borderRadius }) => ({ offset, borderRadius })), timing),
-      text.animate(frames.bubbleInk, timing),
-      words.animate(frames.fieldInk, timing),
-    ];
-    // the commit that sends can take a frame: the first frame drawn is the words where they sat, and the move starts
-    // on the frame after it
-    for (const anim of played) anim.pause();
-    requestAnimationFrame(() => { for (const anim of played) anim.play(); });
+    ground.animate(frames.ground.map(({ offset, borderRadius }) => ({ offset, borderRadius })), timing);
+    text.animate(frames.bubbleInk, timing);
+    words.animate(frames.fieldInk, timing);
     // where the bubble is drawn moves under the flight (the field shrinking, the keyboard going down, a row arriving
     // under it): all but the column's own glide, which the flight's path already flies
     let landed = false;
@@ -345,7 +351,7 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
       if (!bubble.isConnected) { land(); return; }
       const t = Math.min(1, Number(moved.currentTime ?? 0) / SEND_FLOW.duration);
       // a list scrolled up goes to its end as the send goes: landed words wait for it to bring the bubble under them
-      const still = ahead();
+      const still = remaining();
       if (t >= 1 && (still < 2 || still > gap - 0.5)) { land(); return; }
       gap = still;
       const box = bubble.getBoundingClientRect();

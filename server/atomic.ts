@@ -14,6 +14,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from "node:fs";
+import { withRoom } from "./disk-room.ts";
 
 export type AtomicWriteOptions = {
   mode?: number;
@@ -49,6 +50,10 @@ export function renameWithRetry(
 }
 
 export function writeFileAtomic(path: string, data: string | Uint8Array, options: AtomicWriteOptions = {}): void {
+  withRoom(() => writeOnce(path, data, options));
+}
+
+function writeOnce(path: string, data: string | Uint8Array, options: AtomicWriteOptions): void {
   const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`;
   let fd: number | null = null;
   try {

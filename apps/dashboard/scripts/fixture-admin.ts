@@ -7,6 +7,7 @@ import { memoryWaitlist, type WaitlistEntry } from "../server/admin/waitlist.ts"
 import { BILLING_CONFIG } from "../server/billing/plans.ts";
 import { draft, ledgerId } from "../server/billing/ledger.ts";
 import { costOf } from "../server/admin/infra.ts";
+import { memoryHealthStore, type HealthState } from "../server/admin/customer-health.ts";
 import { stateBackend } from "../server/persistence/backend.ts";
 import type { UsageCategory, UsageDigest, UsageFrom, UsageFrustration, UsageReason, UsageRun, UsageSession, UsageSignal, UsageTool, UsageTurn } from "../../../shared/usage-signals.ts";
 
@@ -586,4 +587,20 @@ async function seedUsage(app: ReturnType<typeof createDashboardApp>, accounts: S
         chats: 4 + i * 2, archived: i % 5, memory: 1 + (i % 4), botEngines: i % 2 ? { claude: 1 + (i % 4) } : { claude: 1, codex: i % 4 } } }, { kind: i % 3 === 2 ? "vps" : i % 3 === 1 ? "windows" : "mac", version: i % 2 ? "0.2.15" : "0.2.14" });
     await seedAppSignals(app, account, i, now);
   }
+}
+
+/** two made-up open incidents for the health page's at-risk list (fixture accounts are test addresses, which the watch leaves out) */
+export async function seedHealth(now: number) {
+  assertFixtureStore();
+  const store = memoryHealthStore(), hour = 3_600_000;
+  const row = (input: Pick<HealthState, "cloudId" | "signal" | "email" | "value" | "theirs" | "trial" | "heals"> & { ago: number }): HealthState => ({ id: `${input.cloudId}|${input.signal}`, state: "firing",
+    since: now - input.ago, value: input.value, incidentId: null, lastFiredAt: now - input.ago, updatedAt: now, cloudId: input.cloudId, accountId: id("acct_"), signal: input.signal,
+    openedAt: now - input.ago, lastBreachAt: now, email: input.email, plan: "pro", trial: input.trial, cloudName: "home", theirs: input.theirs, heals: input.heals, restart: null });
+  await store.put([
+    row({ cloudId: id("c"), signal: "replies", email: "mira.okafor@example.test", trial: false, theirs: true, ago: 26 * hour, heals: [],
+      value: "47 of 52 replies failed in the last 6 hours (90%), mostly rate limit on their AI account (47, http_429, on api)." }),
+    row({ cloudId: id("c"), signal: "backups", email: "jules.moreau@example.test", trial: true, theirs: false, ago: 9 * hour, heals: [{ kind: "backup", at: now - 8 * hour, ok: true, note: "took a backup now" }],
+      value: "backups failing (too large); the newest is 33 hours old." }),
+  ]);
+  return store;
 }

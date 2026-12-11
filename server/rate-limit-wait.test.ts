@@ -43,13 +43,52 @@ describe("a provider's rate limit", () => {
     expect((waits.mark("minimax", error("Too Many Requests")) as any).limitResetsAt - now).toBe(RATE_LIMIT_FIRST_WAIT_MS);
   });
 
-  it("honours the wait the provider names, whether the driver read its Retry-After or the words carry it", () => {
+  it("honours the wait the provider names, whether the driver read its Retry-After or the words carry it, and holds the engine for it", () => {
     const waits = createRateLimitWaits({ now: () => START });
     expect(waits.mark("or", error("upstream HTTP 429: Rate limit reached", { limit: "engine", limitResetsAt: START + 90_000 }))).toMatchObject({ limit: "engine", limitResetsAt: START + 90_000 });
-    expect(waits.until("or")).toBeNull();
-    expect(waits.mark("or", error("429 Too Many Requests. Please try again in 20s."))).toMatchObject({ limit: "engine", limitResetsAt: START + 20_000 });
-    expect(waits.mark("or", error("HTTP 429 retry-after: 7"))).toMatchObject({ limit: "engine", limitResetsAt: START + 7_000 });
-    expect(waits.until("or")).toBe(START + 7_000);
+    expect(waits.until("or")).toBe(START + 90_000);
+    expect(waits.mark("groq", error("429 Too Many Requests. Please try again in 20s."))).toMatchObject({ limit: "engine", limitResetsAt: START + 20_000 });
+    expect(waits.mark("pi", error("HTTP 429 retry-after: 7"))).toMatchObject({ limit: "engine", limitResetsAt: START + 7_000 });
+    expect(waits.until("pi")).toBe(START + 7_000);
+  });
+
+  it("counts the refusals of one wait as one: three bots meeting the limit together wait a minute, not 1, 2 and 4", () => {
+    let now = START;
+    const waits = createRateLimitWaits({ now: () => now });
+    const resets = [0, 5_000, 20_000].map((after) => { now = START + after; return (waits.mark("minimax", error("HTTP 429 Too Many Requests")) as any).limitResetsAt; });
+    expect(resets).toEqual([START + MINUTE, START + MINUTE, START + MINUTE]);
+    now = START + MINUTE + 1;
+    expect((waits.mark("minimax", error("HTTP 429 Too Many Requests")) as any).limitResetsAt).toBe(now + 2 * MINUTE);
+    now += 30_000;
+    expect((waits.mark("minimax", error("HTTP 429 retry-after: 300")) as any).limitResetsAt, "a longer wait named within one stretch extends it").toBe(now + 300_000);
+  });
+
+  it("lets the person's own message try at once, a refusal of it counting as the next in the row, and keeps one stretch for notices", () => {
+    let now = START;
+    const waits = createRateLimitWaits({ now: () => now });
+    expect(waits.stretchEnd("minimax")).toBeNull();
+    waits.mark("minimax", error("HTTP 429 Too Many Requests"));
+    expect(waits.stretchEnd("minimax")).toBe(START + MINUTE + 60 * MINUTE);
+    now += 10_000;
+    waits.release("minimax");
+    expect(waits.until("minimax")).toBeNull();
+    expect((waits.mark("minimax", error("HTTP 429 Too Many Requests")) as any).limitResetsAt).toBe(now + 2 * MINUTE);
+    waits.mark("minimax", completed(true));
+    expect(waits.stretchEnd("minimax")).toBeNull();
+  });
+
+  it("waits a turn out until the engine is free, and lets it go no further once it is no longer wanted", async () => {
+    let now = START;
+    const slept: number[] = [];
+    const waits = createRateLimitWaits({ now: () => now, sleep: async (ms) => { slept.push(ms); now += ms; } });
+    expect(await waits.waitOut("minimax", () => true)).toBe(true);
+    expect(slept).toEqual([]);
+    waits.mark("minimax", error("HTTP 429 retry-after: 3"));
+    expect(await waits.waitOut("minimax", () => true)).toBe(true);
+    expect(slept).toEqual([1_000, 1_000, 1_000]);
+    waits.mark("minimax", error("HTTP 429 retry-after: 3"));
+    let wanted = 2;
+    expect(await waits.waitOut("minimax", () => wanted-- > 0)).toBe(false);
   });
 
   it("leaves alone what is not its to time: 402, a usage limit, a tool's own failure, a sign-in, a model's limit, any other error", () => {

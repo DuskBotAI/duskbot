@@ -23,10 +23,17 @@ export interface LimitNoticeFacts {
   backup?: string;
   /** Claude's extra usage credits ran out: only that model is limited. */
   credits?: boolean;
+  /** A provider's rate limit, which passes within minutes: `resetsAt` is when the bot tries again. */
+  rate?: boolean;
 }
 
 /** "Codex reached its limit until 14:00, so Kai is using Claude meanwhile." */
 export function limitNoticeText(facts: LimitNoticeFacts, timeZone?: string): string {
+  if (facts.rate && !facts.credits) {
+    const rated = `${facts.engine} hit a rate limit`;
+    if (facts.backup) return `${rated}, so ${facts.bot} is using ${facts.backup} meanwhile.`;
+    return facts.resetsAt ? `${rated}, so ${facts.bot} waits and carries on at ${resetClock(facts.resetsAt, timeZone)}.` : `${rated}, so ${facts.bot} waits and carries on by itself.`;
+  }
   const until = facts.resetsAt ? ` until ${resetClock(facts.resetsAt, timeZone)}` : "";
   const what = facts.credits ? `${facts.engine}'s extra usage credits are used up` : `${facts.engine} reached its limit${until}`;
   if (facts.backup) return `${what}, so ${facts.bot} is using ${facts.backup} meanwhile.`;

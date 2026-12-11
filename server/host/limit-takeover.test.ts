@@ -128,6 +128,23 @@ describe("which AI carries on while one is limited", () => {
     expect(instance.heldAtStart(KAI, on("codex", "gpt-6")), "a new turn is tried on its own AI").toBeNull();
   });
 
+  it("tells one rate-limit stretch once, as a rate limit with when it carries on, however many resumes meet it again", () => {
+    const minute = 60_000;
+    let stretch: number | null = NOW + minute + HOUR;
+    const t = takeover({ rateStretchEnd: () => stretch });
+    const first = t.instance.tell(KAI, on("codex", "gpt-6"), { scope: "engine", resetsAt: NOW + minute });
+    expect(first).toMatch(/^Codex hit a rate limit, so Kai waits and carries on at /);
+    expect(first).not.toContain("usage limit");
+    expect(t.instance.firstIncident("kai", on("codex", "gpt-6"), "engine", NOW + minute)).toBe(true);
+    for (const after of [2, 5, 13, 28]) {
+      t.now.at = NOW + after * minute;
+      stretch = t.now.at + HOUR;
+      expect(t.instance.tell(KAI, on("codex", "gpt-6"), { scope: "engine", resetsAt: t.now.at + minute }), `resume at ${after} min`).toBeNull();
+      expect(t.instance.firstIncident("kai", on("codex", "gpt-6"), "engine", t.now.at + minute)).toBe(false);
+    }
+    expect(t.told).toHaveLength(1);
+  });
+
   it("with no backup, a new turn on an AI waiting out a rate limit waits too instead of asking it again; a usage limit is tried as before", () => {
     const until = NOW + 2 * 60_000;
     const rated = new Set(["codex"]);

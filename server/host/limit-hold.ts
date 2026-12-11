@@ -12,6 +12,7 @@ import { batchNote } from "./batch-continue.ts";
 import { counts, type Checklist } from "../batch-checklist.ts";
 import { quoteInNote } from "../peer-provenance.ts";
 import { RESUME_CAUSE, RESUME_OPENS } from "../limit-resume.ts";
+import { RATE_LIMIT_FIRST_WAIT_MS } from "../rate-limit-wait.ts";
 import { serverLine } from "../server-lines.ts";
 import type { RuntimeEvent, TextGenerationOptions } from "../contracts.ts";
 import { classifyError } from "../drivers/retry.ts";
@@ -22,8 +23,8 @@ export const UNKNOWN_RESET_RECHECK_MS = 15 * 60_000;
 export const MAX_RESUMES = 3;
 /** A rate limit clears in minutes, so a turn waiting one out is tried more often before the wait ends for good. */
 export const MAX_RATE_RESUMES = 24;
-/** The least a resumed turn a rate limit refused again waits. */
-export const RATE_RESUME_MIN_MS = 60_000;
+/** Turns waiting out one rate limit carry on spread over up to a fifth of their wait, this at most, not all at once. */
+export const RATE_SPREAD_MAX_MS = 30_000;
 /** A weekly window plus a day: past this nothing the engine said is still worth waiting for. */
 export const MAX_HOLD_MS = 8 * 24 * 60 * 60_000;
 const BUSY_RECHECK_MS = 60_000;
@@ -84,6 +85,8 @@ export interface LimitHoldDeps {
   resetAt(engine: string): number | null;
   /** The engine waits out a provider's rate limit. */
   rateLimited?(engine: string): boolean;
+  /** 0 to 1, for spreading the resumes of turns that wait out one rate limit. */
+  random?: () => number;
   /** Reads plan usage again; called at most once per wake of a turn whose reset is unknown. */
   refreshUsage(): Promise<void>;
   /** Whether a call can tell this engine works again: an API-key engine held without a reset (its credit ran out). */
@@ -217,6 +220,11 @@ export function createLimitHold(deps: LimitHoldDeps) {
   const wakeFor = (resetsAt: number | null, at: number, turn?: Pick<HeldTurn, "engine" | "checks">) => (resetsAt !== null && resetsAt > at ? resetsAt + AFTER_RESET_MS
     : at + (turn && probes(turn.engine) ? Math.min(UNKNOWN_RESET_RECHECK_MS, PROBE_RECHECK_MS * 2 ** (turn.checks ?? 0)) : UNKNOWN_RESET_RECHECK_MS));
 
+  const random = deps.random ?? Math.random;
+  const spread = (turn: HeldTurn, at: number): void => {
+    if (turn.rate) turn.wakeAt += Math.round(random() * Math.min(RATE_SPREAD_MAX_MS, Math.max(0, turn.wakeAt - at) / 5));
+  };
+
   const pausedLine = (turn: HeldTurn) => deps.paused(turn.threadId, turn.resetsAt !== null ? { resetsAt: turn.resetsAt } : {});
 
   /** The limit is over: the turn carries on, unless the person or the conversation moved on. */
@@ -251,6 +259,7 @@ export function createLimitHold(deps: LimitHoldDeps) {
       const learned = turn.resetsAt === null && resetsAt !== null;
       Object.assign(turn, { resetsAt: resetsAt ?? turn.resetsAt, wakeAt: wakeFor(resetsAt, now(), turn) });
       if (turn.resetsAt !== null && turn.resetsAt <= now()) turn.resetsAt = null;
+      spread(turn, now());
       save();
       arm(turn);
       if (learned) pausedLine(turn);
@@ -286,14 +295,15 @@ export function createLimitHold(deps: LimitHoldDeps) {
       const known = turns.get(input.threadId);
       if (known?.resuming) {
         known.resuming = false;
-        known.rate = rate;
+        known.rate = known.rate === true || rate;
         if (known.resumes >= maxResumes(known)) {
           drop(input.threadId);
           say(input.threadId, "server.limitHold.gaveUp", { engine: known.engineName });
           return null;
         }
-        const backoff = at + (rate ? RATE_RESUME_MIN_MS : UNKNOWN_RESET_RECHECK_MS * 2 ** (known.resumes - 1));
+        const backoff = at + (rate ? RATE_LIMIT_FIRST_WAIT_MS : UNKNOWN_RESET_RECHECK_MS * 2 ** (known.resumes - 1));
         Object.assign(known, { resetsAt, wakeAt: Math.max(backoff, resetsAt !== null ? resetsAt + AFTER_RESET_MS : 0) });
+        spread(known, at);
         save();
         arm(known);
         deps.paused(input.threadId, { retryAt: known.wakeAt, ...(resetsAt !== null ? { resetsAt } : {}) });
@@ -302,6 +312,7 @@ export function createLimitHold(deps: LimitHoldDeps) {
       if (known && known.engine === input.engine) {
         const before = known.resetsAt;
         Object.assign(known, { resetsAt: resetsAt ?? known.resetsAt, wakeAt: wakeFor(resetsAt ?? known.resetsAt, at, known), rate, ...(input.request ? { request: input.request } : {}) });
+        spread(known, at);
         save();
         arm(known);
         if (before !== known.resetsAt) pausedLine(known);
@@ -311,6 +322,7 @@ export function createLimitHold(deps: LimitHoldDeps) {
         botId: input.botId, threadId: input.threadId, engine: input.engine, engineName: input.engineName, resetsAt, wakeAt: wakeFor(resetsAt, at, input), since: at, resumes: 0,
         ...(input.request ? { request: input.request } : {}), ...(rate ? { rate: true } : {}),
       };
+      spread(turn, at);
       disarm(input.threadId);
       turns.set(input.threadId, turn);
       save();

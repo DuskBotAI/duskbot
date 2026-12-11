@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.chat
 
+import bot.dusk.core.chat.TurnLive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -74,5 +75,15 @@ class ChatGesturesTest {
         assertEquals("look at this", plainQueued("look at this\n\n<attached-image path=\"/a.png\" name=\"a.png\" />"))
         assertEquals("Attachment", plainQueued("<attached-file path=\"/r.pdf\" name=\"r.pdf\" />"))
         assertEquals("one two", plainQueued("one\n\ntwo"))
+    }
+
+    @Test fun sendNowStopsOnlyTheTurnItSawRunning() {
+        val running = TurnLive(turnId = "t1")
+        assertTrue(stopsSeenTurn(running, running))
+        // the turn ended and the place started the queued message: that one is not stopped
+        assertFalse(stopsSeenTurn(running, TurnLive(turnId = "t2")))
+        assertFalse(stopsSeenTurn(running, TurnLive(turnId = "t1", ended = true)))
+        assertFalse(stopsSeenTurn(TurnLive(turnId = "t1", ended = true), TurnLive(turnId = "t1", ended = true)))
+        assertFalse(stopsSeenTurn(TurnLive.UNKNOWN, TurnLive.UNKNOWN))
     }
 }

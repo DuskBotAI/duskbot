@@ -59,6 +59,8 @@ class FolderDragState internal constructor(
     private fun info(name: String): LazyListItemInfo? = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == reorderKey(name) }
 
     fun start(name: String, y: Float) {
+        // the row moved to another block (a folder change landed) since this handle was set up
+        if (name !in order) return
         scope.launch { offset.snapTo(0f) }
         dragging = name
         pointerY = (info(name)?.offset ?: 0) + y
@@ -75,6 +77,7 @@ class FolderDragState internal constructor(
     private suspend fun swapIfPassed(name: String) {
         val me = info(name) ?: return
         val at = order.indexOf(name)
+        if (at < 0) return
         val top = me.offset + offset.value
         val bottom = top + me.size
         if (offset.value > 0 && at < order.lastIndex) {
@@ -112,6 +115,16 @@ class FolderDragState internal constructor(
         if (scrolled != 0f) { offset.snapTo(offset.value + scrolled); swapIfPassed(name) }
     }
 
+    /** Moves [name] one slot up ([by] -1) or down (1) and saves, as a screen reader's Move up and Move down do. */
+    fun step(name: String, by: Int): Boolean {
+        val at = order.indexOf(name)
+        if (dragging != null || at < 0 || at + by !in order.indices) return false
+        val next = HomeReorder.move(order.toList(), at, at + by)
+        order.clear(); order.addAll(next)
+        onDrop(next)
+        return true
+    }
+
     fun end() {
         val name = dragging ?: return
         dragging = null
@@ -138,7 +151,7 @@ internal fun rememberFolderDragState(list: LazyListState, onDrop: (List<String>)
 }
 
 /** Hold then drag; the hold is the platform long press, shortened to 250ms by the caller's view configuration. */
-internal fun Modifier.folderDragHandle(state: FolderDragState, name: String): Modifier = pointerInput(name) {
+internal fun Modifier.folderDragHandle(state: FolderDragState, name: String): Modifier = pointerInput(name, state) {
     detectDragGesturesAfterLongPress(
         onDragStart = { state.start(name, it.y) },
         onDrag = { change, amount -> change.consume(); state.drag(amount.y) },

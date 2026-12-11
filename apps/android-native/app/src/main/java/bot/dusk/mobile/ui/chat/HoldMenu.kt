@@ -40,6 +40,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.layout.boundsInRoot
@@ -87,6 +88,8 @@ fun Modifier.holdToOpen(enabled: Boolean, onHold: (Rect) -> Unit): Modifier = co
     val scale = remember { Animatable(1f) }
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val fire by rememberUpdatedState(onHold)
+    // read per press: the menu opening flips [enabled], and a restarted gesture would hand the lift to a link or block under it
+    val on by rememberUpdatedState(enabled)
     val scope = rememberCoroutineScope()
     val slop = with(LocalDensity.current) { 8.dp.toPx() }
     val shrinkBy = with(LocalDensity.current) { 15.dp.toPx() }
@@ -95,10 +98,10 @@ fun Modifier.holdToOpen(enabled: Boolean, onHold: (Rect) -> Unit): Modifier = co
         // TalkBack can't press and hold a pointer: double tap and hold opens the same menu
         .semantics { if (enabled) onLongClick(label = "Message options") { fire(bounds); true } }
         .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
-        .pointerInput(enabled) {
-            if (!enabled) return@pointerInput
+        .pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
+                if (!on) return@awaitEachGesture
                 var shrink: Job? = scope.launch {
                     delay(120)
                     val target = if (bounds.width > 0) ((bounds.width - shrinkBy) / bounds.width).coerceIn(0.9f, 1f) else 0.97f
@@ -121,9 +124,9 @@ fun Modifier.holdToOpen(enabled: Boolean, onHold: (Rect) -> Unit): Modifier = co
                 } else {
                     scope.launch { scale.snapTo(1f) }
                     fire(bounds)
-                    // the rest of this press belongs to the menu, not to the list
+                    // the rest of this press belongs to the menu: taken before the bubble's links and blocks see the lift
                     while (true) {
-                        val event = awaitPointerEvent()
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
                         event.changes.forEach { it.consume() }
                         if (event.changes.none { it.pressed }) break
                     }

@@ -37,8 +37,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -111,6 +113,8 @@ internal fun ChatReorderList(
                     val entry = byId[name.removePrefix("bot:")] ?: return@items
                     val held = drag.dragging == name
                     val moving = held || drag.settling == name
+                    val at = drag.order.indexOf(name)
+                    val last = drag.order.lastIndex
                     val lift by animateFloatAsState(if (held && !reduceMotion) DuskMotion.FOLDER_LIFT else 1f, DuskMotion.lift(), label = "lift")
                     Box(
                         Modifier
@@ -122,7 +126,13 @@ internal fun ChatReorderList(
                             .then(if (held) Modifier.liftShadow(DuskShapes.lifted) else Modifier)
                             .clip(DuskShapes.lifted).background(if (held) c.menu else c.app)
                             .chatDragHandle(drag, name, haptics)
-                            .semantics { contentDescription = "${entry.name}. Hold, then drag to reorder." },
+                            .semantics {
+                                contentDescription = "${entry.name}. Hold, then drag to reorder."
+                                customActions = listOfNotNull(
+                                    if (at > 0) CustomAccessibilityAction("Move up") { drag.step(name, -1) } else null,
+                                    if (at in 0 until last) CustomAccessibilityAction("Move down") { drag.step(name, 1) } else null,
+                                )
+                            },
                     ) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { HomeRowContent(entry) }
@@ -136,7 +146,7 @@ internal fun ChatReorderList(
 }
 
 /** Hold then drag inside the row's block; letting go plays a selection tick wherever it lands. */
-private fun Modifier.chatDragHandle(state: FolderDragState, name: String, haptics: DuskHaptics): Modifier = pointerInput(name) {
+private fun Modifier.chatDragHandle(state: FolderDragState, name: String, haptics: DuskHaptics): Modifier = pointerInput(name, state) {
     detectDragGesturesAfterLongPress(
         onDragStart = { state.start(name, it.y) },
         onDrag = { change, amount -> change.consume(); state.drag(amount.y) },

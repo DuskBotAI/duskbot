@@ -139,12 +139,14 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
      */
     suspend fun sendNow(queueId: String): SendNow {
         val chats = dusk.session?.chats ?: return SendNow.Failed
+        val seen = chats.turn(threadId).value
         return try {
             when (val r = chats.steer(botId, threadId, queueId)) {
                 SteerResult.Steered -> SendNow.Steered
-                is SteerResult.StillQueued -> if (r.blockedBy == "images") SendNow.HeldForPictures else {
-                    chats.stop(botId, threadId)
-                    SendNow.Interrupted
+                is SteerResult.StillQueued -> when {
+                    r.blockedBy == "images" -> SendNow.HeldForPictures
+                    stopsSeenTurn(seen, chats.turn(threadId).value) -> { chats.stop(botId, threadId); SendNow.Interrupted }
+                    else -> SendNow.Steered
                 }
             }
         } catch (_: DuskException) {
@@ -152,10 +154,23 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
         }
     }
 
+    // queued sends with an Edit or Delete on its way (main thread only)
+    private val queueActions = HashSet<String>()
+
+    /**
+     * Takes [queueId] for one Edit or Delete; false while another is on its way, so a double tap is one action and
+     * never reads as "already went". [deleteQueued] gives it back.
+     */
+    fun claimQueued(queueId: String): Boolean = queueActions.add(queueId)
+
     /** Deletes a queued send: true when removed, false when it had already gone into a turn, null when the place refused. */
     suspend fun deleteQueued(queueId: String): Boolean? = try {
         dusk.session?.chats?.cancelQueued(botId, threadId, queueId)
-    } catch (_: DuskException) { null }
+    } catch (_: DuskException) {
+        null
+    } finally {
+        queueActions.remove(queueId)
+    }
 
     /** Kept for the composer's disabled Stop (owner rule: the composer never shows Stop). */
     fun stop() = viewModelScope.launch { catching { dusk.session?.chats?.stop(botId, threadId) } }

@@ -243,11 +243,39 @@ class HomeRepository(private val api: ApiClient, private val cache: DiskCache? =
         if (bots == s.bots && groups == s.groups) s else rebuild(s.copy(bots = bots, groups = groups))
     }.also { keep() }
 
-    /** Chat order inside and across folders. Non-empty and distinct. */
+    /**
+     * Puts [botIds] (one folder's bots, or the bots in no folder) in that order in the places they held together; every
+     * other bot keeps its place, here and on the place (shared/bot-order.ts), so only the group is sent. The list shows
+     * it at once; a refused save puts the old order back unless a newer order landed meanwhile, and rethrows.
+     */
     suspend fun reorderBots(botIds: List<String>) {
-        require(botIds.isNotEmpty() && botIds.toSet().size == botIds.size) { "bot order must be non-empty and distinct" }
-        val answer = api.json<BotOrder, BotOrder>("PUT", "/api/bots/order", BotOrder(botIds))
-        apply(ServerFrame.BotsOrder(answer.botIds))
+        if (botIds.toSet().size != botIds.size) throw DuskException.Protocol("bot order must be distinct")
+        // a bot deleted meanwhile would make the place refuse the whole order
+        val known = _state.value.bots.mapTo(HashSet()) { it.id }
+        val group = botIds.filter { it in known }
+        if (group.size < 2) return
+        var before = emptyList<String>()
+        var after = emptyList<String>()
+        _state.update { s ->
+            before = s.bots.map { it.id }
+            after = stableOrder(before, group)
+            if (after == before) s else rebuild(s.copy(bots = sortedAs(s.bots, after)))
+        }
+        if (after == before) return
+        keep()
+        val answer = try {
+            api.json<BotOrder, BotOrder>("PUT", "/api/bots/order", BotOrder(group))
+        } catch (e: DuskException) {
+            var restored = false
+            _state.update { s ->
+                restored = s.bots.map { it.id } == after
+                if (restored) rebuild(s.copy(bots = sortedAs(s.bots, before))) else s
+            }
+            if (restored) keep()
+            throw e
+        }
+        // a newer drop already shows its own order; its answer brings the place's
+        if (_state.value.bots.map { it.id } == after) apply(ServerFrame.BotsOrder(answer.botIds))
     }
 
     /**
@@ -353,6 +381,21 @@ class HomeRepository(private val api: ApiClient, private val cache: DiskCache? =
         /** Rows per chat a plain snapshot asks for: the preview line needs the newest drawn one. */
         const val PREVIEW_ROWS = 6
         private val IDS = ListSerializer(String.serializer())
+
+        /**
+         * [all] with [group]'s ids, in [group]'s order, in the places they held together; every other id stays put and
+         * ids [all] lacks are ignored (shared/bot-order.ts reorderStable).
+         */
+        fun stableOrder(all: List<String>, group: List<String>): List<String> {
+            val rank = group.withIndex().associate { it.value to it.index }
+            val moved = all.filter { it in rank }.sortedBy { rank[it] }.iterator()
+            return all.map { if (it in rank) moved.next() else it }
+        }
+
+        private fun sortedAs(bots: List<WireBot>, ids: List<String>): List<WireBot> {
+            val rank = ids.withIndex().associate { it.value to it.index }
+            return bots.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
+        }
 
         /**
          * [value] with [fields] laid over it as the place would store them: a JSON null drops the field. Fields the type

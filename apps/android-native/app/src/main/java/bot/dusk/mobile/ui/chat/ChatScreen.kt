@@ -465,7 +465,7 @@ fun ChatScreen(
                 },
                 editable = { !it.text.contains("<attached-") },
                 onEdit = { item ->
-                    scope.launch {
+                    if (vm.claimQueued(item.queueId)) scope.launch {
                         when (vm.deleteQueued(item.queueId)) {
                             // only a confirmed removal hands the words back, so nothing that already went out is sent twice
                             true -> {
@@ -479,7 +479,7 @@ fun ChatScreen(
                         }
                     }
                 },
-                onDelete = { item -> scope.launch { if (vm.deleteQueued(item.queueId) == null) failNote("Couldn't delete it. Try again") } },
+                onDelete = { item -> if (vm.claimQueued(item.queueId)) scope.launch { if (vm.deleteQueued(item.queueId) == null) failNote("Couldn't delete it. Try again") } },
                 modifier = Modifier.fillMaxWidth().onSizeChanged { chrome.queue = it.height },
             )
             Composer(
@@ -508,7 +508,7 @@ fun ChatScreen(
 
         held?.let { h ->
             val row = h.row
-            val landed = row.status == null && !row.id.startsWith("local:")
+            val landed = row.landed
             val link = heldLink
             HoldOverlay(
                 held = h,
@@ -521,7 +521,7 @@ fun ChatScreen(
                     HoldAction("Copy link", R.drawable.onb_ic_link) { copy(link, "Link copied") },
                     HoldAction("Share link", R.drawable.chat_share) { share(link) },
                 ) else buildList {
-                    add(HoldAction("Reply", R.drawable.chat_reply) { startReply(row) })
+                    if (landed) add(HoldAction("Reply", R.drawable.chat_reply) { startReply(row) })
                     if (row.mine && landed && !working && row.text.isNotEmpty() && row.attachments.isEmpty()) {
                         add(HoldAction("Edit", R.drawable.onb_ic_edit) { editing = row })
                     }
@@ -1136,7 +1136,7 @@ private fun Transcript(
         Column(
             Modifier
                 .fillMaxWidth()
-                .swipeToReply(pull, enabled = heldKey == null, mine = row.mine, reduceMotion = reduceMotion, onArm = { armed() }, onReply = { swipeReply(current) })
+                .swipeToReply(pull, enabled = heldKey == null && row.landed, mine = row.mine, reduceMotion = reduceMotion, onArm = { armed() }, onReply = { swipeReply(current) })
                 .rowTime(times, sentAt, timeMeasurer, timeStyle)
                 .then(if (fresh && row.mine) Modifier.markFirstDraw("bubble") else Modifier)
                 .then(if (row.key == trackKey) Modifier.followTrack(follow, row.key) else Modifier)
@@ -1391,3 +1391,6 @@ private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.wai
         if (change.isConsumed) return null
     }
 }
+
+/** The place holds this row under its own id, so a reply, reaction or pin can point at it. */
+private val ChatRow.landed: Boolean get() = status == null && !id.startsWith("local:")

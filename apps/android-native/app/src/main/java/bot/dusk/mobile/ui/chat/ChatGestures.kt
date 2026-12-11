@@ -1,5 +1,6 @@
 package bot.dusk.mobile.ui.chat
 
+import bot.dusk.core.chat.TurnLive
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.sign
@@ -79,3 +80,10 @@ fun clearOfEdges(x: Float, width: Float, edge: Float): Boolean = x >= edge && x 
 fun plainQueued(text: String): String =
     text.replace(Regex("""<attached-(?:image|file)\s[^>]*>"""), " ")
         .lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ").ifEmpty { "Attachment" }
+
+/**
+ * Send now stops a running turn only when the turn seen running before it asked ([seen]) is still the one running
+ * ([now]): once it ended, the turn after it is the queued message itself.
+ */
+fun stopsSeenTurn(seen: TurnLive, now: TurnLive): Boolean =
+    seen.turnId != null && !seen.ended && now.turnId == seen.turnId && !now.ended

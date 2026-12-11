@@ -19,6 +19,17 @@ object HomeReorder {
         return all.map { id -> if (id in members && next.hasNext()) next.next() else id }
     }
 
+    /**
+     * What a drop of [group] sends: its bots that [all] still has, in the new order, or null when there is nothing to
+     * save (a repeated id, fewer than two bots, or the order it already has).
+     */
+    fun groupOrder(all: List<String>, group: List<String>): List<String>? {
+        if (group.toSet().size != group.size) return null
+        val known = group.filter { it in all }
+        if (known.size < 2 || fleetOrder(all, known) == all) return null
+        return known
+    }
+
     /** A thread the desktop app opens (electron/chat-link.mjs): the bot's, or a room's with no bot. */
     fun desktopLink(threadId: String, botId: String?): String =
         "duskbot://thread/" + uriComponent(threadId) + (botId?.let { "?bot=" + uriComponent(it) } ?: "")

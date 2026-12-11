@@ -15,7 +15,7 @@ import { searchMessagesInDatabase, type SearchHit } from "./message-search-query
 import { ensureMessageSearchIndex, ensureRecallIndex } from "./message-text-index.ts";
 import { rollbackKeeping } from "./sqlite-rollback.ts";
 import type { Notification, NotificationLogEntry } from "../shared/notification.ts";
-import type { PhonePushLog } from "./mobile/link.ts";
+import { ensurePhonePushTables } from "./mobile/push-log.ts";
 export type { SearchHit } from "./message-search-query.ts";
 export type { ThreadRows, ThreadTailRows } from "./message-db-rows.ts"; import { missingMediaRows, setMediaRow } from "./message-media-rows.ts";
 
@@ -101,20 +101,6 @@ function open(): DatabaseSync {
       read INTEGER NOT NULL DEFAULT 0
     );
     CREATE INDEX IF NOT EXISTS notification_log_at ON notification_log(at);
-    CREATE TABLE IF NOT EXISTS phone_shown (
-      device_id TEXT NOT NULL,
-      thread_id TEXT NOT NULL,
-      bot_id TEXT NOT NULL,
-      bot_name TEXT NOT NULL,
-      ids TEXT NOT NULL,
-      PRIMARY KEY (device_id, thread_id)
-    );
-    CREATE TABLE IF NOT EXISTS phone_held (
-      device_id TEXT NOT NULL,
-      notification_id TEXT NOT NULL,
-      desktops TEXT NOT NULL,
-      PRIMARY KEY (device_id, notification_id)
-    );
   `);
   const notificationColumns = db.prepare("PRAGMA table_info(notification_log)").all() as Array<{ name: string }>;
   if (!notificationColumns.some((column) => column.name === "for_person")) db.exec("ALTER TABLE notification_log ADD COLUMN for_person TEXT");
@@ -122,6 +108,7 @@ function open(): DatabaseSync {
   ensureMessageSearchIndex(db);
   ensureMemoryIndex(db);
   ensureFactStore(db);
+  ensurePhonePushTables(db);
   return db;
 }
 
@@ -150,6 +137,8 @@ function db(): DatabaseSync {
 }
 
 /** The open database for the memory fact store (memory-facts.ts), which keeps its own statements. */
+export const phonePushDb = (): DatabaseSync => db();
+
 export function memoryStoreDb(): DatabaseSync {
   return db();
 }
@@ -330,39 +319,6 @@ export function markNotificationLogRead(ids: readonly string[]): void {
 export function markThreadNotificationLogRead(threadId: string, includeSpend = true): string[] {
   const rows = db().prepare("UPDATE notification_log SET read = 1 WHERE thread_id = ? AND read = 0 AND (? OR kind != 'spend') RETURNING id").all(threadId, includeSpend ? 1 : 0) as Array<{ id: string }>;
   return rows.map((row) => row.id);
-}
-
-/** What phones were sent and still show, and pushes held for a desktop the person was at (server/mobile/link.ts). */
-export const phonePushLog: PhonePushLog = {
-  load() {
-    const shown = db().prepare("SELECT device_id, thread_id, bot_id, bot_name, ids FROM phone_shown").all() as Array<{ device_id: string; thread_id: string; bot_id: string; bot_name: string; ids: string }>;
-    const held = db().prepare("SELECT device_id, notification_id, desktops FROM phone_held").all() as Array<{ device_id: string; notification_id: string; desktops: string }>;
-    const list = (text: string) => { try { const value: unknown = JSON.parse(text); return Array.isArray(value) ? value.filter((one): one is string => typeof one === "string") : []; } catch { return []; } };
-    return {
-      shown: shown.map((row) => ({ deviceId: row.device_id, threadId: row.thread_id, botId: row.bot_id, botName: row.bot_name, ids: list(row.ids) })).filter((row) => row.ids.length),
-      held: held.map((row) => ({ deviceId: row.device_id, notificationId: row.notification_id, desktops: list(row.desktops) })),
-    };
-  },
-  setShown(deviceId, threadId, shown) {
-    if (!shown) db().prepare("DELETE FROM phone_shown WHERE device_id = ? AND thread_id = ?").run(deviceId, threadId);
-    else db().prepare("INSERT INTO phone_shown(device_id, thread_id, bot_id, bot_name, ids) VALUES (?, ?, ?, ?, ?) ON CONFLICT(device_id, thread_id) DO UPDATE SET bot_id = excluded.bot_id, bot_name = excluded.bot_name, ids = excluded.ids")
-      .run(deviceId, threadId, shown.botId, shown.botName, JSON.stringify(shown.ids));
-  },
-  setHeld(deviceId, notificationId, desktops) {
-    if (!desktops) db().prepare("DELETE FROM phone_held WHERE device_id = ? AND notification_id = ?").run(deviceId, notificationId);
-    else db().prepare("INSERT OR REPLACE INTO phone_held(device_id, notification_id, desktops) VALUES (?, ?, ?)").run(deviceId, notificationId, JSON.stringify(desktops));
-  },
-  forgetDevice(deviceId) {
-    transaction((database) => {
-      database.prepare("DELETE FROM phone_shown WHERE device_id = ?").run(deviceId);
-      database.prepare("DELETE FROM phone_held WHERE device_id = ?").run(deviceId);
-    });
-  },
-};
-
-export function notificationLogEntry(id: string): NotificationLogEntry | undefined {
-  const row = db().prepare("SELECT id, at, kind, bot_id, bot_name, thread_id, group_id, title, body, avatar_url, for_person, read FROM notification_log WHERE id = ?").get(id) as Parameters<typeof rowToNotificationLogEntry>[0] | undefined;
-  return row ? rowToNotificationLogEntry(row) : undefined;
 }
 
 export function saveChatFollowup(followup: Omit<ChatFollowup, "status">): void {

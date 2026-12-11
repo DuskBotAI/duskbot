@@ -145,6 +145,12 @@ export function phoneState(threadId: string, options: { adminOnly?: boolean } = 
   return activePhoneState?.(threadId, options.adminOnly === true) ?? null;
 }
 
+/** the `phone` field of a notify frame: a notification for one teammate on a Team Cloud is not the phones' */
+export function phoneFrame(notification: Pick<NotificationLogEntry, "threadId" | "forPerson">): { phone?: NotifyPhoneState } {
+  const phone = notification.forPerson ? null : phoneState(notification.threadId);
+  return phone ? { phone } : {};
+}
+
 let activeNotify: ((notification: NotificationLogEntry, options: { adminOnly?: boolean; person?: string }) => void) | null = null;
 let activeRead: ((ids: readonly string[]) => void) | null = null;
 let activeTurnActivity: ((threadId: string, event: TurnActivityEvent, context: { attributes?: TurnActivityAttributes; reply?: string }) => void) | null = null;

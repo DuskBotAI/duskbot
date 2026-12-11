@@ -20,8 +20,6 @@ import { closeMessageDb,
   latestSaidByPerson,
   markNotificationLogRead,
   markThreadNotificationLogRead,
-  notificationLogEntry,
-  phonePushLog,
   readMessageText,
   recentMessages,
   recentNotificationLog,
@@ -34,6 +32,7 @@ import { closeMessageDb,
   setActiveLeaf,
   updateMessage } from "./message-db.ts";
 import { describeMissingFts5 } from "./message-text-index.ts";
+import { phonePushLog } from "./mobile/push-log.ts";
 import type { NotificationLogEntry } from "../shared/notification.ts";
 import { withPeerProvenance } from "./peer-provenance.ts";
 import { Store, type Message } from "./store.ts";
@@ -561,8 +560,6 @@ describe("notification_log", () => {
 
   it("keeps what phones were shown and which pushes wait on a desktop, across a reopen, until each is let go", () => {
     insertNotificationLog(entry("n1", 1000));
-    expect(notificationLogEntry("n1")).toMatchObject({ id: "n1", read: false });
-    expect(notificationLogEntry("missing")).toBeUndefined();
     phonePushLog.setShown("phone-1", "thread-1", { botId: "bot-1", botName: "Scout", ids: ["n1"] });
     phonePushLog.setShown("phone-1", "thread-1", { botId: "bot-1", botName: "Scout", ids: ["n1", "n2"] });
     phonePushLog.setShown("phone-2", "thread-2", { botId: "bot-2", botName: "Quill", ids: ["n3"] });

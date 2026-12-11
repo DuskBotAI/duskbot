@@ -27,7 +27,7 @@ describe("subscriber status", () => {
 });
 
 describe("launch strip", () => {
-  it("counts only accounts made at or after launch, mrr that will bill, and money received before tax net of refunds", () => {
+  it("counts only accounts made at or after launch, mrr that will bill (no trials), and money received before tax net of refunds", () => {
     const accounts = [{ id: "old", createdAt: LAUNCH_AT - 1 }, { id: "t", createdAt: LAUNCH_AT }, { id: "p", createdAt: LAUNCH_AT + DAY }, { id: "x", createdAt: LAUNCH_AT + DAY }, { id: "y", createdAt: LAUNCH_AT + DAY }];
     const subscriptions = [sub({ accountId: "old" }), trial("t"), sub({ accountId: "p", totalCents: 24000, cart: { interval: "year" } as Sub["cart"] }),
       trial("x", { cancelAtPeriodEnd: true }), sub({ accountId: "y", status: "ended" }), sub({ accountId: "t", id: "grant", source: "ops_grant" })] as never;
@@ -38,10 +38,14 @@ describe("launch strip", () => {
       { accountId: "old", providerPaymentId: "pay_old", subscriptionId: "sub_old", amountCents: 2000, status: "paid", createdAt: LAUNCH_AT - DAY },
     ] as never;
     const strip = launchStrip({ subscriptions, invoices, refunds: [{ id: "r1", paymentId: "pay_y", amountCents: 600, currency: "usd" }] }, accounts, NOW);
-    expect(strip).toEqual({ since: LAUNCH_AT, label: LAUNCH_LABEL, accounts: 4, mrrCents: 2000 + 2000, atRiskCents: 0, trial: 1, paying: 1, paymentProblem: 0, cancelling: 1, cancelled: 1, receivedCents: 24000 + (2000 - 500) });
+    expect(strip).toEqual({ since: LAUNCH_AT, label: LAUNCH_LABEL, accounts: 4, mrrCents: 2000, atRiskCents: 0, trial: 1, paying: 1, paymentProblem: 0, cancelling: 1, cancelled: 1, receivedCents: 24000 + (2000 - 500) });
     expect(LAUNCH_LABEL).toBe("since nov 18, 7:56 pm ist");
     const failed = launchStrip({ subscriptions: [...subscriptions as Sub[], sub({ accountId: "f", status: "payment_problem", trialEndsAt: NOW - DAY })] as never, invoices, refunds: [] }, [...accounts, { id: "f", createdAt: LAUNCH_AT + DAY }], NOW);
-    expect(failed, "a failed charge is not paying and not mrr, only at risk").toMatchObject({ paying: 1, paymentProblem: 1, mrrCents: 2000 + 2000, atRiskCents: 2000 });
+    expect(failed, "a failed charge is not paying and not mrr, only at risk").toMatchObject({ paying: 1, paymentProblem: 1, mrrCents: 2000, atRiskCents: 2000 });
+    const failedTrial = launchStrip({ subscriptions: [...subscriptions as Sub[], sub({ accountId: "f", status: "payment_problem", trialEndsAt: NOW - DAY, paymentProblem: { since: NOW - DAY, fixBy: NOW + DAY, sent: ["first"], trial: true } })] as never, invoices, refunds: [] }, [...accounts, { id: "f", createdAt: LAUNCH_AT + DAY }], NOW);
+    expect(failedTrial, "a trial whose first charge failed was never revenue, so nothing is at risk").toMatchObject({ paymentProblem: 1, mrrCents: 2000, atRiskCents: 0 });
+    const free = launchStrip({ subscriptions: [...subscriptions as Sub[], sub({ id: "sub_free", accountId: "z", trialEndsAt: NOW - DAY })] as never, invoices, refunds: [] }, [...accounts, { id: "z", createdAt: LAUNCH_AT + DAY }], NOW);
+    expect(free, "a plan never charged (a full discount) is not mrr, as on the revenue page").toMatchObject({ mrrCents: 2000 });
     expect(new Date(LAUNCH_AT).toISOString()).toBe("2026-11-18T14:26:00.000Z");
   });
 });

@@ -64,3 +64,22 @@ export function inPlainWords(error: unknown): unknown {
   const code = failureCodeOf(error)?.replace(/^no_reply:/, "");
   return code && Object.hasOwn(SAID, code) ? noReplyError(code as keyof typeof SAID) : error;
 }
+
+/** Sent once a turn has spent its steps, so it ends on an answer the person can read instead of an error. */
+export const STEP_LIMIT_NOTE = "[dusk bot: this reply has used all of its steps, so no more tools can run in it. Do not call a tool. Write your final answer to the person now: what you did and found, anything that failed, and what is still left, so they can ask you to carry on.]";
+
+/** The answer at the step limit when the model wrote none: the steps that ran, in plain words. */
+export function stepLimitSummary(steps: readonly { title: string; ok: boolean }[]): string {
+  const failed = steps.filter((step) => !step.ok).length;
+  const last: string[] = [];
+  for (let index = steps.length - 1; index >= 0 && last.length < 3; index--) {
+    const title = steps[index]!.title.trim();
+    if (title && !last.includes(title)) last.unshift(title);
+  }
+  const ran = steps.length === 1 ? "1 step" : `${steps.length} steps`;
+  return [
+    "I reached the step limit for one reply before I finished, so I stopped here.",
+    steps.length ? `I ran ${ran}${failed ? ` (${failed} failed)` : ""}${last.length ? `, the last ones: ${last.join(", ")}` : ""}.` : "",
+    "What already ran stays done. Ask me to carry on and I'll pick up from there without redoing it.",
+  ].filter(Boolean).join(" ");
+}

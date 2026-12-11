@@ -22,7 +22,7 @@ export type Place = "this computer" | "own server" | "dusk cloud";
 /** a short name for a person that says nothing about who they are; the same account always gets the same one */
 export const handleOf = (accountId: string) => `p-${createHash("sha256").update(accountId).digest("hex").slice(0, 6)}`;
 
-type Sub = Pick<StoredSubscription, "id" | "accountId" | "status" | "cancelAtPeriodEnd" | "trialEndsAt" | "createdAt" | "currentPeriodStart" | "currentPeriodEnd" | "totalCents" | "cart" | "mode" | "review" | "source">;
+type Sub = Pick<StoredSubscription, "id" | "accountId" | "status" | "cancelAtPeriodEnd" | "trialEndsAt" | "createdAt" | "currentPeriodStart" | "currentPeriodEnd" | "totalCents" | "cart" | "mode" | "review" | "source"> & Partial<Pick<StoredSubscription, "paymentProblem">>;
 /** a subscription that counts: bought (no grant or review plan) and past its checkout; the view it is read through already holds one money mode */
 export const countsAsBought = (sub: Sub) => !isOpsMade(sub) && sub.status !== "pending";
 
@@ -53,8 +53,9 @@ export function statusLine(sub: Sub, now: number): string {
 }
 
 export interface LaunchStrip { since: number; label: string; accounts: number; mrrCents: number; atRiskCents: number; trial: number; paying: number; paymentProblem: number; cancelling: number; cancelled: number; receivedCents: number }
-/** the launch cohort's money: accounts made at or after `since`; mrr is what will bill (running plans not set to end, without
- *  failed charges), at risk is the monthly value of failed charges, received is
+/** the launch cohort's money: accounts made at or after `since`; mrr is what will bill (paid plans not set to end, without
+ *  trials or failed charges), at risk is the monthly value of failed renewals (a trial's failed first charge was never
+ *  revenue), received is
  *  payments before tax less refunds (before processor fees), in the money mode of the view it is given */
 export function launchStrip(state: Pick<BillingState, "subscriptions" | "invoices" | "refunds">, accounts: ReadonlyArray<{ id: string; createdAt: number }>, now: number, since = LAUNCH_AT): LaunchStrip {
   const cohort = new Set(accounts.filter(account => account.createdAt >= since).map(account => account.id));
@@ -64,8 +65,10 @@ export function launchStrip(state: Pick<BillingState, "subscriptions" | "invoice
   const counts = { trial: 0, paying: 0, paymentProblem: 0, cancelling: 0, cancelled: 0 };
   const countOf = { trial: "trial", paid: "paying", payment_problem: "paymentProblem", cancelling: "cancelling", cancelled: "cancelled" } as const;
   for (const list of byPerson.values()) counts[countOf[bucketOf(currentOf(list, now)!, now)]]++;
-  const mrrCents = subs.filter(sub => { const bucket = bucketOf(sub, now); return bucket === "trial" || bucket === "paid"; }).reduce((sum, sub) => sum + monthlyOf(sub), 0);
-  const atRiskCents = subs.filter(sub => bucketOf(sub, now) === "payment_problem").reduce((sum, sub) => sum + monthlyOf(sub), 0);
+  // as the revenue page counts it: a plan earns from its first charge, so one at $0 (a full discount) is not mrr
+  const charged = new Set(state.invoices.filter(invoice => invoice.status !== "failed" && invoice.amountCents > 0 && invoice.subscriptionId).map(invoice => invoice.subscriptionId!));
+  const mrrCents = subs.filter(sub => bucketOf(sub, now) === "paid" && charged.has(sub.id)).reduce((sum, sub) => sum + monthlyOf(sub), 0);
+  const atRiskCents = subs.filter(sub => bucketOf(sub, now) === "payment_problem" && !sub.paymentProblem?.trial).reduce((sum, sub) => sum + monthlyOf(sub), 0);
   const bought = new Set(subs.map(sub => sub.id));
   const payments = state.invoices.filter(invoice => cohort.has(invoice.accountId) && (invoice.subscriptionId === null || bought.has(invoice.subscriptionId)) && invoice.status !== "failed");
   const pays = paysOf({ invoices: payments, ledger: [] }), until = Math.max(since, now) + 1;

@@ -128,6 +128,12 @@ describe("run_command", () => {
     const result = await runCommand({ command: "sleep 5", timeout_seconds: 1 }, { cwd });
     expect(result).toEqual({ text: "The command was stopped: it ran past its 1-second limit.", isError: true });
   });
+  it.skipIf(process.platform === "win32")("says a command killed by signal 9 before its limit was most likely out of memory", async () => {
+    const result = await runCommand({ command: "echo started; kill -9 $$", timeout_seconds: 60 }, { cwd });
+    expect(result.isError).toBe(true);
+    expect(result.text).toMatch(/^The command was killed \(signal 9\) before its time limit, most likely because the computer ran out of memory\./);
+    expect(result.text).toContain("started");
+  });
   it("keeps dusk bot's variables and API keys out of the command's environment", async () => {
     let seen: NodeJS.ProcessEnv = {};
     const run: Runner = async (_file, _args, options) => { seen = options.env; return { code: 0, stdout: "", stderr: "", timedOut: false }; };

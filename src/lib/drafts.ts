@@ -26,6 +26,8 @@ export interface FailedComposerSend {
   channelMode?: "chat" | "goal";
   /** Bot ids picked from the @ list. */
   mentions?: string[];
+  /** Chats, documents, artifacts and files picked from the @ list. */
+  refs?: import("../../shared/references.ts").MessageRef[];
   /** The files it carried, so Edit can hand them back to the composer. */
   attachments?: Attachment[];
 }
@@ -489,6 +491,7 @@ export function recoverFailedComposerSend(sent: ComposerSendSnapshot): "restored
       threadId: sent.threadId,
       channelMode: sent.channelMode,
       mentions: sent.mentions,
+      refs: sent.refs,
       attachments: sent.attachments,
     });
     return "outbox";

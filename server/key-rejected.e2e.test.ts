@@ -23,7 +23,7 @@ it("a key the provider rejects stops showing Ready until it changes or works aga
     if (req.url !== "/v1/chat/completions") { res.writeHead(404).end(); return; }
     if (!accepted.has(key)) {
       const [status, message] = chat === "limit" ? [429, "Rate limit reached"] : [401, "Incorrect API key provided"];
-      res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify({ error: { message } }));
+      res.writeHead(status, { "content-type": "application/json", ...(chat === "limit" ? { "retry-after": "1" } : {}) }).end(JSON.stringify({ error: { message } }));
       return;
     }
     res.writeHead(200, { "content-type": "text/event-stream" });
@@ -57,6 +57,8 @@ it("a key the provider rejects stops showing Ready until it changes or works aga
     expect(await snapshot()).toMatchObject({ state: "available", authenticated: true });
     const afterLimit = await control(["messages", "--bot", bot.id, "--limit", "1"]);
     expect(afterLimit.bot.tasks.map((task: { title: string }) => task.title)).toHaveLength(1);
+    // the key waits out the second its 429 named before another turn may ask it
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
 
     chat = "auth";
     const seq = sse.frames.at(-1)?.seq ?? 0;

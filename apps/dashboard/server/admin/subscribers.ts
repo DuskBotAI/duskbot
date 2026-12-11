@@ -65,7 +65,9 @@ export function launchStrip(state: Pick<BillingState, "subscriptions" | "invoice
   const counts = { trial: 0, paying: 0, paymentProblem: 0, cancelling: 0, cancelled: 0 };
   const countOf = { trial: "trial", paid: "paying", payment_problem: "paymentProblem", cancelling: "cancelling", cancelled: "cancelled" } as const;
   for (const list of byPerson.values()) counts[countOf[bucketOf(currentOf(list, now)!, now)]]++;
-  const mrrCents = subs.filter(sub => bucketOf(sub, now) === "paid").reduce((sum, sub) => sum + monthlyOf(sub), 0);
+  // as the revenue page counts it: a plan earns from its first charge, so one at $0 (a full discount) is not mrr
+  const charged = new Set(state.invoices.filter(invoice => invoice.status !== "failed" && invoice.amountCents > 0 && invoice.subscriptionId).map(invoice => invoice.subscriptionId!));
+  const mrrCents = subs.filter(sub => bucketOf(sub, now) === "paid" && charged.has(sub.id)).reduce((sum, sub) => sum + monthlyOf(sub), 0);
   const atRiskCents = subs.filter(sub => bucketOf(sub, now) === "payment_problem" && !sub.paymentProblem?.trial).reduce((sum, sub) => sum + monthlyOf(sub), 0);
   const bought = new Set(subs.map(sub => sub.id));
   const payments = state.invoices.filter(invoice => cohort.has(invoice.accountId) && (invoice.subscriptionId === null || bought.has(invoice.subscriptionId)) && invoice.status !== "failed");

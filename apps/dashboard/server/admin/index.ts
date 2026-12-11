@@ -22,7 +22,7 @@ import { healthTargets, newestBackup, probe, spoolCount, type ErrorCounter } fro
 import { AnalyticsRouteError, createAnalyticsRoutes } from "./analytics-routes.ts";
 import { BillingError } from "../billing/service.ts";
 import { PlanError, createPlanEditor } from "./plans.ts";
-import { marginReport, type InfraStore } from "./infra.ts";
+import { marginReport, workspaceCostReader, type InfraStore } from "./infra.ts";
 import type { WorkspaceCost } from "../../../cloud-service/src/provider.ts";
 import { RelayError, createRelays } from "./ops/relays.ts";
 import { SHARING_LOOKBACK_DAYS, sharingOf } from "./sharing.ts";
@@ -596,16 +596,7 @@ export function createAdmin(options: AdminOptions) {
       next: list.length > limit ? list[limit - 1]!.at : null };
   }
 
-  let workspaceRead: { at: number; cost: Promise<WorkspaceCost | null> } | null = null;
-  /** the provider rates usage hourly: one read per 10 minutes is enough, and a failed read is a null, never an error */
-  function workspaceCost(time: number) {
-    const read = options.infra?.workspaceCost;
-    if (!read) return Promise.resolve(null);
-    if (!workspaceRead || time - workspaceRead.at >= 10 * 60_000) {
-      workspaceRead = { at: time, cost: read().catch(error => { console.warn(`admin: the provider's workspace cost could not be read (${(error as Error).message})`); workspaceRead = null; return null; }) };
-    }
-    return workspaceRead.cost;
-  }
+  const workspaceCost = workspaceCostReader(options.infra?.workspaceCost ?? null);
   /** this month's InstaBox cost and gross margin, per customer and in total */
   async function infraAnswer(view: View) {
     const time = now(), start = Date.UTC(new Date(time).getUTCFullYear(), new Date(time).getUTCMonth(), 1);

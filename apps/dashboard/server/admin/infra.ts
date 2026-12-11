@@ -131,6 +131,25 @@ export const HOUR_BUCKETS = [{ label: "0-1h", min: 0, max: 1 }, { label: "1-4h",
 const feeOf = (customer: Pick<MarginCustomer, "mrr" | "interval">) => customer.mrr > 0 ? customer.mrr * DODO_FEE.rate + (customer.interval === "year" ? DODO_FEE.fixedCents / 12 : DODO_FEE.fixedCents) : 0;
 const pct = (part: number, whole: number) => whole > 0 ? Math.round(part / whole * 1000) / 1000 : null;
 
+/** the provider rates usage hourly: one read per 10 minutes is enough; a failed read answers the last good one and is
+ *  tried again on the next call. Never rejects */
+export function workspaceCostReader(read: (() => Promise<WorkspaceCost | null>) | null, everyMs = 10 * 60_000) {
+  let last: { at: number; cost: Promise<WorkspaceCost | null> } | null = null, good: WorkspaceCost | null = null;
+  return (time: number): Promise<WorkspaceCost | null> => {
+    if (!read) return Promise.resolve(null);
+    if (!last || time - last.at >= everyMs) {
+      const attempt = { at: time, cost: Promise.resolve<WorkspaceCost | null>(null) };
+      attempt.cost = read().then(cost => { if (cost) good = cost; return cost ?? good; }, error => {
+        console.warn(`admin: the provider's workspace cost could not be read (${(error as Error).message})`);
+        if (last === attempt) last = null;
+        return good;
+      });
+      last = attempt;
+    }
+    return last.cost;
+  };
+}
+
 /** what the provider workspace will bill for the month: its rated cost so far scaled to the whole period, never below the
  *  plan fee the usage draws down. `otherCents` is the part no customer's cloud explains (preview's machines, the owner's) */
 function workspaceBill(workspace: WorkspaceCost, attributedComputeCents: number) {

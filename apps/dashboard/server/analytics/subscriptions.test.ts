@@ -180,6 +180,26 @@ describe("trials and plans set to end", () => {
   });
 });
 
+describe("what the owner should look at", () => {
+  it("a running plan whose newest charge was refunded in full, and a charge that landed after a plan ended, come first in the risk list", () => {
+    const base = fixture();
+    const refunded = sub("refunded", "acct_refunded", 2000, { createdAt: at(5, 1), currentPeriodStart: at(6, 1), currentPeriodEnd: at(7, 1) });
+    const late = sub("late", "acct_late", 2000, { createdAt: at(4, 1), status: "ended", currentPeriodEnd: at(5, 1), updatedAt: at(5, 1) });
+    const invoices = [...base.invoices, invoice("refunded", "acct_refunded", at(5, 1), 2000), invoice("refunded", "acct_refunded", at(6, 1), 2000, "refunded"),
+      invoice("late", "acct_late", at(4, 1), 2000), invoice("late", "acct_late", at(6, 3), 2000)];
+    const ledger = [...base.ledger, row({ key: "end:late", type: "subscription.expired", at: at(5, 1), accountId: "acct_late", subscriptionId: "late" })];
+    const report = subscriptionReport({ ...base, subscriptions: [...base.subscriptions, refunded, late], invoices, ledger });
+    expect(report.risk.slice(0, 2)).toEqual([expect.objectContaining({ accountId: "acct_refunded", reason: "refunded" }), expect.objectContaining({ accountId: "acct_late", reason: "paid_after_end", mrr: 0 })]);
+    expect(subscriptionReport(base).risk.some(r => r.reason === "refunded" || r.reason === "paid_after_end")).toBe(false);
+  });
+  it("a failed charge on a plan set to end is not revenue at risk: it was leaving anyway", () => {
+    const base = fixture();
+    const leaving = sub("leaving", "acct_leaving", 3000, { createdAt: at(5, 1), currentPeriodStart: at(5, 1), status: "payment_problem", cancelAtPeriodEnd: true });
+    const report = subscriptionReport({ ...base, subscriptions: [...base.subscriptions, leaving], invoices: [...base.invoices, invoice("leaving", "acct_leaving", at(5, 1), 3000)] });
+    expect(report.headline.atRisk).toEqual(subscriptionReport(base).headline.atRisk);
+  });
+});
+
 describe("App Review's demo plan", () => {
   it("is never revenue: neither its payments nor its plan count", () => {
     const base = fixture();

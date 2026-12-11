@@ -290,17 +290,19 @@ export interface FeedItem {
   accountId: string | null; email: string | null; amountCents: number | null; mrrDelta: number | null; plan: string | null; detail: string | null;
 }
 
-export interface RiskRow { accountId: string; email: string | null; plan: string; mrr: number; reason: "payment_failed" | "cancel_scheduled" | "low_usage"; renewsAt: number | null; activeDays: number | null }
+/** `refunded`: the newest charge was refunded in full and the plan still runs (only the operator ends it); `paid_after_end`:
+ *  a charge landed after the plan ended here, to review for a refund. Both come first */
+export interface RiskRow { accountId: string; email: string | null; plan: string; mrr: number; reason: "refunded" | "paid_after_end" | "payment_failed" | "cancel_scheduled" | "low_usage"; renewsAt: number | null; activeDays: number | null }
 
 /** everything the owner's revenue page shows */
 export function subscriptionReport(input: SubscriptionsInput) {
   const { now } = input;
   const pays = paysOf(input), refunds = refundsOf(input, pays), lives = livesOf(input, pays, now);
   const failing = (life: Life) => life.sub.status === "payment_problem";
-  const cancelling = (life: Life) => !failing(life) && life.sub.cancelAtPeriodEnd;
+  const cancelling = (life: Life) => life.sub.cancelAtPeriodEnd;
   const months = monthsOf(lives, pays, refunds, now, MONTHS, life => failing(life) || cancelling(life));
   const thisMonth = months.at(-1)!, lastMonth = months.at(-2)!;
-  const mrrNow = accountMrr(lives.filter(life => !failing(life)), now), atRiskNow = accountMrr(lives.filter(failing), now);
+  const mrrNow = accountMrr(lives.filter(life => !failing(life)), now), atRiskNow = accountMrr(lives.filter(life => failing(life) && !cancelling(life)), now);
   const billingNow = accountMrr(lives.filter(life => !failing(life) && !cancelling(life)), now), cancellingNow = accountMrr(lives.filter(cancelling), now);
   const mrr = sum(billingNow), customers = billingNow.size;
   const complete = months.slice(-4, -1);
@@ -396,6 +398,16 @@ export function subscriptionReport(input: SubscriptionsInput) {
       mrr: valueAt(life, now), at: life.sub.currentPeriodEnd!, activeDays: input.activity.get(life.accountId) ?? null }));
 
   const risk: RiskRow[] = [];
+  const review: RiskRow[] = [];
+  const charges = input.invoices.filter(invoice => invoice.status !== "failed" && invoice.amountCents > 0 && invoice.subscriptionId);
+  for (const sub of input.subscriptions) {
+    if (sub.review || sub.status === "pending") continue;
+    const mine = charges.filter(invoice => invoice.subscriptionId === sub.id).sort((a, b) => b.createdAt - a.createdAt);
+    const row = { accountId: sub.accountId, email: emailOf(input, sub.accountId), plan: input.planOf(sub), renewsAt: null, activeDays: input.activity.get(sub.accountId) ?? null };
+    if (sub.status !== "ended") { if (mine[0]?.status === "refunded") review.push({ ...row, mrr: mrrNow.get(sub.accountId) ?? 0, reason: "refunded" }); continue; }
+    const endedAt = input.ledger.filter(entry => entry.subscriptionId === sub.id && (entry.type === "subscription.cancelled" || entry.type === "subscription.expired")).reduce((at, entry) => Math.min(at, entry.at), Infinity);
+    if (mine.some(invoice => invoice.status === "paid" && invoice.createdAt > endedAt)) review.push({ ...row, mrr: 0, reason: "paid_after_end" });
+  }
   for (const row of rows) {
     if (row.status === "past_due" || row.status === "on_hold") risk.push({ accountId: row.accountId, email: row.email, plan: row.plan, mrr: row.mrr, reason: "payment_failed", renewsAt: row.renewsAt, activeDays: row.activeDays });
     else if (row.status === "cancelling") risk.push({ accountId: row.accountId, email: row.email, plan: row.plan, mrr: row.mrr, reason: "cancel_scheduled", renewsAt: null, activeDays: row.activeDays });
@@ -437,7 +449,7 @@ export function subscriptionReport(input: SubscriptionsInput) {
       plan: breakdown(row => row.plan), interval: breakdown(row => row.interval ?? "one time"), country: breakdown(row => row.country ?? "unknown"),
       channel: breakdown(row => row.channel), source: breakdown(row => row.source), cohort: breakdown(row => row.firstPaidAt ? monthLabel(row.firstPaidAt) : "unknown"),
     },
-    upcoming, risk: risk.sort((a, b) => b.mrr - a.mrr),
+    upcoming, risk: [...review, ...risk.sort((a, b) => b.mrr - a.mrr)],
     feed: feedOf(input, pays, refunds, label),
     customers: rows,
   };

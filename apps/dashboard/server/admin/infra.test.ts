@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { StoredCloud } from "../clouds/types.ts";
-import { costOf, createInfraCollector, marginReport, memoryInfraStore, type InfraDay, type MachineUsage } from "./infra.ts";
+import { costOf, createInfraCollector, marginReport, memoryInfraStore, workspaceCostReader, type InfraDay, type MachineUsage } from "./infra.ts";
 
 const HOUR = 3600;
 const cloud = (id: string, accountId: string, patch: Partial<StoredCloud> = {}) => ({ id, accountId, backend: "managed", serverId: `m-${id}`, status: "running", ...patch }) as StoredCloud;
@@ -128,5 +128,20 @@ describe("margin report", () => {
     expect(report.awake).toEqual([{ label: "0-1h", clouds: 0 }, { label: "1-4h", clouds: 1 }, { label: "4-8h", clouds: 1 }, { label: "8-12h", clouds: 0 }, { label: "12-24h", clouds: 1 }]);
     const edges = marginReport({ now, customers: [], rows: [day("2026-11-01", "x1", "b", 0), day("2026-11-01", "x2", "b", HOUR), day("2026-11-01", "x3", "b", 8 * HOUR), day("2026-11-01", "x4", "b", 24 * HOUR)] });
     expect(edges.awake.map(bucket => bucket.clouds)).toEqual([1, 1, 0, 1, 1]);
+  });
+});
+
+describe("the workspace cost read", () => {
+  const cost = (costCents: number) => ({ periodStart: 0, periodEnd: 1, ratedUntil: 1, costCents, computeCents: 0, storageCents: 0, egressCents: 0, egressGiB: 0, allowanceCents: 0 });
+  it("reads at most every 10 minutes, and a failed read answers the last good one, then retries", async () => {
+    const answers: Array<() => Promise<ReturnType<typeof cost>>> = [async () => cost(100), async () => { throw new Error("down"); }, async () => cost(300)];
+    let reads = 0;
+    const read = workspaceCostReader(() => answers[reads++]!());
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await read(0))?.costCents).toBe(100);
+    expect((await read(9 * 60_000))?.costCents).toBe(100); expect(reads).toBe(1);
+    expect((await read(10 * 60_000))?.costCents).toBe(100); expect(reads).toBe(2);
+    expect((await read(10 * 60_000 + 1))?.costCents).toBe(300); expect(reads).toBe(3);
+    expect(await workspaceCostReader(null)(0)).toBeNull();
   });
 });

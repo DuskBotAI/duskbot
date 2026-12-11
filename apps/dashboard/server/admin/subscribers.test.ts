@@ -44,6 +44,8 @@ describe("launch strip", () => {
     expect(failed, "a failed charge is not paying and not mrr, only at risk").toMatchObject({ paying: 1, paymentProblem: 1, mrrCents: 2000, atRiskCents: 2000 });
     const failedTrial = launchStrip({ subscriptions: [...subscriptions as Sub[], sub({ accountId: "f", status: "payment_problem", trialEndsAt: NOW - DAY, paymentProblem: { since: NOW - DAY, fixBy: NOW + DAY, sent: ["first"], trial: true } })] as never, invoices, refunds: [] }, [...accounts, { id: "f", createdAt: LAUNCH_AT + DAY }], NOW);
     expect(failedTrial, "a trial whose first charge failed was never revenue, so nothing is at risk").toMatchObject({ paymentProblem: 1, mrrCents: 2000, atRiskCents: 0 });
+    const free = launchStrip({ subscriptions: [...subscriptions as Sub[], sub({ id: "sub_free", accountId: "z", trialEndsAt: NOW - DAY })] as never, invoices, refunds: [] }, [...accounts, { id: "z", createdAt: LAUNCH_AT + DAY }], NOW);
+    expect(free, "a plan never charged (a full discount) is not mrr, as on the revenue page").toMatchObject({ mrrCents: 2000 });
     expect(new Date(LAUNCH_AT).toISOString()).toBe("2026-11-18T14:26:00.000Z");
   });
 });

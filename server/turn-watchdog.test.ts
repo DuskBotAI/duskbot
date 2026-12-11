@@ -7,7 +7,7 @@ import type { RuntimeEvent } from "./contracts.ts";
 import { EngineMemory } from "./engine-memory.ts";
 import type { Message } from "./store.ts";
 import { TurnStops, stoppedTurnOutcome } from "./turn-outcome.ts";
-import { stallLimitMs, TurnWatchdog, type WatchedTurn } from "./turn-watchdog.ts";
+import { TOOL_LIFE_CEILING, stallLimitMs, TurnWatchdog, type WatchedTurn } from "./turn-watchdog.ts";
 
 const STALL = 10_000;
 const TOOL_STALL = 50_000;
@@ -16,7 +16,7 @@ const text: RuntimeEvent = { ...base, type: "content.delta", streamKind: "assist
 const toolStarted = (itemId: string): RuntimeEvent => ({ ...base, type: "item.started", itemType: "tool", itemId });
 const toolEnded = (itemId: string): RuntimeEvent => ({ ...base, type: "item.completed", itemType: "tool", itemId, ok: true });
 
-function rig() {
+function rig(toolQuietMs?: (threadId: string) => number | null) {
   let now = 0;
   const stalls: WatchedTurn[] = [];
   const limits: number[] = [];
@@ -25,6 +25,7 @@ function rig() {
     toolStallMs: TOOL_STALL,
     checkMs: 60_000,
     onStall: (turn, silentMs) => { stalls.push(turn); limits.push(silentMs); },
+    ...(toolQuietMs ? { toolQuietMs } : {}),
     now: () => now,
   });
   return { dog, stalls, limits, tick: (ms: number) => (now += ms) };
@@ -164,6 +165,46 @@ describe("TurnWatchdog", () => {
     expect(limits).toEqual([TOOL_STALL]);
   });
 
+  it("keeps a turn whose running tool still prints or works past the tool limit, and stops it once the tool goes quiet", () => {
+    let quiet: number | null = 1_000;
+    const { dog, stalls, limits, tick } = rig(() => quiet);
+    dog.watch("t1", "bot1");
+    dog.observe(toolStarted("npm-install"));
+    for (let i = 0; i < TOOL_LIFE_CEILING - 1; i++) {
+      tick(TOOL_STALL);
+      dog.sweep();
+    }
+    expect(stalls).toHaveLength(0);
+    quiet = TOOL_STALL;
+    tick(TOOL_STALL);
+    dog.sweep();
+    expect(stalls).toEqual([expect.objectContaining({ threadId: "t1" })]);
+    expect(limits).toEqual([TOOL_STALL]);
+  });
+
+  it("stops a turn whose tool keeps printing forever once it has run TOOL_LIFE_CEILING tool limits, so answering() ends", () => {
+    const { dog, stalls, tick } = rig(() => 1_000);
+    dog.watch("t1", "bot1");
+    dog.observe(toolStarted("tail-f"));
+    for (let i = 0; i < TOOL_LIFE_CEILING - 1; i++) { tick(TOOL_STALL); dog.sweep(); }
+    expect(dog.answering("bot1")).toBe(true);
+    tick(TOOL_STALL);
+    dog.sweep();
+    expect(stalls).toEqual([expect.objectContaining({ threadId: "t1" })]);
+    expect(dog.answering("bot1")).toBe(false);
+  });
+
+  it("never lets a tool's sign of life keep a turn with no tool running", () => {
+    const { dog, stalls, limits, tick } = rig(() => 0);
+    dog.watch("t1", "bot1");
+    dog.observe(toolStarted("done"));
+    dog.observe(toolEnded("done"));
+    tick(STALL);
+    dog.sweep();
+    expect(limits).toEqual([STALL]);
+    expect(stalls).toHaveLength(1);
+  });
+
   it("goes back to the turn limit once every running tool has ended", () => {
     const { dog, stalls, limits, tick } = rig();
     dog.watch("t1", "bot1");
@@ -253,6 +294,7 @@ describe("the stall handler", () => {
       settleDirectFollowup: (generation: string | undefined, outcome: { text: string }) => settled.push({ generation, text: outcome.text }),
       finalizeDelegationWatch: (_threadId: string, _ok: boolean, _reply: string, why: string) => delegations.push(why),
       setTimeout: () => ({ unref() {} }),
+      bus: { toolQuietMs: (threadId: string) => (threadId === "t1" ? 5_000 : null) },
       engineMemory,
     });
     vm.runInContext(code, context, { filename: "index.ts (stall handler fixture)" });
@@ -271,6 +313,12 @@ describe("the stall handler", () => {
     const { context, settled } = load();
     context.watchdog.options.onStall({ threadId: "t1", botId: "eli" }, 120 * 60_000);
     expect(settled[0]!.text).toMatch(/^No activity for 120 minutes: the turn was stopped\. Before it stopped/);
+  });
+
+  it("asks the bus how long a running tool has been quiet", () => {
+    const { context } = load();
+    expect(context.watchdog.options.toolQuietMs("t1")).toBe(5_000);
+    expect(context.watchdog.options.toolQuietMs("t2")).toBeNull();
   });
 
   it("never lets the environment switch the watchdog off", () => {

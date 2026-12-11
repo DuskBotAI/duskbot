@@ -7,6 +7,7 @@ import type { RoutineRetryCause } from "../shared/routines.ts";
 import { failureCode, failureOf, type RoutineFailedFor, type UsageReason } from "../shared/usage-signals.ts";
 import { engineFailureKind, limitResetFromWords } from "./drivers/engine-errors.ts";
 import { classifyError } from "./drivers/retry.ts";
+import { isRateLimitFailure, RATE_LIMIT_FIRST_WAIT_MS, rateLimitWait } from "./rate-limit-wait.ts";
 import type { RoutineRun } from "./routines.ts";
 import { hostTimeZone } from "./turn-clock.ts";
 import { classifyContinuable } from "./turn-continuation.ts";
@@ -111,7 +112,7 @@ export function classifyRoutineFailure(failure: string, facts: RoutineFailureFac
   if (facts.stopReason === "auth_required" || reason === "auth") return { kind: "owner", cause: "signed_out" };
   if (reason === "quota") return { kind: "owner", cause: "credits" };
   if (facts.setup || facts.stopReason === "update_required" || facts.stopReason === "setup_required") return { kind: "owner", cause: "setup" };
-  if (engine === "rate_limit" || reason === "rate_limited") return { kind: "retry", cause: "rate_limited" };
+  if (isRateLimitFailure(failure)) return { kind: "owner", cause: "usage_limit" };
   if (engine === "overloaded" || engine === "server" || transient) return { kind: "retry", cause: "provider" };
   if (facts.cause === "dispatch" && startsLater(failure)) return { kind: "retry", cause: "provider" };
   // A failure nothing above names (a crash, an exit before the result): one more start. A refused start or a named refusal never.
@@ -157,18 +158,19 @@ export function requeueOnce(run: RoutineRun, cause: RoutineRetryCause, failure: 
 }
 
 /** Queues the run again for its AI's usage limit: at the reset when known, else at the next recheck. Bounded by
- * MAX_LIMIT_WAITS on top of its one retry; a reset that already passed and refused again backs off. */
-export function requeueForLimit(run: RoutineRun, failure: string, now: number, resetsAt: number | undefined): boolean {
+ * MAX_LIMIT_WAITS on top of its one retry; a reset that already passed and refused again backs off. A rate limit
+ * backs off from a minute instead. */
+export function requeueForLimit(run: RoutineRun, failure: string, now: number, resetsAt: number | undefined, rate = false): boolean {
   if (run.target !== "bot") return false;
   if (run.retried === undefined) {
-    const at = resetsAt ? resetsAt + AFTER_RESET_MS : now + LIMIT_RECHECK_MS;
+    const at = resetsAt ? resetsAt + AFTER_RESET_MS : now + (rate ? RATE_LIMIT_FIRST_WAIT_MS : LIMIT_RECHECK_MS);
     if (!requeueOnce(run, "usage_limit", failure, now, at)) return false;
     if (!resetsAt) run.attention = `Waiting for the AI's usage limit to reset; checking again at ${when(at)}`;
     return true;
   }
   const waits = run.limitWaits ?? 0;
   if (waits >= MAX_LIMIT_WAITS) return false;
-  const backoff = now + LIMIT_RECHECK_MS * Math.min(2 ** waits, 4);
+  const backoff = now + (rate ? rateLimitWait(waits + 1) : LIMIT_RECHECK_MS * Math.min(2 ** waits, 4));
   const at = Math.max(backoff, resetsAt ? resetsAt + AFTER_RESET_MS : 0);
   Object.assign(run, { status: "queued", retryAt: at, limitWaits: waits + 1,
     attention: `Still waiting for the AI's usage limit to reset; this run starts again at ${when(at)}` } satisfies Partial<RoutineRun>);
@@ -254,9 +256,14 @@ export function recoverRun(run: RoutineRun, failure: string, facts: RoutineFailu
   // A sign-in that just lapsed often renews on the engine's next start: one quiet retry before the owner is told.
   // An engine that says it is not signed in at all (auth_required, a setup error) is not retried: no new start signs it in.
   if (verdict.cause === "signed_out" && !facts.setup && facts.stopReason !== "auth_required" && requeueOnce(run, "provider", failure, now, now + NOT_READY_RETRY_MS)) return { queued: true };
-  const first = firstNotice(notices, run.botId, verdict.cause, now);
   const named = verdict.resetsAt ?? (verdict.cause === "usage_limit" ? limitResetFromWords(failure, now) : undefined);
   const reset = named && named > now ? named : undefined;
+  if (verdict.cause === "usage_limit" && isRateLimitFailure(failure)) {
+    if (!requeueForLimit(run, failure, now, reset, true)) return { queued: false, error: again };
+    run.attention = `Waiting for the AI's rate limit to pass; this run starts again at ${when(run.retryAt!)}`;
+    return { queued: true };
+  }
+  const first = firstNotice(notices, run.botId, verdict.cause, now);
   const pastReset = run.retried === "usage_limit" && run.limitWaits === undefined;
   if (verdict.cause === "usage_limit" && (!reset || reset - now <= LIMIT_WAIT_MS) && requeueForLimit(run, failure, now, reset)) {
     // a refusal after its wait is told even when the limit was told already: the wait did not end it

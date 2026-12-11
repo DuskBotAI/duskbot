@@ -23,7 +23,8 @@ import type { AtRiskRow } from "./customer-health.ts";
 import { AnalyticsRouteError, createAnalyticsRoutes } from "./analytics-routes.ts";
 import { BillingError } from "../billing/service.ts";
 import { PlanError, createPlanEditor } from "./plans.ts";
-import { marginReport, type InfraStore } from "./infra.ts";
+import { marginReport, workspaceCostReader, type InfraStore } from "./infra.ts";
+import type { WorkspaceCost } from "../../../cloud-service/src/provider.ts";
 import { RelayError, createRelays } from "./ops/relays.ts";
 import { SHARING_LOOKBACK_DAYS, sharingOf } from "./sharing.ts";
 import { EXPERIENCE_EVENTS, experienceAnswer, itemsOf, timelineAnswer } from "./experience.ts";
@@ -72,7 +73,7 @@ export interface AdminOptions {
   env?: NodeJS.ProcessEnv;
   errors: ErrorCounter;
   /** daily InstaBox usage per managed cloud, for the revenue page's cost and margin */
-  infra?: { store: InfraStore };
+  infra?: { store: InfraStore; workspaceCost?: () => Promise<WorkspaceCost | null> };
   /** the ops page: spend, health, outliers and alert rules, from what the ops collectors stored */
   ops?: { answer(): Promise<unknown>; collect(): Promise<unknown>; accounts(relays: readonly OpsRelayCard[], query?: { range?: OpsAccountsRange; limit?: number }): Promise<OpsAccountsAnswer> };
   /** the customer health watch's open incidents (customer-health.ts), for the health page's at-risk list */
@@ -598,16 +599,17 @@ export function createAdmin(options: AdminOptions) {
       next: list.length > limit ? list[limit - 1]!.at : null };
   }
 
+  const workspaceCost = workspaceCostReader(options.infra?.workspaceCost ?? null);
   /** this month's InstaBox cost and gross margin, per customer and in total */
   async function infraAnswer(view: View) {
     const time = now(), start = Date.UTC(new Date(time).getUTCFullYear(), new Date(time).getUTCMonth(), 1);
-    const rows = options.infra ? await options.infra.store.range(dayKey(start), dayKey(time)) : [];
+    const [rows, workspace] = await Promise.all([options.infra ? options.infra.store.range(dayKey(start), dayKey(time)) : [], workspaceCost(time)]);
     const egress = new Map<string, "slowed" | "paused">();
     for (const c of allClouds()) {
       const state = c.managed ? billing.clouds.view(c).egress?.state : undefined;
       if (state === "paused" || state === "slowed" && egress.get(c.accountId) !== "paused") egress.set(c.accountId, state);
     }
-    return { now: time, collected: !!options.infra, ...marginReport({ now: time, customers: view.deep.customers(), rows, egress }) };
+    return { now: time, collected: !!options.infra, ...marginReport({ now: time, customers: view.deep.customers(), rows, egress, workspace }) };
   }
 
   async function health() {

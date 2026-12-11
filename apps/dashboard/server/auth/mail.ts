@@ -11,6 +11,11 @@ export class MailDeliveryError extends Error {
   readonly reason: string;
   constructor(status: number | null, reason: string) { super("Email delivery failed."); this.status = status; this.reason = reason; }
 }
+/** why a send failed, safe for a log line: a provider's short reason, else only the error's name (its message can hold the address) */
+export function mailFailure(error: unknown): string {
+  if (error instanceof MailDeliveryError) return error.reason;
+  return error instanceof Error ? error.name : "unknown";
+}
 // the provider's error name or code and, from resend's message, only the field it names ("Invalid `to` field."), never the
 // rest of the message (which can echo the address or the key's name)
 async function failure(response: Response): Promise<MailDeliveryError> {

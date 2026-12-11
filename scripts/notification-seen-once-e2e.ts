@@ -62,7 +62,12 @@ async function main(): Promise<boolean> {
     const registered = await asPhone("/api/mobile/push", { method: "PUT", body: JSON.stringify({ service: "apns", token: "ab".repeat(32), environment: "production" }) });
     check("a phone pairs and registers for iPhone push", registered.status === 200, `${registered.status}`);
 
-    const desk = async (here: boolean, shown?: string[]) => (await owner("/api/mobile/desktop", { method: "PUT", body: JSON.stringify({ client: "e2e-desk-0001", here, ...(shown ? { shown } : {}) }) })).status;
+    let person = "";
+    const desk = async (here: boolean, shown?: string[]) => {
+      const answer = await owner("/api/mobile/desktop", { method: "PUT", body: JSON.stringify({ client: "e2e-desk-0001", here, ...(shown ? { shown } : {}) }) });
+      person = (await answer.json() as { person?: string }).person ?? person;
+      return answer.status;
+    };
     const turn = async (text: string) => {
       const before = frames.length;
       const sent = await owner(`/api/bots/${botId}/messages`, { method: "POST", body: JSON.stringify({ text }) });
@@ -73,7 +78,7 @@ async function main(): Promise<boolean> {
     const alerts = () => pushes.filter((one) => one.message?.kind === "done");
 
     const first = await turn("hello");
-    check("a finished turn sends a notify frame with no phone field while the phone app is closed", Boolean(first) && first!.phone === undefined, JSON.stringify(first && { kind: first.notification.kind, phone: first.phone }));
+    check("a finished turn sends a notify frame with no phones while the phone app is closed", Boolean(first) && first!.phones === undefined, JSON.stringify(first && { kind: first.notification.kind, phones: first.phones }));
     await pause(NOTIFY_GRACE_MS + 1_000);
     check("nobody at a desktop: the phone is pushed after the grace", alerts().map((one) => one.message!.id).includes(first!.notification.id));
 
@@ -102,10 +107,10 @@ async function main(): Promise<boolean> {
 
     await asPhone("/api/mobile/presence", { method: "PUT", body: JSON.stringify({ away: false, threadId: null }) });
     const open = await turn("phone open elsewhere");
-    check("the phone app open on another screen: the notify frame says phone open", open?.phone === "open", String(open?.phone));
+    check("the phone app open on another screen: the notify frame says this desktop's person's phone is open", open?.phones?.[person] === "open", JSON.stringify(open?.phones));
     await asPhone("/api/mobile/presence", { method: "PUT", body: JSON.stringify({ away: false, threadId: open!.notification.threadId }) });
     const viewing = await turn("phone on this chat");
-    check("the phone app on that conversation: the notify frame says phone viewing", viewing?.phone === "viewing", String(viewing?.phone));
+    check("the phone app on that conversation: the notify frame says viewing", viewing?.phones?.[person] === "viewing", JSON.stringify(viewing?.phones));
   } finally {
     stream.abort();
     fixture.kill("SIGINT");

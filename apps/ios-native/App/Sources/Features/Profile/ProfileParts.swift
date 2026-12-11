@@ -104,16 +104,26 @@ struct ProfileValueRow: View {
   let value: String
 
   var body: some View {
-    HStack(spacing: 12) {
-      ProfileRowTitle(title: title, hint: hint)
-      Spacer(minLength: 8)
-      Text(value)
-        .font(DuskFont.geist(16, relativeTo: .body))
-        .foregroundStyle(DuskColor.inkSecondary)
-        .multilineTextAlignment(.trailing)
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 12) {
+        ProfileRowTitle(title: title, hint: hint)
+        Spacer(minLength: 8)
+        valueText.lineLimit(1)
+      }
+      VStack(alignment: .leading, spacing: 2) {
+        ProfileRowTitle(title: title, hint: hint)
+        valueText
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
     .profileRowPadding()
     .accessibilityElement(children: .combine)
+  }
+
+  private var valueText: some View {
+    Text(value)
+      .font(DuskFont.geist(16, relativeTo: .body))
+      .foregroundStyle(DuskColor.inkSecondary)
   }
 }
 

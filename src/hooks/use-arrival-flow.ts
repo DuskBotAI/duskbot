@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { probeMotion } from "@/lib/motion-probe";
 import { cssBezier, pacedMs, pacedOut, springTiming, type SpringTiming } from "@/lib/motion-speed";
-import { contentTop, readingInset, landingReply, replyHoldTop } from "@/lib/reply-hold";
+import { contentTop, holdsLongReplies, readingInset, landingReply, replyHoldTop } from "@/lib/reply-hold";
 
 import { usePrefersReducedMotion } from "@/components/mascot-clock";
 
@@ -169,7 +169,7 @@ export function useArrivalFlow({
     // a transcript resting at its end stays there; mid-scroll (a jump to the latest in progress) is left alone
     const atEnd = scroller.scrollTop >= Math.min(before.max, max) - 2;
     if (following && atEnd && scroller.scrollTop !== max) scroller.scrollTop = max;
-    const reply = following && atEnd ? landingReply(arrivals) : null;
+    const reply = following && atEnd && holdsLongReplies() ? landingReply(arrivals) : null;
     const hold = reply && replyHoldTop({ replyTop: contentTop(scroller, reply, glideOffset(column)), inset: readingInset(scroller), end: max, current: before.top });
     if (hold !== null && hold !== undefined) {
       scroller.scrollTop = hold;

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import { contentTop, growingReply, readingInset, replyHoldTop } from "./reply-hold";
+import { contentTop, growingReply, holdsLongReplies, readingInset, replyHoldTop } from "./reply-hold";
 
 export const BOTTOM_FOLLOW_THRESHOLD = 4;
 
@@ -30,7 +30,7 @@ export function followBottomGrowth(scroller: BottomFollowScroller, following: bo
 
 /** Where a reply growing past the view stops the follow, or null to follow to the end. */
 export function growthHold(scroller: HTMLElement, transcript: HTMLElement): number | null {
-  const reply = growingReply(transcript);
+  const reply = holdsLongReplies() ? growingReply(transcript) : null;
   if (!reply) return null;
   return replyHoldTop({ replyTop: contentTop(scroller, reply), inset: readingInset(scroller), end: scroller.scrollHeight - scroller.clientHeight, current: scroller.scrollTop });
 }

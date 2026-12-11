@@ -1,11 +1,17 @@
-import { SEND_FLOW, springTiming } from "@/hooks/use-arrival-flow";
+import { SEND_CURVE, SEND_FLOW, glideOffset, springTiming } from "@/hooks/use-arrival-flow";
+import { easeAt } from "@/hooks/use-transcript-viewport";
+import { morphFrames, type Box } from "./send-morph";
+import { composerWords } from "@/lib/composer-words";
 import { pacedSpring } from "@/lib/motion-speed";
 import { phoneApp } from "@/lib/store-app";
 import { holdUpdatesFor } from "@/state/send-hold";
 
-/** The person's bubble rises from below, out of the composer, into its place: its own move and the column's follow run on
- * one timing (SEND_FLOW) from the same frame, so bubble and list travel as one. */
+/** The person's bubble forms out of the composer's field around their words and settles into its place: its own move
+ * and the column's follow run on one clock (SEND_FLOW) from the same frame, so bubble and list travel as one. */
 export const SEND_ENTER = SEND_FLOW;
+/** A bubble taller than this rises whole from under the composer: a ground scaled from one line to many reads as a
+ * stretch, not a morph. */
+const MORPH_MAX_HEIGHT = 160;
 /** A reply grows out of its top corner, by the mascot, its words with it. */
 const REPLY_SPRING = pacedSpring({ stiffness: 420, damping: 32 });
 export const REPLY_GROW = springTiming(REPLY_SPRING.stiffness, REPLY_SPRING.damping);
@@ -14,18 +20,40 @@ export const REPLY_GROW_FROM = 0.94;
 const STALE_MS = 2_000;
 /** Updates arriving while a phone send moves wait this much past its glide: one frame for the commit that starts it. */
 const HOLD_PAST_MS = 32;
-let launch: { sendId: string; at: number; composerBottom: number | null } | null = null;
+/** Where the person's words sat as they sent: the field's text box, its text size and ink, and the composer's bottom. */
+type Field = { text: Box; fontSize: number; ink: string; bottom: number };
+let launch: { sendId: string; at: number; field: Field | null } | null = null;
 
-/** The composer's bottom edge on screen, read as the send goes, before anything in the page has changed. */
-function composerBottom(): number | null {
+/** Read as the send goes, before anything in the page has changed. The page's field sits where the phone's native field
+ * draws its words, so its box is theirs. */
+function sentFrom(): Field | null {
   const composer = globalThis.document?.querySelector<HTMLElement>("[data-tour=composer]");
-  const box = composer?.getBoundingClientRect();
-  return box && box.height > 0 ? box.bottom : null;
+  const field = composer?.querySelector<HTMLTextAreaElement>("textarea");
+  const shell = composer?.getBoundingClientRect();
+  if (!composer || !field || !shell || shell.height === 0) return null;
+  const style = getComputedStyle(field);
+  const ink = inkOf(getComputedStyle(composer).color);
+  // a native field draws the words itself, over the page's hidden one, and says where
+  const native = html()?.dataset.nativeGlassComposer !== undefined ? composerWords() : null;
+  if (native) return { text: native, fontSize: native.size, ink, bottom: shell.bottom };
+  const box = field.getBoundingClientRect();
+  const pad = (side: string) => parseFloat(style.getPropertyValue(`padding-${side}`)) || 0;
+  const text = { x: box.left + pad("left"), y: box.top + pad("top"), w: box.width - pad("left") - pad("right"), h: box.height - pad("top") - pad("bottom") };
+  return { text, fontSize: parseFloat(style.fontSize) || 16, ink, bottom: shell.bottom };
+}
+
+const html = () => globalThis.document?.documentElement;
+
+/** The words' ink in the field: a field drawn natively over a hidden one leaves the page's colour clear, so the page's
+ * own ink stands in for it. */
+function inkOf(color: string): string {
+  const alpha = /rgba\([^)]*,\s*([\d.]+)\)/.exec(color);
+  return alpha && Number(alpha[1]) < 0.5 ? getComputedStyle(document.body).color : color;
 }
 
 /** A send from this window's composer, noted as it goes, so only its own bubble plays the entrance. */
 export function noteSendLaunch(sendId: string): void {
-  launch = { sendId, at: Date.now(), composerBottom: composerBottom() };
+  launch = { sendId, at: Date.now(), field: sentFrom() };
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (phoneApp() && !reduced) holdUpdatesFor(SEND_ENTER.duration + HOLD_PAST_MS);
 }
@@ -42,27 +70,62 @@ function rightToLeft(el: Element): boolean {
   try { return el.matches(":dir(rtl)"); } catch { return el.closest("[dir]")?.getAttribute("dir") === "rtl"; }
 }
 
-/** The person's bubble rises out of the composer into its place; under reduced motion it is simply there. Transform alone,
- * so it runs on the compositor: its text is never faded, so nothing blinks between the field and the bubble. */
+/** The person's bubble forms out of the composer's field around their words; under reduced motion it fades in where it
+ * rests. Transform, ground colour and corners on the bubble, transform and ink on its words: no frame swaps them. */
 export function enterFromComposer(bubble: HTMLElement, sendId: string | undefined, reduced: boolean): void {
   if (!hasSendLaunch(sendId) || !canAnimate(bubble)) return;
-  const start = launch?.composerBottom ?? null;
+  const field = launch?.field ?? null;
   launch = null;
-  if (reduced || start === null) return;
-  riseFromBelow(bubble, start);
+  if (reduced) { bubble.animate([{ opacity: 0 }, { opacity: 1 }], SEND_ENTER); return; }
+  if (field) queueMicrotask(() => morphOut(bubble, field));
 }
 
-/** It starts wholly under the composer, so the words leave the field before the bubble shows (the phone's native field
- * empties a few frames after the page sends). Measured once the commit's layout effects are done, so the column's glide
- * has begun: both run on SEND_ENTER from the same frame, so the column's share of the move cancels out and only what is
- * still missing for the bubble to start there is its own. */
-function riseFromBelow(bubble: HTMLElement, start: number): void {
-  queueMicrotask(() => {
-    if (!bubble.isConnected) return;
-    const below = start - bubble.getBoundingClientRect().top;
-    if (below < 0.5) return;
-    bubble.animate([{ transform: `translateY(${below}px)` }, { transform: "translateY(0px)" }], SEND_ENTER);
+/** Measured once the commit's layout effects are done, so the column's glide has begun: the frames take that glide out,
+ * so the bubble's path on screen is its own. */
+function morphOut(bubble: HTMLElement, field: Field): void {
+  if (!bubble.isConnected) return;
+  const column = bubble.closest<HTMLElement>("[role=log]");
+  const glide = column ? glideOffset(column) : 0;
+  const rect = bubble.getBoundingClientRect();
+  const to = { x: rect.left, y: rect.top - glide, w: rect.width, h: rect.height };
+  if (to.w < 1 || to.h < 1) return;
+  if (to.h > MORPH_MAX_HEIGHT) { riseFromBelow(bubble, field.bottom - glide, to.y); return; }
+  const style = getComputedStyle(bubble);
+  const n = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
+  const kids = [...bubble.children].filter((child): child is HTMLElement => child instanceof HTMLElement);
+  const children = kids.map((child) => { const box = child.getBoundingClientRect(); return { x: box.left - rect.left, y: box.top - rect.top }; });
+  const textSize = parseFloat(getComputedStyle(kids[0] ?? bubble).fontSize) || field.fontSize;
+  const rtl = rightToLeft(bubble);
+  const fromLeft = rtl ? to.x : field.text.x - n("padding-left");
+  const fromRight = rtl ? field.text.x + field.text.w + n("padding-right") : to.x + to.w;
+  const from = { x: fromLeft, y: field.text.y - n("padding-top"), w: fromRight - fromLeft, h: field.text.h + n("padding-top") + n("padding-bottom") };
+  const textFrom = rtl ? { x: field.text.x + field.text.w - (to.w - (children[0]?.x ?? 0)), y: field.text.y } : { x: field.text.x, y: field.text.y };
+  const frames = morphFrames({
+    from, to, textFrom, children,
+    textScale: field.fontSize / textSize,
+    radii: [n("border-top-left-radius"), n("border-top-right-radius"), n("border-bottom-right-radius"), n("border-bottom-left-radius")],
+    ground: { from: "rgba(0, 0, 0, 0)", to: style.backgroundColor },
+    ink: { from: field.ink, to: style.color },
+    glide,
+    ease: (t) => easeAt(SEND_CURVE, t),
+    // across on the same clock: the move starts under the composer's glass, so a lead across would be spent unseen
+    easeAcross: (t) => easeAt(SEND_CURVE, t),
   });
+  const timing = { duration: SEND_ENTER.duration, easing: "linear" };
+  const origins = [bubble, ...kids].map((el) => [el, el.style.transformOrigin] as const);
+  for (const [el] of origins) el.style.transformOrigin = "0 0";
+  const played = bubble.animate(frames.bubble, timing);
+  kids.forEach((child, index) => child.animate(frames.children[index]!, timing));
+  const restore = () => { for (const [el, origin] of origins) el.style.transformOrigin = origin; };
+  played.addEventListener("finish", restore);
+  played.addEventListener("cancel", restore);
+}
+
+/** A bubble too tall to morph starts wholly under the composer and rises into its place with the column. */
+function riseFromBelow(bubble: HTMLElement, start: number, top: number): void {
+  const below = start - top;
+  if (below < 0.5) return;
+  bubble.animate([{ transform: `translateY(${below}px)` }, { transform: "translateY(0px)" }], SEND_ENTER);
 }
 
 /** The reply grows out of its top start corner, the mascot's side, so its top edge moves only with the conversation;

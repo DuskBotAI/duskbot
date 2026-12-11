@@ -1,4 +1,5 @@
 import { appliedTextScale } from "./text-scale";
+import { noteComposerWords, type ComposerWords } from "@/lib/composer-words";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { hasStrips, readAttachments, readReply, type ThumbCache } from "./native-glass-strips";
 import type { SlidePath } from "./NavStack";
@@ -138,13 +139,15 @@ export type GlassEvent =
   /** `alternate`: Send was held, which sends with the other follow-up as a Ctrl/⌘-click does (older apps never set it) */
   | { type: "button"; index: number; kind?: GlassButtonKind; alternate?: boolean }
   | { type: "text"; text: string; edit?: number }
+  /** where the native field draws its words, after each edit (src/lib/composer-words.ts) */
+  | { type: "words"; words: ComposerWords }
   | { type: "submit" }
   | { type: "focus"; focused: boolean }
   | { type: "height"; height: number }
   /** the native field was emptied for the send `clearText` named */
   | { type: "cleared"; id: number }
   /** answers every update that asked for a composer: whether it is on screen now, or why not */
-  | { type: "composer"; shown: boolean; reason?: string; frame?: GlassFrame }
+  | { type: "composer"; shown: boolean; reason?: string; frame?: GlassFrame; text?: ComposerWords }
   /** the keyboard starts to move: how far it will cover, its duration in seconds and when it started, in epoch ms. With
    * `lift` the native composer's field has it, and the native side lifts the whole web view by `lift` in the keyboard's
    * own animation; `settled` comes once that move has stopped, for the page to take the space itself. */
@@ -892,7 +895,9 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
           break;
         }
         case "height": shell()?.style.setProperty("--glass-composer-h", `${event.height}px`); break;
+        case "words": noteComposerWords(event.words); break;
         case "composer": {
+          if (event.text) noteComposerWords(event.text);
           handoff.ack(event);
           fresh = FRESH_FRAMES;
           kbTrace("composer ack", { shown: event.shown ? 1 : 0, reason: event.reason ?? "" });

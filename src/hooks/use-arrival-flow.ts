@@ -29,9 +29,10 @@ export function visualSpring(visualDuration: number, bounce = 0): SpringTiming {
 /** How a transcript resting at its end follows a new row: one short ease that stops cleanly. A spring's long tail read
  * as the row landing and then creeping up a few more px. */
 export const FOLLOW: SpringTiming = { duration: pacedMs(240), easing: cssBezier(pacedOut([0.25, 0.46, 0.45, 0.94])) };
-/** The person's own send: the column follows on one short ease-out, the same one the bubble fades in on, and a send
+/** The person's own send: the column follows on the messenger curve, the same clock the bubble morphs on, and a send
  * that lands with room to spare rises SEND_RISE_PX instead. */
-export const SEND_FLOW: SpringTiming = { duration: pacedMs(200), easing: cssBezier(pacedOut([0.22, 1, 0.36, 1])) };
+export const SEND_CURVE = [0.1992, 0.0106, 0.2792, 0.9103] as const;
+export const SEND_FLOW: SpringTiming = { duration: pacedMs(250), easing: cssBezier(SEND_CURVE) };
 export const SEND_RISE_PX = 8;
 
 /** The column's glide from where the rows were drawn to where they now rest: `from` px below its place, back to 0. */
@@ -60,7 +61,7 @@ export function glideColumn(column: HTMLElement | null, clip: HTMLElement | null
 const reducedMotionQuery = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** How far below its place the column is drawn right now, mid-glide (px). */
-function glideOffset(column: HTMLElement): number {
+export function glideOffset(column: HTMLElement): number {
   const transform = getComputedStyle(column).transform;
   if (!transform || transform === "none") return 0;
   const match = /matrix(3d)?\(([^)]+)\)/.exec(transform);

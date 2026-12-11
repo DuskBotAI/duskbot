@@ -1270,10 +1270,21 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         if shown {
             let f = composer.frame
             event["frame"] = ["x": f.minX, "y": f.minY, "w": f.width, "h": f.height]
+            if let words = wordsInPage() { event["text"] = words }
         } else {
             event["reason"] = mainHost == nil ? "no host" : "not drawn"
         }
         emit(event)
+    }
+
+    /// Where the field's words sit in the page's own coordinates, so a sent bubble can start exactly on them.
+    private func wordsInPage() -> [String: Any]? {
+        guard let page, let font = text.font else { return nil }
+        let inset = text.textContainerInset
+        let pad = text.textContainer.lineFragmentPadding
+        let height = min(text.bounds.height - inset.top - inset.bottom, max(font.lineHeight, text.contentSize.height - inset.top - inset.bottom))
+        let words = text.convert(CGRect(x: inset.left + pad, y: inset.top, width: text.bounds.width - inset.left - inset.right - pad * 2, height: height), to: page)
+        return ["x": words.minX, "y": words.minY, "w": words.width, "h": words.height, "size": font.pointSize]
     }
 
     private func raise(_ views: [UIView], in host: UIView) {
@@ -1641,6 +1652,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         button.enumerateEventHandlers { action, _, event, _ in if let action { button.removeAction(action, for: event) } }
         button.addAction(UIAction { [weak self] _ in
             KeyboardTrace.log("button \(kind)", ["index": CGFloat(index)])
+            if kind == "send" || kind == "micSend" { self?.wordsLeave() }
             self?.emit(["type": "button", "index": index, "kind": kind])
         }, for: .touchUpInside)
         button.gestureRecognizers?.filter { $0 is SendHold }.forEach(button.removeGestureRecognizer)
@@ -1852,6 +1864,21 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         }
     }
 
+    /// The words leave the field the moment Send is pressed: the page draws them in the bubble a bridge hop later, and the
+    /// field held them meanwhile, two copies at once. They come back if the page does not take the send.
+    private var wordsLeft = false
+    private func wordsLeave() {
+        guard !(text.text ?? "").isEmpty, text.alpha == 1 else { return }
+        wordsLeft = true
+        text.alpha = 0
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.wordsBack() }
+    }
+    private func wordsBack() {
+        guard wordsLeft else { return }
+        wordsLeft = false
+        text.alpha = 1
+    }
+
     func clearText(id: Int, basedOnEdit: Int?) {
         if let basedOnEdit {
             guard basedOnEdit == nativeEdit, id >= textSeq else { return }
@@ -1873,6 +1900,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
             updatePlaceholder()
             layoutComposer(animated: false)
         }
+        wordsBack()
         KeyboardTrace.log("clearText", ["id": CGFloat(id), "had": CGFloat(had)])
         emit(["type": "cleared", "id": id])
     }
@@ -1882,6 +1910,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         KeyboardTrace.log("setText", ["seq": CGFloat(seq), "length": CGFloat(value.count), "stale": current ? 0 : 1])
         guard current else { return }
         textSeq = seq
+        wordsBack()
         if text.text != value {
             text.text = value
             // UIKit 26: text set after a dictation keeps the attributes dictation left in the field, its font among them
@@ -1998,6 +2027,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         updatePlaceholder()
         layoutComposer()
         emit(["type": "text", "text": textView.text ?? "", "edit": nativeEdit])
+        if let words = wordsInPage() { emit(["type": "words", "words": words]) }
         showSendForFirstCharacter(textView.text ?? "")
     }
 

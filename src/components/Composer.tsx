@@ -727,7 +727,8 @@ export const Composer = memo(function Composer({
       channelMode: effectiveChannelMode, mentions: picks.ids(body),
     };
     const sendId = sentDraft.sendId;
-    const onSettled = phoneOffline() ? () => {} : holdSend(sendId);
+    // on the phone the end of the pill turns as the words leave, with the send, never a beat later
+    const onSettled = phoneApp() || phoneOffline() ? () => {} : holdSend(sendId);
     if (group) {
       dispatch({
         type: "sendGroup",

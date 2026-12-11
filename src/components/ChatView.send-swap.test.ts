@@ -49,7 +49,7 @@ it("keeps the person's bubble as the same element when the server's copy replace
   expect(host.textContent?.match(/plan my week/g)).toHaveLength(1);
 });
 
-it("raises a send out from under the composer, grows the reply out of the mascot, and keeps its copy row for a hover", async () => {
+it("forms a send out of the composer's field, grows the reply out of the mascot, and keeps its copy row for a hover", async () => {
   vi.stubGlobal("fetch", () => new Promise(() => {}));
   const { noteSendLaunch } = await import("./bubble-entrance");
   type Played = { el: Element; keyframes: Keyframe[]; done: () => void };
@@ -74,16 +74,24 @@ it("raises a send out from under the composer, grows the reply out of the mascot
 
   const composer = document.querySelector<HTMLElement>("[data-tour=composer]")!;
   composer.getBoundingClientRect = () => ({ top: 700, bottom: 760, height: 60, left: 0, right: 390, width: 390, x: 0, y: 700, toJSON: () => ({}) });
+  const field = composer.querySelector("textarea")!;
+  field.getBoundingClientRect = () => ({ top: 710, bottom: 750, height: 40, left: 40, right: 340, width: 300, x: 40, y: 710, toJSON: () => ({}) });
   noteSendLaunch("s1");
+  // the bubble at rest, measured as its morph starts
+  const rest = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: 500, bottom: 540, height: 40, left: 200, right: 360, width: 160, x: 200, y: 500, toJSON: () => ({}) });
   const optimistic: Message = { id: "optimistic-s1", kind: "text", role: "user", text: "plan my week", at: Date.now() + 5, sendId: "s1", parentId: "hello" };
   state = { ...state, bots: [{ ...bot, messages: [hello, optimistic], activeLeafId: optimistic.id }] };
   await act(async () => draw());
   const sent = host.querySelector('[data-mid="optimistic-s1"] [data-chat-bubble]')!;
   expect(sent.closest("[data-arrival-own]"), "the bubble rises on its own, so its row never rises as well").not.toBeNull();
-  // one rise from wholly under the composer, its words never faded
-  expect(played.filter((one) => one.el === sent).map((one) => one.keyframes)).toEqual([[
-    { transform: "translateY(760px)" }, { transform: "translateY(0px)" },
-  ]]);
+  await act(async () => { await Promise.resolve(); });
+  rest.mockRestore();
+  // one morph from the field's words to the bubble at rest, its words never faded
+  const morph = played.filter((one) => one.el === sent);
+  expect(morph).toHaveLength(1);
+  expect(morph[0]!.keyframes[0]!.transform).not.toBe("translate(0px, 0px) scale(1, 1)");
+  expect(morph[0]!.keyframes.at(-1)!.transform).toBe("translate(0px, 0px) scale(1, 1)");
+  expect(morph[0]!.keyframes.some((frame) => "opacity" in frame)).toBe(false);
   expect(played.filter((one) => one.el === sent.closest("[data-arrival]")), "nor does its row").toHaveLength(0);
 
   const before = played.length;

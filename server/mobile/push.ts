@@ -45,8 +45,9 @@ export interface PushTarget {
   draws?: boolean;
 }
 
-/** `gone`: the service says the token is dead, so the phone's registration is dropped. */
-export type PushOutcome = "sent" | "gone" | "failed" | "skipped";
+/** `gone`: the service says the token is dead, so the phone's registration is dropped. `refused`: the service turned the
+ * push down for a reason sending it again will not fix, so it is not retried; the registration is kept. */
+export type PushOutcome = "sent" | "gone" | "failed" | "refused" | "skipped";
 
 export interface PushSender {
   configured: readonly PushService[];
@@ -324,7 +325,7 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
       return "skipped";
     }
     if (!response.ok) return "failed";
-    return answer?.outcome === "sent" || answer?.outcome === "gone" ? answer.outcome : "failed";
+    return answer?.outcome === "sent" || answer?.outcome === "gone" || answer?.outcome === "refused" ? answer.outcome : "failed";
   }
 
   /** relay and service pairs the relay answered not_configured for, and when: asked again after RELAY_RECHECK_MS */

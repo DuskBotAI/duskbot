@@ -49,25 +49,29 @@ export function InfraMargin() {
   const { data } = useAdmin<InfraReport>("/revenue/infra", 120_000);
   const [all, setAll] = useState(false);
   if (!data) return <div className="h-[220px] rounded-[24px] bg-card" aria-busy="true" />;
-  const t = data.totals, list = all ? data.customers : data.customers.slice(0, 10);
+  const t = data.totals, ws = data.workspace ?? null, list = all ? data.customers : data.customers.slice(0, 10);
   const most = Math.max(1, ...data.awake.map((bucket) => bucket.clouds));
   const fee = `${Math.round(data.assumptions.dodo.rate * 100)}% + ${usd(data.assumptions.dodo.fixedCents)}`;
   return (
     <>
       <ChartCard title="infra cost and margin" action={<span className="t-meta">{data.month}, {n(data.days)} {data.days === 1 ? "day" : "days"} measured</span>}>
         <div className="grid grid-cols-4 gap-1.5 max-lg:grid-cols-2">
-          <Stat label="mrr" value={usd(t.mrr, true)} money />
-          <Stat label="instabox, month to date" value={usd(t.costCents)} note={`compute ${usd(t.computeCents)}, disk ${usd(t.diskCents)}`} />
-          <Stat label="instabox, full month pace" value={usd(t.projectedCents)} />
+          <Stat label="mrr" value={usd(t.mrr, true)} note={t.cancellingMrr ? `${usd(t.cancellingMrr)} more set to end, not counted` : undefined} money />
+          <Stat label="instabox, month to date" value={usd(ws ? ws.costCents : t.costCents)} note={ws ? `customers' clouds ${usd(t.costCents)}` : `compute ${usd(t.computeCents)}, disk ${usd(t.diskCents)}`} />
+          <Stat label={ws ? "instabox bill, this month" : "instabox, full month pace"} value={usd(t.projectedCents)} />
           <Stat label="gross margin" value={t.margin === null ? "-" : percent(t.margin)} note={`${usd(t.marginCents)} a month after fees and infra`} money={t.margin !== null && t.margin > 0} />
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-1 text-12 text-ink-3">
-          <span>compute <span className="font-mono text-ink num">{usd(t.computeCents)}</span></span>
-          <span>disk <span className="font-mono text-ink num">{usd(t.diskCents)}</span> (upper bound)</span>
+          <span>compute <span className="font-mono text-ink num">{usd(ws ? ws.computeCents : t.computeCents)}</span></span>
+          <span>disk <span className="font-mono text-ink num">{usd(ws ? ws.storageCents : t.diskCents)}</span>{data.assumptions.diskUpperBound && " (upper bound)"}</span>
+          {ws && <span>egress <span className="font-mono text-ink num">{usd(ws.egressCents)}</span></span>}
+          {ws && ws.otherCents > 0 && <span>machines that are no customer's <span className="font-mono text-ink num">{usd(ws.otherCents)}</span></span>}
           <span>dodo fees <span className="font-mono text-ink num">{usd(t.feeCents)}</span>/mo</span>
           {t.unbilledCents > 0 && <span>clouds with no paid plan <span className="font-mono text-ink num">{usd(t.unbilledCents)}</span></span>}
         </div>
-        <p className="mt-2 px-1 text-12 text-ink-4">margin is mrr less dodo's {fee} per charge and this month's instabox cost at its current pace; disk is priced at {usd(data.assumptions.diskCentsPerGiBMonth)}/gb-month on every gb, ignoring the free 200 gb pool.</p>
+        <p className="mt-2 px-1 text-12 text-ink-4">{ws
+          ? `margin is mrr that will bill less dodo's ${fee} per charge and instabox's bill for the month at its current pace: every machine in the workspace, disk and egress past what the plan includes, never less than the plan fee.`
+          : `margin is mrr that will bill less dodo's ${fee} per charge and this month's instabox cost at its current pace; instabox's bill could not be read, so disk is priced at ${usd(data.assumptions.diskCentsPerGiBMonth)}/gb-month on every gb and preview's machines and egress are left out.`}</p>
       </ChartCard>
       <div className="grid grid-cols-2 items-start gap-4 max-lg:grid-cols-1">
         <ChartCard title="lowest margins">

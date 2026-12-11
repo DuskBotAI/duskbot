@@ -448,6 +448,13 @@ describe("push relay", () => {
     expect(JSON.stringify(sent)).not.toContain("body text");
   });
 
+  it("passes on a push the relay's service refused, so it is not tried again; an older relay's answers read as before", async () => {
+    const refused = createPushSender({}, { fetch: relayFetch(200, { outcome: "refused" }), relay: () => "https://relay.example", log: vi.fn() });
+    expect(await refused.send({ service: "fcm", token: "fixture-token" }, message)).toBe("refused");
+    const odd = createPushSender({}, { fetch: relayFetch(200, { outcome: "something-new" }), relay: () => "https://relay.example", log: vi.fn() });
+    expect(await odd.send({ service: "fcm", token: "fixture-token" }, message)).toBe("failed");
+  });
+
   it("sends a Live Activity push through the relay, and none for FCM", async () => {
     const fetch = relayFetch(200, { outcome: "sent" });
     const push = createPushSender({}, { fetch, relay: () => "https://relay.example", log: vi.fn() });

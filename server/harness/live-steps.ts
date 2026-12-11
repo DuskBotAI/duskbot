@@ -22,6 +22,8 @@ interface Call {
   startedAt: number;
   output: string;
   outputAt: number | null;
+  /** The last time the call showed it is working: any output, or its processes using the CPU. */
+  signAt: number | null;
   quiet?: StepQuiet;
   tail?: string[];
   sample: ProcessSample | null;
@@ -56,12 +58,13 @@ export function outputTail(output: string): string[] {
     });
 }
 
-function quietOf(call: Call, previous: ProcessSample | null, sinceMs: number, sample: ProcessSample): StepQuiet | undefined {
+function quietOf(call: Call, previous: ProcessSample | null, sinceMs: number, sample: ProcessSample): { quiet: StepQuiet | undefined; working: boolean } {
   const state = classifyQuiet({ logged: null, context: null, sample, previous, sinceMs });
-  if (state.kind === "waiting-model") return { kind: "network" };
-  if (state.kind === "busy") return { kind: "busy" };
-  if (state.kind === "no-signs") return { kind: "idle" };
-  return call.quiet;
+  // an open connection is no proof: an engine keeps one to its model while a hung call waits
+  if (state.kind === "waiting-model") return { quiet: { kind: "network" }, working: false };
+  if (state.kind === "busy") return { quiet: { kind: "busy" }, working: true };
+  if (state.kind === "no-signs") return { quiet: { kind: "idle" }, working: false };
+  return { quiet: call.quiet, working: false };
 }
 
 const sameQuiet = (a: StepQuiet | undefined, b: StepQuiet | undefined) =>
@@ -109,7 +112,7 @@ export class LiveSteps {
       createdAt: event.createdAt, turnId: event.turnId, itemId: event.itemId, type: "turn.progress", ...step,
     };
     calls.set(event.itemId, {
-      frame, startedAt: this.now(), output: "", outputAt: null, sample: null, sampledAt: 0, sampling: false, tailSentAt: 0, tailTimer: null,
+      frame, startedAt: this.now(), output: "", outputAt: null, signAt: null, sample: null, sampledAt: 0, sampling: false, tailSentAt: 0, tailTimer: null,
     });
     this.timer ??= setInterval(() => void this.tick(), this.opts.tickMs?.() ?? quietTickMs());
     this.timer.unref?.();
@@ -132,6 +135,7 @@ export class LiveSteps {
 
   output(event: OutputEvent): void {
     const call = event.itemId ? this.threads.get(event.threadId)?.get(event.itemId) : undefined;
+    if (call && event.text) call.signAt = this.now();
     if (!call || !event.text || call.frame.activity !== "command") return;
     const output = event.whole ? event.text : call.output + event.text;
     call.output = output.length > OUTPUT_KEPT ? output.slice(-OUTPUT_KEPT) : output;
@@ -185,6 +189,15 @@ export class LiveSteps {
     this.timer = null;
   }
 
+  /** How long since a running call of this thread last showed it is working; null when none has. */
+  quietMs(threadId: string): number | null {
+    let latest: number | null = null;
+    for (const call of this.threads.get(threadId)?.values() ?? []) {
+      if (call.signAt !== null && (latest === null || call.signAt > latest)) latest = call.signAt;
+    }
+    return latest === null ? null : Math.max(0, this.now() - latest);
+  }
+
   /** Each call that has run past the quiet notice gets its sign of life: its last output, else its processes' state. */
   async tick(): Promise<void> {
     const now = this.now();
@@ -210,7 +223,9 @@ export class LiveSteps {
       const sinceMs = previous ? now - call.sampledAt : 0;
       call.sample = sample;
       call.sampledAt = now;
-      return quietOf(call, previous, sinceMs, sample);
+      const { quiet, working } = quietOf(call, previous, sinceMs, sample);
+      if (working) call.signAt = now;
+      return quiet;
     } finally {
       call.sampling = false;
     }

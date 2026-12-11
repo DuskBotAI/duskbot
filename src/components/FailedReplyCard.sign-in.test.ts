@@ -132,7 +132,7 @@ describe("a failure for no named reason beside a sign-out notice", () => {
   it("says the AI is signed out, never the generic 'couldn't finish this reply'", async () => {
     fixture.instances = [copilot(false)];
     const failed: Message = { id: "failed-401", role: "bot", kind: "activity", at: T0 + 2,
-      tool: { name: "error: API Error: 401 authentication_error", ok: false, reason: "other" } as Message["tool"] };
+      tool: { name: "error: API Error: 401 authentication_error", ok: false } };
     const notice: Message = { id: "notice-401", role: "bot", kind: "activity", at: T0 + 3,
       tool: { name: "error: GitHub Copilot needs you to sign in again.", ok: false, setup: true } };
     await mount(createElement(FailedReplyCard, { rows: { failures: [failed], notices: [notice] }, botId: "dusk", threadId: "main", onRetry: vi.fn() }));

@@ -27,6 +27,12 @@ export interface MachineCreateInput extends CreateServerInput {
 }
 /** what the provider measured for one machine over a window */
 export interface MachineUsage { from: number; to: number; runningSeconds: number; vcpuSeconds: number; memGiBSeconds: number; diskGiBSeconds: number; egressBytes: number }
+/** the provider workspace's bill so far this period: every machine in it (another deployment's too), with disk and egress
+ *  charged only beyond what the plan includes, rated up to `ratedUntil`; `allowanceCents` is the plan fee, which usage draws down */
+export interface WorkspaceCost {
+  periodStart: number; periodEnd: number; ratedUntil: number;
+  costCents: number; computeCents: number; storageCents: number; egressCents: number; egressGiB: number; allowanceCents: number;
+}
 
 export interface MachineProvider extends CloudProvider {
   readonly name: "managed";
@@ -45,6 +51,8 @@ export interface MachineProvider extends CloudProvider {
   requestDelete(serverId: string): Promise<{ operationId: string | null; gone: boolean }>;
   limits(): Promise<{ nextStartCents: number | null } | null>;
   usage(serverId: string, from?: number): Promise<MachineUsage | null>;
+  /** null when the provider does not say */
+  workspaceCost?(): Promise<WorkspaceCost | null>;
   /** the machine stopped and saved whole (system disk and /data) as a provider snapshot named `name`; the same name again
    *  finds the one already made. null: the machine is gone */
   archive(serverId: string, name: string): Promise<{ id: string } | null>;

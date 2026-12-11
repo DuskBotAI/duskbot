@@ -53,6 +53,10 @@ export interface LimitTakeoverDeps {
   blockedUntil(instanceId: string): number | null;
   /** When this engine's limit resets, when that is known. */
   resetAt?(instanceId: string): number | null;
+  /** This engine waits out a provider's rate limit: a turn sent to it now would only be refused again. */
+  rateLimited?(instanceId: string): boolean;
+  /** When this engine's stretch of rate limits ends if none comes again, while it is in one; null otherwise. */
+  rateStretchEnd?(instanceId: string): number | null;
   /** The backups the person chose for this bot, or for every bot; with `threadId`, that conversation's own when it
    * (or the routine run working in it) chose some. */
   chosen(botId: string, threadId?: string): ModelSelection[];
@@ -237,6 +241,8 @@ export function createLimitTakeover(deps: LimitTakeoverDeps) {
   const refusedName = (from: ModelSelection, scope: TakeoverScope) => (scope === "model" || scope === "credits" || scope === "provider"
     ? `${deps.engineName(from.instanceId)} ${from.model}` : deps.engineName(from.instanceId));
 
+  const rateStretchEnd = (from: ModelSelection, scope: TakeoverScope): number | null => scope === "engine" ? deps.rateStretchEnd?.(from.instanceId) ?? null : null;
+
   /** Once for this stretch of `from`'s limit or sign-out: which AI carries on for `bot` meanwhile, or that it waits.
    * The words told, or null when this stretch was told already. */
   const tell = (bot: Bot, from: ModelSelection, facts: { resetsAt?: number; scope?: TakeoverScope; backup?: ModelSelection }): string | null => {
@@ -244,10 +250,12 @@ export function createLimitTakeover(deps: LimitTakeoverDeps) {
     // A provider's hiccup is told only by the line in its conversation.
     if (scope === "provider") return null;
     const signOut = scope === "signed-out";
-    if (!notices.first(bot.id, limitedKey(from, scope), signOut ? now() + SIGNED_OUT_STRETCH_MS : facts.resetsAt)) return null;
+    const rateStretch = rateStretchEnd(from, scope);
+    if (!notices.first(bot.id, limitedKey(from, scope), signOut ? now() + SIGNED_OUT_STRETCH_MS : rateStretch ?? facts.resetsAt)) return null;
     const backup = facts.backup ? { backup: label(facts.backup, from) } : {};
     const text = signOut ? signedOutNoticeText({ engine: refusedName(from, scope), bot: bot.name, where: deps.where ?? "on this computer", ...backup })
-      : limitNoticeText({ engine: refusedName(from, scope), bot: bot.name, ...(facts.resetsAt ? { resetsAt: facts.resetsAt } : {}), ...(scope === "credits" ? { credits: true } : {}), ...backup });
+      : limitNoticeText({ engine: refusedName(from, scope), bot: bot.name, ...(facts.resetsAt ? { resetsAt: facts.resetsAt } : {}), ...(scope === "credits" ? { credits: true } : {}),
+        ...(rateStretch !== null ? { rate: true } : {}), ...backup });
     deps.tell(bot, text);
     return text;
   };
@@ -285,8 +293,9 @@ export function createLimitTakeover(deps: LimitTakeoverDeps) {
      * turn on it works. */
     stillSignedOut: (instanceId: string): boolean => signedOut.has(instanceId),
     /** Before a turn on `selection`: what holds that AI, when another AI can take the turn instead, so it starts there
-     * with no refused turn first. Null when nothing holds it, or when nothing could carry on and the AI is tried as
-     * usual. `recovering`: Automatic recovery has backups of its own for a limit. */
+     * with no refused turn first, or when it waits out a rate limit, so the turn waits instead of asking it again. Null
+     * when nothing holds it, or when nothing could carry on and the AI is tried as usual. `recovering`: Automatic
+     * recovery has backups of its own for a limit. */
     heldAtStart(bot: ThreadBot, selection: ModelSelection, recovering = false, threadId?: string): { scope: TakeoverScope; resetsAt?: number } | null {
       const engineUntil = deps.blockedUntil(selection.instanceId);
       const model = engineUntil === null ? modelHeld(selection) : null;
@@ -294,7 +303,8 @@ export function createLimitTakeover(deps: LimitTakeoverDeps) {
         : signedOutHeld(selection.instanceId) ? "signed-out" : null;
       if (!scope) return null;
       const carries = (deps.enabled?.() ?? true) && backups(bot.id, selection, scope, approvalModeFor(bot), threadId).length > 0;
-      if (!carries && !(recovering && scope !== "signed-out")) return null;
+      const waitsOut = scope === "engine" && deps.rateLimited?.(selection.instanceId) === true;
+      if (!carries && !waitsOut && !(recovering && scope !== "signed-out")) return null;
       const resetsAt = scope === "engine" ? deps.resetAt?.(selection.instanceId) ?? undefined : model?.resetsAt;
       return { scope, ...(resetsAt && resetsAt > now() ? { resetsAt } : {}) };
     },
@@ -328,7 +338,7 @@ export function createLimitTakeover(deps: LimitTakeoverDeps) {
     /** True once per bot for each stretch of this limit or sign-out: the one incident its Chief is told about, not one per
      * refused turn. */
     firstIncident(botId: string, from: ModelSelection, scope: TakeoverScope = "engine", resetsAt?: number): boolean {
-      return notices.first(incidentKey(botId), limitedKey(from, scope), scope === "signed-out" ? now() + SIGNED_OUT_STRETCH_MS : resetsAt);
+      return notices.first(incidentKey(botId), limitedKey(from, scope), scope === "signed-out" ? now() + SIGNED_OUT_STRETCH_MS : rateStretchEnd(from, scope) ?? resetsAt);
     },
     worked,
   };

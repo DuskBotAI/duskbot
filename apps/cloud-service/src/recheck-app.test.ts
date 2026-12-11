@@ -102,11 +102,13 @@ for (const destroyNow of [false, true]) {
     const f = await fixture();
     const owner = await f.login("owner@example.test");
     const { cloud, subscriptionId } = await f.buy(owner);
+    // made before the deletion: the deletion cancels the subscription at the fake provider, which then knows it no more
+    const expiry = f.billing.fake!.expire(subscriptionId);
     expect((await f.page("/v1/account/delete", { email: "owner@example.test", cancelBilling: true, destroyDesktopsNow: destroyNow }, owner)).status).toBe(200);
     await f.settle(6);
     expect(cloud.status).toBe("destroyed");
     // Dodo's late expiry for a closed account changes nothing
-    await deliver(f, f.billing.fake!.expire(subscriptionId)); await f.settle(4);
+    await deliver(f, expiry); await f.settle(4);
     f.advance(31 * DAY_MS); await f.settle(6);
     expect(cloud.status).toBe("destroyed");
   });

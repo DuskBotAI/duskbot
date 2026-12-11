@@ -2,6 +2,9 @@ import type { RuntimeEvent } from "./contracts.ts";
 
 // A turn whose thread emits nothing for stallMs is wedged; waiting on a person or a computer is not a stall.
 // Drivers report a tool only when it starts and when it ends, so a turn with a tool running may stay silent for toolStallMs.
+/** how many tool limits a running tool's signs of life may keep one turn going */
+export const TOOL_LIFE_CEILING = 3;
+
 export interface WatchedTurn {
   threadId: string;
   botId: string;
@@ -26,6 +29,8 @@ export interface TurnWatchdogOptions {
   checkMs: number;
   /** silentMs: the silence that stopped the turn, stallMs or toolStallMs. */
   onStall: (turn: WatchedTurn, silentMs: number) => void;
+  /** How long since a running tool of the thread last printed or used the CPU; null when it never has. */
+  toolQuietMs?: (threadId: string) => number | null;
   now?: () => number;
 }
 
@@ -106,7 +111,7 @@ export class TurnWatchdog {
   }
 
   /** A turn of this bot is answering now: running and not parked on a person or a computer. One that goes silent is
-   * stopped by the sweep, so this never holds anything for longer than toolStallMs without events. */
+   * stopped by the sweep, and a tool's signs of life keep one at most TOOL_LIFE_CEILING tool limits, so this is bounded. */
   answering(botId: string): boolean {
     for (const turn of this.turns.values()) if (turn.botId === botId && !parked(turn)) return true;
     return false;
@@ -118,6 +123,12 @@ export class TurnWatchdog {
       if (parked(turn)) continue;
       const silentMs = turn.runningTools.size > 0 ? Math.max(this.opts.stallMs, this.opts.toolStallMs) : this.opts.stallMs;
       if (at - turn.lastEventAt < silentMs) continue;
+      const quiet = turn.runningTools.size > 0 ? this.opts.toolQuietMs?.(turn.threadId) ?? null : null;
+      // signs of life stretch a turn, never past TOOL_LIFE_CEILING tool limits from its start: a tool that prints forever ends too
+      if (quiet !== null && quiet < silentMs && at - turn.startedAt < TOOL_LIFE_CEILING * this.opts.toolStallMs) {
+        turn.lastEventAt = at - quiet;
+        continue;
+      }
       this.turns.delete(turn.threadId);
       this.opts.onStall(turn, silentMs);
     }

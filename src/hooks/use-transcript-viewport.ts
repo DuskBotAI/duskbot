@@ -30,6 +30,7 @@ import { pacedMs, pacedOut } from "@/lib/motion-speed";
 import { useArrivalFlow } from "@/hooks/use-arrival-flow";
 import { useStore } from "@/state/store";
 import { phoneApp } from "@/lib/store-app";
+import { isOptimisticId, optimisticMessageId } from "@/state/optimistic-id";
 
 export const AUTO_EXPAND_TOP_THRESHOLD = 250;
 const UNREAD_LINE_GAP = 12;
@@ -117,7 +118,7 @@ export function easeAt(curve: readonly [number, number, number, number], t: numb
 
 const WIDGETS_WITH_OWN_ARROW_KEYS = '[role="menu"], [role="menubar"], [role="listbox"], [role="tree"], [role="grid"], [role="tablist"], [role="radiogroup"], [role="slider"], select, [contenteditable="true"]';
 
-export function useTranscriptViewport<T extends { id: string; role?: string }>({
+export function useTranscriptViewport<T extends { id: string; role?: string; sendId?: string }>({
   ownerId,
   threadId,
   messages,
@@ -534,18 +535,21 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     });
   };
 
-  // the person's own new message brings the transcript back to the latest, however far up or windowed it was
+  // a send from this device brings the transcript back to the latest, however far up or windowed it was; one the
+  // person made on another device lands below a reader who scrolled up, as any other arrival does
   const newest = messages.at(-1);
   const seenNewest = useRef({ key: transcriptKey, id: newest?.id });
   const latestJump = useRef(jumpToLatest);
   latestJump.current = jumpToLatest;
   const windowed = transcriptWindow.end !== null;
+  const newestSendId = newest?.role === "user" ? newest.sendId : undefined;
   useEffect(() => {
     const seen = seenNewest.current;
     seenNewest.current = { key: transcriptKey, id: newest?.id };
-    if (seen.key !== transcriptKey || seen.id === newest?.id || newest?.role !== "user") return;
-    if (!followRef.current || windowed) latestJump.current();
-  }, [transcriptKey, newest?.id, newest?.role, windowed]);
+    if (seen.key !== transcriptKey || !newest?.id || seen.id === newest.id || newest.role !== "user") return;
+    const sentHere = isOptimisticId(newest.id) || (newestSendId !== undefined && seen.id === optimisticMessageId(newestSendId));
+    if (sentHere && (!followRef.current || windowed)) latestJump.current();
+  }, [transcriptKey, newest?.id, newest?.role, newestSendId, windowed]);
 
   const scrollHandlers = {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => {

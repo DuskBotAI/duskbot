@@ -85,7 +85,7 @@ vi.mock("@/hooks/use-arrival-flow", () => ({ useArrivalFlow: () => {} }));
 
 import { useTranscriptViewport } from "./use-transcript-viewport";
 
-type Row = { id: string; role?: "user" | "bot"; hidden?: boolean };
+type Row = { id: string; role?: "user" | "bot"; hidden?: boolean; sendId?: string };
 const rows = (count: number, from = 0): Row[] => Array.from({ length: count }, (_, index) => ({ id: `m${from + index}` }));
 
 const ROW = 50;
@@ -717,11 +717,29 @@ describe("transcript viewport", () => {
     store.state.focusMessage = { threadId: "thread", messageId: "m10", nonce: 1, consumed: false };
     const view = mount({ messages: rows(300) });
     expect(view.current.laterCount).toBe(180);
-    view.rerender({ messages: [...rows(300), { id: "sent", role: "user" }] });
+    view.rerender({ messages: [...rows(300), { id: "optimistic-s1", role: "user", sendId: "s1" }] });
     view.act(() => {});
     expect(view.current.following).toBe(true);
     expect(view.current.laterCount).toBe(0);
-    expect(view.current.windowedMessages.at(-1)?.id).toBe("sent");
+    expect(view.current.windowedMessages.at(-1)?.id).toBe("optimistic-s1");
+  });
+
+  it("brings the reader back when their send's server copy takes the place of what this device drew", () => {
+    const view = mount({ messages: [...rows(300), { id: "optimistic-s1", role: "user", sendId: "s1" }] });
+    view.act(() => view.current.showEarlier());
+    view.rerender({ messages: [...rows(300), { id: "server-s1", role: "user", sendId: "s1" }] });
+    view.act(() => {});
+    expect(view.current.following).toBe(true);
+  });
+
+  it("leaves a reader scrolled up where they are when a message they sent from another device arrives", () => {
+    const view = mount({ messages: rows(300) });
+    view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -40 } as never));
+    scroller.scrollTop = 2_000;
+    view.rerender({ messages: [...rows(300), { id: "from-laptop", role: "user", sendId: "laptop-1" }] });
+    view.act(() => {});
+    expect(view.current.following).toBe(false);
+    expect(scroller.scrollTop).toBe(2_000);
   });
 
   it("leaves a scrolled-up reader where they are when only the bot writes", () => {

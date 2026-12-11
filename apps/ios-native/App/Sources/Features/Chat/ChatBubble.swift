@@ -12,6 +12,7 @@ struct ChatRowView: View, Equatable {
     a.row == b.row && a.look == b.look
   }
   @Environment(DuskSession.self) private var session
+  @Environment(\.chatTimeReveal) private var reveal
 
   var body: some View {
     Group {
@@ -29,8 +30,22 @@ struct ChatRowView: View, Equatable {
         ChatNoticeView(notice: notice)
       }
     }
-    .padding(.top, row.opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
     .padding(.horizontal, DuskMetric.sideInset)
+    .offset(x: -reveal)
+    .background(alignment: .trailing) {
+      if reveal > 0, let message = row.message {
+        Text(Date(timeIntervalSince1970: Double(message.at) / 1000).formatted(date: .omitted, time: .shortened))
+          .font(DuskFont.geist(12, relativeTo: .caption))
+          .monospacedDigit()
+          .foregroundStyle(DuskColor.inkTertiary)
+          .fixedSize()
+          .padding(.trailing, DuskMetric.sideInset)
+          .offset(x: ChatMotion.timeReveal - reveal)
+          .opacity(Double(min(1, reveal / ChatMotion.timeReveal)))
+          .accessibilityHidden(true)
+      }
+    }
+    .padding(.top, row.opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
     // a sent row rides in with the column's lift, or flies from the field; a landed reply fades in as the column glides
     .modifier(ArrivalFade(active: row.lands))
     .transition(.identity)
@@ -688,12 +703,19 @@ private struct SwipeToReply: ViewModifier {
   }
 }
 
-/// A rightward pan that only begins when the finger moves mostly sideways, so vertical scrolling keeps working.
-private struct HorizontalPan: UIGestureRecognizerRepresentable {
+extension EnvironmentValues {
+  /// How far the transcript is pulled left to show each message's time, 0 at rest.
+  @Entry var chatTimeReveal: CGFloat = 0
+}
+
+/// A sideways pan (rightward, or leftward with `leftward`) that only begins when the finger moves mostly sideways, so
+/// vertical scrolling keeps working.
+struct HorizontalPan: UIGestureRecognizerRepresentable {
   enum Phase { case changed(CGFloat), ended }
+  var leftward = false
   let onChange: (Phase) -> Void
 
-  func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+  func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator(leftward: leftward) }
 
   func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
     let pan = UIPanGestureRecognizer()
@@ -713,6 +735,9 @@ private struct HorizontalPan: UIGestureRecognizerRepresentable {
   final class Coordinator: NSObject, UIGestureRecognizerDelegate {
     /// A touch that lands this close to the leading edge belongs to the system's swipe back.
     static let backEdge: CGFloat = 28
+    let leftward: Bool
+
+    init(leftward: Bool) { self.leftward = leftward }
 
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
       guard let window = touch.window else { return true }
@@ -724,7 +749,7 @@ private struct HorizontalPan: UIGestureRecognizerRepresentable {
     func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
       guard let pan = recognizer as? UIPanGestureRecognizer, let view = pan.view else { return false }
       let v = pan.velocity(in: view)
-      return v.x > 0 && abs(v.x) > 2 * abs(v.y)
+      return (leftward ? v.x < 0 : v.x > 0) && abs(v.x) > 2 * abs(v.y)
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {

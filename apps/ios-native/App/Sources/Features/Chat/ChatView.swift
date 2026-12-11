@@ -43,6 +43,7 @@ struct ChatView: View {
   @State private var pinning = false
   /// How far the column is drawn below where it sits, easing to zero after a send's jump.
   @State private var lift: CGFloat = 0
+  @State private var timeReveal: CGFloat = 0
   /// Where the column sat when a send went in; the first move after it becomes the lift.
   @State private var liftFrom: CGFloat?
   /// The sent row riding in from the field: it carries its own offset, so the lift is not drawn on it.
@@ -110,6 +111,16 @@ struct ChatView: View {
         }
         .scrollTargetLayout()
       }
+      .environment(\.chatTimeReveal, timeReveal)
+      .gesture(HorizontalPan(leftward: true) { phase in
+        switch phase {
+        case .changed(let dx):
+          let pull = max(0, -dx)
+          timeReveal = pull <= ChatMotion.timeReveal ? pull : ChatMotion.timeReveal + (pull - ChatMotion.timeReveal) * 0.15
+        case .ended:
+          withAnimation(reduceMotion ? .easeOut(duration: 0.16) : ChatMotion.replyRelease) { timeReveal = 0 }
+        }
+      })
       .padding(.top, Self.topPadding)
       .padding(.bottom, Self.bottomPadding)
     }

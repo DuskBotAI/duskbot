@@ -42,6 +42,8 @@ enum ChatMotion {
   static let replyArmIncoming: CGFloat = 45
   static let replyArmOutgoing: CGFloat = 60
   static let replyMax: CGFloat = 180
+  /// How far a leftward pull slides the transcript to show message times; past it the pull rubber-bands.
+  static let timeReveal: CGFloat = 64
   /// The header's status line swapping its words: blur crossfade, 250ms.
   static let statusSwap = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.25)
   /// The call bar and the composer trading places: 250ms on the out curve.

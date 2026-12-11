@@ -238,9 +238,40 @@ private struct MarkdownBlockView: View, Equatable {
 private struct TableBlockView: View {
   let header: [String]
   let rows: [[String]]
+  var fullScreen = false
+  @State private var expanded = false
 
   var body: some View {
-    ScrollView(.horizontal, showsIndicators: false) {
+    if fullScreen {
+      ScrollView([.horizontal, .vertical]) { grid }
+    } else {
+      ScrollView(.horizontal, showsIndicators: false) { grid }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DuskColor.menu, in: .rect(cornerRadius: DuskMetric.codeRadius))
+        .overlay(alignment: .topTrailing) {
+          Button { expanded = true } label: {
+            SwiftUI.Image(systemName: "arrow.up.left.and.arrow.down.right")
+              .font(.system(size: 12, weight: .medium))
+              .foregroundStyle(DuskColor.inkSecondary)
+              .frame(width: 28, height: 28)
+              .background(DuskColor.menu.opacity(0.92), in: .circle)
+              .frame(width: 44, height: 44)
+              .contentShape(.rect)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("Open table full screen")
+        }
+        .fullScreenCover(isPresented: $expanded) {
+          BlockViewer(title: "Table", copy: Self.plain(header: header, rows: rows)) { TableBlockView(header: header, rows: rows, fullScreen: true) }
+        }
+    }
+  }
+
+  static func plain(header: [String], rows: [[String]]) -> String {
+    ([header] + rows).map { $0.joined(separator: "\t") }.joined(separator: "\n")
+  }
+
+  private var grid: some View {
       Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
         GridRow {
           ForEach(header.indices, id: \.self) { column in
@@ -258,9 +289,7 @@ private struct TableBlockView: View {
       }
       .padding(.vertical, 4)
       .padding(.horizontal, 2)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(DuskColor.menu, in: .rect(cornerRadius: DuskMetric.codeRadius))
+      .padding(.trailing, fullScreen ? 0 : 28)
   }
 
   private func cell(_ source: String, strong: Bool) -> some View {
@@ -268,7 +297,7 @@ private struct TableBlockView: View {
       .font(DuskFont.geist(14, strong ? .semibold : .regular, relativeTo: .subheadline))
       .foregroundStyle(strong ? DuskColor.ink : DuskColor.ink.opacity(0.88))
       .fixedSize(horizontal: true, vertical: false)
-      .frame(maxWidth: 280, alignment: .leading)
+      .frame(maxWidth: fullScreen ? 420 : 280, alignment: .leading)
       .padding(.horizontal, 12)
       .padding(.vertical, 8)
   }
@@ -310,6 +339,7 @@ private struct CodeBlockView: View {
   let code: String
   let language: String?
   @State private var copied = false
+  @State private var expanded = false
 
   var body: some View {
     let radius: CGFloat = language == nil ? 8 : DuskMetric.codeRadius
@@ -351,8 +381,64 @@ private struct CodeBlockView: View {
       }
       .buttonStyle(.plain)
       .accessibilityLabel(copied ? "Copied" : "Copy code")
+      .overlay(alignment: .trailing) {
+        Button { expanded = true } label: {
+          SwiftUI.Image(systemName: "arrow.up.left.and.arrow.down.right")
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(DuskColor.inkSecondary)
+            .frame(width: 44, height: 36)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .offset(x: -36)
+        .accessibilityLabel("Open code full screen")
+      }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(DuskColor.menu, in: .rect(cornerRadius: radius))
+    .fullScreenCover(isPresented: $expanded) {
+      BlockViewer(title: language ?? "Code", copy: code) {
+        ScrollView([.horizontal, .vertical]) {
+          SwiftUI.Text(verbatim: code)
+            .font(DuskFont.geistMono(14))
+            .lineSpacing(6)
+            .foregroundStyle(DuskColor.ink)
+            .fixedSize()
+            .textSelection(.enabled)
+            .padding(20)
+        }
+      }
+    }
+  }
+}
+
+/// A code block or table over the whole screen: scrolls both ways, with copy and close.
+private struct BlockViewer<Content: View>: View {
+  let title: String
+  let copy: String
+  @ViewBuilder var content: Content
+  @Environment(\.dismiss) private var dismiss
+  @State private var copied = false
+
+  var body: some View {
+    NavigationStack {
+      content
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(DuskColor.app)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+          ToolbarItem(placement: .topBarLeading) {
+            Button(role: .close) { dismiss() }.accessibilityLabel("Close")
+          }
+          ToolbarItem(placement: .topBarTrailing) {
+            Button(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc") {
+              UIPasteboard.general.string = copy
+              Haptics.play(.light)
+              copied = true
+            }
+          }
+        }
+    }
   }
 }

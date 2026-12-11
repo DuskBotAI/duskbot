@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,6 +12,14 @@ import { blocksSources, deltaBase } from "./app-update.mjs";
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 const noWait = { wait: async () => {} };
 const MB = 1024 * 1024;
+
+/** the same bytes on every run: the block boundaries come from the content, so random data made the fetched share drift */
+function randomBytes(n, seed = "delta") {
+  const out = Buffer.alloc(n);
+  for (let i = 0, at = 0; at < n; i++, at += 32) createHash("sha256").update(`${seed}:${randomBytes.used++}:${i}`).digest().copy(out, at, 0, Math.min(32, n - at));
+  return out;
+}
+randomBytes.used = 0;
 
 /** a 4 MB base and a target that differs the way two releases do: bytes inserted, replaced and dropped in places */
 function pair() {

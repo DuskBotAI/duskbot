@@ -114,6 +114,31 @@ describe("LiveSteps: a long call's sign of life", () => {
     expect(last()).toMatchObject({ target: "scrape.py", activity: "command" });
   });
 
+  it("knows how long a thread's running calls have been quiet: output or a busy process is a sign of life, an open connection is not", async () => {
+    expect(steps.quietMs("t1")).toBeNull();
+    steps.announce(steps.observe(bash("npm install", "c1"), false));
+    expect(steps.quietMs("t1")).toBeNull();
+    clock += NOTICE;
+    samples.push({ cpuMs: 1_000, connections: 3 });
+    await steps.tick();
+    expect(steps.quietMs("t1")).toBeNull();
+    clock += 15_000;
+    samples.push({ cpuMs: 9_000, connections: 0 });
+    await steps.tick();
+    expect(steps.quietMs("t1")).toBe(0);
+    clock += 15_000;
+    samples.push({ cpuMs: 9_010, connections: 0 });
+    await steps.tick();
+    expect(steps.quietMs("t1")).toBe(15_000);
+    const out = (itemId: string, text: string) => steps.output({ ...base("claudeAgent", { itemId }), type: "item.output", itemType: "tool", text } as Extract<RuntimeEvent, { type: "item.output" }>);
+    steps.announce(steps.observe(started("claudeAgent", "w1", { title: "Read", input: toolDetailPreview({ file_path: "/tmp/big.log" }) }), false));
+    clock += 1_000;
+    out("w1", "page fetched");
+    expect(steps.quietMs("t1")).toBe(0);
+    steps.observe({ ...base("claudeAgent"), type: "turn.completed", ok: true } as RuntimeEvent, true);
+    expect(steps.quietMs("t1")).toBeNull();
+  });
+
   it("does not guess for an engine with no process of its own", async () => {
     steps.announce(steps.observe(started("openaiChat", "x-1", { title: "Bash", summary: "python3 scrape.py", input: "{}" }), false));
     clock += NOTICE;

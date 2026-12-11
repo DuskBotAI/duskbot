@@ -1,6 +1,7 @@
 // Runs one agents tool: check arguments, call the harness, render the model's text. Stateless;
 // per-turn limits are the harness's, since one proxy can serve many turns of a warm engine.
 import { peerBrief } from "../peer-brief.ts";
+import { execStopText, type ExecStop } from "../exec-outcome.ts";
 import { otherChatMessage, otherChatsText } from "./other-chats-text.ts";
 import { listChatsCall, readChatCall } from "./past-chats-text.ts";
 import { RUNS_NOTHING_NOTE } from "../bot-reach.ts";
@@ -211,11 +212,13 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const exitCode = Number(body.exitCode ?? 0);
     const stdout = String(body.stdout ?? "");
     const stderr = String(body.stderr ?? "");
-    const lines = [body.timedOut ? "The command was stopped: it ran past its time limit." : `exit code ${exitCode}`];
+    const stop: ExecStop | null = body.stopped === "memory" || body.stopped === "killed" ? body.stopped : body.timedOut ? "timeout" : null;
+    const limit = typeof body.memoryLimitBytes === "number" ? body.memoryLimitBytes : null;
+    const lines = [stop ? execStopText(stop, limit) : `exit code ${exitCode}`];
     if (stdout) lines.push("--- stdout ---", stdout.replace(/\s+$/, ""));
     if (stderr) lines.push("--- stderr ---", stderr.replace(/\s+$/, ""));
-    if (!stdout && !stderr && !body.timedOut) lines.push("(no output)");
-    return { text: lines.join("\n"), ...(exitCode !== 0 || body.timedOut ? { isError: true } : {}) };
+    if (!stdout && !stderr && !stop) lines.push("(no output)");
+    return { text: lines.join("\n"), ...(exitCode !== 0 || stop ? { isError: true } : {}) };
   }
   if (name === "attach_file") {
     const { ok, body } = await apiResponse("/api/internal/attach-file", {

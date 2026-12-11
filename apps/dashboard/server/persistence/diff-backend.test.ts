@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
-import { createDropLog, inRequest, NotWrittenError } from "./backend.ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { answerWhenWritten, bestEffort, createDropLog, inRequest, NotWrittenError, persisted, useStateBackend } from "./backend.ts";
 import { createDiffBackend } from "./diff-backend.ts";
 import type { LoadedData, WriteBatch } from "./diff-backend.ts";
 
@@ -213,6 +214,79 @@ describe("waiting on writes", () => {
     expect(m.db.items.has("x")).toBe(true);
     expect(lines).toEqual(["write failed (Error: down), retrying", "writes landed again after 2 failed attempts"]);
     expect(backend.health().ok).toBe(true);
+  });
+});
+
+describe("what a response waits for", () => {
+  /** a writer that holds every write until `open()` */
+  function gated(m: ReturnType<typeof memory>) {
+    let release: () => void = () => {}, gate = new Promise<void>(resolve => { release = resolve; });
+    const writer = { async write(batch: WriteBatch) { await gate; await m.writer.write(batch); } };
+    return { writer, open: () => release(), close: () => { gate = new Promise<void>(resolve => { release = resolve; }); } };
+  }
+  function setup() {
+    const m = memory(), gate = gated(m);
+    const backend = createDiffBackend({ loaded: m.loaded(), writer: gate.writer, layouts, log: () => {} });
+    useStateBackend(backend);
+    const shop = backend.open("shop", initial, valid), seen = backend.open("seen", () => ({ at: 0 }), (value): value is { at: number } => !!value);
+    return { m, gate, backend, shop, seen };
+  }
+  const settledWithin = (promise: Promise<unknown>, ms: number) => Promise.race([promise.then(() => true), new Promise(resolve => setTimeout(() => resolve(false), ms))]);
+  afterEach(() => useStateBackend(null));
+
+  it("answers a read at once while another request's write is slow, and its best-effort touch is still written", async () => {
+    const { m, gate, backend, shop, seen } = setup();
+    const mutation = inRequest(() => { shop.state.items.push({ id: "paid" }); shop.commit(); return persisted(5000); });
+    const read = inRequest(() => { bestEffort(() => { seen.state.at = 1; seen.changed(); }); return persisted(5000, { read: true }); });
+    expect(await settledWithin(read, 300)).toBe(true);
+    expect(await settledWithin(mutation, 50)).toBe(false);
+    gate.open();
+    await mutation;
+    await backend.flush(2000);
+    expect(m.db.items.has("paid")).toBe(true);
+    expect(m.db.roots.get("seen")).toMatchObject({ at: 1 });
+  });
+
+  it("answers a CORS preflight (OPTIONS) like a read, never behind another request's slow write", async () => {
+    const { gate, shop } = setup();
+    inRequest(() => { shop.state.items.push({ id: "slow" }); shop.commit(); });
+    for (const method of ["OPTIONS", "HEAD", "GET"]) {
+      let ended = false;
+      const res = { end: () => { ended = true; }, destroy: () => {} } as unknown as ServerResponse;
+      answerWhenWritten((_req, out) => out.end(), () => {})({ method } as IncomingMessage, res);
+      await new Promise(resolve => setTimeout(resolve, 100));
+      expect(ended, method).toBe(true);
+    }
+    gate.open();
+  });
+
+  it("holds a read that changed something itself until that change is written", async () => {
+    const { m, gate, seen } = setup();
+    const read = inRequest(() => { seen.state.at = 2; seen.commit(); return persisted(5000, { read: true }); });
+    expect(await settledWithin(read, 200)).toBe(false);
+    gate.open();
+    await read;
+    expect(m.db.roots.get("seen")).toMatchObject({ at: 2 });
+  });
+
+  it("holds a mutation until everything changed before it is written, even what another request changed", async () => {
+    const { m, gate, shop, seen } = setup();
+    inRequest(() => { shop.state.items.push({ id: "other" }); shop.commit(); });
+    const mutation = inRequest(() => { seen.state.at = 3; seen.commit(); return persisted(5000); });
+    expect(await settledWithin(mutation, 200)).toBe(false);
+    gate.open();
+    await mutation;
+    expect(m.db.items.has("other")).toBe(true);
+    expect(m.db.roots.get("seen")).toMatchObject({ at: 3 });
+  });
+
+  it("waits for everything outside a request, where what it changed is unknown", async () => {
+    const { gate, shop } = setup();
+    shop.state.items.push({ id: "x" }); shop.commit();
+    const read = persisted(5000, { read: true });
+    expect(await settledWithin(read, 200)).toBe(false);
+    gate.open();
+    await read;
   });
 });
 

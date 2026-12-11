@@ -5,6 +5,7 @@ import type { PlannedRun } from "./power/schedule.ts";
 import type { HomeUpdateState } from "./home-update.ts";
 import type { EgressState } from "./egress.ts";
 import type { ComputerState } from "./computer-health.ts";
+import type { DiskState } from "./disk-upkeep.ts";
 
 /** one managed home's lifecycle record (lifecycle.ts) */
 export interface HomeLifecycleState {
@@ -124,6 +125,8 @@ export interface HomeLifecycleState {
   update?: HomeUpdateState;
   /** the bot computers' docker and docker gate as the reconciler last checked them (computer-health.ts) */
   computer?: ComputerState;
+  /** the root disk and /data as the reconciler last measured and cleaned them (disk-upkeep.ts) */
+  disk?: DiskState;
 }
 
 declare module "../../dashboard/server/clouds/types.ts" {

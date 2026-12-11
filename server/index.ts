@@ -223,7 +223,7 @@ import { retryLine } from "./retry-line.ts";
 import { automaticBackups, recoveryCapabilityError, startupBackups } from "./automatic-recovery.ts"; import { backupsWithout, createTurnModels } from "./own-models.ts"; import { createGoneModel } from "./host/gone-model.ts"; import { chatBackups } from "./chat-backups.ts";
 import { createQuotaSwitchHost } from "./host/quota-switch.ts"; import { quotaSwitchEnabled } from "./quota-switch.ts";
 import { decodeGeneratedImage } from "./generated-image.ts";
-import { isDiskFull } from "./sqlite-rollback.ts"; import { createMcpServersHost } from "./host/mcp-servers-host.ts"; import { createLimitTakeover, signedOutStop } from "./host/limit-takeover.ts";
+import { isDiskFull } from "./sqlite-rollback.ts"; import { configureDiskRoom, guardDiskFullRejections, reserveBytesFromEnv } from "./disk-room.ts"; import { createStorageHost } from "./host/storage-host.ts"; import { createMcpServersHost } from "./host/mcp-servers-host.ts"; import { createLimitTakeover, signedOutStop } from "./host/limit-takeover.ts";
 import {
   isRemoteMcpServer,
   parseMcpServerMutation,
@@ -450,7 +450,7 @@ import { createLoopGuard, loopGuardSettings } from "./host/loop-guard.ts"; impor
 import { claudeUserSkillsEnabled, settingsTurnFields } from "./turn-settings.ts";
 import { addHeldSecretScrubber, redactSecretsInText, scrubHeldSecrets } from "./redact.ts";
 import * as vps from "./vps-computer.ts";
-import { BoxDiskNotes, clearBoxScratch } from "./box-scratch.ts";
+import { BoxDiskNotes, clearBoxScratch, clearDesktops, type BoxScratchMode } from "./box-scratch.ts";
 import { vpsConfigForBot, vpsSshAliasForBot } from "./vps-hosts.ts";
 import { withHeldTurn } from "./routine-due.ts"; import { ROUTINE_RESTARTED, RoutineManager, WAKE_HORIZON_MS, type RoutineRun, type RoutineRunOn, type RoutineRunTrigger } from "./routines.ts"; import { routineRunsFor } from "./routine-run-window.ts"; import { runNowOnce } from "./routine-run-now.ts"; import { batchSaves, flushDeferredSaves } from "./save-batch.ts";
 import { BROWSER_UPLOAD_TOOL, browserRuntimeEnv } from "./browser-runtime.ts"; import { BATCH_TOOL } from "./browser/tools.ts";
@@ -681,7 +681,7 @@ const WEBHOOK_PUBLIC_URL = process.env.DUSK_WEBHOOK_PUBLIC_URL || undefined, STA
 
 ensureDirs();
 // Acquire before any durable identity, sessions, config or Store state is loaded.
-const dataDirLease = acquireDataDirLeaseForProcess(DATA_DIR);
+const dataDirLease = acquireDataDirLeaseForProcess(DATA_DIR); let diskPressure = () => {}; guardDiskFullRejections(); configureDiskRoom({ dataDir: DATA_DIR, reserveBytes: reserveBytesFromEnv(process.env.DUSK_DISK_RESERVE_MB), onPressure: () => diskPressure() });
 let dataDirLeaseReleaseAttempted = false;
 function releaseDataDirLeaseAtExit(): void {
   if (dataDirLeaseReleaseAttempted) return;
@@ -2109,7 +2109,7 @@ function releaseRemoteComputerTurn(owner: TurnOwner): void {
 }
 
 const desktopDiskNotes = new BoxDiskNotes();
-async function clearDesktopScratch(ownerId: string, config: AppConfig, container: string, mode: "turn" | "sweep"): Promise<void> {
+async function clearDesktopScratch(ownerId: string, config: AppConfig, container: string, mode: BoxScratchMode): Promise<void> {
   const alias = vpsSshAlias(config);
   if (alias) desktopDiskNotes.record(ownerId, await clearBoxScratch((args, options) => vps.defaultRunner(args, options), alias, container, mode));
 }
@@ -6168,11 +6168,11 @@ setVpsCapacityHost(createVpsCapacityHost({ containerName: vps.vpsContainerName,
 const vpsDesktopTargets = () => [
   ...store.bots.filter(bot => !inheritedTeamComputer(bot) && vpsSshAliasForBot(cfg, bot)).map(bot => ({ ownerId: bot.id, label: bot.name, config: vpsConfigForBot(cfg, bot) })),
   ...teamComputers.list().map(computer => ({ ...teamComputerVpsTarget(cfg, computer), label: computer.name })).filter(target => vpsSshAlias(target.config)),
-];
+]; const desktopInUse = (target: { ownerId: string }) => remoteComputerLifecycleBusyOwners.has(target.ownerId) || managedVpsOwners().some(owner => owner.botId === target.ownerId && owner.inUse);
 const vpsDesktopUpdates = createVpsDesktopUpdater({
   targets: vpsDesktopTargets,
   status: (target) => vps.vpsComputerStatus(target.config, target.ownerId),
-  inUse: (target) => remoteComputerLifecycleBusyOwners.has(target.ownerId) || managedVpsOwners().some(owner => owner.botId === target.ownerId && owner.inUse),
+  inUse: (target) => desktopInUse(target),
   // turns are never refused meanwhile: a wake waits for the update, then starts the new desktop
   update: async (target) => {
     await vps.vpsComputerAction("update", target.config, target.ownerId);
@@ -6185,11 +6185,11 @@ setInterval(() => void vpsDesktopUpdates.sweep(), 15 * 60_000).unref();
 let desktopScratchSweep: Promise<void> | null = null;
 const sweepDesktopScratch = () => {
   desktopScratchSweep ??= (async () => {
-    for (const target of vpsDesktopTargets()) await clearDesktopScratch(target.ownerId, target.config, vps.vpsContainerName(target.ownerId), "sweep");
+    await clearDesktops(vpsDesktopTargets(), "sweep", desktopInUse, (target, mode) => clearDesktopScratch(target.ownerId, target.config, vps.vpsContainerName(target.ownerId), mode));
   })().finally(() => { desktopScratchSweep = null; });
 };
 setTimeout(sweepDesktopScratch, 2 * 60_000).unref();
-setInterval(sweepDesktopScratch, 15 * 60_000).unref();
+setInterval(sweepDesktopScratch, 15 * 60_000).unref(); const storage = createStorageHost({ plan: { dataDir: DATA_DIR, home: CLOUD_HOME ? homedir() : null }, cloudHome: Boolean(CLOUD_HOME), cleanComputers: async () => { await clearDesktops(vpsDesktopTargets(), "clean", desktopInUse, (target, mode) => clearDesktopScratch(target.ownerId, target.config, vps.vpsContainerName(target.ownerId), mode)); } }); diskPressure = storage.onPressure; storage.start(); ROUTES.push(storage.routes);
 
 onConfigSaved((before, after) => {
   vpsLifecycle.configure();

@@ -27,6 +27,7 @@ import type { HomeClient, HomePower, StoredCloud } from "../../dashboard/server/
 import type { HomeLifecycleState } from "./state.ts";
 import { homeVersion, relayExits, takesLinkGrant, type HomeUpdates } from "./home-update.ts";
 import type { ComputerHealthChecks } from "./computer-health.ts";
+import type { DiskUpkeeps } from "./disk-upkeep.ts";
 import { createEgressGuard } from "./egress.ts";
 
 /** how long open apps have between the owner's pause notice and the machine stopping (the reconciler's next pass or so) */
@@ -170,6 +171,8 @@ export interface LifecycleDeps {
   updates?: HomeUpdates;
   /** the bot computers' docker and gate, checked and repaired after a wake and every COMPUTER_CHECK_MS (computer-health.ts) */
   computer?: ComputerHealthChecks;
+  /** the root disk and /data, measured and cleaned when under pressure every DISK_UPKEEP_MS (disk-upkeep.ts) */
+  disk?: DiskUpkeeps;
 }
 
 /** a start the rails held back (a failing home's backoff, the provider's hard cap or not-before time, a busy minute):
@@ -1110,6 +1113,7 @@ export function createLifecycle(deps: LifecycleDeps) {
           if (noteFailure(m, now(), rails)) breakerOpened(c, m);
           deps.save(c);
         }
+        if (deps.disk?.due(c)) await deps.disk.check(c, "not_answering");
         throw new RetryableCloudError("Cloud home not answering after a wake.");
       }
       noteHealthy(memory(c)); b.wakeFailureNoted = false;
@@ -1143,6 +1147,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     const power = deps.home.power ? await deps.home.power(homeOrigin(c), secret(c), Math.max(1, Math.round(rails.minIdleMs / MINUTE))).catch(() => null) : null;
     await refreshControl(c);
     if (deps.computer?.due(c)) await deps.computer.check(c, "periodic", now(), power?.idle === true && power.busy.length === 0);
+    if (deps.disk?.due(c)) await deps.disk.check(c, "periodic");
     if (await deps.updates?.step(c, { origin: c.origin!, upstream: homeOrigin(c), secret: secret(c), busy: power?.busy ?? null, nextDueAt: power ? power.nextDueAt : b.nextDueAt })) { deps.save(c); return; }
     if (!power) { deps.save(c); return; }
     const m = memory(c);

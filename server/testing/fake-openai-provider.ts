@@ -24,7 +24,8 @@ export const sseText = (text: string): string[] => [
   "data: [DONE]\n\n",
 ];
 
-export async function startFakeOpenAIProvider(reply: (request: FakeProviderRequest) => FakeProviderReply): Promise<FakeOpenAIProvider> {
+/** `models`: the rows its /models lists. */
+export async function startFakeOpenAIProvider(reply: (request: FakeProviderRequest) => FakeProviderReply, models: unknown[] = []): Promise<FakeOpenAIProvider> {
   const requests: FakeProviderRequest[] = [];
   const open = new Set<ServerResponse>();
   const server = createServer((req: IncomingMessage, res: ServerResponse) => {
@@ -33,7 +34,7 @@ export async function startFakeOpenAIProvider(reply: (request: FakeProviderReque
     req.on("end", () => {
       const path = (req.url ?? "").split("?")[0]!;
       if (!path.endsWith("/chat/completions")) {
-        res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ data: [] }));
+        res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ data: path.endsWith("/models") ? models : [] }));
         return;
       }
       const request = { body: raw ? JSON.parse(raw) : {}, n: requests.length + 1, path, headers: req.headers };

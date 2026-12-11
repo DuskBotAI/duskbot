@@ -4,11 +4,11 @@ import { turnStartLogLine } from "./turn-log.ts";
 describe("turnStartLogLine", () => {
   const turn = { botId: "bot-1", text: "what is six times seven", images: 0, depth: 0, card: false };
 
-  it("shows the start of a typed prompt, so a stuck turn can be traced", () => {
-    expect(turnStartLogLine({ ...turn, spoken: false })).toBe(
-      '[dusk-turn] bot=bot-1 text="what is six times seven" images=0 depth=0 card=false',
-    );
-    expect(turnStartLogLine({ ...turn, text: "x".repeat(200), spoken: false })).toContain(`text="${"x".repeat(70)}" `);
+  it("never logs the words of a typed message, only how long it is", () => {
+    const line = turnStartLogLine({ ...turn, spoken: false });
+    expect(line).toBe("[dusk-turn] bot=bot-1 text=(23 chars) images=0 depth=0 card=false");
+    expect(line).not.toContain("six");
+    expect(turnStartLogLine({ ...turn, text: "secret plan ".repeat(40), spoken: false })).not.toMatch(/secret|plan/);
   });
 
   it("never logs words spoken on a Live call", () => {

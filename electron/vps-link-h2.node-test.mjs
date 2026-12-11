@@ -132,6 +132,29 @@ for (const [side, factory] of [["app", relayFetch], ["VPS", agentRelayFetch]]) {
     }
   });
 
+  test(`${side} relay fetch drops a connection a post timed out on, though it still answers pings, so the retry takes a new one`, { timeout: 10_000 }, async (t) => {
+    const tls = certificate();
+    if (!tls) { t.skip("no openssl here"); return; }
+    // a proxy that stopped reading one connection's request bodies while it still answers its pings
+    const stuck = new Set();
+    const server = createSecureServer({ ...tls, allowHTTP1: true }, (req, res) => {
+      if (stuck.has(req.stream.session)) return;
+      req.resume();
+      req.on("end", () => res.end(`ok ${req.url}`));
+    });
+    server.on("session", (session) => { if (stuck.size === 0) stuck.add(session); });
+    const target = await serve(server);
+    const go = factory({ tls: { ca: tls.cert }, checkMs: 100, pingMs: 200 });
+    try {
+      await assert.rejects(go(`${target.origin}/post`, { method: "POST", body: "frames", signal: AbortSignal.timeout(600) }), (error) => error?.name === "TimeoutError");
+      assert.equal(await (await go(`${target.origin}/post`, { method: "POST", body: "frames", signal: AbortSignal.timeout(2000) })).text(), "ok /post");
+      assert.equal(target.connections.length, 2);
+    } finally {
+      go.close();
+      await target.close();
+    }
+  });
+
   test(`${side} relay fetch falls back to keep-alive http/1.1 for a relay without h2`, { timeout: 10_000 }, async (t) => {
     const tls = certificate();
     if (!tls) { t.skip("no openssl here"); return; }

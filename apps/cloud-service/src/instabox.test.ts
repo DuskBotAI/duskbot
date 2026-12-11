@@ -6,7 +6,7 @@ import { afterEach, expect, it } from "vitest";
 import { RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import { makeTar, tarEntries } from "./backups.ts";
 import { startFakeInstaboxApi, type FakeInstaboxApi } from "./fake-instabox-api.ts";
-import { createInstaboxProvider, uploadTimeoutMs, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError } from "./instabox.ts";
+import { createInstaboxProvider, uploadTimeoutMs, instaboxCostProfile, instaboxHourlyCents, instaboxSize, instaboxUsageCents, InstaboxError, workspaceCostOf } from "./instabox.ts";
 import { HOME_IMAGE as INSTABOX_IMAGE, homeControlScript, INSTABOX_BOOT_FILE, INSTABOX_SETUP_FILE, INSTABOX_SNAPSHOT_FILE, SNAPSHOT_DONE_COMMAND, snapshotDoneCommand, controlRefresh } from "./home.ts";
 import { ProviderBusyError, ProviderLimitError } from "./provider.ts";
 
@@ -287,4 +287,14 @@ it("replaces an older omb-home in place, checked by its sha256, and leaves a run
     expect(execFileSync("bash", ["-c", command], { encoding: "utf8" })).toBe("control current\n");
     expect(existsSync(`${path}.new`)).toBe(false);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+it("reads the workspace's bill so far from /v1/usage, in cents", () => {
+  const cost = { periodStart: "2026-12-01T00:00:00Z", periodEnd: "2027-01-01T00:00:00Z", ratedUntil: "2026-12-10T23:00:00Z", costUSD: 60.751055,
+    vcpuUSD: 24.049615, memUSD: 27.055817, storageUSD: 9.645623, egressUSD: 0, egressGiB: 0, allowanceUSD: 85.41 };
+  expect(workspaceCostOf(cost)).toEqual({ periodStart: Date.parse(cost.periodStart), periodEnd: Date.parse(cost.periodEnd), ratedUntil: Date.parse(cost.ratedUntil),
+    costCents: 6075.11, computeCents: 2404.96 + 2705.58, storageCents: 964.56, egressCents: 0, egressGiB: 0, allowanceCents: 8541 });
+  expect(workspaceCostOf(null)).toBeNull();
+  expect(workspaceCostOf({ ...cost, costUSD: "60" })).toBeNull();
+  expect(workspaceCostOf({ ...cost, periodEnd: cost.periodStart })).toBeNull();
 });

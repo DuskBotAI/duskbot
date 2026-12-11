@@ -326,6 +326,8 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         let response: Response;
         try { response = await current.response; } catch (error) {
           if (on.abort.signal.aborted) break;
+          // a read can reach the relay and take frames before its connection fails, with no answer seen here
+          lostRead(on);
           await failed(error);
           continue;
         }

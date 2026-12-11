@@ -128,7 +128,9 @@ function relayFixture() {
   vi.stubGlobal("window", { fetch: fetcher, CapacitorWebFetch: streamFetch });
   return { fetcher, streamFetch, controls, posts, streams, emit, sealed: (frames: string[]) => write(new TextEncoder().encode(`${JSON.stringify({ frames })}\n`)),
     // what the broken read had taken but not yet delivered is gone; what comes after waits for the next read
-    dropPoll: () => { const dead = incoming!; incoming = null; dead.error(new TypeError("network changed")); } };
+    dropPoll: () => { const dead = incoming!; incoming = null; dead.error(new TypeError("network changed")); },
+    /** what a read took from the queue before its connection failed: gone */
+    swallow: () => backlog.splice(0).length };
 }
 
 describe("relay channel", () => {
@@ -239,7 +241,7 @@ describe("relay channel", () => {
     } finally { client.close(); }
   });
 
-  it("a read the relay refused or that never connected is dialled again with nothing failed", async () => {
+  it("a read the relay refused or whose connection failed is dialled again, and a GET waiting on it is answered", async () => {
     const fixture = relayFixture();
     const origin = fixture.streamFetch.getMockImplementation()!;
     let calls = 0;
@@ -252,8 +254,24 @@ describe("relay channel", () => {
     const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 10] });
     try {
       expect((await client.request("GET", "/api/bots")).status).toBe(200);
-      expect(calls).toBe(3);
+      expect(calls).toBeGreaterThanOrEqual(3);
       expect(new Set(fixture.posts.map((one) => one.epoch)).size).toBe(1);
+    } finally { client.close(); }
+  });
+
+  it("a read that took the answer and then failed before any of it arrived has its GET asked again", async () => {
+    const fixture = relayFixture();
+    const origin = fixture.streamFetch.getMockImplementation()!;
+    let calls = 0;
+    fixture.streamFetch.mockImplementation(async (input, init) => {
+      if ((calls += 1) > 1) return origin(input, init);
+      for (let i = 0; i < 200 && !fixture.swallow(); i += 1) await new Promise((resolve) => setTimeout(resolve, 5));
+      throw new TypeError("connection reset");
+    });
+    const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 10] });
+    try {
+      expect((await client.request("GET", "/api/bots")).status).toBe(200);
+      expect(fixture.controls.filter((frame) => frame.t === "req")).toHaveLength(2);
     } finally { client.close(); }
   });
 

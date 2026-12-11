@@ -16,7 +16,7 @@ import { toolDetailPreview } from "../tool-summary.ts";
 import { ChatToolMountError, ChatToolSessionError, chatToolNotices, mountChatTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
 import { noteToolBudget } from "../tool-budgets.ts";
 import { assertImageTransport, chatImageBudget, chatToolImages, chatUserContent, type ChatContentPart } from "./chat-images.ts";
-import { trimBrowserContext } from "./chat-context-trim.ts"; import { boundTurnResults } from "./chat-turn-budget.ts"; import { withoutTurnHints } from "../habit-reminder.ts";
+import { trimBrowserContext } from "./chat-context-trim.ts"; import { engineRefusedImage } from "../turn-images.ts"; import { boundTurnResults } from "./chat-turn-budget.ts"; import { withoutTurnHints } from "../habit-reminder.ts";
 import { promptHalves, volatileContextNote, withContextNote } from "./prompt-split.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
 import { chatToolBatches } from "./chat-tool-batches.ts";
@@ -162,6 +162,23 @@ const UNREADABLE_CALL = "[dusk bot: your last tool call could not be read, so no
 const TEXT_ONLY_ATTACHMENT_NOTE = "[The person attached image(s), but this model cannot see images. Say so if the request depends on them.]";
 const TEXT_ONLY_SCREENSHOT_NOTE = "[Screenshot not shown: this model cannot see images. Read the page with a snapshot or a text tool instead.]";
 
+const carriesImages = (messages: readonly OpenAIChatMessage[]) =>
+  messages.some((message) => Array.isArray(message.content) && message.content.some((part) => part.type === "image_url"));
+
+/** The same messages as words only, each picture replaced by a note saying the model cannot see it; returns the bytes freed. */
+function dropImages(messages: OpenAIChatMessage[], request: OpenAIChatMessage): number {
+  let freed = 0;
+  for (const [index, message] of messages.entries()) {
+    if (!Array.isArray(message.content) || !message.content.some((part) => part.type === "image_url")) continue;
+    const texts = message.content.flatMap((part) => {
+      if (part.type === "image_url") { freed += part.image_url.url.length; return []; }
+      return [part.text];
+    });
+    messages[index] = { ...message, content: [...texts, message === request ? TEXT_ONLY_ATTACHMENT_NOTE : TEXT_ONLY_SCREENSHOT_NOTE].join("\n\n") };
+  }
+  return freed;
+}
+
 export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>): ProviderInstance {
   const { input } = options;
   const listeners = new Set<RuntimeEventListener>();
@@ -170,7 +187,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     /** Mid-turn input parked by adapter.steer, spliced in at the next round, never mid-tool-batch. */
     asides: string[];
   }>();
-  const reasoningReplayRejected = new Set<string>(), toolChoiceRefused = new Set<string>(), routes = createModelRoutes(options.apiUrl);
+  const reasoningReplayRejected = new Set<string>(), toolChoiceRefused = new Set<string>(), imagesRefused = new Set<string>(), routes = createModelRoutes(options.apiUrl);
   const wireOf = toolWiresFor(options.apiUrl);
   /** Beside the messages, not on them, so encrypted reasoning never reaches a Chat Completions body, a log or a handoff. */
   const responseOutputs = new WeakMap<OpenAIChatMessage, ResponseItem[]>();
@@ -446,8 +463,10 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     }
   };
 
-  const seesImages = (turn: SendTurnInput) =>
-    options.imageInput?.(turn.model || options.models().default) ?? true;
+  const seesImages = (turn: SendTurnInput) => {
+    const model = turn.model || options.models().default;
+    return !imagesRefused.has(model) && (options.imageInput?.(model) ?? true);
+  };
   const messagesFor = (turn: SendTurnInput): OpenAIChatMessage[] => {
     const halves = promptHalves(turn);
     const transcript = turn.transcript ?? [];
@@ -659,6 +678,14 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               if (error instanceof UnsupportedReasoningReplayError && !streamed && !abort.signal.aborted) {
                 reasoningReplayRejected.add(carrier?.model ?? model);
                 for (const message of messages) delete message.reasoning_content;
+                continue;
+              }
+              // A model that takes no pictures refused the request before running anything: it goes again in words, with a
+              // note in place of each picture, and this model gets none for the rest of this run.
+              if (!streamed && !abort.signal.aborted && engineRefusedImage(error.message) && carriesImages(messages)) {
+                imagesRefused.add(carrier?.model ?? model);
+                retainImages.release(dropImages(messages, request));
+                console.warn(`${options.driverKind}: ${carrier?.model ?? model} takes no images; resending in words`);
                 continue;
               }
               // A provider refuses an oversized request before running anything, so one smaller copy may go again.

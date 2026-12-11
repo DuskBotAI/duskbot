@@ -178,6 +178,7 @@ describe("turn image admission", () => {
     expect(engineRefusedImage("Failed to deserialize the JSON body: unknown variant `image_url`, expected `text`")).toBe(true);
     expect(engineRefusedImage("No endpoints found that support image input")).toBe(true);
     expect(engineRefusedImage("the model is not multimodal")).toBe(true);
+    expect(engineRefusedImage("upstream HTTP 400: model reflection/beam-1.0:free does not accept images")).toBe(true);
     expect(engineRefusedImage("rate limit reached, try again later")).toBe(false);
     expect(engineRefusedImage("the model does not support tools")).toBe(false);
     expect(engineRefusedImage(undefined)).toBe(false);

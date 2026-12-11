@@ -1,5 +1,5 @@
 import { storableMessage, type SavedStart } from "./transcript-cache";
-import type { AppState, Bot, Group, Message } from "./store";
+import type { Action, AppState, Bot, Group, Message } from "./store";
 
 /** Where the list and the open chat on screen came from: nothing yet, this device's saved copy, or the server. */
 export type DataSource = "none" | "saved" | "fresh";
@@ -73,4 +73,11 @@ export function showSaved(state: AppState, { list, selectedId }: SavedStart): Ap
 /** Whether a list and an open chat can be drawn: from the server, or from the saved copy until the server answers. */
 export function dataShown(state: Pick<AppState, "hydrated" | "source">): boolean {
   return state.hydrated === true || state.source === "saved";
+}
+
+/** The saved list, and the open chat's transcript, already read when the store mounts: drawn in its first frame. */
+export function withSavedStart(state: AppState, start: SavedStart | null | undefined, reduce: (state: AppState, action: Action) => AppState): AppState {
+  if (!start) return state;
+  const listed = reduce(state, { type: "savedChatList", start });
+  return start.transcript ? reduce(listed, { type: "transcriptsCached", transcripts: [start.transcript] }) : listed;
 }

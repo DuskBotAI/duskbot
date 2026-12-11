@@ -4,11 +4,17 @@ import type { MobileConnectionRecord } from "../../shared/mobile-link";
 
 const OPEN_CHAT_KEY = "dusk.mobile.openChat";
 
-/** The chat open when the page last unloaded on this place: iOS reclaiming a backgrounded web view reloads the page,
- * sessionStorage stays. A chat kept for another place, or before a sign-out, is not reopened. */
+/** localStorage outlives the app being closed; a web view without it keeps the chat for the session. */
+function keeping(): Storage {
+  try { if (globalThis.localStorage) return globalThis.localStorage; } catch { /* storage off */ }
+  return sessionStorage;
+}
+
+/** The chat open when the app last closed on this place, whether iOS reclaimed its web view or it was swiped away. A
+ * chat kept for another place, or before a sign-out, is not reopened. */
 export function readOpenChat(place: string | null): string | null {
   try {
-    const kept: unknown = JSON.parse(sessionStorage.getItem(OPEN_CHAT_KEY) ?? "null");
+    const kept: unknown = JSON.parse(keeping().getItem(OPEN_CHAT_KEY) ?? sessionStorage.getItem(OPEN_CHAT_KEY) ?? "null");
     if (!kept || typeof kept !== "object") return null;
     const { place: keptPlace, chat } = kept as { place?: unknown; chat?: unknown };
     return keptPlace === place && typeof chat === "string" && chat ? chat : null;
@@ -17,8 +23,10 @@ export function readOpenChat(place: string | null): string | null {
 
 export function rememberOpenChat(id: string | null, place: string | null = null): void {
   try {
-    if (id) sessionStorage.setItem(OPEN_CHAT_KEY, JSON.stringify({ place, chat: id }));
-    else sessionStorage.removeItem(OPEN_CHAT_KEY);
+    const kept = keeping();
+    if (kept !== sessionStorage) sessionStorage.removeItem(OPEN_CHAT_KEY);
+    if (id) kept.setItem(OPEN_CHAT_KEY, JSON.stringify({ place, chat: id }));
+    else kept.removeItem(OPEN_CHAT_KEY);
   } catch { /* storage off */ }
 }
 
@@ -30,10 +38,13 @@ export function placeForTarget(environmentId: string | undefined, records: reado
   return records.find((record) => record.environmentId === environmentId)?.id ?? null;
 }
 
-/** "wait" until the snapshot has landed; then the chat to open again, or null when it is gone from this workspace. */
-export function restoredChat(id: string, state: Pick<AppState, "hydrated" | "bots" | "groups">): string | null | "wait" {
-  if (!state.hydrated) return "wait";
-  return state.bots.some((bot) => bot.id === id) || state.groups.some((group) => group.id === id) ? id : null;
+/** The chat to open again: at once when the saved list has it, else once the snapshot has landed; null when it is gone
+ * from this workspace, "wait" until one of them says. A chat opened from the saved list that the snapshot no longer
+ * has closes again then. */
+export function restoredChat(id: string, state: Pick<AppState, "hydrated" | "source" | "bots" | "groups">): string | null | "wait" {
+  const listed = (shown: boolean) => state.bots.some((bot) => bot.id === id && (!shown || !bot.hidden)) || state.groups.some((group) => group.id === id);
+  if (state.hydrated) return listed(false) ? id : null;
+  return state.source === "saved" && listed(true) ? id : "wait";
 }
 
 /** A snapshot read aborts the transcript reads under way, so with any still loading the stream-down reread waits: on a

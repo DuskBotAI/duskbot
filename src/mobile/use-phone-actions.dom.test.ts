@@ -147,3 +147,26 @@ describe("notification actions before the live stream is open", () => {
     expect(localStorage.getItem(LAST_CONVERSATION_KEY)).toBe("older-bot");
   });
 });
+
+describe("a tap before the server answers", () => {
+  const saved = { source: "saved", connected: false, bots: [{ id: "nova", threadId: "nova-thread" }], groups: [] } as unknown as AppState;
+
+  it("opens its chat straight from the saved list, and a reply pressed with it still waits for the live stream", () => {
+    const app = mount("home", saved);
+    act(() => fire({ actionId: "tap", data: { kind: "done", environmentId: "env-home", botId: "nova", threadId: "nova-thread", id: "n-1" } }));
+    expect(app.openTarget).toHaveBeenCalledWith({ environmentId: "env-home", botId: "nova", threadId: "nova-thread" });
+    act(() => fire({ actionId: "dusk.reply", inputValue: "on it", data: { kind: "done", environmentId: "env-home", botId: "nova", threadId: "nova-thread", id: "n-2" } }));
+    expect(app.dispatch).not.toHaveBeenCalled();
+    app.render({ ...saved, hydrated: true, source: "fresh", connected: true } as AppState);
+    expect(app.dispatch).toHaveBeenCalledWith({ type: "send", botId: "nova", text: "on it", threadId: "nova-thread" });
+  });
+
+  it("waits for the snapshot when the saved list does not have the chat, and names it for that snapshot", () => {
+    const app = mount("home", saved);
+    act(() => fire({ actionId: "tap", data: { kind: "done", environmentId: "env-home", botId: "new-bot", threadId: "new-thread", id: "n-3" } }));
+    expect(app.openTarget).not.toHaveBeenCalled();
+    expect(localStorage.getItem(LAST_CONVERSATION_KEY)).toBe("new-bot");
+    app.render({ ...saved, hydrated: true, source: "fresh", connected: true, bots: [{ id: "new-bot", threadId: "new-thread" }] } as unknown as AppState);
+    expect(app.openTarget).toHaveBeenCalledWith({ environmentId: "env-home", botId: "new-bot", threadId: "new-thread" });
+  });
+});

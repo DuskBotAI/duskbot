@@ -19,7 +19,10 @@ import { connectToWorkspace, createConnectionStore, openLastRoute, PlaceGoneErro
 import { LINK_DEADLINE_MS, linkDeadline, PairError, parseTypedPairing, relaySecrets, type TypedPairing } from "./pair";
 import { ActiveConnection } from "./active";
 import { TranscriptShelfScope } from "@/state/transcript-scope";
-import { forgetTranscriptShelf } from "@/state/transcript-cache";
+import { forgetTranscriptShelf, preloadSavedStart } from "@/state/transcript-cache";
+import { dropBootReads } from "@/state/boot-reads";
+import { savedSelection } from "@/state/saved-chat-list";
+import { readLastConversation } from "@/lib/last-conversation";
 import { reportPresence } from "./presence";
 import { registerPushForConnection } from "./push";
 import { PausedPlace, usePausedPlace } from "./PausedPlace";
@@ -116,6 +119,10 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
       }
       if (stopped) return;
       if (active) {
+        // the page's own server is not this place: its early reads go unused. The place's saved chat list and open chat
+        // are read from the device while its route opens, so the app's first frame can draw them
+        dropBootReads();
+        preloadSavedStart(active.record.id, (list) => savedSelection(list, readLastConversation()));
         // at launch the route that worked last time carries the app at once, and the session check runs beside it; a
         // retry (a refused request, Try again) always checks first, so a session that ended never mounts the app again
         const early = attempt === 0 ? await openLastRoute(active.record, active.token, platform) : null;

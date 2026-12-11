@@ -65,13 +65,15 @@ function Shell() {
   const { state, dispatch } = useStore();
   useNoteConnectedAis(state.instances);
   const rootRef = useRef<HTMLDivElement>(null);
-  const [chat, setChat] = useState<{ id: string; entrance: Entrance } | null>(null);
-  const chatId = chat?.id ?? null;
   const place = useContext(ActiveConnection);
+  const [kept] = useState(() => readOpenChat(place));
+  // the chat open when the app closed draws in the first frame when the saved list already has it
+  const [chat, setChat] = useState<{ id: string; entrance: Entrance } | null>(() => kept && restoredChat(kept, state) === kept ? { id: kept, entrance: "instant" } : null);
+  const chatId = chat?.id ?? null;
   const places = useConnections();
   const saved = useRef(places);
   saved.current = places;
-  const restoring = useRef(readOpenChat(place));
+  const restoring = useRef(kept);
   useEffect(() => { if (!restoring.current) rememberOpenChat(chatId, place); }, [chatId, place]);
   const [sheet, setSheet] = useState<MobileSheet | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -262,9 +264,9 @@ function Shell() {
     const restored = restoredChat(id, latest.current);
     if (restored === "wait") return;
     restoring.current = null;
-    if (restored && shownChat.current === null) openChat(restored, "instant");
+    if (restored && (shownChat.current === null || shownChat.current === restored)) openChat(restored, "instant");
     else rememberOpenChat(shownChat.current, place);
-  }, [state.hydrated, state.bots, state.groups, openChat, place]);
+  }, [state.hydrated, state.source, state.bots, state.groups, openChat, place]);
 
   useShortcuts({ platform, state, dispatch, place, connections: places.connections, loaded: places.loaded, switchTo: places.switchTo, openChat });
 

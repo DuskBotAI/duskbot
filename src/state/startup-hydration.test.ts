@@ -4,6 +4,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { backgroundSyncing, StoreProvider, useStore, type AppState, type BotAnnouncement } from "./store";
 import { startBootReads } from "./boot-reads";
+import { cacheEntry, preloadSavedStart } from "./transcript-cache";
+import { TranscriptShelfScope } from "./transcript-scope";
+import type { SavedChatList } from "./saved-chat-list";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -183,4 +186,36 @@ it("a refused boot part is handled as its own read's refusal: engines stop askin
   await vi.waitFor(() => expect(app.state.config?.profile?.name).toBe("Retried profile"), { timeout: 3_000 });
   expect(app.paths()).not.toContain("/api/instances");
   expect(app.state.instances).toEqual([]);
+});
+
+it("phone: with the place's saved chats read before the store mounts, its first frame draws them, before any answer", async () => {
+  const savedBot = { ...bot, messages: [], transcriptLoaded: false, previewMessages: [{ id: "m2", role: "bot", kind: "text", text: "saved reply", at: 2 }] } as unknown as AppState["bots"][number];
+  const transcript = cacheEntry(bot.threadId, [{ id: "m1", role: "user", kind: "text", text: "hi", at: 1 }, { id: "m2", role: "bot", kind: "text", text: "saved reply", at: 2 }], false, "m2", 2);
+  const list: SavedChatList = { bots: [savedBot], groups: [], sections: [], savedAt: 2 };
+  const shelf = { read: async () => [transcript], readList: async () => list, readOne: async () => transcript, write: async () => {} };
+  const early = preloadSavedStart("place-1", () => bot.id, shelf)!;
+  await early.started;
+  let answer!: (response: Response) => void;
+  const fetchMock = vi.fn(async (path: string) => path.startsWith("/api/boot?") ? new Promise<Response>((done) => { answer = done; }) : new Promise<Response>(() => {}));
+  vi.stubGlobal("EventSource", FixtureEventSource);
+  vi.stubGlobal("fetch", fetchMock);
+  const frames: AppState[] = [];
+  function Probe() { frames.push(useStore().state); return null; }
+  await act(async () => {
+    root = createRoot(document.createElement("div"));
+    root.render(createElement(TranscriptShelfScope, { value: "place-1" }, createElement(StoreProvider, null, createElement(Probe))));
+  });
+  const first = frames[0]!;
+  expect(first.source).toBe("saved");
+  expect(first.selectedId).toBe(bot.id);
+  expect(first.bots[0]?.messages.map((message) => message.text)).toEqual(["hi", "saved reply"]);
+  const drawn = first.bots[0]!.messages;
+
+  const sent = { ...bot, messages: [{ id: "m1", role: "user", kind: "text", text: "hi", at: 1 }, { id: "m2", role: "bot", kind: "text", text: "saved reply", at: 2 }, { id: "m3", role: "bot", kind: "text", text: "newer", at: 3 }] };
+  await act(async () => answer(bootReply({ chat: { bots: [sent], groups: [], loadedThreads: [bot.threadId], cursor: "boot-7" } })));
+  await vi.waitFor(() => expect(frames.at(-1)!.hydrated).toBe(true));
+  const fresh = frames.at(-1)!.bots[0]!.messages;
+  expect(fresh.map((message) => message.text)).toEqual(["hi", "saved reply", "newer"]);
+  expect(fresh[0], "rows the server did not change keep their objects, so they never draw again").toBe(drawn[0]);
+  expect(fresh[1]).toBe(drawn[1]);
 });

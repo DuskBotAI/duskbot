@@ -10,7 +10,8 @@ import { SessionRegistry } from "../sessions.ts";
 import { createDecipheriv, createPublicKey, diffieHellman, generateKeyPairSync, hkdfSync, type KeyObject } from "node:crypto";
 import { PUSH_PREVIEW_SEAL } from "../../shared/phone-activity.ts";
 
-import { BADGE_SYNC_MS, createMobileLink, mobileLookupRelay, PUSH_GRACE_MS, pushPreview, typedCodeRelay } from "./link.ts";
+import { BADGE_SYNC_MS, createMobileLink, DESKTOP_ACK_MS, mobileLookupRelay, phoneState, PUSH_GRACE_MS, pushPreview, typedCodeRelay, type PhonePushLog, type ShownThread } from "./link.ts";
+import { DESKTOP_PRESENCE_LEASE_MS } from "../../shared/notification.ts";
 import { PRESENCE_OVERDUE_MS } from "./presence.ts";
 import { lookupKeys, openLookup } from "./lookup.ts";
 import type { PushMessage, PushTarget } from "./push.ts";
@@ -489,10 +490,11 @@ describe("mobile link", () => {
       expect(badges).toHaveLength(1);
     });
 
-    it("never sends a read to a phone whose app does not draw its own notifications", async () => {
+    it("never sends a read to an Android phone whose notifications the system draws", async () => {
       vi.useFakeTimers();
       const mobile = link();
-      await pushPhone(mobile, "attempt-0113");
+      const auth = await pushPhone(mobile, "attempt-0113");
+      await call(mobile, auth, "PUT", "/api/mobile/push", { service: "fcm", token: "fcm-token-0123456789" });
       await mobile.notify(note("n1"));
       await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS);
       mobile.read(["n1"]);
@@ -597,5 +599,165 @@ describe("mobile link", () => {
     expect(mobileLookupRelay({ DUSK_MOBILE_RELAY: "none" }, true)).toBeNull();
     expect(mobileLookupRelay({ DUSK_MOBILE_RELAY: "default" })).toBe("https://link.dusk.bot");
     expect(mobileLookupRelay({ DUSK_MOBILE_RELAY: "http://127.0.0.1:9" })).toBe("http://127.0.0.1:9");
+  });
+});
+
+describe("a notification seen on one device", () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const note = (id: string, threadId = "t1") => ({ id, at: 1, read: false, kind: "mention" as const, botId: "b1", botName: "Nova", threadId, title: "Nova", body: "x" });
+  async function phone(mobile: ReturnType<typeof link>, attempt: string, push: Record<string, unknown> = { service: "apns", token: "abcdef0123456789", environment: "sandbox" }) {
+    const answer = (await call(mobile, owner, "POST", "/api/mobile/pairing")).body as MobilePairingResponse;
+    const redeemed = (await redeem(mobile, { secret: answer.payload.grant.secret, attemptId: attempt, device: { name: "p", platform: "ios" } })).body as MobileRedeemResponse;
+    const auth: RequestAuth = { kind: "session", session: sessions.authenticate(redeemed.token)!, via: "bearer", scopes: redeemed.scopes };
+    await call(mobile, auth, "PUT", "/api/mobile/push", push);
+    return auth;
+  }
+  const desk = (mobile: ReturnType<typeof link>, here: boolean, shown?: string[], client = "desk-client-1") =>
+    call(mobile, owner, "PUT", "/api/mobile/desktop", { client, here, ...(shown ? { shown } : {}) });
+  const read = new Set<string>();
+  beforeEach(() => { read.clear(); });
+  const withReads = (extra: Partial<Parameters<typeof link>[0]> = {}) => link({ isRead: (id) => read.has(id), ...extra });
+
+  it("holds the phone's push while the person is at the desktop that showed it, and sends it once they leave with it unread", async () => {
+    vi.useFakeTimers();
+    const mobile = withReads();
+    await phone(mobile, "attempt-0201");
+    await desk(mobile, true);
+    await mobile.notify(note("n1"));
+    expect((await desk(mobile, true, ["n1"])).status).toBe(200);
+    await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS * 10);
+    expect(sent).toHaveLength(0);
+    await desk(mobile, false);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent.map((one) => one.message.id)).toEqual(["n1"]);
+  });
+
+  it("sends a held push when the desktop goes quiet past its lease (a closed lid, a quit app)", async () => {
+    vi.useFakeTimers();
+    const mobile = withReads();
+    await phone(mobile, "attempt-0202");
+    await desk(mobile, true, []);
+    await mobile.notify(note("n1"));
+    await desk(mobile, true, ["n1"]);
+    await vi.advanceTimersByTimeAsync(DESKTOP_PRESENCE_LEASE_MS - 100);
+    expect(sent).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(sent.map((one) => one.message.id)).toEqual(["n1"]);
+  });
+
+  it("never sends a held push that was read while it waited, nor a read for it", async () => {
+    vi.useFakeTimers();
+    const mobile = withReads();
+    await phone(mobile, "attempt-0203");
+    await desk(mobile, true);
+    await mobile.notify(note("n1"));
+    await desk(mobile, true, ["n1"]);
+    await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS);
+    read.add("n1");
+    mobile.read(["n1"]);
+    await desk(mobile, false);
+    await vi.advanceTimersByTimeAsync(DESKTOP_PRESENCE_LEASE_MS * 2);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("pushes as before when the desktop showed it to nobody, or said so only after the grace", async () => {
+    vi.useFakeTimers();
+    const mobile = withReads();
+    await phone(mobile, "attempt-0204");
+    await mobile.notify(note("n1"));
+    await desk(mobile, false, ["n1"]);
+    await mobile.notify(note("n2", "t2"));
+    await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS);
+    await desk(mobile, true, ["n2"]);
+    expect(sent.map((one) => one.message.id).sort()).toEqual(["n1", "n2"]);
+  });
+
+  it("never pushes a notification read before its grace ends, whichever arrived first", async () => {
+    vi.useFakeTimers();
+    const mobile = withReads();
+    await phone(mobile, "attempt-0205");
+    read.add("n1");
+    mobile.read(["n1"]);
+    await mobile.notify(note("n1"));
+    await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS * 2);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("gives the desktop's held banner time to say it showed it before a phone open elsewhere is pushed", async () => {
+    vi.useFakeTimers();
+    const mobile = withReads();
+    const auth = await phone(mobile, "attempt-0206");
+    await call(mobile, auth, "PUT", "/api/mobile/presence", { away: false, threadId: "t9" });
+    await desk(mobile, true);
+    expect(phoneState("t1")).toBe("open");
+    expect(phoneState("t9")).toBe("viewing");
+    await mobile.notify(note("n1"));
+    await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS + 100);
+    await desk(mobile, true, ["n1"]);
+    await vi.advanceTimersByTimeAsync(DESKTOP_ACK_MS);
+    expect(sent).toHaveLength(0);
+    await call(mobile, auth, "PUT", "/api/mobile/presence", { away: true });
+    expect(phoneState("t1")).toBeNull();
+  });
+
+  it("only the owner's desktop may say where the person is", async () => {
+    const mobile = withReads();
+    const auth = await phone(mobile, "attempt-0207");
+    expect((await call(mobile, auth, "PUT", "/api/mobile/desktop", { client: "desk-client-1", here: true })).status).toBe(403);
+    expect((await call(mobile, owner, "PUT", "/api/mobile/desktop", { client: "x", here: true })).status).toBe(400);
+    expect((await call(mobile, owner, "PUT", "/api/mobile/desktop", { client: "desk-client-1", here: "yes" })).status).toBe(400);
+    expect((await call(mobile, owner, "PUT", "/api/mobile/desktop", { client: "desk-client-1", here: true, shown: ["bad id!"] })).status).toBe(400);
+  });
+
+  it("sends an iPhone a read for a conversation it was shown, so its notifications go", async () => {
+    vi.useFakeTimers();
+    const mobile = withReads();
+    await phone(mobile, "attempt-0208");
+    await mobile.notify(note("n1"));
+    await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS);
+    mobile.read(["n1"]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent.map((one) => [one.message.kind, one.message.id, one.message.threadId, one.target.environment])).toEqual([["mention", "n1", "t1", "sandbox"], ["read", "n1", "t1", "sandbox"]]);
+  });
+
+  it("after a restart, a read still takes away what phones were shown, and a held push waits for the desktop that showed it", async () => {
+    vi.useFakeTimers();
+    const shown = new Map<string, ShownThread & { deviceId: string; threadId: string }>();
+    const held = new Map<string, { deviceId: string; notificationId: string; desktops: string[] }>();
+    const pushLog: PhonePushLog = {
+      load: () => ({ shown: [...shown.values()], held: [...held.values()] }),
+      setShown: (deviceId, threadId, thread) => { if (thread) shown.set(`${deviceId}/${threadId}`, { deviceId, threadId, ...thread }); else shown.delete(`${deviceId}/${threadId}`); },
+      setHeld: (deviceId, notificationId, desktops) => { if (desktops) held.set(`${deviceId}/${notificationId}`, { deviceId, notificationId, desktops }); else held.delete(`${deviceId}/${notificationId}`); },
+      forgetDevice: () => {},
+    };
+    const entries = new Map([["n1", note("n1")], ["n2", note("n2", "t2")], ["n3", note("n3", "t3")]]);
+    const first = withReads({ pushLog, entry: (id) => entries.get(id) });
+    await phone(first, "attempt-0209");
+    await first.notify(note("n1"));
+    await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS);
+    await desk(first, true, [], "desk-a-000001");
+    await desk(first, true, [], "desk-b-000001");
+    await first.notify(note("n2", "t2"));
+    await first.notify(note("n3", "t3"));
+    await desk(first, true, ["n2"], "desk-a-000001");
+    await desk(first, true, ["n3"], "desk-b-000001");
+    await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS);
+    expect(sent.map((one) => one.message.id)).toEqual(["n1"]);
+    expect([...held.values()].map((one) => one.notificationId).sort()).toEqual(["n2", "n3"]);
+
+    const after: PushMessage[] = [];
+    const second = withReads({ pushLog, entry: (id) => entries.get(id), push: { configured: ["apns"], send: async (_target, message) => { after.push(message); return "sent"; } } });
+    second.read(["n1"]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(after.map((one) => [one.kind, one.id])).toEqual([["read", "n1"]]);
+    await desk(second, true, [], "desk-a-000001");
+    await vi.advanceTimersByTimeAsync(DESKTOP_PRESENCE_LEASE_MS / 2);
+    await desk(second, true, [], "desk-a-000001");
+    await vi.advanceTimersByTimeAsync(DESKTOP_PRESENCE_LEASE_MS / 2);
+    expect(after.map((one) => one.id)).toEqual(["n1", "n3"]);
+    await desk(second, false, [], "desk-a-000001");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(after.map((one) => one.id)).toEqual(["n1", "n3", "n2"]);
+    expect(held.size).toBe(0);
   });
 });

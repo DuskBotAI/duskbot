@@ -1,5 +1,6 @@
 // Where each paired phone is: away (in the background, closed, or silent past its lease), or open and on which
 // conversation. A phone open on a conversation is reading it, so nothing about that conversation pushes to it.
+import { DESKTOP_PRESENCE_LEASE_MS } from "../../shared/notification.ts";
 /** an open app says so at least this often; one that stops (killed, suspended, out of signal) counts as away */
 export const PRESENCE_LEASE_MS = 60_000;
 /** an open app checks in every 25 s; one silent this long may have been suspended before its "away" got out (iOS stops
@@ -38,6 +39,46 @@ export function createPhonePresence(deps: { now?: () => number } = {}) {
     viewing: (deviceId: string, threadId: string): boolean => open(deviceId)?.viewing === threadId,
     forget(deviceId: string) {
       phones.delete(deviceId);
+    },
+  };
+}
+
+const MAX_DESKTOPS = 32;
+const MAX_SEEN = 1_000;
+
+/** Which desktop app pages say the person is at their computer, and which notifications each put in front of them. A
+ * page that stops saying so (a closed lid, a quit app, a lost connection) counts as away once its lease runs out. */
+export function createDesktopPresence(deps: { now?: () => number } = {}) {
+  const now = deps.now ?? Date.now;
+  const leases = new Map<string, number>();
+  const seen = new Map<string, Set<string>>();
+  const here = (client: string) => (leases.get(client) ?? 0) > now();
+
+  return {
+    report(client: string, isHere: boolean) {
+      leases.delete(client);
+      if (isHere) leases.set(client, now() + DESKTOP_PRESENCE_LEASE_MS);
+      if (leases.size > MAX_DESKTOPS) leases.delete(leases.keys().next().value!);
+    },
+    saw(client: string, ids: readonly string[]) {
+      for (const id of ids) {
+        const clients = seen.get(id) ?? new Set<string>();
+        seen.delete(id);
+        seen.set(id, clients.add(client));
+      }
+      while (seen.size > MAX_SEEN) seen.delete(seen.keys().next().value!);
+    },
+    /** the desktops this notification was put in front of */
+    seenBy: (id: string): string[] => [...(seen.get(id) ?? [])],
+    /** it was put in front of the person on a desktop they are still at */
+    seenHere: (id: string): boolean => [...(seen.get(id) ?? [])].some(here),
+    /** when the first desktop that says the person is here lapses, if one does */
+    nextLapse(): number | null {
+      const live = [...leases.values()].filter((until) => until > now());
+      return live.length ? Math.min(...live) : null;
+    },
+    forget(id: string) {
+      seen.delete(id);
     },
   };
 }

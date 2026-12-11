@@ -30,13 +30,13 @@ import {
   type PushTestResponse,
 } from "../../shared/mobile-link.ts";
 import type { CompanionEndpoint } from "../../shared/pairing-link.ts";
-import type { NotificationLogEntry } from "../../shared/notification.ts";
+import { DESKTOP_PRESENCE_LEASE_MS, NOTIFY_GRACE_MS, type NotificationLogEntry, type NotifyPhoneState } from "../../shared/notification.ts";
 import { labelFromUserAgent, ownerOrAdmin, requestSource, type RequestAuth } from "../request-auth.ts";
 import { cloudPowerNow } from "../cloud-power.ts";
 import { formatPairingCode, type Scope, type SessionRegistry } from "../sessions.ts";
 import { postLookup } from "./lookup.ts";
-import { createPhonePresence } from "./presence.ts";
-import { createPushSender, pushRelayBase, type PushMessage, type PushSender } from "./push.ts";
+import { createDesktopPresence, createPhonePresence } from "./presence.ts";
+import { createPushSender, pushRelayBase, READ_KIND, type PushMessage, type PushSender } from "./push.ts";
 import { createTurnActivities, sealToPhone } from "./turn-activity.ts";
 import { PUSH_PREVIEW_SEAL, type TurnActivityAttributes, type TurnActivityEvent } from "../../shared/phone-activity.ts";
 
@@ -53,8 +53,13 @@ const ORIGIN_CHECK_MS = 4_000;
 const MAX_DEVICES = 24;
 /** a push the service could not take is tried again after these */
 const PUSH_RETRY_MS = [10_000, 60_000, 300_000];
-/** a notification waits this long before it pushes, so one read right away (on any device) never buzzes */
-export const PUSH_GRACE_MS = 4_000;
+export const PUSH_GRACE_MS = NOTIFY_GRACE_MS;
+/** while the person is at a desktop, a phone open in the foreground waits this much longer: the desktop holds its banner
+ * the grace out first, then says whether it showed it */
+export const DESKTOP_ACK_MS = 2_000;
+const MAX_HELD = 500;
+const DESKTOP_CLIENT = /^[\w-]{8,64}$/;
+const NOTIFICATION_ID = /^[\w-]{1,128}$/;
 /** the reads of one moment ("mark all read", a chat with several notifications) give each iPhone one new count */
 export const BADGE_SYNC_MS = 1_000;
 
@@ -109,12 +114,35 @@ export interface MobileLinkDeps {
   isRead?: (notificationId: string) => boolean;
   /** the notifications not read yet, for the app icon's count */
   unreadCount?: () => number;
+  /** what phones were shown and what waits on a desktop, kept across restarts */
+  pushLog?: PhonePushLog;
+  /** a notification from the feed, for a held push restored after a restart */
+  entry?: (notificationId: string) => NotificationLogEntry | undefined;
   /** A dusk cloud: its phones sign in with the account instead of pairing, so a phone's own bearer session may ask for a
    * relay channel, and is listed as a phone once it does. */
   adoptSessions?: boolean;
   fetch?: typeof fetch;
   now?: () => number;
   log?: (line: string) => void;
+}
+
+export interface ShownThread { botId: string; botName: string; ids: string[] }
+
+export interface PhonePushLog {
+  load(): {
+    shown: Array<ShownThread & { deviceId: string; threadId: string }>;
+    held: Array<{ deviceId: string; notificationId: string; desktops: string[] }>;
+  };
+  setShown(deviceId: string, threadId: string, shown: ShownThread | null): void;
+  setHeld(deviceId: string, notificationId: string, desktops: string[] | null): void;
+  forgetDevice(deviceId: string): void;
+}
+
+let activePhoneState: ((threadId: string, adminOnly: boolean) => NotifyPhoneState | null) | null = null;
+
+/** where the person's phone app is for a notification about to go out, for the desktop's banner; null without a link */
+export function phoneState(threadId: string, options: { adminOnly?: boolean } = {}): NotifyPhoneState | null {
+  return activePhoneState?.(threadId, options.adminOnly === true) ?? null;
 }
 
 let activeNotify: ((notification: NotificationLogEntry, options: { adminOnly?: boolean; person?: string }) => void) | null = null;
@@ -175,13 +203,55 @@ export function createMobileLink(deps: MobileLinkDeps) {
   /** not read on any device, and the phone is not open on that conversation */
   const stillNews = (device: DeviceRecord, message: PushMessage) => !deps.isRead?.(message.id) && !presence.viewing(device.id, message.threadId);
 
-  function later(device: DeviceRecord, message: PushMessage, preview: string) {
+  const desktops = createDesktopPresence({ now });
+  const keep = (what: string, write: (log: PhonePushLog) => void) => {
+    if (!deps.pushLog) return;
+    try { write(deps.pushLog); } catch (error) { log(`mobile: could not keep ${what} (${(error as Error).message})`); }
+  };
+  /** pushes a desktop showed the person while they were at it: each goes once they leave that computer, if still unread */
+  const held = new Map<string, { device: DeviceRecord; message: PushMessage; preview: string }>();
+  let releaseTimer: ReturnType<typeof setTimeout> | null = null;
+  function hold(device: DeviceRecord, message: PushMessage, preview: string) {
+    const key = `${device.id}\n${message.id}`;
+    held.set(key, { device, message, preview });
+    keep("a held push", (pushLog) => pushLog.setHeld(device.id, message.id, desktops.seenBy(message.id)));
+    for (const [oldest, one] of held) {
+      if (held.size <= MAX_HELD) break;
+      drop(oldest, one);
+      if (stillNews(one.device, one.message)) void deliver(one.device, one.message, one.preview);
+    }
+    scheduleRelease();
+  }
+  function drop(key: string, one: { device: DeviceRecord; message: PushMessage }) {
+    held.delete(key);
+    keep("a held push", (pushLog) => pushLog.setHeld(one.device.id, one.message.id, null));
+  }
+  function release() {
+    for (const [key, one] of held) {
+      if (desktops.seenHere(one.message.id)) continue;
+      drop(key, one);
+      if (devices.includes(one.device) && one.device.push && stillNews(one.device, one.message)) void deliver(one.device, one.message, one.preview);
+    }
+    scheduleRelease();
+  }
+  function scheduleRelease() {
+    if (releaseTimer) clearTimeout(releaseTimer);
+    releaseTimer = null;
+    const lapse = held.size ? desktops.nextLapse() : null;
+    if (lapse === null) return;
+    releaseTimer = setTimeout(release, Math.max(0, lapse - now()) + 50);
+    releaseTimer.unref?.();
+  }
+
+  function later(device: DeviceRecord, message: PushMessage, preview: string, wait = PUSH_GRACE_MS) {
     const key = `${device.id}\n${message.threadId}`;
     clearTimeout(waiting.get(key)?.timer);
     const timer = setTimeout(() => {
       if (waiting.get(key)?.timer === timer) waiting.delete(key);
-      if (devices.includes(device) && device.push && stillNews(device, message)) void deliver(device, message, preview);
-    }, PUSH_GRACE_MS);
+      if (!devices.includes(device) || !device.push || !stillNews(device, message)) return;
+      if (desktops.seenHere(message.id)) hold(device, message, preview);
+      else void deliver(device, message, preview);
+    }, wait);
     timer.unref?.();
     waiting.set(key, { timer, id: message.id });
   }
@@ -195,33 +265,44 @@ export function createMobileLink(deps: MobileLinkDeps) {
     }, Math.max(0, presence.overdueIn(device.id)));
     timer.unref?.();
   }
-  /** what each Android phone that draws its own notifications was sent and still shows, per conversation */
-  const shown = new Map<string, Map<string, { ids: string[]; botId: string; botName: string }>>();
-  function remember(device: DeviceRecord, message: PushMessage) {
-    const threads = shown.get(device.id) ?? new Map<string, { ids: string[]; botId: string; botName: string }>();
-    shown.set(device.id, threads);
-    const thread = threads.get(message.threadId) ?? { ids: [], botId: message.botId, botName: message.botName };
-    threads.delete(message.threadId);
-    threads.set(message.threadId, { ...thread, ids: [...thread.ids.filter((id) => id !== message.id), message.id].slice(-20) });
-    if (threads.size > 100) threads.delete(threads.keys().next().value!);
+  /** a phone whose notifications a read can take away: an iPhone, or an Android app that draws its own */
+  const withdraws = (registration: DeviceRecord["push"]) => Boolean(registration && (registration.draws || registration.service === "apns"));
+  /** what each phone that can take a notification away was sent and still shows, per conversation */
+  const shown = new Map<string, Map<string, ShownThread>>();
+  function setShown(deviceId: string, threadId: string, thread: ShownThread | null) {
+    const threads = shown.get(deviceId) ?? new Map<string, ShownThread>();
+    shown.set(deviceId, threads);
+    threads.delete(threadId);
+    if (thread) threads.set(threadId, thread);
+    keep("what a phone shows", (pushLog) => pushLog.setShown(deviceId, threadId, thread));
+    if (threads.size > 100) setShown(deviceId, threads.keys().next().value!, null);
   }
-  /** a conversation read anywhere clears its notification on every Android phone that was shown it, even with the app
-   * closed: a data-only `read` push naming the newest line it got */
+  function remember(device: DeviceRecord, message: PushMessage) {
+    const thread = shown.get(device.id)?.get(message.threadId) ?? { ids: [], botId: message.botId, botName: message.botName };
+    setShown(device.id, message.threadId, { ...thread, ids: [...thread.ids.filter((id) => id !== message.id), message.id].slice(-20) });
+  }
+  /** a conversation read anywhere clears its notification on every phone that was shown it, even with the app closed: a
+   * `read` push naming the newest line it got (data only on Android, a background push on an iPhone) */
   function clearElsewhere(done: ReadonlySet<string>) {
     for (const device of devices) {
       const threads = shown.get(device.id);
       const registration = device.push;
-      if (!threads || !registration?.draws) continue;
-      for (const [threadId, thread] of threads) {
+      if (!threads || !registration || !withdraws(registration)) continue;
+      for (const [threadId, thread] of Array.from(threads.entries())) {
         const left = thread.ids.filter((id) => !done.has(id));
         if (left.length === thread.ids.length) continue;
-        if (left.length) { thread.ids = left; continue; }
-        threads.delete(threadId);
+        setShown(device.id, threadId, left.length ? { ...thread, ids: left } : null);
+        if (left.length) continue;
         const badge = deps.unreadCount?.();
-        void push.send({ service: registration.service, token: registration.token, draws: true }, {
-          id: thread.ids[thread.ids.length - 1], kind: "read", title: "", botId: thread.botId, botName: thread.botName, threadId,
+        void push.send({
+          service: registration.service, token: registration.token,
+          ...(registration.environment ? { environment: registration.environment } : {}), ...(registration.draws ? { draws: true } : {}),
+        }, {
+          id: thread.ids[thread.ids.length - 1], kind: READ_KIND, title: "", botId: thread.botId, botName: thread.botName, threadId,
           ...(badge !== undefined ? { badge } : {}),
-        }).catch(() => "failed" as const);
+        }).catch(() => "failed" as const).then((outcome) => {
+          if (outcome === "sent" && registration.service === "apns" && badge !== undefined) iconShows.set(device.id, badge);
+        });
       }
     }
   }
@@ -250,6 +331,8 @@ export function createMobileLink(deps: MobileLinkDeps) {
   function read(ids: readonly string[]) {
     const done = new Set(ids);
     for (const [key, one] of waiting) if (done.has(one.id)) { clearTimeout(one.timer); waiting.delete(key); }
+    for (const [key, one] of held) if (done.has(one.message.id)) drop(key, one);
+    for (const id of done) desktops.forget(id);
     clearElsewhere(done);
     syncBadges();
   }
@@ -288,7 +371,7 @@ export function createMobileLink(deps: MobileLinkDeps) {
       .then((outcome) => {
         if (outcome === "sent" && registration.service === "apns" && shown.badge !== undefined) iconShows.set(device.id, shown.badge);
         if (outcome === "gone" && device.push === registration) { device.push = null; persist(); }
-        if (outcome === "sent" && registration.draws) remember(device, message);
+        if (outcome === "sent" && withdraws(registration)) remember(device, message);
         const wait = PUSH_RETRY_MS[attempt];
         if (outcome !== "failed" || wait === undefined) return;
         const timer = setTimeout(() => {
@@ -539,6 +622,8 @@ export function createMobileLink(deps: MobileLinkDeps) {
     presence.forget(id);
     activities.forgetDevice(id);
     shown.delete(id);
+    for (const [key, one] of held) if (one.device.id === id) held.delete(key);
+    keep("a removed phone", (pushLog) => pushLog.forgetDevice(id));
     devices = devices.filter((one) => one.id !== id);
     persist();
     bump();
@@ -623,14 +708,64 @@ export function createMobileLink(deps: MobileLinkDeps) {
     const targets = devices.filter((device) => device.push);
     if (!targets.length) return;
     const sessions = new Map(deps.sessions.list().map((session) => [session.id, session]));
-    const message: PushMessage = { id: notification.id, kind: notification.kind, title: notification.title, botId: notification.botId, botName: notification.botName, threadId: notification.threadId, ...(notification.groupId ? { groupId: notification.groupId } : {}), ...(notification.requestId ? { requestId: notification.requestId } : {}) };
+    const message = pushMessageOf(notification);
     const preview = pushPreview(notification);
+    const desktopWaits = desktops.nextLapse() !== null && phoneState_(message.threadId, options.adminOnly === true) === "open";
     await Promise.all(targets.map((device) => {
       const session = sessions.get(device.sessionId);
       if (!session || (options.adminOnly && !session.scopes.includes("admin")) || !device.push) return;
-      if (!presence.viewing(device.id, message.threadId)) later(device, message, preview);
-      else unlessCheckedIn(device, message, preview);
+      if (presence.viewing(device.id, message.threadId)) unlessCheckedIn(device, message, preview);
+      else later(device, message, preview, PUSH_GRACE_MS + (desktopWaits ? DESKTOP_ACK_MS : 0));
     }));
+  }
+
+  /** where the person's phones are for this conversation: one open on it, else one open in the foreground on another */
+  function phoneState_(threadId: string, adminOnly: boolean): NotifyPhoneState | null {
+    const sessions = new Map(deps.sessions.list().map((session) => [session.id, session]));
+    const phones = devices.filter((device) => {
+      const session = sessions.get(device.sessionId);
+      return session && (!adminOnly || session.scopes.includes("admin"));
+    });
+    if (phones.some((device) => presence.viewing(device.id, threadId))) return "viewing";
+    return phones.some((device) => !presence.away(device.id)) ? "open" : null;
+  }
+
+  /** PUT /api/mobile/desktop: the person is or is not at a desktop, and what it just put in front of them */
+  function desktopReport(auth: RequestAuth, body: Record<string, unknown>): { status: number; body: unknown } {
+    if (!ownerOrAdmin(auth) || deviceOf(auth) || (auth.kind === "loopback" && auth.companionDevice)) return { status: 403, body: { error: "Only the owner's or an admin's desktop says where the person is." } };
+    const client = typeof body.client === "string" && DESKTOP_CLIENT.test(body.client) ? body.client : null;
+    if (!client || typeof body.here !== "boolean") return { status: 400, body: { error: "client and here are required" } };
+    if (body.shown !== undefined && (!Array.isArray(body.shown) || body.shown.length > 200 || !body.shown.every((id) => typeof id === "string" && NOTIFICATION_ID.test(id)))) {
+      return { status: 400, body: { error: "shown must be a list of notification ids" } };
+    }
+    desktops.report(client, body.here);
+    if (body.shown?.length) desktops.saw(client, body.shown as string[]);
+    release();
+    return { status: 200, body: { ok: true } };
+  }
+
+  /** after a restart: what each phone still shows, so a read takes it away, and pushes that waited on a desktop, which go
+   * unless a desktop that showed them says the person is still there within its lease */
+  function restore() {
+    if (!deps.pushLog) return;
+    let saved: ReturnType<PhonePushLog["load"]>;
+    try { saved = deps.pushLog.load(); } catch (error) { log(`mobile: could not read what phones were sent (${(error as Error).message})`); return; }
+    for (const one of saved.shown) {
+      if (!devices.some((device) => device.id === one.deviceId)) continue;
+      const threads = shown.get(one.deviceId) ?? new Map<string, ShownThread>();
+      shown.set(one.deviceId, threads);
+      threads.set(one.threadId, { botId: one.botId, botName: one.botName, ids: one.ids });
+    }
+    for (const one of saved.held) {
+      const device = devices.find((candidate) => candidate.id === one.deviceId);
+      const entry = deps.entry?.(one.notificationId);
+      if (!device || !entry || entry.read) { keep("a held push", (pushLog) => pushLog.setHeld(one.deviceId, one.notificationId, null)); continue; }
+      for (const client of one.desktops) desktops.saw(client, [entry.id]);
+      held.set(`${device.id}\n${entry.id}`, { device, message: pushMessageOf(entry), preview: pushPreview(entry) });
+    }
+    if (!held.size) return;
+    const timer = setTimeout(release, DESKTOP_PRESENCE_LEASE_MS);
+    timer.unref?.();
   }
 
   const deviceOf = (auth: RequestAuth) => (auth.kind === "session" ? devices.find((device) => device.sessionId === auth.session.id) ?? null : null);
@@ -644,6 +779,8 @@ export function createMobileLink(deps: MobileLinkDeps) {
   activeNotify = (notification, options) => { void notify(notification, options).catch((error) => log(`mobile: push failed (${(error as Error).message})`)); };
   activeTurnActivity = (threadId, event, context) => activities.event(threadId, event, context);
   activeRead = read;
+  activePhoneState = phoneState_;
+  restore();
 
   return {
     /** the channel sync of a phone hub running in this process (a dusk cloud's), as POST /api/mobile/relay/sync answers it */
@@ -787,6 +924,7 @@ export function createMobileLink(deps: MobileLinkDeps) {
         json(res, 200, { ok: true });
         return true;
       }
+      if (path === "/api/mobile/desktop" && method === "PUT") { const answer = desktopReport(auth, await body()); json(res, answer.status, answer.body); return true; }
       if (path === "/api/mobile/relay/sync" && method === "POST") {
         // the link agent on this server only: owner-trust loopback, never a session, a companion phone or a service caller
         if (auth.kind !== "loopback" || auth.trust === "service" || auth.companionDevice) { json(res, 403, { error: "only the link agent on this server" }); return true; }
@@ -806,6 +944,13 @@ export function createMobileLink(deps: MobileLinkDeps) {
     activities: (threadId: string) => activities.state(threadId),
     /** for tests */
     state: () => ({ rev, applied, devices: devices.map((device) => ({ ...device })), grants: grants.size, agent }),
+  };
+}
+
+function pushMessageOf(notification: NotificationLogEntry): PushMessage {
+  return {
+    id: notification.id, kind: notification.kind, title: notification.title, botId: notification.botId, botName: notification.botName, threadId: notification.threadId,
+    ...(notification.groupId ? { groupId: notification.groupId } : {}), ...(notification.requestId ? { requestId: notification.requestId } : {}),
   };
 }
 

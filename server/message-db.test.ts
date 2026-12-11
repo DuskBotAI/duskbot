@@ -20,6 +20,8 @@ import { closeMessageDb,
   latestSaidByPerson,
   markNotificationLogRead,
   markThreadNotificationLogRead,
+  notificationLogEntry,
+  phonePushLog,
   readMessageText,
   recentMessages,
   recentNotificationLog,
@@ -555,6 +557,29 @@ describe("notification_log", () => {
     expect(rows.map((r) => r.id)).toEqual(["n2", "n1"]);
     expect(rows.every((r) => r.read === false)).toBe(true);
     expect(rows.find((r) => r.id === "n2")?.groupId).toBe("room-1");
+  });
+
+  it("keeps what phones were shown and which pushes wait on a desktop, across a reopen, until each is let go", () => {
+    insertNotificationLog(entry("n1", 1000));
+    expect(notificationLogEntry("n1")).toMatchObject({ id: "n1", read: false });
+    expect(notificationLogEntry("missing")).toBeUndefined();
+    phonePushLog.setShown("phone-1", "thread-1", { botId: "bot-1", botName: "Scout", ids: ["n1"] });
+    phonePushLog.setShown("phone-1", "thread-1", { botId: "bot-1", botName: "Scout", ids: ["n1", "n2"] });
+    phonePushLog.setShown("phone-2", "thread-2", { botId: "bot-2", botName: "Quill", ids: ["n3"] });
+    phonePushLog.setHeld("phone-1", "n4", ["desk-a"]);
+    phonePushLog.setHeld("phone-2", "n4", ["desk-a", "desk-b"]);
+    closeMessageDb();
+    expect(phonePushLog.load()).toEqual({
+      shown: [
+        { deviceId: "phone-1", threadId: "thread-1", botId: "bot-1", botName: "Scout", ids: ["n1", "n2"] },
+        { deviceId: "phone-2", threadId: "thread-2", botId: "bot-2", botName: "Quill", ids: ["n3"] },
+      ],
+      held: [{ deviceId: "phone-1", notificationId: "n4", desktops: ["desk-a"] }, { deviceId: "phone-2", notificationId: "n4", desktops: ["desk-a", "desk-b"] }],
+    });
+    phonePushLog.setShown("phone-1", "thread-1", null);
+    phonePushLog.setHeld("phone-1", "n4", null);
+    phonePushLog.forgetDevice("phone-2");
+    expect(phonePushLog.load()).toEqual({ shown: [], held: [] });
   });
 
   it("stamps a notification once and returns the stored entry", () => {

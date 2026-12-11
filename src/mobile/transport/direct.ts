@@ -7,7 +7,7 @@
 import { ackCounter, DIRECT_MAGIC, directReader, directRecord, REC_SEALED } from "./direct-records";
 import { peerClass, rtcConnector, type DirectConn, type IceServer } from "./direct-rtc";
 import { base64url, sealRaw, unbase64, utf8 } from "./link-crypto";
-import { openFrame, relayNow, spread, type FrameGuard, type RelayChannel, type RelayFrame } from "./relay";
+import { openFrame, relayNow, spread, StreamMovedError, type FrameGuard, type RelayChannel, type RelayFrame } from "./relay";
 
 export const BACKOFF_MS = [1000, 5000, 15_000, 60_000, 3 * 60_000, 10 * 60_000, 30 * 60_000];
 /** a link up this long starts its backoff over when it drops */
@@ -32,11 +32,6 @@ export class DirectRefusedError extends Error {
   constructor(message: string) { super(message); this.name = "DirectRefusedError"; }
 }
 
-/** a relay event stream ended because the direct link took over: the reader may open it again at once, from the last
- * event it got (Last-Event-ID), with nothing lost and no reconnect to show */
-export class StreamMovedError extends Error {
-  constructor() { super("the event stream moved to the direct link"); this.name = "StreamMovedError"; }
-}
 
 const SEND_ID = /^[A-Za-z0-9_-]{16,80}$/;
 /** the sendId of a chat send (a JSON body's top-level `sendId`): the server answers every request for one sendId with

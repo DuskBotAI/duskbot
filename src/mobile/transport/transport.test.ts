@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RelayGoneError } from "./relay";
+import { StreamMovedError } from "./relay";
 import { answersWithBytes, ASLEEP_PROBE_GAP_MS, asleepProbe, BearerEventSource, createSseParser, installTransport, mediaUrl, rewriteApiUrl } from "./transport";
 import { cloudAsleep, cloudGone, noteCloudPageActivity, resetCloudPowerForTests } from "@/lib/cloud-power";
 
@@ -81,9 +82,9 @@ describe("native byte routes", () => {
 });
 
 describe("bearer event source", () => {
-  it("a stream that moved to the direct link opens again from its last event, with no error or second open", async () => {
+  it("a stream whose way changed (direct took over, a relay read broke) opens again from its last event, with no error or second open", async () => {
     const encode = (text: string) => new TextEncoder().encode(text);
-    const moved = Object.assign(new Error("moved"), { name: "StreamMovedError" });
+    const moved = new StreamMovedError();
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:4\ndata: one\n\nid: s:5\ndata: half")); setTimeout(() => controller.error(moved), 10); } })))
       .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:5\ndata: two\n\n")); } })));

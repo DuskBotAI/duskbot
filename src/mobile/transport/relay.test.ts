@@ -1,7 +1,7 @@
 import { createPrivateKey, randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRelaySecrets, deviceChannelKey, unbase64 } from "./link-crypto";
-import { frameGuard, LOST_REPLY, noteRelayDate, open, openFrame, readFrameBatches, RelayGoneError, sealFrame, type RelayFrame } from "./relay";
+import { frameGuard, LOST_REPLY, noteRelayDate, open, openFrame, readFrameBatches, RelayGoneError, sealFrame, StreamMovedError, type RelayFrame } from "./relay";
 
 const protocolPath = "../../../electron/vps-link-protocol.mjs";
 const protocol = await import(protocolPath);
@@ -179,7 +179,7 @@ describe("relay channel", () => {
     await expect(client.request("GET", "/api/bots")).rejects.toThrow("relay closed");
   });
 
-  it("a read that breaks mid-stream fails an answered stream from an agent that never counts, and keeps the link", async () => {
+  it("a read that breaks mid-stream ends an open event stream as moved, so its reader resumes it, and keeps the link", async () => {
     const fixture = relayFixture();
     const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 10] });
     try {
@@ -187,7 +187,7 @@ describe("relay channel", () => {
       const first = fixture.posts[0].epoch;
       const stream = await client.request("GET", "/api/events");
       fixture.dropPoll();
-      await expect(stream.text()).rejects.toThrow("relay closed");
+      await expect(stream.text()).rejects.toBeInstanceOf(StreamMovedError);
       const again = await client.request("GET", "/api/bots");
       expect(again.status).toBe(200);
       expect(new Set(fixture.posts.map((one) => one.epoch))).toEqual(new Set([first]));
@@ -195,23 +195,21 @@ describe("relay channel", () => {
     } finally { client.close(); }
   });
 
-  it("an answered stream from a counting agent outlives a broken read once the agent's count says nothing was lost", async () => {
+  it("a POST not answered yet when a read breaks mid-stream fails at once, so its sender can ask again", async () => {
     const fixture = relayFixture();
+    const base = fixture.fetcher.getMockImplementation()!;
+    fixture.fetcher.mockImplementation(async (input, init) => {
+      if (!String(input).endsWith("/to-vps")) return base(input, init);
+      // the relay takes it, and the answer goes into a read that breaks
+      fixture.sealed([]);
+      fixture.dropPoll();
+      return new Response('{"ordered":true}');
+    });
     const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 10] });
     try {
-      const stream = await client.request("GET", "/api/events");
-      const r = [...fixture.streams][0];
-      const reader = stream.body!.getReader();
-      expect(new TextDecoder().decode((await reader.read()).value)).toBe("data: hello\n\n");
-      fixture.emit([{ t: "mark", r, n: 13 }]);
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      fixture.dropPoll();
-      await vi.waitFor(() => expect(fixture.streamFetch).toHaveBeenCalledTimes(2));
-      fixture.emit([{ t: "data", r, d: Buffer.from("data: two\n\n").toString("base64") }, { t: "mark", r, n: 24 }]);
-      expect(new TextDecoder().decode((await reader.read()).value)).toBe("data: two\n\n");
-      fixture.emit([{ t: "data", r, d: Buffer.from("data: four\n\n").toString("base64") }, { t: "mark", r, n: 99 }]);
-      await reader.read();
-      await expect(reader.read()).rejects.toThrow(LOST_REPLY);
+      const started = Date.now();
+      await expect(client.request("POST", "/api/send", {}, new Uint8Array([1]))).rejects.toThrow("relay closed");
+      expect(Date.now() - started).toBeLessThan(2000);
     } finally { client.close(); }
   });
 

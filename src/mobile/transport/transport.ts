@@ -1,4 +1,4 @@
-import { RelayGoneError, type RelayChannel } from "./relay";
+import { RelayGoneError, StreamMovedError, type RelayChannel } from "./relay";
 import { noteRefusedRequest } from "@/lib/session-ended";
 import { asleepAnswer, BACKGROUND_HEADERS, forgetCloudGone, goneAnswer, markCloudAsleep, markCloudGone } from "@/lib/cloud-power";
 import { setUploadRoute } from "@/lib/upload-request";
@@ -134,8 +134,10 @@ export class BearerEventSource extends EventTarget {
     // as EventSource itself reconnects), with no error or open shown in between
     let lastId = "";
     try {
-      for (let moves = 0; ; moves += 1) {
-        const moved = moves > 0;
+      // reopened with nothing new delivered in between, the way keeps breaking: past three it is a lost stream, as before
+      let barren = 0, resumedAt: string | null = null;
+      for (let opened = 0; ; opened += 1) {
+        const moved = opened > 0;
         const response = await context.fetch(context.url, {
           // only safelisted headers next to Authorization: a workspace's CORS preflight refuses any other one. a stream
           // only moves on the relay, which never leaves the page
@@ -173,7 +175,10 @@ export class BearerEventSource extends EventTarget {
           }
           return;
         } catch (error) {
-          if (!(error instanceof Error && error.name === "StreamMovedError") || moves >= 3 || this.controller.signal.aborted) throw error;
+          if (!(error instanceof StreamMovedError) || this.controller.signal.aborted) throw error;
+          barren = resumedAt === lastId ? barren + 1 : 0;
+          resumedAt = lastId;
+          if (barren >= 3) throw error;
           reader.releaseLock();
           reader = undefined;
         }

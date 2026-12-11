@@ -87,6 +87,12 @@ export async function readFrameBatches(response: Response, receive: (frames: str
   } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
 }
 
+/** The way to the server changed under an open event stream (the direct link took over, or a relay read broke): its
+ * reader may open it again at once from the last event it got (Last-Event-ID), and the server replays what was missed */
+export class StreamMovedError extends Error {
+  constructor() { super("the event stream's way to the server changed"); this.name = "StreamMovedError"; }
+}
+
 /** The relay no longer has this channel (the phone was removed, or the server left the relay): pairing again is the
  * only way back, where any other failure is a connection that may return. */
 export class RelayGoneError extends Error {
@@ -113,8 +119,6 @@ export const RELAY_GIVE_UP_MS = 30_000;
 export const STREAM_AHEAD_MS = 21_000;
 /** an answer waits this long from when its request reached the relay, or eight round trips on a slow network */
 export const HEAD_MS = 15_000;
-/** after a read broke mid-stream, an answered reply proves within this long (the agent's next count) that it lost nothing */
-export const VERIFY_MS = 20_000;
 /** a wait between half and all of `ms`, so phones that lost the same node do not all come back in the same instant */
 export const spread = (ms: number, random = Math.random): number => Math.round(ms * (0.5 + random() / 2));
 const retryable = (status: number) => status === 408 || status === 429 || status >= 500;
@@ -139,12 +143,12 @@ type Pending = {
   /** a read broke mid-stream: frames for this request may be gone */
   lost?(): void;
 };
-export type RelayTiming = { retryMs?: number[]; giveUpMs?: number; aheadMs?: number; verifyMs?: number };
+export type RelayTiming = { retryMs?: number[]; giveUpMs?: number; aheadMs?: number };
 
 /** `guard`: the channel's replay guard, shared with its direct path (direct.ts) */
 export function open(base: string, channel: string, token: string, key: Uint8Array, guard: FrameGuard = frameGuard(), timing: RelayTiming = {}): RelayChannel {
   subtle();
-  const { retryMs = RELAY_RETRY_MS, giveUpMs = RELAY_GIVE_UP_MS, aheadMs = STREAM_AHEAD_MS, verifyMs = VERIFY_MS } = timing;
+  const { retryMs = RELAY_RETRY_MS, giveUpMs = RELAY_GIVE_UP_MS, aheadMs = STREAM_AHEAD_MS } = timing;
   const root = new URL(base);
   if (!["http:", "https:"].includes(root.protocol) || root.username || root.password || root.pathname !== "/" || root.search || root.hash || !/^[a-z2-7]{10}$/.test(channel) || key.length !== 32) throw new Error("invalid relay route");
   // the link service may run on several nodes; the channel lives on its server's node. any node answers where that is
@@ -158,8 +162,6 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
   let closed = false;
   let gone = false;
   let agentSince: number | null = null;
-  /** the agent counts what it sends (marks, `n` on ends); an agent from before that never does */
-  let counted = false;
   let rtt: number | null = null;
   const headMs = () => Math.max(HEAD_MS, (rtt ?? 0) * 8);
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -360,7 +362,6 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
                 if (agentSince !== null && frame.since > agentSince) for (const [id, one] of pending) if (id !== frame.r && one.at < frame.since - 1000) one.fail(new Error("relay restarted"));
                 agentSince = Math.max(agentSince ?? 0, frame.since);
               }
-              if ((frame.t === "mark" || frame.t === "end") && Number.isSafeInteger(frame.n)) counted = true;
               const request = pending.get(frame.r);
               if (!request) continue;
               if (frame.t === "head") request.head(frame);
@@ -420,21 +421,21 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         let controller: ReadableStreamDefaultController<Uint8Array>;
         let r = randomId(), on = link ??= startLink();
         let headed = false, finished = false, empty = false, got = 0, asked = 0;
-        let timer: ReturnType<typeof setTimeout> | undefined, verify: ReturnType<typeof setTimeout> | undefined;
+        let timer: ReturnType<typeof setTimeout> | undefined, stream = false;
         const arm = (ms: number) => { clearTimeout(timer); timer = setTimeout(() => { void relocate(); cancel(new Error("relay request timed out")); }, ms); };
-        const cleanup = () => { finished = true; clearTimeout(timer); clearTimeout(verify); pending.delete(r); settled(); signal?.removeEventListener("abort", onAbort); };
+        const cleanup = () => { finished = true; clearTimeout(timer); pending.delete(r); settled(); signal?.removeEventListener("abort", onAbort); };
         const fail = (error: unknown) => { if (finished) return; cleanup(); controller.error(error); reject(error); };
         const cancel = (error: unknown) => { const was = r; fail(error); void post(on, [{ t: "cancel", r: was }]).catch(() => {}); };
         const onAbort = () => cancel(signal?.reason);
-        const stream = new ReadableStream<Uint8Array>({
+        const body$ = new ReadableStream<Uint8Array>({
           start(value) { controller = value; },
           cancel() { if (!finished) { const was = r; cleanup(); void post(on, [{ t: "cancel", r: was }]).catch(() => {}); } },
         }, { highWaterMark: 8 * 1024 * 1024, size: (chunk) => chunk.byteLength });
+        /** the agent counts what it sent (marks, and `n` on the end; an older agent sends neither) */
         const counts = (n: unknown) => {
-          if (!Number.isSafeInteger(n)) return true;
-          if (n !== got) { cancel(new Error(LOST_REPLY)); return false; }
-          clearTimeout(verify);
-          return true;
+          if (!Number.isSafeInteger(n) || n === got) return true;
+          cancel(new Error(LOST_REPLY));
+          return false;
         };
         const entry = (): Pending => ({
           link: on,
@@ -443,7 +444,8 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
             if (headed) return;
             try {
               empty = method === "HEAD" || [204, 205, 304].includes(frame.status ?? 0);
-              const response = new Response(empty ? null : stream, { status: frame.status, headers: frame.headers });
+              const response = new Response(empty ? null : body$, { status: frame.status, headers: frame.headers });
+              stream = /text\/event-stream/i.test(response.headers.get("content-type") ?? "");
               headed = true;
               clearTimeout(timer);
               resolve(response);
@@ -467,10 +469,8 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
           fail,
           lost() {
             if (finished) return;
-            if (!headed) {
-              // nothing came back yet, and asking again changes nothing: asked again under a new id; anything else waits
-              // for its answer as before
-              if (!idempotent || asked >= 2) return;
+            // nothing came back yet and asking again changes nothing: asked again under a new id
+            if (!headed && idempotent && asked < 2) {
               asked += 1;
               const was = r;
               pending.delete(was);
@@ -478,9 +478,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
               begin();
               return;
             }
-            if (!counted) { fail(new Error("relay closed")); return; }
-            clearTimeout(verify);
-            verify = setTimeout(() => cancel(new Error(LOST_REPLY)), verifyMs);
+            cancel(stream ? new StreamMovedError() : new Error("relay closed"));
           },
         });
         const send = async (mine: string) => {

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bestEffort, createDropLog, inRequest, NotWrittenError, persisted, useStateBackend } from "./backend.ts";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { answerWhenWritten, bestEffort, createDropLog, inRequest, NotWrittenError, persisted, useStateBackend } from "./backend.ts";
 import { createDiffBackend } from "./diff-backend.ts";
 import type { LoadedData, WriteBatch } from "./diff-backend.ts";
 
@@ -244,6 +245,19 @@ describe("what a response waits for", () => {
     await backend.flush(2000);
     expect(m.db.items.has("paid")).toBe(true);
     expect(m.db.roots.get("seen")).toMatchObject({ at: 1 });
+  });
+
+  it("answers a CORS preflight (OPTIONS) like a read, never behind another request's slow write", async () => {
+    const { gate, shop } = setup();
+    inRequest(() => { shop.state.items.push({ id: "slow" }); shop.commit(); });
+    for (const method of ["OPTIONS", "HEAD", "GET"]) {
+      let ended = false;
+      const res = { end: () => { ended = true; }, destroy: () => {} } as unknown as ServerResponse;
+      answerWhenWritten((_req, out) => out.end(), () => {})({ method } as IncomingMessage, res);
+      await new Promise(resolve => setTimeout(resolve, 100));
+      expect(ended, method).toBe(true);
+    }
+    gate.open();
   });
 
   it("holds a read that changed something itself until that change is written", async () => {

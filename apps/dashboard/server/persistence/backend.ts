@@ -60,7 +60,7 @@ export function persisted(timeoutMs?: number, { read = false }: { read?: boolean
 export function answerWhenWritten(handle: (req: IncomingMessage, res: ServerResponse) => unknown, dropped: (error: unknown) => void, timeoutMs?: number) {
   return (req: IncomingMessage, res: ServerResponse) => {
     const end = res.end.bind(res) as (...args: unknown[]) => ServerResponse;
-    const read = req.method === "GET" || req.method === "HEAD";
+    const read = req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS";
     res.end = ((...args: unknown[]) => {
       persisted(timeoutMs, { read }).then(() => end(...args), error => { dropped(error); res.destroy(); });
       return res;

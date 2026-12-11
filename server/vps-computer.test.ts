@@ -559,7 +559,7 @@ esac
       .toMatch(new RegExp(`^${DOCKER_NAMES.label("environment").replaceAll(".", "\\.")}=[0-9a-f-]{36}$`, "i"));
     expect(run.join(" ")).toContain(`--label ${IMAGE_LAYER_LABEL}=${IMAGE_LAYER_VERSION}`);
     expect(run.join(" ")).toContain(`--label ${VPS_VIEWER_LABEL}=1`);
-    expect(run.join(" ")).toContain("--memory 1536m --memory-swap 2304m --cpu-shares 256 --oom-score-adj 500");
+    expect(run.join(" ")).toContain("--memory 1536m --memory-swap 1536m --cpu-shares 256 --oom-score-adj 500");
     expect(run.join(" ")).toContain("--restart no");
     expect(run).toContain("-e");
     expect(run.some((arg) => /^VNC_PW=[A-Za-z0-9_-]{8,}$/.test(arg))).toBe(true);
@@ -644,7 +644,7 @@ esac
       busyHost = false;
       expect((await vpsComputerAction("provision", CONFIG, BOT_ID, runner)).ready).toBe(true);
       const commands = fake.calls.map(({ args }) => args.slice(2).join(" "));
-      const update = commands.findIndex(command => command.startsWith("update --memory 1536m --memory-swap 2304m --cpu-shares 256 --restart no"));
+      const update = commands.findIndex(command => command.startsWith("update --memory 1536m --memory-swap 1536m --cpu-shares 256 --restart no"));
       expect(update).toBeGreaterThanOrEqual(0);
       expect(commands.findIndex(command => command.startsWith("start "))).toBeGreaterThan(update);
     } finally { vi.useRealTimers(); setVpsCapacityHost(null); resetVpsCapacityForTests(); }

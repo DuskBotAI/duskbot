@@ -1,5 +1,6 @@
 // how many bot desktops one VPS keeps awake at once, and the limits each one runs under, so bots never take their host down.
 import { DOCKER_NAMES } from "../electron/legacy-names.mjs";
+import { readFileSync } from "node:fs";
 import { totalmem } from "node:os";
 import { isThisServerVps } from "./vps-local.ts";
 import { MANAGED_VPS_CONTAINER_NAME, VPS_CONTAINER_LABEL, VPS_MANAGED_LABEL } from "./vps-managed-names.ts";
@@ -21,7 +22,8 @@ const POLL_MS = 3_000;
 const MEMORY_TTL_MS = 10 * 60_000;
 const ENVIRONMENT_LABEL = DOCKER_NAMES.label("environment");
 
-export interface VpsDesktopLimits { memoryMb: number }
+/** zramSwap: the host swaps to compressed memory (a Cloud home), so a desktop may spill into it; disk swap never */
+export interface VpsDesktopLimits { memoryMb: number; zramSwap?: boolean }
 export type VpsDocker = (args: string[], timeoutMs?: number) => Promise<{ stdout: string }>;
 export interface VpsCapacityHost {
   /** container names of the desktops this server's bots and team computers own now */
@@ -62,16 +64,24 @@ export function desktopCapacity(memoryBytes: number, env: NodeJS.ProcessEnv = pr
 }
 
 /** a bot's own desktop gets one desktop's share; a shared computer, whose screens are capped by the same rule, the whole budget */
-export function desktopLimits(memoryBytes: number, shared: boolean): VpsDesktopLimits {
+export function desktopLimits(memoryBytes: number, shared: boolean, zramSwap = false): VpsDesktopLimits {
   const perDesktop = DESKTOP_BYTES / 1024 ** 2;
-  return { memoryMb: shared ? Math.max(perDesktop, Math.floor((memoryBytes - HOST_RESERVE_BYTES) / 1024 ** 2)) : perDesktop };
+  return { memoryMb: shared ? Math.max(perDesktop, Math.floor((memoryBytes - HOST_RESERVE_BYTES) / 1024 ** 2)) : perDesktop, ...(zramSwap ? { zramSwap } : {}) };
 }
 
-/** memory plus swap: a burst (an npm install beside a browser) spills into the host's swap, a Cloud home's compressed zram,
- * instead of being oom-killed at the memory line; a host without swap keeps the plain memory cap */
+/** memory plus swap: on a host whose swap is zram a burst (an npm install beside a browser) spills into it instead of being
+ * oom-killed at the memory line; any other host keeps the plain memory cap, since disk swap would thrash the whole server */
 function memoryAndSwap(limits: VpsDesktopLimits): string[] {
-  return ["--memory", `${limits.memoryMb}m`, "--memory-swap", `${Math.floor(limits.memoryMb * (1 + DESKTOP_SWAP_SHARE))}m`];
+  const swapMb = limits.zramSwap ? Math.floor(limits.memoryMb * (1 + DESKTOP_SWAP_SHARE)) : limits.memoryMb;
+  return ["--memory", `${limits.memoryMb}m`, "--memory-swap", `${swapMb}m`];
 }
+
+/** every swap device of this machine is zram (/proc/swaps); a remote host is never assumed to be */
+export function swapIsZram(swaps: string | null): boolean {
+  const devices = (swaps ?? "").split("\n").slice(1).map(line => line.trim().split(/\s+/)[0]).filter(Boolean);
+  return devices.length > 0 && devices.every(device => /^\/dev\/zram\d+$/.test(device!));
+}
+const readSwaps = () => { try { return readFileSync("/proc/swaps", "utf8"); } catch { return null; } };
 
 export function desktopLimitArgs(limits: VpsDesktopLimits): string[] {
   return [...memoryAndSwap(limits), "--cpu-shares", String(DESKTOP_CPU_SHARES), "--oom-score-adj", String(DESKTOP_OOM_SCORE)];
@@ -144,7 +154,7 @@ async function withHostLock<T>(alias: string, work: () => Promise<T>): Promise<T
  */
 export async function admitVpsDesktop<T>(input: {
   alias: string; containerName: string; shared: boolean; local: boolean; environmentId: string; docker: VpsDocker;
-  requireAllowed?: () => void; waitMs?: number; pollMs?: number;
+  requireAllowed?: () => void; waitMs?: number; pollMs?: number; readSwaps?: () => string | null;
 }, start: (limits: VpsDesktopLimits) => Promise<T>): Promise<T> {
   return withHostLock(input.alias, async () => {
     const memory = await vpsHostMemory(input.alias, input.docker, input.local);
@@ -163,6 +173,6 @@ export async function admitVpsDesktop<T>(input: {
       if (Date.now() >= deadline) throw capacityFullError(cap, memory);
       await new Promise(resolve => setTimeout(resolve, input.pollMs ?? POLL_MS));
     }
-    return start(desktopLimits(memory, input.shared));
+    return start(desktopLimits(memory, input.shared, input.local && swapIsZram((input.readSwaps ?? readSwaps)())));
   });
 }

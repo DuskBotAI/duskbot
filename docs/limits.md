@@ -96,7 +96,12 @@ contacts, not sends.
   of the daily included starts.
 - **Upload (egress):** read every 5 min. Past each step the machine is slowed inside the VM; a machine that removes
   its own limit is paused at once; at the last step it is paused until the 1st. InstaBox includes 1 TiB a month across
-  the workspace, then $0.02 a GB.
+  the workspace, then $0.02 a GB. What our own backups read from the machine shows on the same meter but never counts
+  toward a home's steps or pause, and no backup read starts while the home's limit could not let it finish.
+- **Backups:** at most 4 GiB of tar a home (`DUSK_MANAGED_BACKUP_MAX_MB`). One found too large, refused for the cost
+  ceiling or held back by the upload limit is tried again only after a backup period (a day by default), and a snapshot as big as
+  one already found too large is not read at all. A read that breaks off (a provider error, a dropped connection) is
+  logged as `backup_failed` with its step, and the wait to the next try doubles from 10 minutes up to a backup period.
 - **CPU:** no cap (the plan pays for the cores). A dusk cloud above 90% cpu for 6 hours opens one incident a day
   (mining or a runaway loop), so we look before InstaBox does.
 - **Memory:** the home service is held at 80% (soft) and 90% (hard) of the machine, bots at 65% / 75%.

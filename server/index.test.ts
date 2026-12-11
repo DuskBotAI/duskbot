@@ -3330,8 +3330,11 @@ describe("harness HTTP API", () => {
       expect(siblingMessages.some((message) => (message.tool?.name ?? "").startsWith("Waiting for its turn on this computer"))).toBe(true);
       const stoppedChip = siblingMessages.find((message) => (message.tool?.name ?? "").startsWith("Stopped waiting for the computer after "));
       expect(stoppedChip?.tool?.ok).toBe(true);
-      const siblingEvents = ((await api("GET", `/api/threads/${sibling.threadId}/events`)).body.entries as Array<{ kind: string; data: any }>)
+      // the thread's event log takes the wait's end a beat after the chip that says it
+      const readSiblingEvents = async () => ((await api("GET", `/api/threads/${sibling.threadId}/events`)).body.entries as Array<{ kind: string; data: any }>)
         .filter((entry) => entry.kind === "runtime").map((entry) => entry.data);
+      await expect.poll(async () => (await readSiblingEvents()).some((event) => event.type === "turn.wait_ended"), { timeout: 10_000 }).toBe(true);
+      const siblingEvents = await readSiblingEvents();
       expect(siblingEvents.find((event) => event.type === "turn.wait_started")).toMatchObject({
         holder: { name: "Direct shared" },
         resource: expect.stringMatching(/^computer:/),

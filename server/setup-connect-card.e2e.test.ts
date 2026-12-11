@@ -1,7 +1,7 @@
 // Real server and connected-apps bridge, a fake Claude CLI that starts the connection as a model does, and a loopback connection service.
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,9 +46,12 @@ describe("/setup connects an app through a Connect card, against the real server
   const setupTurn = async (bot: { id: string; threadId: string }) => {
     rmSync(dump, { force: true });
     await api("POST", `/api/bots/${bot.id}/messages`, { text: "/setup set up my Gmail", threadId: bot.threadId });
-    await until(() => existsSync(dump), Boolean, "engine launch");
+    type Dump = { systemPrompt: string; mcpConfig: { mcpServers: Record<string, unknown> } | null };
+    // another launch (the bot's greeting) can write the dump first, with no tools: this turn's is the one that has them
+    const readDump = (): Dump | null => { try { return JSON.parse(readFileSync(dump, "utf8")) as Dump; } catch { return null; } };
+    await until(() => readDump()?.mcpConfig ?? null, Boolean, "engine launch");
     await idle(bot.id);
-    const seen = JSON.parse(readFileSync(dump, "utf8")) as { systemPrompt: string; mcpConfig: { mcpServers: Record<string, unknown> } };
+    const seen = readDump() as Dump & { mcpConfig: NonNullable<Dump["mcpConfig"]> };
     return { seen, messages: await messages(bot.threadId) };
   };
 

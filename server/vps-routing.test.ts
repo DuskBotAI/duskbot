@@ -541,7 +541,8 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       await preview;
       await api("POST", `/api/bots/${bot.id}/interrupt`, {});
     }
-  }, 30_000);
+    // a 6 s deliberate wait plus three polls that each allow 30 s: the old 30 s cap for the whole test fired first on a loaded runner
+  }, 120_000);
 
   it.each(["stopped", "missing", "stopped-during-turn"])(
     "lets Auto discover a %s VPS and start or create it through its chat tool",

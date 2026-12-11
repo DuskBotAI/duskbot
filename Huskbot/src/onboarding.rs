@@ -24,6 +24,7 @@ struct Profile {
 
 fn profile_path(workspace: &Path) -> PathBuf {
     let mut filename = workspace.as_os_str().to_owned();
+    // Keep reading the sidecar created by earlier desktop builds.
     filename.push(".silas-profile.json");
     PathBuf::from(filename)
 }
@@ -146,7 +147,7 @@ impl Desktop {
                 card(ctx, 350.0, |ui| {
                     brand::show(ui, 58.0);
                     ui.add_space(15.0);
-                    ui.label(RichText::new("Welcome to Silas").size(30.0).strong().color(INK));
+                    ui.label(RichText::new("Welcome to Huskbot").size(30.0).strong().color(INK));
                     ui.label(RichText::new("Choose a name for this device.").size(15.0).color(MUTED));
                     ui.add_space(18.0);
                     ui.label(RichText::new("Display name").strong().color(INK));

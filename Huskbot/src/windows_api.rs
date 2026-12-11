@@ -57,13 +57,13 @@ impl Drop for HttpHandle {
     }
 }
 
-pub fn post(
-    host: &str, path: &str, headers: &str, body: &[u8],
+pub fn request(
+    method: &str, host: &str, path: &str, headers: &str, body: &[u8],
     mut receive: impl FnMut(&[u8]) -> Result<()>,
 ) -> Result<u32> {
     let agent = wide("PersonalBot");
     let host = wide(host);
-    let verb = wide("POST");
+    let verb = wide(method);
     let path = wide(path);
     let headers = wide(headers);
     let body_len = u32::try_from(body.len())?;

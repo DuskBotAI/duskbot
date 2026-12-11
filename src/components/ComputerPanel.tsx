@@ -49,8 +49,7 @@ import { moveBetweenTabs, PANEL_TABS, panelTabProps, scrollTabsWithWheel, TAB_PA
 import { releaseComputerPanelFocus, useComputerPanelEntry } from "@/lib/computer-panel-focus";
 import { useComputerPanelResize } from "./computer-panel-resize";
 import {
-  computerPanelTabs,
-  panelTakesSignIn,
+  computerPanelTabs, panelTakesSignIn,
   readComputerPanelView,
   resolveComputerPanelView,
   writeComputerPanelView,

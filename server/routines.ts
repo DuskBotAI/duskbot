@@ -412,17 +412,10 @@ export class RoutineManager {
       .map(cloneRun);
   }
 
-  activeRunForBot(botId: string): RoutineRun | null {
+  activeRunForBot(botId: string, { waiting = true } = {}): RoutineRun | null {
     const run = this.runs.find(
-      (candidate) => candidate.botId === botId && ["running", "waiting"].includes(candidate.status),
+      (candidate) => candidate.botId === botId && (candidate.status === "running" || (waiting && candidate.status === "waiting")),
     );
-    return run ? cloneRun(run) : null;
-  }
-
-  /** A run working right now; a waiting one (on work it handed on, or on the person) holds no turn, so a backup can
-   * take its saved state and nothing is cut. */
-  liveRunForBot(botId: string): RoutineRun | null {
-    const run = this.runs.find((candidate) => candidate.botId === botId && candidate.status === "running");
     return run ? cloneRun(run) : null;
   }
 

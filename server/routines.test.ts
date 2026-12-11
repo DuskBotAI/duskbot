@@ -502,11 +502,11 @@ describe("a run left waiting for the person", () => {
     const routine = h.manager.create({ ...daily, enabled: false });
     h.manager.runNow(routine.id);
     await h.manager.tick();
-    expect(h.manager.liveRunForBot("maus-1")).not.toBeNull();
+    expect(h.manager.activeRunForBot("maus-1", { waiting: false })).not.toBeNull();
     ask(h, "thread-1");
     expect(h.manager.listRuns()[0]).toMatchObject({ status: "waiting" });
     expect(h.manager.activeRunForBot("maus-1")).not.toBeNull();
-    expect(h.manager.liveRunForBot("maus-1")).toBeNull();
+    expect(h.manager.activeRunForBot("maus-1", { waiting: false })).toBeNull();
   });
 
   it("stops a run whose question nobody answered for a day, and wakes the scheduler for it", async () => {

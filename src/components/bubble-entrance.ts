@@ -5,6 +5,7 @@ import { composerWords, onFlightLanded, sendFlyer, type SendFlyer } from "@/lib/
 import { pacedSpring } from "@/lib/motion-speed";
 import { phoneApp } from "@/lib/store-app";
 import { holdUpdatesFor } from "@/state/send-hold";
+import { flyWebFlight, launchWebFlight } from "./web-send-flight";
 
 /** The person's bubble forms out of the composer's field around their words and settles into its place: its own move
  * and the column's follow run on one clock (SEND_FLOW) from the same frame, so bubble and list travel as one. */
@@ -54,6 +55,11 @@ function inkOf(color: string): string {
 /** A send from this window's composer, noted as it goes, so only its own bubble plays the entrance. */
 export function noteSendLaunch(sendId: string): void {
   launch = { sendId, at: Date.now(), field: sentFrom() };
+  // the phone's page-drawn field: its words are lifted above the composer before it empties
+  if (phoneApp() && html()?.dataset.nativeGlassComposer === undefined) {
+    const field = document.querySelector<HTMLTextAreaElement>("[data-tour=composer] textarea");
+    if (field) launchWebFlight(field);
+  }
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (phoneApp() && !reduced) holdUpdatesFor(SEND_ENTER.duration + HOLD_PAST_MS);
 }
@@ -78,6 +84,7 @@ export function enterFromComposer(bubble: HTMLElement, sendId: string | undefine
   launch = null;
   const flyer = html()?.dataset.nativeGlassComposer !== undefined ? sendFlyer() : null;
   if (flyer) { flyFromNativeField(bubble, flyer, reduced); return; }
+  if (flyWebFlight(bubble, reduced)) return;
   if (reduced) { bubble.animate([{ opacity: 0 }, { opacity: 1 }], SEND_ENTER); return; }
   if (field) queueMicrotask(() => morphOut(bubble, field));
 }

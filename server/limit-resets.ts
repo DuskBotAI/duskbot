@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { NEAR_LIMIT_PERCENT, type EngineLimit, type EngineLimitsReport, type LimitWindowName, type PlanDriver } from "../shared/limit-reset.ts";
 import { writeFileAtomic } from "./atomic.ts";
-import { loadPlanUsage, type PlanAccount, type PlanProviderRow, type PlanUsageReport, type PlanWindow } from "./plan-usage.ts";
+import { loadPlanUsage, usageNeedsSignIn, type PlanAccount, type PlanProviderRow, type PlanUsageReport, type PlanWindow } from "./plan-usage.ts";
 import type { RuntimeEvent } from "../shared/runtime-events.ts";
 
 /** How often a waiting limit-reset automation checks usage again, and how fresh a shown limit must be. */
@@ -246,6 +246,10 @@ export class LimitResetClock {
     return this.unreadable.has(engine) || (this.guessed.has(engine) && !this.readsUsage(engine));
   }
 
+  usageUnreadable(engine: string): boolean {
+    return this.unreadable.has(engine);
+  }
+
   /** The engine works again (a check got an answer from it, or the person tries it): its guessed hold ends now. */
   release(engine: string): boolean {
     if (!this.guessed.has(engine) && !this.unreadable.has(engine)) return false;
@@ -285,7 +289,7 @@ export class LimitResetClock {
     let released = false;
     for (const row of report.providers) {
       if (row.ok) this.unreadable.delete(row.id);
-      else this.unreadable.add(row.id);
+      else if (usageNeedsSignIn(row)) this.unreadable.add(row.id);
       const limit = engineLimitFromUsage(row);
       if (!limit) {
         const before = row.ok ? undefined : this.usage.get(row.id);

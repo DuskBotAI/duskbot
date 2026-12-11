@@ -167,6 +167,15 @@ describe("LimitResetClock", () => {
     expect(instance.limit("codex")?.blocked ?? false).toBe(false);
   });
 
+  it("keeps a named Codex hold when a usage read only timed out", async () => {
+    const blip = { ...row("codex", "codex", parseCodexUsage({})), ok: false, error: "Couldn't reach Codex" };
+    const { instance } = clock({ accounts: () => [{ id: "codex", name: "Codex", driver: "codex" as const, environment: {} }], loadUsage: async () => report(blip) });
+    instance.noteRefusal("codex", NOW + 6 * 24 * HOUR);
+    await instance.refresh(true);
+    expect(instance.usageUnreadable("codex")).toBe(false);
+    expect(instance.heldByGuess("codex")).toBe(false);
+  });
+
   it("keeps a named Codex hold while its usage reads fine", async () => {
     const { instance } = clock({ accounts: () => [{ id: "codex", name: "Codex", driver: "codex" as const, environment: {} }], loadUsage: async () => report(codex([100, NOW + 6 * 24 * HOUR], [40, NOW + 90 * HOUR])) });
     instance.noteRefusal("codex", NOW + 6 * 24 * HOUR);

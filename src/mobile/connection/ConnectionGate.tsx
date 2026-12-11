@@ -24,6 +24,7 @@ import { dropBootReads } from "@/state/boot-reads";
 import { savedSelection, type SavedChatList } from "@/state/saved-chat-list";
 import { readLastConversation } from "@/lib/last-conversation";
 import { readOpenChat } from "../open-chat-restore";
+import { contentComing } from "../first-content";
 import { reportPresence } from "./presence";
 import { registerPushForConnection } from "./push";
 import { PausedPlace, usePausedPlace } from "./PausedPlace";
@@ -135,6 +136,7 @@ export function ConnectionGate({ children, forcePair }: { children: ReactNode; f
         if (stopped) { if (early?.kind === "relay") early.channel.close(); return; }
         const ready = () => setState((s) => s.kind === "ready" && s.id === active.record.id ? s : { kind: "ready", id: active.record.id });
         if (early) {
+          if (saved?.value) contentComing();
           uninstall.current = installTransport(early, retry);
           route.current = early;
           ready();

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from "vitest";
-import { contentShown, whenContentShown } from "./first-content";
+import { contentComing, contentShown, whenContentShown } from "./first-content";
 
 it("keeps the launch screen over a wait whose mascot has not shown, and hands over once content or the mascot shows", () => {
   const root = document.createElement("div");
@@ -26,4 +26,17 @@ it("counts a mascot that has faded in as shown: a long wait looks as it always d
   expect(contentShown(root)).toBe(true);
   root.innerHTML = `<div data-mascot-loader="waiting" style="opacity: 0"></div>`;
   expect(contentShown(root)).toBe(false);
+});
+
+it("starts the hand-over as soon as the gate knows the next frame is the saved list or chat", () => {
+  const root = document.createElement("div");
+  root.innerHTML = `<div data-mascot-loader="waiting" style="opacity: 0"></div>`;
+  const frames: Array<() => void> = [];
+  const done = vi.fn();
+  whenContentShown(done, root, (callback) => frames.push(callback));
+  frames.shift()?.();
+  expect(done).not.toHaveBeenCalled();
+  contentComing();
+  while (frames.length) frames.shift()!();
+  expect(done).toHaveBeenCalledTimes(1);
 });

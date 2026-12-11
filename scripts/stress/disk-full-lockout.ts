@@ -84,7 +84,8 @@ try {
   writeBytes(join(server.dataDir, "cache", "npm", "_cacache", "content.bin"), 12 * MIB);
   const leftover = join(server.dataDir, "tmp", "dusk-old-download", "part.bin");
   writeBytes(leftover, 6 * MIB);
-  const old = new Date(Date.now() - 3 * 3_600_000);
+  const old = new Date(Date.now() - 7 * 3_600_000);
+  utimesSync(leftover, old, old);
   utimesSync(dirname(leftover), old, old);
   writeFileSync(join(server.dataDir, "my-notes.txt"), "the person's own file");
   fillToFull();

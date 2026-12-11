@@ -143,7 +143,34 @@ it("grows a managed cloud's disk to a plan bought later, never shrinks it, and l
   ended.status = "sleeping"; ended.spec = { ...pro.spec, diskGb: 20 }; ended.desiredSpec = { ...ended.spec };
   f.service.end(ended.id, f.now() + 86_400_000);
   expect(f.service.revive(ended.id, "sub-again", pro)).toBe(true);
-  expect(ended.desiredSpec).toEqual({ vcpu: 4, ramGb: 8, diskGb: 60 });
+  expect(ended.desiredSpec).toEqual({ vcpu: 4, ramGb: 8, diskGb: 20 });
+});
+it("grows a disk only for a plan that sells a bigger one: never on the same plan's interval or add-on change, and older records go by their kind", () => {
+  const kinds = ["shared_s", "shared_m", "dedicated"] as const;
+  const backend = { kinds, fresh: () => ({}), reconcile: async () => {}, retryAt: () => null, view: () => ({}), afterPass: async () => {}, resizing: () => false, close() {} } as unknown as ManagedCloud;
+  const f = fixture({ managed: { kinds, create: () => backend } });
+  const pro: DesktopPlan = { kind: "shared_m", placement: "pool", spec: { vcpu: 4, ramGb: 8, diskGb: 60 }, botComputers: 5 };
+  const team: DesktopPlan = { ...dedicatedPlan, spec: { vcpu: 8, ramGb: 16, diskGb: 160 } };
+  const legacy = (plan: DesktopPlan, name: string) => {
+    const c = f.order(plan, name); f.service.activate(c.id, `sub-${name}`, plan);
+    c.status = "running"; c.spec = { ...plan.spec, diskGb: 20 }; c.desiredSpec = { ...c.spec }; delete c.soldDiskGb;
+    return c;
+  };
+  const sameInterval = legacy(pro, "a");
+  f.service.changePlan(sameInterval.id, pro);
+  f.service.changePlan(sameInterval.id, { ...pro, botComputers: 7 });
+  expect(sameInterval.desiredSpec.diskGb).toBe(20);
+  const up = legacy(pro, "b");
+  f.service.changePlan(up.id, team);
+  expect(up.desiredSpec.diskGb).toBe(160);
+  const down = legacy(team, "c");
+  f.service.changePlan(down.id, pro);
+  expect(down.desiredSpec.diskGb).toBe(20);
+  const fresh = f.order(pro, "d"); f.service.activate(fresh.id, "sub-d", pro);
+  expect(fresh.soldDiskGb).toBe(60);
+  fresh.status = "running";
+  f.service.changePlan(fresh.id, pro);
+  expect(fresh.desiredSpec.diskGb).toBe(60);
 });
 it("never resizes an existing managed cloud on its own: a running pro on 20 GiB with no plan change stays on 20 GiB through upkeep passes", async () => {
   const kinds = ["shared_s", "shared_m", "dedicated"] as const;

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { BOX_SCRATCH_SCRIPT, BoxDiskNotes, boxScratchArgs, clearBoxScratch, parseBoxScratch } from "./box-scratch.ts";
+import { BOX_SCRATCH_SCRIPT, BoxDiskNotes, boxScratchArgs, clearBoxScratch, clearDesktops, parseBoxScratch, type BoxScratchMode } from "./box-scratch.ts";
 
 const DAY_MS = 24 * 60 * 60_000;
 const gnuFind = spawnSync("find", [".", "-maxdepth", "0", "-printf", "%p"], { encoding: "utf8" }).stdout === ".";
@@ -23,7 +23,7 @@ function file(path: string, ageMs = 0): string {
   return path;
 }
 /** The script exactly as a desktop runs it, with its home moved into a temporary folder. */
-function run(home: string, mode: "turn" | "sweep" | "clean", limit = 100): string {
+function run(home: string, mode: BoxScratchMode, limit = 100): string {
   return execFileSync("bash", ["-c", BOX_SCRATCH_SCRIPT.replaceAll("/home/cua", home), "dusk-scratch", mode, String(limit)], { encoding: "utf8" });
 }
 afterEach(() => { for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true }); });
@@ -117,23 +117,39 @@ describe.skipIf(process.platform === "win32")("the desktop's scratch script", ()
 });
 
 describe("package caches in a bot desktop", () => {
-  it("empties them when the person asks, and when scratch alone leaves the disk over the line, never through a link", () => {
+  it("are emptied only for the person's clean or an idle desktop over the line, never at a turn's end, never npx's or uv's tool folders, never through a link", () => {
     const home = box();
-    const npm = file(join(home, ".npm", "_cacache", "content-v2", "blob"));
+    const npm = () => file(join(home, ".npm", "_cacache", "content-v2", "blob"));
     const pip = file(join(home, ".cache", "pip", "http", "wheel"));
+    const npx = file(join(home, ".npm", "_npx", "abc", "server.js"));
+    const uv = file(join(home, ".cache", "uv", "tools", "x.py"));
     const kept = file(join(home, "projects", "app", "package.json"));
-    const config = file(join(home, ".npm", "_logs", "keep.log"));
-    run(home, "sweep", 100);
-    expect([existsSync(npm), existsSync(pip)]).toEqual([true, true]);
-    run(home, "clean", 100);
-    expect([existsSync(npm), existsSync(pip), existsSync(kept), existsSync(config)]).toEqual([false, false, true, true]);
-    const pnpm = file(join(home, ".cache", "pnpm", "metadata", "x.json"));
+    let blob = npm();
+    run(home, "turn", 0);
     run(home, "sweep", 0);
-    expect([existsSync(pnpm), existsSync(kept)]).toEqual([false, true]);
+    expect([existsSync(blob), existsSync(pip)]).toEqual([true, true]);
+    run(home, "idleSweep", 100);
+    expect(existsSync(blob)).toBe(true);
+    run(home, "idleSweep", 0);
+    expect([existsSync(blob), existsSync(pip)]).toEqual([false, false]);
+    blob = npm();
+    run(home, "clean", 100);
+    expect([existsSync(blob), existsSync(npx), existsSync(uv), existsSync(kept)]).toEqual([false, true, true, true]);
     const outside = file(join(box(), "precious.txt"));
-    rmSync(join(home, ".cache", "uv"), { recursive: true, force: true });
-    symlinkSync(join(outside, ".."), join(home, ".cache", "uv"));
+    rmSync(join(home, ".cache", "pnpm"), { recursive: true, force: true });
+    symlinkSync(join(outside, ".."), join(home, ".cache", "pnpm"));
     run(home, "clean", 100);
     expect(existsSync(outside)).toBe(true);
+  });
+});
+
+describe("clearDesktops", () => {
+  it("never cleans a desktop in use and only sweeps it, so a turn never loses its caches", async () => {
+    const targets = [{ ownerId: "busy" }, { ownerId: "idle" }];
+    const calls: string[] = [];
+    const clear = async (target: { ownerId: string }, mode: string) => { calls.push(`${target.ownerId}:${mode}`); };
+    expect(await clearDesktops(targets, "clean", (t) => t.ownerId === "busy", clear)).toEqual(["busy"]);
+    await clearDesktops(targets, "sweep", (t) => t.ownerId === "busy", clear);
+    expect(calls).toEqual(["idle:clean", "busy:sweep", "idle:idleSweep"]);
   });
 });

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { configureDiskRoom, refillReserve, reserveStatus, resetDiskRoomForTests } from "../disk-room.ts";
 import { openRuntimeStore, type RuntimeStore } from "./store.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { TERMINAL, type Assignment } from "./types.ts";
@@ -283,5 +284,24 @@ describe("runtime store: evidence fields and the loop guard", () => {
     expect(() => store.get("bad-guard")).toThrow(/does not match the record schema/);
     store.insert(assignment("bad-outward", { evidence: { outward: "git push" as unknown as string[] } }), { kind: "enqueued", at: 4_000 });
     expect(() => store.get("bad-outward")).toThrow(/does not match the record schema/);
+  });
+});
+
+describe("a full disk in a transaction", () => {
+  it("makes room before it starts and never runs the work twice, so counters inside it are not counted again", () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "dusk-runtime-room-"));
+    let free = 500 * 1024 * 1024, clock = 0;
+    configureDiskRoom({ dataDir, reserveBytes: 8 * 1024 * 1024, space: () => ({ totalBytes: 1024 ** 3, freeBytes: free }), now: () => (clock += 1000) });
+    try {
+      refillReserve();
+      const store = open();
+      let runs = 0;
+      expect(() => store.transaction(() => { runs += 1; throw Object.assign(new Error("ENOSPC: no space left on device"), { code: "ENOSPC" }); })).toThrow("ENOSPC");
+      expect(runs).toBe(1);
+      free = 0;
+      store.transaction(() => { runs += 1; });
+      expect(runs).toBe(2);
+      expect(reserveStatus()?.reserveBytes).toBe(6 * 1024 * 1024);
+    } finally { resetDiskRoomForTests(); removeTempDir(dataDir); }
   });
 });

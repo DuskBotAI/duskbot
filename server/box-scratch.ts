@@ -1,6 +1,6 @@
 // Security invariant: inside a bot desktop only these allowlisted folders are ever emptied, a folder whose path runs
 // through a link is skipped, and find never follows links (-P) or leaves the volume (-xdev).
-import { PACKAGE_CACHES } from "./disk-clean.ts";
+import { AUTO_PACKAGE_CACHES } from "./disk-clean.ts";
 import { DISK_GUARD_PERCENT } from "./scratch.ts";
 import { vpsDockerArgs } from "./vps-computer.ts";
 
@@ -11,9 +11,10 @@ const CONTAINER_REF = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
 
 const BOX_HOME = "/home/cua";
 
-/** $1: "turn" empties the scratch folder, "sweep" deletes what is a day old, "clean" (the person asked to free space)
- * empties it and the package caches; all then hold the disk under $2 percent, package caches going once scratch is not
- * enough. Chromium's crash dumps are swept and guarded, never emptied at a turn's end. Prints "disk <percent> <full|ok>". */
+/** $1: "turn" empties the scratch folder, "sweep" deletes what is a day old, "idleSweep" is a sweep of a desktop nothing
+ * uses, "clean" (the person asked to free space, nothing uses it) empties it and the package caches; all then hold the disk
+ * under $2 percent with scratch, and an idle sweep with the package caches too. Chromium's crash dumps are swept and
+ * guarded, never emptied at a turn's end. Prints "disk <percent> <full|ok>". */
 export const BOX_SCRATCH_SCRIPT = [
   "set -u",
   "mode=\"$1\"; limit=\"$2\"",
@@ -40,15 +41,15 @@ export const BOX_SCRATCH_SCRIPT = [
   "  u=$(used); u=${u:-0}",
   "fi",
   "caches=()",
-  `for c in ${PACKAGE_CACHES.map((cache) => `${BOX_HOME}/${cache}`).join(" ")}; do plain "$c" && caches+=("$c"); done`,
-  "if { [ \"$mode\" = clean ] || [ \"$u\" -gt \"$limit\" ]; } && [ \"${#caches[@]}\" -gt 0 ]; then",
+  `for c in ${AUTO_PACKAGE_CACHES.map((cache) => `${BOX_HOME}/${cache}`).join(" ")}; do plain "$c" && caches+=("$c"); done`,
+  "if { [ \"$mode\" = clean ] || { [ \"$mode\" = idleSweep ] && [ \"$u\" -gt \"$limit\" ]; }; } && [ \"${#caches[@]}\" -gt 0 ]; then",
   "  find -P \"${caches[@]}\" -xdev -mindepth 1 -delete 2>/dev/null",
   "  u=$(used); u=${u:-0}",
   "fi",
   "if [ \"$u\" -gt \"$limit\" ]; then echo \"disk $u full\"; else echo \"disk $u ok\"; fi",
 ].join("\n");
 
-export type BoxScratchMode = "turn" | "sweep" | "clean";
+export type BoxScratchMode = "turn" | "sweep" | "idleSweep" | "clean";
 
 export function boxScratchArgs(alias: string, container: string, mode: BoxScratchMode, limit = DISK_GUARD_PERCENT): string[] {
   if (!CONTAINER_REF.test(container)) throw new Error("invalid bot desktop identity");
@@ -84,4 +85,17 @@ export class BoxDiskNotes {
       ? " This bot's own desktop is nearly out of disk space, even after its temporary files were cleared. If a download or save fails for lack of space, tell the person calmly and suggest removing files they no longer need from it; never delete their files yourself."
       : "";
   }
+}
+
+/** The periodic sweep and the person's clean over every bot desktop: a desktop in use (a turn, a wake, an update) is only
+ *  swept, never cleaned, and its package caches are never touched. Returns the owners skipped. */
+export async function clearDesktops<T extends { ownerId: string }>(targets: readonly T[], kind: "sweep" | "clean", inUse: (target: T) => boolean,
+  clear: (target: T, mode: BoxScratchMode) => Promise<void>): Promise<string[]> {
+  const skipped: string[] = [];
+  for (const target of targets) {
+    const busy = inUse(target);
+    if (busy && kind === "clean") { skipped.push(target.ownerId); continue; }
+    await clear(target, kind === "clean" ? "clean" : busy ? "sweep" : "idleSweep");
+  }
+  return skipped;
 }

@@ -2,6 +2,9 @@
 // only the app's own state writes (atomic saves, the chat databases, a turn's temporary files) let it out, a slice at a
 // time, so a bot or a cache that filled the disk cannot take the room chat needs. Every slice let out asks for a clean of
 // what can be fetched again (disk-clean.ts), and the reserve fills back once there is room.
+// Known open risk: a slice let out is free space like any other until the write that asked for it lands, so a process
+// writing at that instant can take it; and once the reserve is gone with nothing left to clean, saves fail as before
+// (507), with the storage card still showing what is using the disk.
 import { closeSync, ftruncateSync, fstatSync, mkdirSync, mkdtempSync, openSync, statfsSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -32,7 +35,7 @@ export function reserveBytesFromEnv(value: string | undefined): number {
 export function configureDiskRoom(options: { dataDir: string; reserveBytes?: number; space?: DiskSpace; onPressure?: () => void; now?: () => number }): void {
   const target = options.reserveBytes ?? DEFAULT_RESERVE_BYTES;
   const cache = join(options.dataDir, "cache");
-  mkdirSync(cache, { recursive: true });
+  try { mkdirSync(cache, { recursive: true }); } catch (error) { if (!isDiskFull(error)) throw error; }
   room = { dir: cache, file: join(cache, DISK_ROOM_FILE), spare: join(options.dataDir, "tmp"), target, slice: Math.max(MIB, Math.floor(target / 4)),
     low: Math.min(16 * MIB, Math.max(MIB, Math.floor(target / 4))), space: options.space ?? statDisk, onPressure: options.onPressure ?? (() => {}), now: options.now ?? Date.now };
   checkedAt = 0; lastFree = Number.POSITIVE_INFINITY;

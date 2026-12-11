@@ -45,3 +45,40 @@ describe("the storage routes", () => {
     log.mockRestore();
   });
 });
+
+describe("the automatic clean and the report", () => {
+  it("cleans by itself only when the disk is really short, and keeps a report a few minutes until a clean", async () => {
+    const home = mkdtempSync(join(tmpdir(), "dusk-storage-host-"));
+    roots.push(home);
+    const dataDir = join(home, ".duskbot");
+    const blob = join(home, ".npm", "_cacache", "blob");
+    mkdirSync(join(home, ".npm", "_cacache"), { recursive: true });
+    writeFileSync(blob, Buffer.alloc(64 * 1024, 1));
+    mkdirSync(dataDir, { recursive: true });
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    let clock = 1_000_000;
+    const GIB = 1024 ** 3;
+    let disk = { totalBytes: 320 * GIB, freeBytes: 16 * GIB, usedPercent: 95 };
+    const host = createStorageHost({ plan: { dataDir, home, systemTemp: join(home, "tmp") }, cloudHome: false, cleanComputers: async () => {}, disk: () => disk, now: () => clock });
+    await host.watch();
+    expect(existsSync(blob)).toBe(true);
+    disk = { totalBytes: 20 * GIB, freeBytes: GIB / 2, usedPercent: 98 };
+    await host.watch();
+    expect(existsSync(blob)).toBe(false);
+    writeFileSync(blob, Buffer.alloc(64 * 1024, 1));
+    const first = await call(host.routes, "GET", "/api/storage") as { body: StorageReport };
+    rmSync(blob);
+    clock += 60_000;
+    expect(((await call(host.routes, "GET", "/api/storage")) as { body: StorageReport }).body).toBe(first.body);
+    clock += 5 * 60_000;
+    expect(((await call(host.routes, "GET", "/api/storage")) as { body: StorageReport }).body.cleanableBytes).toBe(0);
+    writeFileSync(join(home, ".npm", "_cacache", "again"), Buffer.alloc(64 * 1024, 1));
+    clock += 6 * 60_000;
+    const before = (await call(host.routes, "GET", "/api/storage")) as { body: StorageReport };
+    expect(before.body.cleanableBytes).toBeGreaterThan(0);
+    const after = (await call(host.routes, "POST", "/api/storage/clean")) as { body: StorageCleanResult };
+    expect(after.body.storage.cleanableBytes).toBe(0);
+    expect(((await call(host.routes, "GET", "/api/storage")) as { body: StorageReport }).body.cleanableBytes).toBe(0);
+    log.mockRestore();
+  });
+});

@@ -77,6 +77,7 @@ const UPKEEP_CONCURRENCY = 4;
 const UPKEEP_STEP_WAIT_MS = 20_000;
 const PAIR_RETRY_MS = [15_000, 30_000, 60_000, 120_000], PAIR_SLOW_RETRY_MS = [3_000, 15_000, 30_000, 60_000, 120_000];
 const failureOf = (error: unknown) => error instanceof Error ? `${error.name}: ${error.message}`.replace(/\s+/g, " ").slice(0, 300) : String(error).slice(0, 300);
+const KIND_DISK_RANK: Record<DesktopPlan["kind"], number> = { shared_s: 1, shared_m: 2, dedicated: 3 };
 const sameSpec = (a: MachineSpec, b: MachineSpec) => a.vcpu === b.vcpu && a.ramGb === b.ramGb && a.diskGb === b.diskGb;
 const sameQuota = (a: SlotQuota | undefined, b: SlotQuota) => a && (Object.keys(b) as Array<keyof SlotQuota>).every(k => a[k] === b[k]);
 
@@ -183,10 +184,20 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
   function movable(c: StoredCloud, plan: DesktopPlan) { return c.placement === plan.placement || c.backend === "managed" && !!managed?.kinds.includes(plan.kind); }
   /** a new cloud gets the disk its plan sells; a bought plan (a change or a revive) grows a smaller one to it; a disk never
    *  shrinks, and the same plan applied again (a replayed activation) leaves it as it is */
-  function applyPlan(c: StoredCloud, plan: DesktopPlan, disk: "plan" | "keep") {
+  /** the disk a cloud's current plan sold; a cloud made before it was kept is ranked by its kind */
+  function soldBefore(c: StoredCloud, plan: DesktopPlan): number {
+    if (c.soldDiskGb !== undefined) return c.soldDiskGb;
+    if (c.kind === plan.kind) return plan.spec.diskGb;
+    return KIND_DISK_RANK[c.kind] < KIND_DISK_RANK[plan.kind] ? 0 : Number.POSITIVE_INFINITY;
+  }
+  /** a new cloud gets its plan's disk; a change grows it only to a plan that sells a bigger one; a disk never shrinks */
+  function applyPlan(c: StoredCloud, plan: DesktopPlan, disk: "change" | "keep") {
     if (!movable(c, plan)) throw new CloudError(409, "placement_change_unavailable");
+    const kept = Math.max(c.spec.diskGb, c.desiredSpec.diskGb);
+    const diskGb = c.status === "checkout" ? plan.spec.diskGb
+      : disk === "change" && plan.spec.diskGb > soldBefore(c, plan) ? Math.max(kept, plan.spec.diskGb) : kept;
     c.placement = plan.placement; c.kind = plan.kind; c.botComputers = plan.botComputers;
-    const diskGb = c.status === "checkout" ? plan.spec.diskGb : Math.max(c.spec.diskGb, disk === "plan" ? plan.spec.diskGb : c.desiredSpec.diskGb);
+    if (c.status === "checkout" || disk === "change") c.soldDiskGb = plan.spec.diskGb;
     c.desiredSpec = { ...plan.spec, diskGb };
   }
   function kick() { void service.reconcile().catch(() => {}); }
@@ -398,7 +409,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     },
     changePlan(id, plan, options) {
       const c = requireCloud(id); if (c.status === "destroyed" || c.status === "destroying" || c.ended) throw new CloudError(409, "unavailable");
-      applyPlan(c, plan, "plan"); c.nextAttemptAt = 0; save(c);
+      applyPlan(c, plan, "change"); c.nextAttemptAt = 0; save(c);
       if (options?.now && c.backend && managed?.resizing(c)) { managed.resizeNow(c); hurry(c.id); }
     },
     setPaymentProblem(id, problem) { const c = requireCloud(id); if (problem && c.review) return; c.paymentProblem = problem; save(c); },
@@ -435,7 +446,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     revive(id, subscriptionId, plan) {
       const c = get(id);
       if (!c || !service.revivable(id, plan)) return false;
-      applyPlan(c, plan, "plan");
+      applyPlan(c, plan, "change");
       c.subscriptionId = subscriptionId; delete c.ended; delete c.endedAt; delete c.endsAt; delete c.reopenedUntil;
       c.destroyAt = null; c.wantPower = "on"; c.paymentProblem = false; c.hidden = false; c.revivedAt = now();
       c.attempts = 0; c.nextAttemptAt = 0; c.error = null;

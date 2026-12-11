@@ -12,17 +12,26 @@ const GIB = 1024 ** 3;
 /** At or above this share used, or under FULL_FREE_BYTES free, a disk counts as almost full. */
 export const FULL_PERCENT = 90;
 export const FULL_FREE_BYTES = GIB;
-/** A temporary file younger than this may belong to a running turn. */
-const TEMP_MIN_AGE_MS = 60 * 60_000;
+/** A temporary folder whose newest file is younger than this may still be in use. */
+const TEMP_MIN_AGE_MS = 6 * 60 * 60_000;
+/** Folders under the app's tmp that live past a turn: a resumable file move's parts (24 h) and Antigravity's runtime. */
+const TEMP_KEPT = new Set(["move-files", "agy"]);
+/** One-shot work folders the app makes in the system's temporary folder and removes itself; what a crash left behind
+ *  goes. Never the edge's home, the SSH sockets, script checks, sign-ins or a turn's MCP and prompt files. */
+export const THROWAWAY_SYSTEM_TEMP = ["dusk-document-", "dusk-heif-", "dusk-vps-file-", "dusk-browser-state-", "dusk-npm-plan-", "dusk-install-",
+  "duskbot-update-", "dusk-selftest-", "duskbot-cua-image-", "duskbot-say-", "dusk-background-text-", "dusk-codex-background-", "dusk-claude-background-",
+  "dusk-acp-models-", "dusk-muse-models-", "dusk-antigravity-verify-", "dusk-calibrate-", "duskbot-closing-", "duskbot-browser-"] as const;
+const NEWEST_MAX_ENTRIES = 20_000;
 const WALK_MAX_ENTRIES = 400_000;
 const TOP_FOLDERS = 5;
 
-/** Package-manager caches under a home, as their tools lay them out. */
-export const PACKAGE_CACHES = [".npm/_cacache", ".npm/_npx", ".cache/pip", ".cache/uv", ".cache/node-gyp", ".cache/yarn", ".cache/pnpm", ".bun/install/cache", ".cache/go-build"] as const;
-/** Chromium's caches inside a profile (Chromium 120+ layout). */
-export const BROWSER_PROFILE_CACHES = ["Cache", "Code Cache", "GPUCache", "GrShaderCache", "ShaderCache", "GraphiteDawnCache", "DawnGraphiteCache", "DawnWebGPUCache",
-  "Service Worker/CacheStorage", "Service Worker/ScriptCache", "component_crx_cache", "optimization_guide_model_store"] as const;
-const OWN_TEMP_PREFIXES = ["dusk-", "duskbot-"];
+/** Package-manager download caches under a home, as their tools lay them out. Never npx's or uv's tool folders: a
+ *  running npx or uvx MCP server executes from them. */
+export const AUTO_PACKAGE_CACHES = [".npm/_cacache", ".cache/pip", ".cache/node-gyp", ".cache/yarn", ".cache/pnpm", ".bun/install/cache", ".cache/go-build"] as const;
+/** Chromium's caches in a user data folder (Chromium 120+ layout): some at its top, the rest in each profile folder. */
+export const BROWSER_ROOT_CACHES = ["GrShaderCache", "ShaderCache", "GraphiteDawnCache", "component_crx_cache", "optimization_guide_model_store"] as const;
+export const BROWSER_PROFILE_CACHES = ["Cache", "Code Cache", "GPUCache", "DawnGraphiteCache", "DawnWebGPUCache", "Service Worker/CacheStorage", "Service Worker/ScriptCache"] as const;
+const CHROMIUM_PROFILE = /^(?:Default|Profile \d+|Guest Profile)$/;
 
 export type { DiskNumbers, StorageItem, StorageReport } from "../shared/storage-api.ts";
 type StorageKind = StorageItem["kind"];
@@ -66,34 +75,54 @@ async function profileRunning(profile: string): Promise<boolean> {
   return false;
 }
 
-interface Target { kind: "cache" | "browserCache" | "temp"; path: string; /** only entries older than this go */ minAgeMs?: number }
+interface Target { kind: "cache" | "browserCache" | "temp"; path: string; /** only entries whose newest file is older than this go */ minAgeMs?: number; keep?: ReadonlySet<string> }
+
+/** The newest change time anywhere under a path, never through a link; a folder too big to walk counts as new. */
+async function newestMtime(path: string, budget = { entries: NEWEST_MAX_ENTRIES }): Promise<number> {
+  let info;
+  try { info = await lstat(path); } catch { return Number.POSITIVE_INFINITY; }
+  let newest = info.mtimeMs;
+  if (!info.isDirectory()) return newest;
+  const dir = await opendir(path).catch(() => null);
+  if (!dir) return newest;
+  for await (const entry of dir) {
+    if (--budget.entries < 0) return Number.POSITIVE_INFINITY;
+    newest = Math.max(newest, await newestMtime(join(path, entry.name), budget));
+  }
+  return newest;
+}
 
 async function targets(plan: CleanPlan): Promise<Target[]> {
   const found: Target[] = [];
-  if (plan.home) for (const cache of PACKAGE_CACHES) found.push({ kind: "cache", path: join(plan.home, cache) });
+  if (plan.home) for (const cache of AUTO_PACKAGE_CACHES) found.push({ kind: "cache", path: join(plan.home, cache) });
   found.push({ kind: "cache", path: join(plan.dataDir, "cache") }, { kind: "cache", path: join(plan.dataDir, ".cache") });
-  found.push({ kind: "temp", path: join(plan.dataDir, "tmp"), minAgeMs: TEMP_MIN_AGE_MS });
+  found.push({ kind: "temp", path: join(plan.dataDir, "tmp"), minAgeMs: TEMP_MIN_AGE_MS, keep: TEMP_KEPT });
   const profiles = join(plan.dataDir, "agent-browser-profiles");
   if (await plainDir(profiles)) {
     const dir = await opendir(profiles).catch(() => null);
     if (dir) for await (const entry of dir) {
-      const profile = join(profiles, entry.name);
-      if (!entry.isDirectory() || await profileRunning(profile)) continue;
-      for (const cache of BROWSER_PROFILE_CACHES) found.push({ kind: "browserCache", path: join(profile, cache) });
+      const userData = join(profiles, entry.name);
+      if (!entry.isDirectory() || await profileRunning(userData)) continue;
+      for (const cache of BROWSER_ROOT_CACHES) found.push({ kind: "browserCache", path: join(userData, cache) });
+      const inside = await opendir(userData).catch(() => null);
+      if (inside) for await (const profile of inside) {
+        if (!profile.isDirectory() || !CHROMIUM_PROFILE.test(profile.name)) continue;
+        for (const cache of BROWSER_PROFILE_CACHES) found.push({ kind: "browserCache", path: join(userData, profile.name, cache) });
+      }
     }
   }
   return found;
 }
 
-/** The app's own leftovers in the system's temporary folder: named for the app, and old enough that no turn holds them. */
+/** What a crash left of the app's one-shot work folders in the system's temporary folder, untouched for hours. */
 async function systemTemp(root: string, now: number): Promise<string[]> {
   const found: string[] = [];
   const dir = await opendir(root).catch(() => null);
   if (!dir) return found;
   for await (const entry of dir) {
-    if (!OWN_TEMP_PREFIXES.some((prefix) => entry.name.startsWith(prefix))) continue;
+    if (!THROWAWAY_SYSTEM_TEMP.some((prefix) => entry.name.startsWith(prefix))) continue;
     const path = join(root, entry.name);
-    try { const info = await lstat(path); if (now - info.mtimeMs >= TEMP_MIN_AGE_MS) found.push(path); } catch {}
+    if (now - await newestMtime(path) >= TEMP_MIN_AGE_MS) found.push(path);
   }
   return found;
 }
@@ -106,11 +135,9 @@ async function entriesOf(target: Target, now: number): Promise<string[]> {
   const found: string[] = [];
   if (!dir) return found;
   for await (const entry of dir) {
-    if (entry.name === DISK_ROOM_FILE) continue;
+    if (entry.name === DISK_ROOM_FILE || target.keep?.has(entry.name)) continue;
     const path = join(target.path, entry.name);
-    if (target.minAgeMs !== undefined) {
-      try { if (now - (await lstat(path)).mtimeMs < target.minAgeMs) continue; } catch { continue; }
-    }
+    if (target.minAgeMs !== undefined && now - await newestMtime(path) < target.minAgeMs) continue;
     found.push(path);
   }
   return found;
@@ -148,7 +175,7 @@ export async function storageReport(plan: CleanPlan, options: { system?: boolean
   items.push({ kind: "app", bytes: appBytes, cleanable: false });
   if (plan.home) {
     const dir = await opendir(plan.home).catch(() => null);
-    const skip = new Set([resolve(plan.dataDir), resolve(plan.systemTemp ?? tmpdir()), ...PACKAGE_CACHES.map((cache) => resolve(plan.home!, cache.split("/")[0]!))]);
+    const skip = new Set([resolve(plan.dataDir), resolve(plan.systemTemp ?? tmpdir()), ...AUTO_PACKAGE_CACHES.map((cache) => resolve(plan.home!, cache.split("/")[0]!))]);
     if (dir) for await (const entry of dir) {
       const path = resolve(plan.home, entry.name);
       if (!entry.isDirectory() || skip.has(path)) continue;

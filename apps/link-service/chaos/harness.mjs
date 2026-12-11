@@ -59,7 +59,7 @@ async function listenBoth(make, port) {
  */
 export async function createFaultProxy({ port = 0, target, impostor }) {
   const conns = new Set();
-  let mode = "pass", latencyMs = 0, jitterMs = 0, bytesPerSec = 0, listening = null;
+  let mode = "pass", latencyMs = 0, jitterMs = 0, bytesPerSec = 0, cutChance = 0, cutWithinMs = 0, listening = null;
   const stats = { accepted: 0, perSecond: new Map() };
   const delayFor = () => latencyMs + Math.random() * jitterMs;
   function pipeSlow(from, to, pair) {
@@ -104,6 +104,8 @@ export async function createFaultProxy({ port = 0, target, impostor }) {
     const pair = { client, upstream, destroy: () => { client.destroy(); upstream.destroy(); } };
     conns.add(pair);
     client.on("close", () => conns.delete(pair));
+    // a weak mobile network: some connections are reset part way through
+    if (cutChance && Math.random() < cutChance) setTimeout(() => pair.destroy(), Math.random() * cutWithinMs).unref?.();
     pipeSlow(client, upstream, pair);
     pipeSlow(upstream, client, pair);
   }
@@ -120,7 +122,7 @@ export async function createFaultProxy({ port = 0, target, impostor }) {
     get port() { return port; },
     stats,
     async set(next, options = {}) {
-      ({ latencyMs = 0, jitterMs = 0, bytesPerSec = 0 } = options);
+      ({ latencyMs = 0, jitterMs = 0, bytesPerSec = 0, cutChance = 0, cutWithinMs = 0 } = options);
       if (next === "down") {
         mode = "down";
         if (listening) { for (const server of listening.servers) server.close(); listening = null; }

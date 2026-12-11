@@ -449,4 +449,35 @@ export const SCENARIOS = [
       return { clearedAt, pass: intact && retried, note: `first try ${whole ? "finished whole" : `cut (${answer.status || answer.error})`}, the retry ${retried ? "finished" : "failed"}`, sees: whole ? null : "the download fails and has to be started again" };
     },
   },
+  {
+    name: "phone-weak-network", client: "phone",
+    title: "phone on a weak network (+300 ms each way, jitter 300 ms, 30% of connections reset within 2 s): cold connects, and requests across a drop",
+    budgetMs: 30_000,
+    async run(world) {
+      const runs = 12;
+      const summary = (list) => {
+        const times = list.filter((one) => one.ok).map((one) => one.ms).sort((a, b) => a - b);
+        const pick = (q) => (times.length ? times[Math.min(times.length - 1, Math.floor(q * times.length))] : null);
+        return { runs: list.length, failed: list.filter((one) => !one.ok).length, medianMs: pick(0.5), p90Ms: pick(0.9), maxMs: times.at(-1) ?? null, errors: [...new Set(list.filter((one) => !one.ok).map((one) => one.error ?? `status ${one.status}`))] };
+      };
+      const good = [];
+      for (let i = 0; i < 10; i += 1) good.push(await world.app.call("cold", {}));
+      for (const id of world.ids) await world.appNet[id].set("pass", { latencyMs: 300, jitterMs: 300, cutChance: 0.3, cutWithinMs: 2000 });
+      const cold = [], across = [];
+      try {
+        for (let i = 0; i < runs; i += 1) cold.push(await world.app.call("cold", {}));
+        for (let i = 0; i < runs; i += 1) {
+          const answer = world.app.call("timed", {});
+          // the network drops every open connection while the request is on its way (posted, its answer not back)
+          await sleep(200);
+          for (const id of world.ids) world.appNet[id].cut();
+          across.push(await answer);
+          await sleep(500);
+        }
+      } finally { for (const id of world.ids) await world.appNet[id].set("pass"); }
+      const data = { goodCold: summary(good), weakCold: summary(cold), weakAcrossDrop: summary(across) };
+      const line = (name, one) => `${name} ${one.runs - one.failed}/${one.runs} ok, median ${one.medianMs ?? "-"} ms, p90 ${one.p90Ms ?? "-"} ms${one.errors.length ? ` (${one.errors.join("; ")})` : ""}`;
+      return { clearedAt: at(), data, pass: data.weakCold.failed === 0 && data.weakAcrossDrop.failed === 0, note: [line("good cold", data.goodCold), line("weak cold", data.weakCold), line("weak across drop", data.weakAcrossDrop)].join("; ") };
+    },
+  },
 ];

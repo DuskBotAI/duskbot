@@ -273,7 +273,8 @@ function seen(verdict, extra) {
 async function main() {
   const only = option("--only")?.split(",") ?? null;
   const quick = flag("--quick");
-  const chosen = SCENARIOS.filter((scenario) => (only ? only.includes(scenario.name) : !quick || scenario.quick));
+  const client = option("--client") ?? "app";
+  const chosen = SCENARIOS.filter((scenario) => (!scenario.client || scenario.client === client) && (only ? only.includes(scenario.name) : !quick || scenario.quick));
   if (!chosen.length) throw new Error(`no scenario matches; known: ${SCENARIOS.map((scenario) => scenario.name).join(", ")}`);
   say(`bringing up two nodes, a server and the app`);
   const world = await bringUp();
@@ -314,7 +315,7 @@ async function main() {
     const verdict = judge(probe, { from: outcome.from ?? from, cleared, to: healthyIn === null ? to : to - 3000 });
     const recovered = healthyIn !== null;
     const pass = !error && recovered && (outcome.pass ?? true) && (scenario.budgetMs ? verdict.recoverMs <= scenario.budgetMs : true);
-    const row = { name: scenario.name, title: scenario.title, pass, recovered, ...verdict, sees: seen(verdict, outcome.sees), note: error ? `error: ${error.message}` : outcome.note ?? "", budgetMs: scenario.budgetMs ?? null, home: await world.homeOf() };
+    const row = { name: scenario.name, title: scenario.title, pass, recovered, ...verdict, sees: seen(verdict, outcome.sees), note: error ? `error: ${error.message}` : outcome.note ?? "", ...(outcome.data ? { data: outcome.data } : {}), budgetMs: scenario.budgetMs ?? null, home: await world.homeOf() };
     rows.push(row);
     say(`${pass ? "ok" : "FAIL"} ${scenario.name}: recover ${(row.recoverMs / 1000).toFixed(1)} s, ${row.failed}/${row.requests} failed, live down ${(row.liveDownMs / 1000).toFixed(1)} s${row.note ? `, ${row.note}` : ""}`);
     if (!pass && verbose) say(`errors: ${row.errors.join("; ")}`);

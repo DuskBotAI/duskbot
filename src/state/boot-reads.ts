@@ -5,6 +5,7 @@ import { ROUTINE_RUNS_WINDOW_MS } from "./routine-runs";
 
 export const MESSAGE_PAGE_SIZE = 200;
 export const SESSION_PATH = "/api/auth/session";
+export const ENVIRONMENT_PATH = "/.well-known/duskbot/environment";
 const KEPT_MS = 15_000;
 /** as long as the store's own snapshot read waits: the store opens its live stream only once the chat read settles, so
  *  one that never answered (a home restarted under it) left the page on its loading cover for good (2026-11-28) */
@@ -32,10 +33,12 @@ function startRead(path: string, init: RequestInit, fetchImpl: typeof fetch, now
 
 let boot: { selected: string; since: number } | undefined;
 
-/** The session and `GET /api/boot` for the open chat, as src/lib/session.ts and the store would ask for them. */
-export function startBootReads(fetchImpl: typeof fetch = fetch, now = Date.now()): void {
+/** The session, the server's id (which the device's saved chats are kept under) and `GET /api/boot` for the open chat,
+ * as src/lib/session.ts, the transcript shelf and the store would ask for them. */
+export function startBootReads(fetchImpl: typeof fetch = fetch, now = Date.now(), selected = readLastConversation() ?? ""): void {
   startRead(SESSION_PATH, { credentials: "same-origin" }, fetchImpl, now);
-  boot = { selected: readLastConversation() ?? "", since: now - ROUTINE_RUNS_WINDOW_MS };
+  startRead(ENVIRONMENT_PATH, { cache: "no-store" }, fetchImpl, now);
+  boot = { selected, since: now - ROUTINE_RUNS_WINDOW_MS };
   startRead(bootPath(boot.selected, boot.since), { headers: { "content-type": "application/json" } }, fetchImpl, now);
 }
 
@@ -52,4 +55,10 @@ export function takeBootRead(path: string, now = Date.now()): Promise<Response> 
   const read = reads.get(path);
   reads.delete(path);
   return read && now - read.at <= KEPT_MS ? read.response : undefined;
+}
+
+/** The page turned out to talk to another place than its own server: what it asked its own server for is not used. */
+export function dropBootReads(): void {
+  reads.clear();
+  boot = undefined;
 }

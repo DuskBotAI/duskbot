@@ -81,6 +81,27 @@ describe("native byte routes", () => {
 });
 
 describe("bearer event source", () => {
+  it("a stream that moved to the direct link opens again from its last event, with no error or second open", async () => {
+    const encode = (text: string) => new TextEncoder().encode(text);
+    const moved = Object.assign(new Error("moved"), { name: "StreamMovedError" });
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:4\ndata: one\n\nid: s:5\ndata: half")); setTimeout(() => controller.error(moved), 10); } })))
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:5\ndata: two\n\n")); } })));
+    const source = new BearerEventSource("/api/events", undefined, { url: "https://workspace.test/api/events?since=s:1", token: "t", fetch: fetcher });
+    const open = vi.fn(), error = vi.fn(), message = vi.fn();
+    source.onopen = open;
+    source.onerror = error;
+    source.onmessage = message;
+    await vi.waitFor(() => expect(message).toHaveBeenCalledTimes(2));
+    expect(message.mock.calls.map(([event]) => event.data)).toEqual(["one", "two"]);
+    expect(open).toHaveBeenCalledOnce();
+    expect(error).not.toHaveBeenCalled();
+    expect(source.readyState).toBe(source.OPEN);
+    // from the last event handed on, not one cut off half way
+    expect(fetcher.mock.calls[1]).toEqual(["https://workspace.test/api/events?since=s:1", expect.objectContaining({ headers: { Authorization: "Bearer t", Accept: "text/event-stream", "Last-Event-ID": "s:4" } })]);
+    source.close();
+  });
+
   it("opens one streamed request and dispatches named messages before EOF closes it", async () => {
     const bytes = new TextEncoder().encode("id: 9\nevent: ping\ndata: alive\n\ndata: hello\n\n");
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(new ReadableStream({ start(controller) { for (const byte of bytes) controller.enqueue(Uint8Array.of(byte)); controller.close(); } })));

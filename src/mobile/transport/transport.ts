@@ -130,34 +130,53 @@ export class BearerEventSource extends EventTarget {
 
   private async open(context: StreamContext): Promise<void> {
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+    // the id of the last event handed on: a stream that moved to the direct link opens again from there (Last-Event-ID,
+    // as EventSource itself reconnects), with no error or open shown in between
+    let lastId = "";
     try {
-      const response = await context.fetch(context.url, {
-        // only safelisted headers next to Authorization: a workspace's CORS preflight refuses any other one
-        headers: { Authorization: `Bearer ${context.token}`, Accept: "text/event-stream" }, cache: "no-store",
-        credentials: "omit", mode: "cors", redirect: "error", signal: this.controller.signal,
-      });
-      if (this.controller.signal.aborted) return;
-      // a stream refused for its credential is the one request a quiet phone makes: it asks whether the session still stands
-      if (response.status === 401) noteRefusedRequest();
-      if (asleepAnswer(response)) markCloudAsleep();
-      else if (goneAnswer(response)) markCloudGone();
-      else if (!response.ok) context.failed?.();
-      if (!response.ok || !response.body) { this.fail(); return; }
-      reader = response.body.getReader();
-      this.readyState = this.OPEN;
-      const opened = new Event("open");
-      this.dispatchEvent(opened);
-      this.onopen?.(opened);
-      const parser = createSseParser((message) => {
-        if (this.readyState !== this.OPEN) return;
-        const event = new MessageEvent(message.type, { data: message.data, lastEventId: message.lastEventId, origin: new URL(this.url).origin });
-        this.dispatchEvent(event);
-        if (message.type === "message") this.onmessage?.(event);
-      });
-      while (!this.controller.signal.aborted) {
-        const chunk = await reader.read();
-        if (chunk.done) { parser.finish(); this.fail(); break; }
-        parser.push(chunk.value);
+      for (let moves = 0; ; moves += 1) {
+        const moved = moves > 0;
+        const response = await context.fetch(context.url, {
+          // only safelisted headers next to Authorization: a workspace's CORS preflight refuses any other one. a stream
+          // only moves on the relay, which never leaves the page
+          headers: { Authorization: `Bearer ${context.token}`, Accept: "text/event-stream", ...(moved && lastId ? { "Last-Event-ID": lastId } : {}) }, cache: "no-store",
+          credentials: "omit", mode: "cors", redirect: "error", signal: this.controller.signal,
+        });
+        if (this.controller.signal.aborted) return;
+        if (!moved) {
+          // a stream refused for its credential is the one request a quiet phone makes: it asks whether the session still stands
+          if (response.status === 401) noteRefusedRequest();
+          if (asleepAnswer(response)) markCloudAsleep();
+          else if (goneAnswer(response)) markCloudGone();
+          else if (!response.ok) context.failed?.();
+        }
+        if (!response.ok || !response.body) { this.fail(); return; }
+        reader = response.body.getReader();
+        if (!moved) {
+          this.readyState = this.OPEN;
+          const opened = new Event("open");
+          this.dispatchEvent(opened);
+          this.onopen?.(opened);
+        }
+        const parser = createSseParser((message) => {
+          if (this.readyState !== this.OPEN) return;
+          lastId = message.lastEventId;
+          const event = new MessageEvent(message.type, { data: message.data, lastEventId: message.lastEventId, origin: new URL(this.url).origin });
+          this.dispatchEvent(event);
+          if (message.type === "message") this.onmessage?.(event);
+        });
+        try {
+          while (!this.controller.signal.aborted) {
+            const chunk = await reader.read();
+            if (chunk.done) { parser.finish(); this.fail(); break; }
+            parser.push(chunk.value);
+          }
+          return;
+        } catch (error) {
+          if (!(error instanceof Error && error.name === "StreamMovedError") || moves >= 3 || this.controller.signal.aborted) throw error;
+          reader.releaseLock();
+          reader = undefined;
+        }
       }
     } catch {
       if (!this.controller.signal.aborted && this.readyState === this.CONNECTING) context.failed?.();

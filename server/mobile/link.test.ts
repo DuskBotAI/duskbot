@@ -570,6 +570,19 @@ describe("mobile link", () => {
       expect(tries).toHaveLength(3);
     });
 
+    it("never tries again a push the service refused, and keeps the phone's registration", async () => {
+      vi.useFakeTimers();
+      const tries: string[] = [];
+      const mobile = link({ push: { configured: ["apns"], send: async (_target, message) => { tries.push(message.id); return "refused" as const; } } });
+      await pushPhone(mobile, "attempt-0108");
+      await mobile.notify(note("n1"));
+      await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS + 10_000 + 60_000 + 300_000);
+      expect(tries).toEqual(["n1"]);
+      await mobile.notify(note("n2", "t2"));
+      await vi.advanceTimersByTimeAsync(PUSH_GRACE_MS);
+      expect(tries).toEqual(["n1", "n2"]);
+    });
+
     it("keeps trying a push the service could not take for five minutes, past a relay's bad patch", async () => {
       vi.useFakeTimers();
       const outcomes = ["failed", "failed", "failed", "sent"] as const;

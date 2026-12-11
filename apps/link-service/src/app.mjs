@@ -99,6 +99,8 @@ export const MAX_HOLD_MS = 20_000;
  * ones went out on a new one arrive after their gap was skipped. a writer that gives a post up starts a new epoch
  */
 export const GAP_MS = 60_000 + 5_000 + MAX_HOLD_MS + 5_000;
+/** a request whose sender hung up before its body was read (nginx's code for it): not answered, not logged */
+const CLIENT_GONE = 499;
 /** the skipped stretches a queue remembers, so a post that comes after its gap was skipped is told from a retry */
 const SKIPPED_KEPT = 16;
 /** a tunnel is slowed to its fair share of the ceiling once this many bytes a second or more pass through it */
@@ -259,7 +261,7 @@ export function frameQueue(onPush = () => {}, memory = { bytes: 0 }, now = Date.
       gap = null;
       if (!order.held.size) return;
       const first = Math.min(...order.held.keys());
-      if (!order.fresh) order.skipped = [...order.skipped.slice(1 - SKIPPED_KEPT), [order.next, first]];
+      if (!order.fresh) order.skipped = [...order.skipped.slice(1 - SKIPPED_KEPT), [order.next, first, now()]];
       order.next = first;
       drainHeld();
       if (order.held.size) armGap();
@@ -319,7 +321,8 @@ export function frameQueue(onPush = () => {}, memory = { bytes: 0 }, now = Date.
     wakeAll() { for (const wake of waiters) wake(); waiters.clear(); },
     /**
      * a post numbered by its writer: frames join the queue in the writer's order even when posts overtake each other.
-     * a new epoch is the writer restarted; a gap left by a post that never comes is skipped after a while.
+     * a new epoch is the writer restarted; a gap left by a post that never comes is skipped after a while. false: no
+     * room; "late": it came after its gap was skipped and its frames were dropped
      */
     pushInOrder(list, from, at) {
       if (from !== order.epoch) {
@@ -334,8 +337,10 @@ export function frameQueue(onPush = () => {}, memory = { bytes: 0 }, now = Date.
       // below next: a retry of a post already queued (its answer was lost), or one that comes after its gap was
       // skipped, whose frames are lost (the ends see it in their counts)
       if (at < order.next) {
-        if (order.skipped.some(([from, to]) => at >= from && at < to)) onLate(at, order.next);
-        return true;
+        const skip = order.skipped.find(([from, to]) => at >= from && at < to);
+        if (!skip) return true;
+        onLate(at, order.next, { lateMs: now() - skip[2], frames: list.length });
+        return "late";
       }
       if (at > order.next) {
         if (order.held.has(at)) return true;
@@ -478,10 +483,16 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
     if (!/^application\/json\b/i.test(String(req.headers["content-type"] ?? ""))) throw Object.assign(new Error("send json"), { status: 415 });
     const chunks = [];
     let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > limit) throw Object.assign(new Error("too large"), { status: 413 });
-      chunks.push(chunk);
+    try {
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > limit) throw Object.assign(new Error("too large"), { status: 413 });
+        chunks.push(chunk);
+      }
+    } catch (error) {
+      // node fails a body whose sender hung up mid-way with ECONNRESET "aborted": nobody is left to answer
+      if (error?.code === "ECONNRESET" || req.aborted) throw Object.assign(new Error("the client closed the request"), { status: CLIENT_GONE });
+      throw error;
     }
     try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); }
     catch { throw Object.assign(new Error("bad json"), { status: 400 }); }
@@ -527,7 +538,12 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
       queues.set(key, (found = frameQueue(() => {
         const channel = store.channels.get(tunnelId);
         if (dir === "to-vps" && channel) channelReaders.get(channel.tunnel)?.wakeAll();
-      }, memory, now, (at, next) => { const t = now(); if (t - (lateLogged.get(key) ?? 0) > 60_000) { lateLogged.set(key, t); log(`link: ${key} post ${at} came after its gap was skipped (next ${next})`); } })));
+      }, memory, now, (at, next, { lateMs, frames }) => {
+        const t = now();
+        if (t - (lateLogged.get(key) ?? 0) <= 60_000) return;
+        lateLogged.set(key, t);
+        log(`link: ${key} post ${at} came ${Math.round(lateMs / 1000)} s after its gap was skipped (next ${next}); its ${frames} frame${frames === 1 ? "" : "s"} were dropped`);
+      })));
       const take = found.take;
       found.take = (...args) => { const out = take(...args); usage.out(out.reduce((sum, frame) => sum + frame.length, 0)); return out; };
     }
@@ -878,6 +894,23 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
       }
     }
   }
+  /**
+   * queues a post's frames and answers it. a post that came after its gap was skipped is refused with gap_skipped when
+   * its writer asks (`tellLate`); a writer that does not ask retries every refusal, so it is told ok as before
+   */
+  function queueFrames(res, q, body, frames, turn) {
+    const ordered = typeof body.epoch === "string" && EPOCH.test(body.epoch) && Number.isSafeInteger(body.seq) && body.seq >= 0;
+    const pushed = ordered ? q.pushInOrder(frames, body.epoch, body.seq) : q.push(frames, body.lane === true);
+    if (!pushed) { turn.refund(); return fail(res, 429, "the other side is behind; try again", "queue_full"); }
+    if (pushed === "late") {
+      turn.refund();
+      if (body.tellLate === true) return fail(res, 409, "this post came after the relay moved past it; its frames were dropped", "gap_skipped");
+      return send(res, 200, { ok: true, ordered: true });
+    }
+    turn.charge();
+    return send(res, 200, { ok: true, ordered: true });
+  }
+
   async function postFrames(req, res, id, dir, authorize, phone = false) {
     const body = await readJson(req, MAX_BODY);
     const channel = authorize();
@@ -889,11 +922,7 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
     if (phone && !phoneRate(res, channel, "BYTES", frames.reduce((sum, frame) => sum + frame.length, 0))) return;
     const turn = roomFor(res, frames) && await tunnelBudget(res, channel.tunnel, frames, false);
     if (!turn) return;
-    const ordered = typeof body.epoch === "string" && EPOCH.test(body.epoch) && Number.isSafeInteger(body.seq) && body.seq >= 0;
-    const q = queue(id, dir);
-    if (!(ordered ? q.pushInOrder(frames, body.epoch, body.seq) : q.push(frames, body.lane === true))) { turn.refund(); return fail(res, 429, "the other side is behind; try again", "queue_full"); }
-    turn.charge();
-    return send(res, 200, { ok: true, ordered: true });
+    return queueFrames(res, queue(id, dir), body, frames, turn);
   }
 
   function vpsSession(req, res, id) {
@@ -1543,10 +1572,7 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
         const ordered = typeof body.epoch === "string" && EPOCH.test(body.epoch) && Number.isSafeInteger(body.seq) && body.seq >= 0;
         const turn = roomFor(res, frames) && await tunnelBudget(res, id, frames, !ordered && body.lane === true);
         if (!turn) return;
-        const q = queue(id, action);
-        if (!(ordered ? q.pushInOrder(frames, body.epoch, body.seq) : q.push(frames, body.lane === true))) { turn.refund(); return fail(res, 429, "the other side is behind; try again", "queue_full"); }
-        turn.charge();
-        return send(res, 200, { ok: true, ordered: true });
+        return queueFrames(res, queue(id, action), body, frames, turn);
       }
       if (method === "GET") {
         const wait = Math.min(MAX_WAIT_S, Math.max(0, Number.parseInt(url.searchParams.get("wait") ?? "0", 10) || 0));
@@ -1676,6 +1702,7 @@ export function createLinkService({ base, dataDir = null, scriptPath, uninstallP
         await handle(req, res);
       } catch (error) {
         const status = typeof error?.status === "number" ? error.status : 500;
+        if (status === CLIENT_GONE) return;
         if (status === 500) log(`link: ${error?.stack ?? error}`);
         if (!res.headersSent) fail(res, status, status === 500 ? "something went wrong" : error.message);
         else res.end();

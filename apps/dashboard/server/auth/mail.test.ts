@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { brevoMailer, codeMessage, consoleMailer, MailDeliveryError, mailerFromEnv, memoryMailer, recoveryMessage, resendMailer } from "./mail.ts";
+import { brevoMailer, codeMessage, consoleMailer, MailDeliveryError, mailFailure, mailerFromEnv, memoryMailer, recoveryMessage, resendMailer } from "./mail.ts";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -85,5 +85,13 @@ describe("account mail", () => {
     expect(mailerFromEnv({ DUSK_MAIL_PROVIDER: "resend", DUSK_RESEND_API_KEY: "fixture-key", DUSK_MAIL_FROM: "mail@example.test" }, { dev: false })).toHaveProperty("send");
     expect(() => mailerFromEnv({ DUSK_MAIL_PROVIDER: "brevo", DUSK_MAIL_FROM: "mail@example.test" }, { dev: false })).toThrow("DUSK_BREVO_API_KEY and DUSK_MAIL_FROM");
     expect(mailerFromEnv({ DUSK_MAIL_PROVIDER: "brevo", DUSK_BREVO_API_KEY: "fixture-key", DUSK_MAIL_FROM: "dusk bot <hello@example.test>" }, { dev: false })).toHaveProperty("send");
+  });
+});
+
+describe("mailFailure", () => {
+  it("says why a send failed without the address or the error's message", () => {
+    expect(mailFailure(new MailDeliveryError(422, "http 422 validation_error on to"))).toBe("http 422 validation_error on to");
+    expect(mailFailure(new TypeError("fetch failed for person@example.test"))).toBe("TypeError");
+    expect(mailFailure("nope")).toBe("unknown");
   });
 });

@@ -1,4 +1,4 @@
-import { generateKeyPairSync, verify } from "node:crypto";
+import { createHash, generateKeyPairSync, verify } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { connect, createServer, type ClientHttp2Session, type Http2Server, type IncomingHttpHeaders, type ServerHttp2Session, type ServerHttp2Stream } from "node:http2";
 import { tmpdir } from "node:os";
@@ -118,6 +118,9 @@ describe("APNs push", () => {
     });
     // its own id, so a read takes exactly it away; distinct per message, so each still stacks under its conversation
     expect(headers["apns-collapse-id"]).toBe(message.id);
+    const long = `n-${"x".repeat(80)}`;
+    expect(await push.send(target, { ...message, id: long })).toBe("sent");
+    expect(received[2].headers["apns-collapse-id"]).toBe(createHash("sha256").update(long).digest("hex"));
     const authorization = String(headers.authorization);
     expect(authorization.startsWith("bearer ")).toBe(true);
     const decoded = checkJwt(authorization.slice(7), "ES256");
@@ -456,6 +459,13 @@ describe("push relay", () => {
     const sent = JSON.parse(String(init?.body));
     expect(sent).toEqual({ service: "apns", token: "fixture-token", environment: "sandbox", message: { ...data, botName: "Maus" } });
     expect(JSON.stringify(sent)).not.toContain("body text");
+  });
+
+  it("passes on a push the relay's service refused, so it is not tried again; an older relay's answers read as before", async () => {
+    const refused = createPushSender({}, { fetch: relayFetch(200, { outcome: "refused" }), relay: () => "https://relay.example", log: vi.fn() });
+    expect(await refused.send({ service: "fcm", token: "fixture-token" }, message)).toBe("refused");
+    const odd = createPushSender({}, { fetch: relayFetch(200, { outcome: "something-new" }), relay: () => "https://relay.example", log: vi.fn() });
+    expect(await odd.send({ service: "fcm", token: "fixture-token" }, message)).toBe("failed");
   });
 
   it("sends a Live Activity push through the relay, and none for FCM", async () => {

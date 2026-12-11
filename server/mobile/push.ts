@@ -1,4 +1,4 @@
-import { createPrivateKey, sign, type KeyObject } from "node:crypto";
+import { createHash, createPrivateKey, sign, type KeyObject } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { connect, constants, type ClientHttp2Session } from "node:http2";
 import type { PushService } from "../../shared/mobile-link.ts";
@@ -47,8 +47,9 @@ export interface PushTarget {
   draws?: boolean;
 }
 
-/** `gone`: the service says the token is dead, so the phone's registration is dropped. */
-export type PushOutcome = "sent" | "gone" | "failed" | "skipped";
+/** `gone`: the service says the token is dead, so the phone's registration is dropped. `refused`: the service turned the
+ * push down for a reason sending it again will not fix, so it is not retried; the registration is kept. */
+export type PushOutcome = "sent" | "gone" | "failed" | "refused" | "skipped";
 
 export interface PushSender {
   configured: readonly PushService[];
@@ -139,8 +140,11 @@ export function apnsReadBody(message: PushMessage): object {
   return { aps: { "content-available": 1 }, dusk: messageData(message) };
 }
 
-/** APNs makes it the notification's identifier, so the app removes exactly the ones read; a retried push replaces itself. */
-export const apnsCollapseId = (message: Pick<PushMessage, "id">): string | undefined => Buffer.byteLength(message.id) <= 64 ? message.id : undefined;
+/** APNs makes it the notification's identifier: a retried push replaces itself, and a read takes away exactly the ones it
+ * names (the app matches this or the message's own id). APNs takes 64 bytes, so a longer id goes hashed, as the relay does. */
+export function apnsCollapseId(id: string): string {
+  return id.length <= 64 ? id : createHash("sha256").update(id).digest("hex");
+}
 
 /** An iPhone's count only. The relay is sent it as a message of this kind, with placeholder ids, only when it says it
  * draws one (`badges` in GET /v1/push): an older relay would show it as a "New message" alert. */
@@ -339,7 +343,7 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
       return "skipped";
     }
     if (!response.ok) return "failed";
-    return answer?.outcome === "sent" || answer?.outcome === "gone" ? answer.outcome : "failed";
+    return answer?.outcome === "sent" || answer?.outcome === "gone" || answer?.outcome === "refused" ? answer.outcome : "failed";
   }
 
   /** relay and service pairs the relay answered not_configured for, and when: asked again after RELAY_RECHECK_MS */
@@ -398,7 +402,7 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
         const iphoneRead = target.service === "apns" && message.kind === READ_KIND;
         if (relay) return iphoneRead && !await relayDraws(relay, "reads") ? "skipped" : await sendRelay(relay, target, { message: shown });
         if (iphoneRead) return await sendApns(target, { type: "background" }, apnsReadBody(message));
-        return await (target.service === "apns" ? sendApns(target, { type: "alert", collapse: apnsCollapseId(message) }, apnsAlertBody(message)) : sendFcm(target, message));
+        return await (target.service === "apns" ? sendApns(target, { type: "alert", collapse: apnsCollapseId(message.id) }, apnsAlertBody(message)) : sendFcm(target, message));
       } catch {
         return "failed";
       }

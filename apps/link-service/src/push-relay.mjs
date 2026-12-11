@@ -5,7 +5,7 @@
 // ask) and the app icon's count. never a title, a message or anything a person wrote in the clear: a push's preview
 // line comes sealed to a key only that phone holds. it keeps nothing and logs no token. a Live Activity push carries
 // only a fixed vocabulary (phase, step kind, counts, times) and, for the end, the reply's first line sealed the same way.
-import { createPrivateKey, sign } from "node:crypto";
+import { createHash, createPrivateKey, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { connect, constants } from "node:http2";
 
@@ -19,6 +19,13 @@ const PER_IP_PER_MINUTE = 600;
 export const SERVICE_TIMEOUT_MS = 6_000;
 const PREVIEW = /^[A-Za-z0-9_-]{80,2000}$/;
 const IDS = /^[\w:.-]{1,128}(?:,[\w:.-]{1,128}){0,19}$/;
+/**
+ * "refused": a push the service turned down for a reason sending it again will not fix (the relay's keys or topic, the
+ * payload, a token from another sender), so the workspace does not retry it. its registration is kept
+ */
+const APNS_REFUSED = new Set([400, 403, 413]);
+const FCM_REFUSED = new Set(["SENDER_ID_MISMATCH", "THIRD_PARTY_AUTH_ERROR", "INVALID_ARGUMENT"]);
+const codeOf = (error) => { const code = error?.code ?? error?.cause?.code; return typeof code === "string" && /^[A-Z0-9_]{1,64}$/.test(code) ? code : "error"; };
 
 function jwt(header, claims, key) {
   const input = [header, claims].map((part) => Buffer.from(JSON.stringify(part)).toString("base64url")).join(".");
@@ -53,9 +60,6 @@ export const BADGE_KIND = "badge";
 
 /** a conversation read up to `id`: data only to an Android app that draws its own, a background push to an iPhone */
 export const READ_KIND = "read";
-
-/** what APNs makes the notification's identifier, so the app can take away exactly the ones read */
-export const collapseId = (message) => Buffer.byteLength(message.id) <= 64 ? message.id : undefined;
 
 /** the iPhone's background push for a read: the app wakes, shows nothing, and removes the notifications it names (`ids`);
  * Apple wants no badge in one */
@@ -148,6 +152,12 @@ export function activityBody(push) {
   };
 }
 
+/** a retry of one message (a timeout, a dropped connection) replaces itself on the phone instead of showing twice, and a
+ * read takes away exactly the ones it names (the app matches this or the message's own id); APNs takes 64 bytes */
+export function apnsCollapseId(id) {
+  return id.length <= 64 ? id : createHash("sha256").update(id).digest("hex");
+}
+
 export function createPushRelay({ env = process.env, now = Date.now, fetch: fetchImpl = fetch, http2Connect = connect, readFile = readFileSync, log = () => {}, serviceTimeoutMs = SERVICE_TIMEOUT_MS } = {}) {
   const services = [];
   let apns, fcm;
@@ -191,6 +201,7 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
     return session;
   }
 
+  /** { outcome, why }: why it failed or was refused, in the service's own codes (never the device token) */
   function sendApns(token, environment, headers, payload, again = true) {
     if (!providerToken || now() - providerToken.createdAt >= 50 * 60_000) {
       providerToken = { value: jwt({ alg: "ES256", kid: apns.keyId }, { iss: apns.teamId, iat: Math.floor(now() / 1000) }, apns.key), createdAt: now() };
@@ -202,27 +213,34 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
         ":method": "POST", ":path": `/3/device/${token}`, authorization: `bearer ${providerToken.value}`, ...headers,
       });
       let status = 0, body = "", settled = false;
-      const finish = (outcome) => { if (settled) return; settled = true; clearTimeout(timer); resolve(outcome); };
-      // a connection a NAT or APNs dropped without a word answers nothing, and every push after would wait on it too:
-      // it goes, and the push is tried once more on a new one
+      const finish = (outcome, why) => { if (settled) return; settled = true; clearTimeout(timer); resolve({ outcome, ...(why ? { why } : {}) }); };
+      const onceMore = () => { settled = true; clearTimeout(timer); resolve(sendApns(token, environment, headers, payload, false)); };
+      // a push that got no answer before its connection went (this one's timeout or another push's, which takes every
+      // push on that connection with it) is tried once more on a new one
+      const unanswered = (why) => { if (settled) return; if (!status && again) onceMore(); else finish("failed", why); };
+      // a connection a NAT or APNs dropped without a word answers nothing, and every push after would wait on it too
       const timer = setTimeout(() => {
         request.close(constants.NGHTTP2_CANCEL);
         if (sessions.get(origin) === session) sessions.delete(origin);
         session.destroy();
         log(`push relay: APNs did not answer in ${serviceTimeoutMs / 1000} s; ${again ? "trying again on a new connection" : "gave up"}`);
-        if (again) { settled = true; resolve(sendApns(token, environment, headers, payload, false)); } else finish("failed");
+        unanswered(`no answer in ${serviceTimeoutMs / 1000} s`);
       }, serviceTimeoutMs);
       request.setEncoding("utf8");
       request.on("response", (headers) => { status = Number(headers[":status"]); });
       request.on("data", (chunk) => { body += chunk; });
-      request.on("error", () => finish("failed"));
-      request.on("close", () => finish("failed"));
+      request.on("error", (error) => unanswered(`connection ${codeOf(error)}`));
+      request.on("close", () => unanswered("connection closed"));
       request.on("end", () => {
         if (status === 200) return finish("sent");
         if (status === 410) return finish("gone");
         let reason;
         try { reason = JSON.parse(body).reason; } catch {}
-        finish(status === 400 && (reason === "BadDeviceToken" || reason === "DeviceTokenNotForTopic") ? "gone" : "failed");
+        reason = typeof reason === "string" && /^[A-Za-z]{1,64}$/.test(reason) ? reason : undefined;
+        const why = `http ${status}${reason ? ` ${reason}` : ""}`;
+        if (status === 400 && (reason === "BadDeviceToken" || reason === "DeviceTokenNotForTopic")) return finish("gone", why);
+        if (status === 403 && reason === "ExpiredProviderToken") { providerToken = undefined; return finish("failed", why); }
+        finish(APNS_REFUSED.has(status) ? "refused" : "failed", why);
       });
       request.end(JSON.stringify(payload));
     });
@@ -230,10 +248,7 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
 
   function sendAlert(token, environment, message) {
     if (message.kind === READ_KIND) return sendApns(token, environment, { "apns-topic": apns.topic, "apns-push-type": "background", "apns-priority": "5" }, readBody(message));
-    const collapse = message.kind === BADGE_KIND ? undefined : collapseId(message);
-    return sendApns(token, environment, {
-      "apns-topic": apns.topic, "apns-push-type": "alert", "apns-priority": message.kind === BADGE_KIND ? "5" : "10", ...(collapse ? { "apns-collapse-id": collapse } : {}),
-    }, alertBody(message));
+    return sendApns(token, environment, { "apns-topic": apns.topic, "apns-push-type": "alert", "apns-priority": message.kind === BADGE_KIND ? "5" : "10", "apns-collapse-id": apnsCollapseId(message.id) }, alertBody(message));
   }
 
   function sendActivity(token, environment, activity) {
@@ -250,8 +265,11 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
         method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }), signal: AbortSignal.timeout(serviceTimeoutMs),
       });
-      const answer = response.ok ? await response.json() : null;
-      if (typeof answer?.access_token !== "string" || !answer.access_token || !(answer.expires_in > 0)) throw new Error("token exchange failed");
+      const answer = await response.json().catch(() => null);
+      if (!response.ok || typeof answer?.access_token !== "string" || !answer.access_token || !(answer.expires_in > 0)) {
+        const code = typeof answer?.error === "string" && /^[a-z_]{1,64}$/.test(answer.error) ? ` ${answer.error}` : "";
+        throw new Error(`token exchange http ${response.status}${code}`);
+      }
       accessToken = { value: answer.access_token, expiresAt: at + answer.expires_in * 1000 };
       return accessToken.value;
     })().finally(() => { exchange = undefined; });
@@ -259,18 +277,29 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
   }
 
   async function sendFcm(token, message, draws) {
-    const access = await fcmToken();
-    const response = await fetchImpl(`${env.DUSK_FCM_HOST ?? "https://fcm.googleapis.com"}/v1/projects/${encodeURIComponent(fcm.projectId)}/messages:send`, {
-      method: "POST", headers: { authorization: `Bearer ${access}`, "content-type": "application/json" },
-      body: JSON.stringify({ message: fcmBody(token, message, draws) }),
-      signal: AbortSignal.timeout(serviceTimeoutMs),
-    });
-    if (response.status === 200) return "sent";
-    if (response.status === 404) return "gone";
+    let access;
+    try { access = await fcmToken(); }
+    catch (error) { return { outcome: "failed", why: error?.name === "TimeoutError" ? `token exchange: no answer in ${serviceTimeoutMs / 1000} s` : String(error?.message).startsWith("token exchange http") ? error.message : `token exchange ${codeOf(error)}` }; }
+    let response;
+    try {
+      response = await fetchImpl(`${env.DUSK_FCM_HOST ?? "https://fcm.googleapis.com"}/v1/projects/${encodeURIComponent(fcm.projectId)}/messages:send`, {
+        method: "POST", headers: { authorization: `Bearer ${access}`, "content-type": "application/json" },
+        body: JSON.stringify({ message: fcmBody(token, message, draws) }),
+        signal: AbortSignal.timeout(serviceTimeoutMs),
+      });
+    } catch (error) {
+      return { outcome: "failed", why: error?.name === "TimeoutError" ? `no answer in ${serviceTimeoutMs / 1000} s` : `connection ${codeOf(error)}` };
+    }
+    if (response.status === 200) return { outcome: "sent" };
     const error = (await response.json().catch(() => null))?.error;
-    if (Array.isArray(error?.details) && error.details.some((detail) => detail?.errorCode === "UNREGISTERED")) return "gone";
-    if (response.status === 400 && error?.status === "INVALID_ARGUMENT" && /registration[\s_-]*token/i.test(String(error.message ?? ""))) return "gone";
-    return "failed";
+    const errorCode = (Array.isArray(error?.details) ? error.details : []).map((detail) => detail?.errorCode).find((code) => typeof code === "string" && /^[A-Z_]{1,64}$/.test(code));
+    const kind = errorCode ?? (typeof error?.status === "string" && /^[A-Z_]{1,64}$/.test(error.status) ? error.status : undefined);
+    const why = `http ${response.status}${kind ? ` ${kind}` : ""}`;
+    if (response.status === 404 || errorCode === "UNREGISTERED") return { outcome: "gone", why };
+    if (response.status === 400 && error?.status === "INVALID_ARGUMENT" && /registration[\s_-]*token/i.test(String(error.message ?? ""))) return { outcome: "gone", why };
+    if (response.status === 401 && !errorCode) { accessToken = undefined; return { outcome: "failed", why }; }
+    if (FCM_REFUSED.has(errorCode) || (response.status === 400 && error?.status === "INVALID_ARGUMENT")) return { outcome: "refused", why };
+    return { outcome: "failed", why };
   }
 
   const recent = new Map();
@@ -305,11 +334,13 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
       if (message?.kind === READ_KIND && service === "fcm" && !draws) return fail(res, 400, "a read goes only to an Android app that draws its own notifications", "invalid");
       if (!services.includes(service)) return fail(res, 503, `this relay has no ${service === "apns" ? "APNs" : "FCM"} keys`, "not_configured");
       if (!allowed(`ip:${ip}`, PER_IP_PER_MINUTE) || !allowed(`token:${token}`, PER_TOKEN_PER_MINUTE)) return fail(res, 429, "too many pushes", "rate_limited");
-      let outcome;
-      try { outcome = activity ? await sendActivity(token, environment, activity) : service === "apns" ? await sendAlert(token, environment, message) : await sendFcm(token, message, draws); }
-      catch { outcome = "failed"; }
-      if (outcome === "failed") log(`push relay: a ${service === "apns" ? "APNs" : "FCM"} push failed`);
-      return send(res, 200, { outcome });
+      let answer;
+      try { answer = activity ? await sendActivity(token, environment, activity) : service === "apns" ? await sendAlert(token, environment, message) : await sendFcm(token, message, draws); }
+      catch (error) { answer = { outcome: "failed", why: codeOf(error) }; }
+      const name = service === "apns" ? "APNs" : "FCM";
+      if (answer.outcome === "failed") log(`push relay: an ${name} push failed (${answer.why})`);
+      if (answer.outcome === "refused") log(`push relay: ${name} refused a push (${answer.why}); trying it again would not help`);
+      return send(res, 200, { outcome: answer.outcome });
     },
   };
 }

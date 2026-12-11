@@ -97,7 +97,9 @@ export interface BillingState {
   teamInvites?: TeamInvite[];
   teamLeaves?: TeamLeave[];
   closures?: AccountClosure[];
-  providerCancels?: Array<{ id: string; completedAt: number | null }>;
+  /** provider subscriptions to stop renewing; `immediately` cancels it outright (a plan that already ended here, whose
+   *  provider subscription may sit on hold and charge once its card is updated), else at its next billing date */
+  providerCancels?: Array<{ id: string; completedAt: number | null; immediately?: true }>;
   /** a second subscription for a plan the account already has (a stale checkout page paid late, say): ended at the
    *  provider at once and every payment on it refunded */
   duplicates?: Array<{ id: string; accountId: string; checkoutId: string; cancelledAt: number | null; payments: Array<{ id: string; refundedAt: number | null }> }>;
@@ -138,7 +140,7 @@ const valid = shape({
   teamInvites: optional(array(shape({ id: str, licenseId: str, email: str, tokenHash: str, invitedBy: str, createdAt: int, expiresAt: int, status: one("pending", "accepted", "cancelled"), closedAt: nullable(int), refusedAt: nullable(int) }))),
   teamLeaves: optional(array(shape({ id: str, cloudId: str, email: str, at: int, doneAt: nullable(int), tries: int, nextAt: int }))),
   closures: optional(array(shape({ id: str, accountId: str, anonId: str, startedAt: int, completedAt: nullable(int), destroyDesktopsNow: bool, steps: array(str) }))),
-  providerCancels: optional(array(shape({ id: str, completedAt: nullable(int) }))),
+  providerCancels: optional(array(shape({ id: str, completedAt: nullable(int), immediately: optional(value => value === true) }))),
   duplicates: optional(array(shape({ id: str, accountId: str, checkoutId: str, cancelledAt: nullable(int), payments: array(shape({ id: str, refundedAt: nullable(int) })) }))),
   cloudActions: optional(array(value => {
     if (!value || typeof value !== "object") return false;

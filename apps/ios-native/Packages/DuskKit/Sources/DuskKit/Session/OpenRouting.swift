@@ -18,7 +18,8 @@ public enum OpenRoute: Sendable, Equatable {
       return .switchPlace(place.id)
     }
     guard loaded else { return .wait }
-    if let botId { return .open(botId: botId, threadId: threadId) }
+    // a bot deleted since the notification was sent falls back to its thread, else the tap opens nothing
+    if let botId, bots.contains(where: { $0.id == botId }) { return .open(botId: botId, threadId: threadId) }
     guard let threadId, let bot = bots.first(where: { $0.threadId == threadId || $0.tasks.contains { $0.threadId == threadId } }) else { return .drop }
     return .open(botId: bot.id, threadId: threadId)
   }

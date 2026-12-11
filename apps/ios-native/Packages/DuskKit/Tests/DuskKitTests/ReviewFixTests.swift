@@ -62,6 +62,13 @@ import Testing
             == .open(botId: "b1", threadId: "t2"))
   }
 
+  @Test func `a deleted bot's notification opens its thread's bot, or nothing, never an empty chat`() {
+    let current = Self.place("p1", env: "env1")
+    #expect(OpenRoute.resolve(botId: "gone", threadId: "t2", environmentId: nil, current: current, places: [current], bots: [Self.bot], loaded: true)
+            == .open(botId: "b1", threadId: "t2"))
+    #expect(OpenRoute.resolve(botId: "gone", threadId: nil, environmentId: nil, current: current, places: [current], bots: [Self.bot], loaded: true) == .drop)
+  }
+
   @Test func `a thread alone finds its bot; an unknown thread is dropped`() {
     let current = Self.place("p1", env: "env1")
     #expect(OpenRoute.resolve(botId: nil, threadId: "t2", environmentId: nil, current: current, places: [current], bots: [Self.bot], loaded: true)

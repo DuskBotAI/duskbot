@@ -278,7 +278,7 @@ describe("moving stored notes away from their account", () => {
       const { db, indexes, rows } = fakeDb({ dropRefused: true, docs: [old(1), old(2), old(3), fresh] });
       await expect(mongoUsageStore(db as never, { batch: 2 })).resolves.toBeTruthy();
       // the 90 day index stays (it cannot be changed) and the other indexes are still made
-      expect(indexes.get("usage_events")!.map(spec => spec.name)).toEqual(["_id_", "at_1", "kind_1_at_-1", "accountId_1", "workspaceId_1"]);
+      expect(indexes.get("usage_events")!.map(spec => spec.name)).toEqual(["_id_", "at_1", "kind_1_at_-1", "accountId_1", "workspaceId_1", "workspaceId_1_kind_1_at_-1"]);
       await vi.waitFor(() => expect([...rows.keys()]).toEqual(["fresh"]));
       expect(warn).toHaveBeenCalledTimes(1);
       expect(String(warn.mock.calls[0]![0])).toContain("deleted hourly");

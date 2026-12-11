@@ -14,6 +14,7 @@ import { readableJson, rowToMessage, threadPreviewRows, threadRowsBefore, type T
 import { searchMessagesInDatabase, type SearchHit } from "./message-search-query.ts";
 import { ensureMessageSearchIndex, ensureRecallIndex } from "./message-text-index.ts";
 import { rollbackKeeping } from "./sqlite-rollback.ts"; import { closedOnThrow, openAtStart } from "./message-db-recover.ts";
+import { ensureRoom } from "./disk-room.ts";
 import type { Notification, NotificationLogEntry } from "../shared/notification.ts";
 export type { SearchHit } from "./message-search-query.ts";
 export type { ThreadRows, ThreadTailRows } from "./message-db-rows.ts"; import { missingMediaRows, setMediaRow } from "./message-media-rows.ts";
@@ -175,6 +176,7 @@ function transaction<T>(fn: (database: DatabaseSync) => T): T {
       throw error;
     } finally { transactionDepth -= 1; }
   }
+  ensureRoom();
   database.exec("BEGIN IMMEDIATE");
   transactionDepth = 1;
   try {
@@ -222,6 +224,7 @@ function writeFollowups(write: (connection: DatabaseSync) => void): void {
   const connection = db();
   connection.exec("PRAGMA synchronous = FULL");
   try {
+    ensureRoom();
     connection.exec("BEGIN IMMEDIATE");
     try { write(connection); connection.exec("COMMIT"); }
     catch (error) { rollbackKeeping(connection, error); }

@@ -429,9 +429,11 @@ export function createLifecycle(deps: LifecycleDeps) {
     // the volume is read from the running home as of now: what it held before this moment is in it
     const takenAt = now(), snapshot = await provider.latestSnapshot(serverId);
     if (!snapshot) { b.backupProblem = "no_snapshot"; deps.save(c); return false; }
-    let stream: ReadableStream<Uint8Array>;
+    // the read leaves through the machine's own link: never slowed by its owner's upload limit, never counted as their upload
+    const readDone = await egress.backupWindow(c);
+    let stream: ReadableStream<Uint8Array>, moved = 0;
     try { stream = await provider.snapshotTar(snapshot.id, image.homeVolume); }
-    catch (error) { b.backupProblem = "snapshot_read"; deps.save(c); log(c, "backup_failed", "reconciler", "snapshot_read"); throw error; }
+    catch (error) { await readDone(0); b.backupProblem = "snapshot_read"; deps.save(c); log(c, "backup_failed", "reconciler", "snapshot_read"); throw error; }
     // streamed to disk as it is read, sealed and hashed on the way, and checked as a tar on the way too: memory stays at
     // a chunk or two whatever the volume's size
     const layers: Record<string, number> = {};
@@ -442,6 +444,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) return;
+        moved += value.length;
         yield value;
       }
     }
@@ -460,7 +463,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       if (stopped === "too_large") { b.backupProblem = "too_large"; deps.save(c); log(c, "backup_skipped", "reconciler", "too_large", { bytes_tar: size }); return false; }
       if (stopped === "disk_low") { diskLow(c); return false; }
       throw error;
-    } finally { reader.releaseLock(); }
+    } finally { reader.releaseLock(); await readDone(moved); }
     const { plainBytes, ...record } = written, problem = scan.end();
     if (problem) { deps.backups.remove(c.id, record.file); b.backupProblem = problem; deps.save(c); log(c, "backup_refused", "reconciler", problem); return false; }
     // its storage until the month ends is charged before it is kept (the pruning after only gives some back)
@@ -607,6 +610,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     const key = keyOf(c), checked = await deps.backups.check(c.id, key, file);
     if (checked.problem !== null || checked.plainBytes === undefined) return false;
     await provider.upload(c.serverId!, image.restorePath, { stream: deps.backups.openStream(c.id, key, file), bytes: checked.plainBytes });
+    // 600 s is the most a provider command may run (instabox.ts exec): unpacking a full 20 GB disk takes a fraction of it
     const done = await provider.run(c.serverId!, image.restoreCommand, 600);
     return done.ok && done.stdout.includes("restored");
   }

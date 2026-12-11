@@ -3,8 +3,8 @@
 // gzipped first (OMBB3; OMBB2 files are the plain tar), keyed per cloud from a secret only this service holds (homeBackupKey):
 // nothing on the home can open one. Only the retention reconciler removes one (lifecycle.ts).
 import { CLOUD_HOME } from "../../../electron/legacy-names.mjs";
-import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
-import { chmodSync, closeSync, existsSync, fstatSync, linkSync, mkdirSync, openSync, readdirSync, readSync, rmSync, statfsSync, statSync, writeSync } from "node:fs";
+import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes, type CipherGCM } from "node:crypto";
+import { chmodSync, closeSync, existsSync, fstatSync, fsyncSync, linkSync, mkdirSync, openSync, readdirSync, readSync, rmSync, statfsSync, statSync, writeSync } from "node:fs";
 import { open } from "node:fs/promises";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -219,6 +219,30 @@ export function createBackupStore(options: { dir: string; now?: () => number; fr
   mkdirSync(options.dir, { recursive: true, mode: 0o700 });
   const dirOf = (cloudId: string) => { if (!CLOUD_ID.test(cloudId)) throw new Error("Invalid cloud id."); return join(options.dir, cloudId); };
   function pathOf(cloudId: string, file: string) { if (!FILE.test(file)) throw new Error("Invalid backup name."); return join(dirOf(cloudId), file); }
+  /** a generation's opened (still compressed) bytes, a piece at a time, to `each` with its format; throws unless it opens
+   *  whole under `key` (authenticated, bound to its cloud) */
+  function sealedPieces(cloudId: string, key: Buffer, path: string, each: (opened: Buffer, format: "plain" | "gzip") => void): void {
+    const fd = openSync(path, "r");
+    try {
+      const size = fstatSync(fd).size;
+      if (size < MAGIC.length + IV_BYTES + TAG_BYTES) throw new Error("Invalid backup.");
+      const head = Buffer.alloc(MAGIC.length + IV_BYTES), tag = Buffer.alloc(TAG_BYTES);
+      readSync(fd, head, 0, head.length, 0); readSync(fd, tag, 0, TAG_BYTES, size - TAG_BYTES);
+      const format = formatOf(head.subarray(0, MAGIC.length));
+      if (!format) throw new Error("Invalid backup.");
+      const decipher = createDecipheriv("aes-256-gcm", key, head.subarray(MAGIC.length));
+      decipher.setAAD(aadOf(cloudId, format)); decipher.setAuthTag(tag);
+      const buf = Buffer.alloc(CHUNK), end = size - TAG_BYTES;
+      for (let pos = head.length; pos < end;) {
+        const n = readSync(fd, buf, 0, Math.min(CHUNK, end - pos), pos);
+        if (n === 0) throw new Error("Invalid backup.");
+        each(Buffer.from(decipher.update(buf.subarray(0, n))), format); pos += n;
+      }
+      let last: Buffer;
+      try { last = decipher.final(); } catch { throw new Error("Backup failed its integrity check."); }
+      each(last, format);
+    } finally { closeSync(fd); }
+  }
   // a generation half written when the service stopped is never finished: only this service writes here
   for (const cloud of readdirSync(options.dir)) {
     if (!CLOUD_ID.test(cloud) || !statSync(join(options.dir, cloud)).isDirectory()) continue;
@@ -340,6 +364,42 @@ export function createBackupStore(options: { dir: string; now?: () => number; fr
       try { writeSync(fd, sealed); } finally { closeSync(fd); }
       chmodSync(path, 0o400);
       return { file, at, bytes: sealed.length, sha256: createHash("sha256").update(sealed).digest("hex"), verifiedAt: null };
+    },
+    /** whether one generation opens with this key (authenticated, bound to its cloud), read a piece at a time and never
+     *  unpacked: memory stays at one read buffer whatever its size */
+    opensSync(cloudId: string, key: Buffer, file: string): boolean {
+      try { sealedPieces(cloudId, key, pathOf(cloudId, file), () => {}); return true; } catch { return false; }
+    },
+    /** one generation sealed again under a new key (a backup key rotation), a piece at a time and still compressed: the
+     *  new file is read back under the new key and its contents' sha256 must match the old one's, or it is removed and
+     *  this throws. The old file stays for the caller to remove */
+    resealSync(cloudId: string, oldKey: Buffer, newKey: Buffer, file: string): BackupRecord {
+      const source = pathOf(cloudId, file), dir = dirOf(cloudId), at = now();
+      const next = `${String(at).padStart(13, "0")}-${randomBytes(4).toString("hex")}.ombb`, path = join(dir, next), part = join(dir, `.${next}.part`);
+      const fd = openSync(part, "wx", 0o600), sealedHash = createHash("sha256"), plainHash = createHash("sha256");
+      let bytes = 0, cipher: CipherGCM | null = null;
+      const put = (piece: Buffer) => { if (!piece.length) return; sealedHash.update(piece); bytes += piece.length; for (let off = 0; off < piece.length;) off += writeSync(fd, piece, off, piece.length - off); };
+      try {
+        sealedPieces(cloudId, oldKey, source, (opened, format) => {
+          if (!cipher) {
+            const iv = randomBytes(IV_BYTES);
+            cipher = createCipheriv("aes-256-gcm", newKey, iv); cipher.setAAD(aadOf(cloudId, format));
+            put(Buffer.concat([format === "gzip" ? MAGIC_GZIP : MAGIC, iv]));
+          }
+          plainHash.update(opened); put(cipher.update(opened));
+        });
+        const sealing = cipher as CipherGCM | null;
+        if (!sealing) throw new Error("Invalid backup.");
+        put(sealing.final()); put(sealing.getAuthTag());
+        fsyncSync(fd);
+      } catch (error) { closeSync(fd); rmSync(part, { force: true }); throw error; }
+      closeSync(fd);
+      const reread = createHash("sha256");
+      let same = false;
+      try { sealedPieces(cloudId, newKey, part, opened => { reread.update(opened); }); same = reread.digest("hex") === plainHash.digest("hex"); } catch {}
+      if (!same) { rmSync(part, { force: true }); throw new Error("A backup did not verify after sealing it with the new secret."); }
+      chmodSync(part, 0o400); linkSync(part, path); rmSync(part, { force: true });
+      return { file: next, at, bytes, sha256: sealedHash.digest("hex"), verifiedAt: null };
     },
     /** opens one generation: authenticated, and bound to its cloud */
     read(cloudId: string, key: Buffer, file: string): Buffer {

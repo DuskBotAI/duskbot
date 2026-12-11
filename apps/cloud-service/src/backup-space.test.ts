@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { StoredSubscription } from "../../dashboard/server/billing/store.ts";
 import { createBackupStore, homeBackupKey, makeTar, MARKER_FILE, skippedPath, tarEntries, tarWithout } from "./backups.ts";
 import { INSTABOX_SNAPSHOT_FILE, STREAM_SKIPPED } from "./home.ts";
+import { EGRESS_LIFT_COMMAND, freshEgress } from "./egress.ts";
 import { DAY_MS, prunableBackups } from "./retention.ts";
 import { homeFixture } from "./test-fixture.ts";
 
@@ -151,6 +152,32 @@ it("measures a backup's size by what it takes on disk, and leaves no tar on the 
   expect(f.audit.entries(c.id).some(e => e.action === "backup_skipped" && e.reason === "too_large")).toBe(true);
   expect(f.backups.list(c.id)).toHaveLength(1);
   expect(machine.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+});
+
+it("reads a backup at full speed on a home slowed for its upload, and slows it again right after", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  const order: string[] = [];
+  f.api.onExec(({ cmd }) => {
+    if (cmd === EGRESS_LIFT_COMMAND) { order.push("lift"); return { exitCode: 0, stdout: "lifted\n" }; }
+    if (cmd.includes("nft -f -")) { order.push("limit"); return { exitCode: 0, stdout: "limited eth0\n" }; }
+    return null;
+  });
+  const e = c.managed!.egress = freshEgress(new Date(f.now()).toISOString().slice(0, 7), c.serverId);
+  Object.assign(e, { slowAt: f.now(), limited: { serverId: c.serverId!, at: f.now(), since: f.now(), mbit: 0.256 }, readAt: f.now() });
+  const reads = () => f.api.requests.filter(r => r.method === "GET" && r.path.includes("/files/content")).length;
+  const pass = async (ms: number) => { f.advance(ms); c.nextAttemptAt = 0; await f.service.reconcile(); };
+  const before = reads();
+  for (let n = 0; n < 3 && c.managed!.backups.length === 0; n++) await pass(2 * DAY_MS + 60_000);
+  expect(c.managed!.backups).toHaveLength(1);
+  expect(reads()).toBeGreaterThan(before);
+  // lifted before the read, put back after it
+  const lift = order.indexOf("lift");
+  expect(lift).toBeGreaterThanOrEqual(0);
+  expect(order.slice(lift)).toContain("limit");
+  expect(c.managed!.egress!.limited).toMatchObject({ serverId: c.serverId });
+  expect(c.managed!.egress!.backupBytes).toBeGreaterThan(0);
+  expect(f.audit.entries(c.id).some(x => x.action === "egress_limit_removed" && x.reason === "backup")).toBe(true);
 });
 
 it("an unpaid trial's backups go with its cloud after its 7 days, not 30 days later", async () => {

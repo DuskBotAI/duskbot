@@ -75,10 +75,9 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
       const { backups, backupSecret } = deps, previous = deps.previousBackupSecret ?? null;
       const generations = () => ctx.clouds().flatMap(c => (c.managed?.backups ?? []).map(g => ({ c, g })));
       guardBackupSecret(ctx.dataDir, backupSecret, previous, old => {
+        // a piece at a time: a generation is never opened whole in memory, whatever its size
         for (const { c, g } of generations()) {
-          const tar = backups.read(c.id, homeBackupKey(old, c.id), g.file);
-          const record = backups.write(c.id, homeBackupKey(backupSecret, c.id), tar);
-          if (!backups.read(c.id, homeBackupKey(backupSecret, c.id), record.file).equals(tar)) throw new Error("A backup did not verify after sealing it with the new secret.");
+          const record = backups.resealSync(c.id, homeBackupKey(old, c.id), homeBackupKey(backupSecret, c.id), g.file);
           const file = g.file;
           Object.assign(g, { file: record.file, bytes: record.bytes, sha256: record.sha256 });
           ctx.commit();
@@ -87,7 +86,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
       }, secret => {
         const newest = generations().sort((a, b) => b.g.at - a.g.at)[0];
         if (!newest) return null;
-        try { backups.read(newest.c.id, homeBackupKey(secret, newest.c.id), newest.g.file); return true; } catch { return false; }
+        return backups.opensSync(newest.c.id, homeBackupKey(secret, newest.c.id), newest.g.file);
       });
       const base = deps.policy ?? DEFAULT_POLICY;
       const releaseKeys = deps.releaseKeys ?? PINNED_RELEASE_KEYS;

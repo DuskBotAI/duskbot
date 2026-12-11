@@ -23,8 +23,7 @@ import { isNotificationFeedAction, reduceNotificationFeed, type NotificationFeed
 import { bumpThreadUpdatedAt, mergeTaskStamps, previewOtherThread, rewindThreadUpdatedAt } from "./thread-stamps";
 import { botOpensTo, openBot, openThread, visibleNotificationThread } from "./thread-navigation";
 import { patchGroupTask } from "./thread-edits";
-import { afterSendMotion, releaseSendHold } from "./send-hold";
-import { noteSentHere } from "./optimistic-id";
+import { afterSendMotion, releaseSendHold } from "./send-hold"; import { noteSentHere } from "./optimistic-id";
 import { optimisticMessageId, optimisticUserMessage, sendAnswerLost, sendArrived, sendNotDelivered, sendReconciled } from "./optimistic-send";
 import { dropSentTurn, followSendReceipt, noteSentTurn } from "./sent-turn";
 import { applySendReceipt } from "./send-receipt";
@@ -2481,8 +2480,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const threadId =
             action.threadId ?? stateRef.current.bots.find((bot) => bot.id === action.botId)?.threadId;
           const sendId = action.sendId ?? randomUuid();
-          noteMessageSent(sendId);
-          if (threadId) noteSentHere(threadId);
+          noteMessageSent(sendId); if (threadId) noteSentHere(threadId);
           const arrived = () => sendArrived(stateRef.current.bots.find((bot) => bot.id === action.botId && bot.threadId === threadId)?.messages, sendId);
           const outbox = threadId && !action.dataContext && !action.pointed?.length && !action.followUp ? sendOutbox() : null;
           // the bot's working row shows with the bubble, not when the server answers the send
@@ -2495,10 +2493,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               }).catch((error: unknown) => { if (threadId && sendNotDelivered(error)) dropSentTurn(threadId, sendId); throw error; }), arrived, undefined, threadId ? { threadId, sendId, text: action.text, replyToId: action.replyToId, channelMode: action.mode } : undefined)))
             .then((sent) => {
               outbox?.release(sendId);
-              afterSendMotion(() => {
-                if (threadId) followSendReceipt(sent, threadId, sendId);
-                applySendReceipt(sent, sendId, action.text, rawDispatch);
-              });
+              afterSendMotion(() => { if (threadId) followSendReceipt(sent, threadId, sendId); applySendReceipt(sent, sendId, action.text, rawDispatch); });
               action.onSettled?.();
             })
             .catch((error) => {
@@ -2726,8 +2721,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const threadId =
             action.threadId ?? stateRef.current.groups.find((group) => group.id === action.groupId)?.threadId;
           const sendId = action.sendId ?? randomUuid();
-          noteMessageSent(sendId);
-          if (threadId) noteSentHere(threadId);
+          noteMessageSent(sendId); if (threadId) noteSentHere(threadId);
           const arrived = () => sendArrived(stateRef.current.groups.find((group) => group.id === action.groupId && group.threadId === threadId)?.messages, sendId);
           const outbox = threadId ? sendOutbox() : null;
           if (threadId) outbox?.hold({ kind: "group", ownerId: action.groupId, threadId, sendId, text: action.text, at: Date.now(), ...(action.replyToId ? { replyToId: action.replyToId } : {}), ...(action.mode ? { mode: action.mode } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}) });
@@ -3130,12 +3124,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const pendingFrames: ServerFrame[] = [];
     let handleFrame: (frame: ServerFrame) => void;
     const hydrate = (): Promise<boolean> => {
-      releaseSendHold();
       if (hydrationPromise) {
         rehydrateRequested = true;
         return hydrationPromise;
       }
-      hydrated = false;
+      releaseSendHold(); hydrated = false;
       hydrationPromise = (async () => {
         let loaded = false;
         do {
@@ -3349,8 +3342,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       onOpen: () => rawDispatch({ type: "connected", value: true }),
       onError: () => rawDispatch({ type: "connected", value: false }),
       onSnapshotRequired: () => {
-        releaseSendHold();
-        clearTimeout(hydrationFallback);
+        releaseSendHold(); clearTimeout(hydrationFallback);
         publishMissedFrames();
         // Frames buffered before a non-resumable stream belong to an abandoned generation, and so do the turns they named.
         pendingFrames.splice(0);

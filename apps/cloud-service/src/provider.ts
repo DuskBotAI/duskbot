@@ -110,6 +110,9 @@ export interface MachineImage {
   /** brings docker and the docker gate back (prints ok, none, healed <what>... or down docker|gate); `refreshGate`
    *  also restarts a gate that answers but runs an older package's code, which cuts live bot computer sessions */
   computerCheckCommand(refreshGate: boolean): string;
+  /** frees what can be had again when the root disk is under pressure; `snapshot` also has it remove a backup's
+   *  leftover snapshot tar whatever the disks hold (prints `disk root <pct> <kb> data <pct> <kb> freed <kb> [steps]` or `disk unknown`) */
+  diskUpkeepCommand(snapshot: boolean): string;
   /** sets the machine's clock to `nowMs` when it is more than 30 s off (prints ok, set <offset seconds> or failed) */
   clockCheckCommand(nowMs: number): string;
 }

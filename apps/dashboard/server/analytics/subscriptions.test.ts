@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StoredCheckout, StoredInvoice, StoredSubscription } from "../billing/store.ts";
 import { draft, ledgerId, type LedgerEntry } from "../billing/ledger.ts";
-import { monthlyCents, movementOf, paysOf, receivedIn, subscriptionReport, type SubscriptionsInput } from "./subscriptions.ts";
+import { moneyDigestOf, monthlyCents, movementOf, paysOf, receivedIn, subscriptionReport, type SubscriptionsInput } from "./subscriptions.ts";
 
 const at = (month: number, day: number) => Date.UTC(2026, month - 1, day, 12);
 const now = at(6, 15);
@@ -225,5 +225,12 @@ describe("received", () => {
     ];
     const refunds = [{ id: "r", paymentId: "c", accountId: "C", at: from + 2 * day + 5, amountCents: 1000 }];
     expect(receivedIn(pays, refunds, from, from + 3 * day)).toEqual({ cents: 4000, refundsCents: 1000, payments: 2, starts: [from, from + day, from + 2 * day], series: [2000, 0, 2000] });
+  });
+
+  it("the digest tells cancelled plans that never paid (a trial whose first charge failed) from lost customers", () => {
+    const day = at(6, 10), cancelled = (key: string, accountId: string) => row({ key, type: "subscription.cancelled", at: day, accountId, subscriptionId: key, mrrCents: 2000 });
+    const input = { subscriptions: [sub("p", "P", 2000), sub("t", "T", 2000)], invoices: [invoice("p", "P", at(5, 1), 2000), invoice("t", "T", at(6, 9), 2000, "failed")],
+      ledger: [cancelled("p", "P"), cancelled("t", "T")], accounts: new Map([["P", { email: "p@example.test" }], ["T", { email: "t@example.test" }]]) };
+    expect(moneyDigestOf(input as never, day - 1000, day + 1000)).toMatchObject({ churned: 2, trialsLost: 1 });
   });
 });

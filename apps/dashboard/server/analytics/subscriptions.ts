@@ -513,10 +513,12 @@ export function moneyDigestOf(input: Pick<SubscriptionsInput, "subscriptions" | 
   const within = (row: { at: number }) => row.at >= from && row.at < to;
   const rows = input.ledger.filter(within);
   const failed = new Set(rows.filter(row => row.type === "payment.failed" || row.type === "subscription.on_hold" || row.type === "subscription.failed").map(row => row.subscriptionId ?? row.id));
+  const ended = rows.filter(row => row.type === "subscription.cancelled" || row.type === "subscription.expired");
+  const paidBy = (accountId: string | null, at: number) => !!accountId && pays.some(pay => pay.accountId === accountId && pay.at <= at);
   return {
     newCustomers: [...first.values()].filter(within).map(pay => ({ email: input.accounts.get(pay.accountId)?.email ?? null, cents: pay.amountCents })),
     mrr: mrrAtTime(input, to - 1), netNew: mrrAtTime(input, to - 1) - mrrAtTime(input, from - 1), failed: failed.size,
-    recovered: rows.filter(row => row.type === "subscription.recovered").length, churned: rows.filter(row => row.type === "subscription.cancelled" || row.type === "subscription.expired").length,
+    recovered: rows.filter(row => row.type === "subscription.recovered").length, churned: ended.length, trialsLost: ended.filter(row => !paidBy(row.accountId, row.at)).length,
     refunds: rows.filter(row => row.type === "refund.succeeded").length,
   };
 }

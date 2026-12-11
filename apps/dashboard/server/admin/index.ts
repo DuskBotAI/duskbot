@@ -19,6 +19,7 @@ import { keepPartial, partialOf, type AnalyticsSink, type StoredEvent } from "..
 import type { LiveData } from "./live.ts";
 import { brevoChecker, waitlistCsv, type WaitlistSource } from "./waitlist.ts";
 import { healthTargets, newestBackup, probe, spoolCount, type ErrorCounter } from "./health.ts";
+import type { AtRiskRow } from "./customer-health.ts";
 import { AnalyticsRouteError, createAnalyticsRoutes } from "./analytics-routes.ts";
 import { BillingError } from "../billing/service.ts";
 import { PlanError, createPlanEditor } from "./plans.ts";
@@ -75,6 +76,8 @@ export interface AdminOptions {
   infra?: { store: InfraStore; workspaceCost?: () => Promise<WorkspaceCost | null> };
   /** the ops page: spend, health, outliers and alert rules, from what the ops collectors stored */
   ops?: { answer(): Promise<unknown>; collect(): Promise<unknown>; accounts(relays: readonly OpsRelayCard[], query?: { range?: OpsAccountsRange; limit?: number }): Promise<OpsAccountsAnswer> };
+  /** the customer health watch's open incidents (customer-health.ts), for the health page's at-risk list */
+  atRisk?: () => Promise<AtRiskRow[]>;
   /** how long an analytics answer is kept for the panel's refreshes (default 30 s); 0 keeps none, only joins identical reads in flight */
   readCacheMs?: number;
   /** keeps the overview's default /web ranges computed ahead (web-warm.ts), every `everyMs` (default 10 minutes) */
@@ -611,7 +614,8 @@ export function createAdmin(options: AdminOptions) {
 
   async function health() {
     const time = now(), backup = newestBackup(options.service.backupDir);
-    const [sink, checks] = await Promise.all([analytics.sink.health(), Promise.all(targets.map(target => probe(target, options.fetch)))]);
+    const [sink, checks, atRisk] = await Promise.all([analytics.sink.health(), Promise.all(targets.map(target => probe(target, options.fetch))),
+      options.atRisk ? options.atRisk().catch((error: unknown) => { console.warn(`admin: the at-risk list could not be read (${error instanceof Error ? error.name : "error"})`); return null; }) : Promise.resolve(null)]);
     const database = options.service.database();
     return {
       now: time,
@@ -622,6 +626,7 @@ export function createAdmin(options: AdminOptions) {
       backup: options.service.backupDir ? { configured: true, at: backup?.at ?? null, ageHours: backup ? Math.round((time - backup.at) / 360_000) / 10 : null, ok: !!backup && time - backup.at < 30 * 3_600_000 } : { configured: false, at: null, ageHours: null, ok: null },
       errors: { ...options.errors.counts(), spooled: spoolCount(join(options.service.dataDir, "error-spool")) },
       checks,
+      atRisk,
     };
   }
 

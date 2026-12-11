@@ -9685,7 +9685,6 @@ async function beginTurn(
         const checked = checkedTaskModelSwitch(current, backup, false, false, true);
         const target = checked.ok ? registry.get(checked.selection.instanceId) : null;
         const refusal = !checked.ok ? checked.error : !target || !target.enabled ? "The backup AI is unavailable."
-          : !store.taskByThread(bot.id, threadId)?.cwd ? "This older thread has no pinned working folder. Choose its backup manually."
           : policyModelRefusal(target) ?? recoveryCapabilityError(
             { driverKind: instance.driverKind, capabilities: instance.adapter.capabilities },
             { driverKind: target.driverKind, capabilities: target.adapter.capabilities });
@@ -9708,7 +9707,7 @@ async function beginTurn(
           } catch (failure) {
             message += ` Backup could not start: ${failure instanceof Error ? failure.message : String(failure)}`;
           }
-        } else if (refusal) message = `Automatic recovery unavailable: ${refusal} Original error: ${message}`;
+        } else if (refusal) console.warn(`automatic recovery skipped in ${threadId}: ${refusal}`); // the row keeps the original cause, so its card matches it
       }
       const introduction = introTurns.has(threadId);
       settleDirectFollowup(dispatchClaimId, { ok: false, text: message });

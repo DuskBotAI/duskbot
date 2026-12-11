@@ -13,8 +13,28 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLayoutResult
+import com.mikepenz.markdown.annotator.annotatorSettings
+import com.mikepenz.markdown.annotator.buildMarkdownAnnotatedString
+import com.mikepenz.markdown.compose.components.MarkdownComponentModel
+import com.mikepenz.markdown.compose.elements.MarkdownParagraph
+import com.mikepenz.markdown.compose.elements.MarkdownTable
+import com.mikepenz.markdown.compose.elements.MarkdownText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +79,28 @@ import com.mikepenz.markdown.model.markdownDimens
 import com.mikepenz.markdown.model.markdownPadding
 import com.mikepenz.markdown.model.rememberMarkdownState
 import kotlinx.coroutines.delay
+
+/** A code block or table of a reply, opened on its own: [text] is the code, or the table's markdown. */
+@Immutable
+data class ReplyBlock(val table: Boolean, val text: String, val lang: String? = null)
+
+/** The link under the finger in a reply, noted when it goes down so a hold on it can offer the link's own actions. */
+@Stable
+class LinkPress {
+    @Volatile var url: String? = null
+
+    /** The link held, once: the next hold starts clean. */
+    fun take(): String? = url.also { url = null }
+}
+
+/**
+ * What the chat adds to a reply's markdown: [linkPress] learns the link under a finger, [onOpenBlock] opens a tapped
+ * code block or table full screen. Other readers of markdown (a file viewer) leave it out and get neither.
+ */
+@Immutable
+class ReplyHooks(val linkPress: LinkPress, val onOpenBlock: (ReplyBlock) -> Unit)
+
+val LocalReplyHooks = staticCompositionLocalOf<ReplyHooks?> { null }
 
 /** A finished reply's markdown at the chat's type (design-spec 2.8). Parsed in place so a landing reply never blinks. */
 @Composable
@@ -157,6 +199,8 @@ private fun rememberReplyLook(onCopy: (String) -> Unit): ReplyLook {
         markdownComponents(
             codeFence = { MarkdownCodeFence(it.content, it.node, it.typography.code) { text, lang, style -> CodeCard(text, lang, style, highlights) { copy(it) } } },
             codeBlock = { MarkdownCodeBlock(it.content, it.node, it.typography.code) { text, lang, style -> CodeCard(text, lang, style, highlights) { copy(it) } } },
+            paragraph = { LinkParagraph(it) },
+            table = { TappableTable(it) },
         )
     }
     return ReplyLook(colors, typography, padding, dimens, components)
@@ -181,6 +225,78 @@ private fun CodeCard(code: String, lang: String?, style: TextStyle, highlights: 
             }
         }
         // draws the lines only: its ground is transparent in this look, the card above is the ground
-        MarkdownHighlightedCode(code.trimEnd('\n'), lang, style, highlights)
+        val open = LocalReplyHooks.current?.onOpenBlock
+        Box(if (open == null) Modifier else Modifier.opensOnTap("Open code full screen") { open(ReplyBlock(table = false, text = code.trimEnd('\n'), lang = lang?.takeIf { it.isNotBlank() })) }) {
+            MarkdownHighlightedCode(code.trimEnd('\n'), lang, style, highlights)
+        }
     }
+}
+
+/** A table that opens full screen on a tap; its source markdown goes along so the viewer draws and copies the same table. */
+@Composable
+private fun TappableTable(model: MarkdownComponentModel) {
+    val open = LocalReplyHooks.current?.onOpenBlock
+    val source = remember(model.content, model.node) { model.content.substring(model.node.startOffset, model.node.endOffset) }
+    Box(if (open == null) Modifier else Modifier.opensOnTap("Open table full screen") { open(ReplyBlock(table = true, text = source)) }) {
+        MarkdownTable(content = model.content, node = model.node, style = model.typography.table)
+    }
+}
+
+/**
+ * A tap opens; a hold is left to the message's own menu and a sideways drag to the block's scroll. Read as a button by
+ * TalkBack.
+ */
+private fun Modifier.opensOnTap(label: String, onOpen: () -> Unit): Modifier =
+    semantics { role = Role.Button; onClick(label) { onOpen(); true } }
+        .pointerInput(onOpen) { detectTapGestures(onLongPress = {}, onTap = { onOpen() }) }
+
+/**
+ * A paragraph as the renderer draws it, plus the link under a finger noted in the chat's [LinkPress]. Only paragraphs
+ * that hold a link take this path; every other paragraph is the renderer's own.
+ */
+@Composable
+private fun LinkParagraph(model: MarkdownComponentModel) {
+    val press = LocalReplyHooks.current?.linkPress
+    val source = remember(model.content, model.node) { model.content.substring(model.node.startOffset, model.node.endOffset) }
+    if (press == null || !mayHoldLink(source)) {
+        MarkdownParagraph(model.content, model.node, style = model.typography.paragraph)
+        return
+    }
+    val style = model.typography.paragraph
+    val settings = annotatorSettings()
+    val text = remember(model.content, model.node, style) { model.content.buildMarkdownAnnotatedString(model.node, style, settings) }
+    val laid = remember { arrayOfNulls<TextLayoutResult>(1) }
+    MarkdownText(
+        content = text,
+        node = model.node,
+        modifier = Modifier.pointerInput(text) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val noted = laid[0]?.let { linkAt(it, text, down.position) }
+                press.url = noted
+                try {
+                    do {
+                        val event = awaitPointerEvent()
+                    } while (event.changes.any { it.pressed })
+                } finally {
+                    // a hold reads it while the finger is down; after a tap it must not linger for the next hold elsewhere
+                    if (press.url == noted) press.url = null
+                }
+            }
+        },
+        style = style,
+        onTextLayout = { result, _ -> laid[0] = result },
+        sourceContent = model.content,
+    )
+}
+
+private fun mayHoldLink(source: String): Boolean = "://" in source || "](" in source || "www." in source
+
+/** The web address of the link drawn at [at], or null when the finger is beside the line or on plain words. */
+private fun linkAt(layout: TextLayoutResult, text: androidx.compose.ui.text.AnnotatedString, at: androidx.compose.ui.geometry.Offset): String? {
+    if (at.y < 0f || at.y > layout.size.height) return null
+    val line = layout.getLineForVerticalPosition(at.y)
+    if (at.x < layout.getLineLeft(line) || at.x > layout.getLineRight(line)) return null
+    val offset = layout.getOffsetForPosition(at)
+    return text.getLinkAnnotations(offset, offset + 1).firstNotNullOfOrNull { (it.item as? LinkAnnotation.Url)?.url }
 }

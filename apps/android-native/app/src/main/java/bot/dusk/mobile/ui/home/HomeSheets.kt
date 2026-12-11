@@ -61,6 +61,10 @@ fun RowMenu(
     onRead: (Boolean) -> Unit,
     onMove: () -> Unit,
     onReorder: () -> Unit,
+    canReorderChats: Boolean = false,
+    onReorderChats: () -> Unit = {},
+    onProfile: (() -> Unit)? = null,
+    onDesktop: (() -> Unit)? = null,
 ) {
     val c = DuskTheme.colors
     val haptics = DuskTheme.haptics
@@ -88,7 +92,10 @@ fun RowMenu(
             item(if (entry.unread) "Mark as read" else "Mark as unread", if (entry.unread) R.drawable.home_mark_chat_read else R.drawable.home_mark_chat_unread) { onRead(entry.unread) }
         }
         if (entry is HomeEntry.Bot) item("Move to", R.drawable.home_drive_file_move, onMove)
+        if (canReorderChats) item("Reorder chats", R.drawable.home_drag_indicator, onReorderChats)
         if (canReorderFolders) item("Reorder folders", R.drawable.home_swap_vert, onReorder)
+        onProfile?.let { item("Open profile", R.drawable.home_person, it) }
+        onDesktop?.let { item("Open on desktop", R.drawable.place_ic_desktop, it) }
     }
 }
 

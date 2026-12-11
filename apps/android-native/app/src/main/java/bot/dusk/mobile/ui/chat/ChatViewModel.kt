@@ -12,6 +12,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bot.dusk.core.Dusk
 import bot.dusk.core.chat.LiveReply
+import bot.dusk.core.chat.QueuedSend
+import bot.dusk.core.chat.SteerResult
 import bot.dusk.core.chat.ThreadState
 import bot.dusk.core.chat.TurnLive
 import bot.dusk.core.data.AttachmentRef
@@ -121,6 +123,39 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
     fun refresh() = viewModelScope.launch { catching { (dusk.session ?: dusk.sessions().filterNotNull().first()).chats.open(botId, threadId, markRead = false) } }
     fun loadOlder() = viewModelScope.launch { catching { dusk.session?.chats?.loadOlder(threadId) } }
     fun retry(sendId: String) = viewModelScope.launch { catching { dusk.session?.chats?.retry(threadId, sendId) } }
+
+    /** Sends waiting behind the running turn; the home snapshot's list fills it until the place says more. */
+    val queued: StateFlow<List<QueuedSend>> = dusk.fromSession<List<QueuedSend>>(emptyList()) { s ->
+        s.chats.seedQueue(threadId, s.home.state.value.queues[threadId].orEmpty())
+        s.chats.queued(threadId).map { it.items }
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** How a Send now went, for the screen to say. */
+    enum class SendNow { Steered, Interrupted, HeldForPictures, Failed }
+
+    /**
+     * Send now: the queued sends join the running turn. An engine that can't take words mid-turn has the turn stopped
+     * instead, so the queue goes out next, as the desktop does.
+     */
+    suspend fun sendNow(queueId: String): SendNow {
+        val chats = dusk.session?.chats ?: return SendNow.Failed
+        return try {
+            when (val r = chats.steer(botId, threadId, queueId)) {
+                SteerResult.Steered -> SendNow.Steered
+                is SteerResult.StillQueued -> if (r.blockedBy == "images") SendNow.HeldForPictures else {
+                    chats.stop(botId, threadId)
+                    SendNow.Interrupted
+                }
+            }
+        } catch (_: DuskException) {
+            SendNow.Failed
+        }
+    }
+
+    /** Deletes a queued send: true when removed, false when it had already gone into a turn, null when the place refused. */
+    suspend fun deleteQueued(queueId: String): Boolean? = try {
+        dusk.session?.chats?.cancelQueued(botId, threadId, queueId)
+    } catch (_: DuskException) { null }
 
     /** Kept for the composer's disabled Stop (owner rule: the composer never shows Stop). */
     fun stop() = viewModelScope.launch { catching { dusk.session?.chats?.stop(botId, threadId) } }

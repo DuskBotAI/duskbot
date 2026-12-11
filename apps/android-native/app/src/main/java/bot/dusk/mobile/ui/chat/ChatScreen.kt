@@ -183,6 +183,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlin.math.roundToInt
 import androidx.compose.runtime.key
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.rememberTextMeasurer
+import bot.dusk.mobile.ui.viewers.BlockViewer
 
 /**
  * One chat: the transcript, the bot at work at its end, and the composer. [onOpenChat] opens another chat of the same
@@ -227,7 +231,10 @@ fun ChatScreen(
     var copiedNote by remember { mutableStateOf<String?>(null) }
     // the note pill also says what went wrong; those play the error haptic instead of the success one
     var noteIsError by remember { mutableStateOf(false) }
-    fun failNote(note: String) { haptics.play(Haptic.Error); noteIsError = true; copiedNote = note }
+    // a note that only informs: no haptic, and long enough to read
+    var noteQuiet by remember { mutableStateOf(false) }
+    fun failNote(note: String) { haptics.play(Haptic.Error); noteIsError = true; noteQuiet = false; copiedNote = note }
+    fun infoNote(note: String) { noteIsError = false; noteQuiet = true; copiedNote = note }
     var viewing by remember { mutableStateOf<RowAttachment?>(null) }
     var deleting by remember { mutableStateOf<ChatRow?>(null) }
     var choosingModel by remember { mutableStateOf(false) }
@@ -250,6 +257,13 @@ fun ChatScreen(
     var editing by remember { mutableStateOf<ChatRow?>(null) }
     var focusTarget by remember(threadId) { mutableStateOf(ChatFocus.take(threadId)) }
     var landOn by remember { mutableStateOf<String?>(null) }
+    // a hold that began on a link offers the link's actions instead of the message's
+    val linkPress = remember { LinkPress() }
+    var heldLink by remember { mutableStateOf<String?>(null) }
+    var openBlock by remember { mutableStateOf<ReplyBlock?>(null) }
+    val hooks = remember { ReplyHooks(linkPress) { block -> focus.clearFocus(); openBlock = block } }
+    val queued by vm.queued.collectAsStateWithLifecycle()
+    var sendingNow by remember { mutableStateOf(false) }
 
     val reactor = vm.reactor()
     val allRows = remember(thread.rows, thread.sends, reactor) { ChatRowModel.rows(thread.rows, thread.sends, reactor) }
@@ -295,11 +309,23 @@ fun ChatScreen(
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("dusk bot", text))
         noteIsError = false
+        noteQuiet = false
         copiedNote = note
     }
     fun share(text: String) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         context.startActivity(Intent.createChooser(send, null))
+    }
+    val uriHandler = LocalUriHandler.current
+    // the same way a tap on the link opens it
+    fun openLink(url: String) {
+        try {
+            uriHandler.openUri(url)
+        } catch (_: IllegalArgumentException) {
+            failNote("No app on this phone opens this link")
+        } catch (_: android.content.ActivityNotFoundException) {
+            failNote("No app on this phone opens this link")
+        }
     }
     fun send() {
         // not connected: keep the draft and say so, rather than clearing a message that went nowhere
@@ -324,6 +350,12 @@ fun ChatScreen(
         } else if (moving) motion.cancel()
     }
     fun transcript(): String = rows.joinToString("\n\n") { r -> (if (r.mine) "**You:** " else "**$name:** ") + r.text }
+    // the hold menu's Reply and a swipe to the right both start a reply the same way
+    fun startReply(row: ChatRow) {
+        val plain = plainLine(row.text.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty())
+        replyTo = ReplyTarget(row.id, if (row.mine) "yourself" else name, plain.trimStart('#', ' ', '>', '-', '*'))
+        scope.launch { delay(180); fieldFocus.requestFocus(); keyboard?.show() }
+    }
     // a new chat of this bot, opened with the message quoted in its composer
     val continueIn: ((ChatRow) -> Unit)? = onOpenChat?.let { open ->
         { row ->
@@ -356,13 +388,16 @@ fun ChatScreen(
     // the bar and the composer float over the transcript as glass; the transcript pads itself by their measured heights
     val chrome = remember { ChromeHeights() }
     Box(Modifier.fillMaxSize().background(c.app)) {
+        CompositionLocalProvider(LocalReplyHooks provides hooks) {
         Transcript(
             vm = vm, liveRows = rows, list = list, fill = fill, body = body, working = working, turnLive = turn, chrome = chrome,
             liveLine = WorkingLineState(lineShown, replyTookLine, turnSince ?: now),
             loaded = thread.loaded, cached = thread.cached, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
             heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name, motion = motion,
             reopenAt = reopenAt, landOn = landOn, onLanded = { landOn = null },
-            onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
+            onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); heldLink = linkPress.take(); held = HeldMessage(row, bounds) },
+            onSwipeReply = { row -> startReply(row) },
+            onReplyArmed = { haptics.play(Haptic.Selection) },
             onRetry = { vm.retry(it) },
             onCopyCode = { copy(it) },
             onOpenImage = { haptics.play(Haptic.Light); focus.clearFocus(); viewing = it },
@@ -370,6 +405,7 @@ fun ChatScreen(
             // with the keyboard up the transcript ends at its top; the nav bar part is already in the bottom padding
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
         )
+        }
         EdgeFades(list)
         Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { chrome.top = it.height }) {
         TopBar(
@@ -410,6 +446,42 @@ fun ChatScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             JumpToLatest(list, hidden = motion.busy, Modifier.padding(bottom = 4.dp))
+            QueuedSends(
+                items = queued,
+                canSendNow = working,
+                sending = sendingNow,
+                reduceMotion = reduceMotion,
+                onSendNow = {
+                    val head = queued.firstOrNull()
+                    if (head != null && !sendingNow) scope.launch {
+                        sendingNow = true
+                        when (vm.sendNow(head.queueId)) {
+                            ChatViewModel.SendNow.Failed -> failNote("Couldn't send it now. Try again")
+                            ChatViewModel.SendNow.HeldForPictures -> infoNote("Pictures can't join a turn that's already running. Your message goes out when the bot is done.")
+                            ChatViewModel.SendNow.Steered, ChatViewModel.SendNow.Interrupted -> Unit
+                        }
+                        sendingNow = false
+                    }
+                },
+                editable = { !it.text.contains("<attached-") },
+                onEdit = { item ->
+                    scope.launch {
+                        when (vm.deleteQueued(item.queueId)) {
+                            // only a confirmed removal hands the words back, so nothing that already went out is sent twice
+                            true -> {
+                                val rest = draft.text.toString()
+                                draft.setTextAndPlaceCursorAtEnd(if (rest.isBlank()) item.text.trim() else item.text.trim() + "\n" + rest)
+                                fieldFocus.requestFocus()
+                                keyboard?.show()
+                            }
+                            false -> infoNote("That message already went to the bot")
+                            null -> failNote("Couldn't edit it. Try again")
+                        }
+                    }
+                },
+                onDelete = { item -> scope.launch { if (vm.deleteQueued(item.queueId) == null) failNote("Couldn't delete it. Try again") } },
+                modifier = Modifier.fillMaxWidth().onSizeChanged { chrome.queue = it.height },
+            )
             Composer(
                 state = draft, focusRequester = fieldFocus, botName = name, fill = fill, attachments = attachments, replyTo = replyTo, haptics = haptics,
                 onSend = {
@@ -437,18 +509,19 @@ fun ChatScreen(
         held?.let { h ->
             val row = h.row
             val landed = row.status == null && !row.id.startsWith("local:")
+            val link = heldLink
             HoldOverlay(
                 held = h,
-                reactions = if (landed) HoldReactions(row.myReaction) { emoji ->
+                reactions = if (link != null) null else if (landed) HoldReactions(row.myReaction) { emoji ->
                     haptics.play(Haptic.Light)
                     scope.launch { if (!vm.react(row.id, emoji, on = row.myReaction != emoji)) failNote("Couldn't react. Try again") }
                 } else null,
-                actions = buildList {
-                    add(HoldAction("Reply", R.drawable.chat_reply) {
-                        val plain = plainLine(row.text.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty())
-                        replyTo = ReplyTarget(row.id, if (row.mine) "yourself" else name, plain.trimStart('#', ' ', '>', '-', '*'))
-                        scope.launch { delay(180); fieldFocus.requestFocus(); keyboard?.show() }
-                    })
+                actions = if (link != null) listOf(
+                    HoldAction("Open link", R.drawable.onb_ic_open_in_new) { openLink(link) },
+                    HoldAction("Copy link", R.drawable.onb_ic_link) { copy(link, "Link copied") },
+                    HoldAction("Share link", R.drawable.chat_share) { share(link) },
+                ) else buildList {
+                    add(HoldAction("Reply", R.drawable.chat_reply) { startReply(row) })
                     if (row.mine && landed && !working && row.text.isNotEmpty() && row.attachments.isEmpty()) {
                         add(HoldAction("Edit", R.drawable.onb_ic_edit) { editing = row })
                     }
@@ -475,7 +548,7 @@ fun ChatScreen(
                     }
                     if (!working && canDeleteFrom(row, thread.branch)) add(HoldAction("Delete from here down", R.drawable.onb_ic_delete, group = 3) { deleting = row })
                 },
-                onDismiss = { held = null },
+                onDismiss = { held = null; heldLink = null },
             ) {
                 Box {
                     MessageBubble(
@@ -490,7 +563,7 @@ fun ChatScreen(
         }
 
         copiedNote?.let { note ->
-            LaunchedEffect(note) { if (!noteIsError) haptics.play(Haptic.Success); delay(if (noteIsError) 2600 else 1400); copiedNote = null }
+            LaunchedEffect(note) { if (!noteIsError && !noteQuiet) haptics.play(Haptic.Success); delay(if (noteIsError || noteQuiet) 2600 else 1400); copiedNote = null }
             Surface(
                 color = c.ink, contentColor = c.app, shape = RoundedCornerShape(50),
                 modifier = Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 72.dp)
@@ -514,6 +587,7 @@ fun ChatScreen(
         }
     }
 
+    openBlock?.let { block -> BlockViewer(block) { openBlock = null } }
     viewing?.let { a ->
         if (a.image) ImageViewer(a) { viewing = null }
         else AttachmentViewer(dusk, SharedFile(threadId, a.messageId, a.path, a.name)) { viewing = null }
@@ -822,6 +896,8 @@ internal fun menuItemColors() = chatColors.let { c ->
 private class ChromeHeights {
     var top by mutableIntStateOf(0)
     var bottom by mutableIntStateOf(0)
+    /** the queued sends over the composer */
+    var queue by mutableIntStateOf(0)
 }
 
 /**
@@ -835,7 +911,7 @@ private class ChromePadding(private val chrome: ChromeHeights, private val densi
     override fun calculateTopPadding() = with(density) { chrome.top.toDp() } + 12.dp + reach
     override fun calculateBottomPadding(): Dp {
         val nav = insets.getBottom(density)
-        return with(density) { (chrome.bottom + nav).toDp() } + 24.dp
+        return with(density) { (chrome.bottom + chrome.queue + nav).toDp() } + 24.dp
     }
 }
 
@@ -937,6 +1013,8 @@ private fun Transcript(
     landOn: String?,
     onLanded: () -> Unit,
     onHold: (ChatRow, androidx.compose.ui.geometry.Rect) -> Unit,
+    onSwipeReply: (ChatRow) -> Unit,
+    onReplyArmed: () -> Unit,
     onRetry: (String) -> Unit,
     onCopyCode: (String) -> Unit,
     onOpenImage: (RowAttachment) -> Unit,
@@ -1025,6 +1103,15 @@ private fun Transcript(
 
     // the newest row already on screen: how far it moves without a scroll is what the follow smooths
     val trackKey = rows.lastOrNull { it.key in seen }?.key
+    // a drag to the left shows each row's time; to the right on a row, a reply
+    val gestureScope = rememberCoroutineScope()
+    val times = remember { TimesReveal(gestureScope) }
+    val timeMeasurer = rememberTextMeasurer()
+    val timeStyle = DuskType.timestamp.copy(color = c.inkTertiary)
+    val context = LocalContext.current
+    val clock = remember(context) { android.text.format.DateFormat.getTimeFormat(context) }
+    val swipeReply by rememberUpdatedState(onSwipeReply)
+    val armed by rememberUpdatedState(onReplyArmed)
     val userWidth = Modifier.bubbleWidth(ChatDims.userMaxInset)
     val botWidth = Modifier.bubbleWidth(ChatDims.bubbleMaxInset)
 
@@ -1042,9 +1129,15 @@ private fun Transcript(
             }
         }
         LaunchedEffect(row.key) { seen += row.key }
+        val pull = remember(row.key) { SwipeReplyState(gestureScope) }
+        // a sent row keeps its key when it lands under the place's id: the reply goes to the row as it is now
+        val current by rememberUpdatedState(row)
+        val sentAt = remember(row.at, clock) { clock.format(java.util.Date(row.at)) }
         Column(
             Modifier
                 .fillMaxWidth()
+                .swipeToReply(pull, enabled = heldKey == null, mine = row.mine, reduceMotion = reduceMotion, onArm = { armed() }, onReply = { swipeReply(current) })
+                .rowTime(times, sentAt, timeMeasurer, timeStyle)
                 .then(if (fresh && row.mine) Modifier.markFirstDraw("bubble") else Modifier)
                 .then(if (row.key == trackKey) Modifier.followTrack(follow, row.key) else Modifier)
                 .then(if (row.key == newestKey) Modifier.onPlaced { motion.newest = it } else Modifier)
@@ -1060,6 +1153,7 @@ private fun Transcript(
             MessageBubble(
                 row, fill, onOpenImage = onOpenImage, onCopyCode = onCopyCode,
                 modifier = (if (row.mine) userWidth else botWidth)
+                    .replyPull(pull, row.mine)
                     .entrance(entrance)
                     .sendTarget(motion, row.key, sent)
                     .sendingDim(row.status)
@@ -1085,7 +1179,7 @@ private fun Transcript(
     }
 
     // the transcript is what the bar and composer glass blur; its own ground keeps that blur opaque
-    Box(modifier.clipToBounds().background(c.app).duskGlassSource()) {
+    Box(modifier.clipToBounds().background(c.app).duskGlassSource().revealTimes(times, reduceMotion)) {
         LazyColumn(
             state = list,
             reverseLayout = true,

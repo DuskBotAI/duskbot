@@ -3,6 +3,7 @@ package bot.dusk.core.chat
 import bot.dusk.core.model.HistoryPage
 import bot.dusk.core.model.InterruptBody
 import bot.dusk.core.model.OkAnswer
+import bot.dusk.core.model.QueuedFollowUp
 import bot.dusk.core.model.ReadBody
 import bot.dusk.core.model.RespondBody
 import bot.dusk.core.model.RuntimeEvent
@@ -70,6 +71,60 @@ private data class ReactAnswer(val message: WireMessage? = null, val delivery: S
 private data class BranchBody(val messageId: String, val threadId: String)
 
 @Serializable
+private data class QueueBody(val threadId: String)
+
+/** `POST /api/bots/:id/queue/:queueId/steer`: the words joined the running turn, or the place kept them queued. */
+@Serializable
+data class SteerAnswer(
+    val ok: Boolean = false,
+    val steered: Boolean? = null,
+    val queued: Boolean? = null,
+    val threadId: String? = null,
+    val messages: List<WireMessage> = emptyList(),
+    val queueIds: List<String> = emptyList(),
+    val blockedBy: String? = null,
+)
+
+/** A send the place holds behind the running turn until that turn ends or the person sends it now. */
+data class QueuedSend(val queueId: String, val text: String, val reason: String? = null)
+
+sealed interface SteerResult {
+    /** The words joined the running turn and show as rows now. */
+    data object Steered : SteerResult
+    /** Still queued: [blockedBy] is `images` when pictures can't join a running turn, null when this engine can't steer. */
+    data class StillQueued(val blockedBy: String?) : SteerResult
+}
+
+/**
+ * One thread's queued sends, oldest first. [gone] remembers ids already sent or deleted, because the message a queued
+ * send becomes (or a steer's answer) can land before the receipt that queued it.
+ */
+data class QueueState(val items: List<QueuedSend> = emptyList(), val gone: Set<String> = emptySet()) {
+    fun queued(item: QueuedSend): QueueState = when {
+        item.queueId in gone -> copy(gone = gone - item.queueId)
+        items.any { it.queueId == item.queueId } -> this
+        else -> copy(items = items + item)
+    }
+
+    fun consumed(ids: Collection<String>): QueueState {
+        if (ids.isEmpty()) return this
+        return QueueState(items.filterNot { it.queueId in ids }, remember(gone, ids))
+    }
+
+    /** The place's own list (a `bot.queued` frame or a snapshot) is the truth; what it no longer holds has gone. */
+    fun server(entries: List<QueuedFollowUp>): QueueState {
+        val live = entries.mapTo(HashSet()) { it.queueId }
+        val dropped = items.map { it.queueId }.filterNot { it in live }
+        return QueueState(entries.map { QueuedSend(it.queueId, it.text, it.reason) }, remember(gone - live, dropped))
+    }
+
+    private companion object {
+        const val KEEP_GONE = 64
+        fun remember(gone: Set<String>, ids: Collection<String>): Set<String> = LinkedHashSet(gone + ids).toList().takeLast(KEEP_GONE).toCollection(LinkedHashSet())
+    }
+}
+
+@Serializable
 data class OutboxEntry(
     val sendId: String,
     val botId: String,
@@ -111,9 +166,12 @@ class ChatRepository(
     private val lock = Mutex()
     private val outboxLock = Mutex()
     private val fetches = ConcurrentHashMap<String, Deferred<HistoryPage>>()
+    private val queues = ConcurrentHashMap<String, MutableStateFlow<QueueState>>()
     val replies = LiveReplies(scope, frameMs)
 
     fun thread(threadId: String): StateFlow<ThreadState> = flow(threadId).asStateFlow()
+    /** Sends of [threadId] waiting behind the running turn. */
+    fun queued(threadId: String): StateFlow<QueueState> = queueFlow(threadId).asStateFlow()
     fun turn(threadId: String): StateFlow<TurnLive> = turnFlow(threadId).asStateFlow()
     fun reply(threadId: String): StateFlow<LiveReply?> = replies.reply(threadId)
 
@@ -151,6 +209,7 @@ class ChatRepository(
     }
 
     private fun turnFlow(threadId: String) = turns.getOrPut(threadId) { MutableStateFlow(TurnLive.UNKNOWN) }
+    private fun queueFlow(threadId: String) = queues.getOrPut(threadId) { MutableStateFlow(QueueState()) }
     private fun dataOf(threadId: String) = data.getOrPut(threadId) { Data(threadId) }
 
     /** Loads the newest page of a thread and marks it read. Safe to call again (pull to refresh, after a lost stream). */
@@ -282,6 +341,7 @@ class ChatRepository(
                 val d = dataOf(answer.threadId ?: entry.threadId)
                 answer.message?.let { upsert(d, it) }
                 if (answer.queued == true || answer.command != null) d.pending.remove(entry.sendId)
+                if (answer.queued == true) answer.queueId?.let { id -> queueFlow(d.threadId).update { it.queued(QueuedSend(id, entry.text, answer.reason)) } }
                 settle(d, entry.sendId)
                 publish(d)
                 if (d.threadId != entry.threadId) dataOf(entry.threadId).let { old -> settle(old, entry.sendId); old.pending.remove(entry.sendId); publish(old) }
@@ -291,6 +351,52 @@ class ChatRepository(
             if (!e.retryable) outboxPut(tried.copy(tries = OUTBOX_MAX_TRIES))
             lock.withLock { dataOf(entry.threadId).let { d -> d.status[entry.sendId] = SendStatus.Failed; publish(d, error = e) } }
         }
+    }
+
+    /** Every thread's queue as the place lists it (a `bot.queued` frame, or `botQueuedMessages` of a fresh snapshot). */
+    fun syncQueues(all: Map<String, List<QueuedFollowUp>>) {
+        (queues.keys + all.keys).forEach { t -> queueFlow(t).update { it.server(all[t].orEmpty()) } }
+    }
+
+    /**
+     * The queue of [threadId] as the place last listed it (the home snapshot), taken only while this repository has
+     * heard nothing about that thread's queue yet.
+     */
+    fun seedQueue(threadId: String, entries: List<QueuedFollowUp>) {
+        if (queues.containsKey(threadId)) return
+        queueFlow(threadId).update { it.server(entries) }
+    }
+
+    /**
+     * "Send now": the queued send [queueId] joins the running turn without stopping it. Its rows show at once. An engine
+     * that can't steer, or pictures that can't join a running turn, leave it queued ([SteerResult.StillQueued]).
+     */
+    suspend fun steer(botId: String, threadId: String, queueId: String): SteerResult {
+        val answer = api.json<QueueBody, SteerAnswer>("POST", "/api/bots/$botId/queue/$queueId/steer", QueueBody(threadId))
+        if (answer.steered != true) return SteerResult.StillQueued(answer.blockedBy)
+        val landed = answer.threadId ?: threadId
+        lock.withLock {
+            val d = dataOf(landed)
+            answer.messages.forEach { upsert(d, it) }
+            publish(d)
+        }
+        queueFlow(landed).update { it.consumed(answer.queueIds.ifEmpty { listOf(queueId) }) }
+        return SteerResult.Steered
+    }
+
+    /**
+     * Deletes the queued send [queueId] (`DELETE /api/bots/:id/queue/:queueId`). False when it had already gone into a
+     * turn, so its words must not be handed back for sending again.
+     */
+    suspend fun cancelQueued(botId: String, threadId: String, queueId: String): Boolean {
+        val removed = try {
+            api.send("DELETE", "/api/bots/$botId/queue/$queueId", body = api.jsonBody(QueueBody.serializer(), QueueBody(threadId)))
+            true
+        } catch (_: DuskException.NotFound) {
+            false
+        }
+        queueFlow(threadId).update { it.consumed(listOf(queueId)) }
+        return removed
     }
 
     /** Stop the running turn. The streamed text stays as it was at the press. */
@@ -442,12 +548,17 @@ class ChatRepository(
     /** Live frames that touch transcripts or turns. */
     suspend fun apply(frame: ServerFrame) {
         when (frame) {
-            is ServerFrame.Message -> lock.withLock {
-                val d = dataOf(frame.threadId)
-                upsert(d, frame.message)
-                if (frame.message.role == "bot" && frame.message.kind == "text") replies.landed(frame.threadId, frame.message.id)
-                publish(d)
+            is ServerFrame.Message -> {
+                lock.withLock {
+                    val d = dataOf(frame.threadId)
+                    upsert(d, frame.message)
+                    if (frame.message.role == "bot" && frame.message.kind == "text") replies.landed(frame.threadId, frame.message.id)
+                    publish(d)
+                }
+                val queueId = frame.message.queueId
+                if (frame.message.role == "user" && queueId != null) queueFlow(frame.threadId).update { it.consumed(listOf(queueId)) }
             }
+            is ServerFrame.BotQueued -> syncQueues(frame.queues)
             is ServerFrame.MessagePatch -> lock.withLock {
                 val d = dataOf(frame.threadId)
                 if (frame.message.id in d.byId) { d.byId[frame.message.id] = frame.message; publish(d) }

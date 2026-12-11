@@ -163,6 +163,13 @@ class HomeViewModel(private val dusk: Dusk, private val prefs: SharedPreferences
 
     fun reorderFolders(names: List<String>) = act("Couldn't save the folder order") { it.home.reorderFolders(names) }
 
+    /** One folder's bots (or the bots in no folder) in a new order; the rest of the fleet keeps its places. */
+    fun reorderChats(group: List<String>) = act("Couldn't save the chat order") { s ->
+        val all = s.home.state.value.bots.map { it.id }
+        val next = HomeReorder.fleetOrder(all, group)
+        if (next != all) s.home.reorderBots(next)
+    }
+
     /** Starts a fresh thread with [botId] (or reuses an empty one) and hands back its id. */
     fun newChat(botId: String, open: (botId: String, threadId: String) -> Unit): Job = viewModelScope.launch {
         val session = dusk.session ?: return@launch

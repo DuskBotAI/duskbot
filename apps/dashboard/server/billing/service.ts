@@ -30,6 +30,8 @@ export interface BillingServiceOptions {
   notify?: (notice: BillingNotice) => void;
   /** each new ledger row, after it is stored; never throws into billing */
   onLedger?: (entry: LedgerEntry) => void;
+  /** when after start the ended plans are read back from the provider once (reconcileEndedAtProvider) */
+  reconcileDelayMs?: number;
   /** each cancel flow step, after it is stored; never throws into billing */
   onRetention?: (entry: { accountId: string } & RetentionInput) => void;
   /** the provider's mode, stamped on each new subscription and payment: dodo test or live; the fake provider is test */
@@ -245,30 +247,73 @@ export function createBillingService(options: BillingServiceOptions) {
     try { await call(); }
     catch (error) {
       if (!(error instanceof BillingProviderError) || error.code !== "refused") throw error;
-      console.warn(`billing: ALERT the provider refused a subscription's ${what}; check it by hand`);
+      console.warn(`billing: ALERT the provider refused a duplicate subscription's ${what}; check it by hand`);
     }
+  }
+  /** cancels a provider subscription outright; a refusal counts as done only when the provider reads it back as over
+   *  (or no longer knows it), anything else stays queued for the next drain */
+  async function cancelledAtProvider(subscriptionId: string) {
+    try { await provider.cancelNow(subscriptionId); return; }
+    catch (error) { if (!(error instanceof BillingProviderError) || error.code !== "refused") throw error; }
+    let status: string | null;
+    try { status = (await provider.subscription(subscriptionId)).status; }
+    catch (error) { if (error instanceof BillingProviderError && error.code === "refused") return; throw error; }
+    if (status === "cancelled" || status === "expired" || status === "failed") return;
+    throw new Error(`the provider refused to cancel ${subscriptionId}, still ${status ?? "unknown"} there`);
   }
   let draining: Promise<void> | null = null;
   /** a call while a drain runs waits for it and then drains again, so a cancel queued meanwhile is never left behind */
   function drainProviderCancels(): Promise<void> {
     if (draining) return draining.then(drainProviderCancels);
     draining = Promise.resolve().then(async () => {
+      let failed: unknown = null;
+      // one subscription the provider won't settle yet never holds back the rest
       for (const entry of state.providerCancels!) if (entry.completedAt === null) {
-        if (entry.immediately) await settledAtProvider(() => provider.cancelNow(entry.id), "cancel");
-        else await provider.cancelAtPeriodEnd(entry.id, true);
-        entry.completedAt = now(); store.commit();
+        try {
+          if (entry.immediately) await cancelledAtProvider(entry.id);
+          else await provider.cancelAtPeriodEnd(entry.id, true);
+          entry.completedAt = now(); store.commit();
+        } catch (error) { console.warn(`billing: cancelling ${entry.id} at the provider failed, retried later (${(error as Error).message})`); failed ??= error; }
       }
       for (const entry of state.duplicates!) {
-        if (entry.cancelledAt === null) { await settledAtProvider(() => provider.cancelNow(entry.id), "cancel"); entry.cancelledAt = now(); store.commit(); }
+        if (entry.cancelledAt === null) { await cancelledAtProvider(entry.id); entry.cancelledAt = now(); store.commit(); }
         for (const payment of entry.payments) if (payment.refundedAt === null) {
           await settledAtProvider(() => provider.refundPayment(payment.id, "duplicate_subscription"), "refund");
           payment.refundedAt = now(); store.commit();
         }
       }
+      if (failed) throw failed;
     }).finally(() => { draining = null; });
     return draining;
   }
   function kickProviderCancels() { void drainProviderCancels().catch(() => {}); }
+  /** plans that ended here (a failed charge, a closed account, a trial never paid) whose provider subscription was only
+   *  set to end there, read back once each: a live one (on hold, active, pending) is queued for an outright cancel, one the
+   *  provider already ended is marked done, so a second run reads nothing. a plan running here is never touched */
+  async function reconcileEndedAtProvider() {
+    const paid = new Set(state.invoices.filter(row => row.status !== "failed" && row.amountCents > 0 && row.subscriptionId).map(row => row.subscriptionId!));
+    const due = state.subscriptions.filter(sub => sub.status === "ended" && heldAtProvider(sub)
+      && !state.providerCancels!.some(entry => entry.id === sub.providerSubscriptionId && entry.immediately)
+      && (sub.paymentProblem !== undefined || !!closureFor(sub.accountId) || sub.trialEndsAt !== undefined && !paid.has(sub.id)));
+    let queued = 0, settled = 0, unread = 0;
+    for (const sub of due) {
+      const id = sub.providerSubscriptionId!;
+      let status: string | null;
+      try { status = (await provider.subscription(id)).status; }
+      catch (error) { if (error instanceof BillingProviderError && error.code === "refused") status = "gone"; else { unread++; continue; } }
+      if (state.subscriptions.find(row => row.id === sub.id)?.status !== "ended") continue;
+      if (status === "on_hold" || status === "active" || status === "pending") { queueProviderCancel(id, true); queued++; }
+      else {
+        const entry = state.providerCancels!.find(row => row.id === id);
+        if (entry) { entry.immediately = true; entry.completedAt ??= now(); } else state.providerCancels!.push({ id, completedAt: now(), immediately: true });
+        settled++;
+      }
+    }
+    if (queued || settled) store.commit();
+    if (due.length) console.log(`billing: reconciled ${due.length} ended plans with the provider: ${queued} still live there queued for cancel, ${settled} already over, ${unread} unread (retried next start)`);
+    if (queued) kickProviderCancels();
+    return { queued, settled, unread };
+  }
   /** a closed account's plan the provider has ended: its clouds and licenses already went with the closure */
   function endClosedPlan(sub: StoredSubscription) {
     sub.status = "ended"; sub.cancelAtPeriodEnd = true; delete sub.pendingChange; delete sub.scheduledChange; sub.updatedAt = now(); sub.version++;
@@ -283,7 +328,7 @@ export function createBillingService(options: BillingServiceOptions) {
     }
     if (sub) { sub.status = "ended"; sub.cancelAtPeriodEnd = true; delete sub.pendingChange; delete sub.scheduledChange; }
     checkout.providerSubscriptionId = providerId;
-    queueProviderCancel(providerId);
+    queueProviderCancel(providerId, true);
     return sub;
   }
   function parsed(input: unknown) { const cart = parseCart(input, config); if (!cart) fail(400, "invalid_request"); return cart; }
@@ -680,6 +725,8 @@ export function createBillingService(options: BillingServiceOptions) {
   }
   function receipt(invoice: (typeof state.invoices)[number], sub: StoredSubscription | null) {
     if (invoice.amountCents === 0) return;
+    // money for a plan that already ended here buys nothing: no receipt for a plan that isn't running; the admin lists it for a refund
+    if (sub?.status === "ended") { console.warn(`billing: ALERT payment ${invoice.providerPaymentId} landed on plan ${sub.id}, which already ended; review it for a refund`); return; }
     const paidBefore = state.invoices.some(other => other !== invoice && other.status !== "failed" && other.amountCents > 0 && other.checkoutId === invoice.checkoutId);
     notices.push({ kind: "receipt", accountId: invoice.accountId, invoiceId: invoice.id, amountCents: invoice.amountCents, currency: invoice.currency, description: invoice.description, paidAt: now(),
       periodStart: sub?.currentPeriodStart ?? null, periodEnd: sub?.currentPeriodEnd ?? null, renews: sub ? !sub.cancelAtPeriodEnd : false, first: !paidBefore, cloudId: sub?.cloudId ?? null,
@@ -690,20 +737,6 @@ export function createBillingService(options: BillingServiceOptions) {
     if (state.invoices.some(invoice => invoice.providerPaymentId === event.paymentId && invoice.status === "refunded") && !refunds.some(refund => refund.paymentId === event.paymentId)) return;
     if (!refunds.some(refund => refund.id === event.refundId)) refunds.push({ id: event.refundId, paymentId: event.paymentId, amountCents: event.amountCents, currency: event.currency });
     settleRefunds(event.paymentId);
-    endRefundedPlan(event.paymentId);
-  }
-  /** a plan whose newest charge was refunded in full is no longer paid for: it ends now, here and at the provider, so
-   *  the provider never charges it again */
-  function endRefundedPlan(paymentId: string) {
-    const invoice = state.invoices.find(row => row.providerPaymentId === paymentId);
-    const sub = invoice?.status === "refunded" && invoice.subscriptionId ? state.subscriptions.find(row => row.id === invoice.subscriptionId) : undefined;
-    if (!sub || sub.status === "ended" || sub.status === "pending") return;
-    const newest = state.invoices.filter(row => row.subscriptionId === sub.id && row.status !== "failed" && row.amountCents > 0).sort((a, b) => b.createdAt - a.createdAt)[0];
-    if (newest?.providerPaymentId !== paymentId) return;
-    if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
-    delete sub.pendingChange;
-    endSubscription(sub, state.checkouts.find(row => row.id === sub.checkoutId)?.email ?? ""); sub.updatedAt = now(); sub.version++;
-    record(draft({ key: `subscription.expired:${sub.providerSubscriptionId ?? sub.id}`, at: now(), type: "subscription.expired", via: "app", ...subFields(sub), status: "ended", reason: "refunded" }));
   }
   function settleRefunds(paymentId: string) {
     const invoice = state.invoices.find(invoice => invoice.providerPaymentId === paymentId);
@@ -787,6 +820,8 @@ export function createBillingService(options: BillingServiceOptions) {
     }
   }
   kickProviderCancels();
+  const reconcileAtStart = setTimeout(() => { void reconcileEndedAtProvider().catch(error => console.warn(`billing: reconciling ended plans with the provider failed (${(error as Error).message})`)); }, options.reconcileDelayMs ?? 60_000);
+  reconcileAtStart.unref?.();
   try { flushCloudActions(); } catch {}
   const retryCloudActions = setInterval(() => { try { flushCloudActions(); } catch {} }, 15_000);
   retryCloudActions.unref();
@@ -1540,7 +1575,7 @@ export function createBillingService(options: BillingServiceOptions) {
   return {
     syncFromProvider: guarded(syncFromProvider), recoverUnapplied: guarded(recoverUnapplied), setAttribution: guarded(setAttribution),
     funnel: guarded(funnel), markReview: guarded(markReview), grantReview: guarded(grantReview),
-    deletionBlockers: guarded(deletionBlockers), closeAccount: guarded(closeAccount), accountDeleted: guarded(accountDeleted), scrubDeleted: guarded(scrubDeleted), destroyDeleted: guarded(destroyDeleted), drainProviderCancels: guarded(drainProviderCancels),
+    deletionBlockers: guarded(deletionBlockers), closeAccount: guarded(closeAccount), accountDeleted: guarded(accountDeleted), scrubDeleted: guarded(scrubDeleted), destroyDeleted: guarded(destroyDeleted), drainProviderCancels: guarded(drainProviderCancels), reconcileEndedAtProvider: guarded(reconcileEndedAtProvider),
     expireLapsed: guarded(expireLapsed), dunning: guarded(dunning), winbacks: guarded(winbacks),
     catalog: guarded((account?: AccountRef | null) => { const trial = trialDays(account ?? null); return { ...catalogView(now(), config), ...(trial ? { trialDays: trial } : {}) }; }),
     trialDays: guarded((account: AccountRef | null) => trialDays(account)), quote: guarded((input: unknown) => quote(parsed(input), config)), checkout: guarded(checkout), handleWebhook: guarded(handleWebhook),
@@ -1554,6 +1589,6 @@ export function createBillingService(options: BillingServiceOptions) {
       catch (error) { console.warn(`billing: the card page for subscription ${sub.id} (${sub.status}) did not open (${(error as Error).message})`); throw error; }
     }),
     retryPayments: guarded(retryPayments),
-    invoices: guarded(invoices), invoiceDownload: guarded(invoiceDownload), overview: guarded(overview), appState: guarded(appState), close: guarded(() => { clearInterval(retryCloudActions); clearInterval(sweepDeleted); clearInterval(sweepLapsed); clearInterval(sweepDunning); confirmations.clear(); store.close(); }),
+    invoices: guarded(invoices), invoiceDownload: guarded(invoiceDownload), overview: guarded(overview), appState: guarded(appState), close: guarded(() => { clearTimeout(reconcileAtStart); clearInterval(retryCloudActions); clearInterval(sweepDeleted); clearInterval(sweepLapsed); clearInterval(sweepDunning); confirmations.clear(); store.close(); }),
   };
 }

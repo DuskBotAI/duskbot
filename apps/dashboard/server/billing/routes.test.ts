@@ -382,14 +382,15 @@ it("records late renewal payments anonymously without reviving a closed account"
   expect(f.billing.clouds.list(anonId, true)).toHaveLength(1);
 });
 
-it("abandons checkout desktops and queues renewal-off for payments received after deletion", async () => {
+it("abandons checkout desktops and cancels outright at the provider payments received after deletion", async () => {
   const f = await fixture(), owner = await f.login();
   const checkout = await f.answer<CheckoutAnswer>("/v1/billing/checkout", { kind: "cart", cart: bundle("starter") }, owner.cookie);
   const session = f.saved().checkouts[0].providerSessionId!;
   await f.answer("/v1/account/delete", { email: owner.account.email }, owner.cookie);
   expect(f.billing.clouds.get(checkout.cloudId!)!.status).toBe("destroyed");
   const deliveries = f.billing.fake!.complete(session);
-  const cancel = vi.spyOn(f.billing.fake!, "cancelAtPeriodEnd").mockRejectedValueOnce(new Error("offline"));
+  const cancel = vi.spyOn(f.billing.fake!, "cancelNow").mockRejectedValueOnce(new Error("offline"));
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   await f.deliver(deliveries[0]);
   expect(f.saved().providerCancels![0].completedAt).toBeNull();
   await f.deliver(deliveries[1]); await f.billing.service.drainProviderCancels();
@@ -397,7 +398,7 @@ it("abandons checkout desktops and queues renewal-off for payments received afte
   const saved = f.saved(), anonId = saved.closures![0].anonId;
   expect(saved.invoices).toHaveLength(1); expect(saved.invoices[0]).toMatchObject({ accountId: anonId, amountCents: quote(bundle("starter")).totalCents });
   expect(saved.subscriptions[0]).toMatchObject({ status: "ended", accountId: anonId });
-  expect(saved.providerCancels![0].completedAt).toBe(f.now()); expect(cancel).toHaveBeenCalledTimes(2);
+  expect(saved.providerCancels![0]).toMatchObject({ completedAt: f.now(), immediately: true }); expect(cancel).toHaveBeenCalledTimes(2);
   expect(saved.licenses).toEqual([]); expect(f.billing.clouds.list(anonId, true)).toHaveLength(1);
   expect(f.billing.clouds.get(checkout.cloudId!)!.status).toBe("destroyed"); expect(f.billing.fakePool!.calls).toEqual([]);
 });

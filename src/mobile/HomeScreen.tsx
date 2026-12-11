@@ -223,7 +223,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
   const openMenu = useCallback((entry: Entry, rect: DOMRect, source: HTMLElement | null, pinnedTile = false) => setMenu({ entry, rect, pinnedTile, source }), []);
 
   const systemBar = useNativeBar(BAR_RANK.home, platform.chrome ? {
-    status: live.notice ? connectionNoticeLabel(live.notice, live.trying) : undefined,
+    status: liveNotice ? connectionNoticeLabel(liveNotice, live.trying) : undefined,
     leading: [{ id: "you", label: t("mobile.home.you"), ...(youPicture ? { picture: youPicture, symbol: "person" } : you?.initials && !face ? { title: you.initials } : { symbol: "person" }) }],
     trailing: [{ id: "search", symbol: "magnifyingglass", label: t("mobile.home.search") }, { id: "new", symbol: "plus", label: t("mobile.home.newBot") }],
   } : null, {

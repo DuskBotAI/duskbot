@@ -45,6 +45,14 @@ describe("the connection pill's status", () => {
     expect(shown).toBeNull();
   });
 
+  it("shows a link flapping between two statuses once the trouble has lasted, not after the last flap", () => {
+    show("offline");
+    wait(250);
+    show("waking");
+    wait(NOTICE_SHOW_AFTER_MS - 250);
+    expect(shown).toBe("waking");
+  });
+
   it("switches straight from one status to the next", () => {
     show("waking");
     wait(NOTICE_SHOW_AFTER_MS);

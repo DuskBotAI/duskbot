@@ -26,7 +26,8 @@ export function releaseSendHold(): void {
 }
 
 function runHeld(): void {
-  for (const run of held.splice(0)) {
+  while (held.length > 0) {
+    const run = held.shift()!;
     try { run(); } catch (error) { queueMicrotask(() => { throw error; }); }
   }
 }

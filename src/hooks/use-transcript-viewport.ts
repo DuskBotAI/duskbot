@@ -30,7 +30,7 @@ import { pacedMs, pacedOut } from "@/lib/motion-speed";
 import { useArrivalFlow } from "@/hooks/use-arrival-flow";
 import { useStore } from "@/state/store";
 import { phoneApp } from "@/lib/store-app";
-import { isOptimisticId, optimisticMessageId } from "@/state/optimistic-id";
+import { isOptimisticId, optimisticMessageId, sentHereLately } from "@/state/optimistic-id";
 
 export const AUTO_EXPAND_TOP_THRESHOLD = 250;
 const UNREAD_LINE_GAP = 12;
@@ -548,9 +548,9 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
     const seen = seenNewest.current;
     seenNewest.current = { key: transcriptKey, id: newest?.id };
     if (seen.key !== transcriptKey || !newest?.id || seen.id === newest.id || newest.role !== "user") return;
-    const sentHere = isOptimisticId(newest.id) || (newestSendId !== undefined && seen.id === optimisticMessageId(newestSendId));
+    const sentHere = isOptimisticId(newest.id) || (newestSendId !== undefined && seen.id === optimisticMessageId(newestSendId)) || sentHereLately(threadId);
     if (sentHere && (!followRef.current || windowed)) latestJump.current();
-  }, [transcriptKey, newest?.id, newest?.role, newestSendId, windowed]);
+  }, [transcriptKey, threadId, newest?.id, newest?.role, newestSendId, windowed]);
 
   const scrollHandlers = {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => {

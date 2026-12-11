@@ -83,6 +83,7 @@ vi.mock("@/lib/focus-message", () => ({ useFocusMessage: () => {} }));
 // arrival motion reads real layout and runs Web Animations; it has its own test
 vi.mock("@/hooks/use-arrival-flow", () => ({ useArrivalFlow: () => {} }));
 
+import { noteSentHere } from "@/state/optimistic-id";
 import { useTranscriptViewport } from "./use-transcript-viewport";
 
 type Row = { id: string; role?: "user" | "bot"; hidden?: boolean; sendId?: string };
@@ -737,6 +738,15 @@ describe("transcript viewport", () => {
     const view = mount({ messages: [...rows(300), { id: "optimistic-s1", role: "user", sendId: "s1" }] });
     view.act(() => view.current.showEarlier());
     view.rerender({ messages: [...rows(300), { id: "server-s1", role: "user", sendId: "s1" }] });
+    view.act(() => {});
+    expect(view.current.following).toBe(true);
+  });
+
+  it("brings the reader back for a send made here that draws no bubble of its own first, as a voice call's", () => {
+    const view = mount({ threadId: "voice", messages: rows(300) });
+    view.act(() => view.current.showEarlier());
+    noteSentHere("voice");
+    view.rerender({ messages: [...rows(300), { id: "said-in-call", role: "user" }] });
     view.act(() => {});
     expect(view.current.following).toBe(true);
   });

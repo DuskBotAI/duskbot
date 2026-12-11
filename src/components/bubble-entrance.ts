@@ -38,7 +38,8 @@ function composerWords(): Words | null {
 /** A send from this window's composer, noted as it goes, so only its own bubble plays the entrance. */
 export function noteSendLaunch(sendId: string, entrance: SendEntrance = SEND_ENTRANCE): void {
   launch = { sendId, at: Date.now(), words: entrance === "travel" ? composerWords() : null };
-  if (phoneApp()) holdUpdatesFor(SEND_ENTER.duration + HOLD_PAST_MS);
+  const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (phoneApp() && !reduced) holdUpdatesFor(SEND_ENTER.duration + HOLD_PAST_MS);
 }
 
 /** Whether the person's bubble plays an entrance of its own, rather than riding the column up. */

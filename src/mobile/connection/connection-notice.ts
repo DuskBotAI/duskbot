@@ -101,14 +101,18 @@ export const NOTICE_KEEP_MS = 400;
 export function useSteadyNotice(notice: ConnectionNotice, clock: () => number = Date.now): ConnectionNotice {
   const [shown, setShown] = useState<ConnectionNotice>(null);
   const [shownAt, setShownAt] = useState(0);
+  // when the link last stopped being fine: a flap between two statuses keeps counting from there
+  const [troubleSince, setTroubleSince] = useState<number | null>(null);
+  if (notice !== null && troubleSince === null) setTroubleSince(clock());
+  if (notice === null && troubleSince !== null) setTroubleSince(null);
   useEffect(() => {
     if (notice === shown) return;
     if (notice !== null && shown !== null) { setShown(notice); return; }
-    const wait = notice !== null ? NOTICE_SHOW_AFTER_MS : shownAt + NOTICE_KEEP_MS - clock();
+    const wait = notice !== null ? (troubleSince ?? clock()) + NOTICE_SHOW_AFTER_MS - clock() : shownAt + NOTICE_KEEP_MS - clock();
     const settle = () => { if (notice !== null) setShownAt(clock()); setShown(notice); };
     if (wait <= 0) { settle(); return; }
     const timer = setTimeout(settle, wait);
     return () => clearTimeout(timer);
-  }, [notice, shown, shownAt, clock]);
+  }, [notice, shown, shownAt, troubleSince, clock]);
   return shown;
 }

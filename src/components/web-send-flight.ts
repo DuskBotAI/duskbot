@@ -237,6 +237,14 @@ function styledClone(node: Node): Node {
   return clone;
 }
 
+function scrollerOf(el: HTMLElement): HTMLElement | null {
+  for (let node = el.parentElement; node; node = node.parentElement) {
+    const overflow = getComputedStyle(node).overflowY;
+    if ((overflow === "auto" || overflow === "scroll") && node.scrollHeight > node.clientHeight) return node;
+  }
+  return null;
+}
+
 /** The point of a laid block of words that travels: its first line's start corner. */
 function firstLine(text: HTMLElement, rtl: boolean): Point {
   const range = document.createRange();
@@ -268,7 +276,11 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
     if (!bubble.isConnected) { clearTimeout(safety); show(); remove(flight); return; }
     const column = bubble.closest<HTMLElement>("[role=log]");
     const start = bubble.getBoundingClientRect();
-    const to = { x: start.left, y: start.top - (column ? glideOffset(column) : 0), w: start.width, h: start.height };
+    const glide = column ? glideOffset(column) : 0;
+    const scroller = scrollerOf(bubble);
+    const ahead = () => scroller ? Math.max(0, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop) : 0;
+    // the bubble's place once the column has glided home and a list scrolled up has reached its end
+    const to = { x: start.left, y: start.top - glide - ahead(), w: start.width, h: start.height };
     if (to.w < 1 || to.h < 1) { clearTimeout(safety); show(); remove(flight); return; }
     const style = getComputedStyle(bubble);
     const n = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
@@ -318,7 +330,6 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
     requestAnimationFrame(() => { for (const anim of played) anim.play(); });
     // where the bubble is drawn moves under the flight (the field shrinking, the keyboard going down, a row arriving
     // under it): all but the column's own glide, which the flight's path already flies
-    const glide = start.top - to.y;
     let landed = false;
     const land = () => {
       if (landed) return;
@@ -328,20 +339,23 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
       show();
       remove(flight);
     };
+    let gap = Infinity;
     const follow = () => {
       if (landed) return;
       if (!bubble.isConnected) { land(); return; }
       const t = Math.min(1, Number(moved.currentTime ?? 0) / SEND_FLOW.duration);
-      if (t >= 1) { land(); return; }
+      // a list scrolled up goes to its end as the send goes: landed words wait for it to bring the bubble under them
+      const still = ahead();
+      if (t >= 1 && (still < 2 || still > gap - 0.5)) { land(); return; }
+      gap = still;
       const box = bubble.getBoundingClientRect();
       const e = easeAt(SEND_CURVE, t);
       // weighed by the flight's own progress, it flies to where the bubble is now: from where the words sat, never a jump
-      const left = e * (box.left - to.x), top = e * (box.top - glide * (1 - e) - to.y);
+      const left = e * (box.left - to.x), top = e * (box.top - glide * (1 - e) - still - to.y);
       flight.stage.style.transform = Math.abs(left) < 0.25 && Math.abs(top) < 0.25 ? "" : `translate(${px(left)}, ${px(top)})`;
       requestAnimationFrame(follow);
     };
     requestAnimationFrame(follow);
-    moved.addEventListener("finish", land);
     moved.addEventListener("cancel", land);
   });
   return true;

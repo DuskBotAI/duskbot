@@ -84,7 +84,7 @@ export interface ThreadRouteDeps {
   botComputerControlSnapshot(botId: string): ReturnType<ComputerControl["snapshot"]>;
   messageFileRootsForThread(senderId: string, threadId: string): string[];
   /** The folders a message in `threadId` may point at files in with @, for the bots in it. */
-  referenceFileRoots?(threadId: string, botIds: readonly string[]): string[];
+  referenceFileRoots?(auth: RequestAuth, threadId: string, botIds: readonly string[]): string[] | null;
   viewerFor(auth: RequestAuth): Viewer;
   /** A room's unread mark as this person has read it (a Team Cloud); the room as it is anywhere else. */
   groupFor?(auth: RequestAuth, group: WireGroup): WireGroup;
@@ -579,7 +579,8 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
       const group = bot ? undefined : store.groupByThread(threadId);
       if ((!bot && !group) || !visible.thread(threadId)) return json(res, 404, { error: "no such conversation" });
       const query = (url.searchParams.get("q") ?? "").slice(0, 80);
-      const roots = deps.referenceFileRoots?.(threadId, bot ? [bot.id] : group!.memberIds) ?? [];
+      const roots = deps.referenceFileRoots?.(auth, threadId, bot ? [bot.id] : group!.memberIds) ?? null;
+      if (!roots) return json(res, 403, { error: "only the owner or an admin can point at this computer's files" });
       res.setHeader("cache-control", "private, no-store");
       return json(res, 200, { files: await listReferenceFiles(roots, query) });
     }

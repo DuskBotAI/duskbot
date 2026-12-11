@@ -17,7 +17,7 @@ import { prepareWidgetPress, reopenCancelledPress } from "../chat-widgets.ts";
 import type { ModelSelection, RequestOutcome, SteerOutcome } from "../contracts.ts";
 import { parseDataContext, type DataContext } from "../data-context.ts";
 import { preparePointed } from "../pointed.ts";
-import { checkRefs, referenceContext, type ReferenceSources } from "../references.ts";
+import { checkRefs, type ReferenceSources } from "../references.ts";
 import type { Handoffs } from "../delta-context.ts";
 import type { OneOnOneGoals } from "../host/one-on-one-goals.ts";
 import type { ProviderRegistry } from "../harness/registry.ts";
@@ -83,7 +83,7 @@ export interface BotMessageRouteDeps {
   directSendRefusal(botId: string, threadId: string): { status: number; body: Record<string, unknown> } | null;
   startTurn(botId: string, text: string, opts?: {
     threadId?: string; replyTo?: Message; sendId?: string; sender?: ResolvedSender; trigger?: UsageTrigger; relayed?: boolean;
-    dataContext?: DataContext; compactOnly?: boolean; compactFocus?: string; cardContinuation?: boolean; editedMessageId?: string;
+    dataContext?: DataContext; compactOnly?: boolean; compactFocus?: string; cardContinuation?: boolean; editedMessageId?: string; refs?: Message["refs"];
   }): Promise<Message>;
   usageTriggerFor(auth: RequestAuth): UsageTrigger;
   /** A bot just made writes its first message; `template` is the ready-made bot it came from. */
@@ -290,11 +290,11 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         const message = goals.start(bot.id, threadId, typed, { sendId: goalSendId, sender: messageSender(auth) });
         return json(res, 202, { ok: true, threadId, message });
       }
+      if (referring && !store.taskByThread(bot.id, threadId)) return json(res, 409, { error: "the bot switched tasks before it could receive the message" });
       const sources = referring ? deps.referenceSources?.(auth, threadId, [bot.id]) : undefined;
       if (referring && !sources) return json(res, 400, { error: "this server cannot point at chats, documents or files" });
       const referred = sources ? await checkRefs(body.refs, sources) : null;
       if (referred && !referred.ok) return json(res, referred.status, { error: referred.error });
-      const referenceBlock = sources && referred ? await referenceContext(referred.refs, sources) : "";
       const onBehalfOf = guardedBody?.data?.onBehalfOf;
       const relayRefused = guardedBody && (onBehalfOf || auth.kind === "loopback") ? deps.relayRefusal?.(bot, onBehalfOf?.email) : null;
       if (relayRefused) return json(res, 403, { error: relayRefused });
@@ -343,13 +343,12 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (appSent && !slot) return json(res, 429, { error: "This app has sent too many messages. Wait a while, or type your message." });
       // A relay is not the person at this screen: it never carries what their apps last showed.
       const appContext = guarded || retried ? null : appContextBlock(store, threadId);
-      const context = `${voiceCall ? VOICE_CALL_NOTE : ""}${appContext?.block ?? ""}${pointed?.block ?? ""}${referenceBlock}`;
-      const app = context || appSent || pointed || referred
+      const context = `${voiceCall ? VOICE_CALL_NOTE : ""}${appContext?.block ?? ""}${pointed?.block ?? ""}`;
+      const app = context || appSent || pointed
         ? {
             ...(context ? { context } : {}),
             ...(appSent ? { fromApp: { messageId: appSent.messageId, title: appSent.title } } : {}),
             ...(pointed ? { pointed: pointed.refs } : {}),
-            ...(referred?.ok ? { refs: referred.refs } : {}),
           }
         : undefined;
       const sender = messageSender(auth);
@@ -389,7 +388,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         const receipt = await acceptDirectSend({
           botId: bot.id, threadId, text, sendId, replyTo, sender, trigger, dataContext, ...(app ? { app } : {}),
           personPresent, ...(followUp ? { followUp } : {}), ...(voiceCall ? { via: "call" as const, callId: voiceCall.callId } : {}),
-          ...(mentions?.length && !press && !appSent ? { mentions } : {}),
+          ...(mentions?.length && !press && !appSent ? { mentions } : {}), ...(referred?.ok ? { refs: referred.refs } : {}),
         }, guardedStart);
         press?.settle("queueId" in receipt ? receipt.queueId : undefined);
         appContext?.deliver();
@@ -569,6 +568,11 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (!source || source.role !== "user" || source.kind !== "text") {
         return json(res, 404, { error: "only user messages can be edited" });
       }
+      // an edit or a send again keeps the refs its words still tag, checked again for whoever sends it now
+      const carried = source.refs?.filter((ref) => text.includes(`@${ref.label}`));
+      const carrySources = carried?.length ? deps.referenceSources?.(auth, bot.threadId, [bot.id]) : undefined;
+      const recarried = carrySources && carried ? await checkRefs(carried.map(({ label: _label, ...ref }) => ref), carrySources) : null;
+      if (recarried && !recarried.ok) return json(res, recarried.status, { error: `${recarried.error} Send it again without that @.` });
       // Before the busy guard: a retried edit's own fork is what is busy.
       const sendId = parseSendId(body.sendId);
       if (sendId) {
@@ -598,7 +602,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const quoted = source.replyToId ? resolveReplyTarget(bot.threadId, source.replyToId) : undefined;
       const replyTo: ReplyTarget | undefined = quoted && source.reaction && text === source.text ? { ...quoted, reactedWith: source.reaction } : quoted;
       const dataContext = parseDataContext(body.dataContext) ?? (text === source.text ? source.dataContext : undefined);
-      const message = await startTurn(bot.id, text, { threadId: bot.threadId, editedMessageId: messageId, replyTo, sendId, trigger: usageTriggerFor(auth), dataContext,
+      const message = await startTurn(bot.id, text, { threadId: bot.threadId, editedMessageId: messageId, replyTo, sendId, trigger: usageTriggerFor(auth), dataContext, ...(recarried?.ok ? { refs: recarried.refs } : {}),
         ...(CLOUD_HOME ? { sender: messageSender(auth) } : {}) });
       return json(res, 202, { ok: true, message });
     }

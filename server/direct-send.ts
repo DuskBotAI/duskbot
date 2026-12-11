@@ -17,7 +17,9 @@ export interface DirectSendInput {
   callId?: string;
   dataContext?: DataContext;
   personPresent: boolean;
-  app?: { context?: string; fromApp?: Message["fromApp"]; pointed?: Message["pointed"]; refs?: Message["refs"] };
+  app?: { context?: string; fromApp?: Message["fromApp"]; pointed?: Message["pointed"] };
+  /** What the message points at with @, checked at send; each turn that reads the line checks them again. */
+  refs?: Message["refs"];
   /** Sent while the bot works: steer into the running turn, queue after it, or restart it (shared/follow-up.ts). */
   followUp?: FollowUp;
   /** Bot ids the person picked from the @ list. */

@@ -480,4 +480,15 @@ export const SCENARIOS = [
       return { clearedAt: at(), data, pass: data.weakCold.failed === 0 && data.weakAcrossDrop.failed === 0, note: [line("good cold", data.goodCold), line("weak cold", data.weakCold), line("weak across drop", data.weakAcrossDrop)].join("; ") };
     },
   },
+  {
+    name: "phone-reopen", client: "phone", title: "phone app opened 80 times in a row on a good network (a fresh channel each time, back to back)", budgetMs: 30_000,
+    async run(world) {
+      const list = [];
+      for (let i = 0; i < 80; i += 1) list.push(await world.app.call("cold", {}));
+      const failed = list.filter((one) => !one.ok);
+      const times = list.filter((one) => one.ok).map((one) => one.ms).sort((a, b) => a - b);
+      return { clearedAt: at(), pass: failed.length === 0, data: { runs: list.length, failed: failed.length, medianMs: times[Math.floor(times.length / 2)] ?? null }, note: `${list.length - failed.length}/${list.length} ok, median ${times[Math.floor(times.length / 2)] ?? "-"} ms${failed.length ? ` (${[...new Set(failed.map((one) => one.error))].join("; ")})` : ""}` };
+    },
+  },
 ];
+

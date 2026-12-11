@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 
 const { open } = await import(process.env.DUSK_CHAOS_PHONE_RELAY ? pathToFileURL(process.env.DUSK_CHAOS_PHONE_RELAY).href : "../../../src/mobile/transport/relay.ts");
 let channel = null, server = null, linked = null;
+const timing = process.env.DUSK_CHAOS_RELAY_AHEAD_MS ? { aheadMs: Number(process.env.DUSK_CHAOS_RELAY_AHEAD_MS) } : undefined;
 /** one request on `on`, timed: what the person waits for, or the error they see */
 async function timed(on, path) {
   const started = Date.now();
@@ -20,14 +21,14 @@ const ops = {
    * channel at a time; two reading the same queue would take each other's frames */
   async cold({ path = "/api/ping" } = {}) {
     channel?.close();
-    channel = open(linked.base, linked.id, linked.token, Buffer.from(linked.key, "base64url"));
+    channel = open(linked.base, linked.id, linked.token, Buffer.from(linked.key, "base64url"), undefined, timing);
     return timed(channel, path);
   },
   /** a request on the running channel */
   timed({ path = "/api/ping" } = {}) { return timed(channel, path); },
   async start({ base, id, token, key }) {
     linked = { base, id, token, key };
-    channel = open(base, id, token, Buffer.from(key, "base64url"));
+    channel = open(base, id, token, Buffer.from(key, "base64url"), undefined, timing);
     server = createServer(async (req, res) => {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);

@@ -75,12 +75,16 @@ export class EventBus {
   });
 
   private readonly gate?: (event: RuntimeEvent) => boolean;
+  private readonly mark?: (instanceId: string, event: RuntimeEvent) => RuntimeEvent;
 
   /** `gate` sees each adapter event first; true means it took the event and publishes what it chooses.
-   * `statusLanguage`: the language a thread's derived status labels are written in. */
-  constructor(appendLog: EventLogAppend = defaultAppend, gate?: (event: RuntimeEvent) => boolean, options: { statusLanguage?: (threadId: string) => string | undefined } = {}) {
+   * `statusLanguage`: the language a thread's derived status labels are written in. `mark`: what an adapter event
+   * says once read for every engine alike (a rate limit's wait), before the gate and every listener see it. */
+  constructor(appendLog: EventLogAppend = defaultAppend, gate?: (event: RuntimeEvent) => boolean,
+    options: { statusLanguage?: (threadId: string) => string | undefined; mark?: (instanceId: string, event: RuntimeEvent) => RuntimeEvent } = {}) {
     this.appendLog = appendLog;
     this.gate = gate;
+    this.mark = options.mark;
     this.status = new TurnStatus({ emit: (frame) => this.progress.offer(frame), language: options.statusLanguage });
   }
 
@@ -94,7 +98,8 @@ export class EventBus {
           console.error(`bus: dropped cross-driver event from ${instance.instanceId}`);
           return;
         }
-        const stamped = { ...event, providerInstanceId: instance.instanceId };
+        const own = { ...event, providerInstanceId: instance.instanceId };
+        const stamped = this.mark?.(instance.instanceId, own) ?? own;
         if (!this.gate?.(stamped)) this.publish(stamped);
       });
       this.unsubscribes.set(instance.instanceId, unsub);

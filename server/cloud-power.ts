@@ -145,8 +145,11 @@ export function createCloudPower(options: {
   broadcast(payload: Record<string, unknown>): void;
   now?: () => number;
   log?: (line: string) => void;
-  /** A turn or run held past CLOUD_STUCK_WORK_MS with no progress: once per incident, with the codes it dropped. */
+  /** A turn or run held past the stuck limit with no progress, once nothing else runs (a live call, a background job,
+   * maintenance, a computer that was on before it): once per incident, with the codes it dropped. */
   onStuckWork?: (codes: CloudPowerBusy[]) => void;
+  /** The stuck limit, when the server's own stall limits are longer than CLOUD_STUCK_WORK_MS allows for (never shorter). */
+  stuckWorkMs?: number;
 }) {
   const now = options.now ?? Date.now;
   const bootedAt = now();
@@ -161,7 +164,8 @@ export function createCloudPower(options: {
   /** When each capped hold began, the last bytes any in-flight transfer moved, and the holds now past their cap. */
   const holdSince = new Map<CloudPowerBusy, number>(), stuck = new Set<CloudPowerBusy>();
   /** When the current stretch of a bot's work began, and whether its wedge was already reported. */
-  let workSince: number | null = null, wedgeTold = false;
+  let workSince: number | null = null, wedgeTold = false, healTold = false, waitTold = "";
+  const stuckWorkMs = Math.max(CLOUD_STUCK_WORK_MS, options.stuckWorkMs ?? 0);
   const transfers = new Map<object, { bytes: () => number; seen: number }>();
   let progressAt = 0;
 
@@ -186,21 +190,20 @@ export function createCloudPower(options: {
     if (probes.computer()) busy.push("computer");
     if (probes.maintenance() || inFlight > 0) busy.push("maintenance");
     const at = now();
-    let botWorking = busy.includes("turn") || busy.includes("run");
-    if (!botWorking) { workSince = null; wedgeTold = false; for (const code of WORK) stuck.delete(code); }
+    let botWorking = busy.includes("turn") || busy.includes("run"), wedged = false;
+    const codes = WORK.filter((code) => busy.includes(code));
+    if (!botWorking) { workSince = null; wedgeTold = false; healTold = false; waitTold = ""; for (const code of WORK) stuck.delete(code); }
     else {
       workSince ??= at;
       const moved = probes.progressAt?.() ?? null;
-      const wedged = probes.progressAt !== undefined && at - Math.max(workSince, moved ?? 0) >= CLOUD_STUCK_WORK_MS;
-      const codes = WORK.filter((code) => busy.includes(code));
+      wedged = probes.progressAt !== undefined && at - Math.max(workSince, moved ?? 0) >= stuckWorkMs;
       for (const code of WORK) { if (wedged && codes.includes(code)) stuck.add(code); else stuck.delete(code); }
-      if (!wedged) wedgeTold = false;
+      if (!wedged) { wedgeTold = false; healTold = false; waitTold = ""; }
       else {
         botWorking = false;
         if (!wedgeTold) {
           wedgeTold = true;
           options.log?.(`cloud power: ${codes.join(" and ")} held ${Math.round((at - workSince) / 60_000)} minutes with no progress for ${Math.round((at - Math.max(workSince, moved ?? 0)) / 60_000)}; no longer counted as busy`);
-          try { options.onStuckWork?.(codes); } catch (error) { options.log?.(`cloud power: healing stuck work failed: ${error instanceof Error ? error.message : String(error)}`); }
         }
       }
     }
@@ -210,6 +213,19 @@ export function createCloudPower(options: {
       if (!holdSince.has(code)) holdSince.set(code, at);
       const from = Math.max(holdSince.get(code)!, lastActivityAt ?? 0, code === "maintenance" ? progressAt : 0);
       if (!botWorking && at - from >= CLOUD_HOLD_CAP_MS) stuck.add(code); else stuck.delete(code);
+    }
+    if (wedged && !healTold) {
+      // the heal restarts the home: never under other live work. A computer on since before this work began is someone's
+      // own; one that came on with it is the stuck turn's and goes with it
+      const other = busy.filter((code) => !stuck.has(code) && (code === "job" || code === "live-call" || code === "maintenance" ||
+        (code === "computer" && (holdSince.get("computer") ?? at) < workSince!)));
+      if (other.length === 0) {
+        healTold = true;
+        try { options.onStuckWork?.(codes); } catch (error) { options.log?.(`cloud power: healing stuck work failed: ${error instanceof Error ? error.message : String(error)}`); }
+      } else if (waitTold !== other.join(",")) {
+        waitTold = other.join(",");
+        options.log?.(`cloud power: stuck ${codes.join(" and ")} waits to be cleared until ${other.join(", ")} ends`);
+      }
     }
     return stuck.size ? busy.filter((code) => !stuck.has(code)) : busy;
   };

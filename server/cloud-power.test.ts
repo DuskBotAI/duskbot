@@ -352,16 +352,16 @@ describe("holds that are not a bot's work", () => {
 });
 
 describe("a turn with no progress", () => {
-  function wedgeable() {
+  function wedgeable(stuckWorkMs?: number) {
     let moved: number | null = null;
     const told: string[][] = [], logs: string[] = [];
     let clock = START;
     const dataDir = mkdtempSync(join(tmpdir(), "dusk-cloud-power-"));
     dirs.push(dataDir);
-    const state = { turn: false, run: false, computer: false };
-    const power = createCloudPower({ dataDir, now: () => clock, broadcast: () => {}, log: (line) => logs.push(line), onStuckWork: (codes) => told.push(codes), probes: {
-      turn: () => state.turn, run: () => state.run, liveCall: () => false, computer: () => state.computer, maintenance: () => false, nextDueAt: () => null,
-      progressAt: () => moved,
+    const state = { turn: false, run: false, computer: false, liveCall: false, job: false };
+    const power = createCloudPower({ dataDir, now: () => clock, broadcast: () => {}, log: (line) => logs.push(line), onStuckWork: (codes) => told.push(codes), stuckWorkMs, probes: {
+      turn: () => state.turn, run: () => state.run, liveCall: () => state.liveCall, computer: () => state.computer, maintenance: () => false, nextDueAt: () => null,
+      job: () => state.job, progressAt: () => moved,
     } });
     powers.push(power);
     const pass = (ms: number) => { for (let left = ms; left > 0; left -= 5_000) { clock += Math.min(5_000, left); power.tick(); } };
@@ -419,6 +419,43 @@ describe("a turn with no progress", () => {
     h.state.turn = true;
     h.pass(60_000);
     expect(h.power.report().busy).toContain("turn");
+  });
+
+  it("never clears stuck work under a live call or a background job, and clears it once they end", () => {
+    const h = wedgeable();
+    Object.assign(h.state, { turn: true, liveCall: true, job: true });
+    h.pass(CLOUD_STUCK_WORK_MS + 5_000);
+    expect(h.power.report().stuck).toEqual(["turn"]);
+    expect(h.told).toEqual([]);
+    expect(h.logs.join("\n")).toMatch(/waits to be cleared until job, live-call ends/);
+    h.state.liveCall = false; h.pass(5_000);
+    expect(h.told).toEqual([]);
+    h.state.job = false; h.pass(5_000);
+    expect(h.told).toEqual([["turn"]]);
+  });
+
+  it("waits for a computer that was on before the stuck work, not for one that came on with it", () => {
+    const before = wedgeable();
+    before.state.computer = true; before.pass(60_000);
+    before.state.turn = true; before.pass(CLOUD_STUCK_WORK_MS + 5_000);
+    expect(before.told).toEqual([]);
+    const with_ = wedgeable();
+    Object.assign(with_.state, { turn: true, computer: true });
+    with_.pass(CLOUD_STUCK_WORK_MS + 5_000);
+    expect(with_.told).toEqual([["turn"]]);
+  });
+
+  it("waits longer when the server's own stall limits are longer, never shorter", () => {
+    const long = wedgeable(5 * 60 * 60_000);
+    long.state.turn = true;
+    long.pass(4 * 60 * 60_000);
+    expect(long.told).toEqual([]);
+    long.pass(60 * 60_000 + 5_000);
+    expect(long.told).toEqual([["turn"]]);
+    const short = wedgeable(60_000);
+    short.state.turn = true;
+    short.pass(2 * 60 * 60_000);
+    expect(short.told).toEqual([]);
   });
 
   it("holds a turn busy for as long as it lasts on a server that does not say when work moved", () => {

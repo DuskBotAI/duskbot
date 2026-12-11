@@ -29,9 +29,9 @@ export function visualSpring(visualDuration: number, bounce = 0): SpringTiming {
 /** How a transcript resting at its end follows a new row: one short ease that stops cleanly. A spring's long tail read
  * as the row landing and then creeping up a few more px. */
 export const FOLLOW: SpringTiming = { duration: pacedMs(240), easing: cssBezier(pacedOut([0.25, 0.46, 0.45, 0.94])) };
-/** The person's own send, the app's most frequent action: the column follows on one short front-loaded ease, the same
- * clock the words fly on, outside the app's slower pace; a send that lands with room to spare rises SEND_RISE_PX. */
-export const SEND_CURVE = [0.22, 1, 0.36, 1] as const;
+/** The person's own send, the app's most frequent action: the column follows on the messenger curve, the same clock the
+ * words fly on, outside the app's slower pace; a send that lands with room to spare rises SEND_RISE_PX. */
+export const SEND_CURVE = [0.199, 0.011, 0.279, 0.91] as const;
 export const SEND_FLOW: SpringTiming = { duration: 250, easing: cssBezier(SEND_CURVE) };
 export const SEND_RISE_PX = 8;
 

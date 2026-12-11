@@ -807,10 +807,14 @@ final class SendFlights {
         return view
     }()
 
-    /// the list and the bubble move on one front-loaded ease, so the words clear the field's line in the first frames
-    private static let curve = (CGPoint(x: 0.22, y: 1), CGPoint(x: 0.36, y: 1))
+    /// the list and the bubble move on the messenger curve, which starts gently: the lift-off has already moved the
+    /// words clear of the field, so the flight picks up from it with no jump
+    private static let curve = (CGPoint(x: 0.199, y: 0.011), CGPoint(x: 0.279, y: 0.910))
     private static let ink = (start: 0.1, share: 0.25)
-    private static let reflowInk = (start: 0.04, share: 0.12)
+    private static let earlyGroundTag = 0x5E9D
+    private static let liftOff: CGFloat = 16
+    private static let liftOffTime: TimeInterval = 0.15
+    private static let reflowInk = (start: 0.0, share: 0.06)
     /// how long words wait for their bubble before the send counts as refused
     private static let refuseAfter: TimeInterval = 0.6
     /// a landed flight the page never ends goes on its own
@@ -836,6 +840,9 @@ final class SendFlights {
 
     private var flights: [Flight] = []
     private var nextId = 1
+    /// the last bubble's ground, padding and corners, so the next send's ground forms from its first frame, before
+    /// the page has said where the bubble rests
+    private var lastLook: (ground: UIColor, ink: UIColor, pad: UIEdgeInsets, radius: CGFloat)?
     private let emit: ([String: Any]) -> Void
 
     init(emit: @escaping ([String: Any]) -> Void) {
@@ -866,9 +873,25 @@ final class SendFlights {
         stage.addSubview(clip)
         view.addSubview(stage)
         let words = clip.convert(CGRect(x: 0, y: label.frame.minY, width: min(visible.width, ceil(size.width)), height: label.frame.height), to: view)
+        if let look = lastLook {
+            let early = UIView(frame: words.inset(by: UIEdgeInsets(top: -look.pad.top, left: -look.pad.left, bottom: -look.pad.bottom, right: -look.pad.right)))
+            early.backgroundColor = look.ground
+            early.layer.cornerRadius = min(early.bounds.height / 2, look.radius)
+            early.tag = Self.earlyGroundTag
+            stage.insertSubview(early, belowSubview: clip)
+            // on the bubble's ground the words take the bubble's ink at once, so the later swap of layouts is ink to
+            // the same ink and never thins them
+            let inked = NSMutableAttributedString(attributedString: attributed)
+            inked.addAttribute(.foregroundColor, value: look.ink, range: NSRange(location: 0, length: inked.length))
+            label.attributedText = inked
+        }
         let flight = Flight(id: nextId, stage: stage, words: clip, wordsRect: words, fieldFont: font)
         nextId += 1
         flights.append(flight)
+        // the words lift off at once, clear of the field's line, while the page works out where their bubble rests
+        UIView.animate(withDuration: Self.liftOffTime, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
+            stage.transform = CGAffineTransform(translationX: 0, y: -Self.liftOff)
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.refuseAfter) { [weak self, weak flight] in
             guard let self, let flight, !flight.targeted else { return }
             self.refuse(flight, fieldHasWords: refused())
@@ -878,7 +901,11 @@ final class SendFlights {
     /// The field still holds the words: the copy is the field's own image, so it goes in the frame the field shows
     /// them again. Otherwise the send went out without a bubble of its own and the copy fades where it sat.
     private func refuse(_ flight: Flight, fieldHasWords: Bool) {
-        if fieldHasWords { remove(flight); return }
+        if fieldHasWords {
+            UIView.animate(withDuration: 0.15, delay: 0, options: [.beginFromCurrentState, .curveEaseOut], animations: { flight.stage.transform = .identity },
+                           completion: { [weak self] _ in self?.remove(flight) })
+            return
+        }
         UIView.animate(withDuration: 0.2, animations: { flight.words.alpha = 0 }, completion: { [weak self] _ in self?.remove(flight) })
     }
 
@@ -891,12 +918,19 @@ final class SendFlights {
             return flight.id
         }
 
-        let start = flight.wordsRect
+        // carry on from wherever the lift-off has got to, with no step
+        let lifted = flight.stage.layer.presentation()?.affineTransform().ty ?? flight.stage.transform.ty
+        flight.stage.layer.removeAllAnimations()
+        flight.stage.transform = .identity
+        flight.words.center.y += lifted
+        let start = flight.wordsRect.offsetBy(dx: 0, dy: lifted)
         let pad = UIEdgeInsets(top: target.text.minY - target.bubble.minY, left: target.text.minX - target.bubble.minX,
                                bottom: target.bubble.maxY - target.text.maxY, right: target.bubble.maxX - target.text.maxX)
         let groundFrom = CGRect(x: start.minX - pad.left, y: start.minY - pad.top, width: start.width + pad.left + pad.right, height: start.height + pad.top + pad.bottom)
         let pill = min(groundFrom.height / 2, target.radii.max() ?? 0)
+        lastLook = (target.ground, target.ink, pad, target.radii.max() ?? 0)
 
+        flight.stage.viewWithTag(Self.earlyGroundTag)?.removeFromSuperview()
         let ground = UIView(frame: view.bounds)
         let shape = CAShapeLayer()
         shape.path = Self.roundedPath(target.bubble, radii: target.radii)

@@ -122,8 +122,11 @@ export const STREAM_AHEAD_MS = 21_000;
 const STREAM_WAIT_MS = 25_000;
 /** a read with no answer in this long is given up and dialled again */
 const READ_CONNECT_MS = 40_000;
-/** an answer waits this long from when its request reached the relay, or eight round trips on a slow network */
+/** an answer waits this long from when its request reached the relay, or eight round trips on a slow network, at most
+ * HEAD_MAX_MS */
 export const HEAD_MS = 15_000;
+export const HEAD_MAX_MS = 30_000;
+export const answerWaitMs = (rttMs: number | null, floor = HEAD_MS): number => Math.min(HEAD_MAX_MS, Math.max(floor, (rttMs ?? 0) * 8));
 /** how many times a GET left unanswered by a broken read is asked again */
 export const RELAY_ASK_AGAIN = 4;
 /** a wait between half and all of `ms`, so phones that lost the same node do not all come back in the same instant */
@@ -162,12 +165,12 @@ type Pending = {
   /** a read broke mid-stream: frames for this request may be gone */
   lost?(): void;
 };
-export type RelayTiming = { retryMs?: number[]; giveUpMs?: number; aheadMs?: number };
+export type RelayTiming = { retryMs?: number[]; giveUpMs?: number; aheadMs?: number; headMs?: number };
 
 /** `guard`: the channel's replay guard, shared with its direct path (direct.ts) */
 export function open(base: string, channel: string, token: string, key: Uint8Array, guard: FrameGuard = frameGuard(), timing: RelayTiming = {}): RelayChannel {
   subtle();
-  const { retryMs = RELAY_RETRY_MS, giveUpMs = RELAY_GIVE_UP_MS, aheadMs = STREAM_AHEAD_MS } = timing;
+  const { retryMs = RELAY_RETRY_MS, giveUpMs = RELAY_GIVE_UP_MS, aheadMs = STREAM_AHEAD_MS, headMs: headFloor = HEAD_MS } = timing;
   const root = new URL(base);
   if (!["http:", "https:"].includes(root.protocol) || root.username || root.password || root.pathname !== "/" || root.search || root.hash || !/^[a-z2-7]{10}$/.test(channel) || key.length !== 32) throw new Error("invalid relay route");
   // the link service may run on several nodes; the channel lives on its server's node. any node answers where that is
@@ -181,8 +184,10 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
   let closed = false;
   let gone = false;
   let agentSince: number | null = null;
-  let rtt: number | null = null;
-  const headMs = () => Math.max(HEAD_MS, (rtt ?? 0) * 8);
+  // the round trip is how long a read takes to be answered: the relay answers one at once and never holds it, where a
+  // post's time also counts its upload and any wait for the relay's share. the least of the last few drops a slow dial
+  const trips: number[] = [];
+  const headMs = () => answerWaitMs(trips.length ? Math.min(...trips) : null, headFloor);
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
   const settled = () => {
     if (pending.size || !link) return;
@@ -250,7 +255,8 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
   /** the next wait after `tries` failures since `since` (at least `floor`), or null once that would pass RELAY_GIVE_UP_MS */
   const backoff = (tries: number, since: number, floor = 0): number | null => {
     const step = retryMs[Math.min(tries, retryMs.length - 1)];
-    const ms = Math.max(floor ? spread(floor * 1.2) : 0, step ? spread(step) : Math.round(Math.random() * FIRST_RETRY_MS));
+    // a wait the relay named is kept, with up to a fifth more so phones told the same do not return together
+    const ms = Math.max(Math.round(floor * (1 + Math.random() / 5)), step ? spread(step) : Math.round(Math.random() * FIRST_RETRY_MS));
     return Date.now() - since + ms > giveUpMs ? null : ms;
   };
   // learn the other nodes now, while the one it was given answers: after that node dies is too late to ask it
@@ -281,13 +287,13 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
       // a slow network moves a big post slowly: it gets a second per 16 KiB past the usual wait
       const waitMs = HEAD_MS + Math.ceil(body.length / 16);
       const attempt = async () => {
-        const used = route, at = Date.now();
+        const used = route;
         const response = await postFetch(`${used}/to-vps`, {
           method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
           body, credentials: "omit", redirect: "error",
           signal: AbortSignal.any([on.abort.signal, AbortSignal.timeout(waitMs)]),
         });
-        return { response, used, text: await response.text(), ms: Date.now() - at };
+        return { response, used, text: await response.text() };
       };
       const since = Date.now();
       for (let tries = 0; ; tries += 1) {
@@ -302,7 +308,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         }
         if (sent) {
           noteRelayDate(sent.response.headers.get("date"));
-          if (sent.response.ok) { exposed = true; rtt = rtt === null ? sent.ms : rtt * 0.7 + sent.ms * 0.3; return; }
+          if (sent.response.ok) { exposed = true; return; }
           const after = retryAfter(sent.response.status, sent.response.headers, sent.text);
           if (after === null) throw refused(sent.response.status);
           floor = after;
@@ -341,7 +347,8 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         headers: { Authorization: `Bearer ${token}` }, credentials: "omit", redirect: "error",
         signal: AbortSignal.any([on.abort.signal, quiet.signal]),
       });
-      response.catch(() => {}).finally(() => clearTimeout(unanswered));
+      const dialedAt = Date.now();
+      response.then((answer) => { if (answer.ok) { trips.push(Date.now() - dialedAt); if (trips.length > 8) trips.shift(); } }, () => {}).finally(() => clearTimeout(unanswered));
       return { quiet, used, response };
     };
     let ahead: ReturnType<typeof dial> | null = null;

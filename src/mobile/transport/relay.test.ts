@@ -1,7 +1,7 @@
 import { createPrivateKey, randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRelaySecrets, deviceChannelKey, unbase64 } from "./link-crypto";
-import { frameGuard, LOST_REPLY, noteRelayDate, open, openFrame, readFrameBatches, RelayGoneError, sealFrame, StreamMovedError, type RelayFrame } from "./relay";
+import { answerWaitMs, frameGuard, HEAD_MAX_MS, HEAD_MS, LOST_REPLY, noteRelayDate, open, openFrame, readFrameBatches, RelayGoneError, sealFrame, StreamMovedError, type RelayFrame } from "./relay";
 
 const protocolPath = "../../../electron/vps-link-protocol.mjs";
 const protocol = await import(protocolPath);
@@ -323,6 +323,31 @@ describe("relay channel", () => {
     try {
       expect((await client.request("GET", "/api/bots")).status).toBe(200);
       expect(fixture.controls.filter((frame) => frame.t === "req")).toHaveLength(2);
+    } finally { client.close(); }
+  });
+
+  it("the answer wait is eight read round trips, never under the floor nor over the ceiling", () => {
+    expect(answerWaitMs(null)).toBe(HEAD_MS);
+    expect(answerWaitMs(500)).toBe(HEAD_MS);
+    expect(answerWaitMs(2500)).toBe(20_000);
+    expect(answerWaitMs(10_000)).toBe(HEAD_MAX_MS);
+  });
+
+  it("a slow post (an upload, or the relay holding it for its share) does not stretch the answer wait", async () => {
+    const fixture = relayFixture();
+    const base = fixture.fetcher.getMockImplementation()!;
+    fixture.fetcher.mockImplementation(async (input, init) => {
+      if (!String(input).endsWith("/to-vps")) return base(input, init);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      // taken, but the server never answers
+      return new Response('{"ordered":true}');
+    });
+    const client = open("https://relay.test", channel, "channel-secret", key, undefined, { headMs: 100 });
+    try {
+      const started = Date.now();
+      await expect(client.request("GET", "/api/never")).rejects.toThrow("relay request timed out");
+      // the post's 400 ms counts once; eight of them would have made the wait 3.2 s
+      expect(Date.now() - started).toBeLessThan(1500);
     } finally { client.close(); }
   });
 

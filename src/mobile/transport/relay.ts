@@ -134,7 +134,7 @@ const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve) =
 /** One run of posts and reads under one epoch. A post that fails goes again with the same seq (the relay keeps the
  * first copy), a read that fails dials again; only one failing past RELAY_GIVE_UP_MS ends the run, and the next request
  * starts another under a new epoch, which the relay reads as the writer restarting. */
-type Link = { abort: AbortController; epoch: string; seq: number; posts: Promise<void>; polling: boolean; outbox: Outbox | null };
+type Link = { abort: AbortController; epoch: string; seq: number; posts: Promise<void>; polling: boolean; outbox: Outbox | null; reading: AbortController | null };
 type Outbox = { frames: RelayFrame[]; size: number; waiters: Array<{ resolve(): void; reject(error: unknown): void }> };
 /** The link service takes 1-256 frames and 4 MiB per POST; a batch stays well under both. `size` counts the `d` text. */
 const MAX_POST_FRAMES = 64;
@@ -199,7 +199,8 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
           if ((body.nodes?.length ?? 0) < 2) return;
           known = (body.nodes ?? []).map((item) => originOf(item.url)).filter((url): url is string => !!url).slice(0, 16);
           const url = originOf(body.url);
-          if (url && (url === root.origin || known.includes(url)) && url !== node) { node = url; route = `${node}/v1/channels/${channel}`; if (link) drop(link); }
+          // the link keeps its requests: posts find the new node through its 409, and the read dials there afresh
+          if (url && (url === root.origin || known.includes(url)) && url !== node) { node = url; route = `${node}/v1/channels/${channel}`; link?.reading?.abort(new Error("relay moved")); }
           return;
         } catch { /* the next node */ }
       }
@@ -236,7 +237,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
   };
   // learn the other nodes now, while the one it was given answers: after that node dies is too late to ask it
   void relocate();
-  const startLink = (): Link => ({ abort: new AbortController(), epoch: randomId(), seq: 0, posts: Promise.resolve(), polling: false, outbox: null });
+  const startLink = (): Link => ({ abort: new AbortController(), epoch: randomId(), seq: 0, posts: Promise.resolve(), polling: false, outbox: null, reading: null });
   const post = (on: Link, frames: RelayFrame[]) => new Promise<void>((resolve, reject) => {
     const waiter = { resolve, reject };
     const size = frames.reduce((sum, frame) => sum + (frame.d?.length ?? 0), 0);
@@ -344,6 +345,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
           continue;
         }
         noteRelayDate(response.headers.get("date"));
+        on.reading = current.quiet;
         const beatMs = Number(response.headers.get("x-link-beat")) * 1000;
         const openedAt = Date.now();
         let heardAt = openedAt, carried = false;

@@ -429,6 +429,27 @@ describe("relay channel on a node that is not the server's home", () => {
     } finally { client.close(); }
   });
 
+  it("a first request made as the channel opens is answered when the server's home is not the node it was paired through", async () => {
+    const fixture = relayFixture();
+    const home = "https://home.relay.test";
+    const moved = () => new Response(JSON.stringify({ code: "moved", node: "home", url: home, nodes: [{ url: "https://relay.test" }, { url: home }] }), { status: 409 });
+    const through = fixture.fetcher.getMockImplementation()!;
+    fixture.fetcher.mockImplementation(async (input, init) => {
+      const url = String(input);
+      // the node it was paired through says where the channel lives while the first request is still on its way
+      if (url.endsWith("/node")) return new Response(JSON.stringify({ url: home, nodes: [{ url: "https://relay.test" }, { url: home }] }));
+      if (url.startsWith("https://relay.test/v1/channels/abcdefghij/to-vps")) { await new Promise((resolve) => setTimeout(resolve, 30)); return moved(); }
+      return through(input, init);
+    });
+    const origin = fixture.streamFetch.getMockImplementation()!;
+    fixture.streamFetch.mockImplementation(async (input, init) => String(input).startsWith("https://relay.test/") ? moved() : origin(input, init));
+    const client = open("https://relay.test", channel, "channel-secret", key);
+    try {
+      const answers = await Promise.all([client.request("GET", "/api/one"), new Promise((resolve) => setTimeout(resolve, 10)).then(() => client.request("GET", "/api/two"))]);
+      expect(answers.map((one) => one.status)).toEqual([200, 200]);
+    } finally { client.close(); }
+  });
+
   it("never follows a 409 to a node the relay did not list", async () => {
     vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify({ code: "moved", url: "https://elsewhere.test", nodes: [{ url: "https://relay.test" }] }), { status: 409 })));
     const client = open("https://relay.test", channel, "channel-secret", key);

@@ -101,6 +101,13 @@ struct ComposerBar: View {
         ZStack(alignment: .bottom) {
           if attach.isOpen {
             AttachPanel(panel: attach, imageRoom: UploadLimits.maxImages - model.imageCount, pick: pick)
+              .onAppear { attach.onPick = { [imageRoom = UploadLimits.maxImages - model.imageCount] target in
+                switch target {
+                case .files: pick(target)
+                case .camera: if imageRoom > 0, UIImagePickerController.isSourceTypeAvailable(.camera) { pick(target) }
+                case .library, .photo: if imageRoom > 0 { pick(target) }
+                }
+              } }
               .modifier(PanelSurface(glass: glass))
               .fixedSize(horizontal: false, vertical: true)
               .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97, anchor: .bottomLeading)))

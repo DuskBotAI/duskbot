@@ -31,6 +31,16 @@ final class AttachPanelModel {
   private(set) var scrubbing = false
   private(set) var hovered: AttachTarget?
   @ObservationIgnored var frames: [AttachTarget: CGRect] = [:]
+  /// What a tap on a target does; the composer sets it.
+  @ObservationIgnored var onPick: ((AttachTarget) -> Void)?
+
+  /// A tap that landed on the panel: the panel floats above the composer's bar, outside the bar's own bounds, so the
+  /// transcript's catcher under it gets the touch and hands it here. True when it hit a target.
+  func tap(at point: CGPoint) -> Bool {
+    guard let target = frames.first(where: { $0.value.contains(point) })?.key, let onPick else { return false }
+    onPick(target)
+    return true
+  }
 
   func open(scrubbing: Bool) {
     self.scrubbing = scrubbing

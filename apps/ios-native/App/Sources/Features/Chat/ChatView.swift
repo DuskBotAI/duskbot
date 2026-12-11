@@ -165,7 +165,9 @@ struct ChatView: View {
       if attach.isOpen {
         Color.clear
           .contentShape(.rect)
-          .onTapGesture { withAnimation(ComposerMotion.panelClose) { attach.close() } }
+          .onTapGesture(coordinateSpace: .global) { point in
+            if !attach.tap(at: point) { withAnimation(ComposerMotion.panelClose) { attach.close() } }
+          }
           .accessibilityHidden(true)
       }
     }

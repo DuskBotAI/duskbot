@@ -155,6 +155,27 @@ describe("LimitResetClock", () => {
     expect(instance.blockedUntil("claude")).toBeNull();
   });
 
+  it("lets a named Codex hold be tried again while its usage cannot be read", async () => {
+    const unread = { ...row("codex", "codex", parseCodexUsage({})), ok: false, error: "Sign in again in Codex" };
+    const { instance } = clock({ accounts: () => [{ id: "codex", name: "Codex", driver: "codex" as const, environment: {} }], loadUsage: async () => report(unread) });
+    instance.noteRefusal("codex", NOW + 6 * 24 * HOUR);
+    expect(instance.heldByGuess("codex")).toBe(false);
+    await instance.refresh(true);
+    expect(instance.heldByGuess("codex")).toBe(true);
+    expect(instance.release("codex")).toBe(true);
+    expect(instance.blockedUntil("codex")).toBeNull();
+    expect(instance.limit("codex")?.blocked ?? false).toBe(false);
+  });
+
+  it("keeps a named Codex hold while its usage reads fine", async () => {
+    const { instance } = clock({ accounts: () => [{ id: "codex", name: "Codex", driver: "codex" as const, environment: {} }], loadUsage: async () => report(codex([100, NOW + 6 * 24 * HOUR], [40, NOW + 90 * HOUR])) });
+    instance.noteRefusal("codex", NOW + 6 * 24 * HOUR);
+    await instance.refresh(true);
+    expect(instance.heldByGuess("codex")).toBe(false);
+    expect(instance.release("codex")).toBe(false);
+    expect(instance.blockedUntil("codex")).not.toBeNull();
+  });
+
   it("keeps a passed refusal briefly, then forgets it", () => {
     const { instance, at } = clock();
     instance.noteRefusal("claude", NOW + HOUR);

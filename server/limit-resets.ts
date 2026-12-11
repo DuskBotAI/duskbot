@@ -158,6 +158,8 @@ export class LimitResetClock {
   private readonly guessed = new Set<string>();
   /** When each hold began: a usage read from before it (a cached one) says nothing about whether it is over. */
   private readonly heldAt = new Map<string, number>();
+  /** Engines whose last usage read failed (an expired sign-in): their usage cannot end a hold, so only trying them can. */
+  private readonly unreadable = new Set<string>();
   private readonly turnEngines = new Map<string, string>();
   private checkedAt = 0;
   private checkedAccountsKey = "";
@@ -240,12 +242,16 @@ export class LimitResetClock {
   /** The engine is held by a refusal that named no reset, and its usage cannot say when that ends: an account out of
    * credit, which a top-up ends at any moment. */
   heldByGuess(engine: string): boolean {
-    return this.guessed.has(engine) && this.blockedUntil(engine) !== null && !this.readsUsage(engine);
+    if (this.blockedUntil(engine) === null) return false;
+    return this.unreadable.has(engine) || (this.guessed.has(engine) && !this.readsUsage(engine));
   }
 
   /** The engine works again (a check got an answer from it, or the person tries it): its guessed hold ends now. */
   release(engine: string): boolean {
-    if (!this.guessed.has(engine) || !this.refusals.delete(engine)) return false;
+    if (!this.guessed.has(engine) && !this.unreadable.has(engine)) return false;
+    const usageHeld = this.usage.get(engine)?.blocked === true && this.unreadable.has(engine);
+    if (!this.refusals.delete(engine) && !usageHeld) return false;
+    if (usageHeld) this.usage.delete(engine);
     this.guessed.delete(engine);
     this.heldAt.delete(engine);
     this.saveHolds();
@@ -278,6 +284,8 @@ export class LimitResetClock {
     const fetchedAt = Date.parse(report.fetchedAt);
     let released = false;
     for (const row of report.providers) {
+      if (row.ok) this.unreadable.delete(row.id);
+      else this.unreadable.add(row.id);
       const limit = engineLimitFromUsage(row);
       if (!limit) {
         const before = row.ok ? undefined : this.usage.get(row.id);

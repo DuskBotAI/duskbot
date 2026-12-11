@@ -70,7 +70,7 @@ import { useTypingHold } from "@/hooks/use-typing-hold";
 import { OWN_ENTRANCE } from "@/hooks/use-arrival-flow";
 import { useChatSwitchMotion } from "@/hooks/use-chat-switch-motion";
 import { usePrefersReducedMotion } from "@/components/mascot-clock";
-import { enterFromComposer, growFromMascot, hasSendLaunch } from "./bubble-entrance";
+import { enterFromComposer, growFromMascot, hasSendLaunch, sendPlaysOwnEntrance } from "./bubble-entrance";
 import { STATUS_MOUNT_MS, useReached } from "@/hooks/use-reached";
 import { lifeDraw } from "@/lib/reply-life";
 import { lastNonReceipt } from "@/lib/receipts";
@@ -451,7 +451,7 @@ const Bubble = memo(function Bubble({
     if (!fresh) return null;
     if (!user) return message.kind === "text" ? "grow" : null;
     const plain = !webhookView && !hasAttachments && Boolean(visibleText.trim()) && !emojiOnly(visibleText);
-    return plain && hasSendLaunch(message.sendId) ? "send" : null;
+    return plain && sendPlaysOwnEntrance() && hasSendLaunch(message.sendId) ? "send" : null;
   });
   useLayoutEffect(() => {
     const parts = own.current;

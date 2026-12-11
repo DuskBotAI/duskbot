@@ -147,6 +147,11 @@ export class EventBus {
     this.steps.announce(event);
   }
 
+  /** How long since a running tool call of this thread last showed it is working (output, or busy processes); null when none has. */
+  toolQuietMs(threadId: string): number | null {
+    return this.steps.quietMs(threadId);
+  }
+
   flush(): Promise<void> {
     for (const threadId of Array.from(this.pendingText.keys())) this.flushThread(threadId);
     return this.flushDisk();

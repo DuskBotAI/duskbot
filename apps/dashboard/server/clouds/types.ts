@@ -116,6 +116,8 @@ export interface StoredCloud {
   spec: MachineSpec;
   /** the spec the plan pays for; differs from spec while a resize waits */
   desiredSpec: MachineSpec;
+  /** the disk its plan sold, in GB: a plan change grows the disk only to a bigger one; absent on clouds made before it was kept */
+  soldDiskGb?: number;
   region: string;
   botComputers: number | null;
   status: CloudStatus;

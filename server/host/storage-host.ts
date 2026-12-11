@@ -37,7 +37,7 @@ export function createStorageHost(deps: StorageHostDeps) {
         const kinds = result.kinds.map((k) => `${k.kind} ${Math.round(k.bytes / MIB)} MiB`).join(", ") || "nothing to clear";
         console.log(`[disk-clean] ${reason}: freed ${Math.round(result.freedBytes / MIB)} MiB (${kinds})`);
       }
-      refillReserve();
+      await refillReserve();
       return result;
     })().finally(() => { running = null; });
     return running;
@@ -56,7 +56,7 @@ export function createStorageHost(deps: StorageHostDeps) {
   /** Only when the disk is really short (under 1 GiB free, or the reserve had to be let out), never by share alone: a big
    *  disk at 90% still has room, and caches are worth keeping. */
   async function watch(): Promise<void> {
-    refillReserve();
+    await refillReserve();
     const reserve = reserveStatus();
     const short = (deps.disk ?? (() => diskNumbers(statfsSync(deps.plan.dataDir))))().freeBytes < FULL_FREE_BYTES || (reserve !== null && reserve.reserveBytes < reserve.targetBytes);
     if (short && now() - cleanedAt > AUTO_CLEAN_EVERY_MS) await clean("almostFull");

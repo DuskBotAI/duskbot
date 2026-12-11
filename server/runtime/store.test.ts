@@ -288,12 +288,12 @@ describe("runtime store: evidence fields and the loop guard", () => {
 });
 
 describe("a full disk in a transaction", () => {
-  it("makes room before it starts and never runs the work twice, so counters inside it are not counted again", () => {
+  it("makes room before it starts and never runs the work twice, so counters inside it are not counted again", async () => {
     const dataDir = mkdtempSync(join(tmpdir(), "dusk-runtime-room-"));
     let free = 500 * 1024 * 1024, clock = 0;
     configureDiskRoom({ dataDir, reserveBytes: 8 * 1024 * 1024, space: () => ({ totalBytes: 1024 ** 3, freeBytes: free }), now: () => (clock += 1000) });
     try {
-      refillReserve();
+      await refillReserve();
       const store = open();
       let runs = 0;
       expect(() => store.transaction(() => { runs += 1; throw Object.assign(new Error("ENOSPC: no space left on device"), { code: "ENOSPC" }); })).toThrow("ENOSPC");

@@ -5,7 +5,8 @@
 // Known open risk: a slice let out is free space like any other until the write that asked for it lands, so a process
 // writing at that instant can take it; and once the reserve is gone with nothing left to clean, saves fail as before
 // (507), with the storage card still showing what is using the disk.
-import { closeSync, ftruncateSync, fstatSync, mkdirSync, mkdtempSync, openSync, statfsSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, ftruncateSync, fstatSync, mkdirSync, mkdtempSync, openSync, statfsSync, unlinkSync, writeFileSync } from "node:fs";
+import { open } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isDiskFull } from "./sqlite-rollback.ts";
@@ -41,7 +42,7 @@ export function configureDiskRoom(options: { dataDir: string; reserveBytes?: num
   checkedAt = 0; lastFree = Number.POSITIVE_INFINITY;
 }
 export const DISK_ROOM_FILE = "disk-room.reserve";
-export function resetDiskRoomForTests(): void { room = null; checkedAt = 0; lastFree = Number.POSITIVE_INFINITY; }
+export function resetDiskRoomForTests(): void { room = null; refilling = null; checkedAt = 0; lastFree = Number.POSITIVE_INFINITY; }
 
 function reserveSize(r: Room): number {
   let fd: number | null = null;
@@ -95,24 +96,29 @@ export function diskIsTight(): boolean {
   return lastFree < r.low && reserveSize(r) === 0;
 }
 
-/** Fills the reserve back up while the disk has plenty of room; never pushes the disk near full itself. */
-export function refillReserve(): number {
-  const r = room;
-  if (!r || r.target <= 0) return 0;
-  const have = reserveSize(r), missing = r.target - have;
-  if (missing <= 0) return have;
-  const disk = r.space(r.dir);
-  if (!disk || disk.freeBytes - missing < r.target * 3 + r.low) return have;
-  const fd = openSync(r.file, "a", 0o600);
-  const block = Buffer.alloc(MIB);
-  let size = have;
-  try {
-    while (size < r.target) { const n = Math.min(block.length, r.target - size); writeSync(fd, block, 0, n); size += n; }
-  } catch (error) {
-    if (!isDiskFull(error)) throw error;
-  } finally { closeSync(fd); }
-  checkedAt = 0;
-  return size;
+let refilling: Promise<number> | null = null;
+/** Fills the reserve back up while the disk has plenty of room; never pushes the disk near full itself, and writes a
+ *  piece at a time without holding up the server. */
+export function refillReserve(): Promise<number> {
+  refilling ??= (async () => {
+    const r = room;
+    if (!r || r.target <= 0) return 0;
+    const have = reserveSize(r), missing = r.target - have;
+    if (missing <= 0) return have;
+    const disk = r.space(r.dir);
+    if (!disk || disk.freeBytes - missing < r.target * 3 + r.low) return have;
+    const file = await open(r.file, "a", 0o600);
+    const block = Buffer.alloc(MIB);
+    let size = have;
+    try {
+      while (size < r.target) { const n = Math.min(block.length, r.target - size); await file.write(block, 0, n); size += n; }
+    } catch (error) {
+      if (!isDiskFull(error)) throw error;
+    } finally { await file.close(); }
+    checkedAt = 0;
+    return size;
+  })().finally(() => { refilling = null; });
+  return refilling;
 }
 
 export function reserveStatus(): { reserveBytes: number; targetBytes: number } | null {

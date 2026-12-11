@@ -18,21 +18,21 @@ function setup(free: { bytes: number }, onPressure = vi.fn()) {
 afterEach(() => { resetDiskRoomForTests(); for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 describe("the reserve", () => {
-  it("is real blocks, made only while the disk has plenty of room", () => {
+  it("is real blocks, made only while the disk has plenty of room", async () => {
     const free = { bytes: 10 * MIB };
     const { reserve } = setup(free);
-    expect(refillReserve()).toBe(0);
+    expect(await refillReserve()).toBe(0);
     expect(existsSync(reserve)).toBe(false);
     free.bytes = 500 * MIB;
-    expect(refillReserve()).toBe(8 * MIB);
+    expect(await refillReserve()).toBe(8 * MIB);
     expect(statSync(reserve).blocks * 512).toBeGreaterThanOrEqual(8 * MIB);
     expect(reserveStatus()).toEqual({ reserveBytes: 8 * MIB, targetBytes: 8 * MIB });
   });
 
-  it("is let out a slice at a time when an essential write finds the disk nearly full, asking for a clean each time", () => {
+  it("is let out a slice at a time when an essential write finds the disk nearly full, asking for a clean each time", async () => {
     const free = { bytes: 500 * MIB };
     const { onPressure } = setup(free);
-    refillReserve();
+    await refillReserve();
     ensureRoom();
     expect(reserveStatus()?.reserveBytes).toBe(8 * MIB);
     free.bytes = 0;
@@ -44,10 +44,10 @@ describe("the reserve", () => {
     expect(diskIsTight()).toBe(true);
   });
 
-  it("gives a write the disk refused one more try after letting a slice out, and only for a full disk", () => {
+  it("gives a write the disk refused one more try after letting a slice out, and only for a full disk", async () => {
     const free = { bytes: 500 * MIB };
     setup(free);
-    refillReserve();
+    await refillReserve();
     let tries = 0;
     expect(withRoom(() => { if (++tries === 1) throw enospc(); return "saved"; })).toBe("saved");
     expect(tries).toBe(2);

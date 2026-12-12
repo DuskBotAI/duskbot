@@ -199,7 +199,7 @@ export function onceSiblingRefusal(existing: Pick<OnceSibling, "id" | "name">): 
   return `Nothing new was set up: "${existing.name}" (trigger_id ${existing.id}) is already waiting to run for this, and one job is one automation. ${ONE_ROUTINE}`;
 }
 
-/** What the bot reads when it already has as many one-time routines waiting as it may. */
+/** What the bot reads when it already has as many one-time routines due within PENDING_ONCE_DAYS as it may. */
 export function onceCapRefusal(waiting: ReadonlyArray<Pick<OnceSibling, "id" | "name">>): string {
   const names = waiting.map((routine) => `"${routine.name}" (trigger_id ${routine.id})`).join(", ");
   return `Nothing new was set up: this bot already has ${waiting.length} one-time routines waiting to run in the next ${PENDING_ONCE_DAYS} days (${names}), the most it may have. ` +
@@ -207,12 +207,13 @@ export function onceCapRefusal(waiting: ReadonlyArray<Pick<OnceSibling, "id" | "
 }
 
 /** Why a bot's new routine from `threadId` is one it already has, or null: the same check of the same thing, one more
- * one-time run of a job it already set up, or a one-time routine past the most it may have waiting. */
+ * one-time run of a job it already set up, or a one-time routine due within ONCE_CAP_WINDOW_DAYS past the most it may have waiting. */
 export function repeatRefusal(routines: readonly (ExistingRoutine & OnceSibling)[], botId: string, threadId: string, definition: RoutineRequestDefinition, now: number): string | null {
   const twin = duplicateOf(routines, botId, definition);
   if (twin) return duplicateRefusal(twin);
   const sibling = onceSiblingOf(routines, botId, threadId, definition, now);
   if (sibling) return onceSiblingRefusal(sibling);
-  const waiting = definition.schedule.type === "once" ? routines.filter((routine) => waitingOnce(routine, botId, now) && dueSoon(routine, now)) : [];
+  if (definition.schedule.type !== "once" || (definition.schedule.at ?? 0) > now + PENDING_ONCE_DAYS * DAY_MS) return null;
+  const waiting = routines.filter((routine) => waitingOnce(routine, botId, now) && dueSoon(routine, now));
   return waiting.length >= MAX_PENDING_ONCE ? onceCapRefusal(waiting) : null;
 }

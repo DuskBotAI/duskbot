@@ -149,9 +149,28 @@ names and order on top, so a new model shows up without an app release.
   engine reads xAI's `GET /models` with the saved key. Connected API-key
   providers read their own `GET /models`. Claude Code has no list command, so
   its list is ours.
-- **Read again every few hours.** Each list is saved per engine; a list older
-  than 6 hours is read again at start and, on a server that keeps running
-  (dusk cloud), every 3 hours.
+- **Read again every few minutes.** Each list is saved per engine. A list
+  older than 10 minutes is read again at start; while the server runs, every
+  list is read again about every 5 minutes (with a little random spread), so a
+  model new upstream shows within about 10 minutes. Opening the model picker,
+  bringing the app back to the front and coming back online ask for lists over
+  a minute old to be read again (at most once per 30 seconds); the picker shows
+  the list it has at once and updates in place. A read that fails keeps the
+  list there was. Each read is one `GET /models` for an API-key provider and one
+  `model/list` for Codex; Claude Code has none to read.
+- **Codex itself is kept current.** ChatGPT offers a new model to Codex only
+  from a Codex version on (GPT-6.3 Astra needs codex-cli 0.177.1), so dusk bot
+  checks the npm registry about every 5 minutes (backing off to an hour after
+  failures) and installs a newer `@openai/codex` beside the copy in use, under
+  `<data dir>/tools/codex/<version>`, at that exact version and with npm's
+  integrity matching the registry's. The new copy must start, report its
+  version and answer `model/list`; if it lists a model the copy in use does
+  not, it is switched to at once, otherwise after it has been out 48 hours.
+  The switch waits until no turn is running. If the new copy then fails to
+  start, dusk bot switches back to the one before and never tries that version
+  again. A Codex the person installed themselves is never changed; dusk bot's
+  own copy runs ahead of it. With no Codex at all nothing is installed, except
+  on a dusk cloud. `DUSK_CODEX_AUTO_UPDATE=0` turns this off.
 - **Our catalog on top.** `server/model-catalog/dusk-models.json` names each
   engine's models, and a model marked `"add": true` is offered even when the
   engine's own list leaves it out (an engine CLI older than the model). A model
@@ -159,7 +178,8 @@ names and order on top, so a new model shows up without an app release.
   (`gpt-6.2-astra` → "GPT-6.2 Astra"). A ChatGPT plan sign-in and company
   models keep exactly their own list.
 - **Updated from dusk.bot without a release.** The server fetches
-  `https://dusk.bot/releases/models.json` at start and every 3 hours, keeps it
+  `https://dusk.bot/releases/models.json` at start and about every 5 minutes,
+  sending back the last answer's tag so an unchanged list is a 304, keeps it
   in `<data dir>/providers/model-providers/dusk-models.json`, and uses the
   newer (by `updatedAt`) of that and the copy built into the app. To add a
   model the same day: edit `server/model-catalog/dusk-models.json`, copy it to

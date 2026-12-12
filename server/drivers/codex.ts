@@ -19,6 +19,7 @@ import { botBox } from "../bot-box/box.ts";
 import { engineReadScope } from "./engine-read-scope.ts";
 import { assertProfileApplied, namedApprovalParams, type CodexApprovalParams } from "./codex-read-profile.ts";
 import { laterStartup, openStartupModelCatalog, unconfirmedModelCatalog, writeStartupModelCache } from "../startup-model-catalog.ts";
+import { noteCodexLaunch } from "../codex-launch-watch.ts";
 import { cloudHomeConfigured } from "../cloud-home.ts";
 import { serverVersion } from "../environment.ts";
 import { ChatGptPlanAuthController } from "./chatgpt-plan-auth.ts";
@@ -1383,11 +1384,14 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       try {
         let initialized = server.initialized as { userAgent?: unknown } | undefined;
         if (initialized === undefined) {
-          initialized = await request("initialize", {
-            clientInfo: { name: "duskbot", title: "dusk bot", version: serverVersion() },
-            // Named permission profiles are an experimental app-server field in Codex 0.151.
-            capabilities: { experimentalApi: true },
-          });
+          try {
+            initialized = await request("initialize", {
+              clientInfo: { name: "duskbot", title: "dusk bot", version: serverVersion() },
+              // Named permission profiles are an experimental app-server field in Codex 0.151.
+              capabilities: { experimentalApi: true },
+            });
+          } catch (error) { if (!abandoned) noteCodexLaunch(false); throw error; }
+          noteCodexLaunch(true);
           send({ jsonrpc: "2.0", method: "initialized", params: {} });
           server.initialized = initialized ?? null;
         }

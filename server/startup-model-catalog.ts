@@ -10,7 +10,10 @@ import { afterFirstEngineRead } from "./first-engine-read.ts";
 const SAFE_INSTANCE_ID = /^[\w.-]+$/;
 /** A list this server's build read this recently is used as it is at start; an older one, or one an earlier build read,
  * is read again in the background. A sleeping Cloud wakes many times an hour, and each read can start the engine's CLI. */
-export const STARTUP_MODEL_CACHE_FRESH_MS = 60 * 60_000;
+export const STARTUP_MODEL_CACHE_FRESH_MS = 10 * 60_000;
+/** While the server runs, each engine list is read again about this often (each dusk.bot catalog check, ~5 min), so a model
+ * new upstream shows within ~10 minutes. */
+export const ENGINE_LIST_REFRESH_MS = 4 * 60_000;
 /** Engines opened since this server started: opening one again means its key or settings just changed. */
 const openedThisRun = new Set<string>();
 
@@ -160,16 +163,17 @@ export function openStartupModelCatalog(input: {
   return { pending: startAfter.then(() => input.refresh()).then(persist, () => undefined) };
 }
 
-/** Reads again, one engine at a time, each list last read over STARTUP_MODEL_CACHE_FRESH_MS ago: a server that runs for
- * days (dusk cloud) otherwise keeps the list it started with. */
+/** Reads again, one engine at a time, each list last read over `maxAgeMs` ago: a server that runs for days (dusk cloud)
+ * otherwise keeps the list it started with. */
 export async function refreshStaleModelLists(
   instances: ReadonlyArray<Pick<ProviderInstance, "instanceId" | "refreshModels">>,
   now = Date.now(),
+  maxAgeMs = ENGINE_LIST_REFRESH_MS,
 ): Promise<void> {
   for (const instance of instances) {
     if (!instance.refreshModels) continue;
     const checkedAt = readStartupModelCacheEntry(instance.instanceId)?.checkedAt ?? null;
-    if (checkedAt !== null && now - checkedAt >= 0 && now - checkedAt < STARTUP_MODEL_CACHE_FRESH_MS) continue;
+    if (checkedAt !== null && now - checkedAt >= 0 && now - checkedAt < maxAgeMs) continue;
     try {
       await instance.refreshModels();
     } catch {}

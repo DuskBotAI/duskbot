@@ -7,6 +7,7 @@ import { cloudAsleep, onCloudPower } from "../lib/cloud-power";
 import { cloudWakingLoad, WAKING_LOAD_MS } from "./waking-load";
 import { awayFromChat, chatInFront, noteChatInFront } from "@/lib/chat-in-front";
 import { api, ApiError, snapshotArrays } from "./api";
+import { nudgeModelLists } from "@/lib/model-lists-fresh";
 import { QueuedBehindError, sendOutbox } from "./send-outbox"; import { inThreadOrder } from "./send-order";
 import { chatSnapshotPath, MESSAGE_PAGE_SIZE } from "./boot-reads";
 import { bootPart, loadSnapshotBoundary, normalizeSnapshotFailure, readFirstChat, type SyncPart, type SyncState } from "./startup-reads";
@@ -3400,7 +3401,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const now = Date.now();
       if (now - lastFocusProbe.current < 30_000) return; // a status read can run engine CLIs, and a Keychain prompt refocuses the window
       lastFocusProbe.current = now;
-      void refreshInstances({ cached: true });
+      void refreshInstances({ cached: true }); nudgeModelLists();
     };
     window.addEventListener("focus", onFocus);
     const onVisible = () => { if (document.visibilityState === "visible") onFocus(); };

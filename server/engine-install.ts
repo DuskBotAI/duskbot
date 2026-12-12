@@ -204,7 +204,7 @@ function tail(output: string): string {
   return `\n${lines.join("\n").slice(-600)}`;
 }
 
-function runNpm(args: string[], env: NodeJS.ProcessEnv, cwd: string, timeoutMs: number): Promise<{ code: number | null; output: string }> {
+export function runNpm(args: string[], env: NodeJS.ProcessEnv, cwd: string, timeoutMs: number): Promise<{ code: number | null; output: string }> {
   return new Promise((resolveRun, rejectRun) => {
     let child: ReturnType<typeof spawnCli>;
     try {

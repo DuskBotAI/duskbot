@@ -63,7 +63,7 @@ class FakeEventSource implements LiveEventSourceLike {
   }
 }
 
-function harness(options?: { online?: boolean; visible?: boolean; now?: number }) {
+function harness(options?: { online?: boolean; visible?: boolean; now?: number; random?: number }) {
   const sources: FakeEventSource[] = [];
   const windowTarget = new FakeTarget();
   const documentTarget = new FakeTarget();
@@ -78,6 +78,7 @@ function harness(options?: { online?: boolean; visible?: boolean; now?: number }
     },
     windowTarget,
     documentTarget,
+    random: () => options?.random ?? 1,
     isOnline: () => online,
     isVisible: () => visible,
     now: () => now,
@@ -246,6 +247,18 @@ describe("live events supervisor", () => {
     stop();
   });
 
+  it("spreads a reconnect between half and all of its backoff step", () => {
+    const test = harness({ random: 0 });
+    const stop = openLiveEvents({ onFrame: vi.fn(), onSnapshotRequired: async () => true, retryMinMs: 1000, retryMaxMs: 1000 }, test.platform);
+    expect(test.sources).toHaveLength(1);
+    test.sources[0].error();
+    vi.advanceTimersByTime(499);
+    expect(test.sources).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(test.sources).toHaveLength(2);
+    stop();
+  });
+
   it("caps retry backoff when opening the stream keeps failing", () => {
     const attempts: number[] = [];
     const onError = vi.fn();
@@ -257,6 +270,7 @@ describe("live events supervisor", () => {
       isOnline: () => true,
       isVisible: () => true,
       now: Date.now,
+      random: () => 1,
     };
 
     vi.setSystemTime(0);

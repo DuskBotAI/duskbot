@@ -172,6 +172,15 @@ describe("mobile channel frames", () => {
     expect(await (await request(`/v1/tunnels/${id}/to-vps`, vps)).json()).toEqual({ frames: ["mac"] });
   });
 
+  it("a phone's post sent again with the same epoch and seq (its answer was lost) is queued and charged once", async () => {
+    await put();
+    for (let i = 0; i < 3; i += 1) expect((await post(["aaaa"], cid, { epoch, seq: 0 })).status).toBe(200);
+    expect((await post(["bbbb"], cid, { epoch, seq: 1 })).status).toBe(200);
+    expect((await post(["bbbb"], cid, { epoch, seq: 1 })).status).toBe(200);
+    expect(await take()).toEqual({ batches: [{ channel: cid, frames: ["aaaa", "bbbb"] }] });
+    expect(service.store.tunnels.get(id).dayBytes).toBe(8);
+  });
+
   it("takes channel batches round robin while a busy channel has more", async () => {
     await put([device(), device(second)]);
     await post(Array(256).fill("aaaa"));

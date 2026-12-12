@@ -9,7 +9,7 @@ import type { PhoneTransport } from "../transport/transport";
 import { forgetTranscriptShelf } from "@/state/transcript-cache";
 import { outboxKey } from "./active";
 import { PairError } from "./pair";
-import { RACED_COMPANION_TRY_MS, raceRoutes, routeHeadStart, routeKey, routeOrder, type RouteOutcome } from "./route-order";
+import { raceRoutes, routeTryMs, routeHeadStart, routeKey, routeOrder, type RouteOutcome } from "./route-order";
 import { asleepAnswer, goneAnswer, wakingAnswer } from "@/lib/cloud-power";
 
 /** `asleep`: the place's edge said its dusk cloud sleeps (or is waking). It is still the place: the app opens on it and
@@ -74,7 +74,7 @@ export async function connectToWorkspace(record: MobileConnectionRecord, token: 
     let transport: PhoneTransport | null = null;
     let response: Response;
     try {
-      const timed = AbortSignal.any([raced, AbortSignal.timeout(route.kind === "companion" ? RACED_COMPANION_TRY_MS : 15_000)]);
+      const timed = AbortSignal.any([raced, AbortSignal.timeout(routeTryMs(route))]);
       const headers = { Authorization: `Bearer ${token}` };
       transport = opened && routeKey(opened) === routeKey(route) ? opened : await openRoute(record, token, platform, route);
       if (!transport) return { kind: "failed" };

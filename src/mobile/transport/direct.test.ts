@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DirectRefusedError, withDirect } from "./direct";
+import { DirectRefusedError, resendableSend, withDirect } from "./direct";
 import type { DirectConn } from "./direct-rtc";
 import { frameGuard, type RelayChannel, type RelayFrame } from "./relay";
 
@@ -37,11 +37,12 @@ async function app() {
       seen.push({ method: req.method!, url: req.url!, body });
       const answer = () => {
         if (req.url === "/big") { res.writeHead(200, { "content-type": "application/octet-stream" }); res.end(big); return; }
+        if (req.url === "/events-direct") { res.writeHead(200, { "content-type": "text/event-stream" }); res.write("data: direct\n\n"); return; }
         res.writeHead(200, { "content-type": "text/plain" });
         res.end(`direct ${req.method} ${req.url} ${body}`);
       };
       if (req.url === "/reset") req.socket.destroy();
-      else if (req.url?.startsWith("/slow")) setTimeout(answer, 2000); else answer();
+      else if (req.url?.startsWith("/slow") || req.url?.endsWith("/messages")) setTimeout(answer, 2000); else answer();
     });
   });
   await new Promise<void>((resolve) => server!.listen(0, "127.0.0.1", resolve));
@@ -61,15 +62,21 @@ function pipe(port: number) {
     for (const listener of closes) listener("cut");
   };
   agent.serveDirect({ input: toAgent, output: fromAgent, id: channel, key: key.toString("base64url"), server: { host: "127.0.0.1", port }, guard: agent.frameGuard(), log: () => {}, serving: { controls: false } });
+  let heldUntil = 0;
   const conn: DirectConn = {
     path: "direct",
     send(bytes) { if (!ended) toAgent.write(Buffer.from(bytes)); },
     room: async () => {},
-    onData(listener) { fromAgent.on("data", (chunk: Buffer) => listener(new Uint8Array(chunk))); },
+    onData(listener) {
+      fromAgent.on("data", (chunk: Buffer) => {
+        const wait = heldUntil - Date.now();
+        if (wait > 0) setTimeout(() => listener(new Uint8Array(chunk)), wait); else listener(new Uint8Array(chunk));
+      });
+    },
     onClose(listener) { closes.add(listener); },
     close: cut,
   };
-  return { conn, cut };
+  return { conn, cut, hold: (ms: number) => { heldUntil = Date.now() + ms; } };
 }
 
 function fakeRelay(control?: RelayChannel["control"]) {
@@ -141,6 +148,68 @@ describe("the phone's direct link", () => {
     expect(await (await phone.request("GET", "/fast")).text()).toBe("direct GET /fast 0");
   });
 
+  it("a jittery link silent for 6 s, then catching up, stays up: only longer silence means it is gone", { timeout: 20_000 }, async () => {
+    const { port } = await app();
+    const relay = fakeRelay();
+    let current: ReturnType<typeof pipe> | null = null;
+    const connect = vi.fn(async () => (current = pipe(port)).conn);
+    const phone = linked(relay, connect, { linkOptions: { backoff: [50], pingMs: 500 } });
+    await until(() => phone.direct!.ready());
+    current!.hold(6000);
+    await new Promise((resolve) => setTimeout(resolve, 7000));
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(phone.direct!.ready()).toBe(true);
+  });
+
+  it("a link silent past PING_WARY_MS takes no new requests and its event stream moves to the relay, without being dropped", { timeout: 20_000 }, async () => {
+    const { port } = await app();
+    const relay = fakeRelay();
+    let current: ReturnType<typeof pipe> | null = null;
+    const connect = vi.fn(async () => (current = pipe(port)).conn);
+    const phone = linked(relay, connect, { linkOptions: { backoff: [50], pingMs: 500 } });
+    await until(() => phone.direct!.ready());
+    const events = await phone.request("GET", "/events-direct", { accept: "text/event-stream" });
+    const reader = events.body!.getReader();
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe("data: direct\n\n");
+    current!.hold(7000);
+    const quietAt = Date.now();
+    await expect(reader.read()).rejects.toMatchObject({ name: "StreamMovedError" });
+    expect(Date.now() - quietAt).toBeLessThan(6500);
+    expect(await (await phone.request("GET", "/during")).text()).toBe("relay GET /during");
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    expect(connect).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a chat send that carries its sendId again over the relay when the link is cut", async () => {
+    const { seen, port } = await app();
+    const relay = fakeRelay();
+    let current: ReturnType<typeof pipe> | null = null;
+    const phone = linked(relay, async () => (current = pipe(port)).conn);
+    await until(() => phone.direct!.ready());
+    const body = new TextEncoder().encode(JSON.stringify({ text: "hi", sendId: "send_0123456789abcdef" }));
+    const send = phone.request("POST", "/api/bots/b1/messages", { "content-type": "application/json" }, body);
+    await until(() => seen.length === 1);
+    current!.cut();
+    expect(await (await send).text()).toBe("relay POST /api/bots/b1/messages");
+    expect(relay.request).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends again only a chat or room send with its sendId, never an edit, a slash command or another route", () => {
+    const json = { "content-type": "application/json" };
+    const body = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
+    const send = body({ text: "hi", sendId: "send_0123456789abcdef" });
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, send)).toBe("send_0123456789abcdef");
+    expect(resendableSend("POST", "/api/groups/g1/messages?x=1", json, send)).toBe("send_0123456789abcdef");
+    expect(resendableSend("POST", "/api/bots/b1/messages/m1/edit", json, send)).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/compact", json, send)).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, body({ text: "/compact focus", sendId: "send_0123456789abcdef" }))).toBeNull();
+    expect(resendableSend("PUT", "/api/bots/b1/messages", json, send)).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", { "content-type": "text/plain" }, send)).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, body({ sendId: "short" }))).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, body({ inner: { sendId: "send_0123456789abcdef" } }))).toBeNull();
+    expect(resendableSend("POST", "/api/bots/b1/messages", json, new TextEncoder().encode("{not json"))).toBeNull();
+  });
+
   it("uses the relay while the link is not up, and a GET answered by an agent error is not sent twice", async () => {
     const { port } = await app();
     const relay = fakeRelay();
@@ -167,7 +236,8 @@ describe("the phone's direct link", () => {
     open();
     await until(() => phone.direct!.ready());
     const started = Date.now();
-    expect((await reader.read()).done).toBe(true);
+    // ended as moved, not as a server closing it: the event source opens it again from its last event with nothing shown
+    await expect(reader.read()).rejects.toMatchObject({ name: "StreamMovedError" });
     expect(Date.now() - started).toBeGreaterThan(2000);
   });
 

@@ -14,13 +14,14 @@ export interface PreviewWellProps extends PreviewFrameProps {
   ref?: Ref<PreviewFrameHandle>;
   /** The fix offered when the app throws before it has drawn anything; "Show the app" is always next to it. */
   failAction?: ReactNode;
+  failSecondary?: boolean;
 }
 
 /**
  * An app preview with its own states: the page's shape while the frame starts, then the app; a plain card in the well
  * when the app throws before it has drawn anything; a retry when the frame never answers.
  */
-export function PreviewWell({ failAction, onError, onRendered, ref, ...frame }: PreviewWellProps) {
+export function PreviewWell({ failAction, failSecondary = true, onError, onRendered, ref, ...frame }: PreviewWellProps) {
   const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<Phase>("loading");
   const phaseNow = useRef(phase);
@@ -66,7 +67,7 @@ export function PreviewWell({ failAction, onError, onRendered, ref, ...frame }: 
         {phase === "loading" || phase === "ready" ? <PageShape /> : phase === "failed" ? (
           <WellNotice title="This app didn't start" body="It hit an error while loading, so there's nothing to show yet.">
             {failAction}
-            <Button tone="ghost" size="sm" onClick={() => setPhase("ready")}>Show the app</Button>
+            {failSecondary && <Button tone="ghost" size="sm" onClick={() => setPhase("ready")}>Show the app</Button>}
           </WellNotice>
         ) : (
           <WellNotice title="The preview didn't load" body="Check your connection, then try again.">

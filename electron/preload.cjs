@@ -593,6 +593,11 @@ const bridge = {
     signOut: () => ipcRenderer.invoke("cloud-account:signOut"),
     openDashboard: () => ipcRenderer.invoke("cloud-account:openDashboard"),
     openPage: (page, workspaceId) => ipcRenderer.invoke("cloud-account:openPage", String(page), workspaceId === undefined ? undefined : String(workspaceId)),
+    // an artifact docked beside the chat: which one, at which version, and the room the page leaves for it
+    artifactsPanel: { open: (id, version, theme) => ipcRenderer.invoke("artifacts-panel:open", String(id), Number(version) || 0, theme === "dark" ? "dark" : "light"),
+      place: rect => ipcRenderer.invoke("artifacts-panel:place", rect && typeof rect === "object" ? { x: Number(rect.x) || 0, y: Number(rect.y) || 0, width: Number(rect.width) || 0, height: Number(rect.height) || 0 } : null),
+      hide: () => ipcRenderer.invoke("artifacts-panel:hide"), focus: () => ipcRenderer.invoke("artifacts-panel:focus"),
+      onEvent: callback => { const listener = (_event, value) => callback(value && typeof value === "object" ? value : {}); ipcRenderer.on("artifacts-panel:event", listener); return () => ipcRenderer.removeListener("artifacts-panel:event", listener); } },
     offer: () => ipcRenderer.invoke("cloud-account:offer"),
     // an account step in the browser: { kind: "signin" | "upgrade" | "billing", plan?, source?, move? } (shared/account-api.ts)
     continueInBrowser: intent => ipcRenderer.invoke("cloud-account:continueInBrowser", intent && typeof intent === "object"

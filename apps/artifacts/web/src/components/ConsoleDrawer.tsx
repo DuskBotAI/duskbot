@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronUp, Copy, X } from "lucide-react";
+import { ChevronUp, Copy, Wrench, X } from "lucide-react";
 
 import { copyText } from "../lib/copy";
 import { toast } from "../lib/toast";
@@ -15,7 +15,7 @@ export async function copyErrorsForBot(title: string, version: number, errors: F
   toast((await copyText(errorsForBot(title, version, errors))) ? "Copied. Paste it to your bot" : "Couldn't copy");
 }
 
-export function ConsoleDrawer({ errors, title, version, onClear }: { errors: FrameError[]; title: string; version: number; onClear: () => void }) {
+export function ConsoleDrawer({ errors, title, version, onClear, onFix }: { errors: FrameError[]; title: string; version: number; onClear: () => void; onFix?: () => void }) {
   const [open, setOpen] = useState(false);
   if (!errors.length) return null;
   return (
@@ -26,14 +26,24 @@ export function ConsoleDrawer({ errors, title, version, onClear }: { errors: Fra
           <span className="min-w-0 truncate">{errors.length === 1 ? "1 error in the preview" : `${errors.length} errors in the preview`}</span>
           <ChevronUp size={14} aria-hidden="true" className={cn("shrink-0 transition-transform duration-(--dur-fast) ease-(--ease-out-soft)", open ? "rotate-0" : "rotate-180")} />
         </button>
-        <button
-          type="button"
-          aria-label="Copy the errors for your bot"
-          onClick={() => void copyErrorsForBot(title, version, errors)}
-          className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-medium text-ink transition-colors duration-(--dur-quick) hover:bg-ink/[0.06]"
-        >
-          <Copy size={13} aria-hidden="true" />Copy<span className="max-[479px]:hidden"> for your bot</span>
-        </button>
+        {onFix ? (
+          <button
+            type="button"
+            onClick={onFix}
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-medium text-ink transition-[background-color,transform] duration-(--dur-quick) hover:bg-ink/[0.06] active:scale-[0.96]"
+          >
+            <Wrench size={13} aria-hidden="true" />Ask to fix it
+          </button>
+        ) : (
+          <button
+            type="button"
+            aria-label="Copy the errors for your bot"
+            onClick={() => void copyErrorsForBot(title, version, errors)}
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-medium text-ink transition-colors duration-(--dur-quick) hover:bg-ink/[0.06]"
+          >
+            <Copy size={13} aria-hidden="true" /><span>Copy<span className="max-[479px]:hidden"> for your bot</span></span>
+          </button>
+        )}
         <IconButton label="Clear errors" onClick={onClear}><X size={14} aria-hidden="true" /></IconButton>
       </div>
       <div inert={!open} className={cn("grid transition-[grid-template-rows] duration-(--dur-fast) ease-(--ease-out-soft) motion-reduce:transition-none", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>

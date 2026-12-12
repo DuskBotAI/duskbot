@@ -1,6 +1,7 @@
 // Opening an artifact from its chat card on the desktop: signed in through the account's web handoff, inside the
 // artifacts window (its own partition, WebRTC held to proxied UDP). Without a signed-in artifacts service to name the
 // hosts, or when the window can't open, the handoff goes to the system browser as before.
+import { panelHash } from "./artifacts-panel.mjs";
 import { createArtifactsWindow } from "./artifacts-window.mjs";
 import { artifactsEnabled } from "./included-artifacts.mjs";
 
@@ -23,9 +24,10 @@ export function usercontentFromShell(html) {
  * @param {{ electron: { BrowserWindow: any, session: any, shell: { openExternal(url: string): unknown } },
  *   account: () => { webHandoff(input: object): Promise<any>, accountOrigin(): string },
  *   artifactsUrl: () => string | null, fetch?: typeof fetch, log?: (line: string) => void, createWindow?: typeof createArtifactsWindow,
- *   enabled?: boolean }} options
+ *   enabled?: boolean, panel?: { show(input: object): void, signedInTo(base: string): boolean } | null }} options
+ * `panel`: the artifact docked beside the chat, asked for with `{ panel: { version?, theme? } }`.
  */
-export function createArtifactsOpener({ electron, account, artifactsUrl, fetch: http = fetch, log = () => {}, createWindow = createArtifactsWindow, enabled = artifactsEnabled() }) {
+export function createArtifactsOpener({ electron, account, artifactsUrl, fetch: http = fetch, log = () => {}, createWindow = createArtifactsWindow, enabled = artifactsEnabled(), panel = null }) {
   /** @type {Map<string, string>} */
   const usercontent = new Map();
   const hostsOf = async (base) => {
@@ -35,7 +37,7 @@ export function createArtifactsOpener({ electron, account, artifactsUrl, fetch: 
     if (origin) usercontent.set(base, origin);
     return origin;
   };
-  return async function openArtifact(artifactId) {
+  return async function openArtifact(artifactId, options = {}) {
     if (!enabled) throw new Error("Unknown account page.");
     if (!ARTIFACT_ID.test(artifactId)) throw new Error("Invalid artifact.");
     const client = account();
@@ -45,6 +47,19 @@ export function createArtifactsOpener({ electron, account, artifactsUrl, fetch: 
       try { hosts = await hostsOf(base); } catch (error) { log(`Artifacts window: reading the artifacts hosts failed: ${error?.message ?? error}`); }
     }
     if (!base || !hosts) return client.webHandoff({ page: "artifacts", artifactId });
+    if (options.panel && panel) {
+      const hash = panelHash(options.panel);
+      const shell = { id: artifactId, hash, artifactsUrl: base, usercontentOrigin: hosts, accountUrl: client.accountOrigin() };
+      try {
+        if (panel.signedInTo(base)) { panel.show({ ...shell, url: `${base}/a/${artifactId}` }); return { opened: true, panel: true }; }
+        let handoff = null;
+        await client.webHandoff({ page: "artifacts", artifactId, open: (url) => { handoff = url; } });
+        panel.show({ ...shell, url: handoff ?? `${base}/a/${artifactId}` });
+        return { opened: true, panel: true };
+      } catch (error) {
+        log(`Artifacts panel: ${error?.message ?? error}`);
+      }
+    }
     let link = null;
     const result = await client.webHandoff({ page: "artifacts", artifactId, open: (url) => { link = url; } });
     const url = link ?? `${base}/a/${artifactId}`;

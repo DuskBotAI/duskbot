@@ -39,12 +39,52 @@ test("a sign-out clears the server's token and stops renewing", async () => {
   assert.equal(f.timers.length, 0);
 });
 
-test("artifacts off at the account service: the server is told they aren't offered, and it is not asked again", async () => {
-  const f = fixture([null]);
+test("artifacts off at the account service: the server is told they aren't offered, and asked again only every five minutes", async () => {
+  const f = fixture([null, { url: "https://artifacts.test", token: "t1", expiresAt: 1_000_000 + 3_600_000 }]);
   await f.sync.onState(signedIn());
   assert.deepEqual(f.sent, [{ access: null, offered: false }]);
   await f.sync.onState(signedIn());
   assert.equal(f.sent.length, 1);
+  assert.equal(f.timers.length, 1);
+  assert.equal(f.timers[0].ms, 5 * 60_000);
+  // production turned artifacts on meanwhile: the running app picks it up without a restart
+  f.timers.shift().fn();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(f.sent.at(-1), { access: { url: "https://artifacts.test", token: "t1" } });
+});
+
+test("the server's own ask (no token, or Try again) is always answered, and reaches the account service at most every ten seconds", async () => {
+  const f = fixture([{ url: "https://artifacts.test", token: "t1", expiresAt: 1_000_000 + 3_600_000 }, { url: "https://artifacts.test", token: "t2", expiresAt: 1_000_000 + 3_600_000 }]);
+  assert.equal(f.sync.receive({ type: "something-else" }), false);
+  assert.equal(f.sync.receive({ type: "duskbot:artifacts-refresh" }), true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(f.sent, [{ access: null }]);
+  await f.sync.onState(signedIn());
+  f.sync.receive({ type: "duskbot:artifacts-refresh" });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(f.sent.at(-1), { access: { url: "https://artifacts.test", token: "t1" } });
+  f.tick(10_000);
+  f.sync.receive({ type: "duskbot:artifacts-refresh" });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(f.sent.at(-1), { access: { url: "https://artifacts.test", token: "t2" } });
+});
+
+test("a restarted server is told again that artifacts aren't offered", async () => {
+  const f = fixture([null]);
+  await f.sync.onState(signedIn());
+  f.sync.serverStarted();
+  assert.deepEqual(f.sent, [{ access: null, offered: false }, { access: null, offered: false }]);
+});
+
+test("after a sleep past the renewal, waking renews at once", async () => {
+  const f = fixture([{ url: "https://artifacts.test", token: "t1", expiresAt: 1_000_000 + 3_600_000 }, { url: "https://artifacts.test", token: "t2", expiresAt: 1_000_000 + 9_000_000 }]);
+  await f.sync.onState(signedIn());
+  f.sync.resumed();
+  assert.equal(f.sent.length, 1);
+  f.tick(8 * 3_600_000);
+  f.sync.resumed();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(f.sent.at(-1), { access: { url: "https://artifacts.test", token: "t2" } });
 });
 
 test("offline: tries again in a minute", async () => {

@@ -11,7 +11,11 @@ export type ArtifactsFailure = {
 };
 /** A bot's tool call. Security: each token mint and each write is preceded by `assertActive`, so a stopped turn changes
  * no artifact. */
-export interface ArtifactsCall { assertActive?: () => void; signal?: AbortSignal }
+export interface ArtifactsCall {
+  assertActive?: () => void; signal?: AbortSignal;
+  /** Get a new credential first rather than reuse the one held: the person asked to try again. */
+  fresh?: boolean;
+}
 export type Saved = { ok: true; artifact: ArtifactMeta; version: number };
 export type Read = { ok: true; artifact: ArtifactMeta; version: number; content: string };
 export type Exported = { ok: true; artifact: ArtifactMeta | null; bytes: Buffer; extension: "md" | "html" | "docx" };
@@ -50,20 +54,32 @@ function artifactOf(value: unknown): ArtifactMeta | null {
 const versionOf = (value: unknown, artifact: ArtifactMeta) => Number.isSafeInteger(value) ? Number(value)
   : value && typeof value === "object" && Number.isSafeInteger((value as { n?: unknown }).n) ? Number((value as { n: number }).n) : artifact.head;
 
-export function createArtifactsClient(options: { access: () => ArtifactsAccess | null; notOffered?: () => boolean; selfHosted?: boolean; fetch?: typeof fetch; now?: () => number }) {
+export function createArtifactsClient(options: {
+  access: () => ArtifactsAccess | null; notOffered?: () => boolean; selfHosted?: boolean; fetch?: typeof fetch; now?: () => number;
+  /** The desktop's: asks its main process for the sign-in's token now and resolves once it answered (or gave up). */
+  refreshAccess?: () => Promise<void>;
+}) {
   const http = options.fetch ?? fetch, now = options.now ?? Date.now;
   let minted: { machineId: string; url: string; token: string; expiresAt: number } | null = null;
   let minting: { machineId: string; done: Promise<unknown> } | null = null;
 
+  const desktopUsable = (access: ArtifactsAccess | null) => access?.kind === "desktop" && access.expiresAt - EXPIRY_MARGIN_MS > now();
   const credential = async (call: ArtifactsCall): Promise<{ url: string; token: string; desktop: boolean } | ArtifactsFailure> => {
-    const access = options.access();
+    let access = options.access();
+    // a desktop token that is missing, ran out (a sleep, a server restart) or was asked fresh: the main process may have a
+    // good one; "not offered" is only asked again when the person asks
+    if (options.refreshAccess && access?.kind !== "home" && (call.fresh || (!desktopUsable(access) && !(access === null && options.notOffered?.())))) {
+      await options.refreshAccess();
+      access = options.access();
+    }
+    if (call.fresh && access?.kind === "home") minted = null;
     if (!access) {
       if (options.notOffered?.()) return fail("unavailable", NOT_TURNED_ON);
       return options.selfHosted ? fail("unavailable", SELF_HOSTED_MESSAGE) : fail("sign_in", SIGN_IN_MESSAGE);
     }
     if (access.kind === "desktop") {
       // the desktop renews its token before it ends; one that ran out means the app is offline or signed out meanwhile
-      return access.expiresAt - EXPIRY_MARGIN_MS > now() ? { url: access.url, token: access.token, desktop: true } : fail("unavailable", UNAVAILABLE);
+      return desktopUsable(access) ? { url: access.url, token: access.token, desktop: true } : fail("unavailable", UNAVAILABLE);
     }
     const held = () => minted && minted.machineId === access.machineId && minted.expiresAt - EXPIRY_MARGIN_MS > now() ? { url: minted.url, token: minted.token, desktop: false } : null;
     if (minting?.machineId === access.machineId) await minting.done.catch(() => {});
@@ -86,7 +102,7 @@ export function createArtifactsClient(options: { access: () => ArtifactsAccess |
       return fail("unavailable", UNAVAILABLE);
     }
     const answer = await readJson(response);
-    if (response.status === 404) { noteHomeOffered(false, now()); return fail("unavailable", NOT_TURNED_ON); }
+    if (response.status === 404) { noteHomeOffered(false); return fail("unavailable", NOT_TURNED_ON); }
     const url = artifactsServiceUrl(answer.url), token = typeof answer.token === "string" ? answer.token : "", expiresAt = artifactTokenExpiry(token);
     if (!response.ok || answer.cloudContractVersion !== 1 || !url || expiresAt === null) return fail("unavailable", UNAVAILABLE);
     minted = { machineId: access.machineId, url, token, expiresAt };

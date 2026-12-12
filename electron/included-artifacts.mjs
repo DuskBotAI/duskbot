@@ -6,7 +6,10 @@
 export const artifactsEnabled = (env = process.env) => env.DUSK_ARTIFACTS !== "0";
 
 const signedInDevice = (state) => state?.status === "connected" && typeof state.deviceId === "string" ? state.deviceId : null;
-const RENEW_BEFORE_MS = 10 * 60_000, RETRY_MS = 60_000, MIN_WAIT_MS = 30_000;
+// REFUSED_RECHECK_MS: while the account service has artifacts off, how often it is asked again, so turning them on
+// reaches a running app. FORCE_GAP_MS: the server's own asks (a missing token, Try again) reach the account service at
+// most this often.
+const RENEW_BEFORE_MS = 10 * 60_000, RETRY_MS = 60_000, MIN_WAIT_MS = 30_000, REFUSED_RECHECK_MS = 5 * 60_000, FORCE_GAP_MS = 10_000;
 
 /**
  * @param {{ fetchAccess: () => Promise<{ url: string; token: string; expiresAt: number } | null>,
@@ -16,20 +19,26 @@ const RENEW_BEFORE_MS = 10 * 60_000, RETRY_MS = 60_000, MIN_WAIT_MS = 30_000;
 export function createIncludedArtifactsSync({ fetchAccess, send, now = Date.now, setTimer = (fn, ms) => setTimeout(fn, ms).unref?.(), clearTimer = (timer) => clearTimeout(/** @type {any} */ (timer)) }) {
   /** @type {{ deviceId: string; access: { url: string; token: string; expiresAt: number } } | null} */
   let held = null;
-  let refusedFor = null, latest = null, timer = null, inflight = null;
-  const stop = () => { if (timer) { clearTimer(timer); timer = null; } };
-  const schedule = (ms) => { stop(); timer = setTimer(() => { timer = null; void refresh(); }, Math.max(MIN_WAIT_MS, ms)); };
+  let refusedFor = null, latest = null, timer = null, dueAt = null, inflight = null, askedAt = -Infinity;
+  const stop = () => { if (timer) { clearTimer(timer); timer = null; } dueAt = null; };
+  const schedule = (ms) => {
+    stop();
+    const wait = Math.max(MIN_WAIT_MS, ms);
+    dueAt = now() + wait;
+    timer = setTimer(() => { timer = null; dueAt = null; void refresh(); }, wait);
+  };
 
   async function refresh() {
     const deviceId = signedInDevice(latest);
     if (!deviceId) return;
     if (inflight) return inflight;
     inflight = (async () => {
+      askedAt = now();
       try {
         const access = await fetchAccess();
         // the sign-in changed while asking: this answer is for one that is gone
         if (signedInDevice(latest) !== deviceId) return;
-        if (!access) { held = null; refusedFor = deviceId; stop(); send(null, { offered: false }); return; }
+        if (!access) { held = null; refusedFor = deviceId; send(null, { offered: false }); schedule(REFUSED_RECHECK_MS); return; }
         held = { deviceId, access }; refusedFor = null;
         send({ url: access.url, token: access.token });
         schedule(access.expiresAt - RENEW_BEFORE_MS - now());
@@ -44,6 +53,16 @@ export function createIncludedArtifactsSync({ fetchAccess, send, now = Date.now,
     return inflight;
   }
 
+  async function requested() {
+    if (!signedInDevice(latest)) { send(null); return; }
+    if (inflight) { await inflight; return; }
+    if (now() - askedAt >= FORCE_GAP_MS) { stop(); await refresh(); return; }
+    // asked a moment ago: say again what that answer was
+    if (held && held.access.expiresAt > now()) send({ url: held.access.url, token: held.access.token });
+    else if (refusedFor) send(null, { offered: false });
+    else send(null);
+  }
+
   return {
     async onState(state) {
       latest = state;
@@ -56,9 +75,21 @@ export function createIncludedArtifactsSync({ fetchAccess, send, now = Date.now,
       if (held?.deviceId === deviceId || refusedFor === deviceId) return;
       await refresh();
     },
-    /** The local server (re)started and holds nothing yet. */
+    /** The local server (re)started and holds nothing yet: it gets what this sign-in last heard, token or refusal. */
     serverStarted() {
       if (held && held.access.expiresAt > now()) send({ url: held.access.url, token: held.access.token });
+      else if (refusedFor && refusedFor === signedInDevice(latest)) send(null, { offered: false });
+    },
+    /** The local server asks for a token now (`duskbot:artifacts-refresh`): it has none, or one that ran out, or the
+     * person pressed Try again. Always answered, so the server never waits out its timeout. True when it was one. */
+    receive(message) {
+      if (message?.type !== "duskbot:artifacts-refresh") return false;
+      void requested();
+      return true;
+    },
+    /** The computer woke: a renewal that came due while it slept runs now instead of whenever the timer gets to it. */
+    resumed() {
+      if (dueAt !== null && now() >= dueAt) { stop(); void refresh(); }
     },
     close: stop,
     /** The artifacts service the held token is for, or null. */
@@ -71,7 +102,7 @@ export function createIncludedArtifactsSync({ fetchAccess, send, now = Date.now,
  *   server: () => { postMessage(message: unknown): void } | null, log: (line: string) => void, enabled?: boolean }} options
  */
 export function createDesktopIncludedArtifacts({ account, server, log, enabled = artifactsEnabled() }) {
-  if (!enabled) return { onState: async () => {}, serverStarted: () => {}, close: () => {}, url: () => null };
+  if (!enabled) return { onState: async () => {}, serverStarted: () => {}, receive: () => false, resumed: () => {}, close: () => {}, url: () => null };
   return createIncludedArtifactsSync({
     fetchAccess: () => account()?.artifactsAccess() ?? Promise.resolve(null),
     send: (access, note) => {

@@ -16,3 +16,43 @@ describe("artifacts client failures", () => {
     expect(await artifacts.update("a".padEnd(22, "b"), { content: "x", botName: "Nova" })).toMatchObject({ ok: false, reason: "refused" });
   });
 });
+
+describe("artifacts client credential on a desktop", () => {
+  const listing: typeof fetch = async () => Response.json({ artifacts: [] });
+
+  it("asks the main process for a token when the one it holds ran out (a sleep), then uses the new one", async () => {
+    let held = { kind: "desktop" as const, url: "http://127.0.0.1:5410", token: "old", expiresAt: Date.now() - 1_000 };
+    const used: string[] = [];
+    let asked = 0;
+    const artifacts = createArtifactsClient({
+      access: () => held,
+      refreshAccess: async () => { asked++; held = { ...held, token: "new", expiresAt: Date.now() + 3_600_000 }; },
+      fetch: (async (_url: string, init: RequestInit) => { used.push((init.headers as Record<string, string>).authorization); return Response.json({ artifacts: [] }); }) as typeof fetch,
+    });
+    expect(await artifacts.list(null)).toMatchObject({ ok: true });
+    expect(asked).toBe(1);
+    expect(used).toEqual(["Bearer new"]);
+  });
+
+  it("waits for a token that is a moment late at start instead of asking the person to sign in", async () => {
+    let held: ReturnType<typeof access> | null = null;
+    const artifacts = createArtifactsClient({ access: () => held, refreshAccess: async () => { held = access(); }, fetch: listing });
+    expect(await artifacts.list(null)).toMatchObject({ ok: true });
+  });
+
+  it("Try again gets a fresh credential even while the one held is still good", async () => {
+    let asked = 0;
+    const artifacts = createArtifactsClient({ access, refreshAccess: async () => { asked++; }, fetch: listing });
+    await artifacts.list(null);
+    expect(asked).toBe(0);
+    await artifacts.list(null, { fresh: true });
+    expect(asked).toBe(1);
+  });
+
+  it("does not ask again for each bot call while the account service offers no artifacts", async () => {
+    let asked = 0;
+    const artifacts = createArtifactsClient({ access: () => null, notOffered: () => true, refreshAccess: async () => { asked++; }, fetch: listing });
+    expect(await artifacts.list(null)).toMatchObject({ ok: false, reason: "unavailable" });
+    expect(asked).toBe(0);
+  });
+});

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createArtifacts } from "./service.ts";
-import { applyIncludedArtifactsMessage, artifactsAvailable, artifactsEnabled, HOME_NOT_OFFERED_MS, noteHomeOffered } from "./access.ts";
+import { applyIncludedArtifactsMessage, artifactsAvailable, artifactsEnabled, HOME_RECHECK_MS, noteHomeOffered, onArtifactsOfferChange, requestDesktopAccess } from "./access.ts";
 
 const HOME = { adminOrigin: "https://admin.test", machineId: "cloud-1", bootstrapSecret: "s".repeat(43) };
 afterEach(() => {
@@ -25,15 +25,40 @@ describe("the Artifacts switch", () => {
     expect(artifactsAvailable(null, {})).toBe(true);
   });
 
-  it("hides Artifacts on a Cloud home after the account service says none, until it is time to ask again", () => {
-    const now = Date.now();
-    noteHomeOffered(false, now);
+  it("keeps Artifacts hidden on a Cloud home while the account service offers none, until an answer says otherwise", () => {
+    noteHomeOffered(false);
     expect(artifactsAvailable(HOME, {})).toBe(false);
-    noteHomeOffered(false, now - HOME_NOT_OFFERED_MS - 1);
-    expect(artifactsAvailable(HOME, {})).toBe(true);
-    noteHomeOffered(false, now);
+    noteHomeOffered(false);
+    expect(artifactsAvailable(HOME, {})).toBe(false);
     noteHomeOffered(true);
     expect(artifactsAvailable(HOME, {})).toBe(true);
+  });
+
+  it("tells the apps when the desktop's account service starts or stops offering Artifacts, and only then", () => {
+    let changes = 0;
+    const off = onArtifactsOfferChange(() => { changes++; });
+    try {
+      applyIncludedArtifactsMessage({ type: "duskbot:included-artifacts", access: null, offered: false });
+      expect(changes).toBe(1);
+      applyIncludedArtifactsMessage({ type: "duskbot:included-artifacts", access: null, offered: false });
+      expect(changes).toBe(1);
+      applyIncludedArtifactsMessage({ type: "duskbot:included-artifacts", access: null });
+      expect(changes).toBe(2);
+      noteHomeOffered(false);
+      noteHomeOffered(true);
+      expect(changes).toBe(4);
+    } finally { off(); }
+  });
+
+  it("asks the desktop's main process for a token and waits for its answer, or gives up after a moment", async () => {
+    const posted: unknown[] = [];
+    const answered = requestDesktopAccess(5_000, { postMessage: (message) => { posted.push(message); applyIncludedArtifactsMessage({ type: "duskbot:included-artifacts", access: null }); } });
+    await answered;
+    expect(posted).toEqual([{ type: "duskbot:artifacts-refresh" }]);
+    const started = Date.now();
+    await requestDesktopAccess(30, { postMessage: () => {} });
+    expect(Date.now() - started).toBeGreaterThanOrEqual(25);
+    await requestDesktopAccess(30, undefined);
   });
 
   it("a Cloud home asks the account service once at start, and hides Artifacts when it offers none", async () => {
@@ -42,5 +67,22 @@ describe("the Artifacts switch", () => {
     createArtifacts({ cloudHome: HOME, fetch: fetch as typeof globalThis.fetch, botName: () => "Nova", post: () => null });
     await expect.poll(() => artifactsAvailable(HOME, {})).toBe(false);
     expect(asked).toBe(1);
+  });
+
+  it("a Cloud home asks again every few minutes, so Artifacts turned on at the account service reach it without a restart", async () => {
+    let answer = 404;
+    const waits: Array<{ fn: () => void; ms: number }> = [];
+    const token = `dusk_ar_${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.${"s".repeat(86)}`;
+    const fetch = async () => answer === 404 ? Response.json({ error: "not_found" }, { status: 404 }) : Response.json({ cloudContractVersion: 1, url: "https://artifacts.test", token });
+    let changes = 0;
+    createArtifacts({ cloudHome: HOME, fetch: fetch as typeof globalThis.fetch, botName: () => "Nova", post: () => null, offerChanged: () => { changes++; }, setTimer: (fn, ms) => { waits.push({ fn, ms }); } });
+    await expect.poll(() => waits.length).toBe(1);
+    expect(artifactsAvailable(HOME, {})).toBe(false);
+    expect(waits[0]!.ms).toBe(HOME_RECHECK_MS);
+    expect(HOME_RECHECK_MS).toBeLessThanOrEqual(5 * 60_000);
+    answer = 200;
+    waits.shift()!.fn();
+    await expect.poll(() => artifactsAvailable(HOME, {})).toBe(true);
+    expect(changes).toBe(2);
   });
 });

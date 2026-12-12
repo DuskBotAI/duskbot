@@ -1,6 +1,6 @@
 import type { ChatArtifactCard } from "../../shared/artifacts.ts";
 import { createArtifactRoutes } from "../routes/artifacts.ts";
-import { applyIncludedArtifactsMessage, artifactsAccess, artifactsEnabled, artifactsNotOffered } from "./access.ts";
+import { applyIncludedArtifactsMessage, artifactsAccess, artifactsEnabled, artifactsNotOffered, HOME_RECHECK_MS, onArtifactsOfferChange, requestDesktopAccess } from "./access.ts";
 import { createArtifactsClient } from "./client.ts";
 
 /** Whether a person's message names this artifact: its id as a whole word, which every artifact link carries. */
@@ -20,11 +20,26 @@ export function createArtifacts(options: {
   /** The text of the person's latest message in a conversation, for the write rule in routes/artifacts.ts. */
   lastAsk?(threadId: string): string | null;
   fetch?: typeof fetch;
+  /** Artifacts just became offered here, or stopped being: the apps' config should be sent again. */
+  offerChanged?(): void;
+  /** For tests: how a Cloud home waits before asking again. */
+  setTimer?(fn: () => void, ms: number): void;
 }) {
+  const desktop = !options.cloudHome && options.selfHosted !== true;
   const client = createArtifactsClient({ access: () => artifactsAccess(options.cloudHome), notOffered: () => artifactsNotOffered(options.cloudHome),
-    selfHosted: options.selfHosted === true, ...(options.fetch ? { fetch: options.fetch } : {}) });
-  // a Cloud home asks once at start, so a stage without artifacts hides them before any bot tries one
-  if (options.cloudHome && artifactsEnabled()) void client.check().catch(() => {});
+    selfHosted: options.selfHosted === true, ...(options.fetch ? { fetch: options.fetch } : {}), ...(desktop ? { refreshAccess: () => requestDesktopAccess() } : {}) });
+  if (options.offerChanged) onArtifactsOfferChange(options.offerChanged);
+  // a Cloud home asks at start, so a stage without artifacts hides them before any bot tries one, then every few minutes,
+  // so turning them on or off at the account service reaches it without a restart
+  if (options.cloudHome && artifactsEnabled()) {
+    const later = options.setTimer ?? ((fn: () => void, ms: number) => { setTimeout(fn, ms).unref?.(); });
+    // a held token answers without a request, so asking while artifacts are on costs one mint an hour
+    const ask = async () => {
+      await client.check().catch(() => false);
+      later(() => void ask(), HOME_RECHECK_MS);
+    };
+    void ask();
+  }
   const named = (threadId: string, artifactId: string) => namesArtifact(options.lastAsk?.(threadId) ?? null, artifactId);
   const internal = createArtifactRoutes({ client, botName: options.botName, post: options.post, named, ...(options.exportDir ? { exportDir: options.exportDir } : {}) });
   return { client, internal, receive: applyIncludedArtifactsMessage };

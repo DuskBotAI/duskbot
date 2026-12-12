@@ -5,7 +5,24 @@
 // for WebRTC. The policy is per WebContents and covers every frame in it, nested about:blank frames included, which no
 // in-page measure can promise.
 
+import { createHash } from "node:crypto";
+
+/** The partition every artifacts window used before sessions were kept apart per account; cleared, never used again. */
 export const ARTIFACTS_PARTITION = "persist:artifacts";
+
+/**
+ * One session per dusk account, so a second account on this computer never sees the first one's artifacts cookie; with
+ * nobody signed in, a session that is not kept on disk.
+ * @param {string | null | undefined} accountId
+ */
+export function artifactsPartition(accountId) {
+  return accountId ? `persist:artifacts-${createHash("sha256").update(String(accountId)).digest("hex").slice(0, 24)}` : "artifacts-signed-out";
+}
+
+/** Forgets everything an artifacts session holds: cookies, storage, cache and HTTP auth. */
+export async function clearArtifactsSession(session) {
+  await Promise.allSettled([session?.clearStorageData?.(), session?.clearCache?.(), session?.clearAuthCache?.()]);
+}
 export const ARTIFACTS_WEBRTC_POLICY = "disable_non_proxied_udp";
 const GRANTED = new Set(["fullscreen", "clipboard-sanitized-write"]);
 
@@ -81,13 +98,13 @@ export function artifactsFrameNavigationAllowed(details, origins, mainFrame) {
 /**
  * @param {{
  *   electron: { BrowserWindow: any, session: { fromPartition(name: string): any }, shell: { openExternal(url: string): unknown } },
- *   url: string, artifactsUrl: string, usercontentOrigin: string, accountUrl?: string, window?: Record<string, unknown>,
+ *   url: string, artifactsUrl: string, usercontentOrigin: string, accountUrl?: string, window?: Record<string, unknown>, partition?: string,
  * }} input
  */
 export function createArtifactsWindow(input) {
   const origins = artifactsOrigins(input);
   if (!artifactsNavigationAllowed(input.url, origins)) throw new Error("artifacts window: that address is not on the artifacts host");
-  const session = input.electron.session.fromPartition(ARTIFACTS_PARTITION);
+  const session = input.electron.session.fromPartition(input.partition ?? artifactsPartition(null));
   session.setPermissionRequestHandler((_contents, permission, callback) => callback(GRANTED.has(permission)));
   session.setPermissionCheckHandler((_contents, permission) => GRANTED.has(permission));
 

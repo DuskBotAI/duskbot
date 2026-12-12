@@ -964,7 +964,7 @@ const accountStates = heldUntilReleased(function applyAccountState(state) {
   cloudPower.changed(); try { void oneHome.kick(); void homeWindow.changed(); announceAddedCloud(state); railChanged(); accountEnroll.onState(state); accountGate.changed(state); void botsElsewhere.remember(); void vpsCloudMove?.kick(); void vpsCloudMove?.signedInNow?.(); serverEnroll?.onState(state); } catch {}
   // a server's install line that waited on the account: made at once now (vpsLink may not exist yet at launch)
   try { if (state?.account && state.status === "connected") void vpsLink?.accountReady?.(); } catch {}
-  void includedX.onState(state); void includedPages.onState(state); void includedXIndex.onState(state); void includedArtifacts.onState(state); accounts.tell();
+  void includedX.onState(state); void includedPages.onState(state); void includedXIndex.onState(state); void includedArtifacts.onState(state); void artifactsPanel.accountChanged(state?.account?.id ?? null).then(changed => { if (changed) openArtifact.closeWindows(); }); accounts.tell();
   refreshCloudMenus();
   announceCloudReady(state);
   if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.mainFrame.url.startsWith(`${rendererOrigin()}/`) &&

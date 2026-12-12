@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import test from "node:test";
 
+import { artifactsPartition } from "./artifacts-window.mjs";
 import { PANEL_UA_TOKEN, artifactOf, createArtifactsPanel, panelAsk, panelHash } from "./artifacts-panel.mjs";
 
 const BASE = "https://artifacts.dusk.bot", ID = `a${"b".repeat(21)}`, HOSTS = { artifactsUrl: BASE, usercontentOrigin: "https://usercontent.dusk.bot", accountUrl: "https://dusk.bot" };
@@ -22,10 +23,11 @@ function fixture({ zoom = 1 } = {}) {
     views.push(view);
     return view;
   };
-  const session = { fromPartition: (name) => { partitions.push(name); return { setPermissionRequestHandler() {}, setPermissionCheckHandler() {} }; } };
+  const cleared = [];
+  const session = { fromPartition: (name) => { partitions.push(name); return { setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, clearStorageData: async () => { cleared.push(name); }, clearCache: async () => {}, clearAuthCache: async () => {} }; } };
   const panel = createArtifactsPanel({ createView, session, shell: { openExternal() {} }, send: (event) => sent.push(event) });
   panel.attach(win);
-  return { panel, win, page, views, children, sent, partitions };
+  return { panel, win, page, views, children, sent, partitions, cleared };
 }
 const navigate = (contents, url) => { let stopped = false; contents.emit("will-navigate", { preventDefault: () => { stopped = true; } }, url); return stopped; };
 
@@ -48,7 +50,7 @@ test("shows the artifact in the artifacts partition, says it is the panel, and l
   f.panel.place({ x: 800, y: 8, width: 600, height: 880 });
   f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, hash: "#v=2&theme=light", ...HOSTS });
   const [view] = f.views;
-  assert.deepEqual(f.partitions, ["persist:artifacts"]);
+  assert.deepEqual(f.partitions, [artifactsPartition(null)]);
   assert.equal(view.webContents.policy, "disable_non_proxied_udp");
   assert.ok(view.webContents.ua.endsWith(` ${PANEL_UA_TOKEN}`));
   assert.deepEqual(view.webContents.loaded, [`${BASE}/a/${ID}#v=2&theme=light`]);
@@ -98,4 +100,25 @@ test("an address off the artifacts host is refused, and the window's own navigat
   f.page.emit("did-navigate");
   assert.equal(f.panel.shown(), null);
   assert.deepEqual(f.children, []);
+});
+
+test("another account on this computer never sees the last one's artifacts: the page closes, its session is cleared", async () => {
+  const f = fixture();
+  assert.equal(await f.panel.accountChanged("acct_a"), true);
+  assert.deepEqual(f.cleared, ["persist:artifacts"], "the old shared session is cleared once");
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, ...HOSTS });
+  f.views[0].webContents.emit("did-navigate", {}, `${BASE}/a/${ID}`);
+  assert.equal(f.panel.signedInTo(BASE), true);
+  assert.equal(f.partitions.at(-1), artifactsPartition("acct_a"));
+  assert.equal(await f.panel.accountChanged("acct_a"), false, "the same account changes nothing");
+  assert.equal(await f.panel.accountChanged(null), true);
+  assert.equal(f.views[0].webContents.closed, true);
+  assert.deepEqual(f.sent.at(-1), { type: "closed", id: ID, reason: "account" });
+  assert.ok(f.cleared.includes(artifactsPartition("acct_a")));
+  assert.equal(f.panel.signedInTo(BASE), false, "the next open signs in again");
+  await f.panel.accountChanged("acct_b");
+  f.panel.show({ id: ID, url: "https://dusk.bot/handoff#t=b", ...HOSTS });
+  assert.equal(f.views.length, 2, "a new page in a new session");
+  assert.equal(f.partitions.at(-1), artifactsPartition("acct_b"));
 });

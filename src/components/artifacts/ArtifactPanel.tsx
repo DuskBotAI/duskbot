@@ -145,7 +145,7 @@ export function ArtifactPanel({ bridge: given }: { bridge?: ArtifactsPanelBridge
     if (!bridge) return;
     return bridge.onEvent((event: ArtifactsPanelEvent) => {
       const current = artifactPanelState().open;
-      if (event.type === "closed") { closePanel(true); returnFocus(event.id ?? current?.id ?? null); return; }
+      if (event.type === "closed") { closePanel(!event.reason); if (!event.reason) returnFocus(event.id ?? current?.id ?? null); return; }
       if (event.type === "window") { closePanel(false); if (current) void openArtifactWindow(current.id); return; }
       if (event.type === "fix" && current?.botId && event.text) {
         dispatch({ type: "send", botId: current.botId, threadId: current.threadId, text: fixMessage(event.text) });

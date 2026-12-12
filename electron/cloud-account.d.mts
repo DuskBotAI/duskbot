@@ -128,7 +128,7 @@ export type CloudUpgradeResult =
   | { outcome: "refused"; code: CloudUpgradeRefusal }
   | { outcome: "failed" };
 export type ArtifactsPanelEvent =
-  | { type: "closed" | "window"; id: string | null }
+  | { type: "closed" | "window"; id: string | null; reason?: "account" | "failed" }
   | { type: "fix"; id: string | null; text: string; v?: number };
 
 export interface ArtifactsPanelBridge {

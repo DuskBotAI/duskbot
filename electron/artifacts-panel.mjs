@@ -2,7 +2,7 @@
 // page leaves for it, in the artifacts window's partition and with its WebRTC policy and navigation guards. The page
 // says where that space is; the artifacts app asks to close, pop out or send errors back by navigating to /__panel/*,
 // which never loads.
-import { ARTIFACTS_PARTITION, ARTIFACTS_WEBRTC_POLICY, artifactsFrameNavigationAllowed, artifactsNavigationAllowed, artifactsOrigins } from "./artifacts-window.mjs";
+import { ARTIFACTS_PARTITION, ARTIFACTS_WEBRTC_POLICY, artifactsPartition, clearArtifactsSession, artifactsFrameNavigationAllowed, artifactsNavigationAllowed, artifactsOrigins } from "./artifacts-window.mjs";
 
 export const PANEL_UA_TOKEN = "DuskArtifactsPanel/1";
 const PANEL_PATH = "/__panel/";
@@ -53,6 +53,7 @@ const ROUND = (value) => Math.max(0, Math.round(Number(value) || 0));
  * }} deps `send`: tells the window's page what happened (closed, pop out, fix).
  */
 export function createArtifactsPanel({ createView, session, shell, send, log = () => {} }) {
+  let account = null, legacyCleared = false;
   let view = null, win = null, origins = null, base = null, bounds = null, placed = false, shown = null, pending = null, signedIn = false;
   const alive = () => Boolean(win && !win.isDestroyed());
   const contents = () => (view && !view.webContents.isDestroyed() ? view.webContents : null);
@@ -71,7 +72,7 @@ export function createArtifactsPanel({ createView, session, shell, send, log = (
 
   const ensureView = () => {
     if (view) return view;
-    const partition = session.fromPartition(ARTIFACTS_PARTITION);
+    const partition = session.fromPartition(artifactsPartition(account));
     partition.setPermissionRequestHandler((_contents, permission, callback) => callback(GRANTED.has(permission)));
     partition.setPermissionCheckHandler((_contents, permission) => GRANTED.has(permission));
     view = createView({ webPreferences: { session: partition, contextIsolation: true, sandbox: true, nodeIntegration: false, nodeIntegrationInSubFrames: false, webSecurity: true, webviewTag: false, navigateOnDragDrop: false, spellcheck: false } });
@@ -157,6 +158,25 @@ export function createArtifactsPanel({ createView, session, shell, send, log = (
       if (alive() && !win.webContents.isDestroyed()) win.webContents.focus();
     },
     focus() { if (shown) contents()?.focus(); },
+    /**
+     * The dusk account changed or signed out: the page and its session go, and the account before it is forgotten, so
+     * the next open signs in as the account now on this computer.
+     */
+    async accountChanged(accountId) {
+      const next = accountId ?? null;
+      if (!legacyCleared) { legacyCleared = true; void clearArtifactsSession(session.fromPartition(ARTIFACTS_PARTITION)); }
+      if (next === account) return false;
+      const before = account;
+      account = next;
+      const id = shown;
+      detach();
+      if (view && !view.webContents.isDestroyed()) view.webContents.close?.({ waitForBeforeUnload: false });
+      view = null; shown = null; pending = null; signedIn = false; base = null; origins = null;
+      if (id) send({ type: "closed", id, reason: "account" });
+      if (before) await clearArtifactsSession(session.fromPartition(artifactsPartition(before)));
+      return true;
+    },
+    partition: () => artifactsPartition(account),
     shown: () => shown,
   };
   return panel;

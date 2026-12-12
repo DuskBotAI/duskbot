@@ -7,6 +7,7 @@ import {
   artifactsFrameNavigationAllowed,
   artifactsNavigationAllowed,
   artifactsOrigins,
+  artifactsPartition,
   createArtifactsWindow,
 } from "./artifacts-window.mjs";
 
@@ -54,9 +55,12 @@ const prevented = () => {
 
 test("the window runs in its own persistent partition, with WebRTC kept off non-proxied UDP", () => {
   const { electron, made } = fakeElectron();
-  const win = createArtifactsWindow({ electron, url: "https://artifacts.dusk.bot/a/a0123456789abcdefghijk", ...ORIGINS });
-  assert.deepEqual(made.partitions, [ARTIFACTS_PARTITION]);
-  assert.equal(ARTIFACTS_PARTITION, "persist:artifacts");
+  const win = createArtifactsWindow({ electron, url: "https://artifacts.dusk.bot/a/a0123456789abcdefghijk", ...ORIGINS, partition: artifactsPartition("acct_a") });
+  assert.deepEqual(made.partitions, [artifactsPartition("acct_a")]);
+  assert.match(artifactsPartition("acct_a"), /^persist:artifacts-[0-9a-f]{24}$/);
+  assert.notEqual(artifactsPartition("acct_a"), artifactsPartition("acct_b"));
+  assert.notEqual(artifactsPartition("acct_a"), ARTIFACTS_PARTITION);
+  assert.equal(artifactsPartition(null), "artifacts-signed-out", "nobody signed in: nothing kept on disk");
   assert.equal(win.webContents.policy, "disable_non_proxied_udp");
   assert.equal(ARTIFACTS_WEBRTC_POLICY, "disable_non_proxied_udp");
   const prefs = win.options.webPreferences;

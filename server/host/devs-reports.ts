@@ -76,11 +76,12 @@ const trackedSchema = z.object({ reportId: z.string().regex(/^[A-Za-z0-9_-]{1,64
 const fileSchema = z.object({ version: z.literal(1), waiting: z.array(waitingSchema).max(MAX_WAITING), outbox: z.array(queuedSchema).max(MAX_OUTBOX),
   tracked: z.array(trackedSchema).max(MAX_TRACKED).optional() });
 const bodySchema = z.object({
-  went_wrong: z.string().trim().min(1).max(2_000), you_saw: z.string().trim().max(3_000).optional(), steps: z.string().trim().max(2_000).optional(),
+  message: z.string().trim().max(40).optional(), went_wrong: z.string().trim().min(1).max(2_000), you_saw: z.string().trim().max(3_000).optional(), steps: z.string().trim().max(2_000).optional(),
 }).strict();
 
-/** The turn that answers a message: the first to begin after it was written, or a retry of that turn's request. */
-type Owner = { generation: string; request?: string };
+/** The turn that answers a message (the first to begin after it was written, or a retry of that turn's request), and the
+ * ref its report_bug call names the message by. */
+type Owner = { generation: string; request?: string; ref: string };
 type Waiting = z.infer<typeof waitingSchema> & { answered?: boolean; offered?: boolean; restored?: boolean; owner?: Owner };
 type Queued = z.infer<typeof queuedSchema>;
 type Tracked = z.infer<typeof trackedSchema>;
@@ -158,12 +159,15 @@ const droppedLine = (language: string | undefined) => serverLine(language, "serv
 /** A failure line names Dusk in every language: a bot reply that does has passed it on. */
 const FAILED_MARKER = "Dusk";
 
-/** Rides on the turn that answers @devs messages. */
-const turnNote = (count: number) => `\n\n[From dusk bot, not the person: ${count > 1
-  ? `${count} of the person's messages tag @devs, so they are bug reports for dusk bot's developers. Call report_bug once for each, in the order the person wrote them, first:`
-  : "this message tags @devs, so it is a bug report for dusk bot's developers. Call report_bug once, first:"} what the person says went wrong; what you saw yourself in this conversation (errors, failed tools, stuck steps), or that you saw nothing unusual; and steps to reproduce. Leave out passwords, keys, tokens and file contents; dusk bot adds the app's own diagnostics. Then tell the person, word for word, the line report_bug returns, and help with the problem if you can.]`;
-/** A call bound to none of its turn's messages: it names no report, since any report it could name is another turn's. */
-const NOT_THIS_TURNS = "Nothing sent: dusk bot sends the report for this @devs message itself and tells the person in the chat. Do not call report_bug again, and do not give the person a report id.";
+/** Rides on the turn that owns @devs messages: each with the ref its report_bug call names it by. */
+const turnNote = (owned: readonly Waiting[]) => `\n\n[From dusk bot, not the person: ${owned.length > 1
+  ? "these messages tag @devs, so they are bug reports for dusk bot's developers. Call report_bug once for each, first, with message set to its ref:"
+  : "this message tags @devs, so it is a bug report for dusk bot's developers. Call report_bug once, first, with message set to its ref:"} ${
+  owned.map((entry) => `${entry.owner!.ref} "${clip(entry.words.replace(/\s+/g, " ").trim(), 160)}"`).join("; ")}. In each call: what the person says went wrong; what you saw yourself in this conversation (errors, failed tools, stuck steps), or that you saw nothing unusual; and steps to reproduce. Leave out passwords, keys, tokens and file contents; dusk bot adds the app's own diagnostics. Then tell the person, word for word, the line report_bug returns, and help with the problem if you can.]`;
+/** A call bound to none of its turn's messages: it names no report, since any report it could name is another message's. */
+const NOT_THIS_TURNS = "Nothing sent: dusk bot sends the report for this @devs message itself and tells the person in the chat. Do not call report_bug again for it, and do not give the person a report id.";
+const whichOne = (owned: readonly Waiting[]) => `Nothing sent yet: ${owned.length} messages tag @devs. Call report_bug again for each, with message set to its ref: ${
+  owned.map((entry) => `${entry.owner!.ref} "${clip(entry.words.replace(/\s+/g, " ").trim(), 160)}"`).join("; ")}.`;
 
 const iso = (at: number) => new Date(at).toISOString();
 const firstLine = (text: string | undefined) => (text ?? "").split("\n").map((line) => line.trim()).find(Boolean) ?? "";
@@ -215,9 +219,9 @@ export function createDevsReports(deps: DevsReportsDeps) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") console.warn(`devs reports: ${file} is unreadable; starting fresh`);
   }
   const inFlight = new Map<string, Promise<Told>>();
-  /** The running turn on each conversation, and the last report each running turn sent from a call (none: no entry). */
+  /** The running turn on each conversation, and the reports each running turn sent from its calls, by ref (none: no entry). */
   const liveTurn = new Map<string, string>();
-  const claims = new Map<string, Promise<Told>>();
+  const claims = new Map<string, Map<string, Promise<Told>>>();
   const retrying = new Set<Queued>();
   let told: Array<{ threadId: string; messageId: string; said: Told; until: number }> = [];
   const lastSent = new Map<string, { reportId: string; at: number }>();
@@ -444,27 +448,32 @@ export function createDevsReports(deps: DevsReportsDeps) {
     }
   }
 
-  // Security/data invariant: a report goes with a bot's summary only when the call comes from the running turn that owns its
-  // message, and a call is only told the id of a report its own turn sent; so no report carries a summary written for another
-  // message, and nobody is told another report's id.
-  /** report_bug from a turn in this conversation: it goes to the oldest message that turn owns which nothing is sending yet. */
-  async function fromBot(botId: string, threadId: string, summary: BotSummary, turn: DevsReportContext["turn"]): Promise<{ status: number; text: string }> {
+  // Security/data invariant: a report goes with a bot's summary only when the running turn that owns its message calls for
+  // that message by its ref (or the turn owns just that one), and a call is told only the outcome of the message it named;
+  // so no report carries a summary written for another message, and nobody is told another report's id.
+  /** report_bug from a turn in this conversation, for the message its ref names. */
+  async function fromBot(botId: string, threadId: string, summary: BotSummary, turn: DevsReportContext["turn"], ref?: string): Promise<{ status: number; text: string }> {
     const bot = store.bot(botId);
     const live = liveTurn.get(threadId) === turn.generation;
-    const entry = live ? waiting.find((one) => one.threadId === threadId && one.owner?.generation === turn.generation && !inFlight.has(one.messageId)) : undefined;
+    const owned = live ? waiting.filter((one) => one.threadId === threadId && one.owner?.generation === turn.generation) : [];
+    const earlier = ref !== undefined ? claims.get(turn.generation)?.get(ref) : undefined;
+    if (live && earlier) {
+      const said = await earlier;
+      return { status: 200, text: said.ok ? `Already sent as report ${said.marker}: report_bug sends once per @devs message. Do not call it again for it.`
+        : `Already tried and not sent: "${said.line}" Do not call report_bug again for it.` };
+    }
+    const unsent = owned.filter((one) => !inFlight.has(one.messageId));
+    if (ref === undefined && unsent.length > 1) return { status: 200, text: whichOne(unsent) };
+    const entry = ref === undefined ? unsent[0] : unsent.find((one) => one.owner!.ref === ref);
     if (!bot || !entry) {
-      const own = live ? claims.get(turn.generation) : undefined;
-      if (own) {
-        const said = await own;
-        return { status: 200, text: `Already sent${said.ok ? ` as report ${said.marker}` : ""}: report_bug sends once per @devs message. Do not call it again for it.` };
-      }
       const last = lastSent.get(threadId);
       if (waiting.some((one) => one.threadId === threadId) || (last && now() - last.at < REPEAT_MS)) return { status: 200, text: NOT_THIS_TURNS };
       return { status: 409, text: "report_bug sends only for a message that tags @devs, once per message. To report a problem to dusk bot's developers, the person types @devs and a few words about what went wrong." };
     }
-    // taken before anything is awaited, so a second call at the same moment goes to the next message or is answered as repeated
+    // taken before anything is awaited, so a second call for the same message at the same moment is answered as repeated
     const attempt = deliver(entry, { bot, summary });
-    claims.set(turn.generation, attempt);
+    const mine = claims.get(turn.generation) ?? new Map<string, Promise<Told>>();
+    claims.set(turn.generation, mine.set(entry.owner!.ref, attempt));
     if (claims.size > MAX_TURNS) claims.delete(claims.keys().next().value!);
     const said = await attempt;
     told.push({ threadId, messageId: entry.messageId, said, until: now() + LONGEST_WAIT_MS });
@@ -521,7 +530,7 @@ export function createDevsReports(deps: DevsReportsDeps) {
         entry.answered = true;
         entry.offered = entry.offered === true || tools;
       }
-      return notes + (tools ? turnNote(answers.length) : "");
+      return notes + (tools && generation ? turnNote(answers) : "");
     },
     /** A turn begins on a conversation, before it mounts anything. It owns the @devs messages waiting that no turn owns yet,
      * and takes over those of an earlier turn for the same request (`request`, the line both answer: a retry). A message
@@ -531,10 +540,11 @@ export function createDevsReports(deps: DevsReportsDeps) {
       if (previous && previous !== generation) claims.delete(previous);
       liveTurn.set(threadId, generation);
       if (liveTurn.size > MAX_TURNS) liveTurn.delete(liveTurn.keys().next().value!);
+      let refs = 0;
       for (const entry of waiting) {
         if (entry.threadId !== threadId || entry.restored || inFlight.has(entry.messageId)) continue;
         if (entry.owner && (request === undefined || entry.owner.request !== request)) continue;
-        entry.owner = { generation, ...(request !== undefined ? { request } : {}) };
+        entry.owner = { generation, ...(request !== undefined ? { request } : {}), ref: `D${++refs}` };
         entry.answered = true;
       }
     },
@@ -555,9 +565,9 @@ export function createDevsReports(deps: DevsReportsDeps) {
       if (ctx.path !== DEVS_REPORT_PATH) return PASS;
       if (ctx.method !== "POST") return ctx.json(ctx.res, 405, { error: "method not allowed" });
       const body = bodySchema.safeParse(await ctx.readBody());
-      if (!body.success) return ctx.json(ctx.res, 400, { error: "report_bug needs went_wrong (up to 2,000 characters), and may add you_saw and steps." });
-      const { went_wrong: wentWrong, you_saw: seenByBot, steps } = body.data;
-      const answer = await fromBot(ctx.botId, ctx.threadId, { wentWrong, ...(seenByBot ? { seen: seenByBot } : {}), ...(steps ? { steps } : {}) }, ctx.turn);
+      if (!body.success) return ctx.json(ctx.res, 400, { error: "report_bug needs went_wrong (up to 2,000 characters), and may add message, you_saw and steps." });
+      const { message: ref, went_wrong: wentWrong, you_saw: seenByBot, steps } = body.data;
+      const answer = await fromBot(ctx.botId, ctx.threadId, { wentWrong, ...(seenByBot ? { seen: seenByBot } : {}), ...(steps ? { steps } : {}) }, ctx.turn, ref || undefined);
       return ctx.json(ctx.res, answer.status, answer.status === 200 ? { text: answer.text } : { error: answer.text });
     },
     tick,

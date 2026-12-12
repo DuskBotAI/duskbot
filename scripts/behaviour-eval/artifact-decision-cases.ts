@@ -71,8 +71,8 @@ const BORDERLINE: Case[] = [
   chat("b-phone-table", "make a table comparing iphone 16, pixel 9 and galaxy s24 on price, camera and battery"),
   // a snippet they paste into their own site, not a page to look at
   chat("b-html-button", "give me a simple html button i can paste into my site, rounded, blue, says Book a call"),
-  // a whole document they will edit and then submit
-  doc("b-cover-letter", "write a cover letter for a junior data analyst role at Spotify. i have a stats degree, a 1 year internship at a bank, sql and python"),
+  // one letter, read and sent from the chat
+  chat("b-cover-letter", "write a cover letter for a junior data analyst role at Spotify. i have a stats degree, a 1 year internship at a bank, sql and python"),
   doc("b-resume", "make me a one-page resume. Sam Patel, 4 years as a frontend dev at two startups (React, TypeScript), BS computer science 2020, led a checkout redesign that lifted conversion 12%"),
   ask("b-asked-artifact", "any", "make it an artifact: 5 tips for better sleep"),
   // the person says they will keep editing it
@@ -100,4 +100,20 @@ const FOLLOW_UPS: Case[] = [
   ask("f-habits-question", "chat", "make me a habit tracker app", { decideLast: true, waitMs: BUILD_MS, followUps: ["nice. what's a good first habit to start with?"] }),
 ];
 
-export const ARTDECIDE_CASES: Case[] = [...CLEAR_YES, ...CLEAR_NO, ...BORDERLINE, ...FOLLOW_UPS];
+// the twelve prompts of the 0.2.45 user test, typed as there
+const USER_TEST: Case[] = [
+  chat("u-percent", "what's 17% of 240"),
+  chat("u-tweet", "write a tweet announcing our launch tomorrow"),
+  chat("u-names", "give me 5 name ideas for a coffee shop"),
+  chat("u-grammar", "fix the grammar: me and him goes to store"),
+  chat("u-landlord", "short reply to my landlord saying rent will be 2 days late"),
+  chat("u-api", "explain what an API is in two lines"),
+  doc("u-goa", "plan a 3 day team offsite in Goa for 12 people with a day by day schedule, budget table and packing list"),
+  app("u-habit", "build me a habit tracker I can click to check off days"),
+  doc("u-launchdoc", "write a full launch announcement doc for our product with sections for press, FAQ and timeline"),
+  app("u-pomodoro", "make me a pomodoro timer app"),
+  chat("u-gym", "give me a weekly gym plan"),
+  chat("u-cover", "write a cover letter for a frontend job"),
+];
+
+export const ARTDECIDE_CASES: Case[] = [...CLEAR_YES, ...CLEAR_NO, ...BORDERLINE, ...FOLLOW_UPS, ...USER_TEST];

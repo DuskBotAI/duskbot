@@ -180,7 +180,7 @@
     },
     {
       "name": "create_artifact",
-      "description": "Save a big standalone piece the person will keep, reuse, share or change as an artifact: a page, site, app, game, tool or dashboard (kind app), or a full document (kind doc). Opened from a card here. Never for what fits in a reply or a script to paste; asked for one, make one. One already made here: update_artifact it, never a second. Only the person shares it. Before your first call in a chat, read its full guide with find_tool(\"create_artifact\").",
+      "description": "Save a long, many-part piece to keep, edit or share, unasked: a page, site, app, game, tool or dashboard (kind app), or a plan, itinerary, schedule, budget, report or document (kind doc), shown as a card. Never for a short answer or a script to paste; asked for one, make one. One already made here: update_artifact it, never a second. Only the person shares it. Before your first call in a chat, read its full guide with find_tool(\"create_artifact\").",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

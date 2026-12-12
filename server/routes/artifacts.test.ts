@@ -79,6 +79,7 @@ describe("artifact tools", () => {
     expect(card.url).toBe(`${f.service.base}/a/${card.id}`);
     expect(text).toBe(`Made the document "Launch plan": ${card.url}`);
     expect(String(out.body.text)).toContain("Only the person can share it");
+    expect(String(out.body.text)).toContain("call it by what it is (the plan, the tracker), not an artifact unless the person said that word, and give no file path");
   });
 
   it("never sends a field that changes sharing, and refuses one the bot tries to send", async () => {

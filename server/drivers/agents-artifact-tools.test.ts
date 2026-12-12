@@ -33,9 +33,10 @@ describe("artifact tools", () => {
     expect(words).not.toMatch(/share|public|invite|member|link/i);
   });
 
-  it("are for big standalone pieces only, and a change updates the same artifact", () => {
+  it("are for long, many-part pieces to keep, never short answers, and a change updates the same artifact", () => {
     const description = (name: string) => ARTIFACT_TOOL_DEFINITIONS.find((tool) => tool.name === name)!.description;
-    expect(description("create_artifact")).toMatch(/^Save a big standalone piece .* Never for what fits in a reply or a script to paste; asked for one, make one\./);
+    expect(description("create_artifact")).toMatch(/^Save a long, many-part piece to keep, edit or share, unasked: .*a plan, itinerary, schedule, budget, report or document \(kind doc\)/);
+    expect(description("create_artifact")).toContain("Never for a short answer or a script to paste; asked for one, make one.");
     expect(description("create_artifact").endsWith(ARTIFACT_GUIDE)).toBe(true);
     for (const rule of ["No <form> (its submit is blocked)", "Storage resets on reload", "a Google Font with character", "no default blue, purple-blue gradient, glow, glass or emoji icons"]) expect(ARTIFACT_GUIDE).toContain(rule);
     expect(description("create_artifact")).toContain("One already made here: update_artifact it, never a second.");
@@ -52,7 +53,7 @@ describe("artifact tools", () => {
       expect(description({}, name)).not.toContain("create_artifact");
       expect(description({ DUSK_ARTIFACTS: "1" }, name).startsWith(ARTIFACT_POINTERS[name]!)).toBe(true);
     }
-    expect(ARTIFACT_POINTERS.create_document).toContain("a plan, report, letter or other writing to keep goes in create_artifact (kind doc)");
+    expect(ARTIFACT_POINTERS.create_document).toContain("a plan, itinerary, report or other writing to keep goes in create_artifact (kind doc)");
     expect(ARTIFACT_POINTERS.show_html).toContain("a page, game, tool or dashboard to keep goes in create_artifact");
   });
 

@@ -1,3 +1,7 @@
+## Huskbot for Windows
+
+The native Rust desktop app on this branch includes bot chats, model selection, Dusk workspace import and the Computer panel. [Build and use Huskbot](Huskbot/README.md).
+
 <div align="center">
 
 <h1>dusk bot</h1>

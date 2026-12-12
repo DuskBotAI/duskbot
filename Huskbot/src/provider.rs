@@ -1,0 +1,421 @@
+use anyhow::{bail, ensure, Context, Result};
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+#[path = "provider_stream.rs"]
+mod stream;
+
+use crate::{
+    chat,
+    model::{BotConnection, Message, Provider},
+};
+
+const MAX_OUTPUT_TOKENS: u32 = 4096;
+const MAX_ACTIONS: usize = 3;
+
+#[derive(Debug, PartialEq, Eq, Deserialize)]
+#[serde(tag = "name", content = "arguments", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Action {
+    CreateChat { title: String },
+    RenameChat { title: String },
+    DraftRoutine { name: String, prompt: String },
+}
+
+impl Action {
+    pub fn label(&self) -> &'static str {
+        match self {
+            Self::CreateChat { .. } => "Create a chat for this bot",
+            Self::RenameChat { .. } => "Rename this chat",
+            Self::DraftRoutine { .. } => "Save a paused routine for this bot",
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct Reply {
+    pub text: String,
+    pub actions: Vec<Action>,
+}
+
+#[derive(Clone, Copy)]
+enum Protocol {
+    Responses,
+    Claude,
+    Completions,
+}
+
+struct Endpoint {
+    host: &'static str,
+    path: &'static str,
+    protocol: Protocol,
+}
+
+fn endpoint(provider: Provider) -> Result<Endpoint> {
+    let (host, path, protocol) = match provider {
+        Provider::OpenAi => ("api.openai.com", "/v1/responses", Protocol::Responses),
+        Provider::Anthropic => ("api.anthropic.com", "/v1/messages", Protocol::Claude),
+        Provider::Gemini => (
+            "generativelanguage.googleapis.com",
+            "/v1beta/openai/chat/completions",
+            Protocol::Completions,
+        ),
+        Provider::Xai => ("api.x.ai", "/v1/responses", Protocol::Responses),
+        Provider::ChatGptPlan | Provider::ClaudePlan => bail!("Subscription plans use their signed-in CLI."),
+        Provider::Ollama => bail!("Select a cloud provider."),
+    };
+    Ok(Endpoint { host, path, protocol })
+}
+
+fn tool_definitions(protocol: Protocol) -> Vec<Value> {
+    let title = json!({"type": "string", "description": "The chat title, at most 100 characters."});
+    let definitions = [
+        (
+            "create_chat",
+            "Propose a new empty chat for the current bot. The user must approve.",
+            json!({"title": title}),
+            json!(["title"]),
+        ),
+        (
+            "rename_chat",
+            "Propose a new title for the active chat. The user must approve.",
+            json!({"title": title}),
+            json!(["title"]),
+        ),
+        (
+            "draft_routine",
+            "Propose a paused, unscheduled routine for this bot. The user must approve.",
+            json!({
+                "name": {"type": "string", "description": "Routine name, at most 100 characters."},
+                "prompt": {"type": "string", "description": "Routine instructions, at most 2000 characters."}
+            }),
+            json!(["name", "prompt"]),
+        ),
+    ];
+    definitions.into_iter().map(|(name, description, properties, required)| {
+        let schema = json!({
+            "type": "object", "properties": properties, "required": required, "additionalProperties": false
+        });
+        match protocol {
+            Protocol::Responses => json!({
+                "type": "function", "name": name, "description": description, "parameters": schema
+            }),
+            Protocol::Claude => json!({
+                "name": name, "description": description, "input_schema": schema
+            }),
+            Protocol::Completions => json!({
+                "type": "function", "function": {"name": name, "description": description, "parameters": schema}
+            }),
+        }
+    }).collect()
+}
+
+pub struct Request {
+    provider: Provider,
+    endpoint: Endpoint,
+    body: Value,
+    actions_enabled: bool,
+}
+
+pub fn prepare(connection: &BotConnection, instructions: &str, history: &[Message]) -> Result<Request> {
+    let model = connection.model.trim();
+    ensure!(!model.is_empty(), "Enter a model ID in Bot profiles.");
+    let endpoint = endpoint(connection.provider)?;
+    let mut history = chat::prompt(instructions, history)?;
+    let mut body = match endpoint.protocol {
+        Protocol::Responses => json!({
+            "model": model, "input": history, "max_output_tokens": MAX_OUTPUT_TOKENS, "store": false
+        }),
+        Protocol::Claude => {
+            let system = if history.first().is_some_and(|turn| turn.role == "system") {
+                history.remove(0).content
+            } else {
+                String::new()
+            };
+            let mut request = json!({
+                "model": model, "messages": history, "max_tokens": MAX_OUTPUT_TOKENS
+            });
+            if !system.is_empty() {
+                request["system"] = json!(system);
+            }
+            request
+        }
+        Protocol::Completions => json!({
+            "model": model, "messages": history, "max_tokens": MAX_OUTPUT_TOKENS
+        }),
+    };
+    if connection.workspace_actions {
+        body["tools"] = json!(tool_definitions(endpoint.protocol));
+    } else {
+        body["stream"] = json!(true);
+    }
+    Ok(Request { provider: connection.provider, endpoint, body, actions_enabled: connection.workspace_actions })
+}
+
+pub fn execute(request: Request, session_key: Option<String>, mut on_delta: impl FnMut(&str)) -> Result<Reply> {
+    let key = match session_key {
+        Some(key) => key,
+        None => read_key(request.provider)?
+            .with_context(|| format!("Add an API key for {} in Providers.", request.provider.label()))?,
+    };
+    let key = validate_key(&key)?;
+    let headers = match request.endpoint.protocol {
+        Protocol::Claude => format!("x-api-key: {key}\r\nanthropic-version: 2023-06-01\r\n"),
+        _ => format!("Authorization: Bearer {key}\r\n"),
+    };
+    let headers = format!("Content-Type: application/json\r\n{headers}");
+    let bytes = serde_json::to_vec(&request.body)?;
+    let mut response = Vec::new();
+    let mut stream = stream::ChatStream::new(request.endpoint.protocol);
+    let status = post(&request.endpoint, &headers, &bytes, |chunk| {
+        if request.actions_enabled {
+            ensure!(response.len() + chunk.len() <= 1024 * 1024, "Provider response is too large.");
+            response.extend_from_slice(chunk);
+            Ok(())
+        } else {
+            stream.push(chunk, &mut on_delta)
+        }
+    })?;
+    let label = request.provider.label();
+    match status {
+        200..=299 => {}
+        401 | 403 => bail!("{label} rejected this key or its permissions (HTTP {status})."),
+        402 | 429 => bail!("{label} reported a billing, quota, or rate limit issue (HTTP {status})."),
+        400 | 404 | 422 => bail!("{label} rejected the request (HTTP {status}). Check the model ID and its tool support."),
+        _ => bail!("{label} returned HTTP {status}."),
+    }
+    if !request.actions_enabled {
+        return stream.finish();
+    }
+    let body = serde_json::from_slice(&response).context("Provider returned an unexpected response format.")?;
+    parse_reply(request.endpoint.protocol, &body, request.actions_enabled)
+}
+
+fn parse_reply(protocol: Protocol, body: &Value, actions_enabled: bool) -> Result<Reply> {
+    let mut reply = Reply::default();
+    match protocol {
+        Protocol::Responses => {
+            for item in array(body.get("output"))? {
+                match item["type"].as_str() {
+                    Some("message") if item["role"] == "assistant" => {
+                        for block in array(item.get("content"))? {
+                            match block["type"].as_str() {
+                                Some("output_text") => add_text(&mut reply.text, &block["text"]),
+                                Some("refusal") => add_text(&mut reply.text, &block["refusal"]),
+                                _ => {}
+                            }
+                        }
+                    }
+                    Some("function_call") if item["status"] != "incomplete" => {
+                        let args = string_arguments(&item["arguments"])?;
+                        add_action(&mut reply, actions_enabled, &item["name"], args)?;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Protocol::Claude => {
+            ensure!(body["role"] == "assistant", "Provider response has an unexpected role.");
+            for block in array(body.get("content"))? {
+                match block["type"].as_str() {
+                    Some("text") => add_text(&mut reply.text, &block["text"]),
+                    Some("tool_use") => {
+                        add_action(&mut reply, actions_enabled, &block["name"], block["input"].clone())?;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Protocol::Completions => {
+            let message = &body["choices"][0]["message"];
+            ensure!(message["role"] == "assistant", "Provider response has an unexpected role.");
+            add_text(&mut reply.text, &message["content"]);
+            if let Some(calls) = message.get("tool_calls").filter(|calls| !calls.is_null()) {
+                for call in array(Some(calls))? {
+                    ensure!(call["type"] == "function", "Provider requested an unsupported tool.");
+                    let function = &call["function"];
+                    let args = string_arguments(&function["arguments"])?;
+                    add_action(&mut reply, actions_enabled, &function["name"], args)?;
+                }
+            }
+        }
+    }
+    ensure!(!reply.text.trim().is_empty() || !reply.actions.is_empty(),
+        "The model returned no chat text or app action. Try a different model or shorter request.");
+    Ok(reply)
+}
+
+fn array(value: Option<&Value>) -> Result<&[Value]> {
+    value.and_then(Value::as_array).map(Vec::as_slice).context("Malformed provider response.")
+}
+
+fn add_text(text: &mut String, value: &Value) {
+    if let Some(part) = value.as_str().filter(|part| !part.trim().is_empty()) {
+        if !text.is_empty() {
+            text.push('\n');
+        }
+        text.push_str(part);
+    }
+}
+
+fn string_arguments(raw: &Value) -> Result<Value> {
+    let raw = raw.as_str().context("Missing tool arguments.")?;
+    serde_json::from_str(raw).map_err(|_| anyhow::anyhow!("Malformed tool arguments."))
+}
+
+fn add_action(reply: &mut Reply, enabled: bool, name: &Value, args: Value) -> Result<()> {
+    ensure!(enabled, "The model requested a tool while app actions are disabled.");
+    ensure!(reply.actions.len() < MAX_ACTIONS, "The model requested too many actions at once.");
+    let mut action: Action = serde_json::from_value(json!({"name": name, "arguments": args}))
+        .map_err(|_| anyhow::anyhow!("The model requested an unsupported or invalid app action."))?;
+    match &mut action {
+        Action::CreateChat { title } | Action::RenameChat { title } => validate_label(title)?,
+        Action::DraftRoutine { name, prompt } => {
+            validate_label(name)?;
+            *prompt = prompt.trim().to_owned();
+            ensure!(!prompt.is_empty() && prompt.chars().count() <= 2000,
+                "The routine prompt must contain between 1 and 2,000 characters.");
+            ensure!(!prompt.chars().any(|ch| ch.is_control() && !matches!(ch, '\n' | '\r' | '\t')),
+                "The routine prompt contains a control character.");
+        }
+    }
+    reply.actions.push(action);
+    Ok(())
+}
+
+fn validate_label(value: &mut String) -> Result<()> {
+    *value = value.trim().to_owned();
+    ensure!(!value.is_empty() && value.chars().count() <= 100 && !value.chars().any(char::is_control),
+        "App action titles must use 1 to 100 characters on one line.");
+    Ok(())
+}
+
+fn key_target(provider: Provider) -> Result<&'static str> {
+    match provider {
+        Provider::OpenAi => Ok("PersonalBot/API/OpenAI"),
+        Provider::Anthropic => Ok("PersonalBot/API/Anthropic"),
+        Provider::Gemini => Ok("PersonalBot/API/Gemini"),
+        Provider::Xai => Ok("PersonalBot/API/xAI"),
+        Provider::ChatGptPlan | Provider::ClaudePlan => bail!("Subscription plans use their signed-in CLI."),
+        Provider::Ollama => bail!("Ollama uses the local connection."),
+    }
+}
+
+fn valid_key(key: &str) -> bool {
+    !key.is_empty() && key.len() <= 2560 && key.bytes().all(|byte| byte.is_ascii_graphic())
+}
+
+pub fn validate_key(key: &str) -> Result<&str> {
+    let key = key.trim();
+    ensure!(valid_key(key), "Enter a valid API key on a single line.");
+    Ok(key)
+}
+
+#[cfg(windows)]
+fn post(endpoint: &Endpoint, headers: &str, body: &[u8], receive: impl FnMut(&[u8]) -> Result<()>) -> Result<u32> {
+    crate::windows_api::request("POST", endpoint.host, endpoint.path, headers, body, receive)
+}
+
+#[cfg(not(windows))]
+fn post(_: &Endpoint, _: &str, _: &[u8], _: impl FnMut(&[u8]) -> Result<()>) -> Result<u32> {
+    bail!("Cloud provider connections are available in the Windows build.")
+}
+
+pub fn read_key(provider: Provider) -> Result<Option<String>> {
+    let target = key_target(provider)?;
+    #[cfg(windows)]
+    return crate::windows_api::read_key(target);
+    #[cfg(not(windows))]
+    {
+        let _ = target;
+        bail!("Cloud API keys use Windows Credential Manager.")
+    }
+}
+
+pub fn save_key(provider: Provider, key: &str) -> Result<()> {
+    let target = key_target(provider)?;
+    let key = validate_key(key)?;
+    #[cfg(windows)]
+    return crate::windows_api::save_key(target, key);
+    #[cfg(not(windows))]
+    {
+        let _ = target;
+        bail!("Cloud API keys use Windows Credential Manager.")
+    }
+}
+
+pub fn remove_key(provider: Provider) -> Result<()> {
+    let target = key_target(provider)?;
+    #[cfg(windows)]
+    return crate::windows_api::remove_key(target);
+    #[cfg(not(windows))]
+    {
+        let _ = target;
+        bail!("Cloud API keys use Windows Credential Manager.")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn routes_each_provider_and_builds_its_documented_request_shape() {
+        let history = [Message { role: "user".into(), text: "Help me plan a chat".into(), ..Message::default() }];
+        for (provider, host, path, turns, tool_field) in [
+            (Provider::OpenAi, "api.openai.com", "/v1/responses", "input", "parameters"),
+            (Provider::Xai, "api.x.ai", "/v1/responses", "input", "parameters"),
+            (Provider::Anthropic, "api.anthropic.com", "/v1/messages", "messages", "input_schema"),
+            (Provider::Gemini, "generativelanguage.googleapis.com", "/v1beta/openai/chat/completions", "messages", "function"),
+        ] {
+            let mut connection = BotConnection { provider, model: "example-model".into(), workspace_actions: true };
+            let request = prepare(&connection, "Example instructions", &history).unwrap();
+            assert_eq!((request.endpoint.host, request.endpoint.path), (host, path));
+            assert_eq!(request.body["model"], "example-model");
+            assert!(request.body[turns].is_array());
+            assert!(request.body["tools"][0][tool_field].is_object());
+            if provider == Provider::Anthropic {
+                assert_eq!(request.body["system"], "Example instructions");
+                assert_eq!(request.body[turns][0]["role"], "user");
+            } else {
+                assert_eq!(request.body[turns][0]["role"], "system");
+            }
+            connection.workspace_actions = false;
+            assert!(prepare(&connection, "", &history).unwrap().body.get("tools").is_none());
+        }
+    }
+
+    #[test]
+    fn extracts_actions_from_each_protocol_and_rejects_unavailable_tools() {
+        let responses = json!({"output": [
+            {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "Please review."}]},
+            {"type": "function_call", "name": "rename_chat", "arguments": "{\"title\":\"Planning\"}"}
+        ]});
+        let claude = json!({"role": "assistant", "content": [
+            {"type": "text", "text": "Please review."},
+            {"type": "tool_use", "name": "rename_chat", "input": {"title": "Planning"}}
+        ]});
+        let completions = json!({"choices": [{"message": {
+            "role": "assistant", "content": "Please review.", "tool_calls": [{"type": "function",
+                "function": {"name": "rename_chat", "arguments": "{\"title\":\"Planning\"}"}
+            }]
+        }}]});
+        for (protocol, body) in [
+            (Protocol::Responses, responses), (Protocol::Claude, claude), (Protocol::Completions, completions)
+        ] {
+            let reply = parse_reply(protocol, &body, true).unwrap();
+            assert_eq!(reply.text, "Please review.");
+            assert_eq!(reply.actions, [Action::RenameChat { title: "Planning".into() }]);
+            assert!(parse_reply(protocol, &body, false).is_err());
+        }
+        let mut reply = Reply::default();
+        for (name, args) in [
+            ("unregistered_action", json!({})),
+            ("rename_chat", json!({"title": ""})),
+            ("rename_chat", json!({"title": "Planning", "chat_id": "another-chat"})),
+        ] {
+            assert!(add_action(&mut reply, true, &json!(name), args).is_err());
+        }
+        assert!(reply.actions.is_empty());
+        assert!(!valid_key("example\r\nX-Injected: 1"));
+    }
+}

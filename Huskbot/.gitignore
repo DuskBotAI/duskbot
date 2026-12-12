@@ -1,0 +1,5 @@
+/target/
+/.personal-bot/
+/workspace.json
+*.silas-profile.json
+/.env

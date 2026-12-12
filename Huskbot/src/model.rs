@@ -1,0 +1,122 @@
+use serde::{Deserialize, Serialize};
+
+pub const SCHEMA_VERSION: u32 = 1;
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Workspace {
+    pub schema_version: u32,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub openai_default_model: String,
+    pub bots: Vec<Bot>,
+    pub chats: Vec<Chat>,
+    pub routines: Vec<Routine>,
+}
+
+impl Default for Workspace {
+    fn default() -> Self {
+        Self {
+            schema_version: SCHEMA_VERSION,
+            openai_default_model: String::new(),
+            bots: Vec::new(),
+            chats: Vec::new(),
+            routines: Vec::new(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Bot {
+    pub id: String,
+    pub name: String,
+    pub title: String,
+    pub description: String,
+    pub instructions: String,
+    pub model: String,
+    pub primary_thread: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub library: Vec<std::path::PathBuf>,
+    #[serde(default)]
+    pub connection: BotConnection,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BotConnection {
+    pub provider: Provider,
+    pub model: String,
+    pub workspace_actions: bool,
+}
+
+impl BotConnection {
+    pub fn effective_model<'a>(&'a self, openai_default: &'a String) -> &'a String {
+        if self.provider == Provider::OpenAi && self.model.trim().is_empty() {
+            openai_default
+        } else {
+            &self.model
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Hash, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Provider {
+    #[default]
+    Ollama,
+    ChatGptPlan,
+    ClaudePlan,
+    OpenAi,
+    Anthropic,
+    Gemini,
+    Xai,
+}
+
+impl Provider {
+    pub const CLOUD: [Self; 4] = [Self::OpenAi, Self::Anthropic, Self::Gemini, Self::Xai];
+
+    pub fn is_plan(self) -> bool {
+        matches!(self, Self::ChatGptPlan | Self::ClaudePlan)
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::ChatGptPlan => "ChatGPT plan",
+            Self::ClaudePlan => "Claude plan",
+            Self::Ollama => "Local Ollama",
+            Self::OpenAi => "OpenAI",
+            Self::Anthropic => "Anthropic",
+            Self::Gemini => "Google Gemini",
+            Self::Xai => "xAI Grok",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Chat {
+    pub id: String,
+    pub title: String,
+    pub bot_id: Option<String>,
+    #[serde(default)]
+    pub is_group: bool,
+    pub member_ids: Vec<String>,
+    pub messages: Vec<Message>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Message {
+    pub id: String,
+    pub role: String,
+    pub kind: String,
+    pub text: String,
+    pub at: i64,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Routine {
+    pub id: String,
+    pub name: String,
+    pub prompt: String,
+    pub bot_id: Option<String>,
+    pub schedule: serde_json::Value,
+    pub was_enabled: bool,
+    #[serde(default)]
+    pub created_here: bool,
+}

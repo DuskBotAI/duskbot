@@ -409,6 +409,11 @@ export async function launchVerificationServer(
     stdio: ["ignore", log, log],
   });
   closeSync(log);
+  // A test process that ends before it closes the fixture (a timeout, a crash, an exit in a hook) would leave the
+  // server running: 'exit' handlers are synchronous, so the last thing they can do is kill it.
+  const killOnExit = () => { try { child.kill("SIGKILL"); } catch { /* already gone */ } };
+  process.once("exit", killOnExit);
+  child.once("close", () => process.removeListener("exit", killOnExit));
 
   // A CI runner's temporary folder goes with the runner, so a failed start carries the end of the server's log.
   const logTail = () => {

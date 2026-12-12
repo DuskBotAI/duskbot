@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { waitForExit } from "../../server/testing/cleanup.ts";
+
 export const CHROME_PATH = process.env.DUSK_CDP_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 export interface HeadlessPage {
@@ -17,18 +19,29 @@ export interface HeadlessPage {
   capture: (clip?: { x: number; y: number; width: number; height: number }) => Promise<Buffer>;
   /** Calls `listener` with each DevTools event named `method`; returns the unsubscribe. */
   on: (method: string, listener: (params: any) => void) => () => void;
-  close: () => void;
+  /** Ends the page and Chrome, and resolves once Chrome has exited (SIGKILL after a grace period). */
+  close: () => void | Promise<void>;
 }
+
+/** A cold Chrome on a CI runner took 5.8 s to 12.6 s to write its port file (about 3 s of that in D-Bus retries). */
+const START_MS = 45_000;
 
 export async function openHeadlessChrome(profile: string): Promise<HeadlessPage> {
   const chrome = spawn(CHROME_PATH, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--use-mock-keychain", "--password-store=basic",
-    `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: "ignore" });
+    `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  let errors = "";
+  chrome.stderr!.on("data", (chunk) => { errors = (errors + chunk).slice(-4_000); });
   let port = "";
-  for (let i = 0; i < 100 && !port; i++) {
+  const started = Date.now();
+  while (!port && Date.now() - started < START_MS && chrome.exitCode === null && chrome.signalCode === null) {
     await delay(100);
     try { port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]!.trim(); } catch {}
   }
-  if (!port) { chrome.kill(); throw new Error("Chrome did not start"); }
+  if (!port) {
+    const exited = chrome.exitCode !== null || chrome.signalCode !== null;
+    await waitForExit(chrome, { signal: "SIGTERM" });
+    throw new Error(`Chrome did not start: ${exited ? `it exited (code ${chrome.exitCode}, signal ${chrome.signalCode})` : `no DevTools port after ${Date.now() - started} ms`}\n${errors.trim()}`);
+  }
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as Array<{ type: string; webSocketDebuggerUrl: string }>;
   const socket = new WebSocket(targets.find((target) => target.type === "page")!.webSocketDebuggerUrl);
   await new Promise((done, fail) => { socket.onopen = done; socket.onerror = fail; });
@@ -68,6 +81,6 @@ export async function openHeadlessChrome(profile: string): Promise<HeadlessPage>
       listeners.set(method, set.add(listener));
       return () => { set.delete(listener); };
     },
-    close() { socket.close(); chrome.kill(); },
+    close() { socket.close(); return waitForExit(chrome, { signal: "SIGTERM" }); },
   };
 }

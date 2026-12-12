@@ -126,6 +126,8 @@ export interface DevsReportContext {
   json: typeof sendJson;
   botId: string;
   threadId: string;
+  /** The turn making the call: its capability's generation and the time that turn began. */
+  turn?: { generation: string; startedAt: number };
   readBody: () => Promise<unknown>;
 }
 
@@ -205,6 +207,8 @@ export function createDevsReports(deps: DevsReportsDeps) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") console.warn(`devs reports: ${file} is unreadable; starting fresh`);
   }
   const inFlight = new Map<string, Promise<Told>>();
+  /** The @devs message each turn (by generation) sent its report for. */
+  const answeredBy = new Map<string, string>();
   const retrying = new Set<Queued>();
   let told: Array<{ threadId: string; messageId: string; said: Told; until: number }> = [];
   const lastSent = new Map<string, { reportId: string; at: number }>();
@@ -432,15 +436,20 @@ export function createDevsReports(deps: DevsReportsDeps) {
   }
 
   /** report_bug from the bot answering a @devs message in this conversation. */
-  async function fromBot(botId: string, threadId: string, summary: BotSummary): Promise<{ status: number; text: string }> {
+  async function fromBot(botId: string, threadId: string, summary: BotSummary, turn?: DevsReportContext["turn"]): Promise<{ status: number; text: string }> {
     const bot = store.bot(botId);
-    const entry = waiting.filter((one) => one.threadId === threadId).at(-1);
+    // A turn answers the @devs message that was waiting when it began, once: a call it makes after that report went (a
+    // late or repeated one) never becomes the summary of a message written since.
+    const here = waiting.filter((one) => one.threadId === threadId);
+    const answered = turn ? answeredBy.get(turn.generation) : undefined;
+    const entry = answered ? undefined : turn ? here.filter((one) => one.at <= turn.startedAt).at(-1) ?? here.at(-1) : here.at(-1);
     if (!bot || !entry) {
       const last = lastSent.get(threadId);
       if (last && now() - last.at < REPEAT_MS) return { status: 200, text: `Already sent as report ${last.reportId}: report_bug sends once per @devs message. Do not call it again for it.` };
       return { status: 409, text: "report_bug sends only for a message that tags @devs, once per message. To report a problem to dusk bot's developers, the person types @devs and a few words about what went wrong." };
     }
     const fallingBack = inFlight.has(entry.messageId);
+    if (turn && !fallingBack) { answeredBy.set(turn.generation, entry.messageId); if (answeredBy.size > 200) answeredBy.delete(answeredBy.keys().next().value!); }
     const said = await deliver(entry, { bot, summary });
     if (!fallingBack) told.push({ threadId, messageId: entry.messageId, said, until: now() + LONGEST_WAIT_MS });
     timer?.poke();
@@ -506,7 +515,7 @@ export function createDevsReports(deps: DevsReportsDeps) {
       const body = bodySchema.safeParse(await ctx.readBody());
       if (!body.success) return ctx.json(ctx.res, 400, { error: "report_bug needs went_wrong (up to 2,000 characters), and may add you_saw and steps." });
       const { went_wrong: wentWrong, you_saw: seenByBot, steps } = body.data;
-      const answer = await fromBot(ctx.botId, ctx.threadId, { wentWrong, ...(seenByBot ? { seen: seenByBot } : {}), ...(steps ? { steps } : {}) });
+      const answer = await fromBot(ctx.botId, ctx.threadId, { wentWrong, ...(seenByBot ? { seen: seenByBot } : {}), ...(steps ? { steps } : {}) }, ctx.turn);
       return ctx.json(ctx.res, answer.status, answer.status === 200 ? { text: answer.text } : { error: answer.text });
     },
     tick,

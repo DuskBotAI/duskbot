@@ -23,6 +23,7 @@ function render(open: boolean | string, entrance?: "instant") {
     pageKey: key,
     entrance,
     onBack: () => log.push("back"),
+    onKeep: (key) => log.push(`keep ${key}`),
     onSettled: (shown) => log.push(shown ? "in" : "out"),
     onSlide: (path) => { if (path) log.push(`slide ${path.points.at(-1)}`); },
     onLeave: () => log.push("leave"),
@@ -170,6 +171,29 @@ describe("going back", () => {
     expect(log.at(-1)).toBe("in");
     expect(shown()).toBe("chat");
     expect(log).not.toContain("out");
+  });
+
+  it("hands a page a finger catches while it leaves back to the app, and leaves again on the next back", async () => {
+    await opened();
+    let clock = performance.now();
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    render(false);
+    const page = host.querySelector("#chat")!;
+    touch(page, "touchstart", 10);
+    clock += 100;
+    touch(page, "touchmove", 20);
+    expect(log).toContain("keep chat");
+    render(true);
+    clock += 500;
+    touch(page, "touchend", 20);
+    land();
+    expect(shown()).toBe("chat");
+    log = [];
+    render(false);
+    expect(log).toContain(`slide ${innerWidth}`);
+    land();
+    expect(log.at(-1)).toBe("out");
+    expect(shown()).toBeNull();
   });
 
   it("turns straight back without leaving when the chat is opened again before the pop's first frame", async () => {

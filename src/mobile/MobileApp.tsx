@@ -140,6 +140,7 @@ function Shell() {
   }, [dispatch]);
   const tapChat = useCallback((id: string) => { haptic("openChat"); openChat(id); }, [openChat]);
   const backToList = useCallback(() => { haptic("back"); setChat(null); }, []);
+  const keepChat = useCallback((id: string) => setChat({ id, entrance: "slide" }), []);
 
   const openSheet = useCallback((next: MobileSheet) => {
     const panel = panelOpenAction(next);
@@ -351,6 +352,7 @@ function Shell() {
         pageKey={page ? chatId : null}
         entrance={chat?.entrance}
         onBack={backToList}
+        onKeep={keepChat}
         onSettled={pageSettled}
         onSlide={slideGlass}
         onLeave={leaveChat}

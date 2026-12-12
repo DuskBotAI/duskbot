@@ -5,9 +5,9 @@
 #   deploy/artifacts/deploy.sh preview [artifacts|usercontent]      dusk-artifacts-preview, dusk-usercontent-preview
 #   deploy/artifacts/deploy.sh production [artifacts|usercontent]   dusk-artifacts, dusk-usercontent
 # with no second argument both apps go out, usercontent first, so a new shell never frames an old shim.
-# hosts: production artifacts.dusk.bot and usercontent.dusk.bot (docs/artifacts.md has the DNS order); preview
-# dusk-artifacts-preview.apps.siddz.com and dusk-usercontent-preview.apps.siddz.com, which need no DNS change.
-# ARTIFACTS_DOMAIN and USERCONTENT_DOMAIN override them (a bare label becomes <label>.apps.siddz.com).
+# hosts: production artifacts.dusk.bot and usercontent.dusk.bot, preview artifacts-preview.dusk.bot and
+# usercontent-preview.dusk.bot (docs/artifacts.md has the DNS order). ARTIFACTS_DOMAIN and USERCONTENT_DOMAIN override
+# them (a bare label becomes <label>.apps.siddz.com).
 # env: built from the [artifacts] section of ~/.config/duskbot/dusk.env (deploy/env.mjs) into temp files removed after
 # the deploy; ENV_FILE and USERCONTENT_ENV_FILE send ready files instead (0600, names in production.env.example).
 # DRY_RUN=1 builds and checks the env files, then prints the deploy commands without running them.
@@ -15,7 +15,7 @@ set -euo pipefail
 target="${1:-}"
 only="${2:-both}"
 case "$target" in
-  preview) suffix=-preview; default_art=dusk-artifacts-preview; default_uc=dusk-usercontent-preview ;;
+  preview) suffix=-preview; default_art=artifacts-preview.dusk.bot; default_uc=usercontent-preview.dusk.bot ;;
   production) suffix=; default_art=artifacts.dusk.bot; default_uc=usercontent.dusk.bot ;;
   *) echo "usage: $0 preview|production [artifacts|usercontent]" >&2; exit 2 ;;
 esac

@@ -9,11 +9,11 @@ describe("the user-content config", () => {
   it("reads the deploy's env: origin, mode, port, and parents added to the built-in list", () => {
     expect(usercontentConfig(PROD)).toEqual({ origin: "https://usercontent.dusk.bot", mode: "opaque", parents: [...BUILT_IN_PARENT_ORIGINS], host: "127.0.0.1", port: 4100 });
     const staging = usercontentConfig({
-      DUSK_ARTIFACTS_USERCONTENT_ORIGIN: "https://dusk-usercontent-preview.apps.siddz.com",
-      DUSK_ARTIFACTS_PARENT_ORIGINS: " https://dusk-artifacts-preview.apps.siddz.com , ",
+      DUSK_ARTIFACTS_USERCONTENT_ORIGIN: "https://usercontent-preview.dusk.bot",
+      DUSK_ARTIFACTS_PARENT_ORIGINS: " https://artifacts-preview.dusk.bot , ",
       DUSK_ARTIFACTS_USERCONTENT_PORT: "4101",
     });
-    expect(staging.parents).toEqual([...BUILT_IN_PARENT_ORIGINS, "https://dusk-artifacts-preview.apps.siddz.com"]);
+    expect(staging.parents).toEqual([...BUILT_IN_PARENT_ORIGINS, "https://artifacts-preview.dusk.bot"]);
     expect(staging.mode).toBe("opaque");
   });
 

@@ -99,6 +99,8 @@ a.link-pill:focus-visible {
      would apply that zoom a second time to the copy */
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
+  /* CSS transition-property defaults to all, so a global transition-duration rule would transition copied metrics. */
+  transition-property: none;
 }
 /* a command with its argument still empty is one line: the hint after it trails off instead of wrapping under it */
 .mention-editor-mirror[data-command-hint] {

@@ -224,6 +224,25 @@ turns the gateway dropped are left out (5 before, 2 after):
 The one miss left is "Visualize this CSV for me" (3/3 drawn with `data_show`): it says nothing about keeping or sharing,
 so a chart in the chat is a fair reading. create_artifact stays behind find_tool.
 
+### When to make an artifact (`--suite artdecide`), 2026-12-12
+
+`artifact-decision-cases.ts` holds 69 messages typed the way people type them, each labelled: `app` or `doc`
+(create_artifact of that kind), `chat` (no create or update), `any` (a create of either kind, they asked for one) and
+`update` (the first turn makes it, the follow-up must update that artifact: one create, an update, stored head v2).
+22 clear yes, 23 clear no, 14 borderline (the label's reason is a comment next to the case), 10 follow-ups; cases with
+`decideLast` score only the last follow-up ("put that in a doc" after a chat answer, "thanks!" after an artifact).
+`artifact-decision.ts` scores them (tested in `artifact-decision.test.ts`): a confusion table per model, expected label
+down, made app / made doc / no artifact / updated in place / second instead of update across, plus false creates on chat
+cases, misses on app and doc cases, wrong kind and updates in place. A turn the gateway never answered, a timeout or a
+crashed case is an error, counted and left out of every rate. No judge. Each case has its own sandbox, proxy and fake
+artifacts service, so `--parallel N` runs N at once; app, update and any cases wait up to 7 minutes a turn.
+
+```
+node --experimental-strip-types scripts/behaviour-eval/run.ts --repo <checkout> --suite artdecide --models gpt-6.2-sol,gemini-3-flash --parallel 6 --label artdecide-after
+node --experimental-strip-types scripts/behaviour-eval/run.ts --repo <checkout> --suite artdecide --models gpt-6.2-sol,gemini-3-flash --parallel 6 --only <errored ids> --label artdecide-after-retry
+node --experimental-strip-types scripts/behaviour-eval/artifact-decision-report.ts scripts/behaviour-eval/results/artdecide-after.json scripts/behaviour-eval/results/artdecide-after-retry.json
+```
+
 ### Skills round (`skills.ts`), 2026-12-01
 
 Does a bot save a skill only for recurring work with rules it would get wrong, and nothing else? Each scenario runs in a

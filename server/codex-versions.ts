@@ -130,10 +130,14 @@ export async function stageCodexVersion(
       npm_config_audit: "false",
     };
     stripWorkspaceCredentialEnv(env as Record<string, string | undefined>);
-    // Codex ships its native build as a platform optional dependency, which a user-level `omit=optional` must not drop.
-    const args = ["install", "--prefix", staging, "--loglevel=error", "--include=optional", "--save-exact", `--allow-scripts=${CODEX_PACKAGE}`, `${CODEX_PACKAGE}@${version}`];
+    // Codex ships its native build as a platform optional dependency, which a user-level `omit=optional` must not drop. It
+    // runs no install script, and npm 11 refuses --allow-scripts in a project folder (EALLOWSCRIPTS).
+    const args = ["install", "--prefix", staging, "--loglevel=error", "--include=optional", "--save-exact", `${CODEX_PACKAGE}@${version}`];
     const result = await (options.npm ?? runNpm)(args, env, staging, INSTALL_TIMEOUT_MS);
-    if (result.code !== 0) throw new Error(`npm could not install ${CODEX_PACKAGE}@${version} (exit ${result.code})`);
+    if (result.code !== 0) {
+      const said = result.output.split(/\r?\n/).map((line) => line.trim()).find((line) => /^npm error (?!A complete log)/.test(line));
+      throw new Error(`npm could not install ${CODEX_PACKAGE}@${version} (exit ${result.code}${said ? `: ${said.slice(0, 200)}` : ""})`);
+    }
     const locked = lockedPackage(staging);
     if (!locked || locked.version !== version) throw new Error(`npm did not install ${CODEX_PACKAGE}@${version}`);
     if (locked.integrity !== integrity) throw new Error(`${CODEX_PACKAGE}@${version} does not match the registry's integrity`);

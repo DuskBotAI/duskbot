@@ -11,4 +11,4 @@ export function nudgeModelLists(now = Date.now(), send: typeof api = api): void 
   void send("/api/instances/refresh-models", { method: "POST", body: "{}", background: true }).catch(() => {});
 }
 
-if (typeof window !== "undefined") window.addEventListener("online", () => nudgeModelLists());
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("online", () => nudgeModelLists());

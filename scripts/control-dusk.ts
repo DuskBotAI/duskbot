@@ -346,6 +346,8 @@ export async function launchVerificationServer(
       ...Object.fromEntries(["codex", "cursor", "githubCopilot", "qwen", "hermes", "pi"].map((id) => [id, { driver: "not-a-real-driver" }])),
       ...(extraProviders.includes("codex") ? { codex: {
         driver: "codex", displayName: "Verification Codex", config: { cli: fileURLToPath(new URL("../server/testing/fake-codex-app-server.ts", import.meta.url)) },
+        // a model new upstream: write ids into this file and Codex's model/list offers them
+        environment: { FAKE_CODEX_MODELS_FILE: join(dataDir, "codex-upstream-models.txt") },
       } } : {}),
       ...(extraProviders.includes("cline") ? { cline: {
         driver: "clineAgent", displayName: "Verification Cline",

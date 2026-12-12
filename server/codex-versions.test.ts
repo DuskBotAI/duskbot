@@ -48,6 +48,8 @@ describe("codex versions side by side", () => {
     expect(launcher).toBe(join(codexVersionsRoot(data), "0.177.3", "node_modules", ".bin", "codex"));
     expect(npm.calls[0]).toContain("@openai/codex@0.177.3");
     expect(npm.calls[0]).not.toContain("-g");
+    // npm 11 refuses --allow-scripts in a project folder (EALLOWSCRIPTS), found installing 0.177.3 for real
+    expect(npm.calls[0]!.some((arg) => arg.startsWith("--allow-scripts"))).toBe(false);
     await stageCodexVersion("0.177.3", INTEGRITY, { dataDir: data, npm, platform: "darwin" });
     expect(npm.calls).toHaveLength(1);
     expect(readdirSync(codexVersionsRoot(data))).toEqual(["0.177.3"]);

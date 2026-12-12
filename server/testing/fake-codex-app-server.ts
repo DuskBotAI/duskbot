@@ -51,6 +51,7 @@
 //   FAKE_CODEX_TEXT_MODE  `codex exec`: ok (default) | fail | exit | hang | tool | noisy
 //   FAKE_CODEX_TEXT_REFUSE  `codex exec`: comma-separated models answered with the 400 a ChatGPT account gets for gpt-5.4-mini
 //   FAKE_CODEX_LUNA  "1": model/list also offers gpt-6-luna
+//   FAKE_CODEX_MODELS_FILE  while this file exists, model/list also offers the comma-separated ids in it (a model new upstream)
 //   FAKE_CODEX_REFUSE_MODELS  comma-separated models whose turns fail as a ChatGPT account's do for a model it can't use
 //   FAKE_CODEX_TURN_MODELS  file each turn/start appends its model to, one line per turn, across relaunches
 // `logout` leaves <CODEX_HOME>/fake-logged-out, and `login status` then answers "Not logged in" until it is removed.
@@ -546,6 +547,10 @@ process.stdin.on("data", (chunk) => {
                   ? [{ id: "gpt-6-luna", displayName: "GPT-6 Luna", hidden: false, isDefault: false }]
                   : []),
                 ...(updated ? [{ id: "gpt-6.1-sol", displayName: "GPT-6.1 Sol", hidden: false, isDefault: false }] : []),
+                ...(process.env.FAKE_CODEX_MODELS_FILE && existsSync(process.env.FAKE_CODEX_MODELS_FILE)
+                  ? readFileSync(process.env.FAKE_CODEX_MODELS_FILE, "utf8").split(",").map((id) => id.trim()).filter(Boolean)
+                    .map((id) => ({ id, displayName: id, hidden: false, isDefault: false }))
+                  : []),
               ],
               nextCursor: "page-2",
             },

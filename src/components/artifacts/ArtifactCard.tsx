@@ -102,6 +102,7 @@ export function ArtifactCard({ message, threadId, botId }: { message: Message; t
               ))}</span>
               <ShareChip level={card.share} />
             </span>
+            {card.note && <span dir="auto" data-artifact-note="" className="mt-0.5 line-clamp-1 text-[12px] leading-[18px] text-ink-secondary">{card.note}</span>}
           </span>
           <span data-artifact-open={viewing ? "viewing" : "open"} className={cn("mt-1 inline-grid h-7 shrink-0 items-center rounded-full px-3 text-[13px] font-medium leading-5 transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out)", viewing ? "bg-accent/[0.12] text-accent-text" : "bg-ink/[0.07] text-ink group-hover:bg-ink/[0.11]")}>
             <span aria-hidden="true" className="invisible col-start-1 row-start-1">{t("artifacts.viewing")}</span>

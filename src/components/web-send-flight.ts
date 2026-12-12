@@ -75,8 +75,18 @@ export function flightFrames({ from, to, bubbleText, fieldText, grow, radii, ink
   return { ground, bubbleInk, fieldInk };
 }
 
-/** the native flight's own timings: both copies wear the bubble's ink, so the swap only trades one layout for the other */
-const INK = { start: 0.1, share: 0.25 };
+/** How far the flight's stage moves at `t` of the flight so its words fly to where the bubble is drawn now, `box`, rather
+ * than to `to`, where it was planned: weighed by the flight's own progress, so from where the words sat, never a jump.
+ * What the column's glide adds to the box comes off as the column is drawn this frame (`glide`), since the flight's path
+ * already flies it; a list still on its way to its end (`still`) comes off too. */
+export function followShift(box: { left: number; top: number }, to: { x: number; y: number }, t: number, glide: number, still: number): { left: number; top: number } {
+  const e = sendEase(t), ex = sendEaseAcross(t);
+  return { left: ex * (box.left - to.x), top: e * (box.top - glide - still - to.y) };
+}
+
+/** the native flight's own timings, 25ms in for 62.5ms: both copies wear the bubble's ink, so the swap only trades one
+ * layout for the other */
+export const INK = { start: 25 / SEND_FLIGHT_MS, share: 62.5 / SEND_FLIGHT_MS };
 /** words that break into other lines in the bubble swap layouts while they still sit where they were */
 const REFLOW_INK = { start: 0, share: 0.06 };
 /** how long words wait for their bubble before the send counts as refused */
@@ -366,9 +376,7 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
       if (t >= 1 && (still < 2 || still > gap - 0.5)) { land(); return; }
       gap = still;
       const box = bubble.getBoundingClientRect();
-      const e = sendEase(t), ex = sendEaseAcross(t);
-      // weighed by the flight's own progress, it flies to where the bubble is now: from where the words sat, never a jump
-      const left = ex * (box.left - to.x), top = e * (box.top - glide * (1 - e) - still - to.y);
+      const { left, top } = followShift(box, to, t, column ? glideOffset(column) : 0, still);
       flight.stage.style.transform = Math.abs(left) < 0.25 && Math.abs(top) < 0.25 ? "" : `translate(${px(left)}, ${px(top)})`;
       requestAnimationFrame(follow);
     };

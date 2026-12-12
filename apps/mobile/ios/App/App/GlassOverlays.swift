@@ -821,6 +821,9 @@ final class SendFlights: NSObject {
     private static let curve = (CGPoint(x: 0.199, y: 0.011), CGPoint(x: 0.279, y: 0.910))
     /// when the bubble's layout of the words starts to draw in over the field's, and for how long (s)
     private static let ink = (start: 0.025, length: 0.0625)
+    /// The flight's first frame reaches the screen a display frame after it is committed: its clock starts that frame
+    /// earlier, so the first frame seen is already the flight one frame on, as the press's own app draws it.
+    private static let firstFrame: TimeInterval = 1.0 / 60
     private static let earlyGroundTag = 0x5E9D
     private static let liftOff: CGFloat = 16
     private static let liftOffTime: TimeInterval = 0.15
@@ -1107,7 +1110,7 @@ final class SendFlights: NSObject {
     private func move(_ flight: Flight) {
         // words the page put back before they left fade over the field's own
         guard !flight.landed, let (target, start, ink, grow, reflows) = flight.prepared else { return }
-        flight.began = CACurrentMediaTime()
+        flight.began = CACurrentMediaTime() - Self.firstFrame
         growGround(flight, to: (target.bubble, target.radii), duration: target.duration)
 
         let wordsTo = target.text.origin
@@ -1123,7 +1126,7 @@ final class SendFlights: NSObject {
         if !reflows {
             let inkIn = UIViewPropertyAnimator(duration: Self.ink.length, curve: .easeOut) { ink.alpha = 1 }
             inkIn.addCompletion { _ in flight.words.alpha = 0 }
-            inkIn.startAnimation(afterDelay: Self.ink.start)
+            inkIn.startAnimation(afterDelay: max(0, Self.ink.start - Self.firstFrame))
         }
         startTicker()
     }
@@ -1217,6 +1220,7 @@ final class SendFlights: NSObject {
             anim.keyTimes = times
             anim.calculationMode = .linear
             anim.duration = target.duration
+            anim.beginTime = view.layer.convertTime(CACurrentMediaTime(), from: nil) - firstFrame
             view.layer.add(anim, forKey: "flight-\(path)")
         }
     }

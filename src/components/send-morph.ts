@@ -19,8 +19,10 @@ export interface MorphInput {
   textScale: number;
   /** each corner's radius at rest: top-left, top-right, bottom-right, bottom-left */
   radii: readonly [number, number, number, number];
-  /** how far below its place the column is drawn as the move starts; it glides home on `ease` too */
+  /** how far below its place the column is drawn as the move starts */
   glide: number;
+  /** the column's own glide home at `t` of the move (0 to 1): it runs on the list's clock, not the words' */
+  glideEase: (t: number) => number;
   /** the ground's colour in the field (usually clear) and in the bubble, and the words' ink in each: they cross over
    * in the move's first FADE share, while the words are still by the field */
   ground: { from: string; to: string };
@@ -61,7 +63,7 @@ function mix(from: string, to: string, t: number): string {
   return `rgba(${Math.round(c[0]!)}, ${Math.round(c[1]!)}, ${Math.round(c[2]!)}, ${Math.round(c[3]! * 1000) / 1000})`;
 }
 
-export function morphFrames({ from, to, textFrom, children, textScale, radii, ground, ink, glide, ease, easeAcross, steps = 30 }: MorphInput): MorphFrames {
+export function morphFrames({ from, to, textFrom, children, textScale, radii, ground, ink, glide, glideEase, ease, easeAcross, steps = 30 }: MorphInput): MorphFrames {
   const bubble: Keyframe[] = [];
   const kids: Keyframe[][] = children.map(() => []);
   const first = children[0] ?? { x: 0, y: 0 };
@@ -76,7 +78,7 @@ export function morphFrames({ from, to, textFrom, children, textScale, radii, gr
     const bottom = lerp(from.y + from.h, to.y + to.h, e);
     const sx = Math.max(0.01, (right - left) / to.w);
     const sy = Math.max(0.01, (bottom - top) / to.h);
-    const columnAt = glide * (1 - e);
+    const columnAt = i === steps ? 0 : glide * (1 - glideEase(t));
     const offset = i / steps;
     const pill = (bottom - top) / 2;
     const corners = radii.map((r) => lerp(pill, r, Math.min(1, e)));

@@ -38,24 +38,23 @@ const DESK_SEND_FLOW: SpringTiming = { duration: pacedMs(200), easing: cssBezier
 /** On the phone a send moves as Messages' does, measured frame by frame in the iOS 26 simulator: the list rides `rows`
  * from the press, already moving; the words' ground starts as wide as the field and its start edge sweeps to the
  * bubble's on `across`; the bubble rises on `rise`, a beat later, a couple of points past its place and back. Springs
- * at mass 1, delays in ms from the press less the one frame the flight takes to set up; `lively` rises with more give. */
-export const SEND_MOTIONS = {
-  messages: {
-    rise: { stiffness: 118, damping: 17, delay: 40 }, // taste-ok: measured from Messages
-    across: { stiffness: 371, damping: 27, delay: 6 }, // taste-ok: measured from Messages
-    rows: { stiffness: 437, damping: 41.8, velocity: 2.7 },
-  },
-  lively: {
-    rise: { stiffness: 118, damping: 13, delay: 40 }, // taste-ok: measured from Messages
-    across: { stiffness: 371, damping: 27, delay: 6 }, // taste-ok: measured from Messages
-    rows: { stiffness: 437, damping: 41.8, velocity: 2.7 },
-  },
+ * at mass 1, delays in ms from the press less the one frame the flight takes to set up. */
+export const SEND_MOTION = {
+  rise: { stiffness: 118, damping: 17, delay: 40 }, // taste-ok: measured from Messages
+  across: { stiffness: 371, damping: 27, delay: 6 }, // taste-ok: measured from Messages
+  rows: { stiffness: 437, damping: 41.8, velocity: 2.7 },
 } as const;
-export const SEND_MOTION = SEND_MOTIONS.messages;
 const riseCurve = springCurve(SEND_MOTION.rise.stiffness, SEND_MOTION.rise.damping);
 const acrossCurve = springCurve(SEND_MOTION.across.stiffness, SEND_MOTION.across.damping);
 /** How long the words take to come to rest, from the press (ms). */
 export const SEND_FLIGHT_MS = Math.round(SEND_MOTION.rise.delay + riseCurve.end * 1000);
+/** When the words first reach their place, from the press (ms): all that is left is the couple of points past it and
+ * back, which nothing else on the page has to wait for. */
+export const SEND_LANDED_MS = (() => {
+  let s = 0;
+  while (riseCurve.at(s) < 1 && s < riseCurve.end) s += 0.001;
+  return Math.round(SEND_MOTION.rise.delay + s * 1000);
+})();
 const flightAt = (curve: { at: (s: number) => number }, delay: number, t: number): number =>
   t >= 1 ? 1 : curve.at(Math.max(0, (t * SEND_FLIGHT_MS - delay) / 1000));
 /** The rise's progress at `t` of SEND_FLIGHT_MS (0 to 1, past 1 while it runs past its place). */
@@ -72,7 +71,8 @@ export const SEND_RISE_PX = 8;
 /** The column's glide from where the rows were drawn to where they now rest: `from` px below its place, back to 0. */
 export function columnGlide(column: HTMLElement, from: number, timing: SpringTiming = FOLLOW, composite: CompositeOperation = "replace"): Animation | null {
   if (!canAnimate(column) || Math.abs(from) < 0.5) return null;
-  return column.animate(
+  return play(
+    column,
     [{ transform: `translateY(${from}px)` }, { transform: "translateY(0px)" }],
     composite === "add" ? { duration: timing.duration, easing: timing.easing, composite } : { duration: timing.duration, easing: timing.easing },
   );
@@ -83,10 +83,12 @@ export function columnGlide(column: HTMLElement, from: number, timing: SpringTim
 export function glideColumn(column: HTMLElement | null, clip: HTMLElement | null, px: number): void {
   if (!column || !canAnimate(column) || px < 0.5 || px > 400 || reducedMotionQuery()) return;
   if (clip) clip.style.overflowY = "clip";
-  const anim = column.animate(
+  const anim = play(
+    column,
     [{ transform: `translateY(${px}px)` }, { transform: "translateY(0px)" }],
     { duration: FOLLOW.duration, easing: FOLLOW.easing, composite: "add" },
   );
+  if (!anim) { if (clip) clip.style.overflowY = ""; return; }
   anim.addEventListener("finish", () => {
     if (clip && column.getAnimations().length === 0) clip.style.overflowY = "";
   });
@@ -125,11 +127,20 @@ function newestRow(column: Element | null): Element | null {
 }
 
 const canAnimate = (el: Element) => typeof (el as HTMLElement).animate === "function";
+/** A move the engine refuses (an easing it cannot parse) costs that move, never the arrival it runs inside. */
+function play(el: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions): Animation | null {
+  try {
+    return el.animate(keyframes, options);
+  } catch {
+    return null;
+  }
+}
 
 /** One row's entrance: a rise with no fade, no scale and no stagger. */
 export function rowEnter(row: HTMLElement, send = false): Animation | null {
   if (!canAnimate(row)) return null;
-  return row.animate(
+  return play(
+    row,
     [{ transform: `translateY(${send ? SEND_RISE_PX : ROW_RISE_PX}px)` }, { transform: "translateY(0px)" }],
     send ? { duration: sendFlow().duration, easing: sendFlow().easing } : { duration: ROW_ENTER_MS, easing: ROW_ENTER_EASE },
   );

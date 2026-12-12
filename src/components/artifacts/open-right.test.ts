@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { isKnownArtifactLink, noteArtifactCard, openArtifactFromChat, openArtifactLink, openListedArtifact, setSettingsCloser } = await import("./artifact-data");
-const { artifactPanelState, closePanel, makingRoom, mayAutoOpen, noteThreadShown, resetArtifactPanelForTests, roomBeside, setRoomMaker, showInPanel } = await import("./panel-state");
+const { artifactPanelState, closePanel, makingRoom, mayAutoOpen, panelMaxWidthOnceRoomMade, noteThreadShown, resetArtifactPanelForTests, roomBeside, setRoomMaker, showInPanel } = await import("./panel-state");
 
 const ID = "a0123456789abcdefghijk";
 const card = { id: ID, url: `https://artifacts.dusk.bot/a/${ID}`, title: "Tip splitter", kind: "app" as const, version: 2 };
@@ -68,6 +68,28 @@ describe("an artifact always opens on the right", () => {
     expect(openPage).not.toHaveBeenCalled();
     closePanel();
     expect(artifactPanelState().rail).toBe(false);
+  });
+
+  it("counts the columns being put away as gone, so the panel opens at the width it keeps in one go", async () => {
+    const el = row(1440, { botPanel: 320 });
+    const slot = el.querySelector("[data-artifact-panel]");
+    expect(panelMaxWidthOnceRoomMade(slot)).toBe(1440 - 288 - 320 - 440);
+    setRoomMaker(() => {});
+    await openArtifactFromChat(card, { botId: "b1", threadId: "t1" });
+    expect(panelMaxWidthOnceRoomMade(slot)).toBe(1440 - 288 - 440);
+  });
+
+  it("gives back the bot's panel it put away once the artifact closes, once", async () => {
+    row(1440, { botPanel: 320 });
+    const giveBack = vi.fn();
+    setRoomMaker(() => giveBack);
+    await openArtifactFromChat(card, { botId: "b1", threadId: "t1" });
+    expect(giveBack).not.toHaveBeenCalled();
+    closePanel();
+    expect(giveBack).toHaveBeenCalledTimes(1);
+    showInPanel({ id: ID, title: "Tip splitter", kind: "app", version: 2, threadId: "t1" });
+    closePanel();
+    expect(giveBack, "nothing was put away the second time").toHaveBeenCalledTimes(1);
   });
 
   it("puts the bot's panel away to make room instead of opening a window", async () => {

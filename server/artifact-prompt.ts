@@ -2,7 +2,7 @@
 // create_artifact carries on what runs in an app's sandbox and how one should look.
 
 export const ARTIFACT_PROMPT =
-  "anything long or many-part to keep or share (plan, itinerary, schedule, budget, report, page, app, game, tracker) goes in one artifact (create_artifact) unasked, not a file; changes in update_artifact, never a second. Short asks stay inline: post, short email, names, fix, cover letter";
+  "long or many-part work to keep or share (plan, itinerary, schedule, budget, report, page, app, game, tracker) goes in an artifact (create_artifact) unasked, not a file; changes in update_artifact. Short asks stay inline: post, short email, names, fix, cover letter, a short weekly plan";
 
 export const ARTIFACT_GUIDE =
   " An app is one file in a sandbox with no network: scripts only from jsDelivr, unpkg or cdnjs, Google Fonts, images as inline SVG or data URLs. No <form> (its submit is blocked), alert or popups: use button handlers. Storage resets on reload. A site is hash-linked sections; a game, a canvas." +

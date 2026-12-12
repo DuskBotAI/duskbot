@@ -37,7 +37,7 @@ export const USAGE = `duskbot: your team of AI bots, ready in a few steps
   duskbot vps logs [--service server|link|fence] [--lines 100] [--json]
   duskbot login [--email you@example.com]
   duskbot logout
-  duskbot access list | add EMAIL [--chat-only] | remove EMAIL
+  duskbot access list | add EMAIL [--chat-only] [--password] | password EMAIL | remove EMAIL
   duskbot service install [--domain HOST | --tunnel | --tailscale] [--port N] [--data-dir DIR] | uninstall
                     [--sentinel]   (the health scan below, every two minutes, instead of the server)
   duskbot sentinel [--data-dir DIR] [--out DIR] [--once] [--json]   (read-only health scan; see --help)
@@ -79,6 +79,8 @@ login   signs this machine in to a dusk bot account (an emailed code)
 logout  releases that address and signs out
 access  who may sign in with an emailed code at /pair: an address or
         @domain; --chat-only gives chat and approvals without settings.
+        --password sets a local password in a hidden terminal prompt.
+        access password EMAIL resets it; shell access is the recovery path.
         Takes effect at once, no restart.
 service keep the server running across reboots: writes a systemd unit
         (Linux) or a launchd agent (macOS) for the same serve options and

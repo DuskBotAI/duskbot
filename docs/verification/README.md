@@ -337,6 +337,9 @@ sent mentions, multiline scrolling and responsive wrapping in real chat views.
 The [Group and Goal Local VM recipe](group-local-vm.md) checks per-speaker
 desktop routing, cancellation, and computer authority cleanup.
 
+The [local password recipe](local-passwords.md) checks operator-managed credentials,
+sign-in, revocation and browser sign-out in disposable fixtures.
+
 ## Evidence
 
 The [Gemini speech fixture](gemini-speech.md) checks write-only credentials,

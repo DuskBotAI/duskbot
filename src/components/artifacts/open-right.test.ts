@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { isKnownArtifactLink, noteArtifactCard, openArtifactFromChat, openArtifactLink, openListedArtifact, setSettingsCloser } = await import("./artifact-data");
-const { artifactPanelState, makingRoom, resetArtifactPanelForTests, roomBeside, setRoomMaker } = await import("./panel-state");
+const { artifactPanelState, makingRoom, mayAutoOpen, noteThreadShown, resetArtifactPanelForTests, roomBeside, setRoomMaker } = await import("./panel-state");
 
 const ID = "a0123456789abcdefghijk";
 const card = { id: ID, url: `https://artifacts.dusk.bot/a/${ID}`, title: "Tip splitter", kind: "app" as const, version: 2 };
@@ -71,6 +71,16 @@ describe("an artifact always opens on the right", () => {
     expect(putAway).not.toHaveBeenCalled();
     expect(artifactPanelState().open).toBeNull();
     expect(openPage).toHaveBeenCalledWith("artifacts", ID);
+  });
+
+  it("a new artifact opens by itself only where it can dock, never as a window on its own", () => {
+    noteThreadShown("t1", Date.now() - 1_000);
+    row(1440, { botPanel: 320 });
+    expect(mayAutoOpen("t1", Date.now())).toBe(true);
+    document.body.innerHTML = "";
+    row(1100, { botPanel: 320 });
+    expect(mayAutoOpen("t1", Date.now())).toBe(false);
+    expect(mayAutoOpen("t9", Date.now()), "a chat not on screen").toBe(false);
   });
 
   it("a row of Settings > Artifacts closes Settings and docks the latest version", async () => {

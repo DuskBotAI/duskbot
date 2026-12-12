@@ -113,11 +113,12 @@ export function forgetThreadShown(threadId: string | undefined): void {
 }
 
 /**
- * A card that just landed opens its artifact by itself: on a desktop with the panel, in the conversation on screen
- * since before the card landed, unless the person closed the panel there.
+ * A card that just landed opens its artifact by itself: on a desktop with the panel and room for it, in the conversation
+ * on screen since before the card landed, unless the person closed the panel there.
  */
 export function mayAutoOpen(threadId: string | undefined, at: number): boolean {
-  if (!panelBridge() || !mayOpenByItself(threadId)) return false;
+  // a window too narrow even with the side columns put away: a click opens its own window, nothing opens by itself
+  if (!panelBridge() || !mayOpenByItself(threadId) || roomBeside() === "none") return false;
   const since = threadId ? shownSince.get(threadId) : undefined;
   return since !== undefined && at >= since;
 }

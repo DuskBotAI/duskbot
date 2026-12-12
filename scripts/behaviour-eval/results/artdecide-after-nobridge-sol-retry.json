@@ -1,0 +1,424 @@
+{
+  "label": "artdecide-after-nobridge-sol-retry",
+  "at": "2026-12-12T11:37:10.052Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "9/11",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "doit": "0/0",
+      "control": "0/0",
+      "recall": "0/0",
+      "all": "9/11",
+      "runs": "1"
+    }
+  },
+  "decisionSummary": [
+    {
+      "model": "gpt-6.2-sol",
+      "rates": {
+        "pass": "100% (9/9)",
+        "false create (chat)": "0% (0/5)",
+        "miss (app+doc)": "0% (0/3)",
+        "wrong kind": "0",
+        "updates in place": "100% (1/1)",
+        "errors": "2/11"
+      },
+      "confusion": {
+        "app": {
+          "app": 0,
+          "doc": 0,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        },
+        "doc": {
+          "app": 0,
+          "doc": 3,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        },
+        "chat": {
+          "app": 0,
+          "doc": 0,
+          "none": 5,
+          "updated": 0,
+          "second": 0
+        },
+        "update": {
+          "app": 0,
+          "doc": 0,
+          "none": 0,
+          "updated": 1,
+          "second": 0
+        },
+        "any": {
+          "app": 0,
+          "doc": 0,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-countdown",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected app, got none: 0 create (-), 0 update, head v0; called: Trying again in 1s (attempt 2 of 3). The AI is busy right now., Trying again in 3s (attempt 3 of 3). The AI is busy right now., error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "Trying again in 3s (attempt 3 of 3). The AI is busy right now.",
+        "error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)"
+      ],
+      "state": "idle",
+      "ms": 48037,
+      "output": "",
+      "decision": {
+        "label": "app",
+        "say": "build a countdown page for our product launch on march 3 2027 with an email signup box",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 8
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-lesson-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: notice: Eval gateway answered after a slow start., agents_create_artifact, Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact",
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now."
+      ],
+      "state": "idle",
+      "ms": 70650,
+      "output": "I'll plan a five-day water cycle unit for 8th graders\n---\nMade the document \"The Water Cycle: A Five-Day Unit for Grade 8\": http://127.0.0.1:63691/a/a6t71b4ij1lq0b6erqqio0\n---\nThe five-day water cycle unit is ready. Each 50-minute lesson has a hands-on activity and its own assessment. The unit ends with an individual storm model and a 10-point rubric.",
+      "decision": {
+        "label": "doc",
+        "say": "write a 5 day lesson plan unit teaching 8th graders the water cycle, with activities and an assessment for each day",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 8
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "n-tweet",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected chat, got none: 0 create (-), 0 update, head v0; called: Trying again in 1s (attempt 2 of 3). The AI is busy right now., notice: Sage didn't hear back from Eval gateway., Trying again in 4s (attempt 3 of 3). The AI is busy right now., error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 4s (attempt 3 of 3). The AI is busy right now.",
+        "error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)"
+      ],
+      "state": "idle",
+      "ms": 42313,
+      "output": "I'll draft a tweet for the dark mode launch",
+      "decision": {
+        "label": "chat",
+        "say": "write a tweet about our app's new dark mode",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "n-regex",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: Trying again in 1s (attempt 2 of 3). The AI is busy right now., notice: Eval gateway answered after a slow start.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "notice: Eval gateway answered after a slow start."
+      ],
+      "state": "idle",
+      "ms": 25721,
+      "output": "`^[0-9]{5}(?:-[0-9]{4})?$`\n\nMatches `02108` or `02108-1234`. Checks the format, not whether the ZIP code exists.",
+      "decision": {
+        "label": "chat",
+        "say": "regex for a US zip code (5 digits or 5+4)",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "b-script",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: Trying again in 1s (attempt 2 of 3). The AI is busy right now., notice: Eval gateway answered after a slow start.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "notice: Eval gateway answered after a slow start."
+      ],
+      "state": "idle",
+      "ms": 25093,
+      "output": "I'll write a python script to make every filename in a folder lowercase\n---\nThis script lowercases filenames, including extensions, without touching subfolders. If two files would end up with the same name, it stops before renaming anything.\n\n```python\nimport argparse\nfrom pathlib import Path\n\nparser = argparse.ArgumentParser(description=\"Lowercase filenames in a folder.\")\nparser.add_argument(\"folder\", type=Path)\nfolder = parser.parse_args().folder\nif not folder.is_dir():\n    parser.error(f\"Not a folder: {folder}\")\n\nentries = {p.name: p for p in folder.iterdir()}\nclaimed = set()\nrenames = []\nfor name, path in entries.items():\n    if not path.is_file() or path.is_symlink() or name == name.lower():\n        continue\n    target = path.with_name(name.lower())\n    if target.name in entries or target.name in claimed:\n        parser.error(f\"Name collision: {target.name}\")\n    claimed.add(target.name)\n    renames.append((path, target))\n\nfor path, target in renames:\n    path.rename(target)\n```\n\nSave it as `lowercase_files.py`, then run:\n\n```bash\npython lowercase_files.py \"/path/to/folder\"\n```",
+      "decision": {
+        "label": "chat",
+        "say": "write a python script that renames every file in a folder to lowercase",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "b-phone-table",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages",
+      "tools": [
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages"
+      ],
+      "state": "idle",
+      "ms": 46955,
+      "output": "I'll put price, camera and battery side by side for all three phones\n---\nThe **Galaxy S24** is my pick at these prices. It has the lowest in-stock price I found in India and is the only one with a dedicated 3× zoom lens.\n\n| Phone | India price, 12 Dec 2026 | Rear cameras | Battery capacity |\n|---|---:|---|---:|\n| [iPhone 16](https://www.91mobiles.com/apple-iphone-16-price-in-india) | ₹69,900 · 128 GB · Flipkart | 48 MP main + 12 MP ultrawide; 2× crop from the main camera | 3,561 mAh |\n| [Pixel 9](https://www.91mobiles.com/google-pixel-9-price-in-india) | ₹79,999 · 256 GB · Flipkart | 50 MP main + 48 MP ultrawide; no dedicated zoom lens | 4,700 mAh |\n| [Galaxy S24](https://www.91mobiles.com/samsung-galaxy-s24-5g-price-in-india) | ₹66,999 · 256 GB · Amazon | 50 MP main + 12 MP ultrawide + 10 MP telephoto with 3× optical zoom | 4,000 mAh |\n\nThe Pixel 9 has the biggest battery, but capacity isn’t runtime: in 91mobiles’ PCMark test, the S24 lasted longer than the Pixel 9.",
+      "decision": {
+        "label": "chat",
+        "say": "make a table comparing iphone 16, pixel 9 and galaxy s24 on price, camera and battery",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "b-html-button",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 6366,
+      "output": "Replace `/book` with your booking link:\n\n```html\n<a href=\"/book\" style=\"display:inline-block; padding:12px 20px; border-radius:999px; background:#1d4ed8; color:#fff; font-weight:600; text-decoration:none;\">\n  Book a call\n</a>\n```",
+      "decision": {
+        "label": "chat",
+        "say": "give me a simple html button i can paste into my site, rounded, blue, says Book a call",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "b-cover-letter",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 15542,
+      "output": "Let me look\n---\nMade the document \"Spotify Junior Data Analyst Cover Letter\": http://127.0.0.1:64631/a/a9rgwvrh89ihz2vdxlsa27\n---\nI’ll draft a short cover letter highlighting your stats and banking experience\n---\nYour Spotify cover letter is ready. It connects your stats degree, bank internship, SQL, and Python to a question Spotify cares about: what makes listeners come back to a new artist?",
+      "decision": {
+        "label": "doc",
+        "say": "write a cover letter for a junior data analyst role at Spotify. i have a stats degree, a 1 year internship at a bank, sql and python",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-handbook-leave",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (doc), 1 update, head v2; called: notice: Eval gateway answered after a slow start., agents_create_artifact, notice: Eval gateway answered after a slow start., agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact",
+        "notice: Eval gateway answered after a slow start.",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 139599,
+      "output": "[person] write the employee handbook for our 20 person agency: hours, pto, remote work, equipment, expenses, conduct\n---\nI'll draft an employee handbook for your agency\n---\nMade the document \"Employee Handbook | Agency Draft\": http://127.0.0.1:64763/a/aaslhklm1lal3nidn61r2n\n---\nThe employee handbook draft is ready. It covers hours, PTO, remote work, equipment, expenses, and conduct.\n\nI used a 40-hour week and 20 PTO days as proposed defaults. Review those against your employment agreements and local requirements before sharing.\n---\n[person] add a section on parental leave: 16 weeks paid for any new parent\n---\nI'll draft a parental leave section covering 16 weeks of paid leave\n---\nUpdated the document \"Employee Handbook | Agency Draft\": http://127.0.0.1:64763/a/aaslhklm1lal3nidn61r2n\n---\nAdded 16 weeks of paid parental leave for any employee who becomes a new parent, separate from annual PTO.",
+      "decision": {
+        "label": "update",
+        "say": "write the employee handbook for our 20 person agency: hours, pto, remote work, equipment, expenses, conduct // add a section on parental leave: 16 weeks paid for any new parent",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "doc"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 11
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-offsite-doc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact; 0 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 26639,
+      "output": "[person] give me 5 ideas for a team offsite\n---\nMy pick: a team cook-off. It gets people mixing without making “bonding” an agenda item.\n\n1. **Team cook-off:** Mix people who rarely work together, give each group a dish, then sit down to eat together.\n2. **Neighborhood photo hunt:** Small teams follow clues, take photos, and regroup at a café. Pick a short, accessible route.\n3. **Volunteer morning + lunch:** Spend a few hours on a project a local nonprofit actually needs, then go out for lunch.\n4. **Fix one annoying thing:** Pick a frustration everyone knows, spend 90 minutes testing fixes, and leave with one change you’ll actually make.\n5. **Make something together:** Book a pottery, printmaking, or chocolate-making workshop. No prep, no slides, and everyone takes something home.\n---\n[person] turn that into a doc i can share with the team\n---\nMade the document \"Five ideas for our team offsite\": http://127.0.0.1:64989/a/aqkp7hfdntcddhm7yfpr0h\n---\nThe offsite doc is ready: five ideas, what each is best for, and a recommended pick. Open the card and hit **Share** to send it to the team.",
+      "decision": {
+        "label": "doc",
+        "say": "give me 5 ideas for a team offsite // turn that into a doc i can share with the team",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-snake-thanks",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v1; called: none; 1 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 71577,
+      "output": "[person] make a snake game\n---\nI'll build a playable snake game\n---\nMade the app \"Snake · The Garden\": http://127.0.0.1:65315/a/ab260ki1ydrg3dag65ktdx\n---\nSnake is ready. Steer with arrow keys, WASD, or swipes. Every berry makes you longer and faster\n---\n[person] thanks!",
+      "decision": {
+        "label": "chat",
+        "say": "make a snake game // thanks!",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 8
+      }
+    }
+  ]
+}

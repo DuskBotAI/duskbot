@@ -2,6 +2,7 @@ import type { ChatArtifactCard, ShareLevel } from "../../../shared/artifacts";
 import type { CloudWebHandoffResult } from "../../../electron/cloud-account.mjs";
 import { openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
+import { panelBridge, panelFits, showInPanel } from "./panel-state";
 
 export type { ChatArtifactCard, ShareLevel };
 
@@ -49,6 +50,11 @@ function desktopOpener(desktop: Window["duskDesktop"]): ((page: "artifacts", art
   return desktop.cloudAccount?.openPage ?? null;
 }
 
+/** Its own window on the desktop (signed in through main); anywhere else its link. */
+export async function openArtifactWindow(id: string, desktop: Window["duskDesktop"] = window.duskDesktop): Promise<void> {
+  await desktopOpener(desktop)?.("artifacts", id).catch(() => null);
+}
+
 /** The desktop app opens the artifact signed in through main; anywhere else, or when that does not open it, its link. */
 export async function openArtifact(
   card: Pick<ChatArtifactCard, "id" | "url">,
@@ -62,4 +68,16 @@ export async function openArtifact(
   }
   const url = safeArtifactUrl(card.url);
   if (url) await openLink(url).catch(() => {});
+}
+
+/**
+ * A card in the chat opens its artifact beside the conversation, at the card's version, when this desktop can dock it
+ * there and the window has room; otherwise as `openArtifact` does.
+ */
+export function openArtifactFromChat(card: Pick<ChatArtifactCard, "id" | "url" | "title" | "kind" | "version">, from: { botId?: string; threadId?: string } = {}): Promise<void> {
+  if (panelBridge() && panelFits()) {
+    showInPanel({ id: card.id, title: card.title, kind: card.kind, version: card.version, ...from });
+    return Promise.resolve();
+  }
+  return openArtifact(card);
 }

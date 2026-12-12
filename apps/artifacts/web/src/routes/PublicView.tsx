@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Code2, Eye, Flag, Link2, Maximize2 } from "lucide-react";
+import { AppWindow, Code2, Eye, Flag, Link2, Maximize2, MoreHorizontal } from "lucide-react";
 
 import { CodeView } from "../components/CodeView";
 import { ReportDialog } from "../components/ReportDialog";
 import { UserContentBanner } from "../components/UserContentBanner";
-import { DuskMark, IconButton, Segmented, buttonClass, cn } from "../components/ui";
+import { Button, DuskMark, IconButton, Menu, Segmented, buttonClass, cn, type MenuEntry } from "../components/ui";
+import { CopyButton, PanelClose } from "../components/ViewerBar";
+import { errorsForBot } from "../components/ConsoleDrawer";
 import { api } from "../lib/client";
 import type { ArtifactMeta, ArtifactVersionMeta } from "../lib/contract";
 import { absoluteUrl, copyText } from "../lib/copy";
 import { countLabel } from "../lib/format";
+import { askPanelToFix, openPanelWindow, panelMode, usePanelHash } from "../lib/panel";
 import { navigate, signInUrl } from "../lib/router";
 import { useSession } from "../lib/session";
 import { useTheme } from "../lib/theme";
@@ -32,9 +35,31 @@ export function PublicView({ id, preloaded, bare }: { id: string; preloaded?: Re
   return <Viewer load={load} signedIn={signedIn} bare={!!bare} />;
 }
 
-function Viewer({ load, signedIn, bare }: { load: Ready; signedIn: boolean; bare: boolean }) {
+function usePinnedContent(initial: Ready) {
+  const [latest, setLatest] = useState(initial);
+  const [pinned, setPinned] = useState<{ n: number; content: string } | null>(null);
+  const { v } = usePanelHash();
+  const head = latest.artifact.head;
+  const id = latest.artifact.id;
+  useEffect(() => {
+    if (v === null || v <= head) return;
+    let live = true;
+    api.get(id).then((r) => { if (live) setLatest({ state: "ready", ...r }); }).catch(() => {});
+    return () => { live = false; };
+  }, [v, head, id]);
+  useEffect(() => {
+    if (v === null || v >= head || v === latest.version?.n) { setPinned(null); return; }
+    let live = true;
+    api.version(id, v).then((r) => { if (live) setPinned({ n: v, content: r.content }); }).catch(() => { if (live) setPinned(null); });
+    return () => { live = false; };
+  }, [v, head, id, latest.version?.n]);
+  return { load: latest, content: pinned?.content ?? latest.content, version: pinned?.n ?? latest.version?.n ?? head };
+}
+
+function Viewer({ load: initial, signedIn, bare }: { load: Ready; signedIn: boolean; bare: boolean }) {
   const { theme } = useTheme();
-  const { artifact, content } = load;
+  const { load, content, version } = usePinnedContent(initial);
+  const { artifact } = load;
   const owner = artifact.role === "owner";
   const isApp = artifact.kind === "app";
   const [mode, setMode] = useState<"preview" | "code">("preview");
@@ -50,13 +75,24 @@ function Viewer({ load, signedIn, bare }: { load: Ready; signedIn: boolean; bare
   }, [artifact.id, owner]);
 
   const copyLink = async () => toast((await copyText(absoluteUrl(artifact.url))) ? "Link copied" : "Couldn't copy. Select the address bar instead.");
+  const fullScreen = () => void frame.current?.enterFullscreen().catch(() => toast("Full screen isn't available here"));
+  const menu: MenuEntry[] = [
+    ...(panelMode ? [{ key: "window", label: "Open in a window", icon: <AppWindow size={15} />, onSelect: openPanelWindow }] : []),
+    ...(isApp && mode === "preview" ? [{ key: "full", label: "Full screen", icon: <Maximize2 size={15} />, onSelect: fullScreen }] : []),
+    { key: "link", label: "Copy link", icon: <Link2 size={15} />, onSelect: () => void copyLink() },
+    ...(!owner ? ["divider" as const, { key: "report", label: "Report", icon: <Flag size={15} />, onSelect: () => setReportOpen(true) }] : []),
+  ];
+  const [errors, setErrors] = useState<string[]>([]);
+  const fix = () => askPanelToFix(version, errorsForBot(artifact.title, version, errors.map((message) => ({ message, at: 0 }))));
 
   return (
     <div className="flex h-[100dvh] flex-col">
-      <header className="no-print flex h-14 shrink-0 items-center gap-2 px-3">
-        <a href={signedIn ? "/" : "https://dusk.bot"} onClick={(e) => { if (signedIn) { e.preventDefault(); navigate("/"); } }} aria-label={signedIn ? "Your artifacts" : "dusk bot"} className="rounded-[6px]">
-          <DuskMark size={20} />
-        </a>
+      <header className={cn("no-print flex shrink-0 items-center gap-2", panelMode ? "h-12 px-2" : "h-14 px-3")}>
+        {panelMode ? <PanelClose /> : (
+          <a href={signedIn ? "/" : "https://dusk.bot"} onClick={(e) => { if (signedIn) { e.preventDefault(); navigate("/"); } }} aria-label={signedIn ? "Your artifacts" : "dusk bot"} className="rounded-[6px]">
+            <DuskMark size={20} />
+          </a>
+        )}
         <h1 dir="auto" className="min-w-0 flex-1 truncate ps-1 text-[14px] font-medium leading-[18px]">{artifact.title}</h1>
         <div className="flex shrink-0 items-center gap-1">
           {owner && artifact.viewCount > 0 && (
@@ -70,26 +106,30 @@ function Viewer({ load, signedIn, bare }: { load: Ready; signedIn: boolean; bare
               {mode === "code" ? <Eye size={16} aria-hidden="true" /> : <Code2 size={16} aria-hidden="true" />}
             </IconButton>
           )}
-          {isApp && <IconButton label="Full screen" onClick={() => void frame.current?.enterFullscreen().catch(() => toast("Full screen isn't available here"))}><Maximize2 size={15} aria-hidden="true" /></IconButton>}
-          <IconButton label="Copy link" onClick={() => void copyLink()}><Link2 size={16} aria-hidden="true" /></IconButton>
-          {!owner && <IconButton label="Report" onClick={() => setReportOpen(true)}><Flag size={15} aria-hidden="true" /></IconButton>}
-          {!signedIn && <a href={signInUrl()} className={buttonClass("primary", "sm", "ms-1")}>Sign in</a>}
+          <CopyButton label={isApp ? "Copy code" : "Copy as Markdown"} read={() => content} />
+          <Menu label="More" items={menu} width={220} trigger={({ ref, toggle, ...aria }) => (
+            <IconButton ref={ref} label="More" onClick={toggle} {...aria}><MoreHorizontal size={17} aria-hidden="true" /></IconButton>
+          )} />
+          {!signedIn && !panelMode && <a href={signInUrl()} className={buttonClass("primary", "sm", "ms-1")}>Sign in</a>}
           {owner && !bare && <a href={`/a/${artifact.id}`} className={buttonClass("quiet", "sm", "ms-1")}>Edit</a>}
         </div>
       </header>
       {!owner && <UserContentBanner author={artifact.owner?.name ?? null} onReport={() => setReportOpen(true)} />}
-      <div className={cn("relative min-h-0 flex-1", isApp && "px-3 pb-3 max-sm:px-2 max-sm:pb-2")}>
-        {isApp ? (<div className="size-full overflow-hidden rounded-[14px] bg-panel">{
+      <div className="relative min-h-0 flex-1">
+        {isApp ? (<div className="size-full overflow-hidden bg-panel">{
           mode === "code"
             ? <CodeView label={`${artifact.title} source`} value={content} language={artifact.format === "jsx" ? "tsx" : "html"} readOnly />
             : <PreviewWell ref={frame} source={content} format={artifact.format === "jsx" ? "jsx" : "html"} title={artifact.title} theme={theme} user={null}
-                confirmDownload={asks.confirmDownload} confirmLink={asks.confirmLink} notice={asks.notice} />
+                confirmDownload={asks.confirmDownload} confirmLink={asks.confirmLink} notice={asks.notice}
+                onError={(e) => setErrors((list) => [...list.slice(-49), e.message])}
+                failAction={panelMode ? <Button tone="primary" size="sm" onClick={fix}>Ask to fix it</Button> : undefined}
+                failSecondary={!panelMode} />
         }</div>) : (
           <div className="h-full overflow-y-auto bg-app"><DocEditor id={artifact.id} role={artifact.role} title={artifact.title} /></div>
         )}
       </div>
       {asks.element}
-      <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} id={artifact.id} version={load.version?.n} />
+      <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} id={artifact.id} version={version} />
     </div>
   );
 }

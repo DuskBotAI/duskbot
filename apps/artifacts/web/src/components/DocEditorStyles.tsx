@@ -2,7 +2,7 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/inter";
 
-const CSS = String.raw`
+export const DOC_EDITOR_CSS = String.raw`
 .de-root {
   --de-ink: #171717;
   --de-ink-2: #525252;
@@ -95,6 +95,20 @@ const CSS = String.raw`
 .de-btn:disabled { opacity: 0.4; cursor: default; }
 .de-btn:focus-visible { outline: 2px solid var(--color-focus, #767676); outline-offset: 1px; }
 .de-btn-wide { padding: 0 8px 0 10px; min-width: 104px; justify-content: space-between; }
+.de-more, .de-m0, .de-m1, .de-m2 { display: none; }
+@media (max-width: 859px) {
+  .de-dock .de-t2 { display: none; }
+  .de-more { display: block; }
+  .de-m2 { display: flex; }
+}
+@media (max-width: 559px) {
+  .de-dock .de-t1 { display: none; }
+  .de-m1 { display: flex; }
+}
+@media (max-width: 479px) {
+  .de-dock .de-t0 { display: none; }
+  .de-m0 { display: flex; }
+}
 
 .de-menu {
   z-index: 30; min-width: 220px; max-height: 340px; overflow-y: auto; padding: 4px;
@@ -280,7 +294,7 @@ export function useDocEditorStyles(): void {
   injected = true;
   const style = document.createElement("style");
   style.dataset.docEditor = "";
-  style.textContent = CSS;
+  style.textContent = DOC_EDITOR_CSS;
   document.head.append(style);
 }
 

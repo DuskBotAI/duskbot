@@ -1,4 +1,5 @@
 // One builder for every turn's system prompt, so what a bot receives and the "what the model sees" preview are the same bytes.
+import { ARTIFACT_PROMPT } from "./artifact-prompt.ts";
 import { soulSystemPrompt } from "./bot-folder.ts";
 import { agentsToolBridged } from "./drivers/agents-bridge.ts";
 import { teammateAvailabilityPrompt, type RosterMember } from "./peer-roster.ts";
@@ -314,7 +315,7 @@ export function longCommandsPrompt(computer: ComputerPromptKind | null): string 
 export const widgetPrompt = (artifacts: boolean): string =>
   " A pick that is theirs to make goes as tap-to-answer buttons (show_widget); a change to something that exists as a form prefilled with how it is now. Data and comparisons go in a markdown table; " +
   (artifacts
-    ? "a table over about 15 rows in a document (create_document); an app, tool, calculator, dashboard, chart or long doc to keep, share or edit as an artifact (create_artifact), and a change to one as a new version of it (update_artifact); never an artifact for what fits in a reply"
+    ? "a table over about 15 rows in a document (create_document)" + ARTIFACT_PROMPT
     : "a plan, report or table over about 15 rows in a document (create_document)") +
   ". Before any purchase, booking, subscription or payment, call confirm_purchase and wait for their tap.";
 const APPLIED_RESULT_PROMPT =

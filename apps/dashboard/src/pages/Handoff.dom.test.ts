@@ -105,3 +105,23 @@ test("a next that is not one of the handoff pages is never followed", async () =
   for (const good of ["/billing?plan=plus&src=app_card", "/cloud", "/account", "/account#billing", "/usage", "/?workspace=ws_abc-1", "/"]) expect(handoffNext(good)).toBe(good);
   for (const bad of ["//evil.test", "https://evil.test/billing", "/billing/../account", "/admin", "/account#x", null]) expect(handoffNext(bad)).toBe("/");
 });
+
+test("in the desktop app's artifact panel the plain confirm is given at once; another account still asks", async () => {
+  const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 Chrome/150 Electron/43 DuskArtifactsPanel/1");
+  const handoff = vi.spyOn(state.api, "handoff").mockResolvedValueOnce({ ask: "confirm", email: "owner@duskbot.test" });
+  const host = await land(`#t=${token}`);
+  expect(handoff).toHaveBeenLastCalledWith(token, { confirm: true });
+  expect(host.textContent).not.toContain("continue as");
+  expect(state.left).toEqual(["/billing?plan=pro&src=app_computer_move"]);
+  handoff.mockResolvedValueOnce({ ask: "other_account", email: "owner@duskbot.test" });
+  state.left = [];
+  const other = await land(`#t=${token}`);
+  expect(other.textContent).toContain("this browser is signed in as current@duskbot.test");
+  ua.mockRestore();
+});
+
+test("a browser that only claims to be something else still confirms", async () => {
+  const { inArtifactsPanel } = await import("./Handoff");
+  expect(inArtifactsPanel("Mozilla/5.0 Chrome/150")).toBe(false);
+  expect(inArtifactsPanel("Mozilla/5.0 DuskArtifactsPanel/1")).toBe(true);
+});

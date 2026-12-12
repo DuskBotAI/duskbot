@@ -179,8 +179,8 @@
       }
     },
     {
-      "name": "create_document",
-      "description": "Save a long structured result (plan, report, draft, a table over ~15 rows) as a document the person can open, edit and download: a file card here, kept in your panel under Files. Then reply in a line or two, never repeating it. Short answers and small tables stay in your message. A multi-page plan, report or handbook to share or keep goes in create_artifact instead.",
+      "name": "create_artifact",
+      "description": "Save a big standalone piece the person will keep, reuse, share or change as an artifact: a page, site, app, game, tool or dashboard (kind app), or a full document (kind doc). Opened from a card here. Never for what fits in a reply or a script to paste; asked for one, make one. One already made here: update_artifact it, never a second. Only the person shares it. Before your first call in a chat, read its full guide with find_tool(\"create_artifact\").",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -192,23 +192,27 @@
           "kind": {
             "type": "string",
             "enum": [
+              "doc",
+              "app"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
               "markdown",
-              "sheet",
-              "html"
+              "html",
+              "jsx"
             ]
           },
           "content": {
             "type": "string",
-            "description": "All of it: Markdown; for a sheet CSV with a header row; for html one static page, inline CSS."
-          },
-          "manual": {
-            "type": "boolean",
-            "description": "The person's standing rules for you or a workflow: you reread it, never change it."
+            "description": "App: one whole HTML file, or one React component (jsx, default export). Doc: Markdown."
           }
         },
         "required": [
           "title",
           "kind",
+          "format",
           "content"
         ]
       }
@@ -1064,7 +1068,7 @@
     },
     {
       "name": "find_tool",
-      "description": "Find a dusk bot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with use_tool. Tools reached this way: assignment_status, usage_limits, checklist, react, update_document, list_documents, create_artifact, update_artifact, list_artifacts, list_threads, close_thread, vm_exec, show_widget, show_html, unpublish_page, show_products, create_bot, list_team_setup, list_team_library, propose_team_setup, propose_bot_deletion, manage_room, web_search_many, x_search, research_search, research_endpoint, research_call, decide, extract, report_bug, app_settings, manage_dusk, manage_bot_skills, connect_ai_key, chat_app_bots, retry_thread, memory_log, session_search, wait_until, list_waits, cancel_wait, background_job, propose_profile, propose_model, skills_list, skill_manage, mcp_server.",
+      "description": "Find a dusk bot tool that is not in your tool list. Say what you want to do in a few words, or give the tool's name. Each match comes back with its description and exact input schema; run one with use_tool. Tools reached this way: assignment_status, usage_limits, checklist, react, create_document, update_document, list_documents, update_artifact, list_artifacts, list_threads, close_thread, vm_exec, show_widget, show_html, unpublish_page, show_products, create_bot, list_team_setup, list_team_library, propose_team_setup, propose_bot_deletion, manage_room, web_search_many, x_search, research_search, research_endpoint, research_call, decide, extract, report_bug, app_settings, manage_dusk, manage_bot_skills, connect_ai_key, chat_app_bots, retry_thread, memory_log, session_search, wait_until, list_waits, cancel_wait, background_job, propose_profile, propose_model, skills_list, skill_manage, mcp_server.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

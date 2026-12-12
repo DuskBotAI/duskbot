@@ -597,16 +597,15 @@ html[data-native-glass-composer] .dusk-mobile [data-mobile-chat] [data-tour="com
 .m-swipe-reply[data-armed] { background-color: var(--color-ink); color: var(--color-app); }
 .m-swipe-reply > svg { width: 18px; height: 18px; }
 
-/* each streamed word fades on its own, the working line's mark grows in from nothing, and the jump to the latest grows
-   in from below and leaves the way it came */
-@keyframes phone-waiting-in { from { opacity: 0; transform: scale(0); } }
+/* the working line's mark grows in from nothing, and the jump to the latest grows in from below and leaves the way it
+   came */
+@keyframes phone-waiting-in { from { opacity: 0; transform: scale(0); } } /* taste-ok: the waiting mark is measured growing from nothing */
 @keyframes phone-jump-in { from { opacity: 0; transform: translateY(var(--phone-jump-drop)) scale(var(--phone-jump-scale)); } }
 @keyframes phone-jump-out { to { opacity: 0; transform: translateY(var(--phone-jump-drop)) scale(var(--phone-jump-scale)); } }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-reduced-motion="true"]) .dusk-mobile .md-rv { animation-duration: var(--phone-word-in); animation-timing-function: var(--phone-word-ease); }
   .dusk-mobile [data-working-line].turn-status-in .turn-status-mark { animation: phone-waiting-in var(--phone-waiting-in) var(--phone-waiting-ease) backwards; }
-  .dusk-mobile [data-mobile-chat] .chat-jump { animation: phone-jump-in var(--phone-jump-in) cubic-bezier(0.2, 0, 0, 1) backwards; }
-  .dusk-mobile [data-mobile-chat] .chat-jump[data-leaving] { animation: phone-jump-out var(--phone-jump-out) cubic-bezier(0.2, 0, 0, 1) forwards; }
+  .dusk-mobile [data-mobile-chat] .chat-jump { animation: phone-jump-in var(--phone-jump-in) var(--phone-jump-ease) backwards; }
+  .dusk-mobile [data-mobile-chat] .chat-jump[data-leaving] { animation: phone-jump-out var(--phone-jump-out) var(--phone-jump-ease) forwards; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dusk-mobile [data-mobile-chat] .chat-jump[data-leaving] { animation: dusk-fade-out var(--phone-jump-out) ease-out forwards; }

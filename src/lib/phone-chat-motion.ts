@@ -13,10 +13,11 @@ export const PHONE_CHAT_MOTION = {
   landing: { rise: 80, tauMs: 91, fadeTauMs: 30, fadeMs: 170 },
   /** the working line's mark grows in from nothing with its fade: cubic-bezier fit 0.004 rms */
   waiting: { inMs: 326, curve: [0.35, 0.27, 0.58, 1] as Bezier },
-  /** each streamed word fades on its own, opacity only: cubic-bezier fit 0.003 opacity rms */
+  /** each streamed word fades on its own, opacity only: cubic-bezier fit 0.003 opacity rms; a reply that lands whole
+   * fades in on it */
   words: { ms: 415, curve: [0.33, 0.98, 0.76, 0.97] as Bezier },
-  /** the jump to the latest: grows in from 0.7 and 4pt below, and goes back that way */
-  jump: { inMs: 120, outMs: 220, scale: 0.7, drop: 4 },
+  /** the jump to the latest: grows in from 0.7 and 4pt below, and goes back that way, on the curve its pill already had */
+  jump: { inMs: 120, outMs: 220, scale: 0.7, drop: 4, curve: [0.2, 0, 0, 1] as Bezier },
 } as const;
 
 /** The list's glide with a send. */
@@ -36,16 +37,15 @@ export function landingFade(): SpringTiming {
 
 /** The stylesheet's share of these values, as custom properties on the phone's root. */
 export function phoneChatMotionVars(): Record<string, string> {
-  const { waiting, words, jump } = PHONE_CHAT_MOTION;
+  const { waiting, jump } = PHONE_CHAT_MOTION;
   return {
     "--phone-waiting-in": `${waiting.inMs}ms`,
     "--phone-waiting-ease": cssBezier(waiting.curve),
-    "--phone-word-in": `${words.ms}ms`,
-    "--phone-word-ease": cssBezier(words.curve),
     "--phone-jump-in": `${jump.inMs}ms`,
     "--phone-jump-out": `${jump.outMs}ms`,
     "--phone-jump-scale": String(jump.scale),
     "--phone-jump-drop": `${jump.drop}px`,
+    "--phone-jump-ease": cssBezier(jump.curve),
   };
 }
 

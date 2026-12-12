@@ -39,12 +39,19 @@ describe("the phone chat's measured motion", () => {
     const root = document.createElement("div");
     applyPhoneChatMotion(root);
     for (const [name, value] of Object.entries(phoneChatMotionVars())) expect(root.style.getPropertyValue(name)).toBe(value);
-    expect(phoneChatMotionVars()["--phone-word-in"]).toBe("415ms");
+    expect(phoneChatMotionVars()["--phone-waiting-in"]).toBe("326ms");
     const css = readFileSync(join(here, "../mobile/mobile.css"), "utf8");
     for (const name of Object.keys(phoneChatMotionVars())) expect(css, name).toContain(`var(${name})`);
     const chat = readFileSync(join(here, "../components/chat.css"), "utf8");
     expect(chat, "the desktop's word fade is untouched").toMatch(/\.md-rv \{\n  animation: md-rv-in 240ms cubic-bezier\(0\.22, 1, 0\.36, 1\) both;/);
     expect(chat, "and its jump pill").toMatch(/\.chat-jump \{\n  animation: chat-jump-in 150ms cubic-bezier\(0\.2, 0, 0, 1\) backwards;/);
     expect(chat).not.toContain("--phone-");
+  });
+
+  it("draws the native jump pill with the same values", () => {
+    const swift = readFileSync(join(here, "../../apps/mobile/ios/App/App/GlassChromePlugin.swift"), "utf8");
+    const { inMs, outMs, scale, drop, curve } = PHONE_CHAT_MOTION.jump;
+    expect(swift).toContain(`jumpTiming = (inSeconds: ${inMs / 1000}, outSeconds: ${outMs / 1000}, scale: CGFloat(${scale}), drop: CGFloat(${drop}))`);
+    expect(swift).toContain(`controlPoint1: CGPoint(x: ${curve[0]}, y: ${curve[1]}), controlPoint2: CGPoint(x: ${curve[2]}, y: ${curve[3]})`);
   });
 });

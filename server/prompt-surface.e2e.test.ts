@@ -51,6 +51,6 @@ it("keeps the one-on-one system prompt as approved and under its cap", async () 
 
 it("keeps the prompt under its cap with Artifacts on too", async () => {
   const rendered = await renderPrompt("1");
-  expect(rendered).toContain("as an artifact (create_artifact)");
+  expect(rendered).toContain("to keep, share or edit as an artifact (create_artifact)");
   expect(rendered.length, "the prompt with Artifacts on grew past its cap: cut something before adding").toBeLessThanOrEqual(BUDGET_CHARS);
 }, 120_000);

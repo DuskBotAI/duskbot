@@ -276,7 +276,7 @@ export function withoutFoundTwins(listed: readonly InstanceInfo[], keep: string)
   return listed.filter((instance) => {
     const family = signInFamily(instance);
     if (!instance.found || !family || instance.instanceId === keep) return true;
-    return !listed.some((other) => other !== instance && !other.found && signInFamily(other) === family &&
+    return !listed.some((other) => other !== instance && !other.found && engineReady(other) && !other.policy && signInFamily(other) === family &&
       (email(other) === null || email(instance) === null || email(other) === email(instance)));
   });
 }

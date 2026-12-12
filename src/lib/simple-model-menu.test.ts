@@ -468,4 +468,11 @@ describe("withoutFoundTwins", () => {
     const chosen = { ...plan, found: undefined };
     expect(withoutFoundTwins([codexOn, chosen], "codex").map((one) => one.instanceId)).toEqual(["codex", "chatgpt-plan"]);
   });
+
+  it("keeps a found sign-in when its listed sibling is signed out or blocked by policy", () => {
+    const signedOut = { ...codex, snapshot: { state: "available" as const, version: "1.0.0", authenticated: false } };
+    const blocked = { ...codexOn, policy: { organizationName: "Acme", reason: "No." } };
+    expect(withoutFoundTwins([signedOut, plan], "claude").map((one) => one.instanceId)).toEqual(["codex", "chatgpt-plan"]);
+    expect(withoutFoundTwins([blocked, plan], "claude").map((one) => one.instanceId)).toEqual(["codex", "chatgpt-plan"]);
+  });
 });

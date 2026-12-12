@@ -328,6 +328,15 @@ function handle(req, res) {
     // that must not be kept for a year under the old address (a browser or the edge would then mix two builds)
     'Cache-Control': status >= 400 ? 'no-store' : /\.(sh|sha256|json)$/.test(file) ? 'no-cache' : file.endsWith('.html') ? PAGE_CACHE : stampOf(req.url) ? (stampOf(req.url) === contentStamp(file, body) ? 'public, max-age=31536000, immutable' : 'no-cache') : file.endsWith('.woff2') ? 'public, max-age=86400' : 'public, max-age=300',
   };
+  // the installer, its checksum and the model list are checked on every use: an unchanged one answers 304 to its tag
+  if (status === 200 && /\.(sh|sha256|json)$/.test(file)) {
+    const etag = `W/"${contentStamp(file, body)}"`;
+    headers.ETag = etag;
+    if (String(req.headers['if-none-match'] || '').split(',').some((tag) => tag.trim() === etag)) {
+      res.writeHead(304, { ETag: etag, 'Cache-Control': headers['Cache-Control'] });
+      return res.end();
+    }
+  }
   if (/^text\/|svg|json/.test(type) && body.length > 1024) {
     headers.Vary = 'Accept-Encoding';
     if (/\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) { body = zipped(file, body); headers['Content-Encoding'] = 'gzip'; }

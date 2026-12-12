@@ -29,7 +29,7 @@ import { installProgress } from "../install-progress.ts";
 export interface InstanceRouteDeps {
   store: Pick<Store, "bots" | "tasks">;
   cfg: AppConfig;
-  registry: Pick<ProviderRegistry, "get" | "refreshModels" | "installRuntime" | "cliTarget" | "forgetSnapshots">;
+  registry: Pick<ProviderRegistry, "get" | "refreshModels" | "installRuntime" | "cliTarget" | "forgetSnapshots"> & Partial<Pick<ProviderRegistry, "freshenModelLists">>;
   sessions: Pick<SessionRegistry, "isLive">;
   providerAuthSessions: Pick<ProviderAuthSessions, "status" | "start" | "revokeOwner" | "signOut" | "complete" | "cancel" | "abandon">;
   providerConfigBusy: BusyFlag;
@@ -116,6 +116,15 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       resetPathCache();
       if (url.searchParams.get("fresh") === "1") registry.forgetSnapshots();
       return json(res, 200, { instances: await describeInstances() });
+    }
+    // The app opened a model picker, came back to the front or back online: HTTP lists over a minute old and CLI lists over
+    // two are read again in the background, and a change arrives as a config event. At most one run per 30 seconds.
+    if (method === "POST" && path === "/api/instances/refresh-models") {
+      if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
+        return json(res, 415, { error: "content-type must be application/json" });
+      }
+      void registry.freshenModelLists?.({ httpMaxAgeMs: 60_000, cliMaxAgeMs: 2 * 60_000, minGapMs: 30_000 }).catch(() => {});
+      return json(res, 202, { ok: true });
     }
     const companyMutation = /^\/api\/instances\/(company\.[\w.-]+)(?:\/|$)/.exec(path);
     if (companyMutation && method !== "GET") return json(res, 403, { error: "Company accounts are read-only here. Manage this connection in desktop Settings." });

@@ -149,9 +149,92 @@ names and order on top, so a new model shows up without an app release.
   engine reads xAI's `GET /models` with the saved key. Connected API-key
   providers read their own `GET /models`. Claude Code has no list command, so
   its list is ours.
-- **Read again every few hours.** Each list is saved per engine; a list older
-  than 6 hours is read again at start and, on a server that keeps running
-  (dusk cloud), every 3 hours.
+- **Read again every few minutes.** Each list is saved per engine. A list
+  older than 10 minutes is read again at start. While the server runs, a list
+  that is one HTTP request (a provider's `GET /models`, xAI's) is read again
+  about every 5 minutes (with a little random spread), so a model new upstream
+  shows within about 10 minutes. A list that starts the engine's CLI (Codex's
+  `model/list`, Antigravity, OpenCode) is read again every 30 minutes in the
+  background, never while a Mac or Linux machine runs on battery, and right
+  after Codex is switched. Opening the model picker, bringing the app back to
+  the front and coming back online read HTTP lists over a minute old and CLI
+  lists over two minutes old again (at most once per 30 seconds); the picker
+  shows the list it has at once and updates in place. A read that fails keeps
+  the list there was. Claude Code has no list to read.
+- **Codex itself is kept current.** ChatGPT offers a new model to Codex only
+  from a Codex version on (GPT-6.3 Astra needs codex-cli 0.177.1). Where Codex
+  is set up in dusk bot (an engine on the default `codex` command) and signed
+  in, and nowhere else, dusk bot asks the npm registry for `@openai/codex`'s
+  latest release about every 5 minutes (backing off to an hour after
+  failures; not while a Mac or Linux machine runs on battery; one server at a
+  time on a shared data folder). A newer release is handled like this:
+  - It is only downloaded once it has been out 20 minutes (a release pulled
+    within minutes never lands). Both the `@openai/codex` launcher and this
+    platform's build (`@openai/codex@<version>-<platform>`) must carry SLSA
+    provenance for their exact tarballs that claims `github.com/openai/codex`
+    and whose signing certificate (its SAN) names a workflow of that
+    repository, or nothing is downloaded. That the certificate chains to
+    Sigstore, signed the statement and is in the Rekor log is checked by
+    `npm audit signatures` below.
+  - npm installs it with scripts off, from `registry.npmjs.org` only (no user
+    or project `.npmrc`), with its own cache inside the install folder
+    (deleted after, so `~/.npm` does not grow), into
+    `<data dir>/tools/codex/<version>`, beside the copy in use. The lockfile
+    must record the registry's integrity for both packages and
+    `npm audit signatures` must verify both packages' signatures and
+    attestations before anything of it runs.
+  - It is then asked its version and its model list (`model/list`, the
+    driver's own handshake), with no key or token of dusk bot's in its
+    environment. It uses the person's own `CODEX_HOME`, not a copy: ChatGPT
+    rotates the refresh token when Codex renews a sign-in, so a renewal in a
+    copy would sign the real one out. Known risk: a newer Codex that changes
+    a file there in a way older ones cannot read would keep that change after
+    a switch back.
+  - It is switched to at once only when it is the same major version and
+    lists a model the copy in use does not. The copy in use is asked first,
+    before anything is installed; if it cannot answer, nothing is installed
+    and the next try backs off. Otherwise the release waits until it has been
+    out 48 hours. A copy below 0.166.0 (or dusk.bot's `min`), or one that is
+    blocked or set aside, does not wait.
+  - dusk bot never moves Codex down: not to npm's latest moving back, not to a
+    `max` below the copy in use, never below 0.166.0, `min`, or the version the
+    person had when dusk bot first switched. The one way down is `blocked`
+    (below).
+  - The switch waits until no turn is running, and is one rename of
+    `tools/codex/bin/codex`, which runs ahead of any Codex the person
+    installed (that one is never changed). The copy before is kept to switch
+    back to (on a dusk cloud only the copy in use is kept: each copy is about
+    420 MB of the cloud's disk).
+  - Until the new copy has served 3 good turns, an app-server that does not
+    start or crashes switches back at once, and 3 turns in a row that fail in
+    a way the build may cause do too (a usage limit, a sign-in, the network or
+    the provider's side never count, and nothing counts when the copy before
+    was failing as well).
+  - A release refused for its provenance, integrity or signatures is never
+    installed. One that crashed, reported another version or was switched
+    back from is set aside for a day and tried again, and refused on its
+    third strike. A timeout or a signed-out account is only tried again later.
+  - Nothing is installed with under 2 GB free on the data disk.
+- **Turning Codex updates off, everywhere, from dusk.bot.** Add a `codex`
+  block to `server/model-catalog/dusk-models.json`, raise its `updatedAt`
+  (an older one loses to the copy built into the app), copy the file to
+  `apps/site/public/landing/releases/models.json`, and run
+  `apps/site/deploy.sh landing`. Every server reads it within about 5
+  minutes and acts on it at its next check (about 5 more):
+
+  ```json
+  "codex": { "auto": false, "max": "0.177.3", "min": "0.170.0", "blocked": ["0.177.2"] }
+  ```
+
+  The repo copy already carries `"codex": { "auto": true, "blocked": [] }`, so
+  turning updates off is one edit and one deploy. Until that copy is deployed,
+  dusk.bot's list has no `codex` block and updates are on (the switch fails
+  open by design). `"auto": false` stops every install and switch. `max` installs nothing
+  newer. `min` lifts a copy below it without waiting out the soak. A version
+  in `blocked` is never installed, and a server running it switches back to
+  the copy before it (or the person's own), even with `auto` false. Without
+  the block, updates are on. `DUSK_CODEX_AUTO_UPDATE=0` turns them off on one
+  server.
 - **Our catalog on top.** `server/model-catalog/dusk-models.json` names each
   engine's models, and a model marked `"add": true` is offered even when the
   engine's own list leaves it out (an engine CLI older than the model). A model
@@ -159,7 +242,8 @@ names and order on top, so a new model shows up without an app release.
   (`gpt-6.2-astra` → "GPT-6.2 Astra"). A ChatGPT plan sign-in and company
   models keep exactly their own list.
 - **Updated from dusk.bot without a release.** The server fetches
-  `https://dusk.bot/releases/models.json` at start and every 3 hours, keeps it
+  `https://dusk.bot/releases/models.json` at start and about every 5 minutes,
+  sending back the last answer's tag so an unchanged list is a 304, keeps it
   in `<data dir>/providers/model-providers/dusk-models.json`, and uses the
   newer (by `updatedAt`) of that and the copy built into the app. To add a
   model the same day: edit `server/model-catalog/dusk-models.json`, copy it to

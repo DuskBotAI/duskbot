@@ -55,22 +55,43 @@ export function madeByLine(a: Pick<ListedArtifact, "role" | "createdBy" | "owner
   return a.createdBy.kind === "bot" && a.createdBy.botName ? t("artifacts.pane.madeByBot", { name: a.createdBy.botName }) : t("artifacts.pane.madeByYou");
 }
 
+/** After a failed load the pane asks again by itself: 2s, 4s, 8s, then up to a minute apart, and at once when the
+ * computer is back online. */
+export const retryDelay = (failures: number) => Math.min(60_000, 2_000 * 2 ** Math.max(0, failures - 1));
+
 /** The person's artifacts on this computer's dusk sign-in, or why there are none to show. */
 export function useArtifactList() {
   const [listed, setListed] = useState<Listed>({ state: "loading" });
-  const load = useCallback(() => {
-    let live = true;
-    setListed((current) => (current.state === "ready" ? current : { state: "loading" }));
-    api<{ ok: boolean; reason?: string; artifacts: ListedArtifact[] }>("/api/artifacts")
+  // `fresh`: Try again and the background retries get a new credential too, not only a new request
+  const [ask, setAsk] = useState({ n: 0, fresh: false, shown: true });
+  const failures = useRef(0);
+  useEffect(() => {
+    let live = true, timer: ReturnType<typeof setTimeout> | undefined;
+    const again = (shown: boolean) => setAsk((current) => ({ n: current.n + 1, fresh: true, shown }));
+    const online = () => again(false);
+    if (ask.shown) setListed((current) => (current.state === "ready" ? current : { state: "loading" }));
+    // only what a retry can fix is asked again: the service or credential being unreachable, and signed out (a sign-in
+    // elsewhere in the app then fills the pane without reopening it); a limit or a refusal waits for Try again
+    const failed = (state: "failed" | "signin", retry = true) => {
+      if (!live) return;
+      setListed((current) => (current.state === "ready" && state === "failed" ? current : { state }));
+      if (!retry) return;
+      failures.current += 1;
+      timer = setTimeout(() => again(false), retryDelay(failures.current));
+      window.addEventListener("online", online);
+    };
+    api<{ ok: boolean; reason?: string; artifacts: ListedArtifact[] }>(ask.fresh ? "/api/artifacts?fresh=1" : "/api/artifacts")
       .then((answer) => {
         if (!live) return;
-        setListed(answer.ok ? { state: "ready", artifacts: answer.artifacts } : answer.reason === "sign_in" ? { state: "signin" } : { state: "failed" });
+        if (!answer.ok) return failed(answer.reason === "sign_in" ? "signin" : "failed", answer.reason === "sign_in" || answer.reason === "unavailable");
+        failures.current = 0;
+        setListed({ state: "ready", artifacts: answer.artifacts });
       })
-      .catch(() => { if (live) setListed({ state: "failed" }); });
-    return () => { live = false; };
-  }, []);
-  useEffect(load, [load]);
-  return { listed, reload: load };
+      .catch(() => failed("failed"));
+    return () => { live = false; clearTimeout(timer); window.removeEventListener("online", online); };
+  }, [ask]);
+  const reload = useCallback(() => { failures.current = 0; setAsk((current) => ({ n: current.n + 1, fresh: true, shown: true })); }, []);
+  return { listed, reload };
 }
 
 export function ArtifactKindTile({ format }: { format: ListedArtifact["format"] }) {

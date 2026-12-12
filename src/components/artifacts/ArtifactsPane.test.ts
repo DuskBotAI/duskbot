@@ -101,7 +101,59 @@ describe("the Artifacts pane", () => {
     expect(host.textContent).toContain("Your artifacts didn't load");
     act(() => host.querySelector<HTMLButtonElement>("[data-artifacts-notice] button")!.click());
     await flush();
+    expect(answer).toHaveBeenLastCalledWith("/api/artifacts?fresh=1");
     expect(host.querySelector("[data-panel-empty=artifacts]")).not.toBeNull();
+  });
+
+  it("recovers by itself: a failed list is asked again in the background, with a new credential, backing off", async () => {
+    vi.useFakeTimers();
+    try {
+      answer.mockResolvedValueOnce({ ok: false, reason: "unavailable", artifacts: [] })
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValueOnce({ ok: true, artifacts: [mine] });
+      const host = await mount();
+      expect(host.textContent).toContain("Your artifacts didn't load");
+      await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+      expect(answer).toHaveBeenCalledTimes(2);
+      expect(answer).toHaveBeenLastCalledWith("/api/artifacts?fresh=1");
+      expect(host.textContent).toContain("Your artifacts didn't load");
+      await act(async () => { await vi.advanceTimersByTimeAsync(3_999); });
+      expect(answer).toHaveBeenCalledTimes(2);
+      await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+      expect(answer).toHaveBeenCalledTimes(3);
+      expect([...host.querySelectorAll<HTMLElement>("[data-artifact-row]")].map((row) => row.dataset.artifactRow)).toEqual(["a1"]);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("does not keep asking when a retry can't fix it (a limit, a refusal), and stops asking once the pane closes", async () => {
+    vi.useFakeTimers();
+    try {
+      answer.mockResolvedValue({ ok: false, reason: "refused", artifacts: [] });
+      let host = await mount();
+      expect(host.textContent).toContain("Your artifacts didn't load");
+      await act(async () => { await vi.advanceTimersByTimeAsync(120_000); });
+      expect(answer).toHaveBeenCalledTimes(1);
+      act(() => root?.unmount());
+      answer.mockReset();
+      answer.mockResolvedValue({ ok: false, reason: "unavailable", artifacts: [] });
+      host = await mount();
+      act(() => root?.unmount());
+      root = null;
+      await act(async () => { await vi.advanceTimersByTimeAsync(120_000); });
+      expect(answer).toHaveBeenCalledTimes(1);
+      void host;
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("fills in by itself after a sign-in elsewhere in the app", async () => {
+    vi.useFakeTimers();
+    try {
+      answer.mockResolvedValueOnce({ ok: false, reason: "sign_in", artifacts: [] }).mockResolvedValueOnce({ ok: true, artifacts: [mine] });
+      const host = await mount();
+      expect(host.querySelector("[data-artifacts-notice]")).not.toBeNull();
+      await act(async () => { await vi.advanceTimersByTimeAsync(2_000); });
+      expect(host.querySelector("[data-artifact-row=a1]")).not.toBeNull();
+    } finally { vi.useRealTimers(); }
   });
 });
 

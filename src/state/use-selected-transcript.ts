@@ -25,6 +25,11 @@ type Owner = Bot | Group;
 const needsPage = (owner: Owner | undefined) => Boolean(owner && (owner.transcriptLoaded === false || owner.transcriptStale));
 type Page = { messages: Message[]; hasMore?: boolean; activeLeafId?: string | null };
 
+const shownOrOpening = (state: Pick<AppState, "bots" | "groups" | "activeView" | "selectedId">, threadId: string) =>
+  visibleNotificationThread(state) === threadId || state.bots.some((bot) => bot.threadId === threadId || bot.switchingTo === threadId);
+const turnRunning = (state: Pick<AppState, "bots">, threadId: string) =>
+  state.bots.some((bot) => bot.tasks?.some((task) => task.threadId === threadId && task.busy));
+
 /** The conversations without a current transcript (none yet, or one held from before the last snapshot). */
 export function threadsNeedingPages(state: Pick<AppState, "bots" | "groups">): string[] {
   return [...state.bots, ...state.groups].filter(needsPage).map((owner) => owner.threadId).sort();
@@ -195,17 +200,19 @@ export function useSelectedTranscript(state: AppState, dispatch: Dispatch<Action
       return;
     }
     // only a bot's other conversations open from the cache (switchTask); a room's open through their own read
-    if (!cache || cache.current(threadId) || !now.bots.some((bot) => bot.tasks?.some((task) => task.threadId === threadId))) return;
+    if (!cache || cache.current(threadId) || !now.bots.some((bot) => bot.tasks?.some((task) => task.threadId === threadId)) || turnRunning(now, threadId)) return;
     const key = `${startedEpoch}:${threadId}`;
-    const heldAtStart = cache.get(threadId)?.messages ?? [];
+    const entryAtStart = cache.get(threadId);
+    const heldAtStart = entryAtStart?.messages ?? [];
     const controller = new AbortController();
     prefetching.current += 1;
     const result: Promise<void> = api<Page>(`/api/threads/${threadId}/messages?limit=${pageSize}`, { signal: controller.signal, timeoutMs: 30_000 })
       .then((page) => {
         const later = current.current;
         if (!mounted.current || epoch.current !== startedEpoch || !Array.isArray(page.messages)) return;
-        if (visibleNotificationThread(later) === threadId || later.bots.some((bot) => bot.threadId === threadId || bot.switchingTo === threadId)) return;
-        cache.confirm(threadId, page.messages, page.hasMore, page.activeLeafId, heldAtStart);
+        // a chat opened, changed or still mid-turn since the read began is left to the read its open makes
+        if (shownOrOpening(later, threadId) || cache.get(threadId) !== entryAtStart || turnRunning(later, threadId)) return;
+        cache.prefetched(threadId, page, heldAtStart, (other) => shownOrOpening(current.current, other) || turnRunning(current.current, other));
       })
       .catch(() => {})
       .finally(() => {

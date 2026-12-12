@@ -6,6 +6,7 @@ import type { SignedIn, Sessions } from "./auth/session.ts";
 import type { AccountClient } from "./auth/account-client.ts";
 import type { ArtifactsRepo } from "./db/types.ts";
 import type { Limiter } from "./rate.ts";
+import type { Moderation } from "./moderation/moderation.ts";
 
 /** One request, with its caller resolved lazily: a cookie session, a bot bearer token, or nobody. */
 export interface Ctx {
@@ -34,4 +35,5 @@ export interface Deps {
   limiter: Limiter;
   accounts: AccountClient | null;
   log: (line: string) => void;
+  moderation?: Moderation;
 }

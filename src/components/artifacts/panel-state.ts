@@ -21,9 +21,10 @@ interface PanelState {
 
 const WIDTH_KEY = "dusk-artifact-panel-width";
 export const PANEL_MIN = 400;
-export const CHAT_MIN = 420;
-/** Below this the window has no room beside the chat, and an artifact opens in its own window instead. */
-export const PANEL_ROOM = PANEL_MIN + CHAT_MIN + 220;
+/** The chat keeps at least this much, so its composer stays usable beside the panel. */
+export const CHAT_MIN = 480;
+const PANEL_MAX = 1100;
+const SLOT = "[data-artifact-panel]";
 
 let state: PanelState = { open: null, seq: 0 };
 const listeners = new Set<() => void>();
@@ -44,9 +45,30 @@ export function panelBridge(desktop: Window["duskDesktop"] = typeof window === "
   return desktop.cloudAccount?.artifactsPanel ?? null;
 }
 
+/**
+ * The widest the panel may be in its row: the row's width, less every column that keeps its own width (the sidebar, a
+ * bot's panel), less the chat's minimum. The chat is the column that grows; the panel's own slot is left out.
+ */
+export function panelMaxWidth(slot: Element | null = typeof document === "undefined" ? null : document.querySelector(SLOT)): number {
+  let row = slot?.parentElement ?? null;
+  while (row && getComputedStyle(row).display === "contents") row = row.parentElement;
+  if (!slot || !row) return typeof window === "undefined" ? 0 : window.innerWidth - CHAT_MIN;
+  // columns can sit in wrappers that lay out as if they were not there (display: contents)
+  const items = (parent: Element): Element[] => Array.from(parent.children).flatMap((child) => (getComputedStyle(child).display === "contents" ? items(child) : [child]));
+  let fixed = 0;
+  for (const child of items(row)) {
+    if (child === slot) continue;
+    const style = getComputedStyle(child);
+    if (style.display === "none" || style.position === "absolute" || style.position === "fixed") continue;
+    if (Number(style.flexGrow) > 0) continue;
+    fixed += child.getBoundingClientRect().width;
+  }
+  return row.getBoundingClientRect().width - fixed - CHAT_MIN;
+}
+
 /** Whether this window can show an artifact beside the chat right now. */
-export function panelFits(width = typeof window === "undefined" ? 0 : window.innerWidth): boolean {
-  return width >= PANEL_ROOM;
+export function panelFits(maxWidth = panelMaxWidth()): boolean {
+  return maxWidth >= PANEL_MIN;
 }
 
 export function showInPanel(artifact: PanelArtifact): void {
@@ -67,14 +89,15 @@ export function mayOpenByItself(threadId: string | undefined): boolean {
   return !threadId || !closedIn.has(threadId);
 }
 
-export function storedPanelWidth(windowWidth: number): number {
+export function storedPanelWidth(maxWidth: number, windowWidth: number): number {
   let saved = NaN;
   try { saved = Number(localStorage.getItem(WIDTH_KEY)); } catch {}
-  return clampPanelWidth(Number.isFinite(saved) && saved > 0 ? saved : Math.round(windowWidth * 0.46), windowWidth);
+  return clampPanelWidth(Number.isFinite(saved) && saved > 0 ? saved : Math.round(windowWidth * 0.46), maxWidth);
 }
 
-export function clampPanelWidth(width: number, windowWidth: number): number {
-  return Math.round(Math.max(PANEL_MIN, Math.min(width, windowWidth - CHAT_MIN, 1100)));
+/** `maxWidth` from panelMaxWidth: the chat never gets less than its minimum. */
+export function clampPanelWidth(width: number, maxWidth: number): number {
+  return Math.round(Math.max(PANEL_MIN, Math.min(width, maxWidth, PANEL_MAX)));
 }
 
 export function rememberPanelWidth(width: number): void {

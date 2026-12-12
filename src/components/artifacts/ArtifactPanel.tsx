@@ -1,29 +1,50 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 
 import { cn } from "@/lib/cn";
 import { desktopMotion, desktopMotionVars } from "@/lib/desktop-motion";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/state/store";
+import { useRefsOffered } from "@/lib/mention-refs";
+import { X } from "../../icons";
 import type { ArtifactsPanelBridge, ArtifactsPanelEvent } from "../../../electron/cloud-account.mjs";
 import { openArtifactWindow } from "./artifact-data";
 import {
-  artifactPanelState, clampPanelWidth, closePanel, panelBridge, panelFits, rememberPanelWidth, storedPanelWidth, useArtifactPanel, type PanelArtifact,
+  artifactPanelState, clampPanelWidth, closePanel, panelBridge, panelFits, panelMaxWidth, rememberPanelWidth, storedPanelWidth, useArtifactPanel, type PanelArtifact,
 } from "./panel-state";
 
 const KEY_STEP = 24;
 
 const scheme = (): "light" | "dark" => (document.documentElement.dataset.scheme === "dark" ? "dark" : "light");
 
-/** Something modal is up over the app: the docked page would draw over it, so it steps aside until it closes. */
-function useCovered(): boolean {
+const FLOATING = '.menu-surface, .popover-surface, [role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]';
+
+const overlaps = (a: DOMRect, b: DOMRect) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom && a.width > 0 && a.height > 0;
+
+/**
+ * Something is up over the app where the panel is (a modal, or a menu or popover reaching into the panel's room): the
+ * docked page would draw over it, so it steps aside until it closes.
+ */
+export function coveredBy(room: Element | null, doc: Document = document): boolean {
+  if (doc.querySelector('[aria-modal="true"]')) return true;
+  if (!room) return false;
+  const area = room.getBoundingClientRect();
+  for (const el of Array.from(doc.querySelectorAll(FLOATING))) {
+    if (room.contains(el)) continue;
+    if (overlaps(el.getBoundingClientRect(), area)) return true;
+  }
+  return false;
+}
+
+function useCovered(room: RefObject<HTMLDivElement | null>): boolean {
   const [covered, setCovered] = useState(false);
   useEffect(() => {
-    const check = () => setCovered(Boolean(document.querySelector('[aria-modal="true"]')));
-    check();
+    let frame = 0;
+    const check = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => setCovered(coveredBy(room.current))); };
+    setCovered(coveredBy(room.current));
     const watch = new MutationObserver(check);
-    watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-modal"] });
-    return () => watch.disconnect();
-  }, []);
+    watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-modal", "class", "style", "data-state"] });
+    return () => { watch.disconnect(); cancelAnimationFrame(frame); };
+  }, [room]);
   return covered;
 }
 
@@ -34,9 +55,15 @@ function returnFocus(id: string | null) {
   target?.focus({ preventScroll: true });
 }
 
-/** The fix request the person's "Ask to fix it" sends, in the conversation the artifact came from. */
-export function fixMessage(errors: string): string {
-  return t("artifacts.panel.fixMessage", { errors: errors.trim() });
+/**
+ * What "Ask to fix it" sends: one line in the person's words, then the preview's own report, quoted as what the app
+ * said rather than as something the person wrote.
+ */
+export function fixMessage(report: string, title: string, version?: number): string {
+  const errors = report.split("\n").map((line) => line.trim()).filter((line) => line.startsWith("- ")).map((line) => line.slice(2).replace(/\s*\(line \d+\)$/, ""));
+  const said = errors.length ? errors : [report.trim()];
+  const ask = version ? t("artifacts.panel.fixAskVersion", { title, n: version }) : t("artifacts.panel.fixAsk", { title });
+  return `${ask}\n\n${t("artifacts.panel.fixReport")}\n${said.map((line) => `> ${line}`).join("\n")}`;
 }
 
 function PanelSkeleton({ app }: { app: boolean }) {
@@ -63,14 +90,20 @@ function PanelSkeleton({ app }: { app: boolean }) {
  * The artifact beside the chat on the desktop: this column holds its room and a resize edge, and main lays the artifacts
  * page over the room it measures here. Opening grows the column from the right; the chat keeps working beside it.
  */
-export function ArtifactPanel({ bridge: given }: { bridge?: ArtifactsPanelBridge | null }) {
+export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsPanelBridge | null; threadId?: string }) {
   const bridge = given === undefined ? panelBridge() : given;
   const { open, seq } = useArtifactPanel();
   const { dispatch } = useStore();
-  const covered = useCovered();
+  const refsOffered = useRefsOffered().refs;
+  const [failed, setFailed] = useState(false);
+  const [legacy, setLegacy] = useState(false);
+  const [theme, setTheme] = useState(scheme);
+  const [retry, setRetry] = useState(0);
   const slot = useRef<HTMLDivElement>(null);
   const room = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(() => (typeof window === "undefined" ? 520 : storedPanelWidth(window.innerWidth)));
+  const covered = useCovered(room);
+  const [width, setWidth] = useState(() => (typeof window === "undefined" ? 520 : storedPanelWidth(panelMaxWidth(), window.innerWidth)));
+  const maxWidth = () => panelMaxWidth(slot.current);
   const [mounted, setMounted] = useState(Boolean(open));
   const [settled, setSettled] = useState(false);
   const [ready, setReady] = useState(false);
@@ -83,27 +116,48 @@ export function ArtifactPanel({ bridge: given }: { bridge?: ArtifactsPanelBridge
   const place = useCallback(() => {
     if (!bridge) return;
     const el = room.current;
-    const on = Boolean(open && el && settled && ready && !covered && !dragging);
+    const on = Boolean(open && el && settled && ready && !covered && !dragging && !failed);
     if (!on || !el) { void bridge.place(null).catch(() => {}); return; }
     const rect = el.getBoundingClientRect();
     void bridge.place({ x: rect.left, y: rect.top, width: rect.width, height: rect.height }).catch(() => {});
-  }, [bridge, open, settled, ready, covered, dragging]);
+  }, [bridge, open, settled, ready, covered, dragging, failed]);
 
   useEffect(() => { if (bridge && !artifactPanelState().open) void bridge.hide().catch(() => {}); }, [bridge]);
 
   useEffect(() => {
     if (!open || !bridge) return;
     let live = true;
-    bridge.open(open.id, open.version, scheme()).then((result) => {
+    bridge.open(open.id, open.version, theme, retry > 0).then((result) => {
       if (!live) return;
       if (result && "panel" in result && result.panel) setReady(true);
       else closePanel(false);
     }).catch(() => { if (!live) return; closePanel(false); void openArtifactWindow(open.id); });
     return () => { live = false; };
-    // seq: the same artifact asked for again (a click on its card) still reaches main, which brings it forward
-  }, [bridge, open?.id, open?.version, seq]);
+    // seq: the same artifact asked for again (a click on its card) still reaches main, which brings it forward; theme:
+    // the app's light or dark changed, and the page follows; retry: Try again after a failed load
+  }, [bridge, open?.id, open?.version, seq, theme, retry]);
 
-  useEffect(() => { setReady(false); }, [shownId]);
+  useEffect(() => { setReady(false); setFailed(false); setLegacy(false); }, [shownId]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const watch = new MutationObserver(() => setTheme(scheme()));
+    watch.observe(root, { attributes: true, attributeFilter: ["data-scheme"] });
+    return () => watch.disconnect();
+  }, []);
+
+  // another conversation: the artifact it showed belongs to the last one
+  useEffect(() => {
+    const current = artifactPanelState().open;
+    if (current?.threadId && threadId && current.threadId !== threadId) closePanel(false);
+  }, [threadId]);
+
+  useEffect(() => {
+    if (!failed) return;
+    const again = () => { setFailed(false); setRetry((n) => n + 1); };
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, [failed]);
 
   // the column grows from the right before the page goes in, so the page never rides a moving edge
   useLayoutEffect(() => {
@@ -130,15 +184,20 @@ export function ArtifactPanel({ bridge: given }: { bridge?: ArtifactsPanelBridge
   useEffect(() => {
     const el = room.current;
     if (!el) return;
-    const watch = new ResizeObserver(() => place());
-    watch.observe(el);
-    const onResize = () => {
-      if (!artifactPanelState().open) return;
-      if (!panelFits()) { closePanel(false); return; }
-      setWidth((current) => clampPanelWidth(current, window.innerWidth));
+    // the window, the sidebar or a bot's panel changing size: the chat keeps its minimum, or the panel steps aside
+    const refit = () => {
+      place();
+      if (!artifactPanelState().open || !slot.current) return;
+      const most = maxWidth();
+      if (!panelFits(most)) { closePanel(false); return; }
+      setWidth((current) => (current > most ? clampPanelWidth(current, most) : current));
     };
-    window.addEventListener("resize", onResize);
-    return () => { watch.disconnect(); window.removeEventListener("resize", onResize); };
+    const watch = new ResizeObserver(refit);
+    watch.observe(el);
+    const row = slot.current?.parentElement;
+    if (row) { watch.observe(row); for (const child of Array.from(row.children)) watch.observe(child); }
+    window.addEventListener("resize", refit);
+    return () => { watch.disconnect(); window.removeEventListener("resize", refit); };
   }, [place, mounted]);
 
   useEffect(() => {
@@ -147,11 +206,13 @@ export function ArtifactPanel({ bridge: given }: { bridge?: ArtifactsPanelBridge
       const current = artifactPanelState().open;
       if (event.type === "closed") { closePanel(!event.reason); if (!event.reason) returnFocus(event.id ?? current?.id ?? null); return; }
       if (event.type === "window") { closePanel(false); if (current) void openArtifactWindow(current.id); return; }
+      if (event.type === "failed") { setFailed(true); return; }
+      if (event.type === "legacy") { setLegacy(true); return; }
       if (event.type === "fix" && current?.botId && event.text) {
-        dispatch({ type: "send", botId: current.botId, threadId: current.threadId, text: fixMessage(event.text) });
+        dispatch({ type: "send", botId: current.botId, threadId: current.threadId, text: fixMessage(event.text, current.title, event.v ?? current.version), ...(refsOffered ? { refs: [{ kind: "artifact" as const, id: current.id }] } : {}) });
       }
     });
-  }, [bridge, dispatch]);
+  }, [bridge, dispatch, refsOffered]);
 
   useEffect(() => {
     const el = slot.current;
@@ -166,8 +227,9 @@ export function ArtifactPanel({ bridge: given }: { bridge?: ArtifactsPanelBridge
     handle.setPointerCapture(event.pointerId);
     setDragging(true);
     let next = startWidth;
+    const most = maxWidth();
     const move = (moveEvent: PointerEvent) => {
-      next = clampPanelWidth(startWidth + (startX - moveEvent.clientX), window.innerWidth);
+      next = clampPanelWidth(startWidth + (startX - moveEvent.clientX), most);
       setWidth(next);
     };
     const end = () => {
@@ -187,12 +249,13 @@ export function ArtifactPanel({ bridge: given }: { bridge?: ArtifactsPanelBridge
     if (event.key === "Escape") { event.preventDefault(); closePanel(true); returnFocus(last.current?.id ?? null); return; }
     if (!step) return;
     event.preventDefault();
-    const next = clampPanelWidth(width + step, window.innerWidth);
+    const next = clampPanelWidth(width + step, maxWidth());
     setWidth(next);
     rememberPanelWidth(next);
   };
 
-  if (!bridge || !mounted) return null;
+  if (!bridge) return null;
+  if (!mounted) return <div ref={slot} data-artifact-panel="idle" aria-hidden="true" className="w-0 shrink-0 max-md:hidden" />;
   const shown = last.current;
   const slide = desktopMotionVars(desktopMotion());
   return (
@@ -228,8 +291,24 @@ export function ArtifactPanel({ bridge: given }: { bridge?: ArtifactsPanelBridge
             )}
           />
         </div>
-        <div ref={room} data-artifact-panel-room={ready ? "ready" : "loading"} className="relative min-w-0 flex-1 overflow-hidden rounded-[14px] bg-panel">
-          {(!ready || covered || dragging) && shown && <PanelSkeleton app={shown.kind === "app"} />}
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-[14px] bg-panel">
+          {legacy && shown && (
+            <div data-artifact-panel-legacy="" className="flex h-11 shrink-0 items-center gap-2 ps-1.5 pe-3">
+              <button type="button" aria-label={t("artifacts.panel.close")} onClick={() => { closePanel(true); returnFocus(shown.id); }} className="dusk-press inline-flex size-8 items-center justify-center rounded-full text-ink-secondary transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-ink/[0.06] hover:text-ink">
+                <X size={16} aria-hidden="true" />
+              </button>
+              <span dir="auto" className="min-w-0 truncate text-[13px] font-medium text-ink">{shown.title}</span>
+            </div>
+          )}
+          <div ref={room} data-artifact-panel-room={failed ? "failed" : ready ? "ready" : "loading"} className="relative min-h-0 flex-1">
+            {failed && shown ? (
+              <div role="alert" className="flex size-full flex-col items-center justify-center gap-1 px-6 pb-[8%] text-center">
+                <p className="text-[14px] font-medium leading-5 text-ink">{t("artifacts.panel.failedTitle")}</p>
+                <p className="max-w-[320px] text-pretty text-[13px] leading-[18px] text-ink-secondary">{t("artifacts.panel.failedBody")}</p>
+                <button type="button" onClick={() => { setFailed(false); setRetry((n) => n + 1); }} className="ui-button ui-button-primary mt-3">{t("artifacts.panel.retry")}</button>
+              </div>
+            ) : (!ready || covered || dragging) && shown ? <PanelSkeleton app={shown.kind === "app"} /> : null}
+          </div>
         </div>
       </aside>
       {dragging && <div aria-hidden="true" className="fixed inset-0 z-50 cursor-col-resize" />}

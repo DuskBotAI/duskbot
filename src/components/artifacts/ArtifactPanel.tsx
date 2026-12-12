@@ -10,7 +10,7 @@ import { X } from "../../icons";
 import type { ArtifactsPanelBridge, ArtifactsPanelEvent } from "../../../electron/cloud-account.mjs";
 import { openArtifactWindow, setSettingsCloser } from "./artifact-data";
 import {
-  artifactPanelState, clampPanelWidth, closePanel, forgetThreadShown, makingRoom, noteThreadShown, notePanelVersion, panelBridge, panelFits, panelMaxWidth, setRoomMaker, rememberPanelWidth, storedPanelWidth, useArtifactPanel, type PanelArtifact,
+  artifactPanelState, clampPanelWidth, closePanel, forgetThreadShown, makingRoom, noteThreadShown, notePanelVersion, panelBridge, panelFits, panelMaxWidth, setRoomMaker, rememberPanelWidth, roomReadyIn, storedPanelWidth, useArtifactPanel, type PanelArtifact,
 } from "./panel-state";
 
 const KEY_STEP = 24;
@@ -191,6 +191,15 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
     if (bridge) void bridge.hide().catch(() => {});
     return () => clearTimeout(timer);
   }, [open, bridge]);
+
+  // the width it was clamped to while room was still being made: once the room is there, it takes the width it keeps
+  useEffect(() => {
+    if (!open) return;
+    const wait = roomReadyIn();
+    if (!wait) return;
+    const timer = setTimeout(() => setWidth(storedPanelWidth(maxWidth(), window.innerWidth)), wait + 50);
+    return () => clearTimeout(timer);
+  }, [open?.id, seq]);
 
   useEffect(() => { place(); }, [place, width]);
   useEffect(() => {

@@ -115,6 +115,9 @@ export function makeRoom(room: Room): void {
 /** The columns put away for the panel are still closing. */
 export const makingRoom = (): boolean => Date.now() < makingRoomUntil;
 
+/** How long until the columns put away for the panel have closed. */
+export const roomReadyIn = (): number => Math.max(0, makingRoomUntil - Date.now());
+
 const shownSince = new Map<string, number>();
 
 /** The conversation the person is looking at changed: what lands in it from now on is new to them. */

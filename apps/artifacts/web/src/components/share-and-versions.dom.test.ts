@@ -276,6 +276,17 @@ describe("the share dialog opening", () => {
     expect(placeholders(host)).toBe(0);
   });
 
+  it("an owner's closed dialog loads who has access, so its first open shows the list at once at its settled height", async () => {
+    membersDelay = 120;
+    share({ open: false, prefetch: true });
+    await wait(200);
+    act(() => root?.unmount()); root = null; document.body.innerHTML = "";
+    membersDelay = 2_000;
+    const opened = share();
+    expect(people(opened.host)).toBe(2);
+    expect(placeholders(opened.host)).toBe(0);
+  });
+
   it("a private artifact is complete at once, and a second open shows the last list while it refreshes", async () => {
     const privateOne = { ...artifact, id: "aprivate00000000000000", share: { level: "private" as const, linkRole: "view" as const, pinnedVersion: null } };
     membersDelay = 2_000;

@@ -38,6 +38,8 @@ const inviteMessage = (err: unknown) =>
 
 export interface ShareDialogProps {
   open: boolean;
+  /** Load who has access while the dialog is still closed, so its first open shows the settled list at once. */
+  prefetch?: boolean;
   onClose: () => void;
   artifact: ArtifactMeta;
   owner: { name: string; email: string; avatarUrl?: string };
@@ -59,7 +61,7 @@ export function forgetKnownMembers(): void {
   knownMembers.clear();
 }
 
-export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShareChange, onInviteToDusk }: ShareDialogProps) {
+export function ShareDialog({ open, prefetch = false, onClose, artifact, owner, shareGate, onShareChange, onInviteToDusk }: ShareDialogProps) {
   const [members, setMembersState] = useState<Member[] | null>(() => membersAtOpen(artifact.id, artifact.share.level));
   const setMembers = (next: Member[] | null | ((list: Member[] | null) => Member[] | null)) => setMembersState((list) => {
     const value = typeof next === "function" ? next(list) : next;
@@ -87,6 +89,12 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
     setMembersState(membersAtOpen(artifact.id, artifact.share.level));
     load(); setInviteError(""); setShareError(""); setOutsider(null);
   }, [open, artifact.id]);
+  useEffect(() => {
+    if (!prefetch || open || knownMembers.has(artifact.id) || artifact.share.level === "private") return;
+    let live = true;
+    api.members(artifact.id).then((r) => { knownMembers.set(artifact.id, r.members); if (live) setMembersState(r.members); }).catch(() => {});
+    return () => { live = false; };
+  }, [prefetch, artifact.id]);
   useEffect(() => { setGate(shareGate ?? null); }, [shareGate]);
 
   const applyShare = async (change: ArtifactShare) => {

@@ -459,6 +459,7 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
       {account && (
         <ShareDialog
           open={shareOpen}
+          prefetch={owner}
           onClose={() => setShareOpen(false)}
           artifact={artifact}
           owner={account}

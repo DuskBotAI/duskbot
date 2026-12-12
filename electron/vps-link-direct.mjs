@@ -761,16 +761,19 @@ const SKIP_FAILED_MS = 30 * 60_000;
 export const PREFER_GRACE_MS = 3000;
 /** ways start this far apart, best first, so a quick good one spares the others the dial */
 export const STAGGER_MS = 250;
+/** the ways that failed on this network get this head start on the cloud relay (billed per message) when they are tried again */
+export const LAST_AFTER_MS = 1500;
 
 /**
  * one connect() over several transports, best first (ssh, 443, webrtc, the cloudflare tunnel, then the cloud relay):
  * the ways that did not fail on this network start together, STAGGER_MS apart, and the best ranked one that connects
- * wins (a lesser one that connects first waits PREFER_GRACE_MS for the better ones); the losers are closed. a way that
- * failed on this network is tried after them, one at a time, and `last` ways (the cloud relay, billed per message) only
- * when nothing else connected. the error of the last try is thrown with every try's error in `errors`, best first.
+ * wins (a lesser one that connects first waits PREFER_GRACE_MS for the better ones); the losers are closed. when none of
+ * them connects, the ways that failed on this network are tried again together with the `last` ways (the cloud relay,
+ * billed per message), which start LAST_AFTER_MS later or once the others have all failed, whichever comes first. the
+ * error of the last try is thrown with every try's error in `errors`, best first.
  * `connect.better(via)` dials only the ways ranked above `via`, for an upgrade: a link, or null.
  */
-export function orderedConnect(list, { network = networkFingerprint, now = Date.now, log = () => {}, last = new Set(["cloud"]), graceMs = PREFER_GRACE_MS, staggerMs = STAGGER_MS } = {}) {
+export function orderedConnect(list, { network = networkFingerprint, now = Date.now, log = () => {}, last = new Set(["cloud"]), graceMs = PREFER_GRACE_MS, staggerMs = STAGGER_MS, lastAfterMs = LAST_AFTER_MS } = {}) {
   const failed = new Map();
   const here = () => { try { return network(); } catch { return null; } };
   const rank = (name) => list.findIndex((one) => one.name === name);
@@ -796,6 +799,13 @@ export function orderedConnect(list, { network = networkFingerprint, now = Date.
         resolve({ ...results.get(best.name).link, via: best.name });
       };
       const started = new Set();
+      const others = group.filter((one) => !last.has(one.name));
+      const startsIn = (one, i) => (last.has(one.name) && others.length ? Math.max(i * staggerMs, lastAfterMs) : i * staggerMs);
+      const following = () => {
+        const next = group.findIndex((one) => !started.has(one.name) && !last.has(one.name));
+        if (next >= 0 || !others.every((one) => results.has(one.name))) return next;
+        return group.findIndex((one) => !started.has(one.name));
+      };
       const launch = (i) => {
         const one = group[i];
         if (settled || !one || started.has(one.name)) return;
@@ -815,11 +825,11 @@ export function orderedConnect(list, { network = networkFingerprint, now = Date.
           trail("link.attempt", { way: one.name, ok: false, errCode: error?.code ?? error?.level, msg: error?.message });
           results.set(one.name, { error: tagged });
           // the next way starts now instead of waiting for its turn
-          launch(group.findIndex((other) => !started.has(other.name)));
+          launch(following());
           finish();
         });
       };
-      group.forEach((_one, i) => { timers[i] = setTimeout(() => launch(i), i * staggerMs); timers[i].unref?.(); });
+      group.forEach((one, i) => { timers[i] = setTimeout(() => launch(i), startsIn(one, i)); timers[i].unref?.(); });
       launch(0);
     });
   }
@@ -828,12 +838,8 @@ export function orderedConnect(list, { network = networkFingerprint, now = Date.
     const fresh = (name) => { const seen = failed.get(name); return !seen || seen.on !== at || now() - seen.at > SKIP_FAILED_MS; };
     const errors = [];
     const first = ways.filter((one) => !last.has(one.name) && fresh(one.name));
-    const won = await race(first, errors, at);
+    const won = (await race(first, errors, at)) ?? (await race(ways.filter((one) => !first.includes(one)), errors, at));
     if (won) return won;
-    for (const one of ways.filter((way) => !first.includes(way))) {
-      const link = await race([one], errors, at);
-      if (link) return link;
-    }
     errors.sort((a, b) => rank(a.via) - rank(b.via));
     throw Object.assign(errors.at(-1) ?? new Error("no direct transport"), { errors });
   }

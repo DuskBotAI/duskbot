@@ -7,7 +7,7 @@
 import { ackCounter, DIRECT_MAGIC, directReader, directRecord, REC_SEALED } from "./direct-records";
 import { peerClass, rtcConnector, type DirectConn, type IceServer } from "./direct-rtc";
 import { base64url, sealRaw, unbase64, utf8 } from "./link-crypto";
-import { openFrame, relayNow, type FrameGuard, type RelayChannel, type RelayFrame } from "./relay";
+import { openFrame, relayNow, spread, StreamMovedError, type FrameGuard, type RelayChannel, type RelayFrame } from "./relay";
 
 export const BACKOFF_MS = [1000, 5000, 15_000, 60_000, 3 * 60_000, 10 * 60_000, 30 * 60_000];
 /** a link up this long starts its backoff over when it drops */
@@ -19,6 +19,11 @@ export const MOVE_AFTER_MS = 3000;
 /** how long a phone at start waits before it dials: the app's first requests have the relay to themselves meanwhile */
 export const DIAL_AFTER_START_MS = 2500;
 const HEAD_TIMEOUT_MS = 15_000;
+/** a link silent this long, or four round trips, gets no new requests (they take the relay, and an event stream moves
+ * there) until it answers a ping again */
+export const PING_WARY_MS = 4000;
+/** a busy or jittery link answers pings late: only this much silence, or four round trips, means it is gone */
+export const PING_SILENCE_MS = 10_000;
 const BODY_PIECE = 128 * 1024;
 const RECEIVE_HIGH = 8 * 1024 * 1024;
 
@@ -28,6 +33,25 @@ export type Connect = () => Promise<DirectConn>;
 /** a refusal from the server itself, not the network: asking again soon would change nothing */
 export class DirectRefusedError extends Error {
   constructor(message: string) { super(message); this.name = "DirectRefusedError"; }
+}
+
+
+const SEND_ID = /^[A-Za-z0-9_-]{16,80}$/;
+/** the routes that answer every request for one sendId with one receipt even while the first is still running (a chat
+ * or room send: server/send-idempotency.ts, under the send sequencer). An edit or a slash command checks its sendId and
+ * then waits, so a copy sent meanwhile would run twice: those are never sent again here */
+const SEND_ROUTE = /^\/api\/(?:bots|groups)\/[\w-]+\/messages$/;
+/** the sendId of a send that may go again after its link was lost, or null */
+export function resendableSend(method: string, path: string, headers: HeadersInit, body: Uint8Array | null | undefined): string | null {
+  if (method !== "POST" || !SEND_ROUTE.test(path.split("?")[0]) || !body?.length || body.length > 256 * 1024) return null;
+  if (!/json/i.test(new Headers(headers).get("content-type") ?? "")) return null;
+  try {
+    const value: unknown = JSON.parse(new TextDecoder().decode(body));
+    if (!value || typeof value !== "object") return null;
+    const { sendId, text } = value as { sendId?: unknown; text?: unknown };
+    if (typeof text === "string" && text.trim().startsWith("/")) return null;
+    return typeof sendId === "string" && SEND_ID.test(sendId) ? sendId : null;
+  } catch { return null; }
 }
 
 const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) => "abcdefghijklmnopqrstuvwxyz234567"[byte & 31]).join("");
@@ -56,7 +80,7 @@ export function createDirectLink({ channel, key, guard, connect, onFrame, onChan
     clearTimeout(retryTimer);
     attempt += 1;
     set("waiting");
-    retryTimer = setTimeout(() => void dial(), ms);
+    retryTimer = setTimeout(() => void dial(), spread(ms));
   }
 
   function drop(reason: string) {
@@ -75,19 +99,22 @@ export function createDirectLink({ channel, key, guard, connect, onFrame, onChan
     retry();
   }
 
-  function ping(limit = Math.max(4000, (rtt ?? 1000) * 4)) {
+  function ping(limit = Math.max(PING_SILENCE_MS, (rtt ?? 1000) * 4), wary = Math.max(PING_WARY_MS, (rtt ?? 1000) * 4)) {
     const on = conn;
     if (!on) return;
     const n = (pingSeq += 1);
     outstanding.set(n, now());
     void push({ t: "ping", r: "", n });
     // a busy link answers late but keeps delivering: only silence means it is gone
+    const step = Math.min(limit, wary);
     const check = () => {
       if (!outstanding.has(n) || conn !== on) return;
-      if (now() - heardAt >= limit) drop("no answer");
-      else setTimeout(check, limit / 2);
+      const silent = now() - heardAt;
+      if (silent >= limit) { drop("no answer"); return; }
+      if (silent >= wary && !suspect && state === "up") { suspect = true; set("up"); }
+      setTimeout(check, step / 2);
     };
-    setTimeout(check, limit);
+    setTimeout(check, step);
   }
 
   /** sealed in order; resolves once its record is handed to the channel */
@@ -226,6 +253,8 @@ type Entry = {
   frame?(frame: RelayFrame): void;
   /** a relay event stream: ended so it reconnects, now over the direct link */
   move?(): void;
+  /** a direct event stream on a link gone quiet: ended so it reconnects over the relay */
+  retreat?(): void;
 };
 
 type Lifecycle = { onResume?(listener: () => void): () => void; onPause?(listener: () => void): () => void };
@@ -269,6 +298,8 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
     onChange: ({ state, lost }) => {
       if (lost) for (const entry of Array.from(entries.values())) if (entry.via === "direct") entry.lost();
       clearTimeout(moveTimer);
+      // a link gone quiet: its event streams move to the relay now rather than wait out the silence
+      if (state === "up" && !link.ready()) for (const entry of Array.from(entries.values())) if (entry.via === "direct") entry.retreat?.();
       if (state === "up" && link.ready()) moveTimer = setTimeout(() => { if (link.ready()) for (const entry of Array.from(entries.values())) entry.move?.(); }, MOVE_AFTER_MS);
     },
   });
@@ -279,7 +310,7 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
     if (!/text\/event-stream/i.test(accept)) return relay.request(method, path, headers, body, signal, onBodyProgress);
     // an event stream on the relay: once direct is up it is ended, and the event source opens it again over direct
     const r = randomId(), moved = new AbortController();
-    entries.set(r, { via: "relay", lost: () => {}, move: () => { entries.delete(r); moved.abort(); } });
+    entries.set(r, { via: "relay", lost: () => {}, move: () => { entries.delete(r); moved.abort(new StreamMovedError()); } });
     const forget = () => entries.delete(r);
     signal?.addEventListener("abort", forget, { once: true });
     return relay.request(method, path, headers, body, signal ? AbortSignal.any([signal, moved.signal]) : moved.signal, onBodyProgress).then((response) => {
@@ -292,8 +323,8 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
             if (chunk.done) { forget(); controller.close(); } else controller.enqueue(chunk.value);
           } catch (error) {
             forget();
-            // moved, not failed: the stream ends cleanly, as a server that closed it would
-            if (moved.signal.aborted && !signal?.aborted) controller.close(); else controller.error(error);
+            // moved, not failed: the reader opens it again over the direct link from its last event
+            controller.error(moved.signal.aborted && !signal?.aborted ? new StreamMovedError() : error);
           }
         },
         cancel(reason) { forget(); return reader.cancel(reason); },
@@ -305,6 +336,7 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
   const viaDirect: RelayChannel["request"] = (method, path, headers = {}, body, signal, onBodyProgress) => {
     const r = randomId();
     const idempotent = (method === "GET" || method === "HEAD") && !body?.length;
+    const resendable = resendableSend(method, path, headers, body) !== null;
     stats.direct += 1;
     return new Promise<Response>((resolve, reject) => {
       let controller: ReadableStreamDefaultController<Uint8Array>;
@@ -315,10 +347,11 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
       const fail = (error: unknown) => { if (finished) return; cleanup(); controller.error(error); reject(error); };
       const cancel = (error: unknown) => { fail(error); void link.push({ t: "cancel", r }).catch(() => {}); };
       const onAbort = () => cancel(signal?.reason);
-      /** nothing came back and asking again changes nothing (a GET or HEAD, or anything that never left): over the relay */
-      const again = (why: unknown) => {
+      /** nothing came back and asking again changes nothing (a GET or HEAD, or anything that never left; once the link
+       * is lost, a send with its sendId too): over the relay */
+      const again = (why: unknown, lostLink = false) => {
         if (finished) return;
-        if (headed || (reached && !idempotent)) { fail(why); return; }
+        if (headed || (reached && !idempotent && !(lostLink && resendable))) { fail(why); return; }
         cleanup();
         controller.error(why);
         stats.direct -= 1;
@@ -328,7 +361,7 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
       };
       const arm = () => {
         clearTimeout(timer);
-        timer = setTimeout(() => { void link.push({ t: "cancel", r }).catch(() => {}); again(new Error("relay request timed out")); }, HEAD_TIMEOUT_MS);
+        timer = setTimeout(() => { void link.push({ t: "cancel", r }).catch(() => {}); again(new Error("relay request timed out")); }, Math.max(HEAD_TIMEOUT_MS, (link.rtt() ?? 0) * 8));
       };
       const stream = new ReadableStream<Uint8Array>({
         start(value) { controller = value; },
@@ -341,9 +374,11 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
         if ((controller.desiredSize ?? 0) < bytes.length) { cancel(new Error("relay response too large")); return; }
         controller.enqueue(bytes);
       };
+      const eventStream = /text\/event-stream/i.test(new Headers(headers).get("accept") ?? "");
       entries.set(r, {
         via: "direct",
-        lost: () => again(new Error("The connection to your server changed. Try again.")),
+        ...(eventStream ? { retreat: () => { if (headed) cancel(new StreamMovedError()); else again(new StreamMovedError()); } } : {}),
+        lost: () => again(new Error("The connection to your server changed. Try again."), true),
         frame(frame) {
           if (finished) return;
           if (frame.t === "head") {

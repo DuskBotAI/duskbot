@@ -10191,7 +10191,7 @@
 "artifacts.live.updating": "Updating",
 "artifacts.live.newApp": "New app",
 "artifacts.live.newDoc": "New document",
-"artifacts.live.untitled": "Artifact",
+"artifacts.live.untitled": "Untitled",
 "artifacts.live.lines": "{count} lines",
 "artifacts.failed.title": "{title} didn't save",
 "artifacts.failed.untitledCreate": "The artifact didn't save",

@@ -107,6 +107,16 @@ describe("artifact tools", () => {
     expect(f.cards).toEqual([]);
   });
 
+  it("puts an update's what-changed line on its card, and a new artifact's card has none", async () => {
+    const f = setup();
+    signIn(f.service.base);
+    await f.call(app);
+    expect(f.cards[0]!.card.note).toBeUndefined();
+    const id = f.cards[0]!.card.id;
+    expect((await f.call({ action: "update", id, content: "<h1>Tips v2</h1>", note: "  Totals now\n split by person " })).status).toBe(200);
+    expect(f.cards[1]!.card).toMatchObject({ version: 2, change: "updated", note: "Totals now split by person" });
+  });
+
   it("updates with the version it last saw, and on a newer save tells the bot to read and merge", async () => {
     const f = setup();
     signIn(f.service.base);

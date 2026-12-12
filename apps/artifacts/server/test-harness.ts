@@ -88,7 +88,7 @@ export async function startFixture(options: { repo?: ArtifactsRepo; objects?: Ob
   };
   let app: ReturnType<typeof createArtifactsApp> | null = null;
   const live = options.live ? createLive({ verifyLiveToken: token => app!.verifyLiveToken(token), currentRole: grant => app!.liveAccess(grant), clientKey: req => app!.liveClientKey(req),
-    signedIn: req => app!.liveSignedIn(req), snapshotEveryMs: options.snapshotEveryMs, allowedOrigins: [PUBLIC_URL], repo: memoryDocRepo(), sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version) }, maxDocBytes: options.maxDocBytes ?? 64 * 1024,
+    signedIn: req => app!.liveSignedIn(req), snapshotEveryMs: options.snapshotEveryMs, allowedOrigins: [PUBLIC_URL], repo: memoryDocRepo(), sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version), latestVector: id => app!.service.latestVector(id) }, maxDocBytes: options.maxDocBytes ?? 64 * 1024,
     guestLimits: options.guestLimits, roomPeers: options.roomPeers, debounceMs: options.liveDebounceMs, maxDebounceMs: options.liveDebounceMs ? options.liveDebounceMs * 3 : undefined }) : null;
   app = createArtifactsApp({ config, repo, objects: options.objects ?? createMemoryObjectStore(), docs: sink => live?.docStore ?? createMemoryDocStore(() => sink), accounts: client, now: () => clock.now, log: () => {},
     mail: { async send(message) { mail.push(message); } }, live: { closeArtifact: id => { closed.push(id); live?.closeArtifact(id); }, ...(live ? { refreshArtifact: (id: string) => live.refreshArtifact(id) } : {}), purgeArtifact: async id => { purged.push(id); await live?.purgeArtifact(id); } } });

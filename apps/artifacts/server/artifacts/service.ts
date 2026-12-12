@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
+import * as Y from "yjs";
 import { ARTIFACT_ID, ARTIFACT_LIMITS, accessRole, cleanGuestName, linkEdits, type ArtifactLookupResult, type ArtifactPendingInvite, type ArtifactFormat, type ArtifactKind, type ArtifactMeta, type ArtifactState, type ArtifactVersionMeta, type LinkRole, type Role, type ShareLevel } from "../../../../shared/artifacts.ts";
 import type { ObjectStore } from "../../../dashboard/server/pages/object-store.ts";
 import { compileJsxPage } from "../../../../server/jsx-compile.ts";
@@ -65,6 +66,8 @@ export interface ServiceOptions {
   publicUrl: string;
   secret: string;
   publicViewing: boolean;
+  /** whether a doc's link may let anyone edit (`DUSK_ARTIFACTS_LINK_EDIT`); off, an edit link reads as a view link */
+  linkEdit?: boolean;
   live?: LiveHooks;
   mail?: Mail | null;
   /** the account service: who has a dusk bot account, and the sign-up invite for who has not */
@@ -274,7 +277,8 @@ export function createArtifactService(options: ServiceOptions) {
   async function meta(record: ArtifactRecord, role: Role, member: MemberRecord | null): Promise<ArtifactMeta> {
     const owner = role === "owner" || member ? await repo.getAccount(record.ownerId) : null;
     return {
-      id: record._id, title: record.title, kind: record.kind, format: record.format, state: record.state, head: record.head, share: record.share, role,
+      id: record._id, title: record.title, kind: record.kind, format: record.format, state: record.state, head: record.head, role,
+      share: !options.linkEdit && record.share.linkRole === "edit" ? { ...record.share, linkRole: "view" } : record.share,
       owner: owner && !owner.deletedAt ? { name: owner.name, ...(owner.avatarUrl ? { avatarUrl: owner.avatarUrl } : {}) } : null,
       createdBy: { kind: record.createdBy.kind, ...(record.createdBy.botName ? { botName: record.createdBy.botName } : {}) },
       createdAt: record.createdAt.getTime(), updatedAt: record.updatedAt.getTime(), viewCount: role === "owner" ? record.viewCount : 0,
@@ -288,7 +292,7 @@ export function createArtifactService(options: ServiceOptions) {
     const author = named && !guest ? await repo.getAccount(version.author.accountId) : null;
     return { n: version.n, via: version.via,
       author: guest ? { name: `${guest} (guest)`, guest: true } : { name: author && !author.deletedAt ? author.name : "Someone", ...(version.author.botName ? { bot: version.author.botName } : {}) },
-      ...(named && version.guests?.length ? { guests: version.guests } : {}),
+      ...(named && version.guests?.length ? { guests: version.guests } : {}), ...(version.class === "guard" ? { guard: true as const } : {}),
       ...(version.note ? { note: version.note } : {}), ...(version.name ? { name: version.name } : {}), bytes: version.bytes, createdAt: version.createdAt.getTime() };
   }
 
@@ -465,7 +469,7 @@ export function createArtifactService(options: ServiceOptions) {
    * a link writer keeps the REST role viewer; only the live document takes its writes. */
   async function liveAccess(record: ArtifactRecord, viewer: Viewer): Promise<{ role: Role; linkEdit: boolean }> {
     const { role } = await roleOf(record, viewer);
-    return { role, linkEdit: role !== "none" && options.publicViewing && linkEdits(record) };
+    return { role, linkEdit: role !== "none" && options.publicViewing && !!options.linkEdit && linkEdits(record) };
   }
 
   return {
@@ -595,6 +599,11 @@ export function createArtifactService(options: ServiceOptions) {
         await repo.updateArtifact(id, { share: { ...written.share, linkRole: "view" } });
         await refreshLive(id);
         await audit("system", "guest_storage_link_off", id);
+        const owner = await repo.getAccount(written.ownerId);
+        if (owner?.email && !owner.deletedAt) {
+          await mailTo([owner.email], "Editing by link was turned off on your dusk bot artifact", [`People with the link to "${written.title}" made many changes, so dusk bot turned editing by link off. They can still view it.`,
+            "Your work is kept in its version history. You can turn editing by link back on from Share.", `${options.publicUrl}/a/${id}`]);
+        }
       }
       return version.n;
     },
@@ -667,7 +676,16 @@ export function createArtifactService(options: ServiceOptions) {
       return { artifacts, next: rows.length > limit && last ? `${last.updatedAt.getTime()}_${last._id}` : null };
     },
 
-    async versions(id: string, viewer: Viewer, input: { before?: number; limit?: number }) {
+    /** the Yjs state vector of the newest version, for the live service's record of what is kept */
+    async latestVector(id: string): Promise<Map<number, number> | null> {
+      const version = (await repo.listVersions(id, { limit: 1 }))[0];
+      if (!version) return null;
+      const state = await objects.get(`${version.contentKey}/ydoc.bin`).catch(() => null);
+      return state?.body.length ? Y.decodeStateVector(Y.encodeStateVectorFromUpdate(new Uint8Array(state.body))) : null;
+    },
+
+    /** `all`: every version; otherwise guard versions in a row show as the newest of them, with how many it stands for */
+    async versions(id: string, viewer: Viewer, input: { before?: number; limit?: number; all?: boolean }) {
       const { record, role, member } = await open(id, viewer);
       const named = role === "owner" || !!member;
       const limit = Math.min(100, Math.max(1, input.limit ?? 50));
@@ -678,7 +696,14 @@ export function createArtifactService(options: ServiceOptions) {
         return { versions: version ? [await versionMeta(version, record, named)] : [], next: null };
       }
       const rows = await repo.listVersions(id, { before: input.before, limit: limit + 1 });
-      const versions = await Promise.all(rows.slice(0, limit).map(version => versionMeta(version, record, named)));
+      const page = rows.slice(0, limit);
+      const listed: Array<{ version: VersionRecord; collapsed: number }> = [];
+      for (const version of page) {
+        const last = listed[listed.length - 1];
+        if (!input.all && version.class === "guard" && last?.version.class === "guard") last.collapsed++;
+        else listed.push({ version, collapsed: 0 });
+      }
+      const versions = await Promise.all(listed.map(async ({ version, collapsed }) => ({ ...(await versionMeta(version, record, named)), ...(collapsed ? { collapsed } : {}) })));
       return { versions, next: rows.length > limit ? String(rows[limit - 1]!.n) : null };
     },
 
@@ -725,9 +750,10 @@ export function createArtifactService(options: ServiceOptions) {
       if (!["private", "invited", "link", "public"].includes(level)) fail(400, "invalid", "Pick private, invited, link or public.");
       // a link keeps what it lets people do while it stays a link; any other level reads only. An old "comment" link
       // falls back to view on its next change.
-      const kept: LinkRole = level === "link" && record.share.linkRole === "edit" ? "edit" : "view";
+      const kept: LinkRole = level === "link" && record.share.linkRole === "edit" && options.linkEdit ? "edit" : "view";
       const linkRole = (input.linkRole ?? kept) as LinkRole;
       if (linkRole !== "view" && linkRole !== "edit") fail(400, "invalid", "People with the link can view, or edit a document. Invite people to let them comment.");
+      if (linkRole === "edit" && !options.linkEdit) fail(400, "invalid", "People with the link can view. Invite people to let them edit.");
       if (linkRole === "edit" && record.kind !== "doc") fail(400, "invalid", "Only documents can be edited by anyone with the link. Invite people to let them edit an app.");
       if (linkRole === "edit" && level !== "link") fail(400, "invalid", "Only a link can let people edit. Public pages are view only.");
       let pinnedVersion = input.pinnedVersion === undefined ? record.share.pinnedVersion : input.pinnedVersion === null ? null : Number(input.pinnedVersion);

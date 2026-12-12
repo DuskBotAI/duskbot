@@ -84,7 +84,8 @@ export function artifactRoutes(deps: Deps): Route<Ctx>[] {
     }),
     route<Ctx>("GET", R.versions, async (ctx, { id }) => {
       const viewer = await ctx.viewer();
-      send(ctx.res, 200, await service.versions(id!, viewer, { before: intParam(ctx.url.searchParams.get("before"), "before"), limit: intParam(ctx.url.searchParams.get("limit"), "limit") }));
+      send(ctx.res, 200, await service.versions(id!, viewer, { before: intParam(ctx.url.searchParams.get("before"), "before"), limit: intParam(ctx.url.searchParams.get("limit"), "limit"),
+        all: ctx.url.searchParams.get("all") === "1" }));
     }),
     route<Ctx>("POST", R.versions, async (ctx, { id }) => {
       const { viewer } = await ctx.mutation();

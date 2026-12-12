@@ -6,18 +6,24 @@ import * as Y from "yjs";
 import { ARTIFACT_LIMITS } from "../../../../shared/artifacts.ts";
 import { docToMarkdown } from "../../../../shared/artifacts-doc-markdown.ts";
 import { cleanDoc, DOC_FRAGMENT, EMPTY_DOC, isSafeImageSrc } from "../../../../shared/artifacts-doc-schema.ts";
-import type { DocAuthor, DocVersionInput, DocVersionSink, LiveDocRepo, LiveNote } from "./types.ts";
+import type { DocAuthor, DocMeta, DocVersionInput, DocVersionSink, LiveDocRepo, LiveNote } from "./types.ts";
 import type { LiveContext } from "./hocuspocus.ts";
 
 export const SNAPSHOT_EVERY_MS = 10 * 60 * 1000;
 
-export function memoryDocRepo(): LiveDocRepo & { states: Map<string, Uint8Array> } {
+export function memoryDocRepo(): LiveDocRepo & { states: Map<string, Uint8Array>; metas: Map<string, DocMeta> } {
   const states = new Map<string, Uint8Array>();
+  const metas = new Map<string, DocMeta>();
   return {
     states,
+    metas,
     load: async (name) => states.get(name) ?? null,
-    store: async (name, state) => void states.set(name, state.slice()),
-    remove: async (name) => void states.delete(name),
+    store: async (name, state, meta) => {
+      states.set(name, state.slice());
+      if (meta) metas.set(name, structuredClone(meta));
+    },
+    remove: async (name) => { states.delete(name); metas.delete(name); },
+    loadMeta: async (name) => (metas.has(name) ? structuredClone(metas.get(name)!) : null),
   };
 }
 
@@ -26,6 +32,7 @@ interface DocRow {
   state: Binary;
   bytes: number;
   updatedAt: Date;
+  meta?: DocMeta;
 }
 
 export function mongoDocRepo(db: Db): LiveDocRepo {
@@ -35,8 +42,12 @@ export function mongoDocRepo(db: Db): LiveDocRepo {
       const row = await docs.findOne({ _id: name }, { projection: { state: 1 } });
       return row ? new Uint8Array(row.state.buffer) : null;
     },
-    async store(name, state) {
-      await docs.replaceOne({ _id: name }, { state: new Binary(state), bytes: state.byteLength, updatedAt: new Date() }, { upsert: true });
+    async store(name, state, meta) {
+      await docs.replaceOne({ _id: name }, { state: new Binary(state), bytes: state.byteLength, updatedAt: new Date(), ...(meta ? { meta } : {}) }, { upsert: true });
+    },
+    async loadMeta(name) {
+      const row = await docs.findOne({ _id: name }, { projection: { meta: 1 } });
+      return row?.meta ?? null;
     },
     async remove(name) {
       await docs.deleteOne({ _id: name });
@@ -121,11 +132,19 @@ interface DocTrack {
   /** Yjs client ids that members or this server wrote with; a guest may never write as one */
   memberClients: Set<number>;
   guestClients: Set<number>;
+  lastGuardAt: number;
   guarding?: Promise<void>;
 }
 
-/** What a guest's write would do: go ahead, or be refused because it writes as a member's client. */
-export type GuestWrite = "ok" | "forbidden";
+/** Security: at most one guard version per document in this time; meanwhile a guest's write that would need another
+ * waits (the page is told to slow down), so one guest cannot fill the history or the storage bound with them. */
+export const GUARD_EVERY_MS = 60_000;
+/** guest client ids kept with a document; a guest id past this is forgotten and treated as unknown (a member's) */
+const GUEST_IDS_KEPT = 5000;
+
+/** What a guest's write would do: go ahead; be refused because it writes as a member's client; or wait `ms` because a
+ * guard version was cut too recently to cut another. */
+export type GuestWrite = "ok" | "forbidden" | { wait: number };
 
 const clientsOf = (update: Uint8Array) => new Set(Y.decodeUpdate(update).structs.map((struct) => struct.id.client));
 const vectorOf = (doc: Y.Doc) => Y.decodeStateVector(Y.encodeStateVector(doc));
@@ -157,7 +176,7 @@ export class LivePersistence implements Extension {
     let t = this.tracks.get(name);
     if (!t) {
       t = { lastCutAt: this.now(), dirty: false, author: { accountId: null }, full: false, guests: new Set(), memberDirty: false, memberAuthor: { accountId: null },
-        cutSv: new Map(), memberClients: new Set(), guestClients: new Set() };
+        cutSv: new Map(), memberClients: new Set(), guestClients: new Set(), lastGuardAt: 0 };
       this.tracks.set(name, t);
     }
     return t;
@@ -183,9 +202,27 @@ export class LivePersistence implements Extension {
     if (artifactOf(documentName)?.kind === "doc") guardImages(document);
     const t = this.track(documentName);
     t.full = (state?.byteLength ?? 0) > this.maxBytes;
-    // what was stored may be newer than the last version, so it counts as members' work not yet kept
-    for (const client of vectorOf(document).keys()) t.memberClients.add(client);
-    t.memberDirty = !!state?.byteLength;
+    const meta = await this.repo.loadMeta?.(documentName) ?? null;
+    const vector = vectorOf(document);
+    if (meta) {
+      t.memberClients = new Set(meta.members);
+      t.guestClients = new Set(meta.guests);
+      t.cutSv = new Map(meta.cutSv);
+      t.lastGuardAt = meta.lastGuardAt ?? 0;
+    } else {
+      // a row from before this was kept: every writer counts as a member (a guest refused for it starts afresh with a
+      // new client id), and what the newest version holds is kept
+      for (const client of vector.keys()) t.memberClients.add(client);
+      const id = artifactOf(documentName)?.id;
+      t.cutSv = (id && await this.sink.latestVector?.(id).catch(() => null)) || new Map();
+    }
+    t.memberDirty = [...vector].some(([client, clock]) => !t.guestClients.has(client) && clock > (t.cutSv.get(client) ?? 0));
+  }
+
+  private metaOf(name: string): DocMeta | undefined {
+    const t = this.tracks.get(name);
+    if (!t || artifactOf(name)?.kind !== "doc") return undefined;
+    return { members: [...t.memberClients], guests: [...t.guestClients].slice(-GUEST_IDS_KEPT), cutSv: [...t.cutSv], lastGuardAt: t.lastGuardAt };
   }
 
   async onChange({ documentName, transactionOrigin, update }: { documentName: string; transactionOrigin: unknown; update: Uint8Array }): Promise<void> {
@@ -221,6 +258,7 @@ export class LivePersistence implements Extension {
     for (const struct of decoded.structs) if (t.memberClients.has(struct.id.client)) return "forbidden";
     for (const struct of decoded.structs) t.guestClients.add(struct.id.client);
     await t.guarding;
+    if (t.guestClients.size > GUEST_IDS_KEPT * 2) t.guestClients = new Set([...t.guestClients].slice(-GUEST_IDS_KEPT));
     let losesMemberWork = false;
     for (const [client, deletes] of decoded.ds.clients) {
       if (t.guestClients.has(client) && !t.memberClients.has(client)) continue;
@@ -228,6 +266,9 @@ export class LivePersistence implements Extension {
       if (deletes.some((item) => item.clock + item.len > kept)) { losesMemberWork = true; break; }
     }
     if (losesMemberWork) {
+      const wait = t.lastGuardAt + GUARD_EVERY_MS - this.now();
+      if (wait > 0) return { wait };
+      t.lastGuardAt = this.now();
       t.guarding ??= this.cut(name, document, { via: "snapshot", author: t.memberAuthor, cls: "guard" }).then(() => undefined).finally(() => { t.guarding = undefined; });
       await t.guarding;
     }
@@ -251,7 +292,7 @@ export class LivePersistence implements Extension {
   async storeNow(name: string, document: Document): Promise<number> {
     if (this.purged.has(name)) throw new Error(`purged: ${name}`);
     const state = Y.encodeStateAsUpdate(document);
-    await this.repo.store(name, state);
+    await this.repo.store(name, state, this.metaOf(name));
     this.setFull(name, document, state.byteLength > this.maxBytes);
     return state.byteLength;
   }

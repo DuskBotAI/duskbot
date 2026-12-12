@@ -9,7 +9,7 @@ import { GUEST_NAME_MAX, LIVE_PEER_COLORS, type Role } from "../../../../../shar
 import { wordCount } from "../../../../../shared/artifacts-doc-markdown.ts";
 import { DOC_FRAGMENT, DOC_IMAGE_MAX_BYTES, docExtensions, isSafeImageSrc } from "../../../../../shared/artifacts-doc-schema.ts";
 import { api } from "../lib/client.ts";
-import { guestIdentity, useLiveSession, useLiveState, usePresence, type LiveSession, type LiveSnapshot } from "../lib/live.ts";
+import { guestIdentity, takeUnsavedNotice, useLiveSession, useLiveState, usePresence, type LiveSession, type LiveSnapshot } from "../lib/live.ts";
 import { ChangeBars, CodeHighlight, renderCaret, renderSelection, SlashCommands } from "./DocEditorExtensions.tsx";
 import { DocEditorSlash } from "./DocEditorSlash.tsx";
 import { printTitleCss, useDocEditorStyles } from "./DocEditorStyles.tsx";
@@ -28,6 +28,7 @@ const SHAPE = [56, 100, 94, 72, null, 38, 100, 88];
 
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
 const IMAGE_NOTICE = "Images can be PNG, JPEG, GIF or WebP up to 1 MB";
+const UNSAVED_NOTICE = "Your last changes weren't saved. This is the saved document.";
 
 function readImage(file: File): Promise<string | null> {
   if (!IMAGE_TYPES.has(file.type) || file.size > DOC_IMAGE_MAX_BYTES) return Promise.resolve(null);
@@ -50,11 +51,15 @@ export function DocEditor({ id, role, title }: DocEditorProps) {
   const live = useLiveState(id);
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const notify = useCallback((msg: string) => {
+  const notify = useCallback((msg: string, ms = 3500) => {
     setNotice(msg);
     clearTimeout(noticeTimer.current);
-    noticeTimer.current = setTimeout(() => setNotice(null), 3500);
+    noticeTimer.current = setTimeout(() => setNotice(null), ms);
   }, []);
+
+  useEffect(() => {
+    if (takeUnsavedNotice(id)) notify(UNSAVED_NOTICE, 10_000);
+  }, [id, notify]);
 
   const insertFiles = useRef<(files: File[], at?: number) => boolean>(() => false);
   const editor = useEditor(

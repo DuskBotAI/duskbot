@@ -38,10 +38,10 @@ await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
 const port = (server.address() as { port: number }).port;
 const origin = `http://artifacts.localhost:${port}`;
 const config = configFromEnv({ HOME: "/nonexistent", DUSK_ARTIFACTS_PORT: String(port), DUSK_ARTIFACTS_PUBLIC_URL: origin, DUSK_ARTIFACTS_USERCONTENT_ORIGIN: `http://usercontent.localhost:${port}`,
-  DUSK_ARTIFACTS_SECRET: "e2e-".repeat(10), DUSK_ARTIFACTS_DEV_SIGN_IN: "1", DUSK_ARTIFACTS_STATIC: DIST });
+  DUSK_ARTIFACTS_SECRET: "e2e-".repeat(10), DUSK_ARTIFACTS_DEV_SIGN_IN: "1", DUSK_ARTIFACTS_STATIC: DIST, DUSK_ARTIFACTS_LINK_EDIT: "1" });
 const repo = createMemoryRepo();
 live = createLive({ verifyLiveToken: token => app!.verifyLiveToken(token), currentRole: grant => app!.liveAccess(grant), clientKey: req => app!.liveClientKey(req),
-  allowedOrigins: [origin], repo: memoryDocRepo(), sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version) }, debounceMs: 200, maxDebounceMs: 600, log: () => {} });
+  allowedOrigins: [origin], repo: memoryDocRepo(), sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version), latestVector: id => app!.service.latestVector(id) }, debounceMs: 200, maxDebounceMs: 600, log: () => {} });
 app = createArtifactsApp({ config, repo, objects: createMemoryObjectStore(), docs: () => live!.docStore, accounts: null, log: () => {},
   live: { closeArtifact: id => live!.closeArtifact(id), refreshArtifact: id => live!.refreshArtifact(id), purgeArtifact: id => live!.purgeArtifact(id),
     upgrade: (req, socket, head) => { if (!live!.handleUpgrade(req, socket, head)) socket.destroy(); } } });

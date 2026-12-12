@@ -55,6 +55,10 @@ export interface ArtifactVersionMeta {
   author: { name: string; bot?: string; guest?: true };
   /** the names guests gave themselves, when people without an account edited in this version (owner and members only) */
   guests?: string[];
+  /** kept automatically just before a guest's change removed members' work; `collapsed`: how many earlier ones in a row
+   * this one stands for in the list (`?all=1` lists each) */
+  guard?: true;
+  collapsed?: number;
   note?: string;
   name?: string;
   bytes: number;

@@ -5,6 +5,7 @@ import { ApiError } from "../lib/api";
 import { api } from "../lib/client";
 import type { ArtifactMeta, ArtifactShare, LinkRole, Member, MemberRole } from "../lib/contract";
 import { useLiveState } from "../lib/live";
+import { useSession } from "../lib/session";
 import { absoluteUrl, copyText } from "../lib/copy";
 import { hoursUntil } from "../lib/format";
 import { toast } from "../lib/toast";
@@ -66,6 +67,8 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
   const [shareError, setShareError] = useState("");
   const share = artifact.share;
   const access = accessOf(share);
+  const session = useSession();
+  const linkEditOffered = session.state === "ready" && session.linkEdit === true;
   const linkEdit = access === "link" && share.linkRole === "edit";
   // the link can be turned off from the document too; the live service says when it changes
   const live = useLiveState(artifact.id);
@@ -276,7 +279,7 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
                     void applyShare({ ...share, level: levelFor(a, members?.length ?? 0) });
                   }}
                 />
-                {access === "link" && artifact.kind === "doc" && (
+                {access === "link" && artifact.kind === "doc" && linkEditOffered && (
                   <Select
                     label="What people with the link can do"
                     value={linkEdit ? "edit" : "view"}

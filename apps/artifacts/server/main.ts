@@ -41,7 +41,7 @@ const live = createLive({
   signedIn: req => app!.liveSignedIn(req),
   allowedOrigins: [config.publicUrl],
   repo: "db" in repo ? mongoDocRepo(repo.db as Db) : memoryDocRepo(),
-  sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version) },
+  sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version), latestVector: id => app!.service.latestVector(id) },
   log,
 });
 let usercontent = null;

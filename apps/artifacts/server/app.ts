@@ -72,7 +72,7 @@ export function createArtifactsApp(options: AppOptions) {
   const sessions = createSessions({ repo, secret: config.sessionSecret, secure: config.publicUrl.startsWith("https:"), accounts: options.accounts, now, log });
   const liveTokens = createLiveTokens(config.sessionSecret, now);
   const service = createArtifactService({ repo, objects: options.objects, docs: options.docs({ cutDocVersion: (id, version) => service.cutDocVersion(id, version) }), limiter, publicUrl: config.publicUrl, secret: config.sessionSecret,
-    publicViewing: config.publicViewing, live: options.live, mail: options.mail, accounts: options.accounts, reportEmails: config.reportEmails, now, log });
+    publicViewing: config.publicViewing, linkEdit: config.linkEdit, live: options.live, mail: options.mail, accounts: options.accounts, reportEmails: config.reportEmails, now, log });
   const deps: Deps = { config, repo, service, sessions, liveTokens, limiter, accounts: options.accounts, log };
   /** an account whose bot reaches this service before its person ever signed in here: what was shared with its address waits for it */
   async function firstSeen(accountId: string) {

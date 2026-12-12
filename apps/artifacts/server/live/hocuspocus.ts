@@ -51,6 +51,13 @@ export const GUEST_LIMITS = {
   /** how often a link writer's access is read again while it writes, so a change made elsewhere reaches it */
   recheckMs: 5_000,
   renamesPerMinute: 10,
+  /** guest updates decoded and checked per artifact per second, from every address together, and across the whole
+   * process: a dense 1 MB update takes ~14 ms to decode (Node 26, M-series), so this bounds it to ~6% of a core per
+   * artifact and ~25% overall */
+  decodeMessagesPerSecond: 400,
+  decodeBytesPerSecond: 4 * 1024 * 1024,
+  decodeMessagesPerSecondTotal: 4000,
+  decodeBytesPerSecondTotal: 16 * 1024 * 1024,
 };
 export type GuestLimits = typeof GUEST_LIMITS;
 
@@ -261,14 +268,29 @@ export function createLive(opts: LiveOptions): Live {
   const allowedName = (name: unknown, viaLink: boolean) => (viaLink ? cleanGuestName(name) : null);
   /** a link writer's socket sent faster than its budget: its connections stop taking writes and the page is told, once,
    * how long to wait before it connects again and sends what was not saved */
-  function slowDown(state: SocketState) {
+  function slowDown(state: SocketState, ms = windowEndsAt - now()) {
     if (state.slow) return;
     state.slow = true;
     for (const connection of state.connections) {
       connection.readOnly = true;
-      send(connection, { t: "slow", ms: Math.max(0, windowEndsAt - now()) });
+      send(connection, { t: "slow", ms: Math.max(0, ms) });
     }
   }
+  // the guest updates each artifact had decoded and checked in the current second, across every address
+  let decodeSecond = 0;
+  const decodeUse = new Map<string, Use>();
+  function spendDecode(artifactId: string, bytes: number): boolean {
+    const second = Math.floor(now() / 1000);
+    if (second !== decodeSecond) { decodeSecond = second; decodeUse.clear(); }
+    const use = add(decodeUse, artifactId, bytes), total = add(decodeUse, "*", bytes);
+    return use.messages <= limits.decodeMessagesPerSecond && use.bytes <= limits.decodeBytesPerSecond
+      && total.messages <= limits.decodeMessagesPerSecondTotal && total.bytes <= limits.decodeBytesPerSecondTotal;
+  }
+  /** the page is told its write was refused, so it shows the saved document instead of text the server does not have */
+  const refuse = (connection: Connection): never => {
+    send(connection, { t: "refused" });
+    throw new Error("forbidden");
+  };
   const linkWriters = (clientKey: string) => {
     let n = 0;
     for (const document of hocuspocus.documents.values()) {
@@ -348,11 +370,23 @@ export function createLive(opts: LiveOptions): Live {
       const ctx = connection.context as LiveContext | undefined;
       if (!ctx || ctx.grant.accountId !== null && !ctx.viaLink) return;
       const frame = readFrame(update);
-      if (!frame || !GUEST_MESSAGE_TYPES.has(frame.type)) throw new Error("forbidden");
-      if (!ctx.viaLink || !ctx.writable || !frame.update || connection.readOnly) return;
-      if (now() - ctx.checkedAt >= limits.recheckMs && !apply(connection, documentName, await resolve(ctx.grant))) throw new Error("forbidden");
+      if (!frame || !GUEST_MESSAGE_TYPES.has(frame.type)) refuse(connection);
+      if (!ctx.viaLink || !ctx.writable || !frame!.update || connection.readOnly) return;
+      if (now() - ctx.checkedAt >= limits.recheckMs && !apply(connection, documentName, await resolve(ctx.grant))) refuse(connection);
       if (!ctx.writable) return;
-      if (await persistence.guardGuestWrite(documentName, document, frame.update) === "forbidden") throw new Error("forbidden");
+      // security: decoding and checking guest updates is bounded per artifact, whatever each address's budget allows; a
+      // write over it, or one that would need a guard version too soon after the last, waits (read-only, page told)
+      if (!spendDecode(ctx.grant.artifactId, frame!.update!.byteLength)) {
+        if (ctx.socket) slowDown(ctx.socket, 1000);
+        else connection.readOnly = true;
+        return;
+      }
+      const verdict = await persistence.guardGuestWrite(documentName, document, frame!.update!);
+      if (verdict === "forbidden") refuse(connection);
+      if (typeof verdict === "object") {
+        if (ctx.socket) slowDown(ctx.socket, verdict.wait);
+        else connection.readOnly = true;
+      }
     },
     async onStateless({ connection, payload }) {
       const ctx = connection.context as LiveContext | undefined;

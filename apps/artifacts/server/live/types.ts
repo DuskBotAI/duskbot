@@ -33,13 +33,27 @@ export type LiveNote =
   | { t: "me"; user: LivePeer; writable: boolean; linkEdit: boolean }
   | { t: "full"; full: boolean }
   | { t: "version"; n: number; via: ArtifactVersionMeta["via"] }
-  | { t: "slow"; ms: number };
+  | { t: "slow"; ms: number }
+  | { t: "refused" };
+
+/**
+ * What the live service knows about who wrote a document, kept with its state so a reload or deploy does not forget it:
+ * the Yjs client ids members and guests wrote with, the state vector of the last version, and when the last guard
+ * version was cut. A row stored before these existed has none.
+ */
+export interface DocMeta {
+  members: number[];
+  guests: number[];
+  cutSv: Array<[number, number]>;
+  lastGuardAt?: number;
+}
 
 /** The compacted Yjs state of each live document (`artifact_docs`). */
 export interface LiveDocRepo {
   load(name: string): Promise<Uint8Array | null>;
-  store(name: string, state: Uint8Array): Promise<void>;
+  store(name: string, state: Uint8Array, meta?: DocMeta): Promise<void>;
   remove(name: string): Promise<void>;
+  loadMeta?(name: string): Promise<DocMeta | null>;
 }
 
 export interface DocVersionInput {
@@ -60,6 +74,8 @@ export interface DocVersionInput {
 /** Where cut versions go (`artifact_versions` plus the object store); returns the new version number. */
 export interface DocVersionSink {
   cutDocVersion(artifactId: string, version: DocVersionInput): Promise<number>;
+  /** the Yjs state vector of the newest version, or null when there is none or it holds no Yjs state */
+  latestVector?(artifactId: string): Promise<Map<number, number> | null>;
 }
 
 export interface DocAuthor {

@@ -35,7 +35,7 @@ if (mongoUri) stores.push(["mongodb", async () => {
 }]);
 
 async function fixture(options: Parameters<typeof startFixture>[0] = {}): Promise<Fixture> {
-  const f = await startFixture({ live: true, liveDebounceMs: 30, env: { DUSK_TRUST_PROXY: "1", ...options.env }, ...options });
+  const f = await startFixture({ live: true, liveDebounceMs: 30, ...options, env: { DUSK_TRUST_PROXY: "1", DUSK_ARTIFACTS_LINK_EDIT: "1", ...options.env } });
   cleanups.push(() => f.close());
   return f;
 }
@@ -596,8 +596,21 @@ describe("members' work survives any guest write", () => {
       const guests = [connect(f, id, await tokenFor(f, id), "198.51.100.90"), connect(f, id, await tokenFor(f, id), "198.51.100.91", { syncReply: true })];
       await until(() => mine.provider.isSynced && guests.every(g => g.provider.isSynced), 4000, "all synced");
       const ownerWords: string[] = [];
-      for (let step = 0; step < 30; step++) {
+      for (let step = 0; step < 40; step++) {
         const roll = random();
+        if (roll > 0.93) {
+          // everyone leaves, the document unloads, and everyone comes back with the same Yjs client ids
+          for (const live of [mine, ...guests]) live.socket.disconnect();
+          await until(() => (f.live!.hocuspocus.documents.get(`doc:${id}`)?.getConnectionsCount() ?? 0) === 0, 4000, "all gone");
+          const loaded = f.live!.hocuspocus.documents.get(`doc:${id}`);
+          if (loaded) await f.live!.hocuspocus.unloadDocument(loaded);
+          await until(() => !f.live!.hocuspocus.documents.has(`doc:${id}`), 4000, "unloaded");
+          mine.provider.configuration.token = await tokenFor(f, id, owner);
+          for (const g of guests) g.provider.configuration.token = await tokenFor(f, id);
+          for (const live of [mine, ...guests]) live.socket.connect();
+          await until(() => mine.provider.isSynced && guests.every(g => g.provider.isSynced), 4000, "all back");
+          continue;
+        }
         if (roll < 0.4) {
           const word = `owner${seed}x${step}`;
           ownerWords.push(word);
@@ -693,5 +706,162 @@ describe("readers and slow guests", () => {
     for (let i = 0; i < 20; i++) { append(typist.doc, `typed ${i}`); await pause(5); }
     await until(async () => (await serverText(f, id)).includes("typed 19"), 4000, "the typist keeps writing");
     expect(await serverText(f, id)).not.toContain("heavy 119");
+  });
+});
+
+describe("the link-edit switch", () => {
+  it("off: no edit links, existing ones read as view, guests read only, and the web app is told", async () => {
+    const f = await fixture({ env: { DUSK_ARTIFACTS_LINK_EDIT: "0" } });
+    const { owner, id } = await ownerWithDoc(f, { level: "link", linkRole: "view" });
+    expect((await owner.call("PUT", `/v1/artifacts/${id}/share`, { body: { linkRole: "edit" } })).status).toBe(400);
+    expect((await owner.call("GET", "/v1/me")).body.linkEdit).toBe(false);
+    const record = (await f.repo.getArtifact(id))!;
+    await f.repo.updateArtifact(id, { share: { ...record.share, linkRole: "edit" } });
+    expect((await owner.call("GET", `/v1/artifacts/${id}`)).body.artifact.share.linkRole).toBe("view");
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => !!lastMe(guest), 4000, "guest connected");
+    expect(lastMe(guest)).toMatchObject({ writable: false, linkEdit: false, user: { name: "Guest" } });
+    append(guest.doc, "Should not land.");
+    await pause(300);
+    expect(await serverText(f, id)).not.toContain("Should not land.");
+  });
+
+  it("on: the web app is told link editing is offered", async () => {
+    const f = await fixture();
+    const { owner } = await ownerWithDoc(f);
+    expect((await owner.call("GET", "/v1/me")).body.linkEdit).toBe(true);
+  });
+});
+
+describe("after the document reloads", () => {
+  async function unload(f: Fixture, id: string) {
+    const name = `doc:${id}`;
+    await until(() => (f.live!.hocuspocus.documents.get(name)?.getConnectionsCount() ?? 0) === 0, 4000, "no connections left");
+    const document = f.live!.hocuspocus.documents.get(name);
+    if (document) await f.live!.hocuspocus.unloadDocument(document);
+    await until(() => !f.live!.hocuspocus.documents.has(name), 4000, "document unloaded");
+  }
+
+  it("lets a returning guest keep writing with the same client id", async () => {
+    const f = await fixture();
+    const { id } = await ownerWithDoc(f);
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => guest.provider.isSynced, 4000, "guest synced");
+    append(guest.doc, "Before reload.");
+    await until(async () => (await serverText(f, id)).includes("Before reload."), 4000, "first write");
+    guest.socket.disconnect();
+    await unload(f, id);
+    guest.provider.configuration.token = await tokenFor(f, id);
+    guest.socket.connect();
+    await until(() => guest.provider.isSynced, 4000, "guest back");
+    append(guest.doc, "After reload.");
+    await until(async () => (await serverText(f, id)).includes("After reload."), 4000, "write after reload lands");
+    expect(guest.notes.some(n => n.t === "refused")).toBe(false);
+  });
+
+  it("tells a guest its write was refused when an old row marks its client as a member's", async () => {
+    const f = await fixture();
+    const { id } = await ownerWithDoc(f);
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => guest.provider.isSynced, 4000, "guest synced");
+    append(guest.doc, "Before reload.");
+    await until(async () => (await serverText(f, id)).includes("Before reload."), 4000, "first write");
+    guest.socket.disconnect();
+    await unload(f, id);
+    // a row stored before client ids were kept with it
+    (f.live!.persistence as unknown as { repo: { metas: Map<string, unknown> } }).repo.metas.delete(`doc:${id}`);
+    guest.provider.configuration.token = await tokenFor(f, id);
+    guest.socket.connect();
+    await until(() => guest.provider.isSynced, 4000, "guest back");
+    append(guest.doc, "Refused write.");
+    await until(() => guest.notes.some(n => n.t === "refused"), 4000, "the page is told");
+    expect(await serverText(f, id)).not.toContain("Refused write.");
+  });
+
+  it("cuts no new guard version for a guest who reconnects after each reload and deletes the same kept text", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5", { cookie: cookieOf(owner) });
+    await until(() => mine.provider.isSynced, 4000, "owner synced");
+    append(mine.doc, "Owner paragraph one. Owner paragraph two. Owner paragraph three.");
+    await until(async () => (await serverText(f, id)).includes("three"), 4000, "owner text stored");
+    mine.provider.destroy();
+    mine.socket.destroy();
+    const guards = async () => (await f.repo.versionsOf(id)).filter(v => v.class === "guard").length;
+    for (let round = 0; round < 5; round++) {
+      await unload(f, id);
+      const guest = connect(f, id, await tokenFor(f, id), `198.51.100.${130 + round}`);
+      await until(() => guest.provider.isSynced, 4000, "guest synced");
+      const paragraph = guest.doc.getXmlFragment(DOC_FRAGMENT).get(1) as Y.XmlElement;
+      (paragraph.get(0) as Y.XmlText).delete(0, 1);
+      await pause(200);
+      guest.provider.destroy();
+      guest.socket.destroy();
+    }
+    expect(await guards()).toBeLessThanOrEqual(1);
+  });
+
+  it("pauses a guest with the slow message instead of cutting a second guard within GUARD_EVERY_MS", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5", { cookie: cookieOf(owner) });
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => mine.provider.isSynced && guest.provider.isSynced, 4000, "both synced");
+    append(mine.doc, "First owner text.");
+    await until(() => text(guest.doc).includes("First owner text."), 4000, "guest sees it");
+    wipe(guest.doc);
+    await until(async () => !(await serverText(f, id)).includes("First owner text."), 4000, "first wipe");
+    append(mine.doc, "Second owner text.");
+    await until(() => text(guest.doc).includes("Second owner text."), 4000, "guest sees the second");
+    wipe(guest.doc);
+    await until(() => guest.notes.some(n => n.t === "slow"), 4000, "guest told to wait");
+    expect(await serverText(f, id)).toContain("Second owner text.");
+    expect((await f.repo.versionsOf(id)).filter(v => v.class === "guard").length).toBe(1);
+  });
+
+  it("classes guests-only changes after a reload as a guest's version", async () => {
+    const f = await fixture({ snapshotEveryMs: 50 });
+    const { id } = await ownerWithDoc(f);
+    await unload(f, id).catch(() => {});
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => guest.provider.isSynced, 4000, "guest synced");
+    await pause(80);
+    append(guest.doc, "Guest only after reload.");
+    await pause(80);
+    append(guest.doc, "And more.");
+    await until(async () => (await f.repo.versionsOf(id)).some(v => v.guests?.length), 4000, "a snapshot with guests");
+    expect((await f.repo.versionsOf(id)).find(v => v.guests?.length)!.class).toBe("guest");
+  });
+});
+
+describe("guard history and the storage bound", () => {
+  it("lists guard versions in a row as one, and every one with all=1", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    for (let i = 0; i < 4; i++) await f.app.service.cutDocVersion(id, { via: "snapshot", author: { accountId: null }, cls: "guard", pm: markdownToDoc(`g ${i}`), markdown: `g ${i}`, ydoc: new Uint8Array() });
+    const listed = (await owner.call("GET", `/v1/artifacts/${id}/versions`)).body.versions as Array<{ guard?: true; collapsed?: number }>;
+    expect(listed.filter(v => v.guard)).toEqual([expect.objectContaining({ guard: true, collapsed: 3 })]);
+    expect(((await owner.call("GET", `/v1/artifacts/${id}/versions?all=1`)).body.versions as Array<{ guard?: true }>).filter(v => v.guard)).toHaveLength(4);
+  });
+
+  it("emails the owner once when guest storage turns link editing off", async () => {
+    const f = await fixture();
+    const { id } = await ownerWithDoc(f);
+    await f.repo.addGuestBytes(id, GUEST_HISTORY.linkOffBytes);
+    const cut = (i: number) => f.app.service.cutDocVersion(id, { via: "snapshot", author: { accountId: null }, cls: "guard", pm: markdownToDoc(`x ${i}`), markdown: `x ${i}`, ydoc: new Uint8Array() });
+    await cut(1);
+    await cut(2);
+    const mails = f.mail.filter(m => m.subject === "Editing by link was turned off on your dusk bot artifact");
+    expect(mails).toHaveLength(1);
+    expect(mails[0]!.to).toBe("owner@qa.dusk.test");
+  });
+
+  it("bounds the guest updates decoded per artifact per second, whatever the address budgets allow", async () => {
+    const f = await fixture({ guestLimits: { decodeMessagesPerSecond: 10 } });
+    const { id } = await ownerWithDoc(f);
+    const guests = await Promise.all([1, 2, 3].map(async i => connect(f, id, await tokenFor(f, id), `198.51.100.${140 + i}`)));
+    await until(() => guests.every(g => g.provider.isSynced), 4000, "guests synced");
+    for (let i = 0; i < 10; i++) for (const g of guests) append(g.doc, `burst ${i}`);
+    await until(() => guests.some(g => g.notes.some(n => n.t === "slow")), 4000, "a guest told to wait");
   });
 });

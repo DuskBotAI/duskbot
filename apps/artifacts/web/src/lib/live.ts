@@ -87,7 +87,8 @@ type LiveNote =
   | { t: "me"; user: LivePeer; writable: boolean; linkEdit?: boolean }
   | { t: "full"; full: boolean }
   | { t: "version"; n: number; via: string }
-  | { t: "slow"; ms: number };
+  | { t: "slow"; ms: number }
+  | { t: "refused" };
 
 interface LiveConfig {
   /** Fetches a fresh live token for an artifact; called on every connect and reconnect. */
@@ -118,6 +119,19 @@ function saveGuest(identity: GuestIdentity): void {
   try { localStorage.setItem(GUEST_KEY, JSON.stringify(identity)); } catch { /* private mode: the name lasts this visit */ }
 }
 
+
+const unsavedKey = (artifactId: string) => `dusk-art-unsaved:${artifactId}`;
+
+/** Whether this page was reloaded because the server refused its last changes; answers once. */
+export function takeUnsavedNotice(artifactId: string): boolean {
+  try {
+    const was = sessionStorage.getItem(unsavedKey(artifactId)) === "1";
+    sessionStorage.removeItem(unsavedKey(artifactId));
+    return was;
+  } catch {
+    return false;
+  }
+}
 
 function csrfToken(): string {
   return document.querySelector<HTMLMetaElement>('meta[name="dusk-art-csrf"]')?.content ?? "";
@@ -226,7 +240,10 @@ export class LiveSession {
     } catch {
       return;
     }
+    if (note.t === "refused") return this.discardUnsaved();
     if (note.t === "me") {
+      // writing stopped (the link no longer edits) while changes were still on their way: they will not be saved
+      if (this.snapshot.writable && !note.writable && this.provider.hasUnsyncedChanges) return this.discardUnsaved();
       this.patch({ me: note.user, writable: note.writable, ...(typeof note.linkEdit === "boolean" ? { linkEdit: note.linkEdit } : {}) });
       this.provider.awareness?.setLocalStateField("user", note.user);
     } else if (note.t === "full") this.patch({ full: note.full });
@@ -260,6 +277,13 @@ export class LiveSession {
     this.snapshot = merged;
     for (const fn of this.listeners) fn();
     if ("synced" in next) this.refresh();
+  }
+
+  /** The server refused this page's changes: never keep showing text it does not have. The page loads the saved
+   * document again (a fresh Yjs client), and says once that the last changes were not saved. */
+  private discardUnsaved(): void {
+    try { sessionStorage.setItem(unsavedKey(this.artifactId), "1"); } catch { /* storage blocked: the reload still shows the saved document */ }
+    location.reload();
   }
 
   /** A guest's new name and colour: kept in this browser and shown to everyone in the document at once. */

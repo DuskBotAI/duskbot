@@ -227,6 +227,28 @@ describe("a field in a dialog on the page", () => {
     expect(key.scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
+  it("lifts a form's field and its submit button clear of the keyboard's padding in a scrolling screen", () => {
+    flushSync(() => root.render(createElement(Shell, { platform: platform(true) })));
+    const box = document.createElement("div");
+    box.style.overflowY = "auto";
+    box.style.paddingBottom = "352px";
+    const form = document.createElement("form");
+    const email = Object.assign(document.createElement("input"), { scrollIntoView: vi.fn() });
+    const submit = Object.assign(document.createElement("button"), { type: "submit" });
+    form.append(email, submit);
+    box.append(form);
+    host.querySelector(".dusk-mobile")!.append(box);
+    const rect = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => ({}) });
+    box.getBoundingClientRect = () => rect(60, 874);
+    submit.getBoundingClientRect = () => rect(560, 612);
+    const scrollBy = vi.fn();
+    box.scrollBy = scrollBy as typeof box.scrollBy;
+    email.focus();
+    keyboard!({ height: 336, phase: "did" });
+    expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: 612 + 12 - (874 - 352) }));
+    expect(email.scrollIntoView).not.toHaveBeenCalled();
+  });
+
   it("is left where it is for the chat's own composer", () => {
     flushSync(() => root.render(createElement(Shell, { platform: platform(true) })));
     const composer = document.createElement("div");

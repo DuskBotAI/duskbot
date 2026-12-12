@@ -32,7 +32,22 @@ function isComposerField(field: HTMLElement): boolean {
 function revealField(root: HTMLElement): void {
   const field = document.activeElement;
   if (!(field instanceof HTMLElement) || !root.contains(field) || !field.matches(TEXT_FIELD) || isComposerField(field)) return;
-  requestAnimationFrame(() => field.scrollIntoView({ block: "nearest", inline: "nearest" }));
+  requestAnimationFrame(() => {
+    const box = scrollingBox(field, root);
+    // a screen pads itself by the keyboard's height, which scrollIntoView counts as visible: the field and its form's
+    // submit button are lifted clear of that padding instead
+    const target = field.closest("form")?.querySelector<HTMLElement>('[type="submit"]') ?? field;
+    const below = box ? target.getBoundingClientRect().bottom + 12 - (box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).paddingBottom)) : 0;
+    if (box && below > 0) box.scrollBy({ top: below, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    else field.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
+}
+
+function scrollingBox(field: HTMLElement, root: HTMLElement): HTMLElement | null {
+  for (let node = field.parentElement; node && node !== root; node = node.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node;
+  }
+  return null;
 }
 
 /** The composer's field, when it holds focus (the keyboard is up for it). */

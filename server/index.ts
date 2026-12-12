@@ -1727,7 +1727,7 @@ function mintInternalCapability(capability: Omit<InternalCapability, "orphanExpi
 }
 
 function revokeInternalCapabilityGeneration(threadId: string, generation: string): void {
-  gmailDrafts.endTurn(generation);
+  gmailDrafts.endTurn(generation); devsReports.turnEnds(threadId, generation);
   if (standInRoots.delete(generation)) coordinator.endTurn(generation, { ok: true, text: "" });
   if (guestDrivenTurns.get(threadId) === generation) guestDrivenTurns.delete(threadId);
   for (const [token, capability] of internalCapabilities) {
@@ -8840,7 +8840,7 @@ async function beginTurn(
   directFollowupSettlers.set(dispatchClaimId, { threadId, settle: opts?.onTurnSettled });
   directTurnDispatchClaims.set(threadId, { id: dispatchClaimId, botId, threadId, phase: "setup" }); liveTurns.dispatchStarted(threadId);
   directTurnBots.set(threadId, bot);
-  beginInternalCapabilityGeneration(threadId, dispatchClaimId); devsReports.turnBegins(threadId, dispatchClaimId);
+  beginInternalCapabilityGeneration(threadId, dispatchClaimId); devsReports.turnBegins(threadId, dispatchClaimId, requestMessageId);
   if (!opts?.coordination && !opts?.compactOnly && (!opts?.cardContinuation || opts.goalRunId)) {
     const opener = handoffOpener({ botId: bot.id, threadId }, threadId);
     coordinator.beginTurn({ id: dispatchClaimId, address: { botId: bot.id, threadId }, brief: resolvedImages.text,

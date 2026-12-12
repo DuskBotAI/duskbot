@@ -46,7 +46,8 @@ export interface MachineProvider extends CloudProvider {
   lease(serverId: string, ttlSeconds: number | null): Promise<void>;
   latestSnapshot(serverId: string): Promise<{ id: string; at: number } | null>;
   snapshotTar(snapshotId: string, path: string): Promise<ReadableStream<Uint8Array>>;
-  upload(serverId: string, path: string, body: Uint8Array): Promise<void>;
+  /** a file onto the machine: bytes in memory, or a stream of a known length (a restore's tar, a piece at a time) */
+  upload(serverId: string, path: string, body: Uint8Array | UploadStream): Promise<void>;
   deletion(operationId: string): Promise<MachineDeletion | null>;
   requestDelete(serverId: string): Promise<{ operationId: string | null; gone: boolean }>;
   limits(): Promise<{ nextStartCents: number | null } | null>;
@@ -115,4 +116,10 @@ export interface MachineImage {
   diskUpkeepCommand(snapshot: boolean): string;
   /** sets the machine's clock to `nowMs` when it is more than 30 s off (prints ok, set <offset seconds> or failed) */
   clockCheckCommand(nowMs: number): string;
+  /** puts this service's home control script on a home that runs another (prints control current, updated or failed),
+   *  with the sha256 it checks against */
+  controlRefresh?(options: HomeSetupOptions): { sha256: string; command: string };
 }
+
+/** a body read a piece at a time, `bytes` long in all */
+export interface UploadStream { stream: AsyncIterable<Uint8Array>; bytes: number }

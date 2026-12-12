@@ -47,6 +47,9 @@ export interface CloudPowerProbes {
   /** Backup or restore, Move to Cloud, an engine or browser install, a provider sign-in. */
   maintenance(): boolean;
   nextDueAt(): number | null;
+  /** When a bot's work last moved here (any engine event: text, a tool, a wait starting or ending), or now while a turn
+   * waits on a person's answer; null until any has. Without it a turn or run counts as busy for as long as it lasts. */
+  progressAt?(): number | null;
   upcoming?(): Array<{ at: number; flexMs: number }>;
 }
 
@@ -64,6 +67,12 @@ export const CLOUD_SLEEP_PENDING_MS = 120_000;
  * most this long with no bot working, no input and (for transfers) no bytes moving; each also ends on its own idle timer. */
 export const CLOUD_HOLD_CAP_MS = 6 * 60 * 60_000;
 const CAPPED: readonly CloudPowerBusy[] = ["maintenance", "computer", "live-call"];
+/** A turn or routine run with no progress at all for this long has lost its turn: the turn watchdog stops any turn it
+ * watches after at most two hours of silence (a tool running), so a hold past this is a busy mark nothing will clear. It
+ * stops counting as busy and the home is told once (`onStuckWork`) so it can heal. A paying cloud sat "busy with a
+ * turn" for hours with nothing running, twice (2026-12-02, 2026-12-10), and so never slept or updated. */
+export const CLOUD_STUCK_WORK_MS = 3 * 60 * 60_000;
+const WORK: readonly CloudPowerBusy[] = ["turn", "run"];
 /** The clock tick that notices a resume: a jump this much larger than the tick means the machine was suspended. */
 const TICK_MS = 5_000, RESUME_JUMP_MS = 15_000;
 /** The app pings `POST /api/cloud/focus` this often while its window is focused on the home. */
@@ -136,6 +145,11 @@ export function createCloudPower(options: {
   broadcast(payload: Record<string, unknown>): void;
   now?: () => number;
   log?: (line: string) => void;
+  /** A turn or run held past the stuck limit with no progress, once nothing else runs (a live call, a background job,
+   * maintenance, a computer that was on before it): once per incident, with the codes it dropped. */
+  onStuckWork?: (codes: CloudPowerBusy[]) => void;
+  /** The stuck limit, when the server's own stall limits are longer than CLOUD_STUCK_WORK_MS allows for (never shorter). */
+  stuckWorkMs?: number;
 }) {
   const now = options.now ?? Date.now;
   const bootedAt = now();
@@ -149,6 +163,9 @@ export function createCloudPower(options: {
   let lastTick = now();
   /** When each capped hold began, the last bytes any in-flight transfer moved, and the holds now past their cap. */
   const holdSince = new Map<CloudPowerBusy, number>(), stuck = new Set<CloudPowerBusy>();
+  /** When the current stretch of a bot's work began, and whether its wedge was already reported. */
+  let workSince: number | null = null, wedgeTold = false, healTold = false, waitTold = "";
+  const stuckWorkMs = Math.max(CLOUD_STUCK_WORK_MS, options.stuckWorkMs ?? 0);
   const transfers = new Map<object, { bytes: () => number; seen: number }>();
   let progressAt = 0;
 
@@ -172,13 +189,43 @@ export function createCloudPower(options: {
     if (probes.liveCall()) busy.push("live-call");
     if (probes.computer()) busy.push("computer");
     if (probes.maintenance() || inFlight > 0) busy.push("maintenance");
-    const at = now(), botWorking = busy.includes("turn") || busy.includes("run");
+    const at = now();
+    let botWorking = busy.includes("turn") || busy.includes("run"), wedged = false;
+    const codes = WORK.filter((code) => busy.includes(code));
+    if (!botWorking) { workSince = null; wedgeTold = false; healTold = false; waitTold = ""; for (const code of WORK) stuck.delete(code); }
+    else {
+      workSince ??= at;
+      const moved = probes.progressAt?.() ?? null;
+      wedged = probes.progressAt !== undefined && at - Math.max(workSince, moved ?? 0) >= stuckWorkMs;
+      for (const code of WORK) { if (wedged && codes.includes(code)) stuck.add(code); else stuck.delete(code); }
+      if (!wedged) { wedgeTold = false; healTold = false; waitTold = ""; }
+      else {
+        botWorking = false;
+        if (!wedgeTold) {
+          wedgeTold = true;
+          options.log?.(`cloud power: ${codes.join(" and ")} held ${Math.round((at - workSince) / 60_000)} minutes with no progress for ${Math.round((at - Math.max(workSince, moved ?? 0)) / 60_000)}; no longer counted as busy`);
+        }
+      }
+    }
     for (const [, transfer] of transfers) { const bytes = transfer.bytes(); if (bytes !== transfer.seen) { transfer.seen = bytes; progressAt = at; } }
     for (const code of CAPPED) {
       if (!busy.includes(code)) { holdSince.delete(code); stuck.delete(code); continue; }
       if (!holdSince.has(code)) holdSince.set(code, at);
       const from = Math.max(holdSince.get(code)!, lastActivityAt ?? 0, code === "maintenance" ? progressAt : 0);
       if (!botWorking && at - from >= CLOUD_HOLD_CAP_MS) stuck.add(code); else stuck.delete(code);
+    }
+    if (wedged && !healTold) {
+      // the heal restarts the home: never under other live work. A computer on since before this work began is someone's
+      // own; one that came on with it is the stuck turn's and goes with it
+      const other = busy.filter((code) => !stuck.has(code) && (code === "job" || code === "live-call" || code === "maintenance" ||
+        (code === "computer" && (holdSince.get("computer") ?? at) < workSince!)));
+      if (other.length === 0) {
+        healTold = true;
+        try { options.onStuckWork?.(codes); } catch (error) { options.log?.(`cloud power: healing stuck work failed: ${error instanceof Error ? error.message : String(error)}`); }
+      } else if (waitTold !== other.join(",")) {
+        waitTold = other.join(",");
+        options.log?.(`cloud power: stuck ${codes.join(" and ")} waits to be cleared until ${other.join(", ")} ends`);
+      }
     }
     return stuck.size ? busy.filter((code) => !stuck.has(code)) : busy;
   };

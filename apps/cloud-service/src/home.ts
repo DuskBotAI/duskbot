@@ -6,6 +6,7 @@
 // platform's own folders and swap; the root disk (Docker's images and volumes) persists across a stop and a reboot; exec
 // and file uploads run as that user; a pause keeps memory and processes, so nothing has to stop before it.
 import { CLOUD_HOME } from "../../../electron/legacy-names.mjs";
+import { createHash } from "node:crypto";
 import { CLOUD_HOME_MARKER_FILE, homeEnv, shellQuote, type DashboardLink } from "../../dashboard/server/clouds/bootstrap.ts";
 import type { MachineImage, HomeBootInput } from "./provider.ts";
 import { machineVerifyScript, type ReleaseKey } from "./release-signing.ts";
@@ -405,9 +406,12 @@ case "\${1:-}" in
   stop) systemctl stop omb-home.service; echo stopped ;;
   status) systemctl is-active omb-home.service || true; [ -f ${ROOT}/installed ] && cat ${ROOT}/installed || echo none ;;
   snapshot)
-    # the volume as a backup reads it, from the running home: each SQLite database through an online backup, the rest as it is
-    out=${INSTABOX_SNAPSHOT_FILE}; part="$out.part"; rm -f "$out" "$part"
-    dbs="$(mktemp -d ${INSTABOX_USER_HOME}/.omb-dbs.XXXXXX)"
+    # the volume as a backup reads it, from the running home: each SQLite database through an online backup, the rest as it is.
+    # /data is the home user's own, so the machine user's folder in it is entered once and must be that user's real
+    # folder; everything after is relative to it, so nothing swapped in under its name is ever written through as root
+    cd ${INSTABOX_USER_HOME} && [ "$(stat -c %U .)" = user ] || { echo "snapshot failed"; exit 3; }
+    out=${INSTABOX_SNAPSHOT_FILE.split("/").at(-1)}; part="$out.part"; rm -f "$out" "$part"
+    dbs="$(mktemp -d ./.omb-dbs.XXXXXX)"
     sync
     while IFS= read -r -d '' db; do
       install -d "$dbs/$(dirname "$db")"
@@ -420,7 +424,7 @@ case "\${1:-}" in
     if [ -d "$dbs/data" ]; then tar -C "$dbs" --numeric-owner -rf "$part" data; fi
     rm -rf "$dbs"; chown user:user "$part"; chmod 0600 "$part"; mv "$part" "$out"
     echo "snapshot $(stat -c %s "$out")" ;;
-  snapshot-done) rm -f ${INSTABOX_SNAPSHOT_FILE}; echo removed ;;
+  snapshot-done) cd ${INSTABOX_USER_HOME} && [ "$(stat -c %U .)" = user ] && rm -f ${INSTABOX_SNAPSHOT_FILE.split("/").at(-1)}; echo removed ;;
   desktop-status)
     s="$(cat ${DESKTOP_IMAGE_STATUS} 2>/dev/null || echo none)"
     if [ "$s" != ready ] && systemctl is-active --quiet omb-desktop-image.service; then echo building; else echo "$s"; fi ;;
@@ -464,7 +468,14 @@ export function startCommand(origin: string, upstream: string = origin): string 
 export const RESTORE_COMMAND = `sudo -n ${HOME_CONTROL} restore ${INSTABOX_RESTORE_FILE}`;
 export const ROLLBACK_COMMAND = `sudo -n ${HOME_CONTROL} rollback`;
 export const SNAPSHOT_COMMAND = `sudo -n ${HOME_CONTROL} snapshot`;
-export const SNAPSHOT_DONE_COMMAND = `sudo -n ${HOME_CONTROL} snapshot-done`;
+/** The tar emptied before it is removed: a read the backup stopped part way can leave the provider's reader holding it
+ *  open, and a removed file still held open keeps its 6 GB on the home's disk (2026-12-10). Emptied as the machine user,
+ *  who owns it, and only when it is a plain file: as root, a link planted in its place would empty whatever it named */
+export function snapshotDoneCommand(file = INSTABOX_SNAPSHOT_FILE, done = `sudo -n ${HOME_CONTROL} snapshot-done`): string {
+  const f = shellQuote(file);
+  return `if [ -f ${f} ] && [ ! -L ${f} ]; then : > ${f}; fi; ${done}`;
+}
+export const SNAPSHOT_DONE_COMMAND = snapshotDoneCommand();
 export const DESKTOP_STATUS_COMMAND = `sudo -n ${HOME_CONTROL} desktop-status`;
 /** marks the self-test read in a command line (the fake machine answers it by this) */
 export const SELF_TEST_CHECKS_MARK = "dusk-selftest-checks";
@@ -636,9 +647,28 @@ export function clockCheckCommand(nowMs: number): string {
   return `sudo -n bash -c ${shellQuote(CLOCK_CHECK_SCRIPT)} ${CLOCK_CHECK_MARK} ${Math.floor(nowMs / 1000)}`;
 }
 
+/**
+ * Puts this service's omb-home on a home that runs another one, in place: omb-home is written once at setup, so its
+ * fixes (the snapshot's link checks, 2026-12-11) reached no home set up before them. Prints `control current` when the
+ * file already matches, `control updated` once replaced, else `control failed`. The new file is checked against its
+ * sha256 before it goes in, and goes in under a new name renamed over the old, so a run of the old one finishes as it
+ * began. Nothing restarts: each omb-home command reads the file anew. `sudo` and `owner` are for tests only.
+ */
+export function controlRefresh(options: { releaseKeys: readonly ReleaseKey[]; requireSigned: boolean }, at = { path: HOME_CONTROL, sudo: "sudo -n ", owner: "-o root -g root " }): { sha256: string; command: string } {
+  const script = homeControlScript(options), sha256 = createHash("sha256").update(script).digest("hex");
+  const { path, sudo, owner } = at, next = shellQuote(`${path}.new`), dest = shellQuote(path);
+  const command = [
+    `want=${sha256}; have=$(${sudo}sha256sum ${dest} 2>/dev/null | cut -c1-64)`,
+    `if [ "$have" = "$want" ]; then echo "control current"; exit 0; fi`,
+    `t=$(mktemp) || { echo "control failed"; exit 3; }`,
+    `if printf '%s' ${shellQuote(Buffer.from(script).toString("base64"))} | base64 -d > "$t" && [ "$(sha256sum "$t" | cut -c1-64)" = "$want" ] && ${sudo}install ${owner}-m 0755 "$t" ${next} && ${sudo}mv -f ${next} ${dest}; then rm -f "$t"; echo "control updated"; else rm -f "$t"; ${sudo}rm -f ${next}; echo "control failed"; exit 3; fi`,
+  ].join("; ");
+  return { sha256, command };
+}
+
 export const HOME_IMAGE: MachineImage = {
   homeVolume: INSTABOX_HOME_VOLUME, packagePath: INSTABOX_PACKAGE_FILE, restorePath: INSTABOX_RESTORE_FILE,
   bootFile, claimBootFile, bootContent, setupScript: homeSetupScript,
   installCommand, startCommand, restoreCommand: RESTORE_COMMAND, rollbackCommand: ROLLBACK_COMMAND, desktopStatusCommand: DESKTOP_STATUS_COMMAND, phoneRelayAsideCommand: PHONE_RELAY_ASIDE_COMMAND,
-  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, runFailuresCommand, computerCheckCommand, diskUpkeepCommand, clockCheckCommand,
+  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, runFailuresCommand, computerCheckCommand, diskUpkeepCommand, clockCheckCommand, controlRefresh: options => controlRefresh(options),
 };

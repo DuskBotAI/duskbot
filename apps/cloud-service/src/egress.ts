@@ -64,6 +64,8 @@ export interface EgressState {
   routinesHeld?: boolean;
   /** [time, month total], at most one per half hour over the burst window */
   marks?: Array<[number, number]>;
+  /** this month's backup reads: they leave through the machine's own link but are never its owner's upload */
+  backupBytes?: number;
 }
 
 /** a plan's thresholds in GB (billing/plans.ts), the smallest plan's for a kind it does not name */
@@ -81,7 +83,7 @@ export function egressMbit(bytes: number, limits: EgressLimits): number | null {
   for (const step of limits.steps) if (bytes >= step.gb * GB) mbit = step.mbit;
   return mbit;
 }
-export const egressTotal = (e: Pick<EgressState, "bytes" | "carried">) => e.carried + e.bytes;
+export const egressTotal = (e: Pick<EgressState, "bytes" | "carried" | "backupBytes">) => Math.max(0, e.carried + e.bytes - (e.backupBytes ?? 0));
 /** when this month's limits lift: the 1st, 00:00 UTC */
 export const egressUntil = (t: number) => monthOf(t).end;
 /** an export pass: the last backup's size and half again, at least 5 GB, for at most two hours, three a month */
@@ -253,6 +255,28 @@ export function createEgressGuard(deps: EgressGuardDeps) {
 
   return {
     step,
+    /** A backup's read leaves through the machine's own link, so the limit comes off for it: a home slowed to 0.256
+     *  Mbit/s moved 34 MB of its backup in 17 minutes, would need 36 hours for 4 GiB, and every read timed out
+     *  (2026-12-10). The bytes it moved never count as the owner's upload. The returned `done` puts the limit back at
+     *  once and starts the tamper watch over, so the backup is never taken for a removed limit */
+    async backupWindow(c: StoredCloud): Promise<(moved: number) => Promise<void>> {
+      if (!c.managed || !c.serverId) return async () => {};
+      const serverId = c.serverId, { e } = current(c), wasLimited = e.limited?.serverId === serverId;
+      if (wasLimited) {
+        const lifted = await deps.provider.run(serverId, EGRESS_LIFT_COMMAND, 30).catch(() => null);
+        if (lifted?.ok) { e.limited = null; e.watch = null; deps.log(c, "egress_limit_removed", "backup"); }
+      }
+      deps.save(c);
+      let closed = false;
+      return async (moved: number) => {
+        if (closed) return;
+        closed = true;
+        const { e: after } = current(c);
+        after.backupBytes = (after.backupBytes ?? 0) + Math.max(0, moved); after.watch = null; after.limitTryAt = null;
+        deps.save(c);
+        if (wasLimited && c.serverId === serverId) await step(c, true).catch(() => {});
+      };
+    },
     /** paused for its upload: kept asleep until the month ends, but through an export pass */
     paused(c: StoredCloud): boolean {
       const e = c.managed?.egress;

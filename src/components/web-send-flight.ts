@@ -1,5 +1,4 @@
-import { SEND_CURVE, PHONE_SEND_FLOW, glideOffset } from "@/hooks/use-arrival-flow";
-import { easeAt } from "@/hooks/use-transcript-viewport";
+import { PHONE_SEND_FLOW, SEND_FLIGHT_MS, glideOffset, sendEase, sendEaseAcross } from "@/hooks/use-arrival-flow";
 import type { Box } from "./send-morph";
 
 /** A sent message's words on their way out of a page-drawn composer field into their bubble, drawn above the composer
@@ -24,7 +23,9 @@ export interface FlightInput {
   radii: readonly [number, number, number, number];
   /** when the bubble's ink starts to draw in over the field's, and the share of the move it takes, both 0..1 */
   ink: { start: number; share: number };
+  /** the rise; `easeAcross` the move across, the rise's own when absent */
   ease: (t: number) => number;
+  easeAcross?: (t: number) => number;
   steps?: number;
 }
 
@@ -41,7 +42,7 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 /** Sampled frames for the ground and both inks, played linearly: a scale and its inverse are not linear in time. The
  * ground is solid from the first frame; the bubble's ink draws in as the field's draws out, added rather than blended
  * (the two inks are one isolated group), so where they overlap the words never thin or thicken. */
-export function flightFrames({ from, to, bubbleText, fieldText, grow, radii, ink, ease, steps = 30 }: FlightInput): FlightFrames {
+export function flightFrames({ from, to, bubbleText, fieldText, grow, radii, ink, ease, easeAcross = ease, steps = 30 }: FlightInput): FlightFrames {
   const ground: Keyframe[] = [], bubbleInk: Keyframe[] = [], fieldInk: Keyframe[] = [];
   const textTo = { x: to.x + bubbleText.at.x + bubbleText.anchor.x, y: to.y + bubbleText.at.y + bubbleText.anchor.y };
   // a child laid at `at` in the ground, scaled `scale` on screen, with its `anchor` on the travelling point
@@ -52,18 +53,21 @@ export function flightFrames({ from, to, bubbleText, fieldText, grow, radii, ink
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const e = i === steps ? 1 : i === 0 ? 0 : ease(t);
-    const left = lerp(from.x, to.x, e), right = lerp(from.x + from.w, to.x + to.w, e);
+    const ex = i === steps ? 1 : i === 0 ? 0 : easeAcross(t);
+    // corners and type are drawn, so they stop at the bubble's own; only the rise runs past its place and back
+    const settled = Math.min(1, e);
+    const left = lerp(from.x, to.x, ex), right = lerp(from.x + from.w, to.x + to.w, ex);
     const top = lerp(from.y, to.y, e), bottom = lerp(from.y + from.h, to.y + to.h, e);
     const sx = Math.max(0.01, (right - left) / to.w), sy = Math.max(0.01, (bottom - top) / to.h);
     const pill = Math.min((bottom - top) / 2, Math.max(...radii));
-    const corners = radii.map((r) => Math.min((bottom - top) / 2, lerp(pill, r, e)));
+    const corners = radii.map((r) => Math.min((bottom - top) / 2, lerp(pill, r, settled)));
     ground.push({
       offset: t,
       transform: `translate(${px(left - to.x)}, ${px(top - to.y)}) scale(${sx}, ${sy})`,
       borderRadius: `${corners.map((c) => px(c / sx)).join(" ")} / ${corners.map((c) => px(c / sy)).join(" ")}`,
     });
-    const point = { x: lerp(fieldText.from.x, textTo.x, e), y: lerp(fieldText.from.y, textTo.y, e) };
-    const bubbleScale = lerp(1 / grow, 1, e);
+    const point = { x: lerp(fieldText.from.x, textTo.x, ex), y: lerp(fieldText.from.y, textTo.y, e) };
+    const bubbleScale = lerp(1 / grow, 1, settled);
     const drawn = i === steps ? 1 : easeOut(Math.min(1, Math.max(0, (t - ink.start) / ink.share)));
     bubbleInk.push({ offset: t, opacity: drawn, transform: place(point, left, top, sx, sy, bubbleText.at, bubbleText.anchor, bubbleScale) });
     fieldInk.push({ offset: t, opacity: 1 - drawn, transform: place(point, left, top, sx, sy, fieldText.at, fieldText.anchor, bubbleScale * grow) });
@@ -271,7 +275,7 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
   bubble.style.opacity = "0";
   let shown = false;
   const show = () => { if (!shown) { shown = true; bubble.style.opacity = ""; } };
-  const safety = setTimeout(() => { show(); remove(flight); }, PHONE_SEND_FLOW.duration + SAFETY_MS);
+  const safety = setTimeout(() => { show(); remove(flight); }, SEND_FLIGHT_MS + SAFETY_MS);
   // measured once the commit's layout effects are done, so the column's glide has begun and can be taken out
   queueMicrotask(() => {
     if (!bubble.isConnected) { clearTimeout(safety); show(); remove(flight); return; }
@@ -330,9 +334,10 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
       grow,
       radii: [n("border-top-left-radius"), n("border-top-right-radius"), n("border-bottom-right-radius"), n("border-bottom-left-radius")],
       ink: reflows ? REFLOW_INK : INK,
-      ease: (t) => easeAt(SEND_CURVE, t),
+      ease: sendEase,
+      easeAcross: sendEaseAcross,
     });
-    const timing = { duration: PHONE_SEND_FLOW.duration, easing: "linear", fill: "both" as const };
+    const timing = { duration: SEND_FLIGHT_MS, easing: "linear", fill: "both" as const };
     // the corners repaint, so they run apart from the move, which can then run off the main thread; all of it starts
     // on the frame the column's glide starts, the messenger curve's gentle start covering the commit's frame, and holds
     // its first frame until then, so a frame drawn while the corners wait for a busy main thread never shows them square
@@ -355,15 +360,15 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
     const follow = () => {
       if (landed) return;
       if (!bubble.isConnected) { land(); return; }
-      const t = Math.min(1, Number(moved.currentTime ?? 0) / PHONE_SEND_FLOW.duration);
+      const t = Math.min(1, Number(moved.currentTime ?? 0) / SEND_FLIGHT_MS);
       // a list scrolled up goes to its end as the send goes: landed words wait for it to bring the bubble under them
       const still = remaining();
       if (t >= 1 && (still < 2 || still > gap - 0.5)) { land(); return; }
       gap = still;
       const box = bubble.getBoundingClientRect();
-      const e = easeAt(SEND_CURVE, t);
+      const e = sendEase(t), ex = sendEaseAcross(t);
       // weighed by the flight's own progress, it flies to where the bubble is now: from where the words sat, never a jump
-      const left = e * (box.left - to.x), top = e * (box.top - glide * (1 - e) - still - to.y);
+      const left = ex * (box.left - to.x), top = e * (box.top - glide * (1 - e) - still - to.y);
       flight.stage.style.transform = Math.abs(left) < 0.25 && Math.abs(top) < 0.25 ? "" : `translate(${px(left)}, ${px(top)})`;
       requestAnimationFrame(follow);
     };

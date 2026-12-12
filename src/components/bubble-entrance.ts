@@ -1,5 +1,4 @@
-import { FOLLOW, SEND_CURVE, PHONE_SEND_FLOW, glideOffset, sendFlow, springTiming } from "@/hooks/use-arrival-flow";
-import { easeAt } from "@/hooks/use-transcript-viewport";
+import { FOLLOW, PHONE_SEND_FLOW, SEND_FLIGHT_MS, SEND_MOTION, glideOffset, sendEase, sendEaseAcross, sendFlow, springTiming } from "@/hooks/use-arrival-flow";
 import { morphFrames, type Box } from "./send-morph";
 import { composerWords, onFlightLanded, sendFlyer, type FlightGlide, type SendFlyer } from "@/lib/composer-words";
 import { distanceToEnd, noteRestingBubble } from "./flight-plan";
@@ -8,8 +7,8 @@ import { phoneApp } from "@/lib/store-app";
 import { holdUpdatesFor } from "@/state/send-hold";
 import { flyWebFlight, launchWebFlight } from "./web-send-flight";
 
-/** The person's bubble forms out of the composer's field around their words and settles into its place: its own move
- * and the column's follow run on one clock (PHONE_SEND_FLOW) from the same frame, so bubble and list travel as one. */
+/** The person's bubble forms out of the composer's field around their words and settles into its place on
+ * SEND_MOTION, while the column follows on PHONE_SEND_FLOW from the same press. */
 export const SEND_ENTER = PHONE_SEND_FLOW;
 /** A bubble taller than this rises whole from under the composer: a ground scaled from one line to many reads as a
  * stretch, not a morph. */
@@ -69,7 +68,7 @@ export function noteSendLaunch(sendId: string): void {
     if (field) launchWebFlight(field);
   }
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (phoneApp() && !reduced) holdUpdatesFor(SEND_ENTER.duration + HOLD_PAST_MS);
+  if (phoneApp() && !reduced) holdUpdatesFor(Math.max(SEND_ENTER.duration, SEND_FLIGHT_MS) + HOLD_PAST_MS);
 }
 
 export function hasSendLaunch(sendId: string | undefined): boolean {
@@ -125,7 +124,7 @@ export function enterFromComposer(bubble: HTMLElement, sendId: string | undefine
   if (flyWebFlight(bubble, reduced)) {
     // the words fly from the frame this commit draws, which a slow phone reaches well after the press: what waits on
     // the send waits on that clock, or the working line lands under a bubble still in flight
-    if (!reduced) holdUpdatesFor(SEND_ENTER.duration + HOLD_PAST_MS);
+    if (!reduced) holdUpdatesFor(Math.max(SEND_ENTER.duration, SEND_FLIGHT_MS) + HOLD_PAST_MS);
     return;
   }
   if (reduced) { bubble.animate([{ opacity: 0 }, { opacity: 1 }], SEND_ENTER); return; }
@@ -166,11 +165,10 @@ function morphOut(bubble: HTMLElement, field: Field): void {
     ground: { from: "rgba(0, 0, 0, 0)", to: style.backgroundColor },
     ink: { from: field.ink, to: style.color },
     glide,
-    ease: (t) => easeAt(SEND_CURVE, t),
-    // across on the same clock: the move starts under the composer's glass, so a lead across would be spent unseen
-    easeAcross: (t) => easeAt(SEND_CURVE, t),
+    ease: sendEase,
+    easeAcross: sendEaseAcross,
   });
-  const timing = { duration: SEND_ENTER.duration, easing: "linear" };
+  const timing = { duration: SEND_FLIGHT_MS, easing: "linear" };
   const origins = [bubble, ...kids].map((el) => [el, el.style.transformOrigin] as const);
   for (const [el] of origins) el.style.transformOrigin = "0 0";
   const played = bubble.animate(frames.bubble, timing);
@@ -187,7 +185,7 @@ function flyFromNativeField(bubble: HTMLElement, flyer: SendFlyer, reduced: bool
   else bubble.style.opacity = "0";
   let shown = reduced;
   const show = () => { if (!shown) { shown = true; bubble.style.opacity = ""; } };
-  const safety = setTimeout(show, SEND_ENTER.duration + 700);
+  const safety = setTimeout(show, SEND_FLIGHT_MS + 700);
   const column = bubble.closest<HTMLElement>("[role=log]");
   let scrolledUp = false;
   const rest = () => {
@@ -212,7 +210,7 @@ function flyFromNativeField(bubble: HTMLElement, flyer: SendFlyer, reduced: bool
       radii: [n("border-top-left-radius"), n("border-top-right-radius"), n("border-bottom-right-radius"), n("border-bottom-left-radius")],
       ground: style.backgroundColor, ink: style.color,
       fontSize: parseFloat(style.fontSize) || 17, lineHeight: parseFloat(style.lineHeight) || 24,
-      duration: SEND_ENTER.duration, reduced,
+      duration: SEND_FLIGHT_MS, spring: SEND_MOTION.rise, across: SEND_MOTION.across, reduced,
     }).then((id) => {
       if (id === null) { clearTimeout(safety); show(); return; }
       // a row arriving under the bubble mid-flight (the bot's working line) moves where it rests: the words follow

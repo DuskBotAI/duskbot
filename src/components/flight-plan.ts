@@ -1,4 +1,4 @@
-import { PHONE_SEND_FLOW, glideOffset } from "@/hooks/use-arrival-flow";
+import { SEND_FLIGHT_MS, SEND_MOTION, glideOffset } from "@/hooks/use-arrival-flow";
 import { sendFlyer, type FlightTarget } from "@/lib/composer-words";
 
 type Rect = FlightTarget["bubble"];
@@ -126,7 +126,7 @@ export function planFlight(text: string, duration: number, reduced: boolean): Fl
     radii: ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"].map(n),
     ground: probeStyle.backgroundColor, ink: probeStyle.color,
     fontSize: parseFloat(probeStyle.fontSize) || 17, lineHeight: parseFloat(probeStyle.lineHeight) || 24,
-    duration, reduced,
+    duration, spring: SEND_MOTION.rise, across: SEND_MOTION.across, reduced,
   };
   if (box.width > 0 && box.height > 0) noteShape(probe, probeStyle);
   host.replaceChildren();
@@ -183,7 +183,7 @@ function planLatest(): void {
   const flyer = sendFlyer();
   if (!flyer || planned?.text === latest) return;
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  flyer.plan(reduced ? null : planFlight(latest, PHONE_SEND_FLOW.duration, false));
+  flyer.plan(reduced ? null : planFlight(latest, SEND_FLIGHT_MS, false));
   planned = { text: latest, shape: wordsShape(latest) };
 }
 

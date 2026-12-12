@@ -79,7 +79,7 @@ export function morphFrames({ from, to, textFrom, children, textScale, radii, gr
     const columnAt = glide * (1 - e);
     const offset = i / steps;
     const pill = (bottom - top) / 2;
-    const corners = radii.map((r) => lerp(pill, r, e));
+    const corners = radii.map((r) => lerp(pill, r, Math.min(1, e)));
     const fade = Math.min(1, t / FADE);
     bubble.push({
       offset,
@@ -88,7 +88,7 @@ export function morphFrames({ from, to, textFrom, children, textScale, radii, gr
       borderRadius: `${corners.map((c) => px(c / sx)).join(" ")} / ${corners.map((c) => px(c / sy)).join(" ")}`,
     });
     const text = { x: lerp(textFrom.x, textTo.x, ex), y: lerp(textFrom.y, textTo.y, e) };
-    const size = lerp(textScale, 1, e);
+    const size = lerp(textScale, 1, Math.min(1, e));
     children.forEach((child, index) => {
       const target = { x: text.x + (child.x - first.x) * size, y: text.y + (child.y - first.y) * size };
       const kx = (target.x - left) / sx - child.x;

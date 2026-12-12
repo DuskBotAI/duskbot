@@ -87,7 +87,7 @@ Each one has a test; a change that breaks one is a security bug.
    service decides on every connect from the artifact as it is (`linkEdits` plus `DUSK_ARTIFACTS_PUBLIC_VIEWING`), checks
    a link writer again every 5 s while it writes, and turns every link writer read-only at once when the owner stops
    link editing (`refreshArtifact`). Link writers have their own limits (`GUEST_LIMITS` in `server/live/hocuspocus.ts`:
-   connections and messages per address, bytes per artifact, 2 MB per message) on top of `roomPeers` and the document
+   connections, messages and bytes per address and per artifact, 2 MB per message) on top of `roomPeers` and the document
    size cap, and the state before their first change is kept as a version. A guest shows by a name they picked, marked
    as a guest everywhere (carets, presence, history), never as an account; guests see signed-in people as "Someone".
 

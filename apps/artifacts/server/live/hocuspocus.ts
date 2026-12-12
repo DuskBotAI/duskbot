@@ -28,11 +28,12 @@ const PEER_COLORS: readonly string[] = LIVE_PEER_COLORS;
  */
 export const GUEST_LIMITS = {
   windowMs: 60_000,
+  /** one address can be a whole office or classroom behind one NAT, each typist sending ~1000 messages a minute */
   connectionsPerClient: 8,
-  messagesPerClient: 2400,
-  bytesPerClient: 6 * 1024 * 1024,
-  messagesPerArtifact: 12_000,
-  bytesPerArtifact: 24 * 1024 * 1024,
+  messagesPerClient: 6000,
+  bytesPerClient: 12 * 1024 * 1024,
+  messagesPerArtifact: 30_000,
+  bytesPerArtifact: 48 * 1024 * 1024,
   /** one message: an image of DOC_IMAGE_MAX_BYTES as a data URL with room to spare, far below a member's */
   messageBytes: 2 * 1024 * 1024,
   /** how often a link writer's access is read again while it writes, so a change made elsewhere reaches it */

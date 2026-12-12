@@ -1547,6 +1547,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "The @devs message's ref, from dusk bot's note."
+          },
           "went_wrong": {
             "type": "string",
             "description": "What the person says went wrong."

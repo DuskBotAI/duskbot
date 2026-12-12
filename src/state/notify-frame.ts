@@ -3,6 +3,7 @@ import { chatInFront } from "@/lib/chat-in-front";
 import { ownPhone, reportShown } from "@/lib/desktop-presence";
 import { readOnArrival, showNotification, withdrawNotifications } from "@/lib/notify";
 import type { Action, AppState } from "./store";
+import { prefetchChat } from "./push-prefetch";
 import { openThread, visibleNotificationThread } from "./thread-navigation";
 
 /** `dispatch`: the wrapped one, the only one that PATCHes unread:false back to the server. */
@@ -23,7 +24,7 @@ export function receiveNotification(
   if (document.hasFocus()) reportShown(id);
   const seen = readOnArrival(notification, shown, chatInFront());
   rawDispatch({ type: "notificationReceived", entry: seen ? { ...notification, read: true } : notification });
-  if (!seen) return;
+  if (!seen) return prefetchChat(notification.threadId);
   withdrawNotifications([id]);
   fetch(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }).catch(() => {});
 }

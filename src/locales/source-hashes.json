@@ -9876,7 +9876,20 @@
       "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",
       "server.model.goneMoved": "1e8d5772513a14a22e3f59fe5daa23948af5e15135877dd5a89fbb97e678271b",
       "server.model.goneMovedUnnamed": "1dc6054ab9022d64399c6ed718996989e7e40fb0735587c07ac582e4a9ec4f1f",
-      "server.model.accountGoneMoved": "92207d3414f7c3f5f0c96f4c1eca725f6a73b6e60fec998fdd72108298028108"
+      "server.model.accountGoneMoved": "92207d3414f7c3f5f0c96f4c1eca725f6a73b6e60fec998fdd72108298028108",
+      "server.chatsRepaired.title": "c463aa203d7ac916b0b47641409081b155d51439bd47f120c3bb5866d44f6973",
+      "server.chatsRepaired.body": "cd02c70635746cc408894f7d99f7f1d25b04c7fd134021e7cefc1d681fbf6a4a",
+      "server.status.opening": "b2529ad4d42117f468ce7dfff7abe54e48bba4dcbac3606c285cb7e203414937",
+      "server.status.openingBrowser": "ce81fa151d66f72c368d7a864dd1071dabbcde1f7b8f34d08e5bf2716430c2fd",
+      "server.status.readingPages": "9f111c5d7f519be2bebe31cc12399e87a534b5158412114b3eed94b5e850e71c",
+      "server.status.runningTests": "6effe77ed66289906baa6b27b4d7491b2ab6eeb8ec91a3e39a642f069a699e7c",
+      "server.status.installing": "5b1ba058799500012b684606ec4ac0edff174d8ee43b2e29b5ca25fd35d60e70",
+      "server.status.checkingCode": "98857e28cc255dd6283d5eb32b13409e632e9ce081ec77f93a66f83dd4660ce4",
+      "server.status.building": "3f67312d5fd00f336c41c1f867a307fd6174f9e8da7037203b4078972c1ea95b",
+      "server.status.startingApp": "cca9f8c2e5c6b64c069e9693719f4dbe3936d83e83a715787f093336bc6e828e",
+      "server.status.usingGit": "c910b6e410049adfa84bc1f0e72505232505834f6cdff531f406644af8fc7f8e",
+      "server.status.runningCommand": "1216a55213e64862106f23afd0324829d15ec37e25f894a00a59c47c61cf1484",
+      "server.status.editingFiles": "d868fdd01755f295f90b7740277dbc994ecb847e29a06c2db5d72ef66e898764"
     },
     "es": {
       "updates.updated": "da0fcccdc519425a9c333fda0838bbdd50d67fb0266194753bd1044abd0ecbb4",

@@ -24,7 +24,7 @@ async function show(answers: { old: boolean; apk: boolean }) {
   host.setAttribute("data-home-list", "");
   document.body.append(host);
   const root = createRoot(host);
-  await act(async () => { root.render(createElement(PlatformContext, { value: android }, createElement(PhoneUpdateLine, { connection: "place-1" }))); });
+  await act(async () => { root.render(createElement(PlatformContext, { value: android }, createElement(PhoneUpdateLine, { connection: "place-1", compat: answers.old ? "phone_old" : "ok" }))); });
   await act(async () => { await new Promise((done) => setTimeout(done, 20)); });
   return { host, root };
 }

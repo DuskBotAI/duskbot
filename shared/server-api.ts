@@ -27,6 +27,10 @@ export const MOBILE_APP_LEVEL = 1;
  * older phone app calls changes shape; that phone then shows one line with a way to the store. */
 export const MIN_MOBILE_APP_LEVEL = 1;
 
+/** The oldest server API level this phone app can chat with. A server below it gets an "update" card instead of a
+ * failed load; a server from before levels says no level and is tried as it is. */
+export const MIN_SERVER_API_LEVEL = 1;
+
 /** Whether a server's descriptor says this phone app is too old for it; a server that does not say never refuses. */
 export function phoneTooOld(descriptor: unknown, level: number = MOBILE_APP_LEVEL): boolean {
   const min = (descriptor as { capabilities?: { minMobile?: unknown } } | null)?.capabilities?.minMobile;

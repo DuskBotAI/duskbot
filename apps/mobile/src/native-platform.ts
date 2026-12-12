@@ -31,7 +31,7 @@ import type { ControlPlace, SystemControl } from "@/lib/system-control";
 import type { SystemAlertOptions, SystemAlertOutcome, SystemDialogs, SystemFormOptions, SystemFormResult } from "@/lib/system-dialog";
 import type { NativeAction } from "@/mobile/phone-actions";
 import { shortcutAction, type ShortcutBot, type ShortcutsBridge } from "@/mobile/shortcuts";
-import { createNotificationTaps } from "@/mobile/notification-taps";
+import { createNotificationTaps, pushedChat } from "@/mobile/notification-taps";
 import type { TurnActivityAttributes, TurnActivityState } from "../../../shared/phone-activity";
 import type { FloatingPillGlassState, GlassBridge, GlassEvent, GlassGlyphs, GlassState, PullRefreshGlassState, SwipeReplyGlassState, TakeoverGlassState, ViewerGlassState } from "@/mobile/native-glass";
 import type { HomeGlassState } from "@/mobile/native-home-glass";
@@ -1361,6 +1361,10 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     pushDraws: notificationsOn && kind === "android",
     cacheNotificationAvatars: notificationsOn ? async (avatars) => { try { await DuskNotifications.cacheAvatars({ avatars: [...avatars] }); } catch {} } : undefined,
     onNotificationOpen: (listener) => taps.onOpen(listener),
+    onPushReceived: pushOn ? (listener) => unsubscribe([PushNotifications.addListener("pushNotificationReceived", ({ data }) => {
+      const target = pushedChat(data ?? {});
+      if (target) listener(target);
+    })]) : undefined,
     launchOpens: () => taps.waiting() || Boolean(pendingLaunchUrl),
     onPhoneAction(listener) {
       const stops = [taps.onAction(listener)];

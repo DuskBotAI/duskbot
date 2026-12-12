@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ArtifactVersionMeta } from "./contract";
 import { detectPanel, escapeClosesPanel, panelFixPath, readPanelHash } from "./panel";
+import { markPanel } from "./panel-detect";
 
 vi.mock("./toast", () => ({ toast: vi.fn() }));
 const { VersionSwitcher } = await import("../components/VersionSwitcher");
@@ -17,6 +18,14 @@ describe("panel mode", () => {
     expect(detectPanel("Mozilla/5.0 Chrome/140", "?panel=1")).toBe(true);
     expect(detectPanel("Mozilla/5.0 Chrome/140", "?panel=0")).toBe(false);
     expect(detectPanel("Mozilla/5.0 DuskArtifactsPanel/2", "")).toBe(false);
+  });
+
+  it("marks the page for the desktop app only in panel mode", () => {
+    const root = document.createElement("html");
+    expect(markPanel(root, "Mozilla/5.0 Chrome/140", "")).toBe(false);
+    expect(root.dataset.duskPanel).toBeUndefined();
+    expect(markPanel(root, "Mozilla/5.0 Electron/39 DuskArtifactsPanel/1", "")).toBe(true);
+    expect(root.dataset.duskPanel).toBe("1");
   });
 
   it("reads the version and theme from the hash, ignoring anything malformed", () => {

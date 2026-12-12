@@ -3,7 +3,10 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { PreviewFrame, type PreviewFrameHandle, type PreviewFrameProps } from "./PreviewFrame";
 import { Button, cn } from "./ui";
 
-type Phase = "loading" | "ready" | "failed" | "stuck";
+type Phase = "loading" | "ready" | "failed" | "stuck" | "left";
+
+/** The desktop app refuses a navigation of the app's own frame, then fires this on the page. */
+export const FRAME_LEFT_EVENT = "dusk-frame-left";
 
 /** Long enough for a heavy app on a slow connection; past it the frame has almost always failed to come up. */
 const STUCK_MS = 12_000;
@@ -34,8 +37,13 @@ export function PreviewWell({ failAction, failSecondary = true, onError, onRende
     return () => { clearTimeout(t); clearTimeout(settle.current); };
   }, [attempt]);
   useEffect(() => {
-    if (phaseNow.current === "failed") setPhase("loading");
+    if (phaseNow.current === "failed" || phaseNow.current === "left") setPhase("loading");
   }, [frame.source]);
+  useEffect(() => {
+    const left = () => setPhase("left");
+    addEventListener(FRAME_LEFT_EVENT, left);
+    return () => removeEventListener(FRAME_LEFT_EVENT, left);
+  }, []);
 
   const covered = phase !== "ready";
   return (
@@ -68,6 +76,10 @@ export function PreviewWell({ failAction, failSecondary = true, onError, onRende
           <WellNotice title="This app didn't start" body="It hit an error while loading, so there's nothing to show yet.">
             {failAction}
             {failSecondary && <Button tone="ghost" size="sm" onClick={() => setPhase("ready")}>Show the app</Button>}
+          </WellNotice>
+        ) : phase === "left" ? (
+          <WellNotice title="This app tried to leave the page" body="It opened another page in its own place, so it was stopped.">
+            <Button tone="primary" size="sm" onClick={() => setAttempt((n) => n + 1)}>Reload</Button>
           </WellNotice>
         ) : (
           <WellNotice title="The preview didn't load" body="Check your connection, then try again.">

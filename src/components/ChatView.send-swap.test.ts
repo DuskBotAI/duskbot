@@ -91,13 +91,13 @@ it.each([
   await act(async () => { await Promise.resolve(); });
   rest.mockRestore();
   const entrance = played.filter((one) => one.el === sent);
-  expect(entrance).toHaveLength(1);
   if (phone) {
-    // one morph from the field's words to the bubble at rest, its words never faded
-    expect(entrance[0]!.keyframes[0]!.transform).not.toBe("translate(0px, 0px) scale(1, 1)");
-    expect(entrance[0]!.keyframes.at(-1)!.transform).toBe("translate(0px, 0px) scale(1, 1)");
-    expect(entrance[0]!.keyframes.some((frame) => "opacity" in frame)).toBe(false);
+    // drawn at rest: its fill fades in as it rises out from under the composer, and nothing of the field moves
+    expect(entrance.map((one) => one.keyframes)).toEqual([
+      [{ opacity: 0 }, { opacity: 1 }], [{ transform: "translateY(80px)" }, { transform: "translateY(0px)" }],
+    ]);
   } else {
+    expect(entrance).toHaveLength(1);
     // one fade, a grow from 0.9 and a 16px rise from its tail corner, by the composer
     expect(entrance[0]!.keyframes).toEqual([
       { opacity: 0, transform: "translateY(16px) scale(0.9)" }, { opacity: 1, transform: "translateY(0px) scale(1)" },
@@ -118,16 +118,18 @@ it.each([
   // the reply waits on its typing beat, then lands whole
   await act(async () => new Promise((resolve) => setTimeout(resolve, 520)));
   const replyBubble = host.querySelector('[data-mid="reply"] [data-chat-bubble]')!;
-  const fadeFrom = phone ? 0.35 : 0;
-  expect(played.find((one) => one.el === replyBubble)?.keyframes).toEqual([{ opacity: fadeFrom, transform: "scale(0.94)" }, { opacity: 1, transform: "scale(1)" }]);
-  expect((replyBubble as HTMLElement).style.transformOrigin).toBe("0% 0%");
+  // the phone's reply fades in where it rests, as a streamed word does; the desktop's grows out of the mascot
+  expect(played.find((one) => one.el === replyBubble)?.keyframes).toEqual(phone
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 0, transform: "scale(0.94)" }, { opacity: 1, transform: "scale(1)" }]);
+  expect((replyBubble as HTMLElement).style.transformOrigin).toBe(phone ? "" : "0% 0%");
   expect(played.filter((one) => replyBubble.contains(one.el) && one.el !== replyBubble), "its words come with it, never an empty bubble first").toHaveLength(0);
   const replyRow = host.querySelector('[data-mid="reply"]');
   await act(async () => draw());
   expect(host.querySelector('[data-mid="reply"]'), "a redraw keeps the landed reply's node").toBe(replyRow);
   expect(host.querySelector('[data-mid="reply"] [data-chat-bubble]')).toBe(replyBubble);
   expect(played.filter((one) => one.el === replyBubble), "and never grows it again").toHaveLength(1);
-  expect(played.filter((one) => one.el === sent).length, "the send never plays again").toBe(1);
+  expect(played.filter((one) => one.el === sent).length, "the send never plays again").toBe(phone ? 2 : 1);
 
   const actions = () => host.querySelector('[data-mid="reply"] [data-testid="message-actions"]');
   expect(actions()?.getAttribute("data-shown")).toBeNull();

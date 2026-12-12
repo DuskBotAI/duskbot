@@ -20,6 +20,12 @@ export interface FollowUpMenu {
   alternateKey: string;
 }
 
+/** A phone's Send puts the keyboard away with the press, so the composer settles at the foot of the chat. */
+function dismissKeyboard(): void {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.closest("[data-tour=composer]")) active.blur();
+}
+
 /** How long a press on Send lasts before it does the other follow-up, as a Ctrl/⌘-click does. */
 export const HOLD_ALTERNATE_MS = 450;
 
@@ -49,6 +55,7 @@ export function ComposerSendButton({ compact, waits, label, title, look, disable
       onClick={(event) => {
         if (hold.current?.fired) { hold.current = null; return; }
         onSend(event.metaKey || event.ctrlKey);
+        if (phoneApp()) dismissKeyboard();
       }}
       onPointerDown={holdAlternate ? (event) => {
         endHold();
@@ -58,8 +65,6 @@ export function ComposerSendButton({ compact, waits, label, title, look, disable
         press.timer = window.setTimeout(() => { press.fired = true; onSend(true); }, HOLD_ALTERNATE_MS);
         hold.current = press;
       } : undefined}
-      // the field keeps focus through a Send, so a phone's keyboard stays up for the next message
-      onMouseDown={phoneApp() ? (event) => { if (event.button === 0) event.preventDefault(); } : undefined}
       onPointerUp={holdAlternate ? endHold : undefined}
       onPointerCancel={holdAlternate ? () => { endHold(); hold.current = null; } : undefined}
       onContextMenu={holdAlternate ? (event) => event.preventDefault() : undefined}

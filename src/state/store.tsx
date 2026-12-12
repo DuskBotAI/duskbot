@@ -23,7 +23,7 @@ import { isNotificationFeedAction, reduceNotificationFeed, type NotificationFeed
 import { bumpThreadUpdatedAt, mergeTaskStamps, previewOtherThread, rewindThreadUpdatedAt } from "./thread-stamps";
 import { botOpensTo, openBot } from "./thread-navigation";
 import { patchGroupTask } from "./thread-edits";
-import { afterSendMotion, releaseSendHold } from "./send-hold"; import { noteSentHere } from "./optimistic-id";
+import { noteSentHere } from "./optimistic-id";
 import { optimisticMessageId, optimisticUserMessage, sendAnswerLost, sendArrived, sendNotDelivered, sendReconciled } from "./optimistic-send";
 import { dropSentTurn, followSendReceipt, noteSentTurn } from "./sent-turn";
 import { applySendReceipt } from "./send-receipt";
@@ -2488,7 +2488,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               }).catch((error: unknown) => { if (threadId && sendNotDelivered(error)) dropSentTurn(threadId, sendId); throw error; }), arrived, undefined, threadId ? { threadId, sendId, text: action.text, replyToId: action.replyToId, channelMode: action.mode } : undefined)))
             .then((sent) => {
               outbox?.release(sendId);
-              afterSendMotion(() => { if (threadId) followSendReceipt(sent, threadId, sendId); applySendReceipt(sent, sendId, action.text, rawDispatch); action.onSettled?.(); });
+              if (threadId) followSendReceipt(sent, threadId, sendId);
+              applySendReceipt(sent, sendId, action.text, rawDispatch);
+              action.onSettled?.();
             })
             .catch((error) => {
               action.onSettled?.();
@@ -3123,7 +3125,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         rehydrateRequested = true;
         return hydrationPromise;
       }
-      releaseSendHold(); hydrated = false;
+      hydrated = false;
       hydrationPromise = (async () => {
         let loaded = false;
         do {
@@ -3327,7 +3329,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       onOpen: () => rawDispatch({ type: "connected", value: true }),
       onError: () => rawDispatch({ type: "connected", value: false }),
       onSnapshotRequired: () => {
-        releaseSendHold(); clearTimeout(hydrationFallback);
+        clearTimeout(hydrationFallback);
         publishMissedFrames();
         // Frames buffered before a non-resumable stream belong to an abandoned generation, and so do the turns they named.
         pendingFrames.splice(0);
@@ -3336,7 +3338,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       onFrame: (frame) => {
         publishLiveFrame(frame as ServerFrame);
-        if (hydrated) afterSendMotion(() => handleFrame(frame as ServerFrame));
+        if (hydrated) handleFrame(frame as ServerFrame);
         else pendingFrames.push(withoutScreenPixels(frame as ServerFrame));
       },
     }); };

@@ -76,6 +76,11 @@ let linearEasing: boolean | undefined;
  * 17.2, an Android WebView before 113), where animate() would throw on it, gets the cubic-bezier closest to the spring. */
 export function springTiming(stiffness: number, damping: number, velocity = 0): SpringTiming {
   const { at, end } = springCurve(stiffness, damping, velocity);
+  return curveTiming(at, end);
+}
+
+/** Any curve from 0 to 1 over `end` seconds, `at` its progress at a time in seconds, timed as springTiming times a spring. */
+export function curveTiming(at: (seconds: number) => number, end: number): SpringTiming {
   const steps = 48;
   const points = Array.from({ length: steps + 1 }, (_, i) => i === steps ? "1" : String(Math.round(at((end * i) / steps) * 10000) / 10000));
   const linear = `linear(${points.join(", ")})`;

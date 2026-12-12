@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { noteKeyboardRide } from "@/lib/keyboard-ride";
 import { keyboardInset } from "@/lib/phone-viewport";
 import { keyboardCurve, prefersReducedMotion } from "./motion";
 import type { KeyboardFrame, MobilePlatform } from "./platform";
@@ -219,6 +220,7 @@ export function useKeyboardSync(platform: MobilePlatform, rootRef: RefObject<HTM
         const { height, phase } = frame;
         if (frame.lift !== undefined) {
           kbTrace(phase === "did" ? "native settled" : "native will", { height, lift: frame.lift });
+          if (phase === "will" && frame.duration) noteKeyboardRide(frame.duration, frame.at);
           nativeRide = true;
           root.style.setProperty("--m-lift", `${height > 0 ? frame.lift : 0}px`);
           window.clearTimeout(settleTimer);

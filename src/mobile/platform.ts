@@ -264,6 +264,8 @@ export interface MobilePlatform {
   requestPushPermission?(): Promise<"granted" | "denied" | "prompt">;
   openPushSettings?(): Promise<void>;
   onNotificationOpen?(listener: (target: MobileOpenTarget) => void): () => void;
+  /** A push about a chat that reached the app while it runs (foreground on iPhone, any live process on Android). */
+  onPushReceived?(listener: (target: MobileOpenTarget) => void): () => void;
   /** The conversation on screen, null for none: a push about it shows nothing while the app is open, any other shows
    * the system's own banner. */
   setViewingThread?(threadId: string | null): void;

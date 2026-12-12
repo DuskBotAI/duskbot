@@ -3,6 +3,8 @@ import { api } from "./api";
 import type { Action, AppState, Bot, Group, Message } from "./store";
 import type { TranscriptCache } from "./transcript-cache";
 import { friendlyError } from "@/lib/plain-error";
+import { servePrefetch } from "./push-prefetch";
+import { visibleNotificationThread } from "./thread-navigation";
 
 /** How many of each conversation's newest messages the background reads bring. */
 export const BULK_PAGE = 50;
@@ -11,6 +13,8 @@ export const BULK_CHUNK = 20;
 const BULK_RETRY_MS = 3_000;
 /** After this many failures the person is told, once; the reads keep trying, further apart, so a late server still lands. */
 const BULK_REPORT_AFTER = 3;
+/** Notification reads at once; a burst past this opens those chats the usual way. */
+export const PREFETCH_LIMIT = 4;
 
 /** The wait before the next bulk read: 3 s, doubling, capped so a long outage costs one request every 30 s. */
 export function bulkRetryDelay(attempts: number): number {
@@ -175,5 +179,40 @@ export function useSelectedTranscript(state: AppState, dispatch: Dispatch<Action
     reads.current.set(key, { controller, result });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fence reads the latest state through a ref
   }, [state.hydrated, missingThreads, openChatLoading, next, deliver, cache, dispatch]);
+  const prefetching = useRef(0);
+  useEffect(() => servePrefetch((threadId) => {
+    const now = current.current;
+    if (!now.hydrated || !threadId || visibleNotificationThread(now) === threadId || prefetching.current >= PREFETCH_LIMIT) return;
+    const startedEpoch = epoch.current;
+    const inFlight = [...reads.current.keys()].some((key) => key === `${startedEpoch}:${threadId}` ||
+      (key.startsWith(`${startedEpoch}:bulk:`) && key.slice(`${startedEpoch}:bulk:`.length).split(",").includes(threadId)));
+    if (inFlight) return;
+    const owner = [...now.bots, ...now.groups].find((candidate) => candidate.threadId === threadId);
+    const settled = () => { prefetching.current -= 1; };
+    if (owner) {
+      const pending = needsPage(owner) ? read(threadId) : null;
+      if (pending) { prefetching.current += 1; void pending.catch(() => {}).finally(settled); }
+      return;
+    }
+    // only a bot's other conversations open from the cache (switchTask); a room's open through their own read
+    if (!cache || cache.current(threadId) || !now.bots.some((bot) => bot.tasks?.some((task) => task.threadId === threadId))) return;
+    const key = `${startedEpoch}:${threadId}`;
+    const heldAtStart = cache.get(threadId)?.messages ?? [];
+    const controller = new AbortController();
+    prefetching.current += 1;
+    const result: Promise<void> = api<Page>(`/api/threads/${threadId}/messages?limit=${pageSize}`, { signal: controller.signal, timeoutMs: 30_000 })
+      .then((page) => {
+        const later = current.current;
+        if (!mounted.current || epoch.current !== startedEpoch || !Array.isArray(page.messages)) return;
+        if (visibleNotificationThread(later) === threadId || later.bots.some((bot) => bot.threadId === threadId || bot.switchingTo === threadId)) return;
+        cache.confirm(threadId, page.messages, page.hasMore, page.activeLeafId, heldAtStart);
+      })
+      .catch(() => {})
+      .finally(() => {
+        settled();
+        if (reads.current.get(key)?.result === result) reads.current.delete(key);
+      });
+    reads.current.set(key, { controller, result });
+  }), [read, cache, pageSize]);
   return invalidate;
 }

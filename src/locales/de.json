@@ -365,6 +365,8 @@
   "server.rooms.finishingElsewhereSpoken": "{bot} beendet gerade eine andere Unterhaltung",
   "server.rooms.unavailable": "{bot} ist nicht mehr verfügbar, daher diese Runde übersprungen",
   "server.stop.nothingRunning": "Hier lief nichts, es gab also nichts zu stoppen.",
+  "server.chatsRepaired.title": "Deine Chats wurden repariert",
+  "server.chatsRepaired.body": "Eine beschädigte Chat-Datei wurde beim Start von dusk bot repariert, und eine Kopie der beschädigten Datei liegt in seinem Datenordner.",
   "server.stop.pausedForPerson": "Pausiert, um deine Nachricht aufzunehmen",
   "server.limitHold.gaveUp": "{engine} ist weiter am Limit, daher wird nicht mehr gewartet. Schick eine Nachricht, um es erneut zu versuchen.",
   "server.limitHold.couldNotResume": "Nach dem Zurücksetzen des Limits ging es nicht weiter. Schick deine Nachricht noch einmal.",

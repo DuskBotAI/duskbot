@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { saveChatFollowup } from "./message-db.ts";
+import { conversationsDb, saveChatFollowup, settleChatFollowups } from "./message-db.ts";
 import { killCliTree } from "./procs.ts";
 import {
   cancelSteeredMessage,
@@ -344,6 +344,28 @@ describe("steer-queue module", () => {
       ["typed with a stray id", undefined, undefined],
       ["typed by another build", undefined, undefined],
     ]);
+  });
+
+  it("boots past a damaged queued row and a row for a chat its bot no longer owns, keeps that row, and runs the owner's", () => {
+    const bot = fakeBot("bot-boot-damage", "thread-boot-damage", false);
+    const store = fakeStore([bot]);
+    const run = vi.fn();
+    // the older row names a bot the chat moved away from: the chat's owner now is read first, never the oldest row
+    saveChatFollowup({ id: "boot-stranger", kind: "bot", ownerId: "some-other-bot", threadId: bot.threadId, payload: { text: "not yours", prompt: "not yours" } });
+    saveChatFollowup({ id: "boot-good", kind: "bot", ownerId: bot.id, threadId: bot.threadId, payload: { text: "the good one", prompt: "the good one" } });
+    saveChatFollowup({ id: "boot-damaged", kind: "bot", ownerId: bot.id, threadId: "thread-boot-damaged", payload: { text: "x" } });
+    conversationsDb().prepare("UPDATE chat_followups SET payload = ? WHERE id = ?").run("{not json", "boot-damaged");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(() => restoreSteeredMessages((botId, threadId) => botId === bot.id && threadId === bot.threadId)).not.toThrow();
+      drainSteeredMessages(store, run);
+      expect(run.mock.calls.map((call) => call[2])).toEqual(["the good one"]);
+      expect(conversationsDb().prepare("SELECT status FROM chat_followups WHERE id = 'boot-stranger'").get()).toEqual({ status: "pending" });
+    } finally {
+      settleChatFollowups(["boot-good", "boot-stranger", "boot-damaged"], null);
+      restoreSteeredMessages();
+      warn.mockRestore();
+    }
   });
 
   it("still loads and drains a durable row written before senders were kept", () => {

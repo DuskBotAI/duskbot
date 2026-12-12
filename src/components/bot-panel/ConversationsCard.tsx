@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Search } from "../../icons";
 
-import { botConversations, CONVERSATION_SEARCH_FROM, filterConversations, setMainConversation } from "@/lib/bot-conversations";
+import { botConversations, CONVERSATION_SEARCH_FROM, filterConversations, setMainConversation, type BotConversation } from "@/lib/bot-conversations";
 import { t } from "@/lib/i18n";
 import { usePhoneLayout } from "@/lib/use-media-query";
 import { useStore, type Bot } from "@/state/store";
@@ -11,18 +11,22 @@ import { Card, LabelAction } from "./rows";
 
 const SHOWN = 5;
 
-/** The bot's conversations in its panel, once it has more than one: the same rows as the header switcher. A bot with one
- * conversation shows nothing here. */
-export function ConversationsCard({ bot }: { bot: Bot }) {
-  const { dispatch } = useStore();
-  const phone = usePhoneLayout();
+export interface ConversationsListProps {
+  /** Named in the search placeholder: the bot's or the room's. */
+  name: string;
+  conversations: readonly BotConversation[];
+  onOpen: (threadId: string) => void;
+  onSetMain?: (threadId: string) => void;
+  onRename?: (threadId: string, title: string) => void;
+  onArchive?: (threadId: string) => void;
+  onDelete?: (conversation: BotConversation) => void;
+}
+
+/** A bot's or a room's conversations as the panel's card lists them: search, the newest few, then the rest. Absent with
+ * one conversation, where the chat itself is the whole list. */
+export function ConversationsList({ name, conversations, onOpen, onSetMain, onRename, onArchive, onDelete }: ConversationsListProps) {
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
-  const conversations = botConversations(bot);
-  const open = (threadId: string) => {
-    if (threadId !== bot.threadId) openBotThread(dispatch, bot, threadId);
-    if (phone) dispatch({ type: "toggleSettings", open: false });
-  };
   if (conversations.length < 2) return null;
   const searchable = conversations.length >= CONVERSATION_SEARCH_FROM;
   const needle = searchable ? query.trim() : "";
@@ -49,14 +53,14 @@ export function ConversationsCard({ bot }: { bot: Bot }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && needle && listed.length === 1) { event.preventDefault(); open(listed[0]!.threadId); return; }
+              if (event.key === "Enter" && needle && listed.length === 1) { event.preventDefault(); onOpen(listed[0]!.threadId); return; }
               if (event.key !== "Escape" || !query) return;
               event.preventDefault();
               event.stopPropagation();
               setQuery("");
             }}
             placeholder={t("botPanel.conversations.search")}
-            aria-label={t("botPanel.conversations.searchPlaceholder", { name: bot.name })}
+            aria-label={t("botPanel.conversations.searchPlaceholder", { name })}
             className="h-full w-full min-w-0 appearance-none bg-transparent text-[13px] leading-[18px] text-ink placeholder:text-ink-tertiary focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
           />
         </label>
@@ -66,15 +70,36 @@ export function ConversationsCard({ bot }: { bot: Bot }) {
         <ConversationRows
           kind="list"
           conversations={listed}
-          onOpen={open}
-          onSetMain={bot.yourAccess === "view" ? undefined : (threadId) => setMainConversation(dispatch, bot.id, threadId)}
-          onRename={bot.yourAccess === "view" ? undefined : (threadId, title) => dispatch({ type: "renameTask", botId: bot.id, threadId, title })}
-          onArchive={bot.yourAccess === "view" ? undefined : (threadId) => dispatch({ type: "updateTask", botId: bot.id, threadId, patch: { archivedAt: Date.now() } })}
-          onDelete={bot.yourAccess === "view" ? undefined : (conversation) => void confirmConversationDelete(conversation).then((confirmed) => {
-            if (confirmed) dispatch({ type: "deleteTask", botId: bot.id, threadId: conversation.threadId });
-          })}
+          onOpen={onOpen}
+          onSetMain={onSetMain}
+          onRename={onRename}
+          onArchive={onArchive}
+          onDelete={onDelete}
         />
       </div>
     </Card>
+  );
+}
+
+/** The bot's conversations in its panel, once it has more than one: the same rows as the header switcher. */
+export function ConversationsCard({ bot }: { bot: Bot }) {
+  const { dispatch } = useStore();
+  const phone = usePhoneLayout();
+  const readOnly = bot.yourAccess === "view";
+  return (
+    <ConversationsList
+      name={bot.name}
+      conversations={botConversations(bot)}
+      onOpen={(threadId) => {
+        if (threadId !== bot.threadId) openBotThread(dispatch, bot, threadId);
+        if (phone) dispatch({ type: "toggleSettings", open: false });
+      }}
+      onSetMain={readOnly ? undefined : (threadId) => setMainConversation(dispatch, bot.id, threadId)}
+      onRename={readOnly ? undefined : (threadId, title) => dispatch({ type: "renameTask", botId: bot.id, threadId, title })}
+      onArchive={readOnly ? undefined : (threadId) => dispatch({ type: "updateTask", botId: bot.id, threadId, patch: { archivedAt: Date.now() } })}
+      onDelete={readOnly ? undefined : (conversation) => void confirmConversationDelete(conversation).then((confirmed) => {
+        if (confirmed) dispatch({ type: "deleteTask", botId: bot.id, threadId: conversation.threadId });
+      })}
+    />
   );
 }

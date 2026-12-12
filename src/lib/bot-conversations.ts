@@ -1,6 +1,6 @@
 import type { Dispatch } from "react";
 
-import type { Action, Bot, Task } from "@/state/store";
+import type { Action, Bot, Group, Task } from "@/state/store";
 import { botOpensTo } from "@/state/thread-navigation";
 import { t } from "./i18n";
 import { localizedTaskTitle } from "./task-title";
@@ -66,4 +66,20 @@ export function filterConversations<C extends Pick<BotConversation, "main" | "ti
     const haystack = `${conversationLabel(conversation)} ${conversation.title ?? ""}`.toLocaleLowerCase();
     return words.every((word) => haystack.includes(word));
   });
+}
+
+/** A room's conversations as its panel lists them: the room's own chat first, then the rest newest first. */
+export function roomConversations(group: Pick<Group, "threadId" | "tasks">): BotConversation[] {
+  return (group.tasks ?? [])
+    .filter((task) => task.threadId === group.threadId || task.archivedAt === undefined)
+    .map((task) => ({
+      threadId: task.threadId,
+      title: task.title,
+      at: recency(task),
+      main: task.threadId === group.threadId,
+      current: task.threadId === group.threadId,
+      unread: false,
+      busy: Boolean(task.working || task.busyBotId),
+    }))
+    .sort((a, b) => Number(b.main) - Number(a.main) || b.at - a.at);
 }

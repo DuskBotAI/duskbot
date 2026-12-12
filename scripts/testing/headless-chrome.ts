@@ -23,24 +23,27 @@ export interface HeadlessPage {
   close: () => void | Promise<void>;
 }
 
-/** A cold Chrome on a CI runner took 5.8 s to 12.6 s to write its port file (about 3 s of that in D-Bus retries). */
-const START_MS = 45_000;
+/** A cold /usr/bin/google-chrome on a GitHub ubuntu-24.04 runner took 4.4 to 12.6 s to write its DevTools port file
+ * (December 2026), about 3 s of it failing to reach D-Bus. */
+export const CHROME_START_MS = 45_000;
 
 export async function openHeadlessChrome(profile: string): Promise<HeadlessPage> {
   const chrome = spawn(CHROME_PATH, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--use-mock-keychain", "--password-store=basic",
     `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
-  let errors = "";
-  chrome.stderr!.on("data", (chunk) => { errors = (errors + chunk).slice(-4_000); });
-  let port = "";
+  let said = "";
+  chrome.stderr!.on("data", (chunk) => { said = (said + String(chunk)).slice(-2_000); });
   const started = Date.now();
-  while (!port && Date.now() - started < START_MS && chrome.exitCode === null && chrome.signalCode === null) {
+  let port = "";
+  while (!port && chrome.exitCode === null && chrome.signalCode === null && Date.now() - started < CHROME_START_MS) {
     await delay(100);
     try { port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]!.trim(); } catch {}
   }
+  chrome.stderr!.removeAllListeners("data");
+  chrome.stderr!.resume();
   if (!port) {
-    const exited = chrome.exitCode !== null || chrome.signalCode !== null;
+    const exit = chrome.exitCode ?? chrome.signalCode ?? "none";
     await waitForExit(chrome, { signal: "SIGTERM" });
-    throw new Error(`Chrome did not start: ${exited ? `it exited (code ${chrome.exitCode}, signal ${chrome.signalCode})` : `no DevTools port after ${Date.now() - started} ms`}\n${errors.trim()}`);
+    throw new Error(`Chrome did not start in ${Date.now() - started} ms (exit ${exit}): ${said.trim().split("\n").slice(-5).join(" | ")}`);
   }
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as Array<{ type: string; webSocketDebuggerUrl: string }>;
   const socket = new WebSocket(targets.find((target) => target.type === "page")!.webSocketDebuggerUrl);

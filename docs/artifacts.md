@@ -81,6 +81,15 @@ Each one has a test; a change that breaks one is a security bug.
    owner, with forged markers defused (`server/records-block.ts`).
 11. Anyone below editor (a link or public viewer, a viewer or commenter) reads one version: the pinned one, or the
    latest. No history, no older version and no `?n=` export.
+12. A link that edits (`share.linkRole = "edit"`, a doc shared by `link` only; never an app, never public) lets anyone
+   with the link write the live document without signing in, and nothing else: their REST role stays viewer, so
+   sharing, members, title, history, restore, delete and snapshots stay with the owner and invited editors. The live
+   service decides on every connect from the artifact as it is (`linkEdits` plus `DUSK_ARTIFACTS_PUBLIC_VIEWING`), checks
+   a link writer again every 5 s while it writes, and turns every link writer read-only at once when the owner stops
+   link editing (`refreshArtifact`). Link writers have their own limits (`GUEST_LIMITS` in `server/live/hocuspocus.ts`:
+   connections and messages per address, bytes per artifact, 2 MB per message) on top of `roomPeers` and the document
+   size cap, and the state before their first change is kept as a version. A guest shows by a name they picked, marked
+   as a guest everywhere (carets, presence, history), never as an account; guests see signed-in people as "Someone".
 
 Known open risks:
 
@@ -219,5 +228,7 @@ On preview after every deploy (and the same on production, plus a rollback drill
    `curl -s https://dusk-usercontent-preview.apps.siddz.com/robots.txt` is `Disallow: /`.
 4. A `/v1/live` websocket stays open 10 minutes idle, and a redeploy reloads a document with no lost edits.
 5. The two-profile live editing check and the browser end-to-end suite (`apps/artifacts/scripts/e2e.ts`) against the
-   preview hosts.
+   preview hosts. Shared editing by link: `pnpm build:artifacts && node --experimental-strip-types
+   apps/artifacts/scripts/e2e-guest-edit.ts` drives the owner and a guest with no account in two isolated browsers,
+   then the guest's escalation attempts.
 6. A backup run (`systemctl start dusk-backup@dusk.service`) logs no "holds no database" line.

@@ -156,6 +156,32 @@ describe("the share dialog", () => {
     expect(host.textContent).toContain("Anyone with the link can view this.");
   });
 
+  it("lets the owner choose view or edit for a doc's link, and says plainly what edit means", async () => {
+    const linked = { ...artifact, share: { level: "link" as const, linkRole: "view" as const, pinnedVersion: null } };
+    const { host, onShareChange } = share({ artifact: linked });
+    await flush();
+    expect(byLabel(host, "What people with the link can do").getAttribute("aria-label")).toBe("What people with the link can do: Can view");
+    await pick(host, "What people with the link can do", "Can edit");
+    expect(calls).toContainEqual(["share", artifact.id, { level: "link", linkRole: "edit", pinnedVersion: null }]);
+    expect(onShareChange).toHaveBeenCalledWith({ level: "link", linkRole: "edit", pinnedVersion: null });
+    act(() => root!.render(createElement(ShareDialog, { open: true, onClose: vi.fn(), artifact: { ...linked, share: { ...linked.share, linkRole: "edit" } },
+      owner: { name: "Sid", email: "sid@example.test" }, shareGate: null, onShareChange })));
+    expect(host.querySelector("[data-link-note]")?.textContent).toBe("Anyone with the link can change this document without signing in. You can restore any earlier version.");
+  });
+
+  it("offers no editing link for an app, and moving off the link turns editing off", async () => {
+    const app = { ...artifact, kind: "app" as const, format: "html" as const, share: { level: "link" as const, linkRole: "view" as const, pinnedVersion: null } };
+    const { host } = share({ artifact: app });
+    await flush();
+    expect(host.querySelector("[aria-label^='What people with the link can do']")).toBeNull();
+    act(() => root!.unmount());
+    root = null;
+    const doc = share({ artifact: { ...artifact, share: { level: "link", linkRole: "edit", pinnedVersion: null } } });
+    await flush();
+    await pick(doc.host, "General access", "Public");
+    expect(calls).toContainEqual(["share", artifact.id, { level: "public", linkRole: "view", pinnedVersion: null }]);
+  });
+
   it("explains a new account's wait instead of opening the link, and keeps the old level", async () => {
     const { host, onShareChange } = share();
     await flush();

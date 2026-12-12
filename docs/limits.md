@@ -95,14 +95,19 @@ contacts, not sends.
   hour per cloud from the dashboard. Our whole InstaBox workspace can start 30 machines a minute; alerts at 70% and up
   of the daily included starts.
 - **Upload (egress):** read every 5 min. Past each step the machine is slowed inside the VM; a machine that removes
-  its own limit is paused at once; at the last step it is paused until the 1st. InstaBox includes 1 TiB a month across
+  its own limit is paused at once; at the last step it is paused until the 1st. Our own backup read is not the
+  owner's upload: the limit comes off while it runs, goes back on right after, and its bytes are not counted. InstaBox
+  includes 1 TiB a month across
   the workspace, then $0.02 a GB.
 - **CPU:** no cap (the plan pays for the cores). A dusk cloud above 90% cpu for 6 hours opens one incident a day
   (mining or a runaway loop), so we look before InstaBox does.
 - **Memory:** the home service is held at 80% (soft) and 90% (hard) of the machine, bots at 65% / 75%.
 - **Backups:** daily (`DUSK_MANAGED_BACKUP_HOURS`), the newest of the latest 2 days (`DUSK_MANAGED_BACKUP_KEEP`) plus
-  the oldest while under two weeks older; an archived home keeps only its newest. At most 4 GiB of tar each
-  (`DUSK_MANAGED_BACKUP_MAX_MB`), on the account service's disk. Downloads and caches the home fetches again (package
+  the oldest while under two weeks older; an archived home keeps only its newest. At most 4 GiB each as stored
+  (gzipped and sealed, `DUSK_MANAGED_BACKUP_MAX_MB`; a home's tar is four to five times that), on the account service's
+  disk. A backup that stops or fails to read leaves no snapshot tar on the home's own disk. Restores, a key rotation's
+  reseal and its startup check all read a backup a piece at a time, never whole in memory. A running home set up with
+  an older omb-home gets this service's in place on its next awake pass (checked by sha256, no restart). Downloads and caches the home fetches again (package
   caches, Chrome for Testing, voice models, Chromium caches) are left out, the rest is gzipped, then sealed. Skipped,
   with one operator alert, while the disk would drop under `DUSK_MANAGED_BACKUP_MIN_FREE_GB` (20) free. Kept 30 days
   after a plan ends; an unpaid plan's (a trial's after 7 days, a paid plan's 30 days after the failed charge) go with
@@ -180,8 +185,6 @@ records, `workspaces`. At today's sizes this is years away from mattering; the 5
 ## 10. What is not limited (on purpose or not yet)
 
 - **Waitlist volume** (section 3): capped per network only, no cap across everyone.
-- **Restoring a cloud backup** still opens it whole in memory (up to 4 GiB) before it is uploaded to the new machine;
-  rare (a lost machine only), unlike the daily backups, which now stream.
 - **Rate limit counters live in memory** and reset when the account service restarts (sign-in codes in flight are
   saved, so a deploy no longer kills them).
 - **Bot tools reaching private addresses** on a dusk cloud: the bot has a shell on its own machine by design, so this is

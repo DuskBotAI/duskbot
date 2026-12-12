@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { computerPanelTabs, readComputerPanelView, resolveComputerPanelView, writeComputerPanelView } from "./computer-panel-view";
+import { computerPanelTabs, panelTakesSignIn, readComputerPanelView, resolveComputerPanelView, writeComputerPanelView } from "./computer-panel-view";
 
 describe("computer panel view persistence", () => {
   it("restores the browser for the same bot after the expanded workspace closes", () => {
@@ -53,5 +53,17 @@ describe("computer panel view availability", () => {
     expect(computerPanelTabs({})).toEqual(["computer"]);
     expect(computerPanelTabs({ browser: true })).toEqual(["computer", "browser"]);
     expect(resolveComputerPanelView("browser", {})).toBe("computer");
+  });
+});
+
+describe("which panel answers a Take over", () => {
+  it("leaves a page in the built-in browser to the Computer tab's browser when the panel sits inline", () => {
+    expect(panelTakesSignIn("browser", { fullscreen: false, inline: true })).toBe(false);
+    expect(panelTakesSignIn("computer", { fullscreen: false, inline: true })).toBe(true);
+  });
+
+  it("lets the side panel take both, and the full-screen view neither", () => {
+    expect(panelTakesSignIn("browser", { fullscreen: false, inline: false })).toBe(true);
+    expect(panelTakesSignIn("browser", { fullscreen: true, inline: false })).toBe(false);
   });
 });

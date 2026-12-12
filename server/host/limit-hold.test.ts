@@ -42,7 +42,7 @@ function fakeTime() {
   };
 }
 
-function harness(options: { file?: string; time?: ReturnType<typeof fakeTime>; blocked?: Map<string, number | null>; resets?: Map<string, number | null>; probe?: () => Promise<boolean | null>; rateLimited?: Set<string>; random?: () => number } = {}) {
+function harness(options: { file?: string; time?: ReturnType<typeof fakeTime>; blocked?: Map<string, number | null>; resets?: Map<string, number | null>; probe?: () => Promise<boolean | null>; rateLimited?: Set<string>; random?: () => number; unreadable?: Set<string> } = {}) {
   const time = options.time ?? fakeTime();
   const blocked = options.blocked ?? new Map<string, number | null>();
   const resets = options.resets ?? new Map<string, number | null>();
@@ -73,7 +73,8 @@ function harness(options: { file?: string; time?: ReturnType<typeof fakeTime>; b
     paused: (threadId, state) => paused.push({ threadId, state }),
     waitEnded: (threadId) => ended.push(threadId),
     ...(options.probe ? {
-      canProbe: (id: string) => id === "openrouter" && blocked.get(id) !== undefined,
+      canProbe: (id: string) => (id === "openrouter" || options.unreadable?.has(id) === true) && blocked.get(id) !== undefined,
+      usageUnreadable: (id: string) => options.unreadable?.has(id) === true,
       probe: () => { probes += 1; return options.probe!(); },
       release: (id: string) => { blocked.delete(id); },
     } : {}),
@@ -231,6 +232,35 @@ describe("holding a turn at a usage limit", () => {
     await h.time.advance(25 * 24 * HOUR);
     expect(h.resumed).toHaveLength(0);
     expect(h.time.pending()).toHaveLength(1);
+  });
+});
+
+describe("an AI whose usage can't be read", () => {
+  it("checks a reset named days away within minutes, and carries on once the AI answers", async () => {
+    let works = false;
+    const days = START + 6 * 24 * HOUR;
+    const h = harness({ probe: async () => works, unreadable: new Set(["codex"]) });
+    h.setEngine("codex");
+    h.blocked.set("codex", days);
+    h.resets.set("codex", days);
+    h.hold.hold({ botId: "kai", threadId: "t1", engine: "codex", engineName: "Codex", resetsAt: days, request: "Sort the inbox" });
+    expect(h.time.pending()).toEqual([PROBE_RECHECK_MS]);
+    await h.time.advance(PROBE_RECHECK_MS);
+    expect(h.probes()).toBe(1);
+    expect(h.resumed).toHaveLength(0);
+    works = true;
+    await h.time.advance(2 * PROBE_RECHECK_MS);
+    expect(h.probes()).toBe(2);
+    expect(h.resumed).toHaveLength(1);
+  });
+
+  it("waits for a named reset when the usage reads fine", () => {
+    const days = START + 6 * 24 * HOUR;
+    const h = harness({ probe: async () => true });
+    h.setEngine("codex");
+    h.blocked.set("codex", days);
+    h.hold.hold({ botId: "kai", threadId: "t1", engine: "codex", engineName: "Codex", resetsAt: days });
+    expect(h.time.pending()).toEqual([6 * 24 * HOUR + AFTER_RESET_MS]);
   });
 });
 

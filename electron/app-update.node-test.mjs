@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { createHash, createPublicKey, generateKeyPairSync, sign } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash, createPublicKey, generateKeyPairSync, randomBytes, sign } from "node:crypto";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { createAppUpdater, DESKTOP_MANIFEST_URL, DOWNLOAD_PAGE, installerIn, installerUrl, justUpdated, LOOKUP_BACKOFF_MS, MANIFEST_SOURCES, mirrorUrl, OFFLINE_CHECKS_BEFORE_FAILED, POLICY_SOURCES, SLOW_UNPACKS_BEFORE_FAILED, quietNow, RELEASE_KEYS, SKEWED_IDLE_MS, storedBucket, sumsUrl, updatePlace, verifiedRelease, zipIn, zipUrl } from "./app-update.mjs";
+import { blocksSources, createAppUpdater, DESKTOP_MANIFEST_URL, DOWNLOAD_PAGE, installerIn, installerUrl, justUpdated, LOOKUP_BACKOFF_MS, MANIFEST_SOURCES, mirrorUrl, OFFLINE_CHECKS_BEFORE_FAILED, POLICY_SOURCES, SLOW_UNPACKS_BEFORE_FAILED, quietNow, RELEASE_KEYS, SKEWED_IDLE_MS, storedBucket, sumsUrl, updatePlace, verifiedRelease, zipIn, zipUrl } from "./app-update.mjs";
+import { blockMap } from "./app-update-blocks.mjs";
 import { failReason, resumableDownload, UpdateError } from "./app-update-download.mjs";
 import { updateFailStage } from "./experience-relay.mjs";
 
@@ -22,11 +23,11 @@ const noWait = { wait: async () => {} };
 /** a Response for `body`, honouring a Range header like GitHub and dusk.bot do */
 function served(body, init = {}) {
   const bytes = Buffer.from(body);
-  const range = /^bytes=(\d+)-$/.exec(init.headers?.range ?? "");
+  const range = /^bytes=(\d+)-(\d*)$/.exec(init.headers?.range ?? "");
   if (range) {
-    const from = Number(range[1]);
+    const from = Number(range[1]), to = range[2] ? Math.min(Number(range[2]), bytes.length - 1) : bytes.length - 1;
     if (from >= bytes.length) return new Response(null, { status: 416 });
-    return new Response(bytes.subarray(from), { status: 206, headers: { "content-length": String(bytes.length - from), "content-range": `bytes ${from}-${bytes.length - 1}/${bytes.length}` } });
+    return new Response(bytes.subarray(from, to + 1), { status: 206, headers: { "content-length": String(to - from + 1), "content-range": `bytes ${from}-${to}/${bytes.length}` } });
   }
   return new Response(bytes, { headers: { "content-length": String(bytes.length) } });
 }
@@ -37,8 +38,8 @@ function breaks(bytes, how, total = bytes.length * 4) {
 }
 
 /** a release `version` on the network, its zip `zip`, and an updater around it */
-function world({ version = "1.1.0", current = "1.0.0", signed = true, zip = Buffer.from("zip bytes"), sumsZip = zip, manifestKey = privateKey, prepare = async () => {}, drop = [], blocked = null, installs = true, platform = "darwin", extra = {}, download = noWait, options = {} } = {}) {
-  const sums = `${sha(sumsZip)}  DuskBot-${version}-arm64.zip\n${sha("x")}  DuskBot-${version}-x64.zip\n${sha("exe")}  DuskBot-${version}-setup.exe\n${sha("deb")}  DuskBot-${version}-amd64.deb\n`;
+function world({ version = "1.1.0", current = "1.0.0", signed = true, zip = Buffer.from("zip bytes"), sumsZip = zip, manifestKey = privateKey, prepare = async () => {}, drop = [], blocked = null, installs = true, platform = "darwin", extra = {}, download = noWait, options = {}, moreSums = "" } = {}) {
+  const sums = `${sha(sumsZip)}  DuskBot-${version}-arm64.zip\n${sha("x")}  DuskBot-${version}-x64.zip\n${sha("exe")}  DuskBot-${version}-setup.exe\n${sha("deb")}  DuskBot-${version}-amd64.deb\n${moreSums}`;
   const routes = new Map([
     [DESKTOP_MANIFEST_URL, JSON.stringify(manifest(version, sums, "test-desk", manifestKey))],
     [sumsUrl(version), sums],
@@ -652,4 +653,34 @@ test("My Cloud's page, once it is home, hears this app's own update and may rest
   const tell = /const tellAppUpdate = (.*)$/m.exec(main)?.[1] ?? "";
   assert.match(tell, /senderIsLocal\(page\) \|\| appUpdatePage\(page\)/, "a ready update is pushed to the home page too");
   assert.match(main, /const appUpdatePage = event => homeWindow\.homePage\(event\) \|\|/, "My Cloud's home is one of the pages that may");
+});
+
+test("a release with a block map is fetched as a delta from the update this app installed, which is then removed", async () => {
+  const old = randomBytes(3 * 1024 * 1024);
+  const zip = Buffer.concat([old.subarray(0, 1_000_000), Buffer.from("what changed"), old.subarray(1_000_000)]);
+  const scratch = mkdtempSync(join(tmpdir(), "dusk-map-"));
+  writeFileSync(join(scratch, "z"), zip);
+  const map = await blockMap(join(scratch, "z"));
+  rmSync(scratch, { recursive: true, force: true });
+  const name = "DuskBot-1.1.0-arm64.zip.blocks", ranges = [], logs = [];
+  const zipAt = zipUrl("1.1.0", "DuskBot-1.1.0-arm64.zip");
+  const w = world({ zip, moreSums: `${sha(map)}  ${name}\n`, extra: {
+    [blocksSources("1.1.0", name)[0]]: map,
+    [zipAt]: (init) => { ranges.push(init?.headers?.range ?? "whole"); return served(zip, init); },
+  }, options: { log: (line) => logs.push(line) } });
+  writeFileSync(join(w.dir, "DuskBot-1.0.0-arm64.zip"), old);
+  writeFileSync(join(w.dir, "DuskBot-0.9.0-arm64.zip"), "older");
+  assert.equal(await w.updater.check(), "1.1.0");
+  assert.deepEqual(w.prepared[0].bytes, zip);
+  assert.ok(ranges.length > 0 && ranges.every((r) => /^bytes=\d+-\d+$/.test(r)), ranges.join(" "));
+  assert.ok(logs.some((line) => /delta fetched \d+ KB/.test(line)), logs.join(" | "));
+  assert.deepEqual(readdirSync(w.dir).sort(), ["DuskBot-1.1.0-arm64.zip"]);
+  done(w);
+
+  const plain = world({ zip });
+  writeFileSync(join(plain.dir, "DuskBot-1.0.0-arm64.zip"), old);
+  assert.equal(await plain.updater.check(), "1.1.0");
+  assert.ok(!plain.fetched.some((url) => url.endsWith(".blocks")));
+  assert.deepEqual(readdirSync(plain.dir).sort(), ["DuskBot-1.1.0-arm64.zip"]);
+  done(plain);
 });

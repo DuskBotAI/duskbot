@@ -58,6 +58,15 @@ export interface InstanceRouteDeps {
   installFailed?(instanceId: string, reason: InstallFailReason): void;
 }
 
+/** What a person may remove from Settings: accounts and endpoints they added. A built-in AI is found again on its own,
+ * so it can only be disconnected. */
+function removableInstance(instanceId: string, entry: InstanceConfigMap[string]): boolean {
+  if (entry.driver === "codex" && instanceId.startsWith("chatgpt-")) return true;
+  if (entry.driver === "antigravityAgent" && instanceId.startsWith("antigravity-")) return true;
+  if (isAddedEndpoint(instanceId, entry)) return true;
+  return entry.driver === "claudeAgent" && instanceId !== "claude";
+}
+
 export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
   const {
     store, cfg, registry, sessions, providerAuthSessions, providerConfigBusy, providerInstancesChanging,
@@ -99,7 +108,8 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
   return async ({ req, res, url, path, method, auth, json, readBody }) => {
     if (method === "GET" && path === "/api/instances/hidden") {
       const hidden = Object.entries(persistableInstanceConfigs(cfg)).filter(([, entry]) => entry.hidden === true);
-      return json(res, 200, { instances: hidden.map(([instanceId, entry]) => ({ instanceId, driverKind: entry.driver, displayName: entry.displayName ?? BUILT_IN_DRIVERS.find((driver) => driver.driverKind === entry.driver)?.metadata.displayName ?? instanceId })) });
+      return json(res, 200, { instances: hidden.map(([instanceId, entry]) => ({ instanceId, driverKind: entry.driver, displayName: entry.displayName ?? BUILT_IN_DRIVERS.find((driver) => driver.driverKind === entry.driver)?.metadata.displayName ?? instanceId,
+        ...(removableInstance(instanceId, entry) ? { removable: true } : {}) })) });
     }
     if (method === "GET" && path === "/api/instances") {
       // Rescan PATH: Windows never pushes PATH changes into a live process, so a CLI installed since launch stays invisible.
@@ -433,7 +443,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       if (!Object.hasOwn(instances, instanceId)) return json(res, 404, { error: "unknown instance" });
       const addedChatgpt = instances[instanceId].driver === "codex" && instanceId.startsWith("chatgpt-");
       const addedAntigravity = instances[instanceId].driver === "antigravityAgent" && instanceId.startsWith("antigravity-");
-      if (!addedChatgpt && !addedAntigravity && !isAddedEndpoint(instanceId, instances[instanceId]) && (instances[instanceId].driver !== "claudeAgent" || instanceId === "claude")) {
+      if (!removableInstance(instanceId, instances[instanceId])) {
         return json(res, 400, { error: "Only added Claude, ChatGPT, and Antigravity accounts and OpenAI-compatible endpoints can be removed here." });
       }
       if (providerInUse(instanceId)) {

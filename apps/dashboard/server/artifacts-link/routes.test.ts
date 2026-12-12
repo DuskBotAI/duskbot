@@ -294,3 +294,22 @@ describe("artifacts link: account deletion", () => {
     expect(r.calls).toHaveLength(2);
   });
 });
+
+describe("artifacts link: health", () => {
+  it("reads the artifacts service's health with the secret, and a service that fails or does not answer is unhealthy", async () => {
+    const calls: Array<{ url: string; auth: string | null }> = [];
+    const answers: Array<Response | "down"> = [
+      new Response(JSON.stringify({ ok: false, problems: ["scanner_stuck: the oldest due scan has waited 20 min"], queue: { pending: 3, overdue: 3, oldestOverdueMs: 1_200_000, dead: 0 } }), { status: 200 }),
+      new Response("nope", { status: 401 }), "down"];
+    const f = await setup({ fetch: (async (url: string, init: RequestInit) => {
+      calls.push({ url, auth: new Headers(init.headers).get("authorization") });
+      const next = answers.shift()!;
+      if (next === "down") throw new Error("connection refused");
+      return next;
+    }) as never });
+    expect(await f.link.moderationHealth()).toMatchObject({ ok: false, problems: ["scanner_stuck: the oldest due scan has waited 20 min"], queue: { pending: 3 } });
+    expect(calls[0]).toEqual({ url: `${ART}/v1/internal/moderation/health`, auth: `Bearer ${SECRET}` });
+    expect(await f.link.moderationHealth()).toEqual({ ok: false, problems: ["artifacts: the service answered 401"] });
+    expect(await f.link.moderationHealth()).toEqual({ ok: false, problems: ["artifacts: the service did not answer"] });
+  });
+});

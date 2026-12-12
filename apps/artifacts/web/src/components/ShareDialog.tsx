@@ -49,8 +49,6 @@ export interface ShareDialogProps {
 
 /** Who had access when the dialog last showed, per artifact: a second open shows them at once and refreshes quietly. */
 const knownMembers = new Map<string, Member[]>();
-/** Loads quicker than this show no placeholder at all, so nothing flashes before the real rows. */
-export const SLOW_MEMBERS_MS = 300;
 
 /** What the dialog can show before the list arrives: the last list, or nobody when the artifact is private. */
 export function membersAtOpen(id: string, level: ArtifactShare["level"]): Member[] | null {
@@ -63,7 +61,6 @@ export function forgetKnownMembers(): void {
 
 export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShareChange, onInviteToDusk }: ShareDialogProps) {
   const [members, setMembersState] = useState<Member[] | null>(() => membersAtOpen(artifact.id, artifact.share.level));
-  const [slow, setSlow] = useState(false);
   const setMembers = (next: Member[] | null | ((list: Member[] | null) => Member[] | null)) => setMembersState((list) => {
     const value = typeof next === "function" ? next(list) : next;
     if (value) knownMembers.set(artifact.id, value);
@@ -89,9 +86,6 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
     if (!open) return;
     setMembersState(membersAtOpen(artifact.id, artifact.share.level));
     load(); setInviteError(""); setShareError(""); setOutsider(null);
-    setSlow(false);
-    const timer = setTimeout(() => setSlow(true), SLOW_MEMBERS_MS);
-    return () => clearTimeout(timer);
   }, [open, artifact.id]);
   useEffect(() => { setGate(shareGate ?? null); }, [shareGate]);
 
@@ -240,12 +234,6 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
               </div>
               <span className="pe-2 text-[13px] text-ink-tertiary">Owner</span>
             </li>
-            {members === null && !loadFailed && slow && [0, 1].map((i) => (
-              <li key={i} aria-hidden="true" className="flex h-12 items-center gap-3">
-                <span className="size-7 rounded-full bg-ink/[0.06]" />
-                <span className="h-3 w-40 rounded-full bg-ink/[0.06]" />
-              </li>
-            ))}
             {loadFailed && (
               <li className="flex h-12 items-center justify-between text-[13px] text-ink-secondary">
                 Couldn't load who has access.

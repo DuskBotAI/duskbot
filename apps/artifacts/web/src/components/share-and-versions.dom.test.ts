@@ -35,7 +35,7 @@ vi.mock("../lib/client", () => ({
 }));
 vi.mock("../lib/toast", () => ({ toast: vi.fn() }));
 
-const { ShareDialog, forgetKnownMembers, SLOW_MEMBERS_MS } = await import("./ShareDialog");
+const { ShareDialog, forgetKnownMembers } = await import("./ShareDialog");
 const { VersionSwitcher } = await import("./VersionSwitcher");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -265,12 +265,13 @@ describe("the share dialog opening", () => {
     expect(placeholders(host)).toBe(0);
   });
 
-  it("shows placeholder rows only once the answer is slow", async () => {
-    membersDelay = SLOW_MEMBERS_MS + 300;
+  it("never shows placeholder rows, even when the answer is slow: the people come in once, with no rows to swap out", async () => {
+    membersDelay = 700;
     const { host } = share();
-    await wait(SLOW_MEMBERS_MS + 40);
-    expect(placeholders(host)).toBe(2);
-    await wait(320);
+    await wait(400);
+    expect(placeholders(host)).toBe(0);
+    expect(people(host)).toBe(0);
+    await wait(400);
     expect(people(host)).toBe(2);
     expect(placeholders(host)).toBe(0);
   });

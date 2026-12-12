@@ -188,7 +188,7 @@ export function createArtifactRoutes(deps: ArtifactRouteDeps) {
     const note = body.action === "update" && body.note ? masked(body.note).value : undefined;
     const card = artifactCard(artifact, version, body.action === "create" ? "created" : "updated", artifact.kind === "doc" ? newContent.value ?? edited : undefined, note);
     const messageId = ctx.threadId ? deps.post(ctx.botId, ctx.threadId, artifactCardText(card), card) : null;
-    const shown = messageId ? " It shows in the chat as a card the person can open." : "";
+    const shown = messageId ? " It shows in the chat as a card the person can open, and it is live now in its own preview; never open its link in your browser to check it." : "";
     const maskedNote = newTitle.masked || newContent.masked ? MASKED_NOTE : "";
     return void ctx.json(ctx.res, 200, {
       text: `${body.action === "create" ? "Made" : "Updated"} "${artifact.title}" (id ${artifact.id}, version ${version}, ${artifact.share.level}) at ${artifact.url}.${shown} ${SHARING_NOTE} Keep your reply to a line or two; never paste its contents into the chat. ${ARTIFACT_REPLY_NOTE}${maskedNote}`,

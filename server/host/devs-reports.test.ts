@@ -75,7 +75,7 @@ function fixture(options: { dataDir?: string; sections?: string[]; outcomes?: Se
   const person = (threadId: string, text: string, extra: Partial<Message> = {}) =>
     store.appendMessage(threadId, { role: "user", kind: "text", text, sendId: `send-${ids}`, ...extra });
   const bot = (threadId: string, text: string, extra: Partial<Message> = {}) => store.appendMessage(threadId, { role: "bot", kind: "text", text, ...extra });
-  const call = async (botId: string, threadId: string, body: unknown, turn?: { generation: string; startedAt: number }) => {
+  const call = async (botId: string, threadId: string, body: unknown, turn?: { generation: string }) => {
     let answer: { status: number; body: Record<string, unknown> } | undefined;
     await reports.internal({ method: "POST", path: "/api/internal/devs/report", botId, threadId, ...(turn ? { turn } : {}), readBody: async () => body, res: {} as never,
       json: ((_res: unknown, status: number, value: Record<string, unknown>) => { answer = { status, body: value }; }) as never });

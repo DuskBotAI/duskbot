@@ -10,8 +10,8 @@ import { CopyGlyph } from "../MessageActions";
 import { MentionCardButton } from "../MentionCardButton";
 import { useRefsOffered } from "@/lib/mention-refs";
 import { VersionRun } from "./VersionRun";
-import { mayOpenByItself, panelBridge, panelFits, useArtifactPanel } from "./panel-state";
-import { artifactMetaParts, openArtifactFromChat, peekLines, safeArtifactUrl, shareLabel, type ChatArtifactCard, type ShareLevel } from "./artifact-data";
+import { mayAutoOpen, useArtifactPanel } from "./panel-state";
+import { artifactMetaParts, noteArtifactCard, openArtifactFromChat, peekLines, safeArtifactUrl, shareLabel, type ChatArtifactCard, type ShareLevel } from "./artifact-data";
 
 /** A card drawn this soon after its message was written just arrived; one read back from history did not. */
 const ARRIVAL_MS = 10_000;
@@ -72,12 +72,13 @@ export function ArtifactCard({ message, threadId, botId }: { message: Message; t
   const from = { ...(owner ? { botId: owner } : {}), ...(threadId ? { threadId } : {}) };
   // a new artifact from the bot opens beside the chat by itself, unless the person closed the panel in this conversation
   useEffect(() => {
-    if (!card || !arrived || openedByItself.has(message.id) || !panelBridge() || !panelFits() || !mayOpenByItself(threadId)) return;
+    if (!card || !arrived || openedByItself.has(message.id) || !mayAutoOpen(threadId, message.at)) return;
     openedByItself.add(message.id);
     void openArtifactFromChat(card, from);
   }, []);
   if (!card) return null;
   const url = safeArtifactUrl(card.url);
+  noteArtifactCard(card, from);
   const viewing = panel?.id === card.id && panel.version === card.version;
   return (
     <div data-artifact-arrived={arrived ? "" : undefined} className="@container relative w-full max-w-md">

@@ -16,10 +16,11 @@ class FakeApiError extends Error {
 }
 
 let members: Member[] = [];
+let membersDelay = 0;
 const respond = (method: string, ...args: unknown[]) => {
   calls.push([method, ...args]);
   if (failNext?.method === method) { const e = failNext.error; failNext = null; return Promise.reject(e); }
-  if (method === "members") return Promise.resolve({ members });
+  if (method === "members") return membersDelay ? new Promise((resolve) => setTimeout(() => resolve({ members }), membersDelay)) : Promise.resolve({ members });
   if (method === "invite") return Promise.resolve({ status: "not_a_user", email: args[1] });
   if (method === "signupInvite") {
     const member: Member = { id: String(args[1]), email: String(args[1]), role: args[2] as Member["role"], accepted: false };
@@ -34,7 +35,7 @@ vi.mock("../lib/client", () => ({
 }));
 vi.mock("../lib/toast", () => ({ toast: vi.fn() }));
 
-const { ShareDialog } = await import("./ShareDialog");
+const { ShareDialog, forgetKnownMembers, SLOW_MEMBERS_MS } = await import("./ShareDialog");
 const { VersionSwitcher } = await import("./VersionSwitcher");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -53,6 +54,8 @@ const byLabel = (host: ParentNode, start: string) => button(host, (b) => (b.getA
 
 
 beforeEach(() => {
+  forgetKnownMembers();
+  membersDelay = 0;
   calls.length = 0;
   failNext = null;
   members = [
@@ -245,5 +248,47 @@ describe("the version switcher", () => {
     expect(onRestore).toHaveBeenCalledWith(11);
     await wait(220);
     expect(host.querySelector("[data-version]")).toBeNull();
+  });
+});
+
+describe("the share dialog opening", () => {
+  const placeholders = (host: HTMLElement) => host.querySelectorAll("li[aria-hidden=true]").length;
+  const people = (host: HTMLElement) => host.querySelectorAll("li[data-member]").length;
+
+  it("shows no placeholder while a quick answer is on its way, then the people", async () => {
+    membersDelay = 120;
+    const { host } = share();
+    await wait(60);
+    expect(placeholders(host)).toBe(0);
+    await wait(120);
+    expect(people(host)).toBe(2);
+    expect(placeholders(host)).toBe(0);
+  });
+
+  it("shows placeholder rows only once the answer is slow", async () => {
+    membersDelay = SLOW_MEMBERS_MS + 300;
+    const { host } = share();
+    await wait(SLOW_MEMBERS_MS + 40);
+    expect(placeholders(host)).toBe(2);
+    await wait(320);
+    expect(people(host)).toBe(2);
+    expect(placeholders(host)).toBe(0);
+  });
+
+  it("a private artifact is complete at once, and a second open shows the last list while it refreshes", async () => {
+    const privateOne = { ...artifact, id: "aprivate00000000000000", share: { level: "private" as const, linkRole: "view" as const, pinnedVersion: null } };
+    membersDelay = 2_000;
+    const first = share({ artifact: privateOne });
+    expect(first.host.querySelector("ul")!.getAttribute("aria-busy")).toBe("false");
+    act(() => root?.unmount()); root = null; document.body.innerHTML = "";
+    membersDelay = 0;
+    const loaded = share();
+    await flush();
+    expect(people(loaded.host)).toBe(2);
+    act(() => root?.unmount()); root = null; document.body.innerHTML = "";
+    membersDelay = 2_000;
+    const again = share();
+    expect(people(again.host)).toBe(2);
+    expect(placeholders(again.host)).toBe(0);
   });
 });

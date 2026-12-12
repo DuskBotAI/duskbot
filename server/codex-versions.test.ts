@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { codexProbeEnv, probeCodexVersion } from "./codex-probe.ts";
 import { CodexReleaseRefused, type CheckedCodexRelease } from "./codex-release-check.ts";
 import {
-  activateManagedCodex, deactivateManagedCodex, managedCodexBinDir, pruneManagedCodex, readCodexVersionsState, registerManagedCodexBin, stageCodexVersion,
-  writeCodexVersionsState, type NpmRunner,
+  activateManagedCodex, benchCodexVersion, codexVersionHeld, deactivateManagedCodex, linkedVersion, managedCodexBinDir, pruneManagedCodex, readCodexVersionsState,
+  registerManagedCodexBin, stageCodexVersion, withCodexLock, writeCodexVersionsState, type NpmRunner,
 } from "./codex-versions.ts";
 import { codexVersionsRoot, engineInstallRoots } from "./engine-roots.ts";
 import { resetPathCacheForTests } from "./env-path.ts";
@@ -72,6 +72,12 @@ describe("codex versions side by side", () => {
     expect(install!.env.HTTPS_PROXY).toBe("http://proxy.test:3128");
     expect(audit!.args.slice(0, 2)).toEqual(["audit", "signatures"]);
     expect(audit!.args).toContain("--registry=https://registry.npmjs.org/");
+    // its own npm cache inside the staging folder, gone with it: ~/.npm would keep ~170 MB per release
+    const caches = runner.calls.map((call) => call.args.find((arg) => arg.startsWith("--cache="))?.slice("--cache=".length));
+    expect(caches[0]).toContain(`${join(codexVersionsRoot(data), ".staging-")}`);
+    expect(caches[1]).toBe(caches[0]);
+    expect(existsSync(caches[0]!)).toBe(false);
+    expect(readdirSync(join(codexVersionsRoot(data), "0.177.3")).filter((name) => name.startsWith("."))).toEqual([]);
     expect(readdirSync(codexVersionsRoot(data))).toEqual(["0.177.3"]);
     await stageCodexVersion(release("0.177.3"), { dataDir: data, npm: runner, platform: "darwin", env });
     expect(runner.calls).toHaveLength(2);
@@ -123,7 +129,7 @@ describe("codex versions side by side", () => {
   it("goes on PATH at start only while it holds an installed version", async () => {
     const data = dataDir();
     expect(registerManagedCodexBin(data)).toBe(false);
-    writeCodexVersionsState(data, { current: "0.177.3", previous: null, probation: null, bad: [], checked: null, staged: null });
+    writeCodexVersionsState(data, { current: "0.177.3", previous: null, probation: null, bad: [], benched: [], baseline: null, checked: null, staged: null });
     expect(registerManagedCodexBin(data)).toBe(false);
     await stageCodexVersion(release("0.177.3"), { dataDir: data, npm: npm() });
     expect(registerManagedCodexBin(data)).toBe(true);
@@ -144,13 +150,48 @@ describe("codex versions side by side", () => {
     expect(readdirSync(root).sort()).toEqual([other, "0.176.1", "0.177.3"].sort());
   });
 
+  it("never prunes the version bin/ points at or the saved state names, whatever the caller keeps", async () => {
+    const data = dataDir();
+    const runner = npm();
+    for (const version of ["0.176.1", "0.177.3", "0.177.0"]) await stageCodexVersion(release(version), { dataDir: data, npm: runner });
+    activateManagedCodex(data, "0.177.3");
+    writeCodexVersionsState(data, { current: "0.177.3", previous: "0.177.0", probation: null, bad: [], benched: [], baseline: null, checked: null, staged: null });
+    expect(linkedVersion(data)).toBe("0.177.3");
+    pruneManagedCodex(data, []);
+    expect(readdirSync(codexVersionsRoot(data)).filter((name) => /^\d/.test(name)).sort()).toEqual(["0.177.0", "0.177.3"]);
+  });
+
+  it("lets one server at a time update a shared data folder, and takes over a lock left half an hour", async () => {
+    const data = dataDir();
+    let release: () => void = () => {};
+    const first = withCodexLock(data, () => new Promise<string>((resolve) => { release = () => resolve("first"); }));
+    await expect(withCodexLock(data, async () => "second")).resolves.toBeNull();
+    release();
+    await expect(first).resolves.toBe("first");
+    await expect(withCodexLock(data, async () => "third")).resolves.toBe("third");
+    writeFileSync(join(codexVersionsRoot(data), ".upkeep.lock"), "dead 1 x");
+    await expect(withCodexLock(data, async () => "late", Date.now() + 31 * 60_000)).resolves.toBe("late");
+  });
+
+  it("benches a failing release for a day, and refuses it on the third strike", () => {
+    let state = readCodexVersionsState(dataDir());
+    state = benchCodexVersion(state, "0.177.3", 0);
+    expect(codexVersionHeld(state, "0.177.3", 24 * 60 * 60_000 - 1)).toBe(true);
+    expect(codexVersionHeld(state, "0.177.3", 24 * 60 * 60_000)).toBe(false);
+    state = benchCodexVersion(benchCodexVersion(state, "0.177.3", 1), "0.177.3", 2);
+    expect(state).toMatchObject({ bad: ["0.177.3"], benched: [] });
+    expect(codexVersionHeld(state, "0.177.3", 1e15)).toBe(true);
+  });
+
   it("reads a damaged or foreign state as empty", () => {
     const data = dataDir();
     mkdirSync(codexVersionsRoot(data), { recursive: true });
     writeFileSync(join(codexVersionsRoot(data), "state.json"), "{not json");
-    expect(readCodexVersionsState(data)).toEqual({ current: null, previous: null, probation: null, bad: [], checked: null, staged: null });
-    writeCodexVersionsState(data, { current: "../x" as string, previous: "0.176.1", probation: { version: "0.177.3", okTurns: 2, failedTurns: -1 }, bad: ["0.177.0", "nope"], checked: { version: "0.177.3" }, staged: null });
-    expect(readCodexVersionsState(data)).toEqual({ current: null, previous: "0.176.1", probation: { version: "0.177.3", okTurns: 2, failedTurns: 0 }, bad: ["0.177.0"], checked: { version: "0.177.3" }, staged: null });
+    expect(readCodexVersionsState(data)).toEqual({ current: null, previous: null, probation: null, bad: [], benched: [], baseline: null, checked: null, staged: null });
+    writeCodexVersionsState(data, { current: "../x" as string, previous: "0.176.1", probation: { version: "0.177.3", okTurns: 2, failedTurns: -1 }, bad: ["0.177.0", "nope"],
+      benched: [{ version: "0.177.2", until: 5, strikes: 1 }, { version: "x", until: 5, strikes: 1 }], baseline: "0.170.0", checked: { version: "0.177.3" }, staged: null });
+    expect(readCodexVersionsState(data)).toEqual({ current: null, previous: "0.176.1", probation: { version: "0.177.3", okTurns: 2, failedTurns: 0 }, bad: ["0.177.0"],
+      benched: [{ version: "0.177.2", until: 5, strikes: 1 }], baseline: "0.170.0", checked: { version: "0.177.3" }, staged: null });
   });
 
   it("is one of the engine folders a bot box shows read-only", () => {

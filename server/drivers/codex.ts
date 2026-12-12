@@ -19,7 +19,7 @@ import { botBox } from "../bot-box/box.ts";
 import { engineReadScope } from "./engine-read-scope.ts";
 import { assertProfileApplied, namedApprovalParams, type CodexApprovalParams } from "./codex-read-profile.ts";
 import { laterStartup, openStartupModelCatalog, unconfirmedModelCatalog, writeStartupModelCache } from "../startup-model-catalog.ts";
-import { initializeCodexAppServer, reportCodexTurn } from "./codex-launch-report.ts";
+import { initializeCodexAppServer, noteCodexTurnFailure, reportCodexTurn } from "./codex-launch-report.ts";
 import { cloudHomeConfigured } from "../cloud-home.ts";
 import { ChatGptPlanAuthController } from "./chatgpt-plan-auth.ts";
 import { captureCliTree, cliVersionReader, describeSpawnFailure, execCli, killCliTree, spawnCli, waitForExit } from "../procs.ts";
@@ -825,7 +825,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       const settle = async (ok: boolean, stopReason: string | null, keep = false) => {
         if (state.settled) return;
         state.settled = true;
-        reportCodexTurn(server.initialized, config.cli, ok, stopReason);
+        reportCodexTurn(server, config.cli, ok, stopReason);
         for (const finish of Array.from(asks.values())) finish("deny", "dusk bot: the turn ended", "system");
         for (const p of rpcPending.values()) p.reject(new Error("turn settled"));
         rpcPending.clear();
@@ -1616,6 +1616,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         const message = refused ? codexSignInExpired(raw) : codexUserError(raw, route);
         const needsAuth = refused || /(?:\b401\b|unauthorized|missing bearer|authentication required)/i.test(raw);
         const verdict = classifyError(failure);
+        noteCodexTurnFailure(server, verdict.reason);
         if (warmRestartable() && (e instanceof StaleWarmThread || !server.alive() || /\btimed out after\b/.test(raw))) return restartCold();
         if (!state.settled && !abandoned && !recoveredMissingSession && !stopRequested && !needsAuth && codexTurnId === null && earlyNotifications.length === 0 && verdict.transient && attempt < RETRY_MAX_ATTEMPTS - 1 && state.sawStreamDelta === false) {
           return relaunch(verdict.reason, message, "rpc_error");

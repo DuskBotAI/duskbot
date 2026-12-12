@@ -166,39 +166,54 @@ names and order on top, so a new model shows up without an app release.
   is set up in dusk bot (an engine on the default `codex` command) and signed
   in, and nowhere else, dusk bot asks the npm registry for `@openai/codex`'s
   latest release about every 5 minutes (backing off to an hour after
-  failures). A newer release is handled like this:
+  failures; not while a Mac or Linux machine runs on battery; one server at a
+  time on a shared data folder). A newer release is handled like this:
   - It is only downloaded once it has been out 20 minutes (a release pulled
     within minutes never lands). Both the `@openai/codex` launcher and this
     platform's build (`@openai/codex@<version>-<platform>`) must carry SLSA
-    provenance from `github.com/openai/codex` for their exact tarballs, or
-    nothing is downloaded.
+    provenance for their exact tarballs that claims `github.com/openai/codex`
+    and whose signing certificate (its SAN) names a workflow of that
+    repository, or nothing is downloaded. That the certificate chains to
+    Sigstore, signed the statement and is in the Rekor log is checked by
+    `npm audit signatures` below.
   - npm installs it with scripts off, from `registry.npmjs.org` only (no user
-    or project `.npmrc`), into `<data dir>/tools/codex/<version>`, beside the
-    copy in use. The lockfile must record the registry's integrity for both
-    packages and `npm audit signatures` must verify both packages' signatures
-    and attestations before anything of it runs.
+    or project `.npmrc`), with its own cache inside the install folder
+    (deleted after, so `~/.npm` does not grow), into
+    `<data dir>/tools/codex/<version>`, beside the copy in use. The lockfile
+    must record the registry's integrity for both packages and
+    `npm audit signatures` must verify both packages' signatures and
+    attestations before anything of it runs.
   - It is then asked its version and its model list (`model/list`, the
     driver's own handshake), with no key or token of dusk bot's in its
     environment. It uses the person's own `CODEX_HOME`, not a copy: ChatGPT
     rotates the refresh token when Codex renews a sign-in, so a renewal in a
-    copy would sign the real one out.
-  - If it lists a model the copy in use does not (both lists read; a list that
-    cannot be read means no early switch), and it is the same major version,
-    it is switched to at once. Otherwise it waits until it has been out 48
-    hours. A copy below 0.166.0, or one that is blocked or marked bad, does
-    not wait. If npm's latest moves back below dusk bot's copy, dusk bot
-    follows it down.
+    copy would sign the real one out. Known risk: a newer Codex that changes
+    a file there in a way older ones cannot read would keep that change after
+    a switch back.
+  - It is switched to at once only when it is the same major version and
+    lists a model the copy in use does not. The copy in use is asked first,
+    before anything is installed; if it cannot answer, nothing is installed
+    and the next try backs off. Otherwise the release waits until it has been
+    out 48 hours. A copy below 0.166.0 (or dusk.bot's `min`), or one that is
+    blocked or set aside, does not wait.
+  - dusk bot never moves Codex down: not to npm's latest moving back, not to a
+    `max` below the copy in use, never below 0.166.0, `min`, or the version the
+    person had when dusk bot first switched. The one way down is `blocked`
+    (below).
   - The switch waits until no turn is running, and is one rename of
     `tools/codex/bin/codex`, which runs ahead of any Codex the person
     installed (that one is never changed). The copy before is kept to switch
     back to (on a dusk cloud only the copy in use is kept: each copy is about
     420 MB of the cloud's disk).
   - Until the new copy has served 3 good turns, an app-server that does not
-    start or crashes switches back at once, and 3 failed turns in a row do
-    too (unless the copy before was failing as well). A switched-back,
-    refused (provenance, integrity or signatures) or crashing release is never
-    installed again; a timeout or a signed-out account is only tried again
-    later.
+    start or crashes switches back at once, and 3 turns in a row that fail in
+    a way the build may cause do too (a usage limit, a sign-in, the network or
+    the provider's side never count, and nothing counts when the copy before
+    was failing as well).
+  - A release refused for its provenance, integrity or signatures is never
+    installed. One that crashed, reported another version or was switched
+    back from is set aside for a day and tried again, and refused on its
+    third strike. A timeout or a signed-out account is only tried again later.
   - Nothing is installed with under 2 GB free on the data disk.
 - **Turning Codex updates off, everywhere, from dusk.bot.** Add a `codex`
   block to `server/model-catalog/dusk-models.json`, raise its `updatedAt`
@@ -211,7 +226,10 @@ names and order on top, so a new model shows up without an app release.
   "codex": { "auto": false, "max": "0.177.3", "min": "0.170.0", "blocked": ["0.177.2"] }
   ```
 
-  `"auto": false` stops every install and switch. `max` installs nothing
+  The repo copy already carries `"codex": { "auto": true, "blocked": [] }`, so
+  turning updates off is one edit and one deploy. Until that copy is deployed,
+  dusk.bot's list has no `codex` block and updates are on (the switch fails
+  open by design). `"auto": false` stops every install and switch. `max` installs nothing
   newer. `min` lifts a copy below it without waiting out the soak. A version
   in `blocked` is never installed, and a server running it switches back to
   the copy before it (or the person's own), even with `auto` false. Without

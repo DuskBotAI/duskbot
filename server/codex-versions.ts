@@ -11,7 +11,7 @@
 // (no user or project npmrc), the lockfile records the registry's integrity for both the launcher and the platform build,
 // and `npm audit signatures` verified the registry signatures and provenance attestations of both.
 import { randomUUID } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statfsSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statfsSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
 
@@ -25,6 +25,7 @@ const VERSION = /^\d+\.\d+\.\d+$/;
 const INSTALL_TIMEOUT_MS = 15 * 60_000;
 const AUDIT_TIMEOUT_MS = 2 * 60_000;
 const STAGING = ".staging-";
+const NPM_CACHE = ".npm-cache";
 const STALE_STAGING_MS = 24 * 60 * 60_000;
 /** Below this much free space on the data disk no new build is installed (one build unpacks to about 420 MB). */
 export const CODEX_MIN_FREE_BYTES = 2 * 1024 ** 3;
@@ -35,6 +36,16 @@ export interface CodexProbation {
   failedTurns: number;
 }
 
+export interface CodexBench {
+  version: string;
+  until: number;
+  strikes: number;
+}
+
+/** A release that failed this many times is refused for good. */
+export const CODEX_MAX_STRIKES = 3;
+const BENCH_MS = 24 * 60 * 60_000;
+
 export interface CodexVersionsState {
   /** The managed build bin/ points at; null while the person's own copy runs. */
   current: string | null;
@@ -42,15 +53,33 @@ export interface CodexVersionsState {
   previous: string | null;
   /** From a switch until the new build has served a few turns: a crash or repeated failures meanwhile switch back. */
   probation: CodexProbation | null;
-  /** Releases that failed a hard check or their first turns; never installed again. */
+  /** Releases refused for good: their provenance, integrity or signatures did not hold, or they failed three times. */
   bad: string[];
+  /** Releases that crashed or failed their first turns: tried again once `until` passes, at most CODEX_MAX_STRIKES times. */
+  benched: CodexBench[];
+  /** The version of the person's own copy when dusk bot first switched away from it: never gone below. */
+  baseline: string | null;
   /** A release checked early that lists no model the copy in use lacks: it waits out the soak, and is not asked again. */
   checked: { version: string } | null;
   /** Installed, verified and probed, waiting for no turn to be running. */
   staged: { version: string; at: number } | null;
 }
 
-const empty = (): CodexVersionsState => ({ current: null, previous: null, probation: null, bad: [], checked: null, staged: null });
+const empty = (): CodexVersionsState => ({ current: null, previous: null, probation: null, bad: [], benched: [], baseline: null, checked: null, staged: null });
+
+/** Refused for good, or benched and not yet due a retry. */
+export function codexVersionHeld(state: CodexVersionsState, version: string, now: number): boolean {
+  return state.bad.includes(version) || state.benched.some((bench) => bench.version === version && bench.until > now);
+}
+
+/** A crash or failing turns: benched for a day, or refused for good on the last strike. */
+export function benchCodexVersion(state: CodexVersionsState, version: string, now: number): CodexVersionsState {
+  const strikes = (state.benched.find((bench) => bench.version === version)?.strikes ?? 0) + 1;
+  const benched = state.benched.filter((bench) => bench.version !== version);
+  return strikes >= CODEX_MAX_STRIKES
+    ? { ...state, benched, bad: [...state.bad.filter((known) => known !== version), version] }
+    : { ...state, benched: [...benched, { version, until: now + BENCH_MS, strikes }] };
+}
 
 const program = (platform: NodeJS.Platform) => (platform === "win32" ? "codex.cmd" : "codex");
 
@@ -82,6 +111,11 @@ export function readCodexVersionsState(dataDir: string): CodexVersionsState {
       previous: versionOrNull(raw.previous),
       probation: versionOrNull(probation?.version) ? { version: probation!.version as string, okTurns: count(probation!.okTurns), failedTurns: count(probation!.failedTurns) } : null,
       bad: Array.isArray(raw.bad) ? raw.bad.flatMap((value) => versionOrNull(value) ?? []).slice(-50) : [],
+      benched: Array.isArray(raw.benched) ? (raw.benched as Array<{ version?: unknown; until?: unknown; strikes?: unknown }>).flatMap((bench) => {
+        const version = versionOrNull(bench?.version);
+        return version && typeof bench.until === "number" ? [{ version, until: bench.until, strikes: count(bench.strikes) }] : [];
+      }).slice(-50) : [],
+      baseline: versionOrNull(raw.baseline),
       checked: checked ? { version: checked } : null,
       staged: stagedVersion && typeof staged?.at === "number" ? { version: stagedVersion, at: staged.at } : null,
     };
@@ -142,7 +176,8 @@ function npmCall(staging: string, env: NodeJS.ProcessEnv): { env: NodeJS.Process
   const kept = Object.fromEntries(Object.entries(env).filter(([name, value]) => NPM_ENV_KEEP.test(name) && value !== undefined));
   return {
     env: { ...kept, PATH: augmentedPath(), NO_COLOR: "1", npm_config_update_notifier: "false" },
-    config: [`--registry=${NPM_REGISTRY}`, `--userconfig=${user}`, `--globalconfig=${global}`, "--ignore-scripts", "--no-fund", "--loglevel=error"],
+    // its own cache, deleted with the staging folder: the shared ~/.npm would keep ~170 MB per release
+    config: [`--registry=${NPM_REGISTRY}`, `--userconfig=${user}`, `--globalconfig=${global}`, `--cache=${join(staging, NPM_CACHE)}`, "--ignore-scripts", "--no-fund", "--loglevel=error"],
   };
 }
 
@@ -194,6 +229,7 @@ export async function stageCodexVersion(
       throw new Error(`npm audit signatures did not finish (exit ${audit.code})`);
     }
     if (!existsSync(join(staging, "node_modules", ".bin", program(options.platform ?? process.platform)))) throw new CodexReleaseRefused(`${CODEX_PACKAGE}@${version} installed without a codex command`);
+    for (const scratch of [NPM_CACHE, ".npmrc-user", ".npmrc-global"]) rmSync(join(staging, scratch), { recursive: true, force: true });
     if (existsSync(target)) rmSync(target, { recursive: true, force: true });
     renameSync(staging, target);
   } finally {
@@ -236,6 +272,48 @@ export function registerManagedCodexBin(dataDir: string, platform: NodeJS.Platfo
   return true;
 }
 
+/** The version bin/ points at now, null when it holds none. */
+export function linkedVersion(dataDir: string, platform: NodeJS.Platform = process.platform): string | null {
+  const link = join(managedCodexBinDir(dataDir), program(platform));
+  try {
+    const target = platform === "win32" ? readFileSync(link, "utf8") : readlinkSync(link);
+    return /(?:^|[\\/])(\d+\.\d+\.\d+)[\\/]node_modules/.exec(target)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const LOCK = ".upkeep.lock";
+const LOCK_STALE_MS = 30 * 60_000;
+
+/**
+ * Runs `work` only while no other server sharing this data folder is updating Codex: a lock file created exclusively,
+ * taken over once it is half an hour old (its owner died). Null when another holds it.
+ */
+export async function withCodexLock<T>(dataDir: string, work: () => Promise<T>, now = Date.now()): Promise<T | null> {
+  const root = codexVersionsRoot(dataDir);
+  mkdirSync(root, { recursive: true });
+  const lock = join(root, LOCK);
+  const owner = `${hostname()} ${process.pid} ${randomUUID()}`;
+  try {
+    writeFileSync(lock, owner, { flag: "wx" });
+  } catch {
+    try {
+      if (now - statSync(lock).mtimeMs < LOCK_STALE_MS) return null;
+      writeFileSync(lock, owner);
+    } catch {
+      return null;
+    }
+  }
+  try {
+    return await work();
+  } finally {
+    try {
+      if (readFileSync(lock, "utf8") === owner) unlinkSync(lock);
+    } catch {}
+  }
+}
+
 /** Removes every version folder except `keep`, and staging folders this process left or any over a day old (a data
  * folder another server shares may be installing into its own right now). */
 export function pruneManagedCodex(dataDir: string, keep: ReadonlyArray<string | null>, now = Date.now()): void {
@@ -247,9 +325,12 @@ export function pruneManagedCodex(dataDir: string, keep: ReadonlyArray<string | 
     return;
   }
   const mine = `${STAGING}${hostname().replace(/[^\w-]/g, "_").slice(0, 40)}-${process.pid}-`;
+  // What bin/ points at and what the saved state names are in use, whatever the caller thought.
+  const state = readCodexVersionsState(dataDir);
+  const live = new Set([...keep, state.current, state.previous, linkedVersion(dataDir)].filter((name): name is string => Boolean(name)));
   for (const name of names) {
     if (VERSION.test(name)) {
-      if (!keep.includes(name)) rmSync(join(root, name), { recursive: true, force: true });
+      if (!live.has(name)) rmSync(join(root, name), { recursive: true, force: true });
       continue;
     }
     if (!name.startsWith(STAGING)) continue;

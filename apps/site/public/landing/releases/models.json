@@ -1,6 +1,7 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-12T00:00:00.000Z",
+  "updatedAt": "2026-12-12T12:00:00.000Z",
+  "codex": { "auto": true, "blocked": [] },
   "engines": {
     "codex": {
       "models": [

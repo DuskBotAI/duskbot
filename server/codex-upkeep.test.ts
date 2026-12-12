@@ -13,6 +13,7 @@ import type { CodexRelease } from "./drivers/codex-release.ts";
 const NOW = Date.UTC(2026, 11, 12, 12);
 const MIN = 60_000;
 const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
 const OLD_MODELS = ["gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra"];
 const ok = <T,>(value: T): CodexProbe<T> => ({ kind: "ok", value });
 
@@ -32,20 +33,26 @@ type Fake = CodexUpkeepDeps & {
   hold: CodexUpdatePolicy | null;
   free: number | null;
   refuse: Record<string, Error>;
+  battery: boolean;
+  lockedElsewhere: boolean;
 };
 
 /** Codex set up and signed in, the person's own codex-cli 0.177.0 running; 0.177.3 is out 30 minutes and lists gpt-6.3-astra. */
 function fake(over: Partial<Fake> = {}): Fake {
   const d: Fake = {
-    saved: { current: null, previous: null, probation: null, bad: [], checked: null, staged: null },
+    saved: { current: null, previous: null, probation: null, bad: [], benched: [], baseline: null, checked: null, staged: null },
     running: "0.177.0",
     lines: [], calls: [], activated: [], deactivations: 0, refreshes: 0, turns: 0, using: true, hold: null, free: 50 * 1024 ** 3, refuse: {},
     release: { version: "0.177.3", publishedAt: NOW - 30 * MIN },
     lists: { "0.177.0": ok(OLD_MODELS), "0.177.3": ok(["gpt-6.3-astra", ...OLD_MODELS]) },
     versions: {},
     keepPrevious: true,
+    battery: false,
+    lockedElsewhere: false,
+    onBattery: () => d.battery,
+    exclusive: async (work) => (d.lockedElsewhere ? null : work()),
     inUse: () => d.using,
-    installedVersion: async () => d.running,
+    installedVersion: async () => { d.calls.push("installed"); return d.running; },
     latestRelease: async () => { d.calls.push("lookup"); return d.release; },
     policy: () => d.hold,
     now: () => NOW,
@@ -91,8 +98,9 @@ describe("codex upkeep: when to switch", () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(d.activated).toEqual(["0.177.3"]);
     // the copy in use is asked before the new build writes Codex's shared model cache
-    expect(d.calls).toEqual(["lookup", "check 0.177.3", "stage 0.177.3", "version 0.177.3", "current models", "models 0.177.3"]);
-    expect(d.saved).toMatchObject({ current: "0.177.3", previous: null, probation: { version: "0.177.3", okTurns: 0, failedTurns: 0 } });
+    expect(d.calls).toEqual(["installed", "lookup", "current models", "check 0.177.3", "stage 0.177.3", "version 0.177.3", "models 0.177.3"]);
+    // the person's own 0.177.0 is the floor from now on
+    expect(d.saved).toMatchObject({ current: "0.177.3", previous: null, baseline: "0.177.0", probation: { version: "0.177.3", okTurns: 0, failedTurns: 0 } });
     expect(d.refreshes).toBe(1);
     expect(d.lines.join("\n")).toContain("0.177.3 lists gpt-6.3-astra that 0.177.0 does not");
     upkeep.stop();
@@ -122,13 +130,18 @@ describe("codex upkeep: when to switch", () => {
     await expect(codexUpkeepOnce(d)).resolves.toEqual({ result: "updated", from: "0.177.0", to: "0.177.3" });
   });
 
-  it("fails closed when the copy in use does not answer its list: no early switch, asked again next time", async () => {
+  it("fails closed when the copy in use does not answer its list: nothing installed, and the next tries back off", async () => {
+    vi.useFakeTimers();
     const d = fake();
     d.lists["0.177.0"] = { kind: "inconclusive", why: "app-server did not answer in time" };
-    await expect(codexUpkeepOnce(d)).resolves.toMatchObject({ result: "soaking" });
+    const upkeep = startCodexUpkeep(d, { ...CODEX_UPKEEP_TIMING, first: 0 }, () => 0.5);
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(15 * MIN);
+    expect(d.calls.filter((call) => call === "current models")).toHaveLength(2);
+    expect(downloads(d)).toEqual([]);
     expect(d.activated).toEqual([]);
     expect(d.saved.checked).toBeNull();
-    expect(d.calls).not.toContain("models 0.177.3");
+    upkeep.stop();
     d.lists["0.177.0"] = ok(OLD_MODELS);
     await expect(codexUpkeepOnce(d)).resolves.toMatchObject({ result: "updated" });
   });
@@ -177,13 +190,30 @@ describe("codex upkeep: what marks a release bad", () => {
     expect(downloads(d)).toEqual([]);
   });
 
-  it("refuses one that crashes or reports another version, but retries one that timed out or is signed out", async () => {
-    const wrong = fake();
+  it("sets one aside for a day when it crashes or reports another version, and refuses it on the third strike", async () => {
+    let now = NOW;
+    const wrong = fake({ now: () => now });
     wrong.versions["0.177.3"] = { kind: "broken", why: "reports 0.177.2, not 0.177.3" };
     await expect(codexUpkeepOnce(wrong)).resolves.toMatchObject({ result: "rejected" });
+    expect(wrong.saved).toMatchObject({ bad: [], benched: [{ version: "0.177.3", until: NOW + DAY, strikes: 1 }] });
+    wrong.calls = [];
+    now = NOW + DAY - 1;
+    await expect(codexUpkeepOnce(wrong)).resolves.toMatchObject({ result: "current" });
+    expect(downloads(wrong)).toEqual([]);
+    now = NOW + DAY;
+    await expect(codexUpkeepOnce(wrong)).resolves.toMatchObject({ result: "rejected" });
+    expect(wrong.saved.benched).toEqual([{ version: "0.177.3", until: NOW + 2 * DAY, strikes: 2 }]);
+    now = NOW + 2 * DAY;
+    await codexUpkeepOnce(wrong);
+    expect(wrong.saved).toMatchObject({ bad: ["0.177.3"], benched: [] });
+    now = NOW + 30 * DAY;
+    wrong.calls = [];
+    await codexUpkeepOnce(wrong);
+    expect(downloads(wrong)).toEqual([]);
     const crashed = fake();
     crashed.lists["0.177.3"] = { kind: "broken", why: "app-server exited 101 before answering" };
     await expect(codexUpkeepOnce(crashed)).resolves.toMatchObject({ result: "rejected" });
+    expect(crashed.saved.benched).toHaveLength(1);
     for (const transient of [
       (d: Fake) => { d.versions["0.177.3"] = { kind: "inconclusive", why: "--version timed out" }; },
       (d: Fake) => { d.lists["0.177.3"] = { kind: "inconclusive", why: "answered an error: not signed in" }; },
@@ -204,6 +234,15 @@ describe("codex upkeep: where and whether it runs", () => {
     const d = fake({ using: false });
     await expect(codexUpkeepOnce(d)).resolves.toEqual({ result: "absent" });
     expect(d.calls).toEqual([]);
+  });
+
+  it("starts nothing on battery, and leaves the check to another server sharing the data folder", async () => {
+    const battery = fake({ battery: true });
+    await expect(codexUpkeepOnce(battery)).resolves.toEqual({ result: "on-battery" });
+    expect(battery.calls).toEqual([]);
+    const shared = fake({ lockedElsewhere: true });
+    await expect(codexUpkeepOnce(shared)).resolves.toEqual({ result: "elsewhere" });
+    expect(shared.calls).toEqual([]);
   });
 
   it("skips the update when the disk is nearly full", async () => {
@@ -237,14 +276,26 @@ describe("codex upkeep: where and whether it runs", () => {
     await expect(codexUpkeepOnce(d)).resolves.toEqual({ result: "updated", from: "0.177.0", to: "0.177.1" });
   });
 
-  it("follows npm's latest back down below the managed build", async () => {
-    const d = fake();
-    d.saved = { ...d.saved, current: "0.177.3", previous: "0.177.0" };
-    d.running = "0.177.3";
-    d.release = { version: "0.177.1", publishedAt: NOW - HOUR };
-    d.lists["0.177.1"] = ok(OLD_MODELS);
-    await expect(codexUpkeepOnce(d)).resolves.toEqual({ result: "updated", from: "0.177.3", to: "0.177.1" });
-    expect(d.lines.at(-1)).toContain("npm's latest moved back");
+  it("never goes down: not to npm's latest moving back, not to a max below the copy in use, never below 0.166.0 or the person's own version", async () => {
+    const back = fake();
+    back.saved = { ...back.saved, current: "0.177.3", previous: "0.177.1", baseline: "0.177.0" };
+    back.running = "0.177.3";
+    back.release = { version: "0.177.1", publishedAt: NOW - CODEX_SOAK_MS };
+    await expect(codexUpkeepOnce(back)).resolves.toEqual({ result: "current", version: "0.177.3" });
+    for (const [running, hold, latest] of [
+      ["0.177.0", { auto: true, max: "0.100.0", blocked: [] }, "0.177.3"],
+      ["0.160.0", null, "0.150.0"],
+      ["0.177.0", { auto: true, max: "0.176.0", blocked: [] }, "0.177.3"],
+    ] as const) {
+      const d = fake({ running, hold: hold as CodexUpdatePolicy | null });
+      d.release = { version: latest, publishedAt: NOW - CODEX_SOAK_MS };
+      await expect(codexUpkeepOnce(d)).resolves.toMatchObject({ result: "current" });
+      expect(downloads(d)).toEqual([]);
+    }
+    const below = fake({ running: null, using: true });
+    below.saved = { ...below.saved, baseline: "0.177.1" };
+    below.release = { version: "0.177.0", publishedAt: NOW - CODEX_SOAK_MS };
+    await expect(codexUpkeepOnce(below)).resolves.toMatchObject({ result: "current" });
   });
 
   it("does not soak a newer release when the build in use is bad or blocked", async () => {
@@ -267,7 +318,7 @@ describe("codex upkeep: probation", () => {
   it("switches back at once when the new build's app-server crashes or does not start, and marks it bad", async () => {
     const crash = switched();
     await expect(codexRunSeen(crash, { kind: "turn", outcome: "crashed", version: "0.177.3", cli: "codex" })).resolves.toBe("rolled-back");
-    expect(crash.saved).toMatchObject({ current: "0.177.0", previous: null, probation: null, bad: ["0.177.3"] });
+    expect(crash.saved).toMatchObject({ current: "0.177.0", previous: null, probation: null, bad: [], benched: [{ version: "0.177.3", strikes: 1 }] });
     expect(crash.activated).toEqual(["0.177.0"]);
     const start = switched();
     await expect(codexRunSeen(start, { kind: "launch", started: false, version: null, cli: "codex" })).resolves.toBe("rolled-back");

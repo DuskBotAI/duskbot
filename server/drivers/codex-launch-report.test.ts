@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { onCodexRun, type CodexRun } from "../codex-launch-watch.ts";
-import { initializeCodexAppServer, reportCodexTurn } from "./codex-launch-report.ts";
+import { initializeCodexAppServer, noteCodexTurnFailure, reportCodexTurn } from "./codex-launch-report.ts";
 
 const runs: CodexRun[] = [];
 const unwatch = onCodexRun((run) => runs.push(run));
@@ -17,12 +17,18 @@ describe("codex launch report", () => {
     ]);
   });
 
-  it("counts a crash and an app-server error against the build, and nothing a person or provider caused", () => {
-    const init = { userAgent: "duskbot/0.177.3 (x)" };
-    reportCodexTurn(init, "codex", true, null);
-    reportCodexTurn(init, "codex", false, "exit_before_result");
-    reportCodexTurn(init, "codex", false, "rpc_error");
-    for (const reason of ["interrupted", "auth_required", "provider_safety"]) reportCodexTurn(init, "codex", false, reason);
+  it("counts a crash and a failure the build may cause, and nothing a limit, sign-in, network or provider caused", () => {
+    const server = { initialized: { userAgent: "duskbot/0.177.3 (x)" } };
+    reportCodexTurn(server, "codex", true, null);
+    reportCodexTurn(server, "codex", false, "exit_before_result");
+    noteCodexTurnFailure(server, "unknown");
+    reportCodexTurn(server, "codex", false, "rpc_error");
+    for (const reason of ["quota", "rate_limited", "auth", "connection_reset", "timeout", "server_error", "overloaded", "region_blocked"]) {
+      noteCodexTurnFailure(server, reason);
+      reportCodexTurn(server, "codex", false, "rpc_error");
+    }
+    reportCodexTurn(server, "codex", false, "rpc_error");
+    for (const reason of ["interrupted", "auth_required", "provider_safety"]) reportCodexTurn(server, "codex", false, reason);
     expect(runs.map((run) => run.kind === "turn" && run.outcome)).toEqual(["ok", "crashed", "failed"]);
     unwatch();
   });

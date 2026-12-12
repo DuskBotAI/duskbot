@@ -21,10 +21,25 @@ export async function initializeCodexAppServer<T>(request: (method: string, para
   return initialized;
 }
 
-/** A finished turn: a process that died before its result is a crash; a stop, a sign-in or a provider refusal says
- * nothing about the build and is not reported. */
-export function reportCodexTurn(initialized: unknown, cli: string, ok: boolean, stopReason: string | null): void {
-  const outcome = ok ? "ok" : stopReason === "exit_before_result" || stopReason === "spawn_error" ? "crashed" : stopReason === "rpc_error" ? "failed" : null;
+/** Why a turn's app-server request failed (server/drivers/retry.ts classifyError), kept per app-server until the turn ends. */
+const failureOf = new WeakMap<object, string>();
+
+/** Failures that may be the build's own; a usage limit, a sign-in, the network or the provider's side never are. */
+const BUILD_FAILURES = new Set(["unknown", "terminal_exit", "invalid_request", "not_found"]);
+
+export function noteCodexTurnFailure(server: object, reason: string): void {
+  failureOf.set(server, reason);
+}
+
+/** A finished turn: a process that died before its result is a crash; a request that failed counts only when the failure
+ * could be the build's; a stop, a sign-in, a limit, the network or a provider refusal is not reported. */
+export function reportCodexTurn(server: { initialized?: unknown }, cli: string, ok: boolean, stopReason: string | null): void {
+  const reason = failureOf.get(server);
+  failureOf.delete(server);
+  const outcome = ok ? "ok"
+    : stopReason === "exit_before_result" || stopReason === "spawn_error" ? "crashed"
+    : stopReason === "rpc_error" && reason !== undefined && BUILD_FAILURES.has(reason) ? "failed"
+    : null;
   if (!outcome) return;
-  noteCodexRun({ kind: "turn", outcome, version: versionFromUserAgent(initialized), cli });
+  noteCodexRun({ kind: "turn", outcome, version: versionFromUserAgent(server.initialized), cli });
 }

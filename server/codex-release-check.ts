@@ -1,7 +1,11 @@
 // What the npm registry says about one Codex release, checked before anything of it is downloaded or run: both the
 // `@openai/codex` launcher and this platform's build (`@openai/codex@<v>-<platform>`, the ~420 MB native binary) must carry
 // SLSA provenance from github.com/openai/codex whose subject is the exact tarball the registry's integrity names.
-// npm (`npm audit signatures`) then verifies those attestations' signatures against what was installed.
+// The repository is read twice: the statement's claim, and the identity of the Fulcio certificate that signed it (its
+// SAN, the workflow that ran: https://github.com/openai/codex/.github/workflows/<file>@<ref>). That the certificate chains
+// to Sigstore's Fulcio root, signed this envelope and is in the Rekor log is verified by npm (`npm audit signatures`)
+// against what was installed; this file only reads the bundle.
+import { X509Certificate } from "node:crypto";
 
 export const CODEX_PACKAGE = "@openai/codex";
 export const NPM_REGISTRY = "https://registry.npmjs.org/";
@@ -42,12 +46,27 @@ async function getJson(fetchImpl: typeof fetch, url: string): Promise<unknown> {
 
 const hexOf = (integrity: string) => Buffer.from(integrity.slice("sha512-".length), "base64").toString("hex");
 
-/** The SLSA statement's subject and source, from the registry's attestation bundle for one package version. */
-export function provenanceOf(bundle: unknown): Array<{ subject: string; sha512: string; repository: string }> {
+/** The workflow URI in a Fulcio certificate's SAN, and whether Sigstore issued it; null when it is not one. */
+export function certificateIdentity(rawBytes: string): { uri: string; sigstore: boolean } | null {
+  try {
+    const certificate = new X509Certificate(Buffer.from(rawBytes, "base64"));
+    const uri = /URI:([^,\s]+)/.exec(certificate.subjectAltName ?? "")?.[1];
+    return uri ? { uri, sigstore: /\bO=sigstore\.dev\b/.test(certificate.issuer) } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The SLSA statement's subject and source, and its signing certificate's identity, from the registry's attestation
+ * bundle for one package version. */
+export function provenanceOf(bundle: unknown, identityOf: typeof certificateIdentity = certificateIdentity): Array<{ subject: string; sha512: string; repository: string; signer: string | null }> {
   const attestations = (bundle as { attestations?: unknown })?.attestations;
   if (!Array.isArray(attestations)) return [];
   return attestations.flatMap((attestation) => {
-    const entry = attestation as { predicateType?: unknown; bundle?: { dsseEnvelope?: { payload?: unknown } } };
+    const entry = attestation as { predicateType?: unknown; bundle?: { dsseEnvelope?: { payload?: unknown }; verificationMaterial?: { certificate?: { rawBytes?: unknown } } } };
+    const raw = entry.bundle?.verificationMaterial?.certificate?.rawBytes;
+    const identity = typeof raw === "string" ? identityOf(raw) : null;
+    const signer = identity?.sigstore ? identity.uri : null;
     const payload = entry.bundle?.dsseEnvelope?.payload;
     if (entry.predicateType !== SLSA_PROVENANCE || typeof payload !== "string") return [];
     try {
@@ -59,14 +78,14 @@ export function provenanceOf(bundle: unknown): Array<{ subject: string; sha512: 
       if (statement.predicateType !== SLSA_PROVENANCE) return [];
       const repository = statement.predicate?.buildDefinition?.externalParameters?.workflow?.repository;
       return (statement.subject ?? []).flatMap((subject) => typeof subject.name === "string" && typeof subject.digest?.sha512 === "string" && typeof repository === "string"
-        ? [{ subject: subject.name, sha512: subject.digest.sha512, repository }] : []);
+        ? [{ subject: subject.name, sha512: subject.digest.sha512, repository, signer }] : []);
     } catch {
       return [];
     }
   });
 }
 
-async function checkPackage(fetchImpl: typeof fetch, version: string): Promise<CodexPackageMeta> {
+async function checkPackage(fetchImpl: typeof fetch, version: string, identityOf: typeof certificateIdentity): Promise<CodexPackageMeta> {
   const doc = await getJson(fetchImpl, `${NPM_REGISTRY}${CODEX_PACKAGE}/${encodeURIComponent(version)}`) as {
     name?: unknown; version?: unknown; deprecated?: unknown; dist?: { integrity?: unknown; attestations?: { url?: unknown; provenance?: { predicateType?: unknown } } };
   };
@@ -79,19 +98,23 @@ async function checkPackage(fetchImpl: typeof fetch, version: string): Promise<C
     throw new CodexReleaseRefused(`${CODEX_PACKAGE}@${version} has no provenance`);
   }
   const subject = `pkg:npm/%40openai/codex@${version}`;
-  const statements = provenanceOf(await getJson(fetchImpl, url)).filter((statement) => statement.subject === subject);
+  const statements = provenanceOf(await getJson(fetchImpl, url), identityOf).filter((statement) => statement.subject === subject);
   if (!statements.length) throw new CodexReleaseRefused(`${CODEX_PACKAGE}@${version}'s provenance does not name it`);
   if (!statements.some((statement) => statement.sha512 === hexOf(integrity))) throw new CodexReleaseRefused(`${CODEX_PACKAGE}@${version}'s provenance is for another tarball`);
   if (!statements.every((statement) => statement.repository === SOURCE_REPOSITORY)) throw new CodexReleaseRefused(`${CODEX_PACKAGE}@${version} was not built from ${SOURCE_REPOSITORY}`);
+  if (!statements.every((statement) => statement.signer?.startsWith(`${SOURCE_REPOSITORY}/.github/workflows/`))) {
+    throw new CodexReleaseRefused(`${CODEX_PACKAGE}@${version}'s provenance was not signed by a ${SOURCE_REPOSITORY} workflow`);
+  }
   return { name: CODEX_PACKAGE, version, integrity };
 }
 
 /** Throws CodexReleaseRefused for a release that must never be installed, any other error for one to try again later. */
-export async function checkCodexRelease(version: string, options: { fetch?: typeof fetch; platform?: string | null } = {}): Promise<CheckedCodexRelease> {
+export async function checkCodexRelease(version: string, options: { fetch?: typeof fetch; platform?: string | null; identityOf?: typeof certificateIdentity } = {}): Promise<CheckedCodexRelease> {
   if (!VERSION.test(version)) throw new CodexReleaseRefused(`not a release version: ${version}`);
   const platform = options.platform === undefined ? codexPlatformSuffix() : options.platform;
   if (!platform) throw new Error("Codex publishes no build for this platform");
   const fetchImpl = options.fetch ?? fetch;
-  const [launcher, build] = await Promise.all([checkPackage(fetchImpl, version), checkPackage(fetchImpl, `${version}-${platform}`)]);
+  const identityOf = options.identityOf ?? certificateIdentity;
+  const [launcher, build] = await Promise.all([checkPackage(fetchImpl, version, identityOf), checkPackage(fetchImpl, `${version}-${platform}`, identityOf)]);
   return { version, platform, launcher, build };
 }

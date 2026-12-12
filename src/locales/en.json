@@ -8328,6 +8328,8 @@
   "failedReply.ref": "Ref {ref}",
   "failedReply.other": "Your bot couldn't finish this reply. Try again.",
   "failedReply.model": "{engine} couldn't answer with this model. Pick another model for this bot.",
+  "failedReply.accountCheck": "Google needs you to verify this account before {engine} can answer. Open Google's page, finish the steps, then try again.",
+  "failedReply.verifyAccount": "Open Google's page",
   "failedReply.region": "Its provider turns down requests from that region. Choose another model to keep going.",
   "failedReply.regionTitle": "{model} isn't available where you are",
   "failedReply.regionTitleServer": "{model} isn't available from your dusk cloud's region",

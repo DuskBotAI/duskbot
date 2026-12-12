@@ -211,7 +211,10 @@ export type RuntimeEvent = RuntimeEventBase &
         /** with `partial`: the reply the person already saw says what failed */
         owned?: boolean;
         /** the engine's own error code or class when the driver has one (codex's codexErrorInfo, a free model's failure), for usage reasons only */
-        errorCode?: string }
+        errorCode?: string;
+        /** Google holds the account until its owner verifies it; `url` is Google's page for it when the engine named one
+         * (https accounts.google.com, without its query) */
+        accountCheck?: { url?: string } }
     /** Something the person should know that did not fail the turn, for
      * example, a saved model the engine no longer offers was replaced. */
     | { type: "runtime.notice"; message: string }

@@ -40,3 +40,9 @@ export function writeComputerPanelView(
   } catch {
   }
 }
+
+/** Whether this panel answers a Take over: an inline panel only ever shows the screen, so a page in the built-in
+ * browser is left to the Computer tab's own browser, which opens it and hands over control. */
+export function panelTakesSignIn(place: string, { fullscreen, inline }: { fullscreen: boolean; inline: boolean }): boolean {
+  return !fullscreen && !(inline && place === "browser");
+}

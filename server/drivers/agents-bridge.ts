@@ -65,6 +65,8 @@ export const BRIDGE_HOT_TOOL_NAMES: ReadonlySet<string> = new Set([
  * enum, limit and required field kept; find_tool gives the whole of it. */
 export const BRIDGE_COMPACT_OVER_CHARS = 2_000;
 const LEAD_CHARS = 400;
+/** Listed in short whatever their size: their full guide matters only on the turn that uses them. */
+const BRIDGE_ALWAYS_SHORT: ReadonlySet<string> = new Set(["create_artifact"]);
 const FIELD_LEAD_CHARS = 100;
 
 function lead(text: string, max: number): string {
@@ -86,7 +88,7 @@ function compactSchema(schema: unknown, depth = 0): unknown {
 
 /** The short listing of a big tool; the same name, call shape and checks as the whole one. */
 export function compactBridgeTool(tool: BridgeTool): BridgeTool {
-  if (JSON.stringify(tool).length <= BRIDGE_COMPACT_OVER_CHARS) return tool;
+  if (JSON.stringify(tool).length <= BRIDGE_COMPACT_OVER_CHARS && !BRIDGE_ALWAYS_SHORT.has(tool.name)) return tool;
   return { ...tool, description: `${lead(tool.description, LEAD_CHARS)} Before your first call in a chat, read its full guide with ${FIND_TOOL}("${tool.name}").`, inputSchema: compactSchema(tool.inputSchema) as Json };
 }
 

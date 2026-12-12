@@ -180,7 +180,7 @@
     },
     {
       "name": "create_artifact",
-      "description": "Save a big standalone piece the person will keep, reuse, share or change as an artifact: a page, site, app, game, tool or dashboard (kind app), or a full document (kind doc). They open it from a card in this chat. Never for what fits in a reply. One already made here: update_artifact it, never a second. Only the person shares it.",
+      "description": "Save a big standalone piece the person will keep, reuse, share or change as an artifact: a page, site, app, game, tool or dashboard (kind app), or a full document (kind doc). Opened from a card here. Never for what fits in a reply or a script to paste; asked for one, make one. One already made here: update_artifact it, never a second. Only the person shares it. Before your first call in a chat, read its full guide with find_tool(\"create_artifact\").",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -206,7 +206,7 @@
           },
           "content": {
             "type": "string",
-            "description": "App: one whole HTML file, or one React component (jsx) with a default export. Doc: Markdown."
+            "description": "App: one whole HTML file, or one React component (jsx, default export). Doc: Markdown."
           }
         },
         "required": [

@@ -25,7 +25,7 @@ async function observe(artifacts: "0" | undefined) {
       listStatus: list.status,
       agentsSwitch: agentsEnv.DUSK_ARTIFACTS,
       tools: agentsToolList(agentsEnv).available.map((tool) => tool.name).filter((name) => ARTIFACT_TOOLS.includes(name)),
-      promptLine: String(dump.systemPrompt ?? "").includes("goes in create_artifact, which they open from a card here"),
+      promptLine: String(dump.systemPrompt ?? "").includes("to keep, share or edit as an artifact (create_artifact)"),
       prompted: String(dump.systemPrompt ?? "").length > 0,
     };
   } finally {

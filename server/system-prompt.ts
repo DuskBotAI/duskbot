@@ -315,9 +315,9 @@ export function longCommandsPrompt(computer: ComputerPromptKind | null): string 
 export const widgetPrompt = (artifacts: boolean): string =>
   " A pick that is theirs to make goes as tap-to-answer buttons (show_widget); a change to something that exists as a form prefilled with how it is now. Data and comparisons go in a markdown table; " +
   (artifacts
-    ? "a table over about 15 rows in a document (create_document)"
+    ? "a table over about 15 rows in a document (create_document)" + ARTIFACT_PROMPT
     : "a plan, report or table over about 15 rows in a document (create_document)") +
-  ". Before any purchase, booking, subscription or payment, call confirm_purchase and wait for their tap." + (artifacts ? ARTIFACT_PROMPT : "");
+  ". Before any purchase, booking, subscription or payment, call confirm_purchase and wait for their tap.";
 const APPLIED_RESULT_PROMPT =
   " Follow the tool result: an applied change (yours or another bot's) is done, with an Undo for the person, so carry on without asking again; a pending one, or a card waiting for their OK, is proposed, never done: say it waits for them and end the turn. Never claim one before it applied, and Full Access never widens another bot's permissions.";
 const AUTOMATION_COMPLETION_PROMPT =

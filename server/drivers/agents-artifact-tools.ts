@@ -1,6 +1,7 @@
 // The agents catalog's artifact tools and the internal route behind them (server/routes/artifacts.ts). No tool here
 // changes sharing: that stays the person's.
 import { ARTIFACT_LIMITS } from "../../shared/artifacts.ts";
+import { ARTIFACT_GUIDE } from "../artifact-prompt.ts";
 import { ARTIFACT_EDITS_MAX } from "../artifacts/edits.ts";
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
@@ -15,8 +16,8 @@ export async function callArtifactTool(name: string, args: Json, context: ToolCa
 
 /** Put first in the tools a big piece would otherwise land in, only when the artifact tools are mounted. */
 export const ARTIFACT_POINTERS: Readonly<Record<string, string>> = {
-  create_document: "With artifacts on, a plan, report, guide, handbook, letter or other writing to keep, share or edit goes in create_artifact (kind doc), not here. ",
-  show_html: "With artifacts on, a page, site, game, calculator, tool or dashboard the person will reuse or share goes in create_artifact, not here; this is for a one-off look. ",
+  create_document: "With artifacts on, a plan, report, letter or other writing to keep goes in create_artifact (kind doc). ",
+  show_html: "With artifacts on, a page, game, tool or dashboard to keep goes in create_artifact. ",
 };
 export function withArtifactPointers<T extends { name: string; description: string }>(tools: T[]): T[] {
   return tools.map((tool) => Object.hasOwn(ARTIFACT_POINTERS, tool.name) ? { ...tool, description: ARTIFACT_POINTERS[tool.name] + tool.description } : tool);
@@ -25,12 +26,12 @@ export const DATA_SHOW_ARTIFACT_POINTER = " A chart or dashboard the person will
 
 const ARTIFACT_ID = { type: "string", pattern: "^a[a-z0-9]{21}$" };
 const TITLE = { type: "string", maxLength: ARTIFACT_LIMITS.titleChars };
-const CONTENT = { type: "string", description: "App: one whole HTML file, or one React component (jsx) with a default export. Doc: Markdown." };
+const CONTENT = { type: "string", description: "App: one whole HTML file, or one React component (jsx, default export). Doc: Markdown." };
 
 export const ARTIFACT_TOOL_DEFINITIONS = [
   {
     name: "create_artifact",
-    description: "Save a big standalone piece the person will keep, reuse, share or change as an artifact: a page, site, app, game, tool or dashboard (kind app), or a full document (kind doc). They open it from a card in this chat. Never for what fits in a reply. One already made here: update_artifact it, never a second. Only the person shares it.",
+    description: "Save a big standalone piece the person will keep, reuse, share or change as an artifact: a page, site, app, game, tool or dashboard (kind app), or a full document (kind doc). Opened from a card here. Never for what fits in a reply or a script to paste; asked for one, make one. One already made here: update_artifact it, never a second. Only the person shares it." + ARTIFACT_GUIDE,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -40,7 +41,7 @@ export const ARTIFACT_TOOL_DEFINITIONS = [
   },
   {
     name: "update_artifact",
-    description: "Change an artifact as a new version of the same one: when the person asks to change one made in this chat, call this, never create_artifact. Small change: edits, each replacing one exact passage of the current text. Rewrite: content, the whole new text. No id at hand: list_artifacts. On conflict: list_artifacts with its id, merge, retry.",
+    description: "Change an artifact as a new version of the same one: when the person asks to change one made in this chat, call this, never create_artifact. Small change: edits, each replacing one exact passage. Rewrite: content, all of it. No id at hand: list_artifacts. On conflict: list_artifacts with its id, merge, retry.",
     inputSchema: {
       type: "object",
       additionalProperties: false,

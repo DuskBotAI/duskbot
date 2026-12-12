@@ -419,7 +419,14 @@ describe("relay channel", () => {
   it("fails every request in a post the relay never took, once its retries run out", async () => {
     const fixture = relayFixture();
     const hold = holdFirstPost(fixture, 2);
-    const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 20], giveUpMs: 200 });
+    // each failed post takes 60 ms of the 200 ms budget on this clock, however fast the machine runs: attempts at 0, 60,
+    // 120 and 180 ms, and the next would pass the budget
+    let clock = 0;
+    const failing = fixture.fetcher.getMockImplementation()!;
+    fixture.fetcher.mockImplementation(async (input, init) => {
+      try { return await failing(input, init); } catch (error) { clock += 60; throw error; }
+    });
+    const client = open("https://relay.test", channel, "channel-secret", key, undefined, { retryMs: [0, 20], giveUpMs: 200, now: () => clock, random: () => 0 });
     try {
       const first = client.request("GET", "/api/bots/0");
       await vi.waitFor(() => expect(hold.posted()).toBe(1));
@@ -427,7 +434,8 @@ describe("relay channel", () => {
       hold.release();
       const settled = await Promise.allSettled(batched);
       expect(settled.map((one) => one.status)).toEqual(Array(9).fill("rejected"));
-      expect(hold.posted()).toBeGreaterThan(2);
+      // the first post, then the batched one tried four times
+      expect(hold.posted()).toBe(5);
       await first.catch(() => {});
     } finally { client.close(); }
   });

@@ -165,12 +165,13 @@ type Pending = {
   /** a read broke mid-stream: frames for this request may be gone */
   lost?(): void;
 };
-export type RelayTiming = { retryMs?: number[]; giveUpMs?: number; aheadMs?: number; headMs?: number };
+/** `now` and `random` drive the retry budget and its spread */
+export type RelayTiming = { retryMs?: number[]; giveUpMs?: number; aheadMs?: number; headMs?: number; now?: () => number; random?: () => number };
 
 /** `guard`: the channel's replay guard, shared with its direct path (direct.ts) */
 export function open(base: string, channel: string, token: string, key: Uint8Array, guard: FrameGuard = frameGuard(), timing: RelayTiming = {}): RelayChannel {
   subtle();
-  const { retryMs = RELAY_RETRY_MS, giveUpMs = RELAY_GIVE_UP_MS, aheadMs = STREAM_AHEAD_MS, headMs: headFloor = HEAD_MS } = timing;
+  const { retryMs = RELAY_RETRY_MS, giveUpMs = RELAY_GIVE_UP_MS, aheadMs = STREAM_AHEAD_MS, headMs: headFloor = HEAD_MS, now = Date.now, random = Math.random } = timing;
   const root = new URL(base);
   if (!["http:", "https:"].includes(root.protocol) || root.username || root.password || root.pathname !== "/" || root.search || root.hash || !/^[a-z2-7]{10}$/.test(channel) || key.length !== 32) throw new Error("invalid relay route");
   // the link service may run on several nodes; the channel lives on its server's node. any node answers where that is
@@ -256,8 +257,8 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
   const backoff = (tries: number, since: number, floor = 0): number | null => {
     const step = retryMs[Math.min(tries, retryMs.length - 1)];
     // a wait the relay named is kept, with up to a fifth more so phones told the same do not return together
-    const ms = Math.max(Math.round(floor * (1 + Math.random() / 5)), step ? spread(step) : Math.round(Math.random() * FIRST_RETRY_MS));
-    return Date.now() - since + ms > giveUpMs ? null : ms;
+    const ms = Math.max(Math.round(floor * (1 + random() / 5)), step ? spread(step, random) : Math.round(random() * FIRST_RETRY_MS));
+    return now() - since + ms > giveUpMs ? null : ms;
   };
   // learn the other nodes now, while the one it was given answers: after that node dies is too late to ask it
   void relocate();
@@ -295,7 +296,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
         });
         return { response, used, text: await response.text() };
       };
-      const since = Date.now();
+      const since = now();
       for (let tries = 0; ; tries += 1) {
         let failure: unknown, sent: Awaited<ReturnType<typeof attempt>> | null = null, floor = 0;
         try {
@@ -354,7 +355,7 @@ export function open(base: string, channel: string, token: string, key: Uint8Arr
     let ahead: ReturnType<typeof dial> | null = null;
     let tries = 0, failingSince: number | null = null;
     const failed = async (error: unknown, floor = 0) => {
-      failingSince ??= Date.now();
+      failingSince ??= now();
       if (tries === 0) void relocate();
       const wait = backoff(tries++, failingSince, floor);
       if (wait === null) throw error;

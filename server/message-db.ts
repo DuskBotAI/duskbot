@@ -136,6 +136,8 @@ function db(): DatabaseSync {
 }
 
 /** The open database for the memory fact store (memory-facts.ts), which keeps its own statements. */
+export const phonePushDb = (): DatabaseSync => db();
+
 export function memoryStoreDb(): DatabaseSync {
   return db();
 }

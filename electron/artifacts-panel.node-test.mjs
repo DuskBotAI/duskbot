@@ -36,6 +36,7 @@ const navigate = (contents, url) => { let stopped = false; contents.emit("will-n
 test("reads the artifacts app's asks only on its own origin", () => {
   assert.deepEqual(panelAsk(`${BASE}/__panel/close`, BASE), { verb: "close" });
   assert.deepEqual(panelAsk(`${BASE}/__panel/window`, BASE), { verb: "window" });
+  assert.deepEqual(panelAsk(`${BASE}/__panel/browser`, BASE), { verb: "browser" });
   assert.deepEqual(panelAsk(`${BASE}/__panel/fix?v=3&text=${encodeURIComponent("TypeError: x")}`, BASE), { verb: "fix", text: "TypeError: x", v: 3 });
   assert.equal(panelAsk(`${BASE}/__panel/fix?v=3&text=`, BASE), null);
   assert.equal(panelAsk(`https://evil.example/__panel/close`, BASE), null);
@@ -216,4 +217,13 @@ test("a version picked inside the panel reaches the chat's cards", () => {
   contents.emit("did-navigate-in-page", {}, `${BASE}/a/${ID}#theme=dark`, true);
   contents.emit("did-navigate-in-page", {}, "https://usercontent.dusk.bot/shim/v1#n=x", false);
   assert.equal(f.sent.length, 1);
+});
+
+test("Open in browser goes to main and leaves the panel open", () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, ...HOSTS });
+  assert.equal(navigate(f.views[0].webContents, `${BASE}/__panel/browser`), true);
+  assert.deepEqual(f.sent.at(-1), { type: "browser", id: ID });
+  assert.equal(f.panel.shown(), ID);
 });

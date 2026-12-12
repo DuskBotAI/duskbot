@@ -15,8 +15,8 @@ import { printDocument } from "../components/DocEditor";
 import { PreviewWell } from "../components/PreviewWell";
 import { Button, Dialog, IconButton, Menu, Segmented, Spinner, buttonClass, cn, usePresenceState, type MenuEntry } from "../components/ui";
 import { RollingLabel } from "../components/VersionRun";
-import { VersionSwitcher } from "../components/VersionSwitcher";
-import { CopyButton, LeaveButton, PanelClose } from "../components/ViewerBar";
+import { VersionSwitcher, showsVersions } from "../components/VersionSwitcher";
+import { CopyButton, LeaveButton, OpenInBrowser, PanelClose, panelBarMenu } from "../components/ViewerBar";
 import { ApiError, type ArtifactWithContent } from "../lib/api";
 import { loadFailure, type LoadFailure } from "../lib/load-state";
 import { api } from "../lib/client";
@@ -333,7 +333,7 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
 
   const owner = artifact.role === "owner";
   const menu: MenuEntry[] = [
-    ...(panelMode ? [{ key: "window", label: "Open in a window", icon: <AppWindow size={15} />, onSelect: openPanelWindow }, "divider" as const] : []),
+    ...(panelMode ? [...panelBarMenu({ isApp, code: mode === "code", onCode: (on) => setMode(on ? "code" : "preview"), read: () => copySource() }), { key: "window", label: "Open in a window", icon: <AppWindow size={15} />, onSelect: openPanelWindow }, "divider" as const] : []),
     ...(isApp
       ? [{ key: "html", label: "Download as HTML", icon: <Download size={15} />, onSelect: () => download("html") }]
       : [
@@ -391,7 +391,7 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
             : <IconButton label="Back to artifacts" onClick={() => navigate("/")}><ArrowLeft size={17} aria-hidden="true" /></IconButton>}
           <TitleField value={artifact.title} onSave={(t) => void rename(t)} />
           <span aria-hidden="true" className="mx-1 hidden h-4 w-px shrink-0 bg-ink/10 sm:block" />
-          {versions.length > 0 && <VersionSwitcher versions={versions} head={artifact.head} viewing={viewing} onView={setViewing} onRestore={(n) => void restore(n)} openSignal={historySignal} compact={phone || panelMode} steps={panelMode || !phone} />}
+          {showsVersions(versions.length, panelMode) && <VersionSwitcher versions={versions} head={artifact.head} viewing={viewing} onView={setViewing} onRestore={(n) => void restore(n)} openSignal={historySignal} compact={phone || panelMode} steps={panelMode || !phone} short={panelMode} />}
           {dirty && <span className="hidden shrink-0 ps-1 text-[12.5px] text-ink-tertiary animate-fade-in min-[860px]:inline" aria-live="polite">Unsaved</span>}
         </div>
 
@@ -402,7 +402,7 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
               <Eye size={13} aria-hidden="true" />{countLabel(artifact.viewCount, "view")}
             </span>
           )}
-          {isApp && (phone ? (
+          {isApp && !panelMode && (phone ? (
             <IconButton label={mode === "code" ? "Show preview" : "Show code"} onClick={() => setMode(mode === "code" ? "preview" : "code")}>
               {mode === "code" ? <Eye size={16} aria-hidden="true" /> : <Code2 size={16} aria-hidden="true" />}
             </IconButton>
@@ -414,7 +414,7 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
               {saving && <Spinner size={12} />}Save
             </Button>
           )}
-          <CopyButton label={isApp ? "Copy code" : "Copy as Markdown"} read={copySource} />
+          {panelMode ? <OpenInBrowser /> : <CopyButton label={isApp ? "Copy code" : "Copy as Markdown"} read={copySource} />}
           {!panelMode && (
             <IconButton label={full ? "Exit full screen" : "Full screen (F)"} onClick={() => void toggleFull()} className="max-sm:hidden">
               {full ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}

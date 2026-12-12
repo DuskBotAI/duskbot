@@ -24,11 +24,18 @@ export interface VersionSwitcherProps {
   compact?: boolean;
   /** "v2 of 3" between buttons for the older and newer version. */
   steps?: boolean;
+  /** Just "v3" between the arrows, for the narrow panel bar. */
+  short?: boolean;
 }
 
 const STEP = "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-[background-color,color,transform] duration-(--dur-quick) ease-out hover:bg-ink/[0.06] hover:text-ink active:scale-[0.96] disabled:pointer-events-none disabled:opacity-35";
 
-export function VersionSwitcher({ versions, head, viewing, onView, onRestore, openSignal = 0, compact, steps }: VersionSwitcherProps) {
+/** The panel's bar shows versions only once there is more than one; the full page always does. */
+export function showsVersions(count: number, panel: boolean): boolean {
+  return panel ? count > 1 : count > 0;
+}
+
+export function VersionSwitcher({ versions, head, viewing, onView, onRestore, openSignal = 0, compact, steps, short }: VersionSwitcherProps) {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (openSignal) setOpen(true); }, [openSignal]);
@@ -63,7 +70,7 @@ export function VersionSwitcher({ versions, head, viewing, onView, onRestore, op
         {steps ? (
           <span data-version-label className="inline-flex items-baseline gap-1 whitespace-nowrap">
             <RollingLabel text={`v${current.n}`} reserve={`v${head}`} className={cn("font-medium", current.n === head ? "text-ink" : "text-accent-text")} />
-            <span>of {head}</span>
+            {!short && <span>of {head}</span>}
           </span>
         ) : (
           <>

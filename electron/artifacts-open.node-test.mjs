@@ -110,3 +110,12 @@ test("a second open of the same artifact brings its window forward, and an accou
   await opener(ID);
   assert.equal(made.length, 2);
 });
+
+test("Open in browser hands the artifact's page to the person's own browser, signed in, never a window or the panel", async () => {
+  const f = fixture();
+  await f.opener.inBrowser(ID);
+  assert.deepEqual(f.asked, [{ page: "artifacts", artifactId: ID }], "the default handoff opens the system browser");
+  assert.deepEqual(f.windows, []);
+  assert.deepEqual(await f.opener.inBrowser("not-an-id"), { opened: false });
+  assert.equal(f.asked.length, 1);
+});

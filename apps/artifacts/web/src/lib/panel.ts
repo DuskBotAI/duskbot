@@ -58,6 +58,7 @@ export function panelFixPath(version: number, text: string): string {
 
 export const closePanel = () => location.assign("/__panel/close");
 export const openPanelWindow = () => location.assign("/__panel/window");
+export const openPanelBrowser = () => location.assign("/__panel/browser");
 export const askPanelToFix = (version: number, text: string) => location.assign(panelFixPath(version, text));
 
 const EDITABLE = "input, textarea, select, [contenteditable=''], [contenteditable='true'], .cm-editor, .ProseMirror";

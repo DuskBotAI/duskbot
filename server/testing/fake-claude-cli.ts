@@ -917,8 +917,10 @@ const playSlowArtifact = (usage: object, done: () => void) => {
   for (const [at, words] of [[0, "The person wants "], [250, "something they can keep, "], [500, "so an artifact fits."]] as const) {
     setTimeout(() => out({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "thinking_delta", thinking: words } } }), at);
   }
+  const intro = update ? "I'll update it now." : `I'll make the ${kind === "app" ? "app" : "document"} now.`;
+  setTimeout(() => out({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: intro } } }), 650);
   setTimeout(() => {
-    out({ type: "assistant", message: { id: "msg-intro", content: [{ type: "text", text: update ? "I'll update it now." : `I'll make the ${kind === "app" ? "app" : "document"} now.` }], usage } });
+    out({ type: "assistant", message: { id: "msg-intro", content: [{ type: "text", text: intro }], usage } });
     event({ type: "message_start", message: { id: "msg-artifact", usage } });
     event({ type: "content_block_start", index: 0, content_block: { type: "tool_use", id: callId, name: `mcp__agents__${name}`, input: {} } });
     const json = JSON.stringify(input);

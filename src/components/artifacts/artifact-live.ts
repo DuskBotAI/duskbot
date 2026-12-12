@@ -72,6 +72,8 @@ export function artifactLive(live: TurnLive, messages: readonly Message[], runni
     const { artifact, itemId } = status;
     const row = itemId ? messages.findLastIndex((m, i) => i >= start && m.tool?.itemId === itemId && writeAction(m) !== null) : -1;
     if (row >= 0 && cardAfter(messages, row, artifact) >= 0) return null;
+    // nothing to name yet: the working line keeps the turn until the call says what it writes
+    if (!artifact.title && !artifact.kind && !artifact.id) return null;
     return withCard({ ...artifact, ...(itemId ? { itemId } : {}) }, messages);
   }
   for (let i = messages.length - 1; i >= start; i -= 1) {

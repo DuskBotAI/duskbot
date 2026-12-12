@@ -104,8 +104,12 @@ describe("an artifact being written", () => {
     expect(cards()).toHaveLength(0);
   });
 
-  it("names nothing it has not read yet: a new app before its title streams", () => {
+  it("names nothing it has not read yet: the working line until the call says what it writes, then a new app before its title", () => {
     engine({ type: "turn.started" });
+    writing({ action: "create" });
+    render(busyBot([ask, intro]));
+    expect(liveRow()).toBeNull();
+    expect(line()).not.toBeNull();
     writing({ action: "create", kind: "app" });
     render(busyBot([ask, intro]));
     expect(text(liveRow()!.querySelector("[data-artifact-title]"))).toBe("New app");

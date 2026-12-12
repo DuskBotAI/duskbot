@@ -1154,9 +1154,9 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const turnStartedAt = sent?.at ?? bot.turnStartedAt;
   const landed = useLandedReply(`${bot.id}:${bot.threadId ?? ""}`, messages);
   // a reply takes the line's place in the frame it lands, even before the turn's end reaches this client; the line comes
-  // back under it for a named step or once the turn has gone on a while
+  // back under it for a named step or once the turn has gone on a while (on the phone only for a named step)
   const waiting = Boolean(turnBusy && bot.activity !== "waiting-on-you" && showWorkingDots(turnBusy, lastMessage, undefined, sent?.phase === "sending" ? false : live.ended))
-    && !replyHidesLine(landed.sinceMs, now.phase);
+    && !replyHidesLine(landed.sinceMs, now.phase, phoneApp());
   const teammatesWorking = !bot.busy && Boolean(bot.waitingForTeammates);
   // the reply is written whole; while the engine types it the mark only looks like it is answering
   const streamingReply = useLiveReplyActive(bot.threadId);

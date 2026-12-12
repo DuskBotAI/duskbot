@@ -783,6 +783,13 @@ final class GlassFloatingPill: NSObject {
 
 /// Where the page's bubble for a sent message rests once the list has settled, in the overlay's coordinates, and how
 /// it is drawn there.
+/// A spring at mass 1 that starts `delay` seconds after the press.
+struct FlightSpring {
+    var stiffness: CGFloat
+    var damping: CGFloat
+    var delay: TimeInterval = 0
+}
+
 struct SendFlightTarget {
     var bubble: CGRect
     var text: CGRect
@@ -792,13 +799,17 @@ struct SendFlightTarget {
     var fontSize: CGFloat
     var lineHeight: CGFloat
     var duration: TimeInterval
+    /// the spring the words rise on and the one their ground sweeps across on, `duration` when they rest; nil rides
+    /// `duration` on the messenger curve
+    var spring: FlightSpring? = nil
+    var across: FlightSpring? = nil
     var reduced: Bool
 }
 
-/// A sent message's words on their way out of the composer's field into their bubble, drawn over the glass and the
-/// page. With the page's plan for the next bubble the words set off on the press, and the page's real target corrects
-/// them in flight; without one they lift off and wait for it. The page hides its bubble until a flight lands, shows
-/// it, then ends the flight. Several can be in flight at once; a page target goes to the oldest flight without one.
+/// A sent message's words on their way out of the composer's field into their bubble, drawn over the page and under
+/// the glass, which shows them leaving through it. With the page's plan for the next bubble the words set off on the
+/// press, and the page's real target corrects them in flight; without one they lift off and wait for it. The page hides
+/// its bubble until a flight lands, shows it, then ends the flight. Several can be in flight at once; a page target goes to the oldest flight without one.
 final class SendFlights: NSObject {
     let view: UIView = {
         let view = UIView()
@@ -808,7 +819,11 @@ final class SendFlights: NSObject {
     }()
 
     private static let curve = (CGPoint(x: 0.199, y: 0.011), CGPoint(x: 0.279, y: 0.910))
-    private static let ink = (start: 0.1, share: 0.25)
+    /// when the bubble's layout of the words starts to draw in over the field's, and for how long (s)
+    private static let ink = (start: 0.025, length: 0.0625)
+    /// The flight's first frame reaches the screen a display frame after it is committed: its clock starts that frame
+    /// earlier, so the first frame seen is already the flight one frame on, as the press's own app draws it.
+    private static let firstFrame: TimeInterval = 1.0 / 60
     private static let earlyGroundTag = 0x5E9D
     private static let liftOff: CGFloat = 16
     private static let liftOffTime: TimeInterval = 0.15
@@ -934,7 +949,9 @@ final class SendFlights: NSObject {
         if let look {
             // the words sit on the bubble's ground in the bubble's ink from the press on, so the later swap of layouts
             // is ink to the same ink and never thins them
-            let early = UIView(frame: Self.shown(words, in: clip.frame).inset(by: UIEdgeInsets(top: -look.pad.top, left: -look.pad.left, bottom: -look.pad.bottom, right: -look.pad.right)))
+            let shown = Self.shown(words, in: clip.frame)
+            let fieldWide = CGRect(x: shown.minX, y: shown.minY, width: max(shown.maxX, clip.frame.maxX) - shown.minX, height: shown.height)
+            let early = UIView(frame: fieldWide.inset(by: UIEdgeInsets(top: -look.pad.top, left: -look.pad.left, bottom: -look.pad.bottom, right: -look.pad.right)))
             early.backgroundColor = look.ground
             early.layer.cornerRadius = min(early.bounds.height / 2, look.radius)
             early.tag = Self.earlyGroundTag
@@ -1056,7 +1073,9 @@ final class SendFlights: NSObject {
         let inkSize = CGSize(width: target.text.width / grow, height: target.text.height / grow)
         let inkFrom = reflows ? CGRect(origin: CGPoint(x: start.minX, y: start.minY + (start.height - inkSize.height) * scrolledBy), size: inkSize) : start
         let laid = Self.shown(inkFrom, in: flight.words.frame)
-        let groundFrom = CGRect(x: laid.minX - pad.left, y: laid.minY - pad.top, width: laid.width + pad.left + pad.right, height: laid.height + pad.top + pad.bottom)
+        // as wide as the field, as Messages' is: its start edge sweeps across to the bubble's
+        let fieldEnd = max(laid.maxX, flight.words.frame.maxX)
+        let groundFrom = CGRect(x: laid.minX - pad.left, y: laid.minY - pad.top, width: fieldEnd - laid.minX + pad.left + pad.right, height: laid.height + pad.top + pad.bottom)
         let pill = min(groundFrom.height / 2, target.radii.max() ?? 0)
         lastLook = (target.ground, target.ink, pad, target.radii.max() ?? 0)
         flight.groundFrom = (groundFrom, target.radii.map { _ in pill })
@@ -1091,24 +1110,23 @@ final class SendFlights: NSObject {
     private func move(_ flight: Flight) {
         // words the page put back before they left fade over the field's own
         guard !flight.landed, let (target, start, ink, grow, reflows) = flight.prepared else { return }
-        flight.began = CACurrentMediaTime()
+        flight.began = CACurrentMediaTime() - Self.firstFrame
         growGround(flight, to: (target.bubble, target.radii), duration: target.duration)
 
-        let move = UIViewPropertyAnimator(duration: target.duration, timingParameters: UICubicTimingParameters(controlPoint1: Self.curve.0, controlPoint2: Self.curve.1))
         let wordsTo = target.text.origin
-        move.addAnimations {
-            Self.place(flight.words, topLeft: CGPoint(x: wordsTo.x - (start.minX - flight.words.frame.minX) * grow, y: wordsTo.y - (start.minY - flight.words.frame.minY) * grow), scale: grow)
-            Self.place(ink, topLeft: wordsTo, scale: 1)
-        }
-        move.addCompletion { [weak self] _ in
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        CATransaction.setCompletionBlock { [weak self] in
             flight.moved = true
             self?.landIfDone(flight)
         }
-        move.startAnimation()
+        Self.fly(flight.words, to: CGPoint(x: wordsTo.x - (start.minX - flight.words.frame.minX) * grow, y: wordsTo.y - (start.minY - flight.words.frame.minY) * grow), scale: grow, on: target)
+        Self.fly(ink, to: wordsTo, scale: 1, on: target)
+        CATransaction.commit()
         if !reflows {
-            let inkIn = UIViewPropertyAnimator(duration: target.duration * Self.ink.share, curve: .easeOut) { ink.alpha = 1 }
+            let inkIn = UIViewPropertyAnimator(duration: Self.ink.length, curve: .easeOut) { ink.alpha = 1 }
             inkIn.addCompletion { _ in flight.words.alpha = 0 }
-            inkIn.startAnimation(afterDelay: target.duration * Self.ink.start)
+            inkIn.startAnimation(afterDelay: max(0, Self.ink.start - Self.firstFrame))
         }
         startTicker()
     }
@@ -1138,12 +1156,15 @@ final class SendFlights: NSObject {
         let steps = 30
         var paths: [CGPath] = []
         for step in 0...steps {
-            let clock = (elapsed + left * Double(step) / Double(steps)) / duration
-            let p = Self.curveValue(CGFloat(min(1, clock)))
-            let mix = { (a: CGFloat, b: CGFloat) in a + (b - a) * p }
-            let rect = CGRect(x: mix(from.rect.minX, end.rect.minX), y: mix(from.rect.minY, end.rect.minY),
-                              width: mix(from.rect.width, end.rect.width), height: mix(from.rect.height, end.rect.height))
-            let radii = (0..<4).map { mix(from.radii.indices.contains($0) ? from.radii[$0] : 0, end.radii.indices.contains($0) ? end.radii[$0] : 0) }
+            let clock = elapsed + left * Double(step) / Double(steps)
+            let p = step == steps ? (x: 1, y: 1) : Self.progress(flight.aim, at: clock, of: duration)
+            let across = { (a: CGFloat, b: CGFloat) in a + (b - a) * p.x }
+            let up = { (a: CGFloat, b: CGFloat) in a + (b - a) * p.y }
+            // corners are drawn, so they stop at the bubble's own; only the rise runs past its place and back
+            let round = { (a: CGFloat, b: CGFloat) in a + (b - a) * min(1, p.y) }
+            let rect = CGRect(x: across(from.rect.minX, end.rect.minX), y: up(from.rect.minY, end.rect.minY),
+                              width: across(from.rect.width, end.rect.width), height: up(from.rect.height, end.rect.height))
+            let radii = (0..<4).map { round(from.radii.indices.contains($0) ? from.radii[$0] : 0, end.radii.indices.contains($0) ? end.radii[$0] : 0) }
             paths.append(Self.roundedPath(rect, radii: radii))
         }
         CATransaction.begin()
@@ -1165,6 +1186,53 @@ final class SendFlights: NSObject {
     private static func shown(_ words: CGRect, in frame: CGRect) -> CGRect {
         let top = max(words.minY, frame.minY), bottom = min(words.maxY, frame.maxY)
         return bottom - top < 1 ? words : CGRect(x: words.minX, y: top, width: words.width, height: bottom - top)
+    }
+
+    /// How far the flight has come after `t` seconds, across and up: the rise may run past its place and back, the move
+    /// across stops at it.
+    private static func progress(_ target: SendFlightTarget?, at t: TimeInterval, of duration: TimeInterval) -> (x: CGFloat, y: CGFloat) {
+        guard let spring = target?.spring else {
+            let p = curveValue(CGFloat(min(1, t / duration)))
+            return (p, p)
+        }
+        let across = target?.across ?? spring
+        return (springValue(across, at: t - across.delay), springValue(spring, at: t - spring.delay))
+    }
+
+    /// Moves `view` from where it stands to `topLeft` at `scale` on the flight's own motion, sampled per frame, so its
+    /// rise and its move across each keep their own spring.
+    private static func fly(_ view: UIView, to topLeft: CGPoint, scale: CGFloat, on target: SendFlightTarget) {
+        let fromCenter = view.center
+        let fromScale = view.transform.a
+        place(view, topLeft: topLeft, scale: scale)
+        let toCenter = view.center
+        let steps = 60
+        var positions: [NSValue] = [], scales: [NSNumber] = []
+        for step in 0...steps {
+            let p = step == steps ? (x: 1, y: 1) : progress(target, at: target.duration * Double(step) / Double(steps), of: target.duration)
+            positions.append(NSValue(cgPoint: CGPoint(x: fromCenter.x + (toCenter.x - fromCenter.x) * p.x, y: fromCenter.y + (toCenter.y - fromCenter.y) * p.y)))
+            scales.append(NSNumber(value: Double(fromScale + (scale - fromScale) * min(1, p.y))))
+        }
+        let times = (0...steps).map { NSNumber(value: Double($0) / Double(steps)) }
+        for (path, values) in [("position", positions as [Any]), ("transform.scale", scales as [Any])] {
+            let anim = CAKeyframeAnimation(keyPath: path)
+            anim.values = values
+            anim.keyTimes = times
+            anim.calculationMode = .linear
+            anim.duration = target.duration
+            anim.beginTime = view.layer.convertTime(CACurrentMediaTime(), from: nil) - firstFrame
+            view.layer.add(anim, forKey: "flight-\(path)")
+        }
+    }
+
+    /// A spring's progress from rest at 0 toward rest at 1 (mass 1) after `t` seconds; past 1 while it overshoots.
+    private static func springValue(_ spring: FlightSpring, at t: TimeInterval) -> CGFloat {
+        guard t > 0 else { return 0 }
+        let w = sqrt(Double(spring.stiffness))
+        let z = min(1, Double(spring.damping) / (2 * w))
+        if z >= 1 { return CGFloat(1 - (1 + w * t) * exp(-w * t)) }
+        let wd = w * sqrt(1 - z * z)
+        return CGFloat(1 - exp(-z * w * t) * (cos(wd * t) + (z * w / wd) * sin(wd * t)))
     }
 
     /// The messenger curve's progress at `x` of its time.

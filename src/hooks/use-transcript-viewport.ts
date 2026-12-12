@@ -27,7 +27,7 @@ import {
 } from "@/lib/transcript-window";
 import { reducedMotion } from "@/lib/onboarding";
 import { pacedMs, pacedOut } from "@/lib/motion-speed";
-import { SEND_CURVE, PHONE_SEND_FLOW, useArrivalFlow } from "@/hooks/use-arrival-flow";
+import { PHONE_SEND_FLOW, sendRowsEase, useArrivalFlow } from "@/hooks/use-arrival-flow";
 import { useStore } from "@/state/store";
 import { phoneApp } from "@/lib/store-app";
 import { isOptimisticId, optimisticMessageId, sentHereLately } from "@/state/optimistic-id";
@@ -560,12 +560,13 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
       let from = el.scrollTop;
       const sendClock = phone && clock === "send";
       const ms = sendClock ? PHONE_SEND_FLOW.duration : pacedMs(JUMP_MS);
-      const curve = sendClock ? SEND_CURVE : pacedOut(JUMP_EASE);
+      const curve = pacedOut(JUMP_EASE);
+      const ease = (t: number) => (sendClock ? sendRowsEase(t) : easeAt(curve, t));
       const step = (now: number) => {
         // the window may let its rows go a frame after the glide began
         from += keepHeld();
         const t = Math.min(1, Math.max(0, (now - began) / ms));
-        el.scrollTop = t < 1 ? from + (end() - from) * easeAt(curve, t) : end();
+        el.scrollTop = t < 1 ? from + (end() - from) * ease(t) : end();
         previousScrollTop.current = el.scrollTop;
         glide.current = t < 1 ? requestAnimationFrame(step) : undefined;
       };

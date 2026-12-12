@@ -332,10 +332,50 @@ describe.each(["desktop", "phone"] as const)("the reply landing where the line w
     render(busyBot([ask, ack]));
     act(() => void vi.advanceTimersByTime(TYPING_MIN_MS));
     act(() => void vi.advanceTimersByTime(LINE_BACK_AFTER_REPLY_MS));
+    if (layout === "phone") engine({ type: "turn.progress", activity: "write", itemId: "toolu_write", file: "index.html", bytes: 2048 } as Partial<RuntimeEvent>);
     expect(order()).toEqual(["ask", "ack", "line"]);
     engine({ type: "turn.completed", ok: true } as Partial<RuntimeEvent>);
     render(busyBot([ask, ack], false));
     expect(host.querySelector(".turn-status-out"), "it leaves as on the desktop, not cut in one frame").not.toBeNull();
+  });
+});
+
+describe("the line after a reply has taken its place, on the phone", () => {
+  const fresh = (id: string, text: string): Message => ({ id, role: "bot", kind: "text", at: Date.now(), text, turnId: "t1" });
+  const order = () => [...host.querySelectorAll("[data-mid], .turn-status-slot")].map((el) =>
+    el.classList.contains("turn-status-slot") ? (el.querySelector("[data-turn-status]") ? "line" : "slot") : el.getAttribute("data-mid"));
+  beforeEach(() => { document.documentElement.dataset.mobileApp = "ios"; });
+  afterEach(() => { delete document.documentElement.dataset.mobileApp; });
+
+  it("stays away through the turn's quiet tail, so the settled list never rises and sinks back as the turn ends", () => {
+    engine({ type: "turn.started" });
+    render(busyBot([ask]));
+    const reply = fresh("reply", "Three flats are under budget.");
+    render(busyBot([ask, reply]));
+    act(() => void vi.advanceTimersByTime(TYPING_MIN_MS));
+    expect(order()).toEqual(["ask", "reply", "slot"]);
+    // the reply's last words and the engine wrapping up arrive after it landed, while the turn has not ended here yet
+    engine({ type: "content.delta", streamKind: "assistant_text", itemId: "m1", delta: "." } as Partial<RuntimeEvent>);
+    for (let i = 0; i < 4; i++) {
+      act(() => void vi.advanceTimersByTime(LINE_BACK_AFTER_REPLY_MS));
+      render(busyBot([ask, reply]));
+      expect(order(), `${(i + 1) * LINE_BACK_AFTER_REPLY_MS}ms on, the reply still holds the line's place`).toEqual(["ask", "reply", "slot"]);
+    }
+    expect(host.querySelector(".turn-status-out"), "nothing of the line folding away under it").toBeNull();
+    engine({ type: "turn.completed", ok: true } as Partial<RuntimeEvent>);
+    render(busyBot([ask, reply], false));
+    expect(order()).toEqual(["ask", "reply", "slot"]);
+    expect(host.querySelector(".turn-status-out")).toBeNull();
+  });
+
+  it("comes back for real work: a named step after the reply", () => {
+    engine({ type: "turn.started" });
+    render(busyBot([ask]));
+    render(busyBot([ask, fresh("reply", "Checking the listings now.")]));
+    act(() => void vi.advanceTimersByTime(TYPING_MIN_MS + 3 * LINE_BACK_AFTER_REPLY_MS));
+    expect(order()).toEqual(["ask", "reply", "slot"]);
+    engine({ type: "turn.progress", activity: "web", itemId: "toolu_web", target: "flats under 2k" } as Partial<RuntimeEvent>);
+    expect(order(), "the step is real work resuming").toEqual(["ask", "reply", "line"]);
   });
 });
 

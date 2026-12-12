@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { probeMotion } from "@/lib/motion-probe";
-import { cssBezier, pacedMs, pacedOut, springTiming, type SpringTiming } from "@/lib/motion-speed";
+import { cssBezier, pacedMs, pacedOut, springCurve, springTiming, type SpringTiming } from "@/lib/motion-speed";
 import { settleDockPad } from "@/lib/composer-dock";
 import { phoneApp } from "@/lib/store-app";
 import { contentTop, holdsLongReplies, readingInset, landingReply, replyHoldTop } from "@/lib/reply-hold";
@@ -35,18 +35,46 @@ export const FOLLOW: SpringTiming = { duration: pacedMs(240), easing: cssBezier(
 /** The person's own send: the column follows on one short ease-out, the same one the bubble fades in on, and a send
  * that lands with room to spare rises SEND_RISE_PX instead. */
 const DESK_SEND_FLOW: SpringTiming = { duration: pacedMs(200), easing: cssBezier(pacedOut([0.22, 1, 0.36, 1])) };
-/** On the phone a send follows the messenger curve, the same clock the words fly on, outside the app's slower pace. */
-export const SEND_CURVE = [0.199, 0.011, 0.279, 0.91] as const;
-export const PHONE_SEND_FLOW: SpringTiming = { duration: 250, easing: cssBezier(SEND_CURVE) }; // taste-ok: --duration-fast, one clock with the native flight
+/** On the phone a send moves as Messages' does, measured frame by frame in the iOS 26 simulator: the list rides `rows`
+ * from the press, already moving; the words' ground starts as wide as the field and its start edge sweeps to the
+ * bubble's on `across`; the bubble rises on `rise`, a beat later, a couple of points past its place and back. Springs
+ * at mass 1, delays in ms from the press less the one frame the flight takes to set up. */
+export const SEND_MOTION = {
+  rise: { stiffness: 118, damping: 17, delay: 40 }, // taste-ok: measured from Messages
+  across: { stiffness: 371, damping: 27, delay: 6 }, // taste-ok: measured from Messages
+  rows: { stiffness: 437, damping: 41.8, velocity: 2.7 },
+} as const;
+const riseCurve = springCurve(SEND_MOTION.rise.stiffness, SEND_MOTION.rise.damping);
+const acrossCurve = springCurve(SEND_MOTION.across.stiffness, SEND_MOTION.across.damping);
+/** How long the words take to come to rest, from the press (ms). */
+export const SEND_FLIGHT_MS = Math.round(SEND_MOTION.rise.delay + riseCurve.end * 1000);
+/** When the words first reach their place, from the press (ms): all that is left is the couple of points past it and
+ * back, which nothing else on the page has to wait for. */
+export const SEND_LANDED_MS = (() => {
+  let s = 0;
+  while (riseCurve.at(s) < 1 && s < riseCurve.end) s += 0.001;
+  return Math.round(SEND_MOTION.rise.delay + s * 1000);
+})();
+const flightAt = (curve: { at: (s: number) => number }, delay: number, t: number): number =>
+  t >= 1 ? 1 : curve.at(Math.max(0, (t * SEND_FLIGHT_MS - delay) / 1000));
+/** The rise's progress at `t` of SEND_FLIGHT_MS (0 to 1, past 1 while it runs past its place). */
+export const sendEase = (t: number): number => flightAt(riseCurve, SEND_MOTION.rise.delay, t);
+/** The sweep across at `t` of SEND_FLIGHT_MS. */
+export const sendEaseAcross = (t: number): number => flightAt(acrossCurve, SEND_MOTION.across.delay, t);
+const rowsCurve = springCurve(SEND_MOTION.rows.stiffness, SEND_MOTION.rows.damping, SEND_MOTION.rows.velocity);
+/** The list's glide with a send, and its progress at `t` of its duration for a glide driven frame by frame. */
+export const sendRowsEase = (t: number): number => (t >= 1 ? 1 : rowsCurve.at(Math.max(0, t) * rowsCurve.end));
+export const PHONE_SEND_FLOW: SpringTiming = springTiming(SEND_MOTION.rows.stiffness, SEND_MOTION.rows.damping, SEND_MOTION.rows.velocity);
 export const sendFlow = (): SpringTiming => (phoneApp() ? PHONE_SEND_FLOW : DESK_SEND_FLOW);
 export const SEND_RISE_PX = 8;
 
 /** The column's glide from where the rows were drawn to where they now rest: `from` px below its place, back to 0. */
-export function columnGlide(column: HTMLElement, from: number, timing: SpringTiming = FOLLOW): Animation | null {
+export function columnGlide(column: HTMLElement, from: number, timing: SpringTiming = FOLLOW, composite: CompositeOperation = "replace"): Animation | null {
   if (!canAnimate(column) || Math.abs(from) < 0.5) return null;
-  return column.animate(
+  return play(
+    column,
     [{ transform: `translateY(${from}px)` }, { transform: "translateY(0px)" }],
-    { duration: timing.duration, easing: timing.easing },
+    composite === "add" ? { duration: timing.duration, easing: timing.easing, composite } : { duration: timing.duration, easing: timing.easing },
   );
 }
 
@@ -55,10 +83,12 @@ export function columnGlide(column: HTMLElement, from: number, timing: SpringTim
 export function glideColumn(column: HTMLElement | null, clip: HTMLElement | null, px: number): void {
   if (!column || !canAnimate(column) || px < 0.5 || px > 400 || reducedMotionQuery()) return;
   if (clip) clip.style.overflowY = "clip";
-  const anim = column.animate(
+  const anim = play(
+    column,
     [{ transform: `translateY(${px}px)` }, { transform: "translateY(0px)" }],
     { duration: FOLLOW.duration, easing: FOLLOW.easing, composite: "add" },
   );
+  if (!anim) { if (clip) clip.style.overflowY = ""; return; }
   anim.addEventListener("finish", () => {
     if (clip && column.getAnimations().length === 0) clip.style.overflowY = "";
   });
@@ -97,11 +127,20 @@ function newestRow(column: Element | null): Element | null {
 }
 
 const canAnimate = (el: Element) => typeof (el as HTMLElement).animate === "function";
+/** A move the engine refuses (an easing it cannot parse) costs that move, never the arrival it runs inside. */
+function play(el: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions): Animation | null {
+  try {
+    return el.animate(keyframes, options);
+  } catch {
+    return null;
+  }
+}
 
 /** One row's entrance: a rise with no fade, no scale and no stagger. */
 export function rowEnter(row: HTMLElement, send = false): Animation | null {
   if (!canAnimate(row)) return null;
-  return row.animate(
+  return play(
+    row,
     [{ transform: `translateY(${send ? SEND_RISE_PX : ROW_RISE_PX}px)` }, { transform: "translateY(0px)" }],
     send ? { duration: sendFlow().duration, easing: sendFlow().easing } : { duration: ROW_ENTER_MS, easing: ROW_ENTER_EASE },
   );
@@ -133,6 +172,8 @@ export function useArrivalFlow({
   const rising = useRef(new Set<Animation>());
   const played = useRef(new WeakSet<Element>());
   const glide = useRef<Animation | null>(null);
+  /** every glide still running, the newest in `glide`: phone sends stack theirs on the ones before */
+  const glides = useRef(new Set<Animation>());
 
   const take = (key: string): void => {
     const scroller = scrollRef.current;
@@ -188,9 +229,10 @@ export function useArrivalFlow({
 
     const send = arrivals.some((row) => row.getAttribute("data-arrival") === "end");
     const phone = phoneApp();
-    // the working line's room opening with a send is part of the send's rise: it opens at once and the column glides the
-    // whole way on the send's clock, instead of the list creeping on under a bubble that has already landed
-    if (phone && send && following) for (const opening of scroller.querySelector(".turn-status-slot")?.getAnimations() ?? []) opening.finish();
+    // the working line's room opening with a send, or closing as a reply takes its place, is part of that arrival's glide:
+    // it settles at once and the column glides the whole way on one clock, instead of the list creeping back under rows
+    // that have already landed
+    if (phone && following) for (const resizing of scroller.querySelector(".turn-status-slot")?.getAnimations() ?? []) resizing.finish();
     // the field emptying with the send gives the composer's lines back in this same commit: the end moves with them now,
     // inside the send's glide, not a frame later as a jump the glide then climbs back from
     if (phone && send) settleDockPad(scroller);
@@ -222,12 +264,25 @@ export function useArrivalFlow({
     if (!reduced && following && atEnd && arrivals.length > 0) {
       // the rows on screen glide up by what the arrivals added instead of jumping there in one frame; a glide still
       // running carries on from where it is drawn now
-      const carried = glide.current ? glideOffset(column) : 0;
-      if (glide.current) { glide.current.cancel(); rising.current.delete(glide.current); glide.current = null; }
-      const glided = columnGlide(column, shift + carried, send ? sendFlow() : FOLLOW);
+      // on the phone a send's glide adds onto the one still running, so a second send carries on at the speed the
+      // list already has instead of starting again from rest
+      const stacks = phone && send;
+      const carried = glide.current && !stacks ? glideOffset(column) : 0;
+      if (!stacks) {
+        for (const running of glides.current) { running.cancel(); rising.current.delete(running); }
+        glides.current.clear();
+        glide.current = null;
+      }
+      const glided = columnGlide(column, shift + carried, send ? sendFlow() : FOLLOW, stacks && glide.current ? "add" : "replace");
       if (glided) {
         glide.current = glided;
-        glided.addEventListener("finish", () => { if (glide.current === glided) glide.current = null; });
+        glides.current.add(glided);
+        const done = () => {
+          glides.current.delete(glided);
+          if (glide.current === glided) glide.current = null;
+        };
+        glided.addEventListener("finish", done);
+        glided.addEventListener("cancel", done);
         track(glided);
       }
       // a row the column carries up needs no rise of its own; one landing with no glide (room already there) rises

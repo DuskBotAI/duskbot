@@ -250,6 +250,7 @@ interface GlassCapabilities {
   viewer?: boolean;
   pill?: boolean;
   flight?: boolean;
+  answers?: boolean;
 }
 
 /** The app's own Liquid Glass chat chrome (ios/App/App/GlassChromePlugin.swift), iOS 26 and later. */
@@ -269,6 +270,7 @@ interface GlassPlugin {
   shiftFlight(options: { id: number; dx: number; dy: number } & FlightGlide): Promise<void>;
   planFlight(options: { target: FlightTarget | null }): Promise<void>;
   dropFlight(): Promise<void>;
+  answerSend(options: { flight: number; took: boolean }): Promise<void>;
   home(options: { state: HomeGlassState | null }): Promise<void>;
   takeover(options: { state: TakeoverGlassState | null }): Promise<void>;
   swipeReply(options: { state: SwipeReplyGlassState | null; instant?: boolean }): Promise<void>;
@@ -400,6 +402,7 @@ export function glassBridge(plugin: GlassPlugin, caps: GlassCapabilities = {}): 
       planFlight: (target: FlightTarget | null) => quiet(plugin.planFlight({ target })),
       dropFlight: () => quiet(plugin.dropFlight()),
     } : {}),
+    ...(caps.answers ? { answerSend: (flight: number, took: boolean) => quiet(plugin.answerSend({ flight, took })) } : {}),
     home: (state) => quiet(plugin.home({ state })),
     ...(caps.takeover ? { takeover: (state: TakeoverGlassState | null) => quiet(plugin.takeover({ state })) } : {}),
     ...(caps.swipeReply ? { swipeReply: (state: SwipeReplyGlassState | null, instant?: boolean) => quiet(plugin.swipeReply({ state, instant })) } : {}),

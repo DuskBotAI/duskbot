@@ -812,8 +812,10 @@ final class SendFlights: NSObject {
     private static let earlyGroundTag = 0x5E9D
     private static let liftOff: CGFloat = 16
     private static let liftOffTime: TimeInterval = 0.15
-    /// how long words wait for their bubble before the send counts as refused
-    private static let refuseAfter: TimeInterval = 0.6
+    /// how long words wait for their bubble before the send counts as refused, with a page that never answers presses
+    static let refuseAfter: TimeInterval = 0.6
+    /// a send the page took whose bubble never comes (it draws none, and said nothing) lets its words go after this
+    private static let tookWaitsAtMost: TimeInterval = 5
     /// a landed flight the page never ends goes on its own
     private static let endAfter: TimeInterval = 0.5
     private static let letGo: TimeInterval = 0.15
@@ -845,13 +847,18 @@ final class SendFlights: NSObject {
         var moved = false
         var targeted = false
         var landed = false
-        init(id: Int, text: String, stage: UIView, words: UIView, wordsRect: CGRect, fieldFont: UIFont) {
+        /// nil until the page says; true it took the send, false it refused it
+        var took: Bool?
+        /// puts the words back in the field
+        let putBack: () -> Bool
+        init(id: Int, text: String, stage: UIView, words: UIView, wordsRect: CGRect, fieldFont: UIFont, putBack: @escaping () -> Bool) {
             self.id = id
             self.text = text
             self.stage = stage
             self.words = words
             self.wordsRect = wordsRect
             self.fieldFont = fieldFont
+            self.putBack = putBack
         }
     }
 
@@ -879,10 +886,10 @@ final class SendFlights: NSObject {
     }
 
     /// The words leave the field as they are: a copy laid out exactly as the field lays them out, clipped to what the
-    /// field shows, so the first frame is the field's own. `refused` runs when no bubble comes for them and says
-    /// whether it put the words back in the field.
-    func launch(from field: UITextView, plan: SendFlightTarget?, refused: @escaping () -> Bool) {
-        guard let host = view.superview, let font = field.font, let attributed = field.attributedText, attributed.length > 0 else { return }
+    /// field shows, so the first frame is the field's own. `putBack` returns the words to the field when the send is
+    /// refused and says whether it did. Returns the flight's id, which the page's answer names.
+    func launch(from field: UITextView, plan: SendFlightTarget?, awaitsAnswer: Bool, putBack: @escaping () -> Bool) -> Int? {
+        guard let host = view.superview, let font = field.font, let attributed = field.attributedText, attributed.length > 0 else { return nil }
         view.frame = host.bounds
         let inset = field.textContainerInset
         let pad = field.textContainer.lineFragmentPadding
@@ -899,7 +906,7 @@ final class SendFlights: NSObject {
         let stage = UIView(frame: view.bounds)
         stage.addSubview(clip)
         let words = clip.convert(CGRect(x: 0, y: label.frame.minY, width: min(visible.width, ceil(size.width)), height: label.frame.height), to: view)
-        let flight = Flight(id: nextId, text: attributed.string, stage: stage, words: clip, wordsRect: words, fieldFont: font)
+        let flight = Flight(id: nextId, text: attributed.string, stage: stage, words: clip, wordsRect: words, fieldFont: font, putBack: putBack)
         nextId += 1
         for layer in [flight.track, flight.carry, stage] {
             layer.frame = view.bounds
@@ -909,12 +916,14 @@ final class SendFlights: NSObject {
         flight.track.addSubview(flight.carry)
         flight.carry.addSubview(stage)
         flights.append(flight)
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.refuseAfter) { [weak self, weak flight] in
-            guard let self, let flight, !flight.targeted else { return }
-            self.refuse(flight, fieldHasWords: refused())
+        if !awaitsAnswer {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.refuseAfter) { [weak self, weak flight] in
+                guard let self, let flight, !flight.targeted else { return }
+                self.refuse(flight, fieldHasWords: flight.took != true && flight.putBack())
+            }
         }
         // with less motion the words stay as the field drew them, where it drew them, until they fade
-        if UIAccessibility.isReduceMotionEnabled { return }
+        if UIAccessibility.isReduceMotionEnabled { return flight.id }
         let planned = plan.flatMap { $0.reduced ? nil : $0 }
         let look = planned.map { plan in
             (ground: plan.ground, ink: plan.ink,
@@ -936,11 +945,37 @@ final class SendFlights: NSObject {
         }
         if let planned {
             begin(flight, planned)
-            return
+            return flight.id
         }
         UIView.animate(withDuration: Self.liftOffTime, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
             stage.transform = CGAffineTransform(translationX: 0, y: -Self.liftOff)
         }
+        return flight.id
+    }
+
+    /// The page's answer to the press that launched flight `id`. A refused send's words go back in the field; a taken
+    /// one's wait for their bubble as long as the page is there, but no longer than `tookWaitsAtMost`.
+    func answered(_ id: Int, took: Bool) {
+        guard let flight = flights.first(where: { $0.id == id }), flight.took == nil else { return }
+        flight.took = took
+        if !took {
+            if !flight.targeted { refuse(flight, fieldHasWords: flight.putBack()) }
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.tookWaitsAtMost) { [weak self, weak flight] in
+            guard let self, let flight, !flight.targeted else { return }
+            self.refuse(flight, fieldHasWords: false)
+        }
+    }
+
+    /// A page that does not answer presses took a send by emptying the field: the oldest press still waiting is the one.
+    func tookOldest() {
+        flights.first(where: { $0.took == nil && !$0.targeted })?.took = true
+    }
+
+    /// The words of presses the page never answered and never drew a bubble for, oldest first.
+    func unanswered() -> [String] {
+        flights.filter { $0.took == nil && !$0.targeted }.map(\.text)
     }
 
     /// Words still over the field go back into it, the field's own image; words already on their way fade where

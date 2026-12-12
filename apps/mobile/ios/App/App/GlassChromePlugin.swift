@@ -34,6 +34,7 @@ public class GlassChromePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "shiftFlight", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "planFlight", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "dropFlight", returnType: CAPPluginReturnNone),
+        CAPPluginMethod(name: "answerSend", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "home", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "takeover", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "swipeReply", returnType: CAPPluginReturnNone),
@@ -51,6 +52,7 @@ public class GlassChromePlugin: CAPPlugin, CAPBridgedPlugin {
             // a page that asks has just loaded, maybe in place of one the system reclaimed with a chat open: the chrome
             // outlives the page, so nothing that page showed (header, composer, Home's bar, focus, text) stays up
             withChrome { chrome in
+                let stranded = chrome.strandedWords()
                 chrome.setMainSheetFreeze(.none)
                 chrome.setComposerSuppressed(false)
                 chrome.blur()
@@ -66,8 +68,9 @@ public class GlassChromePlugin: CAPPlugin, CAPBridgedPlugin {
                 chrome.applyPill(slot: "top", state: nil, clearId: nil, instant: true)
                 chrome.applyPill(slot: "bottom", state: nil, clearId: nil, instant: true)
                 chrome.resetText()
+                chrome.putBack(stranded)
             }
-            call.resolve(["supported": true, "acks": true, "jump": true, "reply": true, "attachments": true, "takeover": true, "swipeReply": true, "pullRefresh": true, "viewer": true, "pill": true, "flight": true])
+            call.resolve(["supported": true, "acks": true, "jump": true, "reply": true, "attachments": true, "takeover": true, "swipeReply": true, "pullRefresh": true, "viewer": true, "pill": true, "flight": true, "answers": true])
         } else {
             call.resolve(["supported": false])
         }
@@ -227,6 +230,13 @@ public class GlassChromePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func dropFlight(_ call: CAPPluginCall) {
         guard #available(iOS 26.0, *) else { return }
         withChrome { $0.dropFlight() }
+    }
+
+    /// Whether the page took the send whose press launched flight `flight`: a refused one's words go back in the field.
+    @objc func answerSend(_ call: CAPPluginCall) {
+        guard #available(iOS 26.0, *), let id = call.getInt("flight") else { return }
+        let took = call.getBool("took") ?? true
+        withChrome { $0.answerSend(id, took: took) }
     }
 
     /// The bubble's resting place moved by `dx`, `dy` (page px) since `flight` resolved, on the page's glide: its
@@ -1489,6 +1499,8 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         if let scale = (data["fontScale"] as? NSNumber)?.doubleValue, scale > 0 { applyFontScale(CGFloat(scale)) }
         text.isEditable = !(data["disabled"] as? Bool ?? false)
         returnSends = data["returnSends"] as? Bool ?? true
+        pageAnswersSends = data["answersSends"] as? Bool ?? false
+        if wordsUnseenByPage { wordsUnseenByPage = false; emitText() }
         text.returnKeyType = returnSends ? .send : .default
         setListening(data["voice"] as? String, spoken: data["voiceHeard"] as? Bool ?? true)
         applyReply(data["reply"] as? [String: Any])
@@ -1739,8 +1751,9 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         button.enumerateEventHandlers { action, _, event, _ in if let action { button.removeAction(action, for: event) } }
         button.addAction(UIAction { [weak self] _ in
             KeyboardTrace.log("button \(kind)", ["index": CGFloat(index)])
-            if kind == "send" || kind == "micSend" { self?.launchFlight() }
-            self?.emit(["type": "button", "index": index, "kind": kind])
+            var event: [String: Any] = ["type": "button", "index": index, "kind": kind]
+            if kind == "send" || kind == "micSend", let flight = self?.launchFlight() { event["flight"] = flight }
+            self?.emit(event)
         }, for: .touchUpInside)
         button.gestureRecognizers?.filter { $0 is SendHold }.forEach(button.removeGestureRecognizer)
         if kind == "send" || kind == "waits" {
@@ -1952,35 +1965,80 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
     }
 
     /// The words leave the field with the press: the flight draws them over everything where they sat and carries
-    /// them toward their bubble, on the page's plan when it has one, so the field empties at once. A send the page
-    /// never takes (no clear from it) puts the words back.
-    private var pageTookSend = false
+    /// them toward their bubble, on the page's plan when it has one, so the field empties at once. A page that answers
+    /// each press says whether it took the send; one that does not is taken to have refused it when no bubble or clear
+    /// comes for the words within `SendFlights.refuseAfter`. A refused send's words go back into the field before
+    /// anything typed since.
+    private var pageAnswersSends = false
+    /// words put back in the field while no page was there to be told
+    private var wordsUnseenByPage = false
     private var flightPlan: SendFlightTarget?
-    private func launchFlight() {
+    private func launchFlight() -> Int? {
+        // a keyboard composing (Japanese, Chinese) holds its words as marked text: they are committed before the field
+        // is read or emptied, and the page told, so the send and the flight both carry the final words
+        if text.markedTextRange != nil {
+            settlingMarkedText = true
+            text.unmarkText()
+            settlingMarkedText = false
+            emitText()
+        }
         let words = text.text ?? ""
-        guard !words.isEmpty else { return }
+        guard !words.isEmpty else { return nil }
         if let host = mainHost {
             flights.view.frame = host.bounds
             host.bringSubviewToFront(flights.view)
         }
-        pageTookSend = false
         let plan = flightPlan.flatMap(inFlights)
         flightPlan = nil
         if plan == nil { flights.seedLook(ground: GlassChromePlugin.cssColor(sendPaint["fill"] as? String), ink: GlassChromePlugin.cssColor(sendPaint["ink"] as? String)) }
-        flights.launch(from: text, plan: plan) { [weak self] in
+        let id = flights.launch(from: text, plan: plan, awaitsAnswer: pageAnswersSends) { [weak self] in
             guard let self else { return false }
             self.placeholder.alpha = 1
-            guard !self.pageTookSend, (self.text.text ?? "").isEmpty else { return false }
-            self.text.text = words
-            if let font = self.text.font { self.applyFieldAttributes(font) }
-            self.updatePlaceholder()
-            self.layoutComposer(animated: false)
+            self.putBack([words])
             return true
         }
         // the words wait over the field for their bubble; the field's hint would show through them meanwhile
         placeholder.alpha = 0
         if let plan { revealPlaceholder(after: plan.duration) }
         emptyField()
+        return id
+    }
+
+    func answerSend(_ id: Int, took: Bool) {
+        KeyboardTrace.log("send answer", ["id": CGFloat(id), "took": took ? 1 : 0])
+        flights.answered(id, took: took)
+    }
+
+    /// The words of sends no page answered, oldest first; their flights stay until `pageGone`.
+    func strandedWords() -> [String] {
+        flights.unanswered()
+    }
+
+    /// Words of refused or stranded sends go back into the field ahead of whatever was typed since, and the page is told.
+    func putBack(_ returned: [String]) {
+        let back = returned.filter { !$0.isEmpty }
+        guard !back.isEmpty else { return }
+        let typed = text.text ?? ""
+        var merged = back.joined(separator: " ")
+        if !typed.isEmpty {
+            let joins = merged.last?.isWhitespace == true || typed.first?.isWhitespace == true
+            merged += (joins ? "" : " ") + typed
+        }
+        text.text = merged
+        if let font = placeholder.font {
+            text.font = font
+            applyFieldAttributes(font)
+        }
+        updatePlaceholder()
+        layoutComposer(animated: false)
+        totalNativeEdits += 1
+        nativeEdit = totalNativeEdits
+        wordsUnseenByPage = !composerShown
+        emitText()
+    }
+
+    private func emitText() {
+        emit(["type": "text", "text": text.text ?? "", "edit": nativeEdit])
     }
 
     private func revealPlaceholder(after duration: TimeInterval) {
@@ -2042,7 +2100,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
             settlingMarkedText = false
         }
         textSeq = max(textSeq, id)
-        pageTookSend = true
+        if !pageAnswersSends { flights.tookOldest() }
         emptyField()
         KeyboardTrace.log("clearText", ["id": CGFloat(id), "had": CGFloat(had)])
         emit(["type": "cleared", "id": id])
@@ -2051,7 +2109,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
     func setText(_ value: String, seq: Int, basedOnEdit: Int?) {
         let current = seq > textSeq && (basedOnEdit == nil || basedOnEdit == nativeEdit)
         KeyboardTrace.log("setText", ["seq": CGFloat(seq), "length": CGFloat(value.count), "stale": current ? 0 : 1])
-        if value.isEmpty { pageTookSend = true }
+        if value.isEmpty, !pageAnswersSends { flights.tookOldest() }
         guard current else { return }
         textSeq = seq
         // a send the page took and then refused comes back as its words: their copy still on its way goes
@@ -2154,8 +2212,9 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
     }
 
     private func submit() {
-        launchFlight()
-        emit(["type": "submit"])
+        var event: [String: Any] = ["type": "submit"]
+        if let flight = launchFlight() { event["flight"] = flight }
+        emit(event)
     }
 
     private func updatePlaceholder() {

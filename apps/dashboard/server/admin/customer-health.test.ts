@@ -189,6 +189,14 @@ describe("customer health watch", () => {
     expect(unknown.find(row => row.signal === "stale_busy")!.breach).toBeNull();
   });
 
+  it("a cloud stopped at its plan's end with its final backup's wake time left behind has no wake pending", () => {
+    const stopped = (managed: Record<string, unknown>) => assess({ customer: customerOf(cloud({ status: "stopped", wantPower: "off",
+      managed: { busy: [], backups: [{ at: START - 6 * DAY }], wakeStartedAt: START - 6 * DAY, power: { failures: [], breaker: null }, ...managed } })), turns: [], runs: [], now: START })
+      .find(row => row.signal === "wakes")!;
+    expect(stopped({ endedAt: START - 6 * DAY - 20 * MINUTE })).toMatchObject({ breach: false, heal: null });
+    expect(stopped({ endedAt: null }).breach).toBe(true);
+  });
+
   it("other signals: version behind is never healed nor mailed alone, wake retried, silent and disk mailed", async () => {
     const c = cloud({ managed: { busy: [], backups: [{ at: START }], update: { guard: { current: { version: "0.2.31" } } }, power: { failures: [], breaker: null } } });
     const asleep = cloud({ id: "c0123456789abcdef0123456a", status: "sleeping", wakeRequestedAt: START - 20 * MINUTE,

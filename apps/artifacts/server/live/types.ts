@@ -32,7 +32,8 @@ export interface LivePeer {
 export type LiveNote =
   | { t: "me"; user: LivePeer; writable: boolean; linkEdit: boolean }
   | { t: "full"; full: boolean }
-  | { t: "version"; n: number; via: ArtifactVersionMeta["via"] };
+  | { t: "version"; n: number; via: ArtifactVersionMeta["via"] }
+  | { t: "slow"; ms: number };
 
 /** The compacted Yjs state of each live document (`artifact_docs`). */
 export interface LiveDocRepo {
@@ -46,8 +47,9 @@ export interface DocVersionInput {
   author: DocAuthor;
   /** the names of guests who edited since the last version */
   guests?: string[];
-  /** the state kept just before guests change the document through an editable link */
-  base?: true;
+  /** which history the version is kept in: "guard" keeps members' work from a guest's write, "guest" holds guests'
+   * changes only; absent, a member's version */
+  cls?: "guest" | "guard";
   note?: string;
   name?: string;
   pm: JSONContent;

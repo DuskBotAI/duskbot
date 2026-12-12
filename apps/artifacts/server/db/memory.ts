@@ -46,6 +46,7 @@ export function createMemoryRepo(): ArtifactsRepo & { audit: AuditRecord[] } {
       return true;
     },
     async addBytes(id, bytes) { const found = artifacts.get(id); if (found) found.bytes = Math.max(0, found.bytes + bytes); },
+    async addGuestBytes(id, bytes) { const found = artifacts.get(id); if (found) found.guestBytes = Math.max(0, (found.guestBytes ?? 0) + bytes); },
     async incViews(id) { const found = artifacts.get(id); if (found) found.viewCount++; },
     async deleteArtifact(id) { artifacts.delete(id); },
     async listOwned(ownerId, query) {

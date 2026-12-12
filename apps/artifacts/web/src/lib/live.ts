@@ -75,6 +75,9 @@ export interface LiveSnapshot {
   writable: boolean;
   /** whether anyone with the link may edit, as the server last said; null until it has */
   linkEdit: boolean | null;
+  /** this guest sent changes faster than a shared link takes; writing pauses, then the page connects again and sends
+   * what was not saved */
+  slow: boolean;
   full: boolean;
   me: LivePeer | null;
   lastVersion: { n: number; via: string } | null;
@@ -83,7 +86,8 @@ export interface LiveSnapshot {
 type LiveNote =
   | { t: "me"; user: LivePeer; writable: boolean; linkEdit?: boolean }
   | { t: "full"; full: boolean }
-  | { t: "version"; n: number; via: string };
+  | { t: "version"; n: number; via: string }
+  | { t: "slow"; ms: number };
 
 interface LiveConfig {
   /** Fetches a fresh live token for an artifact; called on every connect and reconnect. */
@@ -146,7 +150,8 @@ export class LiveSession {
   readonly doc = new Y.Doc();
   readonly provider: HocuspocusProvider;
   private readonly socket: HocuspocusProviderWebsocket;
-  private snapshot: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, linkEdit: null, full: false, me: null, lastVersion: null };
+  private snapshot: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, linkEdit: null, slow: false, full: false, me: null, lastVersion: null };
+  private slowTimer: ReturnType<typeof setTimeout> | undefined;
   private tokenRun = 0;
   private tokenFailure: "refused" | "superseded" | null = null;
   private readonly listeners = new Set<() => void>();
@@ -225,6 +230,14 @@ export class LiveSession {
       this.patch({ me: note.user, writable: note.writable, ...(typeof note.linkEdit === "boolean" ? { linkEdit: note.linkEdit } : {}) });
       this.provider.awareness?.setLocalStateField("user", note.user);
     } else if (note.t === "full") this.patch({ full: note.full });
+    else if (note.t === "slow") {
+      this.patch({ slow: true });
+      clearTimeout(this.slowTimer);
+      this.slowTimer = setTimeout(() => {
+        this.patch({ slow: false });
+        this.retry();
+      }, Math.min(60_000, Math.max(1000, Number(note.ms) || 0) + 500));
+    }
     else if (note.t === "version") this.patch({ lastVersion: { n: note.n, via: note.via } });
   }
 
@@ -270,6 +283,7 @@ export class LiveSession {
 
   destroy(): void {
     this.tokenRun++;
+    clearTimeout(this.slowTimer);
     if (typeof window !== "undefined") {
       window.removeEventListener("online", this.onNetwork);
       window.removeEventListener("offline", this.onNetwork);
@@ -323,7 +337,7 @@ export function useLiveSession(artifactId: string): LiveSession {
   return session;
 }
 
-const NOT_LIVE: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, linkEdit: null, full: false, me: null, lastVersion: null };
+const NOT_LIVE: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, linkEdit: null, slow: false, full: false, me: null, lastVersion: null };
 
 export function useLiveState(artifactId: string): LiveSnapshot {
   const session = useSessionFor(artifactId);

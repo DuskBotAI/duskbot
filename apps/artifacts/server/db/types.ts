@@ -13,8 +13,11 @@ export interface ArtifactRecord {
   share: ArtifactMeta["share"];
   /** the last version number claimed; content is the newest version at or below it */
   head: number;
-  /** every stored version's bytes together */
+  /** every stored version's bytes together, apart from the ones guest activity caused (`guestBytes`) */
   bytes: number;
+  /** the bytes of versions cut because of guests on an editable link ("guest" and "guard"); never counted against the
+   * owner's storage, and bounded per artifact by GUEST_HISTORY */
+  guestBytes?: number;
   createdBy: Actor;
   lastEditedBy: Actor;
   createdAt: Date;
@@ -39,7 +42,7 @@ export interface MemberRecord {
   signupMailedAt?: Date | null;
 }
 
-export type VersionClass = "guest" | "base";
+export type VersionClass = "guest" | "guard";
 
 export interface VersionRecord {
   _id: string;
@@ -50,9 +53,10 @@ export interface VersionRecord {
   author: { accountId: string; botName?: string; guest?: string };
   guests?: string[];
   /**
-   * Which history a version is pruned in: absent for a member's version; "guest" for a snapshot of changes guests made
-   * through an editable link; "base" for the state kept just before guests changed it. Security: guest activity can
-   * never push a member's version out of the history.
+   * Which history a version is pruned in: absent for a member's version (any version holding a member's change since
+   * the last); "guest" for a snapshot of changes only guests made through an editable link, pruned among themselves;
+   * "guard" for members' work kept just before a guest's write would delete it, never pruned. Security: guest activity
+   * can never push a member's version out of the history.
    */
   class?: VersionClass;
   note?: string;
@@ -116,6 +120,7 @@ export interface ArtifactsRepo {
   /** true when this call moved the artifact from `from` to `to`; false when it was not in `from` */
   moveState(id: string, from: ArtifactState, to: ArtifactState): Promise<boolean>;
   addBytes(id: string, bytes: number): Promise<void>;
+  addGuestBytes(id: string, bytes: number): Promise<void>;
   incViews(id: string): Promise<void>;
   deleteArtifact(id: string): Promise<void>;
   listOwned(ownerId: string, query: ListQuery & { states: ArtifactState[]; createdByBot?: boolean }): Promise<ArtifactRecord[]>;

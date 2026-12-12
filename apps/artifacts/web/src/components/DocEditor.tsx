@@ -101,7 +101,7 @@ export function DocEditor({ id, role, title }: DocEditorProps) {
   const pickImage = useCallback(() => fileInput.current?.click(), []);
 
   // the server decides who writes (members, and anyone with a link that edits); this page follows what it said
-  const canEdit = live.writable && !live.full && live.status !== "denied";
+  const canEdit = live.writable && !live.full && !live.slow && live.status !== "denied";
   useEffect(() => {
     if (editor && editor.isEditable !== (canEdit && live.synced)) editor.setEditable(canEdit && live.synced, false);
   }, [editor, canEdit, live.synced]);
@@ -129,8 +129,8 @@ export function DocEditor({ id, role, title }: DocEditorProps) {
     return (
       <div className="de-root">
         <div className="de-notice" role="alert">
-          <h2>Too many changes at once</h2>
-          <p>Wait a minute, then try again. Your last changes may not have saved.</p>
+          <h2>You're typing too fast for a shared link</h2>
+          <p>Wait a moment, then try again.</p>
           <button type="button" className="de-primary" onClick={() => session.retry()}>
             Try again
           </button>
@@ -268,8 +268,11 @@ function DocEditorOutline({ editor }: { editor: Editor }) {
   );
 }
 
+const SLOW_LINE = "You're typing too fast for a shared link. Wait a moment.";
+
 function statusLine(live: LiveSnapshot, canEdit: boolean): { text: string; tone?: "good" | "warn" } {
   if (live.full) return { text: "This document is at its size limit", tone: "warn" };
+  if (live.slow) return { text: SLOW_LINE, tone: "warn" };
   if (live.status === "offline") return { text: canEdit ? "Offline · will sync" : "Offline", tone: "warn" };
   if (live.status === "connecting") return { text: live.synced ? "Reconnecting…" : "Connecting…" };
   if (!canEdit) return { text: "View only" };

@@ -187,32 +187,20 @@ export const GUEST_NAME_MAX = 32;
 
 /**
  * A guest's picked name as others see it, or null when nothing usable is left. Security: no control, format or
- * direction characters (a name cannot reorder the text around it or hide a suffix), collapsed spaces, a length cap.
+ * direction characters (a name cannot reorder the text around it or hide a suffix), and no brackets, so the "(guest)"
+ * marker the apps add from the server's flag is the only one a guest's name can carry; collapsed spaces, a length cap.
  */
 export function cleanGuestName(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 1000) return null;
-  const kept = Array.from(value.normalize("NFC")).filter((ch) => !hiddenInName(ch.codePointAt(0)!)).join("");
+  const kept = Array.from(value.normalize("NFKC")).filter((ch) => !hiddenInName(ch.codePointAt(0)!) && !BRACKETS.has(ch)).join("");
   const name = kept.replace(/\s+/g, " ").trim();
   return name ? Array.from(name).slice(0, GUEST_NAME_MAX).join("").trim() : null;
 }
+
+const BRACKETS = new Set(Array.from("()[]{}<>⟨⟩«»‹›「」『』【】〔〕（）［］｛｝＜＞"));
 
 function hiddenInName(c: number): boolean {
   return c < 0x20 || (c >= 0x7f && c <= 0x9f) || c === 0xad || c === 0x61c || c === 0x115f || c === 0x1160 || c === 0x180e
     || (c >= 0x200b && c <= 0x200f) || (c >= 0x202a && c <= 0x202e) || (c >= 0x2060 && c <= 0x206f) || c === 0x3164
     || (c >= 0xfe00 && c <= 0xfe0f) || c === 0xfeff || c === 0xffa0 || (c >= 0xe0000 && c <= 0xe007f);
-}
-
-const LOOKALIKE: Record<string, string> = {
-  "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "l", "ј": "j", "ѕ": "s", "ԁ": "d", "ӏ": "l", "һ": "h", "ԛ": "q", "ԝ": "w",
-  "ɡ": "g", "ο": "o", "α": "a", "ν": "v", "ι": "l", "κ": "k", "τ": "t", "ρ": "p", "υ": "u", "ϲ": "c", "ε": "e", "η": "n", "μ": "u",
-  "0": "o", "1": "l", "i": "l", "|": "l", "!": "l", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "$": "s", "@": "a",
-};
-
-/**
- * Security: two names that read alike map to the same key (compatibility forms, case, accents, spacing, punctuation and
- * common lookalike letters folded), so a guest cannot take a name a member of the artifact already goes by.
- */
-export function nameKey(name: string): string {
-  const folded = name.normalize("NFKC").toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
-  return Array.from(folded).map((ch) => LOOKALIKE[ch] ?? ch).filter((ch) => /[\p{L}\p{N}]/u.test(ch)).join("").replace(/rn/g, "m").replace(/vv/g, "w");
 }

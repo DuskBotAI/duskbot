@@ -86,14 +86,21 @@ Each one has a test; a change that breaks one is a security bug.
    REST role stays viewer, so sharing, members, title, history, restore, delete and snapshots stay with the owner and
    invited editors. The live service decides on every connect from the artifact as it is (`linkEdits` plus
    `DUSK_ARTIFACTS_PUBLIC_VIEWING`), checks a link writer again every 5 s while it writes, and turns every link writer
-   read-only at once when the owner stops link editing (`refreshArtifact`). A socket opened without a session gets a
-   2 MB frame limit and `GUEST_LIMITS` (`server/live/hocuspocus.ts`), counted per frame before Hocuspocus queues it: sockets,
-   connections, messages and bytes per address (an IPv6 /56) and per artifact, where a spent artifact stops its heavier
-   senders only. Guest activity keeps its own history: a version of the state before a guest's first real change (at
-   most one per 10 minutes) and snapshots of guests' changes, pruned among themselves (`GUEST_HISTORY` in
-   `server/artifacts/service.ts`), so it never pushes a member's version out. A guest picks a name only on a link that
-   edits, never one that reads like a member's (`nameKey`), and is marked as a guest everywhere (carets, presence,
-   history); guests see signed-in people as "Someone".
+   read-only at once when the owner stops link editing (`refreshArtifact`).
+13. Whatever a member wrote stays recoverable from a member's version whatever guests do after. Before any guest update
+   is applied (every Hocuspocus message type that carries one: Sync and SyncReply, step 2 and update; other types a guest
+   may not send are refused), a guest that writes as a member's Yjs client is refused, and one that deletes or replaces
+   member-written content no version holds yet makes the service cut a "guard" version first, which is never pruned
+   (`guardGuestWrite` in `server/live/persistence.ts`). A version holding any member change is a member's; one holding
+   guests' changes only is a "guest" version, pruned among themselves (`GUEST_HISTORY`). Versions guests caused count in
+   the artifact's `guestBytes`, never against the owner's storage; past `GUEST_HISTORY.linkOffBytes` the link stops
+   editing.
+14. Guests are limited per frame before Hocuspocus queues it (`GUEST_LIMITS` in `server/live/hocuspocus.ts`): a socket
+   without a session gets a 2 MB frame limit; link writers get a writer's budget per address (an IPv6 /56) and share
+   one per artifact, where an address at or below a typist's rate is never cut; readers get a separate, larger bound.
+   A guest over its budget is told at once, stops writing and sends the held changes when it connects again. A guest's
+   picked name has no brackets or hidden characters, and the apps mark every guest "(guest)" from the server's flag in
+   carets, presence and history; guests see signed-in people as "Someone".
 
 Known open risks:
 

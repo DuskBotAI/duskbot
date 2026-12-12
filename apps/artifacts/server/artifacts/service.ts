@@ -24,7 +24,13 @@ export const SHARE_GATE_ACCOUNT_AGE_MS = DAY_MS;
 export const TAKEDOWN_KEEP_DAYS = 90;
 export const AUTO_HOLD = { reports: 3, windowMs: DAY_MS } as const;
 /** Security: what guest activity on an editable link may keep in a doc's history, apart from members' versions */
-export const GUEST_HISTORY = { guestVersions: 20, baseVersions: 5, bytes: 64 * 1024 * 1024 } as const;
+export const GUEST_HISTORY = {
+  guestVersions: 20,
+  /** guest snapshots of one artifact together */
+  bytes: 64 * 1024 * 1024,
+  /** all versions guests caused on one artifact (guard versions are never pruned): past this, the link stops editing */
+  linkOffBytes: 256 * 1024 * 1024,
+} as const;
 /** a waiting address gets the sign-up invite for one artifact at most this often */
 export const SIGNUP_MAIL_EVERY_MS = 7 * DAY_MS;
 /** Security: each one is an email in dusk bot's name to a stranger, so an account sends few a day */
@@ -281,7 +287,7 @@ export function createArtifactService(options: ServiceOptions) {
     const guest = named && version.author.guest ? version.author.guest : null;
     const author = named && !guest ? await repo.getAccount(version.author.accountId) : null;
     return { n: version.n, via: version.via,
-      author: guest ? { name: guest, guest: true } : { name: author && !author.deletedAt ? author.name : "Someone", ...(version.author.botName ? { bot: version.author.botName } : {}) },
+      author: guest ? { name: `${guest} (guest)`, guest: true } : { name: author && !author.deletedAt ? author.name : "Someone", ...(version.author.botName ? { bot: version.author.botName } : {}) },
       ...(named && version.guests?.length ? { guests: version.guests } : {}),
       ...(version.note ? { note: version.note } : {}), ...(version.name ? { name: version.name } : {}), bytes: version.bytes, createdAt: version.createdAt.getTime() };
   }
@@ -318,17 +324,17 @@ export function createArtifactService(options: ServiceOptions) {
     const record = await repo.getArtifact(id);
     if (!record) return;
     const spare = record.share.pinnedVersion === null ? [] : [record.share.pinnedVersion];
-    const [members, guests, bases] = await Promise.all([repo.versionsBeyond(id, ARTIFACT_LIMITS.versionsKept, 50, spare, "member"),
-      repo.versionsBeyond(id, 0, GUEST_HISTORY.guestVersions + 50, spare, "guest"), repo.versionsBeyond(id, 0, GUEST_HISTORY.baseVersions + 50, spare, "base")]);
-    // guest history is bounded by count and by bytes; the newest state kept before guests changed the doc always stays
+    const [members, guests] = await Promise.all([repo.versionsBeyond(id, ARTIFACT_LIMITS.versionsKept, 50, spare, "member"),
+      repo.versionsBeyond(id, 0, GUEST_HISTORY.guestVersions + 50, spare, "guest")]);
     let bytes = 0;
     const old = [...members, ...guests.filter((version, i) => i >= GUEST_HISTORY.guestVersions || (bytes += version.bytes) > GUEST_HISTORY.bytes)];
-    for (const [i, version] of bases.entries()) if (i > 0 && (i >= GUEST_HISTORY.baseVersions || (bytes += version.bytes) > GUEST_HISTORY.bytes)) old.push(version);
     if (!old.length) return;
     const keys = old.flatMap(version => record.kind === "doc" ? docKeys(version.contentKey) : [version.contentKey]);
     await objects.delete(keys);
     await repo.deleteVersions(old.map(version => version._id));
-    await repo.addBytes(id, -old.reduce((sum, version) => sum + version.bytes, 0));
+    const sum = (list: VersionRecord[]) => list.reduce((total, version) => total + version.bytes, 0);
+    await repo.addBytes(id, -sum(old.filter(version => !version.class)));
+    await repo.addGuestBytes(id, -sum(old.filter(version => version.class)));
   }
 
   /**
@@ -377,7 +383,8 @@ export function createArtifactService(options: ServiceOptions) {
       if (error instanceof DuplicateError) { await drop(); fail(409, "conflict", "Someone saved a newer version first.", { head: n }); }
       throw error;
     }
-    await repo.addBytes(record._id, stored.bytes);
+    if (input.cls) await repo.addGuestBytes(record._id, stored.bytes);
+    else await repo.addBytes(record._id, stored.bytes);
     await repo.incUsage(input.actor.accountId, day(now()), "versions");
     await prune(record._id).catch(error => log(`versions: pruning ${record._id} failed (${(error as Error).message})`));
     return { record: { ...claimed!, bytes: claimed!.bytes + stored.bytes }, version };
@@ -581,8 +588,14 @@ export function createArtifactService(options: ServiceOptions) {
       }
       const guest = input.author.accountId === null ? cleanGuestName(input.author.guest) ?? undefined : undefined;
       const guests = (input.guests ?? []).map(name => cleanGuestName(name)).filter((name): name is string => !!name).slice(0, 20);
-      const cls: VersionClass | undefined = input.base ? "base" : input.via === "snapshot" && (guest || guests.length) ? "guest" : undefined;
-      const { version } = await writeVersion(record, { actor, via: input.via, note: input.note, name: input.name, guest, guests, cls, doc: { pm: input.pm, markdown: input.markdown, ydoc: input.ydoc } });
+      const cls: VersionClass | undefined = input.via === "snapshot" ? input.cls : undefined;
+      const { version, record: written } = await writeVersion(record, { actor, via: input.via, note: input.note, name: input.name, guest, guests, cls, doc: { pm: input.pm, markdown: input.markdown, ydoc: input.ydoc } });
+      // security: storage guests caused is bounded per artifact; past it the link stops editing until the owner looks
+      if (cls && linkEdits(written) && ((await repo.getArtifact(id))?.guestBytes ?? 0) > GUEST_HISTORY.linkOffBytes) {
+        await repo.updateArtifact(id, { share: { ...written.share, linkRole: "view" } });
+        await refreshLive(id);
+        await audit("system", "guest_storage_link_off", id);
+      }
       return version.n;
     },
 

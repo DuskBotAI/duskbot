@@ -112,11 +112,23 @@ interface DocTrack {
   full: boolean;
   /** guests who changed the document since the last version */
   guests: Set<string>;
-  /** the state link writers start from is in a version; false again once someone else changes it */
-  keptForGuests: boolean;
-  lastBaseAt?: number;
-  keeping?: Promise<void>;
+  /** a member (or this server) changed the document since the last version */
+  memberDirty: boolean;
+  /** the last member to change it, the author of a version cut to keep members' work */
+  memberAuthor: DocAuthor;
+  /** the state vector when the last version was cut: what is below it is in a version */
+  cutSv: Map<number, number>;
+  /** Yjs client ids that members or this server wrote with; a guest may never write as one */
+  memberClients: Set<number>;
+  guestClients: Set<number>;
+  guarding?: Promise<void>;
 }
+
+/** What a guest's write would do: go ahead, or be refused because it writes as a member's client. */
+export type GuestWrite = "ok" | "forbidden";
+
+const clientsOf = (update: Uint8Array) => new Set(Y.decodeUpdate(update).structs.map((struct) => struct.id.client));
+const vectorOf = (doc: Y.Doc) => Y.decodeStateVector(Y.encodeStateVector(doc));
 
 const GUESTS_PER_VERSION = 20;
 
@@ -144,7 +156,8 @@ export class LivePersistence implements Extension {
   private track(name: string): DocTrack {
     let t = this.tracks.get(name);
     if (!t) {
-      t = { lastCutAt: this.now(), dirty: false, author: { accountId: null }, full: false, guests: new Set(), keptForGuests: false };
+      t = { lastCutAt: this.now(), dirty: false, author: { accountId: null }, full: false, guests: new Set(), memberDirty: false, memberAuthor: { accountId: null },
+        cutSv: new Map(), memberClients: new Set(), guestClients: new Set() };
       this.tracks.set(name, t);
     }
     return t;
@@ -170,36 +183,55 @@ export class LivePersistence implements Extension {
     if (artifactOf(documentName)?.kind === "doc") guardImages(document);
     const t = this.track(documentName);
     t.full = (state?.byteLength ?? 0) > this.maxBytes;
+    // what was stored may be newer than the last version, so it counts as members' work not yet kept
+    for (const client of vectorOf(document).keys()) t.memberClients.add(client);
+    t.memberDirty = !!state?.byteLength;
   }
 
-  async onChange({ documentName, transactionOrigin }: { documentName: string; transactionOrigin: unknown }): Promise<void> {
+  async onChange({ documentName, transactionOrigin, update }: { documentName: string; transactionOrigin: unknown; update: Uint8Array }): Promise<void> {
     const origin = transactionOrigin as { source?: string; connection?: { context?: LiveContext } } | undefined;
-    if (origin?.source !== "connection") return;
     const t = this.track(documentName);
+    const ctx = origin?.source === "connection" ? origin.connection?.context : undefined;
+    if (ctx?.viaLink) {
+      t.dirty = true;
+      if (ctx.grant.accountId !== null) t.author = { accountId: ctx.grant.accountId };
+      else {
+        t.author = { accountId: null, guest: ctx.user.name };
+        if (t.guests.size < GUESTS_PER_VERSION) t.guests.add(ctx.user.name);
+      }
+      return;
+    }
+    // a member's socket, or this server (a REST or bot write)
+    for (const client of clientsOf(update)) t.memberClients.add(client);
+    t.memberDirty = true;
+    if (origin?.source !== "connection") return;
     t.dirty = true;
-    const ctx = origin.connection?.context;
-    if (!ctx) return;
-    if (ctx.grant.accountId === null) {
-      t.author = { accountId: null, guest: ctx.user.name };
-      if (t.guests.size < GUESTS_PER_VERSION) t.guests.add(ctx.user.name);
-    } else t.author = { accountId: ctx.grant.accountId };
-    if (!ctx.viaLink) t.keptForGuests = false;
+    if (ctx) t.author = t.memberAuthor = { accountId: ctx.grant.accountId };
   }
 
   /**
-   * Makes sure the document as it is now is a version before a link writer changes it: cuts one (a "base" version, kept
-   * apart from both members' and guests' history) when it changed since the last version. Security: at most one per
-   * `snapshotEveryMs` per document, and none while only link writers have changed it since the last.
+   * Security invariant: whatever a member wrote stays recoverable from a member's version, whatever guests do after.
+   * Before a guest's update is applied: refused when it writes as a member's Yjs client; and when it deletes or
+   * replaces anything a member wrote that no version holds yet, a member-class version ("guard") is cut first.
    */
-  async keepBeforeGuests(name: string, document: Document): Promise<void> {
+  async guardGuestWrite(name: string, document: Document, update: Uint8Array): Promise<GuestWrite> {
     const t = this.track(name);
-    if (t.keptForGuests || (t.lastBaseAt !== undefined && this.now() - t.lastBaseAt < this.snapshotEveryMs)) return;
-    t.keeping ??= (async () => {
-      if (t.dirty || t.lastVersion === undefined) await this.cut(name, document, { via: "snapshot", author: t.author, base: true });
-      t.keptForGuests = true;
-      t.lastBaseAt = this.now();
-    })().finally(() => { t.keeping = undefined; });
-    await t.keeping;
+    let decoded: ReturnType<typeof Y.decodeUpdate>;
+    try { decoded = Y.decodeUpdate(update); } catch { return "forbidden"; }
+    for (const struct of decoded.structs) if (t.memberClients.has(struct.id.client)) return "forbidden";
+    for (const struct of decoded.structs) t.guestClients.add(struct.id.client);
+    await t.guarding;
+    let losesMemberWork = false;
+    for (const [client, deletes] of decoded.ds.clients) {
+      if (t.guestClients.has(client) && !t.memberClients.has(client)) continue;
+      const kept = t.cutSv.get(client) ?? 0;
+      if (deletes.some((item) => item.clock + item.len > kept)) { losesMemberWork = true; break; }
+    }
+    if (losesMemberWork) {
+      t.guarding ??= this.cut(name, document, { via: "snapshot", author: t.memberAuthor, cls: "guard" }).then(() => undefined).finally(() => { t.guarding = undefined; });
+      await t.guarding;
+    }
+    return "ok";
   }
 
   async onStoreDocument({ document, documentName }: { document: Document; documentName: string }): Promise<void> {
@@ -235,14 +267,29 @@ export class LivePersistence implements Extension {
     return this.track(name).dirty ? this.cut(name, document, { via: "snapshot", author }) : null;
   }
 
-  async cut(name: string, document: Document, v: Pick<DocVersionInput, "via" | "author" | "note" | "name" | "base">): Promise<number> {
+  /** `cls`: "guard" for a version cut to keep members' work from a guest's write; otherwise a version holding members'
+   * changes since the last is a member's, and one holding guests' changes only is a guest's */
+  async cut(name: string, document: Document, v: Pick<DocVersionInput, "via" | "author" | "note" | "name" | "cls">): Promise<number> {
     const artifact = artifactOf(name);
     if (!artifact) throw new Error(`not an artifact document: ${name}`);
     if (this.purged.has(name)) throw new Error(`purged: ${name}`);
     const pm = docJson(document);
     const t = this.track(name);
     const guests = [...t.guests];
-    const n = await this.sink.cutDocVersion(artifact.id, { ...v, ...(guests.length ? { guests } : {}), pm, markdown: docToMarkdown(pm), ydoc: Y.encodeStateAsUpdate(document) });
+    const cls = v.cls ?? (!t.memberDirty && guests.length ? "guest" : undefined);
+    const ydoc = Y.encodeStateAsUpdate(document);
+    // what is encoded now is what the version holds, so later changes stay unkept even while this cut is written
+    const before = { memberDirty: t.memberDirty, cutSv: t.cutSv };
+    t.memberDirty = false;
+    t.cutSv = vectorOf(document);
+    let n: number;
+    try {
+      n = await this.sink.cutDocVersion(artifact.id, { ...v, ...(cls ? { cls } : {}), ...(guests.length ? { guests } : {}), pm, markdown: docToMarkdown(pm), ydoc });
+    } catch (error) {
+      t.memberDirty ||= before.memberDirty;
+      t.cutSv = before.cutSv;
+      throw error;
+    }
     for (const guest of guests) t.guests.delete(guest);
     t.dirty = false;
     t.lastCutAt = this.now();

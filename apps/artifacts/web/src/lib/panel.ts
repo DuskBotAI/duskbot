@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
 
-/**
- * The desktop app's artifact side panel. It loads `/a/<id>#v=<n>&theme=<light|dark>` with this user-agent token, and
- * listens for top-frame navigations to `/__panel/*` on this origin, which it intercepts and never loads.
- */
-export const PANEL_UA_TOKEN = " DuskArtifactsPanel/1";
-const FIX_TEXT_MAX = 6000;
+import { detectPanel } from "./panel-detect";
 
-export function detectPanel(userAgent: string, search: string): boolean {
-  return userAgent.includes(PANEL_UA_TOKEN) || new URLSearchParams(search).get("panel") === "1";
-}
+export { PANEL_UA_TOKEN, detectPanel } from "./panel-detect";
+
+/**
+ * The desktop app's artifact side panel loads `/a/<id>#v=<n>&theme=<light|dark>`, and listens for top-frame
+ * navigations to `/__panel/*` on this origin, which it intercepts and never loads.
+ */
+const FIX_TEXT_MAX = 6000;
 
 export const panelMode = typeof navigator !== "undefined" && typeof location !== "undefined" && detectPanel(navigator.userAgent, location.search);
 

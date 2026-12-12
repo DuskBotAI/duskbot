@@ -202,8 +202,23 @@ export function createArtifactsLink(options: {
     /** Sends every notice whose retry time has come; run at start and every minute. */
     retryDue,
     pendingDeletions: () => outbox.state.deletions.map(n => ({ ...n })),
+    moderationHealth,
     close() { if (timer) clearInterval(timer); outbox.close(); invites.close(); },
   };
+
+  /** The artifacts service's own health (its automatic check, user-content host and database), over the internal secret;
+   *  a service that does not answer is itself the problem. */
+  async function moderationHealth(): Promise<ArtifactsHealth> {
+    try {
+      const response = await http(`${options.url}/v1/internal/moderation/health`, { redirect: "error", signal: AbortSignal.timeout(6_000), headers: { authorization: `Bearer ${options.internalSecret}` } });
+      if (!response.ok) { await response.body?.cancel().catch(() => {}); return { ok: false, problems: [`artifacts: the service answered ${response.status}`] }; }
+      const body = await response.json() as ArtifactsHealth;
+      return { ...body, ok: body.ok === true, problems: Array.isArray(body.problems) ? body.problems.map(String).slice(0, 20) : [] };
+    } catch (error) {
+      log(`artifacts: the health check got no answer (${(error as Error).name})`);
+      return { ok: false, problems: ["artifacts: the service did not answer"] };
+    }
+  }
 
   /** True once the artifacts service confirmed (or the notice could never succeed and was dropped). */
   async function send(accountId: string): Promise<boolean> {
@@ -241,6 +256,17 @@ export function createArtifactsLink(options: {
   }
 }
 export type ArtifactsLink = ReturnType<typeof createArtifactsLink>;
+/** GET /v1/internal/moderation/health on the artifacts service; `problems` empty when ok */
+export interface ArtifactsHealth {
+  ok: boolean; problems: string[];
+  scanning?: boolean; autoHold?: boolean; mail?: "on" | "off";
+  usercontent?: { ok: boolean; status: number | null };
+  queue?: { pending: number; overdue: number; oldestOverdueMs: number; dead: number };
+  lastScanAt?: number | null;
+  flags?: { open: { high: number; medium: number; low: number }; oldestOpenHighMs: number };
+  underReview?: number;
+  mailFailures?: { total: number; lastAt: number | null; givenUp: number; pending: number };
+}
 
 /** Off (null) unless DUSK_ARTIFACTS_URL, DUSK_ARTIFACTS_INTERNAL_SECRET and DUSK_ARTIFACTS_SIGNING_KEY are all set. */
 export function artifactsLinkFromEnv(env: NodeJS.ProcessEnv, deps: Omit<Parameters<typeof createArtifactsLink>[0], "url" | "internalSecret" | "signer">): ArtifactsLink | null {

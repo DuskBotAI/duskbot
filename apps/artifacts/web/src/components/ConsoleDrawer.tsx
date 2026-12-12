@@ -8,7 +8,7 @@ import { IconButton, cn } from "./ui";
 export interface FrameError { message: string; line?: number; at: number }
 
 export function errorsForBot(title: string, version: number, errors: FrameError[]): string {
-  return [`"${title}" v${version} shows these errors in its preview:`, ...errors.map((e) => `- ${e.message}${e.line ? ` (line ${e.line})` : ""}`)].join("\n");
+  return [`"${title}" v${version} shows these errors in its preview:`, ...new Set(errors.map((e) => `- ${e.message}`))].join("\n");
 }
 
 export async function copyErrorsForBot(title: string, version: number, errors: FrameError[]) {

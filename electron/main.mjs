@@ -964,7 +964,7 @@ const accountStates = heldUntilReleased(function applyAccountState(state) {
   cloudPower.changed(); try { void oneHome.kick(); void homeWindow.changed(); announceAddedCloud(state); railChanged(); accountEnroll.onState(state); accountGate.changed(state); void botsElsewhere.remember(); void vpsCloudMove?.kick(); void vpsCloudMove?.signedInNow?.(); serverEnroll?.onState(state); } catch {}
   // a server's install line that waited on the account: made at once now (vpsLink may not exist yet at launch)
   try { if (state?.account && state.status === "connected") void vpsLink?.accountReady?.(); } catch {}
-  void includedX.onState(state); void includedPages.onState(state); void includedXIndex.onState(state); void includedArtifacts.onState(state); accounts.tell();
+  void includedX.onState(state); void includedPages.onState(state); void includedXIndex.onState(state); void includedArtifacts.onState(state); void artifactsPanel.accountChanged(state?.account?.id ?? null).then(changed => { if (changed) openArtifact.closeWindows(); }); accounts.tell();
   refreshCloudMenus();
   announceCloudReady(state);
   if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.mainFrame.url.startsWith(`${rendererOrigin()}/`) &&
@@ -2914,7 +2914,7 @@ ipcMain.handle("cloud-account:continueInBrowser", localWorkspaceOnly("cloud-acco
 ipcMain.handle("cloud-account:openPage", localWorkspaceOnly("cloud-account:openPage", async (_event, page, workspaceId) => {
   if (page === "artifacts") return openArtifact(String(workspaceId)); if (!ACCOUNT_PAGES.includes(page)) throw new Error("Unknown account page.");
   return ensureCloudAccount().webHandoff({ page, ...(page === "workspace" ? { workspaceId: String(workspaceId) } : {}) });
-})); ipcMain.handle("artifacts-panel:open", localWorkspaceOnly("artifacts-panel:open", (_event, id, version, theme) => openArtifact(String(id), { panel: { version: Number(version), theme: theme === "dark" ? "dark" : "light" } }))); ipcMain.handle("artifacts-panel:place", localWorkspaceOnly("artifacts-panel:place", (_event, rect) => artifactsPanel.place(rect))); ipcMain.handle("artifacts-panel:hide", localWorkspaceOnly("artifacts-panel:hide", () => artifactsPanel.hide())); ipcMain.handle("artifacts-panel:focus", localWorkspaceOnly("artifacts-panel:focus", () => artifactsPanel.focus())); // an artifact docked beside the chat (artifacts-panel.mjs): the page says which and where, main builds every address
+})); ipcMain.handle("artifacts-panel:open", localWorkspaceOnly("artifacts-panel:open", (_event, id, version, theme, force) => openArtifact(String(id), { panel: { version: Number(version), theme: theme === "dark" ? "dark" : "light", force: force === true } }))); ipcMain.handle("artifacts-panel:place", localWorkspaceOnly("artifacts-panel:place", (_event, rect) => artifactsPanel.place(rect))); ipcMain.handle("artifacts-panel:hide", localWorkspaceOnly("artifacts-panel:hide", () => artifactsPanel.hide())); ipcMain.handle("artifacts-panel:focus", localWorkspaceOnly("artifacts-panel:focus", () => artifactsPanel.focus())); // an artifact docked beside the chat (artifacts-panel.mjs): the page says which and where, main builds every address
 ipcMain.handle("cloud-account:checkout", localWorkspaceOnly("cloud-account:checkout", async (_event, plan, source) => {
   if (!(await cloudOffersReady())) throw new Error("dusk cloud isn't offered in this app.");
   const client = ensureCloudAccount();

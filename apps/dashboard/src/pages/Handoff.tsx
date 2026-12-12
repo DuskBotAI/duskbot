@@ -20,6 +20,12 @@ async function redeemSoon(token: string, opts: { confirm?: boolean; replace?: bo
   }
 }
 
+/**
+ * The desktop app's artifact panel: its own view in a session kept for the account signed in to the app, which made
+ * this link a moment ago. A browser elsewhere still confirms.
+ */
+export const inArtifactsPanel = (userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent) => userAgent.includes(" DuskArtifactsPanel/1");
+
 /** the desktop app opens the website here; the link works once, for about two minutes, and only after the person
  * confirms the account (unless this browser is already signed in to it) */
 export function HandoffPage() {
@@ -33,7 +39,11 @@ export function HandoffPage() {
     setStep({ kind: "working" });
     try {
       const answer = await redeemSoon(token, opts);
-      if ("ask" in answer) { setStep({ kind: "ask", why: answer.ask, email: answer.email }); return; }
+      if ("ask" in answer) {
+        if (answer.ask === "confirm" && !opts.confirm && inArtifactsPanel()) { await redeem({ confirm: true }); return; }
+        setStep({ kind: "ask", why: answer.ask, email: answer.email });
+        return;
+      }
       forgetHandoff();
       go(handoffNext(answer.next));
     } catch (e) {

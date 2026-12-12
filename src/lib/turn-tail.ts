@@ -39,9 +39,11 @@ export function isQuietPhase(phase: string | undefined): boolean {
 }
 
 /** A reply that just landed takes the line's place in the same frame, whatever the engine still calls the turn; only a
- * named step, or the turn still running a while later, brings the line back under it. */
-export function replyHidesLine(sinceReplyMs: number | null, phase: string | undefined): boolean {
-  return sinceReplyMs !== null && sinceReplyMs < LINE_BACK_AFTER_REPLY_MS && QUIET_PHASES.has(phase);
+ * named step, or the turn still running a while later, brings the line back under it. `untilWork` (the phone) keeps it
+ * away through the turn's quiet tail too, so writing up and wrapping up never open its room under a settled list: only
+ * a named step brings it back. */
+export function replyHidesLine(sinceReplyMs: number | null, phase: string | undefined, untilWork = false): boolean {
+  return sinceReplyMs !== null && (untilWork || sinceReplyMs < LINE_BACK_AFTER_REPLY_MS) && QUIET_PHASES.has(phase);
 }
 
 export function awaitedMemberId(

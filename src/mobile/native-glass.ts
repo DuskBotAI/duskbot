@@ -722,7 +722,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     const chat = () => root.querySelector<HTMLElement>("[data-mobile-chat]");
     const nav = () => chat()?.querySelector<HTMLElement>("[data-glass-nav]") ?? null;
     const shell = () => chat()?.querySelector<HTMLElement>('[data-tour="composer"]') ?? null;
-    const jump = () => chat()?.querySelector<HTMLElement>(".chat-jump") ?? null;
+    const jump = () => chat()?.querySelector<HTMLElement>(".chat-jump:not([data-leaving])") ?? null;
 
     // the page is measured each frame only while something outside the transcript changed in the last half second or a
     // page slides; otherwise four times a second, so a resting or streaming chat does not restyle every frame for it

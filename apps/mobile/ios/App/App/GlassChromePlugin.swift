@@ -264,12 +264,18 @@ public class GlassChromePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         guard let bubble = rect("bubble"), let words = rect("text") else { return nil }
         let number = { (key: String) in (options[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
+        func spring(_ key: String) -> FlightSpring? {
+            guard let spring = options[key] as? [String: Any], let stiffness = (spring["stiffness"] as? NSNumber).map({ CGFloat($0.doubleValue) }),
+                  let damping = (spring["damping"] as? NSNumber).map({ CGFloat($0.doubleValue) }), stiffness > 0, damping > 0 else { return nil }
+            return FlightSpring(stiffness: stiffness, damping: damping, delay: ((spring["delay"] as? NSNumber)?.doubleValue ?? 0) / 1000)
+        }
         return SendFlightTarget(
             bubble: bubble, text: words,
             radii: (options["radii"] as? [Any] ?? []).compactMap { ($0 as? NSNumber).map { CGFloat($0.doubleValue) } },
             ground: cssColor(options["ground"] as? String) ?? .clear, ink: cssColor(options["ink"] as? String) ?? .label,
             fontSize: number("fontSize") ?? 17, lineHeight: number("lineHeight") ?? 24,
-            duration: TimeInterval(number("duration") ?? 250) / 1000, reduced: options["reduced"] as? Bool ?? false)
+            duration: TimeInterval(number("duration") ?? 250) / 1000,
+            spring: spring("spring"), across: spring("across"), reduced: options["reduced"] as? Bool ?? false)
     }
 
     /// `rgb(r, g, b)` or `rgba(r, g, b, a)` as the page computes it, or `#rrggbb` / `#rrggbbaa`.
@@ -844,7 +850,8 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         build(mainHost: mainHost, webHost: webHost)
         flights.view.frame = mainHost.bounds
         flights.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        mainHost.addSubview(flights.view)
+        // under every glass surface and over the page: the composer's glass shows the words leaving through it
+        mainHost.insertSubview(flights.view, at: 0)
     }
 
     private func build(mainHost host: UIView, webHost: UIView) {
@@ -1335,9 +1342,12 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         }
         if let hex = state["accent"] as? String, let color = UIColor(cssHex: hex) { accent = color }
         if let hex = state["ground"] as? String, let color = UIColor(cssHex: hex) {
+            let changed = color != ground
             ground = color
             webHost?.backgroundColor = color
             mainHost?.superview?.backgroundColor = color
+            // a band already over the status bar takes the new ground too (a light or dark switch with the keyboard up)
+            if changed && !topBand.isHidden { showTopBand() }
         }
         if let x = (state["offset"] as? NSNumber).map({ CGFloat($0.doubleValue) }), !sliding { setOffset(x) }
         let handing = state["handoff"] as? Bool ?? false
@@ -1394,9 +1404,10 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
     /// views the system adds to the host later must not land over the chrome and take its taps
     private func keepOnTop() {
         if let host = mainHost, flights.busy || headerShown || composerShown || jumpShown || !home.view.isHidden || !swipeReply.view.isHidden || !pullRefresh.view.isHidden || !statusPill.view.isHidden || (takeover.view.superview === host && !takeover.view.isHidden) {
-            var views: [UIView] = [home.view, pullRefresh.view, swipeReply.view, jump, header, composer, statusPill.view, flights.view]
+            var views: [UIView] = [home.view, pullRefresh.view, swipeReply.view, jump, header, composer, statusPill.view]
             if takeover.view.superview === host { views.append(takeover.view) }
             raise(views, in: host)
+            if host.subviews.first !== flights.view { host.insertSubview(flights.view, at: 0) }
         }
         if let host = webHost, !viewerBar.view.isHidden || !toastPill.view.isHidden || (takeover.view.superview === host && !takeover.view.isHidden) {
             var views: [UIView] = [viewerBar.view]
@@ -1575,7 +1586,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         jumpShown = visible
         let hiddenTransform: CGAffineTransform = UIAccessibility.isReduceMotionEnabled
             ? .identity
-            : CGAffineTransform(translationX: 0, y: 6).scaledBy(x: 0.88, y: 0.88)
+            : CGAffineTransform(translationX: 0, y: Self.jumpTiming.drop).scaledBy(x: Self.jumpTiming.scale, y: Self.jumpTiming.scale)
         if jumpInstant {
             stopFades(jump)
             jumpMotion.layer.removeAllAnimations()
@@ -1599,22 +1610,34 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
                     self.jumpMotion.transform = .identity
                 }
             } else {
-                UIView.animate(springDuration: 0.28, bounce: 0.12, initialSpringVelocity: 0, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+                Self.jumpAnimator(Self.jumpTiming.inSeconds) {
                     self.jump.alpha = 1
                     self.jumpMotion.transform = .identity
-                }
+                }.startAnimation()
             }
         } else {
-            UIView.animate(withDuration: 0.16, delay: 0, options: [.curveEaseOut, .beginFromCurrentState, .allowUserInteraction]) {
+            let leave = Self.jumpAnimator(Self.jumpTiming.outSeconds) {
                 self.jump.alpha = 0
                 self.jumpMotion.transform = hiddenTransform
-            } completion: { _ in
+            }
+            leave.addCompletion { _ in
                 if !self.jumpShown && self.jump.alpha == 0 {
                     self.jump.isHidden = true
                     self.jumpMotion.transform = .identity
                 }
             }
+            leave.startAnimation()
         }
+    }
+
+    /// The jump to the latest grows in from below and leaves the way it came, as the page's own does.
+    private static let jumpTiming = (inSeconds: 0.12, outSeconds: 0.22, scale: CGFloat(0.7), drop: CGFloat(4))
+
+    private static func jumpAnimator(_ duration: TimeInterval, _ animations: @escaping () -> Void) -> UIViewPropertyAnimator {
+        let animator = UIViewPropertyAnimator(duration: duration, controlPoint1: CGPoint(x: 0.2, y: 0), controlPoint2: CGPoint(x: 0, y: 1), animations: animations)
+        animator.isInterruptible = true
+        animator.isUserInteractionEnabled = true
+        return animator
     }
 
     /// Dictation shows in the capsule itself: the waveform and what it has heard take the field's place in one crossfade,
@@ -1986,7 +2009,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         guard !words.isEmpty else { return nil }
         if let host = mainHost {
             flights.view.frame = host.bounds
-            host.bringSubviewToFront(flights.view)
+            if host.subviews.first !== flights.view { host.insertSubview(flights.view, at: 0) }
         }
         let plan = flightPlan.flatMap(inFlights)
         flightPlan = nil
@@ -1997,9 +2020,10 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
             self.putBack([words])
             return true
         }
-        // the words wait over the field for their bubble; the field's hint would show through them meanwhile
+        // the words wait in the field for their bubble; the field's hint would show through them meanwhile. Words already
+        // on their way leave it at once, as Messages' do
         placeholder.alpha = 0
-        if let plan { revealPlaceholder(after: plan.duration) }
+        if plan != nil { revealPlaceholder(after: 0) }
         emptyField()
         return id
     }
@@ -2041,8 +2065,8 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         emit(["type": "text", "text": text.text ?? "", "edit": nativeEdit])
     }
 
-    private func revealPlaceholder(after duration: TimeInterval) {
-        UIView.animate(withDuration: 0.15, delay: duration * 0.3) { self.placeholder.alpha = 1 }
+    private func revealPlaceholder(after delay: TimeInterval) {
+        UIView.animate(withDuration: 0.15, delay: delay) { self.placeholder.alpha = 1 }
     }
 
     /// A target in the page's coordinates, in the flights' own.
@@ -2064,7 +2088,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
 
     func fly(_ target: SendFlightTarget) -> Int? {
         guard let converted = inFlights(target) else { return nil }
-        if placeholder.alpha == 0 { revealPlaceholder(after: target.duration) }
+        if placeholder.alpha == 0 { revealPlaceholder(after: 0) }
         return flights.fly(to: converted)
     }
 

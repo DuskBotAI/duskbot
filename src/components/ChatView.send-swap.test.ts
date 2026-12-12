@@ -118,9 +118,11 @@ it.each([
   // the reply waits on its typing beat, then lands whole
   await act(async () => new Promise((resolve) => setTimeout(resolve, 520)));
   const replyBubble = host.querySelector('[data-mid="reply"] [data-chat-bubble]')!;
-  const fadeFrom = phone ? 0.35 : 0;
-  expect(played.find((one) => one.el === replyBubble)?.keyframes).toEqual([{ opacity: fadeFrom, transform: "scale(0.94)" }, { opacity: 1, transform: "scale(1)" }]);
-  expect((replyBubble as HTMLElement).style.transformOrigin).toBe("0% 0%");
+  // the phone's reply fades in where it rests, on the measured word fade; the desktop's grows out of the mascot
+  expect(played.find((one) => one.el === replyBubble)?.keyframes).toEqual(phone
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 0, transform: "scale(0.94)" }, { opacity: 1, transform: "scale(1)" }]);
+  expect((replyBubble as HTMLElement).style.transformOrigin).toBe(phone ? "" : "0% 0%");
   expect(played.filter((one) => replyBubble.contains(one.el) && one.el !== replyBubble), "its words come with it, never an empty bubble first").toHaveLength(0);
   const replyRow = host.querySelector('[data-mid="reply"]');
   await act(async () => draw());

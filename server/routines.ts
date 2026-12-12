@@ -412,9 +412,9 @@ export class RoutineManager {
       .map(cloneRun);
   }
 
-  activeRunForBot(botId: string): RoutineRun | null {
+  activeRunForBot(botId: string, { waiting = true } = {}): RoutineRun | null {
     const run = this.runs.find(
-      (candidate) => candidate.botId === botId && ["running", "waiting"].includes(candidate.status),
+      (candidate) => candidate.botId === botId && (candidate.status === "running" || (waiting && candidate.status === "waiting")),
     );
     return run ? cloneRun(run) : null;
   }
@@ -952,10 +952,10 @@ export class RoutineManager {
       next: () => schedulerDueOf(this.routines, this.runs, this.now(), this.bootedAt + CHECK_BOOT_HOLD_MS, (routine) => this.targetState(routine) === "missing", this.options.earlyMs) });
   }
 
-  stop() {
-    this.timer?.stop();
-    this.timer = null;
-  }
+  stop() { this.timer?.stop(); this.timer = null; }
+
+  /** Before a restart for stuck work (server/stuck-work.ts): runs still running fail for good, never started again, as their work may have gone out. */
+  failRunningForRestart(message: string): number { const running = this.runs.filter((run) => run.status === "running"); for (const run of running) this.failRun(run, message, "failed", null, "stalled"); if (running.length) this.save(); return running.length; }
 
   /** At shutdown: a run whose turn the shutdown cuts stays running on disk, for the next start to pick up once. */
   close() {

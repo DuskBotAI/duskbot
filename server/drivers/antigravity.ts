@@ -207,7 +207,7 @@ export function neutralizeAntigravitySlashCommands(
 // Antigravity CLI 1.5.18 reports a Google account its Code Assist backend refuses with these tier reason codes
 // (INELIGIBLE_ACCOUNT, UNSUPPORTED_LOCATION, RESTRICTED_AGE, ...) or its own onboarding failures; a network failure
 // worded the same way is not the account's fault.
-const INELIGIBLE_ACCOUNT = /\b(?:INELIGIBLE_ACCOUNT|UNSUPPORTED_LOCATION|UNKNOWN_LOCATION|RESTRICTED_AGE|RESTRICTED_NETWORK|RESTRICTED_DASHER_USER|NON_USER_ACCOUNT)\b|\bnot (?:currently )?eligible\b|failed to get user's project|OnboardUser operation failed|Failed to select license|verify your account in your browser/iu;
+const INELIGIBLE_ACCOUNT = /\b(?:INELIGIBLE_ACCOUNT|UNSUPPORTED_LOCATION|UNKNOWN_LOCATION|RESTRICTED_AGE|RESTRICTED_NETWORK|RESTRICTED_DASHER_USER|NON_USER_ACCOUNT)\b|\bnot (?:currently )?eligible\b|failed to get user's project|OnboardUser operation failed|Failed to select license/iu;
 const NETWORK_CAUSE = /\b(?:dial tcp|i\/o timeout|connection (?:refused|reset)|no such host|ENOTFOUND|ECONNRESET|ETIMEDOUT|TLS handshake|context deadline exceeded)\b/iu;
 
 const MOMENTARY_CAUSE = /\b(?:timed? ?out|timeout|temporar(?:y|ily)|unavailable|bad gateway|gateway|overloaded|rate limit|(?:status|http|error)[ :]*5\d\d)\b|\b5\d\d (?:internal|bad|service|gateway)/iu;
@@ -234,6 +234,30 @@ export function antigravityAuthenticateRetry(error: unknown): "momentary" | "unc
 export const ANTIGRAVITY_INELIGIBLE_ACCOUNT =
   "Google won't let this account use Antigravity. Sign in at antigravity.google with it to see why, or add another Google account in Settings › Models.";
 
+// Antigravity CLI 1.5.13 to 1.5.22: Google's VALIDATION_REQUIRED, a "Verification Required" state, and older builds
+// "Verify your account to continue." with no link
+const ACCOUNT_CHECK_WORDS = /\bverify your account\b|\bVALIDATION_REQUIRED\b|\bVerification Required\b/i;
+const URL_IN_TEXT = /https:\/\/[^\s"'<>)\]]+/g;
+
+/** Google holds the account until its owner verifies it in a browser, and only Google's page clears that. The page, when
+ * named, is kept for the card's button: https on accounts.google.com only (a phishing guard on engine output), without
+ * its query, which can carry the account or a token, and never a link cut short. */
+export function antigravityAccountCheck(message: string): { url?: string } | undefined {
+  if (!ACCOUNT_CHECK_WORDS.test(message)) return undefined;
+  for (const [candidate] of message.matchAll(URL_IN_TEXT)) {
+    if (candidate.includes("…")) continue;
+    try {
+      const url = new URL(candidate.replace(/[.,;:]+$/, ""));
+      if (url.protocol === "https:" && url.hostname === "accounts.google.com" && !url.username && !url.password) return { url: `${url.origin}${url.pathname}` };
+    } catch {
+    }
+  }
+  return {};
+}
+
+export const ANTIGRAVITY_VERIFY_ACCOUNT =
+  "Google needs you to verify this account before Antigravity can answer. Open Google's page, finish the steps, then try again.";
+
 export function antigravityAccountIneligible(message: string): boolean {
   return INELIGIBLE_ACCOUNT.test(message) && !NETWORK_CAUSE.test(message);
 }
@@ -245,6 +269,7 @@ export const ANTIGRAVITY_INTERNAL_ERROR =
 /** Antigravity CLI 1.5 answers a failed turn with JSON-RPC -32603 "Internal error", or ends `session/prompt` with the
  * non-standard stop reason `error` and nothing said; `trajectory not found` means its own copy of the chat is gone. */
 export function describeAntigravityFailure(message: string): string | undefined {
+  if (antigravityAccountCheck(message)) return ANTIGRAVITY_VERIFY_ACCOUNT;
   if (/\btrajectory not found\b/iu.test(message)) return ANTIGRAVITY_LOST_HISTORY;
   if (/^Internal error\b|\(stop reason: error\)/iu.test(message)) return ANTIGRAVITY_INTERNAL_ERROR;
   return undefined;
@@ -278,6 +303,7 @@ const support: AcpSupport = {
   backgroundWakes: true,
   retryUntouchedFailureOnce: true,
   describeFailure: describeAntigravityFailure,
+  failureDetails: (message) => { const accountCheck = antigravityAccountCheck(message); return accountCheck ? { accountCheck } : {}; },
   resumeMethod: "resume",
   clientFileSystem: true,
   sanitizeToolPayload: true,
@@ -321,11 +347,11 @@ const support: AcpSupport = {
     if (code === -32000 || (code === -32603 && message.startsWith("No browser is available here"))) {
       return "invalid_credentials";
     }
-    if (antigravityAccountIneligible(message)) return "quota_or_region_restriction";
+    if (antigravityAccountIneligible(message) || antigravityAccountCheck(message)) return "quota_or_region_restriction";
     return undefined;
   },
-  describeAccountError: (code) => code === "invalid_credentials" ? support.loginNote
-    : code === "quota_or_region_restriction" ? ANTIGRAVITY_INELIGIBLE_ACCOUNT
+  describeAccountError: (code, _model, message) => code === "invalid_credentials" ? support.loginNote
+    : code === "quota_or_region_restriction" ? (antigravityAccountCheck(message ?? "") ? ANTIGRAVITY_VERIFY_ACCOUNT : ANTIGRAVITY_INELIGIBLE_ACCOUNT)
       : undefined,
   isAuthenticated: async (env, config, instanceId) => {
     try {

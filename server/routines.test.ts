@@ -497,6 +497,18 @@ describe("a run left waiting for the person", () => {
     });
   });
 
+  it("counts a run waiting on the person as active but not live, so a backup can go ahead", async () => {
+    const h = harness(monday);
+    const routine = h.manager.create({ ...daily, enabled: false });
+    h.manager.runNow(routine.id);
+    await h.manager.tick();
+    expect(h.manager.activeRunForBot("maus-1", { waiting: false })).not.toBeNull();
+    ask(h, "thread-1");
+    expect(h.manager.listRuns()[0]).toMatchObject({ status: "waiting" });
+    expect(h.manager.activeRunForBot("maus-1")).not.toBeNull();
+    expect(h.manager.activeRunForBot("maus-1", { waiting: false })).toBeNull();
+  });
+
   it("stops a run whose question nobody answered for a day, and wakes the scheduler for it", async () => {
     const h = harness(monday);
     const routine = h.manager.create({ ...daily, enabled: false });
@@ -4597,5 +4609,22 @@ describe("a one-time routine is cleaned up after it runs and can be switched off
     expect(h.started).toEqual([]);
     expect(h.manager.listRuns()).toEqual([]);
     expect(h.manager.listRoutines()).toEqual([]);
+  });
+});
+
+describe("a restart that clears stuck work", () => {
+  it("fails a running run for good, so the next start never runs it a second time", async () => {
+    const h = harness();
+    h.manager.create({ name: "Send the digest", prompt: "Email the digest", botId: "maus-1", enabled: false, schedule: { type: "daily", time: "09:00", weekdays: [1] } });
+    h.manager.runNow(h.manager.listRoutines()[0].id);
+    await h.manager.tick();
+    expect(h.manager.listRuns()[0]).toMatchObject({ status: "running" });
+    expect(h.manager.failRunningForRestart("stopped after no progress")).toBe(1);
+    expect(h.manager.listRuns()[0]).toMatchObject({ status: "failed", failedFor: "stalled", error: "stopped after no progress" });
+    // what the restarted server reads back: still failed, never queued again
+    const after = new RoutineManager({ ...h.options, emit: () => {} });
+    expect(after.listRuns()[0]).toMatchObject({ status: "failed", failedFor: "stalled" });
+    expect(after.listRuns()[0].retried).toBeUndefined();
+    expect(h.manager.failRunningForRestart("again")).toBe(0);
   });
 });

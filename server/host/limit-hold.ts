@@ -91,6 +91,9 @@ export interface LimitHoldDeps {
   refreshUsage(): Promise<void>;
   /** Whether a call can tell this engine works again: an API-key engine held without a reset (its credit ran out). */
   canProbe?(engine: string): boolean;
+  /** The engine's usage cannot be read (an expired sign-in): its named reset may be days away and nothing else can
+   * tell the limit is over, so a call checks it as for an unknown reset. */
+  usageUnreadable?(engine: string): boolean;
   /** Asks the engine once, outside the chat: true when it answers, false when its limit still refuses, null when unknown. */
   probe?(turn: Readonly<HeldTurn>): Promise<boolean | null>;
   /** The check found the engine working: its hold ends, so this turn and every other place see it free. */
@@ -217,8 +220,13 @@ export function createLimitHold(deps: LimitHoldDeps) {
   };
 
   const probes = (engine: string) => Boolean(deps.probe && deps.canProbe?.(engine));
-  const wakeFor = (resetsAt: number | null, at: number, turn?: Pick<HeldTurn, "engine" | "checks">) => (resetsAt !== null && resetsAt > at ? resetsAt + AFTER_RESET_MS
-    : at + (turn && probes(turn.engine) ? Math.min(UNKNOWN_RESET_RECHECK_MS, PROBE_RECHECK_MS * 2 ** (turn.checks ?? 0)) : UNKNOWN_RESET_RECHECK_MS));
+  /** A call checks this turn's engine: its reset is unknown, or named but its usage can't confirm it. */
+  const probed = (turn: Pick<HeldTurn, "engine" | "resetsAt">) => probes(turn.engine) && (turn.resetsAt === null || deps.usageUnreadable?.(turn.engine) === true);
+  const wakeFor = (resetsAt: number | null, at: number, turn?: Pick<HeldTurn, "engine" | "checks">) => {
+    const probeWake = turn && probed({ engine: turn.engine, resetsAt }) ? at + Math.min(UNKNOWN_RESET_RECHECK_MS, PROBE_RECHECK_MS * 2 ** (turn.checks ?? 0)) : undefined;
+    if (resetsAt !== null && resetsAt > at) return probeWake !== undefined ? Math.min(probeWake, resetsAt + AFTER_RESET_MS) : resetsAt + AFTER_RESET_MS;
+    return probeWake ?? at + UNKNOWN_RESET_RECHECK_MS;
+  };
 
   const random = deps.random ?? Math.random;
   const spread = (turn: HeldTurn, at: number): void => {
@@ -236,7 +244,7 @@ export function createLimitHold(deps: LimitHoldDeps) {
       say(turn.threadId, "server.limitHold.gaveUp", { engine: turn.engineName });
       return;
     }
-    const probing = turn.resetsAt === null && probes(turn.engine);
+    const probing = probed(turn);
     if (turn.resetsAt === null && !probing) {
       await deps.refreshUsage().catch(() => undefined);
       if (turns.get(turn.threadId) !== turn) return;
@@ -345,7 +353,7 @@ export function createLimitHold(deps: LimitHoldDeps) {
     /** The person opened the conversation: a turn waiting on a limit only a call can see the end of checks it now. */
     checkNow(threadId: string): boolean {
       const turn = turns.get(threadId);
-      if (!turn || turn.resuming || turn.checking || turn.resetsAt !== null || !probes(turn.engine)) return false;
+      if (!turn || turn.resuming || turn.checking || !probed(turn)) return false;
       if (turn.checkedAt !== undefined && now() - turn.checkedAt < OPEN_RECHECK_MS) return false;
       turn.wakeAt = now();
       arm(turn);

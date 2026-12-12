@@ -4,12 +4,10 @@
 // Security: Chromium in Electron 43 ignores the CSP `webrtc` directive, so this window also turns off non-proxied UDP
 // for WebRTC. The policy is per WebContents and covers every frame in it, nested about:blank frames included, which no
 // in-page measure can promise.
-import { appFrameNavigationAllowed } from "./app-frame-guard.mjs";
 
 export const ARTIFACTS_PARTITION = "persist:artifacts";
 export const ARTIFACTS_WEBRTC_POLICY = "disable_non_proxied_udp";
 const GRANTED = new Set(["fullscreen", "clipboard-sanitized-write"]);
-const OWN_DOCUMENTS = new Set(["about:srcdoc", "about:blank"]);
 
 /** @param {unknown} value */
 function originOf(value) {
@@ -42,16 +40,42 @@ export function artifactsNavigationAllowed(url, origins) {
   return Boolean(origin && origins.top.has(origin));
 }
 
+export const SHIM_PATH = "/shim/v1";
+
+/** The shim's own address: the user-content origin and exactly its path. */
+function isShim(url, origins) {
+  try {
+    const parsed = new URL(url);
+    return parsed.origin === origins.usercontent && parsed.pathname === SHIM_PATH && !parsed.username && !parsed.password;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * A frame inside the window: the shim may load only from the user-content origin, an artifact only its own document.
- * @param {{ isMainFrame?: boolean, url?: string, frame?: { origin?: string } | null } | null | undefined} details
+ * A frame inside the window. Two loads are allowed and nothing else: the shim, in a frame whose parent is the window's
+ * own page, and an artifact's `about:srcdoc`, in a frame whose parent is that shim. The decision reads the address and
+ * the parent frame, never the frame's reported origin: Electron 43.8.7 reports a new subframe's origin as "null" before
+ * its first load, which once cancelled every shim.
+ * @param {{ isMainFrame?: boolean, url?: string, frame?: { parent?: any, top?: any } | null } | null | undefined} details
  * @param {{ top: Set<string>, usercontent: string }} origins
+ * @param {unknown} mainFrame the window's own page (`webContents.mainFrame`)
  */
-export function artifactsFrameNavigationAllowed(details, origins) {
+export function artifactsFrameNavigationAllowed(details, origins, mainFrame) {
   if (!details || details.isMainFrame) return true;
-  if (!appFrameNavigationAllowed(details)) return false;
-  const url = typeof details.url === "string" ? details.url.split("#")[0] : "";
-  return OWN_DOCUMENTS.has(url) || originOf(url) === origins.usercontent;
+  const url = typeof details.url === "string" ? details.url : "";
+  let parent, grandparent, parentUrl;
+  try {
+    parent = details.frame?.parent ?? null;
+    grandparent = parent?.parent ?? null;
+    parentUrl = typeof parent?.url === "string" ? parent.url : "";
+  } catch {
+    // Electron throws reading a frame whose render frame is gone; a frame nobody can read is not let through.
+    return false;
+  }
+  if (!parent || !mainFrame) return false;
+  if (parent === mainFrame) return isShim(url, origins);
+  return grandparent === mainFrame && isShim(parentUrl, origins) && url === "about:srcdoc";
 }
 
 /**
@@ -92,8 +116,9 @@ export function createArtifactsWindow(input) {
   });
   const guardTop = (event, url) => { if (!artifactsNavigationAllowed(url, origins)) event.preventDefault(); };
   contents.on("will-navigate", guardTop);
-  contents.on("will-redirect", (event, url, _inPlace, isMainFrame) => { if (isMainFrame !== false) guardTop(event, url); });
-  contents.on("will-frame-navigate", (details) => { if (!artifactsFrameNavigationAllowed(details, origins)) details.preventDefault(); });
+  // the shim answers directly: a frame redirected anywhere is refused
+  contents.on("will-redirect", (event, url, _inPlace, isMainFrame) => { if (isMainFrame !== false) guardTop(event, url); else event.preventDefault(); });
+  contents.on("will-frame-navigate", (details) => { if (!artifactsFrameNavigationAllowed(details, origins, contents.mainFrame)) details.preventDefault(); });
   contents.on("will-attach-webview", (event) => event.preventDefault());
   void win.loadURL(input.url);
   return win;

@@ -89,8 +89,8 @@ export function createArtifactsPanel({ createView, session, shell, send, log = (
       if (!origins || !artifactsNavigationAllowed(url, origins)) event.preventDefault();
     };
     page.on("will-navigate", guardTop);
-    page.on("will-redirect", (event, url, _inPlace, isMainFrame) => { if (isMainFrame !== false) guardTop(event, url); });
-    page.on("will-frame-navigate", (details) => { if (origins && !artifactsFrameNavigationAllowed(details, origins)) details.preventDefault(); });
+    page.on("will-redirect", (event, url, _inPlace, isMainFrame) => { if (isMainFrame !== false) guardTop(event, url); else event.preventDefault(); });
+    page.on("will-frame-navigate", (details) => { if (!origins || !artifactsFrameNavigationAllowed(details, origins, page.mainFrame)) details.preventDefault(); });
     page.on("will-attach-webview", (event) => event.preventDefault());
     page.on("did-navigate", (_event, url) => {
       const id = base ? artifactOf(url, base) : null;

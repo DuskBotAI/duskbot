@@ -710,6 +710,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     let sentAt = 0;
     let composerShown = false;
     let flying = false;
+    let jumpNative = false;
     const handoff = composerHandoff();
     const sends = sendClearing((flight, took) => glass.answerSend?.(flight, took));
     const thumbCache: ThumbCache = { src: "", data: null };
@@ -831,7 +832,8 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         flying = flies;
         setSendFlyer(flies ? { fly: glass.flight!, shift: glass.shiftFlight!, end: glass.endFlight!, plan: glass.planFlight!, drop: glass.dropFlight! } : null);
       }
-      flag("nativeGlassJump", Boolean(nativeJump));
+      jumpNative = Boolean(nativeJump) || (jumpNative && Boolean(chatEl?.querySelector(".chat-jump[data-leaving]")));
+      flag("nativeGlassJump", jumpNative);
       if (nativeOwns !== composerShown) {
         composerShown = nativeOwns;
         kbTrace(composerShown ? "native composer" : "page composer", { why: composerShown ? "shown" : handoff.refusal() ?? (chatEl ? handoffReason(shellEl, chatEl, allowReply, allowAttachments) : "chat closed") });

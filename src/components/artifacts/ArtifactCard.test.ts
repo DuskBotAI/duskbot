@@ -167,7 +167,7 @@ describe("the chat's artifact card", () => {
 
 describe("the card beside the chat", () => {
   const desktopWithPanel = () => {
-    (window as { duskDesktop?: unknown }).duskDesktop = { cloudAccount: { openPage: vi.fn(), artifactsPanel: { open: vi.fn(), place: vi.fn(), hide: vi.fn(), focus: vi.fn(), onEvent: () => () => {} } } };
+    (window as { duskDesktop?: unknown }).duskDesktop = { cloudAccount: { openPage: vi.fn(async () => ({ opened: true as const })), artifactsPanel: { open: vi.fn(), place: vi.fn(), hide: vi.fn(), focus: vi.fn(), onEvent: () => () => {} } } };
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
   };
   beforeEach(() => resetArtifactPanelForTests());

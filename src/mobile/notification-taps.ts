@@ -49,6 +49,10 @@ export function createNotificationTaps() {
       for (const action of actions.splice(0)) listener(action);
       return () => { actionListeners.delete(listener); };
     },
+    /** A tap or a press no listener has taken yet. */
+    waiting(): boolean {
+      return actions.length > 0 || opens.length > 0;
+    },
     onOpen(listener: (target: MobileOpenTarget) => void): () => void {
       openListeners.add(listener);
       for (const target of opens.splice(0)) listener(target);

@@ -49,7 +49,7 @@ import { moveBetweenTabs, PANEL_TABS, panelTabProps, scrollTabsWithWheel, TAB_PA
 import { releaseComputerPanelFocus, useComputerPanelEntry } from "@/lib/computer-panel-focus";
 import { useComputerPanelResize } from "./computer-panel-resize";
 import {
-  computerPanelTabs,
+  computerPanelTabs, panelTakesSignIn,
   readComputerPanelView,
   resolveComputerPanelView,
   writeComputerPanelView,
@@ -374,14 +374,14 @@ export function ComputerPanel({
   const [pageRequest, setPageRequest] = useState<PanelPage>();
   usePanelPage(fullscreen ? "" : bot.id, (page) => { selectPanelView("browser"); setPageRequest(page); });
   useEffect(() => {
-    if (fullscreen || !requestedSignIn || requestedSignIn.consumed) return;
+    if (!requestedSignIn || requestedSignIn.consumed || !panelTakesSignIn(requestedSignIn.place, { fullscreen: Boolean(fullscreen), inline })) return;
     const view = requestedSignIn.place === "browser" ? "browser" : "computer";
     explicitPanelView.current = true;
     setPanelView(view);
     writeComputerPanelView(bot.id, view);
     if (view === "browser") setSignInRequest({ url: requestedSignIn.url, site: requestedSignIn.site, nonce: requestedSignIn.requestId });
     dispatch({ type: "signInFocusConsumed", requestId: requestedSignIn.requestId });
-  }, [bot.id, dispatch, requestedSignIn, fullscreen]);
+  }, [bot.id, dispatch, requestedSignIn, fullscreen, inline]);
 
   useEffect(() => {
     let alive = true;

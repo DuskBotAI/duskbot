@@ -890,6 +890,9 @@ export function LocalComputerSection() {
       {cloudHome && (
         <RowsCard label={t("settings.grok.group.yourComputer")} data-settings-block="cloud-home-connection">
           <CloudMacCard />
+          {typeof window !== "undefined" && window.duskDesktop?.platform === "win32" && (
+            <NoteRow data-settings-row="cloud-windows-remote">{t("computer.problem.cloudWindowsRemote")}</NoteRow>
+          )}
           <RouteTrafficRow blockedOnly />
         </RowsCard>
       )}

@@ -20,6 +20,8 @@ const ROVER = { id: "rover", name: "Rover", threadId: "rover-main", modelSelecti
 
 function fixture(options: { dataDir?: string; sections?: string[]; outcomes?: SendOutcome[]; sessions?: PublicSession[]; ownerKey?: string | null; team?: boolean;
   profileEmail?: string; automated?: boolean; lineLanguage?: DevsReportsDeps["lineLanguage"]; appVersion?: string; clock?: number;
+  /** Every send waits for this before it answers. */
+  sendGate?: Promise<void>;
   /** The conversations, kept across a restart (another fixture on the same data). */
   threads?: Map<string, Message[]>;
   /** The dusk team's answer to each question about this app's reports; none: no answer (offline). */
@@ -66,7 +68,7 @@ function fixture(options: { dataDir?: string; sections?: string[]; outcomes?: Se
     appsReady: () => false, sessions: () => options.sessions ?? [], ownerKey: options.ownerKey ?? null, team: options.team === true,
     profileEmail: () => options.profileEmail, language: () => "en", ...(options.lineLanguage ? { lineLanguage: options.lineLanguage } : {}),
     recentLog: () => ["2026-10-27T08:59:00.000Z warn engine probe slow"],
-    send: async (payload) => { sent.push(payload); return outcomes.shift() ?? { ok: true, id: `report-${sent.length}` }; },
+    send: async (payload) => { sent.push(payload); const id = `report-${sent.length}`; await options.sendGate; return outcomes.shift() ?? { ok: true, id }; },
     askStatus: async (question) => { asked.push(question); return options.answer?.(question) ?? null; },
     tell: (threadId, text, person) => { told.push({ threadId, text, ...(person ? { person } : {}) }); },
     now: () => clock, timer: false,
@@ -75,9 +77,9 @@ function fixture(options: { dataDir?: string; sections?: string[]; outcomes?: Se
   const person = (threadId: string, text: string, extra: Partial<Message> = {}) =>
     store.appendMessage(threadId, { role: "user", kind: "text", text, sendId: `send-${ids}`, ...extra });
   const bot = (threadId: string, text: string, extra: Partial<Message> = {}) => store.appendMessage(threadId, { role: "bot", kind: "text", text, ...extra });
-  const call = async (botId: string, threadId: string, body: unknown) => {
+  const call = async (botId: string, threadId: string, body: unknown, generation: string) => {
     let answer: { status: number; body: Record<string, unknown> } | undefined;
-    await reports.internal({ method: "POST", path: "/api/internal/devs/report", botId, threadId, readBody: async () => body, res: {} as never,
+    await reports.internal({ method: "POST", path: "/api/internal/devs/report", botId, threadId, turn: { generation }, readBody: async () => body, res: {} as never,
       json: ((_res: unknown, status: number, value: Record<string, unknown>) => { answer = { status, body: value }; }) as never });
     return answer!;
   };
@@ -97,12 +99,13 @@ describe("a message that tags @devs", () => {
     const kept = readFileSync(join(fx.dataDir, DEVS_REPORTS_FILE), "utf8");
     expect(kept).toContain("pictures never load");
     expect(kept).not.toContain("sk-ant-a");
+    fx.reports.turnBegins("scout-main", "turn-1");
     fx.busy.add("scout-main");
     const note = fx.reports.note("scout-main", true);
     expect(note).toContain("tags @devs");
     expect(note).toContain("report_bug");
     fx.store.appendMessage("scout-main", { role: "bot", kind: "activity", tool: { name: "Bash", ok: false, output: "exit code 127: convert: not found" } });
-    const answer = await fx.call("scout", "scout-main", { went_wrong: "Pictures never load", you_saw: "Bash failed with exit code 127", steps: "1. Attach a picture" });
+    const answer = await fx.call("scout", "scout-main", { went_wrong: "Pictures never load", you_saw: "Bash failed with exit code 127", steps: "1. Attach a picture" }, "turn-1");
     expect(answer.status).toBe(200);
     const line1 = sentLine("report-1", "ada@example.com");
     expect(answer.body.text).toBe(`Sent. Tell the person this line in your reply, word for word: "${line1}"`);
@@ -125,8 +128,390 @@ describe("a message that tags @devs", () => {
     expect(fx.sent).toHaveLength(1);
     expect(fx.notices("scout-main").filter((name) => name.startsWith("notice:"))).toEqual([]);
     expect(fx.reports.note("scout-main", true)).toBe("");
-    expect((await fx.call("scout", "scout-main", { went_wrong: "again" })).body.text).toMatch(/^Already sent as report report-1/);
+    expect((await fx.call("scout", "scout-main", { went_wrong: "again", message: line.id }, "turn-1")).body.text).toMatch(/^Already sent as report report-1/);
+    expect((await fx.call("scout", "scout-main", { went_wrong: "again" }, "turn-1")).body.text).toMatch(/^Nothing sent/);
+    fx.reports.turnEnds("scout-main", "turn-1");
+    fx.reports.turnBegins("scout-main", "turn-2");
+    const later = await fx.call("scout", "scout-main", { went_wrong: "again" }, "turn-2");
+    expect(later.status).toBe(200);
+    expect(String(later.body.text)).not.toContain("report-1");
+    expect(fx.sent).toHaveLength(1);
     fx.stop();
+  });
+
+  describe("a report_bug call belongs to the turn that made it", () => {
+    const body = (wentWrong: string, message?: string) => ({ went_wrong: wentWrong, ...(message ? { message } : {}) });
+    const first = (report: DevsReportPayload) => report.description.split("\n")[0];
+    const summaryOf = (fx: ReturnType<typeof fixture>, words: string) => fx.sent.find((report) => first(report) === words)!.description;
+
+    it("keeps its own message when a second @devs message arrives while the turn is still setting up", async () => {
+      const fx = fixture({ profileEmail: "ada@example.com" });
+      const m1 = fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      // the turn mounts a VPS for ten seconds; the person writes again meanwhile, and this turn only calls report_bug after
+      fx.advance(10_000);
+      const m2 = fx.person("scout-main", "@devs the send button froze again");
+      const one = await fx.call("scout", "scout-main", body("Pictures never load", m1.id), "turn-1");
+      expect(one.status).toBe(200);
+      expect(fx.sent).toHaveLength(1);
+      expect(first(fx.sent[0]!)).toBe("pictures never load");
+      expect(fx.sent[0]!.description).toContain("Scout's summary: Pictures never load");
+      // the second message's own turn gives the second report its own summary
+      fx.reports.turnBegins("scout-main", "turn-2");
+      const two = await fx.call("scout", "scout-main", body("Send button froze", m2.id), "turn-2");
+      expect(two.status).toBe(200);
+      expect(fx.sent).toHaveLength(2);
+      expect(first(fx.sent[1]!)).toBe("the send button froze again");
+      expect(fx.sent[1]!.description).toContain("Scout's summary: Send button froze");
+      expect(fx.sent[1]!.description).not.toContain("Pictures never load");
+    });
+
+    it("never gives a newer message a summary from a turn whose own report went without one", async () => {
+      const fx = fixture();
+      fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      fx.busy.add("scout-main");
+      fx.advance(LONGEST_WAIT_MS);
+      await fx.settle();
+      expect(fx.sent).toHaveLength(1);
+      expect(fx.sent[0]!.description).toContain("No summary from a bot");
+      fx.person("scout-main", "@devs the send button froze again");
+      const late = await fx.call("scout", "scout-main", body("Pictures never load"), "turn-1");
+      expect(late.status).toBe(200);
+      expect(String(late.body.text)).toMatch(/^Nothing sent/);
+      expect(String(late.body.text)).not.toContain("report-1");
+      expect(fx.sent).toHaveLength(1);
+    });
+
+    it("sends each call for the message its ref names, in either order, with that message's own id", async () => {
+      const fx = fixture();
+      const m1 = fx.person("scout-main", "@devs pictures never load");
+      const m2 = fx.person("scout-main", "@devs the send button froze again");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      fx.busy.add("scout-main");
+      const note = fx.reports.note("scout-main", true);
+      expect(note).toContain(`${m1.id} "pictures never load"`);
+      expect(note).toContain(`${m2.id} "the send button froze again"`);
+      const two = await fx.call("scout", "scout-main", body("Send button froze", m2.id), "turn-1");
+      const one = await fx.call("scout", "scout-main", body("Pictures never load", m1.id.toUpperCase()), "turn-1");
+      expect(fx.sent.map(first)).toEqual(["the send button froze again", "pictures never load"]);
+      expect(summaryOf(fx, "the send button froze again")).toContain("Scout's summary: Send button froze");
+      expect(summaryOf(fx, "pictures never load")).toContain("Scout's summary: Pictures never load");
+      expect(String(two.body.text)).toContain("report-1");
+      expect(String(one.body.text)).toContain("report-2");
+      const again = await fx.call("scout", "scout-main", body("Again", m2.id), "turn-1");
+      expect(String(again.body.text)).toContain("Already sent as report report-1");
+      expect(fx.sent).toHaveLength(2);
+    });
+
+    it("sends the one message a call names when the turn owns two, and the other goes with the server's facts", async () => {
+      const fx = fixture();
+      fx.person("scout-main", "@devs pictures never load");
+      const m2 = fx.person("scout-main", "@devs the send button froze again");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      fx.busy.add("scout-main");
+      const answer = await fx.call("scout", "scout-main", body("Send button froze", m2.id), "turn-1");
+      expect(fx.sent.map(first)).toEqual(["the send button froze again"]);
+      expect(fx.sent[0]!.description).toContain("Scout's summary: Send button froze");
+      expect(String(answer.body.text)).toContain("report-1");
+      fx.reports.turnEnds("scout-main", "turn-1");
+      fx.busy.delete("scout-main");
+      await fx.settle();
+      expect(fx.sent.map(first)).toEqual(["the send button froze again", "pictures never load"]);
+      expect(summaryOf(fx, "pictures never load")).toContain("No summary from a bot: the bot did not call report_bug.");
+      expect(summaryOf(fx, "pictures never load")).not.toContain("Send button froze");
+    });
+
+    it("sends nothing for a call without a ref while its turn owns two messages, and lists their refs", async () => {
+      const fx = fixture();
+      const m1 = fx.person("scout-main", "@devs pictures never load");
+      const m2 = fx.person("scout-main", "@devs the send button froze again");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      const answer = await fx.call("scout", "scout-main", body("Something broke"), "turn-1");
+      expect(answer.status).toBe(200);
+      expect(String(answer.body.text)).toMatch(/^Nothing sent: more than one message in this chat tags @devs/);
+      expect(String(answer.body.text)).toContain(`${m1.id} "pictures never load"`);
+      expect(String(answer.body.text)).toContain(`${m2.id} "the send button froze again"`);
+      expect(String(answer.body.text)).not.toMatch(/report-\d/);
+      expect(fx.sent).toHaveLength(0);
+    });
+
+    it("never tells a call for a message steered into the turn the id of the turn's earlier report", async () => {
+      const fx = fixture();
+      const m1 = fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      fx.busy.add("scout-main");
+      expect(String((await fx.call("scout", "scout-main", body("Pictures never load"), "turn-1")).body.text)).toContain("report-1");
+      const m2 = fx.person("scout-main", "@devs the send button froze");
+      for (const ref of [undefined, m2.id, "D2"]) {
+        const steered = await fx.call("scout", "scout-main", body("Send button froze", ref), "turn-1");
+        expect(String(steered.body.text)).toMatch(/^Nothing sent/);
+        expect(String(steered.body.text)).not.toContain("report-1");
+      }
+      expect(String((await fx.call("scout", "scout-main", body("Pictures never load", m1.id), "turn-1")).body.text)).toContain("Already sent as report report-1");
+      fx.reports.turnEnds("scout-main", "turn-1");
+      fx.busy.delete("scout-main");
+      fx.advance(NO_ANSWER_MS);
+      await fx.settle();
+      expect(fx.sent.map(first)).toEqual(["pictures never load", "the send button froze"]);
+      expect(summaryOf(fx, "the send button froze")).not.toContain("Send button froze");
+    });
+
+    it("keeps a message's ref across a retry, so a repeated call for a sent message never sends another one", async () => {
+      const fx = fixture();
+      const m1 = fx.person("scout-main", "@devs pictures never load");
+      const m2 = fx.person("scout-main", "@devs the send button froze again");
+      fx.reports.turnBegins("scout-main", "turn-1", m2.id);
+      fx.busy.add("scout-main");
+      await fx.call("scout", "scout-main", body("Pictures never load", m1.id), "turn-1");
+      fx.reports.turnEnds("scout-main", "turn-1");
+      fx.reports.turnBegins("scout-main", "turn-1-retry", m2.id);
+      expect(fx.reports.note("scout-main", true)).toContain(`${m2.id} "the send button froze again"`);
+      const repeated = await fx.call("scout", "scout-main", body("Pictures never load", m1.id), "turn-1-retry");
+      expect(String(repeated.body.text)).toContain("Already sent as report report-1");
+      expect(String((await fx.call("scout", "scout-main", body("Pictures never load", "D1"), "turn-1-retry")).body.text)).toMatch(/^Nothing sent/);
+      expect(fx.sent.map(first)).toEqual(["pictures never load"]);
+      const own = await fx.call("scout", "scout-main", body("Send button froze", m2.id), "turn-1-retry");
+      expect(String(own.body.text)).toContain("report-2");
+      expect(summaryOf(fx, "the send button froze again")).toContain("Scout's summary: Send button froze");
+    });
+
+    it("never binds a ref from an earlier turn's note to the next turn's message", async () => {
+      const fx = fixture();
+      const m1 = fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1", m1.id);
+      fx.busy.add("scout-main");
+      fx.reports.turnEnds("scout-main", "turn-1");
+      const m2 = fx.person("scout-main", "@devs the send button froze");
+      fx.reports.turnBegins("scout-main", "turn-2", m2.id);
+      for (const ref of [m1.id, "D1"]) {
+        const old = await fx.call("scout", "scout-main", body("Pictures never load", ref), "turn-2");
+        expect(String(old.body.text)).toMatch(/^Nothing sent/);
+      }
+      expect(fx.sent).toHaveLength(0);
+      fx.reports.turnEnds("scout-main", "turn-2");
+      fx.busy.delete("scout-main");
+      await fx.settle();
+      expect(summaryOf(fx, "the send button froze")).not.toContain("Pictures never load");
+      expect(summaryOf(fx, "pictures never load")).toContain("No summary from a bot");
+    });
+
+    it("sends nothing for a call without a ref while another @devs message waits in the chat, even one its turn does not own", async () => {
+      const fx = fixture();
+      const m1 = fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1", m1.id);
+      fx.busy.add("scout-main");
+      fx.person("scout-main", "@devs the send button froze");
+      const answer = await fx.call("scout", "scout-main", body("Send button froze"), "turn-1");
+      expect(String(answer.body.text)).toMatch(/^Nothing sent: more than one message in this chat tags @devs/);
+      expect(String(answer.body.text)).toContain(`${m1.id} "pictures never load"`);
+      expect(String(answer.body.text)).not.toContain("the send button froze");
+      expect(fx.sent).toHaveLength(0);
+    });
+
+    it("names the message field when its ref is too long", async () => {
+      const fx = fixture();
+      fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      const answer = await fx.call("scout", "scout-main", body("Pictures never load", "x".repeat(41)), "turn-1");
+      expect(answer.status).toBe(400);
+      expect(String(answer.body.error)).toMatch(/^report_bug's message is the ref/);
+      expect(fx.sent).toHaveLength(0);
+    });
+
+    it("says a send that failed failed, also when the call is repeated", async () => {
+      const fx = fixture({ outcomes: [{ ok: false, retry: false, why: "refused", detail: "description is too long." }] });
+      const m1 = fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      const failed = await fx.call("scout", "scout-main", body("Pictures never load", m1.id), "turn-1");
+      expect(String(failed.body.text)).toMatch(/^Not sent\./);
+      const again = await fx.call("scout", "scout-main", body("Pictures never load", m1.id), "turn-1");
+      expect(String(again.body.text)).toMatch(/^Already tried and not sent/);
+      expect(String(again.body.text)).not.toContain("Already sent");
+      expect(fx.sent).toHaveLength(1);
+    });
+
+    it("gives a message left waiting by a turn that never called report_bug the server's facts, not the next turn's summary", async () => {
+      const fx = fixture();
+      fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      fx.busy.add("scout-main");
+      fx.advance(30_000);
+      const m2 = fx.person("scout-main", "@devs the send button froze");
+      fx.reports.tick();
+      // turn 1 answers without report_bug; the queued send starts turn 2 while the chat is still busy
+      fx.reports.turnEnds("scout-main", "turn-1");
+      fx.reports.turnBegins("scout-main", "turn-2");
+      expect(fx.reports.note("scout-main", true)).toContain("this message tags @devs");
+      expect(String((await fx.call("scout", "scout-main", body("Send button froze"), "turn-2")).body.text)).toMatch(/^Nothing sent: more than one/);
+      const answer = await fx.call("scout", "scout-main", body("Send button froze", m2.id), "turn-2");
+      expect(fx.sent.map(first)).toEqual(["the send button froze"]);
+      expect(fx.sent[0]!.description).toContain("Scout's summary: Send button froze");
+      expect(String(answer.body.text)).toContain("report-1");
+      fx.reports.turnEnds("scout-main", "turn-2");
+      fx.busy.delete("scout-main");
+      await fx.settle();
+      expect(fx.sent.map(first)).toEqual(["the send button froze", "pictures never load"]);
+      expect(summaryOf(fx, "pictures never load")).toContain("No summary from a bot: the bot did not call report_bug.");
+      expect(summaryOf(fx, "pictures never load")).not.toContain("Send button froze");
+    });
+
+    it("leaves a message the server is already sending to it, and answers the turn's next message", async () => {
+      let open!: () => void;
+      const fx = fixture({ sendGate: new Promise<void>((resolve) => { open = resolve; }) });
+      fx.person("scout-main", "@devs pictures never load");
+      fx.advance(LONGEST_WAIT_MS - 30_000);
+      const m2 = fx.person("scout-main", "@devs the send button froze");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      fx.busy.add("scout-main");
+      fx.advance(30_000);
+      fx.reports.tick();
+      expect(fx.sent.map(first)).toEqual(["pictures never load"]);
+      const calling = fx.call("scout", "scout-main", body("Send button froze", m2.id), "turn-1");
+      open();
+      const answer = await calling;
+      await fx.reports.idle();
+      expect(fx.sent.map(first)).toEqual(["pictures never load", "the send button froze"]);
+      expect(summaryOf(fx, "pictures never load")).toContain("No summary from a bot");
+      expect(summaryOf(fx, "the send button froze")).toContain("Scout's summary: Send button froze");
+      expect(String(answer.body.text)).toContain("report-2");
+      expect(String(answer.body.text)).not.toContain("report-1");
+    });
+
+    it("lets a turn's record go when it ends, and a call still running from it binds nothing", async () => {
+      const fx = fixture();
+      fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      fx.busy.add("scout-main");
+      fx.reports.turnEnds("scout-main", "turn-1");
+      const late = await fx.call("scout", "scout-main", body("Pictures never load"), "turn-1");
+      expect(String(late.body.text)).toMatch(/^Nothing sent/);
+      expect(fx.sent).toHaveLength(0);
+      fx.busy.delete("scout-main");
+      await fx.settle();
+      expect(fx.sent[0]!.description).toContain("No summary from a bot: the bot did not call report_bug.");
+    });
+
+    it("keeps a long turn's message however many empty turns run in other chats meanwhile", async () => {
+      const fx = fixture();
+      fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "long-turn");
+      for (let turn = 0; turn < 600; turn += 1) {
+        fx.reports.turnBegins(`chat-${turn}`, `other-${turn}`);
+        fx.reports.turnEnds(`chat-${turn}`, `other-${turn}`);
+      }
+      const answer = await fx.call("scout", "scout-main", body("Pictures never load"), "long-turn");
+      expect(answer.status).toBe(200);
+      expect(fx.sent[0]!.description).toContain("Scout's summary: Pictures never load");
+    });
+
+    it("never names an earlier turn's report to a call bound to no message", async () => {
+      const fx = fixture();
+      fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      await fx.call("scout", "scout-main", body("Pictures never load"), "turn-1");
+      fx.reports.turnEnds("scout-main", "turn-1");
+      fx.reports.turnBegins("scout-main", "turn-2");
+      // written while turn 2 runs (a steered message): the next turn's, or the server's
+      fx.person("scout-main", "@devs the send button froze");
+      const unbound = await fx.call("scout", "scout-main", body("Send button froze"), "turn-2");
+      expect(unbound.status).toBe(200);
+      expect(String(unbound.body.text)).toMatch(/^Nothing sent/);
+      expect(String(unbound.body.text)).not.toContain("report-1");
+      expect(fx.sent).toHaveLength(1);
+    });
+
+    it("gives each of two turns that began before either called only its own message", async () => {
+      const fx = fixture();
+      fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      fx.busy.add("scout-main");
+      const m2 = fx.person("scout-main", "@devs the send button froze");
+      fx.reports.turnBegins("scout-main", "turn-2");
+      const two = await fx.call("scout", "scout-main", body("Send button froze", m2.id), "turn-2");
+      const one = await fx.call("scout", "scout-main", body("Pictures never load"), "turn-1");
+      expect(fx.sent.map(first)).toEqual(["the send button froze"]);
+      expect(fx.sent[0]!.description).toContain("Scout's summary: Send button froze");
+      expect(String(two.body.text)).toContain("report-1");
+      expect(String(one.body.text)).toMatch(/^Nothing sent/);
+      fx.busy.delete("scout-main");
+      await fx.settle();
+      expect(summaryOf(fx, "pictures never load")).toContain("No summary from a bot");
+    });
+
+    it("moves a message to a retry of its turn's request, and refuses the replaced turn's call", async () => {
+      const fx = fixture();
+      const request = fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1", request.id);
+      fx.busy.add("scout-main");
+      fx.reports.turnEnds("scout-main", "turn-1");
+      fx.reports.turnBegins("scout-main", "turn-1-retry", request.id);
+      const replaced = await fx.call("scout", "scout-main", body("Old attempt"), "turn-1");
+      expect(String(replaced.body.text)).toMatch(/^Nothing sent/);
+      const retried = await fx.call("scout", "scout-main", body("Pictures never load"), "turn-1-retry");
+      expect(String(retried.body.text)).toContain("report-1");
+      expect(fx.sent).toHaveLength(1);
+      expect(fx.sent[0]!.description).toContain("Scout's summary: Pictures never load");
+      expect(fx.sent[0]!.description).not.toContain("Old attempt");
+      // a turn for another request does not take it over
+      const other = fixture();
+      const asked = other.person("scout-main", "@devs pictures never load");
+      other.reports.turnBegins("scout-main", "turn-1", asked.id);
+      other.reports.turnEnds("scout-main", "turn-1");
+      const next = other.person("scout-main", "and the send button too");
+      other.reports.turnBegins("scout-main", "turn-2", next.id);
+      expect(String((await other.call("scout", "scout-main", body("Send button"), "turn-2")).body.text)).toMatch(/^Nothing sent/);
+      expect(other.sent).toHaveLength(0);
+    });
+
+    it("answers a repeated call as already sent, with the report's id, and sends nothing more", async () => {
+      const fx = fixture();
+      const m1 = fx.person("scout-main", "@devs pictures never load");
+      fx.reports.turnBegins("scout-main", "turn-1");
+      await fx.call("scout", "scout-main", body("Pictures never load"), "turn-1");
+      const again = await fx.call("scout", "scout-main", body("Pictures never load", m1.id), "turn-1");
+      expect(again.status).toBe(200);
+      expect(String(again.body.text)).toContain("Already sent as report report-1");
+      expect(fx.sent).toHaveLength(1);
+    });
+
+    it("sends two calls made at the same moment each for the message it names, or answers the second as repeated for one", async () => {
+      const both = fixture();
+      const p1 = both.person("scout-main", "@devs pictures never load");
+      const p2 = both.person("scout-main", "@devs the send button froze again");
+      both.reports.turnBegins("scout-main", "turn-1");
+      const [b2, b1] = await Promise.all([
+        both.call("scout", "scout-main", body("Send button froze", p2.id), "turn-1"),
+        both.call("scout", "scout-main", body("Pictures never load", p1.id), "turn-1"),
+      ]);
+      expect([b2.status, b1.status]).toEqual([200, 200]);
+      expect(both.sent.map(first).sort()).toEqual(["pictures never load", "the send button froze again"]);
+      expect(summaryOf(both, "pictures never load")).toContain("Scout's summary: Pictures never load");
+      expect(summaryOf(both, "the send button froze again")).toContain("Scout's summary: Send button froze");
+      const idOf = (words: string) => `report-${both.sent.findIndex((report) => first(report) === words) + 1}`;
+      expect(String(b2.body.text)).toContain(idOf("the send button froze again"));
+      expect(String(b1.body.text)).toContain(idOf("pictures never load"));
+
+      const one = fixture();
+      const only = one.person("scout-main", "@devs pictures never load");
+      one.reports.turnBegins("scout-main", "turn-1");
+      const [c, d] = await Promise.all([
+        one.call("scout", "scout-main", body("Pictures never load", only.id), "turn-1"),
+        one.call("scout", "scout-main", body("Pictures never load", only.id), "turn-1"),
+      ]);
+      expect(one.sent).toHaveLength(1);
+      expect([String(c.body.text), String(d.body.text)].filter((text) => text.includes("Already sent as report report-1"))).toHaveLength(1);
+    });
+
+    it("binds no message written after its turn began, and names no report", async () => {
+      const fx = fixture();
+      fx.reports.turnBegins("scout-main", "turn-1");
+      fx.person("scout-main", "@devs pictures never load");
+      const early = await fx.call("scout", "scout-main", body("Pictures never load"), "turn-1");
+      expect(early.status).toBe(200);
+      expect(String(early.body.text)).toMatch(/^Nothing sent/);
+      expect(fx.sent).toHaveLength(0);
+    });
   });
 
   it("sends the facts itself, once, when the bot never calls report_bug, and a system line says so", async () => {
@@ -193,7 +578,7 @@ describe("a message that tags @devs", () => {
     fx.advance(NO_ANSWER_MS);
     await fx.settle();
     expect(fx.sent).toEqual([]);
-    expect((await fx.call("scout", "scout-main", { went_wrong: "x" })).status).toBe(409);
+    expect((await fx.call("scout", "scout-main", { went_wrong: "x" }, "turn-1")).status).toBe(409);
     fx.person("scout-main", "@devs a person during a routine");
     fx.advance(NO_ANSWER_MS);
     await fx.settle();
@@ -208,7 +593,7 @@ describe("a message that tags @devs", () => {
     fx.advance(NO_ANSWER_MS);
     await fx.settle();
     expect(fx.sent).toEqual([]);
-    expect((await fx.call("scout", "scout-main", { went_wrong: "x" })).status).toBe(409);
+    expect((await fx.call("scout", "scout-main", { went_wrong: "x" }, "turn-1")).status).toBe(409);
     fx.stop();
   });
 });
@@ -220,9 +605,10 @@ describe("what the person is told, in their language", () => {
   it("the line the bot passes on is German, and so is the system line when the bot does not pass it on", async () => {
     const fx = fixture({ profileEmail: "ada@example.com", lineLanguage: german });
     fx.person("scout-main", "@devs die Bilder laden nicht", ada);
+    fx.reports.turnBegins("scout-main", "turn-1");
     fx.busy.add("scout-main");
     fx.reports.note("scout-main", true);
-    const answer = await fx.call("scout", "scout-main", { went_wrong: "Bilder laden nicht" });
+    const answer = await fx.call("scout", "scout-main", { went_wrong: "Bilder laden nicht" }, "turn-1");
     const line = "An das Dusk-Team gesendet (Bericht report-1). Das dusk-Team bekommt ihn per E-Mail und antwortet dir an ada@example.com.";
     expect(answer.body.text).toBe(`Sent. Tell the person this line in your reply, word for word: "${line}"`);
     fx.bot("scout-main", "Ich schaue mir das an.", { turnId: "t1", turnSucceeded: true });
@@ -235,9 +621,10 @@ describe("what the person is told, in their language", () => {
   it("a report that waits is explained in German, not twice when the bot passed it on, and its later send is told in German", async () => {
     const fx = fixture({ outcomes: [{ ok: false, retry: true, why: "offline" }], lineLanguage: german });
     fx.person("scout-main", "@devs offline", ada);
+    fx.reports.turnBegins("scout-main", "turn-1");
     fx.busy.add("scout-main");
     fx.reports.note("scout-main", true);
-    const answer = await fx.call("scout", "scout-main", { went_wrong: "offline" });
+    const answer = await fx.call("scout", "scout-main", { went_wrong: "offline" }, "turn-1");
     const waiting = "Noch nicht gesendet: der Server des Dusk-Teams war nicht erreichbar. Der Bericht ist gespeichert und wird so bald wie möglich von selbst gesendet, du musst ihn also nicht noch einmal senden.";
     expect(answer.body.text).toBe(`Not sent. Tell the person this line in your reply, word for word: "${waiting}"`);
     fx.bot("scout-main", waiting, { turnId: "t1", turnSucceeded: true });
@@ -327,14 +714,20 @@ describe("the person's address", () => {
 });
 
 describe("a group chat", () => {
-  it("sends from the bot handling the message, and a second bot is told it already went", async () => {
+  it("sends from the first bot whose turn began after the message, and a later bot's turn sends nothing and names no report", async () => {
     const fx = fixture();
     fx.person("room", "@devs the room is stuck");
     fx.busy.add("room");
+    fx.reports.turnBegins("room", "rover-hop");
     expect(fx.reports.note("room", true)).toContain("report_bug");
-    expect((await fx.call("rover", "room", { went_wrong: "The room is stuck" })).status).toBe(200);
+    expect((await fx.call("rover", "room", { went_wrong: "The room is stuck" }, "rover-hop")).status).toBe(200);
     expect(fx.reports.note("room", true)).toBe("");
-    expect((await fx.call("scout", "room", { went_wrong: "The room is stuck" })).body.text).toMatch(/^Already sent as report report-1/);
+    fx.reports.turnEnds("room", "rover-hop");
+    fx.reports.turnBegins("room", "scout-hop");
+    expect(fx.reports.note("room", true)).toBe("");
+    const later = await fx.call("scout", "room", { went_wrong: "The room is stuck" }, "scout-hop");
+    expect(String(later.body.text)).toMatch(/^Nothing sent/);
+    expect(String(later.body.text)).not.toContain("report-1");
     fx.bot("room", "Done.", { from: { botId: "rover", name: "Rover", color: "blue" }, turnId: "t1", turnSucceeded: true });
     fx.busy.delete("room");
     await fx.settle();
@@ -366,9 +759,10 @@ describe("closing the loop on a report", () => {
   /** A report sent from Scout's chat by Bob, with Scout's summary; the person's message. */
   async function reported(fx: ReturnType<typeof fixture>, words = "@devs the calendar never syncs") {
     const message = fx.person("scout-main", words, { sender: { name: "Bob", id: "p_bob_bob_bob_bob_bob_bob_bob" } });
+    fx.reports.turnBegins("scout-main", `turn-${message.id}`);
     fx.busy.add("scout-main");
     fx.reports.note("scout-main", true);
-    expect((await fx.call("scout", "scout-main", { went_wrong: "The calendar never syncs" })).status).toBe(200);
+    expect((await fx.call("scout", "scout-main", { went_wrong: "The calendar never syncs" }, `turn-${message.id}`)).status).toBe(200);
     fx.busy.delete("scout-main");
     await fx.settle();
     return message;

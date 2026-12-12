@@ -4,7 +4,7 @@
 // a listed test fails every attempt, the file's later listed tests get none.
 import { appendFileSync } from "node:fs";
 import type { RunnerTask, RunnerTestCase } from "vitest";
-import { VitestTestRunner } from "vitest/runners";
+import { TestRunner as VitestTestRunner } from "vitest";
 import { CI_RETRIES, findRetryEntry, loadRetryList, retriesInCi, testIdentity } from "./ci-retry-list.mjs";
 
 // Fails open: the list is a CI convenience, and a list that cannot be read

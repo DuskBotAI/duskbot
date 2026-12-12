@@ -1,11 +1,12 @@
 // Real server and connected-apps bridge, a fake Claude CLI that starts the connection as a model does, and a loopback connection service.
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { launchDumpHolding, type LaunchDump } from "./testing/launch-dumps.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 
@@ -14,7 +15,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 describe("/setup connects an app through a Connect card, against the real server", () => {
   let home = "";
   let data = "";
-  let dump = "";
+  let dumpDir = "";
   let output = "";
   let child: ChildProcess | null = null;
   let base = "";
@@ -44,18 +45,19 @@ describe("/setup connects an app through a Connect card, against the real server
     async () => (await api("GET", "/api/bots?messages=0")).bots.find((bot: any) => bot.id === botId),
     (bot: any) => bot && !bot.busy, "idle bot");
   const setupTurn = async (bot: { id: string; threadId: string }) => {
-    rmSync(dump, { force: true });
+    rmSync(dumpDir, { recursive: true, force: true });
+    mkdirSync(dumpDir, { recursive: true });
     await api("POST", `/api/bots/${bot.id}/messages`, { text: "/setup set up my Gmail", threadId: bot.threadId });
-    await until(() => existsSync(dump), Boolean, "engine launch");
+    // this turn's own launch dump (the setup message is in its prompt), not another launch's, such as the bot's greeting
+    const seen = await until(() => launchDumpHolding(dumpDir, "set up my Gmail"), (dump) => Boolean(dump?.mcpConfig), "engine launch") as LaunchDump & { mcpConfig: NonNullable<LaunchDump["mcpConfig"]> };
     await idle(bot.id);
-    const seen = JSON.parse(readFileSync(dump, "utf8")) as { systemPrompt: string; mcpConfig: { mcpServers: Record<string, unknown> } };
-    return { seen, messages: await messages(bot.threadId) };
+    return { seen: seen as { systemPrompt: string; mcpConfig: { mcpServers: Record<string, unknown> } }, messages: await messages(bot.threadId) };
   };
 
   beforeAll(async () => {
     home = mkdtempSync(join(tmpdir(), "dusk-setup-connect-"));
     data = join(home, "data");
-    dump = join(home, "fake-claude-dump.json");
+    dumpDir = join(home, "dumps");
     mkdirSync(data);
     // The managed connection service is present but knows no accounts, so Gmail is not connected.
     broker = createServer((req, res) => {
@@ -69,7 +71,7 @@ describe("/setup connects an app through a Connect card, against the real server
       instances: { claude: {
         driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
         // Every turn with the connected-apps tools starts a Gmail connection through them, as a model told to would.
-        environment: { FAKE_CLAUDE_CONNECT_APPS: "gmail", FAKE_CLAUDE_DUMP: dump },
+        environment: { FAKE_CLAUDE_CONNECT_APPS: "gmail", FAKE_CLAUDE_DUMP_DIR: dumpDir },
       } },
     }));
     const port = await freePortBlock([0, 1]);

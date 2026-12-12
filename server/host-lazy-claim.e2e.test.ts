@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -8,6 +8,7 @@ import { writeFileAtomic } from "./atomic.ts";
 import { CONTROL_BUSY, CONTROL_HANDED_BACK, CONTROL_REFUSAL_PLAIN, CONTROL_WAITED, controlRefusal, createControlClient } from "./control-client.ts";
 import { computerPersonAwayText } from "./computer-wait.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { launchDumpHolding } from "./testing/launch-dumps.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { answerYourComputer, openYourComputerCard, withAnswer } from "./testing/your-computer.ts";
@@ -24,6 +25,7 @@ describe("lazy host claim and pin on use (issue #1650)", () => {
   let ui = "";
   let stateFile = "";
   let dumpFile = "";
+  let dumpDir = "";
   let finishFile = "";
   let output = "";
   let child: ChildProcess | null = null;
@@ -31,7 +33,7 @@ describe("lazy host claim and pin on use (issue #1650)", () => {
 
   // No Local VM anywhere, so an Auto turn falls past attachLocalVm to the host fallback.
   const vmState = () => writeFileAtomic(stateFile, JSON.stringify({ noContainers: true }));
-  const resetTurn = () => { vmState(); rmSync(dumpFile, { force: true }); rmSync(finishFile, { force: true }); };
+  const resetTurn = () => { vmState(); rmSync(dumpFile, { force: true }); rmSync(dumpDir, { recursive: true, force: true }); mkdirSync(dumpDir, { recursive: true }); rmSync(finishFile, { force: true }); };
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(base + path, {
       method, headers: { "content-type": "application/json" },
@@ -45,7 +47,7 @@ describe("lazy host claim and pin on use (issue #1650)", () => {
     return result.body;
   };
   async function until<T>(read: () => T | Promise<T>, accept: (value: T) => boolean): Promise<T> {
-    const end = Date.now() + 20_000;
+    const end = Date.now() + hostTimeout(20_000);
     for (;;) {
       const value = await read();
       if (accept(value)) return value;
@@ -53,13 +55,10 @@ describe("lazy host claim and pin on use (issue #1650)", () => {
       await new Promise(resolve => setTimeout(resolve, 40));
     }
   }
-  // The dump file is rewritten by every dispatch; wait for THIS bot's turn.
+  // Every launch keeps its own dump (dump-<pid>.json): wait for THIS bot's, never the latest of whichever launched last.
   const dumpFor = (botId: string): Promise<any> => until((): any => {
-    if (!existsSync(dumpFile)) return null;
-    try {
-      const sent = JSON.parse(readFileSync(dumpFile, "utf8"));
-      return sent.mcpConfig?.mcpServers?.computer?.env?.DUSK_CONTROL_URL?.includes(botId) ? sent : null;
-    } catch { return null; }
+    const sent = launchDumpHolding(dumpDir, botId);
+    return sent?.mcpConfig?.mcpServers?.computer?.env?.DUSK_CONTROL_URL?.includes(botId) ? sent : null;
   }, Boolean);
   const mountedComputer = (sent: any) => sent.mcpConfig.mcpServers.computer;
   const gate = (computer: any) =>
@@ -122,6 +121,8 @@ describe("lazy host claim and pin on use (issue #1650)", () => {
     ui = join(home, "static");
     stateFile = join(home, "vm.json");
     dumpFile = join(home, "dump.json");
+    dumpDir = join(home, "dumps");
+    mkdirSync(dumpDir);
     finishFile = join(home, "finish");
     vmState();
     mkdirSync(data);
@@ -135,7 +136,7 @@ describe("lazy host claim and pin on use (issue #1650)", () => {
     }), { mode: 0o600 });
     writeFileSync(join(data, "config.json"), JSON.stringify({ instances: { claude: {
       driver: "claudeAgent", config: { cli: join(ROOT, "server/testing/fake-claude-cli.ts") },
-      environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
+      environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_DUMP: dumpFile, FAKE_CLAUDE_DUMP_DIR: dumpDir, FAKE_CLAUDE_SLOW_FINISH_GATE: finishFile },
     } } }));
   });
   afterAll(async () => {
@@ -157,7 +158,7 @@ describe("lazy host claim and pin on use (issue #1650)", () => {
         method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ message: marker, wait: 0 }),
       });
       expect(answered.status).toBe(202);
-      const sent: any = await until((): any => { try { const dump = JSON.parse(readFileSync(dumpFile, "utf8")); return JSON.stringify(dump.prompt).includes(marker) ? dump : null; } catch { return null; } }, Boolean);
+      const sent: any = await until((): any => launchDumpHolding(dumpDir, marker), Boolean);
       expect(sent.mcpConfig?.mcpServers?.computer).toBeUndefined();
       writeFileSync(finishFile, "finish");
       const { thread } = await answered.json() as { thread: string };

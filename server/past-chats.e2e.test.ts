@@ -4,12 +4,13 @@
 // reply is scripted, so this proves the plumbing, not a model's judgement. DUSK_PAST_CHATS_TRANSCRIPTS: a folder to
 // write each step's prompt and tool results to.
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlDusk } from "../scripts/control-dusk.ts";
 import { CAPTURE_MARKER } from "./memory-capture.ts";
+import { removeTempDir } from "./testing/cleanup.ts";
 
 const toolText = (content: unknown): string => Array.isArray(content) ? content.map((part) => String(part?.text ?? "")).join("\n") : String(content ?? "");
 const agents = (name: string, input: Record<string, unknown>) => ({ server: "agents", name, input });
@@ -60,7 +61,7 @@ async function setup(env: NodeJS.ProcessEnv = {}) {
     writeFileSync(join(out, name), text);
   };
   const log = () => readFileSync(fixture.info.logPath, "utf8");
-  const close = async () => { await fixture.close(); rmSync(scratch, { recursive: true, force: true }); };
+  const close = async () => { await fixture.close(); await removeTempDir(scratch); };
   return { fixture, api, turn, memory, lines, record, log, close };
 }
 

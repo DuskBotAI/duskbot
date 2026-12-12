@@ -7,7 +7,7 @@ import type { ArtifactsPanelBridge, ArtifactsPanelEvent } from "../../../electro
 
 const { ArtifactPanel, coveredBy, fixMessage } = await import("./ArtifactPanel");
 const { StoreContext } = await import("@/state/store");
-const { artifactPanelState, clampPanelWidth, closePanel, mayOpenByItself, panelFits, panelMaxWidth, resetArtifactPanelForTests, showInPanel } = await import("./panel-state");
+const { CHAT_MIN, artifactPanelState, clampPanelWidth, closePanel, mayOpenByItself, panelFits, panelMaxWidth, resetArtifactPanelForTests, showInPanel } = await import("./panel-state");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -204,7 +204,7 @@ describe("the artifact beside the chat", () => {
     row.append(wrapper);
     row.getBoundingClientRect = () => ({ width: 1600, height: 800, left: 0, top: 0, right: 1600, bottom: 800, x: 0, y: 0, toJSON() {} }) as DOMRect;
     document.body.append(row);
-    expect(panelMaxWidth(slot)).toBe(1600 - 288 - 320 - 480);
+    expect(panelMaxWidth(slot)).toBe(1600 - 288 - 320 - CHAT_MIN);
     expect(panelFits(panelMaxWidth(slot))).toBe(true);
     expect(panelFits(399)).toBe(false);
   });

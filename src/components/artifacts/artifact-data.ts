@@ -82,7 +82,7 @@ export function openArtifactFromChat(card: Pick<ChatArtifactCard, "id" | "url" |
   if (!panelBridge()) return openArtifact(card);
   const room = roomBeside();
   if (room === "none") return openArtifact(card);
-  if (room === "collapse") makeRoom();
+  makeRoom(room);
   showInPanel({ id: card.id, title: card.title, kind: card.kind, version: card.version, ...from });
   return Promise.resolve();
 }

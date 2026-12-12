@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { isKnownArtifactLink, noteArtifactCard, openArtifactFromChat, openArtifactLink, openListedArtifact, setSettingsCloser } = await import("./artifact-data");
-const { artifactPanelState, makingRoom, mayAutoOpen, noteThreadShown, resetArtifactPanelForTests, roomBeside, setRoomMaker, showInPanel } = await import("./panel-state");
+const { artifactPanelState, closePanel, makingRoom, mayAutoOpen, noteThreadShown, resetArtifactPanelForTests, roomBeside, setRoomMaker, showInPanel } = await import("./panel-state");
 
 const ID = "a0123456789abcdefghijk";
 const card = { id: ID, url: `https://artifacts.dusk.bot/a/${ID}`, title: "Tip splitter", kind: "app" as const, version: 2 };
@@ -21,7 +21,7 @@ function row(width: number, { botPanel = 0, inbox = 0 } = {}) {
     el.append(c);
     return c;
   };
-  column(288);
+  column(288, "data-sidebar-root");
   column(300, undefined, "1");
   column(0, "data-artifact-panel");
   if (botPanel) column(botPanel, "data-panel-slot");
@@ -48,8 +48,26 @@ describe("an artifact always opens on the right", () => {
     row(1440, { botPanel: 320, inbox: 360 });
     expect(roomBeside()).toBe("collapse");
     document.body.innerHTML = "";
-    row(1100, { botPanel: 320 });
+    row(1040);
+    expect(roomBeside(), "the default window: the sidebar goes down to its rail").toBe("rail");
+    document.body.innerHTML = "";
+    row(1040, { botPanel: 320 });
+    expect(roomBeside()).toBe("rail");
+    document.body.innerHTML = "";
+    row(880, { botPanel: 320 });
     expect(roomBeside()).toBe("none");
+  });
+
+  it("at the default window size docks with the sidebar down to its rail, given back when the panel closes", async () => {
+    row(1040, { botPanel: 320 });
+    const putAway = vi.fn();
+    setRoomMaker(putAway);
+    await openArtifactFromChat(card, { botId: "b1", threadId: "t1" });
+    expect(putAway).toHaveBeenCalledTimes(1);
+    expect(artifactPanelState()).toMatchObject({ open: { id: ID }, rail: true });
+    expect(openPage).not.toHaveBeenCalled();
+    closePanel();
+    expect(artifactPanelState().rail).toBe(false);
   });
 
   it("puts the bot's panel away to make room instead of opening a window", async () => {
@@ -64,7 +82,7 @@ describe("an artifact always opens on the right", () => {
   });
 
   it("opens its own window only when even that leaves the chat under its minimum", async () => {
-    row(1100, { botPanel: 320 });
+    row(880, { botPanel: 320 });
     const putAway = vi.fn();
     setRoomMaker(putAway);
     await openArtifactFromChat(card);
@@ -78,7 +96,7 @@ describe("an artifact always opens on the right", () => {
     row(1440, { botPanel: 320 });
     expect(mayAutoOpen("t1", Date.now())).toBe(true);
     document.body.innerHTML = "";
-    row(1100, { botPanel: 320 });
+    row(880, { botPanel: 320 });
     expect(mayAutoOpen("t1", Date.now())).toBe(false);
     expect(mayAutoOpen("t9", Date.now()), "a chat not on screen").toBe(false);
     showInPanel({ id: ID, title: "Tip splitter", kind: "app", version: 1, threadId: "t9" });

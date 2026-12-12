@@ -203,7 +203,7 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
       const most = maxWidth();
       // while the columns put away for it are still closing, the panel waits at its narrowest; any other squeeze (the
       // person opened the bot's panel) closes it, as the person's latest move wins
-      if (!panelFits(most) && !(makingRoom() && panelFits(panelMaxWidth(slot.current, true)))) { closePanel(false); return; }
+      if (!panelFits(most) && !(makingRoom() && panelFits(panelMaxWidth(slot.current, artifactPanelState().rail ? "sidebar" : "panels")))) { closePanel(false); return; }
       setWidth((current) => (current > most ? clampPanelWidth(current, most) : current));
     };
     const watch = new ResizeObserver(refit);

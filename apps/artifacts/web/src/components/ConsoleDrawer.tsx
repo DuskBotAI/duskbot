@@ -51,7 +51,6 @@ export function ConsoleDrawer({ errors, title, version, onClear, onFix }: { erro
           {errors.map((e, i) => (
             <li key={i} className="flex gap-3 py-1 text-danger shadow-[0_-1px_0_var(--color-edge)] first:shadow-none">
               <span className="min-w-0 flex-1 break-words">{e.message}</span>
-              {e.line && <span className="shrink-0 text-ink-tertiary">line {e.line}</span>}
             </li>
           ))}
         </ol>

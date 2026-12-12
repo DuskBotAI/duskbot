@@ -32,6 +32,8 @@ function fakeElectron() {
         setWebRTCIPHandlingPolicy: (policy) => { this.webContents.policy = policy; },
         setWindowOpenHandler: (handler) => { this.webContents.openHandler = handler; },
         on: (name, handler) => { this.handlers[name] = handler; },
+        ran: [],
+        executeJavaScript: (code) => { this.webContents.ran.push(code); return Promise.resolve(); },
       };
       made.windows.push(this);
     }
@@ -161,4 +163,17 @@ test("refuses an address off the artifacts host and origins that are the same", 
   assert.throws(() => createArtifactsWindow({ electron, url: "https://evil.example/", ...ORIGINS }));
   assert.throws(() => artifactsOrigins({ artifactsUrl: "https://artifacts.dusk.bot", usercontentOrigin: "https://artifacts.dusk.bot" }));
   assert.equal(artifactsNavigationAllowed("https://dusk.bot/x", artifactsOrigins({ artifactsUrl: "https://artifacts.dusk.bot", usercontentOrigin: "https://usercontent.dusk.bot" })), false);
+});
+
+test("an artifact stopped by the shim's own policy gets its Reload card in the window too", () => {
+  const { electron } = fakeElectron();
+  const main = { url: "https://artifacts.dusk.bot/a/x" };
+  const shim = { url: "https://usercontent.dusk.bot/shim/v1", parent: main };
+  const frames = new Map([["3:1", { url: "about:srcdoc", parent: shim }], ["3:2", { url: "", parent: { url: "about:srcdoc", parent: shim } }]]);
+  const win = createArtifactsWindow({ electron: { ...electron, webFrameMain: { fromId: (p, r) => frames.get(`${p}:${r}`) } }, url: "https://artifacts.dusk.bot/", ...ORIGINS });
+  win.webContents.mainFrame = main;
+  win.handlers["did-fail-load"]({}, -30, "ERR_BLOCKED_BY_CSP", "https://evil.example/", false, 3, 2);
+  assert.equal(win.webContents.ran.length, 0);
+  win.handlers["did-fail-load"]({}, -30, "ERR_BLOCKED_BY_CSP", "https://evil.example/", false, 3, 1);
+  assert.ok(win.webContents.ran.some((code) => code.includes("dusk-frame-left")));
 });

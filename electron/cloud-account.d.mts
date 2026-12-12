@@ -129,7 +129,8 @@ export type CloudUpgradeResult =
   | { outcome: "failed" };
 export type ArtifactsPanelEvent =
   | { type: "closed" | "window" | "failed" | "legacy"; id: string | null; reason?: "account" }
-  | { type: "fix"; id: string | null; text: string; v?: number };
+  | { type: "fix"; id: string | null; text: string; v?: number }
+  | { type: "version"; id: string; v: number };
 
 export interface ArtifactsPanelBridge {
   /** `{ opened: true, panel: true }` once it shows beside the chat; otherwise it opened elsewhere (a window or the browser). */

@@ -7,6 +7,10 @@
 
 import { createHash } from "node:crypto";
 
+import { tellFrameLeft } from "./artifacts-panel.mjs";
+
+const ABORTED = -3;
+
 /** The partition every artifacts window used before sessions were kept apart per account; cleared, never used again. */
 export const ARTIFACTS_PARTITION = "persist:artifacts";
 
@@ -97,7 +101,7 @@ export function artifactsFrameNavigationAllowed(details, origins, mainFrame) {
 
 /**
  * @param {{
- *   electron: { BrowserWindow: any, session: { fromPartition(name: string): any }, shell: { openExternal(url: string): unknown } },
+ *   electron: { BrowserWindow: any, session: { fromPartition(name: string): any }, shell: { openExternal(url: string): unknown }, webFrameMain?: { fromId(processId: number, routingId: number): any } },
  *   url: string, artifactsUrl: string, usercontentOrigin: string, accountUrl?: string, window?: Record<string, unknown>, partition?: string,
  * }} input
  */
@@ -138,9 +142,15 @@ export function createArtifactsWindow(input) {
   contents.on("will-frame-navigate", (details) => {
     if (artifactsFrameNavigationAllowed(details, origins, contents.mainFrame)) return;
     details.preventDefault();
-    let insideShim = false;
-    try { insideShim = Boolean(details.frame?.parent && details.frame.parent !== contents.mainFrame && details.frame.parent.parent === contents.mainFrame); } catch {}
-    if (insideShim) void Promise.resolve(contents.executeJavaScript?.('dispatchEvent(new Event("dusk-frame-left"))', false)).catch(() => {});
+    let frame = null;
+    try { frame = details.frame; } catch {}
+    tellFrameLeft(contents, frame);
+  });
+  contents.on("did-fail-load", (_event, code, _description, _url, isMainFrame, frameProcessId, frameRoutingId) => {
+    if (isMainFrame || code === ABORTED) return;
+    let frame = null;
+    try { frame = input.electron.webFrameMain?.fromId(frameProcessId, frameRoutingId) ?? null; } catch {}
+    tellFrameLeft(contents, frame);
   });
   contents.on("will-attach-webview", (event) => event.preventDefault());
   void win.loadURL(input.url);

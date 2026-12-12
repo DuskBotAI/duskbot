@@ -26,9 +26,10 @@ function fixture({ zoom = 1 } = {}) {
   };
   const cleared = [];
   const session = { fromPartition: (name) => { partitions.push(name); return { setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, clearStorageData: async () => { cleared.push(name); }, clearCache: async () => {}, clearAuthCache: async () => {} }; } };
-  const panel = createArtifactsPanel({ createView, session, shell: { openExternal() {} }, send: (event) => sent.push(event) });
+  const frames = new Map();
+  const panel = createArtifactsPanel({ createView, session, shell: { openExternal() {} }, send: (event) => sent.push(event), frameFromId: (pid, rid) => frames.get(`${pid}:${rid}`) ?? null });
   panel.attach(win);
-  return { panel, win, page, views, children, sent, partitions, cleared };
+  return { panel, win, page, views, children, sent, partitions, cleared, frames };
 }
 const navigate = (contents, url) => { let stopped = false; contents.emit("will-navigate", { preventDefault: () => { stopped = true; } }, url); return stopped; };
 
@@ -126,17 +127,20 @@ test("another account on this computer never sees the last one's artifacts: the 
 
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-test("a second open while the first sign-in runs rides on it, and lands on the second artifact", () => {
+test("a second open while the first sign-in runs rides on it, and the latest ask wins once it lands", () => {
   const f = fixture();
   f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
-  f.panel.show({ id: ID, url: "https://dusk.bot/handoff#t=one", hash: "#v=1", ...HOSTS });
+  f.panel.show({ id: ID, url: "https://dusk.bot/handoff#t=one", hash: "#v=1&theme=light", ...HOSTS });
   const other = `a${"c".repeat(21)}`;
-  f.panel.show({ id: other, url: "https://dusk.bot/handoff#t=two", hash: "#v=2", ...HOSTS });
+  f.panel.show({ id: other, url: "https://dusk.bot/handoff#t=two", hash: "#v=2&theme=dark", ...HOSTS });
   const contents = f.views[0].webContents;
   assert.deepEqual(contents.loaded, ["https://dusk.bot/handoff#t=one"], "no second load that would change only the fragment");
   assert.equal(f.panel.shown(), other);
+  // the first handoff lands on the first artifact; the panel goes on to the one asked for last, in its theme
+  contents.emit("did-navigate", {}, `${BASE}/a/${ID}`);
+  assert.equal(contents.loaded.at(-1), `${BASE}/a/${other}#v=2&theme=dark`);
   contents.emit("did-navigate", {}, `${BASE}/a/${other}`);
-  assert.equal(contents.loaded.at(-1), `${BASE}/a/${other}#v=2`);
+  assert.equal(contents.loaded.length, 2, "and stops there");
   assert.equal(f.views[0].radius, 14, "rounded like the room it sits in");
 });
 
@@ -172,4 +176,44 @@ test("an artifacts app from before the panel gets told apart, and a refused load
   const nested = { isMainFrame: false, url: "https://evil.example/", frame: { origin: "null", url: "", parent: appFrame }, preventDefault() {} };
   contents.emit("will-frame-navigate", nested);
   assert.equal(contents.ran.length, 0, "an app embedding a page it may not load keeps running");
+});
+
+test("an app stopped by the shim's own policy is reported from its failed load; a frame the app made is not", () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, ...HOSTS });
+  const contents = f.views[0].webContents;
+  const shim = { url: "https://usercontent.dusk.bot/shim/v1", parent: contents.mainFrame };
+  const app = { url: "about:srcdoc", parent: shim };
+  f.frames.set("7:1", app);
+  f.frames.set("7:2", { url: "", parent: app });
+  contents.emit("did-fail-load", {}, -30, "ERR_BLOCKED_BY_CSP", "https://evil.example/", false, 7, 2);
+  assert.equal(contents.ran.length, 0);
+  contents.emit("did-fail-load", {}, -30, "ERR_BLOCKED_BY_CSP", "https://evil.example/", false, 7, 1);
+  assert.ok(contents.ran.some((code) => code.includes("dusk-frame-left")));
+  assert.equal(f.sent.length, 0, "a frame's failure is not the panel's");
+});
+
+test("the error page of a failed load is not taken for an older artifacts app", async () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, ...HOSTS });
+  const contents = f.views[0].webContents;
+  contents.drawn = false;
+  contents.emit("did-fail-load", {}, -106, "offline", contents.url, true);
+  contents.emit("did-finish-load");
+  await tick();
+  assert.deepEqual(f.sent, [{ type: "failed", id: ID }]);
+});
+
+test("a version picked inside the panel reaches the chat's cards", () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, hash: "#v=3&theme=dark", ...HOSTS });
+  const contents = f.views[0].webContents;
+  contents.emit("did-navigate-in-page", {}, `${BASE}/a/${ID}#v=2&theme=dark`, true);
+  assert.deepEqual(f.sent.at(-1), { type: "version", id: ID, v: 2 });
+  contents.emit("did-navigate-in-page", {}, `${BASE}/a/${ID}#theme=dark`, true);
+  contents.emit("did-navigate-in-page", {}, "https://usercontent.dusk.bot/shim/v1#n=x", false);
+  assert.equal(f.sent.length, 1);
 });

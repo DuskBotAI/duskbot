@@ -77,6 +77,13 @@ export function showInPanel(artifact: PanelArtifact): void {
   emit();
 }
 
+/** The person moved to another version inside the panel: the cards in the chat show which one is on screen. */
+export function notePanelVersion(id: string, version: number): void {
+  if (!state.open || state.open.id !== id || state.open.version === version) return;
+  state = { open: { ...state.open, version }, seq: state.seq };
+  emit();
+}
+
 /** `byPerson`: the person closed it, so new artifacts in that conversation wait for a click. */
 export function closePanel(byPerson = true): void {
   if (!state.open) return;

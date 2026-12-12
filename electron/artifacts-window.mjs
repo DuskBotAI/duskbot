@@ -135,7 +135,13 @@ export function createArtifactsWindow(input) {
   contents.on("will-navigate", guardTop);
   // the shim answers directly: a frame redirected anywhere is refused
   contents.on("will-redirect", (event, url, _inPlace, isMainFrame) => { if (isMainFrame !== false) guardTop(event, url); else event.preventDefault(); });
-  contents.on("will-frame-navigate", (details) => { if (!artifactsFrameNavigationAllowed(details, origins, contents.mainFrame)) details.preventDefault(); });
+  contents.on("will-frame-navigate", (details) => {
+    if (artifactsFrameNavigationAllowed(details, origins, contents.mainFrame)) return;
+    details.preventDefault();
+    let insideShim = false;
+    try { insideShim = Boolean(details.frame?.parent && details.frame.parent !== contents.mainFrame && details.frame.parent.parent === contents.mainFrame); } catch {}
+    if (insideShim) void Promise.resolve(contents.executeJavaScript?.('dispatchEvent(new Event("dusk-frame-left"))', false)).catch(() => {});
+  });
   contents.on("will-attach-webview", (event) => event.preventDefault());
   void win.loadURL(input.url);
   return win;

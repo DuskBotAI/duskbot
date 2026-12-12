@@ -15,11 +15,12 @@ function fixture({ zoom = 1 } = {}) {
     contentView: { addChildView: (view) => children.push(view), removeChildView: (view) => children.splice(children.indexOf(view), 1) } });
   const views = [];
   const createView = (options) => {
-    const contents = Object.assign(new EventEmitter(), { url: "", loaded: [], ua: "Chrome/1", policy: null, opener: null, focused: 0, closed: false,
+    const contents = Object.assign(new EventEmitter(), { url: "", loaded: [], ua: "Chrome/1", policy: null, opener: null, focused: 0, closed: false, ran: [], drawn: true, mainFrame: { url: "" },
+      executeJavaScript(code) { this.ran.push(code); return Promise.resolve(code.includes("duskPanel") ? this.drawn : undefined); },
       loadURL(url) { this.loaded.push(url); this.url = url; return Promise.resolve(); }, getURL() { return this.url; },
       getUserAgent() { return this.ua; }, setUserAgent(ua) { this.ua = ua; }, setWebRTCIPHandlingPolicy(policy) { this.policy = policy; },
       setWindowOpenHandler(handler) { this.opener = handler; }, focus() { this.focused++; }, isDestroyed() { return this.closed; }, close() { this.closed = true; } });
-    const view = { options, webContents: contents, bounds: null, setBounds(bounds) { this.bounds = bounds; }, setBackgroundColor() {} };
+    const view = { options, webContents: contents, bounds: null, radius: 0, setBounds(bounds) { this.bounds = bounds; }, setBackgroundColor() {}, setBorderRadius(r) { this.radius = r; } };
     views.push(view);
     return view;
   };
@@ -121,4 +122,54 @@ test("another account on this computer never sees the last one's artifacts: the 
   f.panel.show({ id: ID, url: "https://dusk.bot/handoff#t=b", ...HOSTS });
   assert.equal(f.views.length, 2, "a new page in a new session");
   assert.equal(f.partitions.at(-1), artifactsPartition("acct_b"));
+});
+
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+test("a second open while the first sign-in runs rides on it, and lands on the second artifact", () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: "https://dusk.bot/handoff#t=one", hash: "#v=1", ...HOSTS });
+  const other = `a${"c".repeat(21)}`;
+  f.panel.show({ id: other, url: "https://dusk.bot/handoff#t=two", hash: "#v=2", ...HOSTS });
+  const contents = f.views[0].webContents;
+  assert.deepEqual(contents.loaded, ["https://dusk.bot/handoff#t=one"], "no second load that would change only the fragment");
+  assert.equal(f.panel.shown(), other);
+  contents.emit("did-navigate", {}, `${BASE}/a/${other}`);
+  assert.equal(contents.loaded.at(-1), `${BASE}/a/${other}#v=2`);
+  assert.equal(f.views[0].radius, 14, "rounded like the room it sits in");
+});
+
+test("a failed load says so, and Try again loads the same address again", () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, hash: "#v=1", ...HOSTS });
+  const contents = f.views[0].webContents;
+  contents.emit("did-fail-load", {}, -3, "aborted", contents.url, true);
+  assert.equal(f.sent.length, 0, "a replaced load is no failure");
+  contents.emit("did-fail-load", {}, -106, "offline", contents.url, true);
+  assert.deepEqual(f.sent.at(-1), { type: "failed", id: ID });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, hash: "#v=1", force: true, ...HOSTS });
+  assert.equal(contents.loaded.length, 2);
+});
+
+test("an artifacts app from before the panel gets told apart, and a refused load inside an app is reported to the page", async () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 500, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, ...HOSTS });
+  const contents = f.views[0].webContents;
+  contents.drawn = false;
+  contents.emit("did-finish-load");
+  await tick();
+  assert.deepEqual(f.sent.at(-1), { type: "legacy", id: ID });
+  const shim = { url: "https://usercontent.dusk.bot/shim/v1", parent: contents.mainFrame };
+  const details = { isMainFrame: false, url: "https://evil.example/", frame: { origin: "null", url: "about:srcdoc", parent: shim }, stopped: false, preventDefault() { this.stopped = true; } };
+  contents.emit("will-frame-navigate", details);
+  assert.equal(details.stopped, true);
+  assert.ok(contents.ran.some((code) => code.includes("dusk-frame-left")));
+  contents.ran.length = 0;
+  const appFrame = details.frame;
+  const nested = { isMainFrame: false, url: "https://evil.example/", frame: { origin: "null", url: "", parent: appFrame }, preventDefault() {} };
+  contents.emit("will-frame-navigate", nested);
+  assert.equal(contents.ran.length, 0, "an app embedding a page it may not load keeps running");
 });

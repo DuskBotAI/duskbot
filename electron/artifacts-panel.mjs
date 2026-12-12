@@ -9,6 +9,17 @@ const PANEL_PATH = "/__panel/";
 const ARTIFACT_PATH = /^\/a\/(a[a-z0-9]{21})\/?$/;
 const FIX_TEXT_MAX = 6_000;
 const GRANTED = new Set(["fullscreen", "clipboard-sanitized-write"]);
+/** The corner of the room the page leaves for the panel. */
+const PANEL_RADIUS = 14;
+/** Chromium's net::ERR_ABORTED: a load replaced by another, not a page that failed. */
+const ABORTED = -3;
+
+/** A refused load inside an artifact's own frame leaves its preview empty: the artifacts app is told, and offers a reload. */
+export function tellFrameLeft(page, details) {
+  let insideShim = false;
+  try { insideShim = Boolean(details?.frame?.parent && details.frame.parent !== page.mainFrame && details.frame.parent.parent === page.mainFrame); } catch {}
+  if (insideShim) void Promise.resolve(page.executeJavaScript?.('dispatchEvent(new Event("dusk-frame-left"))', false)).catch(() => {});
+}
 
 /** What the artifacts app asked for, when `url` is one of its /__panel/ addresses on its own origin. */
 export function panelAsk(url, artifactsOrigin) {
@@ -54,7 +65,7 @@ const ROUND = (value) => Math.max(0, Math.round(Number(value) || 0));
  */
 export function createArtifactsPanel({ createView, session, shell, send, log = () => {} }) {
   let account = null, legacyCleared = false;
-  let view = null, win = null, origins = null, base = null, bounds = null, placed = false, shown = null, pending = null, signedIn = false;
+  let view = null, win = null, origins = null, base = null, bounds = null, placed = false, shown = null, pending = null, signedIn = false, failed = false;
   const alive = () => Boolean(win && !win.isDestroyed());
   const contents = () => (view && !view.webContents.isDestroyed() ? view.webContents : null);
 
@@ -77,6 +88,7 @@ export function createArtifactsPanel({ createView, session, shell, send, log = (
     partition.setPermissionCheckHandler((_contents, permission) => GRANTED.has(permission));
     view = createView({ webPreferences: { session: partition, contextIsolation: true, sandbox: true, nodeIntegration: false, nodeIntegrationInSubFrames: false, webSecurity: true, webviewTag: false, navigateOnDragDrop: false, spellcheck: false } });
     view.setBackgroundColor?.("#00000000");
+    view.setBorderRadius?.(PANEL_RADIUS);
     const page = view.webContents;
     page.setWebRTCIPHandlingPolicy(ARTIFACTS_WEBRTC_POLICY);
     page.setUserAgent(`${page.getUserAgent()} ${PANEL_UA_TOKEN}`);
@@ -91,8 +103,24 @@ export function createArtifactsPanel({ createView, session, shell, send, log = (
     };
     page.on("will-navigate", guardTop);
     page.on("will-redirect", (event, url, _inPlace, isMainFrame) => { if (isMainFrame !== false) guardTop(event, url); else event.preventDefault(); });
-    page.on("will-frame-navigate", (details) => { if (!origins || !artifactsFrameNavigationAllowed(details, origins, page.mainFrame)) details.preventDefault(); });
+    page.on("will-frame-navigate", (details) => {
+      if (origins && artifactsFrameNavigationAllowed(details, origins, page.mainFrame)) return;
+      details.preventDefault();
+      tellFrameLeft(page, details);
+    });
     page.on("will-attach-webview", (event) => event.preventDefault());
+    page.on("did-fail-load", (_event, code, _description, _url, mainFrame) => {
+      if (!mainFrame || code === ABORTED || !shown) return;
+      failed = true;
+      send({ type: "failed", id: shown });
+    });
+    page.on("did-finish-load", () => {
+      if (!shown || !base || !artifactOf(page.getURL(), base)) return;
+      failed = false;
+      // an artifacts app from before the panel draws no close button of its own: the page then draws one
+      void Promise.resolve(page.executeJavaScript?.("document.documentElement.dataset.duskPanel === '1'", true))
+        .then((drawn) => { if (drawn === false && shown) send({ type: "legacy", id: shown }); }).catch(() => {});
+    });
     page.on("did-navigate", (_event, url) => {
       const id = base ? artifactOf(url, base) : null;
       if (!id) return;
@@ -127,7 +155,8 @@ export function createArtifactsPanel({ createView, session, shell, send, log = (
     signedInTo: (artifactsUrl) => signedIn && base === artifactsUrl,
     /**
      * Shows one artifact. `url` is the handoff link or the artifact's own page; `hash` picks the version and theme.
-     * @param {{ id: string, url: string, hash?: string, artifactsUrl: string, usercontentOrigin: string, accountUrl?: string }} input
+     * `force`: load it again even when the address is the same (Try again after a failed load).
+     * @param {{ id: string, url: string, hash?: string, force?: boolean, artifactsUrl: string, usercontentOrigin: string, accountUrl?: string }} input
      */
     show(input) {
       if (!alive()) throw new Error("artifacts panel: no window");
@@ -137,11 +166,24 @@ export function createArtifactsPanel({ createView, session, shell, send, log = (
       origins = nextOrigins; base = nextBase;
       const target = input.url.startsWith(`${base}/a/`) ? `${base}/a/${input.id}${input.hash ?? ""}` : input.url;
       if (!artifactsNavigationAllowed(target, origins)) throw new Error("artifacts panel: that address is not on the artifacts host");
-      pending = target.startsWith(`${base}/a/`) ? null : { id: input.id, hash: input.hash ?? "" };
-      shown = input.id;
+      const handoff = !target.startsWith(`${base}/a/`);
       const page = ensureView().webContents;
+      // a second open while the first sign-in is still under way: its link differs only after the "#", which would not
+      // load anything; the sign-in already going on carries this artifact instead
+      if (handoff && pending && !input.force && !failed) {
+        pending = { id: input.id, hash: input.hash ?? "" };
+        shown = input.id;
+        layout();
+        page.focus();
+        return;
+      }
+      pending = handoff ? { id: input.id, hash: input.hash ?? "" } : null;
+      shown = input.id;
       const current = page.getURL();
-      if (current !== target) void page.loadURL(target).catch((error) => log(`artifacts panel: ${error?.message ?? error}`));
+      if (current !== target || input.force || failed) {
+        failed = false;
+        void page.loadURL(target).catch((error) => log(`artifacts panel: ${error?.message ?? error}`));
+      }
       layout();
       page.focus();
     },

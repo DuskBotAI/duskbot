@@ -53,7 +53,7 @@ export function createArtifactsOpener({ electron, account, artifactsUrl, fetch: 
     if (already && !already.isDestroyed?.()) { if (already.isMinimized?.()) already.restore?.(); already.focus?.(); return { opened: true }; }
     if (options.panel && panel) {
       const hash = panelHash(options.panel);
-      const shell = { id: artifactId, hash, artifactsUrl: base, usercontentOrigin: hosts, accountUrl: client.accountOrigin() };
+      const shell = { id: artifactId, hash, ...(options.panel.force ? { force: true } : {}), artifactsUrl: base, usercontentOrigin: hosts, accountUrl: client.accountOrigin() };
       try {
         if (panel.signedInTo(base)) { panel.show({ ...shell, url: `${base}/a/${artifactId}` }); return { opened: true, panel: true }; }
         let handoff = null;

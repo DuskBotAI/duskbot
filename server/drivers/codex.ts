@@ -1384,13 +1384,9 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       try {
         let initialized = server.initialized as { userAgent?: unknown } | undefined;
         if (initialized === undefined) {
-          try {
-            initialized = await request("initialize", {
-              clientInfo: { name: "duskbot", title: "dusk bot", version: serverVersion() },
-              // Named permission profiles are an experimental app-server field in Codex 0.151.
-              capabilities: { experimentalApi: true },
-            });
-          } catch (error) { if (!abandoned) noteCodexLaunch(false); throw error; }
+          // Named permission profiles (capabilities.experimentalApi) are an experimental app-server field in Codex 0.151.
+          try { initialized = await request("initialize", { clientInfo: { name: "duskbot", title: "dusk bot", version: serverVersion() }, capabilities: { experimentalApi: true } }); }
+          catch (error) { if (!abandoned) noteCodexLaunch(false); throw error; }
           noteCodexLaunch(true);
           send({ jsonrpc: "2.0", method: "initialized", params: {} });
           server.initialized = initialized ?? null;

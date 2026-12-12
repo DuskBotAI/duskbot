@@ -6,6 +6,7 @@ import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import { z } from "zod";
 
+import { ARTIFACT_EDITS_MAX, applyArtifactEdits } from "../artifacts/edits.ts";
 import { ARTIFACT_ID, ARTIFACT_LIMITS, type ArtifactMeta, type ChatArtifactCard } from "../../shared/artifacts.ts";
 import { markdownLines } from "../../shared/documents.ts";
 import { redactSecretsInText } from "../../shared/redact.ts";
@@ -57,7 +58,9 @@ const content = z.string().min(1).max(ARTIFACT_LIMITS.appSourceBytes);
 const id = z.string().regex(ARTIFACT_ID);
 const bodies = z.discriminatedUnion("action", [
   z.object({ action: z.literal("create"), title, kind: z.enum(["doc", "app"]), format: z.enum(["markdown", "html", "jsx"]), content }).strict(),
-  z.object({ action: z.literal("update"), id, title: title.optional(), content: content.optional(), note: z.string().max(200).optional() }).strict(),
+  z.object({ action: z.literal("update"), id, title: title.optional(), content: content.optional(),
+    edits: z.array(z.object({ find: z.string().max(ARTIFACT_LIMITS.appSourceBytes), replace: z.string().max(ARTIFACT_LIMITS.appSourceBytes) }).strict()).min(1).max(ARTIFACT_EDITS_MAX).optional(),
+    note: z.string().max(200).optional() }).strict(),
   z.object({ action: z.literal("list"), id: id.optional(), export_as: z.enum(["md", "html", "docx"]).optional() }).strict(),
 ]);
 
@@ -147,20 +150,30 @@ export function createArtifactRoutes(deps: ArtifactRouteDeps) {
 
     const name = deps.botName(ctx.botId).slice(0, 80) || "Bot";
     const newTitle = masked(body.title), newContent = masked(body.content);
-    let result;
+    let result, edited: string | undefined;
     if (body.action === "create") {
       if ((body.kind === "doc") !== (body.format === "markdown")) {
         return void ctx.json(ctx.res, 400, { error: "A doc's format is markdown; an app's is html or jsx." });
       }
       result = await deps.client.create({ title: newTitle.value!, kind: body.kind, format: body.kind === "doc" ? "pm" : body.format as "html" | "jsx", content: newContent.value!, botName: name }, call);
     } else {
-      if (body.title === undefined && body.content === undefined) return void ctx.json(ctx.res, 400, { error: "Send content (the whole new text), title, or both." });
+      if (body.content !== undefined && body.edits) return void ctx.json(ctx.res, 400, { error: "Send edits for a small change or content for a rewrite, not both." });
+      if (body.title === undefined && body.content === undefined && !body.edits) return void ctx.json(ctx.res, 400, { error: "Send edits, content (the whole new text), title, or a mix." });
       const base = seen.get(seenKey(ctx.botId, body.id));
       // a write merges against the version the bot read; without one it would replace what people typed meanwhile
       if (base === undefined) return void ctx.json(ctx.res, 409, { error: `Read ${body.id} with list_artifacts first (it may have changed), then call update_artifact with your change merged into it.` });
+      if (body.edits) {
+        const current = await deps.client.read(body.id, call);
+        if (!current.ok) return failed(ctx, current, body.id);
+        if (current.version !== base) return failed(ctx, { ok: false, reason: "conflict", head: current.version, message: "" }, body.id);
+        const applied = applyArtifactEdits(current.content, body.edits);
+        if (!applied.ok) return void ctx.json(ctx.res, 400, { error: applied.error });
+        if (applied.text.length > ARTIFACT_LIMITS.appSourceBytes) return void ctx.json(ctx.res, 400, { error: "With these edits the artifact would be over its size limit. Nothing was saved." });
+        edited = masked(applied.text).value;
+      }
       result = await deps.client.update(body.id, {
         ...(newTitle.value === undefined ? {} : { title: newTitle.value }),
-        ...(newContent.value === undefined ? {} : { content: newContent.value }),
+        ...(newContent.value === undefined ? edited === undefined ? {} : { content: edited } : { content: newContent.value }),
         baseVersion: base,
         ...(body.note ? { note: body.note } : {}),
         ...(deps.named?.(ctx.threadId, body.id) ? { personNamed: true } : {}),
@@ -170,7 +183,7 @@ export function createArtifactRoutes(deps: ArtifactRouteDeps) {
     if (!result.ok) return failed(ctx, result, body.action === "update" ? body.id : undefined);
     const { artifact, version } = result;
     remember(ctx.botId, artifact, version);
-    const card = artifactCard(artifact, version, body.action === "create" ? "created" : "updated", artifact.kind === "doc" ? newContent.value : undefined);
+    const card = artifactCard(artifact, version, body.action === "create" ? "created" : "updated", artifact.kind === "doc" ? newContent.value ?? edited : undefined);
     const messageId = ctx.threadId ? deps.post(ctx.botId, ctx.threadId, artifactCardText(card), card) : null;
     const shown = messageId ? " It shows in the chat as a card the person can open." : "";
     const note = newTitle.masked || newContent.masked ? MASKED_NOTE : "";

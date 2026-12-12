@@ -180,7 +180,7 @@
     },
     {
       "name": "create_document",
-      "description": "Save a long structured result (plan, report, draft, a table over ~15 rows) as a document the person can open, edit and download: a file card here, kept in your panel under Files. Then reply in a line or two, never repeating it. Short answers and small tables stay in your message. A multi-page plan, report or handbook to share or keep goes in create_artifact instead.",
+      "description": "Save a long structured result (plan, report, draft, a table over ~15 rows) as a document the person can open, edit and download: a file card here, kept in your panel under Files. Then reply in a line or two, never repeating it. Short answers and small tables stay in your message. A plan, report, guide, handbook, letter or other writing to keep, share or edit goes in create_artifact (kind doc) instead.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

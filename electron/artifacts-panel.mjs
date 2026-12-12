@@ -1,0 +1,225 @@
+// An artifact docked beside the chat in the app's own window: the artifacts app in a view laid over the space the
+// page leaves for it, in the artifacts window's partition and with its WebRTC policy and navigation guards. The page
+// says where that space is; the artifacts app asks to close, pop out or send errors back by navigating to /__panel/*,
+// which never loads.
+import { ARTIFACTS_PARTITION, ARTIFACTS_WEBRTC_POLICY, artifactsPartition, clearArtifactsSession, artifactsFrameNavigationAllowed, artifactsNavigationAllowed, artifactsOrigins } from "./artifacts-window.mjs";
+
+export const PANEL_UA_TOKEN = "DuskArtifactsPanel/1";
+const PANEL_PATH = "/__panel/";
+const ARTIFACT_PATH = /^\/a\/(a[a-z0-9]{21})\/?$/;
+const FIX_TEXT_MAX = 6_000;
+const GRANTED = new Set(["fullscreen", "clipboard-sanitized-write"]);
+/** The corner of the room the page leaves for the panel. */
+const PANEL_RADIUS = 14;
+/** Chromium's net::ERR_ABORTED: a load replaced by another, not a page that failed. */
+const ABORTED = -3;
+
+/** A refused load inside an artifact's own frame leaves its preview empty: the artifacts app is told, and offers a reload. */
+export function tellFrameLeft(page, details) {
+  let insideShim = false;
+  try { insideShim = Boolean(details?.frame?.parent && details.frame.parent !== page.mainFrame && details.frame.parent.parent === page.mainFrame); } catch {}
+  if (insideShim) void Promise.resolve(page.executeJavaScript?.('dispatchEvent(new Event("dusk-frame-left"))', false)).catch(() => {});
+}
+
+/** What the artifacts app asked for, when `url` is one of its /__panel/ addresses on its own origin. */
+export function panelAsk(url, artifactsOrigin) {
+  let parsed;
+  try { parsed = new URL(url); } catch { return null; }
+  if (parsed.origin !== artifactsOrigin || !parsed.pathname.startsWith(PANEL_PATH)) return null;
+  const verb = parsed.pathname.slice(PANEL_PATH.length);
+  if (verb === "close" || verb === "window") return { verb };
+  if (verb !== "fix") return null;
+  const v = Number(parsed.searchParams.get("v"));
+  const text = (parsed.searchParams.get("text") ?? "").slice(0, FIX_TEXT_MAX).trim();
+  return text ? { verb, text, ...(Number.isInteger(v) && v > 0 ? { v } : {}) } : null;
+}
+
+/** The artifact a page of the artifacts app shows, or null. */
+export function artifactOf(url, artifactsOrigin) {
+  try {
+    const parsed = new URL(url);
+    return parsed.origin === artifactsOrigin ? ARTIFACT_PATH.exec(parsed.pathname)?.[1] ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
+/** `#v=3&theme=dark`, the part of the address the artifacts app reads to pick a version and a theme. */
+export function panelHash({ version, theme } = {}) {
+  const parts = [];
+  if (Number.isInteger(version) && version > 0) parts.push(`v=${version}`);
+  if (theme === "light" || theme === "dark") parts.push(`theme=${theme}`);
+  return parts.length ? `#${parts.join("&")}` : "";
+}
+
+const ROUND = (value) => Math.max(0, Math.round(Number(value) || 0));
+
+/**
+ * @param {{
+ *   createView: (options: object) => any,
+ *   session: { fromPartition(name: string): any },
+ *   shell: { openExternal(url: string): unknown },
+ *   send: (event: object) => void,
+ *   log?: (line: string) => void,
+ * }} deps `send`: tells the window's page what happened (closed, pop out, fix).
+ */
+export function createArtifactsPanel({ createView, session, shell, send, log = () => {} }) {
+  let account = null, legacyCleared = false;
+  let view = null, win = null, origins = null, base = null, bounds = null, placed = false, shown = null, pending = null, signedIn = false, failed = false;
+  const alive = () => Boolean(win && !win.isDestroyed());
+  const contents = () => (view && !view.webContents.isDestroyed() ? view.webContents : null);
+
+  const detach = () => {
+    if (placed && alive() && view) win.contentView.removeChildView(view);
+    placed = false;
+  };
+  const layout = () => {
+    if (!view || !alive()) return;
+    const on = Boolean(shown && bounds && bounds.width > 0 && bounds.height > 0);
+    if (!on) { detach(); return; }
+    if (!placed) { win.contentView.addChildView(view); placed = true; }
+    view.setBounds(bounds);
+  };
+
+  const ensureView = () => {
+    if (view) return view;
+    const partition = session.fromPartition(artifactsPartition(account));
+    partition.setPermissionRequestHandler((_contents, permission, callback) => callback(GRANTED.has(permission)));
+    partition.setPermissionCheckHandler((_contents, permission) => GRANTED.has(permission));
+    view = createView({ webPreferences: { session: partition, contextIsolation: true, sandbox: true, nodeIntegration: false, nodeIntegrationInSubFrames: false, webSecurity: true, webviewTag: false, navigateOnDragDrop: false, spellcheck: false } });
+    view.setBackgroundColor?.("#00000000");
+    view.setBorderRadius?.(PANEL_RADIUS);
+    const page = view.webContents;
+    page.setWebRTCIPHandlingPolicy(ARTIFACTS_WEBRTC_POLICY);
+    page.setUserAgent(`${page.getUserAgent()} ${PANEL_UA_TOKEN}`);
+    page.setWindowOpenHandler(({ url }) => {
+      try { if (new URL(url).protocol === "https:") void Promise.resolve(shell.openExternal(url)).catch(() => {}); } catch {}
+      return { action: "deny" };
+    });
+    const guardTop = (event, url) => {
+      const ask = origins && base ? panelAsk(url, base) : null;
+      if (ask) { event.preventDefault(); answer(ask); return; }
+      if (!origins || !artifactsNavigationAllowed(url, origins)) event.preventDefault();
+    };
+    page.on("will-navigate", guardTop);
+    page.on("will-redirect", (event, url, _inPlace, isMainFrame) => { if (isMainFrame !== false) guardTop(event, url); else event.preventDefault(); });
+    page.on("will-frame-navigate", (details) => {
+      if (origins && artifactsFrameNavigationAllowed(details, origins, page.mainFrame)) return;
+      details.preventDefault();
+      tellFrameLeft(page, details);
+    });
+    page.on("will-attach-webview", (event) => event.preventDefault());
+    page.on("did-fail-load", (_event, code, _description, _url, mainFrame) => {
+      if (!mainFrame || code === ABORTED || !shown) return;
+      failed = true;
+      send({ type: "failed", id: shown });
+    });
+    page.on("did-finish-load", () => {
+      if (!shown || !base || !artifactOf(page.getURL(), base)) return;
+      failed = false;
+      // an artifacts app from before the panel draws no close button of its own: the page then draws one
+      void Promise.resolve(page.executeJavaScript?.("document.documentElement.dataset.duskPanel === '1'", true))
+        .then((drawn) => { if (drawn === false && shown) send({ type: "legacy", id: shown }); }).catch(() => {});
+    });
+    page.on("did-navigate", (_event, url) => {
+      const id = base ? artifactOf(url, base) : null;
+      if (!id) return;
+      signedIn = true;
+      // the sign-in handoff carries its own fragment, so the version and theme follow once the artifact is up
+      if (pending && pending.id === id) { const hash = pending.hash; pending = null; if (hash) void page.loadURL(`${base}/a/${id}${hash}`).catch(() => {}); }
+    });
+    page.on("render-process-gone", () => { log("artifacts panel: its page went away"); detach(); view = null; signedIn = false; if (shown) send({ type: "closed", id: shown }); shown = null; });
+    return view;
+  };
+
+  function answer(ask) {
+    const id = shown;
+    if (ask.verb === "close") { panel.hide(); send({ type: "closed", id }); return; }
+    if (ask.verb === "window") { panel.hide(); send({ type: "window", id }); return; }
+    send({ type: "fix", id, text: ask.text, ...(ask.v ? { v: ask.v } : {}) });
+  }
+
+  const panel = {
+    /** The app's window; the panel lives and dies with it. */
+    attach(next) {
+      win = next;
+      placed = false;
+      // another place's page, or this one reloaded: it says again what it shows
+      win.webContents.on("did-navigate", () => { if (shown) { panel.hide(); } });
+      win.once("closed", () => {
+        if (view && !view.webContents.isDestroyed()) view.webContents.close?.({ waitForBeforeUnload: false });
+        view = null; win = null; placed = false; shown = null; pending = null;
+      });
+    },
+    /** Whether a plain load of an artifact's page is signed in, so no handoff is needed for this service. */
+    signedInTo: (artifactsUrl) => signedIn && base === artifactsUrl,
+    /**
+     * Shows one artifact. `url` is the handoff link or the artifact's own page; `hash` picks the version and theme.
+     * `force`: load it again even when the address is the same (Try again after a failed load).
+     * @param {{ id: string, url: string, hash?: string, force?: boolean, artifactsUrl: string, usercontentOrigin: string, accountUrl?: string }} input
+     */
+    show(input) {
+      if (!alive()) throw new Error("artifacts panel: no window");
+      const nextOrigins = artifactsOrigins(input);
+      const nextBase = new URL(input.artifactsUrl).origin;
+      if (base && base !== nextBase) signedIn = false;
+      origins = nextOrigins; base = nextBase;
+      const target = input.url.startsWith(`${base}/a/`) ? `${base}/a/${input.id}${input.hash ?? ""}` : input.url;
+      if (!artifactsNavigationAllowed(target, origins)) throw new Error("artifacts panel: that address is not on the artifacts host");
+      const handoff = !target.startsWith(`${base}/a/`);
+      const page = ensureView().webContents;
+      // a second open while the first sign-in is still under way: its link differs only after the "#", which would not
+      // load anything; the sign-in already going on carries this artifact instead
+      if (handoff && pending && !input.force && !failed) {
+        pending = { id: input.id, hash: input.hash ?? "" };
+        shown = input.id;
+        layout();
+        page.focus();
+        return;
+      }
+      pending = handoff ? { id: input.id, hash: input.hash ?? "" } : null;
+      shown = input.id;
+      const current = page.getURL();
+      if (current !== target || input.force || failed) {
+        failed = false;
+        void page.loadURL(target).catch((error) => log(`artifacts panel: ${error?.message ?? error}`));
+      }
+      layout();
+      page.focus();
+    },
+    /** Where the page leaves room for the panel, in the window's content coordinates; null while it leaves none. */
+    place(rect) {
+      // the page measures in its own CSS pixels; the window places views in DIPs, which differ once the page is zoomed
+      const zoom = alive() && !win.webContents.isDestroyed() ? Number(win.webContents.getZoomFactor?.()) || 1 : 1;
+      bounds = rect && typeof rect === "object" ? { x: ROUND(rect.x * zoom), y: ROUND(rect.y * zoom), width: ROUND(rect.width * zoom), height: ROUND(rect.height * zoom) } : null;
+      layout();
+    },
+    hide() {
+      shown = null; pending = null;
+      detach();
+      if (alive() && !win.webContents.isDestroyed()) win.webContents.focus();
+    },
+    focus() { if (shown) contents()?.focus(); },
+    /**
+     * The dusk account changed or signed out: the page and its session go, and the account before it is forgotten, so
+     * the next open signs in as the account now on this computer.
+     */
+    async accountChanged(accountId) {
+      const next = accountId ?? null;
+      if (!legacyCleared) { legacyCleared = true; void clearArtifactsSession(session.fromPartition(ARTIFACTS_PARTITION)); }
+      if (next === account) return false;
+      const before = account;
+      account = next;
+      const id = shown;
+      detach();
+      if (view && !view.webContents.isDestroyed()) view.webContents.close?.({ waitForBeforeUnload: false });
+      view = null; shown = null; pending = null; signedIn = false; base = null; origins = null;
+      if (id) send({ type: "closed", id, reason: "account" });
+      if (before) await clearArtifactsSession(session.fromPartition(artifactsPartition(before)));
+      return true;
+    },
+    partition: () => artifactsPartition(account),
+    shown: () => shown,
+  };
+  return panel;
+}

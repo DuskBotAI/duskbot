@@ -7,6 +7,7 @@ import {
   artifactsFrameNavigationAllowed,
   artifactsNavigationAllowed,
   artifactsOrigins,
+  artifactsPartition,
   createArtifactsWindow,
 } from "./artifacts-window.mjs";
 
@@ -54,9 +55,12 @@ const prevented = () => {
 
 test("the window runs in its own persistent partition, with WebRTC kept off non-proxied UDP", () => {
   const { electron, made } = fakeElectron();
-  const win = createArtifactsWindow({ electron, url: "https://artifacts.dusk.bot/a/a0123456789abcdefghijk", ...ORIGINS });
-  assert.deepEqual(made.partitions, [ARTIFACTS_PARTITION]);
-  assert.equal(ARTIFACTS_PARTITION, "persist:artifacts");
+  const win = createArtifactsWindow({ electron, url: "https://artifacts.dusk.bot/a/a0123456789abcdefghijk", ...ORIGINS, partition: artifactsPartition("acct_a") });
+  assert.deepEqual(made.partitions, [artifactsPartition("acct_a")]);
+  assert.match(artifactsPartition("acct_a"), /^persist:artifacts-[0-9a-f]{24}$/);
+  assert.notEqual(artifactsPartition("acct_a"), artifactsPartition("acct_b"));
+  assert.notEqual(artifactsPartition("acct_a"), ARTIFACTS_PARTITION);
+  assert.equal(artifactsPartition(null), "artifacts-signed-out", "nobody signed in: nothing kept on disk");
   assert.equal(win.webContents.policy, "disable_non_proxied_udp");
   assert.equal(ARTIFACTS_WEBRTC_POLICY, "disable_non_proxied_udp");
   const prefs = win.options.webPreferences;
@@ -106,21 +110,37 @@ test("the window navigates only to the artifacts app and the account sign-in", (
   assert.equal(redirect.stopped, true);
 });
 
-test("frames load the shim from the user-content origin and artifacts only their own document", () => {
+test("frames load the shim under the window's page and an artifact's srcdoc under the shim, decided by address and parent", () => {
   const origins = artifactsOrigins(ORIGINS);
-  const shim = (url) => ({ isMainFrame: false, url, frame: { origin: "https://artifacts.dusk.bot" } });
-  const artifact = (url) => ({ isMainFrame: false, url, frame: { origin: "null" } });
-  assert.equal(artifactsFrameNavigationAllowed(shim("https://usercontent.dusk.bot/shim/v1?parent=x#n=y"), origins), true);
-  assert.equal(artifactsFrameNavigationAllowed(shim("https://evil.example/"), origins), false);
-  assert.equal(artifactsFrameNavigationAllowed(shim("https://dusk.bot/dashboard"), origins), false);
-  assert.equal(artifactsFrameNavigationAllowed(artifact("about:srcdoc"), origins), true);
-  assert.equal(artifactsFrameNavigationAllowed(artifact("https://usercontent.dusk.bot/shim/v1"), origins), false);
-  assert.equal(artifactsFrameNavigationAllowed(artifact("https://evil.example/"), origins), false);
+  const main = { url: "https://artifacts.dusk.bot/a/x" };
+  // Electron 43 reports every new subframe's origin as "null" before its first load
+  const frameUnder = (parent) => ({ origin: "null", url: "", parent });
+  const shimFrame = { origin: "null", url: "https://usercontent.dusk.bot/shim/v1?parent=x", parent: main };
+  const appFrame = { origin: "null", url: "about:srcdoc", parent: shimFrame };
+  const nav = (url, frame) => ({ isMainFrame: false, url, frame });
+  const allowed = (url, frame) => artifactsFrameNavigationAllowed(nav(url, frame), origins, main);
+  assert.equal(allowed("https://usercontent.dusk.bot/shim/v1?parent=x#n=y", frameUnder(main)), true);
+  assert.equal(allowed("about:srcdoc", frameUnder(shimFrame)), true);
+  for (const url of ["https://evil.example/", "https://dusk.bot/dashboard", "https://usercontent.dusk.bot/shim/v2", "https://usercontent.dusk.bot/shim/v1/",
+    "https://usercontent.dusk.bot/", "https://user:pw@usercontent.dusk.bot/shim/v1", "https://evil.example/shim/v1", "about:blank", "about:srcdoc",
+    "data:text/html,x", "blob:https://artifacts.dusk.bot/1", "javascript:alert(1)"]) assert.equal(allowed(url, frameUnder(main)), false, `under the page: ${url}`);
+  for (const url of ["https://usercontent.dusk.bot/shim/v1", "about:blank", "data:text/html,x", "https://evil.example/", "javascript:alert(1)"]) {
+    assert.equal(allowed(url, frameUnder(shimFrame)), false, `under the shim: ${url}`);
+  }
+  for (const url of ["about:blank", "https://usercontent.dusk.bot/shim/v1", "https://evil.example/", "data:text/html,x"]) assert.equal(allowed(url, appFrame), false, `the app itself: ${url}`);
+  for (const url of ["about:srcdoc", "about:blank", "https://usercontent.dusk.bot/shim/v1", "https://evil.example/"]) assert.equal(allowed(url, frameUnder(appFrame)), false, `a frame inside the app: ${url}`);
+  const fakeShim = { origin: "null", url: "https://evil.example/shim/v1", parent: main };
+  assert.equal(allowed("about:srcdoc", frameUnder(fakeShim)), false);
+  assert.equal(artifactsFrameNavigationAllowed(nav("about:srcdoc", { get parent() { throw new Error("Render frame was disposed"); } }), origins, main), false);
+  assert.equal(artifactsFrameNavigationAllowed(nav("https://usercontent.dusk.bot/shim/v1", frameUnder(main)), origins, undefined), false);
   const { electron } = fakeElectron();
   const win = createArtifactsWindow({ electron, url: "https://artifacts.dusk.bot/", ...ORIGINS });
-  const details = { ...artifact("https://evil.example/"), stopped: false, preventDefault() { this.stopped = true; } };
+  const details = { ...nav("https://evil.example/", frameUnder(main)), stopped: false, preventDefault() { this.stopped = true; } };
   win.handlers["will-frame-navigate"](details);
   assert.equal(details.stopped, true);
+  const redirected = prevented();
+  win.handlers["will-redirect"](redirected, "https://usercontent.dusk.bot/shim/v1", false, false);
+  assert.equal(redirected.stopped, true, "a frame is never redirected, even to the shim");
   const webview = prevented();
   win.handlers["will-attach-webview"](webview);
   assert.equal(webview.stopped, true);

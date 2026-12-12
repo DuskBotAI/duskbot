@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 
 import { Notice } from "./components/Notice";
 import { Button, buttonClass } from "./components/ui";
+import { LeaveButton } from "./components/ViewerBar";
 import { api } from "./lib/client";
-import { navigate, signInUrl, usePage } from "./lib/router";
+import { usePanelEscape } from "./lib/panel";
+import { signInUrl, usePage } from "./lib/router";
 import { SessionContext, type Session } from "./lib/session";
 import { useTheme } from "./lib/theme";
 import { Toasts } from "./lib/toast";
@@ -21,6 +23,7 @@ const AUTH_REASONS: Record<string, string> = {
 
 export function App() {
   useTheme();
+  usePanelEscape();
   const page = usePage();
   const [session, setSession] = useState<Session>({ state: "loading" });
   const loadSession = () => {
@@ -39,7 +42,7 @@ export function App() {
       />
     );
   } else if (page.name === "missing") {
-    body = <Notice title="There's nothing here" body="This address doesn't lead to an artifact." action={<Button tone="primary" onClick={() => navigate("/")}>Go to your artifacts</Button>} />;
+    body = <Notice title="There's nothing here" body="This address doesn't lead to an artifact." action={<LeaveButton />} />;
   } else if (session.state === "failed") {
     body = <Notice title="Artifacts didn't load" body="dusk bot couldn't reach its server. Check your connection and try again." action={<Button tone="primary" onClick={loadSession}>Try again</Button>} />;
   } else if (session.state === "loading") {

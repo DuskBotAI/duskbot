@@ -111,7 +111,7 @@ import { chromiumFirstFetch } from "./account-fetch.mjs"; import { createAccount
 import { createTrialNotices } from "./cloud-trial-notice.mjs";
 import { createDesktopPrefs, DESKTOP_PORTS, jsonFile, registerDesktopPrefs } from "./desktop-prefs.mjs";
 import { installMacPermissions } from "./mac-permissions.mjs";
-import { createDesktopIncludedX } from "./included-x.mjs"; import { createDesktopIncludedPages } from "./included-pages.mjs"; import { createDesktopIncludedXIndex } from "./included-x-index.mjs"; import { createDesktopIncludedArtifacts } from "./included-artifacts.mjs"; import { createArtifactsOpener } from "./artifacts-open.mjs";
+import { createDesktopIncludedX } from "./included-x.mjs"; import { createDesktopIncludedPages } from "./included-pages.mjs"; import { createDesktopIncludedXIndex } from "./included-x-index.mjs"; import { createDesktopIncludedArtifacts } from "./included-artifacts.mjs"; import { createArtifactsOpener } from "./artifacts-open.mjs"; import { createArtifactsPanel } from "./artifacts-panel.mjs";
 import { createLastSeenStore } from "./cloud-last-seen.mjs";
 import { createCloudFocus } from "./cloud-focus.mjs";
 import { cloudPageSenderAllowed, cloudPlanDisk, createCloudPowerGate, isCloudHomeEntry, myCloudOrigin, rememberedCloudHome, signInCloudSession, withCloudHome } from "./cloud-home.mjs"; import { installCloudMac } from "./cloud-mac-main.mjs"; import { servesMacJobs } from "./mac-control-tools.mjs";
@@ -421,7 +421,7 @@ let companyBackupClientStateRequest = null;
 let companyRestoreCommitting = false;
 let companyBackupConfigurationRevision = 0;
 const managedDesktopRelay = createManagedDesktopRelay();
-const includedX = createDesktopIncludedX({ account: () => cloudAccount, server: () => serverProc, log: slog }), includedPages = createDesktopIncludedPages({ account: () => cloudAccount, server: () => serverProc, log: slog }), includedXIndex = createDesktopIncludedXIndex({ account: () => cloudAccount, server: () => serverProc, log: slog }), includedArtifacts = createDesktopIncludedArtifacts({ account: () => cloudAccount, server: () => serverProc, log: slog }), openArtifact = createArtifactsOpener({ electron: { BrowserWindow, session, shell }, account: () => ensureCloudAccount(), artifactsUrl: () => includedArtifacts.url(), log: slog });
+const includedX = createDesktopIncludedX({ account: () => cloudAccount, server: () => serverProc, log: slog }), includedPages = createDesktopIncludedPages({ account: () => cloudAccount, server: () => serverProc, log: slog }), includedXIndex = createDesktopIncludedXIndex({ account: () => cloudAccount, server: () => serverProc, log: slog }), includedArtifacts = createDesktopIncludedArtifacts({ account: () => cloudAccount, server: () => serverProc, log: slog }), artifactsPanel = createArtifactsPanel({ createView: options => new WebContentsView(options), session, shell, log: slog, send: event => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("artifacts-panel:event", event); } }), openArtifact = createArtifactsOpener({ electron: { BrowserWindow, session, shell }, account: () => ensureCloudAccount(), artifactsUrl: () => includedArtifacts.url(), log: slog, panel: artifactsPanel });
 const cloudPower = createCloudPowerGate({ power: () => cloudAccount?.power() ?? null, wanted: () => Boolean(cloudSync?.running()) });
 const utilityServerExits = new WeakMap();
 const UTILITY_SERVER_STOP_TIMEOUT_MS = 6_500;
@@ -964,7 +964,7 @@ const accountStates = heldUntilReleased(function applyAccountState(state) {
   cloudPower.changed(); try { void oneHome.kick(); void homeWindow.changed(); announceAddedCloud(state); railChanged(); accountEnroll.onState(state); accountGate.changed(state); void botsElsewhere.remember(); void vpsCloudMove?.kick(); void vpsCloudMove?.signedInNow?.(); serverEnroll?.onState(state); } catch {}
   // a server's install line that waited on the account: made at once now (vpsLink may not exist yet at launch)
   try { if (state?.account && state.status === "connected") void vpsLink?.accountReady?.(); } catch {}
-  void includedX.onState(state); void includedPages.onState(state); void includedXIndex.onState(state); void includedArtifacts.onState(state); accounts.tell();
+  void includedX.onState(state); void includedPages.onState(state); void includedXIndex.onState(state); void includedArtifacts.onState(state); void artifactsPanel.accountChanged(state?.account?.id ?? null).then(changed => { if (changed) openArtifact.closeWindows(); }); accounts.tell();
   refreshCloudMenus();
   announceCloudReady(state);
   if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.mainFrame.url.startsWith(`${rendererOrigin()}/`) &&
@@ -2312,7 +2312,7 @@ function createWindow({ deferNavigation = false } = {}) {
   const waitsForSkinSync = process.platform === "win32";
   const restored = restoredWindowState(), prepared = preparedMainWindow?.isDestroyed() === false ? preparedMainWindow : null;
   preparedMainWindow = null; const win = prepared ?? newMainWindow(restored);
-  mainWindow = win; hiddenStart = false; chromeRail.attach(win);
+  mainWindow = win; hiddenStart = false; chromeRail.attach(win); artifactsPanel.attach(win);
   // a place's page never waits long on this: without it the server's own page shows, as before
   const localUiReady = Promise.race([localUi?.attach(win.webContents), new Promise((resolve) => setTimeout(resolve, 2_000).unref?.())]);
   startupTrace.mark("window");
@@ -2914,7 +2914,7 @@ ipcMain.handle("cloud-account:continueInBrowser", localWorkspaceOnly("cloud-acco
 ipcMain.handle("cloud-account:openPage", localWorkspaceOnly("cloud-account:openPage", async (_event, page, workspaceId) => {
   if (page === "artifacts") return openArtifact(String(workspaceId)); if (!ACCOUNT_PAGES.includes(page)) throw new Error("Unknown account page.");
   return ensureCloudAccount().webHandoff({ page, ...(page === "workspace" ? { workspaceId: String(workspaceId) } : {}) });
-}));
+})); ipcMain.handle("artifacts-panel:open", localWorkspaceOnly("artifacts-panel:open", (_event, id, version, theme, force) => openArtifact(String(id), { panel: { version: Number(version), theme: theme === "dark" ? "dark" : "light", force: force === true } }))); ipcMain.handle("artifacts-panel:place", localWorkspaceOnly("artifacts-panel:place", (_event, rect) => artifactsPanel.place(rect))); ipcMain.handle("artifacts-panel:hide", localWorkspaceOnly("artifacts-panel:hide", () => artifactsPanel.hide())); ipcMain.handle("artifacts-panel:focus", localWorkspaceOnly("artifacts-panel:focus", () => artifactsPanel.focus())); // an artifact docked beside the chat (artifacts-panel.mjs): the page says which and where, main builds every address
 ipcMain.handle("cloud-account:checkout", localWorkspaceOnly("cloud-account:checkout", async (_event, plan, source) => {
   if (!(await cloudOffersReady())) throw new Error("dusk cloud isn't offered in this app.");
   const client = ensureCloudAccount();

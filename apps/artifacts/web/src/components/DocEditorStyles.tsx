@@ -95,6 +95,16 @@ const CSS = String.raw`
 .de-btn:disabled { opacity: 0.4; cursor: default; }
 .de-btn:focus-visible { outline: 2px solid var(--color-focus, #767676); outline-offset: 1px; }
 .de-btn-wide { padding: 0 8px 0 10px; min-width: 104px; justify-content: space-between; }
+.de-more, .de-m1, .de-m2 { display: none; }
+@media (max-width: 859px) {
+  .de-dock .de-t2 { display: none; }
+  .de-more { display: block; }
+  .de-m2 { display: flex; }
+}
+@media (max-width: 559px) {
+  .de-dock .de-t1 { display: none; }
+  .de-m1 { display: flex; }
+}
 
 .de-menu {
   z-index: 30; min-width: 220px; max-height: 340px; overflow-y: auto; padding: 4px;

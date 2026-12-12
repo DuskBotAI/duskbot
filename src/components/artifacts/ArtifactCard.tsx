@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/cn";
 import { useCopyFeedback } from "@/lib/copy-text";
@@ -10,10 +10,14 @@ import { CopyGlyph } from "../MessageActions";
 import { MentionCardButton } from "../MentionCardButton";
 import { useRefsOffered } from "@/lib/mention-refs";
 import { VersionRun } from "./VersionRun";
-import { artifactMetaParts, openArtifact, peekLines, safeArtifactUrl, shareLabel, type ChatArtifactCard, type ShareLevel } from "./artifact-data";
+import { mayOpenByItself, panelBridge, panelFits, useArtifactPanel } from "./panel-state";
+import { artifactMetaParts, openArtifactFromChat, peekLines, safeArtifactUrl, shareLabel, type ChatArtifactCard, type ShareLevel } from "./artifact-data";
 
 /** A card drawn this soon after its message was written just arrived; one read back from history did not. */
 const ARRIVAL_MS = 10_000;
+
+/** Messages whose artifact already opened by itself, so a remount never opens it again. */
+const openedByItself = new Set<string>();
 
 const SHARE_ICON: Record<ShareLevel, typeof Lock> = { private: Lock, invited: Users, link: Link, public: Globe };
 
@@ -58,19 +62,30 @@ function CopyLinkButton({ card, url }: { card: ChatArtifactCard; url: string }) 
 }
 
 /** An app or doc the bot made, in the chat: its name, its run of versions, who can see it, a doc's opening, Open and Copy link. Neither starts a turn. */
-export function ArtifactCard({ message, threadId }: { message: Message; threadId?: string }) {
+export function ArtifactCard({ message, threadId, botId }: { message: Message; threadId?: string; botId?: string }) {
   const [arrived] = useState(() => Math.abs(Date.now() - message.at) < ARRIVAL_MS);
   const refsOffered = useRefsOffered().refs;
   const mentionable = Boolean(threadId) && refsOffered;
+  const panel = useArtifactPanel().open;
   const card = message.artifact;
+  const owner = botId ?? message.from?.botId;
+  const from = { ...(owner ? { botId: owner } : {}), ...(threadId ? { threadId } : {}) };
+  // a new artifact from the bot opens beside the chat by itself, unless the person closed the panel in this conversation
+  useEffect(() => {
+    if (!card || !arrived || openedByItself.has(message.id) || !panelBridge() || !panelFits() || !mayOpenByItself(threadId)) return;
+    openedByItself.add(message.id);
+    void openArtifactFromChat(card, from);
+  }, []);
   if (!card) return null;
   const url = safeArtifactUrl(card.url);
+  const viewing = panel?.id === card.id && panel.version === card.version;
   return (
     <div data-artifact-arrived={arrived ? "" : undefined} className="@container relative w-full max-w-md">
       <button
         type="button"
         data-artifact-card={card.id}
-        onClick={() => void openArtifact(card)}
+        onClick={() => void openArtifactFromChat(card, from)}
+        aria-current={viewing ? "true" : undefined}
         aria-label={t("artifacts.openNamed", { title: card.title })}
         className="dusk-press-soft group block w-full max-w-md cursor-pointer rounded-[18px] bg-(--chat-card) p-1 text-start transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-[color-mix(in_srgb,var(--chat-card),var(--color-ink)_3%)]"
       >
@@ -88,8 +103,9 @@ export function ArtifactCard({ message, threadId }: { message: Message; threadId
               <ShareChip level={card.share} />
             </span>
           </span>
-          <span className="mt-1 inline-flex h-7 shrink-0 items-center rounded-full bg-ink/[0.07] px-3 text-[13px] font-medium leading-5 text-ink transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) group-hover:bg-ink/[0.11]">
-            {t("documents.open")}
+          <span data-artifact-open={viewing ? "viewing" : "open"} className={cn("mt-1 inline-grid h-7 shrink-0 items-center rounded-full px-3 text-[13px] font-medium leading-5 transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out)", viewing ? "bg-accent/[0.12] text-accent-text" : "bg-ink/[0.07] text-ink group-hover:bg-ink/[0.11]")}>
+            <span aria-hidden="true" className="invisible col-start-1 row-start-1">{t("artifacts.viewing")}</span>
+            <span className="col-start-1 row-start-1 text-center">{viewing ? t("artifacts.viewing") : t("documents.open")}</span>
           </span>
           {url && <span aria-hidden="true" className="size-8 shrink-0" />}
           {mentionable && <span aria-hidden="true" className="size-8 shrink-0" />}

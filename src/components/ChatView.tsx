@@ -951,7 +951,7 @@ const MessagesList = memo(function MessagesList({
             default: {
               if (m.publishedPage) return <PublishedPageCard message={m} />;
               if (m.document) return <DocumentCard message={m} threadId={threadId} />;
-              if (m.artifact && shows.artifacts) return <ArtifactCard message={m} threadId={threadId} />;
+              if (m.artifact && shows.artifacts) return <ArtifactCard message={m} threadId={threadId} botId={botId} />;
               return (
                 <Bubble
                   message={m}

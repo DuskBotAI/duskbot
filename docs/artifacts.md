@@ -38,6 +38,20 @@ artifacts.dusk.bot            dusk-artifacts (apps/artifacts/server/main.ts): ap
 - Live documents: Yjs served by Hocuspocus on `/v1/live`. deployd's nginx template already upgrades websockets and
   keeps them for 3600 s; Hocuspocus pings every 30 s, under Cloudflare's 100 s idle cut.
 
+## Desktop panel
+
+The desktop app shows an artifact beside the chat: `electron/artifacts-panel.mjs` lays the artifacts web app, in a view
+of its own, over the room the page measures (`src/components/artifacts/ArtifactPanel.tsx`). The view has the artifacts
+window's guards (navigation, frames, WebRTC policy) and a session per dusk account (`artifactsPartition`), cleared on
+sign-out and on a change of account. Its user agent carries ` DuskArtifactsPanel/1`; the web app then draws the panel
+bar and asks the desktop to close, pop out or send errors to the chat by navigating to `/__panel/close`, `/__panel/window`
+or `/__panel/fix`, which main intercepts and never loads. The first open in a session signs in through the account
+handoff, whose page confirms by itself in the panel.
+
+Deploy order: the artifacts web app before any desktop build that has the panel (`deploy/artifacts/deploy.sh preview
+artifacts`, then production the same way). A desktop that meets an older web app (no `data-dusk-panel` on its page)
+draws its own close bar over the panel instead.
+
 ## Security invariants
 
 Each one has a test; a change that breaks one is a security bug.

@@ -82,14 +82,18 @@ Each one has a test; a change that breaks one is a security bug.
 11. Anyone below editor (a link or public viewer, a viewer or commenter) reads one version: the pinned one, or the
    latest. No history, no older version and no `?n=` export.
 12. A link that edits (`share.linkRole = "edit"`, a doc shared by `link` only; never an app, never public) lets anyone
-   with the link write the live document without signing in, and nothing else: their REST role stays viewer, so
-   sharing, members, title, history, restore, delete and snapshots stay with the owner and invited editors. The live
-   service decides on every connect from the artifact as it is (`linkEdits` plus `DUSK_ARTIFACTS_PUBLIC_VIEWING`), checks
-   a link writer again every 5 s while it writes, and turns every link writer read-only at once when the owner stops
-   link editing (`refreshArtifact`). Link writers have their own limits (`GUEST_LIMITS` in `server/live/hocuspocus.ts`:
-   connections, messages and bytes per address and per artifact, 2 MB per message) on top of `roomPeers` and the document
-   size cap, and the state before their first change is kept as a version. A guest shows by a name they picked, marked
-   as a guest everywhere (carets, presence, history), never as an account; guests see signed-in people as "Someone".
+   with the link write the live document (`doc:<id>`, never a live room) without signing in, and nothing else: their
+   REST role stays viewer, so sharing, members, title, history, restore, delete and snapshots stay with the owner and
+   invited editors. The live service decides on every connect from the artifact as it is (`linkEdits` plus
+   `DUSK_ARTIFACTS_PUBLIC_VIEWING`), checks a link writer again every 5 s while it writes, and turns every link writer
+   read-only at once when the owner stops link editing (`refreshArtifact`). A socket opened without a session gets a
+   2 MB frame limit and `GUEST_LIMITS` (`server/live/hocuspocus.ts`), counted per frame before Hocuspocus queues it: sockets,
+   connections, messages and bytes per address (an IPv6 /56) and per artifact, where a spent artifact stops its heavier
+   senders only. Guest activity keeps its own history: a version of the state before a guest's first real change (at
+   most one per 10 minutes) and snapshots of guests' changes, pruned among themselves (`GUEST_HISTORY` in
+   `server/artifacts/service.ts`), so it never pushes a member's version out. A guest picks a name only on a link that
+   edits, never one that reads like a member's (`nameKey`), and is marked as a guest everywhere (carets, presence,
+   history); guests see signed-in people as "Someone".
 
 Known open risks:
 

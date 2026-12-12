@@ -33,6 +33,8 @@ export const GUEST_LIMITS = {
   windowMs: 60_000,
   /** one address can be a whole office or classroom behind one NAT, each typist sending ~1000 messages a minute */
   connectionsPerClient: 8,
+  /** sockets open at once without a session, from one address: each may hold one frame of `messageBytes` in memory */
+  socketsPerClient: 16,
   messagesPerClient: 6000,
   bytesPerClient: 12 * 1024 * 1024,
   messagesPerArtifact: 30_000,
@@ -126,7 +128,7 @@ const accessOf = (value: Role | LiveAccess): LiveAccess => (typeof value === "st
 /** The documents on one socket whose grant is signed in: the only ones that may see collaborators' names. */
 const namedDocs = new WeakMap<Request, Set<string>>();
 /** Per socket: its client key, whether it was opened without a session, and whether a link writer authenticated on it. */
-interface SocketState { key: string; anon: boolean; linkWriter: boolean; refusedAuths: number; dropped: number }
+interface SocketState { key: string; anon: boolean; linkWriter: boolean; refusedAuths: number; dropped: number; droppedBytes: number }
 const sockets = new WeakMap<Request, SocketState>();
 
 /** The document a Hocuspocus frame is for (its first var-string) and its message type, or null when it cannot be read. */
@@ -373,6 +375,7 @@ export function createLive(opts: LiveOptions): Live {
   const wss = new WebSocketServer({ noServer: true, maxPayload: LIVE_MAX_MESSAGE_BYTES });
   // security: ws buffers a whole frame before anything else sees it, so a socket without a session gets a small one
   const guestWss = new WebSocketServer({ noServer: true, maxPayload: limits.messageBytes });
+  const openAnon = new Map<string, number>();
   const allowed = new Set(opts.allowedOrigins);
 
   function handleUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer): boolean {
@@ -401,8 +404,14 @@ export function createLive(opts: LiveOptions): Live {
     const request = new Request(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`, { headers });
     const named = new Set<string>();
     namedDocs.set(request, named);
-    const state: SocketState = { key: opts.clientKey?.(req) ?? "unknown", anon, linkWriter: false, refusedAuths: 0, dropped: 0 };
+    const state: SocketState = { key: opts.clientKey?.(req) ?? "unknown", anon, linkWriter: false, refusedAuths: 0, dropped: 0, droppedBytes: 0 };
     sockets.set(request, state);
+    if (anon) {
+      const open = openAnon.get(state.key) ?? 0;
+      if (open >= limits.socketsPerClient) return void ws.close(4429, LIVE_RATE_LIMITED_REASON);
+      openAnon.set(state.key, open + 1);
+      ws.once("close", () => { const left = (openAnon.get(state.key) ?? 1) - 1; if (left > 0) openAnon.set(state.key, left); else openAnon.delete(state.key); });
+    }
     // security invariant: presence reaches a socket with names only for documents a signed-in grant opened on it;
     // anonymous link or public viewers get "Someone" and a colour. It filters at the socket, default deny, because
     // Hocuspocus sends the first awareness snapshot from the Connection constructor, before any hook runs.
@@ -421,7 +430,8 @@ export function createLive(opts: LiveOptions): Live {
           // its token still goes through, so onAuthenticate can refuse it with the reason and the page can say so; the
           // rest is dropped, and a socket that keeps sending is closed
           if (head?.type !== AUTH_MESSAGE || ++state.refusedAuths > AUTH_FRAMES_WHILE_SPENT) {
-            if (++state.dropped > DROPPED_BEFORE_CLOSE) ws.close(4429, LIVE_RATE_LIMITED_REASON);
+            state.droppedBytes += frame.byteLength;
+            if (++state.dropped > DROPPED_BEFORE_CLOSE || state.droppedBytes > limits.messageBytes) ws.close(4429, LIVE_RATE_LIMITED_REASON);
             return;
           }
         }

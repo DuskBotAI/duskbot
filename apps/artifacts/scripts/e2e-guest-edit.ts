@@ -127,6 +127,8 @@ try {
   await owner.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent === 'Done').click()`);
 
   console.log("== the guest tries to escalate");
+  // a named version, so version 1 is history and no longer the one a viewer reads
+  await call(owner, "POST", `/v1/artifacts/${id}/snapshots`, { name: "before attacks" }, csrf);
   const attacks: Array<[string, string, string, unknown, number]> = [
     ["share", "PUT", `/v1/artifacts/${id}/share`, { level: "public" }, 401],
     ["rename", "PATCH", `/v1/artifacts/${id}`, { title: "Pwned" }, 401],

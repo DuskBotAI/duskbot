@@ -423,13 +423,13 @@ describe("review fixes", () => {
     const { owner, id } = await ownerWithDoc(f);
     const flood = connect(f, id, await tokenFor(f, id), "198.51.100.50");
     await until(() => flood.provider.isSynced, 4000, "flooder synced");
-    let seen = 0;
     const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5", { cookie: cookieOf(owner) });
     await until(() => mine.provider.isSynced, 4000, "owner synced");
-    mine.provider.awareness!.on("change", () => seen++);
-    for (let i = 0; i < 400; i++) flood.provider.awareness!.setLocalStateField("cursor", { anchor: i, head: i });
+    let reached = 0;
+    f.live!.hocuspocus.documents.get(`doc:${id}`)!.awareness.on("update", ({ updated }: { updated: number[] }) => { if (updated.includes(flood.doc.clientID)) reached++; });
+    for (let i = 0; i < 400; i++) { flood.provider.awareness!.setLocalStateField("cursor", { anchor: i, head: i }); if (i % 20 === 0) await pause(5); }
     await pause(600);
-    expect(seen).toBeLessThan(80);
+    expect(reached).toBeLessThan(80);
     const other = connect(f, id, await tokenFor(f, id), "198.51.100.51");
     await until(() => other.provider.isSynced, 4000, "another address still connects");
     append(other.doc, "Still here.");
@@ -448,6 +448,23 @@ describe("review fixes", () => {
     append(light.doc, "Light still writes.");
     await until(async () => (await serverText(f, id)).includes("Light still writes."), 4000, "light guest still writes");
     expect(await serverText(f, id)).not.toContain("heavy 59");
+  });
+
+  it("caps the sockets one address holds open without a session", async () => {
+    const f = await fixture({ guestLimits: { socketsPerClient: 3 } });
+    const { id } = await ownerWithDoc(f);
+    const open = (ip: string) => new Promise<number | "open">((resolve) => {
+      const ws = new WebSocket(`${f.url.replace("http:", "ws:")}/v1/live`, { origin: PUBLIC_URL, headers: { "x-forwarded-for": ip } });
+      cleanups.push(() => ws.terminate());
+      let opened = false;
+      ws.on("open", () => { opened = true; setTimeout(() => resolve("open"), 150); });
+      ws.on("close", (code) => resolve(opened ? code : 0));
+      ws.on("error", () => {});
+    });
+    expect(await Promise.all([1, 2, 3].map(() => open("198.51.100.80")))).toEqual(["open", "open", "open"]);
+    expect(await open("198.51.100.80")).toBe(4429);
+    expect(await open("198.51.100.81")).toBe("open");
+    void id;
   });
 
   it("keys IPv6 guests on their /56", () => {

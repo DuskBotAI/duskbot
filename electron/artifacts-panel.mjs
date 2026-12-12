@@ -34,7 +34,7 @@ export function panelAsk(url, artifactsOrigin) {
   try { parsed = new URL(url); } catch { return null; }
   if (parsed.origin !== artifactsOrigin || !parsed.pathname.startsWith(PANEL_PATH)) return null;
   const verb = parsed.pathname.slice(PANEL_PATH.length);
-  if (verb === "close" || verb === "window") return { verb };
+  if (verb === "close" || verb === "window" || verb === "browser") return { verb };
   if (verb !== "fix") return null;
   const v = Number(parsed.searchParams.get("v"));
   const text = (parsed.searchParams.get("text") ?? "").slice(0, FIX_TEXT_MAX).trim();
@@ -161,6 +161,7 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
     const id = shown;
     if (ask.verb === "close") { panel.hide(); send({ type: "closed", id }); return; }
     if (ask.verb === "window") { panel.hide(); send({ type: "window", id }); return; }
+    if (ask.verb === "browser") { if (id) send({ type: "browser", id }); return; }
     send({ type: "fix", id, text: ask.text, ...(ask.v ? { v: ask.v } : {}) });
   }
 

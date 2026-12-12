@@ -8,17 +8,18 @@ vi.mock("@/state/api", () => ({ api: (path: string) => answer(path) }));
 const dispatch = vi.fn();
 vi.mock("@/state/store", async (real) => ({ ...(await real<object>()), useStore: () => ({ dispatch, state: {} }) }));
 const opened = vi.fn(async (_card: unknown) => {});
-vi.mock("./artifact-data", async (real) => ({ ...(await real<object>()), openArtifact: (card: unknown) => opened(card) }));
+vi.mock("./artifact-data", async (real) => ({ ...(await real<object>()), openListedArtifact: (card: unknown) => opened(card) }));
 
 const { ArtifactsPane, inTab, madeByLine, shownArtifacts } = await import("./ArtifactsPane");
 const { conversationArtifacts } = await import("./ArtifactsSection");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+const now = Date.now();
 const base = { kind: "doc", format: "pm", state: "active", share: { level: "private", linkRole: "view", pinnedVersion: null }, createdAt: 1, viewCount: 0 } as const;
-const mine = { ...base, id: "a1", title: "Launch plan", head: 12, role: "owner", owner: { name: "Sid" }, createdBy: { kind: "bot", botName: "Nova" }, updatedAt: Date.now() - 3 * 60_000, url: "https://artifacts.dusk.bot/a/a1" };
-const typed = { ...base, id: "a2", title: "Notes", head: 1, role: "owner", owner: { name: "Sid" }, createdBy: { kind: "person" }, updatedAt: Date.now(), url: "https://artifacts.dusk.bot/a/a2" };
-const shared = { ...base, id: "a3", title: "Offsite", head: 5, role: "editor", owner: { name: "Priya Raman" }, createdBy: { kind: "person" }, share: { ...base.share, level: "invited" }, updatedAt: Date.now(), url: "https://artifacts.dusk.bot/a/a3" };
+const mine = { ...base, id: "a1", title: "Launch plan", head: 12, role: "owner", owner: { name: "Sid" }, createdBy: { kind: "bot", botName: "Nova" }, updatedAt: now - 3 * 60_000, url: "https://artifacts.dusk.bot/a/a1" };
+const typed = { ...base, id: "a2", title: "Notes", head: 1, role: "owner", owner: { name: "Sid" }, createdBy: { kind: "person" }, updatedAt: now, url: "https://artifacts.dusk.bot/a/a2" };
+const shared = { ...base, id: "a3", title: "Offsite", head: 5, role: "editor", owner: { name: "Priya Raman" }, createdBy: { kind: "person" }, share: { ...base.share, level: "invited" }, updatedAt: now, url: "https://artifacts.dusk.bot/a/a3" };
 
 let root: Root | null = null;
 const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); });
@@ -42,7 +43,7 @@ describe("the Artifacts pane", () => {
   });
 
   it("keeps the newest first and narrows by kind and by every word of the title", () => {
-    const app = { ...typed, id: "a4", title: "Café budget", kind: "app", format: "html", updatedAt: Date.now() + 1 };
+    const app = { ...typed, id: "a4", title: "Café budget", kind: "app", format: "html", updatedAt: now + 1 };
     const all = [mine, typed, shared, app] as never[];
     expect(shownArtifacts(all, "all", "all", "").map((a) => a.id)).toEqual(["a4", "a2", "a3", "a1"]);
     expect(shownArtifacts(all, "all", "app", "").map((a) => a.id)).toEqual(["a4"]);

@@ -7,6 +7,8 @@ import { createRoot } from "react-dom/client";
 import type { ChatArtifactCard } from "../../shared/artifacts";
 import type { ArtifactsPanelBridge, ArtifactsPanelEvent } from "../../electron/cloud-account.mjs";
 import { ArtifactPanel } from "../../src/components/artifacts/ArtifactPanel";
+import { BotSettingsDialog } from "../../src/components/BotSettingsDialog";
+import { PanelSlot } from "../../src/components/PanelSlot";
 import { ChatView } from "../../src/components/ChatView";
 import { DesktopCapabilitiesProvider } from "../../src/components/DesktopCapabilities";
 import { setEmailGateDone } from "../../src/lib/analytics";
@@ -84,7 +86,7 @@ const SCRIPT: Array<() => Message> = [
 ];
 
 function Flow() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
   const base = state.bots.find((one) => one.name === "Pepper") ?? state.bots[0];
   const [messages, setMessages] = useState<Message[]>([]);
   useEffect(() => {
@@ -93,11 +95,16 @@ function Flow() {
     for (let i = 0; i < Number(params.get("steps") ?? 0); i++) step();
   }, []);
   const bot = useMemo(() => base && { ...base, messages, hasMore: false, transcriptLoaded: true }, [base, messages]);
+  // ?side=1: the app's sidebar and the bot's own panel open, as the owner had them
+  const side = params.has("side");
+  useEffect(() => { if (side && base) dispatch({ type: "toggleSettings", open: true, botId: base.id }); }, [side, base?.id]);
   if (!bot) return <p>Waiting for the fixture's bot</p>;
   return (
     <div data-flow-ready="" className="flex h-dvh bg-app text-ink">
+      {side && <div data-flow-sidebar="" className="h-full w-[288px] shrink-0 bg-panel" />}
       <div className="min-w-0 flex-1"><ChatView bot={bot} /></div>
-      <ArtifactPanel bridge={bridge} />
+      <ArtifactPanel bridge={bridge} threadId={bot.threadId} />
+      {side && <PanelSlot open={Boolean(state.settingsOpen)}><BotSettingsDialog bot={bot} /></PanelSlot>}
     </div>
   );
 }

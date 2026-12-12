@@ -6,6 +6,7 @@ import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import { z } from "zod";
 
+import { ARTIFACT_REPLY_NOTE } from "../artifact-prompt.ts";
 import { ARTIFACT_EDITS_MAX, applyArtifactEdits } from "../artifacts/edits.ts";
 import { ARTIFACT_ID, ARTIFACT_LIMITS, type ArtifactMeta, type ChatArtifactCard } from "../../shared/artifacts.ts";
 import { markdownLines } from "../../shared/documents.ts";
@@ -190,7 +191,7 @@ export function createArtifactRoutes(deps: ArtifactRouteDeps) {
     const shown = messageId ? " It shows in the chat as a card the person can open." : "";
     const maskedNote = newTitle.masked || newContent.masked ? MASKED_NOTE : "";
     return void ctx.json(ctx.res, 200, {
-      text: `${body.action === "create" ? "Made" : "Updated"} "${artifact.title}" (id ${artifact.id}, version ${version}, ${artifact.share.level}) at ${artifact.url}.${shown} ${SHARING_NOTE} Keep your reply to a line or two; never paste its contents into the chat.${maskedNote}`,
+      text: `${body.action === "create" ? "Made" : "Updated"} "${artifact.title}" (id ${artifact.id}, version ${version}, ${artifact.share.level}) at ${artifact.url}.${shown} ${SHARING_NOTE} Keep your reply to a line or two; never paste its contents into the chat. ${ARTIFACT_REPLY_NOTE}${maskedNote}`,
       id: artifact.id,
       ...(messageId ? { messageId } : {}),
     });

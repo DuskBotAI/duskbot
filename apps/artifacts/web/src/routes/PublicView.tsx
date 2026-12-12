@@ -5,7 +5,7 @@ import { CodeView } from "../components/CodeView";
 import { ReportDialog } from "../components/ReportDialog";
 import { UserContentBanner } from "../components/UserContentBanner";
 import { Button, DuskMark, IconButton, Menu, Segmented, buttonClass, cn, type MenuEntry } from "../components/ui";
-import { CopyButton, PanelClose } from "../components/ViewerBar";
+import { CopyButton, OpenInBrowser, PanelClose, panelBarMenu } from "../components/ViewerBar";
 import { errorsForBot } from "../components/ConsoleDrawer";
 import { api } from "../lib/client";
 import type { ArtifactMeta, ArtifactVersionMeta } from "../lib/contract";
@@ -77,7 +77,7 @@ function Viewer({ load: initial, signedIn, bare }: { load: Ready; signedIn: bool
   const copyLink = async () => toast((await copyText(absoluteUrl(artifact.url))) ? "Link copied" : "Couldn't copy. Select the address bar instead.");
   const fullScreen = () => void frame.current?.enterFullscreen().catch(() => toast("Full screen isn't available here"));
   const menu: MenuEntry[] = [
-    ...(panelMode ? [{ key: "window", label: "Open in a window", icon: <AppWindow size={15} />, onSelect: openPanelWindow }] : []),
+    ...(panelMode ? [...panelBarMenu({ isApp, code: mode === "code", onCode: (on) => setMode(on ? "code" : "preview"), read: () => content }), { key: "window", label: "Open in a window", icon: <AppWindow size={15} />, onSelect: openPanelWindow }] : []),
     ...(isApp && mode === "preview" ? [{ key: "full", label: "Full screen", icon: <Maximize2 size={15} />, onSelect: fullScreen }] : []),
     { key: "link", label: "Copy link", icon: <Link2 size={15} />, onSelect: () => void copyLink() },
     ...(!owner ? ["divider" as const, { key: "report", label: "Report", icon: <Flag size={15} />, onSelect: () => setReportOpen(true) }] : []),
@@ -100,13 +100,13 @@ function Viewer({ load: initial, signedIn, bare }: { load: Ready; signedIn: bool
               <Eye size={13} aria-hidden="true" />{countLabel(artifact.viewCount, "view")}
             </span>
           )}
-          {isApp && <span className="hidden sm:inline-flex"><Segmented label="View" value={mode} onChange={setMode} options={[{ value: "preview", label: "Preview" }, { value: "code", label: "Code" }]} /></span>}
+          {isApp && !panelMode && <span className="hidden sm:inline-flex"><Segmented label="View" value={mode} onChange={setMode} options={[{ value: "preview", label: "Preview" }, { value: "code", label: "Code" }]} /></span>}
           {isApp && (
             <IconButton label={mode === "code" ? "Show preview" : "Show code"} onClick={() => setMode(mode === "code" ? "preview" : "code")} className="sm:hidden">
               {mode === "code" ? <Eye size={16} aria-hidden="true" /> : <Code2 size={16} aria-hidden="true" />}
             </IconButton>
           )}
-          <CopyButton label={isApp ? "Copy code" : "Copy as Markdown"} read={() => content} />
+          {panelMode ? <OpenInBrowser /> : <CopyButton label={isApp ? "Copy code" : "Copy as Markdown"} read={() => content} />}
           <Menu label="More" items={menu} width={220} trigger={({ ref, toggle, ...aria }) => (
             <IconButton ref={ref} label="More" onClick={toggle} {...aria}><MoreHorizontal size={17} aria-hidden="true" /></IconButton>
           )} />

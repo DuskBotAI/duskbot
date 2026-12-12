@@ -518,8 +518,10 @@ describe("how every bot replies", () => {
     expect(widgetPrompt(false)).toContain("A pick that is theirs to make goes as tap-to-answer buttons (show_widget)");
     expect(JSON.stringify(availableTools({} as never).find((tool) => tool.name === "show_widget"))).toContain("a Card with a Row of Buttons, one per option (onClickAction sends it in one tap)");
     expect(widgetPrompt(false)).not.toContain("never end a turn with a question in text that a form could ask");
-    expect(widgetPrompt(true)).toContain(`a table over about 15 rows in a document (create_document)${ARTIFACT_PROMPT}. Before any purchase`);
-    for (const rule of ["update_artifact, never a second", "never an artifact for what fits in a reply"]) expect(ARTIFACT_PROMPT).toContain(rule);
+    expect(widgetPrompt(true)).toContain(`Data and comparisons go in a markdown table; ${ARTIFACT_PROMPT}. Before any purchase`);
+    for (const rule of ["changes in update_artifact", "goes in an artifact (create_artifact) unasked, not a file"]) expect(ARTIFACT_PROMPT).toContain(rule);
+    for (const big of ["plan", "itinerary", "schedule", "budget", "report", "page", "app", "game", "tracker"]) expect(ARTIFACT_PROMPT).toMatch(new RegExp(`^long or many-part work to keep or share \\([^)]*\\b${big}\\b`));
+    for (const small of ["post", "short email", "names", "fix", "cover letter", "a short weekly plan"]) expect(ARTIFACT_PROMPT).toMatch(new RegExp(`Short asks stay inline: [^.]*\\b${small}\\b`));
     expect(widgetPrompt(false)).toContain("a plan, report or table over about 15 rows in a document (create_document). Before any purchase");
     expect(widgetPrompt(false)).not.toMatch(/artifact/);
     expect(TRIGGER_PROMPT).toContain("weekdays at 9:00 AM India time\", never a zone id");

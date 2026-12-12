@@ -124,4 +124,6 @@ test("a browser that only claims to be something else still confirms", async () 
   const { inArtifactsPanel } = await import("./Handoff");
   expect(inArtifactsPanel("Mozilla/5.0 Chrome/150")).toBe(false);
   expect(inArtifactsPanel("Mozilla/5.0 DuskArtifactsPanel/1")).toBe(true);
+  expect(inArtifactsPanel("Mozilla/5.0 Electron/43 DuskArtifactsWindow/1")).toBe(true);
+  expect(inArtifactsPanel("Mozilla/5.0 DuskArtifactsWindow/12")).toBe(false);
 });

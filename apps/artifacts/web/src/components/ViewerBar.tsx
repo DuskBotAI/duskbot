@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, X } from "lucide-react";
+import { ArrowUpRight, Check, Code2, Copy, X } from "lucide-react";
 
 import { copyText } from "../lib/copy";
-import { closePanel, panelMode } from "../lib/panel";
+import { closePanel, openPanelBrowser, panelMode } from "../lib/panel";
 import { navigate } from "../lib/router";
 import { toast } from "../lib/toast";
-import { Button, IconButton, cn } from "./ui";
+import { Button, IconButton, cn, type MenuEntry } from "./ui";
 
 const COPIED_MS = 1600;
 
@@ -18,6 +18,21 @@ export function PanelClose({ className }: { className?: string }) {
     ref.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
   }, []);
   return <IconButton ref={ref} label="Close" onClick={closePanel} className={className}><X size={17} aria-hidden="true" /></IconButton>;
+}
+
+/** The panel's way out to the full page, in the person's own browser, signed in; the full page has no use for it. */
+export function OpenInBrowser({ className }: { className?: string }) {
+  return <IconButton label="Open in browser" onClick={openPanelBrowser} className={className}><ArrowUpRight size={16} aria-hidden="true" /></IconButton>;
+}
+
+/** What the panel's bar keeps in More instead of on the bar: the code of an app, and Copy. */
+export function panelBarMenu({ isApp, code, onCode, read }: { isApp: boolean; code: boolean; onCode: (on: boolean) => void; read: () => string | Promise<string> }): MenuEntry[] {
+  const copy = async () => { toast((await copyText(await read())) ? "Copied" : "Couldn't copy"); };
+  return [
+    ...(isApp ? [{ key: "code", label: "View code", icon: <Code2 size={15} />, checked: code, onSelect: () => onCode(!code) }] : []),
+    { key: "copy", label: "Copy", icon: <Copy size={15} />, onSelect: () => void copy() },
+    "divider",
+  ];
 }
 
 /** Copies what `read` returns and shows a check for a moment; the label names what is copied. */

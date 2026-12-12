@@ -19,6 +19,9 @@ export const ARTIFACTS_PARTITION = "persist:artifacts";
  * nobody signed in, a session that is not kept on disk.
  * @param {string | null | undefined} accountId
  */
+/** Marks the artifacts window (not the docked panel) as opened by the app. */
+export const WINDOW_UA_TOKEN = "DuskArtifactsWindow/1";
+
 export function artifactsPartition(accountId) {
   return accountId ? `persist:artifacts-${createHash("sha256").update(String(accountId)).digest("hex").slice(0, 24)}` : "artifacts-signed-out";
 }
@@ -130,6 +133,8 @@ export function createArtifactsWindow(input) {
   });
   const contents = win.webContents;
   contents.setWebRTCIPHandlingPolicy(ARTIFACTS_WEBRTC_POLICY);
+  // the account site's handoff page reads this to skip "continue as" for the account the app just made the link for
+  contents.setUserAgent?.(`${contents.getUserAgent?.() ?? ""} ${WINDOW_UA_TOKEN}`.trim());
   // the artifacts app asks before it opens a link, so a link it opens goes to the browser
   contents.setWindowOpenHandler(({ url }) => {
     if (originOf(url) && new URL(url).protocol === "https:") void Promise.resolve(input.electron.shell.openExternal(url)).catch(() => {});

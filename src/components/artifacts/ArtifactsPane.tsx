@@ -9,7 +9,7 @@ import { AppWindow, Atom, FileText, Globe, Link, Lock, Search, Users } from "../
 import { shortAge } from "../bot-panel/LibraryTab";
 import { Card, PanelEmpty, reducedMotion } from "../ListRows";
 import { Segmented } from "../ui/Segmented";
-import { openArtifact, shareLabel } from "./artifact-data";
+import { openListedArtifact, shareLabel } from "./artifact-data";
 import { VersionRun } from "./VersionRun";
 
 /** A row of GET /api/artifacts: the artifact, who last touched it and, for a doc, its first lines. */
@@ -113,7 +113,7 @@ export function ArtifactRow({ a, index = 0, now = Date.now(), arrive: arriving =
       type="button"
       data-artifact-row={a.id}
       data-artifact-state={held ? a.state : undefined}
-      onClick={() => void openArtifact(a)}
+      onClick={() => void openListedArtifact(a)}
       className="group flex h-[52px] w-full min-w-0 cursor-pointer items-center gap-3 rounded-[8px] px-2 text-start transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-ink/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       style={arrive ? { animation: `dusk-card-in var(--dusk-duration-slow) var(--dusk-ease-out) ${index * ROW_STAGGER_MS}ms both` } : undefined}
     >

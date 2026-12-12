@@ -64,8 +64,10 @@ export function createArtifactsOpener({ electron, account, artifactsUrl, fetch: 
         log(`Artifacts panel: ${error?.message ?? error}`);
       }
     }
+    // the window shares the panel's partition: once that is signed in to this service, no handoff (and no question) is needed
+    const signedIn = Boolean(panel?.partition && panel.signedInTo(base));
     let link = null;
-    const result = await client.webHandoff({ page: "artifacts", artifactId, open: (url) => { link = url; } });
+    const result = signedIn ? { opened: true } : await client.webHandoff({ page: "artifacts", artifactId, open: (url) => { link = url; } });
     const url = link ?? `${base}/a/${artifactId}`;
     try {
       const win = createWindow({ electron, url, artifactsUrl: base, usercontentOrigin: hosts, accountUrl: client.accountOrigin(), ...(panel?.partition ? { partition: panel.partition() } : {}) });
@@ -75,6 +77,11 @@ export function createArtifactsOpener({ electron, account, artifactsUrl, fetch: 
       await electron.shell.openExternal(url);
     }
     return result?.signedOut ? { opened: true } : { ...result, opened: true };
+  };
+  /** The artifact's full page in the person's own browser, signed in through the account's handoff. */
+  openArtifact.inBrowser = async (artifactId) => {
+    if (!enabled || !ARTIFACT_ID.test(String(artifactId))) return { opened: false };
+    try { return await account().webHandoff({ page: "artifacts", artifactId: String(artifactId) }); } catch (error) { log(`Artifacts: opening in the browser: ${error?.message ?? error}`); return { opened: false }; }
   };
   /** The account changed: its windows close, so none keeps showing what the last account could see. */
   openArtifact.closeWindows = () => {

@@ -16,7 +16,7 @@ export async function callArtifactTool(name: string, args: Json, context: ToolCa
 
 /** Put first in the tools a big piece would otherwise land in, only when the artifact tools are mounted. */
 export const ARTIFACT_POINTERS: Readonly<Record<string, string>> = {
-  create_document: "With artifacts on, a plan, report, letter or other writing to keep goes in create_artifact (kind doc). ",
+  create_document: "With artifacts on, a plan, itinerary, report or other writing to keep goes in create_artifact (kind doc). ",
   show_html: "With artifacts on, a page, game, tool or dashboard to keep goes in create_artifact. ",
 };
 export function withArtifactPointers<T extends { name: string; description: string }>(tools: T[]): T[] {
@@ -31,7 +31,7 @@ const CONTENT = { type: "string", description: "App: one whole HTML file, or one
 export const ARTIFACT_TOOL_DEFINITIONS = [
   {
     name: "create_artifact",
-    description: "Save a big standalone piece the person will keep, reuse, share or change as an artifact: a page, site, app, game, tool or dashboard (kind app), or a full document (kind doc). Opened from a card here. Never for what fits in a reply or a script to paste; asked for one, make one. One already made here: update_artifact it, never a second. Only the person shares it." + ARTIFACT_GUIDE,
+    description: "Save a long, many-part piece to keep, edit or share, unasked: a page, site, app, game, tool or dashboard (kind app), or a plan, itinerary, schedule, budget, report or document (kind doc), shown as a card. Never for a short answer or a script to paste; asked for one, make one. One already made here: update_artifact it, never a second. Only the person shares it." + ARTIFACT_GUIDE,
     inputSchema: {
       type: "object",
       additionalProperties: false,

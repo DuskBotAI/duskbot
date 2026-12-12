@@ -26,6 +26,7 @@ import { parseComputerHelp } from "@/lib/computer-control";
 import { Sidebar } from "@/components/Sidebar";
 import { ChatView } from "@/components/ChatView";
 import { ArtifactPanel } from "@/components/artifacts/ArtifactPanel";
+import { useArtifactPanel } from "@/components/artifacts/panel-state";
 import { GroupView } from "@/components/GroupView";
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
 import { useEdgeSwipeOpen } from "@/components/SidebarDrawer";
@@ -317,6 +318,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   }, [dispatch]);
 
   const settingsOverlay = !botPanelDocks;
+  const artifactRail = useArtifactPanel().rail;
   const overlayBot = state.settingsOpen && bot && !remoteClient && settingsOverlay ? bot : null;
   const overlayBefore = useRef(false);
   const overlaySlidesIn = !overlayBefore.current;
@@ -360,6 +362,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <div className={framed ? "relative flex min-h-0 flex-1" : "contents"}>
       <Sidebar
         open={drawerOpen}
+        collapseToIcons={artifactRail}
         onClose={() => {
           setDrawerOpen(false);
           menuButtonRef.current?.focus();

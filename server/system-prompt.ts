@@ -315,7 +315,7 @@ export function longCommandsPrompt(computer: ComputerPromptKind | null): string 
 export const widgetPrompt = (artifacts: boolean): string =>
   " A pick that is theirs to make goes as tap-to-answer buttons (show_widget); a change to something that exists as a form prefilled with how it is now. Data and comparisons go in a markdown table; " +
   (artifacts
-    ? "a table over about 15 rows in a document (create_document)" + ARTIFACT_PROMPT
+    ? ARTIFACT_PROMPT
     : "a plan, report or table over about 15 rows in a document (create_document)") +
   ". Before any purchase, booking, subscription or payment, call confirm_purchase and wait for their tap.";
 const APPLIED_RESULT_PROMPT =

@@ -66,7 +66,8 @@ let desktop: { url: string; token: string; expiresAt: number } | null = null;
 let desktopNotOffered = false;
 let homeNotOffered = false;
 const changeListeners = new Set<() => void>();
-let desktopWaiters: Array<() => void> = [];
+export type DesktopRefresh = "answered" | "failed" | "timeout";
+let desktopWaiters: Array<(outcome: DesktopRefresh) => void> = [];
 
 // one process is either a Cloud home or not, so one flag answers for both
 const offState = () => homeNotOffered || (!desktop && desktopNotOffered);
@@ -91,24 +92,33 @@ export function noteHomeOffered(offered: boolean): void {
 }
 
 type ParentPort = { postMessage(message: unknown): void };
-/** Asks the desktop's main process for its sign-in's artifacts token now, and waits (at most `ms`) for its answer. A
- * no-op off the desktop: plain Node has no parent port. */
-export function requestDesktopAccess(ms = DESKTOP_REFRESH_MS, port: ParentPort | undefined = (process as NodeJS.Process & { parentPort?: ParentPort }).parentPort): Promise<void> {
-  if (!port) return Promise.resolve();
+/** Asks the desktop's main process for its sign-in's artifacts token now, and waits (at most `ms`) for its answer:
+ * "answered" (a token, a refusal or signed out, already applied), "failed" (signed in, but no token could be fetched
+ * now) or "timeout". Off the desktop there is no parent port and nothing to ask. */
+export function requestDesktopAccess(ms = DESKTOP_REFRESH_MS, port: ParentPort | undefined = (process as NodeJS.Process & { parentPort?: ParentPort }).parentPort): Promise<DesktopRefresh> {
+  if (!port) return Promise.resolve("timeout");
   return new Promise((resolve) => {
     let done = false;
-    const finish = () => { if (done) return; done = true; clearTimeout(timer); desktopWaiters = desktopWaiters.filter((w) => w !== finish); resolve(); };
-    const timer = setTimeout(finish, ms);
+    const finish = (outcome: DesktopRefresh) => { if (done) return; done = true; clearTimeout(timer); desktopWaiters = desktopWaiters.filter((w) => w !== finish); resolve(outcome); };
+    const timer = setTimeout(() => finish("timeout"), ms);
     timer.unref?.();
     desktopWaiters.push(finish);
-    try { port.postMessage({ type: "duskbot:artifacts-refresh" }); } catch { finish(); }
+    try { port.postMessage({ type: "duskbot:artifacts-refresh" }); } catch { finish("timeout"); }
   });
 }
+function wakeDesktopWaiters(outcome: DesktopRefresh): void {
+  const waiting = desktopWaiters;
+  desktopWaiters = [];
+  for (const wake of waiting) wake(outcome);
+}
 
-/** `{ type: "duskbot:included-artifacts", access: { url, token } | null, offered?: false }` from the desktop's main
- * process. True when it was one (then applied), false for any other message; a malformed one throws and changes nothing. */
+/** `{ type: "duskbot:included-artifacts", access: { url, token } | null, offered?: false }` or
+ * `{ type: "duskbot:artifacts-refresh-failed" }` from the desktop's main process. True when it was one (then applied), false for any other message; a malformed one throws and changes nothing. */
 export function applyIncludedArtifactsMessage(message: unknown): boolean {
-  if (!message || typeof message !== "object" || (message as { type?: unknown }).type !== "duskbot:included-artifacts") return false;
+  if (!message || typeof message !== "object") return false;
+  // main is signed in but could not fetch a token just now: nothing changes, the waiting call answers "unavailable"
+  if ((message as { type?: unknown }).type === "duskbot:artifacts-refresh-failed") { wakeDesktopWaiters("failed"); return true; }
+  if ((message as { type?: unknown }).type !== "duskbot:included-artifacts") return false;
   const access = (message as { access?: unknown }).access;
   if (access === null) {
     changing(() => { desktop = null; desktopNotOffered = (message as { offered?: unknown }).offered === false; });
@@ -118,9 +128,7 @@ export function applyIncludedArtifactsMessage(message: unknown): boolean {
     if (!target || expiresAt === null) throw new Error("invalid artifacts access");
     changing(() => { desktop = { url: target, token: token as string, expiresAt }; desktopNotOffered = false; });
   }
-  const waiting = desktopWaiters;
-  desktopWaiters = [];
-  for (const wake of waiting) wake();
+  wakeDesktopWaiters("answered");
   return true;
 }
 

@@ -8,6 +8,12 @@ export function namesArtifact(text: string | null, artifactId: string): boolean 
   return !!text && new RegExp(`(?:^|[^a-z0-9])${artifactId}(?![a-z0-9])`, "i").test(text);
 }
 
+/** What the harness does when artifacts start or stop being offered here: send every app the config again, so the pane,
+ * the chat card and the bot tools show or hide without a reload. */
+export function resendConfig(broadcast: (frame: Record<string, unknown>) => void, configStatus: () => object): () => void {
+  return () => broadcast({ kind: "config", ...configStatus() });
+}
+
 /** Artifacts bots make at artifacts.dusk.bot: the bot tools' internal route and the desktop's sign-in message. */
 export function createArtifacts(options: {
   /** This server's Cloud home configuration, or null on a desktop or any other server. */
@@ -25,7 +31,8 @@ export function createArtifacts(options: {
   /** For tests: how a Cloud home waits before asking again. */
   setTimer?(fn: () => void, ms: number): void;
 }) {
-  const desktop = !options.cloudHome && options.selfHosted !== true;
+  // only a desktop's harness has a main process to ask (Electron's utility-process parentPort)
+  const desktop = !options.cloudHome && options.selfHosted !== true && Boolean((process as NodeJS.Process & { parentPort?: unknown }).parentPort);
   const client = createArtifactsClient({ access: () => artifactsAccess(options.cloudHome), notOffered: () => artifactsNotOffered(options.cloudHome),
     selfHosted: options.selfHosted === true, ...(options.fetch ? { fetch: options.fetch } : {}), ...(desktop ? { refreshAccess: () => requestDesktopAccess() } : {}) });
   if (options.offerChanged) onArtifactsOfferChange(options.offerChanged);

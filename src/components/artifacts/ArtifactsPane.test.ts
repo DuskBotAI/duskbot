@@ -89,6 +89,26 @@ describe("the Artifacts pane", () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it("does not keep asking when a retry can't fix it (a limit, a refusal), and stops asking once the pane closes", async () => {
+    vi.useFakeTimers();
+    try {
+      answer.mockResolvedValue({ ok: false, reason: "refused", artifacts: [] });
+      let host = await mount();
+      expect(host.textContent).toContain("Your artifacts didn't load");
+      await act(async () => { await vi.advanceTimersByTimeAsync(120_000); });
+      expect(answer).toHaveBeenCalledTimes(1);
+      act(() => root?.unmount());
+      answer.mockReset();
+      answer.mockResolvedValue({ ok: false, reason: "unavailable", artifacts: [] });
+      host = await mount();
+      act(() => root?.unmount());
+      root = null;
+      await act(async () => { await vi.advanceTimersByTimeAsync(120_000); });
+      expect(answer).toHaveBeenCalledTimes(1);
+      void host;
+    } finally { vi.useRealTimers(); }
+  });
+
   it("fills in by itself after a sign-in elsewhere in the app", async () => {
     vi.useFakeTimers();
     try {

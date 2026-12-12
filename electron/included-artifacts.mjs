@@ -14,9 +14,10 @@ const RENEW_BEFORE_MS = 10 * 60_000, RETRY_MS = 60_000, MIN_WAIT_MS = 30_000, RE
 /**
  * @param {{ fetchAccess: () => Promise<{ url: string; token: string; expiresAt: number } | null>,
  *   send: (access: { url: string; token: string } | null, note?: { offered: false }) => void,
+ *   failed?: () => void,
  *   now?: () => number, setTimer?: (fn: () => void, ms: number) => unknown, clearTimer?: (timer: unknown) => void }} options
  */
-export function createIncludedArtifactsSync({ fetchAccess, send, now = Date.now, setTimer = (fn, ms) => setTimeout(fn, ms).unref?.(), clearTimer = (timer) => clearTimeout(/** @type {any} */ (timer)) }) {
+export function createIncludedArtifactsSync({ fetchAccess, send, failed = () => {}, now = Date.now, setTimer = (fn, ms) => setTimeout(fn, ms).unref?.(), clearTimer = (timer) => clearTimeout(/** @type {any} */ (timer)) }) {
   /** @type {{ deviceId: string; access: { url: string; token: string; expiresAt: number } } | null} */
   let held = null;
   let refusedFor = null, latest = null, timer = null, dueAt = null, inflight = null, askedAt = -Infinity;
@@ -37,15 +38,17 @@ export function createIncludedArtifactsSync({ fetchAccess, send, now = Date.now,
       try {
         const access = await fetchAccess();
         // the sign-in changed while asking: this answer is for one that is gone
-        if (signedInDevice(latest) !== deviceId) return;
-        if (!access) { held = null; refusedFor = deviceId; send(null, { offered: false }); schedule(REFUSED_RECHECK_MS); return; }
+        if (signedInDevice(latest) !== deviceId) return "gone";
+        if (!access) { held = null; refusedFor = deviceId; send(null, { offered: false }); schedule(REFUSED_RECHECK_MS); return "refused"; }
         held = { deviceId, access }; refusedFor = null;
         send({ url: access.url, token: access.token });
         schedule(access.expiresAt - RENEW_BEFORE_MS - now());
+        return "sent";
       } catch {
         // offline or the account service is down: try again shortly, keeping a token that is still good
         if (held && held.deviceId !== deviceId) { held = null; send(null); }
         schedule(RETRY_MS);
+        return "failed";
       } finally {
         inflight = null;
       }
@@ -53,14 +56,20 @@ export function createIncludedArtifactsSync({ fetchAccess, send, now = Date.now,
     return inflight;
   }
 
+  // never null while signed in and not refused: that would read as signed out. What can't be fetched now is answered
+  // as failed at once, so the server says "unavailable" instead of waiting out its timeout.
   async function requested() {
-    if (!signedInDevice(latest)) { send(null); return; }
-    if (inflight) { await inflight; return; }
-    if (now() - askedAt >= FORCE_GAP_MS) { stop(); await refresh(); return; }
-    // asked a moment ago: say again what that answer was
-    if (held && held.access.expiresAt > now()) send({ url: held.access.url, token: held.access.token });
-    else if (refusedFor) send(null, { offered: false });
-    else send(null);
+    const deviceId = signedInDevice(latest);
+    if (!deviceId) { send(null); return; }
+    let outcome = null;
+    if (inflight) outcome = await inflight;
+    else if (now() - askedAt >= FORCE_GAP_MS) { stop(); outcome = await refresh(); }
+    if (outcome === "sent" || outcome === "refused") return;
+    if (signedInDevice(latest) !== deviceId) { failed(); return; }
+    // asked a moment ago, or the fetch failed: say again what this sign-in last heard
+    if (held?.deviceId === deviceId && held.access.expiresAt > now()) send({ url: held.access.url, token: held.access.token });
+    else if (refusedFor === deviceId) send(null, { offered: false });
+    else failed();
   }
 
   return {
@@ -77,8 +86,10 @@ export function createIncludedArtifactsSync({ fetchAccess, send, now = Date.now,
     },
     /** The local server (re)started and holds nothing yet: it gets what this sign-in last heard, token or refusal. */
     serverStarted() {
-      if (held && held.access.expiresAt > now()) send({ url: held.access.url, token: held.access.token });
-      else if (refusedFor && refusedFor === signedInDevice(latest)) send(null, { offered: false });
+      const deviceId = signedInDevice(latest);
+      if (!deviceId) return;
+      if (held?.deviceId === deviceId && held.access.expiresAt > now()) send({ url: held.access.url, token: held.access.token });
+      else if (refusedFor === deviceId) send(null, { offered: false });
     },
     /** The local server asks for a token now (`duskbot:artifacts-refresh`): it has none, or one that ran out, or the
      * person pressed Try again. Always answered, so the server never waits out its timeout. True when it was one. */
@@ -109,6 +120,10 @@ export function createDesktopIncludedArtifacts({ account, server, log, enabled =
       const proc = server();
       if (!proc) return;
       try { proc.postMessage({ type: "duskbot:included-artifacts", access, ...(note?.offered === false ? { offered: false } : {}) }); }
+      catch (error) { log(`Artifacts access sync failed: ${error?.message ?? error}`); }
+    },
+    failed: () => {
+      try { server()?.postMessage({ type: "duskbot:artifacts-refresh-failed" }); }
       catch (error) { log(`Artifacts access sync failed: ${error?.message ?? error}`); }
     },
   });

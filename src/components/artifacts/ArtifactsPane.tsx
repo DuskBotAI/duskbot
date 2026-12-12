@@ -51,10 +51,12 @@ export function useArtifactList() {
     const again = (shown: boolean) => setAsk((current) => ({ n: current.n + 1, fresh: true, shown }));
     const online = () => again(false);
     if (ask.shown) setListed((current) => (current.state === "ready" ? current : { state: "loading" }));
-    // signed out keeps asking too, so a sign-in elsewhere in the app fills the pane without reopening it
-    const failed = (state: "failed" | "signin") => {
+    // only what a retry can fix is asked again: the service or credential being unreachable, and signed out (a sign-in
+    // elsewhere in the app then fills the pane without reopening it); a limit or a refusal waits for Try again
+    const failed = (state: "failed" | "signin", retry = true) => {
       if (!live) return;
       setListed((current) => (current.state === "ready" && state === "failed" ? current : { state }));
+      if (!retry) return;
       failures.current += 1;
       timer = setTimeout(() => again(false), retryDelay(failures.current));
       window.addEventListener("online", online);
@@ -62,7 +64,7 @@ export function useArtifactList() {
     api<{ ok: boolean; reason?: string; artifacts: ListedArtifact[] }>(ask.fresh ? "/api/artifacts?fresh=1" : "/api/artifacts")
       .then((answer) => {
         if (!live) return;
-        if (!answer.ok) return failed(answer.reason === "sign_in" ? "signin" : "failed");
+        if (!answer.ok) return failed(answer.reason === "sign_in" ? "signin" : "failed", answer.reason === "sign_in" || answer.reason === "unavailable");
         failures.current = 0;
         setListed({ state: "ready", artifacts: answer.artifacts });
       })

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { createArtifacts } from "./service.ts";
+import { createArtifacts, resendConfig } from "./service.ts";
 import { applyIncludedArtifactsMessage, artifactsAvailable, artifactsEnabled, HOME_RECHECK_MS, noteHomeOffered, onArtifactsOfferChange, requestDesktopAccess } from "./access.ts";
 
 const HOME = { adminOrigin: "https://admin.test", machineId: "cloud-1", bootstrapSecret: "s".repeat(43) };
@@ -53,12 +53,14 @@ describe("the Artifacts switch", () => {
   it("asks the desktop's main process for a token and waits for its answer, or gives up after a moment", async () => {
     const posted: unknown[] = [];
     const answered = requestDesktopAccess(5_000, { postMessage: (message) => { posted.push(message); applyIncludedArtifactsMessage({ type: "duskbot:included-artifacts", access: null }); } });
-    await answered;
+    expect(await answered).toBe("answered");
     expect(posted).toEqual([{ type: "duskbot:artifacts-refresh" }]);
     const started = Date.now();
     await requestDesktopAccess(30, { postMessage: () => {} });
     expect(Date.now() - started).toBeGreaterThanOrEqual(25);
-    await requestDesktopAccess(30, undefined);
+    expect(await requestDesktopAccess(30, undefined)).toBe("timeout");
+    const failing = requestDesktopAccess(5_000, { postMessage: () => { applyIncludedArtifactsMessage({ type: "duskbot:artifacts-refresh-failed" }); } });
+    expect(await failing).toBe("failed");
   });
 
   it("a Cloud home asks the account service once at start, and hides Artifacts when it offers none", async () => {
@@ -84,5 +86,20 @@ describe("the Artifacts switch", () => {
     waits.shift()!.fn();
     await expect.poll(() => artifactsAvailable(HOME, {})).toBe(true);
     expect(changes).toBe(2);
+  });
+
+  it("sends every app the config again when a desktop's account service stops or starts offering Artifacts", () => {
+    const frames: Array<Record<string, unknown>> = [];
+    let offered = true;
+    const off = onArtifactsOfferChange(() => { offered = artifactsAvailable(null, {}); });
+    createArtifacts({ cloudHome: null, botName: () => "Nova", post: () => null, offerChanged: resendConfig((frame) => frames.push(frame), () => ({ features: { artifacts: artifactsAvailable(null, {}) } })) });
+    try {
+      applyIncludedArtifactsMessage({ type: "duskbot:included-artifacts", access: null, offered: false });
+      expect(frames).toEqual([{ kind: "config", features: { artifacts: false } }]);
+      expect(offered).toBe(false);
+      applyIncludedArtifactsMessage({ type: "duskbot:included-artifacts", access: null });
+      expect(frames.at(-1)).toEqual({ kind: "config", features: { artifacts: true } });
+      expect(frames).toHaveLength(2);
+    } finally { off(); }
   });
 });

@@ -10,6 +10,7 @@ function fixture(answers) {
   const sync = createIncludedArtifactsSync({
     fetchAccess: async () => { const next = answers.shift(); if (next instanceof Error) throw next; return next ?? null; },
     send: (access, note) => sent.push(note ? { access, ...note } : { access }),
+    failed: () => sent.push({ failed: true }),
     now: () => clock,
     setTimer: (fn, ms) => { const timer = { fn, ms }; timers.push(timer); return timer; },
     clearTimer: timer => { const at = timers.indexOf(timer); if (at >= 0) timers.splice(at, 1); },
@@ -67,6 +68,35 @@ test("the server's own ask (no token, or Try again) is always answered, and reac
   f.sync.receive({ type: "duskbot:artifacts-refresh" });
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(f.sent.at(-1), { access: { url: "https://artifacts.test", token: "t2" } });
+});
+
+const settle = () => new Promise(resolve => setImmediate(resolve));
+
+test("signed in, token ran out and the account service can't be reached: the server hears 'failed' at once, never null", async () => {
+  const f = fixture([{ url: "https://artifacts.test", token: "t1", expiresAt: 1_000_000 + 3_600_000 }, new Error("offline"), new Error("offline")]);
+  await f.sync.onState(signedIn());
+  f.tick(8 * 3_600_000);
+  f.sync.receive({ type: "duskbot:artifacts-refresh" });
+  await settle();
+  assert.deepEqual(f.sent.at(-1), { failed: true });
+  // asked again within ten seconds: still not null
+  f.sync.receive({ type: "duskbot:artifacts-refresh" });
+  await settle();
+  assert.deepEqual(f.sent.at(-1), { failed: true });
+  assert.equal(f.sent.some(m => "access" in m && m.access === null), false);
+});
+
+test("a held token or refusal is only ever replayed to the sign-in it belongs to", async () => {
+  const f = fixture([{ url: "https://artifacts.test", token: "tA", expiresAt: 1_000_000 + 3_600_000 }, new Error("offline")]);
+  await f.sync.onState(signedIn("dev-A"));
+  // account B signs in; its fetch fails: A's token must not reach the server
+  await f.sync.onState(signedIn("dev-B"));
+  f.sent.length = 0;
+  f.sync.receive({ type: "duskbot:artifacts-refresh" });
+  await settle();
+  f.sync.serverStarted();
+  assert.equal(f.sent.some(m => m.access?.token === "tA"), false);
+  assert.deepEqual(f.sent, [{ failed: true }]);
 });
 
 test("a restarted server is told again that artifacts aren't offered", async () => {

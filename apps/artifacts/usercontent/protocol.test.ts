@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { ARTIFACT_BRIDGE_LIMITS, ARTIFACT_SANDBOX, CAP_ERRORS, CAP_NAMES, kit } from "./protocol.ts";
+import { ARTIFACT_INNER_CSP, shimCsp, srcdocTemplates } from "./shim-page.ts";
 
 const request = { v: 1, id: "r1", cap: "links", op: "open", args: { url: "https://example.com" } };
 const load = { t: "load", v: 1, kind: "app", format: "html", source: "<p>hi</p>", title: "Hi", theme: "light", caps: ["links"], user: null };
 
 describe("the sandbox flags", () => {
   it("are exactly these strings", () => {
-    expect(ARTIFACT_SANDBOX).toEqual({ outerSite: "allow-scripts allow-same-origin", outerOpaque: "allow-scripts", inner: "allow-scripts allow-forms" });
+    expect(ARTIFACT_SANDBOX).toEqual({ outerSite: "allow-scripts allow-same-origin allow-forms", outerOpaque: "allow-scripts allow-forms", inner: "allow-scripts allow-forms" });
   });
 
   it("never let the artifact be same-origin, navigate the top, open windows, download or show modals", () => {
@@ -15,7 +16,25 @@ describe("the sandbox flags", () => {
       expect(ARTIFACT_SANDBOX.inner).not.toContain(flag);
     }
     for (const flags of [ARTIFACT_SANDBOX.outerSite, ARTIFACT_SANDBOX.outerOpaque]) {
-      for (const flag of ["allow-top-navigation", "allow-popups", "allow-downloads", "allow-modals", "allow-forms"]) expect(flags).not.toContain(flag);
+      for (const flag of ["allow-top-navigation", "allow-popups", "allow-downloads", "allow-modals", "allow-storage-access-by-user-activation", "allow-presentation"]) expect(flags).not.toContain(flag);
+    }
+  });
+});
+
+describe("forms", () => {
+  it("are allowed on every frame on the way to the artifact, since a nested frame never holds a flag its parent lacks", () => {
+    for (const flags of [ARTIFACT_SANDBOX.outerSite, ARTIFACT_SANDBOX.outerOpaque, ARTIFACT_SANDBOX.inner]) expect(flags.split(" ")).toContain("allow-forms");
+  });
+
+  it("never send anything: the shim's policy, which the srcdoc inherits, and the artifact's own both say form-action 'none'", () => {
+    const formAction = (policy: string) => policy.split(";").map((part) => part.trim()).filter((part) => part.startsWith("form-action"));
+    expect(formAction(shimCsp(["https://artifacts.dusk.bot"]))).toEqual(["form-action 'none'"]);
+    expect(formAction(ARTIFACT_INNER_CSP)).toEqual(["form-action 'none'"]);
+    const { html, jsx } = srcdocTemplates();
+    for (const parts of [html, jsx]) {
+      const head = parts.filter((part) => typeof part === "string").join("");
+      expect(head.indexOf("form-action 'none'")).toBeGreaterThan(-1);
+      expect(head.indexOf("http-equiv=\"Content-Security-Policy\"")).toBeLessThan(head.indexOf("<script"));
     }
   });
 });

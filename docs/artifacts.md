@@ -23,6 +23,7 @@ component) or a `doc` (a rich document several people edit live). They edit them
 artifacts.dusk.bot            dusk-artifacts (apps/artifacts/server/main.ts): app shell, REST API, /v1/live websocket
   │  session cookie, CSRF, live token, consent UI; every capability call is checked again on the server
   └─ iframe  usercontent.dusk.bot/shim/v1      dusk-usercontent (apps/artifacts/server/usercontent-main.ts): static shim only
+       │  sandbox="allow-scripts allow-forms" (site mode adds allow-same-origin)
        └─ iframe  srcdoc = the artifact         always opaque (sandbox="allow-scripts allow-forms")
 ```
 
@@ -58,7 +59,16 @@ Each one has a test; a change that breaks one is a security bug.
 
 1. Untrusted code never runs on `artifacts.dusk.bot`. It runs in an opaque `srcdoc` frame inside the shim, on the
    user-content origin. The inner frame never gets `allow-same-origin`, `allow-top-navigation*`, `allow-popups*`,
-   `allow-downloads` or `allow-modals`.
+   `allow-downloads` or `allow-modals`; the shim frame never gets any of those but `allow-same-origin` (site mode).
+   Forms: a frame's sandbox flags are its own plus its parent's, so both frames carry `allow-forms`, which lets a
+   `submit` event fire and the app's own handler run. Form data still never leaves the frame: `form-action 'none'`
+   is in the shim's header CSP (which the `srcdoc` inherits) and in the `srcdoc`'s own policy, so the browser refuses
+   to send it to any http(s) URL, and the sandbox refuses `_top`, `_parent` and `_blank` targets. The policy does not
+   cover the artifact's own `about:srcdoc` (a GET form with no action reloads the artifact there, sending nothing
+   out), nor stop Chromium from committing an error page over a refused submission. So the SDK cancels every
+   submission but a dialog's, in the capture phase on the window and on each shadow root, and drops `form.submit()`
+   aimed at an `about:` URL. That keeps apps on screen; it is not the guard (`e2e/attack-pages/13-forms-csp.html`
+   sends every vector through `form.submit()`, which the SDK hands to the browser unless it is aimed at `about:`).
 2. No token enters a frame. The parent holds the session cookie, the CSRF value and the live token; the shim holds only
    its MessagePort; the artifact holds nothing. `dusk_ar_` tokens live only in the harness process.
 3. The shim only talks to an allowlisted parent (`artifacts.dusk.bot`, plus `DUSK_ARTIFACTS_PARENT_ORIGINS`, which

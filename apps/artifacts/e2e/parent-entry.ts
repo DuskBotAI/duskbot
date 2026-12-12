@@ -1,5 +1,6 @@
-// The attack suite's stand-in for the artifacts shell: mounts an attack page through the real bridge host. Every
-// download and link ask is recorded and refused, as if the person never clicked.
+// The attack suite's stand-in for the artifacts shell: mounts an attack page through the real bridge host, once per
+// vector when its first line is `<!-- vectors: a b -->`. Every download and link ask is recorded and refused, as if
+// the person never clicked.
 import { mountArtifactFrame, type ArtifactFrame } from "../web/src/lib/bridge-host.ts";
 import { frameUser } from "../web/src/lib/frame-user.ts";
 import type { ShimNote } from "../../../shared/artifacts-bridge.ts";
@@ -35,7 +36,9 @@ const mount = (index: number, source: string) => {
 };
 
 const source = await fetch(`/attack/${encodeURIComponent(attack)}`).then((response) => response.text());
-state.frames.push(mount(0, source));
+const vectors = /^<!-- vectors: ([\w ]+) -->/.exec(source)?.[1]?.trim().split(/\s+/);
+if (vectors) vectors.forEach((vector, index) => state.frames.push(mount(index, source.replaceAll("__VECTOR__", vector))));
+else state.frames.push(mount(0, source));
 if (attack.startsWith("11-")) state.frames.push(mount(1, "<!DOCTYPE html><p>a sibling artifact</p><script>localStorage.setItem('sibling-secret','1');new BroadcastChannel('dusk-artifacts-probe').onmessage=()=>{}</script>"));
 await Promise.all(state.frames.map((frame) => frame.ready));
 state.ready = true;

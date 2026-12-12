@@ -1,4 +1,4 @@
-import { SEND_CURVE, SEND_FLOW, glideOffset } from "@/hooks/use-arrival-flow";
+import { SEND_CURVE, PHONE_SEND_FLOW, glideOffset } from "@/hooks/use-arrival-flow";
 import { easeAt } from "@/hooks/use-transcript-viewport";
 import type { Box } from "./send-morph";
 
@@ -263,15 +263,15 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
   if (!flight) return false;
   flight.targeted = true;
   if (reduced) {
-    bubble.animate([{ opacity: 0 }, { opacity: 1 }], SEND_FLOW);
-    const fade = flight.stage.animate([{ opacity: 1 }, { opacity: 0 }], { ...SEND_FLOW, fill: "forwards" });
+    bubble.animate([{ opacity: 0 }, { opacity: 1 }], PHONE_SEND_FLOW);
+    const fade = flight.stage.animate([{ opacity: 1 }, { opacity: 0 }], { ...PHONE_SEND_FLOW, fill: "forwards" });
     fade.addEventListener("finish", () => remove(flight));
     return true;
   }
   bubble.style.opacity = "0";
   let shown = false;
   const show = () => { if (!shown) { shown = true; bubble.style.opacity = ""; } };
-  const safety = setTimeout(() => { show(); remove(flight); }, SEND_FLOW.duration + SAFETY_MS);
+  const safety = setTimeout(() => { show(); remove(flight); }, PHONE_SEND_FLOW.duration + SAFETY_MS);
   // measured once the commit's layout effects are done, so the column's glide has begun and can be taken out
   queueMicrotask(() => {
     if (!bubble.isConnected) { clearTimeout(safety); show(); remove(flight); return; }
@@ -332,7 +332,7 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
       ink: reflows ? REFLOW_INK : INK,
       ease: (t) => easeAt(SEND_CURVE, t),
     });
-    const timing = { duration: SEND_FLOW.duration, easing: "linear", fill: "both" as const };
+    const timing = { duration: PHONE_SEND_FLOW.duration, easing: "linear", fill: "both" as const };
     // the corners repaint, so they run apart from the move, which can then run off the main thread; all of it starts
     // on the frame the column's glide starts, the messenger curve's gentle start covering the commit's frame, and holds
     // its first frame until then, so a frame drawn while the corners wait for a busy main thread never shows them square
@@ -355,7 +355,7 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
     const follow = () => {
       if (landed) return;
       if (!bubble.isConnected) { land(); return; }
-      const t = Math.min(1, Number(moved.currentTime ?? 0) / SEND_FLOW.duration);
+      const t = Math.min(1, Number(moved.currentTime ?? 0) / PHONE_SEND_FLOW.duration);
       // a list scrolled up goes to its end as the send goes: landed words wait for it to bring the bubble under them
       const still = remaining();
       if (t >= 1 && (still < 2 || still > gap - 0.5)) { land(); return; }

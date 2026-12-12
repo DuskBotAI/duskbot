@@ -1,4 +1,4 @@
-import { SEND_FLOW, glideOffset } from "@/hooks/use-arrival-flow";
+import { PHONE_SEND_FLOW, glideOffset } from "@/hooks/use-arrival-flow";
 import { sendFlyer, type FlightTarget } from "@/lib/composer-words";
 
 type Rect = FlightTarget["bubble"];
@@ -183,8 +183,13 @@ function planLatest(): void {
   const flyer = sendFlyer();
   if (!flyer || planned?.text === latest) return;
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  flyer.plan(reduced ? null : planFlight(latest, SEND_FLOW.duration, false));
+  flyer.plan(reduced ? null : planFlight(latest, PHONE_SEND_FLOW.duration, false));
   planned = { text: latest, shape: wordsShape(latest) };
+}
+
+/** The native side spends its plan on a press: the next words, the same as the last or not, are planned afresh. */
+export function forgetFlightPlan(): void {
+  planned = null;
 }
 
 /** Hands the native composer a plan for its words without measuring on the keystroke's path: a change of shape (a new

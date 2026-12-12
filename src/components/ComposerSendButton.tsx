@@ -5,6 +5,7 @@ import type { FollowUp, FollowUpDefault } from "../../shared/follow-up";
 import type { SendKey } from "@/lib/send-key";
 import { followUpHintWords, SIMPLE_CONTROL } from "./composer-simple";
 import { cn } from "@/lib/cn";
+import { phoneApp } from "@/lib/store-app";
 import { Icon } from "./Icon";
 import { t } from "@/lib/i18n";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
@@ -58,7 +59,7 @@ export function ComposerSendButton({ compact, waits, label, title, look, disable
         hold.current = press;
       } : undefined}
       // the field keeps focus through a Send, so a phone's keyboard stays up for the next message
-      onMouseDown={(event) => { if (event.button === 0) event.preventDefault(); }}
+      onMouseDown={phoneApp() ? (event) => { if (event.button === 0) event.preventDefault(); } : undefined}
       onPointerUp={holdAlternate ? endHold : undefined}
       onPointerCancel={holdAlternate ? () => { endHold(); hold.current = null; } : undefined}
       onContextMenu={holdAlternate ? (event) => event.preventDefault() : undefined}

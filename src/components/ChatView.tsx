@@ -451,7 +451,7 @@ const Bubble = memo(function Bubble({
   const [entrance] = useState<"send" | "grow" | null>(() => {
     if (!fresh) return null;
     if (!user) return message.kind === "text" ? "grow" : null;
-    const plain = !webhookView && (!hasAttachments || Boolean(imagesAbove)) && Boolean(visibleText.trim());
+    const plain = !webhookView && Boolean(visibleText.trim()) && (phoneApp() ? !hasAttachments || Boolean(imagesAbove) : !hasAttachments && !emojiOnly(visibleText));
     return plain && hasSendLaunch(message.sendId) ? "send" : dropSendLaunch(message.sendId);
   });
   useLayoutEffect(() => {

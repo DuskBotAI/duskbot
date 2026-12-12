@@ -1,4 +1,4 @@
-import { FOLLOW, SEND_CURVE, SEND_FLOW, glideOffset, springTiming } from "@/hooks/use-arrival-flow";
+import { FOLLOW, SEND_CURVE, PHONE_SEND_FLOW, glideOffset, sendFlow, springTiming } from "@/hooks/use-arrival-flow";
 import { easeAt } from "@/hooks/use-transcript-viewport";
 import { morphFrames, type Box } from "./send-morph";
 import { composerWords, onFlightLanded, sendFlyer, type FlightGlide, type SendFlyer } from "@/lib/composer-words";
@@ -9,11 +9,14 @@ import { holdUpdatesFor } from "@/state/send-hold";
 import { flyWebFlight, launchWebFlight } from "./web-send-flight";
 
 /** The person's bubble forms out of the composer's field around their words and settles into its place: its own move
- * and the column's follow run on one clock (SEND_FLOW) from the same frame, so bubble and list travel as one. */
-export const SEND_ENTER = SEND_FLOW;
+ * and the column's follow run on one clock (PHONE_SEND_FLOW) from the same frame, so bubble and list travel as one. */
+export const SEND_ENTER = PHONE_SEND_FLOW;
 /** A bubble taller than this rises whole from under the composer: a ground scaled from one line to many reads as a
  * stretch, not a morph. */
 const MORPH_MAX_HEIGHT = 160;
+/** On a computer the bubble fades in, grows from 0.9 and rises 16px from its bottom end corner, on the column's follow. */
+export const SEND_ENTER_FROM = 0.9;
+export const SEND_ENTER_RISE_PX = 16;
 /** A reply grows out of its top corner, by the mascot, its words with it. */
 const REPLY_SPRING = pacedSpring({ stiffness: 420, damping: 32 });
 export const REPLY_GROW = springTiming(REPLY_SPRING.stiffness, REPLY_SPRING.damping);
@@ -21,6 +24,7 @@ export const REPLY_GROW_FROM = 0.94;
 /** The reply takes the working line's place already drawn: from nothing, its first frame was an empty strip where the
  * line had just been. */
 export const REPLY_FADE_FROM = 0.35;
+const replyFadeFrom = (): number => (phoneApp() ? REPLY_FADE_FROM : 0);
 
 const STALE_MS = 2_000;
 /** Updates arriving while a phone send moves wait this much past its glide: one frame for the commit that starts it. */
@@ -58,7 +62,7 @@ function inkOf(color: string): string {
 
 /** A send from this window's composer, noted as it goes, so only its own bubble plays the entrance. */
 export function noteSendLaunch(sendId: string): void {
-  launch = { sendId, at: Date.now(), field: sentFrom() };
+  launch = { sendId, at: Date.now(), field: phoneApp() ? sentFrom() : null };
   // the phone's page-drawn field: its words are lifted above the composer before it empties
   if (phoneApp() && html()?.dataset.nativeGlassComposer === undefined) {
     const field = document.querySelector<HTMLTextAreaElement>("[data-tour=composer] textarea");
@@ -115,6 +119,7 @@ export function enterFromComposer(bubble: HTMLElement, sendId: string | undefine
   if (!hasSendLaunch(sendId) || !canAnimate(bubble)) return;
   const field = launch?.field ?? null;
   launch = null;
+  if (!phoneApp()) { riseFromComposer(bubble, reduced); return; }
   const flyer = html()?.dataset.nativeGlassComposer !== undefined ? sendFlyer() : null;
   if (flyer) { flyFromNativeField(bubble, flyer, reduced); return; }
   if (flyWebFlight(bubble, reduced)) {
@@ -125,6 +130,13 @@ export function enterFromComposer(bubble: HTMLElement, sendId: string | undefine
   }
   if (reduced) { bubble.animate([{ opacity: 0 }, { opacity: 1 }], SEND_ENTER); return; }
   if (field) queueMicrotask(() => morphOut(bubble, field));
+}
+
+function riseFromComposer(bubble: HTMLElement, reduced: boolean): void {
+  bubble.style.transformOrigin = rightToLeft(bubble) ? "0% 100%" : "100% 100%";
+  bubble.animate(reduced
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 0, transform: `translateY(${SEND_ENTER_RISE_PX}px) scale(${SEND_ENTER_FROM})` }, { opacity: 1, transform: "translateY(0px) scale(1)" }], sendFlow());
 }
 
 /** Measured once the commit's layout effects are done, so the column's glide has begun: the frames take that glide out,
@@ -238,6 +250,6 @@ export function growFromMascot(bubble: HTMLElement, reduced: boolean): void {
   const rtl = rightToLeft(bubble);
   bubble.style.transformOrigin = rtl ? "100% 0%" : "0% 0%";
   bubble.animate(reduced
-    ? [{ opacity: REPLY_FADE_FROM }, { opacity: 1 }]
-    : [{ opacity: REPLY_FADE_FROM, transform: `scale(${REPLY_GROW_FROM})` }, { opacity: 1, transform: "scale(1)" }], REPLY_GROW);
+    ? [{ opacity: replyFadeFrom() }, { opacity: 1 }]
+    : [{ opacity: replyFadeFrom(), transform: `scale(${REPLY_GROW_FROM})` }, { opacity: 1, transform: "scale(1)" }], REPLY_GROW);
 }

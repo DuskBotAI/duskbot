@@ -49,8 +49,12 @@ it("keeps the person's bubble as the same element when the server's copy replace
   expect(host.textContent?.match(/plan my week/g)).toHaveLength(1);
 });
 
-it("forms a send out of the composer's field, grows the reply out of the mascot, and keeps its copy row for a hover", async () => {
+it.each([
+  { app: "the desktop", phone: false },
+  { app: "the phone", phone: true },
+])("on $app, carries a send out of the composer, grows the reply out of the mascot, and keeps its copy row for a hover", async ({ phone }) => {
   vi.stubGlobal("fetch", () => new Promise(() => {}));
+  if (phone) document.documentElement.dataset.mobileApp = "android";
   const { noteSendLaunch } = await import("./bubble-entrance");
   type Played = { el: Element; keyframes: Keyframe[]; done: () => void };
   const played: Played[] = [];
@@ -86,12 +90,20 @@ it("forms a send out of the composer's field, grows the reply out of the mascot,
   expect(sent.closest("[data-arrival-own]"), "the bubble rises on its own, so its row never rises as well").not.toBeNull();
   await act(async () => { await Promise.resolve(); });
   rest.mockRestore();
-  // one morph from the field's words to the bubble at rest, its words never faded
-  const morph = played.filter((one) => one.el === sent);
-  expect(morph).toHaveLength(1);
-  expect(morph[0]!.keyframes[0]!.transform).not.toBe("translate(0px, 0px) scale(1, 1)");
-  expect(morph[0]!.keyframes.at(-1)!.transform).toBe("translate(0px, 0px) scale(1, 1)");
-  expect(morph[0]!.keyframes.some((frame) => "opacity" in frame)).toBe(false);
+  const entrance = played.filter((one) => one.el === sent);
+  expect(entrance).toHaveLength(1);
+  if (phone) {
+    // one morph from the field's words to the bubble at rest, its words never faded
+    expect(entrance[0]!.keyframes[0]!.transform).not.toBe("translate(0px, 0px) scale(1, 1)");
+    expect(entrance[0]!.keyframes.at(-1)!.transform).toBe("translate(0px, 0px) scale(1, 1)");
+    expect(entrance[0]!.keyframes.some((frame) => "opacity" in frame)).toBe(false);
+  } else {
+    // one fade, a grow from 0.9 and a 16px rise from its tail corner, by the composer
+    expect(entrance[0]!.keyframes).toEqual([
+      { opacity: 0, transform: "translateY(16px) scale(0.9)" }, { opacity: 1, transform: "translateY(0px) scale(1)" },
+    ]);
+    expect((sent as HTMLElement).style.transformOrigin).toBe("100% 100%");
+  }
   expect(played.filter((one) => one.el === sent.closest("[data-arrival]")), "nor does its row").toHaveLength(0);
 
   const before = played.length;
@@ -106,7 +118,8 @@ it("forms a send out of the composer's field, grows the reply out of the mascot,
   // the reply waits on its typing beat, then lands whole
   await act(async () => new Promise((resolve) => setTimeout(resolve, 520)));
   const replyBubble = host.querySelector('[data-mid="reply"] [data-chat-bubble]')!;
-  expect(played.find((one) => one.el === replyBubble)?.keyframes).toEqual([{ opacity: 0.35, transform: "scale(0.94)" }, { opacity: 1, transform: "scale(1)" }]);
+  const fadeFrom = phone ? 0.35 : 0;
+  expect(played.find((one) => one.el === replyBubble)?.keyframes).toEqual([{ opacity: fadeFrom, transform: "scale(0.94)" }, { opacity: 1, transform: "scale(1)" }]);
   expect((replyBubble as HTMLElement).style.transformOrigin).toBe("0% 0%");
   expect(played.filter((one) => replyBubble.contains(one.el) && one.el !== replyBubble), "its words come with it, never an empty bubble first").toHaveLength(0);
   const replyRow = host.querySelector('[data-mid="reply"]');
@@ -122,4 +135,5 @@ it("forms a send out of the composer's field, grows the reply out of the mascot,
   expect(actions()?.getAttribute("data-shown"), "the copy row waits for a hover").toBeNull();
   host.remove();
   vi.restoreAllMocks();
+  delete document.documentElement.dataset.mobileApp;
 });

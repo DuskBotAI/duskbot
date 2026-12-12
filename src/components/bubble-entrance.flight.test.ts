@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flightLanded, setSendFlyer, type FlightTarget } from "@/lib/composer-words";
 import { dropSendLaunch, enterFromComposer, noteSendLaunch } from "./bubble-entrance";
 
@@ -20,7 +20,10 @@ function sentBubble(): HTMLElement {
   return bubble;
 }
 
+// a native composer is only ever the phone's
+beforeEach(() => { document.documentElement.dataset.mobileApp = "ios"; });
 afterEach(() => {
+  delete document.documentElement.dataset.mobileApp;
   setSendFlyer(null);
   delete document.documentElement.dataset.nativeGlassComposer;
   document.body.replaceChildren();
@@ -29,7 +32,6 @@ afterEach(() => {
 
 describe("a send from the phone's native composer", () => {
   it("keeps its bubble unseen while the native side flies the words there, then shows it and ends the flight a frame later", async () => {
-    document.documentElement.dataset.mobileApp = "ios";
     document.documentElement.dataset.nativeGlassComposer = "";
     const targets: FlightTarget[] = [];
     const ended: number[] = [];
@@ -54,7 +56,6 @@ describe("a send from the phone's native composer", () => {
     expect(ended, "the native copy stays until the bubble has been drawn").toEqual([]);
     while (frames.length) frames.shift()!(0);
     expect(ended).toEqual([7]);
-    delete document.documentElement.dataset.mobileApp;
   });
 
   it("shows its bubble at once when no words wait natively", async () => {

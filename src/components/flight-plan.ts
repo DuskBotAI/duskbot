@@ -6,12 +6,18 @@ type Rect = FlightTarget["bubble"];
 const GAP_KEY = "dusk.sendRestGapBelow";
 const OWN_BUBBLE = "[role=log] [data-own-row] > [data-chat-bubble].chat-bubble-user";
 
-let restGap: number | null = null;
+/** The list ends at a different height over the composer with the keyboard up, so each keeps its own gap. */
+const gapKey = (): string =>
+  globalThis.document?.querySelector<HTMLElement>("[data-keyboard]")?.dataset.keyboard === "open" ? `${GAP_KEY}.keyboard` : GAP_KEY;
+
+const restGaps = new Map<string, number>();
 
 function storedGap(): number | null {
-  if (restGap !== null) return restGap;
+  const key = gapKey();
+  const known = restGaps.get(key);
+  if (known !== undefined) return known;
   try {
-    const stored = Number(globalThis.localStorage?.getItem(GAP_KEY));
+    const stored = Number(globalThis.localStorage?.getItem(key));
     return Number.isFinite(stored) && stored > 0 ? stored : null;
   } catch {
     return null;
@@ -31,14 +37,16 @@ export function noteRestingBubble(bubble: Rect): void {
   const bottom = composerBottom();
   if (bottom === null) return;
   const gap = bottom - (bubble.y + bubble.h);
-  if (!(gap > 0) || gap > 600 || gap === restGap) return;
-  restGap = gap;
-  try { globalThis.localStorage?.setItem(GAP_KEY, String(Math.round(gap * 10) / 10)); } catch { /* private mode */ }
+  const key = gapKey();
+  if (!(gap > 0) || gap > 600 || gap === restGaps.get(key)) return;
+  restGaps.set(key, gap);
+  try { globalThis.localStorage?.setItem(key, String(Math.round(gap * 10) / 10)); } catch { /* private mode */ }
 }
 
-/** How far the list holding `log` still has to scroll to show its end. */
+/** How far the list holding `log` still has to scroll to show its end. Its own scroller, never the wrapper that clips the
+ * column while it glides: that one counts the glide's offset as overflow, and a long send read as a list scrolled up. */
 export function distanceToEnd(log: HTMLElement): number {
-  let scroller: HTMLElement | null = log;
+  let scroller: HTMLElement | null = log.closest<HTMLElement>(".glass-scroller") ?? log;
   while (scroller && scroller.scrollHeight <= scroller.clientHeight + 1) scroller = scroller.parentElement;
   return scroller ? Math.max(0, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight) : 0;
 }
@@ -120,19 +128,73 @@ export function planFlight(text: string, duration: number, reduced: boolean): Fl
     fontSize: parseFloat(probeStyle.fontSize) || 17, lineHeight: parseFloat(probeStyle.lineHeight) || 24,
     duration, reduced,
   };
+  if (box.width > 0 && box.height > 0) noteShape(probe, probeStyle);
   host.replaceChildren();
   return box.width > 0 && box.height > 0 ? target : null;
 }
 
-let planFrame = 0;
+/** What the last plan learned about the bubble's type, so the words' shape can be guessed with no layout: the font, its
+ * letter spacing, and how wide a line runs before it wraps. */
+type Shape = { font: string; spacing: number; maxText: number };
+let shape: Shape | null = null;
+let ruler: CanvasRenderingContext2D | null | undefined;
+/** A one-line bubble is planned again once its words have grown or shrunk this much (px): a smaller miss is put right
+ * by the page's own target as the words fly. */
+const WIDTH_STEP = 24;
+/** Words still changing within the same shape are planned once typing pauses this long (ms). */
+const SETTLE_MS = 120;
 
-/** Hands the native composer a fresh plan for its words, once a frame at most while they change. */
-export function planSendFlight(text: string): void {
+/** Learned once per plan from the probe, in the plan's own layout: its font, and the widest line, found by letting the
+ * probe take all the room its row allows. */
+function noteShape(probe: HTMLElement, style: CSSStyleDeclaration): void {
+  const pads = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+  let maxText = shape?.maxText ?? 0;
+  if (!(maxText > 0)) {
+    probe.style.width = "100%";
+    maxText = probe.getBoundingClientRect().width - pads;
+    probe.style.width = "";
+  }
+  shape = { font: style.font, spacing: parseFloat(style.letterSpacing) || 0, maxText };
+}
+
+/** The words' shape as the bubble would draw them, from text measures alone: how many lines, and for one line how wide
+ * in WIDTH_STEP steps. Null before any plan has taught it the type. */
+export function wordsShape(text: string): string | null {
+  if (!shape || shape.maxText <= 0) return null;
+  if (ruler === undefined) ruler = globalThis.document?.createElement("canvas").getContext("2d") ?? null;
+  if (!ruler) return null;
+  ruler.font = shape.font;
+  const widths = text.split("\n").map((part) => ruler!.measureText(part).width + part.length * shape!.spacing);
+  const lines = widths.reduce((sum, width) => sum + Math.max(1, Math.ceil(width / shape!.maxText)), 0);
+  return lines > 1 ? `${lines}` : `1:${Math.round(widths[0]! / WIDTH_STEP)}`;
+}
+
+let latest = "";
+let planned: { text: string; shape: string | null } | null = null;
+let waiting: { at: ReturnType<typeof setTimeout>; soon: boolean } | null = null;
+
+/** Runs `plan` after the frame now being drawn, so a keystroke's own frame never waits on a layout. */
+function afterFrame(plan: () => void, delay: number): ReturnType<typeof setTimeout> {
+  return setTimeout(() => requestAnimationFrame(() => setTimeout(plan, 0)), delay);
+}
+
+function planLatest(): void {
+  waiting = null;
   const flyer = sendFlyer();
-  if (!flyer || typeof requestAnimationFrame !== "function") return;
-  cancelAnimationFrame(planFrame);
-  planFrame = requestAnimationFrame(() => {
-    const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    flyer.plan(reduced ? null : planFlight(text, SEND_FLOW.duration, false));
-  });
+  if (!flyer || planned?.text === latest) return;
+  const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  flyer.plan(reduced ? null : planFlight(latest, SEND_FLOW.duration, false));
+  planned = { text: latest, shape: wordsShape(latest) };
+}
+
+/** Hands the native composer a plan for its words without measuring on the keystroke's path: a change of shape (a new
+ * line, or a one-line bubble a step wider) is planned as soon as the frame is drawn, and words that change within the
+ * same shape are planned once typing pauses. */
+export function planSendFlight(text: string): void {
+  if (!sendFlyer() || typeof requestAnimationFrame !== "function") return;
+  latest = text;
+  const soon = planned === null || wordsShape(text) !== planned.shape;
+  if (waiting?.soon) return;
+  if (waiting) clearTimeout(waiting.at);
+  waiting = { at: afterFrame(planLatest, soon ? 0 : SETTLE_MS), soon };
 }

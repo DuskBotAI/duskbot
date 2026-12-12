@@ -824,6 +824,8 @@ final class SendFlights: NSObject {
 
     private final class Flight {
         let id: Int
+        /// the words as they left the field
+        let text: String
         /// follows the page's own move under the keyboard
         let track = UIView()
         /// carries the page's corrections in flight: its real target, and a resting place that moved
@@ -843,8 +845,9 @@ final class SendFlights: NSObject {
         var moved = false
         var targeted = false
         var landed = false
-        init(id: Int, stage: UIView, words: UIView, wordsRect: CGRect, fieldFont: UIFont) {
+        init(id: Int, text: String, stage: UIView, words: UIView, wordsRect: CGRect, fieldFont: UIFont) {
             self.id = id
+            self.text = text
             self.stage = stage
             self.words = words
             self.wordsRect = wordsRect
@@ -883,7 +886,8 @@ final class SendFlights: NSObject {
         view.frame = host.bounds
         let inset = field.textContainerInset
         let pad = field.textContainer.lineFragmentPadding
-        let visible = CGRect(x: inset.left + pad, y: inset.top, width: field.bounds.width - inset.left - inset.right - pad * 2, height: field.bounds.height - inset.top - inset.bottom)
+        // the part of the field's content on screen: a field scrolled to its end shows its last lines
+        let visible = CGRect(x: inset.left + pad, y: field.contentOffset.y + inset.top, width: field.bounds.width - inset.left - inset.right - pad * 2, height: field.bounds.height - inset.top - inset.bottom)
         let clip = UIView(frame: field.convert(visible, to: view))
         clip.clipsToBounds = true
         let label = UILabel()
@@ -895,7 +899,7 @@ final class SendFlights: NSObject {
         let stage = UIView(frame: view.bounds)
         stage.addSubview(clip)
         let words = clip.convert(CGRect(x: 0, y: label.frame.minY, width: min(visible.width, ceil(size.width)), height: label.frame.height), to: view)
-        let flight = Flight(id: nextId, stage: stage, words: clip, wordsRect: words, fieldFont: font)
+        let flight = Flight(id: nextId, text: attributed.string, stage: stage, words: clip, wordsRect: words, fieldFont: font)
         nextId += 1
         for layer in [flight.track, flight.carry, stage] {
             layer.frame = view.bounds
@@ -909,6 +913,8 @@ final class SendFlights: NSObject {
             guard let self, let flight, !flight.targeted else { return }
             self.refuse(flight, fieldHasWords: refused())
         }
+        // with less motion the words stay as the field drew them, where it drew them, until they fade
+        if UIAccessibility.isReduceMotionEnabled { return }
         let planned = plan.flatMap { $0.reduced ? nil : $0 }
         let look = planned.map { plan in
             (ground: plan.ground, ink: plan.ink,
@@ -950,6 +956,15 @@ final class SendFlights: NSObject {
                        completion: { [weak self] _ in self?.remove(flight) })
     }
 
+    /// The page put `text` back in the field after taking its send (it refused it): their copy still on its way fades
+    /// where it is, or goes back into the field if it never left.
+    func wordsReturned(_ text: String) {
+        let back = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let flight = flights.first(where: { !$0.landed && $0.text.trimmingCharacters(in: .whitespacesAndNewlines) == back }) else { return }
+        flight.landed = true
+        refuse(flight, fieldHasWords: true)
+    }
+
     /// The page took the send but draws no bubble for these words.
     func drop() {
         guard let flight = flights.first(where: { !$0.targeted }) else { return }
@@ -963,7 +978,7 @@ final class SendFlights: NSObject {
         if let aim = flight.aim {
             retarget(flight, from: aim, to: target)
         } else if target.reduced {
-            UIView.animate(withDuration: target.duration, animations: { flight.words.alpha = 0 }, completion: { [weak self] _ in
+            UIView.animate(withDuration: Self.letGo, delay: 0, options: [.beginFromCurrentState], animations: { flight.stage.alpha = 0 }, completion: { [weak self] _ in
                 flight.moved = true
                 self?.landIfDone(flight)
             })
@@ -998,11 +1013,13 @@ final class SendFlights: NSObject {
         // words that break into other lines take the bubble's layout from the start, as two layouts crossing read as
         // doubled words, and the ground starts round that layout
         let reflows = abs(start.height * grow - target.text.height) > 1 || abs(start.width * grow - target.text.width) > 2
-        // a field scrolled to its end shows the last lines, so there the bubble's layout ends where the field's text
-        // ends; lines scrolled out of the field stay inside the ground, which starts round what the field showed
-        let scrolled = start.height > flight.words.frame.height + 1
+        // a field holding more lines than it shows: the bubble's layout sits as far through the words as the field had
+        // scrolled (its end on the field's end when scrolled to the end, its top on the field's top when at the top);
+        // lines out of the field stay inside the ground, which starts round what the field showed
+        let hidden = start.height - flight.words.frame.height
+        let scrolledBy = hidden > 1 ? min(1, max(0, (flight.words.frame.minY - start.minY) / hidden)) : 0
         let inkSize = CGSize(width: target.text.width / grow, height: target.text.height / grow)
-        let inkFrom = reflows ? CGRect(origin: CGPoint(x: start.minX, y: scrolled ? start.maxY - inkSize.height : start.minY), size: inkSize) : start
+        let inkFrom = reflows ? CGRect(origin: CGPoint(x: start.minX, y: start.minY + (start.height - inkSize.height) * scrolledBy), size: inkSize) : start
         let laid = Self.shown(inkFrom, in: flight.words.frame)
         let groundFrom = CGRect(x: laid.minX - pad.left, y: laid.minY - pad.top, width: laid.width + pad.left + pad.right, height: laid.height + pad.top + pad.bottom)
         let pill = min(groundFrom.height / 2, target.radii.max() ?? 0)
@@ -1037,7 +1054,8 @@ final class SendFlights: NSObject {
     }
 
     private func move(_ flight: Flight) {
-        guard let (target, start, ink, grow, reflows) = flight.prepared else { return }
+        // words the page put back before they left fade over the field's own
+        guard !flight.landed, let (target, start, ink, grow, reflows) = flight.prepared else { return }
         flight.began = CACurrentMediaTime()
         growGround(flight, to: (target.bubble, target.radii), duration: target.duration)
 
@@ -1107,10 +1125,11 @@ final class SendFlights: NSObject {
         CATransaction.commit()
     }
 
-    /// The part of `words` a field of `frame` shows.
+    /// The lines of `words` a field of `frame` shows, at their whole width: a line the bubble lays out wider than the
+    /// field still shows to its end.
     private static func shown(_ words: CGRect, in frame: CGRect) -> CGRect {
-        let part = words.intersection(frame)
-        return part.isNull || part.height < 1 ? words : part
+        let top = max(words.minY, frame.minY), bottom = min(words.maxY, frame.maxY)
+        return bottom - top < 1 ? words : CGRect(x: words.minX, y: top, width: words.width, height: bottom - top)
     }
 
     /// The messenger curve's progress at `x` of its time.

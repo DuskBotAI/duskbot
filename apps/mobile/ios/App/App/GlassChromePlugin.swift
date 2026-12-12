@@ -1370,7 +1370,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         let inset = text.textContainerInset
         let pad = text.textContainer.lineFragmentPadding
         let height = min(text.bounds.height - inset.top - inset.bottom, max(font.lineHeight, text.contentSize.height - inset.top - inset.bottom))
-        let words = text.convert(CGRect(x: inset.left + pad, y: inset.top, width: text.bounds.width - inset.left - inset.right - pad * 2, height: height), to: page)
+        let words = text.convert(CGRect(x: inset.left + pad, y: text.contentOffset.y + inset.top, width: text.bounds.width - inset.left - inset.right - pad * 2, height: height), to: page)
         return ["x": words.minX, "y": words.minY, "w": words.width, "h": words.height, "size": font.pointSize]
     }
 
@@ -2054,6 +2054,8 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         if value.isEmpty { pageTookSend = true }
         guard current else { return }
         textSeq = seq
+        // a send the page took and then refused comes back as its words: their copy still on its way goes
+        if !value.isEmpty { flights.wordsReturned(value) }
         if text.text != value {
             text.text = value
             // UIKit 26: text set after a dictation keeps the attributes dictation left in the field, its font among them

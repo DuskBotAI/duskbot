@@ -27,7 +27,7 @@ import {
 } from "@/lib/transcript-window";
 import { reducedMotion } from "@/lib/onboarding";
 import { pacedMs, pacedOut } from "@/lib/motion-speed";
-import { useArrivalFlow } from "@/hooks/use-arrival-flow";
+import { SEND_CURVE, SEND_FLOW, useArrivalFlow } from "@/hooks/use-arrival-flow";
 import { useStore } from "@/state/store";
 import { phoneApp } from "@/lib/store-app";
 import { isOptimisticId, optimisticMessageId, sentHereLately } from "@/state/optimistic-id";
@@ -521,7 +521,11 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
   };
   /** Back to the newest row in one quick glide, aimed at the end again every frame, so a reply still growing is followed
    * to its true bottom. */
-  const jumpToLatest = () => {
+  /** Back to the latest on `clock`: the arrow's own glide, or a send's, which the person's words fly on too. */
+  const toLatest = (clock: "jump" | "send") => {
+    // the window moving to the latest lets rows above the reader go, which would pull what they read up in one frame:
+    // the row on screen is held where it is drawn, so the glide starts from what they see
+    let held = scrollRef.current ? scrollAnchor(scrollRef.current, transcriptKey, "top", lift.current) : null;
     suppressEarlierRef.current = false;
     setBottomFollow(true);
     const fromHistory = transcriptWindow.end !== null;
@@ -540,12 +544,22 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
         glide.current = undefined;
         return;
       }
+      const keepHeld = () => {
+        const shift = held ? rowShift(el, held, lift.current) : null;
+        if (!shift || Math.abs(shift) < 0.5) return 0;
+        el.scrollTop += shift;
+        held = scrollAnchor(el, transcriptKey, "top", lift.current);
+        return shift;
+      };
+      keepHeld();
       const far = el.clientHeight * (fromHistory ? 1 : JUMP_SCREENS);
       if (end() - el.scrollTop > far) el.scrollTop = end() - far;
-      const from = el.scrollTop;
-      const ms = pacedMs(JUMP_MS);
-      const curve = pacedOut(JUMP_EASE);
+      let from = el.scrollTop;
+      const ms = clock === "send" ? SEND_FLOW.duration : pacedMs(JUMP_MS);
+      const curve = clock === "send" ? SEND_CURVE : pacedOut(JUMP_EASE);
       const step = (now: number) => {
+        // the window may let its rows go a frame after the glide began
+        from += keepHeld();
         const t = Math.min(1, Math.max(0, (now - began) / ms));
         el.scrollTop = t < 1 ? from + (end() - from) * easeAt(curve, t) : end();
         previousScrollTop.current = el.scrollTop;
@@ -554,13 +568,14 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
       step(began);
     });
   };
+  const jumpToLatest = () => toLatest("jump");
 
   // a send from this device brings the transcript back to the latest, however far up or windowed it was; one the
   // person made on another device lands below a reader who scrolled up, as any other arrival does
   const newest = messages.at(-1);
   const seenNewest = useRef({ key: transcriptKey, id: newest?.id });
-  const latestJump = useRef(jumpToLatest);
-  latestJump.current = jumpToLatest;
+  const latestJump = useRef(toLatest);
+  latestJump.current = toLatest;
   const windowed = transcriptWindow.end !== null;
   const newestSendId = newest?.role === "user" ? newest.sendId : undefined;
   useEffect(() => {
@@ -568,7 +583,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
     seenNewest.current = { key: transcriptKey, id: newest?.id };
     if (seen.key !== transcriptKey || !newest?.id || seen.id === newest.id || newest.role !== "user") return;
     const sentHere = isOptimisticId(newest.id) || (newestSendId !== undefined && seen.id === optimisticMessageId(newestSendId)) || sentHereLately(threadId);
-    if (sentHere && (!followRef.current || windowed)) latestJump.current();
+    if (sentHere && (!followRef.current || windowed)) latestJump.current("send");
   }, [transcriptKey, threadId, newest?.id, newest?.role, newestSendId, windowed]);
 
   const scrollHandlers = {

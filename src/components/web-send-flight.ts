@@ -311,12 +311,18 @@ export function flyWebFlight(bubble: HTMLElement, reduced: boolean): boolean {
     const fieldAnchor = firstLine(words, rtl);
     const grow = (parseFloat(style.fontSize) || field.size) / field.size;
     const pad = { left: at.x, top: at.y, right: n("padding-right") + n("border-right-width"), bottom: n("padding-bottom") + n("border-bottom-width") };
-    const from = { x: field.extent.x - pad.left, y: field.extent.y - pad.top, w: field.extent.w + pad.left + pad.right, h: field.extent.h + pad.top + pad.bottom };
     const fieldTextH = words.scrollHeight;
     // at another width, words past one line break elsewhere even when the line count holds, and two layouts crossing
     // mid-flight read as doubled words
     const line = (parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.3 || 22) * 1.5;
     const reflows = Math.abs(field.width * grow - width) > 2 && (fieldTextH * grow > line || text.scrollHeight > line);
+    const from = { x: field.extent.x - pad.left, y: field.extent.y - pad.top, w: field.extent.w + pad.left + pad.right, h: field.extent.h + pad.top + pad.bottom };
+    // the bubble's layout shows from the first frame: a line it lays out wider than the field still shows to its end
+    const wide = reflows ? width / grow + pad.left + pad.right : 0;
+    if (wide > from.w) {
+      if (rtl) from.x -= wide - from.w;
+      from.w = wide;
+    }
     const frames = flightFrames({
       from, to,
       bubbleText: { at, anchor: bubbleAnchor },

@@ -29,6 +29,7 @@ function npmWriting(integrity = INTEGRITY, version?: string): NpmRunner & { call
     writeFileSync(join(cwd, "package-lock.json"), JSON.stringify({ packages: { "node_modules/@openai/codex": { version: wanted, integrity } } }));
     mkdirSync(join(cwd, "node_modules", ".bin"), { recursive: true });
     writeFileSync(join(cwd, "node_modules", ".bin", "codex"), `#!/bin/sh\necho "codex-cli ${wanted}"\n`, { mode: 0o755 });
+    writeFileSync(join(cwd, "node_modules", ".bin", "codex.cmd"), `@echo codex-cli ${wanted}\r\n`);
     return { code: 0, output: "" };
   };
   return Object.assign(run, { calls });

@@ -12,7 +12,10 @@ for (const file of process.argv.slice(2)) {
     // older rounds counted a retry the turn got past as a dropped turn; every file is read by the same rule
     if (r.decision.obs.error === "gateway dropped the turn" && !turnFailed(r.tools ?? [])) r.decision.obs.error = "";
     // older rounds missed a create run through use_tool whose input was cut short; the store still recorded it
-    if (r.tools?.some((name) => name.endsWith("use_tool")) && r.decision.obs.creates < r.decision.obs.kinds.length) r.decision.obs.creates = r.decision.obs.kinds.length;
+    if (r.tools?.some((name) => name.endsWith("use_tool"))) {
+      r.decision.obs.creates = Math.max(r.decision.obs.creates, r.decision.obs.kinds.length);
+      r.decision.obs.updates = Math.max(r.decision.obs.updates, r.decision.obs.head - 1);
+    }
     const key = `${r.model}\n${r.id}\n${r.run}`, held = rows.get(key);
     if (!held || (held.obs.error && !r.decision.obs.error)) rows.set(key, { model: r.model, run: r.run, id: r.id, label: r.decision.label, say: r.decision.say, obs: r.decision.obs });
   }

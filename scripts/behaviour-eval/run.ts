@@ -165,8 +165,10 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
       const dropped = turnFailed(tools);
       const timedOut = states.findIndex((s) => s.startsWith("timeout"));
       const error = silent >= 0 ? `gateway never answered turn ${silent + 1}` : dropped ? "gateway dropped the turn" : timedOut >= 0 ? `turn ${timedOut + 1} ${states[timedOut]}` : "";
-      const obs: Observation = { creates, updates: scoredTools.filter((name) => UPDATE.test(name)).length, kinds,
-        head: Math.max(0, ...[...artifacts!.artifacts.values()].map((a) => a.head)), other: scoredTools.filter((name) => OTHER_OUTPUT.test(name)), error };
+      const head = Math.max(0, ...[...artifacts!.artifacts.values()].map((a) => a.head));
+      // an update run through use_tool whose input was cut short shows only in the store's version
+      const bridgedUpdates = scoredTools.some((name) => name.endsWith("use_tool")) ? head - 1 : 0;
+      const obs: Observation = { creates, updates: Math.max(scoredTools.filter((name) => UPDATE.test(name)).length, bridgedUpdates), kinds, head, other: scoredTools.filter((name) => OTHER_OUTPUT.test(name)), error };
       const pass = decisionPass(item.decide, obs), outcome = outcomeOf(item.decide, obs);
       const why = `${error ? `ERROR: ${error}; ` : ""}expected ${item.decide}, got ${outcome}: ${obs.creates} create (${kinds.join("+") || "-"}), ${obs.updates} update, head v${obs.head}; called: ${scoredTools.join(", ") || "none"}${item.decideLast ? `; ${idsBeforeLast.size} artifact(s) before the last turn` : ""}`;
       log(model, item.id, error ? "ERROR" : pass ? "PASS" : "FAIL", "-", why);

@@ -13,13 +13,13 @@ export async function callArtifactTool(name: string, args: Json, context: ToolCa
   return ok ? { text: String(body.text ?? "Done.") } : { text: String(body.error ?? "The artifact could not be saved. Try again shortly."), isError: true };
 }
 
-/** Added to the tools a big piece would otherwise land in, only when the artifact tools are mounted. */
+/** Put first in the tools a big piece would otherwise land in, only when the artifact tools are mounted. */
 export const ARTIFACT_POINTERS: Readonly<Record<string, string>> = {
-  create_document: " A plan, report, guide, handbook, letter or other writing to keep, share or edit goes in create_artifact (kind doc) instead.",
-  show_html: " A page, site, game, calculator, tool or dashboard the person will reuse or share goes in create_artifact instead; show_html is for a one-off look.",
+  create_document: "With artifacts on, a plan, report, guide, handbook, letter or other writing to keep, share or edit goes in create_artifact (kind doc), not here. ",
+  show_html: "With artifacts on, a page, site, game, calculator, tool or dashboard the person will reuse or share goes in create_artifact, not here; this is for a one-off look. ",
 };
 export function withArtifactPointers<T extends { name: string; description: string }>(tools: T[]): T[] {
-  return tools.map((tool) => Object.hasOwn(ARTIFACT_POINTERS, tool.name) ? { ...tool, description: tool.description + ARTIFACT_POINTERS[tool.name] } : tool);
+  return tools.map((tool) => Object.hasOwn(ARTIFACT_POINTERS, tool.name) ? { ...tool, description: ARTIFACT_POINTERS[tool.name] + tool.description } : tool);
 }
 export const DATA_SHOW_ARTIFACT_POINTER = " A chart or dashboard the person will keep, share or come back to goes in create_artifact instead; data_show is for a quick look.";
 

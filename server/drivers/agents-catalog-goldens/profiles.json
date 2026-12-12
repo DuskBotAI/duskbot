@@ -631,8 +631,8 @@
     ]
   },
   "skills+voice+x": {
-    "bytes": 90929,
-    "sha256": "39faff980274cb6c9731002ead30a79b6bd2a1190eccb4413c3919d758c9f617",
+    "bytes": 90966,
+    "sha256": "3cd41c2cc8faec8680be1e09b63a1ddc96086f375f2b5711545f9bbe91c782f3",
     "tools": [
       "set_status",
       "send_message",
@@ -706,8 +706,8 @@
     ]
   },
   "skills+voice+x+team": {
-    "bytes": 91345,
-    "sha256": "51b211c9b45fe2cf4f5274d97a67aa3408d3bd11795562b433da6c91c3fb12df",
+    "bytes": 91382,
+    "sha256": "ee6279bf9c9a66aa76a3ed32554e9572351dfff088e3a7262060b5394ea392a5",
     "tools": [
       "set_status",
       "send_message",

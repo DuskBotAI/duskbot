@@ -47,10 +47,10 @@ describe("artifact tools", () => {
     const description = (env: NodeJS.ProcessEnv, name: string) => availableTools(catalogProfileFromEnv(env)).find((tool) => tool.name === name)!.description;
     for (const name of ["create_document", "show_html"]) {
       expect(description({}, name)).not.toContain("create_artifact");
-      expect(description({ DUSK_ARTIFACTS: "1" }, name).endsWith(ARTIFACT_POINTERS[name]!)).toBe(true);
+      expect(description({ DUSK_ARTIFACTS: "1" }, name).startsWith(ARTIFACT_POINTERS[name]!)).toBe(true);
     }
-    expect(ARTIFACT_POINTERS.create_document).toContain("plan, report, guide, handbook, letter or other writing to keep, share or edit goes in create_artifact (kind doc)");
-    expect(ARTIFACT_POINTERS.show_html).toContain("page, site, game, calculator, tool or dashboard the person will reuse or share goes in create_artifact");
+    expect(ARTIFACT_POINTERS.create_document).toContain("a plan, report, guide, handbook, letter or other writing to keep, share or edit goes in create_artifact (kind doc), not here");
+    expect(ARTIFACT_POINTERS.show_html).toContain("a page, site, game, calculator, tool or dashboard the person will reuse or share goes in create_artifact, not here");
   });
 
   it("are in the catalog only with DUSK_ARTIFACTS=1", () => {

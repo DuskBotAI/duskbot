@@ -44,11 +44,20 @@ export function noteRestingBubble(bubble: Rect): void {
 }
 
 /** How far the list holding `log` still has to scroll to show its end. Its own scroller, never the wrapper that clips the
- * column while it glides: that one counts the glide's offset as overflow, and a long send read as a list scrolled up. */
+ * column while it glides: that one counts the glide's offset as overflow, and a long send read as a list scrolled up.
+ * A list too short to scroll is at its end: what lies around it (the chat's own frame) is never its overflow. */
 export function distanceToEnd(log: HTMLElement): number {
-  let scroller: HTMLElement | null = log.closest<HTMLElement>(".glass-scroller") ?? log;
-  while (scroller && scroller.scrollHeight <= scroller.clientHeight + 1) scroller = scroller.parentElement;
+  const scroller = log.closest<HTMLElement>(".glass-scroller") ?? scrollContainer(log);
   return scroller ? Math.max(0, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight) : 0;
+}
+
+/** The nearest box that scrolls its content, overflowing now or not. */
+function scrollContainer(el: HTMLElement): HTMLElement | null {
+  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+    const overflow = getComputedStyle(node).overflowY;
+    if (overflow === "auto" || overflow === "scroll") return node;
+  }
+  return null;
 }
 
 /** The gap the list leaves above the composer's bottom when it rests at its end: the last row's bottom, once the list is

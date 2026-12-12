@@ -1,0 +1,158 @@
+import SwiftUI
+
+/// Where the app is: the pushed screens of the list column and, on a wide screen, the chat shown beside it.
+@Observable
+final class Navigator {
+  /// Screens pushed over the list (a narrow screen pushes chats here too).
+  var path: [Route] = []
+  /// The chat beside the list on a wide screen.
+  var selectedBotId: String?
+  /// List and chat sit side by side.
+  private(set) var isSplit = false
+
+  /// The thread a link or notification named for the chat beside the list.
+  var selectedThreadId: String?
+
+  /// The chat on screen, wherever it is shown.
+  var openBotId: String? {
+    if isSplit { return selectedBotId }
+    return path.last?.botId
+  }
+
+  /// A message the next chat opened should land on (a search hit).
+  var focusMessageId: String?
+
+  /// The bot whose chat has a voice call running; leaving that chat ends the call, so it is asked first.
+  var callBotId: String?
+  /// A chat waiting on "End the call?".
+  var leavingCall: Route?
+
+  /// Hears a chat about to open, before its screen is built (the session starts loading it there).
+  @ObservationIgnored var willOpen: ((String) -> Void)?
+
+  /// Opens a chat. One chat at a time: a chat opened from another chat takes its place rather than stacking on it
+  /// (every chat reads the one open thread of the session).
+  func openChat(_ botId: String, threadId: String? = nil) {
+    if let callBotId, callBotId != botId, openBotId == callBotId {
+      leavingCall = .chat(botId: botId, threadId: threadId)
+      return
+    }
+    Haptics.play(.light)
+    if isSplit {
+      if selectedBotId != botId { willOpen?(botId) }
+      selectedBotId = botId
+      selectedThreadId = threadId
+    } else if openBotId != botId || threadId != nil {
+      if openBotId != botId { willOpen?(botId) }
+      let route = Route.chat(botId: botId, threadId: threadId)
+      if path.last != nil {
+        path[path.count - 1] = route
+      } else {
+        path.append(route)
+      }
+    }
+  }
+
+  /// Opens a room over the list, in place of an open chat or room.
+  func openRoom(_ groupId: String) {
+    Haptics.play(.light)
+    let route = Route.room(groupId: groupId)
+    if path.last != nil { path[path.count - 1] = route } else { path.append(route) }
+  }
+
+  /// "End call" on the question `leavingCall` asked: the call's chat goes, the asked-for chat opens.
+  func endCallAndOpen() {
+    guard case .chat(let botId, let threadId)? = leavingCall else { return }
+    leavingCall = nil
+    callBotId = nil
+    openChat(botId, threadId: threadId)
+  }
+
+  /// The place changed: nothing open belongs to it.
+  func reset() {
+    path = []
+    selectedBotId = nil
+    selectedThreadId = nil
+    profileBotId = nil
+    computerBotId = nil
+    leavingCall = nil
+    callBotId = nil
+  }
+
+  /// Settings opens as a sheet over everything.
+  var showSettings = false
+
+  func openSettings() {
+    showSettings = true
+  }
+
+  /// The bot whose browser is open full screen.
+  var computerBotId: String?
+
+  /// The bot whose profile sheet is open over its chat.
+  var profileBotId: String?
+
+  var showProfile: Bool {
+    get { profileBotId != nil }
+    set { if !newValue { profileBotId = nil } }
+  }
+
+  /// Carries the open chat across a width change (the iPhone Duo opening or closing).
+  func setSplit(_ split: Bool) {
+    guard split != isSplit else { return }
+    if split {
+      if let last = path.lastIndex(where: { if case .chat = $0 { true } else { false } }), case .chat(let botId, let threadId) = path[last] {
+        selectedBotId = botId
+        selectedThreadId = threadId
+        path.remove(at: last)
+      }
+    } else if let selectedBotId {
+      path.append(.chat(botId: selectedBotId, threadId: selectedThreadId))
+    }
+    isSplit = split
+  }
+}
+
+/// The bot a profile sheet shows; the sheet keeps its bot while it slides away.
+struct ProfileSheetItem: Identifiable {
+  let id: String
+}
+
+extension EnvironmentValues {
+  /// Rows mark their avatar as the zoom source for the chat they open.
+  @Entry var chatZoom: Namespace.ID?
+  /// Buttons mark themselves as the source a sheet grows out of.
+  @Entry var sheetZoom: Namespace.ID?
+}
+
+extension View {
+  /// A button a sheet grows out of; nothing under Reduce Motion (no namespace).
+  @ViewBuilder
+  func sheetZoomSource(_ id: String, in namespace: Namespace.ID?) -> some View {
+    if let namespace {
+      matchedTransitionSource(id: id, in: namespace)
+    } else {
+      self
+    }
+  }
+
+  /// A sheet that grows out of the button marked with the same id.
+  @ViewBuilder
+  func sheetZoom(_ id: String, in namespace: Namespace.ID?) -> some View {
+    if let namespace {
+      navigationTransition(.zoom(sourceID: id, in: namespace))
+    } else {
+      self
+    }
+  }
+
+  /// The row avatar a chat zooms out of; nothing when there is no zoom namespace.
+  @ViewBuilder
+  func chatZoomSource(_ botId: String, in namespace: Namespace.ID?) -> some View {
+    if let namespace {
+      matchedTransitionSource(id: botId, in: namespace)
+    } else {
+      self
+    }
+  }
+}

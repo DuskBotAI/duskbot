@@ -1,0 +1,463 @@
+import DuskKit
+import SwiftUI
+
+/// A room: several bots in one conversation. Each reply shows who wrote it; a message goes to the room and its bots
+/// answer in turn. The members sheet lists who is in it.
+struct RoomView: View {
+  let groupId: String
+  @Environment(DuskSession.self) private var session
+  @State private var messages: [WireMessage] = []
+  @State private var loaded = false
+  @State private var failed = false
+  @State private var draft = ""
+  @State private var sending = false
+  @State private var problem: String?
+  @State private var showMembers = false
+  @State private var selection: TextSelection?
+  @State private var picked: [String: String] = [:]
+  @State private var queued: [RoomQueuedLine] = []
+  @FocusState private var focused: Bool
+
+  private var group: WireGroup? { session.home.groups.first { $0.id == groupId } }
+
+  var body: some View {
+    ScrollViewReader { proxy in
+      ScrollView {
+        LazyVStack(alignment: .leading, spacing: 0) {
+          if !loaded && !failed {
+            ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
+          } else if failed && messages.isEmpty {
+            Text("Couldn't load this room. Pull down to try again.")
+              .font(DuskFont.geist(15, relativeTo: .subheadline))
+              .foregroundStyle(DuskColor.inkSecondary)
+              .frame(maxWidth: .infinity)
+              .padding(.top, 40)
+          } else if messages.isEmpty {
+            Text("Say something to the room. Its bots answer in turn.")
+              .font(DuskFont.geist(15, relativeTo: .subheadline))
+              .foregroundStyle(DuskColor.inkSecondary)
+              .multilineTextAlignment(.center)
+              .frame(maxWidth: .infinity)
+              .padding(.top, 40)
+          }
+          ForEach(Array(messages.enumerated()), id: \.element.id) { index, message in
+            row(message, opensGroup: index == 0 || Self.sender(messages[index - 1]) != Self.sender(message))
+              .id(message.id)
+          }
+          if group?.working == true {
+            HStack(spacing: 8) {
+              WorkingDots().foregroundStyle(DuskColor.inkSecondary)
+              Text(workingName.map { "\($0) is answering" } ?? "Answering")
+                .font(DuskFont.geist(14, relativeTo: .footnote))
+                .foregroundStyle(DuskColor.inkSecondary)
+            }
+            .padding(.top, DuskMetric.groupGap)
+            .padding(.horizontal, DuskMetric.sideInset)
+            .id("working")
+          }
+          Color.clear.frame(height: 8).id("end")
+        }
+        .padding(.top, 8)
+      }
+      .defaultScrollAnchor(.bottom)
+      .scrollDismissesKeyboard(.interactively)
+      .refreshable { await load() }
+      .onChange(of: messages.last?.id) { withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("end", anchor: .bottom) } }
+    }
+    .background(DuskColor.app)
+    .safeAreaInset(edge: .bottom) { composer }
+    .navigationTitle(group?.name ?? "Room")
+    .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        Menu {
+          if group?.working == true {
+            Button("Stop", systemImage: "stop.circle") { stop() }
+          }
+          Button("Members", systemImage: "person.2") { showMembers = true }
+        } label: {
+          Image(systemName: "ellipsis")
+        }
+        .accessibilityLabel("More")
+      }
+    }
+    .sheet(isPresented: $showMembers) { RoomMembersSheet(groupId: groupId) }
+    .task(id: groupId) {
+      await load()
+      if let client = session.client { try? await client.readRoom(groupId: groupId) }
+    }
+    .task(id: "\(groupId)|\(group?.working == true)|\(group?.unread == true)") {
+      // the stream says when the room works or has news; while it works, its newest messages are read every 2 s
+      await load()
+      while group?.working == true, !Task.isCancelled {
+        try? await Task.sleep(for: .seconds(2))
+        await load()
+      }
+    }
+  }
+
+  private var workingName: String? {
+    guard let id = group?.raw["busyBotId"]?.stringValue else { return nil }
+    return session.home.bot(id)?.name
+  }
+
+  private func load() async {
+    guard let client = session.client, let threadId = group?.threadId, !threadId.isEmpty else {
+      failed = !loaded
+      return
+    }
+    do throws(DuskError) {
+      let page = try await client.messages(threadId: threadId, limit: 60)
+      messages = page.messages.filter { $0.kind == "text" || $0.kind.isEmpty }
+      dropLanded()
+      loaded = true
+      failed = false
+    } catch {
+      failed = true
+    }
+  }
+
+  /// Who wrote it: a bot's id, or "you".
+  static func sender(_ message: WireMessage) -> String {
+    message.isUser ? "you" : (message.from?["botId"]?.stringValue ?? message.from?["name"]?.stringValue ?? "bot")
+  }
+
+  @ViewBuilder private func row(_ message: WireMessage, opensGroup: Bool) -> some View {
+    let text = ChatAttachmentTags.strip(message.text ?? "")
+    if message.isUser {
+      Text(text)
+        .font(DuskFont.bubble)
+        .foregroundStyle(DuskColor.app)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(DuskColor.ink, in: .rect(cornerRadius: 19, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.leading, 56)
+        .padding(.horizontal, DuskMetric.sideInset)
+        .padding(.top, opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
+        .textSelection(.enabled)
+    } else {
+      let bot = message.from?["botId"]?.stringValue.flatMap { session.home.bot($0) }
+      let name = message.from?["name"]?.stringValue ?? bot?.name ?? "Bot"
+      VStack(alignment: .leading, spacing: 6) {
+        if opensGroup {
+          HStack(spacing: 8) {
+            ChatAvatar(look: bot.map { ChatBotLook(bot: $0) } ?? ChatBotLook(name: name, color: message.from?["color"]?.stringValue ?? "silver", body: nil, faceColor: nil), size: 22)
+            Text(name)
+              .font(DuskFont.geist(13, .medium, relativeTo: .footnote))
+              .foregroundStyle(DuskColor.inkSecondary)
+          }
+        }
+        MessageMarkdown(text: text)
+          .padding(.horizontal, 14)
+          .padding(.vertical, 9)
+          .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 19, style: .continuous))
+          .padding(.trailing, 32)
+      }
+      .padding(.horizontal, DuskMetric.sideInset)
+      .padding(.top, opensGroup ? DuskMetric.groupGap : DuskMetric.inGroupGap)
+    }
+  }
+
+  private var composer: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      if !queued.isEmpty {
+        VStack(spacing: 6) {
+          ForEach(queued) { line in queuedRow(line) }
+        }
+        .padding(.horizontal, 12)
+      }
+      if let problem {
+        Label(problem, systemImage: "exclamationmark.circle")
+          .font(DuskFont.geist(14, relativeTo: .footnote))
+          .foregroundStyle(DuskColor.danger)
+          .padding(.horizontal, 20)
+      }
+      if !mentionChoices.isEmpty {
+        mentionList
+      }
+      HStack(alignment: .bottom, spacing: 8) {
+        TextField("Message \(group?.name ?? "the room")", text: $draft, selection: $selection, axis: .vertical)
+          .font(DuskFont.bubble)
+          .lineLimit(1...6)
+          .focused($focused)
+          .padding(.horizontal, 16)
+          .padding(.vertical, 11)
+          .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 22, style: .continuous))
+          .submitLabel(.send)
+        Button {
+          send()
+        } label: {
+          Image(systemName: "arrow.up")
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(DuskColor.app)
+            .frame(width: 44, height: 44)
+            .background(DuskColor.ink, in: .circle)
+        }
+        .buttonStyle(.plain)
+        .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending)
+        .opacity(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.4 : 1)
+        .accessibilityLabel(group?.working == true ? "Send when the room is done" : "Send message")
+      }
+      .padding(.horizontal, 12)
+      .padding(.bottom, 8)
+    }
+    .padding(.top, 6)
+    .background(DuskColor.app)
+    .animation(.easeOut(duration: 0.18), value: queued)
+    .animation(.easeOut(duration: 0.15), value: mentionChoices.map(\.id))
+  }
+
+  // MARK: queue
+
+  private func queuedRow(_ line: RoomQueuedLine) -> some View {
+    HStack(spacing: 10) {
+      Image(systemName: "clock")
+        .font(.system(size: 13, weight: .medium))
+        .foregroundStyle(DuskColor.inkTertiary)
+        .accessibilityHidden(true)
+      Text(line.text)
+        .font(DuskFont.geist(15, relativeTo: .subheadline))
+        .foregroundStyle(DuskColor.ink)
+        .lineLimit(2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      Button("Send now") { sendNow(line) }
+        .font(DuskFont.geist(14, .medium, relativeTo: .footnote))
+        .foregroundStyle(DuskColor.ink)
+        .buttonStyle(.borderless)
+        .frame(minHeight: 44)
+      Button {
+        deleteQueued(line)
+      } label: {
+        Image(systemName: "xmark")
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(DuskColor.inkSecondary)
+          .frame(width: 44, height: 44)
+      }
+      .buttonStyle(.borderless)
+      .accessibilityLabel("Delete waiting message")
+    }
+    .padding(.leading, 14)
+    .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 16, style: .continuous))
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel("Waiting: \(line.text)")
+  }
+
+  private func sendNow(_ line: RoomQueuedLine) {
+    guard let client = session.client, let group else { return }
+    Haptics.play(.light)
+    problem = nil
+    Task {
+      do throws(DuskError) {
+        if try await client.steerRoomQueued(groupId: group.id, threadId: group.threadId, queueId: line.queueId) {
+          queued.removeAll { $0.queueId == line.queueId }
+          await load()
+        } else {
+          problem = "The room can't take it mid-answer. It goes out when the room is done."
+        }
+      } catch {
+        problem = "Couldn't send it now. It still goes out when the room is done."
+      }
+    }
+  }
+
+  private func deleteQueued(_ line: RoomQueuedLine) {
+    guard let client = session.client, let group else { return }
+    Haptics.play(.light)
+    queued.removeAll { $0.queueId == line.queueId }
+    Task {
+      do throws(DuskError) {
+        if !(try await client.deleteRoomQueued(groupId: group.id, threadId: group.threadId, queueId: line.queueId)) {
+          problem = "It had already gone to the room."
+          await load()
+        }
+      } catch {
+        queued.append(line)
+        problem = "Couldn't delete it. Try again."
+      }
+    }
+  }
+
+  /// A queued line leaves once the room has taken it: its row carries the queue id, or its words landed after it.
+  private func dropLanded() {
+    queued.removeAll { line in
+      messages.contains { $0.isUser && ($0.raw["queueId"]?.stringValue == line.queueId || $0.text == line.text) }
+    }
+  }
+
+  // MARK: mentions
+
+  private var members: [WireBot] {
+    (group?.memberIds ?? []).compactMap { session.home.bot($0) }
+  }
+
+  private var caret: Int {
+    guard let selection, case .selection(let range) = selection.indices else { return draft.count }
+    return draft.distance(from: draft.startIndex, to: range.upperBound)
+  }
+
+  private var mentionQuery: RoomMentions.Query? { focused ? RoomMentions.query(in: draft, caret: caret) : nil }
+
+  private var mentionChoices: [WireBot] {
+    guard let query = mentionQuery else { return [] }
+    return Array(RoomMentions.choices(members, query: query.query, name: \.name).prefix(5))
+  }
+
+  private var mentionList: some View {
+    VStack(spacing: 0) {
+      ForEach(mentionChoices) { bot in
+        Button {
+          pick(bot)
+        } label: {
+          HStack(spacing: 10) {
+            ChatAvatar(look: ChatBotLook(bot: bot), size: 24)
+            Text(bot.name)
+              .font(DuskFont.geist(16, .medium))
+              .foregroundStyle(DuskColor.ink)
+            if !bot.title.isEmpty {
+              Text(bot.title)
+                .font(DuskFont.geist(14, relativeTo: .footnote))
+                .foregroundStyle(DuskColor.inkSecondary)
+                .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+          }
+          .padding(.horizontal, 14)
+          .frame(minHeight: 44)
+          .contentShape(.rect)
+        }
+        .buttonStyle(ProfileRowPress())
+      }
+    }
+    .padding(.vertical, 4)
+    .background(DuskColor.profileRow, in: .rect(cornerRadius: 16, style: .continuous))
+    .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(DuskColor.ink.opacity(0.08), lineWidth: 1) }
+    .padding(.horizontal, 12)
+    .transition(.opacity)
+  }
+
+  private func pick(_ bot: WireBot) {
+    guard let query = mentionQuery else { return }
+    Haptics.play(.selection)
+    let result = RoomMentions.insert(draft, query: query, caret: caret, name: bot.name)
+    draft = result.text
+    picked[bot.id] = bot.name
+    let index = draft.index(draft.startIndex, offsetBy: min(result.caret, draft.count))
+    selection = TextSelection(insertionPoint: index)
+  }
+
+  // MARK: send
+
+  private func send() {
+    let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !text.isEmpty, let client = session.client, let group else { return }
+    Haptics.play(.light)
+    sending = true
+    problem = nil
+    let kept = draft
+    let mentions = RoomMentions.picks(text, picked: picked)
+    draft = ""
+    Task {
+      defer { sending = false }
+      do throws(DuskError) {
+        let sent = try await client.sendToRoom(groupId: group.id, threadId: group.threadId, text: text, mentions: mentions)
+        picked = [:]
+        if case .queued(let queueId, _) = sent { queued.append(RoomQueuedLine(queueId: queueId, text: text)) }
+        await load()
+      } catch {
+        draft = kept
+        problem = if case .http(409, _, let message?) = error { message } else { "That didn't send. Check your connection and try again." }
+      }
+    }
+  }
+
+  private func stop() {
+    guard let client = session.client, let group else { return }
+    Haptics.play(.medium)
+    Task { try? await client.stopRoom(groupId: group.id, threadId: group.threadId) }
+  }
+}
+
+/// Who is in a room: rename it, and switch bots in or out. The room keeps at least one member, and the place may hold a
+/// change until the room's turns end.
+private struct RoomMembersSheet: View {
+  let groupId: String
+  @Environment(DuskSession.self) private var session
+  @Environment(\.dismiss) private var dismiss
+  @State private var name = ""
+  @State private var saving = false
+  @State private var problem: String?
+  @State private var note: String?
+
+  private var group: WireGroup? { session.home.groups.first { $0.id == groupId } }
+
+  var body: some View {
+    NavigationStack {
+      ProfileScroll {
+        ProfileGroup(label: "Name") {
+          TextField("Room name", text: $name)
+            .font(DuskFont.geist(16, relativeTo: .body))
+            .submitLabel(.done)
+            .onSubmit { rename() }
+            .profileRowPadding()
+        }
+        ProfileGroup(label: "Bots in this room", footnote: note ?? "Each bot answers in turn. Type @ and a name to ask one directly.") {
+          ForEach(session.home.bots.filter { !$0.isDefaultBot || group?.memberIds.contains($0.id) == true }) { bot in
+            let member = group?.memberIds.contains(bot.id) == true
+            Toggle(isOn: Binding(get: { member }, set: { setMember(bot, $0) })) {
+              HStack(spacing: 12) {
+                ChatAvatar(look: ChatBotLook(bot: bot), size: 32)
+                ProfileRowTitle(title: bot.name, hint: bot.title.isEmpty ? nil : bot.title)
+              }
+            }
+            .tint(DuskColor.switchOn)
+            .disabled(saving || (member && (group?.memberIds.count ?? 0) <= 1))
+            .profileRowPadding()
+          }
+        }
+        ProfileProblem(text: problem)
+      }
+      .profilePage(group.map { "\($0.name), \($0.memberIds.count) bots" } ?? "Members")
+      .toolbar {
+        ToolbarItem(placement: .topBarTrailing) {
+          Button(role: .close) { rename(); dismiss() }.accessibilityLabel("Close")
+        }
+      }
+      .onAppear { name = group?.name ?? "" }
+    }
+    .presentationDetents([.medium, .large])
+  }
+
+  private func rename() {
+    let clean = RoomNames.clean(name)
+    guard let client = session.client, !clean.isEmpty, clean != group?.name else { return }
+    Task {
+      do throws(DuskError) {
+        _ = try await client.updateRoom(groupId: groupId, name: clean)
+        try? await session.home.refresh()
+      } catch {
+        problem = "Couldn't rename the room. Try again."
+      }
+    }
+  }
+
+  private func setMember(_ bot: WireBot, _ on: Bool) {
+    guard let client = session.client, let group else { return }
+    var ids = group.memberIds
+    if on { if !ids.contains(bot.id) { ids.append(bot.id) } } else { ids.removeAll { $0 == bot.id } }
+    guard !ids.isEmpty else { return }
+    Haptics.play(.selection)
+    saving = true
+    problem = nil
+    Task {
+      defer { saving = false }
+      do throws(DuskError) {
+        let answer = try await client.updateRoom(groupId: groupId, memberIds: ids)
+        note = answer?.memberIds == ids ? nil : "The room changes once its bots finish answering."
+        try? await session.home.refresh()
+      } catch {
+        if case .http(403, _, _) = error { problem = "Only the computer's owner can change who is in a room." } else { problem = "Couldn't change the room. Try again." }
+      }
+    }
+  }
+}

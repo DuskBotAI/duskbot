@@ -1,0 +1,20 @@
+{
+  "dusk.mobile.active.v1": "6f1c2b9e-0a11-4c3e-9b1d-relay00000003",
+  "dusk.mobile.install": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+  "dusk.mobile.route.6f1c2b9e-0a11-4c3e-9b1d-https00000001": "https://bot.example.com",
+  "dusk.mobile.route.6f1c2b9e-0a11-4c3e-9b1d-relay00000003": "relay",
+  "dusk.mobile.route.6f1c2b9e-0a11-4c3e-9b1d-notoken000004": "https://old.example.com",
+  "dusk.mobile.push.6f1c2b9e-0a11-4c3e-9b1d-https00000001": "{\"token\":\"fcm-abc\",\"platform\":\"android\"}",
+  "dusk.account.enrolled.6f1c2b9e-0a11-4c3e-9b1d-relay00000003": "acc-1",
+  "dusk.mobile.attempt.grant-42": "attempt-uuid-42",
+  "dusk.mobile.pairAttempt.0a1b2c3d4e5f": "attempt-uuid-hash",
+  "dusk.mobile.grantSeen.grant-42": "1764000000000",
+  "dusk.mobile.ai-consent.v1.acc-1.6f1c2b9e-0a11-4c3e-9b1d-https00000001": "{\"answer\":\"declined\",\"at\":1764000000000}",
+  "dusk.mobile.textSize": "large",
+  "dusk.mobile.haptics": "0",
+  "dusk.mobile.outbox.6f1c2b9e-0a11-4c3e-9b1d-https00000001": "[{\"kind\":\"bot\",\"ownerId\":\"bot-1\",\"threadId\":\"t-1\",\"sendId\":\"send-1\",\"text\":\"hello\",\"at\":1764000000000,\"tries\":2,\"replyToId\":\"m-9\"},{\"kind\":\"group\",\"ownerId\":\"room-1\",\"threadId\":\"t-2\",\"sendId\":\"send-2\",\"text\":\"hi room\",\"at\":1764000000001,\"tries\":0},{\"kind\":\"bot\",\"ownerId\":\"bot-1\",\"threadId\":\"t-1\",\"sendId\":\"send-3\",\"text\":\"plan it\",\"at\":1764000000002,\"tries\":0,\"mode\":\"goal\"}]",
+  "dusk.mobile.secretsAfterFirstUnlock": "[]",
+  "dusk.mobile.legacyMoved": "1",
+  "dusk.mobile.signInOffer": "shown",
+  "dusk.mobile.places.count": "3"
+}

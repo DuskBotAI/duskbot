@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.Dusk" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/dusk_app</item>
+    </style>
+    <!-- the launch screen: the dusk bot icon on the app's own ground, then Theme.Dusk -->
+    <style name="Theme.Dusk.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/dusk_app</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Dusk</item>
+    </style>
+</resources>

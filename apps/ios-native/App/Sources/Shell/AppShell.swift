@@ -1,0 +1,289 @@
+import DuskKit
+import SwiftUI
+import UIKit
+
+/// The paired app: one column on a narrow screen (any iPhone, the iPhone Duo's outer screen), list and chat side by
+/// side on a wide one (the Duo's inner screen). Width comes from the size class, never from the device or the hinge.
+struct AppShell: View {
+  @Environment(DuskSession.self) private var session
+  @Environment(\.horizontalSizeClass) private var sizeClass
+  @State private var navigator = Navigator()
+  @State private var model = HomeModel()
+  @Namespace private var sheetZoom
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    Group {
+      if wide {
+        if #available(iOS 27.1, *) {
+          SplitShell()
+        } else {
+          StackShell()
+        }
+      } else {
+        StackShell()
+      }
+    }
+    .sheet(isPresented: $navigator.showSettings) { SettingsSheet().sheetZoom("settings", in: reduceMotion ? nil : sheetZoom).perfProbe("settings") }
+    .sheet(item: Binding(get: { navigator.profileBotId.map(ProfileSheetItem.init) }, set: { navigator.profileBotId = $0?.id })) { item in
+      BotProfileSheet(botId: item.id)
+    }
+    .fullScreenCover(item: Binding(get: { navigator.computerBotId.map(ProfileSheetItem.init) }, set: { navigator.computerBotId = $0?.id })) { item in
+      if let bot = session.home.bot(item.id) {
+        ComputerViewer(bot: bot) { navigator.computerBotId = nil }
+      }
+    }
+    .environment(navigator)
+    .environment(model)
+    .environment(\.sheetZoom, sheetZoom)
+    .onChange(of: wide, initial: true) { _, wide in navigator.setSplit(wide) }
+    .onAppear {
+      model.attach(session)
+      navigator.willOpen = { [session] botId in session.chat.prefetch(botId: botId) }
+      session.chat.prepare = { messages in
+        await MarkdownBlocks.prewarm(messages.filter(\.isBot).map { ChatAttachmentTags.strip($0.text ?? "") })
+      }
+      DuskPerf.mark("shell.appear bots=\(session.home.bots.count)")
+    }
+    .task { await PerfScript.runIfAsked(session: session, navigator: navigator) }
+    .confirmationDialog("End the call?", isPresented: Binding(get: { navigator.leavingCall != nil }, set: { if !$0 { navigator.leavingCall = nil } }),
+                        titleVisibility: .visible) {
+      Button("End call", role: .destructive) { navigator.endCallAndOpen() }
+      Button("Stay in the call", role: .cancel) { navigator.leavingCall = nil }
+    } message: {
+      Text("Opening another chat ends the call.")
+    }
+    .onChange(of: session.place?.id) { navigator.reset() }
+    .onChange(of: PushCenter.shared.pendingOpen, initial: true) { openPending() }
+    .onChange(of: session.home.loaded) { openPending() }
+    .onChange(of: session.phase) { openPending() }
+  }
+
+  /// Opens the chat a notification or an open link asked for (protocol.md 2.12 Taps): its place first, then the chat
+  /// once that place's snapshot is in.
+  private func openPending() {
+    guard let target = PushCenter.shared.pendingOpen else { return }
+    let route = OpenRoute.resolve(botId: target.botId, threadId: target.threadId, environmentId: target.environmentId, current: session.place,
+                                  places: session.places, bots: session.home.bots, loaded: session.home.loaded && session.phase == .connected)
+    switch route {
+    case .switchPlace(let id):
+      Task { await session.switchPlace(id) }
+    case .wait:
+      break
+    case .drop:
+      PushCenter.shared.pendingOpen = nil
+      if let threadId = target.threadId, let room = session.home.groups.first(where: { $0.threadId == threadId }) { navigator.openRoom(room.id) }
+    case .open(let botId, let threadId):
+      PushCenter.shared.pendingOpen = nil
+      navigator.openChat(botId, threadId: threadId)
+    }
+  }
+
+  private var wide: Bool {
+    guard sizeClass == .regular else { return false }
+    if #available(iOS 27.1, *) { return true }
+    return false
+  }
+}
+
+/// One column: home, with chats and settings pushed over it. A chat slides in from the right and goes back by a swipe
+/// that starts anywhere on it.
+private struct StackShell: View {
+  @Environment(Navigator.self) private var navigator
+  @Environment(DuskSession.self) private var session
+
+  var body: some View {
+    @Bindable var navigator = navigator
+    NavigationStack(path: $navigator.path) {
+      HomeView()
+        .perfProbe("home")
+        .navigationDestination(for: Route.self) { route in
+          switch route {
+          case .chat(let botId, let threadId):
+            ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
+              .perfProbe("chat")
+          case .room(let groupId):
+            RoomView(groupId: groupId)
+          }
+        }
+    }
+    .onChange(of: navigator.path) { old, new in
+      if new.count < old.count { Haptics.play(.light) }
+    }
+  }
+}
+
+/// List and chat side by side. The arrangement keeps the seam off the fold; each side keeps its own navigation.
+@available(iOS 27.1, *)
+private struct SplitShell: View {
+  @Environment(Navigator.self) private var navigator
+  @Environment(DuskSession.self) private var session
+
+  var body: some View {
+    @Bindable var navigator = navigator
+    ArrangementView {
+      NavigationStack(path: $navigator.path) {
+        HomeView()
+          .navigationDestination(for: Route.self) { route in
+            switch route {
+            case .chat(let botId, let threadId): ChatView(botId: botId, threadId: threadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
+            case .room(let groupId): RoomView(groupId: groupId)
+            }
+          }
+      }
+    } secondary: {
+      NavigationStack {
+        if let botId = navigator.selectedBotId {
+          ChatView(botId: botId, threadId: navigator.selectedThreadId, onOpenProfile: { navigator.profileBotId = botId }, onOpenComputer: computerOpener(botId, session: session, navigator: navigator))
+            .id(botId)
+            .transition(.opacity)
+        } else {
+          ChatPlaceholder()
+        }
+      }
+      .animation(DuskMotion.outB(0.22), value: navigator.selectedBotId)
+    }
+    .arrangementViewStyle(.split)
+  }
+}
+
+/// The chat's computer key opens the bot's built-in browser full screen; nil (no key) when the bot has no browser this
+/// phone can show.
+@MainActor
+private func computerOpener(_ botId: String, session: DuskSession, navigator: Navigator) -> (() -> Void)? {
+  guard session.home.bot(botId)?.opensBrowser(cloudHome: session.identity?.cloudHome == true) == true else { return nil }
+  return { navigator.computerBotId = botId }
+}
+
+/// The chat side before a chat is picked.
+private struct ChatPlaceholder: View {
+  var body: some View {
+    VStack(spacing: 6) {
+      Text("Pick a chat")
+        .font(DuskFont.geist(18, .semibold))
+        .foregroundStyle(DuskColor.ink)
+      Text("It opens here, next to your list.")
+        .font(DuskFont.geist(15, relativeTo: .subheadline))
+        .foregroundStyle(DuskColor.inkSecondary)
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(DuskColor.app)
+  }
+}
+
+// MARK: speed runs
+
+extension View {
+  /// Marks when the screen this view sits on starts and ends appearing (`DUSK_PERF` builds only).
+  @ViewBuilder
+  func perfProbe(_ name: String) -> some View {
+    #if DUSK_PERF
+    background(PerfAppearProbe(name: name).frame(width: 0, height: 0).accessibilityHidden(true))
+    #else
+    self
+    #endif
+  }
+}
+
+#if DUSK_PERF
+private struct PerfAppearProbe: UIViewControllerRepresentable {
+  let name: String
+  func makeUIViewController(context: Context) -> Probe { Probe(name: name) }
+  func updateUIViewController(_ controller: Probe, context: Context) {}
+
+  final class Probe: UIViewController {
+    let name: String
+    init(name: String) {
+      self.name = name
+      super.init(nibName: nil, bundle: nil)
+    }
+    required init?(coder: NSCoder) { nil }
+    override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); DuskPerf.mark("\(name).willAppear") }
+    override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); DuskPerf.mark("\(name).didAppear") }
+    override func viewDidDisappear(_ animated: Bool) { super.viewDidDisappear(animated); DuskPerf.mark("\(name).didDisappear") }
+  }
+}
+#endif
+
+/// A scripted speed run for `DUSK_PERF` builds: `-duskPerf open,settings,send` drives the same calls the controls make,
+/// five times each, and leaves timing marks for the frame probe to line up.
+enum PerfScript {
+  static func runIfAsked(session: DuskSession, navigator: Navigator) async {
+    #if DUSK_PERF
+    guard let flows = UserDefaults.standard.string(forKey: "duskPerf") else { return }
+    await Runner(session: session, navigator: navigator).run(flows.split(separator: ",").map(String.init))
+    #endif
+  }
+}
+
+#if DUSK_PERF
+@MainActor
+private final class Runner {
+  let session: DuskSession
+  let navigator: Navigator
+  var seen: [String] = []
+  let runs = 5
+
+  init(session: DuskSession, navigator: Navigator) {
+    self.session = session
+    self.navigator = navigator
+    NotificationCenter.default.addObserver(forName: DuskPerf.markPosted, object: nil, queue: .main) { [weak self] note in
+      let name = note.object as? String ?? ""
+      MainActor.assumeIsolated { self?.seen.append(name) }
+    }
+  }
+
+  func run(_ flows: [String]) async {
+    while !(session.home.loaded && session.phase == .connected) { try? await Task.sleep(for: .milliseconds(100)) }
+    try? await Task.sleep(for: .seconds(2))
+    let defaults = UserDefaults.standard
+    for flow in flows {
+      switch flow {
+      case "open":
+        guard let bot = bot(defaults.string(forKey: "duskPerfBot") ?? "Quill") else { continue }
+        for i in 0..<runs {
+          await act("open.tap \(i)", until: "chat.didAppear") { navigator.openChat(bot.id) }
+          try? await Task.sleep(for: .milliseconds(800))
+          await act("back.tap \(i)", until: "home.didAppear") { navigator.path.removeLast() }
+          try? await Task.sleep(for: .milliseconds(800))
+        }
+      case "settings":
+        for i in 0..<runs {
+          await act("settings.tap \(i)", until: "settings.didAppear") { navigator.openSettings() }
+          try? await Task.sleep(for: .milliseconds(600))
+          await act("settings.close \(i)", until: "settings.didDisappear") { navigator.showSettings = false }
+          try? await Task.sleep(for: .milliseconds(600))
+        }
+      case "send":
+        guard let bot = bot(defaults.string(forKey: "duskPerfSendBot") ?? "Fixture Starter") else { continue }
+        await act("open.tap send", until: "chat.didAppear") { navigator.openChat(bot.id) }
+        try? await Task.sleep(for: .seconds(1))
+        for i in 0..<runs {
+          await act("send.tap \(i)", until: "send.row") { Task { await session.chat.send("Speed check \(i + 1)") } }
+          // the fixture streams a reply for about 4 s; the next send waits for it to land
+          try? await Task.sleep(for: .milliseconds(500))
+          while session.chat.isWorking { try? await Task.sleep(for: .milliseconds(100)) }
+          try? await Task.sleep(for: .milliseconds(800))
+        }
+        await act("back.tap send", until: "home.didAppear") { navigator.path.removeLast() }
+      default:
+        break
+      }
+    }
+    DuskPerf.mark("script.done")
+  }
+
+  private func bot(_ name: String) -> WireBot? { session.home.bots.first { $0.name == name } }
+
+  private func act(_ mark: String, until done: String, _ action: () -> Void) async {
+    let start = seen.count
+    DuskPerf.mark(mark)
+    action()
+    for _ in 0..<400 {
+      if seen[start...].contains(where: { $0.hasPrefix(done) }) { return }
+      try? await Task.sleep(for: .milliseconds(10))
+    }
+    DuskPerf.mark("timeout \(mark)")
+  }
+}
+#endif

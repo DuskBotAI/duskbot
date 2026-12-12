@@ -1,0 +1,6 @@
+[
+ {"name": "place pill", "box": [250, 30, 152, 52], "kind": "text", "ink": [294, 0, 92, 0], "probe": 289},
+ {"name": "search disc", "box": [145, 30, 50, 52], "kind": "object", "against": "place pill", "threshold": 60},
+ {"name": "new chat disc", "box": [198, 30, 50, 52], "kind": "object", "against": "place pill", "threshold": 60},
+ {"name": "account disc", "box": [10, 30, 50, 52], "kind": "object", "against": "place pill", "threshold": 60}
+]

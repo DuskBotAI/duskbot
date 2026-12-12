@@ -101,7 +101,7 @@ export function plainFailureWords(cause: string): string | null {
 }
 
 /** Most actionable first: when bots fail for different reasons, the card says the one a person can fix. */
-const PRIORITY: ErrorKind[] = ["repeating", "no_ai", "signed_out", "key_rejected", "ai_setup", "folder", "out_of_credit", "plan", "usage_limit", "refused", "model", "region", "chat_full", "computer",
+const PRIORITY: ErrorKind[] = ["repeating", "no_ai", "signed_out", "account_check", "key_rejected", "ai_setup", "folder", "out_of_credit", "plan", "usage_limit", "refused", "model", "region", "chat_full", "computer",
   "interrupted", "busy", "no_reply", "other"];
 
 export function mostActionable<T extends { kind: FailedReplyKind }>(items: readonly T[]): T | undefined {
@@ -110,6 +110,7 @@ export function mostActionable<T extends { kind: FailedReplyKind }>(items: reado
 
 /** Each kind's one sentence; a place, a stopped browser run and a Claude update bring their own words. */
 const WORDS: Record<Exclude<ErrorKind, "signed_out" | "computer" | "repeating">, LocaleKey> = {
+  account_check: "failedReply.accountCheck",
   key_rejected: "failedReply.keyRejected",
   plan: "failedReply.plan",
   folder: "failedReply.folder",

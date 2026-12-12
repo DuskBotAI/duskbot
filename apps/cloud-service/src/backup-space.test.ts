@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { StoredSubscription } from "../../dashboard/server/billing/store.ts";
 import { createBackupStore, homeBackupKey, makeTar, MARKER_FILE, skippedPath, tarEntries, tarWithout } from "./backups.ts";
-import { STREAM_SKIPPED } from "./home.ts";
+import { HOME_CONTROL, INSTABOX_SNAPSHOT_FILE, STREAM_SKIPPED } from "./home.ts";
+import { EGRESS_LIFT_COMMAND, freshEgress } from "./egress.ts";
 import { DAY_MS, prunableBackups } from "./retention.ts";
 import { homeFixture } from "./test-fixture.ts";
 
@@ -77,7 +78,8 @@ describe("compressed generations", () => {
     expect(record.bytes).toBeLessThan(tar.length / 20);
     expect(record.plainBytes).toBe(tar.length);
     expect(backups.read(ID, KEY, record.file).equals(tar)).toBe(true);
-    expect(await backups.check(ID, KEY, record.file)).toEqual({ problem: null, sha256: record.sha256 });
+    expect(await backups.check(ID, KEY, record.file)).toEqual({ problem: null, sha256: record.sha256, plainBytes: tar.length });
+    expect((await collect(backups.openStream(ID, KEY, record.file))).equals(tar)).toBe(true);
     // the header names the format inside the sealed data's authentication: relabelled as a plain tar, it no longer opens
     const relabelled = Buffer.from(sealed); relabelled.write("OMBB2\n", 0);
     const path = join(dir, ID, record.file); rmSync(path); writeFileSync(path, relabelled);
@@ -129,6 +131,55 @@ it("skips a backup rather than fill the disk, tells the operator once, and resum
   expect(f.audit.entries().filter(e => e.action === "backup_disk_low")).toHaveLength(1);
 });
 
+it("measures a backup's size by what it takes on disk, and leaves no tar on the home when it stops one part way", async () => {
+  const f = await homeFixture({ settings: { maxBackupBytes: 256 * 1024 } });
+  const { c } = await f.paid();
+  const machine = f.api.machines.get(c.serverId!)!;
+  // chats and data compress well: a tar four times the limit is a backup well under it (a home's 3.5 GB tar was 780 MB)
+  machine.volume.set(`data/${D}/events/thread.ndjson`, Buffer.from(`${JSON.stringify({ kind: "text", text: "the same line again" })}\n`.repeat(30_000)));
+  const pass = async (ms: number) => { f.advance(ms); c.nextAttemptAt = 0; await f.service.reconcile(); await new Promise(r => setTimeout(r, 20)); };
+  await pass(2 * DAY_MS + 60_000);
+  expect(c.managed!.backupProblem).toBeNull();
+  expect(c.managed!.backups).toHaveLength(1);
+  const backup = f.audit.entries(c.id).find(e => e.action === "backup")!;
+  expect(Number(backup.detail!.bytes_tar)).toBeGreaterThan(4 * 256 * 1024);
+  expect(c.managed!.backups[0]!.bytes).toBeLessThan(256 * 1024);
+  expect(machine.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+  // data that does not compress, past the limit once sealed: refused, nothing kept here, nothing left on the home's disk
+  machine.volume.set(`data/${D}/workspaces/w/photo.jpg`, randomBytes(512 * 1024));
+  await pass(2 * DAY_MS + 60_000);
+  expect(c.managed!.backupProblem).toBe("too_large");
+  expect(f.audit.entries(c.id).some(e => e.action === "backup_skipped" && e.reason === "too_large")).toBe(true);
+  expect(f.backups.list(c.id)).toHaveLength(1);
+  expect(machine.files.has(INSTABOX_SNAPSHOT_FILE)).toBe(false);
+});
+
+it("reads a backup at full speed on a home slowed for its upload, and slows it again right after", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  const order: string[] = [];
+  f.api.onExec(({ cmd }) => {
+    if (cmd === EGRESS_LIFT_COMMAND) { order.push("lift"); return { exitCode: 0, stdout: "lifted\n" }; }
+    if (cmd.includes("nft -f -")) { order.push("limit"); return { exitCode: 0, stdout: "limited eth0\n" }; }
+    return null;
+  });
+  const e = c.managed!.egress = freshEgress(new Date(f.now()).toISOString().slice(0, 7), c.serverId);
+  Object.assign(e, { slowAt: f.now(), limited: { serverId: c.serverId!, at: f.now(), since: f.now(), mbit: 0.256 }, readAt: f.now() });
+  const reads = () => f.api.requests.filter(r => r.method === "GET" && r.path.includes("/files/content")).length;
+  const pass = async (ms: number) => { f.advance(ms); c.nextAttemptAt = 0; await f.service.reconcile(); };
+  const before = reads();
+  for (let n = 0; n < 3 && c.managed!.backups.length === 0; n++) await pass(2 * DAY_MS + 60_000);
+  expect(c.managed!.backups).toHaveLength(1);
+  expect(reads()).toBeGreaterThan(before);
+  // lifted before the read, put back after it
+  const lift = order.indexOf("lift");
+  expect(lift).toBeGreaterThanOrEqual(0);
+  expect(order.slice(lift)).toContain("limit");
+  expect(c.managed!.egress!.limited).toMatchObject({ serverId: c.serverId });
+  expect(c.managed!.egress!.backupBytes).toBeGreaterThan(0);
+  expect(f.audit.entries(c.id).some(x => x.action === "egress_limit_removed" && x.reason === "backup")).toBe(true);
+});
+
 it("an unpaid trial's backups go with its cloud after its 7 days, not 30 days later", async () => {
   const f = await homeFixture();
   const { c, sub } = await f.paid();
@@ -140,4 +191,26 @@ it("an unpaid trial's backups go with its cloud after its 7 days, not 30 days la
   c.nextAttemptAt = 0; await f.service.reconcile();
   expect(f.backups.list(c.id)).toEqual([]);
   expect(f.audit.entries(c.id).find(e => e.action === "backups_deleted")?.reason).toBe("trial_unpaid");
+});
+
+it("puts this service's omb-home on a running home set up with an older one, once per machine, and never again while it matches", async () => {
+  const f = await homeFixture();
+  const { c } = await f.paid();
+  const refreshes = () => f.api.requests.filter(r => r.method === "POST" && r.path.endsWith("/exec") && /^want=[a-f0-9]{64}; have=/.test(String((r.body as { cmd?: string })?.cmd))).length;
+  const pass = async (ms: number) => { f.advance(ms); c.nextAttemptAt = 0; await f.service.reconcile(); };
+  for (let n = 0; n < 3; n++) await pass(2 * 60_000);
+  const machine = f.api.machines.get(c.serverId!)!, want = c.managed!.control!.sha256;
+  expect(want).toMatch(/^[a-f0-9]{64}$/);
+  expect(machine.files.get(HOME_CONTROL)?.toString()).toBe(want);
+  expect(c.managed!.control).toEqual({ serverId: c.serverId, sha256: want });
+  expect(f.audit.entries(c.id).filter(e => e.action === "control_updated")).toHaveLength(1);
+  const sent = refreshes();
+  expect(sent).toBe(1);
+  for (let n = 0; n < 5; n++) await pass(2 * 60_000);
+  expect(refreshes()).toBe(sent);
+  // what was recorded for another machine (a recovery, a revived archive) is asked again on this one, and changes nothing
+  c.managed!.control = { serverId: "m_earlier", sha256: want };
+  await pass(2 * 60_000);
+  expect(refreshes()).toBe(sent + 1);
+  expect(f.audit.entries(c.id).filter(e => e.action === "control_updated")).toHaveLength(1);
 });

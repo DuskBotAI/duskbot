@@ -34,4 +34,14 @@ describe("a failed reply's row", () => {
     expect(lines[0]).not.toContain("abcdefghijklmnopqrstuvwx");
     expect(lines[0]).toContain("[email]");
   });
+
+  it("carries Google's verify page in its own field, and never logs a link's query", () => {
+    const lines: string[] = [];
+    const cause = `Please verify your account: https://accounts.google.com/signin/continue?sarp=1&authuser=ada%40example.test ${"x".repeat(700)}`;
+    const tool = failedTurnRow(cause, { accountCheck: { url: "https://accounts.google.com/signin/continue" } }, (line) => lines.push(line));
+    expect(tool).toMatchObject({ reason: "account_check", verifyUrl: "https://accounts.google.com/signin/continue" });
+    expect(lines[0]).not.toContain("authuser");
+    expect(lines[0]).not.toContain("sarp=1");
+    expect(lines[0]).toContain("https://accounts.google.com/signin/continue");
+  });
 });

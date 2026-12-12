@@ -38,6 +38,15 @@ export const HTTPS_HEAD_START_MS = 1_000;
 export const RELAY_HEAD_START_MS = 3_000;
 /** a companion raced beside the others can wait for a slow Wi-Fi this long without holding anything up */
 export const RACED_COMPANION_TRY_MS = 8_000;
+export const ROUTE_TRY_MS = 15_000;
+/** the relay bounds its own first answer (posts retried up to RELAY_GIVE_UP_MS, the answer HEAD_MS after the request
+ * reached it), so a slow network's first answer is not cut off at ROUTE_TRY_MS; a dead one still fails fast */
+export const RELAY_TRY_MS = 30_000;
+
+/** how long one route of a connect walk may take to answer */
+export function routeTryMs(route: MobileTransport): number {
+  return route.kind === "companion" ? RACED_COMPANION_TRY_MS : route.kind === "relay" ? RELAY_TRY_MS : ROUTE_TRY_MS;
+}
 
 /** how long a route has the walk to itself before the next one is tried beside it; on Android the relay keeps a lead */
 export function routeHeadStart(route: MobileTransport, routes: readonly MobileTransport[], os?: string): number {

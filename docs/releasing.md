@@ -38,7 +38,8 @@ name, size, or digest is absent or inconsistent.
 (stable and versioned names), the Mac update zips and browser parts, **DuskBot.apk** (the newest phone app; a release
 that built none carries the last one forward), the **server and CLI package** `duskbot-<version>.tgz` plus its stable
 copy `duskbot.tgz` (the npm package `scripts/build-npm-package.mjs` assembles; `npm install -g <url>` works with Node
-24+ on any OS), `SHA256SUMS` and the signed `latest.json`. The Docker image is `ghcr.io/duskbotai/duskbot:v<version>`
+24+ on any OS), a block map `<file>.blocks` beside each file the apps update from, `SHA256SUMS` and the signed
+`latest.json`. The Docker image is `ghcr.io/duskbotai/duskbot:v<version>`
 (server-image.yml). release.yml's assemble job, `publish-downloads.sh` and `release-all.ts` all refuse a release that
 lacks one. For a release assembled by hand:
 
@@ -55,6 +56,29 @@ It reads the APK's version with aapt2 (Android build-tools), writes `SHA256SUMS`
 `{ v, version, sha256sums, signature }` as before, plus fields the apps and `duskbot update` read:
 `android: { version, code, url, sha256 }`, `cli: { version, url, sha256 }` and `docker`. Each `sha256` is that file's
 line in SHA256SUMS, whose own hash the signature vouches for.
+
+### Block maps and delta updates
+
+An update fetches only the bytes that changed since the installer the app already has. `release-assets.ts` cuts each
+update file (`DuskBot-<v>-setup.exe`, `DuskBot-<v>-{arm64,x64}.zip`, `DuskBot-<v>-x86_64.AppImage`) into
+content-defined blocks (`electron/app-update-blocks.mjs`, about 64 KB each, a sha256 per block) and writes
+`<file>.blocks` beside it. It does this right before it writes `SHA256SUMS`, over the final signed files, so the
+sums vouch for every map. A release assembled by hand must run it after its last signing step and upload the
+`.blocks` files with the installers. `publish-downloads.sh` puts the maps on the downloads repo and
+`mirror-release.sh` puts them on dusk.bot.
+
+The app (`electron/app-update-delta.mjs`) keeps the installer it last downloaded in its `app-update` folder; an
+AppImage uses its own running file. On the next update it reads the new file's map from dusk.bot or GitHub and
+accepts it only when its sha256 is the one SHA256SUMS lists. It cuts the old file the same way and copies the
+blocks both files share. The rest it fetches with single `Range` requests, each block checked against its sha256
+before it is written. The finished file must still match the signed sha256 before it is installed. Anything off
+falls back to the whole download, which resumes from what the delta already wrote, and nothing is shown to the
+person. That covers no old file, no map or a map the sums do not vouch for, a source that ignores `Range`, a bad
+block, a full disk or a network that keeps failing.
+
+The Windows installer keeps its app archive diff friendly: `nsis.differentialPackage` (electron-builder) packs it
+non-solid with a 1 MB dictionary, so files that did not change keep their bytes. With a solid archive, two releases
+share almost nothing.
 
 ## Release notes and the changelog
 
@@ -124,7 +148,9 @@ AppArmor profile is bound to its install path).
 
 Anything that fails on the way, and every build that is not Developer ID signed (`codesign -dv` names no
 `Developer ID Application` authority and team), falls back to the old behaviour: one notification per version that
-opens dusk.bot/download (`electron/update-notice.mjs`). Windows and Linux keep that notification.
+opens dusk.bot/download (`electron/update-notice.mjs`). A Windows install and an AppImage install their own updates
+the same way (`electron/app-update-windows.mjs`, `electron/app-update-linux.mjs`); a .deb keeps that notification.
+Every self-installing platform fetches its update as a delta when it can (see "Block maps and delta updates").
 
 What is needed once the Apple certificate exists:
 

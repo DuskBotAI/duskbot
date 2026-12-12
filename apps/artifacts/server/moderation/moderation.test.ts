@@ -5,6 +5,7 @@ import { createMemoryModerationStore } from "./store.ts";
 import { MODERATION } from "./moderation.ts";
 import type { ScanRunner } from "./runner.ts";
 import { threadRunner, ScanTimeout } from "./runner.ts";
+import { configFromEnv } from "../config.ts";
 
 const DAY = 86_400_000, MINUTE = 60_000;
 const SECRET = "i".repeat(40);
@@ -18,7 +19,7 @@ afterEach(async () => { await f?.close(); });
 const objects = createMemoryObjectStore();
 async function setup(options: { env?: Record<string, string>; runner?: ScanRunner; store?: ReturnType<typeof createMemoryModerationStore>; probe?: () => Promise<{ ok: boolean; status: number | null }> } = {}) {
   const store = options.store ?? createMemoryModerationStore(() => (f.repo as unknown as { all(): never[] }).all());
-  f = await startFixture({ env: options.env, objects, moderation: { store, ...(options.runner ? { runner: options.runner } : {}), ...(options.probe ? { probeUsercontent: options.probe } : {}) } });
+  f = await startFixture({ env: { DUSK_ARTIFACTS_AUTO_HOLD: "1", ...options.env }, objects, moderation: { store, ...(options.runner ? { runner: options.runner } : {}), ...(options.probe ? { probeUsercontent: options.probe } : {}) } });
   const person = client(f);
   await person.signIn("acct_owner", { email: "owner@qa.dusk.test", name: "Owner", createdAt: Date.now() - 2 * DAY });
   const admin = client(f);
@@ -169,18 +170,39 @@ describe("the automatic check", () => {
     expect((await admin.call("GET", "/v1/admin/moderation/flags?status=actioned")).body.flags).toHaveLength(1);
   });
 
-  it("DUSK_ARTIFACTS_AUTO_HOLD=0 flags and mails without holding; DUSK_ARTIFACTS_MODERATION=0 queues nothing", async () => {
-    const { person, moderation, store } = await setup({ env: { DUSK_ARTIFACTS_AUTO_HOLD: "0" } });
+  it("auto-hold is off unless DUSK_ARTIFACTS_AUTO_HOLD=1: a hold verdict mails a hold recommendation with the command, and that command holds", async () => {
+    expect(configFromEnv({ HOME: "/nonexistent" }).autoHold).toBe(false);
+    expect(configFromEnv({ HOME: "/nonexistent", DUSK_ARTIFACTS_AUTO_HOLD: "0" }).autoHold).toBe(false);
+    const { person, admin, moderation, store } = await setup({ env: { DUSK_ARTIFACTS_AUTO_HOLD: "" } });
     const id = await makeApp(person, PHISH);
     await share(person, id);
     await new Promise(resolve => setImmediate(resolve));
     await moderation.tick();
     expect((await f.repo.getArtifact(id))!.state).toBe("active");
-    expect([...store.flags.values()][0]).toMatchObject({ action: "hold", held: false, wouldHold: true });
-    later(MODERATION.batchMs + 1);
+    const flag = [...store.flags.values()][0]!;
+    expect(flag).toMatchObject({ action: "hold", held: false, wouldHold: true, holdBlocked: "auto_hold_off", writer: { accountId: "acct_owner", owner: true, othersCanEdit: false } });
+    later(MODERATION.holdBatchMs + 1);
     await moderation.tick();
-    expect(f.mail.find(item => item.to === "mod@qa.dusk.test")?.text).toContain("auto-hold is off, not held");
-    await f.close();
+    const mail = f.mail.find(item => item.to === "mod@qa.dusk.test")!;
+    expect(mail.subject).toBe("Artifacts flagged, hold recommended: 1");
+    expect(mail.text.split("\n")[0]).toBe(`Hold recommended for "Site": node apps/artifacts/scripts/moderation.ts hold ${flag._id} (or take it down: node apps/artifacts/scripts/takedown.ts ${id} --reason "...")`);
+    expect(f.mail.some(item => item.to === "owner@qa.dusk.test")).toBe(false);
+    expect((await person.call("POST", `/v1/admin/moderation/flags/${flag._id}/hold`, { body: {} })).status).toBe(403);
+    expect((await admin.call("POST", `/v1/admin/moderation/flags/${flag._id}/hold`, { body: {} })).body).toEqual({ ok: true, held: true });
+    expect((await f.repo.getArtifact(id))!.state).toBe("under_review");
+    expect(f.mail.filter(item => item.to === "owner@qa.dusk.test")).toHaveLength(1);
+    expect((await admin.call("POST", `/v1/admin/moderation/flags/${flag._id}/clear`, { body: {} })).body).toEqual({ ok: true, released: true });
+    // rescan --hold applies a hold verdict once while auto-hold stays off
+    await person.call("POST", `/v1/artifacts/${id}/versions`, { body: { content: PHISH.replace("account", "account now"), baseVersion: 1 } });
+    await new Promise(resolve => setImmediate(resolve));
+    await moderation.tick();
+    expect((await f.repo.getArtifact(id))!.state).toBe("active");
+    await internal(`/v1/internal/moderation/artifacts/${id}/rescan`, "POST", { hold: true });
+    await moderation.tick();
+    expect((await f.repo.getArtifact(id))!.state).toBe("under_review");
+  });
+
+  it("DUSK_ARTIFACTS_MODERATION=0 queues nothing", async () => {
     const off = await setup({ env: { DUSK_ARTIFACTS_MODERATION: "0" } });
     const other = await makeApp(off.person, PHISH);
     await share(off.person, other);
@@ -188,6 +210,95 @@ describe("the automatic check", () => {
     await off.moderation.tick();
     expect(off.store.jobs.size).toBe(0);
     expect((await internal("/v1/internal/moderation/health")).body).toMatchObject({ scanning: false });
+  });
+
+  it("never holds content an editor wrote, or a doc others can edit: it recommends instead and records who wrote it", async () => {
+    const { person, moderation, store } = await setup();
+    const editor = client(f);
+    await editor.signIn("acct_editor", { email: "editor@qa.dusk.test", name: "Editor", createdAt: Date.now() - 2 * DAY });
+    f.accounts.set("acct_editor", { id: "acct_editor", email: "editor@qa.dusk.test", name: "Editor", createdAt: Date.now() - 2 * DAY } as never);
+    const id = await makeApp(person, CLEAN);
+    await share(person, id);
+    expect((await person.call("POST", `/v1/artifacts/${id}/members`, { body: { email: "editor@qa.dusk.test", role: "editor" } })).status).toBe(201);
+    expect((await editor.call("POST", `/v1/artifacts/${id}/invite/accept`, { body: {} })).status).toBe(200);
+    expect((await editor.call("POST", `/v1/artifacts/${id}/versions`, { body: { content: PHISH, baseVersion: 1 } })).status).toBe(201);
+    await new Promise(resolve => setImmediate(resolve));
+    await moderation.tick();
+    expect((await f.repo.getArtifact(id))!.state).toBe("active");
+    expect([...store.flags.values()][0]).toMatchObject({ action: "hold", held: false, holdBlocked: "not_owner_written", writer: { accountId: "acct_editor", owner: false } });
+    later(MODERATION.holdBatchMs + 1);
+    await moderation.tick();
+    expect(f.mail.find(item => item.to === "mod@qa.dusk.test")!.text).toContain("someone other than the owner wrote this content");
+    const docId = await makeApp(person, "# Notes", "doc");
+    await share(person, docId);
+    await person.call("POST", `/v1/artifacts/${docId}/members`, { body: { email: "editor@qa.dusk.test", role: "editor" } });
+    await editor.call("POST", `/v1/artifacts/${docId}/invite/accept`, { body: {} });
+    await person.call("POST", `/v1/artifacts/${docId}/versions`, { body: { content: "Official BTC giveaway! Send 0.1 BTC and we will send back double. Send to bc1qfake0address0for0tests0only0xx0000." } });
+    await new Promise(resolve => setImmediate(resolve));
+    await moderation.tick();
+    expect((await f.repo.getArtifact(docId))!.state).toBe("active");
+    expect([...store.flags.values()].find(row => row.artifactId === docId)).toMatchObject({ action: "hold", held: false, holdBlocked: "others_can_edit" });
+  });
+
+  it("reinstating a held artifact clears its flag and remembers the content; a later hold still works", async () => {
+    const { person, admin, moderation, store } = await setup();
+    const id = await makeApp(person, PHISH);
+    await share(person, id);
+    await new Promise(resolve => setImmediate(resolve));
+    await moderation.tick();
+    expect((await admin.call("POST", `/v1/admin/artifacts/${id}/restore`, { body: {} })).status).toBe(200);
+    expect([...store.flags.values()][0]).toMatchObject({ status: "cleared", held: false });
+    expect(await store.isCleared(id, [...store.flags.values()][0]!.contentHash)).toBe(true);
+    await person.call("POST", `/v1/artifacts/${id}/versions`, { body: { content: PHISH.replace("PayPal account", "PayPal account today"), baseVersion: 1 } });
+    await new Promise(resolve => setImmediate(resolve));
+    await moderation.tick();
+    expect((await f.repo.getArtifact(id))!.state).toBe("under_review");
+    expect([...store.flags.values()].filter(row => row.status === "open")).toMatchObject([{ held: true }]);
+  });
+
+  it("a scan that runs out of time is flagged unscannable for the admins, not retried into oblivion", async () => {
+    const slow: ScanRunner = { run: async () => { throw new ScanTimeout("scan took over 15000 ms"); }, close: async () => {} };
+    const { person, moderation, store } = await setup({ runner: slow });
+    const id = await makeApp(person, CLEAN);
+    await share(person, id);
+    await new Promise(resolve => setImmediate(resolve));
+    await moderation.tick();
+    expect(store.jobs.get(id)).toMatchObject({ pending: false, dead: false });
+    expect([...store.flags.values()][0]).toMatchObject({ severity: "medium", action: "notify", held: false, categories: [{ category: "unscannable" }] });
+  });
+
+  it("mails each admin once per artifact and content, even when a send fails part way", async () => {
+    const { person, moderation } = await setup({ env: { DUSK_ARTIFACTS_REPORT_EMAILS: "mod@qa.dusk.test,second@qa.dusk.test" } });
+    const id = await makeApp(person, NOTIFY);
+    await share(person, id);
+    await new Promise(resolve => setImmediate(resolve));
+    await moderation.tick();
+    const push = f.mail.push.bind(f.mail);
+    let refuse = true;
+    f.mail.push = (...items) => { if (refuse && items.some(item => item.to === "second@qa.dusk.test")) throw new Error("mailbox full"); return push(...items); };
+    later(MODERATION.batchMs + 1);
+    await moderation.tick();
+    refuse = false;
+    await moderation.tick();
+    await moderation.rescan(id, { force: true });
+    await moderation.tick();
+    later(MODERATION.batchMs + 1);
+    await moderation.tick();
+    expect(f.mail.filter(item => item.to === "mod@qa.dusk.test")).toHaveLength(1);
+    expect(f.mail.filter(item => item.to === "second@qa.dusk.test")).toHaveLength(1);
+  });
+
+  it("keeps no excerpt of a dox: the rule id is the evidence", async () => {
+    const { person, admin, moderation } = await setup();
+    const id = await makeApp(person, "# x\n\nDox: he lives at 42 Elm Street. Phone (555) 010-3344. Works at the mill. Date of birth 1990.", "doc");
+    await share(person, id);
+    await new Promise(resolve => setImmediate(resolve));
+    await moderation.tick();
+    const listed = (await admin.call("GET", "/v1/admin/moderation/flags")).body.flags;
+    expect(listed[0].findings).toEqual([{ rule: "doxxing.dox_profile", category: "doxxing", score: 110 }]);
+    later(MODERATION.holdBatchMs + 1);
+    await moderation.tick();
+    expect(f.mail.find(item => item.to === "mod@qa.dusk.test")!.text).not.toContain("Elm");
   });
 
   it("a scanner crash never blocks saving, sharing or viewing; the job retries with backoff and then shows as failed in health", async () => {
@@ -229,7 +340,7 @@ describe("the automatic check", () => {
     await moderation.tick();
     expect(store.flags.size).toBe(0);
     await f.close();
-    f = await startFixture({ repo: f.repo, objects, moderation: { store } });
+    f = await startFixture({ repo: f.repo, objects, env: { DUSK_ARTIFACTS_AUTO_HOLD: "1" }, moderation: { store } });
     f.clock.now += MODERATION.leaseMs + 1;
     await f.app.moderation.tick();
     expect(store.flags.size).toBe(1);
@@ -286,16 +397,21 @@ describe("the automatic check", () => {
   });
 });
 
-describe("the scan thread", () => {
-  it("scans in a worker, ends one that runs past its time, and the next scan works", async () => {
-    const runner = threadRunner({ timeoutMs: 10_000 });
+describe("the scan threads", () => {
+  const fixture = new URL("./slow-worker.fixture.ts", import.meta.url);
+  const input = (text: string) => ({ kind: "doc" as const, format: "pm", title: "x", text });
+
+  it("scans in a worker; a timed-out or crashed thread never fails the scan running in the other slot or the next one", async () => {
+    const real = threadRunner({ timeoutMs: 10_000 });
+    try { expect((await real.run({ kind: "app", format: "html", title: "x", text: PHISH }, null)).action).toBe("hold"); } finally { await real.close(); }
+    const runner = threadRunner({ timeoutMs: 1_000, size: 2, workerUrl: fixture });
     try {
-      const verdict = await runner.run({ kind: "app", format: "html", title: "x", text: PHISH }, null);
-      expect(verdict.action).toBe("hold");
-      const tight = threadRunner({ timeoutMs: 1 });
-      await expect(tight.run({ kind: "app", format: "html", title: "x", text: "<p>a</p>".repeat(200_000) }, null)).rejects.toBeInstanceOf(ScanTimeout);
-      await tight.close();
-      expect((await runner.run({ kind: "doc", format: "pm", title: "x", text: "hello" }, null)).action).toBeNull();
+      const results = await Promise.allSettled([runner.run(input("slow"), null), runner.run(input("hello"), null), runner.run(input("crash"), null), runner.run(input("hello again"), null)]);
+      expect(results[0]).toMatchObject({ status: "rejected", reason: expect.any(ScanTimeout) });
+      expect(results[1]).toMatchObject({ status: "fulfilled", value: { action: null } });
+      expect(results[2]).toMatchObject({ status: "rejected", reason: { message: "scan thread exited (3)" } });
+      expect(results[3]).toMatchObject({ status: "fulfilled", value: { action: null } });
+      expect((await runner.run(input("after"), null)).action).toBeNull();
     } finally { await runner.close(); }
   }, 30_000);
 });
@@ -311,7 +427,7 @@ describe.runIf(!!mongoUri)("the automatic check on MongoDB", () => {
       const db = mongo.db(`${process.env.DUSK_TEST_MONGODB_DB || "dusk_artifacts_test"}_modflow`);
       await db.dropDatabase();
       const repo = await openMongoRepo({ uri: mongoUri!, db: db.databaseName, client: mongo });
-      f = await startFixture({ repo, moderation: { store: await createMongoModerationStore(db) } });
+      f = await startFixture({ repo, env: { DUSK_ARTIFACTS_AUTO_HOLD: "1" }, moderation: { store: await createMongoModerationStore(db) } });
       const person = client(f);
       await person.signIn("acct_owner", { email: "owner@qa.dusk.test", name: "Owner", createdAt: Date.now() - 2 * DAY });
       const id = await makeApp(person, PHISH);

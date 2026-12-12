@@ -5,9 +5,11 @@ import type { FlagRow } from "./store.ts";
 export const MODERATION_ROUTES = {
   flags: "/v1/admin/moderation/flags",
   clear: "/v1/admin/moderation/flags/:id/clear",
+  hold: "/v1/admin/moderation/flags/:id/hold",
   internalHealth: "/v1/internal/moderation/health",
   internalFlags: "/v1/internal/moderation/flags",
   internalClear: "/v1/internal/moderation/flags/:id/clear",
+  internalHold: "/v1/internal/moderation/flags/:id/hold",
   internalBackfill: "/v1/internal/moderation/backfill",
   internalRescan: "/v1/internal/moderation/artifacts/:id/rescan",
 } as const;
@@ -32,7 +34,21 @@ export function moderationRoutes(deps: Deps, checks: { admin(ctx: Ctx, read: boo
     if (!result.ok) fail(result.error === "not_found" ? 404 : 409, result.error, result.error === "not_found" ? "There is no such flag." : "This flag is already closed.");
     send(ctx.res, 200, { ok: true, released: result.ok && result.released });
   }
+  async function hold(ctx: Ctx, id: string | undefined, by: string) {
+    if (!id || !FLAG_ID.test(id)) fail(404, "not_found", "There is no such flag.");
+    const result = await moderation().hold(id!, by);
+    if (!result.ok) fail(result.error === "not_found" ? 404 : 409, result.error, result.error === "not_found" ? "There is no such flag." : result.error === "not_open" ? "This flag is already closed." : "This artifact is not active, so it cannot be held.");
+    send(ctx.res, 200, { ok: true, held: result.ok && result.held });
+  }
   return [
+    route<Ctx>("POST", MODERATION_ROUTES.hold, async (ctx, { id }) => {
+      const who = await checks.admin(ctx, false);
+      await hold(ctx, id, who.accountId);
+    }),
+    route<Ctx>("POST", MODERATION_ROUTES.internalHold, async (ctx, { id }) => {
+      checks.internal(ctx);
+      await hold(ctx, id, "cli");
+    }),
     route<Ctx>("GET", MODERATION_ROUTES.flags, async ctx => {
       await checks.admin(ctx, true);
       send(ctx.res, 200, { flags: await moderation().flags(listQuery(ctx)) });
@@ -64,7 +80,8 @@ export function moderationRoutes(deps: Deps, checks: { admin(ctx: Ctx, read: boo
     route<Ctx>("POST", MODERATION_ROUTES.internalRescan, async (ctx, { id }) => {
       checks.internal(ctx);
       if (!id || !/^a[a-z0-9]{21}$/.test(id)) fail(404, "not_found", "There is no such artifact.");
-      await moderation().rescan(id!);
+      const body = await ctx.body(1024);
+      await moderation().rescan(id!, { force: body.force === true, hold: body.hold === true });
       send(ctx.res, 200, { ok: true });
     }),
   ];

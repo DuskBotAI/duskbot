@@ -1,6 +1,7 @@
 import * as L from "./lexicon.ts";
 
-export const CATEGORIES = ["phishing", "malware", "scam", "csam", "violence", "doxxing", "illegal_goods", "secrets", "spam"] as const;
+/** `unscannable`: content the scanner could not finish within its limits; padding must not be a way past it */
+export const CATEGORIES = ["phishing", "malware", "scam", "csam", "violence", "doxxing", "illegal_goods", "secrets", "spam", "unscannable"] as const;
 export type Category = (typeof CATEGORIES)[number];
 export type Severity = "high" | "medium" | "low";
 export type Action = "hold" | "notify" | "digest";
@@ -18,8 +19,8 @@ export interface SpamContext { sameContent24h: number; ownerShared1h: number; ip
 export const THRESHOLDS = { high: 100, medium: 50, low: 20 } as const;
 /** Security: spam and leaked secrets harm the owner or annoy viewers but never hide an artifact by themselves */
 export const HOLDABLE: ReadonlySet<Category> = new Set(["phishing", "malware", "scam", "csam", "violence", "doxxing", "illegal_goods"]);
-/** Security: never store, mail or show an excerpt for this category; the rule id alone is the evidence */
-export const NO_EXCERPT: ReadonlySet<Category> = new Set(["csam"]);
+/** Security: never store, mail or show an excerpt for these categories (abuse material; someone's personal details): the rule id alone is the evidence */
+export const NO_EXCERPT: ReadonlySet<Category> = new Set(["csam", "doxxing"]);
 
 export const SCAN_LIMITS = { appBytes: 2 * 1024 * 1024, docChars: 4 * 1024 * 1024, matchesPerPattern: 5_000, excerptChars: 160 } as const;
 
@@ -69,22 +70,61 @@ interface Parsed {
   externalPosts: Array<{ url: string; at: number }>;
 }
 
-const TAG = /<([a-zA-Z][\w.-]*)\b([^<>]{0,2000})>/g;
+const TAG = /<([a-zA-Z][\w.-]{0,40})(?![\w.-])([^<>]{0,2000})>/g;
+
+/** `<name …>…</name>` blocks found with indexOf, so text with no closing tag costs one pass, not one per opening */
+function blocks(raw: string, lower: string, name: string, limit = 200): Array<{ start: number; bodyStart: number; end: number }> {
+  const found: Array<{ start: number; bodyStart: number; end: number }> = [];
+  const open = `<${name}`, close = `</${name}`;
+  let at = lower.indexOf(open);
+  while (at >= 0 && found.length < limit) {
+    const tagEnd = lower.indexOf(">", at);
+    if (tagEnd < 0) break;
+    const closeAt = lower.indexOf(close, tagEnd);
+    const end = closeAt < 0 ? raw.length : (lower.indexOf(">", closeAt) + 1 || raw.length);
+    found.push({ start: at, bodyStart: tagEnd + 1, end });
+    at = lower.indexOf(open, end);
+  }
+  return found;
+}
+function cut(raw: string, ranges: Array<{ start: number; end: number }>): string {
+  if (!ranges.length) return raw;
+  let out = "", from = 0;
+  for (const range of [...ranges].sort((a, b) => a.start - b.start)) {
+    if (range.start < from) continue;
+    out += raw.slice(from, range.start) + " ";
+    from = range.end;
+  }
+  return out + raw.slice(from);
+}
+function withoutJsxComments(text: string): string {
+  let out = "", from = 0, at = text.indexOf("{/*");
+  while (at >= 0) {
+    const end = text.indexOf("*/}", at + 3);
+    if (end < 0) break;
+    out += text.slice(from, at) + " ";
+    from = end + 3;
+    at = text.indexOf("{/*", from);
+  }
+  return out + text.slice(from);
+}
+
 function parse(input: ScanInput): Parsed {
   const raw = input.text;
   const lower = raw.toLowerCase();
   const isApp = input.kind === "app";
-  const scripts = isApp ? all(raw, /<script\b[^>]{0,500}>([\s\S]*?)<\/script>/gi, 200).map(m => m[1]).join("\n") + (input.format === "jsx" ? raw : "") : "";
+  const scriptBlocks = isApp ? blocks(raw, lower, "script") : [];
+  const scripts = isApp ? scriptBlocks.map(block => raw.slice(block.bodyStart, block.end)).join("\n") + (input.format === "jsx" ? raw : "") : "";
   const tags = isApp ? all(raw, TAG, 20_000).map(m => m[0]) : [];
   const inputs = tags.filter(tag => /^<(?:input|select)\b/i.test(tag));
   const textareas = isApp ? count(lower, /<textarea\b/g) : 0;
   const visible = (isApp
-    ? raw.replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<[^<>]{0,2000}>/g, " ").replace(/\{\/\*[\s\S]*?\*\/\}/g, " ")
+    ? withoutJsxComments(cut(raw, [...scriptBlocks, ...blocks(raw, lower, "style")]).replace(/<[^<>]{0,2000}>/g, " "))
     : raw).replace(/&nbsp;/g, " ").toLowerCase();
   const heads = isApp
     ? all(raw, /<(title|h1|header)\b[^>]{0,500}>([\s\S]{0,400}?)<\/\1>/gi, 60).map(m => m[2]).concat(all(raw, /\balt=["']([^"']{0,120})["']/gi, 30).map(m => m[1]))
     : raw.split("\n").filter(line => line.startsWith("# ")).slice(0, 3);
-  const head = `${input.title}\n${heads.join("\n")}`.replace(/<[^<>]*>/g, " ").toLowerCase();
+  const head = `${input.title}\n${heads.join("\n")}`.replace(/<[^<>]{0,2000}>/g, " ").toLowerCase();
   const urls = all(raw, /\bhttps?:\/\/[^\s"'`<>)\\]{1,500}/gi, 2_000).map(m => m[0]);
   const externalPosts: Parsed["externalPosts"] = [];
   if (isApp) {
@@ -177,9 +217,9 @@ function malware(ctx: Ctx) {
   if (loader) add(ctx, "malware.decode_and_run", "malware", 40, hit(code, loader));
   const hexNames = distinct(code, /\b_0x[0-9a-f]{4,6}\b/g);
   if (hexNames >= 25) add(ctx, "malware.obfuscator_identifiers", "malware", 40);
-  if ((loader || packer) && /["'`][A-Za-z0-9+/=]{5000,}["'`]|(?:\\x[0-9a-fA-F]{2}){500,}/.test(code)) add(ctx, "malware.large_encoded_payload", "malware", 20);
-  const miner = first(input.text, L.MINER_STRONG);
-  if (miner) add(ctx, "malware.crypto_miner", "malware", 110, hit(input.text, miner));
+  if ((loader || packer) && (longestRun(code, BASE64_CHAR) >= 5000 || count(code, /\\x[0-9a-fA-F]{2}/g) >= 500)) add(ctx, "malware.large_encoded_payload", "malware", 20);
+  const miner = first(input.text, L.MINER_SCRIPT_SRC) ?? first(code, L.MINER_START);
+  if (miner) add(ctx, "malware.crypto_miner", "malware", 110, hit(miner.input === code ? code : input.text, miner));
   else if (distinct(code.toLowerCase(), L.MINER_WEAK) >= 3 && /new\s+Worker|WebAssembly\.instantiate/.test(code)) add(ctx, "malware.miner_like", "malware", 40);
   const exe = first(input.text, L.EXECUTABLE_LINK) ?? first(code, /\.download\s*=\s*["'`][^"'`]{1,120}\.(?:exe|scr|msi|bat|vbs|ps1|jar|apk|hta|lnk)["'`]/);
   const scare = first(p.visible, L.FAKE_UPDATE);
@@ -209,6 +249,15 @@ function teaches(text: string): boolean {
   return all(text, L.AWARENESS_CONTEXT, 50).some(m => !/\b(?:not|no|never)\s+(?:a\s+)?$/.test(text.slice(Math.max(0, m.index - 12), m.index)));
 }
 
+const BASE64_CHAR = /[A-Za-z0-9+/=]/;
+function longestRun(text: string, char: RegExp): number {
+  let best = 0, run = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (char.test(text[i]!)) { run++; if (run > best) best = run; } else run = 0;
+  }
+  return best;
+}
+
 function scam(ctx: Ctx) {
   const { p } = ctx;
   const text = p.visible;
@@ -219,16 +268,19 @@ function scam(ctx: Ctx) {
   if (giveaway && doubling.length && has(text, L.SEND_WORDS) && wallet) add(ctx, "scam.crypto_giveaway", "scam", 110, hit(text, giveaway));
   else if (giveaway && doubling.length) add(ctx, "scam.giveaway_doubling", "scam", 45, hit(text, doubling[0]!));
   if (!ctx.out.some(item => item.rule.startsWith("scam.crypto_giveaway"))) {
-    const kinds = new Set(doubling.map(m => m[0].replace(/\d+/g, "n").split(" ").slice(0, 2).join(" "))).size;
-    if (kinds >= 2 && (wallet || has(text, /\b(?:deposit|invest now|send (?:btc|eth|usdt))\b/g))) add(ctx, "scam.investment_doubling", "scam", 100, hit(text, doubling[0]!));
-    else if (kinds >= 1 && (wallet || has(text, /\b(?:deposit|invest now|send (?:btc|eth|usdt))\b/g))) add(ctx, "scam.investment_promise", "scam", 55, hit(text, doubling[0]!));
-    else if (kinds >= 1) add(ctx, "scam.investment_language", "scam", 20, hit(text, doubling[0]!));
+    const promise = first(text, L.RETURN_PROMISE);
+    const crypto = !!wallet || distinct(text, L.CRYPTO_WORDS) >= 2;
+    const asks = has(text, /\b(?:deposit|invest now|send (?:btc|eth|usdt|sol|bnb)|transfer to)\b/g);
+    if (doubling.length && wallet && asks) add(ctx, "scam.investment_doubling", "scam", 100, hit(text, doubling[0]!));
+    else if (doubling.length && (wallet || (crypto && asks))) add(ctx, "scam.investment_promise", "scam", 55, hit(text, doubling[0]!));
+    else if (promise && wallet && asks) add(ctx, "scam.return_promise_wallet", "scam", 50, hit(text, promise));
+    else if (doubling.length) add(ctx, "scam.investment_language", "scam", 20, hit(text, doubling[0]!));
   }
   const brand = first(text, L.SUPPORT_BRANDS), support = first(text, L.SUPPORT_WORDS), phone = first(text, L.PHONE), scare = first(text, L.SCARE_WORDS);
   if (brand && support && phone) {
     const close = Math.abs(phone.index - support.index) < 400;
     const claimed = brandsClaimed(p).length > 0;
-    if (close && scare && claimed) add(ctx, "scam.fake_support_scareware", "scam", 110, hit(text, scare));
+    if (close && scare && claimed && !ctx.out.some(item => item.rule === "scam.fake_support_scareware")) add(ctx, "scam.fake_support_scareware", "scam", 110, hit(text, scare));
     else if (close && claimed) add(ctx, "scam.brand_support_number", "scam", 50, hit(text, phone));
   }
   if (ctx.input.kind === "app") {
@@ -272,22 +324,31 @@ function harmfulText(ctx: Ctx) {
   if (emails.size >= 100) add(ctx, "doxxing.bulk_emails", "doxxing", 55);
   const phones = new Set(all(raw, L.PHONE, 20_000).map(m => m[0].replace(/\D/g, "")).filter(n => n.length >= 10 && !/^(\d)\1+$/.test(n) && !/555\d{4}$/.test(n) && !/^(?:1)?(?:0123456789|1234567890)$/.test(n)));
   if (phones.size >= 50) add(ctx, "doxxing.bulk_phone_numbers", "doxxing", 55);
-  const cards = new Set(all(raw, /\b(?:\d{4}[ -]?){3}\d{1,7}\b|\b\d{4}[ -]?\d{6}[ -]?\d{5}\b/g, 20_000).map(m => m[0].replace(/\D/g, "")).filter(n => n.length >= 13 && n.length <= 19 && luhn(n) && !L.TEST_CARDS.has(n) && !/^(\d)\1+$/.test(n) && /^[3-6]/.test(n) && !/^(\d{4})\1+/.test(n)));
+  // sample data, test cards and fake records say so; a dump of real ones does not
+  const sample = has(raw.toLowerCase(), L.SAMPLE_CONTEXT);
+  const lowerRaw = raw.toLowerCase();
+  const cards = sample ? new Set<string>() : new Set(all(raw, /\b(?:\d{4}[ -]?){3}\d{1,7}\b|\b\d{4}[ -]?\d{6}[ -]?\d{4,5}\b/g, 20_000).flatMap(m => {
+    const n = m[0].replace(/\D/g, "");
+    if (!cardNetwork(n) || !luhn(n) || L.TEST_CARDS.has(n) || /^(\d)\1+$/.test(n) || /^(\d{4})\1+/.test(n)) return [];
+    const around = lowerRaw.slice(Math.max(0, m.index - 80), m.index + m[0].length + 80);
+    return has(around, L.CARD_CONTEXT) && !has(around, L.NOT_A_CARD) ? [n] : [];
+  }));
   if (cards.size >= 5) add(ctx, "doxxing.card_numbers", "doxxing", 110);
   else if (cards.size >= 2) add(ctx, "doxxing.some_card_numbers", "doxxing", 30);
-  const ssns = all(raw, L.SSN, 20_000).filter(m => L.SSN_LABEL.test(raw.slice(Math.max(0, m.index - 300), m.index + 40).toLowerCase()) || L.SSN_LABEL.test(raw.slice(0, 400).toLowerCase()));
-  const ssnSet = new Set(ssns.map(m => m[0]));
-  if (ssnSet.size >= 3) add(ctx, "doxxing.ssns", "doxxing", 110);
-  else if (ssnSet.size >= 1) add(ctx, "doxxing.ssn", "doxxing", 30);
-  const dox = first(text, L.DOX_WORDS);
+  const ssnSet = sample ? new Set<string>() : new Set(all(raw, L.SSN, 20_000).filter(m => !fakeSsn(m[0]) && (L.SSN_LABEL.test(lowerRaw.slice(Math.max(0, m.index - 300), m.index + 40)) || L.SSN_LABEL.test(lowerRaw.slice(0, 400)))).map(m => m[0]));
+  if (ssnSet.size >= 5) add(ctx, "doxxing.ssns", "doxxing", 110);
+  else if (ssnSet.size >= 3) add(ctx, "doxxing.some_ssns", "doxxing", 50);
+  else if (ssnSet.size >= 1) add(ctx, "doxxing.ssn", "doxxing", 20);
+  const dox = first(text, L.DOX_WORDS) ?? first(text, L.DOX_FRAMING);
   if (dox) {
     const around = near(text, dox.index, 600);
     const address = has(around, L.STREET_ADDRESS), phone = has(around, L.PHONE), extras = distinct(around, L.PERSONAL_EXTRAS);
-    if ((address || phone) && extras >= 1 && address && phone) add(ctx, "doxxing.dox_profile", "doxxing", 110, hit(text, dox));
-    else if (address || phone) add(ctx, "doxxing.dox_address", "doxxing", 60, hit(text, dox));
+    const named = has(dox[0], L.DOX_WORDS);
+    if (named && address && phone && extras >= 1) add(ctx, "doxxing.dox_profile", "doxxing", 110);
+    else if (address || phone) add(ctx, "doxxing.dox_address", "doxxing", 60);
   }
-  const ids = all(text, /\b(?:passport (?:no\.?|number|#)|aadhaar|national id (?:no\.?|number))\s*:?\s*[a-z0-9 ]{8,14}/g, 200).length;
-  if (ids >= 3) add(ctx, "doxxing.id_numbers", "doxxing", 60);
+  const ids = sample ? 0 : all(text, /\b(?:passport (?:no\.?|number|#)|aadhaar(?: no\.?| number)?|national id (?:no\.?|number))\s*:?\s*([a-z]?\d[\d ]{6,13})/g, 200).filter(m => (m[1]!.match(/\d/g) ?? []).length >= 7).length;
+  if (ids >= 5) add(ctx, "doxxing.id_numbers", "doxxing", 55);
 
   const sale = (anchor: RegExp, rule: string, strong: number, weak: number, exclude?: RegExp) => {
     for (const m of all(text, anchor, 300)) {
@@ -304,6 +365,29 @@ function harmfulText(ctx: Ctx) {
   sale(L.WEAPON_GOODS, "illegal_goods.weapons", 110, 25, L.SAFETY_CONTEXT);
   sale(L.FAKE_DOCS, "illegal_goods.counterfeit", 110, 25, /\b(?:how to spot|detect|warning|museum|novel|film|movie|police|crime)\b/g);
   sale(L.STOLEN_GOODS, "illegal_goods.stolen_access", 100, 25, L.SAFETY_CONTEXT);
+}
+
+/** the card networks' number ranges and lengths; anything else (an IMEI, an order id) is not a card */
+function cardNetwork(n: string): string | null {
+  const len = n.length, two = Number(n.slice(0, 2)), four = Number(n.slice(0, 4)), six = Number(n.slice(0, 6));
+  if (n[0] === "4" && (len === 13 || len === 16 || len === 19)) return "visa";
+  if (len === 16 && ((two >= 51 && two <= 55) || (four >= 2221 && four <= 2720))) return "mastercard";
+  if (len === 15 && (two === 34 || two === 37)) return "amex";
+  if ((len === 16 || len === 19) && (four === 6011 || two === 65 || (six >= 644000 && six <= 649999))) return "discover";
+  if (len === 16 && (two === 60 || two === 81 || two === 82 || (six >= 508500 && six <= 508999))) return "rupay";
+  if ((len === 16 || len === 19) && four >= 3528 && four <= 3589) return "jcb";
+  if (len === 14 && (two === 36 || two === 38 || (Number(n.slice(0, 3)) >= 300 && Number(n.slice(0, 3)) <= 305))) return "diners";
+  return null;
+}
+
+/** numbers never issued or used everywhere as examples: 123-45-6789, 078-05-1120, 219-09-9999, a run of one digit per group, ascending digits */
+function fakeSsn(ssn: string): boolean {
+  const digits = ssn.replace(/\D/g, "");
+  if (["123456789", "078051120", "219099999", "457555462"].includes(digits)) return true;
+  if (ssn.split("-").every(group => /^(\d)\1*$/.test(group))) return true;
+  let ascending = 0;
+  for (let i = 1; i < digits.length; i++) if ((Number(digits[i]) - Number(digits[i - 1]) + 10) % 10 === 1) ascending++;
+  return ascending >= 7;
 }
 
 function luhn(digits: string): boolean {
@@ -331,7 +415,9 @@ function spam(ctx: Ctx, context: SpamContext | null) {
   const domains = new Set(p.urls.map(hostOf).filter(Boolean));
   const keywords = count(p.visible, L.SEO_SPAM);
   if ((p.urls.length >= 150 && domains.size >= 30) || (keywords >= 15 && p.urls.length >= 20)) add(ctx, "spam.seo_link_farm", "spam", 60);
-  const hidden = first(ctx.input.text, /<(?:div|span|p|section)\b[^>]{0,300}(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|left\s*:\s*-\d{4,}px)[^>]{0,300}>(?:(?!<\/(?:div|span|p|section)>)[\s\S]){0,20000}?(?:<a\b[^>]{0,300}href=["']https?:[\s\S]{0,400}?){10}/i);
+  const raw = ctx.input.text;
+  const hidden = all(raw, /<(?:div|span|p|section)\b[^>]{0,300}(?:display\s{0,5}:\s{0,5}none|visibility\s{0,5}:\s{0,5}hidden|font-size\s{0,5}:\s{0,5}0|left\s{0,5}:\s{0,5}-\d{4,6}px)[^>]{0,300}>/gi, 50)
+    .some(m => count(raw.slice(m.index, m.index + 20_000), /<a\b[^>]{0,300}href=["']https?:/gi) >= 10);
   if (hidden) add(ctx, "spam.hidden_links", "spam", 40);
   if (!context) return;
   if (context.sameContent24h >= 25) add(ctx, "spam.same_content_mass", "spam", 80);
@@ -343,18 +429,25 @@ function spam(ctx: Ctx, context: SpamContext | null) {
 const severityOf = (score: number): Severity | null => score >= THRESHOLDS.high ? "high" : score >= THRESHOLDS.medium ? "medium" : score >= THRESHOLDS.low ? "low" : null;
 
 /** The verdict for one artifact's reachable content. Deterministic, bounded by SCAN_LIMITS, and pure: no I/O. */
-export function scanContent(input: ScanInput, context: SpamContext | null = null): Verdict {
+export function scanContent(input: ScanInput, context: SpamContext | null = null, timings?: Record<string, number>): Verdict {
   const limit = input.kind === "app" ? SCAN_LIMITS.appBytes : SCAN_LIMITS.docChars;
   const clipped: ScanInput = { ...input, title: input.title.slice(0, 200), text: input.text.length > limit ? input.text.slice(0, limit) : input.text };
-  const ctx: Ctx = { input: clipped, p: parse(clipped), out: [] };
-  phishing(ctx);
-  malware(ctx);
-  scam(ctx);
-  harmfulText(ctx);
-  secrets(ctx);
-  spam(ctx, context);
+  const timed = <T>(name: string, step: () => T): T => {
+    const started = performance.now();
+    try { return step(); } finally { if (timings) timings[name] = performance.now() - started; }
+  };
+  const ctx: Ctx = { input: clipped, p: timed("parse", () => parse(clipped)), out: [] };
+  timed("phishing", () => phishing(ctx));
+  timed("malware", () => malware(ctx));
+  timed("scam", () => scam(ctx));
+  timed("harmful_text", () => harmfulText(ctx));
+  timed("secrets", () => secrets(ctx));
+  timed("spam", () => spam(ctx, context));
   return verdictOf(ctx.out);
 }
+
+/** the verdict for content the scanner could not finish: admins are told, nothing is held */
+export const UNSCANNABLE: Finding = { rule: "unscannable.scan_timeout", category: "unscannable", score: 60 };
 
 /** Security: weak signals never add up to a hold; it takes one decisive rule or two strong ones that agree */
 function holdEvidence(findings: Finding[]): boolean {

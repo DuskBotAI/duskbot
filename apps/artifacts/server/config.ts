@@ -20,7 +20,7 @@ export interface ArtifactsConfig {
   reportEmails: string[];
   adminEmails: string[];
   publicViewing: boolean;
-  /** DUSK_ARTIFACTS_MODERATION=0 stops the automatic scan; DUSK_ARTIFACTS_AUTO_HOLD=0 keeps flags and mails but never holds */
+  /** DUSK_ARTIFACTS_MODERATION=0 stops the automatic scan; DUSK_ARTIFACTS_AUTO_HOLD=1 lets it hold, off by default (flags and mails only) */
   moderation: boolean;
   autoHold: boolean;
   staticDir: string | null;
@@ -78,6 +78,6 @@ export function configFromEnv(env: NodeJS.ProcessEnv, defaults: { staticDir?: st
     mongo: env.MONGODB_URI ? { uri: env.MONGODB_URI, db: env.MONGODB_DB || "dusk_artifacts" } : null,
     dataDir, store,
     reportEmails: emails(env.DUSK_ARTIFACTS_REPORT_EMAILS), adminEmails: emails(env.DUSK_ARTIFACTS_ADMIN_EMAILS),
-    publicViewing: env.DUSK_ARTIFACTS_PUBLIC_VIEWING !== "0", moderation: env.DUSK_ARTIFACTS_MODERATION !== "0", autoHold: env.DUSK_ARTIFACTS_AUTO_HOLD !== "0", staticDir, trustProxy: env.DUSK_TRUST_PROXY === "1", devSignIn, dev,
+    publicViewing: env.DUSK_ARTIFACTS_PUBLIC_VIEWING !== "0", moderation: env.DUSK_ARTIFACTS_MODERATION !== "0", autoHold: env.DUSK_ARTIFACTS_AUTO_HOLD === "1", staticDir, trustProxy: env.DUSK_TRUST_PROXY === "1", devSignIn, dev,
   };
 }

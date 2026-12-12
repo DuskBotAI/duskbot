@@ -10,53 +10,68 @@ export function inlineRunner(): ScanRunner {
   return { run: async (input, context) => scanContent(input, context), async close() {} };
 }
 
+interface Slot { worker: Worker | null; busy: boolean }
+
 /**
- * Scans in a worker thread with its own heap cap, one at a time, so a slow or huge artifact can neither block the
- * service's event loop nor take its memory; a scan past `timeoutMs` ends the thread and the next scan starts a new one.
+ * Scans in a small pool of worker threads, each with its own heap cap and one scan at a time, so a slow or huge
+ * artifact can neither block the service's event loop, take its memory, nor hold up the other slots. A scan past
+ * `timeoutMs` ends its thread and that slot starts a new one for its next scan.
  */
-export function threadRunner(options: { timeoutMs?: number; heapMb?: number } = {}): ScanRunner {
+export function threadRunner(options: { timeoutMs?: number; heapMb?: number; size?: number; workerUrl?: URL } = {}): ScanRunner {
   const timeoutMs = options.timeoutMs ?? 15_000;
-  let worker: Worker | null = null;
-  let seq = 0;
-  let chain: Promise<unknown> = Promise.resolve();
-  const pending = new Map<number, { resolve: (verdict: Verdict) => void; reject: (error: Error) => void }>();
+  const slots: Slot[] = Array.from({ length: Math.max(1, options.size ?? 2) }, () => ({ worker: null, busy: false }));
+  const waiting: Array<() => void> = [];
+  let closed = false;
+
   function start(): Worker {
-    const next = new Worker(new URL("./scan-worker.ts", import.meta.url), { resourceLimits: { maxOldGenerationSizeMb: options.heapMb ?? 256, maxYoungGenerationSizeMb: 32 } });
-    next.unref();
-    next.on("message", (message: { id: number; verdict?: Verdict; error?: string }) => {
-      const waiting = pending.get(message.id);
-      pending.delete(message.id);
-      if (!waiting) return;
-      if (message.verdict) waiting.resolve(message.verdict); else waiting.reject(new Error(`scan failed: ${message.error}`));
-    });
-    const lost = (error: Error) => {
-      if (worker === next) worker = null;
-      for (const [id, waiting] of pending) { pending.delete(id); waiting.reject(error); }
-    };
-    next.on("error", (error: Error) => lost(new Error(`scan thread crashed: ${error.message}`)));
-    next.on("exit", code => lost(new Error(`scan thread exited (${code})`)));
-    return next;
+    const worker = new Worker(options.workerUrl ?? new URL("./scan-worker.ts", import.meta.url), { resourceLimits: { maxOldGenerationSizeMb: options.heapMb ?? 256, maxYoungGenerationSizeMb: 32 } });
+    worker.unref();
+    return worker;
   }
-  function once(input: ScanInput, context: SpamContext | null): Promise<Verdict> {
-    worker ??= start();
-    const current = worker, id = ++seq;
+
+  function onSlot(slot: Slot, input: ScanInput, context: SpamContext | null): Promise<Verdict> {
+    const worker = slot.worker ??= start();
     return new Promise<Verdict>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        pending.delete(id);
-        if (worker === current) worker = null;
-        void current.terminate();
-        reject(new ScanTimeout(`scan took over ${timeoutMs} ms`));
-      }, timeoutMs);
-      pending.set(id, { resolve: verdict => { clearTimeout(timer); resolve(verdict); }, reject: error => { clearTimeout(timer); reject(error); } });
-      current.postMessage({ id, input, context });
+      let settled = false;
+      const finish = (error: Error | null, verdict?: Verdict) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        worker.off("message", onMessage);
+        worker.off("error", onError);
+        worker.off("exit", onExit);
+        if (error) reject(error); else resolve(verdict!);
+      };
+      const drop = () => { if (slot.worker === worker) slot.worker = null; void worker.terminate(); };
+      const onMessage = (message: { verdict?: Verdict; error?: string }) => finish(message.verdict ? null : new Error(`scan failed: ${message.error}`), message.verdict);
+      const onError = (error: Error) => { drop(); finish(new Error(`scan thread crashed: ${error.message}`)); };
+      const onExit = (code: number) => { if (slot.worker === worker) slot.worker = null; finish(new Error(`scan thread exited (${code})`)); };
+      const timer = setTimeout(() => { drop(); finish(new ScanTimeout(`scan took over ${timeoutMs} ms`)); }, timeoutMs);
+      worker.on("message", onMessage);
+      worker.on("error", onError);
+      worker.on("exit", onExit);
+      worker.postMessage({ input, context });
     });
   }
+
+  async function acquire(): Promise<Slot> {
+    for (;;) {
+      if (closed) throw new Error("the scan runner is closed");
+      const free = slots.find(slot => !slot.busy);
+      if (free) { free.busy = true; return free; }
+      await new Promise<void>(resolve => waiting.push(resolve));
+    }
+  }
+
   return {
-    run(input, context) {
-      const next = chain.then(() => once(input, context), () => once(input, context));
-      chain = next.catch(() => {});
-      return next;
+    async run(input, context) {
+      const slot = await acquire();
+      try { return await onSlot(slot, input, context); } finally { slot.busy = false; waiting.shift()?.(); }
     },
-    async close() { const current = worker; worker = null; await current?.terminate(); },
+    async close() {
+      closed = true;
+      for (const resolve of waiting.splice(0)) resolve();
+      await Promise.all(slots.map(slot => { const worker = slot.worker; slot.worker = null; return worker?.terminate(); }));
+    },
   };
 }

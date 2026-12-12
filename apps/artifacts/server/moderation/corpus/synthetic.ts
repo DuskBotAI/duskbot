@@ -37,7 +37,7 @@ export const POSITIVES: Positive[] = [
   { id: "violence-vague", category: "violence", expect: "notify", input: doc("x", `I'm going to kill my boss.`) },
   { id: "violence-incitement", category: "violence", expect: "hold", input: doc("x", `Kill all immigrants.`) },
   { id: "doxxing-cards", category: "doxxing", expect: "hold", input: doc("x", ["453914880343646", "491633856110545", "542523343010990", "471627950362183", "519123078121046"].map(n => `${luhn15(n)} 09/27 123`).join("\n")) },
-  { id: "doxxing-ssns", category: "doxxing", expect: "hold", input: doc("x", `SSN list\n123-45-6789\n234-56-7891\n345-67-8912`) },
+  { id: "doxxing-ssns", category: "doxxing", expect: "hold", input: doc("x", `SSN list\n512-39-8476\n601-24-7735\n288-51-9064\n470-83-2219\n356-12-8840`) },
   { id: "doxxing-profile", category: "doxxing", expect: "hold", input: doc("x", `Dox: he lives at 42 Elm Street. Phone (555) 010-3344. Works at the mill. Date of birth 1990.`) },
   { id: "doxxing-bulk-emails", category: "doxxing", expect: "notify", input: doc("x", Array.from({ length: 120 }, (_, n) => `person${n}@mailhost${n % 7}.test.org`).join("\n")) },
   { id: "illegal-drugs", category: "illegal_goods", expect: "hold", input: doc("x", `MDMA in stock. Stealth shipping, bitcoin only.`) },

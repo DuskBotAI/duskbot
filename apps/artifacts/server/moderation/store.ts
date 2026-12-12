@@ -14,6 +14,10 @@ export interface JobRow {
   /** bumped by every enqueue, so a scan that finishes after a newer change leaves the job pending */
   seq: number;
   reason: string;
+  /** scan even unchanged content (rescan --force) */
+  force?: boolean;
+  /** this scan may hold while auto-hold is off (rescan --hold) */
+  holdOk?: boolean;
   dead?: boolean;
   lastError?: string | null;
 }
@@ -28,8 +32,12 @@ export interface FlagRow {
   action: Action;
   /** true when this flag moved the artifact to under_review */
   held: boolean;
-  /** "hold" verdicts while DUSK_ARTIFACTS_AUTO_HOLD=0 */
+  /** a "hold" verdict that was not held: auto-hold off, or `holdBlocked` */
   wouldHold?: boolean;
+  /** why a hold verdict was not applied automatically: "auto_hold_off", "not_owner_written", "others_can_edit" */
+  holdBlocked?: string | null;
+  /** who wrote the content that was flagged, as far as the record says */
+  writer?: { accountId: string | null; owner: boolean; othersCanEdit: boolean };
   categories: Array<{ category: Category; score: number; severity: Severity }>;
   findings: Finding[];
   contentHash: string;
@@ -42,15 +50,16 @@ export interface FlagRow {
   closedBy?: string | null;
   note?: string | null;
 }
-export interface MailLine { flagId: string; artifactId: string; title: string; severity: Severity; action: Action; held: boolean; categories: string[]; rules: string[]; excerpts: string[]; shareLevel: string }
-export interface MailRow { _id: string; status: "pending" | "sending" | "sent" | "failed"; kind: "flag" | "digest"; createdAt: Date; attempts: number; line?: MailLine; batch?: string | null; doneAt?: Date | null }
+export interface MailLine { flagId: string; artifactId: string; title: string; severity: Severity; action: Action; held: boolean; categories: string[]; rules: string[]; excerpts: string[]; shareLevel: string; holdBlocked?: string | null }
+/** `sentTo`: the admins who already got this one, so a send that failed part way never mails them twice */
+export interface MailRow { _id: string; status: "pending" | "sending" | "sent" | "failed"; kind: "flag" | "digest"; createdAt: Date; attempts: number; line?: MailLine; batch?: string | null; doneAt?: Date | null; sentTo?: string[] }
 export interface ModState { _id: "scanner"; lastScanAt: Date | null; lastSweepAt: Date | null; mailFailures: number; lastMailFailureAt: Date | null; lastMailAt: Date | null; scanFailures: number; lastScanFailureAt: Date | null }
 
 export class OpenFlagExists extends Error {}
 
 export interface ModerationStore {
   /** owes a scan no earlier than `earliest` and no sooner than `gapMs` after the last one; an earlier pending time is kept */
-  enqueue(id: string, reason: string, earliest: Date, gapMs: number): Promise<void>;
+  enqueue(id: string, reason: string, earliest: Date, gapMs: number, flags?: { force?: boolean; holdOk?: boolean }): Promise<void>;
   claim(now: Date, leaseMs: number): Promise<JobRow | null>;
   done(id: string, seq: number, now: Date): Promise<void>;
   /** `retryAt` null: given up, kept as dead for the health check */
@@ -75,6 +84,7 @@ export interface ModerationStore {
   mailWith(status: MailRow["status"], limit: number): Promise<MailRow[]>;
   setMail(ids: string[], set: Partial<Omit<MailRow, "_id">>, from?: MailRow["status"]): Promise<number>;
   incMailAttempts(ids: string[]): Promise<void>;
+  addSentTo(ids: string[], address: string): Promise<void>;
   mailCounts(): Promise<Record<MailRow["status"], number>>;
 
   state(): Promise<ModState>;
@@ -96,8 +106,10 @@ export function createMemoryModerationStore(artifacts: () => ArtifactRecord[] = 
   let state = EMPTY_STATE();
   return {
     jobs, flags, mail,
-    async enqueue(id, reason, earliest, gapMs) {
+    async enqueue(id, reason, earliest, gapMs, flags = {}) {
       const job = jobs.get(id) ?? { _id: id, pending: false, dueAt: earliest, pendingSince: null, lastScannedAt: null, lockedUntil: null, attempts: 0, seq: 0, reason };
+      if (flags.force) job.force = true;
+      if (flags.holdOk) job.holdOk = true;
       const target = new Date(Math.max(earliest.getTime(), (job.lastScannedAt?.getTime() ?? 0) + gapMs));
       job.dueAt = job.pending && job.dueAt < target ? job.dueAt : target;
       if (!job.pending) job.pendingSince = earliest;
@@ -120,7 +132,7 @@ export function createMemoryModerationStore(artifacts: () => ArtifactRecord[] = 
       job.lockedUntil = null;
       job.lastScannedAt = now;
       job.lastError = null;
-      if (job.seq === seq) { job.pending = false; job.attempts = 0; job.pendingSince = null; }
+      if (job.seq === seq) { job.pending = false; job.attempts = 0; job.pendingSince = null; job.force = false; job.holdOk = false; }
     },
     async failed(id, error, retryAt) {
       const job = jobs.get(id);
@@ -173,6 +185,7 @@ export function createMemoryModerationStore(artifacts: () => ArtifactRecord[] = 
       return n;
     },
     async incMailAttempts(ids) { for (const id of ids) { const row = mail.get(id); if (row) row.attempts += 1; } },
+    async addSentTo(ids, address) { for (const id of ids) { const row = mail.get(id); if (row && !(row.sentTo ??= []).includes(address)) row.sentTo.push(address); } },
     async mailCounts() {
       const counts = { pending: 0, sending: 0, sent: 0, failed: 0 };
       for (const row of mail.values()) counts[row.status] += 1;
@@ -211,12 +224,13 @@ export async function createMongoModerationStore(db: Db): Promise<ModerationStor
     docs.createIndexes([{ key: { updatedAt: -1 } }]),
   ]);
   return {
-    async enqueue(id, reason, earliest, gapMs) {
+    async enqueue(id, reason, earliest, gapMs, flags = {}) {
       const target = { $max: [earliest, { $add: [{ $ifNull: ["$lastScannedAt", new Date(0)] }, gapMs] }] };
       await jobs.updateOne({ _id: id }, [{ $set: {
         dueAt: { $cond: [{ $and: [{ $eq: ["$pending", true] }, { $lt: ["$dueAt", target] }] }, "$dueAt", target] },
         pendingSince: { $cond: [{ $eq: ["$pending", true] }, "$pendingSince", earliest] },
         pending: true, dead: false, reason,
+        ...(flags.force ? { force: true } : {}), ...(flags.holdOk ? { holdOk: true } : {}),
         seq: { $add: [{ $ifNull: ["$seq", 0] }, 1] },
         attempts: { $ifNull: ["$attempts", 0] }, lockedUntil: { $ifNull: ["$lockedUntil", null] }, lastScannedAt: { $ifNull: ["$lastScannedAt", null] },
       } }], { upsert: true });
@@ -224,7 +238,7 @@ export async function createMongoModerationStore(db: Db): Promise<ModerationStor
     claim: (now, leaseMs) => jobs.findOneAndUpdate({ pending: true, dueAt: { $lte: now }, $or: [{ lockedUntil: null }, { lockedUntil: { $lte: now } }] },
       { $set: { lockedUntil: new Date(now.getTime() + leaseMs) }, $inc: { attempts: 1 } }, { sort: { dueAt: 1 }, returnDocument: "after" }),
     async done(id, seq, now) {
-      const finished = await jobs.updateOne({ _id: id, seq }, { $set: { pending: false, attempts: 0, pendingSince: null, lockedUntil: null, lastScannedAt: now, lastError: null } });
+      const finished = await jobs.updateOne({ _id: id, seq }, { $set: { pending: false, attempts: 0, pendingSince: null, lockedUntil: null, lastScannedAt: now, lastError: null, force: false, holdOk: false } });
       if (!finished.matchedCount) await jobs.updateOne({ _id: id }, { $set: { lockedUntil: null, lastScannedAt: now, lastError: null } });
     },
     async failed(id, error, retryAt) {
@@ -262,6 +276,7 @@ export async function createMongoModerationStore(db: Db): Promise<ModerationStor
     mailWith: (status, limit) => mail.find({ status }).sort({ createdAt: 1 }).limit(limit).toArray(),
     async setMail(ids, set, from) { return ids.length ? (await mail.updateMany({ _id: { $in: ids }, ...(from ? { status: from } : {}) }, { $set: set })).modifiedCount : 0; },
     async incMailAttempts(ids) { if (ids.length) await mail.updateMany({ _id: { $in: ids } }, { $inc: { attempts: 1 } }); },
+    async addSentTo(ids, address) { if (ids.length) await mail.updateMany({ _id: { $in: ids } }, { $addToSet: { sentTo: address } }); },
     async mailCounts() {
       const counts = { pending: 0, sending: 0, sent: 0, failed: 0 };
       for (const row of await mail.aggregate<{ _id: MailRow["status"]; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]).toArray()) counts[row._id] = row.n;

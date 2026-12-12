@@ -4,7 +4,9 @@
 //   node apps/artifacts/scripts/moderation.ts health                     the check's health; exits 1 when unhealthy
 //   node apps/artifacts/scripts/moderation.ts flags [open|cleared|actioned]
 //   node apps/artifacts/scripts/moderation.ts clear <flag id> [--note "why"]   false positive: undoes its hold
-//   node apps/artifacts/scripts/moderation.ts rescan <artifact id>
+//   node apps/artifacts/scripts/moderation.ts hold <flag id>             hides the artifact (under_review) for this flag
+//   node apps/artifacts/scripts/moderation.ts rescan <artifact id> [--force] [--hold]
+//       --force scans unchanged content again; --hold lets this scan hold while auto-hold is off
 //   node apps/artifacts/scripts/moderation.ts backfill                   queues every link or public artifact once
 //
 // From another machine (the health sweep), name the service instead: --url https://artifacts.dusk.bot (or
@@ -81,8 +83,11 @@ if (command === "health") {
   const note = at >= 0 ? rest.slice(at + 1).join(" ").trim() : undefined;
   const result = await must("POST", `/v1/internal/moderation/flags/${arg}/clear`, note ? { note } : {});
   console.log(result.released ? `${arg} cleared; the artifact is visible again.` : `${arg} cleared.`);
+} else if (command === "hold" && /^flag_[A-Za-z0-9_-]{8,40}$/.test(arg)) {
+  const result = await must("POST", `/v1/internal/moderation/flags/${arg}/hold`, {});
+  console.log(result.held ? `${arg}: the artifact is now under review; non-members see the notice. Undo with: moderation.ts clear ${arg}` : `${arg}: not held.`);
 } else if (command === "rescan" && /^a[a-z0-9]{21}$/.test(arg)) {
-  await must("POST", `/v1/internal/moderation/artifacts/${arg}/rescan`, {});
+  await must("POST", `/v1/internal/moderation/artifacts/${arg}/rescan`, { force: rest.includes("--force"), hold: rest.includes("--hold") });
   console.log(`${arg} is queued for a scan.`);
 } else if (command === "backfill") {
   let after = "", total = 0;
@@ -94,6 +99,6 @@ if (command === "health") {
   }
   console.log(`Queued ${total} shared artifacts. The scanner works through them a few at a time; watch "health" for the queue.`);
 } else {
-  console.error("usage: moderation.ts health | flags [open|cleared|actioned] | clear <flag id> [--note why] | rescan <artifact id> | backfill");
+  console.error("usage: moderation.ts health | flags [open|cleared|actioned] | clear <flag id> [--note why] | hold <flag id> | rescan <artifact id> [--force] [--hold] | backfill");
   process.exit(2);
 }

@@ -33,11 +33,13 @@ export function adminRoutes(deps: Deps, database: () => Promise<boolean> = async
     route<Ctx>("POST", R.takedown, async (ctx, { id }) => {
       const who = await admin(ctx);
       await deps.service.takedown(id!, who, (await ctx.body()).reason);
+      await deps.moderation?.resolved(id!, "taken_down", who.accountId);
       send(ctx.res, 200, { ok: true });
     }),
     route<Ctx>("POST", ADMIN_RESTORE_ROUTE, async (ctx, { id }) => {
       const who = await admin(ctx);
       await deps.service.reinstate(id!, who);
+      await deps.moderation?.resolved(id!, "reinstated", who.accountId);
       send(ctx.res, 200, { ok: true });
     }),
     // the takedown CLI (apps/artifacts/scripts/takedown.ts) goes through the running service, so live connections close
@@ -46,6 +48,7 @@ export function adminRoutes(deps: Deps, database: () => Promise<boolean> = async
       const body = await ctx.body();
       if (body.restore === true) await deps.service.reinstate(id!, { accountId: "cli" });
       else await deps.service.takedown(id!, { accountId: "cli", email: "" }, body.reason);
+      await deps.moderation?.resolved(id!, body.restore === true ? "reinstated" : "taken_down", "cli");
       send(ctx.res, 200, { ok: true });
     }),
     route<Ctx>("POST", R.internalDeleted, async (ctx, { id }) => {

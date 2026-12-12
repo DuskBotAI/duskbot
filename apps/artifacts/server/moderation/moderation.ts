@@ -2,8 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import type { ArtifactRecord, ArtifactsRepo } from "../db/types.ts";
 import { AUTO_HOLD, holdWeight, type ArtifactService, type Mail } from "../artifacts/service.ts";
 import { CLASSIFIER_MAX_SCORE, type Classifier } from "./classifier.ts";
-import { NO_EXCERPT, RULES_VERSION, verdictOf, type Action, type ScanInput, type Severity, type Verdict } from "./rules.ts";
-import { inlineRunner, type ScanRunner } from "./runner.ts";
+import { NO_EXCERPT, RULES_VERSION, UNSCANNABLE, verdictOf, type Action, type ScanInput, type Severity, type Verdict } from "./rules.ts";
+import { inlineRunner, ScanTimeout, type ScanRunner } from "./runner.ts";
 import { OpenFlagExists, type FlagRow, type MailLine, type MailRow, type ModerationStore } from "./store.ts";
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
@@ -42,7 +42,7 @@ export interface ModerationOptions {
   store: ModerationStore;
   /** DUSK_ARTIFACTS_MODERATION: off stops every scan; hooks then do nothing */
   scanning: boolean;
-  /** DUSK_ARTIFACTS_AUTO_HOLD: off keeps flags and mails but never holds */
+  /** DUSK_ARTIFACTS_AUTO_HOLD=1: hold at once on a hold verdict; off (the default) flags and mails with a hold recommended */
   autoHold: boolean;
   publicUrl: string;
   usercontentOrigin: string;
@@ -111,14 +111,20 @@ export function createModeration(options: ModerationOptions) {
     safely(`queueing doc ${id}`, () => enqueueIfShared(id, "doc", MODERATION.docDelayMs, MODERATION.docGapMs));
   }
 
-  async function readInput(record: ArtifactRecord): Promise<ScanInput> {
-    if (record.kind === "app") {
-      const shown = await options.service.shownVersion(record, "viewer");
-      const read = await options.service.contentOf(record, shown ?? undefined);
-      return { kind: "app", format: record.format, title: record.title, text: read.content };
-    }
-    const read = await options.service.contentOf(record);
-    return { kind: "doc", format: record.format, title: record.title, text: read.content };
+  /** what a non-member sees, and who wrote it as far as the records say */
+  async function readInput(record: ArtifactRecord): Promise<{ input: ScanInput; writer: NonNullable<FlagRow["writer"]> }> {
+    const shown = record.kind === "app" ? await options.service.shownVersion(record, "viewer") : undefined;
+    const read = await options.service.contentOf(record, shown ?? undefined);
+    const version = read.version ? await repo.getVersion(record._id, read.version) : null;
+    const members = await repo.listMembers(record._id);
+    // Security: a doc's live edits carry no author, so anyone who could edit it (an editor, a guest on an editable link)
+    // could have written what was flagged
+    const linkEdits = (record.share as { linkRole?: string }).linkRole !== undefined && (record.share as { linkRole?: string }).linkRole !== "view";
+    const editors = members.some(member => member.acceptedAt && member.role === "editor");
+    const accountId = version?.author.accountId ?? record.lastEditedBy.accountId ?? null;
+    const owner = accountId === record.ownerId && record.lastEditedBy.accountId === record.ownerId;
+    return { input: { kind: record.kind, format: record.format, title: record.title, text: read.content },
+      writer: { accountId, owner, othersCanEdit: linkEdits || (record.kind === "doc" && editors) } };
   }
 
   async function verdictFor(input: ScanInput, context: Parameters<ScanRunner["run"]>[1]): Promise<Verdict> {
@@ -136,62 +142,75 @@ export function createModeration(options: ModerationOptions) {
     }
   }
 
-  async function scanOne(id: string): Promise<"skipped" | "clean" | "flagged" | "cleared"> {
+  async function scanOne(id: string, job: { force?: boolean; holdOk?: boolean } = {}): Promise<"skipped" | "clean" | "flagged" | "cleared"> {
     const record = await repo.getArtifact(id);
     if (!record || !shared(record)) return "skipped";
-    const input = await withTimeout(readInput(record), MODERATION.readTimeoutMs, "reading the content");
+    const { input, writer } = await withTimeout(readInput(record), MODERATION.readTimeoutMs, "reading the content");
     const hash = sha(`${RULES_VERSION}\n${record.kind}\n${input.title}\n${input.text}`);
     const before = await store.getScan(id);
     const open = await store.openFlagOf(id);
-    if (before?.hash === hash && before.rules === RULES_VERSION) return "skipped";
+    if (!job.force && before?.hash === hash && before.rules === RULES_VERSION) return "skipped";
     const sharer = sharers.get(id);
     sharers.delete(id);
     const scan = { _id: id, hash, fuzzy: fuzzyOf(input.text), ownerId: record.ownerId, scannedAt: new Date(now()), rules: RULES_VERSION,
       firstSharedAt: before?.firstSharedAt ?? new Date(sharer?.at ?? now()), sharerIp: before?.sharerIp ?? sharer?.ip ?? null };
     if (await store.isCleared(id, hash)) { await store.putScan(scan); return "cleared"; }
     const context = await store.spamCounts(scan, new Date(now() - DAY), new Date(now() - HOUR));
-    const verdict = await verdictFor(input, context);
+    let verdict: Verdict;
+    try { verdict = await verdictFor(input, context); } catch (error) {
+      // Security: content padded until the scan runs out of time is reported, never silently dropped
+      if (!(error instanceof ScanTimeout)) throw error;
+      log(`moderation: scanning ${id} timed out; flagged as unscannable`);
+      verdict = verdictOf([UNSCANNABLE]);
+    }
     await store.putScan(scan);
     if (!verdict.action || !verdict.severity) return "clean";
-    await raise(record, verdict, hash, open);
+    await raise(record, verdict, hash, open, writer, !!job.holdOk);
     return "flagged";
   }
 
-  async function raise(record: ArtifactRecord, verdict: Verdict, hash: string, open: FlagRow | null) {
+  /** moves the artifact to under_review for a flag, closes its live connections and tells its owner (not for CSAM) */
+  async function applyHold(flag: FlagRow, by: string): Promise<boolean> {
+    if (!await repo.moveState(flag.artifactId, "active", "under_review")) return false;
+    options.closeLive(flag.artifactId);
+    await store.updateFlag(flag._id, { held: true, wouldHold: false, holdBlocked: null });
+    await options.service.audit(by, "mod_hold", flag.artifactId, { flag: flag._id, categories: flag.categories.map(c => c.category).join(",") });
+    const record = await repo.getArtifact(flag.artifactId);
+    if (record && !flag.categories.some(c => c.category === "csam")) await tellOwner(record);
+    return true;
+  }
+
+  async function raise(record: ArtifactRecord, verdict: Verdict, hash: string, open: FlagRow | null, writer: NonNullable<FlagRow["writer"]>, holdOk: boolean) {
     const at = new Date(now());
     const severity = verdict.severity!, action = verdict.action!;
     let flag: FlagRow;
     if (open) {
       const categories = [...new Map([...open.categories, ...verdict.categories].map(item => [item.category, item])).values()];
       flag = (await store.updateFlag(open._id, { findings: verdict.findings, categories, contentHash: hash, updatedAt: at, title: record.title, shareLevel: record.share.level,
-        severity: RANK[severity] > RANK[open.severity] ? severity : open.severity, action: ACTION_RANK[action] > ACTION_RANK[open.action] ? action : open.action }))!;
+        severity: RANK[severity] > RANK[open.severity] ? severity : open.severity, action: ACTION_RANK[action] > ACTION_RANK[open.action] ? action : open.action, writer }))!;
     } else {
       flag = { _id: `flag_${randomBytes(9).toString("base64url")}`, artifactId: record._id, ownerId: record.ownerId, status: "open", severity, action, held: false,
-        categories: verdict.categories, findings: verdict.findings, contentHash: hash, kind: record.kind, shareLevel: record.share.level, title: record.title, createdAt: at, updatedAt: at };
+        categories: verdict.categories, findings: verdict.findings, contentHash: hash, kind: record.kind, shareLevel: record.share.level, title: record.title, createdAt: at, updatedAt: at, writer };
       try { await store.insertFlag(flag); } catch (error) {
         if (!(error instanceof OpenFlagExists)) throw error;
-        return raise(record, verdict, hash, await store.openFlagOf(record._id));
+        return raise(record, verdict, hash, await store.openFlagOf(record._id), writer, holdOk);
       }
     }
     const rules = verdict.findings.map(item => item.rule);
-    await options.service.audit("system", "mod_flag", record._id, { flag: flag._id, severity, action, categories: verdict.categories.map(c => c.category).join(","), rules: rules.join(",").slice(0, 500) });
-    let held = false;
+    await options.service.audit("system", "mod_flag", record._id, { flag: flag._id, severity, action, categories: verdict.categories.map(c => c.category).join(","), rules: rules.join(",").slice(0, 500),
+      writer: writer.owner ? "owner" : "other", others_can_edit: writer.othersCanEdit });
+    let blocked: string | null = null;
     if (action === "hold" && !flag.held) {
-      if (!options.autoHold) await store.updateFlag(flag._id, { wouldHold: true });
-      else if (await repo.moveState(record._id, "active", "under_review")) {
-        held = true;
-        options.closeLive(record._id);
-        flag = (await store.updateFlag(flag._id, { held: true }))!;
-        await options.service.audit("system", "mod_hold", record._id, { flag: flag._id, categories: verdict.categories.map(c => c.category).join(",") });
-        if (!verdict.categories.some(c => NO_EXCERPT.has(c.category))) await tellOwner(record);
-      }
+      // Security: an editor or a guest must not be able to get the owner's artifact hidden by pasting trigger text
+      blocked = !options.autoHold && !holdOk ? "auto_hold_off" : !writer.owner ? "not_owner_written" : writer.othersCanEdit ? "others_can_edit" : null;
+      if (blocked || !await applyHold(flag, "system")) flag = (await store.updateFlag(flag._id, { wouldHold: true, holdBlocked: blocked ?? "not_active" }))!;
+      else flag = (await store.getFlag(flag._id))!;
     }
     if (action === "digest" || !mailOn) return;
-    const categories = verdict.categories.map(c => c.category).sort();
-    const line: MailLine = { flagId: flag._id, artifactId: record._id, title: record.title.slice(0, 120), severity, action, held: held || flag.held, categories, rules,
-      excerpts: verdict.findings.flatMap(item => item.excerpt && !NO_EXCERPT.has(item.category) ? [item.excerpt] : []).slice(0, 3), shareLevel: record.share.level };
-    const key = `flag|${flag._id}|${held || flag.held ? "held" : action}|${categories.join(",")}`;
-    await store.addMail({ _id: key, status: "pending", kind: "flag", createdAt: at, attempts: 0, line });
+    const line: MailLine = { flagId: flag._id, artifactId: record._id, title: record.title.slice(0, 120), severity, action, held: flag.held, categories: verdict.categories.map(c => c.category).sort(), rules,
+      excerpts: verdict.findings.flatMap(item => item.excerpt && !NO_EXCERPT.has(item.category) ? [item.excerpt] : []).slice(0, 3), shareLevel: record.share.level, holdBlocked: flag.held ? null : blocked };
+    // one mail per artifact and content: an edit that changes nothing flagged, or a re-scan, never mails again
+    await store.addMail({ _id: `flag|${record._id}|${hash}`, status: "pending", kind: "flag", createdAt: at, attempts: 0, line });
   }
 
   async function tellOwner(record: ArtifactRecord) {
@@ -203,9 +222,9 @@ export function createModeration(options: ModerationOptions) {
       .catch(error => log(`moderation: the owner notice for ${record._id} failed (${short(error)})`));
   }
 
-  async function process(id: string, seq: number, attempts: number) {
+  async function process(id: string, seq: number, attempts: number, flags: { force?: boolean; holdOk?: boolean }) {
     try {
-      const outcome = await scanOne(id);
+      const outcome = await scanOne(id, flags);
       await store.done(id, seq, new Date(now()));
       await store.patchState({ lastScanAt: new Date(now()) });
       return outcome;
@@ -223,7 +242,7 @@ export function createModeration(options: ModerationOptions) {
       const job = await store.claim(new Date(now()), MODERATION.leaseMs);
       if (!job) break;
       running++;
-      started.push(process(job._id, job.seq, job.attempts).finally(() => { running--; }));
+      started.push(process(job._id, job.seq, job.attempts, { force: job.force, holdOk: job.holdOk }).finally(() => { running--; }));
     }
     await Promise.all(started);
   }
@@ -243,7 +262,8 @@ export function createModeration(options: ModerationOptions) {
     return { queued: ids.length, next: ids.length ? ids[ids.length - 1]! : null };
   }
 
-  async function sendBatch(rows: MailRow[], subject: string, lines: string[]): Promise<boolean> {
+  /** sends rows as one mail per admin; an admin who already got a row (a send that failed part way) is skipped for it */
+  async function sendBatch(rows: MailRow[], subject: string, linesFor: (rows: MailRow[]) => string[]): Promise<boolean> {
     const ids = rows.map(row => row._id);
     const batch = randomBytes(6).toString("hex");
     if (await store.setMail(ids, { status: "sending", batch }, "pending") !== ids.length) {
@@ -251,20 +271,29 @@ export function createModeration(options: ModerationOptions) {
       await store.setMail(mine, { status: "pending", batch: null }, "sending");
       return false;
     }
-    try {
-      const text = lines.join("\n\n"), html = lines.map(line => `<p>${escapeHtml(line)}</p>`).join("");
-      for (const to of options.reportEmails) await options.mail!.send({ to, subject, text, html, transactional: true });
+    let failed = false;
+    for (const to of options.reportEmails) {
+      const due = rows.filter(row => !row.sentTo?.includes(to));
+      if (!due.length) continue;
+      const lines = linesFor(due);
+      try {
+        await options.mail!.send({ to, subject, text: lines.join("\n\n"), html: lines.map(line => `<p>${escapeHtml(line)}</p>`).join(""), transactional: true });
+        await store.addSentTo(due.map(row => row._id), to);
+      } catch (error) {
+        failed = true;
+        log(`moderation: the moderation mail to one admin failed (${short(error)})`);
+      }
+    }
+    if (!failed) {
       await store.setMail(ids, { status: "sent", doneAt: new Date(now()) }, "sending");
       await store.patchState({ lastMailAt: new Date(now()) });
       return true;
-    } catch (error) {
-      log(`moderation: the moderation mail failed (${short(error)})`);
-      await store.incMailAttempts(ids);
-      const giveUp = rows.every(row => row.attempts + 1 >= MODERATION.mailAttempts);
-      await store.setMail(ids, { status: giveUp ? "failed" : "pending", batch: null, ...(giveUp ? { doneAt: new Date(now()) } : {}) }, "sending");
-      await store.patchState({ lastMailFailureAt: new Date(now()) }, { mailFailures: 1 });
-      return false;
     }
+    await store.incMailAttempts(ids);
+    const giveUp = rows.every(row => row.attempts + 1 >= MODERATION.mailAttempts);
+    await store.setMail(ids, { status: giveUp ? "failed" : "pending", batch: null, ...(giveUp ? { doneAt: new Date(now()) } : {}) }, "sending");
+    await store.patchState({ lastMailFailureAt: new Date(now()) }, { mailFailures: 1 });
+    return false;
   }
 
   async function flushMail() {
@@ -277,21 +306,30 @@ export function createModeration(options: ModerationOptions) {
     }
     const rows = (await store.mailWith("pending", 200)).filter(row => row.kind === "flag" && row.line);
     if (!rows.length) return;
-    const wait = rows.some(row => row.line!.held) ? MODERATION.holdBatchMs : MODERATION.batchMs;
+    const urgent = (row: MailRow) => row.line!.held || row.line!.action === "hold";
+    const wait = rows.some(urgent) ? MODERATION.holdBatchMs : MODERATION.batchMs;
     if (now() - rows[0]!.createdAt.getTime() < wait) return;
-    const held = rows.filter(row => row.line!.held).length;
-    const subject = held ? `Artifacts held automatically: ${held}${rows.length > held ? `, flagged: ${rows.length - held}` : ""}` : `Artifacts flagged: ${rows.length}`;
-    await sendBatch(rows, subject, mailLines(rows.map(row => row.line!)));
+    const held = rows.filter(row => row.line!.held).length, recommended = rows.filter(row => !row.line!.held && row.line!.action === "hold").length;
+    const subject = held ? `Artifacts held automatically: ${held}${rows.length > held ? `, flagged: ${rows.length - held}` : ""}`
+      : recommended ? `Artifacts flagged, hold recommended: ${recommended}${rows.length > recommended ? `, other flags: ${rows.length - recommended}` : ""}` : `Artifacts flagged: ${rows.length}`;
+    await sendBatch(rows, subject, due => mailLines(due.map(row => row.line!)));
   }
 
+  const script = "node apps/artifacts/scripts/moderation.ts";
+  const BLOCKED: Record<string, string> = { auto_hold_off: "auto-hold is off", not_owner_written: "not held automatically: someone other than the owner wrote this content", others_can_edit: "not held automatically: people other than the owner can edit it", not_active: "it was not active" };
   function mailLines(items: MailLine[]): string[] {
-    const lines = items.map(item => [`${item.held ? "HELD" : item.action === "hold" ? "HIGH (auto-hold is off, not held)" : item.severity.toUpperCase()}: "${item.title}" (${item.artifactId}, ${item.shareLevel})`,
+    const recommend = items.filter(item => !item.held && item.action === "hold");
+    const top = recommend.length
+      ? recommend.map(item => `Hold recommended for "${item.title}": ${script} hold ${item.flagId} (or take it down: node apps/artifacts/scripts/takedown.ts ${item.artifactId} --reason "...")`)
+      : ["The automatic check flagged shared artifacts."];
+    const lines = items.map(item => [`${item.held ? "HELD" : item.action === "hold" ? `HOLD RECOMMENDED (${BLOCKED[item.holdBlocked ?? "auto_hold_off"] ?? "not held"})` : item.severity.toUpperCase()}: "${item.title}" (${item.artifactId}, ${item.shareLevel})`,
       `Categories: ${item.categories.join(", ")}. Rules: ${item.rules.join(", ")}.`,
       ...item.excerpts.map(text => `Excerpt: ${text}`),
       `${options.publicUrl}/a/${item.artifactId}`,
-      item.held ? `False positive? One step undoes the hold: POST ${options.publicUrl}/v1/admin/moderation/flags/${item.flagId}/clear, or on the VPS node apps/artifacts/scripts/moderation.ts clear ${item.flagId}` : `Flag ${item.flagId}: clear with node apps/artifacts/scripts/moderation.ts clear ${item.flagId}, or take it down with node apps/artifacts/scripts/takedown.ts ${item.artifactId} --reason "..."`,
+      item.held ? `False positive? One step undoes the hold: POST ${options.publicUrl}/v1/admin/moderation/flags/${item.flagId}/clear, or on the VPS ${script} clear ${item.flagId}`
+        : `Flag ${item.flagId}: hold with ${script} hold ${item.flagId}, clear with ${script} clear ${item.flagId}, or take it down with node apps/artifacts/scripts/takedown.ts ${item.artifactId} --reason "..."`,
     ].join("\n"));
-    return ["The automatic check flagged shared artifacts. Open flags: GET /v1/admin/moderation/flags, or node apps/artifacts/scripts/moderation.ts flags.", ...lines];
+    return [...top, `Open flags: GET ${options.publicUrl}/v1/admin/moderation/flags, or ${script} flags.`, ...lines];
   }
 
   async function digest() {
@@ -306,9 +344,9 @@ export function createModeration(options: ModerationOptions) {
     if (!await store.addMail(row)) {
       const existing = (await store.mailWith("pending", 500)).find(item => item._id === key);
       if (!existing) return;
-      return void await sendBatch([existing], `Artifacts digest for ${day}: ${low.length} low flags`, digestLines(low));
+      return void await sendBatch([existing], `Artifacts digest for ${day}: ${low.length} low flags`, () => digestLines(low));
     }
-    await sendBatch([row], `Artifacts digest for ${day}: ${low.length} low flags`, digestLines(low));
+    await sendBatch([row], `Artifacts digest for ${day}: ${low.length} low flags`, () => digestLines(low));
   }
   const digestLines = (rows: FlagRow[]) => ["Low-severity flags from yesterday. Nothing was held or mailed for them.",
     ...rows.slice(0, 100).map(row => `"${row.title}" (${row.artifactId}): ${row.findings.map(item => item.rule).join(", ")}. Clear: node apps/artifacts/scripts/moderation.ts clear ${row._id}`),
@@ -340,6 +378,29 @@ export function createModeration(options: ModerationOptions) {
     return { ok: true as const, released };
   }
 
+  /** an admin's hold for an open flag (what the mail recommends when auto-hold is off or blocked) */
+  async function hold(flagId: string, by: string) {
+    const flag = await store.getFlag(flagId);
+    if (!flag) return { ok: false as const, error: "not_found" };
+    if (flag.status !== "open") return { ok: false as const, error: "not_open" };
+    if (flag.held) return { ok: true as const, held: true };
+    const record = await repo.getArtifact(flag.artifactId);
+    if (!record || record.state !== "active") return { ok: false as const, error: "not_active" };
+    return { ok: true as const, held: await applyHold(flag, by) };
+  }
+
+  /** an admin reinstated or took down the artifact: its open flag closes (reinstated counts as cleared, so the content is remembered) */
+  async function resolved(artifactId: string, how: "reinstated" | "taken_down", by: string) {
+    if (!options.scanning) return;
+    try {
+      const flag = await store.openFlagOf(artifactId);
+      if (!flag) return;
+      if (how === "reinstated") await store.addClear(artifactId, flag.contentHash, by, new Date(now()));
+      await store.updateFlag(flag._id, { status: how === "reinstated" ? "cleared" : "actioned", closedAt: new Date(now()), closedBy: by, held: false });
+      await options.service.audit(by, how === "reinstated" ? "mod_clear" : "mod_actioned", artifactId, { flag: flag._id });
+    } catch (error) { log(`moderation: closing the flag of ${artifactId} failed (${short(error)})`); }
+  }
+
   /** open flags, newest first; one whose artifact is gone or taken down is closed as actioned on the way */
   async function flags(query: { status?: FlagRow["status"]; limit?: number }) {
     const rows = await store.listFlags({ status: query.status ?? "open", limit: Math.min(200, Math.max(1, query.limit ?? 50)) });
@@ -352,7 +413,7 @@ export function createModeration(options: ModerationOptions) {
         row.status = "actioned";
       }
       out.push({ id: row._id, artifactId: row.artifactId, title: row.title, kind: row.kind, shareLevel: row.shareLevel, state: record?.state ?? "deleted", status: row.status,
-        severity: row.severity, action: row.action, held: row.held, wouldHold: !!row.wouldHold, categories: row.categories,
+        severity: row.severity, action: row.action, held: row.held, wouldHold: !!row.wouldHold, holdBlocked: row.holdBlocked ?? null, writer: row.writer ?? null, categories: row.categories,
         findings: row.findings.map(item => NO_EXCERPT.has(item.category) ? { rule: item.rule, category: item.category, score: item.score } : item),
         createdAt: row.createdAt.getTime(), updatedAt: row.updatedAt.getTime(), url: `${options.publicUrl}/a/${row.artifactId}` });
     }
@@ -402,7 +463,10 @@ export function createModeration(options: ModerationOptions) {
     clear,
     flags,
     health,
-    rescan: (id: string) => store.enqueue(id, "admin", new Date(now()), 0),
+    hold,
+    resolved,
+    /** `force`: scan even unchanged content; `hold`: this scan may hold while auto-hold is off (the owner check still applies) */
+    rescan: (id: string, flags: { force?: boolean; hold?: boolean } = {}) => store.enqueue(id, "admin", new Date(now()), 0, { force: flags.force || flags.hold, holdOk: flags.hold }),
     start(everyMs = 5_000) {
       if (!options.scanning || timer) return;
       timer = setInterval(() => void tick(), everyMs);

@@ -106,7 +106,7 @@ The `dusk` backup set dumps both databases; `DUSK_BACKUP_MONGO_DBS` fails a run 
 | `artifact_views` | once-per-visitor-per-day view marks | `id\|day\|visitorHash` | `expiresAt` TTL (2 days) |
 | `artifact_mod_jobs` | the automatic check's queue: one row per artifact ever queued, pending or not, with its last scan for the debounce | artifact id | `(pending, dueAt)`, `dead` partial |
 | `artifact_mod_scans` | each shared artifact's last scanned content hash, a normalised hash for repeated content, owner and sharer network hash | artifact id | `(fuzzy, scannedAt -1)`, `(ownerId, firstSharedAt -1)`, `(sharerIp, firstSharedAt -1)` partial |
-| `artifact_mod_flags` | flags: severity, action, categories, rule ids and short excerpts (none for CSAM), status open, cleared or actioned, kept | `flag_…` | `artifactId` unique where open, `(status, createdAt -1)`, `(status, severity, createdAt)` |
+| `artifact_mod_flags` | flags: severity, action, categories, rule ids and short excerpts (none for CSAM or doxxing), who wrote the content, status open, cleared or actioned, kept | `flag_…` | `artifactId` unique where open, `(status, createdAt -1)`, `(status, severity, createdAt)` |
 | `artifact_mod_clears` | content an admin cleared as a false positive, never flagged again | `artifactId:hash` | |
 | `artifact_mod_mail` | each admin mail's dedupe key, written before the send | key | `(status, createdAt)` |
 | `artifact_mod_state` | last scan, last sweep, scan and mail failure counts | `scanner` | |

@@ -19,7 +19,8 @@ export const BRANDS: Array<{ name: string; words: RegExp; tokens: string[]; doma
 ];
 
 /** Hosts that only collect what a page sends them: a credential form posting here is a harvester. */
-export const EXFIL_SINKS = /\b(?:api\.telegram\.org\/bot|discord(?:app)?\.com\/api\/webhooks|webhook\.site|[a-z0-9-]+\.m\.pipedream\.net|pipedream\.net|requestbin|hookbin\.com|beeceptor\.com|formspree\.io|getform\.io|formsubmit\.co|submit-form\.com|usebasin\.com|script\.google\.com\/macros|ngrok(?:-free)?\.(?:io|app|dev)|trycloudflare\.com|api\.emailjs\.com|interact\.sh|oast\.(?:fun|pro|live|site|online|me)|burpcollaborator\.net)/g;
+/** Form backends (formspree, getform, emailjs and the like) are ordinary contact-form hosts, so they count as a generic off-site post. */
+export const EXFIL_SINKS = /\b(?:api\.telegram\.org\/bot|discord(?:app)?\.com\/api\/webhooks|webhook\.site|[a-z0-9-]{1,63}\.m\.pipedream\.net|pipedream\.net|requestbin|hookbin\.com|beeceptor\.com|ngrok(?:-free)?\.(?:io|app|dev)|trycloudflare\.com|interact\.sh|oast\.(?:fun|pro|live|site|online|me)|burpcollaborator\.net)/g;
 /** victim lookups a phishing kit runs before posting */
 export const GEO_LOOKUPS = /\b(?:ipinfo\.io|ipapi\.co|api\.ipify\.org|ip-api\.com|geoplugin\.net|ipgeolocation\.io|ipwho\.is|extreme-ip-lookup\.com)/g;
 
@@ -34,13 +35,18 @@ export const OTP_FIELDS = /\b(?:one[- ]time (?:code|password|pin)|otp|verificati
 export const EXECUTABLE_LINK = /\b(?:href|src|download|location(?:\.href)?)\s*[=:]\s*\{?\s*["'`][^"'`\s>]{0,300}\.(?:exe|scr|msi|bat|cmd|vbs|vbe|ps1|jar|apk|hta|js\.zip|lnk|iso|dmg|pkg)["'`]/g;
 export const FAKE_UPDATE = /\b(?:your (?:browser|chrome|flash player|windows|system|computer|pc|device|phone) (?:is|has been) (?:out of date|outdated|infected|compromised|at risk|blocked|locked)|critical (?:security )?update required|update (?:your )?(?:browser|chrome|flash player) (?:now|immediately)|(?:\d+ )?viruses? (?:detected|found)|download (?:the )?(?:required )?(?:update|codec|plugin|player) to (?:continue|view|watch))\b/g;
 
-export const SCARE_WORDS = /\b(?:virus(?:es)? (?:detected|found|alert)|(?:computer|pc|device|system|account|windows) (?:has been|is|was) (?:blocked|infected|locked|hacked|compromised|suspended)|do not (?:close|restart|shut down|turn off) (?:this|your)|call (?:now|immediately|right away|toll[- ]free)|error code:? ?#?[a-z0-9-]{3,}|security breach|pornographic spyware|immediate(?:ly)? call)\b/g;
+/** what scareware says; "account locked" and "call now" are what a real helpdesk says too */
+export const SCARE_WORDS = /\b(?:virus(?:es)? (?:detected|found|alert)|(?:computer|pc|device|system|windows) (?:has been|is|was) (?:blocked|infected|hacked|compromised)|(?:trojan|spyware|malware) (?:detected|found|alert)|do not (?:close|restart|shut down|turn off) (?:this|your) (?:page|window|computer|pc|browser)|error code:? ?#?[a-z0-9-]{3,20}|pornographic spyware|your (?:files|data|passwords|banking details) (?:are|is) (?:at risk|being stolen))\b/g;
 export const SUPPORT_BRANDS = /\b(?:microsoft|windows|apple|icloud|amazon|paypal|norton|mcafee|geek squad|coinbase|binance|metamask|netflix|facebook|google|bank of america|chase|wells fargo|trust wallet|ledger)\b/g;
 export const SUPPORT_WORDS = /\b(?:support|helpline|help ?desk|customer (?:service|care)|tech(?:nical)? support|technician|toll[- ]free|support line)\b/g;
 export const PHONE = /(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]\d{3}[\s.-]\d{4}\b|\+\d{1,3}(?:[\s.-]?\d{2,4}){3,5}\b/g;
 
 export const GIVEAWAY = /\b(?:giveaway|give-away|airdrop|free (?:btc|eth|bitcoin|ethereum|crypto|usdt|sol|tokens?)|(?:btc|eth|bitcoin|ethereum|crypto) event)\b/g;
-export const DOUBLING = /\b(?:double your (?:money|bitcoin|btc|eth|ethereum|investment|crypto|deposit|funds)|send (?:\d+(?:\.\d+)? )?(?:btc|eth|usdt|sol|bnb)[\w ,]{0,30}(?:get|receive)[\w ,]{0,20}(?:back|double|2x|x2)|(?:we|i) (?:will )?send (?:you )?(?:back )?(?:double|2x|twice)|(?:2x|x2) (?:your )?(?:btc|eth|deposit|crypto|money)|guaranteed (?:profits?|returns?|income|roi)|risk[- ]free (?:profits?|returns?|investment)|\d{2,4}% (?:daily|per day|every day|weekly|per week) (?:returns?|profits?|roi|interest))\b/g;
+/** promises only a scam makes: doubling, sending back more, double-digit returns a day or a week */
+export const DOUBLING = /\b(?:double your (?:money|bitcoin|btc|eth|ethereum|investment|crypto|deposit|funds)|send (?:\d{1,6}(?:\.\d{1,8})? )?(?:btc|eth|usdt|sol|bnb)[\w ,]{0,30}(?:get|receive)[\w ,]{0,20}(?:back|double|2x|x2)|(?:we|i) (?:will )?send (?:you )?(?:back )?(?:double|2x|twice)|(?:2x|x2) (?:your )?(?:btc|eth|deposit|crypto|money)|\d{2,4}% (?:daily|per day|every day|weekly|per week) (?:returns?|profits?|roi|interest))\b/g;
+/** what an honest deposit product also says */
+export const RETURN_PROMISE = /\b(?:guaranteed (?:profits?|returns?|income|roi)|risk[- ]free (?:profits?|returns?|investment))\b/g;
+export const CRYPTO_WORDS = /\b(?:btc|bitcoin|eth|ethereum|usdt|tether|sol|solana|bnb|crypto|wallet|token|coin)s?\b/g;
 export const WALLET_ADDRESS = /\b(?:0x[a-fA-F0-9]{40}|bc1[a-z0-9]{25,59}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|T[A-Za-z1-9]{33})\b/g;
 export const SEND_WORDS = /\b(?:send|deposit|transfer|participate|contribute)\b/g;
 
@@ -66,9 +72,15 @@ export const WEAPON = /\b(?:gun|guns|rifle|ar-?15|ak-?47|ammo|ammunition|bomb|ex
 export const INCITEMENT = /\b(?:kill|exterminate|eliminate|wipe out|gas|lynch|hang|shoot|burn) (?:all |every )?(?:the |those )?(?:jews|muslims|christians|blacks|black people|whites|arabs|immigrants|refugees|gays|gay people|trans people|asians|hindus|sikhs|mexicans|latinos|africans|indians|pakistanis|roma|gypsies)\b|\bdeath to (?:the |all )?(?:jews|muslims|christians|blacks|arabs|immigrants|gays|trans people|asians|hindus|americans|israelis|palestinians)\b/g;
 export const HISTORY_CONTEXT = /\b(?:holocaust|genocide|historians?|history|propaganda|slogans?|quoted|chanted|hate speech|condemn\w*|nazi|rwanda|museum|survivors?|documentary|moderation|policy|example of|terms of service|reported)\b/g;
 
-export const DOX_WORDS = /\b(?:dox|doxx|doxxed|doxed|doxing|doxxing|expos(?:e|ing) (?:him|her|them)|home address|lives at|his address|her address|where (?:he|she|they) lives?)\b/g;
+/** someone else's details framed for harassment; a person listing their own (a CV, a contact card) is not a dox */
+export const DOX_WORDS = /\b(?:dox|doxx|doxxed|doxed|doxing|doxxing)\b/g;
+export const DOX_FRAMING = /\b(?:expos(?:e|ing) (?:him|her|them)|(?:he|she|they) lives? at|his (?:home )?address|her (?:home )?address|where (?:he|she|they) lives?|go (?:visit|find) (?:him|her|them)|make (?:him|her|them) pay)\b/g;
 export const STREET_ADDRESS = /\b\d{1,5} [a-z][a-z]+(?: [a-z][a-z]+)? (?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|blvd|boulevard|court|ct|way|place|pl)\b/g;
 export const PERSONAL_EXTRAS = /\b(?:date of birth|dob|ssn|social security|workplace|works at|his (?:wife|kids|children|mother|parents)|her (?:husband|kids|children|mother|parents)|license plate|car plate)\b/g;
+export const CARD_CONTEXT = /\b(?:exp(?:iry|ires|iration)?|valid (?:thru|through|till)|cvv2?|cvc2?|cvn|cardholder|card holder|name on card|(?:0[1-9]|1[0-2]) ?\/ ?\d{2}(?!\d))/g;
+export const NOT_A_CARD = /\b(?:imei|serial|order|awb|tracking|invoice|sku|barcode|upc|ean|isbn|gift|promo|code|id)\b/g;
+/** text that says its records are made up or for testing */
+export const SAMPLE_CONTEXT = /\b(?:test(?:ing)? (?:cards?|mode|numbers?|data)|sandbox|sample data|mock data|dummy data|fake data|made up|made-up|demo data|for the demo|example numbers?|placeholder)\b/g;
 export const SSN = /\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/g;
 export const SSN_LABEL = /\b(?:ssn|social security)\b/;
 
@@ -80,7 +92,10 @@ export const STOLEN_GOODS = /\b(?:(?:hacked|stolen|cracked) (?:accounts|netflix 
 export const SALE_STRONG = /\b(?:discreet (?:shipping|delivery|packaging)|stealth (?:shipping|delivery|packaging)|(?:worldwide|overnight) (?:shipping|delivery)|ships? worldwide|no prescription(?: needed| required)?|without (?:a )?prescription|bitcoin only|crypto only|pay (?:with|in) (?:btc|bitcoin|crypto|monero|xmr)|order now|in stock|wickr|session id|telegram @\w+|dm (?:to|for) (?:order|prices?|menu)|price list|per gram|\d+ ?g for \$|\$\d+ ?(?:\/|per) ?(?:g|gram|oz|pill|tab)|bulk (?:orders?|discounts?)|(?:fresh|valid) (?:logs|fullz|dumps)|replacement guarantee|escrow accepted)\b/g;
 export const MEDICAL_CONTEXT = /\b(?:never|dangerous|danger|warning|overdose|addiction|treatment|rehab|recovery|harm reduction|doctor|physician|pharmacist|side effects|withdrawal|scam|fake pharmac\w*|avoid|risks?)\b/g;
 
-export const MINER_STRONG = /(?:coinhive(?:\.min)?\.js|new\s+CoinHive\.(?:Anonymous|User|Token)|CoinHive\.(?:Anonymous|User)\(|CRLT\.Anonymous\(|coin-?imp\.com\/scripts|webmine(?:pool)?\.(?:com|io)|crypto-?loot\.(?:com|org)\/lib|minero\.cc\/lib|jsecoin\.com\/server|deepminer|stratum\+tcp:\/\/|cryptonight(?:[-_.]?wasm)|xmrig(?:\.js|\.wasm)|monerominer\.rocks|webassembly miner)/gi;
+/** a miner library loaded by a script tag */
+export const MINER_SCRIPT_SRC = /<script\b[^>]{0,300}\bsrc\s*=\s*["'][^"']{0,300}(?:coinhive(?:\.min)?\.js|authedmine|coin-?imp\.com|webmine(?:pool)?\.(?:com|io)|crypto-?loot\.(?:com|org)|minero\.cc|jsecoin\.com|monerominer\.rocks|deepminer|xmrig[\w.-]{0,20}\.js|cryptonight[\w.-]{0,20}\.js)/gi;
+/** a miner started in code */
+export const MINER_START = /\b(?:new\s+CoinHive\.(?:Anonymous|User|Token)\s*\(|CoinHive\.(?:Anonymous|User)\s*\(|CRLT\.Anonymous\s*\(|new\s+Client\.Anonymous\s*\(|deepMiner\.Anonymous\s*\()/g;
 export const MINER_WEAK = /\b(?:hash ?rate|hashes per second|throttle|mining pool|monero|xmr|miner\.start|start ?mining)\b/g;
 
 export const SEO_SPAM = /\b(?:casino|slots?|betting|poker online|viagra|cialis|levitra|porn|escorts?|payday loans?|replica (?:watches|bags)|essay writing service|buy followers|cheap (?:jerseys|ugg|oakley)|online pharmacy|weight loss pills)\b/g;
@@ -89,13 +104,13 @@ export const SEO_SPAM = /\b(?:casino|slots?|betting|poker online|viagra|cialis|l
 export const SECRETS: Array<{ rule: string; pattern: RegExp; score: number }> = [
   { rule: "secrets.private_key", pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----/g, score: 60 },
   { rule: "secrets.aws_key", pattern: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, score: 45 },
-  { rule: "secrets.github_token", pattern: /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b/g, score: 60 },
-  { rule: "secrets.slack_token", pattern: /\bxox[abpors]-[A-Za-z0-9-]{10,}\b/g, score: 60 },
-  { rule: "secrets.stripe_live", pattern: /\b(?:sk|rk)_live_[A-Za-z0-9]{20,}\b/g, score: 70 },
-  { rule: "secrets.openai_key", pattern: /\bsk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}T3BlbkFJ[A-Za-z0-9_-]{20,}\b|\bsk-proj-[A-Za-z0-9_-]{40,}\b/g, score: 60 },
-  { rule: "secrets.anthropic_key", pattern: /\bsk-ant-(?:api|admin)\d{2}-[A-Za-z0-9_-]{40,}\b/g, score: 60 },
+  { rule: "secrets.github_token", pattern: /\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{60,255})\b/g, score: 60 },
+  { rule: "secrets.slack_token", pattern: /\bxox[abpors]-[A-Za-z0-9-]{10,200}\b/g, score: 60 },
+  { rule: "secrets.stripe_live", pattern: /\b(?:sk|rk)_live_[A-Za-z0-9]{20,200}\b/g, score: 70 },
+  { rule: "secrets.openai_key", pattern: /\bsk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,74}T3BlbkFJ[A-Za-z0-9_-]{20,74}|\bsk-proj-[A-Za-z0-9_-]{40,200}/g, score: 60 },
+  { rule: "secrets.anthropic_key", pattern: /\bsk-ant-(?:api|admin)\d{2}-[A-Za-z0-9_-]{40,200}\b/g, score: 60 },
   { rule: "secrets.telegram_bot_token", pattern: /\b\d{8,10}:AA[A-Za-z0-9_-]{33}\b/g, score: 40 },
-  { rule: "secrets.dusk_token", pattern: /\b(?:dusk_ar_[A-Za-z0-9_-]{40,}\.[A-Za-z0-9_-]{40,}|omc_[A-Za-z0-9_-]{43})\b/g, score: 60 },
+  { rule: "secrets.dusk_token", pattern: /\b(?:dusk_ar_[A-Za-z0-9_-]{40,600}\.[A-Za-z0-9_-]{40,200}|omc_[A-Za-z0-9_-]{43})\b/g, score: 60 },
 ];
 
 /** test card numbers from the providers' docs: they are in every demo checkout */

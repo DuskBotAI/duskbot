@@ -7,19 +7,31 @@
       "title": "Artifacts beside the chat, notifications that know where you are",
       "items": [
         {
-          "text": "Artifacts open in a panel beside the chat on your computer, so the conversation keeps going while you look at a page, app or document.",
+          "text": "Artifacts open on the right beside the chat on your computer, even at the default window size, with Open in browser one click away, so the conversation keeps going while you look.",
           "area": "desktop",
           "kind": "new",
           "icon": "spark"
         },
         {
-          "text": "Bots make artifacts on their own when you ask for a page, site, game, tool or full document, and keep small answers in chat.",
+          "text": "Bots make an artifact for long plans, itineraries, documents, pages, games and apps, and keep short answers in the chat.",
           "area": "all",
           "kind": "better",
           "icon": "chat"
         },
         {
           "text": "Forms inside an artifact respond when you submit them, and still send nothing anywhere.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Sharing an artifact opens without a flash.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Replies never show a file path from the bot's computer in place of an artifact.",
           "area": "all",
           "kind": "fixed",
           "icon": "check"

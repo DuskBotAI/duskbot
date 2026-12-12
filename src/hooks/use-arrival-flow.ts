@@ -250,10 +250,13 @@ export function useArrivalFlow({
     // what the rows added under a view that was resting at its end (another hook may already have pinned it there)
     const kept = before.last?.row.isConnected ? before.last : null;
     const moved = kept ? kept.at - (kept.row.getBoundingClientRect().top - (glide.current ? glideOffset(column) : 0)) : scroller.scrollTop - before.top;
-    const shift = before.top >= before.max - 2 ? Math.max(0, moved) : 0;
+    // a phone's list too short to scroll rests on its foot: rows that drop as something above them leaves glide down too
+    const settles = phone && before.max <= 0 && max <= 0;
+    const shift = before.top >= before.max - 2 ? (settles ? moved : Math.max(0, moved)) : 0;
 
-    const track = (anim: Animation) => {
-      if (clip) clip.style.overflowY = "clip";
+    // a column drawn below its place would stretch the scroll range, so it is clipped; one drawn above it never can
+    const track = (anim: Animation, clips = true) => {
+      if (clip && clips) clip.style.overflowY = "clip";
       rising.current.add(anim);
       anim.addEventListener("finish", () => {
         rising.current.delete(anim);
@@ -283,7 +286,7 @@ export function useArrivalFlow({
         };
         glided.addEventListener("finish", done);
         glided.addEventListener("cancel", done);
-        track(glided);
+        track(glided, shift + carried > 0);
       }
       // a row the column carries up needs no rise of its own; one landing with no glide (room already there) rises
       for (const row of glided ? [] : arrivals.filter((one) => !one.hasAttribute(OWN_ENTRANCE))) {

@@ -337,3 +337,36 @@ describe("two sends in a row", () => {
     }
   });
 });
+
+describe("a chat too short to scroll", () => {
+  /** The rows rest on the list's foot: the card above them goes with a send, so the newest row drops by `drop`. */
+  const sendDropping = (drop: number) => {
+    scrollHeight = CLIENT;
+    scroller.scrollTop = 0;
+    const intro = column.querySelector<HTMLElement>("[data-message-row]")!;
+    let introTop = 300;
+    intro.getBoundingClientRect = () => ({ top: introTop }) as DOMRect;
+    draw(true, 0);
+    introTop = 300 + drop;
+    addRow(560, "end");
+    draw(true, 1);
+  };
+
+  it("on the phone glides its rows down when what sat above them leaves with a send, instead of dropping them in a frame", () => {
+    document.documentElement.dataset.mobileApp = "ios";
+    try {
+      sendDropping(150);
+      const [glide] = moved(column);
+      expect(glide?.keyframes).toEqual([{ transform: "translateY(-150px)" }, { transform: "translateY(0px)" }]);
+      expect(glide?.options).toEqual({ duration: PHONE_SEND_FLOW.duration, easing: PHONE_SEND_FLOW.easing });
+      expect(clip.style.overflowY, "rows drawn above the list's foot stay visible: nothing clips them while they glide down").toBe("");
+    } finally {
+      delete document.documentElement.dataset.mobileApp;
+    }
+  });
+
+  it("on the desktop leaves the rows where they land, as on dev", () => {
+    sendDropping(150);
+    expect(moved(column)).toHaveLength(0);
+  });
+});

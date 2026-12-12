@@ -880,7 +880,7 @@ final class SendFlights: NSObject {
     private var flights: [Flight] = []
     private var nextId = 1
     /// the last bubble's ground, padding and corners, so a send with no plan still forms on the bubble's ground
-    private var lastLook: (ground: UIColor, ink: UIColor, pad: UIEdgeInsets, radius: CGFloat)?
+    private var lastLook: FlightLook<UIColor, UIEdgeInsets>?
     private let emit: ([String: Any]) -> Void
     /// the page's keyboard lift as set and as shown this frame
     private let pageLift: () -> (model: CGFloat, shown: CGFloat)
@@ -894,10 +894,9 @@ final class SendFlights: NSObject {
 
     var busy: Bool { !flights.isEmpty }
 
-    /// A first send knows the bubble's colours from Send itself, which wears them.
+    /// A send with no plan takes the bubble's colours from Send, which wears this chat's.
     func seedLook(ground: UIColor?, ink: UIColor?) {
-        guard lastLook == nil, let ground, let ink else { return }
-        lastLook = (ground, ink, Self.pagePad, Self.pageRadius)
+        lastLook = FlightLook.seeded(lastLook, ground: ground, ink: ink, pad: Self.pagePad, radius: Self.pageRadius)
     }
 
     /// The words leave the field as they are: a copy laid out exactly as the field lays them out, clipped to what the
@@ -941,10 +940,10 @@ final class SendFlights: NSObject {
         if UIAccessibility.isReduceMotionEnabled { return flight.id }
         let planned = plan.flatMap { $0.reduced ? nil : $0 }
         let look = planned.map { plan in
-            (ground: plan.ground, ink: plan.ink,
-             pad: UIEdgeInsets(top: plan.text.minY - plan.bubble.minY, left: plan.text.minX - plan.bubble.minX,
-                               bottom: plan.bubble.maxY - plan.text.maxY, right: plan.bubble.maxX - plan.text.maxX),
-             radius: plan.radii.max() ?? Self.pageRadius)
+            FlightLook(ground: plan.ground, ink: plan.ink,
+                       pad: UIEdgeInsets(top: plan.text.minY - plan.bubble.minY, left: plan.text.minX - plan.bubble.minX,
+                                         bottom: plan.bubble.maxY - plan.text.maxY, right: plan.bubble.maxX - plan.text.maxX),
+                       radius: plan.radii.max() ?? Self.pageRadius)
         } ?? lastLook
         if let look {
             // the words sit on the bubble's ground in the bubble's ink from the press on, so the later swap of layouts
@@ -1077,7 +1076,7 @@ final class SendFlights: NSObject {
         let fieldEnd = max(laid.maxX, flight.words.frame.maxX)
         let groundFrom = CGRect(x: laid.minX - pad.left, y: laid.minY - pad.top, width: fieldEnd - laid.minX + pad.left + pad.right, height: laid.height + pad.top + pad.bottom)
         let pill = min(groundFrom.height / 2, target.radii.max() ?? 0)
-        lastLook = (target.ground, target.ink, pad, target.radii.max() ?? 0)
+        lastLook = FlightLook(ground: target.ground, ink: target.ink, pad: pad, radius: target.radii.max() ?? 0)
         flight.groundFrom = (groundFrom, target.radii.map { _ in pill })
 
         flight.stage.viewWithTag(Self.earlyGroundTag)?.removeFromSuperview()
@@ -1141,7 +1140,7 @@ final class SendFlights: NSObject {
                                               "dw": real.width - aim.bubble.width, "dh": real.height - aim.bubble.height, "left": CGFloat(left)])
         let ease = CAMediaTimingFunction(name: .easeOut)
         correct(flight, by: CGPoint(x: real.minX - aim.bubble.minX, y: real.minY - aim.bubble.minY), duration: left, timing: ease)
-        lastLook = (target.ground, target.ink, lastLook?.pad ?? Self.pagePad, target.radii.max() ?? Self.pageRadius)
+        lastLook = FlightLook(ground: target.ground, ink: target.ink, pad: lastLook?.pad ?? Self.pagePad, radius: target.radii.max() ?? Self.pageRadius)
         guard abs(real.width - aim.bubble.width) > 0.5 || abs(real.height - aim.bubble.height) > 0.5 || target.radii != aim.radii else { return }
         // the ground keeps the words' clock, only its end changes, so the words never slip out of it
         growGround(flight, to: (CGRect(origin: aim.bubble.origin, size: real.size), target.radii), duration: aim.duration)

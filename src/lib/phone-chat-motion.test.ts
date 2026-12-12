@@ -49,4 +49,12 @@ describe("the phone chat's measured receive side", () => {
     expect(swift).toContain(`jumpTiming = (inSeconds: ${inMs / 1000}, outSeconds: ${outMs / 1000}, scale: CGFloat(${scale}), drop: CGFloat(${drop}))`);
     expect(swift).toContain(`controlPoint1: CGPoint(x: ${curve[0]}, y: ${curve[1]}), controlPoint2: CGPoint(x: ${curve[2]}, y: ${curve[3]})`);
   });
+
+  it("rests a phone chat shorter than the screen at its foot, above the composer, and leaves the desktop's at the top", () => {
+    const css = readFileSync(join(here, "../mobile/mobile.css"), "utf8");
+    expect(css).toMatch(/\.dusk-mobile \[data-mobile-chat\] \.glass-scroller:has\(> div > \[role=log\]\) \{ display: flex; flex-direction: column; \}/);
+    expect(css).toMatch(/\.dusk-mobile \[data-mobile-chat\] \.glass-scroller:has\(> div > \[role=log\]\) > div \{ flex-shrink: 0; margin-top: auto; \}/);
+    const desktop = readFileSync(join(here, "../styles.css"), "utf8");
+    expect(desktop).not.toMatch(/\.glass-scroller[^{]*\{[^}]*margin-top: auto/);
+  });
 });

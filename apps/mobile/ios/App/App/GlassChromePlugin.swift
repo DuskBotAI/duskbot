@@ -1342,9 +1342,12 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
         }
         if let hex = state["accent"] as? String, let color = UIColor(cssHex: hex) { accent = color }
         if let hex = state["ground"] as? String, let color = UIColor(cssHex: hex) {
+            let changed = color != ground
             ground = color
             webHost?.backgroundColor = color
             mainHost?.superview?.backgroundColor = color
+            // a band already over the status bar takes the new ground too (a light or dark switch with the keyboard up)
+            if changed && !topBand.isHidden { showTopBand() }
         }
         if let x = (state["offset"] as? NSNumber).map({ CGFloat($0.doubleValue) }), !sliding { setOffset(x) }
         let handing = state["handoff"] as? Bool ?? false

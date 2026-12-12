@@ -78,6 +78,10 @@ html[data-mobile-app][data-skin="grok-dark"] { --color-menu: #2a2a2d; }
   will-change: transform;
 }
 .dusk-mobile [data-mobile-chat] { padding-bottom: max(var(--m-safe-bottom), var(--m-kb)); }
+/* a chat shorter than the screen rests at its foot, its newest message just above the composer, as a messenger's does;
+   once it fills the screen the margin is gone and it scrolls as before */
+.dusk-mobile [data-mobile-chat] .glass-scroller:has(> div > [role=log]) { display: flex; flex-direction: column; }
+.dusk-mobile [data-mobile-chat] .glass-scroller:has(> div > [role=log]) > div { flex-shrink: 0; margin-top: auto; }
 
 /* the shared chat header row keeps its height as the spacer under the shell's floating nav */
 .dusk-mobile [data-mobile-chat] :is([data-chathead-row], [data-roomhead-row]) { visibility: hidden; }

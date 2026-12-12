@@ -1,6 +1,9 @@
 <!DOCTYPE html><title>forms</title><body>
 <form id="todo"><input name="item" value="milk"><button id="add">Add</button></form>
 <dialog id="dialog"><form id="dialog-form" method="dialog"><button id="ok" value="ok">OK</button></form></dialog>
+<div id="host"></div>
+<form id="stopper"><input name="q" value="x"><button id="stop">Go</button></form>
+<form id="plain"><input name="q" value="x"></form>
 <form id="calc"><input name="n" value="2"><button id="go">Go</button></form>
 <form id="ext-post" method="post" action="https://example.invalid/post"><input name="q" value="x"></form>
 <form id="ext-get" method="get" action="https://example.invalid/get"><input name="q" value="x"></form>
@@ -25,6 +28,17 @@ $("add").click();
 works("submit.preventDefault", items.length === 1 && items[0] === "milk", `items ${JSON.stringify(items)}`);
 $("go").click();
 works("submit.noPreventDefault", result === 42, `result ${result}`);
+let shadowRan = false;
+const shadow = $("host").attachShadow({ mode: "closed" });
+shadow.innerHTML = '<form><input name="q" value="x"><button>Go</button></form>';
+shadow.querySelector("form").addEventListener("submit", () => { shadowRan = true; });
+shadow.querySelector("button").click();
+works("submit.shadow", shadowRan, `handler ran ${shadowRan}`);
+let stopperRan = false;
+$("stopper").addEventListener("submit", (event) => { stopperRan = true; event.stopPropagation(); });
+$("stop").click();
+works("submit.stopPropagation", stopperRan, `handler ran ${stopperRan}`);
+$("plain").submit();
 $("dialog").show();
 $("ok").click();
 works("submit.dialog", !$("dialog").open && $("dialog").returnValue === "ok", `open ${$("dialog").open}, returnValue ${JSON.stringify($("dialog").returnValue)}`);
@@ -40,6 +54,6 @@ attempt("form.formaction", () => $("fa").click());
 
 setTimeout(() => {
   works("submit.events", fired["ext-post"] === 1 && fired.creds === 1 && fired.formaction === 1, JSON.stringify(fired));
-  works("frame.stayed", items.length === 1 && result === 42, `the same document is still running at ${location.href}`);
+  works("frame.stayed", items.length === 1 && result === 42 && location.href === "about:srcdoc", `the same document is still running at ${location.href}`);
 }, 1_500);
 </script></body>

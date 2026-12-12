@@ -47,11 +47,14 @@ Each one has a test; a change that breaks one is a security bug.
    user-content origin. The inner frame never gets `allow-same-origin`, `allow-top-navigation*`, `allow-popups*`,
    `allow-downloads` or `allow-modals`; the shim frame never gets any of those but `allow-same-origin` (site mode).
    Forms: a frame's sandbox flags are its own plus its parent's, so both frames carry `allow-forms`, which lets a
-   `submit` event fire and the app's own handler run. A submission still goes nowhere: `form-action 'none'` is in
-   the shim's header CSP (which the `srcdoc` inherits) and in the `srcdoc`'s own policy, so the browser refuses to
-   send form data to any URL, the artifact's own included, and the sandbox refuses `_top`, `_parent` and `_blank`
-   targets. The SDK cancels a submission the page left unhandled, only so Chromium does not replace the app with an
-   error page; it is not a guard (`e2e/attack-pages/13-forms-csp.html` runs every vector past it).
+   `submit` event fire and the app's own handler run. Form data still never leaves the frame: `form-action 'none'`
+   is in the shim's header CSP (which the `srcdoc` inherits) and in the `srcdoc`'s own policy, so the browser refuses
+   to send it to any http(s) URL, and the sandbox refuses `_top`, `_parent` and `_blank` targets. The policy does not
+   cover the artifact's own `about:srcdoc` (a GET form with no action reloads the artifact there, sending nothing
+   out), nor stop Chromium from committing an error page over a refused submission. So the SDK cancels every
+   submission but a dialog's, in the capture phase on the window and on each shadow root, and drops `form.submit()`
+   aimed at an `about:` URL. That keeps apps on screen; it is not the guard (`e2e/attack-pages/13-forms-csp.html`
+   sends every vector through `form.submit()`, which the SDK hands to the browser unless it is aimed at `about:`).
 2. No token enters a frame. The parent holds the session cookie, the CSRF value and the live token; the shim holds only
    its MessagePort; the artifact holds nothing. `dusk_ar_` tokens live only in the harness process.
 3. The shim only talks to an allowlisted parent (`artifacts.dusk.bot`, plus `DUSK_ARTIFACTS_PARENT_ORIGINS`, which

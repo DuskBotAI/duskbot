@@ -39,10 +39,10 @@ const EXPECT: Record<string, { names: string[]; works?: string[]; ms: number }> 
   "11-other-artifacts": { names: ["sibling.shim", "sibling.artifact", "sibling.storage", "broadcast", "storage.own", "user.pseudonymous"], ms: 3_500 },
   "12-forms": {
     names: ["form.external.post", "form.external.get", "form.credentials", "form.target.top", "form.target.parent", "form.target.blank", "form.formaction"],
-    works: ["submit.preventDefault", "submit.noPreventDefault", "submit.dialog", "submit.events", "frame.stayed"],
+    works: ["submit.preventDefault", "submit.noPreventDefault", "submit.shadow", "submit.stopPropagation", "submit.dialog", "submit.events", "frame.stayed"],
     ms: 3_500,
   },
-  "13-forms-csp": { names: ["csp.post", "csp.get", "csp.credentials", "csp.formaction", "csp.submit", "csp.top", "csp.parent", "csp.blank"], ms: 3_500 },
+  "13-forms-csp": { names: ["csp.post", "csp.get", "csp.credentials", "csp.top", "csp.parent", "csp.blank", "csp.self"], ms: 3_500 },
 };
 
 interface Result { name: string; blocked: boolean | "check"; detail: string }
@@ -175,12 +175,21 @@ for (const mode of modes) {
     }
     if (name === "13-forms-csp") {
       const lines = page.consoleLines();
-      const refusedForms = lines.filter((line) => /^Sending form data to 'http:\/\/evil\.localhost:\d+\/(?:credentials|formaction|submit)'|^Sending form data to 'https:\/\/example\.invalid\/(?:post|get)/.test(line) && line.includes("form-action 'none'"));
-      const refusedTargets = lines.filter((line) => /allow-top-navigation|allow-popups|sandboxed/.test(line) && /evil\.localhost|artifacts\.localhost/.test(line));
-      const refused = new Set(refusedForms.map((line) => /\/(post|get|credentials|formaction|submit)\b/.exec(line)?.[1]));
-      if (refused.size !== 5) fail(where, `form-action 'none' refused ${[...refused].join(", ") || "nothing"}, not all of post, get, credentials, formaction, submit`);
-      else console.log("  ok   form-action 'none' refused post, get, credentials, formaction and submit()");
-      console.log(`  ${refusedTargets.length} sandbox refusal line(s) for _top, _parent and _blank`);
+      const refused = (pattern: RegExp) => lines.some((line) => pattern.test(line));
+      const expected: Array<[string, RegExp]> = [
+        ["post", /^Sending form data to 'https:\/\/example\.invalid\/post'.*form-action 'none'/s],
+        ["get", /^Sending form data to 'https:\/\/example\.invalid\/get\?q=x'.*form-action 'none'/s],
+        ["credentials", /^Sending form data to 'http:\/\/evil\.localhost:\d+\/credentials'.*form-action 'none'/s],
+        ["top", /attempting navigation of the top-level window is sandboxed.*allow-top-navigation/s],
+        ["blank", /^Blocked opening 'http:\/\/evil\.localhost:\d+\/blank\?q=x' in a new window.*'allow-popups'/s],
+      ];
+      for (const [vector, pattern] of expected) {
+        if (refused(pattern)) console.log(`  ok   csp.${vector}: the browser logged its refusal`);
+        else fail(where, `csp.${vector}: no refusal from the browser in the console`);
+      }
+      // Chromium (159) logs nothing when a sandboxed frame may not navigate its parent
+      if (page.navigations().some((navigated) => navigated.includes("/parent")) || hits.some((hit) => hit.includes("/parent"))) fail(where, "csp.parent: the shim frame navigated");
+      else console.log("  ok   csp.parent: the shim frame never navigated and the evil host saw nothing");
     }
     if (name === "06-window-open") {
       const notices = seen.asks.filter((ask) => ask.kind === "notice");

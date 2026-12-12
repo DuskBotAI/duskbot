@@ -168,16 +168,40 @@ export function sdkMain(init: SdkInit, win: Win): void {
   }, true);
   win.addEventListener("unhandledrejection", (event) => report(`Unhandled rejection: ${describe(event.reason)}`));
   win.addEventListener("securitypolicyviolation", (event) => report(`Blocked by the artifact's security policy: ${event.effectiveDirective} ${event.blockedURI}`, event.lineNumber));
-  // A submission the page left unhandled would be refused by form-action 'none', and Chromium (159) then commits an
-  // error page over the artifact. Cancelling it here keeps the app on screen; the sandbox and the policy, not this
-  // listener, are what keep form data in the frame. On the window in the bubble phase, so the page's own handlers
-  // run first and see the event as the browser sent it.
-  win.addEventListener("submit", (event) => {
-    if (event.defaultPrevented) return;
-    const submitter = (event as SubmitEvent).submitter;
-    const method = (submitter?.getAttribute("formmethod") ?? (event.target as HTMLFormElement | null)?.getAttribute?.("method") ?? "").trim().toLowerCase();
+  // Forms: form-action 'none' and the sandbox keep form data in the frame. Two cases still move it, so the SDK stops
+  // them before the page sees the event: a submission the policy refuses makes Chromium (159) commit an error page
+  // over the app, and one to the artifact's own about:srcdoc (a GET form with no action) is not refused at all and
+  // reloads the artifact, losing its state. Capture phase on the window, and on every shadow root since submit does
+  // not cross one, so a page's stopPropagation() cannot skip it; the page's own handlers still run. A dialog form
+  // only closes its dialog.
+  const cancelSubmit = (event: Event) => {
+    const form = event.target as HTMLFormElement | null;
+    const method = ((event as SubmitEvent).submitter?.getAttribute("formmethod") ?? form?.getAttribute?.("method") ?? "").trim().toLowerCase();
     if (method !== "dialog") event.preventDefault();
-  });
+  };
+  win.addEventListener("submit", cancelSubmit, true);
+  const attachShadow = win.Element?.prototype.attachShadow;
+  if (attachShadow) {
+    define(win.Element.prototype, "attachShadow", {
+      configurable: true, writable: true,
+      value(this: Element, init: ShadowRootInit) {
+        const root = attachShadow.call(this, init);
+        root.addEventListener("submit", cancelSubmit, true);
+        return root;
+      },
+    });
+  }
+  // form.submit() fires no event; aimed at an about: URL it would only reload the artifact
+  const formSubmit = win.HTMLFormElement?.prototype.submit;
+  if (formSubmit) {
+    define(win.HTMLFormElement.prototype, "submit", {
+      configurable: true, writable: true,
+      value(this: HTMLFormElement) {
+        if (/^about:/i.test(this.action)) return;
+        formSubmit.call(this);
+      },
+    });
+  }
   const consoleError = win.console.error;
   win.console.error = function (...args: unknown[]) {
     report(args.map(describe).join(" "));

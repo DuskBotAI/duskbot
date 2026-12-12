@@ -82,10 +82,11 @@ export async function openMongoRepo(options: { uri: string; db: string; client?:
     getVersion: (artifactId, n) => versions.findOne({ _id: `${artifactId}:v${n}` }),
     latestVersion: (artifactId, atMost) => versions.findOne({ artifactId, n: { $lte: atMost } }, { sort: { n: -1 } }),
     listVersions: (artifactId, query) => versions.find({ artifactId, ...(query.before === undefined ? {} : { n: { $lt: query.before } }) }).sort({ n: -1 }).limit(query.limit).toArray(),
-    async versionsBeyond(artifactId, keep, limit, spare = []) {
-      const cutoff = await versions.find({ artifactId }, { projection: { n: 1 } }).sort({ n: -1 }).skip(keep).limit(1).next();
+    async versionsBeyond(artifactId, keep, limit, spare = [], cls = "member") {
+      const ofClass = cls === "member" ? { class: { $exists: false } } : { class: cls };
+      const cutoff = await versions.find({ artifactId, ...ofClass }, { projection: { n: 1 } }).sort({ n: -1 }).skip(keep).limit(1).next();
       if (!cutoff) return [];
-      return versions.find({ artifactId, n: { $lte: cutoff.n, $nin: spare }, name: { $exists: false } }).sort({ n: -1 }).limit(limit).toArray();
+      return versions.find({ artifactId, ...ofClass, n: { $lte: cutoff.n, $nin: spare }, name: { $exists: false } }).sort({ n: -1 }).limit(limit).toArray();
     },
     async deleteVersions(ids) { if (ids.length) await versions.deleteMany({ _id: { $in: ids } }); },
     versionsOf: artifactId => versions.find({ artifactId }).toArray(),

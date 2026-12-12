@@ -25,6 +25,13 @@ import { reportRoutes } from "./reports/routes.ts";
 import { ROBOTS_TAG, SHELL_ROBOTS_TXT, setBaseHeaders, setShellHeaders, shellCsp } from "./security/headers.ts";
 import { shareRoutes } from "./share/routes.ts";
 
+/** an IPv6 address's /56, from the /64 the REST limits key on; anything else as it is */
+export function liveIp(address: string): string {
+  const v64 = rateIp(address);
+  const m = /^([0-9a-f]{1,4}):([0-9a-f]{1,4}):([0-9a-f]{1,4}):([0-9a-f]{1,4})::\/64$/.exec(v64);
+  return m ? `${m[1]}:${m[2]}:${m[3]}:${(parseInt(m[4]!, 16) & 0xff00).toString(16)}::/56` : v64;
+}
+
 /** /v1/health answers 503 when the database takes longer than this to answer a ping */
 export const HEALTH_PING_TIMEOUT_MS = 2_000;
 
@@ -220,9 +227,19 @@ export function createArtifactsApp(options: AppOptions) {
     if (grant.accountId && account?.deletedAt) return { role: "none", linkEdit: false };
     return service.liveAccess(record, { accountId: grant.accountId, email: account?.email || null, kind: grant.accountId ? "person" : "anon", ipHash: "" });
   }
-  /** the live socket's client, for the per-address limits on link writers: the same hash the REST limits use */
-  const liveClientKey = (req: IncomingMessage) => createHmac("sha256", config.sessionSecret).update(`ip:${rateIp(clientIp(req, config.trustProxy))}`).digest("base64url").slice(0, 22);
+  /** the live socket's client, for the guest limits: an IPv4 address, or an IPv6 /56 (one home or office gets a /56 or
+   * more, so a /64 per request would hand one sender a fresh budget each time) */
+  const liveClientKey = (req: IncomingMessage) => createHmac("sha256", config.sessionSecret).update(`live:${liveIp(clientIp(req, config.trustProxy))}`).digest("base64url").slice(0, 22);
+  const liveSignedIn = async (req: IncomingMessage) => !!(await sessions.read(req));
+  /** the names an artifact's owner and accepted members go by, which no guest may take */
+  async function reservedNames(artifactId: string): Promise<string[]> {
+    const record = await repo.getArtifact(artifactId);
+    if (!record) return [];
+    const members = (await repo.listMembers(artifactId)).filter(member => member.acceptedAt && member.accountId);
+    const accounts = await Promise.all([record.ownerId, ...members.map(member => member.accountId!)].map(id => repo.getAccount(id)));
+    return accounts.flatMap(account => account && !account.deletedAt && account.name ? [account.name] : []);
+  }
 
-  return { handle, upgrade, service, sessions, liveTokens, verifyLiveToken: liveTokens.verify, liveAccess, liveClientKey, limiter, sweep: () => service.sweep() };
+  return { handle, upgrade, service, sessions, liveTokens, verifyLiveToken: liveTokens.verify, liveAccess, liveClientKey, liveSignedIn, reservedNames, limiter, sweep: () => service.sweep() };
 }
 export type ArtifactsApp = ReturnType<typeof createArtifactsApp>;

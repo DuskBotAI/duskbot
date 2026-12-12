@@ -46,6 +46,8 @@ export interface DocVersionInput {
   author: DocAuthor;
   /** the names of guests who edited since the last version */
   guests?: string[];
+  /** the state kept just before guests change the document through an editable link */
+  base?: true;
   note?: string;
   name?: string;
   pm: JSONContent;

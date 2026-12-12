@@ -4,7 +4,10 @@ import WebSocket from "ws";
 import * as Y from "yjs";
 import { docText } from "../../../shared/artifacts-doc-markdown.ts";
 import { DOC_FRAGMENT } from "../../../shared/artifacts-doc-schema.ts";
-import { cleanGuestName, linkEdits, type ArtifactKind, type ArtifactState, type LinkRole, type ShareLevel } from "../../../shared/artifacts.ts";
+import { markdownToDoc } from "../../../shared/artifacts-doc-markdown.ts";
+import { cleanGuestName, linkEdits, nameKey, type ArtifactKind, type ArtifactState, type LinkRole, type ShareLevel } from "../../../shared/artifacts.ts";
+import { liveIp } from "./app.ts";
+import { GUEST_HISTORY } from "./artifacts/service.ts";
 import { createLiveTokens } from "./auth/live-token.ts";
 import { docJson } from "./live/persistence.ts";
 import type { LiveNote } from "./live/types.ts";
@@ -44,14 +47,16 @@ async function ownerWithDoc(f: Fixture, share: { level?: ShareLevel; linkRole?: 
 interface Live { doc: Y.Doc; provider: HocuspocusProvider; socket: HocuspocusProviderWebsocket; notes: LiveNote[]; failed: string[] }
 
 /** a browser's live connection, from the address `ip` (the fixture trusts the proxy header, as production does) */
-function connect(f: Fixture, id: string, token: string, ip = "198.51.100.7"): Live {
+function connect(f: Fixture, id: string, token: string, ip = "198.51.100.7", opts: { target?: "doc" | "room"; cookie?: string } = {}): Live {
   class ProxiedSocket extends WebSocket {
-    constructor(url: string, protocols?: string | string[]) { super(url, protocols, { origin: PUBLIC_URL, headers: { "x-forwarded-for": ip } }); }
+    constructor(url: string, protocols?: string | string[]) {
+      super(url, protocols, { origin: PUBLIC_URL, headers: { "x-forwarded-for": ip, ...(opts.cookie ? { cookie: opts.cookie } : {}) } });
+    }
   }
   const socket = new HocuspocusProviderWebsocket({ url: `${f.url.replace("http:", "ws:")}/v1/live`, WebSocketPolyfill: ProxiedSocket, maxAttempts: 1, delay: 50, minDelay: 50 });
   const doc = new Y.Doc();
   const live: Live = { doc, socket, notes: [], failed: [], provider: null as unknown as HocuspocusProvider };
-  live.provider = new HocuspocusProvider({ websocketProvider: socket, name: `doc:${id}`, token, document: doc,
+  live.provider = new HocuspocusProvider({ websocketProvider: socket, name: `${opts.target ?? "doc"}:${id}`, token, document: doc,
     onStateless: ({ payload }) => live.notes.push(JSON.parse(payload) as LiveNote), onAuthenticationFailed: ({ reason }) => live.failed.push(reason) });
   live.provider.attach();
   cleanups.push(() => { live.provider.destroy(); socket.destroy(); });
@@ -65,6 +70,7 @@ async function tokenFor(f: Fixture, id: string, who = client(f), body: Record<st
 }
 
 const text = (doc: Y.Doc) => docText(docJson(doc));
+const cookieOf = (who: ReturnType<typeof client>) => [...who.jar].map(([k, v]) => `${k}=${v}`).join("; ");
 const lastMe = (live: Live) => [...live.notes].reverse().find((n): n is Extract<LiveNote, { t: "me" }> => n.t === "me");
 function append(doc: Y.Doc, words: string) {
   const fragment = doc.getXmlFragment(DOC_FRAGMENT);
@@ -305,7 +311,6 @@ describe("two strangers editing one doc live", () => {
     append(guest.doc, "x".repeat(40 * 1024));
     await pause(500);
     expect(await serverText(f, id)).not.toContain("xxxxxxxxxx");
-    expect(f.live!.hocuspocus.documents.get(`doc:${id}`)?.getConnectionsCount() ?? 0).toBe(0);
   });
 
   it("holds the document size cap for guests: a full document turns read-only for them", async () => {
@@ -348,4 +353,160 @@ describe("the kill switch", () => {
     await until(() => mine.provider.isSynced, 4000, "owner keeps access");
     expect(lastMe(mine)).toMatchObject({ writable: true, linkEdit: false });
   });
+});
+
+describe("review fixes", () => {
+  const versionsOf = async (owner: ReturnType<typeof client>, id: string) =>
+    (await owner.call("GET", `/v1/artifacts/${id}/versions?limit=100`)).body.versions as Array<{ n: number; author: { name: string; guest?: true }; guests?: string[] }>;
+
+  it("cuts no version for guest presence while the owner types, and at most one before-guests version", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5", { cookie: cookieOf(owner) });
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => mine.provider.isSynced && guest.provider.isSynced, 4000, "both synced");
+    const before = (await versionsOf(owner, id)).length;
+    for (let i = 0; i < 30; i++) {
+      append(mine.doc, `owner ${i}`);
+      await pause(20);
+      guest.provider.awareness!.setLocalStateField("cursor", { anchor: i, head: i });
+      if (i % 3 === 0) append(guest.doc, `guest ${i}`);
+      await pause(30);
+    }
+    await pause(400);
+    expect(await serverText(f, id)).toContain("guest 27");
+    expect((await versionsOf(owner, id)).length).toBeLessThanOrEqual(before + 1);
+  });
+
+  it("never lets guest history push members' versions out, and keeps guest and before-guests history to their caps", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    for (let i = 0; i < 6; i++) expect((await owner.call("POST", `/v1/artifacts/${id}/versions`, { body: { content: `# Trip\n\nMember draft ${i}.\n` } })).status).toBe(201);
+    const memberVersions = (await versionsOf(owner, id)).map(v => v.n);
+    const cut = (i: number, extra: object) => f.app.service.cutDocVersion(id, { via: "snapshot", author: { accountId: null, guest: "Pip" }, ...extra,
+      pm: markdownToDoc(`guest edit ${i}`), markdown: `guest edit ${i}`, ydoc: new Uint8Array() });
+    for (let i = 0; i < GUEST_HISTORY.guestVersions + 120; i++) await cut(i, { guests: ["Pip"] });
+    for (let i = 0; i < GUEST_HISTORY.baseVersions + 4; i++) await cut(1000 + i, { base: true });
+    const all = await f.repo.versionsOf(id);
+    for (const n of memberVersions) expect(all.some(v => v.n === n), `member version ${n}`).toBe(true);
+    expect(all.filter(v => v.class === "guest").length).toBe(GUEST_HISTORY.guestVersions);
+    const bases = all.filter(v => v.class === "base").sort((a, b) => b.n - a.n);
+    expect(bases.length).toBe(GUEST_HISTORY.baseVersions);
+    expect(bases[0]!.n).toBe(Math.max(...all.map(v => v.n)));
+  });
+
+  it("gives a guest nothing on a live room, while a signed-in viewer only reads it", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    const guest = connect(f, id, await tokenFor(f, id), "198.51.100.40", { target: "room" });
+    await until(() => guest.failed.length > 0, 4000, "guest refused on the room");
+    const viewer = client(f);
+    await viewer.signIn("acct_viewer", { email: "viewer@qa.dusk.test", name: "Vic" });
+    const reader = connect(f, id, await tokenFor(f, id, viewer, {}), "198.51.100.41", { target: "room", cookie: cookieOf(viewer) });
+    await until(() => reader.provider.isSynced, 4000, "viewer reads the room");
+    expect(lastMe(reader)?.writable).toBe(false);
+    reader.doc.getMap("m").set("blob", "z".repeat(1000));
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5", { target: "room", cookie: cookieOf(owner) });
+    await until(() => mine.provider.isSynced, 4000, "owner on the room");
+    mine.doc.getMap("m").set("ok", 1);
+    await pause(300);
+    const room = f.live!.hocuspocus.documents.get(`room:${id}`)!;
+    expect(room.getMap("m").get("blob")).toBeUndefined();
+    expect(room.getMap("m").get("ok")).toBe(1);
+    // on the doc itself the signed-in non-member writes through the link, the guest too
+    const onDoc = connect(f, id, await tokenFor(f, id, viewer, {}), "198.51.100.41", { cookie: cookieOf(viewer) });
+    await until(() => lastMe(onDoc)?.writable === true, 4000, "viewer writes the doc through the link");
+  });
+
+  it("stops a presence flood from one address before it reaches the document, and others carry on", async () => {
+    const f = await fixture({ guestLimits: { messagesPerClient: 60 } });
+    const { owner, id } = await ownerWithDoc(f);
+    const flood = connect(f, id, await tokenFor(f, id), "198.51.100.50");
+    await until(() => flood.provider.isSynced, 4000, "flooder synced");
+    let seen = 0;
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5", { cookie: cookieOf(owner) });
+    await until(() => mine.provider.isSynced, 4000, "owner synced");
+    mine.provider.awareness!.on("change", () => seen++);
+    for (let i = 0; i < 400; i++) flood.provider.awareness!.setLocalStateField("cursor", { anchor: i, head: i });
+    await pause(600);
+    expect(seen).toBeLessThan(80);
+    const other = connect(f, id, await tokenFor(f, id), "198.51.100.51");
+    await until(() => other.provider.isSynced, 4000, "another address still connects");
+    append(other.doc, "Still here.");
+    await until(async () => (await serverText(f, id)).includes("Still here."), 4000, "another address still writes");
+  });
+
+  it("when an artifact's budget runs out, stops the heavy senders and not a light one", async () => {
+    const f = await fixture({ guestLimits: { messagesPerArtifact: 120, messagesPerClient: 10_000 } });
+    const { id } = await ownerWithDoc(f);
+    const light = connect(f, id, await tokenFor(f, id), "198.51.100.60");
+    await until(() => light.provider.isSynced, 4000, "light guest synced");
+    const heavy = await Promise.all([1, 2, 3, 4].map(async i => connect(f, id, await tokenFor(f, id), `2001:db8:${i}00::1`)));
+    await until(() => heavy.every(h => h.provider.isSynced), 4000, "heavy guests synced");
+    for (let i = 0; i < 60; i++) for (const h of heavy) { append(h.doc, `heavy ${i}`); await pause(1); }
+    await pause(400);
+    append(light.doc, "Light still writes.");
+    await until(async () => (await serverText(f, id)).includes("Light still writes."), 4000, "light guest still writes");
+    expect(await serverText(f, id)).not.toContain("heavy 59");
+  });
+
+  it("keys IPv6 guests on their /56", () => {
+    expect(liveIp("2001:db8:1:ab12::1")).toBe(liveIp("2001:db8:1:abff:ffff::9"));
+    expect(liveIp("2001:db8:1:ab12::1")).not.toBe(liveIp("2001:db8:1:ac00::1"));
+    expect(liveIp("203.0.113.5")).toBe("203.0.113.5");
+  });
+
+  it("lets only a link writer pick a name, never one a member goes by, and rate-limits renames", async () => {
+    expect(nameKey("Olive Owner")).toBe(nameKey("  0LIVE  owner "));
+    expect(nameKey("Olive Owner")).toBe(nameKey("\u041elive \u041ewner"));
+    expect(nameKey("Olive Owner")).toBe(nameKey("Ｏｌｉｖｅ Ｏｗｎｅｒ"));
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    const fake = connect(f, id, await tokenFor(f, id, client(f), { name: "olive 0wner" }));
+    await until(() => !!lastMe(fake), 4000, "impostor connected");
+    expect(lastMe(fake)!.user.name).toBe("Guest");
+    const guest = connect(f, id, await tokenFor(f, id), "198.51.100.70");
+    await until(() => lastMe(guest)?.user.name === "Bright Otter", 4000, "guest named");
+    guest.provider.sendStateless(JSON.stringify({ t: "name", name: "Оlive Owner" }));
+    await pause(200);
+    expect(lastMe(guest)!.user.name).toBe("Bright Otter");
+    for (let i = 0; i < 15; i++) guest.provider.sendStateless(JSON.stringify({ t: "name", name: `Name ${i}` }));
+    await pause(400);
+    // the lookalike attempt was the first of ten renames this minute
+    expect(lastMe(guest)!.user.name).toBe("Name 8");
+    expect((await owner.call("PUT", `/v1/artifacts/${id}/share`, { body: { linkRole: "view" } })).status).toBe(200);
+    const viewer = connect(f, id, await tokenFor(f, id, client(f), { name: "Pretty Name" }), "198.51.100.71");
+    await until(() => !!lastMe(viewer), 4000, "view-link visitor connected");
+    expect(lastMe(viewer)!.user.name).toBe("Guest");
+    await until(() => lastMe(guest)?.user.name === "Guest", 4000, "guest loses the picked name with link editing");
+  });
+
+  it("marks a guest's version as a guest's in history", async () => {
+    const f = await fixture({ snapshotEveryMs: 50 });
+    const { owner, id } = await ownerWithDoc(f);
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => guest.provider.isSynced, 4000, "guest synced");
+    await pause(100);
+    append(guest.doc, "Guest wrote this.");
+    await pause(150);
+    append(guest.doc, "And this, a little later.");
+    await until(async () => (await versionsOf(owner, id)).some(v => v.author.guest), 4000, "a guest version");
+    expect((await versionsOf(owner, id)).find(v => v.author.guest)).toMatchObject({ author: { name: "Bright Otter", guest: true }, guests: ["Bright Otter"] });
+  });
+
+  for (const state of ["taken_down", "under_review"] as const) {
+    it(`stops a guest writing within recheckMs once the doc is ${state}, with nothing closing the socket`, async () => {
+      const f = await fixture({ guestLimits: { recheckMs: 300 } });
+      const { id } = await ownerWithDoc(f);
+      const guest = connect(f, id, await tokenFor(f, id));
+      await until(() => guest.provider.isSynced, 4000, "guest synced");
+      append(guest.doc, "Before.");
+      await until(async () => (await serverText(f, id)).includes("Before."), 4000, "first write");
+      await f.repo.updateArtifact(id, { state });
+      await pause(350);
+      append(guest.doc, "After the hold.");
+      await pause(400);
+      expect(await serverText(f, id)).not.toContain("After the hold.");
+    });
+  }
 });

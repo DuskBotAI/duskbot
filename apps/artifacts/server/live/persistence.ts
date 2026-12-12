@@ -114,6 +114,7 @@ interface DocTrack {
   guests: Set<string>;
   /** the state link writers start from is in a version; false again once someone else changes it */
   keptForGuests: boolean;
+  lastBaseAt?: number;
   keeping?: Promise<void>;
 }
 
@@ -185,12 +186,19 @@ export class LivePersistence implements Extension {
     if (!ctx.viaLink) t.keptForGuests = false;
   }
 
-  /** Makes sure the document as it is now is a version before a link writer's first change to it: cuts one when it
-   * changed since the last (one cut at a time per document), and does nothing while only link writers change it. */
+  /**
+   * Makes sure the document as it is now is a version before a link writer changes it: cuts one (a "base" version, kept
+   * apart from both members' and guests' history) when it changed since the last version. Security: at most one per
+   * `snapshotEveryMs` per document, and none while only link writers have changed it since the last.
+   */
   async keepBeforeGuests(name: string, document: Document): Promise<void> {
     const t = this.track(name);
-    if (t.keptForGuests) return;
-    t.keeping ??= this.currentVersion(name, document, t.author).then(() => { t.keptForGuests = true; }).finally(() => { t.keeping = undefined; });
+    if (t.keptForGuests || (t.lastBaseAt !== undefined && this.now() - t.lastBaseAt < this.snapshotEveryMs)) return;
+    t.keeping ??= (async () => {
+      if (t.dirty || t.lastVersion === undefined) await this.cut(name, document, { via: "snapshot", author: t.author, base: true });
+      t.keptForGuests = true;
+      t.lastBaseAt = this.now();
+    })().finally(() => { t.keeping = undefined; });
     await t.keeping;
   }
 
@@ -227,7 +235,7 @@ export class LivePersistence implements Extension {
     return this.track(name).dirty ? this.cut(name, document, { via: "snapshot", author }) : null;
   }
 
-  async cut(name: string, document: Document, v: Pick<DocVersionInput, "via" | "author" | "note" | "name">): Promise<number> {
+  async cut(name: string, document: Document, v: Pick<DocVersionInput, "via" | "author" | "note" | "name" | "base">): Promise<number> {
     const artifact = artifactOf(name);
     if (!artifact) throw new Error(`not an artifact document: ${name}`);
     if (this.purged.has(name)) throw new Error(`purged: ${name}`);

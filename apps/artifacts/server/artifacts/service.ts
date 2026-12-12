@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import { ARTIFACT_ID, ARTIFACT_LIMITS, accessRole, cleanGuestName, linkEdits, type ArtifactLookupResult, type ArtifactPendingInvite, type ArtifactFormat, type ArtifactKind, type ArtifactMeta, type ArtifactState, type ArtifactVersionMeta, type LinkRole, type Role, type ShareLevel } from "../../../../shared/artifacts.ts";
 import type { ObjectStore } from "../../../dashboard/server/pages/object-store.ts";
 import { compileJsxPage } from "../../../../server/jsx-compile.ts";
-import type { AccountRecord, Actor, ArtifactRecord, ArtifactsRepo, MemberRecord, MemberRole, ReportRecord, VersionRecord } from "../db/types.ts";
+import type { AccountRecord, Actor, ArtifactRecord, ArtifactsRepo, MemberRecord, MemberRole, ReportRecord, VersionClass, VersionRecord } from "../db/types.ts";
 import { DuplicateError } from "../db/types.ts";
 import type { JSONContent } from "@tiptap/core";
 import { docPeek, markdownToDoc } from "../../../../shared/artifacts-doc-markdown.ts";
@@ -23,6 +23,8 @@ export const OBJECT_MAX_BYTES = 2 * Math.max(ARTIFACT_LIMITS.docStateBytes + LIV
 export const SHARE_GATE_ACCOUNT_AGE_MS = DAY_MS;
 export const TAKEDOWN_KEEP_DAYS = 90;
 export const AUTO_HOLD = { reports: 3, windowMs: DAY_MS } as const;
+/** Security: what guest activity on an editable link may keep in a doc's history, apart from members' versions */
+export const GUEST_HISTORY = { guestVersions: 20, baseVersions: 5, bytes: 64 * 1024 * 1024 } as const;
 /** a waiting address gets the sign-up invite for one artifact at most this often */
 export const SIGNUP_MAIL_EVERY_MS = 7 * DAY_MS;
 /** Security: each one is an email in dusk bot's name to a stranger, so an account sends few a day */
@@ -315,8 +317,13 @@ export function createArtifactService(options: ServiceOptions) {
     // read fresh: a share pinned after this save's claim must keep its version too
     const record = await repo.getArtifact(id);
     if (!record) return;
-    const pinned = record.share.pinnedVersion;
-    const old = await repo.versionsBeyond(id, ARTIFACT_LIMITS.versionsKept, 50, pinned === null ? [] : [pinned]);
+    const spare = record.share.pinnedVersion === null ? [] : [record.share.pinnedVersion];
+    const [members, guests, bases] = await Promise.all([repo.versionsBeyond(id, ARTIFACT_LIMITS.versionsKept, 50, spare, "member"),
+      repo.versionsBeyond(id, 0, GUEST_HISTORY.guestVersions + 50, spare, "guest"), repo.versionsBeyond(id, 0, GUEST_HISTORY.baseVersions + 50, spare, "base")]);
+    // guest history is bounded by count and by bytes; the newest state kept before guests changed the doc always stays
+    let bytes = 0;
+    const old = [...members, ...guests.filter((version, i) => i >= GUEST_HISTORY.guestVersions || (bytes += version.bytes) > GUEST_HISTORY.bytes)];
+    for (const [i, version] of bases.entries()) if (i > 0 && (i >= GUEST_HISTORY.baseVersions || (bytes += version.bytes) > GUEST_HISTORY.bytes)) old.push(version);
     if (!old.length) return;
     const keys = old.flatMap(version => record.kind === "doc" ? docKeys(version.contentKey) : [version.contentKey]);
     await objects.delete(keys);
@@ -331,7 +338,7 @@ export function createArtifactService(options: ServiceOptions) {
    * version that exists.
    */
   async function writeVersion(record: ArtifactRecord, input: { actor: Actor; via: VersionRecord["via"]; baseVersion?: number; content?: string; doc?: { pm: JSONContent; markdown: string; ydoc: Uint8Array };
-    note?: string; name?: string; title?: string; guest?: string; guests?: string[] }): Promise<{ record: ArtifactRecord; version: VersionRecord }> {
+    note?: string; name?: string; title?: string; guest?: string; guests?: string[]; cls?: VersionClass }): Promise<{ record: ArtifactRecord; version: VersionRecord }> {
     if (input.baseVersion !== undefined && input.baseVersion !== record.head) fail(409, "conflict", "Someone saved a newer version first.", { head: record.head });
     if (record.kind === "doc" && !input.doc) throw new Error("a doc version needs its content");
     const contentKey = `art/${record._id}/v${record.head + 1}-${randomBytes(6).toString("hex")}`;
@@ -364,7 +371,7 @@ export function createArtifactService(options: ServiceOptions) {
     if (input.doc) await repo.updateArtifact(record._id, { peek: docPeek(input.doc.pm) });
     const version: VersionRecord = { _id: `${record._id}:v${n}`, artifactId: record._id, n, via: input.via,
       author: { accountId: input.actor.accountId, ...(input.actor.botName ? { botName: input.actor.botName } : {}), ...(input.guest ? { guest: input.guest } : {}) },
-      ...(input.guests?.length ? { guests: input.guests } : {}),
+      ...(input.guests?.length ? { guests: input.guests } : {}), ...(input.cls ? { class: input.cls } : {}),
       ...(input.note ? { note: input.note } : {}), ...(input.name ? { name: input.name } : {}), ...stored, createdAt: new Date(now()) };
     try { await repo.insertVersion(version); } catch (error) {
       if (error instanceof DuplicateError) { await drop(); fail(409, "conflict", "Someone saved a newer version first.", { head: n }); }
@@ -574,7 +581,8 @@ export function createArtifactService(options: ServiceOptions) {
       }
       const guest = input.author.accountId === null ? cleanGuestName(input.author.guest) ?? undefined : undefined;
       const guests = (input.guests ?? []).map(name => cleanGuestName(name)).filter((name): name is string => !!name).slice(0, 20);
-      const { version } = await writeVersion(record, { actor, via: input.via, note: input.note, name: input.name, guest, guests, doc: { pm: input.pm, markdown: input.markdown, ydoc: input.ydoc } });
+      const cls: VersionClass | undefined = input.base ? "base" : input.via === "snapshot" && (guest || guests.length) ? "guest" : undefined;
+      const { version } = await writeVersion(record, { actor, via: input.via, note: input.note, name: input.name, guest, guests, cls, doc: { pm: input.pm, markdown: input.markdown, ydoc: input.ydoc } });
       return version.n;
     },
 

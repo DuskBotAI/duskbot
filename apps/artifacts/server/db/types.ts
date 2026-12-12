@@ -39,6 +39,8 @@ export interface MemberRecord {
   signupMailedAt?: Date | null;
 }
 
+export type VersionClass = "guest" | "base";
+
 export interface VersionRecord {
   _id: string;
   artifactId: string;
@@ -47,6 +49,12 @@ export interface VersionRecord {
   /** `guest`: a guest wrote it on an editable link (`accountId` is then the owner's, who holds the storage) */
   author: { accountId: string; botName?: string; guest?: string };
   guests?: string[];
+  /**
+   * Which history a version is pruned in: absent for a member's version; "guest" for a snapshot of changes guests made
+   * through an editable link; "base" for the state kept just before guests changed it. Security: guest activity can
+   * never push a member's version out of the history.
+   */
+  class?: VersionClass;
   note?: string;
   name?: string;
   /** an app version: its source object; a doc version: the prefix holding pm.json and doc.md */
@@ -120,8 +128,8 @@ export interface ArtifactsRepo {
   getVersion(artifactId: string, n: number): Promise<VersionRecord | null>;
   latestVersion(artifactId: string, atMost: number): Promise<VersionRecord | null>;
   listVersions(artifactId: string, query: { before?: number; limit: number }): Promise<VersionRecord[]>;
-  /** unnamed versions beyond the newest `keep`, never one numbered in `spare` */
-  versionsBeyond(artifactId: string, keep: number, limit: number, spare?: number[]): Promise<VersionRecord[]>;
+  /** the unnamed versions of one class (`member`: no class) past the newest `keep`, newest first, sparing `spare` */
+  versionsBeyond(artifactId: string, keep: number, limit: number, spare?: number[], cls?: VersionClass | "member"): Promise<VersionRecord[]>;
   deleteVersions(ids: string[]): Promise<void>;
   versionsOf(artifactId: string): Promise<VersionRecord[]>;
 

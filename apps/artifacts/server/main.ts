@@ -38,6 +38,8 @@ const live = createLive({
   // a token minted before a share change, takedown or member removal must not outlive it
   currentRole: grant => app!.liveAccess(grant),
   clientKey: req => app!.liveClientKey(req),
+  signedIn: req => app!.liveSignedIn(req),
+  reservedNames: id => app!.reservedNames(id),
   allowedOrigins: [config.publicUrl],
   repo: "db" in repo ? mongoDocRepo(repo.db as Db) : memoryDocRepo(),
   sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version) },

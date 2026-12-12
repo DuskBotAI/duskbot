@@ -72,8 +72,8 @@ export function createMemoryRepo(): ArtifactsRepo & { audit: AuditRecord[] } {
       return [...versions.values()].filter(item => item.artifactId === artifactId && (query.before === undefined || item.n < query.before))
         .sort((a, b) => b.n - a.n).slice(0, query.limit).map(copy);
     },
-    async versionsBeyond(artifactId, keep, limit, spare = []) {
-      return [...versions.values()].filter(item => item.artifactId === artifactId).sort((a, b) => b.n - a.n).slice(keep)
+    async versionsBeyond(artifactId, keep, limit, spare = [], cls = "member") {
+      return [...versions.values()].filter(item => item.artifactId === artifactId && (item.class ?? "member") === cls).sort((a, b) => b.n - a.n).slice(keep)
         .filter(item => !item.name && !spare.includes(item.n)).slice(0, limit).map(copy);
     },
     async deleteVersions(ids) { for (const id of ids) versions.delete(id); },

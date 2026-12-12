@@ -3,7 +3,8 @@ import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { Hocuspocus, type Connection, type Extension } from "@hocuspocus/server";
 import { WebSocketServer, type WebSocket } from "ws";
-import { ARTIFACT_LIMITS, ARTIFACT_ROUTES, LIVE_PEER_COLORS, cleanGuestName, type Role } from "../../../../shared/artifacts.ts";
+import * as Y from "yjs";
+import { ARTIFACT_LIMITS, ARTIFACT_ROUTES, LIVE_PEER_COLORS, cleanGuestName, nameKey, type Role } from "../../../../shared/artifacts.ts";
 import { scrubAwareness } from "./awareness-scrub.ts";
 import { createDocStore } from "./doc-store.ts";
 import { artifactOf, LivePersistence } from "./persistence.ts";
@@ -23,8 +24,10 @@ export const PRESENCE_MAX_CLIENTS = 4;
 const PEER_COLORS: readonly string[] = LIVE_PEER_COLORS;
 
 /**
- * Security: what one network address, and all link writers of one artifact together, may send while writing through an
- * editable link, per window. A member's or the owner's socket has none of these; the document size cap holds for all.
+ * Security: what one network address (an IPv6 /56), and all of an artifact's guests together, may send per window,
+ * counted per frame before Hocuspocus queues it. It applies to every socket opened without a session and to link writers;
+ * a member's socket has none of these. When an artifact's budget runs out only its heavier senders are stopped, so one
+ * sender spread over many addresses cannot lock out the rest. The document size cap holds for all.
  */
 export const GUEST_LIMITS = {
   windowMs: 60_000,
@@ -34,10 +37,12 @@ export const GUEST_LIMITS = {
   bytesPerClient: 12 * 1024 * 1024,
   messagesPerArtifact: 30_000,
   bytesPerArtifact: 48 * 1024 * 1024,
-  /** one message: an image of DOC_IMAGE_MAX_BYTES as a data URL with room to spare, far below a member's */
+  /** one frame from a socket with no session, or from a link writer: an image of DOC_IMAGE_MAX_BYTES as a data URL with
+   * room to spare, far below a member's LIVE_MAX_MESSAGE_BYTES */
   messageBytes: 2 * 1024 * 1024,
   /** how often a link writer's access is read again while it writes, so a change made elsewhere reaches it */
   recheckMs: 5_000,
+  renamesPerMinute: 10,
 };
 export type GuestLimits = typeof GUEST_LIMITS;
 
@@ -51,6 +56,9 @@ export interface LiveContext {
   linkEdit: boolean;
   clientKey: string;
   checkedAt: number;
+  /** a link writer's first change on this connection was preceded by keeping the document as it was */
+  keptBase: boolean;
+  renames: { n: number; endsAt: number };
   clients: Set<number>;
 }
 
@@ -62,6 +70,11 @@ export interface LiveOptions {
   currentRole?(grant: LiveGrant): Role | LiveAccess | Promise<Role | LiveAccess>;
   /** Who is connecting, for the per-client limits on link writers: a hash of the client's address. */
   clientKey?(req: IncomingMessage): string;
+  /** Whether the upgrade request carries a signed-in session; a socket without one gets the guest frame size and limits.
+   * Without this every socket counts as signed in. */
+  signedIn?(req: IncomingMessage): boolean | Promise<boolean>;
+  /** The names the owner and members of an artifact go by; a guest may not take one, or anything that reads like one. */
+  reservedNames?(artifactId: string): string[] | Promise<string[]>;
   guestLimits?: Partial<GuestLimits>;
   now?: () => number;
   /** Origins allowed to open the live socket (the artifacts parent origins). */
@@ -108,25 +121,64 @@ class RateLimited extends Error {
   constructor() { super("rate limited"); }
 }
 
-class TooLarge extends Error {
-  readonly reason = "too-large";
-  readonly code = 4413;
-  constructor() { super("message too large for a link writer"); }
-}
-
 const accessOf = (value: Role | LiveAccess): LiveAccess => (typeof value === "string" ? { role: value, linkEdit: false } : value);
 
 /** The documents on one socket whose grant is signed in: the only ones that may see collaborators' names. */
 const namedDocs = new WeakMap<Request, Set<string>>();
-const clientKeys = new WeakMap<Request, string>();
+/** Per socket: its client key, whether it was opened without a session, and whether a link writer authenticated on it. */
+interface SocketState { key: string; anon: boolean; linkWriter: boolean; refusedAuths: number; dropped: number }
+const sockets = new WeakMap<Request, SocketState>();
 
-export function peerFor(grant: LiveGrant, socketId: string): LivePeer {
+/** The document a Hocuspocus frame is for (its first var-string) and its message type, or null when it cannot be read. */
+function frameHead(frame: Uint8Array): { document: string; type: number } | null {
+  let len = 0, shift = 0, at = 0;
+  for (; at < frame.length && at < 5; at++) {
+    len += (frame[at]! & 0x7f) * 2 ** shift;
+    shift += 7;
+    if (frame[at]! < 0x80) { at++; break; }
+  }
+  if (len > 64 || at + len >= frame.length) return null;
+  return { document: new TextDecoder().decode(frame.subarray(at, at + len)).split("\0")[0] ?? "", type: frame[at + len]! };
+}
+/** Hocuspocus 4's Auth message type: a spent client may still present a token, so it is told why it is refused */
+const AUTH_MESSAGE = 2;
+const AUTH_FRAMES_WHILE_SPENT = 4;
+const DROPPED_BEFORE_CLOSE = 50;
+
+/** Whether a frame is a Yjs sync step 2 or update that adds something `document` does not have yet. */
+function changesDocument(frame: Uint8Array, document: Y.Doc): boolean {
+  try {
+    const decoder = { pos: 0 };
+    const uint = () => {
+      let num = 0, mult = 1;
+      for (;;) {
+        const byte = frame[decoder.pos++];
+        if (byte === undefined) throw new Error("truncated");
+        num += (byte & 0x7f) * mult;
+        if (byte < 0x80) return num;
+        mult *= 128;
+      }
+    };
+    const nameLength = uint();
+    decoder.pos += nameLength;
+    if (uint() !== 0) return false;
+    const step = uint();
+    if (step !== 1 && step !== 2) return false;
+    const len = uint();
+    return !Y.snapshotContainsUpdate(Y.snapshot(document), frame.subarray(decoder.pos, decoder.pos + len));
+  } catch {
+    return true;
+  }
+}
+
+/** `guestName`: the name an anonymous visitor goes by, once it was allowed (a link writer's, not a member's); else Guest */
+export function peerFor(grant: LiveGrant, socketId: string, guestName: string | null = null): LivePeer {
   const seed = grant.accountId ? `${grant.artifactId}:${grant.accountId}` : `anon:${socketId}`;
   const hash = createHash("sha256").update(seed).digest();
   const color = PEER_COLORS[hash[9] % PEER_COLORS.length];
   if (!grant.accountId) {
     const picked = grant.guest?.color && PEER_COLORS.includes(grant.guest.color) ? grant.guest.color : color;
-    return { id: hash.subarray(0, 9).toString("base64url"), name: cleanGuestName(grant.guest?.name) ?? "Guest", color: picked, guest: true };
+    return { id: hash.subarray(0, 9).toString("base64url"), name: cleanGuestName(guestName) ?? "Guest", color: picked, guest: true };
   }
   return {
     id: hash.subarray(0, 9).toString("base64url"),
@@ -147,24 +199,49 @@ export function createLive(opts: LiveOptions): Live {
 
   const limits: GuestLimits = { ...GUEST_LIMITS, ...opts.guestLimits };
   const now = opts.now ?? Date.now;
-  const windows = new Map<string, { messages: number; bytes: number; endsAt: number }>();
-  /** counts one message from a link writer against its client and its artifact; false once either is spent */
-  function spend(clientKey: string, artifactId: string, bytes: number, count: boolean): boolean {
+  interface Use { messages: number; bytes: number }
+  // one fixed window for every key, cleared at once when it ends, so no message pays for old keys
+  let windowEndsAt = 0;
+  const clientUse = new Map<string, Use>();
+  const artifactUse = new Map<string, Use & { byClient: Map<string, Use> }>();
+  function rotate() {
     const time = now();
-    if (windows.size > 10_000) for (const [key, w] of windows) if (w.endsAt <= time) windows.delete(key);
-    const windowOf = (key: string) => {
-      let w = windows.get(key);
-      if (!w || w.endsAt <= time) windows.set(key, (w = { messages: 0, bytes: 0, endsAt: time + limits.windowMs }));
-      return w;
-    };
-    const client = windowOf(`c:${clientKey}`), artifact = windowOf(`a:${artifactId}`);
-    if (count) {
-      client.messages++; client.bytes += bytes;
-      artifact.messages++; artifact.bytes += bytes;
-    }
-    return client.messages <= limits.messagesPerClient && client.bytes <= limits.bytesPerClient
-      && artifact.messages <= limits.messagesPerArtifact && artifact.bytes <= limits.bytesPerArtifact;
+    if (time < windowEndsAt) return;
+    clientUse.clear();
+    artifactUse.clear();
+    windowEndsAt = time + limits.windowMs;
   }
+  const overClient = (use: Use | undefined) => !!use && (use.messages > limits.messagesPerClient || use.bytes > limits.bytesPerClient);
+  /** counts one frame against its client and its artifact; false when the client is spent, or the artifact is and this
+   * client sends at least its share */
+  function spend(clientKey: string, artifactId: string | null, bytes: number): boolean {
+    rotate();
+    let client = clientUse.get(clientKey);
+    if (!client) clientUse.set(clientKey, (client = { messages: 0, bytes: 0 }));
+    client.messages++;
+    client.bytes += bytes;
+    if (overClient(client)) return false;
+    if (!artifactId) return true;
+    let artifact = artifactUse.get(artifactId);
+    if (!artifact) artifactUse.set(artifactId, (artifact = { messages: 0, bytes: 0, byClient: new Map() }));
+    let mine = artifact.byClient.get(clientKey);
+    if (!mine) artifact.byClient.set(clientKey, (mine = { messages: 0, bytes: 0 }));
+    artifact.messages++; artifact.bytes += bytes; mine.messages++; mine.bytes += bytes;
+    if (artifact.messages <= limits.messagesPerArtifact && artifact.bytes <= limits.bytesPerArtifact) return true;
+    const senders = artifact.byClient.size;
+    return mine.messages * senders < artifact.messages && mine.bytes * senders <= artifact.bytes;
+  }
+  const spent = (clientKey: string) => { rotate(); return overClient(clientUse.get(clientKey)); };
+  const reserved = async (artifactId: string, name: string) => {
+    const key = nameKey(name);
+    if (!key || key === nameKey("Someone")) return true;
+    return (await opts.reservedNames?.(artifactId) ?? []).some((taken) => nameKey(taken) === key);
+  };
+  /** the name a guest may go by on this connection: only a link writer picks one, and never one a member goes by */
+  const allowedName = async (artifactId: string, name: unknown, viaLink: boolean) => {
+    const clean = viaLink ? cleanGuestName(name) : null;
+    return clean && !(await reserved(artifactId, clean)) ? clean : null;
+  };
   const linkWriters = (clientKey: string) => {
     let n = 0;
     for (const document of hocuspocus.documents.values()) {
@@ -186,10 +263,12 @@ export function createLive(opts: LiveOptions): Live {
       return false;
     }
     const member = WRITE_ROLES.has(access.role);
+    const doc = artifactOf(documentName)?.kind === "doc";
     ctx.grant = { ...ctx.grant, role: access.role };
-    ctx.writable = member || access.linkEdit;
-    ctx.viaLink = !member && access.linkEdit;
+    ctx.viaLink = doc && !member && access.linkEdit;
+    ctx.writable = member || ctx.viaLink;
     ctx.linkEdit = access.linkEdit;
+    if (!ctx.viaLink && ctx.user.guest) ctx.user = { ...ctx.user, name: "Guest" };
     connection.readOnly = !ctx.writable || persistence.isFull(documentName);
     send(connection, { t: "me", user: ctx.user, writable: ctx.writable, linkEdit: ctx.linkEdit });
     return true;
@@ -205,16 +284,22 @@ export function createLive(opts: LiveOptions): Live {
       if (!grant || grant.artifactId !== target.id) throw new Error("forbidden");
       const { role, linkEdit } = await resolve(grant);
       if (role === "none") throw new Error("forbidden");
+      // security: a live room (anything but a doc) is for signed-in people; a guest gets nothing there
+      if (target.kind !== "doc" && grant.accountId === null) throw new Error("forbidden");
       const member = WRITE_ROLES.has(role);
-      const viaLink = !member && linkEdit;
+      const viaLink = target.kind === "doc" && !member && linkEdit;
       const writable = member || viaLink;
       // owners and editors are invited people, so they are never turned away by link readers or writers filling the room
       const open = instance.documents.get(documentName);
       if (!member && open && open.getConnectionsCount() >= roomPeers) throw new RoomFull();
-      const clientKey = clientKeys.get(request) ?? "unknown";
-      if (viaLink && (linkWriters(clientKey) >= limits.connectionsPerClient || !spend(clientKey, target.id, 0, false))) throw new RateLimited();
+      const state = sockets.get(request);
+      const clientKey = state?.key ?? "unknown";
+      if (viaLink && (linkWriters(clientKey) >= limits.connectionsPerClient || spent(clientKey))) throw new RateLimited();
+      if (viaLink && state) state.linkWriter = true;
       connectionConfig.readOnly = !writable || persistence.isFull(documentName);
-      const context: LiveContext = { grant: { ...grant, role }, user: peerFor(grant, socketId), writable, viaLink, linkEdit, clientKey, checkedAt: now(), clients: new Set() };
+      const guestName = grant.accountId === null ? await allowedName(target.id, grant.guest?.name, viaLink) : null;
+      const context: LiveContext = { grant: { ...grant, role }, user: peerFor(grant, socketId, guestName), writable, viaLink, linkEdit, clientKey, checkedAt: now(),
+        keptBase: false, renames: { n: 0, endsAt: 0 }, clients: new Set() };
       const named = namedDocs.get(request);
       if (grant.accountId !== null) named?.add(documentName);
       else named?.delete(documentName);
@@ -229,22 +314,26 @@ export function createLive(opts: LiveOptions): Live {
     async beforeHandleMessage({ connection, documentName, document, update }) {
       const ctx = connection.context as LiveContext | undefined;
       if (!ctx?.viaLink || !ctx.writable) return;
-      if (update.byteLength > limits.messageBytes) throw new TooLarge();
-      if (!spend(ctx.clientKey, ctx.grant.artifactId, update.byteLength, true)) throw new RateLimited();
       if (now() - ctx.checkedAt >= limits.recheckMs && !apply(connection, documentName, await resolve(ctx.grant))) throw new Error("forbidden");
-      // security: the state before link writers change it is kept as a version the owner can restore
-      if (ctx.writable && artifactOf(documentName)?.kind === "doc") await persistence.keepBeforeGuests(documentName, document);
+      // security: the state before a link writer's first real change is kept as a version the owner can restore;
+      // presence and sync frames that change nothing never cut one
+      if (ctx.writable && !ctx.keptBase && changesDocument(update, document)) {
+        ctx.keptBase = true;
+        await persistence.keepBeforeGuests(documentName, document);
+      }
     },
     async onStateless({ connection, payload }) {
       const ctx = connection.context as LiveContext | undefined;
-      if (!ctx || ctx.grant.accountId !== null || payload.length > 512) return;
+      if (!ctx || ctx.grant.accountId !== null || !ctx.viaLink || payload.length > 512) return;
       let note: { t?: unknown; name?: unknown; color?: unknown };
       try { note = JSON.parse(payload); } catch { return; }
       if (note.t !== "name") return;
-      const name = cleanGuestName(note.name);
-      if (!name) return;
+      const time = now();
+      if (ctx.renames.endsAt <= time) ctx.renames = { n: 0, endsAt: time + 60_000 };
+      if (++ctx.renames.n > limits.renamesPerMinute) return;
+      const name = await allowedName(ctx.grant.artifactId, note.name, true);
       const color = typeof note.color === "string" && PEER_COLORS.includes(note.color) ? note.color : ctx.user.color;
-      ctx.user = { ...ctx.user, name, color };
+      if (name) ctx.user = { ...ctx.user, name, color };
       send(connection, { t: "me", user: ctx.user, writable: ctx.writable, linkEdit: ctx.linkEdit });
     },
     async beforeHandleAwareness({ states, removedClients, connection, document }) {
@@ -282,6 +371,8 @@ export function createLive(opts: LiveOptions): Live {
   const docStore = createDocStore(hocuspocus, persistence);
 
   const wss = new WebSocketServer({ noServer: true, maxPayload: LIVE_MAX_MESSAGE_BYTES });
+  // security: ws buffers a whole frame before anything else sees it, so a socket without a session gets a small one
+  const guestWss = new WebSocketServer({ noServer: true, maxPayload: limits.messageBytes });
   const allowed = new Set(opts.allowedOrigins);
 
   function handleUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer): boolean {
@@ -293,28 +384,53 @@ export function createLive(opts: LiveOptions): Live {
       socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
       return true;
     }
-    wss.handleUpgrade(req, socket, head, (ws: WebSocket) => {
-      const headers = new Headers();
-      for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
-      const request = new Request(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`, { headers });
-      const named = new Set<string>();
-      namedDocs.set(request, named);
-      clientKeys.set(request, opts.clientKey?.(req) ?? "unknown");
-      // security invariant: presence reaches a socket with names only for documents a signed-in grant opened on it;
-      // anonymous link or public viewers get "Someone" and a colour. It filters at the socket, default deny, because
-      // Hocuspocus sends the first awareness snapshot from the Connection constructor, before any hook runs.
-      const send = ws.send.bind(ws) as (data: unknown, ...rest: unknown[]) => void;
-      ws.send = ((data: unknown, ...rest: unknown[]) =>
-        send(data instanceof Uint8Array ? scrubAwareness(data, (name) => named.has(name), PEER_COLORS) : data, ...rest)) as typeof ws.send;
-      const client = hocuspocus.handleConnection(ws, request);
-      ws.on("message", (data: Buffer, isBinary: boolean) => {
-        if (isBinary) client.handleMessage(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
-      });
-      ws.on("pong", () => client.touch());
-      ws.on("close", (code: number, reason: Buffer) => client.handleClose({ code, reason: reason.toString() }));
-      ws.on("error", (error: Error) => log("live socket error", { message: error.message }));
-    });
+    void (async () => {
+      let signedIn = true;
+      try { signedIn = opts.signedIn ? await opts.signedIn(req) : true; } catch (error) {
+        log("live socket: reading the session failed", { message: (error as Error).message });
+        signedIn = false;
+      }
+      (signedIn ? wss : guestWss).handleUpgrade(req, socket, head, (ws: WebSocket) => accept(ws, req, !signedIn));
+    })();
     return true;
+  }
+
+  function accept(ws: WebSocket, req: IncomingMessage, anon: boolean) {
+    const headers = new Headers();
+    for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
+    const request = new Request(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`, { headers });
+    const named = new Set<string>();
+    namedDocs.set(request, named);
+    const state: SocketState = { key: opts.clientKey?.(req) ?? "unknown", anon, linkWriter: false, refusedAuths: 0, dropped: 0 };
+    sockets.set(request, state);
+    // security invariant: presence reaches a socket with names only for documents a signed-in grant opened on it;
+    // anonymous link or public viewers get "Someone" and a colour. It filters at the socket, default deny, because
+    // Hocuspocus sends the first awareness snapshot from the Connection constructor, before any hook runs.
+    const send = ws.send.bind(ws) as (data: unknown, ...rest: unknown[]) => void;
+    ws.send = ((data: unknown, ...rest: unknown[]) =>
+      send(data instanceof Uint8Array ? scrubAwareness(data, (name) => named.has(name), PEER_COLORS) : data, ...rest)) as typeof ws.send;
+    const client = hocuspocus.handleConnection(ws, request);
+    ws.on("message", (data: Buffer, isBinary: boolean) => {
+      if (!isBinary) return;
+      const frame = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+      // security: a guest's frame is sized and counted before Hocuspocus queues it
+      if (state.anon || state.linkWriter) {
+        if (frame.byteLength > limits.messageBytes) return void ws.close(4413, "too-large");
+        const head = frameHead(frame);
+        if (!spend(state.key, artifactOf(head?.document ?? "")?.id ?? null, frame.byteLength)) {
+          // its token still goes through, so onAuthenticate can refuse it with the reason and the page can say so; the
+          // rest is dropped, and a socket that keeps sending is closed
+          if (head?.type !== AUTH_MESSAGE || ++state.refusedAuths > AUTH_FRAMES_WHILE_SPENT) {
+            if (++state.dropped > DROPPED_BEFORE_CLOSE) ws.close(4429, LIVE_RATE_LIMITED_REASON);
+            return;
+          }
+        }
+      }
+      client.handleMessage(frame);
+    });
+    ws.on("pong", () => client.touch());
+    ws.on("close", (code: number, reason: Buffer) => client.handleClose({ code, reason: reason.toString() }));
+    ws.on("error", (error: Error) => log("live socket error", { message: error.message }));
   }
 
   return {
@@ -357,8 +473,10 @@ export function createLive(opts: LiveOptions): Live {
     async destroy() {
       hocuspocus.flushPendingStores();
       hocuspocus.closeConnections();
-      for (const ws of wss.clients) ws.terminate();
-      wss.close();
+      for (const server of [wss, guestWss]) {
+        for (const ws of server.clients) ws.terminate();
+        server.close();
+      }
       await Promise.all(hocuspocus.unloadingDocuments.values());
     },
   };

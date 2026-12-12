@@ -1,8 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { probeMotion } from "@/lib/motion-probe";
 import { cssBezier, pacedMs, pacedOut, springCurve, springTiming, type SpringTiming } from "@/lib/motion-speed";
-import { PHONE_CHAT_MOTION, PHONE_ROWS_FLOW } from "@/lib/phone-chat-motion";
-import { keyboardRideLeft } from "@/lib/keyboard-ride";
 import { settleDockPad } from "@/lib/composer-dock";
 import { phoneApp } from "@/lib/store-app";
 import { contentTop, holdsLongReplies, readingInset, landingReply, replyHoldTop } from "@/lib/reply-hold";
@@ -37,22 +35,46 @@ export const FOLLOW: SpringTiming = { duration: pacedMs(240), easing: cssBezier(
 /** The person's own send: the column follows on one short ease-out, the same one the bubble fades in on, and a send
  * that lands with room to spare rises SEND_RISE_PX instead. */
 const DESK_SEND_FLOW: SpringTiming = { duration: pacedMs(200), easing: cssBezier(pacedOut([0.22, 1, 0.36, 1])) };
-const rowsCurve = springCurve(PHONE_CHAT_MOTION.rows.stiffness, PHONE_CHAT_MOTION.rows.damping);
-/** The list's glide with a phone send, at `t` of its duration, for a glide driven frame by frame. */
+/** On the phone a send moves as Messages' does, measured frame by frame in the iOS 26 simulator: the list rides `rows`
+ * from the press, already moving; the words' ground starts as wide as the field and its start edge sweeps to the
+ * bubble's on `across`; the bubble rises on `rise`, a beat later, a couple of points past its place and back. Springs
+ * at mass 1, delays in ms from the press less the one frame the flight takes to set up. */
+export const SEND_MOTION = {
+  rise: { stiffness: 118, damping: 17, delay: 40 }, // taste-ok: measured from Messages
+  across: { stiffness: 371, damping: 27, delay: 6 }, // taste-ok: measured from Messages
+  rows: { stiffness: 437, damping: 41.8, velocity: 2.7 },
+} as const;
+const riseCurve = springCurve(SEND_MOTION.rise.stiffness, SEND_MOTION.rise.damping);
+const acrossCurve = springCurve(SEND_MOTION.across.stiffness, SEND_MOTION.across.damping);
+/** How long the words take to come to rest, from the press (ms). */
+export const SEND_FLIGHT_MS = Math.round(SEND_MOTION.rise.delay + riseCurve.end * 1000);
+/** When the words first reach their place, from the press (ms): all that is left is the couple of points past it and
+ * back, which nothing else on the page has to wait for. */
+export const SEND_LANDED_MS = (() => {
+  let s = 0;
+  while (riseCurve.at(s) < 1 && s < riseCurve.end) s += 0.001;
+  return Math.round(SEND_MOTION.rise.delay + s * 1000);
+})();
+const flightAt = (curve: { at: (s: number) => number }, delay: number, t: number): number =>
+  t >= 1 ? 1 : curve.at(Math.max(0, (t * SEND_FLIGHT_MS - delay) / 1000));
+/** The rise's progress at `t` of SEND_FLIGHT_MS (0 to 1, past 1 while it runs past its place). */
+export const sendEase = (t: number): number => flightAt(riseCurve, SEND_MOTION.rise.delay, t);
+/** The sweep across at `t` of SEND_FLIGHT_MS. */
+export const sendEaseAcross = (t: number): number => flightAt(acrossCurve, SEND_MOTION.across.delay, t);
+const rowsCurve = springCurve(SEND_MOTION.rows.stiffness, SEND_MOTION.rows.damping, SEND_MOTION.rows.velocity);
+/** The list's glide with a send, and its progress at `t` of its duration for a glide driven frame by frame. */
 export const sendRowsEase = (t: number): number => (t >= 1 ? 1 : rowsCurve.at(Math.max(0, t) * rowsCurve.end));
-export const PHONE_SEND_FLOW: SpringTiming = PHONE_ROWS_FLOW;
+export const PHONE_SEND_FLOW: SpringTiming = springTiming(SEND_MOTION.rows.stiffness, SEND_MOTION.rows.damping, SEND_MOTION.rows.velocity);
 export const sendFlow = (): SpringTiming => (phoneApp() ? PHONE_SEND_FLOW : DESK_SEND_FLOW);
 export const SEND_RISE_PX = 8;
 
 /** The column's glide from where the rows were drawn to where they now rest: `from` px below its place, back to 0. */
 export function columnGlide(column: HTMLElement, from: number, timing: SpringTiming = FOLLOW, composite: CompositeOperation = "replace"): Animation | null {
   if (!canAnimate(column) || Math.abs(from) < 0.5) return null;
-  // on the phone a glide waits, held where it was drawn, for a keyboard the native side is still riding the page through
-  const wait = phoneApp() ? keyboardRideLeft() : 0;
   return play(
     column,
     [{ transform: `translateY(${from}px)` }, { transform: "translateY(0px)" }],
-    { duration: timing.duration, easing: timing.easing, ...(composite === "add" ? { composite } : {}), ...(wait > 0 ? { delay: wait, fill: "backwards" as const } : {}) },
+    composite === "add" ? { duration: timing.duration, easing: timing.easing, composite } : { duration: timing.duration, easing: timing.easing },
   );
 }
 

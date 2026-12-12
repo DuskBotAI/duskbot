@@ -126,8 +126,8 @@ export interface DevsReportContext {
   json: typeof sendJson;
   botId: string;
   threadId: string;
-  /** The turn making the call: its capability's generation and the time that turn began. */
-  turn?: { generation: string; startedAt: number };
+  /** The turn making the call: its capability's generation. */
+  turn?: { generation: string };
   readBody: () => Promise<unknown>;
 }
 
@@ -207,8 +207,9 @@ export function createDevsReports(deps: DevsReportsDeps) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") console.warn(`devs reports: ${file} is unreadable; starting fresh`);
   }
   const inFlight = new Map<string, Promise<Told>>();
-  /** The @devs message each turn (by generation) sent its report for. */
-  const answeredBy = new Map<string, string>();
+  /** The @devs messages each turn (by generation) began with, and the report each of them got from a call. */
+  const ownedBy = new Map<string, string[]>();
+  const claimed = new Map<string, Promise<Told>>();
   const retrying = new Set<Queued>();
   let told: Array<{ threadId: string; messageId: string; said: Told; until: number }> = [];
   const lastSent = new Map<string, { reportId: string; at: number }>();
@@ -435,22 +436,29 @@ export function createDevsReports(deps: DevsReportsDeps) {
     }
   }
 
-  /** report_bug from the bot answering a @devs message in this conversation. */
+  /** report_bug from the bot answering a @devs message in this conversation. A call made inside a turn goes to one of the
+   * messages that turn began with (oldest first, each once), never to one written since, whatever the clock says. */
   async function fromBot(botId: string, threadId: string, summary: BotSummary, turn?: DevsReportContext["turn"]): Promise<{ status: number; text: string }> {
     const bot = store.bot(botId);
-    // A turn answers the @devs message that was waiting when it began, once: a call it makes after that report went (a
-    // late or repeated one) never becomes the summary of a message written since.
-    const here = waiting.filter((one) => one.threadId === threadId);
-    const answered = turn ? answeredBy.get(turn.generation) : undefined;
-    const entry = answered ? undefined : turn ? here.filter((one) => one.at <= turn.startedAt).at(-1) ?? here.at(-1) : here.at(-1);
+    const mine = turn ? ownedBy.get(turn.generation) ?? [] : [];
+    const entry = turn
+      ? waiting.find((one) => one.threadId === threadId && mine.includes(one.messageId) && !claimed.has(one.messageId))
+      : waiting.filter((one) => one.threadId === threadId).at(-1);
     if (!bot || !entry) {
+      const earlier = mine.findLast((id) => claimed.has(id));
+      if (earlier) {
+        const said = await claimed.get(earlier)!;
+        return { status: 200, text: `Already sent${said.ok ? ` as report ${said.marker}` : ""}: report_bug sends once per @devs message. Do not call it again for it.` };
+      }
       const last = lastSent.get(threadId);
       if (last && now() - last.at < REPEAT_MS) return { status: 200, text: `Already sent as report ${last.reportId}: report_bug sends once per @devs message. Do not call it again for it.` };
       return { status: 409, text: "report_bug sends only for a message that tags @devs, once per message. To report a problem to dusk bot's developers, the person types @devs and a few words about what went wrong." };
     }
     const fallingBack = inFlight.has(entry.messageId);
-    if (turn && !fallingBack) { answeredBy.set(turn.generation, entry.messageId); if (answeredBy.size > 200) answeredBy.delete(answeredBy.keys().next().value!); }
-    const said = await deliver(entry, { bot, summary });
+    // taken before anything is awaited, so a second call at the same moment goes to the next message or is answered as repeated
+    const attempt = deliver(entry, { bot, summary });
+    if (turn) { claimed.set(entry.messageId, attempt); if (claimed.size > 500) claimed.delete(claimed.keys().next().value!); }
+    const said = await attempt;
     if (!fallingBack) told.push({ threadId, messageId: entry.messageId, said, until: now() + LONGEST_WAIT_MS });
     timer?.poke();
     return { status: 200, text: `${said.ok ? "Sent" : "Not sent"}. Tell the person this line in your reply, word for word: "${said.line}"` };
@@ -500,6 +508,12 @@ export function createDevsReports(deps: DevsReportsDeps) {
       entry.answered = true;
       entry.offered = entry.offered === true || tools;
       return notes + (tools ? TURN_NOTE : "");
+    },
+    /** A turn begins on a conversation: the @devs messages waiting now are the ones it answers. Taken here, before the
+     * turn mounts anything, so a message written while it sets up belongs to the next turn, not to this one. */
+    turnBegins(threadId: string, generation: string): void {
+      ownedBy.set(generation, waiting.filter((one) => one.threadId === threadId).map((one) => one.messageId));
+      if (ownedBy.size > 200) ownedBy.delete(ownedBy.keys().next().value!);
     },
     /** A Team Cloud's member left: their reports are no longer followed, so nothing is told about them. */
     forget(person: string) {

@@ -11,9 +11,11 @@ const SAFE_INSTANCE_ID = /^[\w.-]+$/;
 /** A list this server's build read this recently is used as it is at start; an older one, or one an earlier build read,
  * is read again in the background. A sleeping Cloud wakes many times an hour, and each read can start the engine's CLI. */
 export const STARTUP_MODEL_CACHE_FRESH_MS = 10 * 60_000;
-/** While the server runs, each engine list is read again about this often (each dusk.bot catalog check, ~5 min), so a model
- * new upstream shows within ~10 minutes. */
+/** While the server runs, a list that is one HTTP request (a provider's `/models`) is read again about this often (each
+ * dusk.bot catalog check, ~5 min), so a model new upstream shows within ~10 minutes. */
 export const ENGINE_LIST_REFRESH_MS = 4 * 60_000;
+/** A list that starts the engine's CLI is read again in the background this often; opening the picker reads it sooner. */
+export const CLI_ENGINE_LIST_REFRESH_MS = 29 * 60_000;
 /** Engines opened since this server started: opening one again means its key or settings just changed. */
 const openedThisRun = new Set<string>();
 
@@ -163,15 +165,17 @@ export function openStartupModelCatalog(input: {
   return { pending: startAfter.then(() => input.refresh()).then(persist, () => undefined) };
 }
 
-/** Reads again, one engine at a time, each list last read over `maxAgeMs` ago: a server that runs for days (dusk cloud)
- * otherwise keeps the list it started with. */
-export async function refreshStaleModelLists(
-  instances: ReadonlyArray<Pick<ProviderInstance, "instanceId" | "refreshModels">>,
+/** Reads again, one engine at a time, each list last read over its `maxAge` ago (null: not now): a server that runs for
+ * days (dusk cloud) otherwise keeps the list it started with. */
+export async function refreshStaleModelLists<T extends Pick<ProviderInstance, "instanceId" | "refreshModels">>(
+  instances: ReadonlyArray<T>,
   now = Date.now(),
-  maxAgeMs = ENGINE_LIST_REFRESH_MS,
+  maxAge: number | ((instance: T) => number | null) = ENGINE_LIST_REFRESH_MS,
 ): Promise<void> {
   for (const instance of instances) {
     if (!instance.refreshModels) continue;
+    const maxAgeMs = typeof maxAge === "function" ? maxAge(instance) : maxAge;
+    if (maxAgeMs === null) continue;
     const checkedAt = readStartupModelCacheEntry(instance.instanceId)?.checkedAt ?? null;
     if (checkedAt !== null && now - checkedAt >= 0 && now - checkedAt < maxAgeMs) continue;
     try {

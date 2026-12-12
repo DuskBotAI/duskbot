@@ -356,3 +356,13 @@ describe("the registry and stale engine lists", () => {
     expect(refreshed).toEqual(["stale-list", "never-read", "after-a-failure"]);
   });
 });
+
+describe("dusk.bot's hold on Codex updates", () => {
+  it("reads auto, max, min and blocked, keeps only release versions, and leaves the hold out when it is absent", () => {
+    const base = { schema: 1, updatedAt: "2026-12-12T00:00:00Z", engines: {} };
+    expect(parseDuskModels(base)?.codex).toBeUndefined();
+    expect(parseDuskModels({ ...base, codex: { auto: false } })?.codex).toEqual({ auto: false, blocked: [] });
+    expect(parseDuskModels({ ...base, codex: { auto: "no", max: "0.177.3", min: "0.170", blocked: ["0.177.1", "latest", 7] } })?.codex)
+      .toEqual({ auto: true, max: "0.177.3", blocked: ["0.177.1"] });
+  });
+});

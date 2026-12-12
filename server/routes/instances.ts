@@ -117,13 +117,13 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       if (url.searchParams.get("fresh") === "1") registry.forgetSnapshots();
       return json(res, 200, { instances: await describeInstances() });
     }
-    // The app opened a model picker, came back to the front or back online: lists over a minute old are read again in the
-    // background, and a change arrives as a config event. At most one run per 30 seconds, whoever asks.
+    // The app opened a model picker, came back to the front or back online: HTTP lists over a minute old and CLI lists over
+    // two are read again in the background, and a change arrives as a config event. At most one run per 30 seconds.
     if (method === "POST" && path === "/api/instances/refresh-models") {
       if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
         return json(res, 415, { error: "content-type must be application/json" });
       }
-      void registry.freshenModelLists?.({ maxAgeMs: 60_000, minGapMs: 30_000 }).catch(() => {});
+      void registry.freshenModelLists?.({ httpMaxAgeMs: 60_000, cliMaxAgeMs: 2 * 60_000, minGapMs: 30_000 }).catch(() => {});
       return json(res, 202, { ok: true });
     }
     const companyMutation = /^\/api\/instances\/(company\.[\w.-]+)(?:\/|$)/.exec(path);

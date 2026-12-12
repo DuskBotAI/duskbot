@@ -1,46 +1,63 @@
 // Keeps the Codex CLI the engines run current, because ChatGPT lists a new model to Codex only from a CLI version on
-// (gpt-6.3-astra: codex-cli 0.177.1). A new release is installed beside the build in use (codex-versions.ts), checked,
-// and switched to between turns; a build that then fails to start is switched back and never tried again.
-import type { ModelCatalog } from "./contracts.ts";
+// (gpt-6.3-astra: codex-cli 0.177.1). Only where Codex is set up and signed in. A release is checked (provenance, integrity,
+// signatures), installed beside the build in use, probed, and switched to between turns; a build that then crashes or
+// keeps failing turns is switched back and never tried again. dusk.bot's catalog can pause updates, cap or block versions.
 import type { ProviderRegistry } from "./harness/registry.ts";
-import { onCodexLaunch } from "./codex-launch-watch.ts";
+import type { CodexUpdatePolicy } from "./model-catalog/dusk-models.ts";
+import { onCodexRun, type CodexRun } from "./codex-launch-watch.ts";
+import { codexProbeEnv, probeCodexModels, probeCodexVersion, type CodexProbe } from "./codex-probe.ts";
+import { checkCodexRelease, CodexReleaseRefused, type CheckedCodexRelease } from "./codex-release-check.ts";
 import {
-  activateManagedCodex, deactivateManagedCodex, pruneManagedCodex, readCodexVersionsState, stageCodexVersion, writeCodexVersionsState,
-  type CodexVersionsState,
+  activateManagedCodex, CODEX_MIN_FREE_BYTES, codexDiskFreeBytes, deactivateManagedCodex, managedCodexBinDir, pruneManagedCodex, readCodexVersionsState,
+  stageCodexVersion, writeCodexVersionsState, type CodexVersionsState,
 } from "./codex-versions.ts";
-import { augmentedPath } from "./env-path.ts";
-import { execCli } from "./procs.ts";
+import { findCliCandidates } from "./env-path.ts";
 import { codexVersionBehind, createCodexReleaseAgeReader, type CodexRelease } from "./drivers/codex-release.ts";
-import { readCodexAppServerModelCatalog } from "./drivers/codex-catalog.ts";
+import { dirname } from "node:path";
 
-export { CODEX_PACKAGE } from "./codex-versions.ts";
+export { CODEX_PACKAGE } from "./codex-release-check.ts";
 /** The oldest Codex kept: ChatGPT's newer models (gpt-6.2-sol) need 0.166. Below it a release never waits out the soak. */
 export const CODEX_MIN_VERSION = "0.166.0";
-/** A release that lists no model the build in use lacks waits this long, so a broken one is usually pulled or fixed first. */
+/** A release that lists no model the build in use lacks, or a new major version, waits this long, so a broken one is
+ * usually pulled or fixed first. */
 export const CODEX_SOAK_MS = 48 * 60 * 60_000;
+/** The youngest a release may be before an early switch: a release pulled within minutes of publishing never lands. */
+export const CODEX_EARLY_MIN_AGE_MS = 20 * 60_000;
+/** Turns a switched-to build must serve before it is trusted; this many failing in a row switch back. */
+export const CODEX_PROBATION_TURNS = 3;
 
 export const CODEX_CHECK_MS = 5 * 60_000;
 const FIRST_CHECK_MS = 60_000;
 const BUSY_RETRY_MS = 60_000;
 const MAX_BACKOFF_MS = 60 * 60_000;
+/** A probed build waiting for the turns to end is switched to without probing it again for this long. */
+const STAGED_FRESH_MS = 60 * 60_000;
 
 export interface CodexUpkeepDeps {
-  /** What `codex --version` says for the copy the engines run, null when none starts. */
+  /** Codex is set up in dusk bot here (an enabled engine on the default `codex` command) and signed in. */
+  inUse(): boolean;
+  /** The version of the copy the engines run, null when none answers. */
   installedVersion(): Promise<string | null>;
   /** The newest stable release, null when the lookup fails. */
   latestRelease(): Promise<CodexRelease | null>;
+  policy(): CodexUpdatePolicy | null;
   now(): number;
   turnsRunning(): number;
-  /** A dusk cloud ships Codex and needs one; elsewhere nothing is installed for a person who has none. */
-  required: boolean;
+  /** On a dusk cloud the data disk is the person's quota: only the build in use is kept. */
+  keepPrevious: boolean;
+  freeBytes(): number | null;
   state(): CodexVersionsState;
   save(state: CodexVersionsState): void;
-  /** Installs this exact version beside the others and answers its launcher. */
-  stage(version: string, integrity: string): Promise<string>;
-  /** The launcher's own model list once it started, reported its version and answered the app-server handshake; null otherwise. */
-  verify(launcher: string, version: string): Promise<ModelCatalog | null>;
-  /** The model ids the copy in use lists, null when it does not answer. */
-  currentModels(): Promise<string[] | null>;
+  /** The registry's provenance and integrity for both packages; CodexReleaseRefused when they do not hold. */
+  check(version: string): Promise<CheckedCodexRelease>;
+  /** Installs a checked release beside the others (scripts off, signatures verified) and answers its launcher. */
+  stage(release: CheckedCodexRelease): Promise<string>;
+  probeVersion(launcher: string, version: string): Promise<CodexProbe<string>>;
+  probeModels(launcher: string): Promise<CodexProbe<string[]>>;
+  /** The model ids the copy in use lists. */
+  currentModels(): Promise<CodexProbe<string[]>>;
+  /** The command a run was started with resolves to the managed build. */
+  managedCli(cli: string): boolean;
   activate(version: string): void;
   deactivate(): void;
   prune(keep: ReadonlyArray<string | null>): void;
@@ -51,90 +68,173 @@ export interface CodexUpkeepDeps {
 
 export type CodexUpkeepResult =
   | { result: "absent" }
+  | { result: "paused" }
   | { result: "current"; version: string | null }
   | { result: "soaking"; version: string | null; release: string }
+  | { result: "no-room" }
   | { result: "busy" }
   | { result: "rejected"; release: string }
   | { result: "updated"; from: string | null; to: string }
+  | { result: "rolled-back"; from: string; to: string | null }
   | { result: "failed" };
 
-const bare = (version: string | null) => version?.match(/(\d+\.\d+\.\d+)/)?.[1] ?? null;
+const major = (version: string) => version.split(".")[0];
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-function belowMinimum(installed: string | null): boolean {
-  return !installed || codexVersionBehind(installed, CODEX_MIN_VERSION);
+function markBad(deps: CodexUpkeepDeps, version: string, why: string): CodexUpkeepResult {
+  const state = deps.state();
+  deps.save({ ...state, bad: [...state.bad.filter((known) => known !== version), version], staged: null, checked: null });
+  deps.prune([state.current, state.previous]);
+  deps.log(`codex upkeep: ${version} refused: ${why}`);
+  return { result: "rejected", release: version };
 }
 
-/** Whether a checked release is switched to now: it adds a model, lifts a copy below the minimum, or is out of its soak.
- * A release without a known publish time never counts as soaked. */
-export function codexSwitchDue(installed: string | null, staged: { adds: boolean }, release: CodexRelease, now: number): boolean {
-  return staged.adds || belowMinimum(installed) || (release.publishedAt !== null && now - release.publishedAt >= CODEX_SOAK_MS);
+async function switchBack(deps: CodexUpkeepDeps, state: CodexVersionsState, why: string, bad: boolean): Promise<CodexUpkeepResult> {
+  const from = state.current!;
+  const blocked = new Set([...(deps.policy()?.blocked ?? []), ...state.bad, from]);
+  const to = state.previous && !blocked.has(state.previous) ? state.previous : null;
+  deps.save({ ...state, current: to, previous: null, probation: null, staged: null, checked: null, bad: bad ? [...state.bad.filter((known) => known !== from), from] : state.bad });
+  if (to) deps.activate(to);
+  else deps.deactivate();
+  deps.prune([to]);
+  deps.log(`codex upkeep: switched ${from} back to ${to ?? "the copy installed before it"}: ${why}`);
+  await deps.updated().catch(() => {});
+  return { result: "rolled-back", from, to };
 }
 
 export async function codexUpkeepOnce(deps: CodexUpkeepDeps): Promise<CodexUpkeepResult> {
-  const installed = await deps.installedVersion();
-  if (!installed && !deps.required) return { result: "absent" };
-  const release = await deps.latestRelease();
-  if (!release) return { result: "failed" };
+  const policy = deps.policy();
+  const blocked = new Set(policy?.blocked ?? []);
   let state = deps.state();
-  if (state.bad.includes(release.version) || (installed && !codexVersionBehind(installed, release.version))) {
-    if (state.staged) deps.save({ ...state, staged: null });
+  // dusk.bot blocking the build in use takes it off at once, whatever else holds.
+  if (state.current && blocked.has(state.current)) {
+    if (deps.turnsRunning() > 0) return { result: "busy" };
+    return switchBack(deps, state, "dusk.bot blocked it", false);
+  }
+  if (!deps.inUse()) return { result: "absent" };
+  if (policy && !policy.auto) return { result: "paused" };
+  const installed = await deps.installedVersion();
+  const latest = await deps.latestRelease();
+  if (!latest) return { result: "failed" };
+  let target = latest.version;
+  let ownerChosen = false;
+  if (policy?.max && codexVersionBehind(policy.max, target)) {
+    target = policy.max;
+    ownerChosen = true;
+  }
+  if (blocked.has(target) || state.bad.includes(target)) return { result: "current", version: installed };
+  // npm's latest moved below the managed build (unpublished, deprecated, dist-tag moved back): follow it down.
+  const down = state.current !== null && codexVersionBehind(target, state.current);
+  if (installed && !down && !codexVersionBehind(installed, target)) {
+    if (state.checked || state.staged) deps.save({ ...state, checked: null, staged: null });
     return { result: "current", version: installed };
   }
-  if (state.staged?.version !== release.version) {
-    if (!release.integrity) {
-      deps.log(`codex upkeep: the registry gave no integrity for ${release.version}; not installing it`);
-      return { result: "failed" };
-    }
-    // The copy in use is read first: the new build's own read can rewrite Codex's shared model cache.
-    const before = installed ? await deps.currentModels() : null;
-    let launcher: string;
-    try {
-      launcher = await deps.stage(release.version, release.integrity);
-    } catch (error) {
-      deps.log(`codex upkeep: could not install ${release.version} beside ${installed ?? "nothing"}: ${error instanceof Error ? error.message : String(error)}`);
-      return { result: "failed" };
-    }
-    const listed = await deps.verify(launcher, release.version);
-    if (!listed) {
-      deps.log(`codex upkeep: ${release.version} did not pass its check (start, version, model list); keeping ${installed ?? "nothing"}`);
-      state = deps.state();
-      deps.save({ ...state, bad: [...state.bad, release.version], staged: null });
-      deps.prune([state.current, state.previous]);
-      return { result: "rejected", release: release.version };
-    }
-    const adds = !before || listed.options.some((option) => !before.includes(option.id));
-    state = { ...deps.state(), staged: { version: release.version, adds } };
-    deps.save(state);
-    deps.prune([state.current, state.previous, release.version]);
-    if (adds) deps.log(`codex upkeep: ${release.version} lists ${listed.options.filter((option) => !before?.includes(option.id)).map((option) => option.id).join(", ") || "models"} that ${installed ?? "nothing"} does not`);
+  const floor = policy?.min && codexVersionBehind(CODEX_MIN_VERSION, policy.min) ? policy.min : CODEX_MIN_VERSION;
+  const urgent = down || !installed || codexVersionBehind(installed, floor) || blocked.has(installed) || state.bad.includes(installed);
+  const age = target === latest.version && latest.publishedAt !== null ? deps.now() - latest.publishedAt : null;
+  const soaked = ownerChosen || (age !== null && age >= CODEX_SOAK_MS);
+  const early = !urgent && !soaked && installed !== null && major(installed) === major(target) && age !== null && age >= CODEX_EARLY_MIN_AGE_MS;
+  if (!urgent && !soaked && (!early || state.checked?.version === target)) return { result: "soaking", version: installed, release: target };
+  const free = deps.freeBytes();
+  if (free !== null && free < CODEX_MIN_FREE_BYTES) return { result: "no-room" };
+
+  let release: CheckedCodexRelease;
+  let launcher: string;
+  try {
+    release = await deps.check(target);
+    launcher = await deps.stage(release);
+  } catch (error) {
+    if (error instanceof CodexReleaseRefused) return markBad(deps, target, error.message);
+    deps.log(`codex upkeep: could not install ${target} beside ${installed ?? "nothing"}: ${message(error)}`);
+    return { result: "failed" };
   }
-  const staged = state.staged!;
-  if (!codexSwitchDue(installed, staged, release, deps.now())) return { result: "soaking", version: installed, release: release.version };
+  const ready = state.staged?.version === target && deps.now() - state.staged.at < STAGED_FRESH_MS;
+  if (!ready) {
+    const version = await deps.probeVersion(launcher, target);
+    if (version.kind === "broken") return markBad(deps, target, version.why);
+    if (version.kind === "inconclusive") {
+      deps.prune([state.current, state.previous]);
+      deps.log(`codex upkeep: could not check ${target} yet: ${version.why}`);
+      return { result: "failed" };
+    }
+    // An early switch only for a release that lists a model the copy in use lacks, and only when both lists are known.
+    // The copy in use is asked first: the new build's own read rewrites Codex's shared model cache.
+    const before = early ? await deps.currentModels() : null;
+    if (before && before.kind !== "ok") {
+      deps.prune([state.current, state.previous]);
+      return { result: "soaking", version: installed, release: target };
+    }
+    const after = await deps.probeModels(launcher);
+    if (after.kind === "broken") return markBad(deps, target, after.why);
+    if (after.kind === "inconclusive") {
+      deps.prune([state.current, state.previous]);
+      deps.log(`codex upkeep: could not check ${target}'s models yet: ${after.why}`);
+      return { result: "failed" };
+    }
+    if (before?.kind === "ok") {
+      const added = after.value.filter((id) => !before.value.includes(id));
+      if (!added.length) {
+        deps.save({ ...deps.state(), checked: { version: target }, staged: null });
+        deps.prune([state.current, state.previous]);
+        return { result: "soaking", version: installed, release: target };
+      }
+      deps.log(`codex upkeep: ${target} lists ${added.join(", ")} that ${installed} does not`);
+    }
+    state = { ...deps.state(), staged: { version: target, at: deps.now() } };
+    deps.save(state);
+  }
   if (deps.turnsRunning() > 0) return { result: "busy" };
-  const from = state.current;
-  deps.save({ ...state, current: release.version, previous: from ?? null, probation: true, staged: null });
-  deps.activate(release.version);
-  deps.prune([release.version, from]);
-  deps.log(`codex upkeep: switched ${installed ?? "nothing"} -> ${release.version}${staged.adds ? " (new models)" : ""}`);
-  await deps.updated().catch((error: unknown) => deps.log(`codex upkeep: engines could not be read again: ${error instanceof Error ? error.message : String(error)}`));
-  return { result: "updated", from: bare(installed), to: release.version };
+  state = deps.state();
+  const previous = deps.keepPrevious ? state.current : null;
+  deps.save({ ...state, current: target, previous, probation: { version: target, okTurns: 0, failedTurns: 0 }, staged: null, checked: null });
+  deps.activate(target);
+  deps.prune([target, previous]);
+  deps.log(`codex upkeep: switched ${installed ?? "nothing"} -> ${target}${down ? " (npm's latest moved back)" : ""}`);
+  await deps.updated().catch((error: unknown) => deps.log(`codex upkeep: engines could not be read again: ${message(error)}`));
+  return { result: "updated", from: installed, to: target };
 }
 
-/** A launch after a switch: a start ends the probation, a failure switches back to the build before and marks this one bad. */
-export async function codexLaunchSettled(deps: Pick<CodexUpkeepDeps, "state" | "save" | "activate" | "deactivate" | "updated" | "log">, started: boolean): Promise<"kept" | "rolled-back" | "none"> {
+/**
+ * A run the driver reported, while a switched-to build is on probation. Only runs of the managed build at that version
+ * count (not an engine set to another command, nor a process started before the switch). A launch that fails or a crash
+ * switches back at once; CODEX_PROBATION_TURNS failing turns in a row switch back unless the build before had failing
+ * turns too; that many good turns end the probation.
+ */
+export async function codexRunSeen(
+  deps: Pick<CodexUpkeepDeps, "state" | "save" | "activate" | "deactivate" | "prune" | "updated" | "log" | "policy" | "managedCli">,
+  run: CodexRun,
+  earlierFailing = false,
+): Promise<"none" | "counted" | "trusted" | "rolled-back"> {
   const state = deps.state();
-  if (!state.probation || !state.current) return "none";
-  if (started) {
-    deps.save({ ...state, probation: false });
-    return "kept";
+  const probation = state.probation;
+  if (!probation || state.current !== probation.version || !deps.managedCli(run.cli)) return "none";
+  const unknownLaunch = run.kind === "launch" && !run.started && run.version === null;
+  if (run.version !== probation.version && !unknownLaunch) return "none";
+  if (run.kind === "launch") {
+    if (run.started) return "none";
+    await switchBack(deps as CodexUpkeepDeps, state, "its app-server did not start", true);
+    return "rolled-back";
   }
-  const failed = state.current;
-  deps.save({ ...state, current: state.previous, previous: null, probation: false, bad: [...state.bad, failed], staged: null });
-  if (state.previous) deps.activate(state.previous);
-  else deps.deactivate();
-  deps.log(`codex upkeep: ${failed} failed to start; switched back to ${state.previous ?? "the copy installed before it"}`);
-  await deps.updated().catch(() => {});
-  return "rolled-back";
+  if (run.outcome === "crashed") {
+    await switchBack(deps as CodexUpkeepDeps, state, "its app-server crashed during a turn", true);
+    return "rolled-back";
+  }
+  if (run.outcome === "failed") {
+    const failedTurns = probation.failedTurns + 1;
+    if (failedTurns >= CODEX_PROBATION_TURNS && !earlierFailing) {
+      await switchBack(deps as CodexUpkeepDeps, state, `${failedTurns} turns in a row failed`, true);
+      return "rolled-back";
+    }
+    deps.save({ ...state, probation: { ...probation, failedTurns } });
+    return "counted";
+  }
+  const okTurns = probation.okTurns + 1;
+  if (okTurns >= CODEX_PROBATION_TURNS) {
+    deps.save({ ...state, probation: null });
+    return "trusted";
+  }
+  deps.save({ ...state, probation: { ...probation, okTurns, failedTurns: 0 } });
+  return "counted";
 }
 
 export interface CodexUpkeepTiming {
@@ -148,11 +248,13 @@ export interface CodexUpkeepTiming {
 
 export const CODEX_UPKEEP_TIMING: CodexUpkeepTiming = { first: FIRST_CHECK_MS, every: CODEX_CHECK_MS, busy: BUSY_RETRY_MS, maxBackoff: MAX_BACKOFF_MS, jitter: 0.2 };
 
-export function startCodexUpkeep(deps: CodexUpkeepDeps, timing: CodexUpkeepTiming = CODEX_UPKEEP_TIMING, random: () => number = Math.random): { stop(): void; checkSoon(): void } {
+export function startCodexUpkeep(deps: CodexUpkeepDeps, timing: CodexUpkeepTiming = CODEX_UPKEEP_TIMING, random: () => number = Math.random): { stop(): void } {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let stopped = false;
   let running = false;
   let failures = 0;
+  // The last turns of builds not on probation: if they failed as well, a failing new build is not the one to blame.
+  const earlier: boolean[] = [];
   const spread = (ms: number) => Math.max(0, Math.round(ms * (1 + timing.jitter * (random() * 2 - 1))));
   const schedule = (ms: number) => {
     if (stopped) return;
@@ -172,7 +274,7 @@ export function startCodexUpkeep(deps: CodexUpkeepDeps, timing: CodexUpkeepTimin
         next = Math.min(timing.every * 2 ** failures, timing.maxBackoff);
       } else failures = 0;
     } catch (error) {
-      deps.log(`codex upkeep: check failed: ${error instanceof Error ? error.message : String(error)}`);
+      deps.log(`codex upkeep: check failed: ${message(error)}`);
       failures += 1;
       next = Math.min(timing.every * 2 ** failures, timing.maxBackoff);
     } finally {
@@ -180,53 +282,54 @@ export function startCodexUpkeep(deps: CodexUpkeepDeps, timing: CodexUpkeepTimin
     }
     schedule(next);
   };
-  const unwatch = onCodexLaunch((started) => { void codexLaunchSettled(deps, started); });
+  const unwatch = onCodexRun((run) => {
+    const probation = deps.state().probation;
+    if (run.kind === "turn" && run.version !== probation?.version) {
+      earlier.push(run.outcome !== "ok");
+      if (earlier.length > 10) earlier.shift();
+    }
+    void codexRunSeen(deps, run, earlier.some(Boolean)).catch((error: unknown) => deps.log(`codex upkeep: ${message(error)}`));
+  });
   schedule(timing.first);
-  return {
-    stop: () => { stopped = true; unwatch(); if (timer) clearTimeout(timer); },
-    checkSoon: () => { if (!running && failures === 0) schedule(0); },
-  };
+  return { stop: () => { stopped = true; unwatch(); if (timer) clearTimeout(timer); } };
 }
 
-/** On by default everywhere; DUSK_CODEX_AUTO_UPDATE=0 turns it off. */
+/** On by default everywhere; DUSK_CODEX_AUTO_UPDATE=0 turns it off on this server, `"codex": { "auto": false }` in
+ * dusk.bot's catalog everywhere. */
 export function codexAutoUpdateEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.DUSK_CODEX_AUTO_UPDATE !== "0";
 }
 
-/** POSIX looks `codex` up on the spawn's own PATH, so it is the one the engines spawn with: the app's folder first. */
-export function readCodexVersion(cli = "codex"): Promise<string | null> {
-  return new Promise((resolve) => {
-    execCli(cli, ["--version"], { env: { ...process.env, PATH: augmentedPath() }, timeout: 30_000, killSignal: "SIGKILL", maxBuffer: 64 * 1024 }, (error, stdout) => {
-      const version = error ? "" : String(stdout).trim().split("\n")[0]!.trim();
-      resolve(version || null);
-    });
-  });
-}
-
-const probeEnv = () => ({ ...process.env, PATH: augmentedPath() });
 /** The registry is read once per check (about every 5 minutes), never from a cached answer. */
 const readRelease = createCodexReleaseAgeReader(fetch, Date.now, 0);
 
 export function codexUpkeepFor(
-  registry: Pick<ProviderRegistry, "entries" | "forgetSnapshots" | "readEngine">,
-  options: { dataDir: string; required: boolean; turnsRunning: () => number; log: (line: string) => void; modelsChanged?: () => void },
+  registry: Pick<ProviderRegistry, "entries" | "forgetSnapshots" | "readEngine" | "instances" | "cliTarget" | "knownSnapshot" | "codexPolicy">,
+  options: { dataDir: string; cloud: boolean; turnsRunning: () => number; log: (line: string) => void; modelsChanged?: () => void },
 ): CodexUpkeepDeps {
   const { dataDir } = options;
+  const env = () => codexProbeEnv();
   return {
-    installedVersion: () => readCodexVersion(),
+    inUse: () => registry.instances().some((instance) => instance.driverKind === "codex" && instance.enabled !== false
+      && registry.cliTarget(instance.instanceId)?.cli === "codex" && registry.knownSnapshot(instance.instanceId)?.authenticated === true),
+    installedVersion: async () => {
+      const probe = await probeCodexVersion("codex", null, env());
+      return probe.kind === "ok" ? probe.value : null;
+    },
     latestRelease: readRelease,
+    policy: () => registry.codexPolicy(),
     now: Date.now,
     turnsRunning: options.turnsRunning,
-    required: options.required,
+    keepPrevious: !options.cloud,
+    freeBytes: () => codexDiskFreeBytes(dataDir),
     state: () => readCodexVersionsState(dataDir),
     save: (state) => writeCodexVersionsState(dataDir, state),
-    stage: (version, integrity) => stageCodexVersion(version, integrity, { dataDir }),
-    verify: async (launcher, version) => {
-      const reported = await readCodexVersion(launcher);
-      if (bare(reported) !== version) return null;
-      return readCodexAppServerModelCatalog(launcher, probeEnv(), 20_000);
-    },
-    currentModels: async () => (await readCodexAppServerModelCatalog("codex", probeEnv(), 20_000))?.options.map((option) => option.id) ?? null,
+    check: (version) => checkCodexRelease(version),
+    stage: (release) => stageCodexVersion(release, { dataDir }),
+    probeVersion: (launcher, version) => probeCodexVersion(launcher, version, env()),
+    probeModels: (launcher) => probeCodexModels(launcher, env()),
+    currentModels: () => probeCodexModels("codex", env()),
+    managedCli: (cli) => cli === "codex" && dirname(findCliCandidates("codex")[0] ?? "") === managedCodexBinDir(dataDir),
     activate: (version) => activateManagedCodex(dataDir, version),
     deactivate: () => deactivateManagedCodex(dataDir),
     prune: (keep) => pruneManagedCodex(dataDir, keep),

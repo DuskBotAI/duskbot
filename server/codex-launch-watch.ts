@@ -1,17 +1,22 @@
-type LaunchListener = (started: boolean) => void;
+/** One Codex app-server launch or turn the driver saw: `version` is the CLI's own (from `initialize`), null when unknown;
+ * `cli` is the engine's configured command, which is the managed copy only when it is the default `codex`. */
+export type CodexRun =
+  | { kind: "launch"; started: boolean; version: string | null; cli: string }
+  | { kind: "turn"; outcome: "ok" | "failed" | "crashed"; version: string | null; cli: string };
 
-const listeners = new Set<LaunchListener>();
+type Listener = (run: CodexRun) => void;
 
-/** Called by the Codex driver when a turn's app-server answered `initialize` (true) or failed before it (false). */
-export function noteCodexLaunch(started: boolean): void {
+const listeners = new Set<Listener>();
+
+export function noteCodexRun(run: CodexRun): void {
   for (const listener of listeners) {
     try {
-      listener(started);
+      listener(run);
     } catch {}
   }
 }
 
-export function onCodexLaunch(listener: LaunchListener): () => void {
+export function onCodexRun(listener: Listener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }

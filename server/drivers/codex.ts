@@ -19,9 +19,8 @@ import { botBox } from "../bot-box/box.ts";
 import { engineReadScope } from "./engine-read-scope.ts";
 import { assertProfileApplied, namedApprovalParams, type CodexApprovalParams } from "./codex-read-profile.ts";
 import { laterStartup, openStartupModelCatalog, unconfirmedModelCatalog, writeStartupModelCache } from "../startup-model-catalog.ts";
-import { noteCodexLaunch } from "../codex-launch-watch.ts";
+import { initializeCodexAppServer, reportCodexTurn } from "./codex-launch-report.ts";
 import { cloudHomeConfigured } from "../cloud-home.ts";
-import { serverVersion } from "../environment.ts";
 import { ChatGptPlanAuthController } from "./chatgpt-plan-auth.ts";
 import { captureCliTree, cliVersionReader, describeSpawnFailure, execCli, killCliTree, spawnCli, waitForExit } from "../procs.ts";
 import { CodexAppServerPool, codexSpawnKey, codexWarmEnabled, type CodexUsageTotal } from "./codex-app-server-pool.ts";
@@ -826,6 +825,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       const settle = async (ok: boolean, stopReason: string | null, keep = false) => {
         if (state.settled) return;
         state.settled = true;
+        reportCodexTurn(server.initialized, config.cli, ok, stopReason);
         for (const finish of Array.from(asks.values())) finish("deny", "dusk bot: the turn ended", "system");
         for (const p of rpcPending.values()) p.reject(new Error("turn settled"));
         rpcPending.clear();
@@ -1384,10 +1384,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       try {
         let initialized = server.initialized as { userAgent?: unknown } | undefined;
         if (initialized === undefined) {
-          // Named permission profiles (capabilities.experimentalApi) are an experimental app-server field in Codex 0.151.
-          try { initialized = await request("initialize", { clientInfo: { name: "duskbot", title: "dusk bot", version: serverVersion() }, capabilities: { experimentalApi: true } }); }
-          catch (error) { if (!abandoned) noteCodexLaunch(false); throw error; }
-          noteCodexLaunch(true);
+          initialized = await initializeCodexAppServer(request, config.cli, () => abandoned);
           send({ jsonrpc: "2.0", method: "initialized", params: {} });
           server.initialized = initialized ?? null;
         }

@@ -33,10 +33,36 @@ export interface CuratedEngine {
   models: CuratedModel[];
 }
 
+/** dusk.bot's hold on Codex updates, read by every server within one catalog refresh. */
+export interface CodexUpdatePolicy {
+  /** false: no server installs or switches Codex. */
+  auto: boolean;
+  /** No newer release than this is installed. */
+  max?: string;
+  /** A copy below this is lifted without waiting out the soak. */
+  min?: string;
+  /** Never installed; a server running one of these switches off it, back to the build before or the person's own. */
+  blocked: string[];
+}
+
 export interface DuskModelsDocument {
   schema: 1;
   updatedAt: string;
   engines: Record<string, CuratedEngine>;
+  codex?: CodexUpdatePolicy;
+}
+
+const RELEASE = /^\d+\.\d+\.\d+$/;
+
+function parseCodexPolicy(raw: unknown): CodexUpdatePolicy | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const policy = raw as { auto?: unknown; max?: unknown; min?: unknown; blocked?: unknown };
+  return {
+    auto: policy.auto !== false,
+    ...(typeof policy.max === "string" && RELEASE.test(policy.max) ? { max: policy.max } : {}),
+    ...(typeof policy.min === "string" && RELEASE.test(policy.min) ? { min: policy.min } : {}),
+    blocked: Array.isArray(policy.blocked) ? policy.blocked.filter((value): value is string => typeof value === "string" && RELEASE.test(value)).slice(0, 100) : [],
+  };
 }
 
 export type DuskModelsRefresh = "disabled" | "fresh" | "updated" | "unchanged" | "failed";
@@ -44,7 +70,7 @@ export type DuskModelsRefresh = "disabled" | "fresh" | "updated" | "unchanged" |
 /** A document from any source (bundled, cache, dusk.bot), or null when it is not one. Bad rows are left out. */
 export function parseDuskModels(raw: unknown): DuskModelsDocument | null {
   if (!raw || typeof raw !== "object") return null;
-  const doc = raw as { schema?: unknown; updatedAt?: unknown; engines?: unknown };
+  const doc = raw as { schema?: unknown; updatedAt?: unknown; engines?: unknown; codex?: unknown };
   if (doc.schema !== 1 || typeof doc.updatedAt !== "string" || Number.isNaN(Date.parse(doc.updatedAt))) return null;
   if (!doc.engines || typeof doc.engines !== "object" || Array.isArray(doc.engines)) return null;
   const engines: Record<string, CuratedEngine> = {};
@@ -72,7 +98,8 @@ export function parseDuskModels(raw: unknown): DuskModelsDocument | null {
       models,
     };
   }
-  return { schema: 1, updatedAt: new Date(Date.parse(doc.updatedAt)).toISOString(), engines };
+  const codex = parseCodexPolicy(doc.codex);
+  return { schema: 1, updatedAt: new Date(Date.parse(doc.updatedAt)).toISOString(), engines, ...(codex ? { codex } : {}) };
 }
 
 const isVersion = (token: string) => /^\d+(\.\d+)*$/.test(token);

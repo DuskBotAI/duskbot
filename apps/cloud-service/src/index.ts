@@ -29,6 +29,7 @@ import type { ProviderCostProfile } from "./power/cost.ts";
 import "./state.ts";
 import { createHomeUpdates, createReleaseFile, type HomeRelease } from "./home-update.ts";
 import { createComputerHealth } from "./computer-health.ts";
+import { createDiskUpkeep } from "./disk-upkeep.ts";
 import { createPolicySource, UPDATE_POLICY_PATH, type PolicySource } from "./update-policy.ts";
 
 /** a retention notice: the plain letter, and what it is about for a richer rendering */
@@ -75,10 +76,9 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
       const { backups, backupSecret } = deps, previous = deps.previousBackupSecret ?? null;
       const generations = () => ctx.clouds().flatMap(c => (c.managed?.backups ?? []).map(g => ({ c, g })));
       guardBackupSecret(ctx.dataDir, backupSecret, previous, old => {
+        // a piece at a time: a generation is never opened whole in memory, whatever its size
         for (const { c, g } of generations()) {
-          const tar = backups.read(c.id, homeBackupKey(old, c.id), g.file);
-          const record = backups.write(c.id, homeBackupKey(backupSecret, c.id), tar);
-          if (!backups.read(c.id, homeBackupKey(backupSecret, c.id), record.file).equals(tar)) throw new Error("A backup did not verify after sealing it with the new secret.");
+          const record = backups.resealSync(c.id, homeBackupKey(old, c.id), homeBackupKey(backupSecret, c.id), g.file);
           const file = g.file;
           Object.assign(g, { file: record.file, bytes: record.bytes, sha256: record.sha256 });
           ctx.commit();
@@ -87,7 +87,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
       }, secret => {
         const newest = generations().sort((a, b) => b.g.at - a.g.at)[0];
         if (!newest) return null;
-        try { backups.read(newest.c.id, homeBackupKey(secret, newest.c.id), newest.g.file); return true; } catch { return false; }
+        return backups.opensSync(newest.c.id, homeBackupKey(secret, newest.c.id), newest.g.file);
       });
       const base = deps.policy ?? DEFAULT_POLICY;
       const releaseKeys = deps.releaseKeys ?? PINNED_RELEASE_KEYS;
@@ -107,9 +107,10 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
           deps.alert?.({ at: ctx.now(), cloudId, action: "cost_ceiling", actor: "reconciler", reason: text.slice(0, 120) });
         } });
       const computer = createComputerHealth({ provider, image: HOME_IMAGE, audit: deps.audit, ...(deps.alert ? { alert: deps.alert } : {}), now: ctx.now, save: ctx.save });
+      const disk = createDiskUpkeep({ provider, image: HOME_IMAGE, audit: deps.audit, ...(deps.alert ? { alert: deps.alert } : {}), now: ctx.now, save: ctx.save });
       const updates = createHomeUpdates({ provider, image: HOME_IMAGE, home: ctx.home, audit: deps.audit, releaseKeys, requireSigned: settings.requireSigned, now: ctx.now, save: ctx.save, computer,
         releases: () => [deps.release?.() ?? null, settings.package], policy: () => deps.updatePolicy?.policy() ?? null });
-      const lifecycle: Lifecycle = createLifecycle({ ...deps, provider, settings, updates, computer, image: HOME_IMAGE, starts, spend, sleepPolicy, costProfile: profile, rails: params.rails, home: ctx.home, now: ctx.now, save: ctx.save, stored: ctx.stored, unseal: ctx.unseal, seal: ctx.seal,
+      const lifecycle: Lifecycle = createLifecycle({ ...deps, provider, settings, updates, computer, disk, image: HOME_IMAGE, starts, spend, sleepPolicy, costProfile: profile, rails: params.rails, home: ctx.home, now: ctx.now, save: ctx.save, stored: ctx.stored, unseal: ctx.unseal, seal: ctx.seal,
         dashboardUrl: ctx.dashboardUrl, adminOrigin: ctx.adminOrigin, removeWorkspace: ctx.removeWorkspace, clouds: ctx.clouds, entitle: ctx.entitlement, ...(ctx.linkGrant ? { linkGrant: ctx.linkGrant } : {}), releaseKeys, labelKey });
       const sweep = createSweep({ dataDir: ctx.dataDir, file: "machine-sweep.json", provider, audit: deps.audit, retentionDays: settings.retentionDays, now: ctx.now });
       const claimLimits = new Map<string, { count: number; until: number }>();
@@ -206,6 +207,7 @@ export function createManagedCloud(deps: ManagedCloudDeps): ManagedCloudFactory 
         egressAllow: (c, gb, who) => lifecycle.egressAllow(c, gb, who),
         exportWake: c => { const answer = lifecycle.exportWake(c); if ("state" in answer && answer.state === "waking") ctx.kick?.(c.id); return answer; },
         usage: async (c, from) => c.serverId ? provider.usage(c.serverId, from).catch(() => null) : null,
+        workspaceCost: async () => provider.workspaceCost ? provider.workspaceCost() : null,
         handle,
         close: () => { sweep.close(); starts.close(); },
       };

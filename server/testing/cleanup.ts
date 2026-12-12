@@ -2,6 +2,9 @@
 import type { ChildProcess } from "node:child_process";
 import { rmSync } from "node:fs";
 
+/** How long a SIGKILLed child gets to report its exit before the wait gives up and says so. */
+const KILL_WAIT_MS = 10_000;
+
 export interface WaitForExitOptions {
   /** Sent immediately. Omit for a child the caller has already signalled. */
   signal?: NodeJS.Signals;
@@ -34,12 +37,15 @@ export function waitForExit(
       } catch {}
     }
 
+    // Both timers stay referenced: this promise is awaited, and a teardown that lets its process exit while the
+    // escalation is still pending leaves the child running (a fixture server outlived its test that way).
     timer = setTimeout(() => {
       child.kill("SIGKILL");
-      timer = setTimeout(done, 2_000);
-      timer.unref?.();
+      timer = setTimeout(() => {
+        console.warn(`test cleanup: pid ${child.pid} was still running ${KILL_WAIT_MS / 1000} s after SIGKILL`);
+        done();
+      }, KILL_WAIT_MS);
     }, graceMs);
-    timer.unref?.();
   });
 }
 

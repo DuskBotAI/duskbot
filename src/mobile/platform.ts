@@ -264,6 +264,8 @@ export interface MobilePlatform {
   requestPushPermission?(): Promise<"granted" | "denied" | "prompt">;
   openPushSettings?(): Promise<void>;
   onNotificationOpen?(listener: (target: MobileOpenTarget) => void): () => void;
+  /** A push about a chat that reached the app while it runs (foreground on iPhone, any live process on Android). */
+  onPushReceived?(listener: (target: MobileOpenTarget) => void): () => void;
   /** The conversation on screen, null for none: a push about it shows nothing while the app is open, any other shows
    * the system's own banner. */
   setViewingThread?(threadId: string | null): void;
@@ -281,6 +283,9 @@ export interface MobilePlatform {
   /** A push's button, its reply field, a tap on a push from the bot host, or a Live Activity's button; one that arrived
    * before a listener waits for the first. */
   onPhoneAction?(listener: (action: NativeAction) => void): () => void;
+  /** A notification tap, a push's button or a link that opened the app is waiting for the page to take it: what it opens
+   * is shown first, never the chat the app was left on. */
+  launchOpens?(): boolean;
   /** The iPhone's Live Activities (ActivityKit), where the system allows them. */
   turnActivity?: TurnActivityBridge;
   /** The chat header and composer drawn in the OS's own glass, where the app has it. */

@@ -12,6 +12,7 @@ import { toolDetailPreview } from "../tool-summary.ts";
 import { availableTools, catalogProfileFromEnv, type CatalogProfile } from "./agents-catalog.ts";
 import {
   BRIDGE_HOT_TOOL_NAMES,
+  listedUpFront,
   BRIDGE_NAMES_MAX_CHARS,
   FIND_MATCHES_MAX,
   FIND_TOOL,
@@ -172,8 +173,17 @@ describe("what a bridged turn is listed", () => {
       const together = [...listed, ...bridge.hidden].sort((a, b) => order.get(a.name)! - order.get(b.name)!);
       expect(names(together), name).toEqual(names(tools));
       expect(names(bridge.listed).slice(-2), name).toEqual([FIND_TOOL, USE_TOOL]);
-      expect(names(bridge.hidden).some((hidden) => BRIDGE_HOT_TOOL_NAMES.has(hidden)), name).toBe(false);
+      const profile = new Set(names(tools));
+      expect(names(bridge.hidden).some((hidden) => listedUpFront(hidden, profile)), name).toBe(false);
     }
+  });
+
+  it("lists create_artifact up front in create_document's place once artifacts are on", () => {
+    const listed = (artifacts: boolean) => names(createToolBridge(availableTools(catalogProfileFromEnv({ DUSK_ARTIFACTS: artifacts ? "1" : "0" })) as BridgeTool[]).listed);
+    expect(listed(false)).toContain("create_document");
+    expect(listed(false)).not.toContain("create_artifact");
+    expect(listed(true)).toContain("create_artifact");
+    expect(listed(true)).not.toContain("create_document");
   });
 
   it("never hides a tool the host counts as an outward action by its name", () => {

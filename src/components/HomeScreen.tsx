@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { t } from "@/lib/i18n";
+import { deviceWord, t } from "@/lib/i18n";
 import { pausedLine } from "@/lib/paused-cloud";
 import type { LocaleKey } from "@/locales";
 import type { HomeView, HomeBridge } from "../../electron/home-window.mjs";
 import { CloudAsleepHome } from "./CloudAsleepHome";
 import { CloudSetupSteps } from "./CloudSetupSteps";
+import { openServerMenu } from "./DesktopWorkspaceSwitcher";
 
 const MACHINE: Record<string, LocaleKey> = {
   stopped: "cloudHome.stopped",
@@ -67,6 +68,17 @@ function RemoveFromList({ name, remove }: { name: string; remove: () => Promise<
   </div>;
 }
 
+/** A deleted Cloud leaves nothing to wait for: this computer's own page, else the list of places (an older app). */
+function OpenThisComputer({ onFailed }: { onFailed: () => void }) {
+  const workspaces = window.duskDesktop?.workspaces;
+  if (!workspaces) return null;
+  const go = () => {
+    const menu = () => openServerMenu(workspaces);
+    void (workspaces.open ? workspaces.open("local").catch(menu) : menu()).catch(onFailed);
+  };
+  return <button type="button" data-home-open-local="" className="ui-button ui-button-primary mt-2" onClick={go}>{t("vpsLink.transfer.openThisDevice", { device: deviceWord() })}</button>;
+}
+
 /**
  * This computer's own screen in the desktop window while a place can't be shown (My Cloud once it is home, or asked for while
  * the Admin sets it up, a team's Cloud, or another Cloud of the person's own): why, in plain words, and at most one thing to
@@ -121,6 +133,7 @@ export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: ()
         {text.action === "manage" && manage && <button type="button" className="ui-button mt-2" onClick={() => act(manage)}>{t("cloudAccount.manageInBrowser")}</button>}
         {button && run[button] && <button type="button" data-home-action={button} className={button === "retry" ? "ui-button mt-2" : "ui-button ui-button-primary mt-2"}
           onClick={() => act(run[button]!)}>{t(BUTTON[button])}</button>}
+        {view?.screen === "gone" && <OpenThisComputer onFailed={() => setFailed(true)} />}
         {removable && <RemoveFromList name={view.name ?? t("cloudSetup.myCloud")} remove={() => bridge.remove!()} />}
         {opened && <p role="status" className="animate-[dusk-fade-in_var(--dusk-duration-slow)_var(--dusk-ease-out)] text-[13px] leading-relaxed text-ink-secondary">{t("pausedCloud.opened")}</p>}
         {failed && <p role="alert" className="text-[13px] text-danger">{t("cloudAccount.actionFailed")}</p>}

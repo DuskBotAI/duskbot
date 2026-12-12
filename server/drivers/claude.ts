@@ -2,7 +2,7 @@
 // each turn settled by the CLI's own `result` frame.
 import { outboundSendKey } from "../../shared/declined-sends.ts";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, unlinkSync } from "node:fs";
 import { createServer as createNetServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { join, dirname, isAbsolute, normalize } from "node:path";
@@ -71,7 +71,7 @@ import type { KeepWarmContract } from "./claude-keepwarm.ts"; import { claudeFor
 import { BACKGROUND_CALL_TIMEOUT_MS, backgroundCallArgs, spawnBackgroundCall } from "./claude-background.ts";
 import { permissionLaunchCwd, shellRequest } from "./permission-command.ts"; import { readToolPaths } from "../own-file-reads.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts"; import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
-import { claudeToolDraft } from "./tool-progress.ts";
+import { claudeToolDraft } from "./tool-progress.ts"; import { turnTempDir, writeTurnFile } from "../disk-room.ts";
 import {
   ASK_USER_QUESTION_TOOL,
   ASK_USER_TOOL,
@@ -1108,7 +1108,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       // The MCP config carries credentials and argv is readable via `ps`: a 0600 file, removed at settle.
       let mcpConfigPath: string | null = null;
       if (Object.keys(mcpServers).length) {
-        mcpConfigPath = join(mkdtempSync(join(tmpdir(), "dusk-mcp-")), "mcp.json");
+        mcpConfigPath = join(turnTempDir("dusk-mcp-"), "mcp.json");
         args.push("--mcp-config", mcpConfigPath);
         args.push("--allowedTools", allowed.join(","));
       }
@@ -1225,8 +1225,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
 
       try {
         if (launchSystem) {
-          systemPromptPath = join(mkdtempSync(join(tmpdir(), "dusk-system-")), "prompt.txt");
-          writeFileSync(systemPromptPath, launchSystem, { mode: 0o600 });
+          systemPromptPath = join(turnTempDir("dusk-system-"), "prompt.txt");
+          writeTurnFile(systemPromptPath, launchSystem);
           args.push("--append-system-prompt-file", systemPromptPath);
         }
         if (socketPath) {
@@ -1288,10 +1288,10 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
 
         // Write once, only after the broker has selected its real endpoint.
         if (mcpConfigPath) {
-          writeFileSync(mcpConfigPath, JSON.stringify({ mcpServers }), { mode: 0o600 });
+          writeTurnFile(mcpConfigPath, JSON.stringify({ mcpServers }));
         }
         if (authSettingsPath) {
-          writeFileSync(authSettingsPath, JSON.stringify(settings), { mode: 0o600 });
+          writeTurnFile(authSettingsPath, JSON.stringify(settings));
         }
         if (sessionId) args.push("--resume", sessionId);
         else args.push("--session-id", newSessionId!);
@@ -2074,7 +2074,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
           return behavior === "allow" ? "allowed-once" : behavior === "answer" ? "answered" : "rejected";
         },
         hasSession: (threadId) => active.has(threadId),
-        enginePid: (threadId) => (active.has(threadId) ? sessions.get(threadId)?.child.pid : undefined),
+        enginePid: (threadId) => (active.has(threadId) ? sessions.get(threadId)?.child.pid : undefined), forceStop: (threadId) => { const session = sessions.get(threadId); if (session) stopSession(session); },
         cacheKeepWarm: forks.adapter,
         stopAll: async () => {
           for (const { stop } of active.values()) stop();

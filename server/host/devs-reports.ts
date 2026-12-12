@@ -48,6 +48,8 @@ const MAX_WAITING = 50;
 /** A line older than this is history arriving (a restore, a move), not a person writing now. */
 const FRESH_MS = 10 * 60_000;
 const REPEAT_MS = 30 * 60_000;
+/** Turns followed at once: a backstop, since a turn's record goes when it ends. */
+const MAX_TURNS = 500;
 const SCANNED_LINES = 300;
 
 /** The first question about open reports after a start (an update starts the server, and is when a fix arrives), then how often. */
@@ -74,10 +76,12 @@ const trackedSchema = z.object({ reportId: z.string().regex(/^[A-Za-z0-9_-]{1,64
 const fileSchema = z.object({ version: z.literal(1), waiting: z.array(waitingSchema).max(MAX_WAITING), outbox: z.array(queuedSchema).max(MAX_OUTBOX),
   tracked: z.array(trackedSchema).max(MAX_TRACKED).optional() });
 const bodySchema = z.object({
-  went_wrong: z.string().trim().min(1).max(2_000), you_saw: z.string().trim().max(3_000).optional(), steps: z.string().trim().max(2_000).optional(),
+  message: z.string().trim().max(40).optional(), went_wrong: z.string().trim().min(1).max(2_000), you_saw: z.string().trim().max(3_000).optional(), steps: z.string().trim().max(2_000).optional(),
 }).strict();
 
-type Waiting = z.infer<typeof waitingSchema> & { answered?: boolean; offered?: boolean; restored?: boolean };
+/** The turn that answers a message: the first to begin after it was written, or a retry of that turn's request. */
+type Owner = { generation: string; request?: string };
+type Waiting = z.infer<typeof waitingSchema> & { answered?: boolean; offered?: boolean; restored?: boolean; owner?: Owner };
 type Queued = z.infer<typeof queuedSchema>;
 type Tracked = z.infer<typeof trackedSchema>;
 /** What the person is told, and the words in a bot's reply that show it already told them. */
@@ -126,6 +130,8 @@ export interface DevsReportContext {
   json: typeof sendJson;
   botId: string;
   threadId: string;
+  /** The turn making the call: its capability's generation. */
+  turn: { generation: string };
   readBody: () => Promise<unknown>;
 }
 
@@ -152,8 +158,18 @@ const droppedLine = (language: string | undefined) => serverLine(language, "serv
 /** A failure line names Dusk in every language: a bot reply that does has passed it on. */
 const FAILED_MARKER = "Dusk";
 
-/** Rides on the turn that answers a @devs message. */
-const TURN_NOTE = "\n\n[From dusk bot, not the person: this message tags @devs, so it is a bug report for dusk bot's developers. Call report_bug once, first: what the person says went wrong; what you saw yourself in this conversation (errors, failed tools, stuck steps), or that you saw nothing unusual; and steps to reproduce. Leave out passwords, keys, tokens and file contents; dusk bot adds the app's own diagnostics. Then tell the person, word for word, the line report_bug returns, and help with the problem if you can.]";
+/** Rides on the turn that owns @devs messages: each with its ref, the message's own id, so a ref never names another message. */
+const turnNote = (owned: readonly Waiting[]) => `\n\n[From dusk bot, not the person: ${owned.length > 1
+  ? "these messages tag @devs, so they are bug reports for dusk bot's developers. Call report_bug once for each, first, with message set to its ref:"
+  : "this message tags @devs, so it is a bug report for dusk bot's developers. Call report_bug once, first, with message set to its ref:"} ${
+  listed(owned)}. In each call: what the person says went wrong; what you saw yourself in this conversation (errors, failed tools, stuck steps), or that you saw nothing unusual; and steps to reproduce. Leave out passwords, keys, tokens and file contents; dusk bot adds the app's own diagnostics. Then tell the person, word for word, the line report_bug returns, and help with the problem if you can.]`;
+/** A call bound to none of its turn's messages: it names no report, since any report it could name is another message's. */
+const NOT_THIS_TURNS = "Nothing sent: dusk bot sends the report for this @devs message itself and tells the person in the chat. Do not call report_bug again for it, and do not give the person a report id.";
+const listed = (owned: readonly Waiting[]) => owned.map((entry) => `${entry.messageId} "${clip(entry.words.replace(/\s+/g, " ").trim(), 160)}"`).join("; ");
+const whichOne = (owned: readonly Waiting[]) => `Nothing sent: more than one message in this chat tags @devs, so say which one this report is for. Call report_bug again with message set to the ref of the one it is for: ${
+  listed(owned)}. dusk bot reports any other @devs message itself; do not report it here.`;
+const repeated = (said: Told) => said.ok ? `Already sent as report ${said.marker}: report_bug sends once per @devs message. Do not call it again for it.`
+  : `Already tried and not sent: "${said.line}" Do not call report_bug again for it.`;
 
 const iso = (at: number) => new Date(at).toISOString();
 const firstLine = (text: string | undefined) => (text ?? "").split("\n").map((line) => line.trim()).find(Boolean) ?? "";
@@ -205,6 +221,9 @@ export function createDevsReports(deps: DevsReportsDeps) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") console.warn(`devs reports: ${file} is unreadable; starting fresh`);
   }
   const inFlight = new Map<string, Promise<Told>>();
+  /** The running turn on each conversation, and the reports each running turn sent from its calls, by ref (none: no entry). */
+  const liveTurn = new Map<string, string>();
+  const claims = new Map<string, Map<string, Promise<Told>>>();
   const retrying = new Set<Queued>();
   let told: Array<{ threadId: string; messageId: string; said: Told; until: number }> = [];
   const lastSent = new Map<string, { reportId: string; at: number }>();
@@ -212,7 +231,7 @@ export function createDevsReports(deps: DevsReportsDeps) {
 
   const save = () => {
     try {
-      writeFileAtomic(file, `${JSON.stringify({ version: 1, waiting: waiting.map(({ answered: _a, offered: _o, restored: _r, ...entry }) => entry), outbox, tracked })}\n`, { mode: 0o600 });
+      writeFileAtomic(file, `${JSON.stringify({ version: 1, waiting: waiting.map(({ answered: _a, offered: _o, restored: _r, owner: _w, ...entry }) => entry), outbox, tracked })}\n`, { mode: 0o600 });
     } catch (error) {
       console.warn(`devs reports: could not save ${file}: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -431,18 +450,41 @@ export function createDevsReports(deps: DevsReportsDeps) {
     }
   }
 
-  /** report_bug from the bot answering a @devs message in this conversation. */
-  async function fromBot(botId: string, threadId: string, summary: BotSummary): Promise<{ status: number; text: string }> {
+  // Security/data invariant: a report goes with a bot's summary only when the running turn that owns its message calls for
+  // it by its ref (the message's id), or calls with no ref while it is the chat's only waiting @devs message; and a call is
+  // told only the outcome of the message it named. So no report carries a summary written for another message, and nobody
+  // is told another report's id.
+  /** report_bug from a turn in this conversation, for the message its ref names. */
+  async function fromBot(botId: string, threadId: string, summary: BotSummary, turn: DevsReportContext["turn"], ref?: string): Promise<{ status: number; text: string }> {
     const bot = store.bot(botId);
-    const entry = waiting.filter((one) => one.threadId === threadId).at(-1);
+    const live = liveTurn.get(threadId) === turn.generation;
+    const inChat = waiting.filter((one) => one.threadId === threadId);
+    const unsent = live ? inChat.filter((one) => one.owner?.generation === turn.generation && !inFlight.has(one.messageId)) : [];
+    const key = ref?.toLowerCase();
+    let entry: Waiting | undefined;
+    if (key === undefined) {
+      if (inChat.length === 1 && unsent.length === 1) entry = unsent[0];
+      else if (unsent.length) return { status: 200, text: whichOne(unsent) };
+    } else {
+      entry = unsent.find((one) => one.messageId.toLowerCase() === key);
+      const named = inChat.find((one) => one.messageId.toLowerCase() === key)?.messageId;
+      const earlier = !entry ? (live ? claims.get(turn.generation)?.get(key) : undefined) ?? (named ? inFlight.get(named) : undefined) : undefined;
+      if (earlier) return { status: 200, text: repeated(await earlier) };
+      const sent = !entry ? tracked.find((one) => one.threadId === threadId && one.messageId.toLowerCase() === key) : undefined;
+      if (sent) return { status: 200, text: repeated({ ok: true, line: "", marker: sent.reportId }) };
+    }
     if (!bot || !entry) {
       const last = lastSent.get(threadId);
-      if (last && now() - last.at < REPEAT_MS) return { status: 200, text: `Already sent as report ${last.reportId}: report_bug sends once per @devs message. Do not call it again for it.` };
+      if (waiting.some((one) => one.threadId === threadId) || (last && now() - last.at < REPEAT_MS)) return { status: 200, text: NOT_THIS_TURNS };
       return { status: 409, text: "report_bug sends only for a message that tags @devs, once per message. To report a problem to dusk bot's developers, the person types @devs and a few words about what went wrong." };
     }
-    const fallingBack = inFlight.has(entry.messageId);
-    const said = await deliver(entry, { bot, summary });
-    if (!fallingBack) told.push({ threadId, messageId: entry.messageId, said, until: now() + LONGEST_WAIT_MS });
+    // taken before anything is awaited, so a second call for the same message at the same moment is answered as repeated
+    const attempt = deliver(entry, { bot, summary });
+    const mine = claims.get(turn.generation) ?? new Map<string, Promise<Told>>();
+    claims.set(turn.generation, mine.set(entry.messageId.toLowerCase(), attempt));
+    if (claims.size > MAX_TURNS) claims.delete(claims.keys().next().value!);
+    const said = await attempt;
+    told.push({ threadId, messageId: entry.messageId, said, until: now() + LONGEST_WAIT_MS });
     timer?.poke();
     return { status: 200, text: `${said.ok ? "Sent" : "Not sent"}. Tell the person this line in your reply, word for word: "${said.line}"` };
   }
@@ -471,6 +513,8 @@ export function createDevsReports(deps: DevsReportsDeps) {
       const before = waiting.length + tracked.length;
       waiting = waiting.filter((entry) => entry.threadId !== change.threadId);
       tracked = tracked.filter((entry) => entry.threadId !== change.threadId);
+      const generation = liveTurn.get(change.threadId);
+      if (generation) { liveTurn.delete(change.threadId); claims.delete(generation); }
       if (waiting.length + tracked.length !== before) save();
     }
   });
@@ -486,11 +530,35 @@ export function createDevsReports(deps: DevsReportsDeps) {
       for (const one of fixed) one.noted = true;
       if (fixed.length) save();
       const notes = fixed.map((one) => fixedNote(one, one.fixedIn ?? "")).join("");
-      const entry = waiting.filter((one) => one.threadId === threadId && !inFlight.has(one.messageId)).at(-1);
-      if (!entry) return notes;
-      entry.answered = true;
-      entry.offered = entry.offered === true || tools;
-      return notes + (tools ? TURN_NOTE : "");
+      const generation = liveTurn.get(threadId);
+      const unsent = waiting.filter((one) => one.threadId === threadId && !inFlight.has(one.messageId));
+      const answers = generation ? unsent.filter((one) => one.owner?.generation === generation) : unsent.slice(-1);
+      if (!answers.length) return notes;
+      for (const entry of answers) {
+        entry.answered = true;
+        entry.offered = entry.offered === true || tools;
+      }
+      return notes + (tools && generation ? turnNote(answers) : "");
+    },
+    /** A turn begins on a conversation, before it mounts anything. It owns the @devs messages waiting that no turn owns yet,
+     * and takes over those of an earlier turn for the same request (`request`, the line both answer: a retry). A message
+     * written while it sets up is the next turn's. */
+    turnBegins(threadId: string, generation: string, request?: string): void {
+      const previous = liveTurn.get(threadId);
+      if (previous && previous !== generation) claims.delete(previous);
+      liveTurn.set(threadId, generation);
+      if (liveTurn.size > MAX_TURNS) liveTurn.delete(liveTurn.keys().next().value!);
+      for (const entry of waiting) {
+        if (entry.threadId !== threadId || entry.restored || inFlight.has(entry.messageId)) continue;
+        if (entry.owner && (request === undefined || entry.owner.request !== request)) continue;
+        entry.owner = { generation, ...(request !== undefined ? { request } : {}) };
+        entry.answered = true;
+      }
+    },
+    /** The turn ended: its calls bind nothing more, and its messages it never reported go with the server's facts. */
+    turnEnds(threadId: string, generation: string): void {
+      claims.delete(generation);
+      if (liveTurn.get(threadId) === generation) liveTurn.delete(threadId);
     },
     /** A Team Cloud's member left: their reports are no longer followed, so nothing is told about them. */
     forget(person: string) {
@@ -504,9 +572,13 @@ export function createDevsReports(deps: DevsReportsDeps) {
       if (ctx.path !== DEVS_REPORT_PATH) return PASS;
       if (ctx.method !== "POST") return ctx.json(ctx.res, 405, { error: "method not allowed" });
       const body = bodySchema.safeParse(await ctx.readBody());
-      if (!body.success) return ctx.json(ctx.res, 400, { error: "report_bug needs went_wrong (up to 2,000 characters), and may add you_saw and steps." });
-      const { went_wrong: wentWrong, you_saw: seenByBot, steps } = body.data;
-      const answer = await fromBot(ctx.botId, ctx.threadId, { wentWrong, ...(seenByBot ? { seen: seenByBot } : {}), ...(steps ? { steps } : {}) });
+      if (!body.success) {
+        const field = body.error.issues[0]?.path[0];
+        return ctx.json(ctx.res, 400, { error: field === "message" ? "report_bug's message is the ref dusk bot's note gives the @devs message (up to 40 characters)."
+          : "report_bug needs went_wrong (up to 2,000 characters), and may add message, you_saw and steps." });
+      }
+      const { message: ref, went_wrong: wentWrong, you_saw: seenByBot, steps } = body.data;
+      const answer = await fromBot(ctx.botId, ctx.threadId, { wentWrong, ...(seenByBot ? { seen: seenByBot } : {}), ...(steps ? { steps } : {}) }, ctx.turn, ref || undefined);
       return ctx.json(ctx.res, answer.status, answer.status === 200 ? { text: answer.text } : { error: answer.text });
     },
     tick,

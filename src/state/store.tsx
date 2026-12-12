@@ -4,7 +4,7 @@ import { storeApp } from "@/lib/store-app";
 import { aiSendAllowed } from "@/lib/ai-consent-gate";
 import { trailAction } from "@/lib/trail-actions";
 import { cloudAsleep, onCloudPower } from "../lib/cloud-power";
-import { cloudWakingLoad, WAKING_LOAD_MS } from "./waking-load";
+import { cloudWakingLoad, WAKING_LOAD_MS } from "./waking-load"; import { onDeviceBack } from "./device-back";
 import { awayFromChat, chatInFront, noteChatInFront } from "@/lib/chat-in-front";
 import { api, ApiError, snapshotArrays } from "./api";
 import { QueuedBehindError, sendOutbox } from "./send-outbox"; import { inThreadOrder } from "./send-order";
@@ -21,8 +21,9 @@ import { DATA_ROUTES, type DataSheet, type DataTable } from "../../shared/data-s
 import type { NotificationLogEntry } from "../../shared/notification";
 import { isNotificationFeedAction, reduceNotificationFeed, type NotificationFeedAction } from "./notification-feed";
 import { bumpThreadUpdatedAt, mergeTaskStamps, previewOtherThread, rewindThreadUpdatedAt } from "./thread-stamps";
-import { botOpensTo, openBot, openThread, visibleNotificationThread } from "./thread-navigation";
+import { botOpensTo, openBot } from "./thread-navigation";
 import { patchGroupTask } from "./thread-edits";
+import { afterSendMotion, releaseSendHold } from "./send-hold"; import { noteSentHere } from "./optimistic-id";
 import { optimisticMessageId, optimisticUserMessage, sendAnswerLost, sendArrived, sendNotDelivered, sendReconciled } from "./optimistic-send";
 import { dropSentTurn, followSendReceipt, noteSentTurn } from "./sent-turn";
 import { applySendReceipt } from "./send-receipt";
@@ -30,8 +31,8 @@ import { foldSnapshotOntoStreamed, patchedGroups, roomAnswers, snapshotPatch } f
 import { savedStateAction, type SavedOwner, type SavedSnapshot } from "./saved-state";
 import { reduceSwitchBranch, reduceTruncateFrom } from "./branch-actions";
 import { firstLivePage, heldTranscript, keepBotNavigation, keepGroupNavigation, navigatedSince, openElsewhere, pendingSendFollows, visibleMessages } from "./snapshot-navigation";
-import { createTranscriptCache, indexedDbShelf, reconcileTranscript, type CachedTranscript, type SavedStart } from "./transcript-cache";
-import { savedSelection, showSaved, type DataSource } from "./saved-chat-list";
+import { createTranscriptCache, indexedDbShelf, reconcileTranscript, takeSavedStart, type CachedTranscript, type SavedStart } from "./transcript-cache";
+import { savedSelection, showSaved, withSavedStart, type DataSource } from "./saved-chat-list";
 import { TranscriptShelfScope } from "./transcript-scope";
 export { shownTranscript, visibleMessages } from "./snapshot-navigation";
 export { awayFromMainThread, botOpensTo, markedThread, openBot, openBotRow, openBotThread, openRoomThread, openThread, visibleNotificationThread, type ThreadTarget } from "./thread-navigation";
@@ -71,8 +72,9 @@ import { parseComputerHelp } from "@/lib/computer-control";
 import { answerResponse, dismissResponse } from "@/lib/card-answer";
 import { forgetLiveTurns, forgetStopPress, noteRuntimeTurn, sendStop } from "@/lib/stop-turn"; import { forgetTurnStatuses } from "@/state/turn-status"; import { forgetLiveReplies } from "@/state/live-reply";
 import { readLastConversation, rememberConversation } from "@/lib/last-conversation";
-import { readBotPanelOpen, readLastBotSection, rememberBotPanelOpen, rememberBotSection } from "@/lib/last-bot-section";
-import { readOnArrival, showNotification } from "@/lib/notify";
+import { rememberBotPanelOpen, rememberBotSection, withLastBotSection } from "@/lib/last-bot-section";
+import { hasUnreadNotification, withdrawNotifications } from "@/lib/notify";
+import { receiveNotification } from "./notify-frame";
 import { randomUuid } from "@/lib/random-uuid";
 import { callReplyEvent, callReplyOwner, callReplyStream, speechOwner, spokenReplyStream } from "@/lib/spoken-reply-stream";
 import { t } from "@/lib/i18n";
@@ -86,6 +88,7 @@ import { olderRunsSince, ROUTINE_RUNS_WINDOW_MS, trimRoutineRuns, withOlderRouti
 import { reconcileSnapshotQueues, rememberConsumedQueueId, replaceBotQueues } from "./queue-receipts";
 import { useSelectedTranscript } from "./use-selected-transcript";
 import { useTranscriptCache } from "./use-transcript-cache";
+import { useReadOnArrival } from "./use-read-on-arrival";
 
 export type { MausColor } from "@/lib/mascot";
 export type { RoutineRunCardData } from "../../shared/routine-run";
@@ -129,7 +132,7 @@ export type SecretRequestCardData = Omit<import("../../shared/wire").SecretReque
 
 export type ComputerControlState = { held: boolean; helpReason: string | null; help?: import("../../shared/wire").ComputerHelpRef | null };
 
-export interface Message extends Pick<import("../../shared/wire").WireMessage, "widget" | "app" | "fromApp" | "pointed" | "routedBy" | "quickModel" | "automation" | "routineStart" | "publishedPage" | "products" | "document" | "artifact" | "sender" | "setupSuggestion" | "offer" | "helperIntro" | "helperFollowup" | "setupOffer" | "setupChoices" | "setupChoicesPending" | "setupChoicesUpdating" | "setupRequest" | "relay" | "inbox" | "sentDirectly" | "doneWhen" | "bugReport" | "media" | "unconfirmed" | "peerResume" | "quietRun" | "autoSummary"> {
+export interface Message extends Pick<import("../../shared/wire").WireMessage, "widget" | "app" | "fromApp" | "pointed" | "refs" | "routedBy" | "quickModel" | "automation" | "routineStart" | "publishedPage" | "products" | "document" | "artifact" | "sender" | "setupSuggestion" | "offer" | "helperIntro" | "helperFollowup" | "setupOffer" | "setupChoices" | "setupChoicesPending" | "setupChoicesUpdating" | "setupRequest" | "relay" | "inbox" | "sentDirectly" | "doneWhen" | "bugReport" | "media" | "unconfirmed" | "peerResume" | "quietRun" | "autoSummary"> {
   id: string;
   role: "bot" | "user";
   kind: "text" | "options" | "activity" | "screen" | "connector" | "secret" | "signin" | "routine.run" | "goal.run" | "digest" | "compaction" | "call" | "widget" | "app";
@@ -145,7 +148,7 @@ export interface Message extends Pick<import("../../shared/wire").WireMessage, "
   goalRun?: GroupGoalRunCardData;
   call?: import("../../shared/wire").LiveCallRecord;
   channelMode?: "chat" | "goal";
-  tool?: { name: string; ok?: boolean; spoken?: string; setup?: boolean; signIn?: boolean; pickModel?: boolean; newSession?: true; claudeUpdate?: boolean; place?: PlaceRow; resolvedAt?: number; limitResetsAt?: number; limitHold?: import("../../shared/wire").LimitHoldState; partial?: boolean; owned?: boolean; reason?: import("../../shared/failed-turn").FailedReplyReason; blocker?: import("../../shared/failed-turn").BrowserBlocker; errorRef?: string; summary?: string; input?: string; output?: string ; itemId?: string; outputPath?: string; fullResult?: boolean; clipped?: boolean; ms?: number; rescue?: import("../../shared/first-reply-rescue").FirstReplyRescue; step?: import("../../shared/turn-progress").LiveStep; whose?: { person: string; app: string }; label?: string };
+  tool?: { name: string; ok?: boolean; spoken?: string; setup?: boolean; signIn?: boolean; pickModel?: boolean; newSession?: true; claudeUpdate?: boolean; place?: PlaceRow; resolvedAt?: number; limitResetsAt?: number; limitHold?: import("../../shared/wire").LimitHoldState; partial?: boolean; owned?: boolean; reason?: import("../../shared/failed-turn").FailedReplyReason; blocker?: import("../../shared/failed-turn").BrowserBlocker; errorRef?: string; verifyUrl?: string; summary?: string; input?: string; output?: string ; itemId?: string; outputPath?: string; fullResult?: boolean; clipped?: boolean; ms?: number; rescue?: import("../../shared/first-reply-rescue").FirstReplyRescue; step?: import("../../shared/turn-progress").LiveStep; whose?: { person: string; app: string }; label?: string };
   steered?: boolean;
   via?: "api" | "call";
   callId?: string;
@@ -425,8 +428,8 @@ function taskPatchFields(patch: TaskUpdatePatch): Partial<Task> {
     ...(link === undefined ? {} : { link: link ?? undefined }), ...(fallback === undefined ? {} : { fallback: fallback ?? undefined }) };
 }
 
-function openedUnreadDivider(state: AppState, threadId: string, unread: boolean, messages: readonly Message[], lastReadMessageId?: string): AppState["unreadDivider"] {
-  if (!unread || !awayFromChat(threadId)) return state.unreadDivider?.threadId === threadId ? state.unreadDivider : null;
+function openedUnreadDivider(state: AppState, threadId: string, unread: boolean, messages: readonly Message[], lastReadMessageId?: string, away = awayFromChat(threadId)): AppState["unreadDivider"] {
+  if (!unread || !away) return state.unreadDivider?.threadId === threadId ? state.unreadDivider : null;
   const messageId = firstUnreadMessageId(messages, lastReadMessageId);
   return messageId ? { threadId, messageId } : null;
 }
@@ -668,7 +671,7 @@ export type Action =
       sendId?: string;
       replyToId?: string;
       threadId?: string;
-      mode?: "chat" | "goal"; mentions?: string[];
+      mode?: "chat" | "goal"; mentions?: string[]; refs?: import("../../shared/references").MessageRefInput[];
       onError?: () => void;
       /** The server answered the send, or it failed: the composer lets go of its Send button. */
       onSettled?: () => void;
@@ -694,7 +697,7 @@ export type Action =
   /** Applied only if no live.call frame landed and no later lookup answered while it was out. */
   | { type: "liveCallLookup"; call: LiveCallState | null; since: number; seq: number }
   | { type: "profileSaved"; profile: Partial<NonNullable<ConfigStatus["profile"]>> }
-  | { type: "select"; id: string }
+  | { type: "select"; id: string; /** opened again as the server's copy lands: no hop, and its New line though it is on screen */ quiet?: true }
   | {
       type: "send";
       botId: string;
@@ -703,7 +706,7 @@ export type Action =
       replyToId?: string;
       threadId?: string;
       dataContext?: import("../../shared/data-context").DataContext; pointed?: import("../../shared/app-frame/point").PointedElement[]; mode?: "chat" | "goal";
-      followUp?: import("../../shared/follow-up").FollowUp; mentions?: string[]; onError?: () => void; voiceCall?: { callId: string };
+      followUp?: import("../../shared/follow-up").FollowUp; mentions?: string[]; refs?: import("../../shared/references").MessageRefInput[]; onError?: () => void; voiceCall?: { callId: string };
       /** The server answered the send, or it failed: the composer lets go of its Send button. */
       onSettled?: () => void;
     }
@@ -1112,7 +1115,7 @@ export function reducer(state: AppState, action: Action): AppState {
       if (room) {
         return {
           ...state,
-          unreadDivider: openedUnreadDivider(state, room.threadId, room.unread, room.messages, room.lastReadMessageId),
+          unreadDivider: openedUnreadDivider(state, room.threadId, room.unread, room.messages, room.lastReadMessageId, action.quiet || undefined),
           unreadDividerPending: (room.transcriptLoaded === false || room.transcriptStale) && room.unread && awayFromChat(room.threadId) ? room.threadId : undefined,
           activeView: "chat",
           selectedId: action.id,
@@ -1120,19 +1123,17 @@ export function reducer(state: AppState, action: Action): AppState {
         };
       }
       const opened = state.bots.find((b) => b.id === action.id);
+      const shown = {
+        ...state,
+        unreadDivider: opened
+          ? openedUnreadDivider(state, opened.threadId, threadOpensUnread(opened), visibleMessages(opened), threadReadCursor(opened), action.quiet || undefined)
+          : state.unreadDivider,
+        unreadDividerPending: botDividerPending(opened, reopensBot(state, action.id)),
+        activeView: "chat" as const,
+        selectedId: action.id,
+      };
       return updateBot(
-        withMascotMotion(
-          {
-            ...state,
-            unreadDivider: opened
-              ? openedUnreadDivider(state, opened.threadId, threadOpensUnread(opened), visibleMessages(opened), threadReadCursor(opened))
-              : state.unreadDivider,
-            unreadDividerPending: botDividerPending(opened, reopensBot(state, action.id)),
-            activeView: "chat",
-            selectedId: action.id,
-          },
-          action.id, "switch",
-        ),
+        action.quiet ? shown : withMascotMotion(shown, action.id, "switch"),
         action.id,
         (b) => openedBot(b, reopensBot(state, action.id)),
       );
@@ -2069,12 +2070,6 @@ export const StoreContext = createContext<{
   refreshModels: (instanceId: string) => Promise<void>;
 } | null>(null);
 
-function restoreBotSettingsSection(state: AppState): AppState {
-  const section = readLastBotSection();
-  const restored = readBotPanelOpen() ? { ...state, settingsOpen: true } : state;
-  return section ? { ...restored, botSettingsSection: section, botSettingsSectionStored: true } : restored;
-}
-
 let retryHydrate: (() => void) | null = null;
 /** Asks for the chat snapshot again now, when the first one failed (`AppState.loadFailed`). */
 export function retryLoad(): void {
@@ -2094,11 +2089,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ...bot,
     tasks: bot.tasks?.map((task) => ({ ...task, ...taskPatchFields(taskWrites.get(task.threadId)?.patch ?? {}) })),
   });
-  const [state, rawDispatch] = useReducer(reducer, initialState, restoreBotSettingsSection);
+  const shelfScope = useContext(TranscriptShelfScope);
+  const [[preread, transcriptCache]] = useState(() => { const read = takeSavedStart(shelfScope); return [read, createTranscriptCache(read?.shelf ?? indexedDbShelf(globalThis.indexedDB, shelfScope), { opensOn: (saved) => savedSelection(saved, readLastConversation()), started: read?.started })] as const; });
+  const [state, rawDispatch] = useReducer(reducer, initialState, (first) => withSavedStart(withLastBotSection(first), preread?.value, reducer));
   const stateRef = useRef(state), selectionRevision = useRef(0);
   stateRef.current = state; const hostTts = state.config?.tts; useEffect(() => noteHostVoice(hostTts), [hostTts]);
-  const shelfScope = useContext(TranscriptShelfScope);
-  const [transcriptCache] = useState(() => createTranscriptCache(indexedDbShelf(globalThis.indexedDB, shelfScope), { opensOn: (saved) => savedSelection(saved, readLastConversation()) }));
   const invalidateTranscripts = useSelectedTranscript(state, rawDispatch, MESSAGE_PAGE_SIZE, transcriptCache);
   useTranscriptCache(state, rawDispatch, transcriptCache);
   const clearChatError = useCallback(() => {
@@ -2120,8 +2115,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (now.activeView !== "chat") return;
       const bot = now.bots.find((candidate) => candidate.id === now.selectedId && candidate.threadId === back.threadId);
       const room = now.groups.find((candidate) => candidate.id === now.selectedId && candidate.threadId === back.threadId);
-      if (bot && threadOpensUnread(bot)) api(`/api/bots/${bot.id}/read`, { method: "POST", body: JSON.stringify({ threadId: bot.threadId }) }).catch(() => {});
-      else if (room?.unread) api(`/api/groups/${room.id}/read`, { method: "POST" }).catch(() => {});
+      const notified = hasUnreadNotification(now.notifications, back.threadId);
+      if (bot && (threadOpensUnread(bot) || notified)) api(`/api/bots/${bot.id}/read`, { method: "POST", body: JSON.stringify({ threadId: bot.threadId }) }).catch(() => {});
+      else if (room && (room.unread || notified)) api(`/api/groups/${room.id}/read`, { method: "POST" }).catch(() => {});
       else return;
       rawDispatch({ type: "chatBackInFront", ...back });
     };
@@ -2286,7 +2282,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (["select", "newTask", "switchTask", "newGroupTask", "switchGroupTask", "showChat"].includes(action.type)) selectionRevision.current++;
       // Pin before any await or optimistic state change.
       action = pinBotThreadAction(action, stateRef.current.bots);
-      if (action.type === "switchTask" && !action.cached) action = { ...action, cached: transcriptCache.current(action.threadId) };
+      if (action.type === "switchTask" && !action.cached) action = { ...action, cached: transcriptCache.shown(action.threadId, stateRef.current.source === "saved") };
       if (action.type === "taskSwitched") action = { ...action, bot: withTaskWrites(action.bot) as Bot };
       if (action.type === "botPatched") action = { ...action, bot: withTaskWrites(action.bot) };
       if ((action.type === "send" || action.type === "sendGroup" || action.type === "editMessage") && !action.sendId) action = { ...action, sendId: randomUuid() };
@@ -2479,22 +2475,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const threadId =
             action.threadId ?? stateRef.current.bots.find((bot) => bot.id === action.botId)?.threadId;
           const sendId = action.sendId ?? randomUuid();
-          noteMessageSent(sendId);
+          noteMessageSent(sendId); if (threadId) noteSentHere(threadId);
           const arrived = () => sendArrived(stateRef.current.bots.find((bot) => bot.id === action.botId && bot.threadId === threadId)?.messages, sendId);
-          const outbox = threadId && !action.dataContext && !action.pointed?.length && !action.followUp ? sendOutbox() : null;
+          const outbox = threadId && !action.dataContext && !action.pointed?.length && !action.refs?.length && !action.followUp ? sendOutbox() : null;
           // the bot's working row shows with the bubble, not when the server answers the send
           if (threadId && botBeforeSend?.threadId === threadId && !botBeforeSend.busy) { forgetStopPress(threadId); noteSentTurn(threadId, sendId); }
           if (threadId) outbox?.hold({ kind: "bot", ownerId: action.botId, threadId, sendId, text: action.text, at: Date.now(), ...(action.replyToId ? { replyToId: action.replyToId } : {}), ...(action.mode ? { mode: action.mode } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}) });
           void inThreadOrder(threadId, () => outbox?.waitBehind(sendId) ? Promise.reject(new QueuedBehindError()) : waitForExecutionSettings(botBeforeSend ? [botBeforeSend] : [], threadId)
             .then(() => sendReconciled((signal) => api(`/api/bots/${action.botId}/messages`, {
                 method: "POST", signal,
-                body: JSON.stringify({ text: action.text, replyToId: action.replyToId, threadId, sendId, ...(action.dataContext ? { dataContext: action.dataContext } : {}), ...(action.pointed?.length ? { pointed: action.pointed } : {}), ...(action.mode === "goal" ? { mode: "goal" } : {}), ...(action.followUp ? { followUp: action.followUp } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}), ...(action.voiceCall ? { voiceCall: action.voiceCall } : {}) }),
+                body: JSON.stringify({ text: action.text, replyToId: action.replyToId, threadId, sendId, ...(action.dataContext ? { dataContext: action.dataContext } : {}), ...(action.pointed?.length ? { pointed: action.pointed } : {}), ...(action.refs?.length ? { refs: action.refs } : {}), ...(action.mode === "goal" ? { mode: "goal" } : {}), ...(action.followUp ? { followUp: action.followUp } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}), ...(action.voiceCall ? { voiceCall: action.voiceCall } : {}) }),
               }).catch((error: unknown) => { if (threadId && sendNotDelivered(error)) dropSentTurn(threadId, sendId); throw error; }), arrived, undefined, threadId ? { threadId, sendId, text: action.text, replyToId: action.replyToId, channelMode: action.mode } : undefined)))
             .then((sent) => {
               outbox?.release(sendId);
-              if (threadId) followSendReceipt(sent, threadId, sendId);
-              applySendReceipt(sent, sendId, action.text, rawDispatch);
-              action.onSettled?.();
+              afterSendMotion(() => { if (threadId) followSendReceipt(sent, threadId, sendId); applySendReceipt(sent, sendId, action.text, rawDispatch); action.onSettled?.(); });
             })
             .catch((error) => {
               action.onSettled?.();
@@ -2721,9 +2715,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const threadId =
             action.threadId ?? stateRef.current.groups.find((group) => group.id === action.groupId)?.threadId;
           const sendId = action.sendId ?? randomUuid();
-          noteMessageSent(sendId);
+          noteMessageSent(sendId); if (threadId) noteSentHere(threadId);
           const arrived = () => sendArrived(stateRef.current.groups.find((group) => group.id === action.groupId && group.threadId === threadId)?.messages, sendId);
-          const outbox = threadId ? sendOutbox() : null;
+          const outbox = threadId && !action.refs?.length ? sendOutbox() : null;
           if (threadId) outbox?.hold({ kind: "group", ownerId: action.groupId, threadId, sendId, text: action.text, at: Date.now(), ...(action.replyToId ? { replyToId: action.replyToId } : {}), ...(action.mode ? { mode: action.mode } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}) });
           void inThreadOrder(threadId, () => outbox?.waitBehind(sendId) ? Promise.reject(new QueuedBehindError()) : waitForExecutionSettings(executionBotsBeforeAction)
             .then(() => sendReconciled((signal) => api(`/api/groups/${action.groupId}/messages`, {
@@ -2733,7 +2727,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 replyToId: action.replyToId,
                 threadId,
                 sendId,
-                mode: action.mode ?? "chat", ...(action.mentions?.length ? { mentions: action.mentions } : {}),
+                mode: action.mode ?? "chat", ...(action.mentions?.length ? { mentions: action.mentions } : {}), ...(action.refs?.length ? { refs: action.refs } : {}),
               }),
             }), arrived, undefined, threadId ? { threadId, sendId, text: action.text, replyToId: action.replyToId, channelMode: action.mode } : undefined)))
             .then((sent) => { outbox?.release(sendId); applySendReceipt(sent, sendId, action.text, rawDispatch); action.onSettled?.(); })
@@ -2939,6 +2933,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
     return wrapped;
   }, [botPatchQueue]);
+  useReadOnArrival(state, dispatch);
 
   const launched = useRef(false);
   useEffect(() => {
@@ -3128,7 +3123,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         rehydrateRequested = true;
         return hydrationPromise;
       }
-      hydrated = false;
+      releaseSendHold(); hydrated = false;
       hydrationPromise = (async () => {
         let loaded = false;
         do {
@@ -3233,23 +3228,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           rawDispatch({ type: "groupPatched", group });
           break;
         }
-        case "notify": {
-          const shown = visibleNotificationThread(stateRef.current);
-          // The wrapped dispatch: only it PATCHes unread:false back to the server.
-          showNotification(
-            frame.notification,
-            (target) => openThread(dispatch, target, stateRef.current),
-            stateRef.current.bots.find((bot) => bot.id === frame.notification.botId)?.avatarUrl,
-            shown,
-          );
-          const seen = readOnArrival(frame.notification, shown, chatInFront());
-          rawDispatch({ type: "notificationReceived", entry: seen ? { ...frame.notification, read: true } : frame.notification });
-          if (seen) fetch(`/api/notifications/${encodeURIComponent(frame.notification.id)}/read`, { method: "POST" }).catch(() => {});
+        case "notify":
+          receiveNotification(frame.notification, frame.phones, () => stateRef.current, dispatch, rawDispatch);
           break;
-        }
         case "notifications.read":
           bumpPeripheralVersion("notifications");
           rawDispatch({ type: "notificationsRead", ids: frame.ids });
+          withdrawNotifications(frame.ids);
           break;
         case "group.deleted":
           rawDispatch({ type: "groupDeleted", groupId: frame.groupId });
@@ -3342,7 +3327,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       onOpen: () => rawDispatch({ type: "connected", value: true }),
       onError: () => rawDispatch({ type: "connected", value: false }),
       onSnapshotRequired: () => {
-        clearTimeout(hydrationFallback);
+        releaseSendHold(); clearTimeout(hydrationFallback);
         publishMissedFrames();
         // Frames buffered before a non-resumable stream belong to an abandoned generation, and so do the turns they named.
         pendingFrames.splice(0);
@@ -3351,18 +3336,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       onFrame: (frame) => {
         publishLiveFrame(frame as ServerFrame);
-        if (hydrated) handleFrame(frame as ServerFrame);
+        if (hydrated) afterSendMotion(() => handleFrame(frame as ServerFrame));
         else pendingFrames.push(withoutScreenPixels(frame as ServerFrame));
       },
     }); };
-    retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); wakeGaveUp = false; void hydrate(); } };
+    retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); wakeGaveUp = false; void hydrate(); } }; const stopBackRetry = onDeviceBack(() => { if (!hydrationPromise && (loadAttempts > 0 || wakeGaveUp)) retryHydrate?.(); });
     rereadSnapshot = () => { if (!hydrationPromise) void hydrate(); };
+    const navigationBeforeFirstRead = { navigationAtStart: selectionRevision.current, navigationSince: stateRef.current.transcriptGeneration };
     void readOnCurrentRoute((signal) => readFirstChat<ChatSnapshot>(selectedChat(), <T,>(path: string) => readSnapshot<T>(path, signal)), lifecycle.signal).then((first) => {
       if (!alive) return;
       // the stream resumes after the snapshot's own cursor, so nothing between the two is lost; a server that cannot
       // replay that far says so in its hello and the store reads a snapshot as it always did
       if (first?.chat.cursor && !hydrated && !hydrationPromise) {
-        applyChat(first.chat, beginLoad());
+        applyChat(first.chat, { ...beginLoad(), ...navigationBeforeFirstRead });
         hydrated = true;
         const boot = first.boot;
         for (const part of peripheralParts) {
@@ -3380,7 +3366,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       lifecycle.abort();
       clearTimeout(hydrationFallback);
       clearTimeout(loadRetry);
-      retryHydrate = null;
+      retryHydrate = null; stopBackRetry();
       rereadSnapshot = null;
       for (const refresh of peripheralRefresh.values()) {
         if (refresh.timer) clearTimeout(refresh.timer);

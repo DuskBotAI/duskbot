@@ -268,7 +268,11 @@ describe("agents proxy tools/list golden with the tool bridge on", () => {
     expect(base).toEqual(["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger", "delete_trigger"]);
     for (const name of Object.keys(PROFILES)) {
       const selects = PROFILES[name]!.DUSK_COMPUTER_SELECTION === "1";
-      expect(hotOf(name).filter((tool) => tool !== "send_voice_note" && tool !== "read_skill"), name).toEqual(selects ? base : base.filter((tool) => tool !== "select_computer"));
+      // with artifacts on, create_artifact is listed in create_document's place
+      const artifacts = PROFILES[name]!.DUSK_ARTIFACTS === "1";
+      expect(hotOf(name).includes("create_artifact"), name).toBe(artifacts);
+      expect(hotOf(name).filter((tool) => tool !== "send_voice_note" && tool !== "read_skill").map((tool) => tool === "create_artifact" ? "create_document" : tool), name)
+        .toEqual(selects ? base : base.filter((tool) => tool !== "select_computer"));
       expect(hotOf(name).includes("send_voice_note"), name).toBe(PROFILES[name]!.DUSK_VOICE_NOTES === "1");
       expect(hotOf(name).includes("read_skill"), name).toBe(PROFILES[name]!.DUSK_SKILL_READER === "1");
     }

@@ -12,6 +12,7 @@ import { setTurnSource } from "../transport/direct-rtc";
 import { chooseAccountOrigin, chosenAccountOrigin, PREVIEW_ORIGIN, PRODUCTION_ORIGIN } from "./environment";
 import { claimFreshInstall } from "./install";
 import { signOutPhone } from "./sign-out";
+import { keepProviders, knownProviders } from "./sign-in-providers";
 
 type AccountContextValue = { account: MobileAccount | null; origin: string;
   /** every account signed in on the phone, the one in use first */
@@ -39,7 +40,10 @@ type AccountContextValue = { account: MobileAccount | null; origin: string;
   removeComputer(computer: Pick<MobileComputer, "id">, accountId?: string): Promise<ComputerActionResult>;
   /** what the sign-in screen asks of the account service */
   signIn: {
-    providers(): Promise<OAuthProvider[]>; emailStart(email: string): Promise<CloudSignInStart>; emailVerify(code: string): Promise<SignInVerify>;
+    /** shown from the first frame: the last answer kept on this phone, else every provider */
+    initialProviders: readonly OAuthProvider[];
+    /** the service's answer, asked once and again after a failed ask; null when it cannot be reached */
+    providers(): Promise<OAuthProvider[] | null>; emailStart(email: string): Promise<CloudSignInStart>; emailVerify(code: string): Promise<SignInVerify>;
     cancelEmail(): void; browser(provider: OAuthProvider): Promise<void>;
     /** a code from a signed-in desktop's settings › phone: logs this phone in to that account, no email step */
     phoneCode(code: string): Promise<PhoneCodeResult>;
@@ -110,6 +114,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const [restoring, setRestoring] = useState(wanted);
   const [problem, setProblem] = useState<string>();
   const pendingAuth = useRef<Promise<AuthResult> | null>(null);
+  const providersAsked = useRef<{ client: typeof client; answer: Promise<OAuthProvider[] | null> } | null>(null);
   useEffect(() => {
     let active = true;
     let revision = 0;
@@ -210,7 +215,17 @@ export function AccountGate({ children }: { children: ReactNode }) {
       places: id => client.places(id), pairTeamCloud: (cloud, id) => client.pairTeamCloud(cloud, id), pairComputer: (computer, id) => client.pairComputer(computer, id),
       renameComputer: (computer, name, id) => client.renameComputer(computer, name, id), removeComputer: (computer, id) => client.removeComputer(computer, id),
       signIn: {
-        providers: async () => providersFor(platform.kind, await client.providers()),
+        initialProviders: providersFor(platform.kind, knownProviders()),
+        providers: () => {
+          if (providersAsked.current?.client === client) return providersAsked.current.answer;
+          const asked = { client, answer: client.providers().then((enabled) => {
+            if (!enabled) { if (providersAsked.current === asked) providersAsked.current = null; return null; }
+            keepProviders(enabled);
+            return providersFor(platform.kind, enabled);
+          }) };
+          providersAsked.current = asked;
+          return asked.answer;
+        },
         emailStart: email => client.emailStart(email), emailVerify: code => client.emailVerify(code), cancelEmail: () => client.cancelEmail(),
         phoneCode: async code => {
           const result = await client.phoneCode(code);

@@ -127,6 +127,21 @@ export type CloudUpgradeResult =
   | { outcome: "unconfirmed" }
   | { outcome: "refused"; code: CloudUpgradeRefusal }
   | { outcome: "failed" };
+export type ArtifactsPanelEvent =
+  | { type: "closed" | "window" | "failed" | "legacy"; id: string | null; reason?: "account" }
+  | { type: "fix"; id: string | null; text: string; v?: number }
+  | { type: "version"; id: string; v: number };
+
+export interface ArtifactsPanelBridge {
+  /** `{ opened: true, panel: true }` once it shows beside the chat; otherwise it opened elsewhere (a window or the browser). */
+  open(id: string, version: number, theme: "light" | "dark", force?: boolean): Promise<CloudWebHandoffResult & { panel?: boolean }>;
+  /** The room the page leaves for it, in window coordinates; null hides it. */
+  place(rect: { x: number; y: number; width: number; height: number } | null): Promise<void>;
+  hide(): Promise<void>;
+  focus(): Promise<void>;
+  onEvent(callback: (event: ArtifactsPanelEvent) => void): () => void;
+}
+
 export interface CloudAccountBridge {
   state(): Promise<CloudAccountState>;
   begin(): Promise<CloudAccountState>;
@@ -142,6 +157,8 @@ export interface CloudAccountBridge {
   continueInBrowser?(intent: { kind: "signin" | "upgrade" | "billing"; plan?: "plus" | "pro"; source?: string; move?: string }): Promise<{ outcome: "opened" | "browser" | "failed"; state: CloudAccountState }>;
   /** A page of the account website in the browser, signed in as this account through a one-time link. */
   openPage?(page: Exclude<CloudHandoffPage, "plans">, workspaceId?: string): Promise<CloudWebHandoffResult>;
+  /** An artifact docked beside the chat (artifacts-panel.mjs). Absent on an older app. */
+  artifactsPanel?: ArtifactsPanelBridge;
   /** What this person may buy now (cloud-account.mjs offer), or null. */
   offer?(): Promise<import("./cloud-home.mjs").CloudOffer | null>;
   /** Opens a checkout for a plan of the offer in the browser; `source` is one of CHECKOUT_SOURCES. */
@@ -436,6 +453,8 @@ export declare function createCloudAccountClient(options: {
   awaitingWake?: () => boolean;
   /** This app owns duskbot:// (packaged): provider sign-in comes back through the link instead of a code to approve. */
   appLinks?: boolean;
+  /** Opens this sign-in's one-off 127.0.0.1 listener (cloud-signin-loopback.mjs), so the website skips its approve page. */
+  loopback?: ((options: import("./cloud-signin-loopback.mjs").SignInLoopbackOptions) => Promise<import("./cloud-signin-loopback.mjs").SignInLoopback>) | null;
 }): CloudAccountClient;
 export declare function cloudPlanSnapshot(state: CloudAccountState | null | undefined, extra?: { notice?: import("./cloud-home.mjs").CloudTrialState | null }): CloudPlanSnapshot;
 /** My Cloud's line under its name in the server menus, or null for none. */

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { afterAll, afterEach } from "vitest";
 
 import { LEGACY } from "../../electron/legacy-names.mjs";
+import { flushDeferredSaves } from "../save-batch.ts";
 import { removeTempDir } from "./cleanup.ts";
 
 const home = mkdtempSync(join(tmpdir(), "dusk-test-home-"));
@@ -36,6 +37,8 @@ afterEach(closeMessageDb);
 
 // Windows holds a live process's cwd, and a just-killed CLI lets go a beat after the kill returns.
 afterAll(async () => {
+  // a store's bookkeeping save waits a second: written before the home goes, it is not a failed write logged as the worker closes
+  flushDeferredSaves();
   closeMessageDb();
   await removeTempDir(home);
 });

@@ -682,6 +682,20 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(instance.adapter.enginePid?.("t-engine-pid")).toBeUndefined();
   });
 
+  it("force-stops only the thread's own CLI, a tree that ignores SIGTERM included, and leaves another chat's running", async () => {
+    await create("hang", { FAKE_CLAUDE_EXIT_DELAY_MS: "60000" });
+    await instance.adapter.sendTurn({ threadId: "t-force", text: "hold" });
+    await instance.adapter.sendTurn({ threadId: "t-force-other", text: "hold" });
+    await recorder.until(() => Boolean(instance.adapter.enginePid?.("t-force") && instance.adapter.enginePid?.("t-force-other")));
+    const stuck = instance.adapter.enginePid!("t-force")!, other = instance.adapter.enginePid!("t-force-other")!;
+    expect(stuck).not.toBe(other);
+    instance.adapter.forceStop!("t-force");
+    const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+    await expect.poll(() => alive(stuck), { timeout: 15_000, interval: 200 }).toBe(false);
+    expect(alive(other), "the other chat's CLI keeps running").toBe(true);
+    await instance.adapter.interruptTurn("t-force-other");
+  }, 30_000);
+
   it("reports a long Write's input as it streams, after the bot's words and before its tool call", async () => {
     await create("slow-write", { FAKE_CLAUDE_WRITE_BYTES: "6144", FAKE_CLAUDE_WRITE_STEP_MS: "5" });
     await instance.adapter.sendTurn({ threadId: "t-slow-write", text: "build a dashboard" });

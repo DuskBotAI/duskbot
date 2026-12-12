@@ -452,16 +452,19 @@ function SimpleEngines({ rows, isReady, renderEngine, more }: {
   );
 }
 
-/** Providers someone disconnected: listed apart, each one click from coming back. */
+type HiddenEngine = { instanceId: string; displayName: string; removable?: boolean };
+
+/** Providers someone disconnected: listed apart, each one click from coming back, and one they added can be removed. */
 export function HiddenEngines() {
   const { state, refreshInstances } = useStore();
-  const [hidden, setHidden] = useState<Array<{ instanceId: string; displayName: string }>>([]);
+  const [hidden, setHidden] = useState<HiddenEngine[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<HiddenEngine | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     // An older server has no such route: nothing is hidden there.
-    api<{ instances?: Array<{ instanceId: string; displayName: string }> } | undefined>("/api/instances/hidden")
+    api<{ instances?: HiddenEngine[] } | undefined>("/api/instances/hidden")
       .then((result) => { if (alive) setHidden(Array.isArray(result?.instances) ? result.instances : []); })
       .catch(() => {});
     return () => { alive = false; };
@@ -475,17 +478,39 @@ export function HiddenEngines() {
       .catch((e: unknown) => setError(friendlyError(e)))
       .finally(() => setBusy(null));
   };
+  const remove = (entry: HiddenEngine) => {
+    setRemoving(null);
+    setBusy(entry.instanceId);
+    setError(null);
+    api(`/api/instances/${encodeURIComponent(entry.instanceId)}`, { method: "DELETE" })
+      .then(() => {
+        setHidden((rows) => rows.filter((row) => row.instanceId !== entry.instanceId));
+        return Promise.resolve(refreshInstances()).catch(() => {});
+      })
+      .catch((e: unknown) => setError(friendlyError(e)))
+      .finally(() => setBusy(null));
+  };
   return (
     <div data-hidden-engines="" className="contents"><Card label={t("engines.disconnected.title", { count: String(hidden.length) })} footnote={t("engines.disconnected.hint")}>
       {hidden.map((entry) => (
         <ItemRow key={entry.instanceId} title={entry.displayName}>
-          <button type="button" className="ui-button" data-unhide-engine={entry.instanceId} disabled={busy !== null} onClick={() => unhide(entry.instanceId)}>
-            {busy === entry.instanceId ? t("engines.reconnecting") : t("engines.reconnect")}
-          </button>
+          <div className="flex items-center gap-2">
+            {entry.removable && (
+              <button type="button" className="ui-button ui-button-danger" data-remove-engine={entry.instanceId} disabled={busy !== null} onClick={() => setRemoving(entry)}>
+                {t("accounts.remove")}
+              </button>
+            )}
+            <button type="button" className="ui-button" data-unhide-engine={entry.instanceId} disabled={busy !== null} onClick={() => unhide(entry.instanceId)}>
+              {busy === entry.instanceId ? t("engines.reconnecting") : t("engines.reconnect")}
+            </button>
+          </div>
         </ItemRow>
       ))}
       {error && <NoteRow tone="danger">{error}</NoteRow>}
-    </Card></div>
+    </Card>
+    <ConfirmDialog open={removing !== null} art={<PixelIcon name="key" size={28} />} title={t("accounts.removeTitle", { name: removing?.displayName ?? "" })}
+      body={t("confirm.accountRemove")} confirmLabel={t("accounts.remove")} tone="neutral" pending={false}
+      onCancel={() => setRemoving(null)} onConfirm={() => { if (removing) remove(removing); }} /></div>
   );
 }
 

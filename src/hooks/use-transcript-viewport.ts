@@ -27,9 +27,10 @@ import {
 } from "@/lib/transcript-window";
 import { reducedMotion } from "@/lib/onboarding";
 import { pacedMs, pacedOut } from "@/lib/motion-speed";
-import { useArrivalFlow } from "@/hooks/use-arrival-flow";
+import { SEND_CURVE, PHONE_SEND_FLOW, useArrivalFlow } from "@/hooks/use-arrival-flow";
 import { useStore } from "@/state/store";
 import { phoneApp } from "@/lib/store-app";
+import { isOptimisticId, optimisticMessageId, sentHereLately } from "@/state/optimistic-id";
 
 export const AUTO_EXPAND_TOP_THRESHOLD = 250;
 const UNREAD_LINE_GAP = 12;
@@ -115,9 +116,10 @@ export function easeAt(curve: readonly [number, number, number, number], t: numb
   return at(y1, y2, s);
 }
 
+const SCROLL_KEYS = new Set(["PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown", " "]);
 const WIDGETS_WITH_OWN_ARROW_KEYS = '[role="menu"], [role="menubar"], [role="listbox"], [role="tree"], [role="grid"], [role="tablist"], [role="radiogroup"], [role="slider"], select, [contenteditable="true"]';
 
-export function useTranscriptViewport<T extends { id: string; role?: string }>({
+export function useTranscriptViewport<T extends { id: string; role?: string; sendId?: string }>({
   ownerId,
   threadId,
   messages,
@@ -149,6 +151,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   const followRef = useRef(true);
   const previousScrollTop = useRef(0);
   const touchY = useRef(0);
+  const touchX = useRef(0);
 
   const visibleIndices = useMemo(() => {
     if (!isVisible) return null;
@@ -228,6 +231,24 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     if (glide.current !== undefined) globalThis.cancelAnimationFrame?.(glide.current);
     glide.current = undefined;
   };
+  /** Rows that grew under a reader at the latest are scrolled to on the page's own clock, aimed at the end again each
+   * frame: on iOS a scroll written beside a transform lands a frame apart from it, and the rows were seen to step back. */
+  const glideToEnd = (from: number) => {
+    const el = scrollRef.current;
+    if (!el || reducedMotion()) return;
+    stopGlide();
+    el.scrollTop = from;
+    previousScrollTop.current = from;
+    const ms = pacedMs(JUMP_MS);
+    const curve = pacedOut(JUMP_EASE);
+    glide.current = requestAnimationFrame(function step(began: number, now = began) {
+      const t = Math.min(1, Math.max(0, (now - began) / ms));
+      const end = el.scrollHeight - el.clientHeight;
+      el.scrollTop = t < 1 ? from + (end - from) * easeAt(curve, t) : end;
+      previousScrollTop.current = el.scrollTop;
+      glide.current = t < 1 ? requestAnimationFrame((next) => step(began, next)) : undefined;
+    });
+  };
 
   const settleLift = () => {
     const el = scrollRef.current;
@@ -302,7 +323,8 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     scrollBy(el, shift, held);
     anchorRef.current = scrollAnchor(el, transcriptKey, held.edge, lift.current);
   };
-  useBottomFollowResize(scrollRef, transcriptRef, followRef, transcriptShown ? transcriptKey : null, holdAtReply, holdAnchorRow, glide);
+  useBottomFollowResize(scrollRef, transcriptRef, followRef, transcriptShown ? transcriptKey : null, holdAtReply, holdAnchorRow, glide,
+    phoneApp() ? (from) => glideToEnd(from) : undefined);
 
   const openedAtUnread = useRef<{ key: string; at: string } | null>(null);
   useEffect(() => {
@@ -479,6 +501,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       const ownKeys = typeof (e.target as Element | null)?.closest === "function" &&
         Boolean((e.target as Element).closest(WIDGETS_WITH_OWN_ARROW_KEYS));
       if (ownKeys || !canScroll()) return;
+      if (SCROLL_KEYS.has(e.key) && !(typing && e.key !== "PageUp" && e.key !== "PageDown")) stopGlide();
       if (e.key === "PageUp" || ((e.key === "Home" || e.key === "ArrowUp") && !typing)) {
         suppressEarlierRef.current = false;
         setBottomFollow(false);
@@ -500,7 +523,12 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   };
   /** Back to the newest row in one quick glide, aimed at the end again every frame, so a reply still growing is followed
    * to its true bottom. */
-  const jumpToLatest = () => {
+  /** Back to the latest on `clock`: the arrow's own glide, or a send's, which the person's words fly on too. */
+  const toLatest = (clock: "jump" | "send") => {
+    // the window moving to the latest lets rows above the reader go, which would pull what they read up in one frame:
+    // the row on screen is held where it is drawn, so the glide starts from what they see
+    const phone = phoneApp();
+    let held = phone && scrollRef.current ? scrollAnchor(scrollRef.current, transcriptKey, "top", lift.current) : null;
     suppressEarlierRef.current = false;
     setBottomFollow(true);
     const fromHistory = transcriptWindow.end !== null;
@@ -519,12 +547,23 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
         glide.current = undefined;
         return;
       }
+      const keepHeld = () => {
+        const shift = held ? rowShift(el, held, lift.current) : null;
+        if (!shift || Math.abs(shift) < 0.5) return 0;
+        el.scrollTop += shift;
+        held = scrollAnchor(el, transcriptKey, "top", lift.current);
+        return shift;
+      };
+      keepHeld();
       const far = el.clientHeight * (fromHistory ? 1 : JUMP_SCREENS);
       if (end() - el.scrollTop > far) el.scrollTop = end() - far;
-      const from = el.scrollTop;
-      const ms = pacedMs(JUMP_MS);
-      const curve = pacedOut(JUMP_EASE);
+      let from = el.scrollTop;
+      const sendClock = phone && clock === "send";
+      const ms = sendClock ? PHONE_SEND_FLOW.duration : pacedMs(JUMP_MS);
+      const curve = sendClock ? SEND_CURVE : pacedOut(JUMP_EASE);
       const step = (now: number) => {
+        // the window may let its rows go a frame after the glide began
+        from += keepHeld();
         const t = Math.min(1, Math.max(0, (now - began) / ms));
         el.scrollTop = t < 1 ? from + (end() - from) * easeAt(curve, t) : end();
         previousScrollTop.current = el.scrollTop;
@@ -533,19 +572,23 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       step(began);
     });
   };
+  const jumpToLatest = () => toLatest("jump");
 
-  // the person's own new message brings the transcript back to the latest, however far up or windowed it was
+  // the person's own new message brings the transcript back to the latest, however far up or windowed it was; on the
+  // phone only a send from this device does, and one made on another device lands below a reader who scrolled up
   const newest = messages.at(-1);
   const seenNewest = useRef({ key: transcriptKey, id: newest?.id });
-  const latestJump = useRef(jumpToLatest);
-  latestJump.current = jumpToLatest;
+  const latestJump = useRef(toLatest);
+  latestJump.current = toLatest;
   const windowed = transcriptWindow.end !== null;
+  const newestSendId = newest?.role === "user" ? newest.sendId : undefined;
   useEffect(() => {
     const seen = seenNewest.current;
     seenNewest.current = { key: transcriptKey, id: newest?.id };
-    if (seen.key !== transcriptKey || seen.id === newest?.id || newest?.role !== "user") return;
-    if (!followRef.current || windowed) latestJump.current();
-  }, [transcriptKey, newest?.id, newest?.role, windowed]);
+    if (seen.key !== transcriptKey || !newest?.id || seen.id === newest.id || newest.role !== "user") return;
+    const sentHere = !phoneApp() || isOptimisticId(newest.id) || (newestSendId !== undefined && seen.id === optimisticMessageId(newestSendId)) || sentHereLately(threadId);
+    if (sentHere && (!followRef.current || windowed)) latestJump.current("send");
+  }, [transcriptKey, threadId, newest?.id, newest?.role, newestSendId, windowed]);
 
   const scrollHandlers = {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
@@ -555,7 +598,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       if (el && e.target === el && e.nativeEvent.offsetX >= el.clientWidth) setBottomFollow(false);
     },
     onWheel: (e: WheelEvent<HTMLDivElement>) => {
-      if (e.deltaY < 0) stopGlide();
+      if (e.deltaY !== 0) stopGlide();
       if (e.deltaY < 0 && canScrollUp()) {
         suppressEarlierRef.current = false;
         setBottomFollow(false);
@@ -573,6 +616,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     onTouchStart: (e: TouchEvent<HTMLDivElement>) => {
       stopGlide();
       touchY.current = e.touches[0]?.clientY ?? 0;
+      touchX.current = e.touches[0]?.clientX ?? 0;
       fling.current.touching = true;
     },
     onTouchEnd: () => {
@@ -584,7 +628,9 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       restLater();
     },
     onTouchMove: (e: TouchEvent<HTMLDivElement>) => {
+      // a page swipe back or a swipe to reply owns the finger: its drift is not the reader leaving the latest
       const y = e.touches[0]?.clientY ?? 0;
+      if (phoneApp() && (e.defaultPrevented || Math.abs((e.touches[0]?.clientX ?? 0) - touchX.current) > Math.abs(y - touchY.current))) return;
       if (y > touchY.current + 4 && canScrollUp()) {
         suppressEarlierRef.current = false;
         setBottomFollow(false);

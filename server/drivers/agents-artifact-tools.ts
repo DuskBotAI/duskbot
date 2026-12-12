@@ -1,6 +1,8 @@
 // The agents catalog's artifact tools and the internal route behind them (server/routes/artifacts.ts). No tool here
 // changes sharing: that stays the person's.
 import { ARTIFACT_LIMITS } from "../../shared/artifacts.ts";
+import { ARTIFACT_GUIDE } from "../artifact-prompt.ts";
+import { ARTIFACT_EDITS_MAX } from "../artifacts/edits.ts";
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
 
@@ -12,24 +14,24 @@ export async function callArtifactTool(name: string, args: Json, context: ToolCa
   return ok ? { text: String(body.text ?? "Done.") } : { text: String(body.error ?? "The artifact could not be saved. Try again shortly."), isError: true };
 }
 
-/** Added to the tools a big piece would otherwise land in, only when the artifact tools are mounted. */
+/** Put first in the tools a big piece would otherwise land in, only when the artifact tools are mounted. */
 export const ARTIFACT_POINTERS: Readonly<Record<string, string>> = {
-  create_document: " A multi-page plan, report or handbook to share or keep goes in create_artifact instead.",
-  show_html: " A calculator, tool or dashboard the person will reuse or share goes in create_artifact instead; show_html is for a one-off look.",
+  create_document: "With artifacts on, a plan, report, letter or other writing to keep goes in create_artifact (kind doc). ",
+  show_html: "With artifacts on, a page, game, tool or dashboard to keep goes in create_artifact. ",
 };
 export function withArtifactPointers<T extends { name: string; description: string }>(tools: T[]): T[] {
-  return tools.map((tool) => Object.hasOwn(ARTIFACT_POINTERS, tool.name) ? { ...tool, description: tool.description + ARTIFACT_POINTERS[tool.name] } : tool);
+  return tools.map((tool) => Object.hasOwn(ARTIFACT_POINTERS, tool.name) ? { ...tool, description: ARTIFACT_POINTERS[tool.name] + tool.description } : tool);
 }
 export const DATA_SHOW_ARTIFACT_POINTER = " A chart or dashboard the person will keep, share or come back to goes in create_artifact instead; data_show is for a quick look.";
 
 const ARTIFACT_ID = { type: "string", pattern: "^a[a-z0-9]{21}$" };
 const TITLE = { type: "string", maxLength: ARTIFACT_LIMITS.titleChars };
-const CONTENT = { type: "string", description: "Doc: Markdown. App: one HTML file or JSX (default export)." };
+const CONTENT = { type: "string", description: "App: one whole HTML file, or one React component (jsx, default export). Doc: Markdown." };
 
 export const ARTIFACT_TOOL_DEFINITIONS = [
   {
     name: "create_artifact",
-    description: "Only for a big standalone piece the person keeps, edits or shares: an app, tool, calculator, quiz or game; a dashboard or chart of their data; a long doc (a multi-page plan, report or handbook). Never what fits in a reply: an answer, a short list, a code snippet or function, a quick table, a paragraph, a draft post or email stay in chat. \"Build a mortgage calculator\", \"a dashboard of these numbers\": artifact. \"A JS compound-interest function\", \"5 offsite ideas\": chat. One made in this chat already: change it with update_artifact, never a second. Only the person shares it.",
+    description: "Save a big standalone piece the person will keep, reuse, share or change as an artifact: a page, site, app, game, tool or dashboard (kind app), or a full document (kind doc). Opened from a card here. Never for what fits in a reply or a script to paste; asked for one, make one. One already made here: update_artifact it, never a second. Only the person shares it." + ARTIFACT_GUIDE,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -39,11 +41,17 @@ export const ARTIFACT_TOOL_DEFINITIONS = [
   },
   {
     name: "update_artifact",
-    description: "Change an artifact as a new version, never remaking it: when the person asks to change one made in this chat, call this, not create_artifact. Send the whole new content. No id at hand: list_artifacts. On conflict: list_artifacts with its id, merge, retry.",
+    description: "Change an artifact as a new version of the same one: when the person asks to change one made in this chat, call this, never create_artifact. Small change: edits, each replacing one exact passage. Rewrite: content, all of it. No id at hand: list_artifacts. On conflict: list_artifacts with its id, merge, retry.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
-      properties: { id: ARTIFACT_ID, title: { type: "string" }, content: { type: "string" }, note: { type: "string" } },
+      properties: {
+        id: ARTIFACT_ID,
+        title: { type: "string" },
+        edits: { type: "array", maxItems: ARTIFACT_EDITS_MAX, items: { type: "object", additionalProperties: false, properties: { find: { type: "string" }, replace: { type: "string" } }, required: ["find", "replace"] } },
+        content: { type: "string" },
+        note: { type: "string" },
+      },
       required: ["id"],
     },
   },

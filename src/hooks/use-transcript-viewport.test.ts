@@ -81,11 +81,12 @@ vi.mock("@/state/store", () => ({ useStore: () => store }));
 // Scrolling a hit into view needs the real DOM; this suite checks the window around it.
 vi.mock("@/lib/focus-message", () => ({ useFocusMessage: () => {} }));
 // arrival motion reads real layout and runs Web Animations; it has its own test
-vi.mock("@/hooks/use-arrival-flow", () => ({ useArrivalFlow: () => {} }));
+vi.mock("@/hooks/use-arrival-flow", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/hooks/use-arrival-flow")>()), useArrivalFlow: () => {} }));
 
+import { noteSentHere } from "@/state/optimistic-id";
 import { useTranscriptViewport } from "./use-transcript-viewport";
 
-type Row = { id: string; role?: "user" | "bot"; hidden?: boolean };
+type Row = { id: string; role?: "user" | "bot"; hidden?: boolean; sendId?: string };
 const rows = (count: number, from = 0): Row[] => Array.from({ length: count }, (_, index) => ({ id: `m${from + index}` }));
 
 const ROW = 50;
@@ -143,7 +144,10 @@ let cancelled: Set<number>;
 let keyListeners: Set<(event: Partial<KeyboardEvent>) => void>;
 let intersectionCallbacks: Array<(entries: Array<{ isIntersecting: boolean }>) => void>;
 let observers: number;
-let resized: Array<() => void>;
+let resized: Array<(entries?: Array<{ target: unknown }>) => void>;
+let replyRows: Array<{ getAttribute: (name: string) => string | null; getBoundingClientRect: () => { top: number } }>;
+const transcript = { querySelectorAll: () => replyRows };
+const onPhone = () => vi.stubGlobal("document", { documentElement: { dataset: { mobileApp: "ios" } } });
 let clip: { style: { transform: string } };
 let dispatched: unknown[];
 
@@ -156,7 +160,7 @@ function mount(initial: Partial<Props> = {}) {
   // React's commit before layout effects; a browser clamps scrollTop when content gets shorter.
   const commit = () => {
     result.scrollRef.current = scroller as unknown as HTMLDivElement;
-    result.transcriptRef.current = { querySelectorAll: () => [] } as unknown as HTMLDivElement;
+    result.transcriptRef.current = transcript as unknown as HTMLDivElement;
     result.topSentinelRef.current = {} as HTMLDivElement;
     result.clipRef.current = clip as unknown as HTMLDivElement;
     const drawn = props.isVisible ? result.windowedMessages.filter(props.isVisible) : result.windowedMessages;
@@ -196,6 +200,7 @@ beforeEach(() => {
   intersectionCallbacks = [];
   observers = 0;
   resized = [];
+  replyRows = [];
   clip = { style: { transform: "" } };
   dispatched = [];
   store.state.focusMessage = null;
@@ -212,7 +217,7 @@ beforeEach(() => {
   });
   vi.stubGlobal("cancelAnimationFrame", (id: number) => cancelled.add(id));
   vi.stubGlobal("ResizeObserver", class {
-    constructor(callback: () => void) {
+    constructor(callback: (entries?: Array<{ target: unknown }>) => void) {
       observers++;
       resized.push(callback);
     }
@@ -295,6 +300,16 @@ describe("transcript viewport", () => {
     view.act(() => view.current.scrollHandlers.onTouchStart({ touches: [{ clientY: 100 }] } as never));
     view.act(() => view.current.scrollHandlers.onTouchMove({ touches: [{ clientY: 110 }] } as never));
     expect(view.current.following).toBe(false);
+  });
+
+  it("on the phone, stays at the latest while a swipe back or a swipe to reply owns the finger", () => {
+    onPhone();
+    const view = mount({ messages: rows(30) });
+    view.act(() => view.current.scrollHandlers.onTouchStart({ touches: [{ clientX: 10, clientY: 100 }] } as never));
+    view.act(() => view.current.scrollHandlers.onTouchMove({ touches: [{ clientX: 160, clientY: 110 }] } as never));
+    expect(view.current.following).toBe(true);
+    view.act(() => view.current.scrollHandlers.onTouchMove({ touches: [{ clientX: 12, clientY: 130 }], defaultPrevented: true } as never));
+    expect(view.current.following).toBe(true);
   });
 
   it("leaves the bottom and pages back when the list is sent to its top with no finger on it, as a tap on the iPhone's status bar does", () => {
@@ -717,11 +732,39 @@ describe("transcript viewport", () => {
     store.state.focusMessage = { threadId: "thread", messageId: "m10", nonce: 1, consumed: false };
     const view = mount({ messages: rows(300) });
     expect(view.current.laterCount).toBe(180);
-    view.rerender({ messages: [...rows(300), { id: "sent", role: "user" }] });
+    view.rerender({ messages: [...rows(300), { id: "optimistic-s1", role: "user", sendId: "s1" }] });
     view.act(() => {});
     expect(view.current.following).toBe(true);
     expect(view.current.laterCount).toBe(0);
-    expect(view.current.windowedMessages.at(-1)?.id).toBe("sent");
+    expect(view.current.windowedMessages.at(-1)?.id).toBe("optimistic-s1");
+  });
+
+  it("brings the reader back when their send's server copy takes the place of what this device drew", () => {
+    const view = mount({ messages: [...rows(300), { id: "optimistic-s1", role: "user", sendId: "s1" }] });
+    view.act(() => view.current.showEarlier());
+    view.rerender({ messages: [...rows(300), { id: "server-s1", role: "user", sendId: "s1" }] });
+    view.act(() => {});
+    expect(view.current.following).toBe(true);
+  });
+
+  it("brings the reader back for a send made here that draws no bubble of its own first, as a voice call's", () => {
+    const view = mount({ threadId: "voice", messages: rows(300) });
+    view.act(() => view.current.showEarlier());
+    noteSentHere("voice");
+    view.rerender({ messages: [...rows(300), { id: "said-in-call", role: "user" }] });
+    view.act(() => {});
+    expect(view.current.following).toBe(true);
+  });
+
+  it("on the phone, leaves a reader scrolled up where they are when a message they sent from another device arrives", () => {
+    onPhone();
+    const view = mount({ messages: rows(300) });
+    view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -40 } as never));
+    scroller.scrollTop = 2_000;
+    view.rerender({ messages: [...rows(300), { id: "from-laptop", role: "user", sendId: "laptop-1" }] });
+    view.act(() => {});
+    expect(view.current.following).toBe(false);
+    expect(scroller.scrollTop).toBe(2_000);
   });
 
   it("leaves a scrolled-up reader where they are when only the bot writes", () => {
@@ -1015,5 +1058,78 @@ describe("transcript viewport", () => {
       view.current.scrollHandlers.onTouchMove({ touches: [{ clientY: 220 }] } as never);
     });
     expect(view.current.laterCount).toBe(120);
+  });
+});
+
+describe("a reply growing under a reader at the latest", () => {
+  const growing = (top: number) => {
+    replyRows = [{ getAttribute: (name) => (name === "data-arrival" ? "start" : null), getBoundingClientRect: () => ({ top: top - scroller.scrollTop }) }];
+  };
+  const grow = (extra: number) => {
+    scroller.extra = extra;
+    for (const callback of resized) callback([{ target: transcript }]);
+  };
+  beforeEach(() => {
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
+  });
+
+  it("on a computer, parks at the reply's top once it passes the view, while its rows keep growing", () => {
+    const view = mount({ messages: rows(10) });
+    expect(scroller.scrollTop).toBe(100);
+    growing(300);
+    grow(50);
+    expect(scroller.scrollTop).toBe(150);
+    grow(400);
+    expect(scroller.scrollTop).toBe(260);
+    grow(700);
+    glideFrames();
+    expect(scroller.scrollTop).toBe(260);
+    expect(view.current.following).toBe(true);
+  });
+
+  it("on the phone, glides on to the newest line", () => {
+    onPhone();
+    mount({ messages: rows(10) });
+    growing(300);
+    grow(50);
+    expect(scroller.scrollTop).toBe(100);
+    grow(400);
+    glideFrames();
+    expect(scroller.scrollTop).toBe(scroller.bottom);
+  });
+});
+
+describe("a glide back to the latest", () => {
+  it.each(["PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"])("stops where the reader is when they press %s", (key) => {
+    const view = mount({ messages: rows(30) });
+    view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -40 } as never));
+    scroller.scrollTop = 0;
+    view.act(() => view.current.jumpToLatest());
+    const seen = glideFrames(48);
+    const at = seen.at(-1)!;
+    expect(at).toBeGreaterThan(0);
+    expect(at).toBeLessThan(scroller.bottom);
+    press(key);
+    glideFrames();
+    expect(scroller.scrollTop).toBe(at);
+  });
+
+  it("stops where the reader is when they turn the wheel either way, touch the list or grab its scrollbar", () => {
+    const inputs: Array<(view: ReturnType<typeof mount>) => void> = [
+      (view) => view.current.scrollHandlers.onWheel({ deltaY: 40 } as never),
+      (view) => view.current.scrollHandlers.onWheel({ deltaY: -40 } as never),
+      (view) => view.current.scrollHandlers.onTouchStart({ touches: [{ clientX: 0, clientY: 100 }] } as never),
+      (view) => view.current.scrollHandlers.onPointerDown({ target: scroller, nativeEvent: { offsetX: 999 } } as never),
+    ];
+    for (const input of inputs) {
+      const view = mount({ messages: rows(30) });
+      view.current.scrollHandlers.onWheel({ deltaY: -40 } as never);
+      scroller.scrollTop = 0;
+      view.act(() => view.current.jumpToLatest());
+      const at = glideFrames(48).at(-1)!;
+      input(view);
+      glideFrames();
+      expect(scroller.scrollTop).toBe(at);
+    }
   });
 });

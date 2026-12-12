@@ -5,6 +5,7 @@ import type { PlannedRun } from "./power/schedule.ts";
 import type { HomeUpdateState } from "./home-update.ts";
 import type { EgressState } from "./egress.ts";
 import type { ComputerState } from "./computer-health.ts";
+import type { DiskState } from "./disk-upkeep.ts";
 
 /** one managed home's lifecycle record (lifecycle.ts) */
 export interface HomeLifecycleState {
@@ -32,6 +33,9 @@ export interface HomeLifecycleState {
   viewedAt?: number | null;
   /** the stuck holds the operator was last alerted about (one alert per incident), "" for none */
   stuckAlert?: string | null;
+  /** the home control script last put on (or found on) this machine, by sha256; `tryAt` the last failed try */
+  control?: { serverId: string; sha256: string } | null;
+  controlTryAt?: number | null;
   /** this UTC day's awake time and the part of it a bot worked (a turn or a run), from the power reads; `flagged`: a
    *  finished day awake over half of it without work, until the daily check alerts about it */
   awakeDay?: { day: string; at: number; awakeMs: number; workMs: number } | null;
@@ -121,6 +125,8 @@ export interface HomeLifecycleState {
   update?: HomeUpdateState;
   /** the bot computers' docker and docker gate as the reconciler last checked them (computer-health.ts) */
   computer?: ComputerState;
+  /** the root disk and /data as the reconciler last measured and cleaned them (disk-upkeep.ts) */
+  disk?: DiskState;
 }
 
 declare module "../../dashboard/server/clouds/types.ts" {

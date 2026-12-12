@@ -5,6 +5,9 @@ import { CLOUD_MACHINE_CONNECTABLE, cloudUnreachableText, parseCloudOffer, parse
 import { CLOUD_ID, CLOUD_SWATCHES, cleanCloudListName, ORGANIZATION_BLOCKS, otherOwnClouds, ownCloud, parseCloudList, parseCloudPayment, parseCloudRenewal, parseOrganizations, releaseVersion } from "./cloud-list.mjs";
 import { planTeam, teamPlan } from "./cloud-team-plan.mjs";
 import { linkSignIn } from "./cloud-signin-link.mjs";
+import { DESKTOP_HOP_PATH, listenForHop } from "./cloud-signin-loopback.mjs";
+import { desktopApprovalLink, handoffDestination, handoffPage } from "./cloud-web-pages.mjs";
+export { desktopApprovalLink, handoffDestination, handoffPage };
 import { APP_PROVIDERS, APP_TOKEN, cleanCode, cleanEmail, LINK_MS, LINK_PROVIDERS, linkFailure, parseAppLink, parseProviders, parseSignInStart, SIGN_IN_START, SIGN_IN_TRIES, SIGN_IN_VERIFY, signInIdentity, startFailure, verifyFailure } from "./cloud-signin.mjs";
 import { TRAIL_HEADER, newTrailId, trail, trailError } from "./trail.mjs";
 
@@ -62,15 +65,6 @@ export function checkoutDestination(value, { fixture = false, staging = false, c
 const HANDOFF_PLANS = Object.freeze(["plus", "pro"]);
 /** The website pages a handoff opens (shared/account-api.ts HANDOFF_PAGES), and where each is when the browser signs in itself. */
 export const HANDOFF_PAGES = Object.freeze({ plans: "/billing", home: "/", workspace: "/", cloud: "/cloud", billing: "/account#billing", account: "/account", usage: "/usage", artifacts: "/artifacts" });
-/** The service's page for approving this app's sign-in: on its own origin, at /cloud/desktop under the page's base (a
- *  service that shares its origin with the site serves the page at /dashboard), for exactly this code. */
-export function desktopApprovalLink(value, origin, userCode) {
-  if (typeof value !== "string") return false;
-  try {
-    const url = new URL(value);
-    return url.origin === origin && /^(?:\/[a-z0-9-]+)?\/cloud\/desktop$/.test(url.pathname) && url.search === `?code=${userCode}` && !url.hash && !url.username && !url.password;
-  } catch { return false; }
-}
 /** An account step's context (shared/account-api.ts AccountIntent), checked the same way: signin, upgrade (plan, move) or billing. */
 export const ACCOUNT_INTENT_KINDS = Object.freeze(["signin", "upgrade", "billing"]);
 /** where a plain sign-in started, so the website can say what is going on: linking the person's own server */
@@ -85,23 +79,6 @@ export function cleanAccountIntent(value) {
 }
 const WORKSPACE_ID = /^ws_[A-Za-z0-9_-]{1,64}$/;
 const ARTIFACT_ID = /^a[a-z0-9]{21}$/;
-const HANDOFF_PATHS = Object.freeze(["/handoff", "/dashboard/handoff"]);
-/** Only this Admin's own handoff page with a one-time token in the fragment: no query, no credentials, nothing else. */
-export function handoffDestination(value, origin) {
-  if (typeof value !== "string" || value.length > 512) return null;
-  let url;
-  try { url = new URL(value); } catch { return null; }
-  if (url.origin !== origin || url.username || url.password || url.search || !HANDOFF_PATHS.includes(url.pathname)
-    || !/^#t=[A-Za-z0-9_-]{43}$/.test(url.hash) || value !== `${origin}${url.pathname}${url.hash}`) return null;
-  return value;
-}
-/** the session's handoff page (no token yet): this Admin's own /handoff or /dashboard/handoff, nothing else */
-export function handoffPage(value, origin) {
-  if (typeof value !== "string" || value.length > 256) return null;
-  let url;
-  try { url = new URL(value); } catch { return null; }
-  return url.origin === origin && !url.username && !url.password && !url.search && !url.hash && HANDOFF_PATHS.includes(url.pathname) && value === `${origin}${url.pathname}` ? value : null;
-}
 function customOrigin(value) {
   if (typeof value !== "string") return false;
   try { const url = new URL(value); return value === url.origin && (url.protocol === "https:" || (url.protocol === "http:" && ["127.0.0.1", "[::1]", "localhost"].includes(url.hostname))); } catch { return false; }
@@ -152,10 +129,11 @@ function addOffer(result) {
 
 export function createCloudAccountClient({ store, openBrowser, platform, deviceName, appVersion,
   origin = CLOUD_ORIGIN, fixture = false, custom = false, fetch: fetcher = globalThis.fetch, now = Date.now, onState = () => {},
-  setTimer = setTimeout, clearTimer = clearTimeout, warn = message => console.warn(message), awaitingWake = () => false, appLinks = false }) {
+  setTimer = setTimeout, clearTimer = clearTimeout, warn = message => console.warn(message), awaitingWake = () => false, appLinks = false, loopback = null }) {
   origin = cloudOrigin(origin, fixture, custom);
   const staging = origin === STAGING_CLOUD_ORIGIN;
-  let grant = null, issued = null, cleanup = null, pending = null, cleanupNeeded = false;
+  let grant = null, issued = null, cleanup = null, pending = null, cleanupNeeded = false, hop = null;
+  const closeHop = () => { hop?.close(); hop = null; };
   /** @type {{ grant: unknown, until: number, iceServers: Array<{ urls: string[], username?: string, credential?: string }> } | null} */
   let screenIceCache = null;
   let value = { status: "signed-out", message: "restoring" }, generation = 0, timer = null, closed = false, clearing = null, refreshing = null;
@@ -221,7 +199,7 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
     stopTimer();
     if (!closed) { timer = setTimer(() => { timer = null; void work().catch(() => {}); }, Math.max(1, delay)); timer?.unref?.(); }
   };
-  const reset = () => { generation++; stopTimer(); controller.abort(); controller = new AbortController(); pending = null; emailed = null; verifiedUntil = 0; failures = 0; return generation; };
+  const reset = () => { generation++; stopTimer(); closeHop(); controller.abort(); controller = new AbortController(); pending = null; emailed = null; verifiedUntil = 0; failures = 0; return generation; };
   // `quiet`: another account is taking over (quiesce to reload): this sign-in's grant is still in memory, and nothing may ask for
   // it or write it over the one taking its place, whoever asks (a window coming to the front, Settings' Refresh).
   let quiet = false;
@@ -415,14 +393,14 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
   }
   async function poll() {
     const attempt = pending, stamp = generation;
-    if (!attempt || !current(stamp)) return state();
-    if (now() >= attempt.expiresAt) { pending = null; opened = null; return publish({ status: "signed-out", message: "enrollment-expired" }); }
+    if (!attempt || !current(stamp) || attempt.hopping) return state();
+    if (now() >= attempt.expiresAt) { pending = null; opened = null; closeHop(); return publish({ status: "signed-out", message: "enrollment-expired" }); }
     try {
       const result = await request("token", { method: "POST", body: { deviceCode: attempt.deviceCode } });
       if (!(await adopt(result, stamp))) return state();
       return await signedInWith(opened, stamp);
     } catch (error) {
-      if (!current(stamp)) return state();
+      if (!current(stamp) || pending !== attempt || attempt.hopping) return state();
       if (issued) return signOut();
       if (error?.code === "slow_down") attempt.interval = Math.min(60_000, Math.max(attempt.interval + 5000, Number.isSafeInteger(error.interval) ? error.interval * 1000 : 0));
       else if (["access_denied", "expired_token", "invalid_grant"].includes(error?.code)) { pending = null; opened = null; return publish({ status: "signed-out", message: "enrollment-ended" }); }
@@ -440,6 +418,26 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       if (!signedIn.offer) return (await openCheckout(intent.plan, intent.source).catch(() => ({ state: state() }))).state;
     }
     return signedIn;
+  }
+  /** The website's one-time grant for this sign-in, at its listener: redeemed with the device code only this app holds. */
+  async function takeHop({ code, grant: hopGrant }) {
+    const attempt = pending, stamp = generation;
+    if (!attempt?.deviceCode || attempt.userCode !== code || attempt.hopping || !current(stamp) || now() >= attempt.expiresAt) return null;
+    attempt.hopping = true; stopTimer();
+    try {
+      const result = await request("token", { method: "POST", body: { deviceCode: attempt.deviceCode, grant: hopGrant } });
+      if (!(await adopt(result, stamp))) return null;
+      closeHop();
+      void signedInWith(opened, stamp).catch(() => {});
+      return `${attempt.approval}&signed=1`;
+    } catch (error) {
+      attempt.hopping = false;
+      if (!current(stamp) || pending !== attempt) return null;
+      if (issued) { void signOut(); return null; }
+      warn(`cloud sign-in: the same-computer hop was refused (${error?.code ?? "unreachable"})`);
+      schedule(poll, Math.min(attempt.interval, attempt.expiresAt - now()));
+      return `${attempt.approval}&hop=failed`;
+    }
   }
   /** The browser came back with this app's sign-in link: its one-time code, redeemed with the verifier kept here. A link
    * this app didn't start, or one already used, does nothing. */
@@ -493,18 +491,20 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
     authorizing = stamp;
     try {
       if (!text(deviceName, 100) || !["darwin", "win32", "linux"].includes(platform)) throw new Error("Invalid desktop.");
-      const result = await request("authorize", { method: "POST", body: { deviceName, platform, ...(text(appVersion, 40) ? { appVersion } : {}), ...(account ? { intent: account } : {}), ...(magic ? { email: magic } : {}) } });
+      hop = await listenForHop(loopback, { path: DESKTOP_HOP_PATH, accept: takeHop, ttlMs: MAX_ENROLL_SECONDS * 1000, warn });
+      if (!current(stamp)) { closeHop(); return state(); }
+      const result = await request("authorize", { method: "POST", body: { deviceName, platform, ...(text(appVersion, 40) ? { appVersion } : {}), ...(account ? { intent: account } : {}), ...(magic ? { email: magic } : {}), ...(hop ? { loopbackPort: hop.port } : {}) } });
       if (!current(stamp)) return state();
       if (result.cloudContractVersion !== 1 || !PRIVATE_CODE.test(result.deviceCode) || !CODE.test(result.userCode) ||
         !desktopApprovalLink(result.verificationUriComplete, origin, result.userCode) || !Number.isSafeInteger(result.expiresIn) || result.expiresIn < 1 || result.expiresIn > MAX_ENROLL_SECONDS ||
         !Number.isSafeInteger(result.interval) || result.interval < 5 || result.interval > 60) throw new Error("Invalid Cloud authorization.");
       const next = "";
-      pending = { deviceCode: result.deviceCode, verificationUri: ["google", "apple"].includes(provider) ? `${origin}/v1/auth/oauth/${provider}/start?next=${encodeURIComponent(`/cloud/desktop?code=${result.userCode}`)}` : `${result.verificationUriComplete}${next}`, expiresAt: now() + result.expiresIn * 1000, interval: result.interval * 1000 };
+      pending = { deviceCode: result.deviceCode, userCode: result.userCode, approval: result.verificationUriComplete, verificationUri: ["google", "apple"].includes(provider) ? `${origin}/v1/auth/oauth/${provider}/start?next=${encodeURIComponent(`/cloud/desktop?code=${result.userCode}`)}` : `${result.verificationUriComplete}${next}`, expiresAt: now() + result.expiresIn * 1000, interval: result.interval * 1000 };
       publish({ status: "connecting", enrollment: { userCode: result.userCode, expiresAt: pending.expiresAt }, ...(magic ? { magic } : {}) });
       // a magic link: the person opens it from their mail, so no page opens here
       if (!magic) await openBrowser(pending.verificationUri);
       if (current(stamp)) schedule(poll, pending.interval);
-    } catch { if (current(stamp)) { pending = null; opened = null; publish({ status: "signed-out", message: "signin-failed" }); } }
+    } catch { if (current(stamp)) { pending = null; opened = null; closeHop(); publish({ status: "signed-out", message: "signin-failed" }); } }
     finally { if (authorizing === stamp) authorizing = null; }
     return state();
   }

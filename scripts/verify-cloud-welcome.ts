@@ -33,6 +33,11 @@ try {
       { path: "/api/auth/session", method: "GET", handler: (req, res) => relay(req, res, (body) => ({ ...body, cloudHome: true })) },
       { path: "/api/config", method: "GET", handler: (req, res) => relay(req, res, (body) => ({ ...body, cloudHome: true })) },
       { path: "/api/instances", method: "GET", handler: (req, res) => relay(req, res, engines) },
+      // the boot bundle carries the same list, so the first paint agrees with it
+      { path: "/api/boot", method: "GET", handler: (req, res) => relay(req, res, (body) => {
+        const boot = body as { instances?: Record<string, unknown>; config?: Record<string, unknown> };
+        return { ...boot, ...(boot.instances ? { instances: engines(boot.instances) } : {}), ...(boot.config ? { config: { ...boot.config, cloudHome: true } } : {}) };
+      }) },
       { path: "/__fixture/engines", method: "POST", handler: (req, res) => {
         const asked = new URL(req.url ?? "/", "http://fixture").searchParams.get("mode");
         if (asked === "signed-in" || asked === "signed-out") mode = asked;

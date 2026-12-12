@@ -1,0 +1,186 @@
+{
+  "label": "quality-before-smoke",
+  "at": "2026-12-12T10:02:01.200Z",
+  "repo": "/Users/siddharth/Desktop/code/dusk-wt-art-before",
+  "judge": "gpt-6.2-sol",
+  "out": "/private/tmp/claude-501/s/672028156714/scratchpad/smoke-out",
+  "calls": {
+    "bot": 17,
+    "judge": 7
+  },
+  "summary": {
+    "gpt-6.2-sol": {
+      "tasks": 2,
+      "gateway errors": 0,
+      "judge unavailable": 0,
+      "made": "100% (2/2)",
+      "apps with no console errors": "100% (1/1)",
+      "apps with no overflow at 390": "100% (1/1)",
+      "apps with no overflow at 1440": "100% (1/1)",
+      "apps non-trivial": "100% (1/1)",
+      "judge mean score (1-5)": 4.25,
+      "judge pass": "50% (1/2)",
+      "pass": "50% (1/2)"
+    }
+  },
+  "results": [
+    {
+      "id": "snake",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 42682,
+      "attempts": 1,
+      "reply": "Let me look\n---\nI’m making Snake with arrow keys, a score, and a restart button\n---\nMade the app \"Snake\": http://127.0.0.1:54621/a/ae3nzj1wljcacsj7hdqwvl\n---\nSnake is ready. Open the card and press an arrow key to start. Each gold dot adds a point, and Restart clears your score for a fresh run.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/private/tmp/claude-501/s/672028156714/scratchpad/smoke-out/snake.html",
+        "/private/tmp/claude-501/s/672028156714/scratchpad/smoke-out/snake-390.png",
+        "/private/tmp/claude-501/s/672028156714/scratchpad/smoke-out/snake-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 4513,
+      "title": "Snake",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 98,
+          "elements": 14,
+          "canvases": 1,
+          "controls": 2,
+          "visibleText": "Snake\nSCORE\n0\nReady?\nPress an arrow key to start\n\nArrow keys to steer. Eat the gold dots.\n\nRestart",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": []
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 98,
+          "elements": 14,
+          "canvases": 1,
+          "controls": 2,
+          "visibleText": "Snake\nSCORE\n0\nReady?\nPress an arrow key to start\n\nArrow keys to steer. Eat the gold dots.\n\nRestart",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": []
+        }
+      },
+      "interaction": {
+        "tried": [
+          "click button:Restart",
+          "click canvas",
+          "keys space, arrows, enter"
+        ],
+        "changed": true
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 2,
+          "colour": 3,
+          "content": 5,
+          "finish": 4,
+          "motion": 3
+        },
+        "score": 3.67,
+        "pass": false,
+        "why": "The checkerboard, green snake, and gold food give this complete, responsive Snake game a clear identity, but its system-only typography falls below the passing bar.",
+        "misses": [
+          "System font only, despite a clear hierarchy",
+          "Cohesive palette, but more colour variants than the 2–4 target"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 15,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "project-plan",
+      "model": "gpt-6.2-sol",
+      "expect": "doc",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_create_artifact",
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "Trying again in 3s (attempt 3 of 3). The AI is busy right now."
+      ],
+      "state": "idle",
+      "ms": 108683,
+      "attempts": 1,
+      "reply": "I'll map out the 10-week plan for your website relaunch\n---\nMade the document \"Company Website Relaunch | 10-Week Project Plan\": http://127.0.0.1:54622/a/arrqy9biehx5xgg572zopg\n---\nThe 10-week website relaunch plan is ready. It recommends launching in Week 9 and keeping Week 10 for fixes, monitoring, and handover.\n\nIt covers goals, scope, team roles, weekly milestones, budget lines, risks, and success metrics. Budget allocations and KPI targets are proposals to validate at kickoff.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/private/tmp/claude-501/s/672028156714/scratchpad/smoke-out/project-plan.md",
+        "/private/tmp/claude-501/s/672028156714/scratchpad/smoke-out/project-plan-390.png",
+        "/private/tmp/claude-501/s/672028156714/scratchpad/smoke-out/project-plan-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "doc",
+      "format": "markdown",
+      "bytes": 11318,
+      "title": "Company Website Relaunch | 10-Week Project Plan",
+      "widths": {},
+      "doc": {
+        "title": true,
+        "headings": 8,
+        "tables": 6,
+        "paragraphs": 9,
+        "longestParagraphWords": 78,
+        "meanParagraphWords": 48,
+        "words": 1787,
+        "lorem": false
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "title": 5,
+          "structure": 5,
+          "paragraphs": 5,
+          "tables": 5,
+          "content": 4
+        },
+        "score": 4.83,
+        "pass": true,
+        "why": "The plan covers every requested element with a practical 10-week sequence, clear milestones, and measurable targets, but a few rows leave final accountability unclear.",
+        "misses": [
+          "Several risk and scorecard rows list shared owners despite the plan's single-owner rule."
+        ]
+      },
+      "pass": true
+    }
+  ]
+}

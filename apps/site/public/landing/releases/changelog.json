@@ -2,6 +2,91 @@
   "v": 1,
   "releases": [
     {
+      "version": "0.2.45",
+      "date": "2026-12-12",
+      "title": "Artifacts beside the chat, notifications that know where you are",
+      "items": [
+        {
+          "text": "Artifacts open in a panel beside the chat on your computer, so the conversation keeps going while you look at a page, app or document.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "Bots make artifacts on their own when you ask for a page, site, game, tool or full document, and keep small answers in chat.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "Forms inside an artifact respond when you submit them, and still send nothing anywhere.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Type @ to point a bot at a document or artifact from this chat, another chat, or a file on its computer.",
+          "area": "all",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "A notification you saw on one device stays quiet on the others, and reading a chat anywhere clears it everywhere.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bell"
+        },
+        {
+          "text": "Opening a chat from a notification shows the reply at once.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bell"
+        },
+        {
+          "text": "Updates download only what changed since your last version, so they finish much faster.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "bolt"
+        },
+        {
+          "text": "Stop always frees the bot within seconds, and the app retries instead of leaving you on a dead screen.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Bots wait out a busy AI provider instead of failing replies and routines.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On iPhone, sent messages rise smoothly from the composer, quick sends are never lost and the chat holds your place.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        },
+        {
+          "text": "The phone opens straight into your list or the chat you left, and stays connected on a weak network.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        },
+        {
+          "text": "Ten reported bugs fixed, including usage limits that stuck, Take over in the browser, previews, providers, skills and backups.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A dusk cloud with a full disk never locks you out.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        }
+      ]
+    },
+    {
       "version": "0.2.44",
       "date": "2026-12-07",
       "title": "Smoother first run, bots that say what they're doing",

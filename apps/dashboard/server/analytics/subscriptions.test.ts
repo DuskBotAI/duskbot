@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StoredCheckout, StoredInvoice, StoredSubscription } from "../billing/store.ts";
 import { draft, ledgerId, type LedgerEntry } from "../billing/ledger.ts";
-import { monthlyCents, movementOf, paysOf, receivedIn, subscriptionReport, type SubscriptionsInput } from "./subscriptions.ts";
+import { moneyDigestOf, monthlyCents, movementOf, paysOf, receivedIn, subscriptionReport, type SubscriptionsInput } from "./subscriptions.ts";
 
 const at = (month: number, day: number) => Date.UTC(2026, month - 1, day, 12);
 const now = at(6, 15);
@@ -142,6 +142,64 @@ describe("failed charges", () => {
   });
 });
 
+describe("trials and plans set to end", () => {
+  const trial = (id: string, opts: Partial<StoredSubscription> = {}) =>
+    sub(id, `acct_${id}`, 5000, { createdAt: at(6, 10), currentPeriodStart: at(6, 10), currentPeriodEnd: at(6, 13), trialEndsAt: at(6, 13), ...opts });
+  const startRow = (id: string) => row({ key: `active:${id}`, type: "subscription.active", at: at(6, 10), accountId: `acct_${id}`, subscriptionId: id });
+  it("a trial earns nothing until it is paid, even when its first charge failed or a discount made it free", () => {
+    const base = fixture();
+    const running = trial("running", { currentPeriodEnd: at(6, 20), trialEndsAt: at(6, 20) });
+    const failed = trial("failed", { status: "payment_problem" });
+    const free = trial("free", { currentPeriodEnd: at(7, 13) });
+    const freeCharge = invoice("free", "acct_free", at(6, 13), 0);
+    const report = subscriptionReport({ ...base, subscriptions: [...base.subscriptions, running, failed, free], invoices: [...base.invoices, freeCharge],
+      ledger: [...base.ledger, startRow("running"), startRow("failed"), startRow("free")] });
+    expect(report.headline).toMatchObject({ mrr: subscriptionReport(base).headline.mrr, customers: subscriptionReport(base).headline.customers, atRisk: { mrr: 0, customers: 0 } });
+    expect(report.customers.map(row => row.accountId)).not.toContain("acct_running");
+  });
+  it("a trial that converted earns from its first charge", () => {
+    const base = fixture();
+    const converted = trial("paid", { currentPeriodStart: at(6, 13), currentPeriodEnd: at(7, 13) });
+    const charge = invoice("paid", "acct_paid", at(6, 13), 5000);
+    const report = subscriptionReport({ ...base, subscriptions: [...base.subscriptions, converted], invoices: [...base.invoices, charge], ledger: [...base.ledger, startRow("paid")] });
+    expect(report.headline.mrr).toBe(subscriptionReport(base).headline.mrr + 5000);
+    expect(report.months.at(-1)!.new).toBe(subscriptionReport(base).months.at(-1)!.new + 5000);
+  });
+  it("a paid plan set to end is shown beside the headline, not in it, and stops counting at its period end", () => {
+    const base = fixture();
+    const leaving = sub("leaving", "acct_leaving", 3000, { createdAt: at(5, 1), currentPeriodStart: at(6, 1), currentPeriodEnd: at(7, 1), cancelAtPeriodEnd: true });
+    const lapsed = sub("lapsed", "acct_lapsed", 2000, { createdAt: at(4, 1), currentPeriodStart: at(5, 1), currentPeriodEnd: at(6, 1), cancelAtPeriodEnd: true });
+    const pays = [invoice("leaving", "acct_leaving", at(5, 1), 3000), invoice("leaving", "acct_leaving", at(6, 1), 3000), invoice("lapsed", "acct_lapsed", at(4, 1), 2000), invoice("lapsed", "acct_lapsed", at(5, 1), 2000)];
+    const report = subscriptionReport({ ...base, subscriptions: [...base.subscriptions, leaving, lapsed], invoices: [...base.invoices, ...pays] });
+    const before = subscriptionReport(base);
+    expect(report.headline).toMatchObject({ mrr: before.headline.mrr, customers: before.headline.customers, cancelling: { mrr: 3000, customers: 1 } });
+    expect(report.months.at(-1)!.mrr).toBe(report.headline.mrr);
+    expect(report.customers.find(row => row.accountId === "acct_leaving")).toMatchObject({ status: "cancelling", mrr: 3000 });
+    expect(report.customers.find(row => row.accountId === "acct_lapsed")).toMatchObject({ status: "churned", mrr: 0 });
+    expect(report.months.at(-1)!.churned).toBe(before.months.at(-1)!.churned - 2000);
+  });
+});
+
+describe("what the owner should look at", () => {
+  it("a running plan whose newest charge was refunded in full, and a charge that landed after a plan ended, come first in the risk list", () => {
+    const base = fixture();
+    const refunded = sub("refunded", "acct_refunded", 2000, { createdAt: at(5, 1), currentPeriodStart: at(6, 1), currentPeriodEnd: at(7, 1) });
+    const late = sub("late", "acct_late", 2000, { createdAt: at(4, 1), status: "ended", currentPeriodEnd: at(5, 1), updatedAt: at(5, 1) });
+    const invoices = [...base.invoices, invoice("refunded", "acct_refunded", at(5, 1), 2000), invoice("refunded", "acct_refunded", at(6, 1), 2000, "refunded"),
+      invoice("late", "acct_late", at(4, 1), 2000), invoice("late", "acct_late", at(6, 3), 2000)];
+    const ledger = [...base.ledger, row({ key: "end:late", type: "subscription.expired", at: at(5, 1), accountId: "acct_late", subscriptionId: "late" })];
+    const report = subscriptionReport({ ...base, subscriptions: [...base.subscriptions, refunded, late], invoices, ledger });
+    expect(report.risk.slice(0, 2)).toEqual([expect.objectContaining({ accountId: "acct_refunded", reason: "refunded" }), expect.objectContaining({ accountId: "acct_late", reason: "paid_after_end", mrr: 0 })]);
+    expect(subscriptionReport(base).risk.some(r => r.reason === "refunded" || r.reason === "paid_after_end")).toBe(false);
+  });
+  it("a failed charge on a plan set to end is not revenue at risk: it was leaving anyway", () => {
+    const base = fixture();
+    const leaving = sub("leaving", "acct_leaving", 3000, { createdAt: at(5, 1), currentPeriodStart: at(5, 1), status: "payment_problem", cancelAtPeriodEnd: true });
+    const report = subscriptionReport({ ...base, subscriptions: [...base.subscriptions, leaving], invoices: [...base.invoices, invoice("leaving", "acct_leaving", at(5, 1), 3000)] });
+    expect(report.headline.atRisk).toEqual(subscriptionReport(base).headline.atRisk);
+  });
+});
+
 describe("App Review's demo plan", () => {
   it("is never revenue: neither its payments nor its plan count", () => {
     const base = fixture();
@@ -167,5 +225,12 @@ describe("received", () => {
     ];
     const refunds = [{ id: "r", paymentId: "c", accountId: "C", at: from + 2 * day + 5, amountCents: 1000 }];
     expect(receivedIn(pays, refunds, from, from + 3 * day)).toEqual({ cents: 4000, refundsCents: 1000, payments: 2, starts: [from, from + day, from + 2 * day], series: [2000, 0, 2000] });
+  });
+
+  it("the digest tells cancelled plans that never paid (a trial whose first charge failed) from lost customers", () => {
+    const day = at(6, 10), cancelled = (key: string, accountId: string) => row({ key, type: "subscription.cancelled", at: day, accountId, subscriptionId: key, mrrCents: 2000 });
+    const input = { subscriptions: [sub("p", "P", 2000), sub("t", "T", 2000)], invoices: [invoice("p", "P", at(5, 1), 2000), invoice("t", "T", at(6, 9), 2000, "failed")],
+      ledger: [cancelled("p", "P"), cancelled("t", "T")], accounts: new Map([["P", { email: "p@example.test" }], ["T", { email: "t@example.test" }]]) };
+    expect(moneyDigestOf(input as never, day - 1000, day + 1000)).toMatchObject({ churned: 2, trialsLost: 1 });
   });
 });

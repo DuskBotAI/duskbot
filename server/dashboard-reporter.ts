@@ -23,7 +23,7 @@ export interface DashboardReporterDeps {
   /** usage signals waiting for the next report (usage-signals.ts) */
   usage?: { take(): UsageReport | null; requeue(report: UsageReport): void };
   /** the "help improve dusk bot" switch, which is the account's switch too (usage-signals-switch.ts) */
-  choice?: { pending(): boolean | null; notesPending?(): boolean | null; pushed(value: boolean, notes?: boolean | null): void; fromAccount(answer: AccountChoice): unknown };
+  choice?: ReportedChoice;
   /** the workspace's own list of what it sent, and the deletions it owes the account service (usage-shared.ts) */
   shared?: { sent(report: UsageReport): void; forgetting(): UsageForget | null; forgotten(done: UsageForget): void };
   /** recent cpu and memory samples; only those not yet sent ride a report, and only while someone watches */
@@ -36,6 +36,15 @@ export interface DashboardReporterDeps {
   tickMs?: number;
   /** how long the dashboard may call this workspace unknown before it is checked and, if really gone, given up on */
   goneGraceMs?: number;
+}
+export interface ReportedChoice { pending(): boolean | null; notesPending?(): boolean | null; pushed(value: boolean | null, notes?: boolean | null): void; fromAccount(answer: AccountChoice): unknown }
+/** a report carrying `sent` got through */
+export function choiceSent(choice: ReportedChoice | undefined, sent: { optOut: boolean | null; notes: boolean | null }): void {
+  if (sent.optOut !== null || sent.notes !== null) choice?.pushed(sent.optOut, sent.notes);
+}
+/** the account's own switches, as a report answer gives them */
+export function choiceAnswered(choice: ReportedChoice | undefined, answer: ReportAnswer): void {
+  if (typeof answer.usageOptOut === "boolean") choice?.fromAccount({ optOut: answer.usageOptOut, ...(typeof answer.usageNotes === "boolean" ? { notes: answer.usageNotes, notesAnswered: answer.usageNotesAnswered === true } : {}), askUsage: answer.usageAsk === true });
 }
 let sequence = Date.now();
 const REMOVED = "This workspace was removed from the dashboard. Connect it again from the app.";
@@ -63,6 +72,7 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
   let wakeReport: (() => void) | undefined, urgent = false;
   const tickMs = deps.tickMs ?? 5_000;
   let clock: ReturnType<typeof setInterval> | undefined, lastTick = 0, resumes = 0;
+  let accountOptOut: boolean | null = null;
   // a command changes devices or routines: the next report carries them at once
   let changed = false, appsWatchUntil = 0;
   const requests = new Set<AbortController>(), sleepers = new Set<() => void>();
@@ -227,10 +237,11 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
         if (report.apps) appsAt = at;
         if (pulse.length) pulseSent = pulse.at(-1)!.t;
         lastReportAt = now(); lastError = null; backoff = 5000; answered("report");
-        if (optOut !== null || notes !== null) deps.choice?.pushed(optOut ?? false, notes);
+        choiceSent(deps.choice, { optOut, notes });
         if (usage) deps.shared?.sent(usage);
         if (forget) deps.shared?.forgotten(forget);
-        if (typeof answer.usageOptOut === "boolean") deps.choice?.fromAccount({ optOut: answer.usageOptOut, ...(typeof answer.usageNotes === "boolean" ? { notes: answer.usageNotes, notesAnswered: answer.usageNotesAnswered === true } : {}), askUsage: answer.usageAsk === true });
+        if (typeof answer.usageOptOut === "boolean") accountOptOut = answer.usageOptOut;
+        choiceAnswered(deps.choice, answer);
         accept(answer, run);
         await pause(Math.max(2000, Math.min(600_000, Number(answer.nextReportMs) || 180_000)), true);
       } catch (error) {
@@ -247,6 +258,8 @@ export function createDashboardReporter(deps: DashboardReporterDeps) {
       try {
         const answer = await request("GET", "/v1/wait?wait=25");
         if (!running || generation !== run) return;
+        // only a report's answer is applied: it comes after what this workspace told the account
+        if (typeof answer.usageOptOut === "boolean" && accountOptOut !== null && answer.usageOptOut !== accountOptOut) requestReport();
         accept(answer, run); backoff = 5000; answered("wait");
         await pause(100);
       } catch (error) {

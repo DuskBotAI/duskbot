@@ -181,7 +181,7 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   // One log line per browser call and preview frame.
   if (parentEnv.DUSK_BROWSER_TIMING === "1") childEnv.DUSK_BROWSER_TIMING = "1";
   // Warm summaries' minutes as seconds (server/warm-summary.ts), and the switch that turns them off.
-  for (const key of ["DUSK_WARM_SUMMARY_TIME_SCALE", "DUSK_WARM_SUMMARY", "DUSK_CODEX_WARM", "DUSK_QUOTA_SWITCH", "DUSK_IDLE_COMPACT_HOURS", "DUSK_IDLE_SWEEP_MS", "DUSK_IDLE_COMPACT_MIN_TOKENS", "DUSK_BOT_SHARING"]) if (parentEnv[key]) childEnv[key] = parentEnv[key];
+  for (const key of ["DUSK_WARM_SUMMARY_TIME_SCALE", "DUSK_WARM_SUMMARY", "DUSK_CODEX_WARM", "DUSK_QUOTA_SWITCH", "DUSK_IDLE_COMPACT_HOURS", "DUSK_IDLE_SWEEP_MS", "DUSK_IDLE_COMPACT_MIN_TOKENS", "DUSK_BOT_SHARING", "DUSK_DISK_RESERVE_MB"]) if (parentEnv[key]) childEnv[key] = parentEnv[key];
   // OpenAI-compatible chat engines' retry waits, scaled down so a fixture provider's rate limit fails in milliseconds.
   if (/^0?\.\d+$/.test(parentEnv.FAKE_CHAT_RETRY_SCALE ?? "")) childEnv.FAKE_CHAT_RETRY_SCALE = parentEnv.FAKE_CHAT_RETRY_SCALE;
   // The built-in voice's downloaded models, so a fixture with a throwaway home does not fetch them again.
@@ -409,6 +409,11 @@ export async function launchVerificationServer(
     stdio: ["ignore", log, log],
   });
   closeSync(log);
+  // A test process that ends before it closes the fixture (a timeout, a crash, an exit in a hook) would leave the
+  // server running: 'exit' handlers are synchronous, so the last thing they can do is kill it.
+  const killOnExit = () => { try { child.kill("SIGKILL"); } catch { /* already gone */ } };
+  process.once("exit", killOnExit);
+  child.once("close", () => process.removeListener("exit", killOnExit));
 
   // A CI runner's temporary folder goes with the runner, so a failed start carries the end of the server's log.
   const logTail = () => {

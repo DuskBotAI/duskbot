@@ -262,3 +262,20 @@ test("a server that does not answer is asked again, and the wait goes on", async
   await new Promise((resolve) => setTimeout(resolve, 1_300));
   assert.deepEqual(told, ["resume", "online"]);
 });
+
+test("a wake the server did not hear says why, so a sleep during the request is told from a server that refused", async () => {
+  const { watchWake } = await import("./routine-wake.mjs");
+  const listeners = {};
+  const lines = [];
+  const wake = watchWake({
+    powerMonitor: { on: (event, listener) => { listeners[event] = listener; } },
+    isOnline: () => true,
+    notify: async () => { throw new Error("fetch failed", { cause: { code: "ECONNREFUSED" } }); },
+    retryMs: 1,
+    log: (line) => lines.push(line),
+  });
+  wake.watch();
+  listeners.suspend();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.deepEqual(lines, ['routine wake: the server did not hear "suspend" after 3 tries (fetch failed: ECONNREFUSED)']);
+});

@@ -68,3 +68,45 @@ test("a window that can't open falls back to the browser with the same link", as
 test("refuses anything but an artifact id", async () => {
   await assert.rejects(fixture().opener("../x"));
 });
+
+test("beside the chat: the first open signs in through the handoff, later ones load the artifact straight away", async () => {
+  const shown = [];
+  let signedIn = false;
+  const panel = { show: (input) => { shown.push(input); }, signedInTo: () => signedIn };
+  const asked = [];
+  const opener = createArtifactsOpener({
+    electron: { BrowserWindow: class {}, session: {}, shell: { openExternal: async () => {} } },
+    account: () => ({ accountOrigin: () => "https://dusk.bot", webHandoff: async (input) => { asked.push(input); await input.open?.("https://dusk.bot/handoff#t=x"); return { opened: true }; } }),
+    artifactsUrl: () => BASE,
+    fetch: async () => new Response(SHELL),
+    createWindow: () => { throw new Error("no window here"); },
+    panel,
+  });
+  assert.deepEqual(await opener(ID, { panel: { version: 3, theme: "dark" } }), { opened: true, panel: true });
+  assert.deepEqual(shown.map(({ id, url, hash }) => ({ id, url, hash })), [{ id: ID, url: "https://dusk.bot/handoff#t=x", hash: "#v=3&theme=dark" }]);
+  signedIn = true;
+  await opener(ID, { panel: { version: 4, theme: "light" } });
+  assert.equal(asked.length, 1, "no second handoff");
+  assert.deepEqual({ url: shown[1].url, hash: shown[1].hash }, { url: `${BASE}/a/${ID}`, hash: "#v=4&theme=light" });
+});
+
+test("a second open of the same artifact brings its window forward, and an account change closes them", async () => {
+  const made = [];
+  const opener = createArtifactsOpener({
+    electron: { BrowserWindow: class {}, session: {}, shell: { openExternal: async () => {} } },
+    account: () => ({ accountOrigin: () => "https://dusk.bot", webHandoff: async (input) => { await input.open?.("https://dusk.bot/handoff#t=x"); return { opened: true }; } }),
+    artifactsUrl: () => BASE,
+    fetch: async () => new Response(SHELL),
+    createWindow: (input) => { const win = { input, focused: 0, closed: false, focus() { this.focused++; }, close() { this.closed = true; }, isDestroyed() { return this.closed; }, once() {} }; made.push(win); return win; },
+    panel: { show() {}, signedInTo: () => false, partition: () => "persist:artifacts-abc" },
+  });
+  await opener(ID);
+  await opener(ID);
+  assert.equal(made.length, 1);
+  assert.equal(made[0].focused, 1);
+  assert.equal(made[0].input.partition, "persist:artifacts-abc");
+  opener.closeWindows();
+  assert.equal(made[0].closed, true);
+  await opener(ID);
+  assert.equal(made.length, 2);
+});

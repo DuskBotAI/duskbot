@@ -17,9 +17,16 @@ const watchers = new Set<() => void>();
 function seenPlaces(): string {
   try { return localStorage.getItem(SEEN) ?? "[]"; } catch { return "[]"; }
 }
+/** A damaged saved list reads as none seen: it is read while rendering, so a throw here would crash every launch. */
+export function seenIds(raw: string): string[] {
+  try {
+    const list: unknown = JSON.parse(raw);
+    return Array.isArray(list) ? list.filter((entry): entry is string => typeof entry === "string") : [];
+  } catch { return []; }
+}
 function markSeen(id: string): void {
   try {
-    const list = (JSON.parse(seenPlaces()) as unknown[]).filter((entry): entry is string => typeof entry === "string" && entry !== id);
+    const list = seenIds(seenPlaces()).filter((entry) => entry !== id);
     localStorage.setItem(SEEN, JSON.stringify([...list, id].slice(-20)));
   } catch { /* storage full or off */ }
   for (const watch of watchers) watch();
@@ -29,7 +36,7 @@ function markSeen(id: string): void {
 export function useMacEmptyPrompt(from: ElsewherePlace | null): [boolean, () => void] {
   const seen = useSyncExternalStore((watch) => { watchers.add(watch); return () => { watchers.delete(watch); }; }, seenPlaces, () => "[]");
   const id = from?.id ?? null;
-  const shown = id !== null && !(JSON.parse(seen) as unknown[]).includes(id);
+  const shown = id !== null && !seenIds(seen).includes(id);
   const dismiss = useCallback(() => { if (id) markSeen(id); }, [id]);
   return [shown, dismiss];
 }

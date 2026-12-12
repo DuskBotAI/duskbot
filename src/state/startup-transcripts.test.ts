@@ -208,7 +208,8 @@ it("warms every chat in one bulk read and refreshes a bot when opened", async ()
   await app.answer("two-thread", [line("two-history"), line("two-preview"), line("two-missed")]);
   expect(app.state().bots.find((owner) => owner.id === "two")!.messages.map((message) => message.id)).toEqual(["two-history", "two-preview", "two-missed"]);
   await app.select("room");
-  expect(app.request.mock.calls.filter(([path]) => path.startsWith("/api/threads/"))).toHaveLength(1);
+  const threadReads = app.request.mock.calls.map(([path]) => String(path)).filter((path) => path.startsWith("/api/threads/"));
+  expect(threadReads, `the chats read after opening two and room: ${threadReads.join(", ")}`).toHaveLength(1);
 });
 
 it("reports a failing bulk read once, then retries further apart instead of every three seconds", async () => {

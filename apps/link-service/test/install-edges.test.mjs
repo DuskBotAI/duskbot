@@ -355,8 +355,9 @@ apt_update`);
   it("refuses a server whose clock stays minutes off, after trying time sync", async () => {
     const s = await sh(`
 LINK_BASE=http://127.0.0.1:1 PROTO==http
-curl() { printf 'HTTP/1.1 200 OK\\r\\nDate: %s\\r\\n\\r\\n' "$(command date -u -d @$(($(command date +%s) - 900)) '+%a, %d %b %Y %H:%M:%S GMT' 2>/dev/null || command date -u -r $(($(command date +%s) - 900)) '+%a, %d %b %Y %H:%M:%S GMT')"; }
-date() { if [ "$1" = -u ] && [ "$2" = -d ]; then command date -u -d "$3" +%s 2>/dev/null || command date -u -j -f '%a, %d %b %Y %H:%M:%S GMT' "$3" +%s; else command date "$@"; fi; }
+NOW=$(command date +%s)
+curl() { printf 'HTTP/1.1 200 OK\\r\\nDate: %s\\r\\n\\r\\n' "$(command date -u -d @$((NOW - 900)) '+%a, %d %b %Y %H:%M:%S GMT' 2>/dev/null || command date -u -r $((NOW - 900)) '+%a, %d %b %Y %H:%M:%S GMT')"; }
+date() { if [ "$1" = -u ] && [ "$2" = -d ]; then command date -u -d "$3" +%s 2>/dev/null || command date -u -j -f '%a, %d %b %Y %H:%M:%S GMT' "$3" +%s; elif [ "$1" = -u ] && [ "$2" = +%s ]; then echo "$NOW"; else command date "$@"; fi; }
 timedatectl() { echo "timedatectl $*" >> "$log"; }
 clock_check || echo "clock refused"`);
     expect(s.log).toContain("timedatectl set-ntp true");

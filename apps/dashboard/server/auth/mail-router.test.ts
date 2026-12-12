@@ -44,7 +44,7 @@ describe("mail router", () => {
     const c = await t.counts();
     expect(c.resend!.today).toEqual({ sent: 2, fallbacks: 1 });
     expect(c.brevo!.today.sent).toBe(1);
-    expect(t.log).toHaveBeenCalledWith('mail: resend is at its cap, so "<code> is your dusk bot code" went through brevo');
+    expect(t.log).toHaveBeenCalledWith('mail: resend is at its cap, so a transactional mail went through brevo');
   });
 
   it("falls back at resend's monthly cap, and the day's count starts again tomorrow", async () => {
@@ -66,7 +66,7 @@ describe("mail router", () => {
     // the refused send is not counted against resend's cap
     expect(c.resend!.today).toEqual({ sent: 0, fallbacks: 1 });
     expect(c.resend!.lastError).toEqual({ at: AT, reason: status ? `http ${status}` : "no answer (TimeoutError)" });
-    expect(t.log.mock.calls[0]![0]).toMatch(/^mail: resend failed \((http \d+|no answer \(TimeoutError\))\), so "<code> is your dusk bot code" went through brevo$/);
+    expect(t.log.mock.calls[0]![0]).toMatch(/^mail: resend failed \((http \d+|no answer \(TimeoutError\))\), so a transactional mail went through brevo$/);
   });
 
   it.each([400, 422])("sends a code resend refuses with %s through brevo, which checks a message its own way", async status => {
@@ -74,17 +74,17 @@ describe("mail router", () => {
     await t.router.send(code());
     expect(t.brevo).toHaveLength(1);
     expect((await t.counts()).resend!.lastError).toEqual({ at: AT, reason: `http ${status} validation_error on to` });
-    expect(t.log).toHaveBeenCalledWith(`mail: resend failed (http ${status} validation_error on to), so "<code> is your dusk bot code" went through brevo`);
+    expect(t.log).toHaveBeenCalledWith(`mail: resend failed (http ${status} validation_error on to), so a transactional mail went through brevo`);
   });
 
   it("answers with the refusal when brevo refuses too, or is full, so a bad address still reads as one", async () => {
     const both = setup({ resendFails: () => new MailDeliveryError(422, "http 422 validation_error on to"), brevoFails: () => new MailDeliveryError(400, "http 400 invalid_parameter") });
     await expect(both.router.send(code())).rejects.toMatchObject({ status: 400, reason: "http 400 invalid_parameter" });
-    expect(both.log).toHaveBeenCalledWith('mail: resend failed (http 422 validation_error on to), and brevo failed too for "<code> is your dusk bot code"');
+    expect(both.log).toHaveBeenCalledWith('mail: resend failed (http 422 validation_error on to), and brevo failed too for a transactional mail');
     const full = setup({ resendFails: () => new MailDeliveryError(422, "http 422 validation_error on to"), caps: { brevo: { daily: 1, monthly: 10_000 } } });
     await full.router.send(notice());
     await expect(full.router.send(code())).rejects.toMatchObject({ status: 422 });
-    expect(full.log).toHaveBeenCalledWith('mail: resend failed (http 422 validation_error on to), and brevo is at its cap for "<code> is your dusk bot code"');
+    expect(full.log).toHaveBeenCalledWith('mail: resend failed (http 422 validation_error on to), and brevo is at its cap for a transactional mail');
   });
 
   it("fails when both providers are at their caps", async () => {
@@ -100,6 +100,9 @@ describe("mail router", () => {
     expect(capped.brevo).toHaveLength(1);
     expect(capped.resend).toHaveLength(1);
     expect((await capped.counts()).brevo!.today.fallbacks).toBe(1);
+    // a subject can carry what a person wrote (a bug report's first words): the log names the kind of mail only
+    expect(capped.log).toHaveBeenCalledWith("mail: brevo is at its cap, so a notice went through resend");
+    expect(capped.log.mock.calls.flat().join("\n")).not.toContain("a note about your cloud");
     const failing = setup({ brevoFails: () => new MailDeliveryError(500, "http 500") });
     await expect(failing.router.send(notice())).rejects.toThrow("Email delivery failed.");
     expect(failing.resend).toHaveLength(0);

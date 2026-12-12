@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cloudRequestSignature } from "./cloud-home.ts";
 import {
   CLOUD_IDLE_ACTIVITY_MS, CLOUD_IDLE_AWAKE_MS, CLOUD_IDLE_WORK_MS, CLOUD_POWER_PATH, CLOUD_POWER_SLEEP_PATH, CLOUD_SLEEP_PENDING_MS,
-  CLOUD_HOLD_CAP_MS, countsAsActivity, createCloudPower, wakeCode, wokeFromSleep, WOKE_BY_MS, type CloudPowerProbes,
+  CLOUD_HOLD_CAP_MS, CLOUD_STUCK_WORK_MS, countsAsActivity, createCloudPower, wakeCode, wokeFromSleep, WOKE_BY_MS, type CloudPowerProbes,
 } from "./cloud-power.ts";
 import { createCloudSignedRoutes } from "./routes/cloud-signed.ts";
 import { SessionRegistry } from "./sessions.ts";
@@ -348,6 +348,121 @@ describe("holds that are not a bot's work", () => {
     h.pass(CLOUD_HOLD_CAP_MS);
     expect(h.power.report().stuck).toEqual(["maintenance"]);
     expect(h.power.report().busy).not.toContain("maintenance");
+  });
+});
+
+describe("a turn with no progress", () => {
+  function wedgeable(stuckWorkMs?: number) {
+    let moved: number | null = null;
+    const told: string[][] = [], logs: string[] = [];
+    let clock = START;
+    const dataDir = mkdtempSync(join(tmpdir(), "dusk-cloud-power-"));
+    dirs.push(dataDir);
+    const state = { turn: false, run: false, computer: false, liveCall: false, job: false };
+    const power = createCloudPower({ dataDir, now: () => clock, broadcast: () => {}, log: (line) => logs.push(line), onStuckWork: (codes) => told.push(codes), stuckWorkMs, probes: {
+      turn: () => state.turn, run: () => state.run, liveCall: () => state.liveCall, computer: () => state.computer, maintenance: () => false, nextDueAt: () => null,
+      job: () => state.job, progressAt: () => moved,
+    } });
+    powers.push(power);
+    const pass = (ms: number) => { for (let left = ms; left > 0; left -= 5_000) { clock += Math.min(5_000, left); power.tick(); } };
+    return { power, state, told, logs, pass, move: () => { moved = clock; } };
+  }
+
+  it("stops counting a busy mark nothing moves for hours, says so once, and lets its computer hold end on its own cap", () => {
+    const h = wedgeable();
+    Object.assign(h.state, { turn: true, run: true, computer: true });
+    h.move();
+    h.pass(CLOUD_STUCK_WORK_MS - 60_000);
+    expect(h.power.report().busy).toEqual(expect.arrayContaining(["turn", "run", "computer"]));
+    expect(h.told).toEqual([]);
+    h.pass(120_000);
+    const report = h.power.report();
+    expect(report.busy).not.toContain("turn");
+    expect(report.busy).not.toContain("run");
+    expect(report.stuck).toEqual(expect.arrayContaining(["turn", "run"]));
+    expect(h.told).toEqual([["turn", "run"]]);
+    expect(h.logs.join("\n")).toMatch(/no longer counted as busy/);
+    // the computer it held is no longer a bot's work: its own cap runs from when it began
+    expect(report.busy).toContain("computer");
+    h.pass(CLOUD_HOLD_CAP_MS - CLOUD_STUCK_WORK_MS);
+    expect(h.power.report().busy).not.toContain("computer");
+    h.pass(CLOUD_STUCK_WORK_MS);
+    expect(h.told).toHaveLength(1);
+  });
+
+  it("keeps a turn that makes progress busy however long it runs", () => {
+    const h = wedgeable();
+    h.state.turn = true;
+    for (let hour = 0; hour < 10; hour++) { h.move(); h.pass(60 * 60_000); }
+    expect(h.power.report().busy).toContain("turn");
+    expect(h.power.report().stuck).toBeUndefined();
+    expect(h.told).toEqual([]);
+  });
+
+  it("counts work again once it moves or ends, and reports a later wedge afresh", () => {
+    const h = wedgeable();
+    h.state.turn = true;
+    h.pass(CLOUD_STUCK_WORK_MS + 5_000);
+    expect(h.power.report().stuck).toEqual(["turn"]);
+    h.move(); h.pass(5_000);
+    expect(h.power.report().busy).toContain("turn");
+    expect(h.power.report().stuck).toBeUndefined();
+    h.state.turn = false; h.pass(5_000);
+    h.state.turn = true; h.pass(CLOUD_STUCK_WORK_MS + 5_000);
+    expect(h.told).toEqual([["turn"], ["turn"]]);
+  });
+
+  it("measures from when the work began, not from progress made long before it", () => {
+    const h = wedgeable();
+    h.move();
+    h.pass(10 * 60 * 60_000);
+    h.state.turn = true;
+    h.pass(60_000);
+    expect(h.power.report().busy).toContain("turn");
+  });
+
+  it("never clears stuck work under a live call or a background job, and clears it once they end", () => {
+    const h = wedgeable();
+    Object.assign(h.state, { turn: true, liveCall: true, job: true });
+    h.pass(CLOUD_STUCK_WORK_MS + 5_000);
+    expect(h.power.report().stuck).toEqual(["turn"]);
+    expect(h.told).toEqual([]);
+    expect(h.logs.join("\n")).toMatch(/waits to be cleared until job, live-call ends/);
+    h.state.liveCall = false; h.pass(5_000);
+    expect(h.told).toEqual([]);
+    h.state.job = false; h.pass(5_000);
+    expect(h.told).toEqual([["turn"]]);
+  });
+
+  it("waits for a computer that was on before the stuck work, not for one that came on with it", () => {
+    const before = wedgeable();
+    before.state.computer = true; before.pass(60_000);
+    before.state.turn = true; before.pass(CLOUD_STUCK_WORK_MS + 5_000);
+    expect(before.told).toEqual([]);
+    const with_ = wedgeable();
+    Object.assign(with_.state, { turn: true, computer: true });
+    with_.pass(CLOUD_STUCK_WORK_MS + 5_000);
+    expect(with_.told).toEqual([["turn"]]);
+  });
+
+  it("waits longer when the server's own stall limits are longer, never shorter", () => {
+    const long = wedgeable(5 * 60 * 60_000);
+    long.state.turn = true;
+    long.pass(4 * 60 * 60_000);
+    expect(long.told).toEqual([]);
+    long.pass(60 * 60_000 + 5_000);
+    expect(long.told).toEqual([["turn"]]);
+    const short = wedgeable(60_000);
+    short.state.turn = true;
+    short.pass(2 * 60 * 60_000);
+    expect(short.told).toEqual([]);
+  });
+
+  it("holds a turn busy for as long as it lasts on a server that does not say when work moved", () => {
+    const h = home();
+    h.state.turn = true;
+    h.pass(2 * CLOUD_STUCK_WORK_MS);
+    expect(h.power.report().busy).toContain("turn");
   });
 });
 

@@ -11,6 +11,7 @@ import { BILLING_CONFIG } from "../billing/plans.ts";
 import { CSRF_HEADER } from "../../../../shared/account-api.ts";
 import { memoryWaitlist } from "./waitlist.ts";
 import { costOf, memoryInfraStore } from "./infra.ts";
+import { memoryHealthStore } from "./customer-health.ts";
 
 const ADMIN = "owner@example.test", OTHER = "someone@example.test";
 const DAY = 86_400_000;
@@ -21,6 +22,7 @@ describe("admin panel api", () => {
   let sink: ReturnType<typeof memorySink>;
   let waitlist: ReturnType<typeof memoryWaitlist>;
   let infra: ReturnType<typeof memoryInfraStore>;
+  let health: ReturnType<typeof memoryHealthStore>;
   let server: Server;
   let dataDir: string;
   let url: string;
@@ -39,7 +41,8 @@ describe("admin panel api", () => {
     ]);
     csrf.clear();
     infra = memoryInfraStore();
-    app = createDashboardApp({ dataDir, publicUrl: origin, mailer, staticDir: null, now: () => time, analytics: { sink, waitlist, infra }, admin: { emails: [ADMIN], env: {} } });
+    health = memoryHealthStore();
+    app = createDashboardApp({ dataDir, publicUrl: origin, mailer, staticDir: null, now: () => time, analytics: { sink, waitlist, infra, health }, admin: { emails: [ADMIN], env: {} } });
     server = createServer(app.handle);
     await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
@@ -79,6 +82,18 @@ describe("admin panel api", () => {
     return answer.cloudId!;
   }
   const settle = () => new Promise(resolve => setTimeout(resolve, 20));
+
+  describe("test account reset", () => {
+    it("ends a subscribed test account's plan and cloud before deleting it, and refuses without that", async () => {
+      await login(OTHER);
+      await grantCloud(OTHER);
+      await expect(app.auth.deleteByEmail(OTHER)).rejects.toMatchObject({ code: "billing_active" });
+      expect(app.auth.accountByEmail(OTHER)).not.toBeNull();
+      expect(await app.auth.deleteByEmail(OTHER, { endBilling: true })).toBe(true);
+      expect(app.auth.accountByEmail(OTHER)).toBeNull();
+      expect(await app.auth.deleteByEmail(OTHER, { endBilling: true })).toBe(false);
+    });
+  });
 
   describe("authorization on every route", () => {
     const reads = ["/v1/admin/me", "/v1/admin/overview", "/v1/admin/overview?days=7", "/v1/admin/users", "/v1/admin/users?q=owner&filter=all", "/v1/admin/clouds", "/v1/admin/clouds?status=all",
@@ -523,7 +538,20 @@ describe("admin panel api", () => {
   it("reports health without failing when backups and probes are not configured", async () => {
     const admin = await login(ADMIN);
     const health = await (await call("/v1/admin/health", { cookie: admin })).json() as { backup: { configured: boolean }; errors: { service: { day: number } }; analytics: { ok: boolean }; checks: unknown[] };
-    expect(health).toMatchObject({ backup: { configured: false }, errors: { service: { day: 0 } }, analytics: { ok: true }, checks: [] });
+    expect(health).toMatchObject({ backup: { configured: false }, errors: { service: { day: 0 } }, analytics: { ok: true }, checks: [], atRisk: [], artifacts: null });
+  });
+
+  it("lists the customer health watch's open incidents under at risk", async () => {
+    const admin = await login(ADMIN);
+    await health.put([{ id: "c1|backups", state: "firing", since: time - 7 * 3_600_000, value: "backups failing (too large); the newest is 36 hours old.", incidentId: null, lastFiredAt: time - 3_600_000,
+      updatedAt: time, cloudId: "c1", accountId: "acct_1", signal: "backups", openedAt: time - 3_600_000, lastBreachAt: time, email: "pay@example.com", plan: "pro", trial: false, cloudName: "home",
+      theirs: false, heals: [{ kind: "backup", at: time - 3_600_000, ok: true, note: "took a backup now" }], restart: null },
+    { id: "c2|disk", state: "ok", since: null, value: "disk 10% full", incidentId: null, lastFiredAt: null, updatedAt: time, cloudId: "c2", accountId: "acct_2", signal: "disk", openedAt: null,
+      lastBreachAt: null, email: "b@example.com", plan: "pro", trial: true, cloudName: "b", theirs: false, heals: [], restart: null }]);
+    const answer = await (await call("/v1/admin/health", { cookie: admin })).json() as { atRisk: Array<Record<string, unknown>> };
+    expect(answer.atRisk).toEqual([{ id: "c1|backups", cloudId: "c1", accountId: "acct_1", email: "pay@example.com", plan: "pro", trial: false, cloudName: "home", signal: "backups", label: "backups failing",
+      value: "backups failing (too large); the newest is 36 hours old.", openedAt: time - 3_600_000, theirs: false, lastHeal: { note: "took a backup now", at: time - 3_600_000, ok: true } }]);
+    expect((await call("/v1/admin/health", { cookie: await login(OTHER) })).status).toBe(403);
   });
 
   describe("analytics ingestion", () => {

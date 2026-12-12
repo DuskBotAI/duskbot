@@ -1,5 +1,7 @@
 import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ActiveConnection } from "./connection/active";
+import { loadFailedCard } from "./load-failed-copy";
+import { storeUrl, usePlaceCompat } from "./connection/phone-update";
 import { PhoneUpdateLine } from "./connection/PhoneUpdateLine";
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { BellDot, Check, ChevronDown, FolderInput, GripVertical, Loader2, MonitorSmartphone, Pin, PinOff, Plus, RotateCcw, Search, Star, UserRound } from "../icons";
@@ -31,6 +33,7 @@ import { refreshSnapshot } from "./refresh";
 import { usePlatform, type BarItem } from "./platform";
 import { rasterAvatar } from "./native-glass";
 import { ConnectionPill, ConnectionProblemCard, connectionNoticeLabel, useLiveConnection } from "./connection/ConnectionProblem";
+import { useSteadyNotice } from "./connection/connection-notice";
 import { BAR_RANK, useNativeBar, usePictureTaken } from "./chrome";
 import { listTime } from "./time";
 import { EmptyState } from "./Illustration";
@@ -82,6 +85,9 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
   const offline = useOffline();
   const wakingLine = useWakingLine(state.loadWaking === true);
   const live = useLiveConnection();
+  const compat = usePlaceCompat(connection);
+  const failedCard = loadFailedCard(compat, live.place.kind, offline);
+  const liveNotice = useSteadyNotice(live.notice);
   const you = useGroupYou();
   const phone = useMobileAccount()?.account ?? null;
   // the phone's own account first: its photo, else its drawn head; the desktop's profile otherwise
@@ -221,7 +227,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
   const openMenu = useCallback((entry: Entry, rect: DOMRect, source: HTMLElement | null, pinnedTile = false) => setMenu({ entry, rect, pinnedTile, source }), []);
 
   const systemBar = useNativeBar(BAR_RANK.home, platform.chrome ? {
-    status: live.notice ? connectionNoticeLabel(live.notice, live.trying) : undefined,
+    status: liveNotice ? connectionNoticeLabel(liveNotice, live.trying) : undefined,
     leading: [{ id: "you", label: t("mobile.home.you"), ...(youPicture ? { picture: youPicture, symbol: "person" } : you?.initials && !face ? { title: you.initials } : { symbol: "person" }) }],
     trailing: [{ id: "search", symbol: "magnifyingglass", label: t("mobile.home.search") }, { id: "new", symbol: "plus", label: t("mobile.home.newBot") }],
   } : null, {
@@ -247,7 +253,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
         >
           <div ref={listRef} style={{ paddingTop: listTop }} className="pb-[calc(var(--m-safe-bottom)+24px)]">
             {state.hydrated && <ConnectionProblemCard notice={live.notice} place={live.place} trying={live.trying} onRetry={live.retry} />}
-            {state.hydrated && <PhoneUpdateLine connection={connection} />}
+            {state.hydrated && <PhoneUpdateLine connection={connection} compat={compat} />}
             {reordering && (
               <div data-home-reorder="" className="flex items-center gap-3 px-5 pb-2 pt-1">
                 <p className="min-w-0 flex-1 text-[15px] leading-5 text-ink-secondary">{t("mobile.home.reorderHint")}</p>
@@ -255,8 +261,10 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
               </div>
             )}
             {wakingLine && shown && <p role="status" data-home-waking="" className="px-6 pb-3 pt-1 text-center text-[13px] leading-[18px] text-balance text-ink-secondary">{t(wakingLine)}</p>}
-            {state.loadFailed && <EmptyState tone="error" art="signpost" className={shown ? "pb-4 pt-2" : "pt-16"} title={t("mobile.home.loadFailedTitle")} body={t(offline ? "mobile.home.loadFailedOffline" : "mobile.home.loadFailedBody")}
-              action={{ label: t("mobile.home.retry"), icon: <RotateCcw size={17} aria-hidden />, onClick: retryLoad }} />}
+            {state.loadFailed && <EmptyState tone="error" art="signpost" className={shown ? "pb-4 pt-2" : "pt-16"} title={t(failedCard.title)} body={t(failedCard.body)}
+              action={failedCard.action === "update" ? { label: t("mobile.update.button"), onClick: () => void platform.openExternal(storeUrl(platform.kind)) }
+                : { label: t("mobile.home.retry"), icon: <RotateCcw size={17} aria-hidden />, onClick: retryLoad }}
+              secondary={failedCard.action === "update" ? { label: t("mobile.home.retry"), onClick: retryLoad } : undefined} />}
             {!shown || !listIn ? null : pinned.length + entries.length === 0 ? (
               <EmptyState mascot="blue" className="pt-20" title={t("mobile.home.emptyTitle")} body={t("mobile.home.emptyBody")}
                 action={{ label: t("mobile.home.emptyAction"), icon: <Plus size={18} aria-hidden />, onClick: () => onOpenSheet({ kind: "create" }) }} />
@@ -354,7 +362,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
           {backgroundSyncing(state) && <Loader2 size={14} data-home-syncing className="shrink-0 animate-spin text-ink-tertiary motion-reduce:animate-none" aria-label={waking ? undefined : t("sidebar.syncing")} aria-hidden={waking || undefined} />}
           {waking && <span role="status" data-home-waking="" className="ms-1.5 min-w-0 truncate text-[13px] leading-[18px] text-ink-tertiary">{t("app.loading.waking")}</span>}
         </div>
-        <ConnectionPill notice={live.notice} trying={live.trying} onRetry={live.retry} testId="mobile-connection-status" />
+        <ConnectionPill notice={liveNotice} trying={live.trying} onRetry={live.retry} testId="mobile-connection-status" />
         <RoundButton floating glass data-home-glass="search" label={t("mobile.home.search")} onClick={() => onOpenSheet({ kind: "search" })} className="pointer-events-auto"><Search size={19} strokeWidth={1.9} /></RoundButton>
         <RoundButton floating glass data-home-glass="newBot" label={t("mobile.home.newBot")} onClick={() => onOpenSheet({ kind: "create" })} className="pointer-events-auto"><Plus size={21} strokeWidth={1.9} /></RoundButton>
       </header>}

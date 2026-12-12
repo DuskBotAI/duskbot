@@ -1,4 +1,4 @@
-import { RelayGoneError, type RelayChannel } from "./relay";
+import { RelayGoneError, StreamMovedError, type RelayChannel } from "./relay";
 import { noteRefusedRequest } from "@/lib/session-ended";
 import { asleepAnswer, BACKGROUND_HEADERS, forgetCloudGone, goneAnswer, markCloudAsleep, markCloudGone } from "@/lib/cloud-power";
 import { setUploadRoute } from "@/lib/upload-request";
@@ -87,6 +87,10 @@ export function rewriteApiUrl(input: string, pageOrigin: string, workspaceOrigin
   }
 }
 
+/** a quiet resume answered later than this is a lost stream after all: the error shows, and with it the usual
+ * reconnecting state, rather than a screen that waits on nothing */
+export const RESUME_MS = 2000;
+
 type StreamContext = { fetch: typeof fetch; token: string; url: string; failed?: () => void };
 let installed: { transport: PhoneTransport; streamFetch: typeof fetch } | null = null;
 
@@ -130,34 +134,61 @@ export class BearerEventSource extends EventTarget {
 
   private async open(context: StreamContext): Promise<void> {
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+    // the id of the last event handed on: a stream that moved to the direct link opens again from there (Last-Event-ID,
+    // as EventSource itself reconnects), with no error or open shown in between
+    let lastId = "";
     try {
-      const response = await context.fetch(context.url, {
-        // only safelisted headers next to Authorization: a workspace's CORS preflight refuses any other one
-        headers: { Authorization: `Bearer ${context.token}`, Accept: "text/event-stream" }, cache: "no-store",
-        credentials: "omit", mode: "cors", redirect: "error", signal: this.controller.signal,
-      });
-      if (this.controller.signal.aborted) return;
-      // a stream refused for its credential is the one request a quiet phone makes: it asks whether the session still stands
-      if (response.status === 401) noteRefusedRequest();
-      if (asleepAnswer(response)) markCloudAsleep();
-      else if (goneAnswer(response)) markCloudGone();
-      else if (!response.ok) context.failed?.();
-      if (!response.ok || !response.body) { this.fail(); return; }
-      reader = response.body.getReader();
-      this.readyState = this.OPEN;
-      const opened = new Event("open");
-      this.dispatchEvent(opened);
-      this.onopen?.(opened);
-      const parser = createSseParser((message) => {
-        if (this.readyState !== this.OPEN) return;
-        const event = new MessageEvent(message.type, { data: message.data, lastEventId: message.lastEventId, origin: new URL(this.url).origin });
-        this.dispatchEvent(event);
-        if (message.type === "message") this.onmessage?.(event);
-      });
-      while (!this.controller.signal.aborted) {
-        const chunk = await reader.read();
-        if (chunk.done) { parser.finish(); this.fail(); break; }
-        parser.push(chunk.value);
+      // reopened with nothing new delivered in between, the way keeps breaking: past three it is a lost stream, as before
+      let barren = 0, resumedAt: string | null = null;
+      for (let opened = 0; ; opened += 1) {
+        const moved = opened > 0;
+        const slow = new AbortController();
+        const slowTimer = moved ? setTimeout(() => slow.abort(new Error("the event stream did not resume in time")), RESUME_MS) : undefined;
+        const response = await context.fetch(context.url, {
+          // only safelisted headers next to Authorization: a workspace's CORS preflight refuses any other one. a stream
+          // only moves on the relay, which never leaves the page
+          headers: { Authorization: `Bearer ${context.token}`, Accept: "text/event-stream", ...(moved && lastId ? { "Last-Event-ID": lastId } : {}) }, cache: "no-store",
+          credentials: "omit", mode: "cors", redirect: "error", signal: moved ? AbortSignal.any([this.controller.signal, slow.signal]) : this.controller.signal,
+        }).finally(() => clearTimeout(slowTimer));
+        if (this.controller.signal.aborted) return;
+        if (!moved) {
+          // a stream refused for its credential is the one request a quiet phone makes: it asks whether the session still stands
+          if (response.status === 401) noteRefusedRequest();
+          if (asleepAnswer(response)) markCloudAsleep();
+          else if (goneAnswer(response)) markCloudGone();
+          else if (!response.ok) context.failed?.();
+        }
+        if (!response.ok || !response.body) { this.fail(); return; }
+        reader = response.body.getReader();
+        if (!moved) {
+          this.readyState = this.OPEN;
+          const opened = new Event("open");
+          this.dispatchEvent(opened);
+          this.onopen?.(opened);
+        }
+        const parser = createSseParser((message) => {
+          if (this.readyState !== this.OPEN) return;
+          // an event with no id of its own (a stream's hello) leaves the place where it resumes as it was
+          if (message.lastEventId) lastId = message.lastEventId;
+          const event = new MessageEvent(message.type, { data: message.data, lastEventId: message.lastEventId, origin: new URL(this.url).origin });
+          this.dispatchEvent(event);
+          if (message.type === "message") this.onmessage?.(event);
+        });
+        try {
+          while (!this.controller.signal.aborted) {
+            const chunk = await reader.read();
+            if (chunk.done) { parser.finish(); this.fail(); break; }
+            parser.push(chunk.value);
+          }
+          return;
+        } catch (error) {
+          if (!(error instanceof StreamMovedError) || this.controller.signal.aborted) throw error;
+          barren = resumedAt === lastId ? barren + 1 : 0;
+          resumedAt = lastId;
+          if (barren >= 3) throw error;
+          reader.releaseLock();
+          reader = undefined;
+        }
       }
     } catch {
       if (!this.controller.signal.aborted && this.readyState === this.CONNECTING) context.failed?.();

@@ -1,6 +1,6 @@
 // Artifacts outside the chat, against a fixture server started with DUSK_ARTIFACTS=1: ?view=pane opens Settings on
 // Artifacts, ?view=panel shows the bot panel's Artifacts line beside the Library. ?state=ready|empty|loading|signin|failed
-// answers /api/artifacts, ?worst=1 lists worst-case rows, ?phone=1 renders as the phone app, ?skin=. Sample data is invented.
+// answers /api/artifacts, ?one=1 lists a single row, ?worst=1 lists worst-case rows, ?phone=1 renders as the phone app, ?skin=. Sample data is invented.
 import { useEffect, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import type { ChatArtifactCard } from "../../shared/artifacts";
@@ -44,6 +44,9 @@ const READY: ListedArtifact[] = [
   row("ahabittracker000000001", "Habit tracker", "jsx", 7, 5 * 60 * MIN, { createdBy: { kind: "person" }, share: { level: "public", linkRole: "view", pinnedVersion: null } }),
   row("aonboardinglist0000001", "Onboarding checklist", "pm", 3, 26 * 60 * MIN, { createdBy: { kind: "bot", botName: "Rivet" } }),
   row("amayanotes00000000001", "Interview notes: Maya R.", "pm", 1, 3 * 1440 * MIN, { createdBy: { kind: "person" } }),
+  row("abudgetsplit000000001", "Trip budget splitter", "html", 9, 2 * 1440 * MIN, { role: "viewer", owner: { id: "u_dev", name: "Dev Malhotra" }, createdBy: { kind: "bot", botName: "Juno" }, share: { level: "invited", linkRole: "view", pinnedVersion: null } }),
+  row("arecipecards00000001", "Weeknight recipe cards", "jsx", 2, 9 * 1440 * MIN, { createdBy: { kind: "bot", botName: "Nova" }, state: "under_review", share: { level: "public", linkRole: "view", pinnedVersion: null } }),
+  row("aflyerdraft000000001", "Street fair flyer", "html", 5, 21 * 1440 * MIN, { createdBy: { kind: "bot", botName: "Quill" }, state: "taken_down", share: { level: "link", linkRole: "view", pinnedVersion: null } }),
 ];
 const WORST: ListedArtifact[] = [
   row("alongtitle00000000001", "Quarterly operating review for the northern region garden cooperative, with every appendix and the 2027 budget", "pm", 214, 2 * MIN,
@@ -54,7 +57,7 @@ const WORST: ListedArtifact[] = [
 ];
 
 const answer = (): { ok: boolean; reason?: string; artifacts: ListedArtifact[] } | null =>
-  state === "ready" ? { ok: true, artifacts: params.has("worst") ? WORST : READY }
+  state === "ready" ? { ok: true, artifacts: params.has("worst") ? WORST : params.has("one") ? READY.slice(0, 1) : READY }
     : state === "empty" ? { ok: true, artifacts: [] }
       : state === "signin" ? { ok: false, reason: "sign_in", artifacts: [] }
         : state === "failed" ? { ok: false, reason: "unreachable", artifacts: [] }

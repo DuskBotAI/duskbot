@@ -94,8 +94,13 @@ box focused, and once Dusk has an AI to think with its follow-up ends with two f
 day", "Set up a bot for my inbox", `INTRO_ASKS` in `src/components/HelperSetup.tsx`), each sent as the person's first
 message, before the setup chips.
 
-**dusk cloud:** where bots live → **Continue in your browser** (account, plan and checkout happen there) → connect an
-AI while the cloud is made → making your cloud → the cloud's chat, with no second welcome.
+**dusk cloud:** where bots live → **Continue in your browser** (account, plan and checkout happen there) → making your
+cloud → the cloud's own first run: connect your AI there (skipped when one came along already), then this computer's bots
+when it has some to move (the existing bring step), then the cloud's chat. This computer's AI grid never shows on this
+path. An account counts as having dusk cloud once it has a purchase, a cloud being made or ready, an active paid plan of
+its own (not a team's) or a trial in progress (`cloudOwned` in `src/components/onboarding/funnel.ts`); the run switches
+to it from any step as soon as the account says so, and back to this computer's run if the plan goes before the cloud is
+there.
 
 **Own server:** where bots live → the one install line (unchanged).
 

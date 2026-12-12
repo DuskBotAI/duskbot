@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useBottomFollowResize } from "./bottom-follow";
 
-let watchers: Array<{ fire: () => void; watched: Element[] }> = [];
+let watchers: Array<{ fire: (target: Element) => void; watched: Element[] }> = [];
 let host: HTMLDivElement, root: Root;
 let content = 2000, view = 700;
 
@@ -13,12 +13,13 @@ beforeEach(() => {
   watchers = [];
   vi.stubGlobal("ResizeObserver", class {
     watched: Element[] = [];
-    constructor(private readonly callback: () => void) { watchers.push({ fire: () => this.callback(), watched: this.watched }); }
+    constructor(private readonly callback: (entries: Array<{ target: Element }>) => void) { watchers.push({ fire: (target) => this.callback([{ target }]), watched: this.watched }); }
     observe(el: Element) { this.watched.push(el); }
     disconnect() {}
   });
   content = 2000;
   view = 700;
+  glided.mockClear();
 });
 
 afterEach(() => {
@@ -27,11 +28,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const glided = vi.fn();
 function Chat({ following }: { following: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const followingRef = useRef(following);
-  useBottomFollowResize(scrollRef, transcriptRef, followingRef, "thread");
+  useBottomFollowResize(scrollRef, transcriptRef, followingRef, "thread", undefined, undefined, undefined, glided);
   return createElement("div", { ref: scrollRef, id: "scroller" }, createElement("div", { ref: transcriptRef, id: "transcript" }));
 }
 
@@ -51,7 +53,7 @@ function mount(following: boolean) {
 }
 
 /** what a resize of `el` tells the observers watching it */
-const resized = (el: Element) => { for (const w of watchers) if (w.watched.includes(el)) w.fire(); };
+const resized = (el: Element) => { for (const w of watchers) if (w.watched.includes(el)) w.fire(el); };
 
 describe("a transcript resting at its end", () => {
   it("stays there when its view gets shorter, as when a phone's bottom inset lands after the chat opened", () => {
@@ -68,5 +70,20 @@ describe("a transcript resting at its end", () => {
     view = 666;
     resized(scroller);
     expect(scroller.scrollTop).toBe(400);
+  });
+});
+
+describe("rows growing under a view at its end", () => {
+  it("glide from where the view was, where a view changing size only stays pinned", () => {
+    const scroller = mount(true);
+    content = 2024;
+    resized(document.getElementById("transcript")!);
+    expect(scroller.scrollTop).toBe(1324);
+    expect(glided).toHaveBeenCalledWith(1300);
+    glided.mockClear();
+    view = 660;
+    resized(scroller);
+    expect(scroller.scrollTop).toBe(1364);
+    expect(glided).not.toHaveBeenCalled();
   });
 });

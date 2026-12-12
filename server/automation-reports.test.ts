@@ -1,10 +1,11 @@
 import { rmSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { RoutineRunReport } from "../shared/routines.ts";
 import "./server-line-packs.ts";
 import { automationContextText, createAutomationReports, newestAutomationLines, plainRunDetail, readRunReply, recoveredText } from "./automation-reports.ts";
 import { DATA_DIR } from "./config.ts";
+import { flushDeferredSaves } from "./save-batch.ts";
 import type { RoutineRun } from "./routines.ts";
 import { Store, type BotRecord, type Message } from "./store.ts";
 
@@ -112,6 +113,8 @@ describe("automation reports", () => {
   beforeEach(() => {
     rmSync(DATA_DIR, { recursive: true, force: true });
   });
+  // the store's bookkeeping saves wait a second; one still waiting when the folder goes (or the file ends) fails and logs
+  afterEach(() => { flushDeferredSaves(); });
 
   it("writes a run's reply into the chat it reports to as one bot line named after the automation", () => {
     const f = fixture();

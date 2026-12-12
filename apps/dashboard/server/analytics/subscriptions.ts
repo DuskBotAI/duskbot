@@ -2,7 +2,9 @@
 // disputes, checkout conversion, breakdowns, renewals and customers at risk. Pure functions over the billing records.
 //
 // MRR model: a subscription earns its monthly value (a yearly price / 12, comps 0) from its first payment until it
-// ends; a plan change moves the value from the change on. Movements compare each account's MRR at a month's start and
+// ends; a plan change moves the value from the change on. A free trial earns nothing until money is taken (a trial
+// whose first charge fails, or a plan discounted to nothing, never does), and a plan set to end stops at its period end.
+// The headline counts what will bill: plans set to end and failing charges are shown beside it, not in it. Movements compare each account's MRR at a month's start and
 // end, so new + expansion + reactivation - contraction - churned is exactly the month's change in MRR.
 import type { Attribution, StoredCheckout, StoredInvoice, StoredSubscription } from "../billing/store.ts";
 import type { LedgerEntry } from "../billing/ledger.ts";
@@ -113,12 +115,14 @@ export function livesOf(input: Pick<SubscriptionsInput, "subscriptions" | "ledge
   for (const sub of input.subscriptions) {
     if (sub.status === "pending" || sub.review) continue;
     const mine = (rows.get(sub.id) ?? []).sort((a, b) => a.at - b.at);
-    const start = firstPay.get(sub.id) ?? mine.find(row => row.type === "subscription.active")?.at ?? (sub.currentPeriodStart !== null ? Math.min(sub.createdAt, sub.currentPeriodStart) : null);
+    const paidAt = firstPay.get(sub.id);
+    if (paidAt === undefined && sub.trialEndsAt !== undefined) continue;
+    const start = paidAt ?? mine.find(row => row.type === "subscription.active")?.at ?? (sub.currentPeriodStart !== null ? Math.min(sub.createdAt, sub.currentPeriodStart) : null);
     if (start === null) continue;
     const endRow = mine.find(row => row.type === "subscription.cancelled" || row.type === "subscription.expired");
     let end: number | null = null;
     if (sub.status === "ended") end = endRow?.at ?? (sub.currentPeriodEnd !== null ? Math.min(sub.currentPeriodEnd, sub.updatedAt) : sub.updatedAt);
-    else if (sub.status === "cancelled" && sub.currentPeriodEnd !== null && sub.currentPeriodEnd <= now) end = sub.currentPeriodEnd;
+    else if ((sub.status === "cancelled" || sub.cancelAtPeriodEnd) && sub.currentPeriodEnd !== null && sub.currentPeriodEnd <= now) end = sub.currentPeriodEnd;
     const changes = mine.filter(row => (row.type === "subscription.upgraded" || row.type === "subscription.downgraded") && row.mrrCents !== null);
     const comp = isComp(sub);
     const current = monthlyCents(sub);
@@ -160,16 +164,16 @@ export function movementOf(before: number, after: number, seenBefore: boolean) {
   return after > before ? { kind: "expansion" as const, cents: after - before } : { kind: "contraction" as const, cents: after - before };
 }
 
-/** `failingNow`: subscriptions whose charge is failing now leave the current month's closing mrr and customers, as they leave the headline;
- *  the month's movements still count them, so a retried charge never reads as churn */
-export function monthsOf(lives: readonly Life[], pays: readonly Pay[], refunds: readonly Refund[], now: number, count = MONTHS, failingNow: (life: Life) => boolean = () => false): MonthRow[] {
+/** `leavingNow`: subscriptions whose charge is failing now or that are set to end leave the current month's closing mrr and
+ *  customers, as they leave the headline; the month's movements still count them, so a retried charge never reads as churn */
+export function monthsOf(lives: readonly Life[], pays: readonly Pay[], refunds: readonly Refund[], now: number, count = MONTHS, leavingNow: (life: Life) => boolean = () => false): MonthRow[] {
   const firstStart = new Map<string, number>();
   for (const life of lives) if (!life.comp && (!firstStart.has(life.accountId) || firstStart.get(life.accountId)! > life.start)) firstStart.set(life.accountId, life.start);
   const current = monthStart(now);
   const rows: MonthRow[] = [];
   for (let i = count - 1; i >= 0; i--) {
     const start = addMonths(current, -i), end = Math.min(addMonths(start, 1), now + 1);
-    const a = accountMrr(lives, start - 1), b = accountMrr(lives, end - 1), closing = end > now ? accountMrr(lives.filter(life => !failingNow(life)), end - 1) : b;
+    const a = accountMrr(lives, start - 1), b = accountMrr(lives, end - 1), closing = end > now ? accountMrr(lives.filter(life => !leavingNow(life)), end - 1) : b;
     const row: MonthRow = { start, label: monthLabel(start), startMrr: sum(a), mrr: sum(closing), startCustomers: a.size, customers: closing.size,
       new: 0, expansion: 0, reactivation: 0, contraction: 0, churned: 0, netNew: 0, newCustomers: 0, reactivatedCustomers: 0, churnedCustomers: 0,
       customerChurn: null, grossRevenueChurn: null, netRevenueChurn: null, nrr: null, grr: null, arpu: null, ltv: null, gross: 0, refunds: 0, net: 0, afterTax: 0 };
@@ -286,17 +290,21 @@ export interface FeedItem {
   accountId: string | null; email: string | null; amountCents: number | null; mrrDelta: number | null; plan: string | null; detail: string | null;
 }
 
-export interface RiskRow { accountId: string; email: string | null; plan: string; mrr: number; reason: "payment_failed" | "cancel_scheduled" | "low_usage"; renewsAt: number | null; activeDays: number | null }
+/** `refunded`: the newest charge was refunded in full and the plan still runs (only the operator ends it); `paid_after_end`:
+ *  a charge landed after the plan ended here, to review for a refund. Both come first */
+export interface RiskRow { accountId: string; email: string | null; plan: string; mrr: number; reason: "refunded" | "paid_after_end" | "payment_failed" | "cancel_scheduled" | "low_usage"; renewsAt: number | null; activeDays: number | null }
 
 /** everything the owner's revenue page shows */
 export function subscriptionReport(input: SubscriptionsInput) {
   const { now } = input;
   const pays = paysOf(input), refunds = refundsOf(input, pays), lives = livesOf(input, pays, now);
   const failing = (life: Life) => life.sub.status === "payment_problem";
-  const months = monthsOf(lives, pays, refunds, now, MONTHS, failing);
+  const cancelling = (life: Life) => life.sub.cancelAtPeriodEnd;
+  const months = monthsOf(lives, pays, refunds, now, MONTHS, life => failing(life) || cancelling(life));
   const thisMonth = months.at(-1)!, lastMonth = months.at(-2)!;
-  const mrrNow = accountMrr(lives.filter(life => !failing(life)), now), atRiskNow = accountMrr(lives.filter(failing), now);
-  const mrr = sum(mrrNow), customers = mrrNow.size;
+  const mrrNow = accountMrr(lives.filter(life => !failing(life)), now), atRiskNow = accountMrr(lives.filter(life => failing(life) && !cancelling(life)), now);
+  const billingNow = accountMrr(lives.filter(life => !failing(life) && !cancelling(life)), now), cancellingNow = accountMrr(lives.filter(cancelling), now);
+  const mrr = sum(billingNow), customers = billingNow.size;
   const complete = months.slice(-4, -1);
   const churnedSum = complete.reduce((s, r) => s + r.churnedCustomers, 0), startSum = complete.reduce((s, r) => s + r.startCustomers, 0);
   const customerChurn = ratio(churnedSum, startSum);
@@ -390,6 +398,16 @@ export function subscriptionReport(input: SubscriptionsInput) {
       mrr: valueAt(life, now), at: life.sub.currentPeriodEnd!, activeDays: input.activity.get(life.accountId) ?? null }));
 
   const risk: RiskRow[] = [];
+  const review: RiskRow[] = [];
+  const charges = input.invoices.filter(invoice => invoice.status !== "failed" && invoice.amountCents > 0 && invoice.subscriptionId);
+  for (const sub of input.subscriptions) {
+    if (sub.review || sub.status === "pending") continue;
+    const mine = charges.filter(invoice => invoice.subscriptionId === sub.id).sort((a, b) => b.createdAt - a.createdAt);
+    const row = { accountId: sub.accountId, email: emailOf(input, sub.accountId), plan: input.planOf(sub), renewsAt: null, activeDays: input.activity.get(sub.accountId) ?? null };
+    if (sub.status !== "ended") { if (mine[0]?.status === "refunded") review.push({ ...row, mrr: mrrNow.get(sub.accountId) ?? 0, reason: "refunded" }); continue; }
+    const endedAt = input.ledger.filter(entry => entry.subscriptionId === sub.id && (entry.type === "subscription.cancelled" || entry.type === "subscription.expired")).reduce((at, entry) => Math.min(at, entry.at), Infinity);
+    if (mine.some(invoice => invoice.status === "paid" && invoice.createdAt > endedAt)) review.push({ ...row, mrr: 0, reason: "paid_after_end" });
+  }
   for (const row of rows) {
     if (row.status === "past_due" || row.status === "on_hold") risk.push({ accountId: row.accountId, email: row.email, plan: row.plan, mrr: row.mrr, reason: "payment_failed", renewsAt: row.renewsAt, activeDays: row.activeDays });
     else if (row.status === "cancelling") risk.push({ accountId: row.accountId, email: row.email, plan: row.plan, mrr: row.mrr, reason: "cancel_scheduled", renewsAt: null, activeDays: row.activeDays });
@@ -402,6 +420,7 @@ export function subscriptionReport(input: SubscriptionsInput) {
     now, currency: "USD",
     headline: {
       mrr, arr: mrr * 12, netNewMrr: thisMonth.netNew, customers, arpu, customerChurn, atRisk: { mrr: sum(atRiskNow), customers: atRiskNow.size },
+      cancelling: { mrr: sum(cancellingNow), customers: cancellingNow.size },
       revenueChurn: ratio(lostSum, startMrr), netRevenueChurn: ratio(lostSum - expansion, startMrr),
       nrr: ratio(startMrr - lostSum + expansion, startMrr), grr: ratio(startMrr - lostSum, startMrr),
       ltv: arpu !== null && customerChurn ? Math.round(arpu / customerChurn) : null,
@@ -430,7 +449,7 @@ export function subscriptionReport(input: SubscriptionsInput) {
       plan: breakdown(row => row.plan), interval: breakdown(row => row.interval ?? "one time"), country: breakdown(row => row.country ?? "unknown"),
       channel: breakdown(row => row.channel), source: breakdown(row => row.source), cohort: breakdown(row => row.firstPaidAt ? monthLabel(row.firstPaidAt) : "unknown"),
     },
-    upcoming, risk: risk.sort((a, b) => b.mrr - a.mrr),
+    upcoming, risk: [...review, ...risk.sort((a, b) => b.mrr - a.mrr)],
     feed: feedOf(input, pays, refunds, label),
     customers: rows,
   };
@@ -494,10 +513,12 @@ export function moneyDigestOf(input: Pick<SubscriptionsInput, "subscriptions" | 
   const within = (row: { at: number }) => row.at >= from && row.at < to;
   const rows = input.ledger.filter(within);
   const failed = new Set(rows.filter(row => row.type === "payment.failed" || row.type === "subscription.on_hold" || row.type === "subscription.failed").map(row => row.subscriptionId ?? row.id));
+  const ended = rows.filter(row => row.type === "subscription.cancelled" || row.type === "subscription.expired");
+  const paidBy = (accountId: string | null, at: number) => !!accountId && pays.some(pay => pay.accountId === accountId && pay.at <= at);
   return {
     newCustomers: [...first.values()].filter(within).map(pay => ({ email: input.accounts.get(pay.accountId)?.email ?? null, cents: pay.amountCents })),
     mrr: mrrAtTime(input, to - 1), netNew: mrrAtTime(input, to - 1) - mrrAtTime(input, from - 1), failed: failed.size,
-    recovered: rows.filter(row => row.type === "subscription.recovered").length, churned: rows.filter(row => row.type === "subscription.cancelled" || row.type === "subscription.expired").length,
+    recovered: rows.filter(row => row.type === "subscription.recovered").length, churned: ended.length, trialsLost: ended.filter(row => !paidBy(row.accountId, row.at)).length,
     refunds: rows.filter(row => row.type === "refund.succeeded").length,
   };
 }

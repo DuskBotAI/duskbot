@@ -1,11 +1,12 @@
 // Against the real server: the room's eligibility and the turn it reads are assembled in server/index.ts.
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlDusk } from "../scripts/control-dusk.ts";
 import type { WireBot } from "../shared/wire.ts";
 import { CAPTURE_MARKER } from "./memory-capture.ts";
+import { removeTempDir } from "./testing/cleanup.ts";
 
 it("captures a member bot's room turn into its memory, sourced to the room, once Learn from group chats is on", async () => {
   const scratch = mkdtempSync(join(tmpdir(), "dusk-room-capture-"));
@@ -57,7 +58,7 @@ it("captures a member bot's room turn into its memory, sourced to the room, once
     expect(prompt).toContain('This is a group chat ("room") Lead is a member of.');
   } finally {
     await fixture.close();
-    rmSync(scratch, { recursive: true, force: true });
+    await removeTempDir(scratch);
   }
 }, 120_000);
 
@@ -113,6 +114,6 @@ it("captures a Codex member bot's room turn through Codex's own background call"
       .toEqual([expect.objectContaining({ actor: "bot", via: "turn", threadId: group.threadId })]);
   } finally {
     await fixture.close();
-    rmSync(scratch, { recursive: true, force: true });
+    await removeTempDir(scratch);
   }
 }, 120_000);

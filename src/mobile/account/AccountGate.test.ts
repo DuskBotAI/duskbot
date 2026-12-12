@@ -27,6 +27,8 @@ beforeEach(() => {
   }, prefs: { get: async key => prefs.get(key) ?? null, set: async (key, value) => { prefs.set(key, value); }, remove: async key => { prefs.delete(key); } },
     onAppUrl: cb => { listener = cb; return vi.fn(); }, onResume: cb => { resume = cb; return vi.fn(); }, openExternal: vi.fn(async () => {}) };
   fetcher = vi.fn<typeof fetch>(); vi.stubGlobal("fetch", fetcher);
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => { kept.set(key, value); }, removeItem: (key: string) => { kept.delete(key); } });
 });
 afterEach(async () => { await act(async () => root?.unmount()); host.remove(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 /** what the app shows: the workspace once signed in, else the sign-in a person can choose to open */
@@ -166,10 +168,53 @@ it("shows only the sign-in buttons the service has switched on, all with the sam
   expect(shown.map(button => button.textContent)).toEqual(["Continue with Apple", "Continue with Google"]);
   expect(new Set(shown.map(button => button.className)).size).toBe(1);
 });
-it("shows no provider button the service cannot vouch for, so none leads nowhere", async () => {
+const continueButtons = () => buttons().filter(text => text.startsWith("Continue with"));
+const press = (label: string) => act(async () => { [...host.querySelectorAll("button")].find(button => button.textContent === label)!.click(); });
+const later = () => { let answer!: (value: Response) => void; fetcher.mockReturnValue(new Promise<Response>(resolve => { answer = resolve; })); return (value: Response) => act(async () => { answer(value); await new Promise(resolve => setTimeout(resolve, 0)); }); };
+
+it("shows the sign-in buttons on the first frame, before the service has answered", async () => {
+  later();
+  await mount(); heading();
+  expect(continueButtons()).toEqual(["Continue with Apple", "Continue with Google"]);
+  platform.kind = "android";
+  await act(async () => root?.unmount()); await mount();
+  expect(continueButtons()).toEqual(["Continue with Google", "Continue with Apple"]);
+});
+it("hides a button only once the service says it is off, and starts from that answer next time", async () => {
+  const answer = later();
+  await mount();
+  await answer(providers("apple"));
+  expect(continueButtons()).toEqual(["Continue with Apple"]);
+  await act(async () => root?.unmount());
+  later(); await mount();
+  expect(continueButtons()).toEqual(["Continue with Apple"]);
+});
+it("a tap before the service answers waits for it, and goes on only to a sign-in that is on", async () => {
+  platform.kind = "android";
+  const answer = later();
+  await mount();
+  await press("Continue with Google");
+  expect(platform.openExternal).not.toHaveBeenCalled();
+  await answer(providers("google"));
+  // the sign-in hashes its PKCE challenge on crypto.subtle, which a loaded machine can finish a few ticks later
+  await vi.waitFor(() => expect(platform.openExternal).toHaveBeenCalledWith(expect.stringContaining("provider=google")));
+});
+it("a tap on a sign-in the service turned off opens nothing and the button goes", async () => {
+  platform.kind = "android";
+  const answer = later();
+  await mount();
+  await press("Continue with Apple");
+  await answer(providers("google"));
+  expect(platform.openExternal).not.toHaveBeenCalled();
+  expect(continueButtons()).toEqual(["Continue with Google"]);
+});
+it("keeps the buttons while the service cannot be reached, and a tap says so instead of opening a dead page", async () => {
   fetcher.mockRejectedValue(new TypeError("offline"));
   await mount(); heading();
-  expect(buttons().some(text => text.startsWith("Continue with"))).toBe(false);
+  expect(continueButtons()).toEqual(["Continue with Apple", "Continue with Google"]);
+  await press("Continue with Google");
+  expect(platform.openExternal).not.toHaveBeenCalled();
+  expect(host.querySelector("[role=alert]")).not.toBeNull();
   expect(host.querySelector("input[type=email]")).not.toBeNull();
 });
 it("the sign-in screen links the terms and the privacy policy", async () => {

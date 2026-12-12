@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 
 import type { ArtifactVersionMeta } from "../lib/contract";
 import { ago, agoShort } from "../lib/format";
@@ -22,9 +22,13 @@ export interface VersionSwitcherProps {
   /** Bumped by "Version history" elsewhere to open the list. */
   openSignal?: number;
   compact?: boolean;
+  /** "v2 of 3" between buttons for the older and newer version. */
+  steps?: boolean;
 }
 
-export function VersionSwitcher({ versions, head, viewing, onView, onRestore, openSignal = 0, compact }: VersionSwitcherProps) {
+const STEP = "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-[background-color,color,transform] duration-(--dur-quick) ease-out hover:bg-ink/[0.06] hover:text-ink active:scale-[0.96] disabled:pointer-events-none disabled:opacity-35";
+
+export function VersionSwitcher({ versions, head, viewing, onView, onRestore, openSignal = 0, compact, steps }: VersionSwitcherProps) {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (openSignal) setOpen(true); }, [openSignal]);
@@ -35,10 +39,18 @@ export function VersionSwitcher({ versions, head, viewing, onView, onRestore, op
     const v = versions.find((x) => x.n === n);
     return v ? `v${v.n} · ${authorLabel(v)} · ${agoShort(v.createdAt)}` : `v${n}`;
   };
+  const at = versions.indexOf(current);
+  const older = versions[at + 1];
+  const newer = at > 0 ? versions[at - 1] : undefined;
 
   return (
-    <div data-version-switcher className="relative inline-flex h-8 min-w-0 items-center">
+    <div data-version-switcher className={cn("relative inline-flex h-8 items-center", steps ? "shrink-0" : "min-w-0")}>
       {!compact && <VersionScrubber marks={marks} viewing={current.n} onView={onView} describe={describe} label={`Version ${current.n} of ${head}`} />}
+      {steps && (
+        <button type="button" aria-label="Previous version" title="Previous version" disabled={!older} onClick={() => older && onView(older.n)} className={STEP}>
+          <ChevronLeft size={15} aria-hidden="true" />
+        </button>
+      )}
       <button
         ref={anchor}
         type="button"
@@ -48,10 +60,24 @@ export function VersionSwitcher({ versions, head, viewing, onView, onRestore, op
         onClick={() => setOpen((o) => !o)}
         className="inline-flex h-8 min-w-0 shrink-0 items-center gap-1 rounded-[8px] px-1.5 text-[13px] tabular-nums text-ink-secondary transition-[background-color,color,transform] duration-(--dur-quick) hover:bg-ink/[0.05] hover:text-ink active:scale-[0.96]"
       >
-        <RollingLabel text={`v${current.n}`} reserve={`v${head}`} className={cn("font-medium", current.n === head ? "text-ink" : "text-accent-text")} />
-        {!compact && <><span aria-hidden="true">·</span><span className="max-w-[96px] truncate">{authorLabel(current)}</span></>}
-        <ChevronDown size={13} aria-hidden="true" className="shrink-0 opacity-70" />
+        {steps ? (
+          <span data-version-label className="inline-flex items-baseline gap-1 whitespace-nowrap">
+            <RollingLabel text={`v${current.n}`} reserve={`v${head}`} className={cn("font-medium", current.n === head ? "text-ink" : "text-accent-text")} />
+            <span>of {head}</span>
+          </span>
+        ) : (
+          <>
+            <RollingLabel text={`v${current.n}`} reserve={`v${head}`} className={cn("font-medium", current.n === head ? "text-ink" : "text-accent-text")} />
+            {!compact && <><span aria-hidden="true">·</span><span className="max-w-[96px] truncate">{authorLabel(current)}</span></>}
+            <ChevronDown size={13} aria-hidden="true" className="shrink-0 opacity-70" />
+          </>
+        )}
       </button>
+      {steps && (
+        <button type="button" aria-label="Next version" title="Next version" disabled={!newer} onClick={() => newer && onView(newer.n)} className={STEP}>
+          <ChevronRight size={15} aria-hidden="true" />
+        </button>
+      )}
       <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} align="start" width={340} className="max-sm:fixed max-sm:inset-x-2 max-sm:top-[52px] max-sm:mt-0 max-sm:w-auto! max-sm:max-w-none">
         <VersionList versions={versions} head={head} viewing={viewing} onView={(n) => { onView(n); }} onRestore={onRestore ? (n) => { setOpen(false); onRestore(n); } : undefined} />
       </Popover>

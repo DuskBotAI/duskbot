@@ -1,5 +1,5 @@
 import type { DeletionBlocker, DeleteAccountOptions } from "../../../../shared/billing-api";
-import type { WebsiteHome } from "../../../../shared/account-api";
+import type { DeviceHopAnswer, WebsiteHome } from "../../../../shared/account-api";
 import { ACCOUNT_RECAP_PATH, type AccountRecap } from "../../../../shared/account-recap";
 import type { CommandKind, CommandView, ConnectFinishAnswer as FinishAnswer, ConnectorsAnswer, WorkspaceDetail, WorkspaceSummary } from "../../../../shared/dashboard-protocol";
 import type { PulseAnswer } from "../../../../shared/machine-pulse";
@@ -201,6 +201,8 @@ export const api = {
   deviceLookup: (code: string) => call<DeviceLookupAnswer>(`/v1/auth/device?code=${encodeURIComponent(code)}`),
   deviceApprove: (userCode: string) => send("/v1/auth/device/approve", "POST", { userCode }),
   deviceDeny: (userCode: string) => send("/v1/auth/device/deny", "POST", { userCode }),
+  deviceHop: (userCode: string) => send<DeviceHopAnswer>("/v1/auth/device/hop", "POST", { userCode }),
+  deviceHopSkipped: (userCode: string, skipped: "mobile" | "failed") => send("/v1/auth/device/hop", "POST", { userCode, skipped }),
   catalog,
   overview,
   quote: async (selection: Selection, signal?: AbortSignal) => {

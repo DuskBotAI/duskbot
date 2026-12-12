@@ -73,3 +73,10 @@ export function until(t: number, now = Date.now()): string {
   const h = Math.round(m / 60);
   return h < 24 ? `in ${h} h` : `on ${shortDate(t)}`;
 }
+/** a first name to offer from an email address: the first word of its local part, without a +tag or digits, capitalised.
+ *  "jane.doe+x@…" is Jane; "info@…" offers nothing better than Info, which the person can change */
+export function nameFromEmail(email: string | null | undefined): string {
+  const local = (email ?? "").split("@")[0]!.split("+")[0]!;
+  const word = local.split(/[._\-\s]+/).map((part) => part.replace(/\d+/g, "")).find((part) => /\p{L}/u.test(part) && part.length > 1) ?? "";
+  return word ? word[0]!.toLocaleUpperCase() + word.slice(1) : "";
+}

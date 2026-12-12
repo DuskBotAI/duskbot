@@ -52,7 +52,7 @@ const TEXT_FIELD = `document.querySelector('input:not([type=hidden]):not([type=b
 const buttonMatching = (pattern: string) => `[...document.querySelectorAll("button, [role=button], input[type=submit], input[type=button]")].find((b) => new RegExp(${JSON.stringify(pattern)}, "i").test(b.innerText || b.value || ""))`;
 
 /** cdp.ts looks in the Playwright cache; agent-browser keeps its own Chrome for Testing */
-function agentBrowserChrome(): string | null {
+export function agentBrowserChrome(): string | null {
   const root = join(homedir(), ".agent-browser", "browsers");
   if (!existsSync(root)) return null;
   for (const dir of readdirSync(root).filter((name) => /^chrome-[\d.]+$/.test(name)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))) {

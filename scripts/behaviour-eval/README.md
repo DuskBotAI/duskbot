@@ -243,6 +243,54 @@ node --experimental-strip-types scripts/behaviour-eval/run.ts --repo <checkout> 
 node --experimental-strip-types scripts/behaviour-eval/artifact-decision-report.ts scripts/behaviour-eval/results/artdecide-after.json scripts/behaviour-eval/results/artdecide-after-retry.json
 ```
 
+The gateway sits on this machine, so by default the sandbox server bridges its tools as it does for a local model
+(`find_tool` / `use_tool`); `--bridge off` lists the whole catalog, as a hosted engine sees it. A retry the turn got
+past is not an error, and a create or update run through `use_tool` is read from the store (the report rescores older
+files the same way). Before is dev at `25ecfa5124`; after is `feat/artifacts-bot-context` (the artifact prompt, the
+tool texts, create_artifact listed up front in create_document's place). One run per case.
+
+| model, tools | pass | false create (chat) | miss (app+doc) | updates in place |
+| --- | --- | --- | --- | --- |
+| gpt-6.2-sol, bridged | 85% to 100% | 0/33 to 0/31 | 27% to 0% | 4/6 to 6/6 |
+| gpt-6.2-sol, whole list (after only) | 99% (66/67) | 0/32 | 4% (1/27) | 6/6 |
+| gemini-3-flash, bridged | 57% to 93% | 0/33 to 0/33 | 79% to 4% | 0/6 to 2/6 |
+| gemini-3-flash, whole list | 59% to 71% | 0/33 to 1/33 | 86% to 54% | 2/6 to 2/6 |
+
+gpt-6.2-sol's one miss left is the weekly meeting-notes template, answered in chat. gemini-3-flash with the whole list
+still files most documents with `create_document` (listed first, and a small model follows the list over the prompt)
+and once made a doc for "save this to a file on my desktop"; bridged, where create_artifact is listed in its place, it
+misses one. Its updates of a page often go to `show_html` or a second create.
+
+### Artifact quality (`artifact-quality.ts`), 2026-12-12
+
+17 build tasks (a multi-page bakery site, a SaaS landing page, a portfolio, a sales dashboard, snake, memory match,
+breakout, a mortgage calculator, a habit tracker, a kanban board, a recipe scaler, a quiz, a countdown page, a React
+todo, an onboarding doc, a project plan, a report). Each stored app is rendered behind the real user-content shim
+(`artifact-quality-render.ts`, the service's frame flags and CSP) in headless Chromium at 390 and 1440, checked for
+console errors, overflow, real content and blocked form submits, screenshotted, and judged by `gpt-6.2-sol` from both
+screenshots and the source (subject, type, colour, content, finish, motion; docs: title, structure, paragraphs,
+tables). Screenshots and contact sheets: `~/Desktop/dusk-review/2026-12-12-artifacts/evals/<label>/`.
+
+```
+node --experimental-strip-types scripts/behaviour-eval/artifact-quality.ts --repo <checkout> --label <label> --parallel 4
+```
+
+| | before | after |
+| --- | --- | --- |
+| made an artifact | 13/17 | 15/17 |
+| apps with no console errors | 11/11 | 11/12 (a ResizeObserver note) |
+| no overflow at 390 and 1440 | 11/11 | 12/12 |
+| apps loading a chosen typeface | 1/11 | 9/12 |
+| median distinct hex colours in an app | 16 | 4 |
+| judge: subject / type / colour | 4.23 / 2.73 / 3.18 | 4.33 / 4.67 / 4.33 |
+| judge: content / finish / motion | 3.46 / 3.55 / 3.27 | 3.67 / 3.42 / 3.75 |
+| judge mean, pass | 3.59, 1/13 | 4.14, 6/15 |
+
+After, 4 of 12 apps still used a `<form>`, whose submit the shim's outer frame blocks before any handler runs (it has
+no `allow-forms`), so their main button did nothing. With "never use a <form>" in the prompt, the five form-heavy tasks
+again (`quality-after2-forms`): 0/5 forms, 5/5 no console errors, judge mean 4.1. The quiz (played in chat) and the
+React todo (code to paste) were answered in chat both times.
+
 ### Skills round (`skills.ts`), 2026-12-01
 
 Does a bot save a skill only for recurring work with rules it would get wrong, and nothing else? Each scenario runs in a

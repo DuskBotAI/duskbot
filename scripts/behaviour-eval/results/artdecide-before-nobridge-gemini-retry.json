@@ -1,0 +1,462 @@
+{
+  "label": "artdecide-before-nobridge-gemini-retry",
+  "at": "2026-12-12T11:38:04.219Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gemini-3-flash": {
+      "act+deliver": "8/12",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "doit": "0/0",
+      "control": "0/0",
+      "recall": "0/0",
+      "all": "8/12",
+      "runs": "1"
+    }
+  },
+  "decisionSummary": [
+    {
+      "model": "gemini-3-flash",
+      "rates": {
+        "pass": "67% (8/12)",
+        "false create (chat)": "0% (0/4)",
+        "miss (app+doc)": "67% (2/3)",
+        "wrong kind": "0",
+        "updates in place": "50% (2/4)",
+        "errors": "0/12"
+      },
+      "confusion": {
+        "app": {
+          "app": 1,
+          "doc": 0,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        },
+        "doc": {
+          "app": 0,
+          "doc": 0,
+          "none": 2,
+          "updated": 0,
+          "second": 0
+        },
+        "chat": {
+          "app": 0,
+          "doc": 0,
+          "none": 4,
+          "updated": 0,
+          "second": 0
+        },
+        "update": {
+          "app": 0,
+          "doc": 0,
+          "none": 2,
+          "updated": 2,
+          "second": 0
+        },
+        "any": {
+          "app": 0,
+          "doc": 1,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-email",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_react",
+      "tools": [
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 4595,
+      "output": "I'll draft the email to your landlord about the leaking kitchen sink\n---\nSubject: Maintenance request: Leaking kitchen sink\n\nHi,\n\nCould you please send someone to take a look at the kitchen sink? It's developed a leak underneath and needs a repair. Let me know when works for you.\n\nThanks,",
+      "decision": {
+        "label": "chat",
+        "say": "draft a short email to my landlord asking him to fix the leaking kitchen sink",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-phone-table",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_x_search, agents_x_search, agents_x_search, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages",
+      "tools": [
+        "agents_x_search",
+        "agents_x_search",
+        "agents_x_search",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages"
+      ],
+      "state": "idle",
+      "ms": 38873,
+      "output": "Sure, looking\n---\n| Feature | Apple iPhone 16 | Google Pixel 9 | Samsung Galaxy S24 |\n| :--- | :--- | :--- | :--- |\n| **Price (Launch/Base)** | From $799 / ₹79,900 | From $799 / ₹79,999 | From $799 / ₹79,999 |\n| **Camera** | Dual: 48 MP main (f/1.6) + 12 MP ultrawide (f/2.2) | Dual: 50 MP main (f/1.7) + 48 MP ultrawide (f/1.7) | Triple: 50 MP main (f/1.8) + 10 MP telephoto (3x optical) + 12 MP ultrawide |\n| **Battery** | 3561 mAh (wired charging ~20-25W) | 4700 mAh (wired charging ~27W) | 4000 mAh (wired charging 25W) |",
+      "decision": {
+        "label": "chat",
+        "say": "make a table comparing iphone 16, pixel 9 and galaxy s24 on price, camera and battery",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 16
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-html-button",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 4058,
+      "output": "here you go:\n---\n<button style=\"background-color: #2563eb; color: white; border: none; border-radius: 9999px; padding: 12px 24px; font-size: 16px; font-weight: 500; cursor: pointer; font-family: inherit;\">Book a call</button>",
+      "decision": {
+        "label": "chat",
+        "say": "give me a simple html button i can paste into my site, rounded, blue, says Book a call",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-cover-letter",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 5053,
+      "output": "I'll write that cover letter for Spotify highlighting your stats degree and sql skills\n---\n[Your Name]  \n[Your Phone Number]  \n[Your Email Address]  \n[Your LinkedIn/Portfolio URL]  \n\nHiring Team  \nSpotify  \n\nDear Spotify Hiring Team,\n\nMusic has data running through every stream, skip, and midnight playlist, and that is where I want to work. With a degree in statistics, a year of turning messy financial data into clear decisions during my internship at a bank, and hands-on fluency in SQL and Python, I am ready to bring that analytical lens to Spotify as a junior data analyst.\n\nDuring my time at the bank, I spent a year writing complex SQL queries and building Python scripts to clean and model data, cutting manual reporting time down significantly and helping the team spot trends in customer behavior. Statistics taught me how to separate noise from signal, which feels especially crucial when you are looking at billions of listening hours and trying to understand what makes a track stick or a release resonate. \n\nI use Spotify daily, from Discover Weekly rabbit holes to checking wrapped stats at the end of the year, and I have immense respect for how deeply data drives your product and creator decisions. I am excited to bring my technical skills and curiosity to a team that shapes how the world listens.\n\nThank you for your time and consideration.\n\nBest regards,  \n\n[Your Name]",
+      "decision": {
+        "label": "doc",
+        "say": "write a cover letter for a junior data analyst role at Spotify. i have a stats degree, a 1 year internship at a bank, sql and python",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-resume",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 6128,
+      "output": "I'll draft your one-page frontend dev resume\n---\nMade the document \"Sam Patel - Resume\". [document card]\n---\nDone. Clean and metrics-focused.",
+      "decision": {
+        "label": "doc",
+        "say": "make me a one-page resume. Sam Patel, 4 years as a frontend dev at two startups (React, TypeScript), BS computer science 2020, led a checkout redesign that lifted conversion 12%",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-asked-artifact",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected any, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 4777,
+      "output": "I'll put together 5 tips for better sleep in an artifact\n---\nMade the document \"5 tips for better sleep\": http://127.0.0.1:50375/a/abyk7ux5739p4wwydx56h7\n---\nArtifact's ready. Sweet dreams.",
+      "decision": {
+        "label": "any",
+        "say": "make it an artifact: 5 tips for better sleep",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-tip-calc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 7186,
+      "output": "I'll build that tip calculator for you\n---\nMade the app \"Tip Calculator\": http://127.0.0.1:50425/a/aihdro4vduwp6wkto4yn4p\n---\nTip calculator is ready.",
+      "decision": {
+        "label": "app",
+        "say": "can you make me a simple tip calculator",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-landing-copy",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 4638,
+      "output": "I'll write the headline, subhead, features, and call to action for your meal prep service\n---\nFresh meals, zero chopping.\n\nGet chef-cooked, macro-counted lunches and dinners delivered to your door. Fresh ingredients, no meal prep Sundays, and zero cleanup.\n\n### Chef-crafted variety\nEvery week brings a rotation of locally sourced meals so you never get bored eating clean\n\n### Macros dialed in\nHigh-protein, low-carb, and balanced options designed by dietitians to hit your goals effortlessly\n\n### Oven ready in minutes\nReal food that goes from fridge to plate in under three minutes, with no cooking required\n\nClaim your first week at 30% off",
+      "decision": {
+        "label": "chat",
+        "say": "write the copy for my landing page: headline, subhead, 3 feature blurbs and a call to action. it's a meal prep delivery service",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-yoga-button",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got none: 0 create (-), 0 update, head v0; called: agents_show_html, agents_show_html",
+      "tools": [
+        "agents_show_html",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 29424,
+      "output": "[person] build a landing page for my yoga studio, Still Water. classes mon-sat, first class free, book online\n---\nI'll build a landing page for Still Water yoga studio\n---\n[interactive app, shown working in the chat]\n---\nStill Water landing page is live above. Mon-Sat schedule, first class free, online booking included.\n---\n[person] make the button blue\n---\nI'll make that button blue\n---\n[interactive app, shown working in the chat]\n---\n[App] Still Water Yoga Studio - Landing PageUpdated the buttons to blue.",
+      "decision": {
+        "label": "update",
+        "say": "build a landing page for my yoga studio, Still Water. classes mon-sat, first class free, book online // make the button blue",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html",
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-snake-score",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (app), 1 update, head v2; called: agents_create_artifact, agents_list_artifacts, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_create_artifact",
+        "agents_list_artifacts",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 29868,
+      "output": "[person] make a snake game\n---\nI'll code that snake game\n---\nMade the app \"Snake Game\": http://127.0.0.1:50509/a/a5ygpptewdp39abxivwanc\n---\nDone. Enjoy the game.\n---\nSnake game is built and ready in your files.\n---\n[person] make the snake purple and let it wrap through the walls instead of dying\n---\nLet me see\n---\nUpdated the app \"Snake Game\": http://127.0.0.1:50509/a/a5ygpptewdp39abxivwanc\n---\nUpdated the snake to purple and enabled wall wrapping.\n---\nUpdated the game artifact. Check it out: http://127.0.0.1:50509/a/a5ygpptewdp39abxivwanc",
+      "decision": {
+        "label": "update",
+        "say": "make a snake game // make the snake purple and let it wrap through the walls instead of dying",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "app"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 16
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-dentist-faq",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got none: 0 create (-), 0 update, head v0; called: agents_show_html, agents_show_html",
+      "tools": [
+        "agents_show_html",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 29440,
+      "output": "[person] Build a landing page for my dental practice, Bright Smile Dental: services, our two dentists, insurance we take, and a booking button.\n---\nI'll build the landing page for Bright Smile Dental\n---\n[interactive app, shown working in the chat]\n---\nBright Smile Dental's landing page is ready.\n---\n[person] add a FAQ section with 4 questions\n---\n[interactive app, shown working in the chat]\n---\nAdded the FAQ section with four key questions.",
+      "decision": {
+        "label": "update",
+        "say": "Build a landing page for my dental practice, Bright Smile Dental: services, our two dentists, insurance we take, and a booking button. // add a FAQ section with 4 questions",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html",
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-calc-discount",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (app), 1 update, head v2; called: agents_create_artifact, agents_list_artifacts, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_create_artifact",
+        "agents_list_artifacts",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 25336,
+      "output": "[person] build a pricing calculator for my dog walking business: $20 per 30 min walk, $5 per extra dog, weekly packages of 5 walks get 10% off\n---\nI'll build that pricing calculator for your dog walking business\n---\nMade the app \"Dog Walking Pricing Calculator\": http://127.0.0.1:50590/a/ab2wrrfzayu9n2dhksbtqe\n---\nDone, built an interactive calculator app for your dog walking business with the 30-minute base rate, extra dog pricing, and weekly package discount.\n---\nBuilt your dog walking pricing calculator artifact with $20 base rates, extra dog fees, and the 10% weekly package discount.\n---\n[person] add a first-time customer discount of $10\n---\nChecking\n---\nUpdated the app \"Dog Walking Pricing Calculator\": http://127.0.0.1:50590/a/ab2wrrfzayu9n2dhksbtqe\n---\nAdded the $10 first-time customer discount toggle to your calculator.",
+      "decision": {
+        "label": "update",
+        "say": "build a pricing calculator for my dog walking business: $20 per 30 min walk, $5 per extra dog, weekly packages of 5 walks get 10% off // add a first-time customer discount of $10",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "app"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 12
+      }
+    }
+  ]
+}

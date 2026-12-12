@@ -20,15 +20,27 @@ export interface HeadlessPage {
   close: () => void;
 }
 
+/** A cold /usr/bin/google-chrome on a GitHub ubuntu-24.04 runner took 4.4 to 12.6 s to write its DevTools port file
+ * (December 2026), about 3 s of it failing to reach D-Bus. */
+export const CHROME_START_MS = 30_000;
+
 export async function openHeadlessChrome(profile: string): Promise<HeadlessPage> {
   const chrome = spawn(CHROME_PATH, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--use-mock-keychain", "--password-store=basic",
-    `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: "ignore" });
+    `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  let said = "";
+  chrome.stderr?.on("data", (chunk) => { said = (said + String(chunk)).slice(-2_000); });
+  const started = Date.now();
   let port = "";
-  for (let i = 0; i < 100 && !port; i++) {
+  while (!port && chrome.exitCode === null && Date.now() - started < CHROME_START_MS) {
     await delay(100);
     try { port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]!.trim(); } catch {}
   }
-  if (!port) { chrome.kill(); throw new Error("Chrome did not start"); }
+  chrome.stderr?.removeAllListeners("data");
+  chrome.stderr?.resume();
+  if (!port) {
+    chrome.kill();
+    throw new Error(`Chrome did not start in ${Date.now() - started} ms (exit ${chrome.exitCode ?? "none"}): ${said.trim().split("\n").slice(-5).join(" | ")}`);
+  }
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as Array<{ type: string; webSocketDebuggerUrl: string }>;
   const socket = new WebSocket(targets.find((target) => target.type === "page")!.webSocketDebuggerUrl);
   await new Promise((done, fail) => { socket.onopen = done; socket.onerror = fail; });

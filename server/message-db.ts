@@ -36,12 +36,7 @@ let closingSearch: Promise<void> = Promise.resolve();
 
 function open(): DatabaseSync {
   mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
-  return openAtStart(DB_FILE(), openAt);
-}
-
-function openAt(file: string): DatabaseSync {
-  ownerOnly(file);
-  return closedOnThrow(new DatabaseSync(file), schemaOn);
+  return openAtStart(DB_FILE(), (file) => { ownerOnly(file); return closedOnThrow(new DatabaseSync(file), schemaOn); });
 }
 
 function schemaOn(db: DatabaseSync): DatabaseSync {
@@ -137,6 +132,8 @@ function db(): DatabaseSync {
 }
 
 /** The open database for the memory fact store (memory-facts.ts), which keeps its own statements. */
+export const phonePushDb = (): DatabaseSync => db();
+
 export function memoryStoreDb(): DatabaseSync {
   return db();
 }

@@ -18,6 +18,7 @@ const PER_IP_PER_MINUTE = 600;
 /** one APNs or FCM request; under the workspace's own wait (server/mobile/push.ts RELAY_TIMEOUT_MS) even tried twice */
 export const SERVICE_TIMEOUT_MS = 6_000;
 const PREVIEW = /^[A-Za-z0-9_-]{80,2000}$/;
+const IDS = /^[\w:.-]{1,128}(?:,[\w:.-]{1,128}){0,19}$/;
 /**
  * "refused": a push the service turned down for a reason sending it again will not fix (the relay's keys or topic, the
  * payload, a token from another sender), so the workspace does not retry it. its registration is kept
@@ -37,17 +38,18 @@ const optionalId = (value) => value === undefined || (typeof value === "string" 
 /** the message a workspace asks to push, or null; the bot's name is cut to what a lock screen shows */
 export function pushMessage(value) {
   if (!value || typeof value !== "object") return null;
-  const { id, kind, botId, threadId, environmentId, groupId, requestId, sealed, badge } = value;
+  const { id, kind, botId, threadId, environmentId, groupId, requestId, sealed, badge, ids } = value;
   if (![id, botId, threadId].every((one) => typeof one === "string" && ID.test(one)) || typeof kind !== "string" || !KIND.test(kind)) return null;
   if (!optionalId(environmentId) || !optionalId(groupId) || !optionalId(requestId)) return null;
   if (sealed !== undefined && (typeof sealed !== "string" || !PREVIEW.test(sealed))) return null;
   if (badge !== undefined && !(Number.isSafeInteger(badge) && badge >= 0 && badge <= 9999)) return null;
+  if (ids !== undefined && (typeof ids !== "string" || !IDS.test(ids))) return null;
   const botName = cleanName(value.botName);
   if (!botName) return null;
   return {
     id, kind, botId, botName, threadId, ...(environmentId !== undefined ? { environmentId } : {}),
     ...(groupId !== undefined ? { groupId } : {}), ...(requestId !== undefined ? { requestId } : {}),
-    ...(sealed !== undefined ? { sealed } : {}), ...(badge !== undefined ? { badge } : {}),
+    ...(sealed !== undefined ? { sealed } : {}), ...(badge !== undefined ? { badge } : {}), ...(ids !== undefined ? { ids } : {}),
   };
 }
 
@@ -55,6 +57,15 @@ const idsOf = ({ botName: _name, badge: _badge, ...ids }) => ids;
 
 /** an iPhone's app icon count and nothing else, sent when a read elsewhere changes it; its ids are placeholders */
 export const BADGE_KIND = "badge";
+
+/** a conversation read up to `id`: data only to an Android app that draws its own, a background push to an iPhone */
+export const READ_KIND = "read";
+
+/** the iPhone's background push for a read: the app wakes, shows nothing, and removes the notifications it names (`ids`);
+ * Apple wants no badge in one */
+export function readBody(message) {
+  return { aps: { "content-available": 1 }, dusk: idsOf(message) };
+}
 
 /** the APNs alert: stacked under its conversation, opened by the app's extension (mutable-content) to show the preview */
 export function alertBody(message) {
@@ -141,7 +152,8 @@ export function activityBody(push) {
   };
 }
 
-/** a retry of one message (a timeout, a dropped connection) replaces itself on the phone instead of showing twice; APNs takes 64 bytes */
+/** a retry of one message (a timeout, a dropped connection) replaces itself on the phone instead of showing twice, and a
+ * read takes away exactly the ones it names (the app matches this or the message's own id); APNs takes 64 bytes */
 export function apnsCollapseId(id) {
   return id.length <= 64 ? id : createHash("sha256").update(id).digest("hex");
 }
@@ -235,6 +247,7 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
   }
 
   function sendAlert(token, environment, message) {
+    if (message.kind === READ_KIND) return sendApns(token, environment, { "apns-topic": apns.topic, "apns-push-type": "background", "apns-priority": "5" }, readBody(message));
     return sendApns(token, environment, { "apns-topic": apns.topic, "apns-push-type": "alert", "apns-priority": message.kind === BADGE_KIND ? "5" : "10", "apns-collapse-id": apnsCollapseId(message.id) }, alertBody(message));
   }
 
@@ -302,11 +315,12 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
 
   return {
     services,
-    /** GET /v1/push says which services it delivers, and `badges`: it sends a badge-only push; POST /v1/push {service,
+    /** GET /v1/push says which services it delivers, `badges`: it sends a badge-only push, and `reads`: it sends an
+     * iPhone a read as a background push, never an alert; POST /v1/push {service,
      * token, environment?, draws?, message | activity} sends one (an activity and a badge are APNs only; `draws`: FCM to
      * an app that draws its own notification) */
     async route(req, res, { method, readJson, send, fail, ip }) {
-      if (method === "GET") return send(res, 200, { services, badges: true });
+      if (method === "GET") return send(res, 200, { services, badges: true, reads: true });
       if (method !== "POST") return fail(res, 405, "method not allowed");
       const body = await readJson(req, 16_384);
       const service = SERVICES.has(body?.service) ? body.service : null;
@@ -317,6 +331,7 @@ export function createPushRelay({ env = process.env, now = Date.now, fetch: fetc
       const message = activity ? null : pushMessage(body?.message);
       if (!service || !token || (!message && !activity)) return fail(res, 400, "service, token and message are required", "invalid");
       if (message?.kind === BADGE_KIND && (service !== "apns" || message.badge === undefined)) return fail(res, 400, "a badge push is APNs only and carries its count", "invalid");
+      if (message?.kind === READ_KIND && service === "fcm" && !draws) return fail(res, 400, "a read goes only to an Android app that draws its own notifications", "invalid");
       if (!services.includes(service)) return fail(res, 503, `this relay has no ${service === "apns" ? "APNs" : "FCM"} keys`, "not_configured");
       if (!allowed(`ip:${ip}`, PER_IP_PER_MINUTE) || !allowed(`token:${token}`, PER_TOKEN_PER_MINUTE)) return fail(res, 429, "too many pushes", "rate_limited");
       let answer;

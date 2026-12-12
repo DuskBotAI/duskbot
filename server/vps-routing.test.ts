@@ -22,6 +22,7 @@ import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { teamComputerOwner } from "./team-computers.ts";
 import { PIDS_LIMIT } from "./container-limits.ts";
 import { workerPort } from "./testing/worker-port.ts";
+import { hostTimeout } from "./testing/host-timeout.ts";
 import { BOT_DESKTOP_IMAGE, BOT_DESKTOP_LABEL, BOT_DESKTOP_MODE_LABEL, BOT_DESKTOP_NETWORK, BOT_DESKTOP_VERSION } from "../shared/bot-desktop.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
@@ -280,7 +281,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       await new Promise((r) => setTimeout(r, 150));
     }
     for (const bot of (await api("GET", "/api/bots?messages=0")).body.bots as Array<{ id: string }>) installBots.add(bot.id);
-  }, 40_000);
+  }, hostTimeout(40_000));
 
   // Every test starts with no bot left from the one before: a bot still running (a switched turn, a queued wake) or still
   // set up for a VPS otherwise takes the shared fake engine's dump, the fake docker state and the computer lock from the
@@ -295,7 +296,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
     await until(async () => (await bots()).every((bot) => !bot.busy), "every test bot's turn to end");
     for (const bot of await bots()) await api("DELETE", `/api/bots/${bot.id}`);
     await until(async () => (await bots()).length === 0, "every test bot to be deleted");
-  }, 60_000);
+  }, hostTimeout(60_000));
 
   afterAll(async () => {
     await waitForExit(child, { signal: "SIGTERM" });
@@ -428,7 +429,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       await api("POST", `/api/bots/${bot.id}/interrupt`, {});
       writeFileSync(template, original);
     }
-  }, 30_000);
+  }, hostTimeout(30_000));
 
   it("shares a canceled preview with retries and opens control without racing destructive actions", async () => {
     expect((await api("PUT", "/api/config", { vps: { sshAlias: "production-vps", mode: "per-bot" } })).status).toBe(200);
@@ -487,7 +488,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       await api("POST", `${path}/viewer-close`, {});
       await api("POST", `${path}/control`, { action: "release" });
     }
-  }, 30_000);
+  }, hostTimeout(30_000));
 
   it("keeps an idle VPS running after screenshots and human control across the idle window", async () => {
     expect((await api("PUT", "/api/config", { vps: { sshAlias: "production-vps", mode: "per-bot" } })).status).toBe(200);
@@ -503,7 +504,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
     expect((await botById(bot.id)).busy).toBeFalsy();
     expect((await api("GET", path)).body.ready).toBe(true);
     expect(readFileSync(dockerLog, "utf8").slice(offset)).not.toMatch(/ssh:\/\/production-vps (?:stop|rm|kill|pause) /);
-  }, 15_000);
+  }, hostTimeout(15_000));
 
   it.each(["cloud", null] as const)("starts a %s turn after a slow preview without reporting preparation failure", async computer => {
     expect((await api("PUT", "/api/config", { vps: { sshAlias: "production-vps", mode: "per-bot" } })).status).toBe(200);
@@ -672,7 +673,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       await api("PATCH", `/api/team-computers/${teamId}`, { section: null, acknowledgeSharedAccess: true });
       await api("PUT", "/api/config", { vps: { independentScreens: true } });
     }
-  }, 45_000);
+  }, hostTimeout(45_000));
 
   it.each(["missing", "stopped-and-cancelled"])("cleans up shared VPS setup when its computer is %s", async (state) => {
     expect((await api("PUT", "/api/config", { vps: { sshAlias: "production-vps", mode: "per-bot", autoStart: false } })).status).toBe(200);
@@ -722,7 +723,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       writeFileSync(template, original);
       await api("PUT", "/api/config", { vps: { autoStart: true } });
     }
-  }, 30_000);
+  }, hostTimeout(30_000));
 
   it("runs an explicitly cloud-targeted routine on the user's VPS without a provider account", async () => {
     expect((await api("PUT", "/api/config", { vps: { sshAlias: "production-vps", mode: "per-bot" } })).status).toBe(200);
@@ -745,7 +746,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
     expect(completed.status, JSON.stringify(completed)).toBe("completed");
     const rows = JSON.parse(readFileSync(`${acpDump}.mcp.${bot.id}.json`, "utf8")) as Array<{ name: string; args: string[] }>;
     expect(rows.find((row) => row.name === "computer")?.args).toContain("production-vps");
-  }, 30_000);
+  }, hostTimeout(30_000));
 
   it(
     "mounts the VPS computer on the turn, tells the model, reuses without provisioning, and clears the claim",
@@ -1005,7 +1006,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       writeFileSync(askerGate, "open");
       await api("POST", `/api/bots/${asker.id}/interrupt`, {});
     }
-  }, 45_000);
+  }, hostTimeout(45_000));
 
   it(
     "keeps each bot on its own SSH alias: per-bot routing, a merged inventory, and the move guards",
@@ -1130,5 +1131,5 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       rmSync(gone, { force: true });
       await api("DELETE", `/api/bots/${leaving.id}`);
     }
-  }, 30_000);
+  }, hostTimeout(30_000));
 });

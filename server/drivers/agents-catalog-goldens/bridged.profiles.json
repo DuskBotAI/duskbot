@@ -296,8 +296,8 @@
     ]
   },
   "skills+voice+x": {
-    "bytes": 29760,
-    "sha256": "433b16980beed6c8c3c4b113f03186af857dc99fcfe1c1882d852db07f1659b1",
+    "bytes": 29614,
+    "sha256": "726cf6c08decc075af2b6021950d9e85bae3623fb61e47f082fa6b78598e6d4a",
     "tools": [
       "set_status",
       "send_message",
@@ -305,7 +305,7 @@
       "list_room_targets",
       "coordinate_bots",
       "list_bots",
-      "create_document",
+      "create_artifact",
       "list_rooms",
       "select_computer",
       "attach_file",
@@ -326,8 +326,8 @@
     ]
   },
   "skills+voice+x+team": {
-    "bytes": 30176,
-    "sha256": "03d67f1577d96f9e54d2188ef65a4ae1174362a3c2d6f0bdc28d4d28bbd502ad",
+    "bytes": 30030,
+    "sha256": "f8adea78489e2d5dea2e1dcc35a89c6c0bdf8cfe19ee80f3813718443204ee0f",
     "tools": [
       "set_status",
       "send_message",
@@ -335,7 +335,7 @@
       "list_room_targets",
       "coordinate_bots",
       "list_bots",
-      "create_document",
+      "create_artifact",
       "list_rooms",
       "select_computer",
       "attach_file",

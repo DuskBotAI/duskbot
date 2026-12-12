@@ -52,6 +52,9 @@ export function toolsOf(messages: Message[]): string[] {
     // a schedule with a plain change check runs no AI until something changed: the judge needs to tell it apart
     const checked = /"check"\s*:\s*\{/.test(m.tool!.input ?? "") ? "+check" : "";
     if (!name.endsWith("use_tool")) return name + checked;
-    try { const inner = JSON.parse(m.tool!.input ?? "{}").name; return typeof inner === "string" ? `use_tool:${inner}${checked}` : name; } catch { return name; }
+    // a long input (an artifact's whole file) reaches the chat cut short, so its name is read from the text when it won't parse
+    let inner: unknown = /"name"\s*:\s*"([a-z_]+)"/.exec(m.tool!.input ?? "")?.[1];
+    try { inner = JSON.parse(m.tool!.input ?? "{}").name; } catch { /* cut short */ }
+    return typeof inner === "string" ? `use_tool:${inner}${checked}` : name;
   });
 }

@@ -14,7 +14,7 @@ import { gatewayFromEnv, launchSandbox } from "../memory-eval/sandbox.ts";
 import { startProxy } from "../memory-eval/proxy.ts";
 import { ARTDECIDE_CASES } from "./artifact-decision-cases.ts";
 import { CREATE, OTHER_OUTPUT, UPDATE, confusionTable, decisionPass, failureLines, kindsFromInputs, markdownReport, outcomeOf, ratesRow, summarize,
-  type ArtifactKind, type DecisionLabel, type DecisionRow, type Observation, type Outcome } from "./artifact-decision.ts";
+  turnFailed, type ArtifactKind, type DecisionLabel, type DecisionRow, type Observation, type Outcome } from "./artifact-decision.ts";
 import { ARTIFACT_CASES, BACKLOG_CASES, CAPABLE_CASES, CASES, KEY_CASES, toolsMatch, type Case } from "./cases.ts";
 import { DOIT_CASES } from "./doit-cases.ts";
 import { prepare } from "./doit-setup.ts";
@@ -32,6 +32,8 @@ const { values } = parseArgs({ options: {
   keep: { type: "boolean", default: false },
   repeat: { type: "string", default: "1" },
   suite: { type: "string", default: "base" },
+  // the gateway sits on this machine, so the server bridges its tools as for a local model; off lists them all, as a hosted engine sees them
+  bridge: { type: "string", default: "auto" },
   parallel: { type: "string", default: "1" },
 } });
 const log = (...parts: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...parts);
@@ -101,6 +103,7 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
   const sandbox = {
     nodeArgs: [...(minimax ? ["--import", join(here, "fake-minimax-route.mjs")] : []), ...(artifacts ? ["--import", join(here, "fake-artifacts-access.mjs")] : [])],
     env: { ...(minimax ? { DUSK_EVAL_FAKE_MINIMAX: minimax.url } : {}),
+      ...(values.bridge === "off" ? { DUSK_AGENTS_TOOL_BRIDGE: "0" } : {}),
       ...(artifacts ? { DUSK_ARTIFACTS: "1", DUSK_EVAL_FAKE_ARTIFACTS: artifacts.url, DUSK_EVAL_FAKE_ARTIFACTS_TOKEN: fakeArtifactToken(), DUSK_EVAL_REPO: resolve(values.repo!) } : {}) },
   };
   let box: Awaited<ReturnType<typeof launchSandbox>> | null = null;
@@ -154,12 +157,12 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
       const scored = messages.slice(item.decideLast ? lastTurnAt : before);
       const scoredTools = toolsOf(scored);
       const fresh = [...artifacts!.artifacts.values()].filter((a) => !a.by && (!item.decideLast || !idsBeforeLast.has(a.id))).sort((x, y) => x.createdAt - y.createdAt);
-      const creates = scoredTools.filter((name) => CREATE.test(name)).length;
+      const creates = Math.max(scoredTools.filter((name) => CREATE.test(name)).length, fresh.length);
       const inputs = scored.filter((m) => m.kind === "activity" && CREATE.test(m.tool?.name ?? "")).map((m) => m.tool?.input ?? "");
       const kinds: ArtifactKind[] = fresh.length ? fresh.map((a) => a.kind) : kindsFromInputs(inputs);
       // a turn the gateway never answered says nothing about the decision
       const silent = turnRecords.slice(0, -1).findIndex((from, i) => !proxy.records.slice(from, turnRecords[i + 1]).some((rec) => rec.kind === "chat" && (Boolean(rec.reply) || Boolean(rec.toolCalls?.length))));
-      const dropped = tools.some((name) => /didn't hear back|Trying again in|upstream HTTP|had a problem on its side/.test(name));
+      const dropped = turnFailed(tools);
       const timedOut = states.findIndex((s) => s.startsWith("timeout"));
       const error = silent >= 0 ? `gateway never answered turn ${silent + 1}` : dropped ? "gateway dropped the turn" : timedOut >= 0 ? `turn ${timedOut + 1} ${states[timedOut]}` : "";
       const obs: Observation = { creates, updates: scoredTools.filter((name) => UPDATE.test(name)).length, kinds,

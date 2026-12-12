@@ -2,13 +2,17 @@
 // case and run, a clean row winning over an errored one.
 //   node --experimental-strip-types scripts/behaviour-eval/artifact-decision-report.ts results/a.json results/a-retry.json
 import { readFileSync } from "node:fs";
-import { confusionTable, failureLines, markdownReport, ratesRow, summarize, type DecisionRow } from "./artifact-decision.ts";
+import { confusionTable, failureLines, markdownReport, ratesRow, summarize, turnFailed, type DecisionRow } from "./artifact-decision.ts";
 
-type Saved = { model: string; run: number; id: string; decision?: { label: DecisionRow["label"]; say: string; obs: DecisionRow["obs"] } };
+type Saved = { model: string; run: number; id: string; tools: string[]; decision?: { label: DecisionRow["label"]; say: string; obs: DecisionRow["obs"] } };
 const rows = new Map<string, DecisionRow>();
 for (const file of process.argv.slice(2)) {
   for (const r of (JSON.parse(readFileSync(file, "utf8")) as { results: Saved[] }).results) {
     if (!r.decision) continue;
+    // older rounds counted a retry the turn got past as a dropped turn; every file is read by the same rule
+    if (r.decision.obs.error === "gateway dropped the turn" && !turnFailed(r.tools ?? [])) r.decision.obs.error = "";
+    // older rounds missed a create run through use_tool whose input was cut short; the store still recorded it
+    if (r.tools?.some((name) => name.endsWith("use_tool")) && r.decision.obs.creates < r.decision.obs.kinds.length) r.decision.obs.creates = r.decision.obs.kinds.length;
     const key = `${r.model}\n${r.id}\n${r.run}`, held = rows.get(key);
     if (!held || (held.obs.error && !r.decision.obs.error)) rows.set(key, { model: r.model, run: r.run, id: r.id, label: r.decision.label, say: r.decision.say, obs: r.decision.obs });
   }

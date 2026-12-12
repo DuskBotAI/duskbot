@@ -123,3 +123,6 @@ export function markdownReport(summaries: ModelSummary[]): string {
 export function failureLines(summary: ModelSummary): string[] {
   return summary.failures.map((row) => `${row.id} [${row.label} -> ${OUTCOME_NAMES[row.outcome]}${row.obs.other.length ? `, used ${row.obs.other.join("+")}` : ""}] ${row.say.replace(/\s+/g, " ").slice(0, 140)}`);
 }
+
+/** A turn ended on the gateway's failure: a retry the turn then got past is not one. */
+export const turnFailed = (tools: readonly string[]): boolean => tools.some((name) => /upstream HTTP|had a problem on its side/.test(name));

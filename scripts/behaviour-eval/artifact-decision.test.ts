@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARTDECIDE_CASES } from "./artifact-decision-cases.ts";
-import { CREATE, OTHER_OUTPUT, UPDATE, decisionPass, failureLines, kindsFromInputs, markdownReport, outcomeOf, ratesRow, summarize,
+import { CREATE, OTHER_OUTPUT, UPDATE, decisionPass, turnFailed, failureLines, kindsFromInputs, markdownReport, outcomeOf, ratesRow, summarize,
   type DecisionLabel, type DecisionRow, type Observation } from "./artifact-decision.ts";
 
 const obs = (over: Partial<Observation> = {}): Observation => ({ creates: 0, updates: 0, kinds: [], head: 0, other: [], error: "", ...over });
@@ -115,5 +115,12 @@ describe("the artdecide suite", () => {
   });
   it("gives every update case a follow-up and every last-turn case one too", () => {
     for (const c of ARTDECIDE_CASES.filter((c) => c.decide === "update" || c.decideLast)) expect(c.followUps?.length).toBeGreaterThan(0);
+  });
+});
+
+describe("turnFailed", () => {
+  it("counts a turn that ended on the gateway's error, not a retry it got past", () => {
+    expect(turnFailed(["Trying again in 1s (attempt 2 of 3). The AI is busy right now.", "agents_create_artifact"])).toBe(false);
+    expect(turnFailed(["Trying again in 3s", "error: upstream HTTP 503: auth_unavailable"])).toBe(true);
   });
 });

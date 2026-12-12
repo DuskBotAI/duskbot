@@ -450,7 +450,7 @@ jobs:
         env:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
-        run: pnpm exec vitest run scripts/testing/control-dusk-ui.e2e.test.ts scripts/testing/bot-tools-ui.e2e.test.ts scripts/testing/thinking-timer-ui.e2e.test.ts scripts/testing/team-share-ui.e2e.test.ts scripts/testing/org-library-ui.e2e.test.ts scripts/testing/presets-ui.e2e.test.ts scripts/testing/browser-evidence.e2e.test.ts scripts/testing/browser-fill.e2e.test.ts scripts/testing/rich-table-composer-ui.e2e.test.ts scripts/testing/computer-panel-focus-ui.e2e.test.ts scripts/testing/mobile-code-blocks-ui.e2e.test.ts scripts/testing/panel-startup.e2e.test.ts
+        run: pnpm exec vitest run scripts/testing/control-dusk-ui.e2e.test.ts scripts/testing/bot-tools-ui.e2e.test.ts scripts/testing/thinking-timer-ui.e2e.test.ts scripts/testing/team-share-ui.e2e.test.ts scripts/testing/org-library-ui.e2e.test.ts scripts/testing/presets-ui.e2e.test.ts scripts/testing/browser-evidence.e2e.test.ts scripts/testing/browser-fill.e2e.test.ts scripts/testing/rich-table-composer-ui.e2e.test.ts scripts/testing/computer-panel-focus-ui.e2e.test.ts scripts/testing/desktop-tap-mapping.e2e.test.ts scripts/testing/mobile-code-blocks-ui.e2e.test.ts scripts/testing/panel-startup.e2e.test.ts
       - name: Draw every chat card in the gallery and check its layout
         # its own verdict even when a recipe above failed
         if: ${{ !cancelled() }}

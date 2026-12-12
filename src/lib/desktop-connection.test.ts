@@ -174,6 +174,20 @@ describe("connecting to a desktop", () => {
     canvas.remove();
   });
 
+  it("moves a tap into the screen's own box when the frame draws it scaled", async () => {
+    const screen = document.createElement("div");
+    document.body.append(screen);
+    await connectDesktop(screen, "local/shared", { signal: new AbortController().signal, events: events() });
+    const canvas = screen.querySelector("canvas")!;
+    Object.defineProperty(canvas, "clientWidth", { value: 390 });
+    Object.defineProperty(canvas, "clientHeight", { value: 244 });
+    canvas.getBoundingClientRect = () => ({ left: 20, top: 300, width: 292.5, height: 183, right: 312.5, bottom: 483, x: 20, y: 300, toJSON: () => ({}) }) as DOMRect;
+    const down = new MouseEvent("mousedown", { clientX: 93.125, clientY: 391.40625, bubbles: true, cancelable: true });
+    canvas.dispatchEvent(down);
+    expect([down.clientX, down.clientY]).toEqual([117.5, 421.875]);
+    screen.remove();
+  });
+
   it("types text as keysyms, Latin and not", () => {
     const sent: number[] = [];
     typeOnDesktop({ sendKey: (keysym: number) => sent.push(keysym) } as never, "a\n\tП");

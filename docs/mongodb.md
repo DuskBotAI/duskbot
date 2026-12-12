@@ -98,12 +98,18 @@ The `dusk` backup set dumps both databases; `DUSK_BACKUP_MONGO_DBS` fails a run 
 | `artifacts` | one row per artifact: owner, kind, format, state, share, head version, bytes, who made it | `a` + 21 base36 | `(ownerId, updatedAt -1)`, `(state, share.level, updatedAt -1)`, `trashedAt` partial |
 | `artifact_members` | invited people and their role, matched by email at sign-in | `artifactId:email` | `(accountId, invitedAt -1)`, `email`, `artifactId` |
 | `artifact_versions` | every version's metadata; the content is an object key | `id:vN` | `(artifactId, n -1)` unique |
-| `artifact_docs` | live documents and rooms, the compacted Yjs state | `doc:<id>` / `room:<id>` | |
+| `artifact_docs` | live documents and rooms, the compacted Yjs state | `doc:<id>` / `room:<id>` | `updatedAt -1` (the automatic check's sweep) |
 | `artifact_reports` | reports from viewers (ids, reason, an IP hash) | `id` | `(status, createdAt)`, `(artifactId, createdAt)` |
 | `artifact_sessions` | artifacts web sessions (token hashes only) | `id` | `tokenHash` unique, `accountId`, `expiresAt` TTL |
 | `artifact_usage` | per-account daily counters | `accountId\|day` | |
 | `artifact_audit` | append-only actions, ids and codes only, kept | | `(artifactId, at)`, `at` |
 | `artifact_views` | once-per-visitor-per-day view marks | `id\|day\|visitorHash` | `expiresAt` TTL (2 days) |
+| `artifact_mod_jobs` | the automatic check's queue: one row per artifact ever queued, pending or not, with its last scan for the debounce | artifact id | `(pending, dueAt)`, `dead` partial |
+| `artifact_mod_scans` | each shared artifact's last scanned content hash, a normalised hash for repeated content, owner and sharer network hash | artifact id | `(fuzzy, scannedAt -1)`, `(ownerId, firstSharedAt -1)`, `(sharerIp, firstSharedAt -1)` partial |
+| `artifact_mod_flags` | flags: severity, action, categories, rule ids and short excerpts (none for CSAM), status open, cleared or actioned, kept | `flag_…` | `artifactId` unique where open, `(status, createdAt -1)`, `(status, severity, createdAt)` |
+| `artifact_mod_clears` | content an admin cleared as a false positive, never flagged again | `artifactId:hash` | |
+| `artifact_mod_mail` | each admin mail's dedupe key, written before the send | key | `(status, createdAt)` |
+| `artifact_mod_state` | last scan, last sweep, scan and mail failure counts | `scanner` | |
 
 Phase 2 adds `artifact_db` (per-artifact app data) and `artifact_comments`. Deleting an account removes its artifacts,
 sessions and memberships through the account service's `onAccountDeleted` hook.

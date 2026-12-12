@@ -2,11 +2,12 @@ import { timingSafeEqual } from "node:crypto";
 import { ARTIFACT_ROUTES as R } from "../../../../shared/artifacts.ts";
 import type { Ctx, Deps } from "../context.ts";
 import { fail, route, send, type Route } from "../http.ts";
+import { moderationRoutes } from "../moderation/routes.ts";
 
 export const ADMIN_RESTORE_ROUTE = "/v1/admin/artifacts/:id/restore";
 export const INTERNAL_TAKEDOWN_ROUTE = "/v1/internal/artifacts/:id/takedown";
 
-function bearerIs(ctx: Ctx, secret: string | null): boolean {
+export function bearerIs(ctx: Ctx, secret: string | null): boolean {
   const header = ctx.req.headers.authorization ?? "";
   if (!secret || !header.startsWith("Bearer ")) return false;
   const sent = Buffer.from(header.slice(7)), expected = Buffer.from(secret);
@@ -14,13 +15,21 @@ function bearerIs(ctx: Ctx, secret: string | null): boolean {
 }
 
 /** Takedown and reinstating for the emails in DUSK_ARTIFACTS_ADMIN_EMAILS, and the account service's deletion hook. */
-export function adminRoutes(deps: Deps): Route<Ctx>[] {
+export function adminRoutes(deps: Deps, database: () => Promise<boolean> = async () => true): Route<Ctx>[] {
   async function admin(ctx: Ctx) {
     const { signedIn } = await ctx.mutation();
     if (!deps.config.adminEmails.includes(signedIn.account.email)) fail(403, "forbidden", "Only dusk bot admins can do that.");
     return { accountId: signedIn.account._id, email: signedIn.account.email };
   }
+  async function adminRead(ctx: Ctx) {
+    const signedIn = await ctx.signedIn();
+    if (!signedIn) return fail(401, "sign_in_required", "Sign in to continue.");
+    if (!deps.config.adminEmails.includes(signedIn.account.email)) fail(403, "forbidden", "Only dusk bot admins can do that.");
+    return { accountId: signedIn.account._id, email: signedIn.account.email };
+  }
+  const internal = (ctx: Ctx) => { if (!bearerIs(ctx, deps.config.internalSecret)) fail(401, "forbidden", "Not allowed."); };
   return [
+    ...moderationRoutes(deps, { admin: (ctx, read) => read ? adminRead(ctx) : admin(ctx), internal, database }),
     route<Ctx>("POST", R.takedown, async (ctx, { id }) => {
       const who = await admin(ctx);
       await deps.service.takedown(id!, who, (await ctx.body()).reason);

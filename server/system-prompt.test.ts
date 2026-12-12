@@ -521,7 +521,7 @@ describe("how every bot replies", () => {
     expect(widgetPrompt(true)).toContain("a table over about 15 rows in a document (create_document). Before any purchase");
     expect(widgetPrompt(true).endsWith(ARTIFACT_PROMPT)).toBe(true);
     for (const rule of ["When they ask for an artifact, make one.", "update_artifact that one (edits for a small change), never a second", "never paste its content",
-      "forms never submit", "no purple-to-blue gradients", "label sample data as sample"]) expect(ARTIFACT_PROMPT).toContain(rule);
+      "Never use a <form>", "no purple-to-blue gradients", "label sample data as sample"]) expect(ARTIFACT_PROMPT).toContain(rule);
     expect(widgetPrompt(false)).toContain("a plan, report or table over about 15 rows in a document (create_document). Before any purchase");
     expect(widgetPrompt(false)).not.toMatch(/artifact/);
     expect(TRIGGER_PROMPT).toContain("weekdays at 9:00 AM India time\", never a zone id");

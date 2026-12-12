@@ -81,6 +81,36 @@ Each one has a test; a change that breaks one is a security bug.
    owner, with forged markers defused (`server/records-block.ts`).
 11. Anyone below editor (a link or public viewer, a viewer or commenter) reads one version: the pinned one, or the
    latest. No history, no older version and no `?n=` export.
+12. Link editing is behind `DUSK_ARTIFACTS_LINK_EDIT` (off unless `1`; preview sets it, production leaves it unset until it
+   is turned on). Off, the service refuses a link role of "edit", reads an existing edit link as a view link, gives
+   guests no writes, and `/v1/me` says `linkEdit: false`, so the share dialog offers no edit choice at all. On, a link that edits (`share.linkRole = "edit"`, a doc shared by `link` only; never an app, never public) lets anyone
+   with the link write the live document (`doc:<id>`, never a live room) without signing in, and nothing else: their
+   REST role stays viewer, so sharing, members, title, history, restore, delete and snapshots stay with the owner and
+   invited editors. The live service decides on every connect from the artifact as it is (`linkEdits` plus
+   `DUSK_ARTIFACTS_PUBLIC_VIEWING`), checks a link writer again every 5 s while it writes, and turns every link writer
+   read-only at once when the owner stops link editing (`refreshArtifact`).
+13. Whatever a member wrote stays recoverable from a member's version whatever guests do after. The Yjs client ids
+   members and guests wrote with, and the state vector of the last version, are kept with the document's row
+   (`artifact_docs.meta`), so a reload or deploy forgets neither; a row from before has every writer counted as a
+   member, and a guest refused for that reason is told and reloads with a fresh client id. Before any guest update
+   is applied (every Hocuspocus message type that carries one: Sync and SyncReply, step 2 and update; other types a guest
+   may not send are refused), a guest that writes as a member's Yjs client is refused, and one that deletes or replaces
+   member-written content no version holds yet makes the service cut a "guard" version first, which is never pruned
+   (`guardGuestWrite` in `server/live/persistence.ts`), at most one per document per minute (`GUARD_EVERY_MS`): a guest
+   write that would need another meanwhile waits with the slow message. History lists guard versions in a row as one
+   (`?all=1` lists each). A version holding any member change is a member's; one holding
+   guests' changes only is a "guest" version, pruned among themselves (`GUEST_HISTORY`). Versions guests caused count in
+   the artifact's `guestBytes`, never against the owner's storage; past `GUEST_HISTORY.linkOffBytes` the link stops
+   editing and the owner gets one email.
+14. Guests are limited per frame before Hocuspocus queues it (`GUEST_LIMITS` in `server/live/hocuspocus.ts`): a socket
+   without a session gets a 2 MB frame limit; link writers get a writer's budget per address (an IPv6 /56) and share
+   one per artifact, where an address at or below a typist's rate is never cut; readers get a separate, larger bound.
+   Decoding guest updates is bounded per artifact and per process each second (`decode*PerSecond*`). A guest over a
+   budget is told at once, stops writing and sends the held changes when it connects again; a guest who closes the tab
+   during that pause loses the held changes. A guest whose write the server refuses is told, and the page reloads the
+   saved document with a line saying the last changes were not saved. A guest's
+   picked name has no brackets or hidden characters, and the apps mark every guest "(guest)" from the server's flag in
+   carets, presence and history; guests see signed-in people as "Someone".
 
 Known open risks:
 
@@ -219,5 +249,7 @@ On preview after every deploy (and the same on production, plus a rollback drill
    `curl -s https://dusk-usercontent-preview.apps.siddz.com/robots.txt` is `Disallow: /`.
 4. A `/v1/live` websocket stays open 10 minutes idle, and a redeploy reloads a document with no lost edits.
 5. The two-profile live editing check and the browser end-to-end suite (`apps/artifacts/scripts/e2e.ts`) against the
-   preview hosts.
+   preview hosts. Shared editing by link: `pnpm build:artifacts && node --experimental-strip-types
+   apps/artifacts/scripts/e2e-guest-edit.ts` drives the owner and a guest with no account in two isolated browsers,
+   then the guest's escalation attempts.
 6. A backup run (`systemctl start dusk-backup@dusk.service`) logs no "holds no database" line.

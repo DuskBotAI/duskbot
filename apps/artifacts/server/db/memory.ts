@@ -46,6 +46,7 @@ export function createMemoryRepo(): ArtifactsRepo & { audit: AuditRecord[] } {
       return true;
     },
     async addBytes(id, bytes) { const found = artifacts.get(id); if (found) found.bytes = Math.max(0, found.bytes + bytes); },
+    async addGuestBytes(id, bytes) { const found = artifacts.get(id); if (found) found.guestBytes = Math.max(0, (found.guestBytes ?? 0) + bytes); },
     async incViews(id) { const found = artifacts.get(id); if (found) found.viewCount++; },
     async deleteArtifact(id) { artifacts.delete(id); },
     async listOwned(ownerId, query) {
@@ -72,8 +73,8 @@ export function createMemoryRepo(): ArtifactsRepo & { audit: AuditRecord[] } {
       return [...versions.values()].filter(item => item.artifactId === artifactId && (query.before === undefined || item.n < query.before))
         .sort((a, b) => b.n - a.n).slice(0, query.limit).map(copy);
     },
-    async versionsBeyond(artifactId, keep, limit, spare = []) {
-      return [...versions.values()].filter(item => item.artifactId === artifactId).sort((a, b) => b.n - a.n).slice(keep)
+    async versionsBeyond(artifactId, keep, limit, spare = [], cls = "member") {
+      return [...versions.values()].filter(item => item.artifactId === artifactId && (item.class ?? "member") === cls).sort((a, b) => b.n - a.n).slice(keep)
         .filter(item => !item.name && !spare.includes(item.n)).slice(0, limit).map(copy);
     },
     async deleteVersions(ids) { for (const id of ids) versions.delete(id); },

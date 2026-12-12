@@ -238,6 +238,21 @@ const CSS = String.raw`
 .de-status-state > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; animation: de-roll var(--de-roll-t) var(--de-ease); }
 @keyframes de-roll { from { translate: 0 10px; opacity: 0; } }
 .de-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.de-status-extra { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-inline-end: auto; padding-inline-start: 16px; }
+.de-status-extra > span:not([role]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.de-link {
+  border: 0; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; background: none; cursor: pointer; color: var(--de-ink); font: 500 12.5px/16px var(--de-sans);
+  transition: background-color var(--de-quick) var(--de-ease);
+}
+@media (hover: hover) { .de-link:hover:not(:disabled) { background: color-mix(in srgb, var(--de-ink) 7%, transparent); } }
+.de-link:disabled { color: var(--de-ink-3); cursor: default; }
+.de-guest-input {
+  width: 160px; height: 26px; padding: 0 8px; border: 0; border-radius: 8px; color: var(--de-ink); font: 400 12.5px/16px var(--de-sans);
+  background: color-mix(in srgb, var(--de-ink) 6%, transparent); outline: none;
+}
+.de-swatches { display: inline-flex; gap: 2px; }
+.de-swatch { width: 18px; height: 18px; padding: 0; border: 4px solid transparent; border-radius: 50%; cursor: pointer; background-clip: content-box; box-sizing: border-box; }
+.de-swatch[aria-checked="true"] { border-width: 2px; box-shadow: inset 0 0 0 2px var(--de-ground); }
 .de-dot[data-tone="good"] { background: #30a46c; }
 .de-dot[data-tone="warn"] { background: #d6a100; }
 

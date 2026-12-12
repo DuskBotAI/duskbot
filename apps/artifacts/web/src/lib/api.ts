@@ -86,7 +86,8 @@ export function createApi(transport: Transport) {
       call<{ ok: true }>("POST", route(ARTIFACT_ROUTES.report, { id }), input),
     /** Counts a non-owner view; only the owner ever sees the count. */
     view: (id: string) => call<{ ok: true }>("POST", route(ARTIFACT_ROUTES.view, { id })),
-    liveToken: (id: string) => call<{ token: string; expiresAt: number }>("POST", route(ARTIFACT_ROUTES.liveToken, { id }), {}),
+    /** `guest`: the name and colour someone not signed in goes by; the server ignores it for a signed-in person */
+    liveToken: (id: string, guest?: { name: string; color: string }) => call<{ token: string; expiresAt: number }>("POST", route(ARTIFACT_ROUTES.liveToken, { id }), guest ?? {}),
     /** Offers that wait for this person's answer; an invite's `id` is its artifact's. */
     pending: () => call<{ invites: PendingInvite[] }>("GET", ARTIFACT_ROUTES.invites),
     acceptInvite: (id: string) => call<{ artifact: ArtifactListItem }>("POST", route(ARTIFACT_ROUTES.inviteAccept, { id }), {}),

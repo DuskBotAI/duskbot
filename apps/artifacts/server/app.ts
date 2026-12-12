@@ -17,12 +17,20 @@ import { botRoutes } from "./bot/routes.ts";
 import type { ArtifactsConfig } from "./config.ts";
 import type { Ctx, Deps } from "./context.ts";
 import type { ArtifactsRepo } from "./db/types.ts";
+import type { Role } from "../../../shared/artifacts.ts";
 import type { DocStore, DocVersionSink } from "./doc-store.ts";
 import { HttpError, fail, match, readJson, send, sendBytes, type Route } from "./http.ts";
 import { createLimiter, type Limiter } from "./rate.ts";
 import { reportRoutes } from "./reports/routes.ts";
 import { ROBOTS_TAG, SHELL_ROBOTS_TXT, setBaseHeaders, setShellHeaders, shellCsp } from "./security/headers.ts";
 import { shareRoutes } from "./share/routes.ts";
+
+/** an IPv6 address's /56, from the /64 the REST limits key on; anything else as it is */
+export function liveIp(address: string): string {
+  const v64 = rateIp(address);
+  const m = /^([0-9a-f]{1,4}):([0-9a-f]{1,4}):([0-9a-f]{1,4}):([0-9a-f]{1,4})::\/64$/.exec(v64);
+  return m ? `${m[1]}:${m[2]}:${m[3]}:${(parseInt(m[4]!, 16) & 0xff00).toString(16)}::/56` : v64;
+}
 
 /** /v1/health answers 503 when the database takes longer than this to answer a ping */
 export const HEALTH_PING_TIMEOUT_MS = 2_000;
@@ -64,7 +72,7 @@ export function createArtifactsApp(options: AppOptions) {
   const sessions = createSessions({ repo, secret: config.sessionSecret, secure: config.publicUrl.startsWith("https:"), accounts: options.accounts, now, log });
   const liveTokens = createLiveTokens(config.sessionSecret, now);
   const service = createArtifactService({ repo, objects: options.objects, docs: options.docs({ cutDocVersion: (id, version) => service.cutDocVersion(id, version) }), limiter, publicUrl: config.publicUrl, secret: config.sessionSecret,
-    publicViewing: config.publicViewing, live: options.live, mail: options.mail, accounts: options.accounts, reportEmails: config.reportEmails, now, log });
+    publicViewing: config.publicViewing, linkEdit: config.linkEdit, live: options.live, mail: options.mail, accounts: options.accounts, reportEmails: config.reportEmails, now, log });
   const deps: Deps = { config, repo, service, sessions, liveTokens, limiter, accounts: options.accounts, log };
   /** an account whose bot reaches this service before its person ever signed in here: what was shared with its address waits for it */
   async function firstSeen(accountId: string) {
@@ -211,6 +219,19 @@ export function createArtifactsApp(options: AppOptions) {
     socket.end("HTTP/1.1 404 Not Found\r\nconnection: close\r\ncontent-length: 0\r\n\r\n");
   }
 
-  return { handle, upgrade, service, sessions, liveTokens, verifyLiveToken: liveTokens.verify, limiter, sweep: () => service.sweep() };
+  /** What a live grant may do now, read from the artifact and the account as they are, never from the token. */
+  async function liveAccess(grant: { artifactId: string; accountId: string | null }): Promise<{ role: Role; linkEdit: boolean }> {
+    const record = await repo.getArtifact(grant.artifactId);
+    if (!record) return { role: "none", linkEdit: false };
+    const account = grant.accountId ? await repo.getAccount(grant.accountId) : null;
+    if (grant.accountId && account?.deletedAt) return { role: "none", linkEdit: false };
+    return service.liveAccess(record, { accountId: grant.accountId, email: account?.email || null, kind: grant.accountId ? "person" : "anon", ipHash: "" });
+  }
+  /** the live socket's client, for the guest limits: an IPv4 address, or an IPv6 /56 (one home or office gets a /56 or
+   * more, so a /64 per request would hand one sender a fresh budget each time) */
+  const liveClientKey = (req: IncomingMessage) => createHmac("sha256", config.sessionSecret).update(`live:${liveIp(clientIp(req, config.trustProxy))}`).digest("base64url").slice(0, 22);
+  const liveSignedIn = async (req: IncomingMessage) => !!(await sessions.read(req));
+
+  return { handle, upgrade, service, sessions, liveTokens, verifyLiveToken: liveTokens.verify, liveAccess, liveClientKey, liveSignedIn, limiter, sweep: () => service.sweep() };
 }
 export type ArtifactsApp = ReturnType<typeof createArtifactsApp>;

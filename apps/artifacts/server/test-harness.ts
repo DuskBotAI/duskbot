@@ -9,7 +9,7 @@ import { configFromEnv, type ArtifactsConfig } from "./config.ts";
 import { createMemoryRepo } from "./db/memory.ts";
 import type { ArtifactsRepo } from "./db/types.ts";
 import { createMemoryDocStore } from "./doc-store.ts";
-import { createLive } from "./live/hocuspocus.ts";
+import { createLive, type GuestLimits } from "./live/hocuspocus.ts";
 import { memoryDocRepo } from "./live/persistence.ts";
 
 export const PUBLIC_URL = "http://artifacts.localhost:5410";
@@ -53,7 +53,8 @@ export interface Fixture {
 }
 
 /** `live`: docs go through the live documents service in this process instead of the in-memory doc store */
-export async function startFixture(options: { repo?: ArtifactsRepo; objects?: ObjectStore; env?: Record<string, string>; live?: boolean; staticDir?: string } = {}): Promise<Fixture> {
+export async function startFixture(options: { repo?: ArtifactsRepo; objects?: ObjectStore; env?: Record<string, string>; live?: boolean; staticDir?: string;
+  maxDocBytes?: number; guestLimits?: Partial<GuestLimits>; liveDebounceMs?: number; roomPeers?: number; snapshotEveryMs?: number } = {}): Promise<Fixture> {
   const keys = botKeys();
   const clock = { now: Date.now() };
   const config = configFromEnv({ HOME: "/nonexistent", DUSK_ARTIFACTS_PUBLIC_URL: PUBLIC_URL, DUSK_ARTIFACTS_SECRET: "s".repeat(40), DUSK_ARTIFACTS_INTERNAL_SECRET: "i".repeat(40),
@@ -86,10 +87,11 @@ export async function startFixture(options: { repo?: ArtifactsRepo; objects?: Ob
     },
   };
   let app: ReturnType<typeof createArtifactsApp> | null = null;
-  const live = options.live ? createLive({ verifyLiveToken: token => app!.verifyLiveToken(token), allowedOrigins: [PUBLIC_URL], repo: memoryDocRepo(),
-    sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version) }, maxDocBytes: 64 * 1024 }) : null;
+  const live = options.live ? createLive({ verifyLiveToken: token => app!.verifyLiveToken(token), currentRole: grant => app!.liveAccess(grant), clientKey: req => app!.liveClientKey(req),
+    signedIn: req => app!.liveSignedIn(req), snapshotEveryMs: options.snapshotEveryMs, allowedOrigins: [PUBLIC_URL], repo: memoryDocRepo(), sink: { cutDocVersion: (id, version) => app!.service.cutDocVersion(id, version), latestVector: id => app!.service.latestVector(id) }, maxDocBytes: options.maxDocBytes ?? 64 * 1024,
+    guestLimits: options.guestLimits, roomPeers: options.roomPeers, debounceMs: options.liveDebounceMs, maxDebounceMs: options.liveDebounceMs ? options.liveDebounceMs * 3 : undefined }) : null;
   app = createArtifactsApp({ config, repo, objects: options.objects ?? createMemoryObjectStore(), docs: sink => live?.docStore ?? createMemoryDocStore(() => sink), accounts: client, now: () => clock.now, log: () => {},
-    mail: { async send(message) { mail.push(message); } }, live: { closeArtifact: id => { closed.push(id); live?.closeArtifact(id); }, purgeArtifact: async id => { purged.push(id); await live?.purgeArtifact(id); } } });
+    mail: { async send(message) { mail.push(message); } }, live: { closeArtifact: id => { closed.push(id); live?.closeArtifact(id); }, ...(live ? { refreshArtifact: (id: string) => live.refreshArtifact(id) } : {}), purgeArtifact: async id => { purged.push(id); await live?.purgeArtifact(id); } } });
   const server: Server = createServer((req, res) => app!.handle(req, res));
   if (live) server.on("upgrade", (req, socket, head) => { if (!live.handleUpgrade(req, socket, head)) socket.destroy(); });
   await new Promise<void>(done => server.listen(0, "127.0.0.1", done));

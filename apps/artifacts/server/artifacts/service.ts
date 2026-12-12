@@ -1,8 +1,9 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { ARTIFACT_ID, ARTIFACT_LIMITS, accessRole, type ArtifactLookupResult, type ArtifactPendingInvite, type ArtifactFormat, type ArtifactKind, type ArtifactMeta, type ArtifactState, type ArtifactVersionMeta, type Role, type ShareLevel } from "../../../../shared/artifacts.ts";
+import * as Y from "yjs";
+import { ARTIFACT_ID, ARTIFACT_LIMITS, accessRole, cleanGuestName, linkEdits, type ArtifactLookupResult, type ArtifactPendingInvite, type ArtifactFormat, type ArtifactKind, type ArtifactMeta, type ArtifactState, type ArtifactVersionMeta, type LinkRole, type Role, type ShareLevel } from "../../../../shared/artifacts.ts";
 import type { ObjectStore } from "../../../dashboard/server/pages/object-store.ts";
 import { compileJsxPage } from "../../../../server/jsx-compile.ts";
-import type { AccountRecord, Actor, ArtifactRecord, ArtifactsRepo, MemberRecord, MemberRole, ReportRecord, VersionRecord } from "../db/types.ts";
+import type { AccountRecord, Actor, ArtifactRecord, ArtifactsRepo, MemberRecord, MemberRole, ReportRecord, VersionClass, VersionRecord } from "../db/types.ts";
 import { DuplicateError } from "../db/types.ts";
 import type { JSONContent } from "@tiptap/core";
 import { docPeek, markdownToDoc } from "../../../../shared/artifacts-doc-markdown.ts";
@@ -23,6 +24,14 @@ export const OBJECT_MAX_BYTES = 2 * Math.max(ARTIFACT_LIMITS.docStateBytes + LIV
 export const SHARE_GATE_ACCOUNT_AGE_MS = DAY_MS;
 export const TAKEDOWN_KEEP_DAYS = 90;
 export const AUTO_HOLD = { reports: 3, windowMs: DAY_MS } as const;
+/** Security: what guest activity on an editable link may keep in a doc's history, apart from members' versions */
+export const GUEST_HISTORY = {
+  guestVersions: 20,
+  /** guest snapshots of one artifact together */
+  bytes: 64 * 1024 * 1024,
+  /** all versions guests caused on one artifact (guard versions are never pruned): past this, the link stops editing */
+  linkOffBytes: 256 * 1024 * 1024,
+} as const;
 /** a waiting address gets the sign-up invite for one artifact at most this often */
 export const SIGNUP_MAIL_EVERY_MS = 7 * DAY_MS;
 /** Security: each one is an email in dusk bot's name to a stranger, so an account sends few a day */
@@ -42,6 +51,8 @@ export interface Viewer { accountId: string | null; email: string | null; kind: 
 
 export interface LiveHooks {
   closeArtifact(id: string): void;
+  /** checks each live connection again in place (a link that stopped editing makes its writers read only at once) */
+  refreshArtifact?(id: string): Promise<void>;
   /** drops connections, runs out pending stores and forgets the documents, so nothing writes a purged artifact back */
   purgeArtifact?(id: string): Promise<void>;
 }
@@ -55,6 +66,8 @@ export interface ServiceOptions {
   publicUrl: string;
   secret: string;
   publicViewing: boolean;
+  /** whether a doc's link may let anyone edit (`DUSK_ARTIFACTS_LINK_EDIT`); off, an edit link reads as a view link */
+  linkEdit?: boolean;
   live?: LiveHooks;
   mail?: Mail | null;
   /** the account service: who has a dusk bot account, and the sign-up invite for who has not */
@@ -129,6 +142,11 @@ export function createArtifactService(options: ServiceOptions) {
   const log = options.log ?? (line => console.warn(line));
   const live = options.live ?? { closeArtifact() {} };
   const closeLive = (id: string) => { try { live.closeArtifact(id); } catch (error) { log(`live: closing ${id} failed (${(error as Error).message})`); } };
+  /** security: without a way to check connections in place, every connection is dropped and checked again on reconnect */
+  const refreshLive = async (id: string) => {
+    if (!live.refreshArtifact) return closeLive(id);
+    try { await live.refreshArtifact(id); } catch (error) { log(`live: checking ${id} again failed (${(error as Error).message}), closing it`); closeLive(id); }
+  };
   const pseudonym = (accountId: string, artifactId: string) => createHmac("sha256", options.secret).update(`user:${accountId}:${artifactId}`).digest("base64url").slice(0, 22);
 
   function rate(action: RateAction, key: string) {
@@ -259,7 +277,8 @@ export function createArtifactService(options: ServiceOptions) {
   async function meta(record: ArtifactRecord, role: Role, member: MemberRecord | null): Promise<ArtifactMeta> {
     const owner = role === "owner" || member ? await repo.getAccount(record.ownerId) : null;
     return {
-      id: record._id, title: record.title, kind: record.kind, format: record.format, state: record.state, head: record.head, share: record.share, role,
+      id: record._id, title: record.title, kind: record.kind, format: record.format, state: record.state, head: record.head, role,
+      share: !options.linkEdit && record.share.linkRole === "edit" ? { ...record.share, linkRole: "view" } : record.share,
       owner: owner && !owner.deletedAt ? { name: owner.name, ...(owner.avatarUrl ? { avatarUrl: owner.avatarUrl } : {}) } : null,
       createdBy: { kind: record.createdBy.kind, ...(record.createdBy.botName ? { botName: record.createdBy.botName } : {}) },
       createdAt: record.createdAt.getTime(), updatedAt: record.updatedAt.getTime(), viewCount: role === "owner" ? record.viewCount : 0,
@@ -269,8 +288,11 @@ export function createArtifactService(options: ServiceOptions) {
 
   /** `named`: the reader is the owner or a member, who see who wrote each version; anyone else sees "Someone" */
   async function versionMeta(version: VersionRecord, record: ArtifactRecord, named: boolean): Promise<ArtifactVersionMeta> {
-    const author = named ? await repo.getAccount(version.author.accountId) : null;
-    return { n: version.n, via: version.via, author: { name: author && !author.deletedAt ? author.name : "Someone", ...(version.author.botName ? { bot: version.author.botName } : {}) },
+    const guest = named && version.author.guest ? version.author.guest : null;
+    const author = named && !guest ? await repo.getAccount(version.author.accountId) : null;
+    return { n: version.n, via: version.via,
+      author: guest ? { name: `${guest} (guest)`, guest: true } : { name: author && !author.deletedAt ? author.name : "Someone", ...(version.author.botName ? { bot: version.author.botName } : {}) },
+      ...(named && version.guests?.length ? { guests: version.guests } : {}), ...(version.class === "guard" ? { guard: true as const } : {}),
       ...(version.note ? { note: version.note } : {}), ...(version.name ? { name: version.name } : {}), bytes: version.bytes, createdAt: version.createdAt.getTime() };
   }
 
@@ -305,13 +327,18 @@ export function createArtifactService(options: ServiceOptions) {
     // read fresh: a share pinned after this save's claim must keep its version too
     const record = await repo.getArtifact(id);
     if (!record) return;
-    const pinned = record.share.pinnedVersion;
-    const old = await repo.versionsBeyond(id, ARTIFACT_LIMITS.versionsKept, 50, pinned === null ? [] : [pinned]);
+    const spare = record.share.pinnedVersion === null ? [] : [record.share.pinnedVersion];
+    const [members, guests] = await Promise.all([repo.versionsBeyond(id, ARTIFACT_LIMITS.versionsKept, 50, spare, "member"),
+      repo.versionsBeyond(id, 0, GUEST_HISTORY.guestVersions + 50, spare, "guest")]);
+    let bytes = 0;
+    const old = [...members, ...guests.filter((version, i) => i >= GUEST_HISTORY.guestVersions || (bytes += version.bytes) > GUEST_HISTORY.bytes)];
     if (!old.length) return;
     const keys = old.flatMap(version => record.kind === "doc" ? docKeys(version.contentKey) : [version.contentKey]);
     await objects.delete(keys);
     await repo.deleteVersions(old.map(version => version._id));
-    await repo.addBytes(id, -old.reduce((sum, version) => sum + version.bytes, 0));
+    const sum = (list: VersionRecord[]) => list.reduce((total, version) => total + version.bytes, 0);
+    await repo.addBytes(id, -sum(old.filter(version => !version.class)));
+    await repo.addGuestBytes(id, -sum(old.filter(version => version.class)));
   }
 
   /**
@@ -321,7 +348,7 @@ export function createArtifactService(options: ServiceOptions) {
    * version that exists.
    */
   async function writeVersion(record: ArtifactRecord, input: { actor: Actor; via: VersionRecord["via"]; baseVersion?: number; content?: string; doc?: { pm: JSONContent; markdown: string; ydoc: Uint8Array };
-    note?: string; name?: string; title?: string }): Promise<{ record: ArtifactRecord; version: VersionRecord }> {
+    note?: string; name?: string; title?: string; guest?: string; guests?: string[]; cls?: VersionClass }): Promise<{ record: ArtifactRecord; version: VersionRecord }> {
     if (input.baseVersion !== undefined && input.baseVersion !== record.head) fail(409, "conflict", "Someone saved a newer version first.", { head: record.head });
     if (record.kind === "doc" && !input.doc) throw new Error("a doc version needs its content");
     const contentKey = `art/${record._id}/v${record.head + 1}-${randomBytes(6).toString("hex")}`;
@@ -353,13 +380,15 @@ export function createArtifactService(options: ServiceOptions) {
     const n = claimed!.head;
     if (input.doc) await repo.updateArtifact(record._id, { peek: docPeek(input.doc.pm) });
     const version: VersionRecord = { _id: `${record._id}:v${n}`, artifactId: record._id, n, via: input.via,
-      author: { accountId: input.actor.accountId, ...(input.actor.botName ? { botName: input.actor.botName } : {}) },
+      author: { accountId: input.actor.accountId, ...(input.actor.botName ? { botName: input.actor.botName } : {}), ...(input.guest ? { guest: input.guest } : {}) },
+      ...(input.guests?.length ? { guests: input.guests } : {}), ...(input.cls ? { class: input.cls } : {}),
       ...(input.note ? { note: input.note } : {}), ...(input.name ? { name: input.name } : {}), ...stored, createdAt: new Date(now()) };
     try { await repo.insertVersion(version); } catch (error) {
       if (error instanceof DuplicateError) { await drop(); fail(409, "conflict", "Someone saved a newer version first.", { head: n }); }
       throw error;
     }
-    await repo.addBytes(record._id, stored.bytes);
+    if (input.cls) await repo.addGuestBytes(record._id, stored.bytes);
+    else await repo.addBytes(record._id, stored.bytes);
     await repo.incUsage(input.actor.accountId, day(now()), "versions");
     await prune(record._id).catch(error => log(`versions: pruning ${record._id} failed (${(error as Error).message})`));
     return { record: { ...claimed!, bytes: claimed!.bytes + stored.bytes }, version };
@@ -436,9 +465,17 @@ export function createArtifactService(options: ServiceOptions) {
     return (await repo.listVersions(record._id, { limit: 1 }))[0]?.n;
   }
 
+  /** What a live connection may do now: its role, and whether the link edits (the kill switch stops that too). Security:
+   * a link writer keeps the REST role viewer; only the live document takes its writes. */
+  async function liveAccess(record: ArtifactRecord, viewer: Viewer): Promise<{ role: Role; linkEdit: boolean }> {
+    const { role } = await roleOf(record, viewer);
+    return { role, linkEdit: role !== "none" && options.publicViewing && !!options.linkEdit && linkEdits(record) };
+  }
+
   return {
     pseudonym,
     roleOf,
+    liveAccess,
     /** the actor a read is checked out for: only someone who may write next */
     writerOf: (viewer: Viewer, role: Role): Actor | undefined => viewer.accountId && (role === "owner" || role === "editor") ? actorOf(viewer) : undefined,
     open,
@@ -553,7 +590,21 @@ export function createArtifactService(options: ServiceOptions) {
         const latest = (await repo.listVersions(id, { limit: 1 }))[0];
         if (latest && latest.sha256 === sha256(JSON.stringify(input.pm))) return latest.n;
       }
-      const { version } = await writeVersion(record, { actor, via: input.via, note: input.note, name: input.name, doc: { pm: input.pm, markdown: input.markdown, ydoc: input.ydoc } });
+      const guest = input.author.accountId === null ? cleanGuestName(input.author.guest) ?? undefined : undefined;
+      const guests = (input.guests ?? []).map(name => cleanGuestName(name)).filter((name): name is string => !!name).slice(0, 20);
+      const cls: VersionClass | undefined = input.via === "snapshot" ? input.cls : undefined;
+      const { version, record: written } = await writeVersion(record, { actor, via: input.via, note: input.note, name: input.name, guest, guests, cls, doc: { pm: input.pm, markdown: input.markdown, ydoc: input.ydoc } });
+      // security: storage guests caused is bounded per artifact; past it the link stops editing until the owner looks
+      if (cls && linkEdits(written) && ((await repo.getArtifact(id))?.guestBytes ?? 0) > GUEST_HISTORY.linkOffBytes) {
+        await repo.updateArtifact(id, { share: { ...written.share, linkRole: "view" } });
+        await refreshLive(id);
+        await audit("system", "guest_storage_link_off", id);
+        const owner = await repo.getAccount(written.ownerId);
+        if (owner?.email && !owner.deletedAt) {
+          await mailTo([owner.email], "Editing by link was turned off on your dusk bot artifact", [`People with the link to "${written.title}" made many changes, so dusk bot turned editing by link off. They can still view it.`,
+            "Your work is kept in its version history. You can turn editing by link back on from Share.", `${options.publicUrl}/a/${id}`]);
+        }
+      }
       return version.n;
     },
 
@@ -625,7 +676,16 @@ export function createArtifactService(options: ServiceOptions) {
       return { artifacts, next: rows.length > limit && last ? `${last.updatedAt.getTime()}_${last._id}` : null };
     },
 
-    async versions(id: string, viewer: Viewer, input: { before?: number; limit?: number }) {
+    /** the Yjs state vector of the newest version, for the live service's record of what is kept */
+    async latestVector(id: string): Promise<Map<number, number> | null> {
+      const version = (await repo.listVersions(id, { limit: 1 }))[0];
+      if (!version) return null;
+      const state = await objects.get(`${version.contentKey}/ydoc.bin`).catch(() => null);
+      return state?.body.length ? Y.decodeStateVector(Y.encodeStateVectorFromUpdate(new Uint8Array(state.body))) : null;
+    },
+
+    /** `all`: every version; otherwise guard versions in a row show as the newest of them, with how many it stands for */
+    async versions(id: string, viewer: Viewer, input: { before?: number; limit?: number; all?: boolean }) {
       const { record, role, member } = await open(id, viewer);
       const named = role === "owner" || !!member;
       const limit = Math.min(100, Math.max(1, input.limit ?? 50));
@@ -636,7 +696,14 @@ export function createArtifactService(options: ServiceOptions) {
         return { versions: version ? [await versionMeta(version, record, named)] : [], next: null };
       }
       const rows = await repo.listVersions(id, { before: input.before, limit: limit + 1 });
-      const versions = await Promise.all(rows.slice(0, limit).map(version => versionMeta(version, record, named)));
+      const page = rows.slice(0, limit);
+      const listed: Array<{ version: VersionRecord; collapsed: number }> = [];
+      for (const version of page) {
+        const last = listed[listed.length - 1];
+        if (!input.all && version.class === "guard" && last?.version.class === "guard") last.collapsed++;
+        else listed.push({ version, collapsed: 0 });
+      }
+      const versions = await Promise.all(listed.map(async ({ version, collapsed }) => ({ ...(await versionMeta(version, record, named)), ...(collapsed ? { collapsed } : {}) })));
       return { versions, next: rows.length > limit ? String(rows[limit - 1]!.n) : null };
     },
 
@@ -681,9 +748,14 @@ export function createArtifactService(options: ServiceOptions) {
       if (record.state !== "active") fail(409, "not_editable", "Sharing cannot change while this artifact is in this state.");
       const level = (input.level ?? record.share.level) as ShareLevel;
       if (!["private", "invited", "link", "public"].includes(level)) fail(400, "invalid", "Pick private, invited, link or public.");
-      // anyone a link reaches only reads; an old "comment" link falls back to view on its next change
-      const linkRole = (input.linkRole ?? "view") as "view";
-      if (linkRole !== "view") fail(400, "invalid", "People with the link can only view. Invite people to let them comment or edit.");
+      // a link keeps what it lets people do while it stays a link; any other level reads only. An old "comment" link
+      // falls back to view on its next change.
+      const kept: LinkRole = level === "link" && record.share.linkRole === "edit" && options.linkEdit ? "edit" : "view";
+      const linkRole = (input.linkRole ?? kept) as LinkRole;
+      if (linkRole !== "view" && linkRole !== "edit") fail(400, "invalid", "People with the link can view, or edit a document. Invite people to let them comment.");
+      if (linkRole === "edit" && !options.linkEdit) fail(400, "invalid", "People with the link can view. Invite people to let them edit.");
+      if (linkRole === "edit" && record.kind !== "doc") fail(400, "invalid", "Only documents can be edited by anyone with the link. Invite people to let them edit an app.");
+      if (linkRole === "edit" && level !== "link") fail(400, "invalid", "Only a link can let people edit. Public pages are view only.");
       let pinnedVersion = input.pinnedVersion === undefined ? record.share.pinnedVersion : input.pinnedVersion === null ? null : Number(input.pinnedVersion);
       if (pinnedVersion !== null) {
         if (record.kind !== "app") pinnedVersion = null;
@@ -696,6 +768,7 @@ export function createArtifactService(options: ServiceOptions) {
       const updated = await repo.updateArtifact(id, { share, updatedAt: new Date(now()) });
       const rank = { private: 0, invited: 1, link: 2, public: 3 } as const;
       if (rank[level] < rank[record.share.level] || (linkRole === "view" && record.share.linkRole === "comment")) closeLive(id);
+      else if (linkEdits(updated!) !== linkEdits(record)) await refreshLive(id);
       await audit(viewer.accountId!, "share", id, { level, linkRole, pinned: pinnedVersion });
       return updated!;
     },

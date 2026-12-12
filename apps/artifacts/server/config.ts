@@ -20,6 +20,8 @@ export interface ArtifactsConfig {
   reportEmails: string[];
   adminEmails: string[];
   publicViewing: boolean;
+  /** `DUSK_ARTIFACTS_LINK_EDIT=1`: a doc's link may let anyone edit it (off unless set) */
+  linkEdit: boolean;
   staticDir: string | null;
   trustProxy: boolean;
   /** loopback only: POST /auth/dev-sign-in makes a session without the account service */
@@ -75,6 +77,6 @@ export function configFromEnv(env: NodeJS.ProcessEnv, defaults: { staticDir?: st
     mongo: env.MONGODB_URI ? { uri: env.MONGODB_URI, db: env.MONGODB_DB || "dusk_artifacts" } : null,
     dataDir, store,
     reportEmails: emails(env.DUSK_ARTIFACTS_REPORT_EMAILS), adminEmails: emails(env.DUSK_ARTIFACTS_ADMIN_EMAILS),
-    publicViewing: env.DUSK_ARTIFACTS_PUBLIC_VIEWING !== "0", staticDir, trustProxy: env.DUSK_TRUST_PROXY === "1", devSignIn, dev,
+    publicViewing: env.DUSK_ARTIFACTS_PUBLIC_VIEWING !== "0", linkEdit: env.DUSK_ARTIFACTS_LINK_EDIT === "1", staticDir, trustProxy: env.DUSK_TRUST_PROXY === "1", devSignIn, dev,
   };
 }

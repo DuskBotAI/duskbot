@@ -35,6 +35,7 @@ vi.mock("../lib/client", () => ({
 vi.mock("../lib/toast", () => ({ toast: vi.fn() }));
 
 const { ShareDialog } = await import("./ShareDialog");
+const { SessionContext } = await import("../lib/session");
 const { VersionSwitcher } = await import("./VersionSwitcher");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -68,11 +69,15 @@ const artifact: ArtifactMeta = {
   createdAt: 1, updatedAt: 2, viewCount: 0, url: "/a/aplan00000000000000000",
 };
 
-function share(over: Partial<Parameters<typeof ShareDialog>[0]> = {}) {
+/** `linkEdit`: whether the service lets a doc's link edit (its /v1/me says so) */
+const withSession = (dialog: ReturnType<typeof createElement>, linkEdit: boolean) =>
+  createElement(SessionContext.Provider, { value: { state: "ready", account: { id: "u", name: "Sid", email: "sid@example.test" }, linkEdit } }, dialog);
+
+function share(over: Partial<Parameters<typeof ShareDialog>[0]> = {}, linkEdit = true) {
   const onShareChange = vi.fn();
-  const host = mount(createElement(ShareDialog, {
+  const host = mount(withSession(createElement(ShareDialog, {
     open: true, onClose: vi.fn(), artifact, owner: { name: "Sid", email: "sid@example.test" }, shareGate: null, onShareChange, ...over,
-  }));
+  }), linkEdit));
   return { host, onShareChange };
 }
 
@@ -154,6 +159,39 @@ describe("the share dialog", () => {
     await flush();
     expect(host.querySelector("[aria-label^='People with the link']")).toBeNull();
     expect(host.textContent).toContain("Anyone with the link can view this.");
+  });
+
+  it("lets the owner choose view or edit for a doc's link, and says plainly what edit means", async () => {
+    const linked = { ...artifact, share: { level: "link" as const, linkRole: "view" as const, pinnedVersion: null } };
+    const { host, onShareChange } = share({ artifact: linked });
+    await flush();
+    expect(byLabel(host, "What people with the link can do").getAttribute("aria-label")).toBe("What people with the link can do: Can view");
+    await pick(host, "What people with the link can do", "Can edit");
+    expect(calls).toContainEqual(["share", artifact.id, { level: "link", linkRole: "edit", pinnedVersion: null }]);
+    expect(onShareChange).toHaveBeenCalledWith({ level: "link", linkRole: "edit", pinnedVersion: null });
+    act(() => root!.render(withSession(createElement(ShareDialog, { open: true, onClose: vi.fn(), artifact: { ...linked, share: { ...linked.share, linkRole: "edit" } },
+      owner: { name: "Sid", email: "sid@example.test" }, shareGate: null, onShareChange }), true)));
+    expect(host.querySelector("[data-link-note]")?.textContent).toBe("Anyone with the link can change this document without signing in. You can restore any earlier version.");
+  });
+
+  it("shows no edit choice at all when the service does not let links edit", async () => {
+    const { host } = share({ artifact: { ...artifact, share: { level: "link", linkRole: "view", pinnedVersion: null } } }, false);
+    await flush();
+    expect(host.querySelector("[aria-label^='What people with the link can do']")).toBeNull();
+    expect(host.querySelector("[data-link-note]")?.getAttribute("data-link-note")).toBe("view");
+  });
+
+  it("offers no editing link for an app, and moving off the link turns editing off", async () => {
+    const app = { ...artifact, kind: "app" as const, format: "html" as const, share: { level: "link" as const, linkRole: "view" as const, pinnedVersion: null } };
+    const { host } = share({ artifact: app });
+    await flush();
+    expect(host.querySelector("[aria-label^='What people with the link can do']")).toBeNull();
+    act(() => root!.unmount());
+    root = null;
+    const doc = share({ artifact: { ...artifact, share: { level: "link", linkRole: "edit", pinnedVersion: null } } });
+    await flush();
+    await pick(doc.host, "General access", "Public");
+    expect(calls).toContainEqual(["share", artifact.id, { level: "public", linkRole: "view", pinnedVersion: null }]);
   });
 
   it("explains a new account's wait instead of opening the link, and keeps the old level", async () => {

@@ -7,6 +7,13 @@ export type ArtifactFormat = "html" | "jsx" | "pm";
 export type ShareLevel = "private" | "invited" | "link" | "public";
 export type Role = "none" | "viewer" | "commenter" | "editor" | "owner";
 export type ArtifactState = "active" | "trashed" | "under_review" | "taken_down";
+/**
+ * What anyone with the link may do. "edit" is for docs shared by link only: anyone with the link types into the live
+ * document without signing in. It never widens the REST role (`accessRole` stays viewer), so sharing, members, title,
+ * history, restore and delete stay with the owner and invited editors. A reader that knows only "view" and "comment"
+ * should treat any other value as "view".
+ */
+export type LinkRole = "view" | "comment" | "edit";
 
 /** Every limit the service enforces. */
 export const ARTIFACT_LIMITS = {
@@ -29,7 +36,7 @@ export interface ArtifactMeta {
   format: ArtifactFormat;
   state: ArtifactState;
   head: number;
-  share: { level: ShareLevel; linkRole: "view" | "comment"; pinnedVersion: number | null };
+  share: { level: ShareLevel; linkRole: LinkRole; pinnedVersion: number | null };
   /** The viewer's role on this artifact. */
   role: Role;
   /** null when the viewer may not see who made it (anonymous and public viewers). */
@@ -44,7 +51,14 @@ export interface ArtifactMeta {
 export interface ArtifactVersionMeta {
   n: number;
   via: "bot" | "editor" | "restore" | "snapshot";
-  author: { name: string; bot?: string };
+  /** `guest`: the name is one a person without a dusk bot account gave themselves on an editable link */
+  author: { name: string; bot?: string; guest?: true };
+  /** the names guests gave themselves, when people without an account edited in this version (owner and members only) */
+  guests?: string[];
+  /** kept automatically just before a guest's change removed members' work; `collapsed`: how many earlier ones in a row
+   * this one stands for in the list (`?all=1` lists each) */
+  guard?: true;
+  collapsed?: number;
   note?: string;
   name?: string;
   bytes: number;
@@ -147,8 +161,9 @@ export const ARTIFACT_TOKEN = /^dusk_ar_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$/;
 /**
  * The role a viewer has on an artifact. The owner keeps owner when the artifact is trashed or taken down (the UI shows
  * a notice); everyone else gets none then. Under review, only members keep their role. Otherwise a member gets their
- * role, and a link or public share gives viewer only: anyone reached by a link reads, never writes or comments, and
- * `linkRole` stays "view" (the service refuses "comment").
+ * role, and a link or public share gives viewer only: anyone reached by a link never gets a REST role above viewer,
+ * whatever `linkRole` says (the service refuses "comment"). A link that edits is `linkEdits`, granted on the live
+ * document alone.
  */
 export function accessRole(
   a: { ownerId: string; state: ArtifactState; share: ArtifactMeta["share"] },
@@ -159,4 +174,37 @@ export function accessRole(
   if (viewer.accountId !== null && viewer.memberRole) return viewer.memberRole;
   if (a.state === "under_review") return "none";
   return a.share.level === "link" || a.share.level === "public" ? "viewer" : "none";
+}
+
+/**
+ * Security: whether anyone the link reaches may write the live document. Only an active doc shared by link (never
+ * public, never an app, whose source runs as code for every visitor) with `linkRole` "edit"; the service also needs
+ * public viewing on. Checked on the server for every live connection and again while it writes.
+ */
+export function linkEdits(a: { kind: ArtifactKind; state: ArtifactState; share: { level: ShareLevel; linkRole: LinkRole } }): boolean {
+  return a.kind === "doc" && a.state === "active" && a.share.level === "link" && a.share.linkRole === "edit";
+}
+
+/** The caret colours of the live document; a guest picks one of these and anything else is replaced. */
+export const LIVE_PEER_COLORS = ["#E5484D", "#F76B15", "#D6A100", "#30A46C", "#12A594", "#0090FF", "#6E56CF", "#D6409F"] as const;
+export const GUEST_NAME_MAX = 32;
+
+/**
+ * A guest's picked name as others see it, or null when nothing usable is left. Security: no control, format or
+ * direction characters (a name cannot reorder the text around it or hide a suffix), and no brackets, so the "(guest)"
+ * marker the apps add from the server's flag is the only one a guest's name can carry; collapsed spaces, a length cap.
+ */
+export function cleanGuestName(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 1000) return null;
+  const kept = Array.from(value.normalize("NFKC")).filter((ch) => !hiddenInName(ch.codePointAt(0)!) && !BRACKETS.has(ch)).join("");
+  const name = kept.replace(/\s+/g, " ").trim();
+  return name ? Array.from(name).slice(0, GUEST_NAME_MAX).join("").trim() : null;
+}
+
+const BRACKETS = new Set(Array.from("()[]{}<>⟨⟩«»‹›「」『』【】〔〕（）［］｛｝＜＞"));
+
+function hiddenInName(c: number): boolean {
+  return c < 0x20 || (c >= 0x7f && c <= 0x9f) || c === 0xad || c === 0x61c || c === 0x115f || c === 0x1160 || c === 0x180e
+    || (c >= 0x200b && c <= 0x200f) || (c >= 0x202a && c <= 0x202e) || (c >= 0x2060 && c <= 0x206f) || c === 0x3164
+    || (c >= 0xfe00 && c <= 0xfe0f) || c === 0xfeff || c === 0xffa0 || (c >= 0xe0000 && c <= 0xe007f);
 }

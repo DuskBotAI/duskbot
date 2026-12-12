@@ -110,7 +110,14 @@ interface DocTrack {
   dirty: boolean;
   author: DocAuthor;
   full: boolean;
+  /** guests who changed the document since the last version */
+  guests: Set<string>;
+  /** the state link writers start from is in a version; false again once someone else changes it */
+  keptForGuests: boolean;
+  keeping?: Promise<void>;
 }
+
+const GUESTS_PER_VERSION = 20;
 
 /** Loads and stores compacted state, holds the size cap and cuts a snapshot version every 10 minutes of editing. */
 export class LivePersistence implements Extension {
@@ -136,7 +143,7 @@ export class LivePersistence implements Extension {
   private track(name: string): DocTrack {
     let t = this.tracks.get(name);
     if (!t) {
-      t = { lastCutAt: this.now(), dirty: false, author: { accountId: null }, full: false };
+      t = { lastCutAt: this.now(), dirty: false, author: { accountId: null }, full: false, guests: new Set(), keptForGuests: false };
       this.tracks.set(name, t);
     }
     return t;
@@ -169,8 +176,22 @@ export class LivePersistence implements Extension {
     if (origin?.source !== "connection") return;
     const t = this.track(documentName);
     t.dirty = true;
-    const grant = origin.connection?.context?.grant;
-    if (grant) t.author = { accountId: grant.accountId };
+    const ctx = origin.connection?.context;
+    if (!ctx) return;
+    if (ctx.grant.accountId === null) {
+      t.author = { accountId: null, guest: ctx.user.name };
+      if (t.guests.size < GUESTS_PER_VERSION) t.guests.add(ctx.user.name);
+    } else t.author = { accountId: ctx.grant.accountId };
+    if (!ctx.viaLink) t.keptForGuests = false;
+  }
+
+  /** Makes sure the document as it is now is a version before a link writer's first change to it: cuts one when it
+   * changed since the last (one cut at a time per document), and does nothing while only link writers change it. */
+  async keepBeforeGuests(name: string, document: Document): Promise<void> {
+    const t = this.track(name);
+    if (t.keptForGuests) return;
+    t.keeping ??= this.currentVersion(name, document, t.author).then(() => { t.keptForGuests = true; }).finally(() => { t.keeping = undefined; });
+    await t.keeping;
   }
 
   async onStoreDocument({ document, documentName }: { document: Document; documentName: string }): Promise<void> {
@@ -211,8 +232,10 @@ export class LivePersistence implements Extension {
     if (!artifact) throw new Error(`not an artifact document: ${name}`);
     if (this.purged.has(name)) throw new Error(`purged: ${name}`);
     const pm = docJson(document);
-    const n = await this.sink.cutDocVersion(artifact.id, { ...v, pm, markdown: docToMarkdown(pm), ydoc: Y.encodeStateAsUpdate(document) });
     const t = this.track(name);
+    const guests = [...t.guests];
+    const n = await this.sink.cutDocVersion(artifact.id, { ...v, ...(guests.length ? { guests } : {}), pm, markdown: docToMarkdown(pm), ydoc: Y.encodeStateAsUpdate(document) });
+    for (const guest of guests) t.guests.delete(guest);
     t.dirty = false;
     t.lastCutAt = this.now();
     t.lastVersion = n;

@@ -121,8 +121,11 @@ export function artifactRoutes(deps: Deps): Route<Ctx>[] {
       if (!deps.limiter.hit("liveTokens", viewer.accountId ?? viewer.ipHash)) fail(429, "rate_limited", "Too many requests. Try again in a little while.");
       const liveRole = record.state === "active" ? role : "viewer";
       const account = viewer.accountId ? (await ctx.signedIn())?.account ?? null : null;
+      // someone not signed in names themselves; the token carries it as a guest's picked name, never as an account
+      const body = viewer.accountId ? {} : await ctx.body(2048);
       const { token, expiresAt } = deps.liveTokens.mint({ artifactId: record._id, accountId: viewer.accountId, role: liveRole as Exclude<Role, "none">,
-        ...(account ? { name: account.name, ...(account.avatarUrl ? { avatarUrl: account.avatarUrl } : {}) } : {}) });
+        ...(account ? { name: account.name, ...(account.avatarUrl ? { avatarUrl: account.avatarUrl } : {}) } : {}),
+        ...(!viewer.accountId && typeof body.name === "string" ? { guest: { name: body.name, ...(typeof body.color === "string" ? { color: body.color } : {}) } } : {}) });
       send(ctx.res, 200, { token, expiresAt, role: liveRole, name: account?.name ?? null, user: viewer.accountId ? service.pseudonym(viewer.accountId, record._id) : null });
     }),
     route<Ctx>("GET", R.exportFile, async (ctx, { id }) => {

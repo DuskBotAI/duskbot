@@ -3,7 +3,8 @@ import { Globe, Link2, Lock, Trash2 } from "lucide-react";
 
 import { ApiError } from "../lib/api";
 import { api } from "../lib/client";
-import type { ArtifactMeta, ArtifactShare, Member, MemberRole } from "../lib/contract";
+import type { ArtifactMeta, ArtifactShare, LinkRole, Member, MemberRole } from "../lib/contract";
+import { useLiveState } from "../lib/live";
 import { absoluteUrl, copyText } from "../lib/copy";
 import { hoursUntil } from "../lib/format";
 import { toast } from "../lib/toast";
@@ -32,6 +33,12 @@ const ACCESS_NOTE: Record<Access, string> = {
   link: "Anyone with the link can view this. Content you share is public to them.",
   public: "Anyone can open this, signed in or not. It stays out of search results.",
 };
+const LINK_EDIT_NOTE = "Anyone with the link can change this document without signing in. You can restore any earlier version.";
+
+const LINK_ROLE_OPTIONS: Array<{ value: Extract<LinkRole, "view" | "edit">; label: string }> = [
+  { value: "view", label: "Can view" },
+  { value: "edit", label: "Can edit" },
+];
 
 const inviteMessage = (err: unknown) =>
   err instanceof ApiError && err.status < 500 && err.message && !err.message.startsWith("request failed") ? err.message : "The invite didn't go through. Try again.";
@@ -59,6 +66,13 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
   const [shareError, setShareError] = useState("");
   const share = artifact.share;
   const access = accessOf(share);
+  const linkEdit = access === "link" && share.linkRole === "edit";
+  // the link can be turned off from the document too; the live service says when it changes
+  const live = useLiveState(artifact.id);
+  useEffect(() => {
+    if (live.linkEdit === null || access !== "link" || live.linkEdit === linkEdit) return;
+    onShareChange({ ...share, linkRole: live.linkEdit ? "edit" : "view" });
+  }, [live.linkEdit]);
   const gated = !!gate && (gate.until === null || gate.until > Date.now());
 
   const load = () => {
@@ -69,7 +83,7 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
   useEffect(() => { setGate(shareGate ?? null); }, [shareGate]);
 
   const applyShare = async (change: ArtifactShare) => {
-    const before = share, next: ArtifactShare = { ...change, linkRole: "view" };
+    const before = share, next: ArtifactShare = { ...change, linkRole: change.level === "link" && change.linkRole === "edit" ? "edit" : "view" };
     setShareError("");
     onShareChange(next);
     try {
@@ -262,8 +276,16 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
                     void applyShare({ ...share, level: levelFor(a, members?.length ?? 0) });
                   }}
                 />
+                {access === "link" && artifact.kind === "doc" && (
+                  <Select
+                    label="What people with the link can do"
+                    value={linkEdit ? "edit" : "view"}
+                    options={LINK_ROLE_OPTIONS}
+                    onChange={(role) => void applyShare({ ...share, linkRole: role })}
+                  />
+                )}
               </div>
-              <p className="text-[13px] leading-5 text-ink-secondary" aria-live="polite">{ACCESS_NOTE[access]}</p>
+              <p data-link-note={linkEdit ? "edit" : "view"} className="text-[13px] leading-5 text-ink-secondary" aria-live="polite">{linkEdit ? LINK_EDIT_NOTE : ACCESS_NOTE[access]}</p>
               {gated && (
                 <p data-share-gate className="mt-2 rounded-[10px] bg-ink/[0.04] px-3 py-2 text-[13px] leading-5 text-ink-secondary">
                   {gate!.until === null ? "Link and public sharing open a day after an account is made." : `Link and public sharing open ${hoursUntil(gate!.until)}.`} New accounts wait a day before they can share a page with everyone.

@@ -44,7 +44,9 @@ export interface VersionRecord {
   artifactId: string;
   n: number;
   via: ArtifactVersionMeta["via"];
-  author: { accountId: string; botName?: string };
+  /** `guest`: a guest wrote it on an editable link (`accountId` is then the owner's, who holds the storage) */
+  author: { accountId: string; botName?: string; guest?: string };
+  guests?: string[];
   note?: string;
   name?: string;
   /** an app version: its source object; a doc version: the prefix holding pm.json and doc.md */

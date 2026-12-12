@@ -1,7 +1,7 @@
 import { HocuspocusProvider, HocuspocusProviderWebsocket, WebSocketStatus } from "@hocuspocus/provider";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import * as Y from "yjs";
-import { ARTIFACT_ROUTES } from "../../../../../shared/artifacts.ts";
+import { ARTIFACT_ROUTES, LIVE_PEER_COLORS, cleanGuestName } from "../../../../../shared/artifacts.ts";
 import { liveDocName } from "../../../../../shared/artifacts-doc-schema.ts";
 
 export interface LivePeer {
@@ -9,6 +9,8 @@ export interface LivePeer {
   name: string;
   color: string;
   avatarUrl?: string;
+  /** not signed in: a name they picked, shown as a guest */
+  guest?: true;
 }
 
 /** A person in the document now, as `usePresence` returns them. */
@@ -19,8 +21,9 @@ export interface PresencePeer extends LivePeer {
 
 export type LiveStatus = "connecting" | "saving" | "saved" | "offline" | "denied";
 
-/** Why the live service turned this person away: no access, or a refusal worth trying again (a full room). */
-export type LiveDenial = "access" | "busy";
+/** Why the live service turned this person away: no access, a refusal worth trying again (a full room), or too many
+ * changes sent through an editable link in a short time. */
+export type LiveDenial = "access" | "busy" | "slow";
 
 /** The live service's refusal reasons; a reason not listed here is treated as "busy", so the page offers Try again. */
 export const LIVE_REFUSALS: Record<string, LiveDenial> = {
@@ -30,6 +33,7 @@ export const LIVE_REFUSALS: Record<string, LiveDenial> = {
   "room-full": "busy",
   room_full: "busy",
   full: "busy",
+  "rate-limited": "slow",
 };
 
 export function liveDenial(reason: string): LiveDenial {
@@ -69,13 +73,15 @@ export interface LiveSnapshot {
   denial: LiveDenial | null;
   synced: boolean;
   writable: boolean;
+  /** whether anyone with the link may edit, as the server last said; null until it has */
+  linkEdit: boolean | null;
   full: boolean;
   me: LivePeer | null;
   lastVersion: { n: number; via: string } | null;
 }
 
 type LiveNote =
-  | { t: "me"; user: LivePeer; writable: boolean }
+  | { t: "me"; user: LivePeer; writable: boolean; linkEdit?: boolean }
   | { t: "full"; full: boolean }
   | { t: "version"; n: number; via: string };
 
@@ -84,6 +90,30 @@ interface LiveConfig {
   getToken(artifactId: string): Promise<string>;
   url(): string;
 }
+
+/** The name and caret colour someone not signed in goes by, kept in this browser. */
+export interface GuestIdentity { name: string; color: string }
+
+const GUEST_KEY = "dusk-art-guest";
+const ADJECTIVES = ["Amber", "Brisk", "Calm", "Clever", "Golden", "Hazel", "Jolly", "Kind", "Lucky", "Merry", "Nimble", "Quiet", "Rosy", "Sunny", "Swift", "Tidy", "Witty", "Zesty"];
+const ANIMALS = ["Badger", "Crane", "Dolphin", "Falcon", "Fox", "Gecko", "Heron", "Koala", "Lynx", "Marten", "Otter", "Owl", "Panda", "Puffin", "Robin", "Seal", "Tapir", "Wren"];
+const pick = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
+
+export function guestIdentity(): GuestIdentity {
+  try {
+    const saved = JSON.parse(localStorage.getItem(GUEST_KEY) ?? "null") as Partial<GuestIdentity> | null;
+    const name = cleanGuestName(saved?.name);
+    if (name && typeof saved?.color === "string" && (LIVE_PEER_COLORS as readonly string[]).includes(saved.color)) return { name, color: saved.color };
+  } catch { /* storage blocked or unreadable: a fresh name */ }
+  const fresh = { name: `${pick(ADJECTIVES)} ${pick(ANIMALS)}`, color: pick(LIVE_PEER_COLORS) };
+  saveGuest(fresh);
+  return fresh;
+}
+
+function saveGuest(identity: GuestIdentity): void {
+  try { localStorage.setItem(GUEST_KEY, JSON.stringify(identity)); } catch { /* private mode: the name lasts this visit */ }
+}
+
 
 function csrfToken(): string {
   return document.querySelector<HTMLMetaElement>('meta[name="dusk-art-csrf"]')?.content ?? "";
@@ -95,7 +125,7 @@ let config: LiveConfig = {
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json", "x-dusk-art-csrf": csrfToken() },
-      body: "{}",
+      body: JSON.stringify(guestIdentity()),
     });
     if (!res.ok) throw Object.assign(new Error(`live token ${res.status}`), { status: res.status });
     const body = (await res.json()) as { token?: unknown };
@@ -116,7 +146,7 @@ export class LiveSession {
   readonly doc = new Y.Doc();
   readonly provider: HocuspocusProvider;
   private readonly socket: HocuspocusProviderWebsocket;
-  private snapshot: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, full: false, me: null, lastVersion: null };
+  private snapshot: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, linkEdit: null, full: false, me: null, lastVersion: null };
   private tokenRun = 0;
   private tokenFailure: "refused" | "superseded" | null = null;
   private readonly listeners = new Set<() => void>();
@@ -192,7 +222,7 @@ export class LiveSession {
       return;
     }
     if (note.t === "me") {
-      this.patch({ me: note.user, writable: note.writable });
+      this.patch({ me: note.user, writable: note.writable, ...(typeof note.linkEdit === "boolean" ? { linkEdit: note.linkEdit } : {}) });
       this.provider.awareness?.setLocalStateField("user", note.user);
     } else if (note.t === "full") this.patch({ full: note.full });
     else if (note.t === "version") this.patch({ lastVersion: { n: note.n, via: note.via } });
@@ -217,6 +247,16 @@ export class LiveSession {
     this.snapshot = merged;
     for (const fn of this.listeners) fn();
     if ("synced" in next) this.refresh();
+  }
+
+  /** A guest's new name and colour: kept in this browser and shown to everyone in the document at once. */
+  renameGuest(next: GuestIdentity): GuestIdentity | null {
+    const name = cleanGuestName(next.name);
+    if (!name) return null;
+    const identity = { name, color: (LIVE_PEER_COLORS as readonly string[]).includes(next.color) ? next.color : guestIdentity().color };
+    saveGuest(identity);
+    this.provider.sendStateless(JSON.stringify({ t: "name", ...identity }));
+    return identity;
   }
 
   get state(): LiveSnapshot {
@@ -283,7 +323,7 @@ export function useLiveSession(artifactId: string): LiveSession {
   return session;
 }
 
-const NOT_LIVE: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, full: false, me: null, lastVersion: null };
+const NOT_LIVE: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, linkEdit: null, full: false, me: null, lastVersion: null };
 
 export function useLiveState(artifactId: string): LiveSnapshot {
   const session = useSessionFor(artifactId);

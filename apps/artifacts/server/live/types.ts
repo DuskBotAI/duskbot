@@ -1,13 +1,21 @@
 import type { JSONContent } from "@tiptap/core";
 import type { ArtifactVersionMeta, Role } from "../../../../shared/artifacts.ts";
 
-/** What a verified live token grants: one artifact, one account (null for an anonymous viewer), one role. */
+/** What a verified live token grants: one artifact, one account (null for an anonymous viewer), one role. `guest`: the
+ * name and caret colour an anonymous visitor picked, shown as a guest and never as an account. */
 export interface LiveGrant {
   artifactId: string;
   accountId: string | null;
   role: Role;
   name?: string;
   avatarUrl?: string;
+  guest?: { name: string; color?: string };
+}
+
+/** What a live connection may do now: its role, and `linkEdit` when it writes only because the link edits. */
+export interface LiveAccess {
+  role: Role;
+  linkEdit: boolean;
 }
 
 /** A person as the other people in a document see them. The server sets it; a client cannot claim another name. */
@@ -16,11 +24,13 @@ export interface LivePeer {
   name: string;
   color: string;
   avatarUrl?: string;
+  /** someone without a dusk bot account (or not signed in); the name is one they picked */
+  guest?: true;
 }
 
 /** Messages the server sends on the live socket as Hocuspocus stateless payloads (JSON). */
 export type LiveNote =
-  | { t: "me"; user: LivePeer; writable: boolean }
+  | { t: "me"; user: LivePeer; writable: boolean; linkEdit: boolean }
   | { t: "full"; full: boolean }
   | { t: "version"; n: number; via: ArtifactVersionMeta["via"] };
 
@@ -33,7 +43,9 @@ export interface LiveDocRepo {
 
 export interface DocVersionInput {
   via: ArtifactVersionMeta["via"];
-  author: { accountId: string | null; botName?: string };
+  author: DocAuthor;
+  /** the names of guests who edited since the last version */
+  guests?: string[];
   note?: string;
   name?: string;
   pm: JSONContent;
@@ -49,6 +61,8 @@ export interface DocVersionSink {
 export interface DocAuthor {
   accountId: string | null;
   botName?: string;
+  /** a guest's picked name, when the author has no account */
+  guest?: string;
 }
 
 export interface ApplyOptions {

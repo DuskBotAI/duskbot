@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { ARTIFACT_ID, ARTIFACT_LIMITS, accessRole, type ArtifactLookupResult, type ArtifactPendingInvite, type ArtifactFormat, type ArtifactKind, type ArtifactMeta, type ArtifactState, type ArtifactVersionMeta, type Role, type ShareLevel } from "../../../../shared/artifacts.ts";
+import { ARTIFACT_ID, ARTIFACT_LIMITS, accessRole, cleanGuestName, linkEdits, type ArtifactLookupResult, type ArtifactPendingInvite, type ArtifactFormat, type ArtifactKind, type ArtifactMeta, type ArtifactState, type ArtifactVersionMeta, type LinkRole, type Role, type ShareLevel } from "../../../../shared/artifacts.ts";
 import type { ObjectStore } from "../../../dashboard/server/pages/object-store.ts";
 import { compileJsxPage } from "../../../../server/jsx-compile.ts";
 import type { AccountRecord, Actor, ArtifactRecord, ArtifactsRepo, MemberRecord, MemberRole, ReportRecord, VersionRecord } from "../db/types.ts";
@@ -42,6 +42,8 @@ export interface Viewer { accountId: string | null; email: string | null; kind: 
 
 export interface LiveHooks {
   closeArtifact(id: string): void;
+  /** checks each live connection again in place (a link that stopped editing makes its writers read only at once) */
+  refreshArtifact?(id: string): Promise<void>;
   /** drops connections, runs out pending stores and forgets the documents, so nothing writes a purged artifact back */
   purgeArtifact?(id: string): Promise<void>;
 }
@@ -129,6 +131,11 @@ export function createArtifactService(options: ServiceOptions) {
   const log = options.log ?? (line => console.warn(line));
   const live = options.live ?? { closeArtifact() {} };
   const closeLive = (id: string) => { try { live.closeArtifact(id); } catch (error) { log(`live: closing ${id} failed (${(error as Error).message})`); } };
+  /** security: without a way to check connections in place, every connection is dropped and checked again on reconnect */
+  const refreshLive = async (id: string) => {
+    if (!live.refreshArtifact) return closeLive(id);
+    try { await live.refreshArtifact(id); } catch (error) { log(`live: checking ${id} again failed (${(error as Error).message}), closing it`); closeLive(id); }
+  };
   const pseudonym = (accountId: string, artifactId: string) => createHmac("sha256", options.secret).update(`user:${accountId}:${artifactId}`).digest("base64url").slice(0, 22);
 
   function rate(action: RateAction, key: string) {
@@ -269,8 +276,11 @@ export function createArtifactService(options: ServiceOptions) {
 
   /** `named`: the reader is the owner or a member, who see who wrote each version; anyone else sees "Someone" */
   async function versionMeta(version: VersionRecord, record: ArtifactRecord, named: boolean): Promise<ArtifactVersionMeta> {
-    const author = named ? await repo.getAccount(version.author.accountId) : null;
-    return { n: version.n, via: version.via, author: { name: author && !author.deletedAt ? author.name : "Someone", ...(version.author.botName ? { bot: version.author.botName } : {}) },
+    const guest = named && version.author.guest ? version.author.guest : null;
+    const author = named && !guest ? await repo.getAccount(version.author.accountId) : null;
+    return { n: version.n, via: version.via,
+      author: guest ? { name: guest, guest: true } : { name: author && !author.deletedAt ? author.name : "Someone", ...(version.author.botName ? { bot: version.author.botName } : {}) },
+      ...(named && version.guests?.length ? { guests: version.guests } : {}),
       ...(version.note ? { note: version.note } : {}), ...(version.name ? { name: version.name } : {}), bytes: version.bytes, createdAt: version.createdAt.getTime() };
   }
 
@@ -321,7 +331,7 @@ export function createArtifactService(options: ServiceOptions) {
    * version that exists.
    */
   async function writeVersion(record: ArtifactRecord, input: { actor: Actor; via: VersionRecord["via"]; baseVersion?: number; content?: string; doc?: { pm: JSONContent; markdown: string; ydoc: Uint8Array };
-    note?: string; name?: string; title?: string }): Promise<{ record: ArtifactRecord; version: VersionRecord }> {
+    note?: string; name?: string; title?: string; guest?: string; guests?: string[] }): Promise<{ record: ArtifactRecord; version: VersionRecord }> {
     if (input.baseVersion !== undefined && input.baseVersion !== record.head) fail(409, "conflict", "Someone saved a newer version first.", { head: record.head });
     if (record.kind === "doc" && !input.doc) throw new Error("a doc version needs its content");
     const contentKey = `art/${record._id}/v${record.head + 1}-${randomBytes(6).toString("hex")}`;
@@ -353,7 +363,8 @@ export function createArtifactService(options: ServiceOptions) {
     const n = claimed!.head;
     if (input.doc) await repo.updateArtifact(record._id, { peek: docPeek(input.doc.pm) });
     const version: VersionRecord = { _id: `${record._id}:v${n}`, artifactId: record._id, n, via: input.via,
-      author: { accountId: input.actor.accountId, ...(input.actor.botName ? { botName: input.actor.botName } : {}) },
+      author: { accountId: input.actor.accountId, ...(input.actor.botName ? { botName: input.actor.botName } : {}), ...(input.guest ? { guest: input.guest } : {}) },
+      ...(input.guests?.length ? { guests: input.guests } : {}),
       ...(input.note ? { note: input.note } : {}), ...(input.name ? { name: input.name } : {}), ...stored, createdAt: new Date(now()) };
     try { await repo.insertVersion(version); } catch (error) {
       if (error instanceof DuplicateError) { await drop(); fail(409, "conflict", "Someone saved a newer version first.", { head: n }); }
@@ -436,9 +447,17 @@ export function createArtifactService(options: ServiceOptions) {
     return (await repo.listVersions(record._id, { limit: 1 }))[0]?.n;
   }
 
+  /** What a live connection may do now: its role, and whether the link edits (the kill switch stops that too). Security:
+   * a link writer keeps the REST role viewer; only the live document takes its writes. */
+  async function liveAccess(record: ArtifactRecord, viewer: Viewer): Promise<{ role: Role; linkEdit: boolean }> {
+    const { role } = await roleOf(record, viewer);
+    return { role, linkEdit: role !== "none" && options.publicViewing && linkEdits(record) };
+  }
+
   return {
     pseudonym,
     roleOf,
+    liveAccess,
     /** the actor a read is checked out for: only someone who may write next */
     writerOf: (viewer: Viewer, role: Role): Actor | undefined => viewer.accountId && (role === "owner" || role === "editor") ? actorOf(viewer) : undefined,
     open,
@@ -553,7 +572,9 @@ export function createArtifactService(options: ServiceOptions) {
         const latest = (await repo.listVersions(id, { limit: 1 }))[0];
         if (latest && latest.sha256 === sha256(JSON.stringify(input.pm))) return latest.n;
       }
-      const { version } = await writeVersion(record, { actor, via: input.via, note: input.note, name: input.name, doc: { pm: input.pm, markdown: input.markdown, ydoc: input.ydoc } });
+      const guest = input.author.accountId === null ? cleanGuestName(input.author.guest) ?? undefined : undefined;
+      const guests = (input.guests ?? []).map(name => cleanGuestName(name)).filter((name): name is string => !!name).slice(0, 20);
+      const { version } = await writeVersion(record, { actor, via: input.via, note: input.note, name: input.name, guest, guests, doc: { pm: input.pm, markdown: input.markdown, ydoc: input.ydoc } });
       return version.n;
     },
 
@@ -681,9 +702,13 @@ export function createArtifactService(options: ServiceOptions) {
       if (record.state !== "active") fail(409, "not_editable", "Sharing cannot change while this artifact is in this state.");
       const level = (input.level ?? record.share.level) as ShareLevel;
       if (!["private", "invited", "link", "public"].includes(level)) fail(400, "invalid", "Pick private, invited, link or public.");
-      // anyone a link reaches only reads; an old "comment" link falls back to view on its next change
-      const linkRole = (input.linkRole ?? "view") as "view";
-      if (linkRole !== "view") fail(400, "invalid", "People with the link can only view. Invite people to let them comment or edit.");
+      // a link keeps what it lets people do while it stays a link; any other level reads only. An old "comment" link
+      // falls back to view on its next change.
+      const kept: LinkRole = level === "link" && record.share.linkRole === "edit" ? "edit" : "view";
+      const linkRole = (input.linkRole ?? kept) as LinkRole;
+      if (linkRole !== "view" && linkRole !== "edit") fail(400, "invalid", "People with the link can view, or edit a document. Invite people to let them comment.");
+      if (linkRole === "edit" && record.kind !== "doc") fail(400, "invalid", "Only documents can be edited by anyone with the link. Invite people to let them edit an app.");
+      if (linkRole === "edit" && level !== "link") fail(400, "invalid", "Only a link can let people edit. Public pages are view only.");
       let pinnedVersion = input.pinnedVersion === undefined ? record.share.pinnedVersion : input.pinnedVersion === null ? null : Number(input.pinnedVersion);
       if (pinnedVersion !== null) {
         if (record.kind !== "app") pinnedVersion = null;
@@ -696,6 +721,7 @@ export function createArtifactService(options: ServiceOptions) {
       const updated = await repo.updateArtifact(id, { share, updatedAt: new Date(now()) });
       const rank = { private: 0, invited: 1, link: 2, public: 3 } as const;
       if (rank[level] < rank[record.share.level] || (linkRole === "view" && record.share.linkRole === "comment")) closeLive(id);
+      else if (linkEdits(updated!) !== linkEdits(record)) await refreshLive(id);
       await audit(viewer.accountId!, "share", id, { level, linkRole, pinned: pinnedVersion });
       return updated!;
     },

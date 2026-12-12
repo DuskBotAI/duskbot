@@ -17,6 +17,7 @@ import { botRoutes } from "./bot/routes.ts";
 import type { ArtifactsConfig } from "./config.ts";
 import type { Ctx, Deps } from "./context.ts";
 import type { ArtifactsRepo } from "./db/types.ts";
+import type { Role } from "../../../shared/artifacts.ts";
 import type { DocStore, DocVersionSink } from "./doc-store.ts";
 import { HttpError, fail, match, readJson, send, sendBytes, type Route } from "./http.ts";
 import { createLimiter, type Limiter } from "./rate.ts";
@@ -211,6 +212,17 @@ export function createArtifactsApp(options: AppOptions) {
     socket.end("HTTP/1.1 404 Not Found\r\nconnection: close\r\ncontent-length: 0\r\n\r\n");
   }
 
-  return { handle, upgrade, service, sessions, liveTokens, verifyLiveToken: liveTokens.verify, limiter, sweep: () => service.sweep() };
+  /** What a live grant may do now, read from the artifact and the account as they are, never from the token. */
+  async function liveAccess(grant: { artifactId: string; accountId: string | null }): Promise<{ role: Role; linkEdit: boolean }> {
+    const record = await repo.getArtifact(grant.artifactId);
+    if (!record) return { role: "none", linkEdit: false };
+    const account = grant.accountId ? await repo.getAccount(grant.accountId) : null;
+    if (grant.accountId && account?.deletedAt) return { role: "none", linkEdit: false };
+    return service.liveAccess(record, { accountId: grant.accountId, email: account?.email || null, kind: grant.accountId ? "person" : "anon", ipHash: "" });
+  }
+  /** the live socket's client, for the per-address limits on link writers: the same hash the REST limits use */
+  const liveClientKey = (req: IncomingMessage) => createHmac("sha256", config.sessionSecret).update(`ip:${rateIp(clientIp(req, config.trustProxy))}`).digest("base64url").slice(0, 22);
+
+  return { handle, upgrade, service, sessions, liveTokens, verifyLiveToken: liveTokens.verify, liveAccess, liveClientKey, limiter, sweep: () => service.sweep() };
 }
 export type ArtifactsApp = ReturnType<typeof createArtifactsApp>;

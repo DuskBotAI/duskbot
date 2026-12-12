@@ -1,0 +1,351 @@
+import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
+import { afterEach, describe, expect, it } from "vitest";
+import WebSocket from "ws";
+import * as Y from "yjs";
+import { docText } from "../../../shared/artifacts-doc-markdown.ts";
+import { DOC_FRAGMENT } from "../../../shared/artifacts-doc-schema.ts";
+import { cleanGuestName, linkEdits, type ArtifactKind, type ArtifactState, type LinkRole, type ShareLevel } from "../../../shared/artifacts.ts";
+import { createLiveTokens } from "./auth/live-token.ts";
+import { docJson } from "./live/persistence.ts";
+import type { LiveNote } from "./live/types.ts";
+import { client, PUBLIC_URL, startFixture, type Fixture } from "./test-harness.ts";
+
+const DAY = 86_400_000;
+const cleanups: (() => Promise<void> | void)[] = [];
+afterEach(async () => {
+  for (const fn of cleanups.splice(0).reverse()) await fn();
+});
+
+async function fixture(options: Parameters<typeof startFixture>[0] = {}): Promise<Fixture> {
+  const f = await startFixture({ live: true, liveDebounceMs: 30, env: { DUSK_TRUST_PROXY: "1", ...options.env }, ...options });
+  cleanups.push(() => f.close());
+  return f;
+}
+
+async function until(cond: () => boolean | Promise<boolean>, ms = 4000, what = "condition"): Promise<void> {
+  const end = Date.now() + ms;
+  while (!(await cond())) {
+    if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+    await new Promise(r => setTimeout(r, 15));
+  }
+}
+const pause = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+/** the owner, signed in, with a doc shared by a link that edits */
+async function ownerWithDoc(f: Fixture, share: { level?: ShareLevel; linkRole?: LinkRole } = { level: "link", linkRole: "edit" }) {
+  const owner = client(f);
+  await owner.signIn("acct_owner", { email: "owner@qa.dusk.test", name: "Olive Owner", createdAt: Date.now() - 7 * DAY });
+  const id: string = (await owner.call("POST", "/v1/artifacts", { body: { title: "Trip plan", kind: "doc", format: "pm", content: "# Trip\n\nDay one.\n" } })).body.artifact.id;
+  const shared = await owner.call("PUT", `/v1/artifacts/${id}/share`, { body: share });
+  expect(shared.status).toBe(200);
+  return { owner, id };
+}
+
+interface Live { doc: Y.Doc; provider: HocuspocusProvider; socket: HocuspocusProviderWebsocket; notes: LiveNote[]; failed: string[] }
+
+/** a browser's live connection, from the address `ip` (the fixture trusts the proxy header, as production does) */
+function connect(f: Fixture, id: string, token: string, ip = "198.51.100.7"): Live {
+  class ProxiedSocket extends WebSocket {
+    constructor(url: string, protocols?: string | string[]) { super(url, protocols, { origin: PUBLIC_URL, headers: { "x-forwarded-for": ip } }); }
+  }
+  const socket = new HocuspocusProviderWebsocket({ url: `${f.url.replace("http:", "ws:")}/v1/live`, WebSocketPolyfill: ProxiedSocket, maxAttempts: 1, delay: 50, minDelay: 50 });
+  const doc = new Y.Doc();
+  const live: Live = { doc, socket, notes: [], failed: [], provider: null as unknown as HocuspocusProvider };
+  live.provider = new HocuspocusProvider({ websocketProvider: socket, name: `doc:${id}`, token, document: doc,
+    onStateless: ({ payload }) => live.notes.push(JSON.parse(payload) as LiveNote), onAuthenticationFailed: ({ reason }) => live.failed.push(reason) });
+  live.provider.attach();
+  cleanups.push(() => { live.provider.destroy(); socket.destroy(); });
+  return live;
+}
+
+async function tokenFor(f: Fixture, id: string, who = client(f), body: Record<string, unknown> = { name: "Bright Otter", color: "#30A46C" }) {
+  const answer = await who.call("POST", `/v1/artifacts/${id}/live-token`, { body });
+  expect(answer.status).toBe(200);
+  return answer.body.token as string;
+}
+
+const text = (doc: Y.Doc) => docText(docJson(doc));
+const lastMe = (live: Live) => [...live.notes].reverse().find((n): n is Extract<LiveNote, { t: "me" }> => n.t === "me");
+function append(doc: Y.Doc, words: string) {
+  const fragment = doc.getXmlFragment(DOC_FRAGMENT);
+  const paragraph = new Y.XmlElement("paragraph");
+  paragraph.insert(0, [new Y.XmlText(words)]);
+  fragment.insert(fragment.length, [paragraph]);
+}
+async function serverText(f: Fixture, id: string) { return docText(await f.live!.docStore.readPm(id)); }
+
+describe("the role decision", () => {
+  const art = (kind: ArtifactKind, state: ArtifactState, level: ShareLevel, linkRole: LinkRole) => ({ kind, state, share: { level, linkRole } });
+
+  it("lets the link edit only an active doc shared by link with edit", () => {
+    expect(linkEdits(art("doc", "active", "link", "edit"))).toBe(true);
+    for (const state of ["trashed", "under_review", "taken_down"] as const) expect(linkEdits(art("doc", state, "link", "edit"))).toBe(false);
+    for (const level of ["private", "invited", "public"] as const) expect(linkEdits(art("doc", "active", level, "edit"))).toBe(false);
+    for (const role of ["view", "comment"] as const) expect(linkEdits(art("doc", "active", "link", role))).toBe(false);
+    expect(linkEdits(art("app", "active", "link", "edit"))).toBe(false);
+  });
+
+  it("cleans a guest's name of direction and invisible characters and caps it", () => {
+    expect(cleanGuestName("  Bright \n Otter ")).toBe("Bright Otter");
+    expect(cleanGuestName("Eve‮renwo​")).toBe("Everenwo");
+    expect(cleanGuestName("​⁦")).toBeNull();
+    expect(cleanGuestName(42)).toBeNull();
+    expect(Array.from(cleanGuestName("x".repeat(200))!)).toHaveLength(32);
+  });
+});
+
+describe("live token scope", () => {
+  const tokens = createLiveTokens("s".repeat(40));
+  const A = "a" + "doc000000000000000001", B = "a" + "doc000000000000000002";
+
+  it("binds a token to one artifact and refuses a forged role", () => {
+    const { token } = tokens.mint({ artifactId: A, accountId: null, role: "viewer", guest: { name: "Bright Otter" } });
+    expect(tokens.verify(token, A)).toMatchObject({ artifactId: A, accountId: null, role: "viewer", guest: { name: "Bright Otter" } });
+    expect(tokens.verify(token, B)).toBeNull();
+    const [body, sig] = token.slice("dusk_lt_".length).split(".");
+    const claims = JSON.parse(Buffer.from(body!, "base64url").toString());
+    const forged = Buffer.from(JSON.stringify({ ...claims, r: "owner", u: "acct_owner" })).toString("base64url");
+    expect(tokens.verify(`dusk_lt_${forged}.${sig}`)).toBeNull();
+  });
+
+  it("carries a guest name only for someone not signed in, and only a palette colour", () => {
+    const signedIn = tokens.verify(tokens.mint({ artifactId: A, accountId: "acct_x", role: "viewer", name: "Xavi", guest: { name: "Fake Owner" } }).token);
+    expect(signedIn?.guest).toBeUndefined();
+    const odd = tokens.verify(tokens.mint({ artifactId: A, accountId: null, role: "viewer", guest: { name: "Pip", color: "red; background:url(x)" } }).token);
+    expect(odd?.guest).toEqual({ name: "Pip" });
+  });
+
+  it("expires after five minutes", () => {
+    let now = Date.now();
+    const clocked = createLiveTokens("s".repeat(40), () => now);
+    const { token } = clocked.mint({ artifactId: A, accountId: null, role: "viewer" });
+    now += 5 * 60_000 + 1;
+    expect(clocked.verify(token)).toBeNull();
+  });
+});
+
+describe("sharing a doc's link for editing", () => {
+  it("allows edit only on a doc's link, keeps it while the link stays, and still refuses comment", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f, { level: "link", linkRole: "view" });
+    const share = (body: Record<string, unknown>) => owner.call("PUT", `/v1/artifacts/${id}/share`, { body });
+    expect((await share({ linkRole: "edit" })).body.share).toMatchObject({ level: "link", linkRole: "edit" });
+    expect((await share({ level: "link" })).body.share.linkRole).toBe("edit");
+    expect((await share({ level: "public", linkRole: "edit" })).status).toBe(400);
+    expect((await share({ level: "link", linkRole: "comment" })).status).toBe(400);
+    expect((await share({ level: "public" })).body.share).toMatchObject({ level: "public", linkRole: "view" });
+    expect((await share({ level: "link" })).body.share.linkRole).toBe("view");
+    const app = (await owner.call("POST", "/v1/artifacts", { body: { title: "Tool", kind: "app", format: "html", content: "<p>hi</p>" } })).body.artifact.id;
+    expect((await owner.call("PUT", `/v1/artifacts/${app}/share`, { body: { level: "link", linkRole: "edit" } })).status).toBe(400);
+  });
+
+  it("keeps a guest at viewer on every REST route: no sharing, members, title, restore, history, delete or snapshot", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    await owner.call("POST", `/v1/artifacts/${id}/versions`, { body: { content: "# Trip\n\nDay two.\n" } });
+    const guest = client(f);
+    const read = await guest.call("GET", `/v1/artifacts/${id}`);
+    expect(read.status).toBe(200);
+    expect(read.body.artifact.role).toBe("viewer");
+    expect(read.body.artifact.owner).toBeNull();
+    for (const [method, path, body] of [
+      ["PUT", `/v1/artifacts/${id}/share`, { level: "public" }], ["PATCH", `/v1/artifacts/${id}`, { title: "Pwned" }], ["DELETE", `/v1/artifacts/${id}`, undefined],
+      ["POST", `/v1/artifacts/${id}/versions/1/restore`, undefined], ["POST", `/v1/artifacts/${id}/snapshots`, { name: "x" }], ["POST", `/v1/artifacts/${id}/versions`, { content: "x" }],
+      ["POST", `/v1/artifacts/${id}/members`, { email: "a@qa.dusk.test" }], ["PATCH", `/v1/artifacts/${id}/members/a@qa.dusk.test`, { role: "editor" }],
+    ] as const) {
+      expect((await guest.call(method, path, { body })).status, `${method} ${path}`).toBe(401);
+    }
+    expect((await guest.call("GET", `/v1/artifacts/${id}/members`)).status).toBe(403);
+    expect((await guest.call("GET", `/v1/artifacts/${id}/versions`)).body.versions).toHaveLength(1);
+    expect((await guest.call("GET", `/v1/artifacts/${id}/versions/1`)).status).toBe(404);
+    expect((await guest.call("GET", `/v1/artifacts/${id}/export?as=md&n=1`)).raw.toString()).toContain("Day two.");
+    expect((await guest.call("POST", `/v1/artifacts/${id}/report`, { body: { reason: "spam" } })).status).toBe(400);
+    expect((await guest.call("POST", `/v1/artifacts/${id}/report`, { body: { reason: "scam", details: "x" } })).status).toBe(201);
+  });
+});
+
+describe("two strangers editing one doc live", () => {
+  it("lets a guest type at once, shows them as a guest, and keeps the owner's prior text as a version", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5");
+    await until(() => mine.provider.isSynced, 4000, "owner synced");
+    append(mine.doc, "Owner line.");
+    await until(async () => (await serverText(f, id)).includes("Owner line."), 4000, "owner text stored");
+
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => guest.provider.isSynced && text(guest.doc).includes("Owner line."), 4000, "guest synced");
+    expect(lastMe(guest)).toMatchObject({ writable: true, linkEdit: true, user: { name: "Bright Otter", color: "#30A46C", guest: true } });
+    append(guest.doc, "Guest line.");
+    await until(() => text(mine.doc).includes("Guest line."), 4000, "owner sees the guest's text");
+
+    // the owner sees the guest by the name they picked; the guest sees the owner as Someone
+    guest.provider.awareness!.setLocalStateField("cursor", { anchor: 1, head: 1 });
+    mine.provider.awareness!.setLocalStateField("cursor", { anchor: 2, head: 2 });
+    const others = (live: Live) => [...live.provider.awareness!.getStates().entries()].filter(([c]) => c !== live.doc.clientID).map(([, s]) => s.user);
+    await until(() => others(mine).some(u => u?.name === "Bright Otter" && u.guest === true), 4000, "owner sees the guest");
+    await until(() => others(guest).some(u => u?.name === "Someone"), 4000, "guest sees someone");
+    expect(JSON.stringify(others(guest))).not.toContain("Olive");
+
+    // a guest renames themselves; everyone sees the new name, and nobody can claim an account through it
+    guest.provider.sendStateless(JSON.stringify({ t: "name", name: "Captain‮ Kidd", color: "#0090FF" }));
+    await until(() => lastMe(guest)?.user.name === "Captain Kidd", 4000, "rename");
+    guest.provider.awareness!.setLocalStateField("user", { name: "Olive Owner", guest: false, id: "x" });
+    await until(() => others(mine).some(u => u?.name === "Captain Kidd" && u.color === "#0090FF" && u.guest === true), 4000, "owner sees the new name");
+
+    const versions = async () => (await owner.call("GET", `/v1/artifacts/${id}/versions`)).body.versions as Array<{ n: number; author: { name: string; guest?: true }; guests?: string[] }>;
+    const before = await versions();
+    expect(before.some(v => v.author.name === "Olive Owner")).toBe(true);
+    const restorable = before.find(v => v.author.name === "Olive Owner")!;
+    const kept = await owner.call("GET", `/v1/artifacts/${id}/versions/${restorable.n}`);
+    expect(kept.body.content).toContain("Owner line.");
+    expect(kept.body.content).not.toContain("Guest line.");
+    expect((await owner.call("POST", `/v1/artifacts/${id}/snapshots`, { body: { name: "After the guest" } })).status).toBe(201);
+    const after = await versions();
+    expect(after[0]!.guests).toEqual(expect.arrayContaining(["Bright Otter"]));
+    expect((await client(f).call("GET", `/v1/artifacts/${id}/versions`)).body.versions[0].guests).toBeUndefined();
+  });
+
+  it("drops a guest to read-only the moment the owner turns link editing off, and back on", async () => {
+    const f = await fixture();
+    const { owner, id } = await ownerWithDoc(f);
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5");
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => mine.provider.isSynced && guest.provider.isSynced, 4000, "both synced");
+    append(guest.doc, "Before off.");
+    await until(async () => (await serverText(f, id)).includes("Before off."), 4000, "guest write stored");
+
+    expect((await owner.call("PUT", `/v1/artifacts/${id}/share`, { body: { linkRole: "view" } })).status).toBe(200);
+    await until(() => lastMe(guest)?.writable === false, 2000, "guest told read-only");
+    expect(lastMe(mine)).toMatchObject({ writable: true, linkEdit: false });
+    append(guest.doc, "After off.");
+    await pause(300);
+    expect(await serverText(f, id)).not.toContain("After off.");
+    expect(text(mine.doc)).not.toContain("After off.");
+
+    expect((await owner.call("PUT", `/v1/artifacts/${id}/share`, { body: { linkRole: "edit" } })).status).toBe(200);
+    await until(() => lastMe(guest)?.writable === true, 2000, "guest writable again");
+
+    expect((await owner.call("PUT", `/v1/artifacts/${id}/share`, { body: { level: "private" } })).status).toBe(200);
+    await until(() => guest.failed.length > 0 || !guest.provider.isAuthenticated, 4000, "guest dropped when the link closes");
+    append(guest.doc, "After private.");
+    await pause(300);
+    expect(await serverText(f, id)).not.toContain("After private.");
+  });
+
+  it("refuses guest writes once the doc is under review, even when nothing closed the socket", async () => {
+    const f = await fixture({ guestLimits: { recheckMs: 0 } });
+    const { id } = await ownerWithDoc(f);
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => guest.provider.isSynced, 4000, "guest synced");
+    await f.repo.updateArtifact(id, { state: "under_review" });
+    append(guest.doc, "Held edit.");
+    await pause(400);
+    expect(await serverText(f, id)).not.toContain("Held edit.");
+    const again = connect(f, id, await tokenFor(f, id).catch(() => "none"), "198.51.100.8");
+    await until(() => again.failed.length > 0, 4000, "new guest refused");
+  });
+
+  it("re-derives the role on connect: a forged owner token is read-only, another artifact's token is refused", async () => {
+    const f = await fixture();
+    const { id } = await ownerWithDoc(f, { level: "link", linkRole: "view" });
+    const { id: other } = await ownerWithDoc(f);
+    const forged = f.app.liveTokens.mint({ artifactId: id, accountId: null, role: "owner" }).token;
+    const reader = connect(f, id, forged);
+    await until(() => !!lastMe(reader), 4000, "forged token connected");
+    expect(lastMe(reader)).toMatchObject({ writable: false });
+    const elsewhere = connect(f, id, await tokenFor(f, other), "198.51.100.9");
+    await until(() => elsewhere.failed.length > 0, 4000, "cross-artifact token refused");
+  });
+
+  it("stops guest writes from one address past its message budget and refuses it until the window ends", async () => {
+    const f = await fixture({ guestLimits: { messagesPerClient: 25, windowMs: 60_000 } });
+    const { owner, id } = await ownerWithDoc(f);
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5");
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => mine.provider.isSynced && guest.provider.isSynced, 4000, "both synced");
+    for (let i = 0; i < 60; i++) { append(guest.doc, `spam ${i}`); await pause(2); }
+    await pause(500);
+    const stored = await serverText(f, id);
+    expect(stored).toContain("spam 0");
+    expect(stored).not.toContain("spam 59");
+    const retry = connect(f, id, await tokenFor(f, id));
+    await until(() => retry.failed.length > 0, 4000, "same address refused");
+    expect(retry.failed[0]).toBe("rate-limited");
+    // the owner is not a link writer and keeps writing
+    append(mine.doc, "Owner still writes.");
+    await until(async () => (await serverText(f, id)).includes("Owner still writes."), 4000, "owner write");
+    const elsewhere = connect(f, id, await tokenFor(f, id), "198.51.100.200");
+    await until(() => elsewhere.provider.isSynced, 4000, "another address still edits");
+  });
+
+  it("caps concurrent link writers per address and lets the room limit hold for guests but not members", async () => {
+    const f = await fixture({ guestLimits: { connectionsPerClient: 2 }, roomPeers: 3 });
+    const { owner, id } = await ownerWithDoc(f);
+    const a = connect(f, id, await tokenFor(f, id));
+    const b = connect(f, id, await tokenFor(f, id));
+    await until(() => a.provider.isSynced && b.provider.isSynced, 4000, "two guests");
+    const c = connect(f, id, await tokenFor(f, id));
+    await until(() => c.failed.length > 0, 4000, "third from one address refused");
+    expect(c.failed[0]).toBe("rate-limited");
+    const d = connect(f, id, await tokenFor(f, id), "198.51.100.30");
+    await until(() => d.provider.isSynced, 4000, "fourth from another address");
+    const e = connect(f, id, await tokenFor(f, id), "198.51.100.31");
+    await until(() => e.failed.length > 0, 4000, "room full for guests");
+    expect(e.failed[0]).toBe("room-full");
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5");
+    await until(() => mine.provider.isSynced, 4000, "owner still gets in");
+  });
+
+  it("closes a guest that sends an oversized update and keeps the document as it was", async () => {
+    const f = await fixture({ guestLimits: { messageBytes: 16 * 1024 } });
+    const { id } = await ownerWithDoc(f);
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => guest.provider.isSynced, 4000, "guest synced");
+    append(guest.doc, "x".repeat(40 * 1024));
+    await pause(500);
+    expect(await serverText(f, id)).not.toContain("xxxxxxxxxx");
+    expect(f.live!.hocuspocus.documents.get(`doc:${id}`)?.getConnectionsCount() ?? 0).toBe(0);
+  });
+
+  it("holds the document size cap for guests: a full document turns read-only for them", async () => {
+    const f = await fixture({ maxDocBytes: 8 * 1024 });
+    const { id } = await ownerWithDoc(f);
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => guest.provider.isSynced, 4000, "guest synced");
+    append(guest.doc, "y".repeat(12 * 1024));
+    await until(() => guest.notes.some(n => n.t === "full" && n.full), 4000, "document full");
+    append(guest.doc, "After full.");
+    await pause(300);
+    expect(await serverText(f, id)).not.toContain("After full.");
+  });
+
+  it("removes a script image a guest writes straight into the document", async () => {
+    const f = await fixture();
+    const { id } = await ownerWithDoc(f);
+    const guest = connect(f, id, await tokenFor(f, id));
+    await until(() => guest.provider.isSynced, 4000, "guest synced");
+    guest.doc.transact(() => {
+      const image = new Y.XmlElement("image");
+      image.setAttribute("src", "javascript:alert(document.cookie)");
+      guest.doc.getXmlFragment(DOC_FRAGMENT).insert(0, [image]);
+    });
+    await pause(400);
+    const pm = await f.live!.docStore.readPm(id);
+    expect(JSON.stringify(pm)).not.toContain("javascript:");
+  });
+});
+
+describe("the kill switch", () => {
+  it("stops guest editing with every other non-member view", async () => {
+    const f = await fixture({ env: { DUSK_ARTIFACTS_PUBLIC_VIEWING: "0" } });
+    const { owner, id } = await ownerWithDoc(f);
+    expect((await client(f).call("POST", `/v1/artifacts/${id}/live-token`, { body: {} })).status).toBe(404);
+    const forged = f.app.liveTokens.mint({ artifactId: id, accountId: null, role: "viewer" }).token;
+    const guest = connect(f, id, forged);
+    await until(() => guest.failed.length > 0, 4000, "guest refused");
+    const mine = connect(f, id, await tokenFor(f, id, owner), "203.0.113.5");
+    await until(() => mine.provider.isSynced, 4000, "owner keeps access");
+    expect(lastMe(mine)).toMatchObject({ writable: true, linkEdit: false });
+  });
+});

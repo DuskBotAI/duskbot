@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { NeedsYouItem } from "../../shared/today.ts";
 import type { CalendarEvent, EmailHeader } from "../connected-reads.ts";
@@ -16,7 +16,10 @@ const MINUTE = 60_000;
 const owner: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
 const guest: RequestAuth = { kind: "loopback", scopes: ["client"], trust: "service" };
 const dirs: string[] = [];
-afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+// the brief reports an unreadable or refused file in the console; a line forwarded as the file ends fails the run
+// with a worker teardown error, so the expected warnings stay in the process
+beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
+afterEach(() => { vi.restoreAllMocks(); for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 const ada: EmailHeader = { id: "m1", threadId: "t1", at: 0, from: "Ada <ada@x.test>", subject: "Q3 numbers", preview: "Can you send them?" };
 const standup: CalendarEvent = {

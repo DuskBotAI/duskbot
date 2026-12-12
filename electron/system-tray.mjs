@@ -6,6 +6,11 @@ export function trayIcon(nativeImage, resourcesDir, platform = process.platform)
   return image;
 }
 
+export const hasSystemTray = (platform = process.platform) => platform === "win32" || platform === "linux";
+
+// GNOME shows StatusNotifierItem icons only with the AppIndicator extension, so a Linux window hidden on close could be unreachable.
+export const closesToTray = (platform = process.platform) => platform === "win32";
+
 // Retain the Windows notification-area identity across app restarts.
 export function createSystemTray({ Tray, Menu, nativeImage, resourcesDir, platform, getWindow, onQuit }) {
   const tray = new Tray(trayIcon(nativeImage, resourcesDir, platform), "889af657-21b5-4ec9-b5d0-cb798cbdfd30");

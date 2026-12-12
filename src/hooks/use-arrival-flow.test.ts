@@ -108,6 +108,21 @@ describe("useArrivalFlow", () => {
     expect(moved(column)[0]?.keyframes[0]?.transform).toBe(`translateY(${860 - before}px)`);
   });
 
+  it("on the phone follows a reply taller than the view to its end, and keeps following", () => {
+    document.documentElement.dataset.mobileApp = "ios";
+    try {
+      draw(true, 0);
+      addRow(900, "start");
+      place(slot, 1800, column);
+      scrollHeight = 1900;
+      draw(true, 1);
+      expect(scroller.scrollTop).toBe(scrollHeight - CLIENT);
+      expect(holds).toBe(0);
+    } finally {
+      delete document.documentElement.dataset.mobileApp;
+    }
+  });
+
   it("follows a reply that fits to the end, as before", () => {
     draw(true, 0);
     addRow(900, "start");

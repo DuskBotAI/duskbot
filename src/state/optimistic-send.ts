@@ -4,8 +4,8 @@ import type { Message } from "./store";
 import { listenLiveFrames, onLiveEventsOpen } from "../lib/live-events";
 import { holdCloudWaking } from "../lib/cloud-power";
 import { t } from "../lib/i18n";
-
-export const optimisticMessageId = (sendId: string): string => `optimistic-${sendId}`;
+import { optimisticMessageId } from "./optimistic-id";
+export { isOptimisticId, optimisticMessageId } from "./optimistic-id";
 
 export function optimisticUserMessage(
   text: string,

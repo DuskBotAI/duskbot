@@ -460,13 +460,14 @@ html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] .voice-call-pill
 /* a press scales; the narrow layout's dim on top of it read as the button flashing lighter */
 .dusk-mobile [data-mobile-chat] [data-composer-actions] button:active { opacity: 1; }
 
-/* under the composer the transcript dims into the home indicator; it rides the keyboard with the dock */
+/* the transcript dims into the composer and nothing shows below it: the ground is solid from the pill's middle down to
+   the home indicator or the keyboard; it rides the keyboard with the dock */
 .dusk-mobile [data-mobile-chat] [data-grok-inset]::before {
   content: "";
   position: absolute;
   inset: -20px 0 calc(-1 * var(--m-safe-bottom)) 0;
   pointer-events: none;
-  background: linear-gradient(to top, var(--color-app) var(--m-safe-bottom), transparent);
+  background: linear-gradient(to top, var(--color-app) calc(50% + var(--m-safe-bottom) - 10px), transparent);
 }
 
 /* send wears the bot's own button, as on the desktop; the round button holds its spot as the field fills, only its glyph

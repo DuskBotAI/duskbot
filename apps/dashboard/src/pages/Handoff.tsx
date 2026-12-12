@@ -21,10 +21,10 @@ async function redeemSoon(token: string, opts: { confirm?: boolean; replace?: bo
 }
 
 /**
- * The desktop app's artifact panel: its own view in a session kept for the account signed in to the app, which made
- * this link a moment ago. A browser elsewhere still confirms.
+ * The desktop app's artifact panel or artifact window: its own view in a session kept for the account signed in to the
+ * app, which made this link a moment ago. A browser elsewhere still confirms.
  */
-export const inArtifactsPanel = (userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent) => userAgent.includes(" DuskArtifactsPanel/1");
+export const inArtifactsPanel = (userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent) => / DuskArtifacts(?:Panel|Window)\/1(?:\s|$)/.test(userAgent);
 
 /** the desktop app opens the website here; the link works once, for about two minutes, and only after the person
  * confirms the account (unless this browser is already signed in to it) */

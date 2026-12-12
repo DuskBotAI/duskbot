@@ -64,8 +64,10 @@ export function createArtifactsOpener({ electron, account, artifactsUrl, fetch: 
         log(`Artifacts panel: ${error?.message ?? error}`);
       }
     }
+    // the window shares the panel's partition: once that is signed in to this service, no handoff (and no question) is needed
+    const signedIn = Boolean(panel?.partition && panel.signedInTo(base));
     let link = null;
-    const result = await client.webHandoff({ page: "artifacts", artifactId, open: (url) => { link = url; } });
+    const result = signedIn ? { opened: true } : await client.webHandoff({ page: "artifacts", artifactId, open: (url) => { link = url; } });
     const url = link ?? `${base}/a/${artifactId}`;
     try {
       const win = createWindow({ electron, url, artifactsUrl: base, usercontentOrigin: hosts, accountUrl: client.accountOrigin(), ...(panel?.partition ? { partition: panel.partition() } : {}) });

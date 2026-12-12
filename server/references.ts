@@ -2,7 +2,7 @@
 // computer), checked against what the sender may read and handed to the bot as records under its message.
 import type { Dirent } from "node:fs";
 import { readdir, realpath, stat } from "node:fs/promises";
-import { extname, isAbsolute, join, relative, sep } from "node:path";
+import { extname, join, posix, win32 } from "node:path";
 import { z } from "zod";
 
 import { ARTIFACT_ID } from "../shared/artifacts.ts";
@@ -88,16 +88,41 @@ export const FILE_REFUSED = "That file is not one this chat can point at.";
 /** Security invariant: the one gate for a file ref, at send and again when the turn reads it. An absolute path only
  * (a relative one would resolve against the server's own folder), followed through links to where it really is, inside
  * a root, never in a hidden (.env, .ssh) or secret folder. The canonical path, or null. */
-export async function fileRefTarget(path: string, roots: readonly string[]): Promise<string | null> {
-  if (!isAbsolute(path)) return null;
+export async function fileRefTarget(path: string, roots: readonly string[], platform: NodeJS.Platform = process.platform): Promise<string | null> {
+  const tops = (await Promise.all(roots.map((root) => realpath(root).catch(() => null)))).filter((top): top is string => Boolean(top));
+  if (!fileRefShapeAllowed(path, [...roots, ...tops], platform)) return null;
   const target = await realpath(path).catch(() => null);
-  if (!target || inSecretFolder(target)) return null;
-  for (const root of roots) {
-    const top = await realpath(root).catch(() => null);
-    if (!top || !containedBy(top, target)) continue;
-    return relative(top, target).split(sep).some((part) => part.startsWith(".")) ? null : target;
-  }
-  return null;
+  if (!target) return null;
+  const top = tops.find((one) => insideRoot(one, target, platform));
+  return top && !hiddenOrSecret(top, target, platform) ? target : null;
+}
+
+const pathsFor = (platform: NodeJS.Platform) => (platform === "win32" ? win32 : posix);
+
+/** `candidate` is below `root`: not `root` itself, not up and out, not on another drive (where `relative` answers with
+ * an absolute path). Windows compares without case, as its file system does. */
+export function insideRoot(root: string, candidate: string, platform: NodeJS.Platform = process.platform): boolean {
+  const paths = pathsFor(platform);
+  const suffix = paths.relative(root, candidate);
+  return suffix !== "" && suffix !== ".." && !suffix.startsWith(`..${paths.sep}`) && !paths.isAbsolute(suffix);
+}
+
+/** Security invariant: checked on the text alone, before any file system call, so a ref never makes this computer
+ * reach out (a Windows UNC path opens an SMB connection that hands over the account's credentials) or look outside the
+ * roots. An absolute path only (Windows `C:foo` is relative to that drive's folder), no UNC or device path, no
+ * alternate data stream (`file.txt:stream`), and lexically inside one of `roots`. */
+export function fileRefShapeAllowed(path: string, roots: readonly string[], platform: NodeJS.Platform = process.platform): boolean {
+  const paths = pathsFor(platform);
+  if (!path || path.includes("\0") || !paths.isAbsolute(path)) return false;
+  if (platform === "win32" && (/^[\\/]{2}/.test(path) || path.slice(/^[a-z]:/i.test(path) ? 2 : 0).includes(":"))) return false;
+  const resolved = paths.resolve(path);
+  return roots.some((root) => insideRoot(paths.resolve(root), resolved, platform));
+}
+
+/** A hidden (.env, .ssh) or secret folder or file between `root` and `target`, matched as each OS names files. */
+export function hiddenOrSecret(root: string, target: string, platform: NodeJS.Platform = process.platform): boolean {
+  const paths = pathsFor(platform);
+  return inSecretFolder(target, platform) || paths.relative(root, target).split(/[\\/]/).some((part) => part.startsWith("."));
 }
 
 const TEXT_EXTENSIONS: ReadonlySet<string> = new Set([".txt", ".md", ".markdown", ".csv", ".tsv", ".json", ".html", ".htm", ...SCRIPT_EXTENSIONS]);
@@ -208,10 +233,6 @@ const SKIPPED_FOLDERS: ReadonlySet<string> = new Set([
   "node_modules", "Library", "Applications", "System", "__pycache__", "venv", "dist", "build", "target", "proc", "sys", "dev",
 ]);
 
-const containedBy = (root: string, candidate: string) => {
-  const suffix = relative(root, candidate);
-  return suffix !== "" && !suffix.startsWith(`..${sep}`) && suffix !== "..";
-};
 
 /** Files under `roots` whose name holds every word of `query` (newest first when there is no query). Never follows a
  * link, and skips hidden, secret and tool folders. */
@@ -231,7 +252,7 @@ export async function listReferenceFiles(roots: readonly string[], query: string
           if (++scanned > SCAN_ENTRIES) break;
           if (entry.name.startsWith(".") || entry.isSymbolicLink()) continue;
           const path = join(folder, entry.name);
-          if (!containedBy(top, path) || inSecretFolder(path)) continue;
+          if (!insideRoot(top, path) || inSecretFolder(path)) continue;
           if (entry.isDirectory()) {
             if (!SKIPPED_FOLDERS.has(entry.name)) next.push(path);
             continue;

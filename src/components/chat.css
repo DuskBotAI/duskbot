@@ -471,6 +471,27 @@
   .status-shimmer { animation: none; opacity: 1; }
 }
 
+/* an artifact the bot is writing: its card's place, with the working line's sheen on the one word or a breathing tile */
+.artifact-live-in { animation: dusk-fade-in var(--dusk-duration-slow) var(--dusk-ease-out) backwards; }
+.artifact-live-sheen {
+  --status-shimmer-dim: color-mix(in srgb, var(--color-ink-tertiary) 70%, transparent);
+  color: transparent;
+  background-image: linear-gradient(90deg, var(--status-shimmer-dim) 0%, var(--status-shimmer-dim) 25%, var(--color-ink-secondary) 60%, var(--status-shimmer-dim) 75%, var(--status-shimmer-dim) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: working-line-sheen 3.4s linear infinite; /* taste-ok: the working line's own sheen period, so both waits move alike */
+}
+.artifact-live-breathe { animation: status-shimmer 2.2s ease-in-out infinite; } /* taste-ok: the status shimmer's own loop */
+.artifact-live-run > :last-child { animation: status-shimmer 2.2s ease-in-out infinite; } /* taste-ok: the status shimmer's own loop */
+@media (prefers-reduced-motion: reduce) {
+  .artifact-live-in { animation: none; }
+  .artifact-live-sheen { animation: none; color: var(--color-ink-tertiary); background: none; }
+  .artifact-live-breathe, .artifact-live-run > :last-child { animation: none; }
+}
+:root[data-reduced-motion="true"] :is(.artifact-live-in, .artifact-live-breathe, .artifact-live-run > :last-child) { animation: none; }
+:root[data-reduced-motion="true"] .artifact-live-sheen { animation: none; color: var(--color-ink-tertiary); background: none; }
+
 /* the working line's versions (src/lib/working-line.ts): each sets how the line comes and goes over the shared sheen */
 [data-working-line] { --line-ms: calc(1ms * var(--motion-scale, 1)); }
 [data-working-line] .status-shimmer {

@@ -74,10 +74,11 @@ function masked(value: string | undefined): { value: string | undefined; masked:
   return { value: clean, masked: clean !== value };
 }
 
-export function artifactCard(artifact: ArtifactMeta, version: number, change: ChatArtifactCard["change"], markdown?: string): ChatArtifactCard {
+export function artifactCard(artifact: ArtifactMeta, version: number, change: ChatArtifactCard["change"], markdown?: string, note?: string): ChatArtifactCard {
   const lines = artifact.kind === "doc" && markdown !== undefined ? markdownLines(markdown, CARD_LINES) : [];
+  const said = note?.replace(/\s+/g, " ").trim();
   return { id: artifact.id, title: artifact.title, kind: artifact.kind, format: artifact.format, version, url: artifact.url, change,
-    ...(lines.length ? { lines } : {}), share: artifact.share.level, updatedAt: artifact.updatedAt };
+    ...(said ? { note: said } : {}), ...(lines.length ? { lines } : {}), share: artifact.share.level, updatedAt: artifact.updatedAt };
 }
 
 /** Plain text for clients that don't show the card yet: the link rides along. */
@@ -183,12 +184,13 @@ export function createArtifactRoutes(deps: ArtifactRouteDeps) {
     if (!result.ok) return failed(ctx, result, body.action === "update" ? body.id : undefined);
     const { artifact, version } = result;
     remember(ctx.botId, artifact, version);
-    const card = artifactCard(artifact, version, body.action === "create" ? "created" : "updated", artifact.kind === "doc" ? newContent.value ?? edited : undefined);
+    const note = body.action === "update" && body.note ? masked(body.note).value : undefined;
+    const card = artifactCard(artifact, version, body.action === "create" ? "created" : "updated", artifact.kind === "doc" ? newContent.value ?? edited : undefined, note);
     const messageId = ctx.threadId ? deps.post(ctx.botId, ctx.threadId, artifactCardText(card), card) : null;
     const shown = messageId ? " It shows in the chat as a card the person can open." : "";
-    const note = newTitle.masked || newContent.masked ? MASKED_NOTE : "";
+    const maskedNote = newTitle.masked || newContent.masked ? MASKED_NOTE : "";
     return void ctx.json(ctx.res, 200, {
-      text: `${body.action === "create" ? "Made" : "Updated"} "${artifact.title}" (id ${artifact.id}, version ${version}, ${artifact.share.level}) at ${artifact.url}.${shown} ${SHARING_NOTE} Keep your reply to a line or two; never paste its contents into the chat.${note}`,
+      text: `${body.action === "create" ? "Made" : "Updated"} "${artifact.title}" (id ${artifact.id}, version ${version}, ${artifact.share.level}) at ${artifact.url}.${shown} ${SHARING_NOTE} Keep your reply to a line or two; never paste its contents into the chat.${maskedNote}`,
       id: artifact.id,
       ...(messageId ? { messageId } : {}),
     });

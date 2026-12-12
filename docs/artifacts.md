@@ -261,7 +261,7 @@ DRY_RUN=1 deploy/artifacts/deploy.sh production    # build and check the env fil
 ```
 
 - Hosts: production `artifacts.dusk.bot` and `usercontent.dusk.bot` ([Hosts and DNS](#hosts-and-dns) has the order
-  for their first deploy); preview `dusk-artifacts-preview.apps.siddz.com` and `dusk-usercontent-preview.apps.siddz.com`.
+  for their first deploy); preview `artifacts-preview.dusk.bot` and `usercontent-preview.dusk.bot`.
   `ARTIFACTS_DOMAIN` and `USERCONTENT_DOMAIN` override them; a bare label becomes `<label>.apps.siddz.com`.
 - The artifacts list and editor live inside the Mac and phone apps; `artifacts.dusk.bot` is the engine they load and
   the page a shared link opens.
@@ -323,9 +323,9 @@ DRY_RUN=1 deploy/artifacts/deploy.sh production    # build and check the env fil
 
 ## Hosts and DNS
 
-Production runs on `artifacts.dusk.bot` and `usercontent.dusk.bot`. Previews run on
-`dusk-artifacts-preview.apps.siddz.com` and `dusk-usercontent-preview.apps.siddz.com`, which the `*.apps.siddz.com`
-record already points at the VPS, so a preview needs no DNS change.
+Production runs on `artifacts.dusk.bot` and `usercontent.dusk.bot`, preview on `artifacts-preview.dusk.bot` and
+`usercontent-preview.dusk.bot`. All four have their own A record to 169.58.211.160, DNS only (proxied hosts got the
+edge Worker's 404), made before each first deploy so deployd could issue the certificate.
 
 Two facts decide the production steps:
 
@@ -355,14 +355,14 @@ On preview after every deploy (and the same on production, plus a rollback drill
 `DUSK_ARTIFACTS_PUBLIC_VIEWING=0`):
 
 1. `deploy ls` shows both apps running, `deploy logs dusk-artifacts-preview` shows the start of this deploy, and
-   `curl -s https://dusk-artifacts-preview.apps.siddz.com/v1/health` answers 200 (503 while MongoDB does not answer a ping within 2 s).
-2. Headers: `curl -sI https://dusk-artifacts-preview.apps.siddz.com/` has the shell CSP with `frame-ancestors 'none'`,
+   `curl -s https://artifacts-preview.dusk.bot/v1/health` answers 200 (503 while MongoDB does not answer a ping within 2 s).
+2. Headers: `curl -sI https://artifacts-preview.dusk.bot/` has the shell CSP with `frame-ancestors 'none'`,
    `Cross-Origin-Opener-Policy: same-origin` and `X-Frame-Options: DENY`; `curl -sI
-   https://dusk-usercontent-preview.apps.siddz.com/shim/v1` has `default-src 'none'`, `webrtc 'block'`, `frame-ancestors` equal
+   https://usercontent-preview.dusk.bot/shim/v1` has `default-src 'none'`, `webrtc 'block'`, `frame-ancestors` equal
    to the parent list, `x-robots-tag: noindex, nofollow, noarchive` and `Cache-Control: no-store`. Compare with the
    goldens in the service's tests.
-3. `curl -s https://dusk-artifacts-preview.apps.siddz.com/robots.txt` blocks AdsBot and `/a/`, `/p/`;
-   `curl -s https://dusk-usercontent-preview.apps.siddz.com/robots.txt` is `Disallow: /`.
+3. `curl -s https://artifacts-preview.dusk.bot/robots.txt` blocks AdsBot and `/a/`, `/p/`;
+   `curl -s https://usercontent-preview.dusk.bot/robots.txt` is `Disallow: /`.
 4. A `/v1/live` websocket stays open 10 minutes idle, and a redeploy reloads a document with no lost edits.
 5. The two-profile live editing check and the browser end-to-end suite (`apps/artifacts/scripts/e2e.ts`) against the
    preview hosts.

@@ -22,11 +22,12 @@ export function MentionChip({ bot, opens = true }: { bot: MentionBot; opens?: bo
 }
 
 /** The "@" of a bot mention in the composer's mirror, drawn as the bot's face. The glyph stays in the text, unseen, so the
- * field's caret keeps its place. The face is wider than the "@", so it can meet a caret placed just before the mention. */
+ * field's caret keeps its place. The face is no wider than the "@" (about 12.7px at a 14px font), so it never paints past
+ * the field's edge. */
 function MentionAt({ bot }: { bot: MentionBot }) {
   return (
     <span className="mention-at">
-      @<span className="mention-at-face" aria-hidden="true"><BotAvatar bot={bot} size={16} animated={false} label="" /></span>
+      @<span className="mention-at-face" aria-hidden="true"><BotAvatar bot={bot} size={12} animated={false} label="" /></span>
     </span>
   );
 }

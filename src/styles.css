@@ -78,12 +78,13 @@ button.mention-chip:focus-visible {
   position: relative;
   color: transparent;
 }
+/* centred on the "@" and no wider than it, so the face stays inside the mirror's box, which is the field's own */
 .mention-at-face {
   display: flex;
   position: absolute;
-  right: 1px;
-  top: 50%;
-  translate: 0 -50%;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
 }
 /* kept in the text, unseen, so a copy of the message still reads "@Name" */

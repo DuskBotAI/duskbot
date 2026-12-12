@@ -298,7 +298,7 @@
     },
     {
       "name": "create_document",
-      "description": "Save a long structured result (plan, report, draft, a table over ~15 rows) as a document the person can open, edit and download: a file card here, kept in your panel under Files. Then reply in a line or two, never repeating it. Short answers and small tables stay in your message. A multi-page plan, report or handbook to share or keep goes in create_artifact instead.",
+      "description": "With artifacts on, a plan, report, letter or other writing to keep goes in create_artifact (kind doc). Save a long structured result (plan, report, draft, a table over ~15 rows) as a document the person can open, edit and download: a file card here, kept in your panel under Files. Then reply in a line or two, never repeating it. Short answers and small tables stay in your message.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -388,7 +388,7 @@
     },
     {
       "name": "create_artifact",
-      "description": "Only for a big standalone piece the person keeps, edits or shares: an app, tool, calculator, quiz or game; a dashboard or chart of their data; a long doc (a multi-page plan, report or handbook). Never what fits in a reply: an answer, a short list, a code snippet or function, a quick table, a paragraph, a draft post or email stay in chat. \"Build a mortgage calculator\", \"a dashboard of these numbers\": artifact. \"A JS compound-interest function\", \"5 offsite ideas\": chat. One made in this chat already: change it with update_artifact, never a second. Only the person shares it.",
+      "description": "Save a big standalone piece the person will keep, reuse, share or change as an artifact: a page, site, app, game, tool or dashboard (kind app), or a full document (kind doc). Opened from a card here. Never for what fits in a reply or a script to paste; asked for one, make one. One already made here: update_artifact it, never a second. Only the person shares it. An app is one file in a sandbox with no network: scripts only from jsDelivr, unpkg or cdnjs, Google Fonts, images as inline SVG or data URLs. No <form> (its submit is blocked), alert or popups: use button handlers. Storage resets on reload. A site is hash-linked sections; a game, a canvas. Design: one idea from the subject, not a template; a Google Font with character, not Inter or system fonts; 2-4 exact colours, one accent, no default blue, purple-blue gradient, glow, glass or emoji icons; real content, no lorem or invented stats; hover, focus and empty states; right at 390 and 1440. A doc: Markdown with headings, short paragraphs, tables where useful.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -414,7 +414,7 @@
           },
           "content": {
             "type": "string",
-            "description": "Doc: Markdown. App: one HTML file or JSX (default export)."
+            "description": "App: one whole HTML file, or one React component (jsx, default export). Doc: Markdown."
           }
         },
         "required": [
@@ -427,7 +427,7 @@
     },
     {
       "name": "update_artifact",
-      "description": "Change an artifact as a new version, never remaking it: when the person asks to change one made in this chat, call this, not create_artifact. Send the whole new content. No id at hand: list_artifacts. On conflict: list_artifacts with its id, merge, retry.",
+      "description": "Change an artifact as a new version of the same one: when the person asks to change one made in this chat, call this, never create_artifact. Small change: edits, each replacing one exact passage. Rewrite: content, all of it. No id at hand: list_artifacts. On conflict: list_artifacts with its id, merge, retry.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -438,6 +438,25 @@
           },
           "title": {
             "type": "string"
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "find": {
+                  "type": "string"
+                },
+                "replace": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "find",
+                "replace"
+              ]
+            }
           },
           "content": {
             "type": "string"
@@ -611,7 +630,7 @@
     },
     {
       "name": "show_html",
-      "description": "Show a small self-contained web page in this chat, where the person watches it appear and can point at a part to change: a mini app, a game, a chart, a calculator, a report. For forms and choices use show_widget instead, and for plain data a markdown table. Send `html`, one HTML document (a fragment is wrapped) with inline style and script, or `jsx`, one React component file with a default export: it can import react, lucide-react icons, echarts, and Chart and useTheme from \"dusk\", and style with Tailwind classes. Or send `path`, a folder in your working folder with index.html and its files (scripts, data, csv or parquet, images; up to 5 MB). It runs in a locked sandbox: no network requests, cookies, storage, popups or form posts. Scripts, styles and fonts load only from cdnjs.cloudflare.com, cdn.jsdelivr.net, unpkg.com and Google Fonts; images must be data: URLs or come from those CDNs. Embed the data you need. Use the CSS variables --color-text-primary, --color-background-primary, --color-border-primary and --font-sans to match the person's theme. In the page, dusk.send(text) sends text as the person's next message (only after they click in it), dusk.open(url) opens a link, and dusk.setContext(text) tells you what they see, with their next message. At most 256 KB. To replace a page you showed, in place, call this again with the app_id it returned and new html, jsx or path (was update_html); it reloads, so anything the person did in it is lost. Never put secrets in it. Not available in rooms. For a data dashboard, follow the data-dashboards skill. A calculator, tool or dashboard the person will reuse or share goes in create_artifact instead; show_html is for a one-off look.",
+      "description": "With artifacts on, a page, game, tool or dashboard to keep goes in create_artifact. Show a small self-contained web page in this chat, where the person watches it appear and can point at a part to change: a mini app, a game, a chart, a calculator, a report. For forms and choices use show_widget instead, and for plain data a markdown table. Send `html`, one HTML document (a fragment is wrapped) with inline style and script, or `jsx`, one React component file with a default export: it can import react, lucide-react icons, echarts, and Chart and useTheme from \"dusk\", and style with Tailwind classes. Or send `path`, a folder in your working folder with index.html and its files (scripts, data, csv or parquet, images; up to 5 MB). It runs in a locked sandbox: no network requests, cookies, storage, popups or form posts. Scripts, styles and fonts load only from cdnjs.cloudflare.com, cdn.jsdelivr.net, unpkg.com and Google Fonts; images must be data: URLs or come from those CDNs. Embed the data you need. Use the CSS variables --color-text-primary, --color-background-primary, --color-border-primary and --font-sans to match the person's theme. In the page, dusk.send(text) sends text as the person's next message (only after they click in it), dusk.open(url) opens a link, and dusk.setContext(text) tells you what they see, with their next message. At most 256 KB. To replace a page you showed, in place, call this again with the app_id it returned and new html, jsx or path (was update_html); it reloads, so anything the person did in it is lost. Never put secrets in it. Not available in rooms. For a data dashboard, follow the data-dashboards skill.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

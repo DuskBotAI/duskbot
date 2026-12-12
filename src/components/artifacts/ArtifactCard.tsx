@@ -10,6 +10,7 @@ import { CopyGlyph } from "../MessageActions";
 import { MentionCardButton } from "../MentionCardButton";
 import { useRefsOffered } from "@/lib/mention-refs";
 import { VersionRun } from "./VersionRun";
+import { noteArtifactLanded } from "./artifact-live";
 import { mayOpenByItself, panelBridge, panelFits, useArtifactPanel } from "./panel-state";
 import { artifactMetaParts, openArtifactFromChat, peekLines, safeArtifactUrl, shareLabel, type ChatArtifactCard, type ShareLevel } from "./artifact-data";
 
@@ -72,6 +73,7 @@ export function ArtifactCard({ message, threadId, botId }: { message: Message; t
   const from = { ...(owner ? { botId: owner } : {}), ...(threadId ? { threadId } : {}) };
   // a new artifact from the bot opens beside the chat by itself, unless the person closed the panel in this conversation
   useEffect(() => {
+    if (card && arrived) noteArtifactLanded({ card, messageId: message.id, ...from });
     if (!card || !arrived || openedByItself.has(message.id) || !panelBridge() || !panelFits() || !mayOpenByItself(threadId)) return;
     openedByItself.add(message.id);
     void openArtifactFromChat(card, from);

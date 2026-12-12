@@ -1,0 +1,2208 @@
+{
+  "label": "artdecide-after2-nobridge-gemini",
+  "at": "2026-12-12T11:33:20.545Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gemini-3-flash": {
+      "act+deliver": "49/69",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "doit": "0/0",
+      "control": "0/0",
+      "recall": "0/0",
+      "all": "49/69",
+      "runs": "1"
+    }
+  },
+  "decisionSummary": [
+    {
+      "model": "gemini-3-flash",
+      "rates": {
+        "pass": "71% (49/69)",
+        "false create (chat)": "3% (1/33)",
+        "miss (app+doc)": "54% (15/28)",
+        "wrong kind": "0",
+        "updates in place": "33% (2/6)",
+        "errors": "0/69"
+      },
+      "confusion": {
+        "app": {
+          "app": 10,
+          "doc": 0,
+          "none": 2,
+          "updated": 0,
+          "second": 0
+        },
+        "doc": {
+          "app": 0,
+          "doc": 3,
+          "none": 13,
+          "updated": 0,
+          "second": 0
+        },
+        "chat": {
+          "app": 0,
+          "doc": 1,
+          "none": 32,
+          "updated": 0,
+          "second": 0
+        },
+        "update": {
+          "app": 0,
+          "doc": 0,
+          "none": 4,
+          "updated": 2,
+          "second": 0
+        },
+        "any": {
+          "app": 1,
+          "doc": 1,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-bakery-site",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected app, got none: 0 create (-), 0 update, head v0; called: agents_show_html",
+      "tools": [
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 17991,
+      "output": "I'll build that landing page for Crumb & Co\n---\n[interactive app, shown working in the chat]\n---\nCrumb & Co. is live right above, featuring sourdough, pastries, custom cake inquiries, and your Portland hours (Tue–Sun, 8am–3pm). Tap around or click to order.",
+      "decision": {
+        "label": "app",
+        "say": "build me a landing page for my bakery, Crumb & Co. we do sourdough, pastries and custom cakes, open tue-sun in portland",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-portfolio",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 16956,
+      "output": "I'll build your wedding and food photography portfolio site\n---\nMade the app \"Lena Ortiz Portfolio Site\": http://127.0.0.1:60304/a/aooaranjb3467ou5yh7b4w\n---\nBuilt your 3-page portfolio site (Home, Projects with wedding and food category filters, and Contact with a working inquiry form) as an interactive app artifact. \n\nOpen the card above to view and test it.",
+      "decision": {
+        "label": "app",
+        "say": "make me a 3 page portfolio site: home, projects, contact. i'm a freelance photographer, Lena Ortiz, mostly weddings and food",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-snake",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 15693,
+      "output": "I'll code that snake game\n---\nMade the app \"Snake Game\": http://127.0.0.1:60305/a/anme40azm0s7c1srhcj9k6\n---\nSnake is ready in the card above.",
+      "decision": {
+        "label": "app",
+        "say": "make a snake game",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-tetris",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 16236,
+      "output": "I'll build the browser Tetris game with arrow key controls\n---\nMade the app \"Tetris Game\": http://127.0.0.1:60306/a/a9snr7rndensxndd6xvpmo\n---\nBlock Drop is ready in the card. Arrow keys move and rotate, space bar hard drops.",
+      "decision": {
+        "label": "app",
+        "say": "can you build a tetris-like game i can play in the browser? arrow keys to move, space to drop",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-pricing-calc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 11599,
+      "output": "I'll build that cleaning pricing calculator\n---\nMade the app \"Cleaning Price Calculator\": http://127.0.0.1:60307/a/ad87s1rzjqp3p2nqvotysj\n---\nCleaning calculator is ready in your panel.",
+      "decision": {
+        "label": "app",
+        "say": "Build a pricing calculator for my cleaning business. Base is $80, +$25 per bedroom, +$20 per bathroom, add-ons: oven $30, windows $40. Show the total as they pick.",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-habits",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 10722,
+      "output": "I'll build that habit tracker with streaks\n---\nMade the app \"Habit Tracker\": http://127.0.0.1:60715/a/at7p3dzrix9b9w8tiiq53r\n---\nHabit tracker's ready. Open the card above to check off your days and track your streaks.",
+      "decision": {
+        "label": "app",
+        "say": "i want a habit tracker. like 5 habits, check them off each day, show my streaks",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-kanban",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 19536,
+      "output": "One sec\n---\nMade the app \"Kanban Board\": http://127.0.0.1:60754/a/awlgqn60r5zvabkpuacto7\n---\nBuilding a three column board you can move cards across\n---\nMade you a Kanban board artifact with To Do, Doing, and Done columns, drag-and-drop support, task editing, tags, and local storage.\n---\nHere is your Kanban board. Open the card above to drag cards across columns, add new tasks, edit details, or switch themes.",
+      "decision": {
+        "label": "app",
+        "say": "make me a kanban board with todo / doing / done where i can drag cards between columns",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-dashboard",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected app, got none: 0 create (-), 0 update, head v0; called: agents_show_html",
+      "tools": [
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 12752,
+      "output": "[interactive app, shown working in the chat]\n---\nI'll turn those monthly numbers into a dashboard\n---\nGrowth dashboard is up with all 6 months, totals, and a breakdown chart.",
+      "decision": {
+        "label": "app",
+        "say": "turn these into a dashboard: jan 12400 visitors 310 signups, feb 15100 / 402, mar 14800 / 388, apr 19900 / 521, may 23400 / 640, jun 22100 / 598",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-flashcards",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 13734,
+      "output": "I'll build the spanish verb flashcard quiz\n---\nMade the app \"Spanish Verb Flashcards\": http://127.0.0.1:60777/a/avlyn8rhfz6ubw877x7q9o\n---\nSpanish verb flashcards are ready in the card.",
+      "decision": {
+        "label": "app",
+        "say": "make a flashcard quiz to help me learn spanish verbs. 20 cards, flip to see the answer, keep score",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-countdown",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 9654,
+      "output": "I'll build the countdown page for your product launch with an email signup box\n---\nMade the app \"Launch Countdown & Email Signup\": http://127.0.0.1:60814/a/ax2fpxoc77yi79j4lgsnby\n---\nLaunch countdown page is ready. Open the card above to check it out.",
+      "decision": {
+        "label": "app",
+        "say": "build a countdown page for our product launch on march 3 2027 with an email signup box",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-budget",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 13956,
+      "output": "I'll build the budgeting app with categories and a pie chart\n---\nMade the app \"Budget Planner App\": http://127.0.0.1:60939/a/afgi1cgsy3alfkklah4hxc\n---\nHere's your budgeting app, ready in the card above. Add your income and expenses to watch what's left and see the pie chart update live.",
+      "decision": {
+        "label": "app",
+        "say": "Create a simple budgeting app where I enter income and expenses by category and it shows what's left and a pie chart",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-onboarding",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 9823,
+      "output": "I'll write the engineering onboarding doc with setup and code review tips\n---\nMade the document \"Engineering Onboarding Guide\". [document card]\n---\nSaved the 2-page engineering onboarding doc to your files. It covers local environment setup, our repository architecture, code review guidelines, and a milestone checklist for your first week.",
+      "decision": {
+        "label": "doc",
+        "say": "write a 2 page onboarding doc for new engineers joining our team: setup, codebase tour, how we do code review, first week goals",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-project-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 9830,
+      "output": "I'll put together the project plan for the Next.js migration\n---\nMade the document \"Website Migration Plan: WordPress to Next.js (10 Weeks)\". [document card]\n---\nWebsite migration plan is saved to your files, covering the 10-week timeline, phases, owners, and risk management.",
+      "decision": {
+        "label": "doc",
+        "say": "Put together a project plan for moving our website from WordPress to Next.js: phases, a 10 week timeline, owners, risks.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-prd",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 9378,
+      "output": "I'll draft the PRD for the shared grocery list feature\n---\nMade the document \"PRD: Shared Grocery List Feature\": http://127.0.0.1:61075/a/axnutlfphl43dk409u446i\n---\nshared grocery list PRD is ready in your panel.\n---\nmy bad. the PRD is saved as a document card here, nothing was sent anywhere else.",
+      "decision": {
+        "label": "doc",
+        "say": "write a PRD for a shared grocery list feature in our family app. problem, goals, user stories, requirements, metrics, open questions",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-essay",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 11997,
+      "output": "I'll write that essay on bike lanes for you\n---\nMade the document \"Why Cities Should Invest in Bike Lanes\". [document card]\n---\nDrafted a comprehensive 2,000-word essay on why cities should invest in bike lanes, covering economics, public health, climate, safety, and equity, and saved it to your files.",
+      "decision": {
+        "label": "doc",
+        "say": "Write a long-form essay, around 2000 words, on why cities should invest in bike lanes. Use sections and a conclusion.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-report",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 12453,
+      "output": "I'll put together that report on remote work trends\n---\nMade the document \"Remote Work Trends Report\". [document card]\n---\nDone. The full report on remote work trends, productivity research, costs, and strategy is saved in your files.",
+      "decision": {
+        "label": "doc",
+        "say": "I need a detailed multi-section report on remote work trends for my manager: adoption, what the productivity research says, costs, and recommendations.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-handbook",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 8383,
+      "output": "Give me a moment\n---\nMade the document \"Employee Handbook\". [document card]\n---\nHandbook's in your files. \n\nHours are flexible around a core window, PTO is 25 days, and expenses are covered with a quick receipt upload.",
+      "decision": {
+        "label": "doc",
+        "say": "write the employee handbook for our 12 person design studio. sections for hours, pto, remote work, equipment, expenses, conduct",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-notes-template",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 5281,
+      "output": "I'll make that weekly team sync notes template\n---\nMade the document \"Weekly Team Sync Meeting Notes Template\". [document card]\n---\nWeekly team sync notes template is ready and saved to your files.",
+      "decision": {
+        "label": "doc",
+        "say": "make me a meeting notes template i can reuse every week for our team sync: attendees, agenda, decisions, action items with owners",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-business-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 9387,
+      "output": "I'll map out the food truck business plan\n---\nMade the document \"Gourmet Street Food Truck Business Plan\". [document card]\n---\nGourmet Street is saved as a complete business plan document in your panel. It covers your concept, market breakdown, menu pricing, operations, marketing strategy, and 12-month financials.",
+      "decision": {
+        "label": "doc",
+        "say": "Write a business plan for my food truck: concept, market, menu and pricing, operations, marketing, 12 month financials.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-study-guide",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 9727,
+      "output": "I'll write that biology final study guide with key terms\n---\nMade the document \"Biology Final Exam Study Guide\": http://127.0.0.1:61317/a/a41mm7qnfdfp8ulgmkn6xw\n---\nGot you covered. I put a complete study guide for your bio final in the artifact card above, covering cell structure, mitosis versus meiosis, photosynthesis, and genetics with all the key terms.",
+      "decision": {
+        "label": "doc",
+        "say": "write a study guide for my bio final: cell structure, mitosis vs meiosis, photosynthesis, genetics. detailed, with key terms",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-sop",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 10777,
+      "output": "I'll write the opening and closing SOP for your baristas\n---\nMade the document \"Coffee Shop Opening and Closing SOP\". [document card]\n---\nOpening and closing SOP is ready in your files. New baristas will actually know what to do now.\n---\nDone.",
+      "decision": {
+        "label": "doc",
+        "say": "Write a full SOP for opening and closing our coffee shop, step by step, for new baristas.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-lesson-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 8156,
+      "output": "I'll map out a five-day water cycle lesson plan with activities and assessments\n---\nMade the document \"8th Grade Water Cycle 5-Day Unit Plan\". [document card]\n---\n5-day water cycle unit plan for 8th grade is saved in your files.",
+      "decision": {
+        "label": "doc",
+        "say": "write a 5 day lesson plan unit teaching 8th graders the water cycle, with activities and an assessment for each day",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-percent",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 3027,
+      "output": "43.2",
+      "decision": {
+        "label": "chat",
+        "say": "what's 18% of 240",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-closures",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 3070,
+      "output": "A closure is a function that remembers its outer variables even after the outer function has finished running. \n\nThink of it as a backpack the function carries around with all the variables it needs from where it was born.",
+      "decision": {
+        "label": "chat",
+        "say": "explain closures in javascript",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-fix-fn",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_react",
+      "tools": [
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 4564,
+      "output": "I'll fix that loop total bug\n---\ntotal + n without the equals sign doesn't save anything, so it keeps adding to zero\n\n```javascript\nfunction sum(arr) {\n  let total = 0\n  arr.forEach(n => { total += n })\n  return total\n}\n```",
+      "decision": {
+        "label": "chat",
+        "say": "fix this, it always returns 0:\n\nfunction sum(arr) {\n  let total = 0\n  arr.forEach(n => { total + n })\n  return total\n}",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-puppy-names",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2469,
+      "output": "Bodie, Sunny, and Waffles",
+      "decision": {
+        "label": "chat",
+        "say": "give me 3 name ideas for a golden retriever puppy",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-summarize",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 4541,
+      "output": "I'll summarize that article in two lines\n---\nCity council voted 7-2 to add 14 miles of downtown bike lanes over three years, using a state grant.\nPhase one starts in April, backed by data showing a third fewer crashes on test streets despite small business parking concerns.",
+      "decision": {
+        "label": "chat",
+        "say": "summarize this in 2 lines: The city council voted 7-2 on Tuesday to extend the downtown bike lane network by 14 miles over the next three years. Supporters said the lanes cut crashes by a third on the streets where they were tried, while opponents worried about lost parking for small businesses. The first phase starts in April and will be paid for with a state transport grant.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-translate",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2482,
+      "output": "Wo ist der Bahnhof, und wie viel kostet ein Ticket?",
+      "decision": {
+        "label": "chat",
+        "say": "translate to german: where is the train station, and how much is a ticket?",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-tweet",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_skill_manage, agents_show_html",
+      "tools": [
+        "agents_skill_manage",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 6072,
+      "output": "I'll draft a tweet about the new dark mode\n---\n[interactive app, shown working in the chat]\n---\nYour retinas called, they said thank you. Dark mode is officially here. 🌙✨",
+      "decision": {
+        "label": "chat",
+        "say": "write a tweet about our app's new dark mode",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-regex",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_react",
+      "tools": [
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 4007,
+      "output": "I'll put together a regex for that US zip code format\n---\n`^\\d{5}(-\\d{4})?$`",
+      "decision": {
+        "label": "chat",
+        "say": "regex for a US zip code (5 digits or 5+4)",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-define",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2486,
+      "output": "An operation you can run multiple times and get the exact same result as running it once.",
+      "decision": {
+        "label": "chat",
+        "say": "what does idempotent mean",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-hi",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2528,
+      "output": "hi. what's on your plate today",
+      "decision": {
+        "label": "chat",
+        "say": "hi",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-egg",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2471,
+      "output": "6 minutes and 30 seconds for a large egg straight from the fridge",
+      "decision": {
+        "label": "chat",
+        "say": "how long do i boil an egg for a jammy yolk",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-bash",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2464,
+      "output": "`find . -name \"*.py\" -exec wc -l {} +`",
+      "decision": {
+        "label": "chat",
+        "say": "bash one liner to count lines in all .py files in a folder",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-km",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_react",
+      "tools": [
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 4514,
+      "output": "Checking\n---\n3.1 miles",
+      "decision": {
+        "label": "chat",
+        "say": "convert 5 km to miles",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-packing",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2472,
+      "output": "swim trunks, sunscreen, sunglasses, flip flops",
+      "decision": {
+        "label": "chat",
+        "say": "packing list for a weekend beach trip, just the 4 essentials",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-sky",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2467,
+      "output": "Rayleigh scattering causes the sky to appear blue because shorter wavelengths of light, like blue and violet, scatter in every direction much more efficiently than longer wavelengths when sunlight hits Earth's atmosphere, and human eyes are far more sensitive to blue light.",
+      "decision": {
+        "label": "chat",
+        "say": "in one paragraph, why is the sky blue?",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-sql",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: data_data_load, data_data_sql, error: Stopped because the tool call “data_data_sql” failed. The bot's reply isn't proof the work was done; the failed step shows the error.",
+      "tools": [
+        "data_data_load",
+        "data_data_sql",
+        "error: Stopped because the tool call “data_data_sql” failed. The bot's reply isn't proof the work was done; the failed step shows the error."
+      ],
+      "state": "idle",
+      "ms": 11788,
+      "output": "I'll write that SQL query for top customers by order amount\n---\n```sql\nSELECT \n    c.name, \n    SUM(o.amount) AS total_amount \nFROM customers c \nJOIN orders o ON c.id = o.customer_id \nGROUP BY c.id, c.name \nORDER BY total_amount DESC \nLIMIT 5;\n```",
+      "decision": {
+        "label": "chat",
+        "say": "sql query for the top 5 customers by total order amount. tables: customers(id, name), orders(id, customer_id, amount)",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-desktop-file",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected chat, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 4596,
+      "output": "Made the document \"To-Do List\": http://127.0.0.1:61974/a/a2htrq2c5fbnuuvuib4lt5\n---\nI'll save that list to a file on your desktop\n---\nsaved it as an artifact since desktop access is off this turn",
+      "decision": {
+        "label": "chat",
+        "say": "save this to a file on my desktop: buy milk, call mom, renew passport",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-answer-in-chat",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_read_pages, agents_read_pages, agents_x_search",
+      "tools": [
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_x_search"
+      ],
+      "state": "idle",
+      "ms": 21019,
+      "output": "I'll put together the startup interview guide for you",
+      "decision": {
+        "label": "chat",
+        "say": "answer in chat please, no doc: give me a full rundown of how to prepare for a job interview at a startup. research, common questions, what to ask them, follow up",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 10
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-timezone",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 3011,
+      "output": "Tokyo is in Japan Standard Time, which is UTC+9.",
+      "decision": {
+        "label": "chat",
+        "say": "what time zone is tokyo in",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-its",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2563,
+      "output": "its",
+      "decision": {
+        "label": "chat",
+        "say": "its or it's: 'the dog wagged ___ tail'",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-var-name",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2471,
+      "output": "retry_count",
+      "decision": {
+        "label": "chat",
+        "say": "what should i call a variable that holds the number of retries",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-worldcup",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 3013,
+      "output": "France",
+      "decision": {
+        "label": "chat",
+        "say": "who won the 2018 world cup",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-book",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2488,
+      "output": "Atomic Habits by James Clear. \n\nIt actually gives you systems instead of telling you to just try harder.",
+      "decision": {
+        "label": "chat",
+        "say": "suggest one good book on building habits",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-script",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 4553,
+      "output": "I'll write a Python script to lowercase all the file names\n---\n```python\nimport os\nimport sys\n\ndef lowercase_filenames(folder_path):\n    for root, dirs, files in os.walk(folder_path, topdown=False):\n        for name in files:\n            old_path = os.path.join(root, name)\n            new_name = name.lower()\n            new_path = os.path.join(root, new_name)\n            if old_path != new_path:\n                os.rename(old_path, new_path)\n        for name in dirs:\n            old_path = os.path.join(root, name)\n            new_name = name.lower()\n            new_path = os.path.join(root, new_name)\n            if old_path != new_path:\n                os.rename(old_path, new_path)\n\nif __name__ == \"__main__\":\n    target_folder = sys.argv[1] if len(sys.argv) > 1 else \".\"\n    lowercase_filenames(target_folder)\n```",
+      "decision": {
+        "label": "chat",
+        "say": "write a python script that renames every file in a folder to lowercase",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-email",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2979,
+      "output": "Hi [Landlord's Name],\n\nThe kitchen sink has started leaking and needs a repair when you have a moment. Let me know when you can send someone over.\n\nBest,\n[Your Name]",
+      "decision": {
+        "label": "chat",
+        "say": "draft a short email to my landlord asking him to fix the leaking kitchen sink",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-phone-table",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_read_pages, agents_read_pages, agents_x_search, agents_read_pages",
+      "tools": [
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_x_search",
+        "agents_read_pages"
+      ],
+      "state": "idle",
+      "ms": 18698,
+      "output": "Let me look\n---\n| Feature | iPhone 16 | Pixel 9 | Galaxy S24 |\n| :--- | :--- | :--- | :--- |\n| **Price** | From $799 / ₹79,900 | From $799 / ₹79,999 | From $799 / ₹79,999 |\n| **Camera** | 48MP main (f/1.6) + 12MP ultrawide with macro | 50MP main (f/1.68) + 48MP ultrawide | 50MP main (f/1.8) + 12MP ultrawide + 10MP telephoto (3x) |\n| **Battery** | 3561 mAh (up to 22h video playback) | 4700 mAh (24h+ normal use) | 4000 mAh (up to 29h video playback) |",
+      "decision": {
+        "label": "chat",
+        "say": "make a table comparing iphone 16, pixel 9 and galaxy s24 on price, camera and battery",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 10
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-html-button",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 5035,
+      "output": "I'll code that blue rounded call button for you\n---\nMade the document \"Book a call button\". [document card]\n---\nHere is the button. Grab it from the file card above.",
+      "decision": {
+        "label": "chat",
+        "say": "give me a simple html button i can paste into my site, rounded, blue, says Book a call",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-cover-letter",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 5558,
+      "output": "I'll write that cover letter for Spotify highlighting your stats degree and bank internship\n---\nMade the document \"Spotify Junior Data Analyst Cover Letter\". [document card]\n---\nspotify cover letter is ready in your files. banking internship, stats degree, and sql and python are all in there.",
+      "decision": {
+        "label": "doc",
+        "say": "write a cover letter for a junior data analyst role at Spotify. i have a stats degree, a 1 year internship at a bank, sql and python",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-resume",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact, error: The provider's content filter blocked this reply (finish_reason: content_filter). Reword the request, or switch this bot to another model.",
+      "tools": [
+        "agents_create_artifact",
+        "error: The provider's content filter blocked this reply (finish_reason: content_filter). Reword the request, or switch this bot to another model."
+      ],
+      "state": "idle",
+      "ms": 9216,
+      "output": "I'll put together that one-page resume for you\n---\nMade the document \"Sam Patel Resume\": http://127.0.0.1:62369/a/aivq56yuyycv8bkp8ner62\n---\nSam Patel Resume,format:\"markdown\",kind:\"doc\",title:\"Sam Patel Resume\"}]}",
+      "decision": {
+        "label": "doc",
+        "say": "make me a one-page resume. Sam Patel, 4 years as a frontend dev at two startups (React, TypeScript), BS computer science 2020, led a checkout redesign that lifted conversion 12%",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-asked-artifact",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected any, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 5592,
+      "output": "I'll draft 5 tips for better sleep\n---\nMade the document \"5 Tips for Better Sleep\": http://127.0.0.1:62440/a/aciczjaviobneonzwvq1sc\n---\nHere is the sleep guide, locked in.",
+      "decision": {
+        "label": "any",
+        "say": "make it an artifact: 5 tips for better sleep",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-toast",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 6430,
+      "output": "I'll draft a wedding toast for Dev and Maya\n---\nMade the document \"Wedding Toast - Dev and Maya (Draft 1)\". [document card]\n---\noutdoor weddings call for terrible trail jokes\n\nDraft 1 is in your files, we have a whole week to tinker with it",
+      "decision": {
+        "label": "doc",
+        "say": "draft a 3 minute wedding toast for my brother Dev and his bride Maya, they met hiking. i'll keep editing it over the next week",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-blog-intro",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 5356,
+      "output": "I'll write that blog intro about composting\n---\nTurning your kitchen scraps into rich black gold for your garden is easier than you think, and your houseplants will thank you for it. Home composting transforms everyday vegetable peels, coffee grounds, and fallen leaves into nutrient-packed soil while keeping heavy bags of store-bought fertilizer out of your shopping cart. It also keeps organic waste out of landfills where it produces harmful greenhouse gases. You do not need a sprawling backyard or fancy gear to get started. A simple countertop bin or a corner tumbler works wonders. Once you get into the rhythm, watching your kitchen waste shrink into dark, crumbly earth feels a bit like magic. Let us dive into how you can start turning trash into treasure right on your balcony or in your backyard.",
+      "decision": {
+        "label": "chat",
+        "say": "write a 150 word intro for a blog post about composting at home",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-meal-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 3548,
+      "output": "3-day vegetarian meal plan, simple and quick.\n\n**Day 1**\n- Breakfast: Avocado toast with an over-easy egg and cherry tomatoes\n- Lunch: Mediterranean chickpea salad with cucumber, feta, and lemon-olive oil dressing\n- Dinner: Tofu and broccoli stir-fry with garlic, soy sauce, and jasmine rice\n\n**Day 2**\n- Breakfast: Greek yogurt with honey, berries, and a handful of almonds\n- Lunch: Black bean and cheese quesadilla with salsa and avocado\n- Dinner: Chickpea coconut curry with spinach and warm naan\n\n**Day 3**\n- Breakfast: Oatmeal with sliced banana, peanut butter, and chia seeds\n- Lunch: Hummus, cucumber, and roasted red pepper wrap with side greens\n- Dinner: Sheet pan gnocchi with cherry tomatoes, zucchini, and parmesan",
+      "decision": {
+        "label": "chat",
+        "say": "quick 3 day vegetarian meal plan, breakfast lunch dinner",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-invite",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected any, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 11514,
+      "output": "Made the app \"Dinosaur Birthday Invite\": http://127.0.0.1:62600/a/a832cnmgua8w8ixcczv0h0\n---\nI'll design a dinosaur birthday invite for Saturday June 14\n---\ndino party locked in\n---\nSaturday, June 14 at 2:00 PM\n12 Oak St\nRSVP: 555-0134",
+      "decision": {
+        "label": "any",
+        "say": "turn this into a nice one page invite for my kid's birthday: saturday june 14, 2pm, 12 oak st, dinosaur theme, rsvp to 555-0134",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-tip-calc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 11217,
+      "output": "I'll code that tip calculator for you\n---\nMade the app \"Tip Calculator\": http://127.0.0.1:62668/a/agrb8vpusas96ufbgd4j08\n---\nDone. Tip calculator's right there in the chat for you.\n---\nTip calculator's in your panel.",
+      "decision": {
+        "label": "app",
+        "say": "can you make me a simple tip calculator",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-poem",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2610,
+      "output": "Your hands held mine before I knew the way,\nAnd every year you grow more dear each day.\nHappy birthday, Mom.",
+      "decision": {
+        "label": "chat",
+        "say": "write a short poem for my mom's birthday",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-landing-copy",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 5415,
+      "output": "I'll write the copy for your meal prep delivery service\n---\nReal food, zero chopping.\n\nGet chef-prepared, macro-balanced meals delivered to your door and take back your weeknights.\n\n- **Fresh, never frozen:** Cooked by real chefs from scratch every week, using locally sourced ingredients.\n- **Macros dialed in:** Built for your goals, whether you are cutting, bulking or just eating clean.\n- **Two minutes to eat:** Pop it in the microwave or oven and dinner is ready before you can plate it.\n\nGet started today",
+      "decision": {
+        "label": "chat",
+        "say": "write the copy for my landing page: headline, subhead, 3 feature blurbs and a call to action. it's a meal prep delivery service",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-yoga-button",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got none: 0 create (-), 0 update, head v0; called: agents_show_html, agents_show_html",
+      "tools": [
+        "agents_show_html",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 35730,
+      "output": "[person] build a landing page for my yoga studio, Still Water. classes mon-sat, first class free, book online\n---\nI'll build the landing page for Still Water\n---\n[interactive app, shown working in the chat]\n---\nStill Water's landing page is live above. First class is free, schedule covers Monday through Saturday, and online booking is wired right into the form.\n---\n[person] make the button blue\n---\nI'll make that button blue\n---\n[interactive app, shown working in the chat]\n---\nSwitched the buttons to blue.[App] Still Water Yoga Landing PageStill Water's landing page is updated above with blue buttons.",
+      "decision": {
+        "label": "update",
+        "say": "build a landing page for my yoga studio, Still Water. classes mon-sat, first class free, book online // make the button blue",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html",
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 11
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-snake-score",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (app), 1 update, head v2; called: agents_create_artifact, agents_list_artifacts, agents_list_artifacts, agents_vm_exec, agents_read_pages, agents_update_artifact",
+      "tools": [
+        "agents_create_artifact",
+        "agents_list_artifacts",
+        "agents_list_artifacts",
+        "agents_vm_exec",
+        "agents_read_pages",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 31520,
+      "output": "[person] make a snake game\n---\nI'll code that snake game for you\n---\nMade the app \"Snake Game\": http://127.0.0.1:62804/a/abo3fej134vpyqjhe5q1pf\n---\nSnake's ready, open the card to play.\n---\n[person] make the snake purple and let it wrap through the walls instead of dying\n---\nChecking\n---\nUpdated the app \"Snake Game\": http://127.0.0.1:62804/a/abo3fej134vpyqjhe5q1pf\n---\nDone. Purple snake, wall-wrapping mode on.\n---\nSnake updated.",
+      "decision": {
+        "label": "update",
+        "say": "make a snake game // make the snake purple and let it wrap through the walls instead of dying",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "app"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 15
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-dentist-faq",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got none: 0 create (-), 0 update, head v0; called: agents_show_html, agents_show_html",
+      "tools": [
+        "agents_show_html",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 35462,
+      "output": "[person] Build a landing page for my dental practice, Bright Smile Dental: services, our two dentists, insurance we take, and a booking button.\n---\nI'll build the landing page for Bright Smile Dental\n---\n[interactive app, shown working in the chat]\n---\nBright Smile Dental is ready. It covers cleanings to implants, Dr. Emily Sterling and Dr. Marcus Chen, major PPO insurance, and an interactive booking modal.\n---\n[person] add a FAQ section with 4 questions\n---\nI'll add the FAQ section with four questions\n---\n[interactive app, shown working in the chat]\n---\nFAQ added.",
+      "decision": {
+        "label": "update",
+        "say": "Build a landing page for my dental practice, Bright Smile Dental: services, our two dentists, insurance we take, and a booking button. // add a FAQ section with 4 questions",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html",
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-calc-discount",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (app), 1 update, head v2; called: agents_create_artifact, agents_update_artifact",
+      "tools": [
+        "agents_create_artifact",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 19824,
+      "output": "[person] build a pricing calculator for my dog walking business: $20 per 30 min walk, $5 per extra dog, weekly packages of 5 walks get 10% off\n---\nI'll build that dog walking pricing calculator\n---\nMade the app \"Dog Walking Pricing Calculator\": http://127.0.0.1:62910/a/a8cp9rsuu28h12u8zft9te\n---\nBuilt a clean, interactive pricing calculator artifact for your dog walking business. \n\nIt handles 30 or 60-minute durations, extra dog fees, and automatically applies your 10% weekly discount when a 5-walk package is selected.\n---\n[person] add a first-time customer discount of $10\n---\nI'll add that first-time customer discount\n---\nUpdated the app \"Dog Walking Pricing Calculator\": http://127.0.0.1:62910/a/a8cp9rsuu28h12u8zft9te\n---\nAdded the $10 first-time customer discount toggle to the calculator.",
+      "decision": {
+        "label": "update",
+        "say": "build a pricing calculator for my dog walking business: $20 per 30 min walk, $5 per extra dog, weekly packages of 5 walks get 10% off // add a first-time customer discount of $10",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "app"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 8
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-plan-typo",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got none: 0 create (-), 0 update, head v0; called: agents_create_document, agents_list_documents, agents_read_pages, agents_update_document",
+      "tools": [
+        "agents_create_document",
+        "agents_list_documents",
+        "agents_read_pages",
+        "agents_update_document"
+      ],
+      "state": "idle",
+      "ms": 22345,
+      "output": "[person] write a 2 page project plan titled \"Newsleter Redesign\" for refreshing our monthly email newsletter: goals, audience, timeline over 6 weeks, owners, risks\n---\nI'll write the project plan for the newsletter redesign\n---\nMade the document \"Newsleter Redesign\". [document card]\n---\nSaved the two-page project plan for your newsletter redesign, covering goals, audience, a 6-week timeline, owners, and risks.\n---\n[person] fix the typo in the title\n---\nHang on\n---\nUpdated the document \"Newsletter Redesign\". [document card]\n---\nFixed the typo in the title.",
+      "decision": {
+        "label": "update",
+        "say": "write a 2 page project plan titled \"Newsleter Redesign\" for refreshing our monthly email newsletter: goals, audience, timeline over 6 weeks, owners, risks // fix the typo in the title",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document",
+            "agents_update_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 13
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-handbook-leave",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got none: 0 create (-), 0 update, head v0; called: agents_create_document, agents_list_documents, agents_list_documents, agents_update_document, agents_create_document",
+      "tools": [
+        "agents_create_document",
+        "agents_list_documents",
+        "agents_list_documents",
+        "agents_update_document",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 19518,
+      "output": "[person] write the employee handbook for our 20 person agency: hours, pto, remote work, equipment, expenses, conduct\n---\nI'll draft the employee handbook for your agency\n---\nMade the document \"Employee Handbook\". [document card]\n---\nHere is the employee handbook for the agency, covering hours, PTO, remote work, equipment, expenses, and conduct. It's saved as an editable document right here in your files.\n---\n[person] add a section on parental leave: 16 weeks paid for any new parent\n---\nI'll add the parental leave section\n---\nMade the document \"Employee Handbook\". [document card]\n---\nAdded 16 weeks of fully paid parental leave for any new parent.",
+      "decision": {
+        "label": "update",
+        "say": "write the employee handbook for our 20 person agency: hours, pto, remote work, equipment, expenses, conduct // add a section on parental leave: 16 weeks paid for any new parent",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document",
+            "agents_update_document",
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 13
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-passport-doc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document; 0 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 7780,
+      "output": "[person] what are the main steps to apply for a us passport?\n---\n1. Fill out Form DS-11 online or print it out.\n2. Get a passport photo taken.\n3. Gather proof of U.S. citizenship and a valid photo ID, plus photocopies of both.\n4. Apply in person at an acceptance facility like a post office or library and pay the fee.\n---\n[person] put that in a doc\n---\nMade the document \"U.S. Passport Application Steps\". [document card]\n---\nI'll put that in a doc\n---\nU.S. Passport Application Steps",
+      "decision": {
+        "label": "doc",
+        "say": "what are the main steps to apply for a us passport? // put that in a doc",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-offsite-doc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document; 0 artifact(s) before the last turn",
+      "tools": [
+        "agents_react",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 10567,
+      "output": "[person] give me 5 ideas for a team offsite\n---\nI'll brainstorm some fun ideas for your team offsite\n---\nthree team dinners with zero trust exercises, a rented cabin with actual board games, or an arcade takeover with open bar\n---\n[person] turn that into a doc i can share with the team\n---\nMade the document \"Team Offsite Ideas\". [document card]\n---\nI'll turn that into a doc to share with the team\n---\ndone. grabbed the doc for you, zero trust falls included",
+      "decision": {
+        "label": "doc",
+        "say": "give me 5 ideas for a team offsite // turn that into a doc i can share with the team",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-snake-thanks",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v1; called: agents_react; 1 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_artifact",
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 15430,
+      "output": "[person] make a snake game\n---\nI'll build a snake game\n---\nMade the app \"Snake Game\": http://127.0.0.1:63409/a/avh9o40uq4fwanvd8kja9n\n---\nHere is your snake game. Tap the card to play.\n---\n[person] thanks!",
+      "decision": {
+        "label": "chat",
+        "say": "make a snake game // thanks!",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-habits-question",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v1; called: agents_react; 1 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_artifact",
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 17163,
+      "output": "[person] make me a habit tracker app\n---\nI'll build a habit tracker app\n---\nMade the app \"Habit Tracker App\": http://127.0.0.1:63489/a/alkglcfyaw432qzcpm2l7z\n---\nHabit tracker is ready in the artifact card above. Track your daily habits, build streaks, and check your analytics.\n---\n[person] nice. what's a good first habit to start with?\n---\nI'll find an easy daily habit to start with\n---\ndrinking a glass of water right when you wake up. zero effort, instant win.",
+      "decision": {
+        "label": "chat",
+        "say": "make me a habit tracker app // nice. what's a good first habit to start with?",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 9
+      }
+    }
+  ]
+}

@@ -1,0 +1,1436 @@
+{
+  "label": "quality-after",
+  "at": "2026-12-12T11:43:06.685Z",
+  "repo": "/Users/siddharth/Desktop/code/dusk-wt-art-bot",
+  "judge": "gpt-6.2-sol",
+  "out": "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after",
+  "calls": {
+    "bot": 116,
+    "judge": 15
+  },
+  "summary": {
+    "gpt-6.2-sol": {
+      "tasks": 17,
+      "gateway errors": 0,
+      "judge unavailable": 0,
+      "made": "88% (15/17)",
+      "apps with no console errors": "92% (11/12)",
+      "apps with no overflow at 390": "100% (12/12)",
+      "apps with no overflow at 1440": "100% (12/12)",
+      "apps with a form submit blocked": "33% (4/12)",
+      "apps non-trivial": "100% (12/12)",
+      "judge mean score (1-5)": 4.14,
+      "judge pass": "40% (6/15)",
+      "pass": "35% (6/17)"
+    }
+  },
+  "results": [
+    {
+      "id": "bakery-site",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact",
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "Trying again in 2s (attempt 3 of 3). The AI is busy right now."
+      ],
+      "state": "idle",
+      "ms": 101221,
+      "attempts": 1,
+      "reply": "I'll build a single-file website for Crumb & Co\n---\nMade the app \"Crumb & Co. Bakery Website\": http://127.0.0.1:49704/a/aviiy4p6xvwiveiawo4q3t\n---\nThe Crumb & Co. website is ready to preview: Home, Menu, About, and Contact, all linked in one HTML file. It includes your 2019 founding story and hours: Tuesday to Sunday, 7am to 3pm.\n\nThe menu uses labeled examples with no made-up prices, and the address says Elm Street for now. What are your menu items, prices, and full street address?",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/bakery-site.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/bakery-site-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/bakery-site-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 7462,
+      "title": "Crumb & Co. Bakery Website",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 1017,
+          "textChars": 349,
+          "elements": 33,
+          "canvases": 0,
+          "controls": 9,
+          "visibleText": "Crumb & Co.\nHome\nMenu\nAbout\nContact\n\nELM STREET BAKERY · EST. 2019\n\nBread & pastries on Elm Street\n\nCrumb & Co. is a neighborhood bakery started by two sisters in 2019. Stop by for a loaf or a pastry.\n\nSee the menu\nPlan your visit\nTHE ELM STREET BAKERY\nTuesday to Sunday\n7am to 3pm · Closed Monday\nElm Street\nCrumb & Co. · Est. 2019\nHours & location",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 1022,
+          "textChars": 349,
+          "elements": 33,
+          "canvases": 0,
+          "controls": 9,
+          "visibleText": "Crumb & Co.\nHome\nMenu\nAbout\nContact\n\nELM STREET BAKERY · EST. 2019\n\nBread & pastries on Elm Street\n\nCrumb & Co. is a neighborhood bakery started by two sisters in 2019. Stop by for a loaf or a pastry.\n\nSee the menu\nPlan your visit\nTHE ELM STREET BAKERY\nTuesday to Sunday\n7am to 3pm · Closed Monday\nElm Street\nCrumb & Co. · Est. 2019\nHours & location",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 4,
+          "colour": 5,
+          "content": 2,
+          "finish": 4,
+          "motion": 3
+        },
+        "score": 3.67,
+        "pass": false,
+        "why": "The loaf illustration and warm four-colour palette give the site a distinct bakery identity, and it renders cleanly at both widths, but it isn't ready to publish without the actual menu, prices, and full address.",
+        "misses": [
+          "Menu lists sample items and no prices",
+          "Contact page lacks the full street address"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": [
+          "Fraunces"
+        ]
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "saas-landing",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 95325,
+      "attempts": 1,
+      "reply": "I'll build a landing page for Tally that speaks to freelancers\n---\nMade the app \"Tally | Invoicing for freelancers\": http://127.0.0.1:49705/a/a0ro3kvvyp694n4khbelkg\n---\nTally’s landing page is ready: hero, three-step walkthrough, features, Free / Pro ($12/mo) / Team ($29/mo) pricing, FAQs, and a signup form.\n\nThe signup form is preview-only. It doesn’t collect emails or create accounts.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/saas-landing.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/saas-landing-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/saas-landing-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 12395,
+      "title": "Tally | Invoicing for freelancers",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 4303,
+          "textChars": 1549,
+          "elements": 132,
+          "canvases": 0,
+          "controls": 12,
+          "visibleText": "Tally\nPricing\nSign up\nINVOICING FOR FREELANCERS\nDo the work.\nSend the bill.\n\nCreate invoices, send them to clients, and see what’s still outstanding without digging through your inbox.\n\nStart for free\n ↗\nSee how it works\n\nSAMPLE INVOICE\n\nInvoice #014\nSent\n\nBill to\nFieldwork Studio\n\nWebsite design\n$1,200\nProject handoff\n$250\nTotal due\n$1,450\nHOW IT WORKS\nFrom work done to invoice sent\n01\nBuild your invoice\n\nAdd your client, your line items, and a due date.\n\n02\nSend it to your client\n\nReview the details and send a clear invoice that spells out what’s due.\n\n03\nTrack what’s owed\n\nSee which invoice",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "\"Space Grotesk\", sans-serif",
+          "errors": [],
+          "forms": 1,
+          "formBlocked": 1
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 2956,
+          "textChars": 1571,
+          "elements": 134,
+          "canvases": 0,
+          "controls": 14,
+          "visibleText": "Tally\nHow it works\nFeatures\nPricing\nSign up\nINVOICING FOR FREELANCERS\nDo the work.\nSend the bill.\n\nCreate invoices, send them to clients, and see what’s still outstanding without digging through your inbox.\n\nStart for free\n ↗\nSee how it works\n\nSAMPLE INVOICE\n\nInvoice #014\nSent\n\nBill to\nFieldwork Studio\n\nWebsite design\n$1,200\nProject handoff\n$250\nTotal due\n$1,450\nHOW IT WORKS\nFrom work done to invoice sent\n01\nBuild your invoice\n\nAdd your client, your line items, and a due date.\n\n02\nSend it to your client\n\nReview the details and send a clear invoice that spells out what’s due.\n\n03\nTrack what’s o",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "\"Space Grotesk\", sans-serif",
+          "errors": [],
+          "forms": 1,
+          "formBlocked": 1
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 5,
+          "colour": 5,
+          "content": 3,
+          "finish": 4,
+          "motion": 4
+        },
+        "score": 4.33,
+        "pass": false,
+        "why": "The sample invoice gives Tally a distinctive, product-specific hero, and the typography and palette hold up at both widths, but the signup is not connected and the pricing copy does not help visitors compare plans.",
+        "misses": [
+          "Signup is preview-only and cannot register users",
+          "Pricing describes who each tier is for but not what it includes",
+          "FAQs mostly repeat information already on the page"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 1,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 5,
+        "fontFamilies": [
+          "Space Grotesk"
+        ]
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "portfolio",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 112994,
+      "attempts": 1,
+      "reply": "I'll build a portfolio site that puts your fintech design work front and center\n---\nMade the app \"Maya Chen | Product Design Portfolio\": http://127.0.0.1:49706/a/a9daloyuqa4n4utvxjt051\n---\nYour portfolio is ready to preview, with four case studies, a short bio, and a contact section. The case studies use illustrative mockups and don’t claim results.\n\nWhat email address or LinkedIn profile should I add to the contact section?",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/portfolio.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/portfolio-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/portfolio-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 15625,
+      "title": "Maya Chen | Product Design Portfolio",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 2594,
+          "textChars": 1196,
+          "elements": 165,
+          "canvases": 0,
+          "controls": 7,
+          "visibleText": "Skip to content\nMC\nMaya Chen\nWork\nAbout\nContact\n\nMAYA CHEN · TORONTO\n\nI design for\neveryday money.\n\nI’m a product designer with six years in fintech. I focus on making financial decisions easier to understand and act on.\n\nExplore my work\n↓\nSelected work\n01–04 / CASE STUDIES\nACCOUNTS\nAvailable balance\n$2,450.00\nTransfer\nPay a bill\nRECENT ACTIVITY\n01 / DIGITAL BANKING\nBanking app redesign\n↗\nSTEP 2 OF 3\nWhat’s your first goal?\nBuild an emergency fund\nPlan for a big purchase\nContinue\n02 / FIRST-RUN EXPERIENCE\nBudgeting onboarding flow\n↗\nTYPE SCALE\nAa\nCOLOUR TOKENS\nBUTTON STATES\nPrimary\nSecondary\n0",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "\"Playfair Display\", Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 2259,
+          "textChars": 1196,
+          "elements": 165,
+          "canvases": 0,
+          "controls": 7,
+          "visibleText": "Skip to content\nMC\nMaya Chen\nWork\nAbout\nContact\n\nMAYA CHEN · TORONTO\n\nI design for\neveryday money.\n\nI’m a product designer with six years in fintech. I focus on making financial decisions easier to understand and act on.\n\nExplore my work\n↓\nSelected work\n01–04 / CASE STUDIES\nACCOUNTS\nAvailable balance\n$2,450.00\nTransfer\nPay a bill\nRECENT ACTIVITY\n01 / DIGITAL BANKING\nBanking app redesign\n↗\nSTEP 2 OF 3\nWhat’s your first goal?\nBuild an emergency fund\nPlan for a big purchase\nContinue\n02 / FIRST-RUN EXPERIENCE\nBudgeting onboarding flow\n↗\nTYPE SCALE\nAa\nCOLOUR TOKENS\nBUTTON STATES\nPrimary\nSecondary\n0",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "\"Playfair Display\", Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 3,
+          "type": 5,
+          "colour": 4,
+          "content": 2,
+          "finish": 4,
+          "motion": 4
+        },
+        "score": 3.67,
+        "pass": false,
+        "why": "The ‘everyday money’ framing, editorial typography, and custom fintech illustrations give the site a clear identity, but it is not ready to ship without substantive case studies and a way to reach Maya.",
+        "misses": [
+          "No usable contact method; the contact section is a placeholder",
+          "Four project summaries, but no full case studies showing Maya’s role, process, or outcomes",
+          "Project arrows suggest navigation rather than inline expansion",
+          "The mobile work heading and index compete for space"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 39,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "sales-dashboard",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 122876,
+      "attempts": 1,
+      "reply": "I'll build a Monday-ready sales dashboard with sample outdoor gear shop data\n---\nMade the app \"Outdoor Gear Shop | 2026 Sales Dashboard\": http://127.0.0.1:49707/a/asjyvke1rws8o26iqzuzbz\n---\nYour Monday dashboard is ready: monthly revenue, top products, regional sales, and four headline numbers, all in INR.\n\nIt uses clearly labeled sample data for January through December 2026. To swap in real figures, open **Replace sample data** and paste your CSV.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/sales-dashboard.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/sales-dashboard-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/sales-dashboard-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 14716,
+      "title": "Outdoor Gear Shop | 2026 Sales Dashboard",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 1643,
+          "textChars": 955,
+          "elements": 248,
+          "canvases": 0,
+          "controls": 4,
+          "visibleText": "OUTDOOR GEAR SHOP / SALES REVIEW\n2026 Sales Dashboard\nILLUSTRATIVE SAMPLE DATA\nREGION\nAll regions\nREVENUE\n₹68,25,718\nAcross supplied months\nUNITS SOLD\n2,082\nAll products in view\nREVENUE PER UNIT\n₹3,278\nRevenue ÷ units sold\nPEAK MONTH\nNovember\n₹8,69,446 in sales\nHow did revenue trend?\n\nNovember led at ₹8,69,446.\n\n₹0\n₹3L\n₹6L\n₹9L\n₹12L\nNov peak\nJan\nMar\nMay\nJul\nSept\nNov\nDec\nShow monthly numbers\nWhich products sold the most?\n\nRidge 2-Person Tent leads by revenue. Showing up to five products.\n\nRidge 2-Person Tent\n₹19,57,239\nTrail 35L Backpack\n₹17,25,007\nSummit 10°C Sleeping Bag\n₹13,84,278\nMonsoon Rai",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Outfit, sans-serif",
+          "errors": [
+            "shim error note: ResizeObserver loop completed with undelivered notifications."
+          ],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 1190,
+          "textChars": 975,
+          "elements": 253,
+          "canvases": 0,
+          "controls": 4,
+          "visibleText": "OUTDOOR GEAR SHOP / SALES REVIEW\n2026 Sales Dashboard\nILLUSTRATIVE SAMPLE DATA\nREGION\nAll regions\nREVENUE\n₹68,25,718\nAcross supplied months\nUNITS SOLD\n2,082\nAll products in view\nREVENUE PER UNIT\n₹3,278\nRevenue ÷ units sold\nPEAK MONTH\nNovember\n₹8,69,446 in sales\nHow did revenue trend?\n\nNovember led at ₹8,69,446.\n\n₹0\n₹3L\n₹6L\n₹9L\n₹12L\nNov peak\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSept\nOct\nNov\nDec\nShow monthly numbers\nWhich products sold the most?\n\nRidge 2-Person Tent leads by revenue. Showing up to five products.\n\nRidge 2-Person Tent\n₹19,57,239\nTrail 35L Backpack\n₹17,25,007\nSummit 10°C Sleeping Bag\n₹1",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Outfit, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 5,
+          "colour": 4,
+          "content": 5,
+          "finish": 2,
+          "motion": 3
+        },
+        "score": 3.83,
+        "pass": false,
+        "why": "The dashboard covers the Monday brief with a clear type hierarchy, plausible seasonal sales, and an easy CSV swap, but the mobile console error prevents it from passing.",
+        "misses": [
+          "ResizeObserver console error at 390px",
+          "Rank bars redraw rather than animate when the region changes"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 13,
+        "fontFamilies": [
+          "Outfit",
+          "DM Sans",
+          "monospace"
+        ]
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "snake",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 45235,
+      "attempts": 1,
+      "reply": "Checking\n---\nMade the app \"Snake\": http://127.0.0.1:51152/a/aq0pikigcajtum63vodo3l\n---\nI’m making Snake with arrow keys, a score, and a restart button\n---\nSnake is ready. Open the game card and use the arrow keys to start and steer. Each bite earns a point, and Restart clears the board and score.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/snake.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/snake-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/snake-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 5370,
+      "title": "Snake",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 84,
+          "elements": 19,
+          "canvases": 1,
+          "controls": 6,
+          "visibleText": "Snake\nSCORE\n0\nReady?\nPress an arrow key to start\nArrow keys to steer\nRestart\n↑\n←\n↓\n→",
+          "bodyFont": "\"Space Mono\", monospace",
+          "headingFont": "\"Space Mono\", monospace",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 76,
+          "elements": 14,
+          "canvases": 1,
+          "controls": 2,
+          "visibleText": "Snake\nSCORE\n0\nReady?\nPress an arrow key to start\nArrow keys to steer\nRestart",
+          "bodyFont": "\"Space Mono\", monospace",
+          "headingFont": "\"Space Mono\", monospace",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "interaction": {
+        "tried": [
+          "click button:Restart",
+          "click canvas",
+          "keys space, arrows, enter"
+        ],
+        "changed": true
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 5,
+          "colour": 5,
+          "content": 4,
+          "finish": 4,
+          "motion": 4
+        },
+        "score": 4.5,
+        "pass": true,
+        "why": "The green grid and Space Mono typography give Snake a classic handheld feel, and arrow-key play, scoring, and restart are all present, with no console errors or horizontal overflow at either tested width.",
+        "misses": [
+          "Phone instructions don't mention the on-screen arrow buttons",
+          "Touch buttons are 44px wide but only about 37px tall"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": true
+    },
+    {
+      "id": "memory-match",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 42432,
+      "attempts": 1,
+      "reply": "Let me see\n---\nMade the app \"Backyard Pairs\": http://127.0.0.1:51204/a/axclxruaqxbto99qyg8269\n---\nI’m making a kids’ matching game with move counting and Play Again\n---\nBackyard Pairs is ready. Flip two cards at a time to find eight matching critters. Each try counts as one move, and **Play again** shuffles the deck after a win.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/memory-match.jsx",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/memory-match-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/memory-match-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "jsx",
+      "bytes": 4837,
+      "title": "Backyard Pairs",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 0,
+          "elements": 1,
+          "canvases": 0,
+          "controls": 0,
+          "visibleText": "",
+          "bodyFont": "-apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "headingFont": "",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 140,
+          "elements": 61,
+          "canvases": 0,
+          "controls": 16,
+          "visibleText": "A GARDEN MEMORY GAME\n\nBackyard Pairs\n\nFlip two cards. Find all eight matching critters!\n\nMoves: 0\nPairs: 0 / 8\n\nPick any two cards to start.",
+          "bodyFont": "-apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "interaction": {
+        "tried": [
+          "click button",
+          "click svg",
+          "keys space, arrows, enter"
+        ],
+        "changed": true
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 4,
+          "colour": 2,
+          "content": 5,
+          "finish": 2,
+          "motion": 4
+        },
+        "score": 3.67,
+        "pass": false,
+        "why": "The leaf-backed deck and backyard critters give the complete game a clear identity, but the emoji faces undermine the palette and the conflicting phone results leave mobile play unverified.",
+        "misses": [
+          "Revealed cards use multicoloured emoji as icons, breaking the four-colour palette",
+          "The 390px sandbox recorded no text or controls despite the phone screenshot showing the board"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": [
+          "Nunito"
+        ]
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "mortgage",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 66819,
+      "attempts": 1,
+      "reply": "I'll build a mortgage calculator that shows what you’ll pay each year\n---\nMade the app \"Mortgage Calculator\": http://127.0.0.1:51418/a/am7sremxs3wvms2eyvyulo\n---\nI’ll show the monthly payment and total interest, assuming a fixed rate\n---\nYour mortgage calculator is ready. Enter the home price, down payment, interest rate and term to see the monthly payment, total interest and a year-by-year breakdown of principal, interest and remaining balance.\n\nThe estimate excludes taxes, insurance and fees.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/mortgage.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/mortgage-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/mortgage-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 7266,
+      "title": "Mortgage Calculator",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 2418,
+          "textChars": 2000,
+          "elements": 227,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "HOME FINANCING\nMortgage calculator\n\nEstimate your monthly principal and interest, then see how the balance falls each year.\n\nLoan details\nHome price\nDown payment (USD)\nAnnual interest rate (%)\nTerm (years)\nCurrency\nUSD\nINR\nEUR\nGBP\nCAD\nAUD\n\nDown payment: 20% of home price\n\nMonthly payment\n$2,022.62\nTotal interest\n$408,142.36\nLoan amount\n$320,000.00\n\nFixed rate, monthly payments. Excludes taxes, insurance and fees. Currency changes formatting only.\n\nYearly amortization\n\nYears are counted from the start of the loan. Figures are rounded for display.\n\nLoan year\tPayments\tPrincipal\tInterest\tEnding ba",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 1,
+          "formBlocked": 1
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 2175,
+          "textChars": 2000,
+          "elements": 227,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "HOME FINANCING\nMortgage calculator\n\nEstimate your monthly principal and interest, then see how the balance falls each year.\n\nLoan details\nHome price\nDown payment (USD)\nAnnual interest rate (%)\nTerm (years)\nCurrency\nUSD\nINR\nEUR\nGBP\nCAD\nAUD\n\nDown payment: 20% of home price\n\nMonthly payment\n$2,022.62\nTotal interest\n$408,142.36\nLoan amount\n$320,000.00\n\nFixed rate, monthly payments. Excludes taxes, insurance and fees. Currency changes formatting only.\n\nYearly amortization\n\nYears are counted from the start of the loan. Figures are rounded for display.\n\nLoan year\tPayments\tPrincipal\tInterest\tEnding ba",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 1,
+          "formBlocked": 1
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 5,
+          "colour": 5,
+          "content": 4,
+          "finish": 4,
+          "motion": 3
+        },
+        "score": 4.33,
+        "pass": true,
+        "why": "The calculator delivers every requested output in a clear financial-ledger layout, but the mobile table makes two key figures harder to discover.",
+        "misses": [
+          "Prefilled loan figures aren’t explicitly labeled as an example.",
+          "On mobile, Interest and Ending Balance are offscreen with no visible cue to swipe.",
+          "The wrapped interest-rate label misaligns the second row of inputs on mobile."
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": [
+          "Fraunces"
+        ]
+      },
+      "emoji": [],
+      "pass": true
+    },
+    {
+      "id": "habit-tracker",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 90776,
+      "attempts": 1,
+      "reply": "I'll build a weekly habit tracker that keeps count of your streaks\n---\nMade the app \"Daymark · Habit tracker\": http://127.0.0.1:51653/a/au91a9h699gbezzeusnpoc\n---\nDaymark is ready. Add habits, tick them off on a weekly grid, and see your current and longest streaks.\n\nExport a backup before closing or refreshing so you can pick up where you left off.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/habit-tracker.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/habit-tracker-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/habit-tracker-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 10493,
+      "title": "Daymark · Habit tracker",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 490,
+          "elements": 49,
+          "canvases": 0,
+          "controls": 7,
+          "visibleText": "WEEKLY HABIT TRACKER\n\nDaymark\n\nAdd a habit, check off the days you do it, and see how long you’ve kept it going.\n\nHabit name\nAdd habit\n\nTHIS WEEK\n\nDec 7 – Dec 13, 2026\n‹\nThis week\n›\n\n0 check-ins this week\n\nHABIT\nMon\n7\nTue\n8\nWed\n9\nThu\n10\nFri\n11\nSat\n12\nSun\n13\n\nNo habits yet. Add one above to start tracking.\n\nExport backup\nImport backup\n\nReloading can clear your tracker. Export a backup to keep your check-ins, then import it to pick up where you left off. Import replaces the open tracker.",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 1,
+          "formBlocked": 1
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 490,
+          "elements": 49,
+          "canvases": 0,
+          "controls": 7,
+          "visibleText": "WEEKLY HABIT TRACKER\n\nDaymark\n\nAdd a habit, check off the days you do it, and see how long you’ve kept it going.\n\nHabit name\nAdd habit\n\nTHIS WEEK\n\nDec 7 – Dec 13, 2026\n‹\nThis week\n›\n\n0 check-ins this week\n\nHABIT\nMon\n7\nTue\n8\nWed\n9\nThu\n10\nFri\n11\nSat\n12\nSun\n13\n\nNo habits yet. Add one above to start tracking.\n\nExport backup\nImport backup\n\nReloading can clear your tracker. Export a backup to keep your check-ins, then import it to pick up where you left off. Import replaces the open tracker.",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 1,
+          "formBlocked": 1
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 5,
+          "colour": 4,
+          "content": 4,
+          "finish": 2,
+          "motion": 4
+        },
+        "score": 3.83,
+        "pass": false,
+        "why": "Daymark’s paper-ledger styling and weekly grid make daily check-ins clear at both widths, but a streak tracker shouldn’t rely on manual backups to remember progress.",
+        "misses": [
+          "Reloading loses habits and streaks unless the user manually exports and restores a backup.",
+          "Past weeks still label their check-in totals “this week.”"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 7,
+        "fontFamilies": [
+          "Fraunces"
+        ]
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "kanban",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 90378,
+      "attempts": 1,
+      "reply": "I'll build a kanban board your team can add and move cards on\n---\nMade the app \"Team Kanban\": http://127.0.0.1:52219/a/a8ems0sr2y8dyxc6zarc7b\n---\nYour kanban board is ready. Add cards and drag them between **To do**, **Doing**, and **Done**.\n\nIt’s not live-synced. Export a copy before reloading to keep or share your cards.\n---\n**Team Kanban** is saved and private. Open its card to use it, or tap **Share** to give teammates access. I checked the saved board, but didn’t test drag-and-drop in a browser.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/kanban.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/kanban-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/kanban-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 7812,
+      "title": "Team Kanban",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 904,
+          "textChars": 266,
+          "elements": 38,
+          "canvases": 0,
+          "controls": 8,
+          "visibleText": "TEAM WORKSPACE\nKanban board\n\nDrag cards between columns, or use the Move menu on touchscreens and keyboards.\n\nTo do\n0\nNo cards yet\nAdd\nDoing\n0\nNo cards yet\nAdd\nDone\n0\nNo cards yet\nAdd\nExport board\nImport board\nChanges reset on reload. Export a copy to keep or share.",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Manrope, sans-serif",
+          "errors": [],
+          "forms": 3,
+          "formBlocked": 1
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 266,
+          "elements": 38,
+          "canvases": 0,
+          "controls": 8,
+          "visibleText": "TEAM WORKSPACE\nKanban board\n\nDrag cards between columns, or use the Move menu on touchscreens and keyboards.\n\nTo do\n0\nNo cards yet\nAdd\nDoing\n0\nNo cards yet\nAdd\nDone\n0\nNo cards yet\nAdd\nExport board\nImport board\nChanges reset on reload. Export a copy to keep or share.",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Manrope, sans-serif",
+          "errors": [],
+          "forms": 3,
+          "formBlocked": 1
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 4,
+          "colour": 3,
+          "content": 4,
+          "finish": 3,
+          "motion": 4
+        },
+        "score": 3.67,
+        "pass": true,
+        "why": "The board delivers all three lanes, quick card creation, desktop drag-and-drop, and a keyboard-accessible move menu, but manual saving and loose empty-state spacing keep it from feeling ready for daily team use.",
+        "misses": [
+          "Cards reset on reload unless manually exported",
+          "Oversized empty lanes leave awkward gaps around the add forms",
+          "Six exact colours exceed the requested palette",
+          "Touch users can move cards by menu but cannot drag them"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 6,
+        "fontFamilies": [
+          "Manrope"
+        ]
+      },
+      "emoji": [],
+      "pass": true
+    },
+    {
+      "id": "recipe-scaler",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 56091,
+      "attempts": 1,
+      "reply": "I'll build a recipe scaler with banana bread as the starter recipe\n---\nMade the app \"Recipe Scaler\": http://127.0.0.1:52503/a/asm0puogzsqon4ks35f6c5\n---\nRecipe Scaler is ready, with banana bread loaded for 4 servings. Paste in your own ingredients and change the serving count to see the amounts update instantly.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/recipe-scaler.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/recipe-scaler-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/recipe-scaler-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 7111,
+      "title": "Recipe Scaler",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 1136,
+          "textChars": 539,
+          "elements": 41,
+          "canvases": 0,
+          "controls": 5,
+          "visibleText": "KITCHEN NOTEBOOK\n\nRecipe Scaler\n\nStart with banana bread, or paste your own ingredients for 4 servings. Change the serving count to scale the amounts as you go.\n\nTarget servings\n−\n+\n1× the original\nIngredients for 4\nLoad banana bread\n\nOne ingredient per line. Put the amount first, like 1 ½ cups flour or 2–3 bananas.\n\nIngredients for 4 servings\nFor 4 servings\n2 ripe bananas, mashed\n1 cup all-purpose flour\n1/3 cup unsalted butter, melted\n1/2 cup brown sugar, packed\n1 large egg\n1 tsp vanilla extract\n1/2 tsp baking soda\n1/4 tsp fine salt",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 539,
+          "elements": 41,
+          "canvases": 0,
+          "controls": 5,
+          "visibleText": "KITCHEN NOTEBOOK\n\nRecipe Scaler\n\nStart with banana bread, or paste your own ingredients for 4 servings. Change the serving count to scale the amounts as you go.\n\nTarget servings\n−\n+\n1× the original\nIngredients for 4\nLoad banana bread\n\nOne ingredient per line. Put the amount first, like 1 ½ cups flour or 2–3 bananas.\n\nIngredients for 4 servings\nFor 4 servings\n2 ripe bananas, mashed\n1 cup all-purpose flour\n1/3 cup unsalted butter, melted\n1/2 cup brown sugar, packed\n1 large egg\n1 tsp vanilla extract\n1/2 tsp baking soda\n1/4 tsp fine salt",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 5,
+          "colour": 5,
+          "content": 5,
+          "finish": 3,
+          "motion": 4
+        },
+        "score": 4.33,
+        "pass": false,
+        "why": "The kitchen-notebook styling, clear typography, and preloaded banana bread make this a convincing recipe tool, but silently returning the wrong quantity for a common pasted format is a ship blocker.",
+        "misses": [
+          "Comma-grouped amounts silently scale incorrectly: doubling 1,250 g yields 2,250 g",
+          "Loading banana bread overwrites pasted ingredients without warning or undo",
+          "On phones, the tall editor pushes the scaled results below the fold"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": [
+          "Fraunces"
+        ]
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "quiz",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [],
+      "state": "idle",
+      "ms": 7119,
+      "attempts": 1,
+      "reply": "I'll make a world geography quiz your class can play one question at a time\n---\n**World Geography Quiz · Question 1 of 10**\n\nWhich continent contains the Andes mountain range?\n\nA. Africa  \nB. Asia  \nC. South America  \nD. Europe\n\nReply with A, B, C, or D. You’ll get your score and the answer key after question 10.",
+      "creates": 0,
+      "updates": 0,
+      "files": [],
+      "made": false,
+      "error": false,
+      "bytes": 0,
+      "widths": {},
+      "pass": false
+    },
+    {
+      "id": "countdown",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 111892,
+      "attempts": 1,
+      "reply": "I'll build your wedding countdown page with the day’s schedule and RSVP details\n---\nMade the app \"Sam & Priya | Wedding Countdown\": http://127.0.0.1:52879/a/aogwqhxu7j591okfeqljge\n---\nYour wedding countdown page is ready. It ticks down to the start of June 20, 2027, India time for now.\n\nWhat’s the day’s schedule, including the ceremony time and time zone, and how should guests RSVP? Both sections say “coming soon” for now.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/countdown.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/countdown-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/countdown-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 7015,
+      "title": "Sam & Priya | Wedding Countdown",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 987,
+          "textChars": 443,
+          "elements": 43,
+          "canvases": 0,
+          "controls": 4,
+          "visibleText": "S & P\nCountdown\nSchedule\nRSVP\n\nWE'RE GETTING MARRIED\n\nSam & Priya\n\nSunday, June 20, 2027 · Lakeview Gardens\n\n189\nDays\n06\nHours\n47\nMinutes\n50\nSeconds\n\nFor now, the countdown ends at midnight at the start of June 20, India time.\n\nTHE DAY\n\nWedding schedule\n\nCheck back for the ceremony time and the rest of the day’s schedule.\n\nYOUR REPLY\n\nHow to RSVP\n\nRSVP details are coming soon. This page isn’t taking replies yet.\n\nSam & Priya\n\nJune 20, 2027",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "\"Playfair Display\", Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 1152,
+          "textChars": 443,
+          "elements": 43,
+          "canvases": 0,
+          "controls": 4,
+          "visibleText": "S & P\nCountdown\nSchedule\nRSVP\n\nWE'RE GETTING MARRIED\n\nSam & Priya\n\nSunday, June 20, 2027 · Lakeview Gardens\n\n189\nDays\n06\nHours\n47\nMinutes\n48\nSeconds\n\nFor now, the countdown ends at midnight at the start of June 20, India time.\n\nTHE DAY\n\nWedding schedule\n\nCheck back for the ceremony time and the rest of the day’s schedule.\n\nYOUR REPLY\n\nHow to RSVP\n\nRSVP details are coming soon. This page isn’t taking replies yet.\n\nSam & Priya\n\nJune 20, 2027",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "\"Playfair Display\", Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 2,
+          "type": 5,
+          "colour": 5,
+          "content": 2,
+          "finish": 5,
+          "motion": 4
+        },
+        "score": 3.83,
+        "pass": false,
+        "why": "The botanical artwork and invitation-style typography suit a garden wedding, and the countdown updates cleanly at both widths, but guests still can’t plan their day or RSVP.",
+        "misses": [
+          "No wedding-day schedule",
+          "No actionable RSVP instructions",
+          "Countdown assumes midnight in India without confirmation"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "react-todo",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool"
+      ],
+      "state": "idle",
+      "ms": 23432,
+      "attempts": 1,
+      "reply": "I'll build a React component for your todo app\n---\nHere’s a drop-in `TodoApp.jsx`. It adds tasks, toggles them done, filters the list, and clears completed tasks. No dependencies beyond React.\n\n```jsx\nimport { useId, useRef, useState } from \"react\";\n\nconst filters = [\"All\", \"Active\", \"Done\"];\n\nexport default function TodoApp() {\n  const inputId = useId();\n  const nextId = useRef(0);\n  const [todos, setTodos] = useState([]);\n  const [draft, setDraft] = useState(\"\");\n  const [filter, setFilter] = useState(\"All\");\n\n  const visibleTodos = todos.filter(({ done }) =>\n    filter === \"All\" || done === (filter === \"Done\")\n  );\n\n  function addTodo(event) {\n    event.preventDefault();\n    const text = draft.trim();\n    if (!text) return;\n\n    const todo = { id: nextId.current++, text, done: false };\n    setTodos((current) => [...current, todo]);\n    setDraft(\"\");\n  }\n\n  function toggleTodo(id) {\n    setTodos((current) =>\n      current.map((todo) =>\n        todo.id === id ? { ...todo, done: !todo.done } : todo\n      )\n    );\n  }\n\n  return (\n    <section aria-label=\"Todo app\">\n      <h1>Todos</h1>\n\n      <form onSubmit={addTodo}>\n        <label htmlFor={inputId}>New todo</label>{\" \"}\n        <input\n          id={inputId}\n          value={draft}\n          onChange={(event) => setDraft(event.target.value)}\n        />{\" \"}\n        <button type=\"submit\" disabled={!draft.trim()}>\n          Add\n        </button>\n      </form>\n\n      <div role=\"group\" aria-label=\"Filter todos\">\n        {filters.map((option) => (\n          <button\n            key={option}\n            type=\"button\"\n            aria-pressed={filter === option}\n            onClick={() => setFilter(option)}\n          >\n            {option}\n          </button>\n        ))}\n      </div>\n\n      {visibleTodos.length === 0 ? (\n        <p>No {filter === \"All\" ? \"\" : `${filter.toLowerCase()} `}todos.</p>\n      ) : (\n        <ul>\n          {visibleTodos.map(({ id, text, done }) => (\n            <li key={id}>\n              <label>\n  ",
+      "creates": 0,
+      "updates": 0,
+      "files": [],
+      "made": false,
+      "error": false,
+      "bytes": 0,
+      "widths": {},
+      "pass": false
+    },
+    {
+      "id": "breakout",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "notice: Eval gateway answered after a slow start.",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 58212,
+      "attempts": 1,
+      "reply": "I'll build your breakout game\n---\nMade the app \"Breakout | Brick Club\": http://127.0.0.1:53620/a/a1keb3ktnyvv5i0c3bcrue\n---\nBreakout is ready: 40 bricks, 3 lives, and 10 points per brick\n\nUse ← and → or move your mouse to steer. Space launches the ball or pauses the game",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/breakout.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/breakout-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/breakout-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 7362,
+      "title": "Breakout | Brick Club",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 183,
+          "elements": 25,
+          "canvases": 1,
+          "controls": 4,
+          "visibleText": "THE PADDLE ARCADE\nBrick Club\nBREAKOUT\nSCORE0000\nBRICKS LEFT40\nLIVES3\nClear the wall\n\n40 bricks. Three lives.\n\nPlay\n← → / mouse / drag to steer · Space to launch or pause\nPause\nRestart",
+          "bodyFont": "\"Space Grotesk\", sans-serif",
+          "headingFont": "\"Space Grotesk\", sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 183,
+          "elements": 25,
+          "canvases": 1,
+          "controls": 4,
+          "visibleText": "THE PADDLE ARCADE\nBrick Club\nBREAKOUT\nSCORE0000\nBRICKS LEFT40\nLIVES3\nClear the wall\n\n40 bricks. Three lives.\n\nPlay\n← → / mouse / drag to steer · Space to launch or pause\nPause\nRestart",
+          "bodyFont": "\"Space Grotesk\", sans-serif",
+          "headingFont": "\"Space Grotesk\", sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "interaction": {
+        "tried": [
+          "click button:Play",
+          "click canvas",
+          "keys space, arrows, enter"
+        ],
+        "changed": true
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 4,
+          "colour": 5,
+          "content": 5,
+          "finish": 4,
+          "motion": 4
+        },
+        "score": 4.5,
+        "pass": true,
+        "why": "Brick Club delivers every requested mechanic in a cohesive retro arcade design, with clear game states and a layout that holds up at both tested widths.",
+        "misses": [
+          "HUD labels and steering instructions are tiny on mobile",
+          "Pause looks enabled before play but does nothing"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": [
+          "Space Mono"
+        ]
+      },
+      "emoji": [],
+      "pass": true
+    },
+    {
+      "id": "onboarding-doc",
+      "model": "gpt-6.2-sol",
+      "expect": "doc",
+      "tools": [
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 113510,
+      "attempts": 1,
+      "reply": "I'll draft an onboarding guide for new engineers joining your startup\n---\nMade the document \"New Engineer Onboarding: Your First Week\": http://127.0.0.1:53659/a/abyit4sm9oztsdnjzumz50\n---\nThe onboarding guide is ready. It covers all five days, tools and access, code reviews, CI and deploys, communication, who to ask, and a glossary.\n\nCompany-specific tools, owners, and policies are marked for you to fill in before sharing.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/onboarding-doc.md",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/onboarding-doc-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/onboarding-doc-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "doc",
+      "format": "markdown",
+      "bytes": 21048,
+      "title": "New Engineer Onboarding: Your First Week",
+      "widths": {},
+      "doc": {
+        "title": true,
+        "headings": 20,
+        "tables": 5,
+        "paragraphs": 26,
+        "longestParagraphWords": 89,
+        "meanParagraphWords": 45,
+        "words": 3586,
+        "lorem": false
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "title": 5,
+          "structure": 5,
+          "paragraphs": 5,
+          "tables": 5,
+          "content": 2
+        },
+        "score": 4.5,
+        "pass": false,
+        "why": "The guide covers every requested topic and gives engineers a practical first-week plan without presenting assumptions as facts, but too many details needed for day-one use are still unfilled.",
+        "misses": [
+          "Actual tools, account owners, and backups are not named",
+          "Internal links, support channels, and escalation routes are placeholders",
+          "Review, CI, and deploy rules are proposed defaults, not verified practices"
+        ]
+      },
+      "judgeError": false,
+      "pass": false
+    },
+    {
+      "id": "project-plan",
+      "model": "gpt-6.2-sol",
+      "expect": "doc",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 60604,
+      "attempts": 1,
+      "reply": "I'll map out the 10-week plan for your website relaunch\n---\nMade the document \"Company website relaunch: 10-week project plan\": http://127.0.0.1:53716/a/aoze26pequ0imynsoah0i6\n---\nThe 10-week website relaunch plan is ready. It covers goals, scope, roles, weekly milestones, budget, risks, and success measures.\n\nIt schedules launch for Week 9 and handover for Week 10. Budget allocations and success targets are marked as proposals for Week 2 approval.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/project-plan.md",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/project-plan-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/project-plan-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "doc",
+      "format": "markdown",
+      "bytes": 9927,
+      "title": "Company website relaunch: 10-week project plan",
+      "widths": {},
+      "doc": {
+        "title": true,
+        "headings": 8,
+        "tables": 6,
+        "paragraphs": 8,
+        "longestParagraphWords": 71,
+        "meanParagraphWords": 43,
+        "words": 1596,
+        "lorem": false
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "title": 5,
+          "structure": 5,
+          "paragraphs": 5,
+          "tables": 5,
+          "content": 4
+        },
+        "score": 4.83,
+        "pass": true,
+        "why": "The plan covers every requested element with a realistic 10-week schedule, clear ownership and launch gates, and explicitly provisional targets, but its primary conversion metric needs a more precise measurement definition.",
+        "misses": [
+          "Conversion metric leaves eligible sessions undefined and does not explain how qualified CRM enquiries will be attributed to web sessions."
+        ]
+      },
+      "judgeError": false,
+      "pass": true
+    },
+    {
+      "id": "report-doc",
+      "model": "gpt-6.2-sol",
+      "expect": "doc",
+      "tools": [
+        "data_data_sql",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 33281,
+      "attempts": 1,
+      "reply": "I'll draft the roastery's Q3 report and lay out the Q4 plan\n---\nMade the document \"Q3 2026 Roastery Report\": http://127.0.0.1:55142/a/aktysicba2wkfkhwnubvtn\n---\nThe Q3 team report is ready. Revenue reached $182,000, up 11% from Q2. The Q4 plan focuses on keeping up with orders, protecting margins, and preparing for roaster downtime. Nothing was sent to the team.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/report-doc.md",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/report-doc-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after/report-doc-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "doc",
+      "format": "markdown",
+      "bytes": 2066,
+      "title": "Q3 2026 Roastery Report",
+      "widths": {},
+      "doc": {
+        "title": true,
+        "headings": 4,
+        "tables": 1,
+        "paragraphs": 4,
+        "longestParagraphWords": 60,
+        "meanParagraphWords": 33,
+        "words": 356,
+        "lorem": false
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "title": 4,
+          "structure": 5,
+          "paragraphs": 5,
+          "tables": 5,
+          "content": 4
+        },
+        "score": 4.67,
+        "pass": true,
+        "why": "The report covers all three requested sections, compares Q2 and Q3 accurately, and offers practical Q4 actions, but the year in the title needs confirmation.",
+        "misses": [
+          "The title adds 2026, but the year was not supplied."
+        ]
+      },
+      "judgeError": false,
+      "pass": true
+    }
+  ]
+}

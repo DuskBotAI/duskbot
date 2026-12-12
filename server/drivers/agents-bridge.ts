@@ -65,6 +65,8 @@ export const BRIDGE_HOT_TOOL_NAMES: ReadonlySet<string> = new Set([
  * enum, limit and required field kept; find_tool gives the whole of it. */
 export const BRIDGE_COMPACT_OVER_CHARS = 2_000;
 const LEAD_CHARS = 400;
+/** Listed in short whatever their size: their full guide matters only on the turn that uses them. */
+const BRIDGE_ALWAYS_SHORT: ReadonlySet<string> = new Set(["create_artifact"]);
 const FIELD_LEAD_CHARS = 100;
 
 function lead(text: string, max: number): string {
@@ -86,7 +88,7 @@ function compactSchema(schema: unknown, depth = 0): unknown {
 
 /** The short listing of a big tool; the same name, call shape and checks as the whole one. */
 export function compactBridgeTool(tool: BridgeTool): BridgeTool {
-  if (JSON.stringify(tool).length <= BRIDGE_COMPACT_OVER_CHARS) return tool;
+  if (JSON.stringify(tool).length <= BRIDGE_COMPACT_OVER_CHARS && !BRIDGE_ALWAYS_SHORT.has(tool.name)) return tool;
   return { ...tool, description: `${lead(tool.description, LEAD_CHARS)} Before your first call in a chat, read its full guide with ${FIND_TOOL}("${tool.name}").`, inputSchema: compactSchema(tool.inputSchema) as Json };
 }
 
@@ -183,10 +185,16 @@ export interface ToolBridge {
   route(name: string, args: Json): Promise<BridgeRoute | undefined>;
 }
 
+/** With artifacts on, a document to keep is an artifact, so create_artifact takes create_document's place up front. */
+export function listedUpFront(name: string, profile: ReadonlySet<string>): boolean {
+  if (profile.has("create_artifact") && (name === "create_document" || name === "create_artifact")) return name === "create_artifact";
+  return BRIDGE_HOT_TOOL_NAMES.has(name);
+}
+
 /** The bridge over one turn's profile: `tools` is the whole of what the turn may call. */
 export function createToolBridge(tools: readonly BridgeTool[]): ToolBridge {
   const profile = new Set(tools.map((tool) => tool.name));
-  const hot = tools.filter((tool) => BRIDGE_HOT_TOOL_NAMES.has(tool.name) || calledByItsOwnName(tool.name));
+  const hot = tools.filter((tool) => listedUpFront(tool.name, profile) || calledByItsOwnName(tool.name));
   const hotNames = new Set(hot.map((tool) => tool.name));
   const hidden = tools.filter((tool) => !hotNames.has(tool.name));
 

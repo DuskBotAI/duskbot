@@ -139,6 +139,28 @@ describe("artifact tools", () => {
     expect(f.service.requests.at(-1)!.body).toMatchObject({ baseVersion: 3 });
   });
 
+  it("applies targeted edits to the version it last saw and saves the whole result as a new version", async () => {
+    const f = setup();
+    signIn(f.service.base);
+    await f.call({ ...app, content: "<!doctype html><h1>Tips</h1><button>Go</button>" });
+    const id = f.cards[0]!.card.id;
+    const edited = await f.call({ action: "update", id, edits: [{ find: "<button>Go</button>", replace: "<button>Go</button><button>Reset</button>" }] });
+    expect(edited.status).toBe(200);
+    expect(f.service.requests.at(-1)!.body).toMatchObject({ baseVersion: 1, content: "<!doctype html><h1>Tips</h1><button>Go</button><button>Reset</button>" });
+    expect(f.cards[1]!.card).toMatchObject({ id, version: 2, change: "updated" });
+
+    const missing = await f.call({ action: "update", id, edits: [{ find: "<button>Stop</button>", replace: "" }] });
+    expect(missing.status).toBe(400);
+    expect(String(missing.body.error)).toContain("matches nothing");
+    expect((await f.call({ action: "update", id, content: "<h1>x</h1>", edits: [{ find: "Go", replace: "Run" }] })).status).toBe(400);
+
+    f.service.editElsewhere(id, "<h1>edited by the person</h1><button>Go</button>");
+    const stale = await f.call({ action: "update", id, edits: [{ find: "Go", replace: "Run" }] });
+    expect(stale.status).toBe(409);
+    expect(String(stale.body.error)).toContain("Call list_artifacts with this id");
+    expect(f.cards).toHaveLength(2);
+  });
+
   it("won't write blind: a bot that never read the artifact is told to read it first, and then writes against what it read", async () => {
     const f = setup();
     signIn(f.service.base);

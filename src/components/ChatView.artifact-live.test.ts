@@ -37,6 +37,7 @@ const { noteTurnEvent, resetTurnLive } = await import("@/state/turn-status");
 const { resetLandedReplies } = await import("@/hooks/use-landed-reply");
 const { resetSentTurns } = await import("@/state/sent-turn");
 const { artifactPanelState, resetArtifactPanelForTests, showInPanel } = await import("./artifacts/panel-state");
+const { onArtifactLanded } = await import("./artifacts/artifact-live");
 
 const THREAD = "selected";
 const started = Date.UTC(2026, 9, 23, 12, 0, 0);
@@ -127,6 +128,19 @@ describe("an artifact being written", () => {
     expect(liveRow(), "the card took over while the call still ran").toBeNull();
     expect(cards()).toHaveLength(1);
     expect([...column.children].findIndex((child) => child.querySelector("[data-artifact-card]")), "the card sits where the row was").toBe(at);
+  });
+
+  it("tells a listener once when a card lands, and not for one read back from history", () => {
+    const seen: string[] = [];
+    const stop = onArtifactLanded((landing) => seen.push(`${landing.messageId}:${landing.card.version}:${landing.threadId}`));
+    try {
+      render(busyBot([ask, cardRow("old", 1, "created")], false));
+      render(busyBot([ask, cardRow("old", 1, "created"), { ...cardRow("new", 2, "updated"), at: Date.now() }], false));
+      render(busyBot([ask, cardRow("old", 1, "created"), { ...cardRow("new", 2, "updated"), at: Date.now() }], false));
+      expect(seen).toEqual([`new:2:${THREAD}`]);
+    } finally {
+      stop();
+    }
   });
 
   it("shows an edit as the artifact's card updating to its next version, then the new version with what changed", () => {

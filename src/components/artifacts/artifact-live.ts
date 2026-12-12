@@ -132,3 +132,26 @@ export function artifactFailure(message: Message, transcript: readonly Message[]
 export function isArtifactWriteFailure(message: Message): boolean {
   return writeAction(message) !== null && message.tool?.ok === false;
 }
+
+/** A card that just arrived in the chat: the moment the live row, when one showed, becomes the card. */
+export interface ArtifactLanding {
+  card: ChatArtifactCard;
+  messageId: string;
+  botId?: string;
+  threadId?: string;
+}
+
+const landingListeners = new Set<(landing: ArtifactLanding) => void>();
+const landed = new Set<string>();
+
+/** Called once per card message as it lands (never for one read back from history); returns the unsubscribe. */
+export function onArtifactLanded(listener: (landing: ArtifactLanding) => void): () => void {
+  landingListeners.add(listener);
+  return () => { landingListeners.delete(listener); };
+}
+
+export function noteArtifactLanded(landing: ArtifactLanding): void {
+  if (landed.has(landing.messageId)) return;
+  landed.add(landing.messageId);
+  for (const listener of Array.from(landingListeners)) listener(landing);
+}

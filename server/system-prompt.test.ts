@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ARTIFACT_PROMPT } from "./artifact-prompt.ts";
 import { availableTools } from "./drivers/agents-catalog.ts";
 
 import { soulSystemPrompt } from "./bot-folder.ts";
@@ -517,7 +518,8 @@ describe("how every bot replies", () => {
     expect(widgetPrompt(false)).toContain("A pick that is theirs to make goes as tap-to-answer buttons (show_widget)");
     expect(JSON.stringify(availableTools({} as never).find((tool) => tool.name === "show_widget"))).toContain("a Card with a Row of Buttons, one per option (onClickAction sends it in one tap)");
     expect(widgetPrompt(false)).not.toContain("never end a turn with a question in text that a form could ask");
-    expect(widgetPrompt(true)).toContain("a table over about 15 rows in a document (create_document); an app, tool, calculator, dashboard, chart or long doc to keep, share or edit as an artifact (create_artifact), and a change to one as a new version of it (update_artifact); never an artifact for what fits in a reply. Before any purchase");
+    expect(widgetPrompt(true)).toContain(`a table over about 15 rows in a document (create_document)${ARTIFACT_PROMPT}. Before any purchase`);
+    for (const rule of ["update_artifact, never a second", "never an artifact for what fits in a reply"]) expect(ARTIFACT_PROMPT).toContain(rule);
     expect(widgetPrompt(false)).toContain("a plan, report or table over about 15 rows in a document (create_document). Before any purchase");
     expect(widgetPrompt(false)).not.toMatch(/artifact/);
     expect(TRIGGER_PROMPT).toContain("weekdays at 9:00 AM India time\", never a zone id");

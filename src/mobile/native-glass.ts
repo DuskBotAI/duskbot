@@ -1,4 +1,6 @@
 import { appliedTextScale } from "./text-scale";
+import { forgetFlightPlan, planSendFlight } from "@/components/flight-plan";
+import { flightLanded, noteComposerWords, setSendFlyer, type ComposerWords, type FlightGlide, type FlightTarget } from "@/lib/composer-words";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { hasStrips, readAttachments, readReply, type ThumbCache } from "./native-glass-strips";
 import type { SlidePath } from "./NavStack";
@@ -93,6 +95,8 @@ export interface GlassComposer {
   fontScale: number;
   /** the empty space under the transcript's last row: a keyboard opening over a short chat lifts the page that much less */
   room: number;
+  /** the page answers every press that sent the field's words with `answerSend`, so their flight waits for the answer */
+  answersSends?: boolean;
 }
 
 export interface GlassJump {
@@ -135,16 +139,20 @@ export type GlassEvent =
   | { type: "takeoverMenu"; target: TakeoverGlassButtonId; key: string; text?: string }
   | { type: "viewerTap"; target: "close" | "share" }
   | { type: "pillTap"; slot: "top" | "bottom"; id: string; kind: "pill" | "action" | "dismiss" }
-  /** `alternate`: Send was held, which sends with the other follow-up as a Ctrl/⌘-click does (older apps never set it) */
-  | { type: "button"; index: number; kind?: GlassButtonKind; alternate?: boolean }
+  /** `alternate`: Send was held, which sends with the other follow-up as a Ctrl/⌘-click does (older apps never set it);
+   * `flight`: the words this press sent on their way, which `answerSend` names */
+  | { type: "button"; index: number; kind?: GlassButtonKind; alternate?: boolean; flight?: number }
   | { type: "text"; text: string; edit?: number }
-  | { type: "submit" }
+  /** where the native field draws its words, after each edit (src/lib/composer-words.ts) */
+  | { type: "words"; words: ComposerWords }
+  | { type: "flight"; id: number; phase: "landed" }
+  | { type: "submit"; flight?: number }
   | { type: "focus"; focused: boolean }
   | { type: "height"; height: number }
   /** the native field was emptied for the send `clearText` named */
   | { type: "cleared"; id: number }
   /** answers every update that asked for a composer: whether it is on screen now, or why not */
-  | { type: "composer"; shown: boolean; reason?: string; frame?: GlassFrame }
+  | { type: "composer"; shown: boolean; reason?: string; frame?: GlassFrame; text?: ComposerWords }
   /** the keyboard starts to move: how far it will cover, its duration in seconds and when it started, in epoch ms. With
    * `lift` the native composer's field has it, and the native side lifts the whole web view by `lift` in the keyboard's
    * own animation; `settled` comes once that move has stopped, for the page to take the space itself. */
@@ -175,6 +183,16 @@ export interface GlassBridge {
   slide(path: SlidePath | null, at?: number): void;
   /** The native header's own symbols, for the page's header to draw while it stands in for the glass. */
   glyphs?(): Promise<GlassGlyphs>;
+  /** Flies the newest sent words from the native field to their bubble; null when no words wait (src/lib/composer-words.ts). */
+  flight?(target: FlightTarget): Promise<number | null>;
+  endFlight?(id: number): void;
+  shiftFlight?(id: number, dx: number, dy: number, glide: FlightGlide): void;
+  /** Where the field's words would land if sent now, so a press can send them on their way at once. */
+  planFlight?(target: FlightTarget | null): void;
+  /** The page took the send and draws no bubble for its words. */
+  dropFlight?(): void;
+  /** Whether the page took the send of the press that launched `flight`: a refused one's words go back in the field. */
+  answerSend?(flight: number, took: boolean): void;
   /** Home's top buttons, or null to hide them at once (apps before 1.3 have no home bar). */
   home?(state: HomeGlassState | null): void;
   /** Fullscreen takeover buttons in Liquid Glass, or null to hide them at once. */
@@ -255,6 +273,16 @@ export function jumpCovered(el: Element, chat: Element): boolean {
   if (!hit) return false;
   if (!chat.contains(hit)) return true;
   return hit !== el && !el.contains(hit) && Boolean(hit.closest(JUMP_COVER));
+}
+
+const SEND_KINDS: ReadonlySet<string> = new Set(["send", "micSend", "waits"]);
+
+/** The control that stood at a tapped place, unless the page has since put another kind of control there: a Send must
+ * never press the mic or start a call. */
+function pressableAt(el: HTMLElement | undefined, kind: GlassButtonKind | undefined): HTMLElement | null {
+  if (!el) return null;
+  const now = buttonKind(el);
+  return !kind || !SEND_KINDS.has(kind) || now === null || now === kind ? el : null;
 }
 
 /** Which native control stands in for a button in the composer's actions, or null when it has no native twin. */
@@ -579,18 +607,26 @@ export const SENT_ECHO_MS = 1500;
 const SEND_TAKE_MS = 1000;
 
 /** Tracks which native edit the page submitted and recognizes text echoes from unversioned keyboards. */
-export function sendClearing() {
-  let tapped: { text: string; at: number; edit: number } | null = null;
+export function sendClearing(answer: (flight: number, took: boolean) => void = () => {}) {
+  let tapped: { text: string; at: number; edit: number; flight?: number } | null = null;
   let sent: { id: number; text: string; until: number; edit: number } | null = null;
+  const refuse = () => { if (tapped?.flight !== undefined) answer(tapped.flight, false); tapped = null; };
   return {
-    tapped(text: string, now: number, edit: number) { tapped = text.trim() ? { text, at: now, edit } : null; },
+    /** a press that sends the field's words; `flight` names their native flight, answered once the page takes or refuses */
+    tapped(text: string, now: number, edit: number, flight?: number) {
+      refuse();
+      tapped = text.trim() || flight !== undefined ? { text, at: now, edit, ...(flight !== undefined ? { flight } : {}) } : null;
+    },
+    /** the page has no control to take the press */
+    refused() { refuse(); },
     /** the send the page just took, once its field shows it emptied */
     taken(value: string, now: number) {
       if (!tapped) return null;
       if (value.trim() !== "") {
-        if (now - tapped.at > SEND_TAKE_MS) tapped = null;
+        if (now - tapped.at > SEND_TAKE_MS) refuse();
         return null;
       }
+      if (tapped.flight !== undefined) answer(tapped.flight, true);
       sent = { id: nextTextSeq(), text: tapped.text, edit: tapped.edit, until: now + SENT_ECHO_MS };
       tapped = null;
       return sent;
@@ -673,8 +709,9 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     let nativeFocused = false;
     let sentAt = 0;
     let composerShown = false;
+    let flying = false;
     const handoff = composerHandoff();
-    const sends = sendClearing();
+    const sends = sendClearing((flight, took) => glass.answerSend?.(flight, took));
     const thumbCache: ThumbCache = { src: "", data: null };
     const attachmentCache = new Map<string, ThumbCache>();
     const allowReply = glass.reply === true;
@@ -708,6 +745,17 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       else if (!on && html.dataset[name] !== undefined) delete html.dataset[name];
     };
 
+    /** The page took a send and emptied its field: the native field empties too, as soon as the page has. */
+    const emptyNativeAfterSend = () => {
+      const took = sends.taken(liveField()?.value ?? "", performance.now());
+      if (!took) return;
+      kbTrace("send taken", { id: took.id, length: took.text.length });
+      // a draft put back after a failed send differs from both, so it goes to the native field again
+      fromNative = null;
+      toNative = "";
+      glass.setText("", took.id, took.edit);
+      glass.clearText?.(took.id, took.edit);
+    };
     const syncPageText = () => {
       if (field?.isConnected && field.value !== fromNative && field.value !== toNative) {
         toNative = field.value;
@@ -718,15 +766,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       frame = requestAnimationFrame(tick);
       if (document.hidden) return;
       count += 1;
-      const took = sends.taken(liveField()?.value ?? "", performance.now());
-      if (took) {
-        kbTrace("send taken", { id: took.id, length: took.text.length });
-        // a draft put back after a failed send differs from both, so it goes to the native field again
-        fromNative = null;
-        toNative = "";
-        glass.setText("", took.id, took.edit);
-        glass.clearText?.(took.id, took.edit);
-      }
+      emptyNativeAfterSend();
       // what the page itself put in its field (a draft, a cleared send, a picked mention) goes to the native field
       syncPageText();
       const now = performance.now();
@@ -767,7 +807,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         accent: styles.getPropertyValue("--color-accent").trim(),
         ground: cssHex(styles.getPropertyValue("--color-app")) ?? "",
         header,
-        composer: nativeComposer,
+        composer: nativeComposer && glass.answerSend ? { ...nativeComposer, answersSends: true } : nativeComposer,
         handoff: Boolean(chatEl) && (!header || !nativeComposer),
         ...(glass.jump ? { jump: nativeJump, ...(jumpHidden ? { jumpHandoff: true } : {}) } : {}),
         ...(calling ? { call: true } : {}),
@@ -786,6 +826,11 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       flag("nativeGlassHeader", Boolean(header));
       const nativeOwns = glass.acks ? handoff.pageHidden() : Boolean(next.composer);
       flag("nativeGlassComposer", nativeOwns);
+      const flies = Boolean(nativeOwns && glass.flight && glass.endFlight && glass.shiftFlight && glass.planFlight && glass.dropFlight);
+      if (flies !== flying) {
+        flying = flies;
+        setSendFlyer(flies ? { fly: glass.flight!, shift: glass.shiftFlight!, end: glass.endFlight!, plan: glass.planFlight!, drop: glass.dropFlight! } : null);
+      }
       flag("nativeGlassJump", Boolean(nativeJump));
       if (nativeOwns !== composerShown) {
         composerShown = nativeOwns;
@@ -820,11 +865,25 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         case "button": {
           if (event.kind === "send" || event.kind === "micSend") {
             kbTrace("send tap", { kind: event.kind, keyboard: root.dataset.keyboard ?? "down" });
-            sends.tapped(liveField()?.value ?? "", performance.now(), nativeEdit);
+            sends.tapped(liveField()?.value ?? "", performance.now(), nativeEdit, event.flight);
+            forgetFlightPlan();
           }
-          const target = (event.kind && elements.find((el) => buttonKind(el) === event.kind)) || elements[event.index];
-          if (event.alternate && target instanceof HTMLElement) target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true, ctrlKey: true }));
-          else click(target);
+          // the page's own control of that kind as it is now: a Send tapped right after the last keystroke can reach the
+          // page before its field has rendered that text, so a send waits a frame for it rather than pressing what sat in
+          // that place before (the mic, or the call)
+          const press = (): boolean => {
+            const target = (event.kind && (elements.find((el) => el.isConnected && buttonKind(el) === event.kind)
+              ?? [...shell()?.querySelectorAll<HTMLElement>("button") ?? []].find((el) => buttonKind(el) === event.kind)))
+              || pressableAt(elements[event.index], event.kind);
+            if (!target) return false;
+            if (event.alternate) target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true, ctrlKey: true }));
+            else click(target);
+            return true;
+          };
+          // the page renders the send in a microtask the click queued; this one runs right after it, so the native field
+          // empties in the same frame the bubble is drawn instead of a frame or two later
+          if (press()) { if (SEND_KINDS.has(event.kind ?? "")) queueMicrotask(emptyNativeAfterSend); }
+          else if (SEND_KINDS.has(event.kind ?? "")) requestAnimationFrame(() => { if (press()) queueMicrotask(emptyNativeAfterSend); else sends.refused(); });
           break;
         }
         case "text": {
@@ -853,10 +912,12 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
           break;
         case "submit": {
           const target = liveField();
-          sends.tapped(target?.value ?? "", performance.now(), nativeEdit);
+          sends.tapped(target?.value ?? "", performance.now(), nativeEdit, event.flight);
+          forgetFlightPlan();
           const sendButton = elements.find((el) => buttonKind(el) === "send" || buttonKind(el) === "micSend");
           if (sendButton) click(sendButton);
           else target?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", bubbles: true, cancelable: true }));
+          queueMicrotask(emptyNativeAfterSend);
           break;
         }
         case "focus": {
@@ -865,7 +926,10 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
           break;
         }
         case "height": shell()?.style.setProperty("--glass-composer-h", `${event.height}px`); break;
+        case "words": noteComposerWords(event.words); planSendFlight(fromNative ?? ""); break;
+        case "flight": flightLanded(event.id); break;
         case "composer": {
+          if (event.text) noteComposerWords(event.text);
           handoff.ack(event);
           fresh = FRESH_FRAMES;
           kbTrace("composer ack", { shown: event.shown ? 1 : 0, reason: event.reason ?? "" });

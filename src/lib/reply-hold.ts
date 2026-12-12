@@ -1,6 +1,12 @@
+import { phoneApp } from "@/lib/store-app";
+
 /** How much of the row above a long reply stays in view when the transcript stops at the reply's top (px): the end of
  * the person's message, so the reply reads as the answer to it. */
 export const READING_PEEK_PX = 40;
+
+/** A long reply stops the follow at its top on a computer, where it is read from its start; the phone stays pinned to
+ * the newest line, as a messenger does, until the person scrolls up themselves. */
+export const holdsLongReplies = (): boolean => !phoneApp();
 
 /** Where a transcript following its end stops instead, so a reply taller than the view is read from its start: the
  * reply's top just under the header with READING_PEEK_PX of the row above. Null when following to the end keeps that

@@ -727,7 +727,7 @@ export const Composer = memo(function Composer({
       channelMode: effectiveChannelMode, mentions: picks.ids(body), ...(effectiveChannelMode === "goal" ? {} : { refs: refPicks.refs(body) }),
     };
     const sendId = sentDraft.sendId;
-    const onSettled = phoneOffline() ? () => {} : holdSend(sendId);
+    const onSettled = phoneApp() || phoneOffline() ? () => {} : holdSend(sendId); // the phone turns its button with the send
     if (group) {
       dispatch({
         type: "sendGroup",

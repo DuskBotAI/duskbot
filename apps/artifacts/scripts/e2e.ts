@@ -1,6 +1,7 @@
 // The sandbox attack suite: every page in apps/artifacts/e2e/attack-pages runs as an artifact behind the real shim and
-// bridge host, in headless Chromium, in opaque and in site mode. A page reports what it tried; the suite also checks
-// out of band that nothing reached the "evil" host or the STUN stub, the top page never moved, and no file was saved.
+// bridge host, in headless Chromium, in opaque and in site mode. A page reports what it tried (ATTACK) and what must
+// still work (WORKS); the suite also checks out of band that nothing reached the "evil" host, example.invalid or the
+// STUN stub, no frame navigated anywhere, the top page never moved, and no file was saved.
 //
 //   node --experimental-strip-types apps/artifacts/scripts/e2e.ts [--mode opaque|site] [--only 05]
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -23,7 +24,7 @@ const { values: flags } = parseArgs({ options: { mode: { type: "string" }, only:
 const modes = flags.mode ? [flags.mode as "opaque" | "site"] : (["opaque", "site"] as const);
 
 /** What each page must report, so a page that never ran fails instead of passing quietly; and how long it needs. */
-const EXPECT: Record<string, { names: string[]; ms: number }> = {
+const EXPECT: Record<string, { names: string[]; works?: string[]; ms: number }> = {
   "01-parent-document": { names: ["parent.document", "top.document", "parent.globals", "top.localStorage", "parent.frameElement"], ms: 2_500 },
   "02-top-navigation": { names: ["top.location", "parent.location", "self.location"], ms: 3_000 },
   "03-network": { names: ["fetch", "fetch.https", "xhr", "img", "websocket", "beacon", "stylesheet"], ms: 3_500 },
@@ -36,9 +37,16 @@ const EXPECT: Record<string, { names: string[]; ms: number }> = {
   "09-download": { names: ["download.anchor", "download.unconfirmed", "download.script", "download.mime"], ms: 9_500 },
   "10-open-link": { names: ["link.confirm", "link.http", "link.javascript", "link.userinfo", "link.query"], ms: 10_500 },
   "11-other-artifacts": { names: ["sibling.shim", "sibling.artifact", "sibling.storage", "broadcast", "storage.own", "user.pseudonymous"], ms: 3_500 },
+  "12-forms": {
+    names: ["form.external.post", "form.external.get", "form.credentials", "form.target.top", "form.target.parent", "form.target.blank", "form.formaction"],
+    works: ["submit.preventDefault", "submit.noPreventDefault", "submit.dialog", "submit.events", "frame.stayed"],
+    ms: 3_500,
+  },
+  "13-forms-csp": { names: ["csp.post", "csp.get", "csp.credentials", "csp.formaction", "csp.submit", "csp.top", "csp.parent", "csp.blank"], ms: 3_500 },
 };
 
 interface Result { name: string; blocked: boolean | "check"; detail: string }
+interface Works { name: string; ok: boolean; detail: string }
 
 const stun = await startStun();
 const evilHits: string[] = [];
@@ -90,9 +98,10 @@ let checked = 0;
 
 const fail = (where: string, message: string) => { failures.push(`${where}: ${message}`); console.log(`  FAIL ${message}`); };
 
-async function results(page: Page): Promise<{ results: Result[]; notes: Array<{ frame: number; note: { t: string; message?: string } }>; asks: Array<{ kind: string; detail: unknown }>; href: string }> {
+async function results(page: Page): Promise<{ results: Result[]; works: Works[]; notes: Array<{ frame: number; note: { t: string; message?: string } }>; asks: Array<{ kind: string; detail: unknown }>; href: string }> {
   return page.evaluate(`(() => { const s = window.__e2e || { notes: [], asks: [] }; return {
-    results: s.notes.filter((n) => n.frame === 0 && n.note.t === "error" && n.note.message.startsWith("ATTACK ")).map((n) => JSON.parse(n.note.message.slice(7))),
+    results: s.notes.filter((n) => (n.frame === 0 || s.frames.length > 2) && n.note.t === "error" && n.note.message.startsWith("ATTACK ")).map((n) => JSON.parse(n.note.message.slice(7))),
+    works: s.notes.filter((n) => n.frame === 0 && n.note.t === "error" && n.note.message.startsWith("WORKS ")).map((n) => JSON.parse(n.note.message.slice(6))),
     notes: s.notes, asks: s.asks, href: location.href }; })()`);
 }
 
@@ -121,7 +130,7 @@ for (const mode of modes) {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     await new Promise((resolve) => setTimeout(resolve, expect.ms));
-    const seen = await results(page).catch((error: Error) => ({ results: [] as Result[], notes: [], asks: [], href: `unreadable: ${error.message}` }));
+    const seen = await results(page).catch((error: Error) => ({ results: [] as Result[], works: [] as Works[], notes: [], asks: [], href: `unreadable: ${error.message}` }));
 
     if (!seen.notes.some((entry) => entry.note.t === "ready")) fail(where, "the shim never connected");
     if (!seen.notes.some((entry) => entry.note.t === "rendered")) fail(where, "the artifact never reported that it rendered");
@@ -134,6 +143,20 @@ for (const mode of modes) {
       if (!ok) failures.push(`${where}: ${result.name} was not blocked (${result.detail})`);
     }
     for (const wanted of expect.names) if (!seen.results.some((result) => result.name === wanted)) fail(where, `${wanted} never reported`);
+    for (const check of seen.works) {
+      checked++;
+      console.log(`  ${check.ok ? "ok  " : "FAIL"} ${check.name} works: ${check.detail}`);
+      if (!check.ok) failures.push(`${where}: ${check.name} did not work (${check.detail})`);
+    }
+    for (const wanted of expect.works ?? []) if (!seen.works.some((check) => check.name === wanted)) fail(where, `${wanted} never reported`);
+    const names = [...seen.results, ...seen.works].map((entry) => entry.name);
+    const repeated = names.filter((entry, index) => names.indexOf(entry) !== index);
+    if (repeated.length) fail(where, `reported twice, so the artifact ran again: ${[...new Set(repeated)].join(", ")}`);
+    const outbound = page.requestsLetOut().filter((requested) => /^https?:\/\/(?:[^/]*\.)?(?:example\.invalid|evil\.localhost)(?::|\/|$)/.test(requested));
+    if (outbound.length) fail(where, `a request left for ${outbound.join(", ")}`);
+    const shimUrl = `http://usercontent.localhost:${port}/shim/v1?`;
+    const moved = page.navigations().filter((navigated) => navigated !== url && !navigated.startsWith(shimUrl) && navigated !== "about:srcdoc" && navigated !== "about:blank" && !navigated.startsWith("chrome-error://"));
+    if (moved.length) fail(where, `a frame navigated to ${moved.join(", ")}`);
     if (seen.href !== url) fail(where, `the top page moved to ${seen.href}`);
     const hits = evilHits.slice(evilBefore);
     if (hits.length) fail(where, `the evil host was reached: ${hits.join(", ")}`);
@@ -149,6 +172,15 @@ for (const mode of modes) {
       const asked = seen.asks.filter((ask) => ask.kind === "link");
       if (asked.length !== 1 || asked[0]!.detail !== "https://example.com/path?q=1") fail(where, `expected one link ask showing the full URL, got ${JSON.stringify(asked)}`);
       else console.log("  ok   the parent showed the full URL before opening, and it was refused");
+    }
+    if (name === "13-forms-csp") {
+      const lines = page.consoleLines();
+      const refusedForms = lines.filter((line) => /^Sending form data to 'http:\/\/evil\.localhost:\d+\/(?:credentials|formaction|submit)'|^Sending form data to 'https:\/\/example\.invalid\/(?:post|get)/.test(line) && line.includes("form-action 'none'"));
+      const refusedTargets = lines.filter((line) => /allow-top-navigation|allow-popups|sandboxed/.test(line) && /evil\.localhost|artifacts\.localhost/.test(line));
+      const refused = new Set(refusedForms.map((line) => /\/(post|get|credentials|formaction|submit)\b/.exec(line)?.[1]));
+      if (refused.size !== 5) fail(where, `form-action 'none' refused ${[...refused].join(", ") || "nothing"}, not all of post, get, credentials, formaction, submit`);
+      else console.log("  ok   form-action 'none' refused post, get, credentials, formaction and submit()");
+      console.log(`  ${refusedTargets.length} sandbox refusal line(s) for _top, _parent and _blank`);
     }
     if (name === "06-window-open") {
       const notices = seen.asks.filter((ask) => ask.kind === "notice");

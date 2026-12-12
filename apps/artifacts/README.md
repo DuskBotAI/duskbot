@@ -26,8 +26,9 @@ DRY_RUN=1 deploy/artifacts/deploy.sh preview       # check the env files and pri
 ## Security
 
 - Untrusted code runs only in an opaque `srcdoc` frame inside the shim on the user-content origin, never on
-  `artifacts.dusk.bot`. Sandbox flags: outer `allow-scripts allow-same-origin` (site mode) or `allow-scripts` (opaque
-  mode), inner `allow-scripts allow-forms`, nothing else.
+  `artifacts.dusk.bot`. Sandbox flags: outer `allow-scripts allow-same-origin allow-forms` (site mode) or
+  `allow-scripts allow-forms` (opaque mode), inner `allow-scripts allow-forms`, nothing else. A frame holds only the
+  flags its parent holds too, so `allow-forms` is on both; `form-action 'none'` keeps every submission in the frame.
 - No token, cookie or live token reaches either frame; capabilities are RPCs over a MessagePort to the parent, and the
   server checks each one again.
 - The shim answers only allowlisted parents, with an exact `targetOrigin`, a source check and a nonce, and sends

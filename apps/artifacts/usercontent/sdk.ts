@@ -168,6 +168,16 @@ export function sdkMain(init: SdkInit, win: Win): void {
   }, true);
   win.addEventListener("unhandledrejection", (event) => report(`Unhandled rejection: ${describe(event.reason)}`));
   win.addEventListener("securitypolicyviolation", (event) => report(`Blocked by the artifact's security policy: ${event.effectiveDirective} ${event.blockedURI}`, event.lineNumber));
+  // A submission the page left unhandled would be refused by form-action 'none', and Chromium (159) then commits an
+  // error page over the artifact. Cancelling it here keeps the app on screen; the sandbox and the policy, not this
+  // listener, are what keep form data in the frame. On the window in the bubble phase, so the page's own handlers
+  // run first and see the event as the browser sent it.
+  win.addEventListener("submit", (event) => {
+    if (event.defaultPrevented) return;
+    const submitter = (event as SubmitEvent).submitter;
+    const method = (submitter?.getAttribute("formmethod") ?? (event.target as HTMLFormElement | null)?.getAttribute?.("method") ?? "").trim().toLowerCase();
+    if (method !== "dialog") event.preventDefault();
+  });
   const consoleError = win.console.error;
   win.console.error = function (...args: unknown[]) {
     report(args.map(describe).join(" "));

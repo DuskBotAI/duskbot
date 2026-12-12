@@ -23,6 +23,7 @@ component) or a `doc` (a rich document several people edit live). They edit them
 artifacts.dusk.bot            dusk-artifacts (apps/artifacts/server/main.ts): app shell, REST API, /v1/live websocket
   │  session cookie, CSRF, live token, consent UI; every capability call is checked again on the server
   └─ iframe  usercontent.dusk.bot/shim/v1      dusk-usercontent (apps/artifacts/server/usercontent-main.ts): static shim only
+       │  sandbox="allow-scripts allow-forms" (site mode adds allow-same-origin)
        └─ iframe  srcdoc = the artifact         always opaque (sandbox="allow-scripts allow-forms")
 ```
 
@@ -44,7 +45,13 @@ Each one has a test; a change that breaks one is a security bug.
 
 1. Untrusted code never runs on `artifacts.dusk.bot`. It runs in an opaque `srcdoc` frame inside the shim, on the
    user-content origin. The inner frame never gets `allow-same-origin`, `allow-top-navigation*`, `allow-popups*`,
-   `allow-downloads` or `allow-modals`.
+   `allow-downloads` or `allow-modals`; the shim frame never gets any of those but `allow-same-origin` (site mode).
+   Forms: a frame's sandbox flags are its own plus its parent's, so both frames carry `allow-forms`, which lets a
+   `submit` event fire and the app's own handler run. A submission still goes nowhere: `form-action 'none'` is in
+   the shim's header CSP (which the `srcdoc` inherits) and in the `srcdoc`'s own policy, so the browser refuses to
+   send form data to any URL, the artifact's own included, and the sandbox refuses `_top`, `_parent` and `_blank`
+   targets. The SDK cancels a submission the page left unhandled, only so Chromium does not replace the app with an
+   error page; it is not a guard (`e2e/attack-pages/13-forms-csp.html` runs every vector past it).
 2. No token enters a frame. The parent holds the session cookie, the CSRF value and the live token; the shim holds only
    its MessagePort; the artifact holds nothing. `dusk_ar_` tokens live only in the harness process.
 3. The shim only talks to an allowlisted parent (`artifacts.dusk.bot`, plus `DUSK_ARTIFACTS_PARENT_ORIGINS`, which

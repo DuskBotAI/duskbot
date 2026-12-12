@@ -63,7 +63,7 @@ export const DOC_EDITOR_CSS = String.raw`
 
 .de-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(720px, 100%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
   column-gap: 32px;
   padding: 0 24px;
 }

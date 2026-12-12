@@ -16,7 +16,7 @@ function Btn({ icon: Icon, label, keys, on, disabled, onClick, children, tier }:
   return (
     <button
       type="button"
-      className={tier ? `de-btn de-t${tier}` : "de-btn"}
+      className={tier !== undefined ? `de-btn de-t${tier}` : "de-btn"}
       aria-label={label}
       title={keys ? `${label} (${keys})` : label}
       aria-pressed={on === undefined ? undefined : on}
@@ -30,17 +30,24 @@ function Btn({ icon: Icon, label, keys, on, disabled, onClick, children, tier }:
   );
 }
 
+const MENU_MIN = 200;
+const MENU_INSET = 8;
+
+/** Where a dock menu opens: under its button, and inside the window even when the button sits past its edge. */
+export function menuPlace(box: Pick<DOMRect, "left" | "right" | "bottom">, view: number, align: "start" | "end"): CSSProperties {
+  return align === "start"
+    ? { top: box.bottom + 6, left: Math.max(MENU_INSET, Math.min(box.left, view - MENU_MIN - MENU_INSET)), ["--de-origin" as string]: "top left" }
+    : { top: box.bottom + 6, right: Math.max(MENU_INSET, view - box.right), ["--de-origin" as string]: "top right" };
+}
+
 /** The dock scrolls sideways, which would clip a menu inside it, so its menus open in the page under its button. */
 function DockMenu({ anchor, align, label, closing, children }: { anchor: RefObject<HTMLElement | null>; align: "start" | "end"; label?: string; closing: boolean; children: ReactNode }) {
   const el = anchor.current;
   const host = el?.closest<HTMLElement>(".de-root");
   if (!el || !host) return null;
-  const box = el.getBoundingClientRect();
-  const place: CSSProperties = align === "start"
-    ? { top: box.bottom + 6, left: box.left, ["--de-origin" as string]: "top left" }
-    : { top: box.bottom + 6, right: document.documentElement.clientWidth - box.right, ["--de-origin" as string]: "top right" };
+  const place = menuPlace(el.getBoundingClientRect(), document.documentElement.clientWidth, align);
   return createPortal(
-    <div className="de-menu" role="menu" aria-label={label} data-closing={closing || undefined} style={{ position: "fixed", minWidth: 200, ...place }}>
+    <div className="de-menu" role="menu" aria-label={label} data-closing={closing || undefined} style={{ position: "fixed", minWidth: MENU_MIN, maxWidth: `calc(100vw - ${2 * MENU_INSET}px)`, ...place }}>
       {children}
     </div>,
     host,
@@ -122,8 +129,8 @@ function BlockPicker({ editor, current }: { editor: Editor; current: string }) {
   );
 }
 
-/** Narrow docks move a tool into the More menu: tier 2 below 860px of width, tier 1 below 560px. */
-type Tier = 1 | 2;
+/** Narrow docks move a tool into the More menu: tier 2 below 860px of width, tier 1 below 560px, tier 0 below 480px. */
+type Tier = 0 | 1 | 2;
 
 interface Tool { key: string; icon: LucideIcon; label: string; keys?: string; on?: boolean; run: () => void; tier?: Tier }
 
@@ -202,6 +209,10 @@ export function DocEditorToolbar({ editor, pickImage }: { editor: Editor; pickIm
     { key: "delete-table", icon: Trash2, label: "Delete table", run: () => c().deleteTable().run(), tier: 2 },
   ] : [];
   const groups = [marks, blocks, inserts, aligns, table].filter((g) => g.length);
+  const narrowMarks: Tool[] = [
+    { key: "underline", icon: Underline, label: "Underline", keys: `${mod}U`, on: s.underline, run: () => c().toggleUnderline().run(), tier: 0 },
+    { key: "strike", icon: Strikethrough, label: "Strikethrough", on: s.strike, run: () => c().toggleStrike().run(), tier: 0 },
+  ];
   const tool = (t: Tool) => <Btn key={t.key} icon={t.icon} label={t.label} keys={t.keys} on={t.on} onClick={t.run} tier={t.tier} />;
   return (
     <div className="de-dock" role="toolbar" aria-label="Formatting">
@@ -212,8 +223,7 @@ export function DocEditorToolbar({ editor, pickImage }: { editor: Editor; pickIm
       <span className="de-gap" />
       <Btn icon={Bold} label="Bold" keys={`${mod}B`} on={s.bold} onClick={() => c().toggleBold().run()} />
       <Btn icon={Italic} label="Italic" keys={`${mod}I`} on={s.italic} onClick={() => c().toggleItalic().run()} />
-      <Btn icon={Underline} label="Underline" keys={`${mod}U`} on={s.underline} onClick={() => c().toggleUnderline().run()} />
-      <Btn icon={Strikethrough} label="Strikethrough" on={s.strike} onClick={() => c().toggleStrike().run()} />
+      {narrowMarks.map(tool)}
       {groups.map((g, i) => (
         <Fragment key={g[0]!.key}>
           {i > 0 ? <span className={`de-gap de-t${g[0]!.tier}`} /> : null}
@@ -221,7 +231,7 @@ export function DocEditorToolbar({ editor, pickImage }: { editor: Editor; pickIm
         </Fragment>
       ))}
       <span className="de-gap de-more" />
-      <MoreTools tools={groups.flat()} />
+      <MoreTools tools={[...narrowMarks, ...groups.flat()]} />
     </div>
   );
 }

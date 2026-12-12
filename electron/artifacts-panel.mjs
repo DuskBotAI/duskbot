@@ -14,11 +14,18 @@ const PANEL_RADIUS = 14;
 /** Chromium's net::ERR_ABORTED: a load replaced by another, not a page that failed. */
 const ABORTED = -3;
 
-/** A refused load inside an artifact's own frame leaves its preview empty: the artifacts app is told, and offers a reload. */
-export function tellFrameLeft(page, details) {
-  let insideShim = false;
-  try { insideShim = Boolean(details?.frame?.parent && details.frame.parent !== page.mainFrame && details.frame.parent.parent === page.mainFrame); } catch {}
-  if (insideShim) void Promise.resolve(page.executeJavaScript?.('dispatchEvent(new Event("dusk-frame-left"))', false)).catch(() => {});
+/** The artifact's own frame: under the shim, which is under the page. A frame the artifact made sits one level deeper. */
+export function isArtifactFrame(frame, mainFrame) {
+  try { return Boolean(frame?.parent && frame.parent !== mainFrame && frame.parent.parent === mainFrame); } catch { return false; }
+}
+
+/**
+ * A refused load of the artifact's own frame leaves its preview empty: the artifacts app is told, and offers a reload.
+ * Main refuses some of these itself (will-frame-navigate); the shim's `frame-src 'none'` stops the rest in the page,
+ * which main only sees as that frame's failed load (Electron 43.8.7, ERR_BLOCKED_BY_CSP).
+ */
+export function tellFrameLeft(page, frame) {
+  if (isArtifactFrame(frame, page.mainFrame)) void Promise.resolve(page.executeJavaScript?.('dispatchEvent(new Event("dusk-frame-left"))', false)).catch(() => {});
 }
 
 /** What the artifacts app asked for, when `url` is one of its /__panel/ addresses on its own origin. */
@@ -60,10 +67,11 @@ const ROUND = (value) => Math.max(0, Math.round(Number(value) || 0));
  *   session: { fromPartition(name: string): any },
  *   shell: { openExternal(url: string): unknown },
  *   send: (event: object) => void,
+ *   frameFromId?: (processId: number, routingId: number) => any,
  *   log?: (line: string) => void,
  * }} deps `send`: tells the window's page what happened (closed, pop out, fix).
  */
-export function createArtifactsPanel({ createView, session, shell, send, log = () => {} }) {
+export function createArtifactsPanel({ createView, session, shell, send, frameFromId = () => null, log = () => {} }) {
   let account = null, legacyCleared = false;
   let view = null, win = null, origins = null, base = null, bounds = null, placed = false, shown = null, pending = null, signedIn = false, failed = false;
   const alive = () => Boolean(win && !win.isDestroyed());
@@ -106,17 +114,23 @@ export function createArtifactsPanel({ createView, session, shell, send, log = (
     page.on("will-frame-navigate", (details) => {
       if (origins && artifactsFrameNavigationAllowed(details, origins, page.mainFrame)) return;
       details.preventDefault();
-      tellFrameLeft(page, details);
+      let frame = null;
+      try { frame = details.frame; } catch {}
+      tellFrameLeft(page, frame);
     });
     page.on("will-attach-webview", (event) => event.preventDefault());
-    page.on("did-fail-load", (_event, code, _description, _url, mainFrame) => {
-      if (!mainFrame || code === ABORTED || !shown) return;
+    page.on("did-fail-load", (_event, code, _description, _url, mainFrame, frameProcessId, frameRoutingId) => {
+      if (!mainFrame) {
+        if (code !== ABORTED) { let frame = null; try { frame = frameFromId(frameProcessId, frameRoutingId); } catch {} tellFrameLeft(page, frame); }
+        return;
+      }
+      if (code === ABORTED || !shown) return;
       failed = true;
       send({ type: "failed", id: shown });
     });
     page.on("did-finish-load", () => {
-      if (!shown || !base || !artifactOf(page.getURL(), base)) return;
-      failed = false;
+      // a failed load ends on the browser's error page, which is no artifacts app at all
+      if (failed || !shown || !base || !artifactOf(page.getURL(), base)) return;
       // an artifacts app from before the panel draws no close button of its own: the page then draws one
       void Promise.resolve(page.executeJavaScript?.("document.documentElement.dataset.duskPanel === '1'", true))
         .then((drawn) => { if (drawn === false && shown) send({ type: "legacy", id: shown }); }).catch(() => {});
@@ -125,8 +139,19 @@ export function createArtifactsPanel({ createView, session, shell, send, log = (
       const id = base ? artifactOf(url, base) : null;
       if (!id) return;
       signedIn = true;
-      // the sign-in handoff carries its own fragment, so the version and theme follow once the artifact is up
-      if (pending && pending.id === id) { const hash = pending.hash; pending = null; if (hash) void page.loadURL(`${base}/a/${id}${hash}`).catch(() => {}); }
+      // the sign-in handoff carries its own fragment, so the version and theme follow once the artifact is up; asked for
+      // another artifact while it ran, the latest ask wins
+      if (!pending) return;
+      const want = pending;
+      pending = null;
+      if (want.id !== id || want.hash) void page.loadURL(`${base}/a/${want.id}${want.hash}`).catch(() => {});
+    });
+    // the artifacts app keeps the version on screen in its address: the chat's cards follow it
+    page.on("did-navigate-in-page", (_event, url, isMainFrame) => {
+      if (isMainFrame === false || !base || !shown) return;
+      const id = artifactOf(url, base);
+      const v = Number(new URLSearchParams(url.split("#")[1] ?? "").get("v"));
+      if (id && id === shown && Number.isInteger(v) && v > 0) send({ type: "version", id, v });
     });
     page.on("render-process-gone", () => { log("artifacts panel: its page went away"); detach(); view = null; signedIn = false; if (shown) send({ type: "closed", id: shown }); shown = null; });
     return view;

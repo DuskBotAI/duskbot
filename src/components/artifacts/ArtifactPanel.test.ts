@@ -161,6 +161,29 @@ describe("the artifact beside the chat", () => {
     act(() => closePanel());
   });
 
+  it("moves the chat's Viewing mark to the version picked inside the panel", async () => {
+    const bridge = fakeBridge();
+    mount(bridge);
+    act(() => showInPanel({ id: ID, title: "Tip calculator", kind: "app", version: 3, threadId: "t1" }));
+    await flush();
+    act(() => emit({ type: "version", id: ID, v: 2 }));
+    expect(artifactPanelState().open).toMatchObject({ id: ID, version: 2 });
+    act(() => emit({ type: "version", id: "aanother0000000000000", v: 9 }));
+    expect(artifactPanelState().open?.version).toBe(2);
+  });
+
+  it("drops the older-app close bar when a load is tried again", async () => {
+    const bridge = fakeBridge();
+    const host = mount(bridge);
+    act(() => showInPanel({ id: ID, title: "Tip calculator", kind: "app", version: 1 }));
+    await flush();
+    act(() => emit({ type: "legacy", id: ID }));
+    act(() => emit({ type: "failed", id: ID }));
+    act(() => host.querySelector<HTMLButtonElement>('[role="alert"] button')!.click());
+    await flush();
+    expect(host.querySelector("[data-artifact-panel-legacy]")).toBeNull();
+  });
+
   it("keeps the chat its minimum beside the panel, counting the sidebar and every other fixed column", () => {
     expect(clampPanelWidth(2000, 860)).toBe(860);
     expect(clampPanelWidth(100, 860)).toBe(400);

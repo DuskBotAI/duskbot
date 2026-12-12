@@ -9,7 +9,7 @@ import { X } from "../../icons";
 import type { ArtifactsPanelBridge, ArtifactsPanelEvent } from "../../../electron/cloud-account.mjs";
 import { openArtifactWindow } from "./artifact-data";
 import {
-  artifactPanelState, clampPanelWidth, closePanel, panelBridge, panelFits, panelMaxWidth, rememberPanelWidth, storedPanelWidth, useArtifactPanel, type PanelArtifact,
+  artifactPanelState, clampPanelWidth, closePanel, notePanelVersion, panelBridge, panelFits, panelMaxWidth, rememberPanelWidth, storedPanelWidth, useArtifactPanel, type PanelArtifact,
 } from "./panel-state";
 
 const KEY_STEP = 24;
@@ -137,7 +137,7 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
     // the app's light or dark changed, and the page follows; retry: Try again after a failed load
   }, [bridge, open?.id, open?.version, seq, theme, retry]);
 
-  useEffect(() => { setReady(false); setFailed(false); setLegacy(false); }, [shownId]);
+  useEffect(() => { setReady(false); setFailed(false); setLegacy(false); }, [shownId, retry]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -206,6 +206,7 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
       const current = artifactPanelState().open;
       if (event.type === "closed") { closePanel(!event.reason); if (!event.reason) returnFocus(event.id ?? current?.id ?? null); return; }
       if (event.type === "window") { closePanel(false); if (current) void openArtifactWindow(current.id); return; }
+      if (event.type === "version") { notePanelVersion(event.id, event.v); return; }
       if (event.type === "failed") { setFailed(true); return; }
       if (event.type === "legacy") { setLegacy(true); return; }
       if (event.type === "fix" && current?.botId && event.text) {

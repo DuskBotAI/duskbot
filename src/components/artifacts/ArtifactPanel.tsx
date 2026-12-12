@@ -4,12 +4,13 @@ import { cn } from "@/lib/cn";
 import { desktopMotion, desktopMotionVars } from "@/lib/desktop-motion";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/state/store";
+import { closeInbox } from "@/state/inbox";
 import { useRefsOffered } from "@/lib/mention-refs";
 import { X } from "../../icons";
 import type { ArtifactsPanelBridge, ArtifactsPanelEvent } from "../../../electron/cloud-account.mjs";
-import { openArtifactWindow } from "./artifact-data";
+import { openArtifactWindow, setSettingsCloser } from "./artifact-data";
 import {
-  artifactPanelState, clampPanelWidth, closePanel, notePanelVersion, panelBridge, panelFits, panelMaxWidth, rememberPanelWidth, storedPanelWidth, useArtifactPanel, type PanelArtifact,
+  artifactPanelState, clampPanelWidth, closePanel, forgetThreadShown, makingRoom, noteThreadShown, notePanelVersion, panelBridge, panelFits, panelMaxWidth, setRoomMaker, rememberPanelWidth, storedPanelWidth, useArtifactPanel, type PanelArtifact,
 } from "./panel-state";
 
 const KEY_STEP = 24;
@@ -146,6 +147,17 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
     return () => watch.disconnect();
   }, []);
 
+  useEffect(() => {
+    setRoomMaker(() => { dispatch({ type: "toggleSettings", open: false }); closeInbox(); });
+    setSettingsCloser(() => dispatch({ type: "toggleAppSettings", open: false }));
+    return () => { setRoomMaker(null); setSettingsCloser(null); };
+  }, [dispatch]);
+
+  useEffect(() => {
+    noteThreadShown(threadId);
+    return () => forgetThreadShown(threadId);
+  }, [threadId]);
+
   // another conversation: the artifact it showed belongs to the last one
   useEffect(() => {
     const current = artifactPanelState().open;
@@ -189,7 +201,9 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
       place();
       if (!artifactPanelState().open || !slot.current) return;
       const most = maxWidth();
-      if (!panelFits(most)) { closePanel(false); return; }
+      // while the columns put away for it are still closing, the panel waits at its narrowest; any other squeeze (the
+      // person opened the bot's panel) closes it, as the person's latest move wins
+      if (!panelFits(most) && !(makingRoom() && panelFits(panelMaxWidth(slot.current, true)))) { closePanel(false); return; }
       setWidth((current) => (current > most ? clampPanelWidth(current, most) : current));
     };
     const watch = new ResizeObserver(refit);

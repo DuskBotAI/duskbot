@@ -47,8 +47,28 @@ export interface ShareDialogProps {
   onInviteToDusk?: (email: string, role: MemberRole) => Promise<void> | void;
 }
 
+/** Who had access when the dialog last showed, per artifact: a second open shows them at once and refreshes quietly. */
+const knownMembers = new Map<string, Member[]>();
+/** Loads quicker than this show no placeholder at all, so nothing flashes before the real rows. */
+export const SLOW_MEMBERS_MS = 300;
+
+/** What the dialog can show before the list arrives: the last list, or nobody when the artifact is private. */
+export function membersAtOpen(id: string, level: ArtifactShare["level"]): Member[] | null {
+  return knownMembers.get(id) ?? (level === "private" ? [] : null);
+}
+
+export function forgetKnownMembers(): void {
+  knownMembers.clear();
+}
+
 export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShareChange, onInviteToDusk }: ShareDialogProps) {
-  const [members, setMembers] = useState<Member[] | null>(null);
+  const [members, setMembersState] = useState<Member[] | null>(() => membersAtOpen(artifact.id, artifact.share.level));
+  const [slow, setSlow] = useState(false);
+  const setMembers = (next: Member[] | null | ((list: Member[] | null) => Member[] | null)) => setMembersState((list) => {
+    const value = typeof next === "function" ? next(list) : next;
+    if (value) knownMembers.set(artifact.id, value);
+    return value;
+  });
   const [loadFailed, setLoadFailed] = useState(false);
   const [email, setEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<MemberRole>("viewer");
@@ -63,9 +83,16 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
 
   const load = () => {
     setLoadFailed(false);
-    api.members(artifact.id).then((r) => setMembers(r.members)).catch(() => setLoadFailed(true));
+    api.members(artifact.id).then((r) => setMembers(r.members)).catch(() => { if (!knownMembers.has(artifact.id)) setLoadFailed(true); });
   };
-  useEffect(() => { if (open) { load(); setInviteError(""); setShareError(""); setOutsider(null); } }, [open, artifact.id]);
+  useEffect(() => {
+    if (!open) return;
+    setMembersState(membersAtOpen(artifact.id, artifact.share.level));
+    load(); setInviteError(""); setShareError(""); setOutsider(null);
+    setSlow(false);
+    const timer = setTimeout(() => setSlow(true), SLOW_MEMBERS_MS);
+    return () => clearTimeout(timer);
+  }, [open, artifact.id]);
   useEffect(() => { setGate(shareGate ?? null); }, [shareGate]);
 
   const applyShare = async (change: ArtifactShare) => {
@@ -213,7 +240,7 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
               </div>
               <span className="pe-2 text-[13px] text-ink-tertiary">Owner</span>
             </li>
-            {members === null && !loadFailed && [0, 1].map((i) => (
+            {members === null && !loadFailed && slow && [0, 1].map((i) => (
               <li key={i} aria-hidden="true" className="flex h-12 items-center gap-3">
                 <span className="size-7 rounded-full bg-ink/[0.06]" />
                 <span className="h-3 w-40 rounded-full bg-ink/[0.06]" />

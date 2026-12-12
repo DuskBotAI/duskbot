@@ -8,7 +8,7 @@ vi.mock("@/state/api", () => ({ api: (path: string) => answer(path) }));
 const dispatch = vi.fn();
 vi.mock("@/state/store", async (real) => ({ ...(await real<object>()), useStore: () => ({ dispatch, state: {} }) }));
 const opened = vi.fn(async (_card: unknown) => {});
-vi.mock("./artifact-data", async (real) => ({ ...(await real<object>()), openArtifact: (card: unknown) => opened(card) }));
+vi.mock("./artifact-data", async (real) => ({ ...(await real<object>()), openListedArtifact: (card: unknown) => opened(card) }));
 
 const { ArtifactsPane, inTab, madeByLine, shownArtifacts } = await import("./ArtifactsPane");
 const { conversationArtifacts } = await import("./ArtifactsSection");

@@ -25,6 +25,10 @@ export const PANEL_MIN = 400;
 export const CHAT_MIN = 480;
 const PANEL_MAX = 1100;
 const SLOT = "[data-artifact-panel]";
+/** Columns that can be put away to make room for the panel: a bot's or room's panel, the inbox. */
+const COLLAPSIBLE = "[data-panel-slot], [data-inbox-column]";
+/** How long the columns put away for the panel take to close, during which the room is counted without them. */
+const MAKING_ROOM_MS = 900;
 
 let state: PanelState = { open: null, seq: 0 };
 const listeners = new Set<() => void>();
@@ -49,7 +53,7 @@ export function panelBridge(desktop: Window["duskDesktop"] = typeof window === "
  * The widest the panel may be in its row: the row's width, less every column that keeps its own width (the sidebar, a
  * bot's panel), less the chat's minimum. The chat is the column that grows; the panel's own slot is left out.
  */
-export function panelMaxWidth(slot: Element | null = typeof document === "undefined" ? null : document.querySelector(SLOT)): number {
+export function panelMaxWidth(slot: Element | null = typeof document === "undefined" ? null : document.querySelector(SLOT), withoutCollapsible = false): number {
   let row = slot?.parentElement ?? null;
   while (row && getComputedStyle(row).display === "contents") row = row.parentElement;
   if (!slot || !row) return typeof window === "undefined" ? 0 : window.innerWidth - CHAT_MIN;
@@ -58,6 +62,7 @@ export function panelMaxWidth(slot: Element | null = typeof document === "undefi
   let fixed = 0;
   for (const child of items(row)) {
     if (child === slot) continue;
+    if (withoutCollapsible && child.matches(COLLAPSIBLE)) continue;
     const style = getComputedStyle(child);
     if (style.display === "none" || style.position === "absolute" || style.position === "fixed") continue;
     if (Number(style.flexGrow) > 0) continue;
@@ -69,6 +74,57 @@ export function panelMaxWidth(slot: Element | null = typeof document === "undefi
 /** Whether this window can show an artifact beside the chat right now. */
 export function panelFits(maxWidth = panelMaxWidth()): boolean {
   return maxWidth >= PANEL_MIN;
+}
+
+/**
+ * Whether the panel fits now ("fits"), fits once the bot's panel or the inbox is put away ("collapse"), or not even then
+ * ("none": the chat would go under its minimum, and the artifact opens in its own window).
+ */
+export function roomBeside(slot?: Element | null): "fits" | "collapse" | "none" {
+  if (panelFits(panelMaxWidth(slot))) return "fits";
+  return panelFits(panelMaxWidth(slot, true)) ? "collapse" : "none";
+}
+
+let putAway: (() => void) | null = null;
+let makingRoomUntil = 0;
+
+/** What puts the collapsible columns away (the app's panel registers it). */
+export function setRoomMaker(fn: (() => void) | null): void {
+  putAway = fn;
+}
+
+export function makeRoom(): void {
+  makingRoomUntil = Date.now() + MAKING_ROOM_MS;
+  putAway?.();
+}
+
+/** The columns put away for the panel are still closing. */
+export const makingRoom = (): boolean => Date.now() < makingRoomUntil;
+
+const shownSince = new Map<string, number>();
+
+/** The conversation the person is looking at changed: what lands in it from now on is new to them. */
+export function noteThreadShown(threadId: string | undefined, at = Date.now()): void {
+  if (threadId && !shownSince.has(threadId)) shownSince.set(threadId, at);
+}
+
+export function forgetThreadShown(threadId: string | undefined): void {
+  if (threadId) shownSince.delete(threadId);
+}
+
+/**
+ * A card that just landed opens its artifact by itself: on a desktop with the panel and room for it, in the conversation
+ * on screen since before the card landed, unless the person closed the panel there. An update to the artifact already
+ * open always moves the panel to it.
+ */
+export function mayAutoOpen(threadId: string | undefined, at: number, artifactId?: string): boolean {
+  if (!panelBridge()) return false;
+  // an update to the artifact the panel already shows moves it to the new version
+  if (artifactId && state.open?.id === artifactId) return true;
+  // a window too narrow even with the side columns put away: a click opens its own window, nothing opens by itself
+  if (!mayOpenByItself(threadId) || roomBeside() === "none") return false;
+  const since = threadId ? shownSince.get(threadId) : undefined;
+  return since !== undefined && at >= since;
 }
 
 export function showInPanel(artifact: PanelArtifact): void {
@@ -114,4 +170,6 @@ export function rememberPanelWidth(width: number): void {
 export function resetArtifactPanelForTests(): void {
   state = { open: null, seq: 0 };
   closedIn.clear();
+  shownSince.clear();
+  makingRoomUntil = 0;
 }

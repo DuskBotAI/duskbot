@@ -76,6 +76,11 @@ export function createArtifactsOpener({ electron, account, artifactsUrl, fetch: 
     }
     return result?.signedOut ? { opened: true } : { ...result, opened: true };
   };
+  /** The artifact's full page in the person's own browser, signed in through the account's handoff. */
+  openArtifact.inBrowser = async (artifactId) => {
+    if (!enabled || !ARTIFACT_ID.test(String(artifactId))) return { opened: false };
+    try { return await account().webHandoff({ page: "artifacts", artifactId: String(artifactId) }); } catch (error) { log(`Artifacts: opening in the browser: ${error?.message ?? error}`); return { opened: false }; }
+  };
   /** The account changed: its windows close, so none keeps showing what the last account could see. */
   openArtifact.closeWindows = () => {
     for (const win of windows.values()) { try { if (!win.isDestroyed?.()) win.close?.(); } catch {} }

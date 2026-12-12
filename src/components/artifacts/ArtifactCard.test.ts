@@ -11,7 +11,7 @@ vi.mock("@/lib/app-links", () => ({ openExternalLink: (url: string) => external(
 const { ArtifactCard } = await import("./ArtifactCard");
 const { StoreContext } = await import("@/state/store");
 const { artifactMetaLine, openArtifact, safeArtifactUrl, shareLabel } = await import("./artifact-data");
-const { artifactPanelState, resetArtifactPanelForTests } = await import("./panel-state");
+const { artifactPanelState, noteThreadShown, resetArtifactPanelForTests } = await import("./panel-state");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -191,10 +191,28 @@ describe("the card beside the chat", () => {
       act(() => { root = createRoot(host); root.render(createElement(ArtifactCard, { message: { id, role: "bot", kind: "text", text: "", at: when, artifact: doc } as never, threadId: "t1" })); });
       act(() => root?.unmount());
     };
+    noteThreadShown("t1", Date.now() - 5_000);
     at(Date.now() - 3 * 60_000, "old");
     expect(artifactPanelState().open).toBeNull();
     at(Date.now() - 200, "new");
     expect(artifactPanelState().open).toMatchObject({ id: doc.id, version: 3, threadId: "t1" });
+  });
+
+  it("leaves a card that landed before the person came to this chat alone, and moves the panel to an update", async () => {
+    desktopWithPanel();
+    const at = (when: number, id: string, version: number) => {
+      const host = document.createElement("div");
+      document.body.append(host);
+      act(() => { root = createRoot(host); root.render(createElement(ArtifactCard, { message: { id, role: "bot", kind: "text", text: "", at: when, artifact: { ...doc, version } } as never, threadId: "t2" })); });
+      act(() => root?.unmount());
+    };
+    noteThreadShown("t2", Date.now() - 1_000);
+    at(Date.now() - 3_000, "landed-before", 3);
+    expect(artifactPanelState().open).toBeNull();
+    at(Date.now() - 100, "made", 3);
+    expect(artifactPanelState().open).toMatchObject({ version: 3 });
+    at(Date.now() - 50, "updated", 4);
+    expect(artifactPanelState().open).toMatchObject({ id: doc.id, version: 4 });
   });
 
   it("falls back to its own window when the window is too narrow to dock it", async () => {

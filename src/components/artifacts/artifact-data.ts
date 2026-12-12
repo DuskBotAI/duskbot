@@ -2,7 +2,7 @@ import type { ChatArtifactCard, ShareLevel } from "../../../shared/artifacts";
 import type { CloudWebHandoffResult } from "../../../electron/cloud-account.mjs";
 import { openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
-import { panelBridge, panelFits, showInPanel } from "./panel-state";
+import { makeRoom, panelBridge, roomBeside, showInPanel } from "./panel-state";
 
 export type { ChatArtifactCard, ShareLevel };
 
@@ -71,13 +71,52 @@ export async function openArtifact(
 }
 
 /**
- * A card in the chat opens its artifact beside the conversation, at the card's version, when this desktop can dock it
- * there and the window has room; otherwise as `openArtifact` does.
+ * An artifact opens beside the conversation, at the asked version, on a desktop with the panel: the bot's panel or the
+ * inbox is put away when that makes room. Only a window too narrow even then opens it in its own window. Elsewhere it
+ * opens as `openArtifact` does.
  */
 export function openArtifactFromChat(card: Pick<ChatArtifactCard, "id" | "url" | "title" | "kind" | "version">, from: { botId?: string; threadId?: string } = {}): Promise<void> {
-  if (panelBridge() && panelFits()) {
-    showInPanel({ id: card.id, title: card.title, kind: card.kind, version: card.version, ...from });
-    return Promise.resolve();
-  }
-  return openArtifact(card);
+  if (!panelBridge()) return openArtifact(card);
+  const room = roomBeside();
+  if (room === "none") return openArtifact(card);
+  if (room === "collapse") makeRoom();
+  showInPanel({ id: card.id, title: card.title, kind: card.kind, version: card.version, ...from });
+  return Promise.resolve();
+}
+
+let leaveSettings: (() => void) | null = null;
+
+/** What closes Settings, so an artifact opened from its list is not left under it (the app's panel registers it). */
+export function setSettingsCloser(fn: (() => void) | null): void {
+  leaveSettings = fn;
+}
+
+/** A row of the Artifacts list opens beside the chat at its latest version, Settings closing over it when it docks. */
+export function openListedArtifact(a: Pick<ChatArtifactCard, "id" | "url" | "title" | "kind"> & { head: number }): Promise<void> {
+  if (panelBridge() && roomBeside() !== "none") leaveSettings?.();
+  return openArtifactFromChat({ id: a.id, url: a.url, title: a.title, kind: a.kind, version: a.head });
+}
+
+/** Links to an artifact a card in this chat shows, by address: a click on one opens it like its card. */
+const knownCards = new Map<string, { card: Pick<ChatArtifactCard, "id" | "url" | "title" | "kind" | "version">; from: { botId?: string; threadId?: string } }>();
+
+export function noteArtifactCard(card: Pick<ChatArtifactCard, "id" | "url" | "title" | "kind" | "version">, from: { botId?: string; threadId?: string }): void {
+  const url = safeArtifactUrl(card.url);
+  if (!url) return;
+  const known = knownCards.get(url);
+  if (!known || known.card.version <= card.version) knownCards.set(url, { card, from });
+}
+
+export function isKnownArtifactLink(href: string | undefined): boolean {
+  const url = safeArtifactUrl(href);
+  return Boolean(url && knownCards.has(url) && panelBridge());
+}
+
+/** True when the link was an artifact's and it opened beside the chat (or in its own window). */
+export function openArtifactLink(href: string | undefined): boolean {
+  const url = safeArtifactUrl(href);
+  const known = url ? knownCards.get(url) : undefined;
+  if (!known || !panelBridge()) return false;
+  void openArtifactFromChat(known.card, known.from);
+  return true;
 }

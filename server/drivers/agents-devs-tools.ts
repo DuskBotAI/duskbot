@@ -24,7 +24,7 @@ export const DEVS_TOOL_DEFINITIONS = [
       type: "object",
       additionalProperties: false,
       properties: {
-        message: { type: "string", maxLength: 40, description: "The @devs message's ref from dusk bot's note, like D1." },
+        message: { type: "string", maxLength: 40, description: "The @devs message's ref, from dusk bot's note." },
         went_wrong: { type: "string", maxLength: 2000, description: "What the person says went wrong." },
         you_saw: { type: "string", maxLength: 3000, description: "What you saw here: errors, failed tools, stuck steps, or nothing unusual." },
         steps: { type: "string", maxLength: 2000, description: "Steps to reproduce." },

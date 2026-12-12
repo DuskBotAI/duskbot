@@ -185,7 +185,7 @@ it("sends a room's @devs report with the answering bot's report_bug summary, and
   const room = created.body.group as { id: string; threadId: string };
   const roomRows = async () => (await api("GET", `/api/threads/${room.threadId}/messages?limit=200`)).body.messages as Row[];
   const before = received.length;
-  plan([{ name: "report_bug", server: "agents", input: { message: "D1", went_wrong: "Room edits are refused as busy", you_saw: "manage_room failed twice" } }], "Reported.");
+  plan([{ name: "report_bug", server: "agents", input: { went_wrong: "Room edits are refused as busy", you_saw: "manage_room failed twice" } }], "Reported.");
   const sent = await api("POST", `/api/groups/${room.id}/messages`, { text: "@devs seems like there's a bug here" });
   expect(sent.status, JSON.stringify(sent.body)).toBe(202);
   await until(() => received.length === before + 1, 30_000);

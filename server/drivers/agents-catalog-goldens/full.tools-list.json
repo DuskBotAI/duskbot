@@ -1550,7 +1550,7 @@
           "message": {
             "type": "string",
             "maxLength": 40,
-            "description": "The @devs message's ref from dusk bot's note, like D1."
+            "description": "The @devs message's ref, from dusk bot's note."
           },
           "went_wrong": {
             "type": "string",

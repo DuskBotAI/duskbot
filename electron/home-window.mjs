@@ -675,7 +675,7 @@ export function createHomeWindow(deps) {
     if (place) here = false;
     const current = await refresh();
     if (!wanted(token)) return;
-    if (here && current.kind !== "computer") {
+    if (here && (current.kind !== "computer" || current.clean)) {
       if (await showHere(token)) return;
       if (!wanted(token)) return;
     }

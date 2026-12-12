@@ -59,6 +59,18 @@ test("a finished move to a server of the person's own opens the clean workspace 
   assert.deepEqual([w.went, w.fetched], [[], []]);
 });
 
+test("choosing this computer while viewing a personal server opens the local workspace, or throws when it fails to start", async () => {
+  const clean = cleanSide(), w = world({ clean, journal: null, marker: ownFreeze, state: null, url: `${SERVER}/`, deps: { ownAway: () => true } });
+  await w.home.show();
+  await w.home.openHere();
+  assert.deepEqual(w.local, [false, true]);
+  assert.equal(w.home.here(), true);
+
+  const broken = world({ clean: cleanSide({ fails: true }), journal: null, marker: ownFreeze, state: null, url: `${SERVER}/`, deps: { ownAway: () => true } });
+  await assert.rejects(() => broken.home.openHere(), /fresh workspace/);
+  assert.equal(broken.home.here(), false);
+});
+
 test("while that move is still under way, this computer's own copy stays the one that runs", async () => {
   const clean = cleanSide(), w = world({ clean, journal: null, marker: ownFreeze, state: null, deps: { ownAway: () => false } });
   await w.home.show();

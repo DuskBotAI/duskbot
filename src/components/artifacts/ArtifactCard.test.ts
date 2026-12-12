@@ -137,6 +137,13 @@ describe("the chat's artifact card", () => {
     expect([...peek.children].map((line) => line.hasAttribute("data-peek-heading"))).toEqual([false, true, false]);
   });
 
+  it("shows an edited doc's lines without markdown's backslash escapes", () => {
+    const host = mount({ ...doc, version: 2, lines: ["\\[Product Name\\] Launch Announcement", "Price: \\$20 \\*early\\*"] });
+    const peek = host.querySelector("[data-artifact-peek=doc]")!;
+    expect(peek.textContent).toContain("[Product Name] Launch Announcement");
+    expect(peek.textContent).not.toContain("\\");
+  });
+
   it("lets a long title wrap to two lines instead of cutting it short", () => {
     const title = mount({ ...doc, title: "Quarterly operating review for the northern region garden cooperative, with every appendix" }).querySelector("[data-artifact-title]")!;
     expect(title.className).toContain("line-clamp-2");

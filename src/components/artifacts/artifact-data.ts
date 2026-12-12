@@ -23,13 +23,16 @@ export function artifactMetaLine(card: Pick<ChatArtifactCard, "change" | "versio
 }
 
 const HEADING_MAX = 48;
+/** CommonMark: a backslash before any ASCII punctuation stands for that character. */
+const MARKDOWN_ESCAPE = /\\([!-/:-@[-`{-~])/g;
 
 /**
  * A doc's opening lines for the card, without the title it already shows. The lines come with their markdown removed, so
  * a short line with no closing punctuation is read as a heading.
  */
 export function peekLines(card: Pick<ChatArtifactCard, "title" | "lines">): Array<{ text: string; heading: boolean }> {
-  const lines = [...(card.lines ?? [])];
+  // an edited doc can come back with markdown's backslash escapes (\[Product Name\]): the peek shows the text they stand for
+  const lines = (card.lines ?? []).map((line) => line.replace(MARKDOWN_ESCAPE, "$1"));
   if (lines[0] && lines[0].trim().toLowerCase() === card.title.trim().toLowerCase()) lines.shift();
   return lines.map((text) => ({ text, heading: text.length <= HEADING_MAX && !/[.!?:;,…)"”]$/.test(text.trim()) }));
 }

@@ -939,6 +939,8 @@ const bridge = {
       waiting: Array.isArray(report?.waiting) ? report.waiting.slice(0, 200).map(String) : [],
       settled: Array.isArray(report?.settled) ? report.settled.slice(0, 200).map(String) : [],
     }),
+    withdraw: (ids) => ipcRenderer.send("desktop-notifications:withdraw", Array.isArray(ids) ? ids.slice(0, 200).map(String) : []),
+    presence: () => ipcRenderer.invoke("desktop-notifications:presence"),
     onOpen: (cb) => {
       notificationOpenListeners.add(cb);
       if (pendingNotificationOpen) {

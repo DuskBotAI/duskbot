@@ -37,11 +37,13 @@ function useAutoConnect(instances: readonly InstanceInfo[], failed: readonly str
 
 /** `onNext` says how the person went on, for the funnel's numbers. `cloud`: the person's dusk cloud is being made
  * meanwhile, which the line says, with the AIs whose sign-in goes along. */
-export function AiStep({ tested, cloud = false, computerAis = [], onNext, onPickPlan }: { tested: WelcomeAiNow | null; cloud?: boolean;
+export function AiStep({ tested, cloud = false, computerAis = [], onNext, onPickPlan, planNoticeUrl = null }: { tested: WelcomeAiNow | null; cloud?: boolean;
   /** on a cloud the desktop app set up: the AIs signed in on that computer, by instance id */
   computerAis?: readonly string[]; onNext: (how: AiChoice) => void;
   /** routes to Silas plan (Dodo checkout via apps/dashboard billing) without blocking free fallback */
-  onPickPlan?: () => void }) {
+  onPickPlan?: () => void;
+  /** browser fallback billing link shown when Electron cloud bridge is unavailable */
+  planNoticeUrl?: string | null }) {
   const { state, refreshInstances } = useStore();
   const [more, setMore] = useState(false);
   const [showInlineKey, setShowInlineKey] = useState(false);
@@ -121,6 +123,26 @@ export function AiStep({ tested, cloud = false, computerAis = [], onNext, onPick
               {t("funnel.ai.byoKeysSub")}
             </span>
           </button>
+        </div>
+      )}
+
+      {planNoticeUrl && (
+        <div
+          role="status"
+          data-funnel-plan-notice=""
+          className="mb-4 flex w-full flex-wrap items-center justify-between gap-2 rounded-[14px] bg-ink/[0.045] px-4 py-2.5 text-start text-[12.5px] leading-[18px] text-ink-secondary"
+        >
+          <span>
+            Silas plan checkout opens in your browser — you can also continue right now with your own keys or the free fallback.
+          </span>
+          <a
+            href={planNoticeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 rounded-full bg-ink/[0.08] px-3 py-1 text-[12px] font-medium text-ink no-underline hover:bg-ink/[0.14]"
+          >
+            Open billing
+          </a>
         </div>
       )}
 

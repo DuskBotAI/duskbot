@@ -109,6 +109,7 @@ export function WelcomeFlow({
   const cloudBring = useCloudBringOffered(cloudHome && !replay);
   useFreeWarmup(state.instances, desktop && !replay);
   const [notesLine, setNotesLine] = useState<string | null>(null);
+  const [planNoticeUrl, setPlanNoticeUrl] = useState<string | null>(null);
 
   const saved = initialBeat ?? draft?.beat;
   // no account wall before value: only shown when the install strictly requires an account (DUSK_REQUIRE_ACCOUNT=1)
@@ -331,10 +332,17 @@ export function WelcomeFlow({
             setCheckoutStart(true);
             setFrom("next");
             setAt("checkout");
-          } else {
-            void continueInBrowser({ kind: "upgrade", source: "app_onboarding", move: "computer" });
+            return;
           }
+          const billingUrl = "https://app.dusk.bot/plans?source=app_onboarding";
+          setPlanNoticeUrl(billingUrl);
+          void continueInBrowser({ kind: "upgrade", source: "app_onboarding", move: "computer" }).then((outcome) => {
+            if (outcome === "unavailable") {
+              window.open(billingUrl, "_blank", "noopener,noreferrer");
+            }
+          });
         }}
+        planNoticeUrl={planNoticeUrl}
         onNext={(how) => {
           track("onboarding_ai", { action: how });
           next();

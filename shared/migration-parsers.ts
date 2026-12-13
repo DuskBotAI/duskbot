@@ -136,17 +136,24 @@ async function inflateRaw(compressed: Uint8Array): Promise<Uint8Array> {
   const writer = stream.writable.getWriter();
   const copy = new Uint8Array(compressed.byteLength);
   copy.set(compressed);
-  await writer.write(copy);
-  await writer.close();
+  const writeDone = writer.write(copy).then(() => writer.close());
   const reader = stream.readable.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > MAX_ZIP_ENTRY_BYTES) throw new Error("ZIP entry exceeds size limit.");
-    chunks.push(value);
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_ZIP_ENTRY_BYTES) {
+        await reader.cancel();
+        throw new Error("ZIP entry exceeds size limit.");
+      }
+      chunks.push(value);
+    }
+    await writeDone;
+  } finally {
+    reader.releaseLock();
   }
   const out = new Uint8Array(total);
   let offset = 0;

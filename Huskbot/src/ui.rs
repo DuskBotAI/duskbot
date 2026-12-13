@@ -114,6 +114,9 @@ struct ChatSession {
     queued_drafts: Vec<String>,
     group_queue: Vec<usize>,
     replying_bot: Option<usize>,
+    working_since: Option<f64>,
+    seen_rows: Option<usize>,
+    arrival: Option<(usize, f64)>,
 }
 
 struct RenameBot {
@@ -1158,6 +1161,16 @@ impl App {
         };
         let start = *session.first_visible_page.get_or_insert_with(|| count.saturating_sub(MESSAGE_PAGE));
         let anchor = session.older_page_anchor.take();
+        let now = ui.input(|input| input.time);
+        if session.seen_rows.is_some_and(|seen| count > seen) && ui.style().animation_time > 0.0 {
+            session.arrival = Some((count - 1, now));
+        }
+        session.seen_rows = Some(count);
+        let working_bot = match scope {
+            ChatScope::Bot(bot_index) => Some(bot_index),
+            ChatScope::Groups => session.replying_bot,
+            _ => None,
+        }.and_then(|bot| self.bot_avatars.get(bot).copied());
         let jump = std::mem::take(&mut session.jump_to_latest);
         let scroll = ScrollArea::vertical()
             .id_salt(("messages", &current.id))
@@ -1241,7 +1254,13 @@ impl App {
                                 continue;
                             }
                         }
+                        let entrance = session.arrival.filter(|&(row, _)| row == position)
+                            .and_then(|(_, at)| row_entrance((now - at) as f32));
                         ui.push_id(position, |ui| {
+                            if let Some((rise, alpha)) = entrance {
+                                ui.add_space(rise);
+                                if message.role != "user" { ui.multiply_opacity(alpha); }
+                            }
                             #[cfg(windows)]
                             if let Some((time, date)) = group_time(position.checked_sub(1).map(|i| visible_messages[i]), message) {
                                 ui.vertical_centered(|ui| {
@@ -1250,17 +1269,28 @@ impl App {
                             }
                             render_message(ui, message);
                         });
-                        session.row_heights.insert(position, ui.cursor().top() - top);
+                        let rise = entrance.map_or(0.0, |(rise, _)| rise);
+                        if entrance.is_some() { ui.ctx().request_repaint(); }
+                        session.row_heights.insert(position, ui.cursor().top() - top - rise);
                     }
-                    if session.pending.is_some() && !session.partial_text.is_empty() {
-                        ui.push_id("in-progress", |ui| {
-                            transcript::show(ui, &session.partial_text);
-                        });
-                    } else if session.pending.is_some() {
+                    if session.pending.is_some() {
+                        let writing = !session.partial_text.is_empty();
+                        if writing {
+                            ui.push_id("in-progress", |ui| {
+                                transcript::show(ui, &session.partial_text);
+                            });
+                        }
+                        let since = *session.working_since.get_or_insert(now);
                         ui.horizontal(|ui| {
-                            ui.add(egui::Spinner::new().size(14.0).color(ACCENT));
-                            ui.label(RichText::new(format!("{bot_label} is thinking…")).small().color(MUTED));
+                            match working_bot {
+                                Some(portrait) => working_avatar(ui, portrait, 30.0, (now - since) as f32),
+                                None => { ui.add(egui::Spinner::new().size(14.0).color(ACCENT)); }
+                            }
+                            let state = if writing { "is replying…" } else { "is thinking…" };
+                            ui.label(RichText::new(format!("{bot_label} {state}")).small().color(MUTED));
                         });
+                    } else {
+                        session.working_since = None;
                     }
                     if jump {
                         ui.scroll_to_cursor(Some(Align::Max));
@@ -2282,6 +2312,62 @@ fn entrance_pulse(elapsed: f64, animation_time: f32) -> Option<f32> {
         .then(|| (std::f32::consts::PI * elapsed / duration).sin())
 }
 
+fn row_entrance(elapsed: f32) -> Option<(f32, f32)> {
+    const DURATION: f32 = 0.24;
+    (0.0..DURATION).contains(&elapsed).then(|| {
+        let eased = 1.0 - (1.0 - elapsed / DURATION).powi(3);
+        (12.0 * (1.0 - eased), eased)
+    })
+}
+
+struct WorkingMotion { opacity: f32, scale: f32, lift: f32, tilt: f32, orbit: f32, orbit_reach: f32, orbit_opacity: f32, dot: f32 }
+
+fn working_motion(elapsed: f32) -> WorkingMotion {
+    const ARRIVE: f32 = 0.38;
+    const CYCLE: f32 = 1.15;
+    let arrived = 1.0 - (1.0 - (elapsed / ARRIVE).clamp(0.0, 1.0)).powi(3);
+    let turn = (elapsed / CYCLE).fract();
+    let swing = (1.0 - (std::f32::consts::TAU * turn).cos()) * 0.5;
+    WorkingMotion {
+        opacity: arrived,
+        scale: (0.82 + 0.18 * arrived) * (0.98 + 0.05 * swing),
+        lift: 3.0 * swing,
+        tilt: (-2.0 + 5.0 * swing).to_radians(),
+        orbit: std::f32::consts::TAU * turn,
+        orbit_reach: 0.78 + 0.30 * turn,
+        orbit_opacity: 0.18 + 0.72 * (std::f32::consts::PI * turn).sin(),
+        dot: 0.65 + 0.45 * swing,
+    }
+}
+
+fn portrait_image(ctx: &Context, index: usize, size: Vec2) -> egui::Image<'static> {
+    let texture = portrait_texture(ctx);
+    let slot = index % PORTRAITS;
+    let side = 1.0 / ATLAS_COLS as f32;
+    let origin = egui::pos2((slot % ATLAS_COLS) as f32 * side, (slot / ATLAS_COLS) as f32 * side);
+    egui::Image::new((texture.id(), size))
+        .uv(egui::Rect::from_min_size(origin, Vec2::splat(side)))
+        .corner_radius(size.x * 0.5)
+}
+
+fn working_avatar(ui: &mut Ui, index: usize, size: f32, elapsed: f32) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::splat(size + 12.0), egui::Sense::hover());
+    let still = ui.style().animation_time <= 0.0;
+    let motion = working_motion(if still { 0.38 } else { elapsed });
+    let center = rect.center() - Vec2::new(0.0, motion.lift);
+    let portrait = egui::Rect::from_center_size(center, Vec2::splat(size * motion.scale));
+    portrait_image(ui.ctx(), index, portrait.size())
+        .tint(Color32::WHITE.gamma_multiply(motion.opacity))
+        .rotate(motion.tilt, Vec2::splat(0.5))
+        .paint_at(ui, portrait);
+    if still { return; }
+    let reach = (size * 0.5 + 4.0) * motion.orbit_reach;
+    let dot = rect.center() + Vec2::angled(motion.orbit) * reach;
+    ui.painter().circle_filled(dot, 2.4 * motion.dot,
+        bot_aura_color(index).gamma_multiply(motion.orbit_opacity * motion.opacity));
+    ui.ctx().request_repaint_after(Duration::from_millis(33));
+}
+
 fn avatar(ui: &mut Ui, badge: Avatar, size: f32, pulse: f32) {
     let (rect, response) = ui.allocate_exact_size(Vec2::splat(size), egui::Sense::hover());
     paint_avatar(ui, rect.center(), badge, size, &response, pulse);
@@ -2324,13 +2410,7 @@ fn paint_avatar(ui: &Ui, center: egui::Pos2, badge: Avatar, size: f32, response:
             painter.circle_stroke(center, size * scale * 0.53,
                 Stroke::new(1.1_f32, aura.linear_multiply(0.35 + 0.35 * motion)));
 
-            let texture = portrait_texture(ui.ctx());
-            let slot = index % PORTRAITS;
-            let side = 1.0 / ATLAS_COLS as f32;
-            let origin = egui::pos2((slot % ATLAS_COLS) as f32 * side, (slot / ATLAS_COLS) as f32 * side);
-            let uv = egui::Rect::from_min_size(origin, Vec2::splat(side));
-            egui::Image::new((texture.id(), rect.size())).uv(uv).corner_radius(size * 0.5)
-                .rotate(sway, Vec2::splat(0.5)).paint_at(ui, rect);
+            portrait_image(ui.ctx(), index, rect.size()).rotate(sway, Vec2::splat(0.5)).paint_at(ui, rect);
             if index >= PORTRAITS {
                 let pos = rect.right_bottom() - Vec2::splat(size * 0.17);
                 painter.circle_filled(pos, size * 0.23, BACKGROUND);
@@ -2605,6 +2685,20 @@ fn new_message(role: &str, text: String) -> Message {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn working_avatar_arrives_then_bobs_and_new_rows_rise_into_place() {
+        let start = working_motion(0.0);
+        assert_eq!(start.opacity, 0.0);
+        assert!(start.scale < 0.82);
+        let peak = working_motion(1.15 * 1.5);
+        assert_eq!(peak.opacity, 1.0);
+        assert!((peak.lift - 3.0).abs() < 0.01 && (peak.scale - 1.03).abs() < 0.01);
+        assert_eq!(row_entrance(0.0), Some((12.0, 0.0)));
+        let (rise, alpha) = row_entrance(0.12).unwrap();
+        assert!(rise < 6.0 && alpha > 0.5);
+        assert_eq!(row_entrance(0.24), None);
+    }
 
     #[test]
     fn avatar_entrance_settles_and_respects_disabled_motion() {

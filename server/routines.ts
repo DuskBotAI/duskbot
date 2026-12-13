@@ -582,7 +582,9 @@ export class RoutineManager {
       chain: Object.hasOwn(patch, "chain") ? patch.chain : routine.chain,
     }, now);
     clean.schedule = this.timedSchedule(clean.schedule, routine.id);
-    if (this.targetState(clean) === "missing") throw new Error(missingTargetMessage(clean.target));
+    // one whose bot or room is gone can still be paused or reworded; only pointing it somewhere or turning it on needs one
+    const retargeted = clean.target !== routine.target || clean.botId !== routine.botId || clean.groupId !== routine.groupId;
+    if ((retargeted || (clean.enabled && !routine.enabled)) && this.targetState(clean) === "missing") throw new Error(missingTargetMessage(clean.target));
     const scheduleChanged = JSON.stringify(clean.schedule) !== JSON.stringify(routine.schedule);
     const enabledChanged = clean.enabled !== routine.enabled;
     if (enabledChanged && clean.enabled && clean.schedule.type === "once" && clean.schedule.at <= now) throw new RoutineScheduleError("Its time has passed. Edit it to pick a new time.");

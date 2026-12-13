@@ -47,6 +47,12 @@ describe("configuredModelInstances", () => {
     expect(configuredModelInstances([unavailable, empty, ready, unavailableLocal, emptyLocal], "codex")).toEqual([ready]);
   });
 
+  it("keeps a provider whose model list didn't load, so it can say why", () => {
+    const blocked = instance({ instanceId: "dagon", access: "api", models: { default: "", options: [] }, modelsProblem: "region" });
+    const off = instance({ instanceId: "off", access: "api", snapshot: { state: "unavailable" }, models: { default: "", options: [] }, modelsProblem: "auth" });
+    expect(configuredModelInstances([blocked, off])).toEqual([blocked]);
+  });
+
   it.each([true, false, undefined])("keeps cloud and custom models when authentication is %s", (authenticated) => {
     const explicitSubscription = instance({ snapshot: { state: "available", authenticated } });
     const legacy = instance({ instanceId: "legacy", access: undefined, snapshot: { state: "available", authenticated } });

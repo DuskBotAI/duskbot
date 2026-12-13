@@ -58,12 +58,35 @@ export function useWelcomeIncoming(viewer: WelcomeViewer | null): boolean {
   const { state } = useStore();
   const shown = useWelcomeOnScreen();
   const [expired, setExpired] = useState(false);
+  const [settled] = useState(welcomeSettledHere);
   useEffect(() => {
     const timer = window.setTimeout(() => setExpired(true), WELCOME_HOLD_MS);
     return () => window.clearTimeout(timer);
   }, []);
+  const due = viewer && state.config ? welcomeDueFor(state.config, viewer) : null;
+  useEffect(() => { if (due !== null) noteWelcomeSettled(!due); }, [due]);
   if (expired || shown || !viewer) return false;
-  return state.config === null || welcomeDueFor(state.config, viewer);
+  return welcomeHoldsCover(due, settled);
+}
+
+/** `due`: whether the server says a welcome is due, null until it answers. A device past its welcome opens on its app
+ * at once; only an unknown one waits to learn. */
+export function welcomeHoldsCover(due: boolean | null, settledHere: boolean): boolean {
+  return due === null ? !settledHere : due;
+}
+
+const WELCOME_SETTLED_KEY = "duskbot.welcomeSettled.v1";
+
+/** This device has opened the app with no welcome due: a later launch need not wait for the server to know. */
+export function welcomeSettledHere(): boolean {
+  try { return localStorage.getItem(WELCOME_SETTLED_KEY) === "1"; } catch { return false; }
+}
+
+function noteWelcomeSettled(settled: boolean): void {
+  try {
+    if (settled) localStorage.setItem(WELCOME_SETTLED_KEY, "1");
+    else localStorage.removeItem(WELCOME_SETTLED_KEY);
+  } catch { /* storage blocked: every launch waits for the server, as before */ }
 }
 
 export function WelcomeGate({ viewer }: { viewer: WelcomeViewer | null }) {

@@ -28,6 +28,24 @@ describe("vm_exec on a VPS desktop", () => {
     const runner = vi.fn<VpsCommandRunner>(async (args) => ({ stdout: "", stderr: `\n${markerOf(args)}124\n` }));
     await expect(vpsContainerExec("workspace-vps", id, "sleep 99", { runner })).resolves.toMatchObject({ exitCode: 124, timedOut: true });
   });
+  it("tells an out-of-memory kill apart from the time limit, with the box's own limit", async () => {
+    const runner = vi.fn<VpsCommandRunner>(async (args) => ({ stdout: "", stderr: `npm warn\n\n${markerOf(args)}137 2 3 5905580032\n` }));
+    await expect(vpsContainerExec("workspace-vps", id, "npm install", { runner, timeoutSeconds: 300 })).resolves.toEqual({
+      exitCode: 137, stdout: "", stderr: "npm warn\n", timedOut: false, stopped: "memory", memoryLimitBytes: 5905580032,
+    });
+    // the box counted a kill but the command exited 1 on its own: that kill was another process's, npm's own error stands
+    runner.mockImplementation(async (args) => ({ stdout: "", stderr: `\n${markerOf(args)}1 4 5 max\n` }));
+    const own = await vpsContainerExec("workspace-vps", id, "npm install", { runner });
+    expect(own).toMatchObject({ exitCode: 1, timedOut: false });
+    expect(own.stopped).toBeUndefined();
+  });
+  it("reads a SIGKILL before the limit as killed, not timed out, where the box can't count oom kills (gVisor)", async () => {
+    let clock = 0;
+    const runner = vi.fn<VpsCommandRunner>(async (args) => { clock += 4_000; return { stdout: "", stderr: `\n${markerOf(args)}137 - - -\n` }; });
+    await expect(vpsContainerExec("workspace-vps", id, "npm install", { runner, timeoutSeconds: 60, now: () => clock })).resolves.toMatchObject({ exitCode: 137, timedOut: false, stopped: "killed" });
+    runner.mockImplementation(async (args) => { clock += 66_000; return { stdout: "", stderr: `\n${markerOf(args)}137 - - -\n` }; });
+    await expect(vpsContainerExec("workspace-vps", id, "sleep 99", { runner, timeoutSeconds: 60, now: () => clock })).resolves.toMatchObject({ exitCode: 137, timedOut: true, stopped: "timeout" });
+  });
   it("tells the model what to do when the box is asleep, without echoing transport detail", async () => {
     const runner = vi.fn<VpsCommandRunner>().mockRejectedValue(new Error("Error response from daemon: container abc is not running"));
     await expect(vpsContainerExec("workspace-vps", id, "ls", { runner })).rejects.toMatchObject({ status: 502, message: expect.stringContaining("select_computer with surface cloud") });

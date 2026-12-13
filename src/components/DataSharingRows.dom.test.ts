@@ -10,6 +10,8 @@ const f = vi.hoisted(() => ({
   failDelete: false,
   oldServer: false,
   opened: [] as string[],
+  // PUTs held until the test lets them reach the server, in an order it picks
+  held: null as null | Array<{ body: Record<string, unknown>; land(fail?: boolean): void }>,
 }));
 vi.mock("@/state/api", async (importActual) => {
   const real = await importActual<typeof import("@/state/api")>();
@@ -27,6 +29,13 @@ vi.mock("@/state/api", async (importActual) => {
       }
       if (!f.shared) throw new Error("offline");
       return f.shared;
+    }
+    if (method === "PUT" && f.held) {
+      return new Promise((resolve, reject) => f.held!.push({ body, land: (fail = false) => {
+        if (fail) return reject(new Error("offline"));
+        f.signals = { ...f.signals, ...body, ...(body.enabled ? { askUsage: false } : {}) };
+        resolve({ ...f.signals });
+      } }));
     }
     if (method === "PUT") f.signals = { ...f.signals, ...body, ...(body.enabled ? { askUsage: false } : {}) };
     return f.signals;
@@ -63,6 +72,7 @@ beforeEach(() => {
   f.failDelete = false;
   f.oldServer = false;
   f.opened = [];
+  f.held = null;
   resetServerCompat();
   // a dusk cloud on 0.2.29: api level 1, no usage-shared route
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ app: "duskbot", version: "0.2.29", capabilities: { api: 1 } }), { status: 200, headers: { "content-type": "application/json" } })));
@@ -99,6 +109,48 @@ describe("Settings > Privacy", () => {
     await click("[data-help-improve]");
     expect(puts()).toEqual([{ enabled: true }]);
     expect(host.textContent).not.toContain("Off until you turn it on.");
+  });
+});
+
+describe("Settings > Privacy, quick clicks", () => {
+  const checked = () => $("[data-help-improve]")!.getAttribute("aria-checked");
+  const land = async (index: number, fail = false) => { await act(async () => { f.held![index]!.land(fail); }); await settle(); };
+
+  it("the last click wins: the next change waits for the one before it, so the server never sees them out of order", async () => {
+    f.signals = { enabled: false, notes: null, askUsage: false, askNotes: false };
+    await render(DataSharingRows);
+    f.held = [];
+    await click("[data-help-improve]");
+    await click("[data-help-improve]");
+    await click("[data-help-improve]");
+    expect(checked()).toBe("true");
+    expect(f.held.map((put) => put.body)).toEqual([{ enabled: true }]);
+    await land(0);
+    expect(checked()).toBe("true");
+    expect(f.held.map((put) => put.body)).toEqual([{ enabled: true }, { enabled: false }]);
+    await land(1);
+    expect(checked()).toBe("true");
+    await land(2);
+    expect(f.held.map((put) => put.body)).toEqual([{ enabled: true }, { enabled: false }, { enabled: true }]);
+    expect(checked()).toBe("true");
+    expect(f.signals.enabled).toBe(true);
+  });
+
+  it("an earlier save that failed never undoes a later click that saved", async () => {
+    f.signals = { enabled: false, notes: null, askUsage: false, askNotes: false };
+    await render(DataSharingRows);
+    f.held = [];
+    await click("[data-help-improve]");
+    await click("[data-help-improve]");
+    await land(0, true);
+    expect(checked()).toBe("false");
+    await land(1);
+    expect(checked()).toBe("false");
+    expect(host.querySelector("[role=alert]")).toBeNull();
+    await click("[data-help-improve]");
+    await land(2, true);
+    expect(checked()).toBe("false");
+    expect(host.querySelector("[role=alert]")).not.toBeNull();
   });
 });
 

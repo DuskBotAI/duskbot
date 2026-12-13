@@ -3,11 +3,12 @@ import { MicError } from "../voice-input/mic-capture";
 import { callReplyOwner } from "../spoken-reply-stream";
 import { VoiceCallSession, type CallActions, type CallIo } from "./session";
 import type { CallPlayer, SystemVoice } from "./player";
+import { voiceVocabulary, type VocabTerm } from "../voice-input/vocabulary";
 
 const QUIET = 0.0005;
 const VOICE = 0.05;
 
-function harness(opts: { heard?: string[]; micError?: MicError; model?: "ready" | "downloading"; listener?: boolean; language?: string; serverHears?: boolean; accountVoice?: boolean; accountService?: boolean } = {}) {
+function harness(opts: { vocabulary?: VocabTerm[]; heard?: string[]; micError?: MicError; model?: "ready" | "downloading"; listener?: boolean; language?: string; serverHears?: boolean; accountVoice?: boolean; accountService?: boolean } = {}) {
   let clock = 0;
   let feed: ((frame: Float32Array) => void) | null = null;
   const heard = [...(opts.heard ?? ["what's on my calendar"])];
@@ -77,7 +78,7 @@ function harness(opts: { heard?: string[]; micError?: MicError; model?: "ready" 
     decide(requestId, allow) { this.decided.push([requestId, allow]); },
     answer(messageId, text) { this.answered.push([messageId, text]); },
   };
-  const session = new VoiceCallSession({ id: "bot-1", threadId: "thread-1" }, actions, { voice: "af_heart", speed: 1, io, language: opts.language, serverHears: opts.serverHears, accountVoice: opts.accountVoice, accountService: opts.accountService });
+  const session = new VoiceCallSession({ id: "bot-1", threadId: "thread-1" }, actions, { voice: "af_heart", speed: 1, io, language: opts.language, serverHears: opts.serverHears, accountVoice: opts.accountVoice, accountService: opts.accountService, vocabulary: opts.vocabulary });
   const frames = async (amplitude: number, count: number) => {
     for (let i = 0; i < count; i += 1) {
       clock += 32;
@@ -232,6 +233,41 @@ describe("VoiceCallSession", () => {
     await frames(VOICE, 10);
     expect(player.stop).toHaveBeenCalled();
     expect(session.state.phase).toBe("hearing");
+  });
+
+  it("holds a reply that lands while the person is still talking until they finish, instead of talking over them", async () => {
+    const { session, player, actions, frames, settle } = harness({ heard: ["What's on my calendar?", "And Friday?"] });
+    await session.start();
+    await frames(QUIET, 15);
+    await frames(VOICE, 25);
+    await frames(QUIET, 22);
+    await settle();
+    expect(actions.sent).toHaveLength(1);
+    await frames(VOICE, 5);
+    expect(player.begin).not.toHaveBeenCalled();
+    (session as unknown as { replyStream(): unknown }).replyStream();
+    const gate = (player.begin.mock.calls.at(-1) as unknown as [(text: string, index: number) => Promise<void>])[0];
+    player.speaking = true;
+    let played = false;
+    void gate("You have two meetings.", 0).then(() => { played = true; });
+    await frames(VOICE, 20);
+    await settle();
+    expect(player.stop).not.toHaveBeenCalled();
+    expect(played).toBe(false);
+    await frames(QUIET, 40);
+    await settle();
+    expect(actions.sent.map(([text]) => text)).toEqual(["What's on my calendar?", "And Friday?"]);
+    expect(played).toBe(true);
+  });
+
+  it("mends the names it hears against the person's bots and the products they use", async () => {
+    const { session, actions, frames, settle } = harness({ heard: ["Ask juno to check the Duskbot logs?"], vocabulary: voiceVocabulary({ bots: [{ name: "Juno" }] }) });
+    await session.start();
+    await frames(QUIET, 15);
+    await frames(VOICE, 25);
+    await frames(QUIET, 22);
+    await settle();
+    expect(actions.sent.map(([text]) => text)).toEqual(["Ask Juno to check the dusk bot logs?"]);
   });
 
   it("only dips the bot for a short noise, then lets it finish", async () => {

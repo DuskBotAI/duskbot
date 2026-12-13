@@ -1,4 +1,5 @@
 import { useProductScreen } from "@/lib/product-analytics-app";
+import { useNoteConnectedAis } from "@/lib/ai-connected-before";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, Menu } from "./icons";
 import { AnimatePresence } from "motion/react";
@@ -7,7 +8,7 @@ import { SignInSheetHost } from "./components/SignInSheet";
 import { openSignIn } from "@/lib/sign-in-sheet";
 
 import { nextShortcutBot, shortcutBots, shortcutTargets, shownBotIds, shownRowIds } from "@/lib/sidebar-shortcut-order";
-import { useWelcomeIncoming, useWelcomeViewer, WelcomeGate } from "@/components/onboarding/WelcomeGate";
+import { useWelcomeIncoming, useWelcomeViewer, WelcomeGate, welcomeSettledHere } from "@/components/onboarding/WelcomeGate";
 import { IslandIntroHost } from "@/components/onboarding/IslandIntroHost";
 import { CloudTimeZoneSync } from "@/components/CloudTimeZone";
 import { useWarmChatImages } from "@/components/use-warm-chat-images";
@@ -24,6 +25,8 @@ import { ThreadRefsProvider } from "@/components/ThreadRefs";
 import { parseComputerHelp } from "@/lib/computer-control";
 import { Sidebar } from "@/components/Sidebar";
 import { ChatView } from "@/components/ChatView";
+import { ArtifactPanel } from "@/components/artifacts/ArtifactPanel";
+import { useArtifactPanel } from "@/components/artifacts/panel-state";
 import { GroupView } from "@/components/GroupView";
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
 import { useEdgeSwipeOpen } from "@/components/SidebarDrawer";
@@ -75,12 +78,13 @@ import { phonePairingSettingsAction, takePhonePairingRequest } from "@/lib/phone
 import { useDesktopNotificationOpens, useExternalChatLinks } from "@/hooks/use-external-chat-links"; import { useNotesFromDownloads, useNotesReminder } from "@/components/NotesWaiting"; import { useSlackOAuthLinks } from "@/lib/slack-oauth-link";
 import { useReadShownChatOnFocus } from "@/hooks/use-read-shown-chat";
 import { usePresence } from "@/hooks/use-presence";
+import { startDesktopPresence } from "@/lib/desktop-presence";
 import { useComputerPanelActivity } from "@/hooks/use-computer-panel-activity";
 import { useBrowserPanelReveal } from "@/hooks/use-browser-panel-reveal";
 import { AppEmptyMain } from "@/components/AppEmptyMain";
 import { BootCover } from "@/components/BootCover";
 import { t } from "@/lib/i18n";
-import { loadingLine, useLoadGaveUp, useWakingLine } from "@/lib/app-loading";
+import { BOOT_COVER_GRACE_MS, loadingLine, useElapsed, useLoadGaveUp, useWakingLine } from "@/lib/app-loading";
 import { useAiSwitchKeeper } from "@/lib/ai-switch";
 import { SESSION_ENDED_REASON, useSessionEnded } from "@/lib/session-ended";
 import { PairPage } from "./pair/PairPage";
@@ -163,6 +167,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   useNotesReminder();
   useNotesFromDownloads();
   usePresence(state, dispatch);
+  useEffect(() => startDesktopPresence(), []);
   const [drawerOpen, setDrawerOpen] = useState(false);
   usePageLanguage(effectiveLanguage(useLanguageChoice(), state.config?.language));
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -172,6 +177,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const unreachable = useLoadGaveUp(state.loadFailed === true);
   const wakingLine = useWakingLine(state.loadWaking === true);
+  useNoteConnectedAis(state.instances);
   const loading = loadingLine({ connected: state.connected, hydrated: state.hydrated === true, developer: import.meta.env.DEV, unreachable });
   const group = state.groups.find((g) => g.id === state.selectedId);
   const bot = group ? undefined : (state.bots.find((b) => b.id === state.selectedId) ?? state.bots[0]);
@@ -201,6 +207,9 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const welcomeOnScreen = cloudWelcomeVisible({ viewer, connected: state.connected, enginesKnown: state.instances.length > 0, onboarding: state.config?.onboarding }, welcome)
     && state.activeView === "chat";
   const welcomeIncoming = useWelcomeIncoming(viewer);
+  // a device past its welcome sees its app after a moment, waking, rather than the cover until every bot answers
+  const [returning] = useState(welcomeSettledHere);
+  const coverGraceOver = useElapsed(BOOT_COVER_GRACE_MS);
   const behindWelcome = useBehindWelcome();
   const firstRun = cloudFirstRun({ welcome: welcomeOnScreen, intent: cloudAsk, signIn: cloudSignIn || cloudJobWaiting });
   useAmbientAway("cloud-first-run", Boolean(firstRun));
@@ -309,6 +318,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   }, [dispatch]);
 
   const settingsOverlay = !botPanelDocks;
+  const artifactRail = useArtifactPanel().rail;
   const overlayBot = state.settingsOpen && bot && !remoteClient && settingsOverlay ? bot : null;
   const overlayBefore = useRef(false);
   const overlaySlidesIn = !overlayBefore.current;
@@ -352,6 +362,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <div className={framed ? "relative flex min-h-0 flex-1" : "contents"}>
       <Sidebar
         open={drawerOpen}
+        collapseToIcons={artifactRail}
         onClose={() => {
           setDrawerOpen(false);
           menuButtonRef.current?.focus();
@@ -370,9 +381,10 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       ) : bot ? (
         <ChatView bot={bot} />
       ) : (
-        <AppEmptyMain loading={loading} notice={state.notice} />
+        <AppEmptyMain loading={loading} notice={state.notice} say={wakingLine && t(wakingLine)} />
       )}
       <AnimatePresence>{macPrompt && macFrom && !firstRun && !noEngines && <MacEmptyMain key="mac-empty-main" from={macFrom} onClose={dismissMacPrompt} />}</AnimatePresence>
+      {(bot || group) && !firstRun && !noEngines && <ArtifactPanel threadId={bot?.threadId ?? group?.threadId} />}
       {/* Sibling panels need distinct keys: two keyed `bot.id` collide in React's keyed reconciliation. */}
       {state.settingsOpen && bot && remoteClient && <RemoteAgentSettingsPanel bot={bot} />}
       <AnimatePresence custom={Boolean(overlayBot)}>
@@ -388,7 +400,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       </div>
       <AnimatePresence>{state.appSettingsOpen && <SettingsModal key="settings" />}</AnimatePresence>
       {cloudAddOpened.current && <CloudAddDialog />}
-      <BootCover busy={loading.busy && !bot && !group && !firstRun && !noEngines} hold={welcomeIncoming} first={loading.text === "app.loading.updating" ? t(loading.text) : undefined} say={wakingLine && t(wakingLine)} />
+      <BootCover busy={loading.busy && !bot && !group && !firstRun && !noEngines && !(returning && coverGraceOver)} hold={welcomeIncoming} first={loading.text === "app.loading.updating" ? t(loading.text) : undefined} say={wakingLine && t(wakingLine)} />
       <CloudHowTo />
       <CloudSetup viewer={viewer} welcomeShown={welcomeOnScreen} />
       <WelcomeKeeper viewer={viewer} />

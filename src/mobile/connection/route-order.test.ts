@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { MobileTransport } from "../../../shared/mobile-link";
 import {
-  COMPANION_HEAD_START_MS, DIRECT_TRY_MS, HTTPS_BEFORE_RELAY_MS, HTTPS_HEAD_START_MS, raceRoutes, RELAY_HEAD_START_MS, routeHeadStart,
-  routeKey, routeOrder, routeTimeout, type RouteOutcome,
+  COMPANION_HEAD_START_MS, DIRECT_TRY_MS, HTTPS_BEFORE_RELAY_MS, HTTPS_HEAD_START_MS, raceRoutes, RACED_COMPANION_TRY_MS, RELAY_HEAD_START_MS, RELAY_TRY_MS, routeHeadStart,
+  routeKey, routeOrder, routeTimeout, routeTryMs, ROUTE_TRY_MS, type RouteOutcome,
 } from "./route-order";
 
 const relay: MobileTransport = { kind: "relay", base: "https://link.dusk.bot", channel: "abcdefghij", token: "t", key: "k".repeat(43) };
@@ -102,3 +102,13 @@ describe("on Android", () => {
     expect(routeTimeout(lan, [lan, relay], 15_000, "android")).toBe(15_000);
   });
 });
+
+describe("route try window", () => {
+  it("gives the relay long enough for a slow network's first answer, and the others what they had", () => {
+    expect(routeTryMs(relay)).toBe(RELAY_TRY_MS);
+    expect(RELAY_TRY_MS).toBeGreaterThan(ROUTE_TRY_MS);
+    expect(routeTryMs(lan)).toBe(RACED_COMPANION_TRY_MS);
+    expect(routeTryMs({ kind: "https", url: "https://box.example" } as MobileTransport)).toBe(ROUTE_TRY_MS);
+  });
+});
+

@@ -126,7 +126,7 @@ export function BackupChooser({ bot, current, exclude, onPick, label, title, but
       return options.length ? [{ ...instance, models: { ...instance.models, options } }] : [];
     });
     const built = simpleModelMenu({
-      instances: state.instances, listed, selection: current ?? NO_SELECTION,
+      instances: state.instances, listed, selection: current ?? NO_SELECTION, cloudHome: state.config?.cloudHome === true,
       bot: { name: bot.name, selection: bot.modelSelection }, query, expanded, probing: NOTHING_PROBED, loading, refreshing,
     });
     const groups = main ? built.groups : built.groups.map((group) => group.instance.instanceId === bot.modelSelection.instanceId

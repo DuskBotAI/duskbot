@@ -12,6 +12,10 @@ ipcRenderer.on("package:install", (_event, url) => {
   for (const listener of packageInstallListeners) listener(url);
 });
 
+// ipcRenderer warns past ten listeners on one channel, and more than ten screens follow the account at once
+const cloudStateListeners = new Set();
+ipcRenderer.on("cloud-account:state-changed", (_event, state) => { for (const listener of cloudStateListeners) listener(state); });
+
 let pendingChatLink = null;
 const chatLinkListeners = new Set();
 ipcRenderer.on("chat:open", (_event, link) => {
@@ -82,7 +86,7 @@ const HOME_PAGE = ["home", "appUpdate", "onChatLink", "onPackageInstall", "expor
 /** Any place the person chose, open as this window's server (home too): its calls listen through this computer's speech
  * and speech services, its Settings shows this app's own update beside the server's, and its Vault copies items to the
  * person's other places. */
-const PLACE_PAGE = ["appUpdate", "vaultCopy", "callActive", "speechStart", "speechStop", "speechFinish", "onSpeechTranscript", "onSpeechEnd", "onSpeechLevel", "voiceInput"];
+const PLACE_PAGE = ["appUpdate", "vaultCopy", "callActive", "speechStart", "speechStop", "speechFinish", "onSpeechTranscript", "onSpeechEnd", "onSpeechLevel", "voiceInput", "spellingKnows"];
 function homePage() {
   try { return ipcRenderer.sendSync("home:page") === true; } catch { return false; }
 }
@@ -358,6 +362,11 @@ const bridge = {
     input: () => Promise.reject(new Error("android device view was removed")),
   },
   speechStart: (options) => ipcRenderer.invoke("speech:start", options),
+  /** Whether this computer's spelling dictionary knows a word (lowercase); null where it cannot tell. */
+  spellingKnows: (word) => {
+    if (typeof word !== "string" || !word || word.length > 64) return null;
+    try { return !webFrame.isWordMisspelled(word); } catch { return null; }
+  },
   speechStop: () => ipcRenderer.invoke("speech:stop"),
   speechFinish: () => ipcRenderer.invoke("speech:finish"),
   onSpeechTranscript: (cb) => {
@@ -407,6 +416,10 @@ const bridge = {
       return () => ipcRenderer.removeListener("voice-input:end", handler);
     },
     findWhisperCpp: () => ipcRenderer.invoke("voice-input:find-whisper"),
+    prefs: {
+      read: () => ipcRenderer.invoke("voice-input:prefs:read"),
+      write: raw => ipcRenderer.invoke("voice-input:prefs:write", String(raw)),
+    },
   },
   talkShortcut: {
     state: () => ipcRenderer.invoke("talk-shortcut:state"),
@@ -444,6 +457,8 @@ const bridge = {
     request: (kind) => ipcRenderer.invoke("mac-permissions:request", String(kind)),
   },
   relaunch: () => ipcRenderer.invoke("desktop:relaunch"),
+  /** Only this computer's own page: asks main to hand its server the desktop key again after the server refused the window. */
+  ownerResync: isLocalPage ? () => ipcRenderer.invoke("desktop:owner-resync") : undefined,
 
   openInstallTerminal: (command) => ipcRenderer.invoke("engine:open-terminal", command),
   copyText: (text) => ipcRenderer.invoke("clipboard:write-text", text),
@@ -582,6 +597,11 @@ const bridge = {
     signOut: () => ipcRenderer.invoke("cloud-account:signOut"),
     openDashboard: () => ipcRenderer.invoke("cloud-account:openDashboard"),
     openPage: (page, workspaceId) => ipcRenderer.invoke("cloud-account:openPage", String(page), workspaceId === undefined ? undefined : String(workspaceId)),
+    // an artifact docked beside the chat: which one, at which version, and the room the page leaves for it
+    artifactsPanel: { open: (id, version, theme, force) => ipcRenderer.invoke("artifacts-panel:open", String(id), Number(version) || 0, theme === "dark" ? "dark" : "light", force === true),
+      place: rect => ipcRenderer.invoke("artifacts-panel:place", rect && typeof rect === "object" ? { x: Number(rect.x) || 0, y: Number(rect.y) || 0, width: Number(rect.width) || 0, height: Number(rect.height) || 0 } : null),
+      hide: () => ipcRenderer.invoke("artifacts-panel:hide"), focus: () => ipcRenderer.invoke("artifacts-panel:focus"),
+      onEvent: callback => { const listener = (_event, value) => callback(value && typeof value === "object" ? value : {}); ipcRenderer.on("artifacts-panel:event", listener); return () => ipcRenderer.removeListener("artifacts-panel:event", listener); } },
     offer: () => ipcRenderer.invoke("cloud-account:offer"),
     // an account step in the browser: { kind: "signin" | "upgrade" | "billing", plan?, source?, move? } (shared/account-api.ts)
     continueInBrowser: intent => ipcRenderer.invoke("cloud-account:continueInBrowser", intent && typeof intent === "object"
@@ -604,9 +624,8 @@ const bridge = {
     holdSignIns: () => ipcRenderer.invoke("cloud-account:holdSignIns"),
     carriedAis: () => ipcRenderer.invoke("cloud-account:carriedAis"),
     onState: cb => {
-      const handler = (_event, state) => cb(state);
-      ipcRenderer.on("cloud-account:state-changed", handler);
-      return () => ipcRenderer.removeListener("cloud-account:state-changed", handler);
+      cloudStateListeners.add(cb);
+      return () => cloudStateListeners.delete(cb);
     },
     files: {
       state: () => ipcRenderer.invoke("files:state"),
@@ -928,6 +947,8 @@ const bridge = {
       waiting: Array.isArray(report?.waiting) ? report.waiting.slice(0, 200).map(String) : [],
       settled: Array.isArray(report?.settled) ? report.settled.slice(0, 200).map(String) : [],
     }),
+    withdraw: (ids) => ipcRenderer.send("desktop-notifications:withdraw", Array.isArray(ids) ? ids.slice(0, 200).map(String) : []),
+    presence: () => ipcRenderer.invoke("desktop-notifications:presence"),
     onOpen: (cb) => {
       notificationOpenListeners.add(cb);
       if (pendingNotificationOpen) {

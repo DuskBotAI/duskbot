@@ -3,6 +3,7 @@
 import type { ApprovalMode } from "../shared/approval-mode.ts";
 import type { ToolIdentity, ToolScope } from "../shared/tool-scope.ts";
 import type { EffortLevel } from "../shared/wire.ts";
+import type { ModelsProblem } from "../shared/models-problem.ts";
 import type {
   DriverKind, InstanceId, ModelVariantOption, RuntimeEventListener, ThreadId, TurnId,
 } from "../shared/runtime-events.ts";
@@ -330,6 +331,9 @@ export interface ProviderAdapter {
   hasSession(threadId: ThreadId): boolean;
   /** The local process running this thread's engine, while there is one: a long tool call's own processes are under it. */
   enginePid?(threadId: ThreadId): number | undefined;
+  /** A Stop this thread's engine never confirmed: end the process that serves this thread alone, its whole tree, so the
+   * driver's own close settles the turn. A driver whose process also serves other chats leaves this out: those keep running. */
+  forceStop?(threadId: ThreadId): void;
   stopAll(): Promise<void>;
   onEvent(listener: RuntimeEventListener): () => void;
   /** `ping` sends one tool-less forked request without touching the thread's session; `hold` keeps the live session open until
@@ -575,6 +579,8 @@ export interface ProviderInstance {
   readonly models: ModelCatalog;
   /** True while the catalog is the driver's fixed list or a failed read's leftover, not a list the engine gave. */
   readonly modelsUnconfirmed?: boolean;
+  /** Why its last model list read failed, while it lists no models. */
+  readonly modelsProblem?: ModelsProblem;
   /** The engine in dusk.bot's model catalog (server/model-catalog/dusk-models.json) whose names and additions apply to
    * `models`; unset where the list is fixed by someone else (a company's models, a ChatGPT plan's own list). */
   readonly modelCatalogKey?: string;

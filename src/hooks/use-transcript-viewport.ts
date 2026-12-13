@@ -26,9 +26,11 @@ import {
   tailWindowStart,
 } from "@/lib/transcript-window";
 import { reducedMotion } from "@/lib/onboarding";
-import { useArrivalFlow } from "@/hooks/use-arrival-flow";
+import { pacedMs, pacedOut } from "@/lib/motion-speed";
+import { PHONE_SEND_FLOW, sendRowsEase, useArrivalFlow } from "@/hooks/use-arrival-flow";
 import { useStore } from "@/state/store";
 import { phoneApp } from "@/lib/store-app";
+import { isOptimisticId, optimisticMessageId, sentHereLately } from "@/state/optimistic-id";
 
 export const AUTO_EXPAND_TOP_THRESHOLD = 250;
 const UNREAD_LINE_GAP = 12;
@@ -95,9 +97,29 @@ const scrollWritesLostMidFling = () =>
   globalThis.document?.documentElement?.dataset?.mobileApp === "ios" || /iP(hone|ad|od)/.test(globalThis.navigator?.userAgent ?? "");
 const FLING_REST_MS = 120;
 
+/** Jump to latest glides like a position change: --duration-fast and --ease-smooth-out, paced like every other move. */
+const JUMP_MS = 250;
+const JUMP_EASE = [0.22, 1, 0.36, 1] as const;
+/** From further up than this many screens the glide starts this far above the end, so it never streams past everything. */
+const JUMP_SCREENS = 3;
+
+/** y of the cubic-bezier `curve` at progress `t`, x solved by bisection. */
+export function easeAt(curve: readonly [number, number, number, number], t: number): number {
+  const [x1, y1, x2, y2] = curve;
+  const at = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  let low = 0, high = 1, s = t;
+  for (let i = 0; i < 24; i++) {
+    s = (low + high) / 2;
+    if (at(x1, x2, s) < t) low = s;
+    else high = s;
+  }
+  return at(y1, y2, s);
+}
+
+const SCROLL_KEYS = new Set(["PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown", " "]);
 const WIDGETS_WITH_OWN_ARROW_KEYS = '[role="menu"], [role="menubar"], [role="listbox"], [role="tree"], [role="grid"], [role="tablist"], [role="radiogroup"], [role="slider"], select, [contenteditable="true"]';
 
-export function useTranscriptViewport<T extends { id: string; role?: string }>({
+export function useTranscriptViewport<T extends { id: string; role?: string; sendId?: string }>({
   ownerId,
   threadId,
   messages,
@@ -129,6 +151,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   const followRef = useRef(true);
   const previousScrollTop = useRef(0);
   const touchY = useRef(0);
+  const touchX = useRef(0);
 
   const visibleIndices = useMemo(() => {
     if (!isVisible) return null;
@@ -202,6 +225,30 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   const stepPending = useRef(false);
   const lift = useRef(0);
   const fling = useRef<{ touching: boolean; timer: ReturnType<typeof setTimeout> | null }>({ touching: false, timer: null });
+  // the frame Jump to latest's glide runs next, while it runs
+  const glide = useRef<number | undefined>(undefined);
+  const stopGlide = () => {
+    if (glide.current !== undefined) globalThis.cancelAnimationFrame?.(glide.current);
+    glide.current = undefined;
+  };
+  /** Rows that grew under a reader at the latest are scrolled to on the page's own clock, aimed at the end again each
+   * frame: on iOS a scroll written beside a transform lands a frame apart from it, and the rows were seen to step back. */
+  const glideToEnd = (from: number) => {
+    const el = scrollRef.current;
+    if (!el || reducedMotion()) return;
+    stopGlide();
+    el.scrollTop = from;
+    previousScrollTop.current = from;
+    const ms = pacedMs(JUMP_MS);
+    const curve = pacedOut(JUMP_EASE);
+    glide.current = requestAnimationFrame(function step(began: number, now = began) {
+      const t = Math.min(1, Math.max(0, (now - began) / ms));
+      const end = el.scrollHeight - el.clientHeight;
+      el.scrollTop = t < 1 ? from + (end - from) * easeAt(curve, t) : end;
+      previousScrollTop.current = el.scrollTop;
+      glide.current = t < 1 ? requestAnimationFrame((next) => step(began, next)) : undefined;
+    });
+  };
 
   const settleLift = () => {
     const el = scrollRef.current;
@@ -250,12 +297,21 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   };
   const releaseRef = useRef(releaseAnchor);
   releaseRef.current = releaseAnchor;
-  useEffect(() => () => releaseRef.current(), []);
+  // with no scroll anchoring in WebKit, a reader off the latest keeps the row on screen held, so rows above it that
+  // change height (a picture, a card, an older page) never move what they are reading
+  const holdRowOnScreen = () => {
+    const el = scrollRef.current;
+    if (el && !anchorRef.current) anchorRef.current = scrollAnchor(el, transcriptKey, "top", lift.current);
+  };
+  const holdRef = useRef(holdRowOnScreen);
+  holdRef.current = holdRowOnScreen;
+  useEffect(() => () => { releaseRef.current(); stopGlide(); }, []);
 
   const setBottomFollow = useCallback((next: boolean) => {
     followRef.current = next;
     setFollow(next);
     if (next) releaseRef.current();
+    else holdRef.current();
   }, []);
   const holdAtReply = useCallback(() => setBottomFollow(false), [setBottomFollow]);
   const holdAnchorRow = () => {
@@ -267,7 +323,8 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     scrollBy(el, shift, held);
     anchorRef.current = scrollAnchor(el, transcriptKey, held.edge, lift.current);
   };
-  useBottomFollowResize(scrollRef, transcriptRef, followRef, transcriptShown ? transcriptKey : null, holdAtReply, holdAnchorRow);
+  useBottomFollowResize(scrollRef, transcriptRef, followRef, transcriptShown ? transcriptKey : null, holdAtReply, holdAnchorRow, glide,
+    phoneApp() ? (from) => glideToEnd(from) : undefined);
 
   const openedAtUnread = useRef<{ key: string; at: string } | null>(null);
   useEffect(() => {
@@ -347,7 +404,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     const el = scrollRef.current;
     // a search jump into this thread places the transcript itself
     const focus = state.focusMessage;
-    if (!el || !followRef.current || (focus && !focus.consumed && focus.threadId === threadId && appliedFocus.current !== focus.nonce)) return;
+    if (!el || !followRef.current || glide.current !== undefined || (focus && !focus.consumed && focus.threadId === threadId && appliedFocus.current !== focus.nonce)) return;
     el.scrollTo({ top: el.scrollHeight });
     previousScrollTop.current = el.scrollTop;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- pinOn is the caller's dependency list
@@ -444,6 +501,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       const ownKeys = typeof (e.target as Element | null)?.closest === "function" &&
         Boolean((e.target as Element).closest(WIDGETS_WITH_OWN_ARROW_KEYS));
       if (ownKeys || !canScroll()) return;
+      if (SCROLL_KEYS.has(e.key) && !(typing && e.key !== "PageUp" && e.key !== "PageDown")) stopGlide();
       if (e.key === "PageUp" || ((e.key === "Home" || e.key === "ArrowUp") && !typing)) {
         suppressEarlierRef.current = false;
         setBottomFollow(false);
@@ -463,49 +521,85 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     const el = scrollRef.current;
     return !el || el.scrollHeight - el.scrollTop - el.clientHeight < BOTTOM_FOLLOW_THRESHOLD;
   };
-  const jumpSeqRef = useRef(0);
-  const jumpToLatest = () => {
-    const seq = ++jumpSeqRef.current;
+  /** Back to the newest row in one quick glide, aimed at the end again every frame, so a reply still growing is followed
+   * to its true bottom. */
+  /** Back to the latest on `clock`: the arrow's own glide, or a send's, which the person's words fly on too. */
+  const toLatest = (clock: "jump" | "send") => {
+    // the window moving to the latest lets rows above the reader go, which would pull what they read up in one frame:
+    // the row on screen is held where it is drawn, so the glide starts from what they see
+    const phone = phoneApp();
+    let held = phone && scrollRef.current ? scrollAnchor(scrollRef.current, transcriptKey, "top", lift.current) : null;
     suppressEarlierRef.current = false;
     setBottomFollow(true);
+    const fromHistory = transcriptWindow.end !== null;
     setTranscriptWindow({ key: transcriptKey, start: tailStart, end: null });
-    requestAnimationFrame(() => {
+    stopGlide();
+    glide.current = requestAnimationFrame((began) => {
       const el = scrollRef.current;
       if (!el) {
-        if (jumpSeqRef.current === seq) jumpSeqRef.current = 0;
+        glide.current = undefined;
         return;
       }
-      const smooth = !reducedMotion();
-      // from far up the list cuts to one screen above the end and eases the rest, so it never scrolls through everything
-      // in between
-      const end = el.scrollHeight - el.clientHeight;
-      if (smooth && end - el.scrollTop > el.clientHeight) el.scrollTop = end - el.clientHeight;
-      previousScrollTop.current = el.scrollTop;
-      el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
-      if (jumpSeqRef.current === seq) jumpSeqRef.current = 0;
+      const end = () => el.scrollHeight - el.clientHeight;
+      if (reducedMotion()) {
+        el.scrollTop = end();
+        previousScrollTop.current = el.scrollTop;
+        glide.current = undefined;
+        return;
+      }
+      const keepHeld = () => {
+        const shift = held ? rowShift(el, held, lift.current) : null;
+        if (!shift || Math.abs(shift) < 0.5) return 0;
+        el.scrollTop += shift;
+        held = scrollAnchor(el, transcriptKey, "top", lift.current);
+        return shift;
+      };
+      keepHeld();
+      const far = el.clientHeight * (fromHistory ? 1 : JUMP_SCREENS);
+      if (end() - el.scrollTop > far) el.scrollTop = end() - far;
+      let from = el.scrollTop;
+      const sendClock = phone && clock === "send";
+      const ms = sendClock ? PHONE_SEND_FLOW.duration : pacedMs(JUMP_MS);
+      const curve = pacedOut(JUMP_EASE);
+      const ease = (t: number) => (sendClock ? sendRowsEase(t) : easeAt(curve, t));
+      const step = (now: number) => {
+        // the window may let its rows go a frame after the glide began
+        from += keepHeld();
+        const t = Math.min(1, Math.max(0, (now - began) / ms));
+        el.scrollTop = t < 1 ? from + (end() - from) * ease(t) : end();
+        previousScrollTop.current = el.scrollTop;
+        glide.current = t < 1 ? requestAnimationFrame(step) : undefined;
+      };
+      step(began);
     });
   };
+  const jumpToLatest = () => toLatest("jump");
 
-  // the person's own new message brings the transcript back to the latest, however far up or windowed it was
+  // the person's own new message brings the transcript back to the latest, however far up or windowed it was; on the
+  // phone only a send from this device does, and one made on another device lands below a reader who scrolled up
   const newest = messages.at(-1);
   const seenNewest = useRef({ key: transcriptKey, id: newest?.id });
-  const latestJump = useRef(jumpToLatest);
-  latestJump.current = jumpToLatest;
+  const latestJump = useRef(toLatest);
+  latestJump.current = toLatest;
   const windowed = transcriptWindow.end !== null;
+  const newestSendId = newest?.role === "user" ? newest.sendId : undefined;
   useEffect(() => {
     const seen = seenNewest.current;
     seenNewest.current = { key: transcriptKey, id: newest?.id };
-    if (seen.key !== transcriptKey || seen.id === newest?.id || newest?.role !== "user") return;
-    if (!followRef.current || windowed) latestJump.current();
-  }, [transcriptKey, newest?.id, newest?.role, windowed]);
+    if (seen.key !== transcriptKey || !newest?.id || seen.id === newest.id || newest.role !== "user") return;
+    const sentHere = !phoneApp() || isOptimisticId(newest.id) || (newestSendId !== undefined && seen.id === optimisticMessageId(newestSendId)) || sentHereLately(threadId);
+    if (sentHere && (!followRef.current || windowed)) latestJump.current("send");
+  }, [transcriptKey, threadId, newest?.id, newest?.role, newestSendId, windowed]);
 
   const scrollHandlers = {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
+      stopGlide();
       // Grabbing the scrollbar is a scroll gesture: its lane lies past clientWidth.
       const el = scrollRef.current;
       if (el && e.target === el && e.nativeEvent.offsetX >= el.clientWidth) setBottomFollow(false);
     },
     onWheel: (e: WheelEvent<HTMLDivElement>) => {
+      if (e.deltaY !== 0) stopGlide();
       if (e.deltaY < 0 && canScrollUp()) {
         suppressEarlierRef.current = false;
         setBottomFollow(false);
@@ -521,7 +615,9 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       }
     },
     onTouchStart: (e: TouchEvent<HTMLDivElement>) => {
+      stopGlide();
       touchY.current = e.touches[0]?.clientY ?? 0;
+      touchX.current = e.touches[0]?.clientX ?? 0;
       fling.current.touching = true;
     },
     onTouchEnd: () => {
@@ -533,7 +629,9 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       restLater();
     },
     onTouchMove: (e: TouchEvent<HTMLDivElement>) => {
+      // a page swipe back or a swipe to reply owns the finger: its drift is not the reader leaving the latest
       const y = e.touches[0]?.clientY ?? 0;
+      if (phoneApp() && (e.defaultPrevented || Math.abs((e.touches[0]?.clientX ?? 0) - touchX.current) > Math.abs(y - touchY.current))) return;
       if (y > touchY.current + 4 && canScrollUp()) {
         suppressEarlierRef.current = false;
         setBottomFollow(false);
@@ -556,7 +654,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       const previousTop = previousScrollTop.current;
       restLater();
       const held = anchorRef.current;
-      if (held && !followRef.current) anchorRef.current = scrollAnchor(el, transcriptKey, stepPending.current ? held.edge : "top", lift.current);
+      if (!followRef.current) anchorRef.current = scrollAnchor(el, transcriptKey, held && stepPending.current ? held.edge : "top", lift.current);
       const resume = laterCount === 0 && shouldResumeBottomFollow({
         following: followRef.current,
         previousScrollTop: previousScrollTop.current,
@@ -566,7 +664,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       previousScrollTop.current = scrollTop;
       if (scrollTop > AUTO_EXPAND_TOP_THRESHOLD && settleSeqRef.current === 0) suppressEarlierRef.current = false;
       // a jump up by more than a screen with no finger or wheel on the list: iOS's tap on the status bar, VoiceOver
-      if (jumpSeqRef.current === 0 && followRef.current && scrollTop < previousTop && el.scrollHeight - scrollTop - el.clientHeight > el.clientHeight) setBottomFollow(false);
+      if (glide.current === undefined && followRef.current && scrollTop < previousTop && el.scrollHeight - scrollTop - el.clientHeight > el.clientHeight) setBottomFollow(false);
       if (resume) {
         setBottomFollow(true);
       } else if (!followRef.current && settleSeqRef.current === 0 && scrollTop < previousTop && scrollTop <= AUTO_EXPAND_TOP_THRESHOLD) {

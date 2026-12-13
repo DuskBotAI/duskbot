@@ -4,6 +4,7 @@ import type { Bot } from "@/state/store";
 import { useOptionalStoreRef } from "@/state/store-ref";
 import { openExternalLink } from "./app-links";
 import { browserAvailable, builtInBrowserEnabled, type FeatureFlagConfig } from "./feature-flags";
+import { isKnownArtifactLink, openArtifactLink } from "@/components/artifacts/artifact-data";
 
 export const PAGES_DOMAIN = "page.dusk.bot";
 
@@ -86,6 +87,11 @@ export function usePageOpener(): (url: string) => void {
 
 /** A page link's click opens it like the card's Open; a click its hover card already took stays taken. */
 export function withPageOpen<T extends { onClick?: (event: MouseEvent<HTMLElement>) => void }>(href: string | undefined, open: (url: string) => void, anchor: T): T {
+  // a link to an artifact a card in this chat shows opens beside the chat, like the card
+  if (isKnownArtifactLink(href)) return { ...anchor, onClick: (event: MouseEvent<HTMLElement>) => {
+    anchor.onClick?.(event);
+    if (!event.defaultPrevented && openArtifactLink(href)) event.preventDefault();
+  } };
   if (!isPublishedPageUrl(href)) return anchor;
   return { ...anchor, onClick: (event: MouseEvent<HTMLElement>) => {
     anchor.onClick?.(event);

@@ -262,6 +262,37 @@ describe("connecting an AI", () => {
 describe("on the desktop app", () => {
   const desktop = (extra: Record<string, unknown> = {}) => vi.stubGlobal("duskDesktop", { remoteClient: { active: false }, requireUserPresence: async () => true, ...extra });
 
+  /** My Cloud's own page in the desktop app's window: no remoteClient, and the move's page bridge from main */
+  const cloudPage = (stage: "prompt" | "none") => {
+    const page = { notice: vi.fn(async () => ({ offer: { stage, bots: stage === "none" ? 0 : 2 } })), onNotice: () => () => {},
+      moveOfferAccept: vi.fn(async () => ({})), moveOfferDismiss: vi.fn(async () => ({})) };
+    vi.stubGlobal("duskDesktop", { cloudSendPage: page });
+    return page;
+  };
+
+  it("a new cloud's own first run: Connect your AI, then this computer's bots, then its chat", async () => {
+    const page = cloudPage("prompt");
+    await show({ cloudHome: true });
+    await press("Get started");
+    expect(step(), "the AI is asked here, on the cloud").toBe("ai");
+    expect(document.body.querySelector("[data-ai-cards]")).not.toBeNull();
+    expect(text()).not.toMatch(/stays? here/i);
+    await press("Continue");
+    expect(step(), "the existing bring step fires").toBe("bring");
+    await press("Move");
+    expect(page.moveOfferAccept).toHaveBeenCalledWith("prompt");
+    expect(f.onDone).toHaveBeenCalledOnce();
+  });
+
+  it("a new cloud skips what is done already: an AI that came along, and a computer with nothing to bring", async () => {
+    cloudPage("none");
+    f.state = { ...f.state, instances: [freeOpenCode, { ...claude(true, "passed"), found: true }] };
+    await show({ cloudHome: true });
+    await press("Get started");
+    expect(step(), "straight to the chat").not.toBe("ai");
+    expect(f.onDone).toHaveBeenCalledOnce();
+  });
+
   it("opens a server from the app on its AI, without the hello the person already saw", async () => {
     desktop({ remoteClient: { active: true } });
     await show();
@@ -321,17 +352,50 @@ describe("on the desktop app", () => {
     return bridge;
   };
 
-  it("an account that already has dusk cloud: the AI with the cloud line, then its cloud being made", async () => {
+  it("an account that already has dusk cloud: straight to its cloud, never this computer's AI grid", async () => {
     const bridge = cloudBridge({ status: "connected", account: { email: "sam@qa.dusk.test" }, clouds: [{ id: "c1", primary: true, runsOn: "cloud", status: "ready", origin: "https://c1.dusk.test" }] });
     f.state = { ...f.state, instances: [freeOpenCode, ...nothingSignedIn()] };
     desktop({ cloudAccount: bridge });
     await show();
     await press("Get started");
-    expect(step()).toBe("ai");
-    expect(text()).toContain("Your cloud is getting ready.");
-    expect(bridge.continueInBrowser, "no checkout").not.toHaveBeenCalled();
-    await press("Continue");
     expect(step()).toBe("making");
+    expect(document.body.querySelector("[data-ai-cards]"), "no Connect your AI for this computer").toBeNull();
+    expect(text()).not.toMatch(/stays? here/i);
+    expect(bridge.continueInBrowser, "no checkout").not.toHaveBeenCalled();
+  });
+
+  for (const [what, account] of [
+    ["a trial in progress", { trial: { state: "active", endsAt: 1, amount: 1500 }, entitlement: { plan: "pro", status: "active", expiresAt: null, version: 1 } }],
+    ["a paid plan whose cloud isn't listed yet", { entitlement: { plan: "pro", status: "active", tier: "personal", expiresAt: null, version: 1 } }],
+  ] as const) {
+    it(`${what} counts as a cloud plan: straight to the cloud being made`, async () => {
+      const bridge = cloudBridge({ status: "connected", account: { email: "sam@qa.dusk.test" }, clouds: [], ...account });
+      desktop({ cloudAccount: bridge });
+      await show();
+      await press("Get started");
+      expect(step()).toBe("making");
+    });
+  }
+
+  it("a plan bought in the browser while Connect your AI shows switches the run to the cloud by itself, and back if it goes", async () => {
+    const bridge = cloudBridge({ status: "connected", account: { email: "sam@qa.dusk.test" }, clouds: [] });
+    f.state = { ...f.state, instances: [freeOpenCode, ...nothingSignedIn()] };
+    desktop({ cloudAccount: bridge });
+    await show();
+    await press("Get started");
+    expect(step(), "no plan: this computer's AI grid, as before").toBe("ai");
+    expect(document.body.querySelector("[data-ai-cards]")).not.toBeNull();
+    await act(async () => { window.dispatchEvent(new Event("focus")); });
+    expect(bridge.refresh, "coming back from the browser reads the account again").toHaveBeenCalled();
+    bridge.refresh.mockClear();
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(bridge.refresh, "and every few seconds while the step shows, for a plan bought elsewhere").toHaveBeenCalledOnce();
+    await bridge.tell({ status: "connected", account: { email: "sam@qa.dusk.test" }, trial: { state: "active", endsAt: 1, amount: 1500 }, clouds: [] });
+    expect(step(), "the plan landed: the cloud, by itself").toBe("making");
+    await bridge.tell({ status: "connected", account: { email: "sam@qa.dusk.test" }, trial: { state: "ended", endsAt: 1, amount: 1500 }, clouds: [] });
+    expect(step(), "the trial was cancelled before its cloud: back to this computer's run").toBe("ai");
+    await bridge.tell({ status: "unavailable" });
+    expect(step(), "an account that can't be read is no reason to switch").toBe("ai");
   });
 
   const requiredGate = (gate: { now: { required: boolean; blocked: boolean; status: string }; changed: () => void }) => ({
@@ -339,7 +403,7 @@ describe("on the desktop app", () => {
     onChange: (cb: () => void) => { gate.changed = cb; return () => {}; },
   });
 
-  it("signing in on a required account step to an account with dusk cloud goes on to the AI", async () => {
+  it("signing in on a required account step to an account with dusk cloud goes on to its cloud", async () => {
     const bridge = cloudBridge({ status: "signed-out" });
     const gate = { now: { required: true, blocked: true, status: "signed-out" }, changed: () => {} };
     desktop({ cloudAccount: bridge, accountGate: requiredGate(gate) });
@@ -349,7 +413,7 @@ describe("on the desktop app", () => {
     gate.now = { required: true, blocked: false, status: "connected" };
     await act(async () => { gate.changed(); });
     await bridge.tell({ status: "connected", account: { email: "sam@qa.dusk.test" }, clouds: [{ id: "c1", primary: true, runsOn: "cloud", status: "ready", origin: "https://c1.dusk.test" }] });
-    expect(step()).toBe("ai");
+    expect(step()).toBe("making");
     expect(bridge.continueInBrowser, "no checkout").not.toHaveBeenCalled();
   });
 
@@ -380,19 +444,19 @@ describe("on the desktop app", () => {
     expect(bridge.continueInBrowser, "no checkout").not.toHaveBeenCalled();
   });
 
-  it("a new account picking a plan on the website waits on its checkout here, then skips to the AI once paid", async () => {
+  it("a new account picking a plan on the website waits on its checkout here, then goes to its cloud once paid", async () => {
     const bridge = await viaWebsite();
     await bridge.tell({ status: "connected", account: { email: "sam@qa.dusk.test" }, clouds: [], websiteSetup: "cloud" });
     expect(step()).toBe("checkout");
     expect(bridge.continueInBrowser, "the website already opened the checkout").not.toHaveBeenCalled();
     await bridge.tell({ status: "connected", account: { email: "sam@qa.dusk.test" }, websiteSetup: "cloud", clouds: [{ id: "c1", primary: true, runsOn: "cloud", status: "setting_up", origin: "https://c1.dusk.test" }] });
-    expect(step()).toBe("ai");
+    expect(step()).toBe("making");
   });
 
   it("a new account that paid on the website before the app looked skips the checkout", async () => {
     const bridge = await viaWebsite();
     await bridge.tell({ status: "connected", account: { email: "sam@qa.dusk.test" }, websiteSetup: "cloud", clouds: [{ id: "c1", primary: true, runsOn: "cloud", status: "setting_up", origin: "https://c1.dusk.test" }] });
-    expect(step()).toBe("ai");
+    expect(step()).toBe("making");
     expect(document.body.querySelector("[data-funnel-back]"), "no way back to the purchase").toBeNull();
   });
 
@@ -401,7 +465,7 @@ describe("on the desktop app", () => {
     desktop({ cloudAccount: bridge });
     localStorage.setItem("dusk.onboarding.welcomeDraft", JSON.stringify({ version: WELCOME_VERSION, beat: "checkout", cloud: true }));
     await show();
-    expect(step()).toBe("ai");
+    expect(step()).toBe("making");
     expect(bridge.continueInBrowser).not.toHaveBeenCalled();
   });
 
@@ -417,7 +481,7 @@ describe("on the desktop app", () => {
     expect(step(), "this Mac's AI choice, with no dead end").toBe("ai");
   });
 
-  it("on dusk cloud: paid in the browser, the AI while the Cloud is made, its sign-ins held, and its chat once ready", async () => {
+  it("on dusk cloud: paid in the browser, the Cloud being made, its sign-ins held, and its chat once ready", async () => {
     const own = (status: string, extra: Record<string, unknown> = {}) => ({ status: "connected", clouds: [{ id: "c1", primary: true, runsOn: "cloud", status, origin: status === "ready" ? "https://c1.dusk.test" : null, ...extra }] });
     const bridge = cloudBridge({ status: "connected", clouds: [] });
     f.state = { ...f.state, instances: [freeOpenCode, ...nothingSignedIn()] };
@@ -426,12 +490,8 @@ describe("on the desktop app", () => {
     await show();
     expect(step()).toBe("checkout");
     await bridge.tell(own("setting_up", { setup: { step: "storage", progress: 0.4 } }));
-    expect(step(), "paid: the app notices by itself and the AI comes next").toBe("ai");
-    expect(text()).toContain("Your cloud is getting ready.");
+    expect(step(), "paid: the app notices by itself and the cloud being made comes next").toBe("making");
     expect(document.body.querySelector("[data-funnel-back]"), "no way back to a purchase that is done").toBeNull();
-    expect(document.body.querySelector("[data-funnel-progress]")?.getAttribute("data-funnel-progress")).toBe("2/3");
-    await press("Continue");
-    expect(step()).toBe("making");
     expect(title()).toBe("Making your cloud");
     expect(document.body.querySelector("[data-funnel-making]")?.getAttribute("data-funnel-making")).toBe("setting-up");
     expect(document.body.querySelector("[aria-current=step]")?.textContent, "the checklist ticks one step at a time").toBe("Reserving your machine");

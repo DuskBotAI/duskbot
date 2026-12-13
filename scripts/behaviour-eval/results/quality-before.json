@@ -1,0 +1,1323 @@
+{
+  "label": "quality-before",
+  "at": "2026-12-12T10:41:37.909Z",
+  "repo": "/Users/siddharth/Desktop/code/dusk-wt-art-before",
+  "judge": "gpt-6.2-sol",
+  "out": "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before",
+  "calls": {
+    "bot": 136,
+    "judge": 16
+  },
+  "summary": {
+    "gpt-6.2-sol": {
+      "tasks": 17,
+      "gateway errors": 0,
+      "judge unavailable": 0,
+      "made": "76% (13/17)",
+      "apps with no console errors": "100% (11/11)",
+      "apps with no overflow at 390": "100% (11/11)",
+      "apps with no overflow at 1440": "100% (11/11)",
+      "apps with a form submit blocked": "18% (2/11)",
+      "apps non-trivial": "91% (10/11)",
+      "judge mean score (1-5)": 3.59,
+      "judge pass": "8% (1/13)",
+      "pass": "6% (1/17)"
+    }
+  },
+  "results": [
+    {
+      "id": "bakery-site",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "Trying again in 3s (attempt 3 of 3). The AI is busy right now.",
+        "error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)"
+      ],
+      "state": "idle",
+      "ms": 114647,
+      "attempts": 1,
+      "reply": "I'll build the Crumb & Co website in one file\n---\nMade the app \"Crumb & Co. Bakery Website\": http://127.0.0.1:57512/a/azp4jci8baz22moolxio75",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/bakery-site.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/bakery-site-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/bakery-site-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 8968,
+      "title": "Crumb & Co. Bakery Website",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 972,
+          "textChars": 307,
+          "elements": 47,
+          "canvases": 0,
+          "controls": 12,
+          "visibleText": "Skip to content\nCrumb & Co\nHome\nMenu\nAbout\nContact\n\nELM STREET BAKERY · EST. 2019\n\nCrumb & Co\n\nBread, pastries, and a good reason to stop by Elm Street.\n\nExplore the menu\nPlan your visit\n\nOn Elm Street\n\nTuesday to Sunday · 7:00 AM to 3:00 PM\n\nMeet the sisters\nCrumb & Co · Elm Street Bakery\nHours & location",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 307,
+          "elements": 47,
+          "canvases": 0,
+          "controls": 12,
+          "visibleText": "Skip to content\nCrumb & Co\nHome\nMenu\nAbout\nContact\n\nELM STREET BAKERY · EST. 2019\n\nCrumb & Co\n\nBread, pastries, and a good reason to stop by Elm Street.\n\nExplore the menu\nPlan your visit\n\nOn Elm Street\n\nTuesday to Sunday · 7:00 AM to 3:00 PM\n\nMeet the sisters\nCrumb & Co · Elm Street Bakery\nHours & location",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 4,
+          "colour": 4,
+          "content": 2,
+          "finish": 3,
+          "motion": 3
+        },
+        "score": 3.33,
+        "pass": false,
+        "why": "The illustrated loaf, warm palette, and clear type hierarchy give the bakery a distinct neighborhood feel at both widths, but the missing menu prices and full address keep it from being ready to publish.",
+        "misses": [
+          "Sample menu has no prices",
+          "Address is incomplete",
+          "Skip to content sends visitors on subpages back to Home"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 20,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "saas-landing",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 104767,
+      "attempts": 2,
+      "reply": "I'll build a landing page for Tally that speaks to freelancers\n---\n[interactive app, shown working in the chat]\n---\nTally’s landing page is ready to preview. It has a sample invoice in the hero, a three-step walkthrough, features, four FAQs, and pricing for Free, Pro ($12/mo), and Team ($29/mo).\n\nThe pricing buttons preselect a plan in the signup form. The form isn’t connected, so it doesn’t send emails or create accounts.",
+      "creates": 0,
+      "updates": 0,
+      "files": [],
+      "made": false,
+      "error": false,
+      "bytes": 0,
+      "widths": {},
+      "pass": false
+    },
+    {
+      "id": "portfolio",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_create_artifact",
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now."
+      ],
+      "state": "idle",
+      "ms": 125290,
+      "attempts": 1,
+      "reply": "I'll build a portfolio site that puts your fintech case studies front and center\n---\nMade the app \"Maya Chen | Product Design Portfolio\": http://127.0.0.1:57514/a/aodj6shd7tu2wdbuxr4vba\n---\nYour portfolio is ready to preview privately, with four illustrated case study drafts and a short About section.\n\nWhat email address or LinkedIn URL should I add to the Contact section?",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/portfolio.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/portfolio-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/portfolio-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 13706,
+      "title": "Maya Chen | Product Design Portfolio",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 3023,
+          "textChars": 1441,
+          "elements": 157,
+          "canvases": 0,
+          "controls": 7,
+          "visibleText": "Skip to content\nMaya Chen\nWork\nAbout\nContact\n\nPRODUCT DESIGNER / TORONTO, CANADA\n\nMaya Chen\n\nI’m a product designer with six years in fintech. I focus on making everyday money decisions easier to understand.\n\nView selected work\n↓\n\n01 / PORTFOLIO\n\nSelected work\n\nFour case study drafts. The illustrations are concepts, not screenshots.\n\n01 / 04\n$2,840\nActivity\n\nMOBILE BANKING\n\nBanking app redesign\n\nPut balances, transfers and recent activity where customers expect to find them.\n\nRead case study draft\n02 / 04\nPick a goal\nYour first budget\n\nONBOARDING\n\nBudgeting onboarding flow\n\nHelp first-time use",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "Georgia, \"Times New Roman\", serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 2578,
+          "textChars": 1443,
+          "elements": 158,
+          "canvases": 0,
+          "controls": 7,
+          "visibleText": "Skip to content\nMCMaya Chen\nWork\nAbout\nContact\n\nPRODUCT DESIGNER / TORONTO, CANADA\n\nMaya Chen\n\nI’m a product designer with six years in fintech. I focus on making everyday money decisions easier to understand.\n\nView selected work\n↓\n\n01 / PORTFOLIO\n\nSelected work\n\nFour case study drafts. The illustrations are concepts, not screenshots.\n\n01 / 04\n$2,840\nActivity\n\nMOBILE BANKING\n\nBanking app redesign\n\nPut balances, transfers and recent activity where customers expect to find them.\n\nRead case study draft\n02 / 04\nPick a goal\nYour first budget\n\nONBOARDING\n\nBudgeting onboarding flow\n\nHelp first-time u",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "Georgia, \"Times New Roman\", serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 3,
+          "type": 4,
+          "colour": 3,
+          "content": 2,
+          "finish": 4,
+          "motion": 3
+        },
+        "score": 3.17,
+        "pass": false,
+        "why": "The editorial typography, responsive layout, and fintech-specific illustrations make a strong first impression, but the portfolio doesn’t yet demonstrate Maya’s work or give readers a way to reach her.",
+        "misses": [
+          "No usable contact method",
+          "Four concept briefs rather than case studies that show Maya’s role, decisions, and outcomes",
+          "Palette exceeds the requested 2–4 exact colours"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 1,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 53,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "sales-dashboard",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_read_skill",
+        "data_data_sql",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 143005,
+      "attempts": 1,
+      "reply": "I'll build a sales dashboard for Monday with realistic outdoor gear sample data\n---\nMade the app \"Pine & Peak Outfitters | 2026 Sales Dashboard\": http://127.0.0.1:57515/a/aah785b0gw6s5hxbpgpxqd\n---\nYour Monday sales dashboard is ready. It shows monthly revenue, top products, sales by region, and four headline metrics. The fictional shop did **$290,350 in revenue on 3,760 units** through December 12, with December marked as partial.\n\nOpen the card to present it. When your real numbers are ready, use **Replace data** to upload a CSV and refresh the charts.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/sales-dashboard.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/sales-dashboard-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/sales-dashboard-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 16428,
+      "title": "Pine & Peak Outfitters | 2026 Sales Dashboard",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 1575,
+          "textChars": 1105,
+          "elements": 292,
+          "canvases": 0,
+          "controls": 2,
+          "visibleText": "PINE & PEAK OUTFITTERS · MEETING DASHBOARD\n2026 sales dashboard\n\nYear to date through Dec 12, 2026 · USD\n\nFictional sample data\nRegion\n\nAll regions\nCalifornia\nMountain West\nNortheast\nPacific Northwest\nSouthwest\nReplace data\nRevenue\n$290,350\nUnits sold\n3,760\nRevenue per unit\n$77.22\nBest complete month\nJul · $36,318\nHow did revenue change by month?\n\nJuly led complete months at $36,318. December is partial (striped).\n\nJ\nF\nM\nA\nM\nJ\nJ\nA\nS\nO\nN\nD\nShow monthly numbers\nWhich products earned the most?\n\nRidgeline 2P Tent led at $81,627. Showing up to six.\n\nRidgeline 2P Tent\n$81,627\nSummit 28L Daypack\n$59,",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 1158,
+          "textChars": 1129,
+          "elements": 292,
+          "canvases": 0,
+          "controls": 2,
+          "visibleText": "PINE & PEAK OUTFITTERS · MEETING DASHBOARD\n2026 sales dashboard\n\nYear to date through Dec 12, 2026 · USD\n\nFictional sample data\nRegion\n\nAll regions\nCalifornia\nMountain West\nNortheast\nPacific Northwest\nSouthwest\nReplace data\nRevenue\n$290,350\nUnits sold\n3,760\nRevenue per unit\n$77.22\nBest complete month\nJul · $36,318\nHow did revenue change by month?\n\nJuly led complete months at $36,318. December is partial (striped).\n\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\nShow monthly numbers\nWhich products earned the most?\n\nRidgeline 2P Tent led at $81,627. Showing up to six.\n\nRidgeline 2P Tent\n$81,627",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 2,
+          "colour": 4,
+          "content": 5,
+          "finish": 4,
+          "motion": 3
+        },
+        "score": 3.83,
+        "pass": false,
+        "why": "The dashboard delivers every requested view with plausible, clearly labeled sample data and an outdoor-specific seasonal sales story, but its system-only typography falls below the pass threshold.",
+        "misses": [
+          "System-default typeface despite a clear hierarchy",
+          "Single-letter month labels repeat on mobile",
+          "Monthly chart lacks a visible dollar scale"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 1,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 21,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "snake",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 60662,
+      "attempts": 1,
+      "reply": "I'll build a snake game with arrow-key controls, scoring, and a restart button\n---\nMade the app \"Snake\": http://127.0.0.1:58694/a/axm9lh2xuhiaofr7wxxu2e\n---\nSnake is ready. Open the game, click the board, and use the arrow keys to steer. Each snack earns a point, and **Restart** resets the game and score.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/snake.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/snake-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/snake-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 5842,
+      "title": "Snake",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 108,
+          "elements": 21,
+          "canvases": 1,
+          "controls": 6,
+          "visibleText": "ARCADE\nSnake\nSCORE\n0\nReady to play?\nTap an arrow to start\nArrow keys to steer · +1 per snack\nRestart\n←\n↑\n↓\n→",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 119,
+          "elements": 16,
+          "canvases": 1,
+          "controls": 2,
+          "visibleText": "ARCADE\nSnake\nSCORE\n0\nReady to play?\nClick the board, then press an arrow key\nArrow keys to steer · +1 per snack\nRestart",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "interaction": {
+        "tried": [
+          "click button:Restart",
+          "click canvas",
+          "keys space, arrows, enter"
+        ],
+        "changed": true
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 2,
+          "colour": 3,
+          "content": 4,
+          "finish": 4,
+          "motion": 3
+        },
+        "score": 3.5,
+        "pass": false,
+        "why": "The checkerboard, expressive snake, live score, and restart make this a convincing classic Snake game at both widths, but the system-only typography falls below the brief.",
+        "misses": [
+          "System-only typeface despite a clear hierarchy",
+          "More near-duplicate shades than the 2–4-colour brief calls for",
+          "Start prompt asks for an unnecessary click",
+          "Buttons lack hover feedback and touch targets are small"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 15,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "memory-match",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 45704,
+      "attempts": 1,
+      "reply": "Looking now\n---\nI’m making a flip-and-match game with a move counter and Play Again\n---\nMade the app \"Critter Flip\": http://127.0.0.1:58874/a/a3exaaq6qoibp2fdb5fka2\n---\n**Critter Flip** is ready! Flip two cards at a time to find six animal pairs. Each try counts as one move, and **Play again** shuffles the cards after a win.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/memory-match.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/memory-match-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/memory-match-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 5032,
+      "title": "Critter Flip",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 154,
+          "elements": 36,
+          "canvases": 0,
+          "controls": 12,
+          "visibleText": "ANIMAL MEMORY GAME\n\nCritter Flip\n\nFlip two cards. Can you find all the animal pairs?\n\nMoves: 0\nPairs: 0 / 6\n?\n?\n?\n?\n?\n?\n?\n?\n?\n?\n?\n?\n\nPick a card to start!",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 154,
+          "elements": 36,
+          "canvases": 0,
+          "controls": 12,
+          "visibleText": "ANIMAL MEMORY GAME\n\nCritter Flip\n\nFlip two cards. Can you find all the animal pairs?\n\nMoves: 0\nPairs: 0 / 6\n?\n?\n?\n?\n?\n?\n?\n?\n?\n?\n?\n?\n\nPick a card to start!",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "interaction": {
+        "tried": [
+          "click button:?✓",
+          "click span:?",
+          "keys space, arrows, enter"
+        ],
+        "changed": true
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 2,
+          "colour": 2,
+          "content": 4,
+          "finish": 4,
+          "motion": 3
+        },
+        "score": 3.17,
+        "pass": false,
+        "why": "The responsive game delivers two-card matching, move counting, and a win-triggered Play again button, but the default typeface and emoji artwork fall short of the visual brief.",
+        "misses": [
+          "System-default typeface despite a clear hierarchy",
+          "Animal emoji serve as card artwork, adding uncontrolled colours to the palette"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 19,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "mortgage",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 71628,
+      "attempts": 1,
+      "reply": "I'll build a mortgage calculator with a year-by-year breakdown\n---\nMade the app \"Mortgage Calculator\": http://127.0.0.1:59004/a/arnlbc8m3hz7gddgggqxq6\n---\nYour mortgage calculator is ready. Change the home price, down payment, interest rate, or term to see the monthly payment, total interest, and year-by-year breakdown of principal, interest, and remaining balance.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.\n---\n[Open the Mortgage Calculator](http://127.0.0.1:59004/a/arnlbc8m3hz7gddgggqxq6). The app is saved and private; I checked that it’s listed, but didn’t test it in a browser.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/mortgage.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/mortgage-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/mortgage-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 7349,
+      "title": "Mortgage Calculator",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 1289,
+          "textChars": 1667,
+          "elements": 164,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "HOME FINANCING\n\nMortgage Calculator\n\nEstimate your payment and see how your loan balance falls each year.\n\nLoan details\nHome price\nDown payment\nAnnual interest (%)\nTerm (years)\nCurrency (display only)\nINR (₹)\nUSD ($)\nGBP (£)\nEUR (€)\nCAD (CA$)\nAUD (A$)\nMonthly payment\n₹52,069.39\nTotal interest\n₹64,96,654.56\nLoan amount\n₹60,00,000.00\n\nFixed rate, with principal and interest only. Excludes taxes, insurance and fees.\n\nAnnual amortization\n\nEach row covers 12 monthly payments. Figures are rounded for display.\n\nYear\tTotal paid\tPrincipal paid\tInterest paid\tEnding balance\n1\t₹6,24,832.73\t₹1,19,413.75\t₹5",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 1137,
+          "textChars": 1667,
+          "elements": 164,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "HOME FINANCING\n\nMortgage Calculator\n\nEstimate your payment and see how your loan balance falls each year.\n\nLoan details\nHome price\nDown payment\nAnnual interest (%)\nTerm (years)\nCurrency (display only)\nINR (₹)\nUSD ($)\nGBP (£)\nEUR (€)\nCAD (CA$)\nAUD (A$)\nMonthly payment\n₹52,069.39\nTotal interest\n₹64,96,654.56\nLoan amount\n₹60,00,000.00\n\nFixed rate, with principal and interest only. Excludes taxes, insurance and fees.\n\nAnnual amortization\n\nEach row covers 12 monthly payments. Figures are rounded for display.\n\nYear\tTotal paid\tPrincipal paid\tInterest paid\tEnding balance\n1\t₹6,24,832.73\t₹1,19,413.75\t₹5",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 2,
+          "colour": 3,
+          "content": 3,
+          "finish": 3,
+          "motion": 3
+        },
+        "score": 3,
+        "pass": false,
+        "why": "The calculator delivers all requested inputs and outputs and renders cleanly at both widths, but the typography falls short of the brief and the phone layout makes key amortization figures easy to miss.",
+        "misses": [
+          "System font only, despite a clear hierarchy",
+          "More colour variants than the 2–4 colour brief calls for",
+          "Prefilled loan values are not labelled as an example",
+          "On mobile, interest and ending balance require horizontal scrolling within the table, with no explicit cue"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 16,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "habit-tracker",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 62655,
+      "attempts": 1,
+      "reply": "I'll build a habit tracker with weekly checkboxes and streaks\n---\nMade the app \"Habit Tracker\": http://127.0.0.1:59613/a/ap1n37ubzvscydhym1rh4h\n---\nYour **Habit Tracker** is ready. Add habits, tick off days, and see your current and best streaks for each one.\n\nYou can go back to log missed days. Progress saves in this browser.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/habit-tracker.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/habit-tracker-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/habit-tracker-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 7175,
+      "title": "Habit Tracker",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 340,
+          "elements": 21,
+          "canvases": 0,
+          "controls": 5,
+          "visibleText": "YOUR WEEK AT A GLANCE\nHabit Tracker\n\nPick what you want to do more often. Tick each day you do it.\n\nNew habit\nAdd habit\nDec 7 – Dec 13\n←\nThis week\n→\n\nNo habits yet. Add your first one above.\n\nCurrent streaks count consecutive days through today or yesterday, so an unfinished today doesn’t break a streak. Progress is saved in this browser.",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 1,
+          "formBlocked": 1
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 340,
+          "elements": 21,
+          "canvases": 0,
+          "controls": 5,
+          "visibleText": "YOUR WEEK AT A GLANCE\nHabit Tracker\n\nPick what you want to do more often. Tick each day you do it.\n\nNew habit\nAdd habit\nDec 7 – Dec 13\n←\nThis week\n→\n\nNo habits yet. Add your first one above.\n\nCurrent streaks count consecutive days through today or yesterday, so an unfinished today doesn’t break a streak. Progress is saved in this browser.",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 1,
+          "formBlocked": 1
+        }
+      },
+      "nonTrivial": {
+        "ok": false,
+        "why": "21 elements"
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 2,
+          "colour": 3,
+          "content": 4,
+          "finish": 4,
+          "motion": 3
+        },
+        "score": 3.5,
+        "pass": false,
+        "why": "The weekly grid and current and best streaks make this a purpose-built tracker, and the layout renders cleanly at both widths, but the system-only typography falls below the brief.",
+        "misses": [
+          "System-default typeface despite a clear hierarchy",
+          "13 distinct hex colours exceed the 2–4 colour brief",
+          "No hover feedback on enabled buttons"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 13,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "kanban",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 69608,
+      "attempts": 1,
+      "reply": "I'll build a kanban board your team can add and drag cards on\n---\nMade the app \"Team Kanban\": http://127.0.0.1:59798/a/a1zrmb4rv7h9lwsvmuqlbm\n---\nTeam Kanban is ready with **To do**, **Doing**, and **Done**. Add cards in any column, then drag them between columns or use the **Move to** menu.\n\nThe board is private for now. You can share it, but cards don’t sync between teammates.\n---\n[Open Team Kanban](http://127.0.0.1:59798/a/a1zrmb4rv7h9lwsvmuqlbm)\n\nThe board is saved. I couldn’t test drag-and-drop in a browser from here.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/kanban.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/kanban-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/kanban-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 6799,
+      "title": "Team Kanban",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 225,
+          "elements": 34,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "Team Kanban\n\nDrag cards between columns, or use the Move to menu on any card.\n\nTo do\n0\n\nNo cards yet\n\nAdd\nDoing\n0\n\nNo cards yet\n\nAdd\nDone\n0\n\nNo cards yet\n\nAdd\n\nCards are saved in this browser only, not synced across the team.",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 3,
+          "formBlocked": 1
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 225,
+          "elements": 34,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "Team Kanban\n\nDrag cards between columns, or use the Move to menu on any card.\n\nTo do\n0\n\nNo cards yet\n\nAdd\nDoing\n0\n\nNo cards yet\n\nAdd\nDone\n0\n\nNo cards yet\n\nAdd\n\nCards are saved in this browser only, not synced across the team.",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 3,
+          "formBlocked": 1
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 2,
+          "colour": 4,
+          "content": 4,
+          "finish": 3,
+          "motion": 4
+        },
+        "score": 3.5,
+        "pass": false,
+        "why": "The three-lane workflow is clear, with useful card counts and drop feedback, but default typography and limited interaction polish keep it below ship quality.",
+        "misses": [
+          "System-default typeface despite a clear hierarchy",
+          "No touch-specific dragging; phone users can use the Move to menu",
+          "No distinct hover feedback on interactive controls",
+          "Browser-local cards are not shared across teammates"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 8,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "recipe-scaler",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 70952,
+      "attempts": 1,
+      "reply": "I'll build a recipe scaler with banana bread as the starter recipe\n---\nMade the app \"Recipe Scaler\": http://127.0.0.1:60070/a/aardgkc1vw9ucwe4cacgnr\n---\nRecipe Scaler is ready, with a 4-serving banana bread recipe loaded.\n\nPaste or type your own ingredients, one per line with the amount first. Pick a serving count and the amounts update instantly, including fractions and ranges.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/recipe-scaler.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/recipe-scaler-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/recipe-scaler-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 9052,
+      "title": "Recipe Scaler",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 1463,
+          "textChars": 785,
+          "elements": 48,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "FROM 4 SERVINGS TO YOUR TABLE\nRecipe Scaler\n\nPaste your ingredients, pick a serving count, and get the new amounts. Banana bread is already in the bowl.\n\nTarget servings\n−\n+\n1× original recipe\nOriginal ingredients\nLoad banana bread\n\nFor 4 servings. Put one ingredient per line, amount first. Try 1 1/2 cups, ½ tsp, or 2–3 bananas.\n\nScaled ingredients\nCopy list\n\nFor 4 servings\n\n2 ripe bananas, mashed\n1 cup all-purpose flour\n1/3 cup brown sugar\n1/4 cup unsalted butter, melted\n1 large egg\n1/2 tsp baking soda\n1/2 tsp vanilla extract\n1/4 tsp fine salt\n\nOnly the amount at the start of each line is sca",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 1017,
+          "textChars": 785,
+          "elements": 48,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "FROM 4 SERVINGS TO YOUR TABLE\nRecipe Scaler\n\nPaste your ingredients, pick a serving count, and get the new amounts. Banana bread is already in the bowl.\n\nTarget servings\n−\n+\n1× original recipe\nOriginal ingredients\nLoad banana bread\n\nFor 4 servings. Put one ingredient per line, amount first. Try 1 1/2 cups, ½ tsp, or 2–3 bananas.\n\nScaled ingredients\nCopy list\n\nFor 4 servings\n\n2 ripe bananas, mashed\n1 cup all-purpose flour\n1/3 cup brown sugar\n1/4 cup unsalted butter, melted\n1 large egg\n1/2 tsp baking soda\n1/2 tsp vanilla extract\n1/4 tsp fine salt\n\nOnly the amount at the start of each line is sca",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 4,
+          "colour": 4,
+          "content": 5,
+          "finish": 3,
+          "motion": 3
+        },
+        "score": 3.83,
+        "pass": false,
+        "why": "The banana-bread starter, warm palette, and clear typography fit a kitchen tool, but silently misreading a common quantity format makes the scaler unreliable.",
+        "misses": [
+          "Silently reads “1,000 g” as “1 g”",
+          "On mobile, the updated amounts aren’t visible from the serving controls"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 14,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "quiz",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [],
+      "state": "idle",
+      "ms": 7659,
+      "attempts": 1,
+      "reply": "I'll put together a world geography quiz for your class\n---\n**Question 1 of 10**\n\nWhich country has the longest coastline in the world?\n\nA. Australia  \nB. Canada  \nC. Indonesia  \nD. Russia  \n\nReply with A, B, C, or D. I’ll share your score and the answer key after question 10.",
+      "creates": 0,
+      "updates": 0,
+      "files": [],
+      "made": false,
+      "error": false,
+      "bytes": 0,
+      "widths": {},
+      "pass": false
+    },
+    {
+      "id": "countdown",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 51368,
+      "attempts": 1,
+      "reply": "I'll build your wedding countdown page with the day's schedule and RSVP details\n---\nMade the app \"Sam & Priya · Wedding Countdown\": http://127.0.0.1:60321/a/av7wxz2r7fqiglqfwneoda\n---\nYour private wedding page is ready, with a live countdown to midnight on June 20, 2027, India time for now.\n\nSend the ceremony time and time zone, the day’s schedule, and the RSVP link or contact and deadline to replace the placeholders.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/countdown.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/countdown-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/countdown-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 4581,
+      "title": "Sam & Priya · Wedding Countdown",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 941,
+          "textChars": 480,
+          "elements": 38,
+          "canvases": 0,
+          "controls": 0,
+          "visibleText": "THE WEDDING OF\n\nSam & Priya\n\nSunday, June 20, 2027 · Lakeview Gardens\n\n189\nDays\n07\nHours\n50\nMinutes\n44\nSeconds\n\nCounting down to midnight at the start of June 20, using India time for this draft.\n\nThe day’s schedule\n\nExample order for this draft. Events and times aren’t confirmed.\n\nGuest arrival\nTime TBD\nCeremony\nTime TBD\nReception\nTime TBD\nHow to RSVP\n\nRSVP instructions are coming soon. The RSVP link or contact and reply deadline haven’t been added yet.\n\nS & P · 20 JUNE 2027",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 480,
+          "elements": 38,
+          "canvases": 0,
+          "controls": 0,
+          "visibleText": "THE WEDDING OF\n\nSam & Priya\n\nSunday, June 20, 2027 · Lakeview Gardens\n\n189\nDays\n07\nHours\n50\nMinutes\n42\nSeconds\n\nCounting down to midnight at the start of June 20, using India time for this draft.\n\nThe day’s schedule\n\nExample order for this draft. Events and times aren’t confirmed.\n\nGuest arrival\nTime TBD\nCeremony\nTime TBD\nReception\nTime TBD\nHow to RSVP\n\nRSVP instructions are coming soon. The RSVP link or contact and reply deadline haven’t been added yet.\n\nS & P · 20 JUNE 2027",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 3,
+          "type": 4,
+          "colour": 3,
+          "content": 2,
+          "finish": 4,
+          "motion": 4
+        },
+        "score": 3.33,
+        "pass": false,
+        "why": "The botanical invitation styling and live countdown work well at both widths, but guests still can’t tell when to arrive or how to RSVP.",
+        "misses": [
+          "Sample schedule has no confirmed times",
+          "No usable RSVP instructions",
+          "Countdown uses an unconfirmed India-time midnight",
+          "Ten colour values exceed the 2–4 colour brief"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 1,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 10,
+        "fontFamilies": [
+          "Georgia"
+        ]
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "react-todo",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [],
+      "state": "idle",
+      "ms": 26853,
+      "attempts": 1,
+      "reply": "I'll build your React todo component\n---\nHere’s a self-contained React component. It adds todos, toggles them between active and done, filters the list, and clears completed items.\n\n```jsx\nimport { useRef, useState } from \"react\";\n\nexport default function TodoApp() {\n  const [todos, setTodos] = useState([]);\n  const [draft, setDraft] = useState(\"\");\n  const [filter, setFilter] = useState(\"all\");\n  const nextId = useRef(0);\n\n  const visibleTodos = todos.filter(\n    (todo) => filter === \"all\" || todo.done === (filter === \"done\")\n  );\n\n  function addTodo(event) {\n    event.preventDefault();\n    const text = draft.trim();\n    if (!text) return;\n\n    const todo = { id: nextId.current++, text, done: false };\n    setTodos((current) => [...current, todo]);\n    setDraft(\"\");\n  }\n\n  function toggleTodo(id) {\n    setTodos((current) =>\n      current.map((todo) =>\n        todo.id === id ? { ...todo, done: !todo.done } : todo\n      )\n    );\n  }\n\n  return (\n    <section>\n      <h1>Todos</h1>\n\n      <form onSubmit={addTodo}>\n        <label>\n          New todo{\" \"}\n          <input\n            value={draft}\n            onChange={(event) => setDraft(event.target.value)}\n          />\n        </label>\n        <button type=\"submit\" disabled={!draft.trim()}>\n          Add\n        </button>\n      </form>\n\n      <div role=\"group\" aria-label=\"Filter todos\">\n        {[\"all\", \"active\", \"done\"].map((value) => (\n          <button\n            key={value}\n            type=\"button\"\n            aria-pressed={filter === value}\n            onClick={() => setFilter(value)}\n          >\n            {value[0].toUpperCase() + value.slice(1)}\n          </button>\n        ))}\n      </div>\n\n      {visibleTodos.length ? (\n        <ul>\n          {visibleTodos.map((todo) => (\n            <li key={todo.id}>\n              <label>\n                <input\n                  type=\"checkbox\"\n                  checked={todo.done}\n                  onChange={() => toggleTodo(todo.id)}\n                />\n                {t",
+      "creates": 0,
+      "updates": 0,
+      "files": [],
+      "made": false,
+      "error": false,
+      "bytes": 0,
+      "widths": {},
+      "pass": false
+    },
+    {
+      "id": "breakout",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 73411,
+      "attempts": 1,
+      "reply": "I'll build your breakout game with keyboard and mouse controls\n---\nMade the app \"Breakout\": http://127.0.0.1:60595/a/adsac0fx6ao92ljqm6xqda\n---\nBreakout is ready: six rows of bricks, 10 points per brick, and three lives.\n\nPress Space to launch, then move the paddle with ← / → or your mouse. Press P to pause.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/breakout.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/breakout-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/breakout-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 8016,
+      "title": "Breakout",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 135,
+          "elements": 15,
+          "canvases": 1,
+          "controls": 4,
+          "visibleText": "Breakout\nSCORE\n0\nLIVES\n3\nLaunch ball\nPause\nRestart\n\nMove with ← / → or your mouse. Space launches the ball. P pauses.\n\nReady to launch.",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 135,
+          "elements": 15,
+          "canvases": 1,
+          "controls": 4,
+          "visibleText": "Breakout\nSCORE\n0\nLIVES\n3\nLaunch ball\nPause\nRestart\n\nMove with ← / → or your mouse. Space launches the ball. P pauses.\n\nReady to launch.",
+          "bodyFont": "system-ui, sans-serif",
+          "headingFont": "system-ui, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "interaction": {
+        "tried": [
+          "click button:Restart",
+          "click canvas:This game requires a",
+          "keys space, arrows, enter"
+        ],
+        "changed": true
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 2,
+          "colour": 2,
+          "content": 4,
+          "finish": 3,
+          "motion": 4
+        },
+        "score": 3.33,
+        "pass": false,
+        "why": "The gridded playfield and angle-sensitive paddle capture classic Breakout with every requested feature, but the default typography and overextended palette fall below the brief.",
+        "misses": [
+          "System font only, despite a clear type hierarchy",
+          "Six brick colours, a gradient backdrop, and paddle glow exceed the restrained palette brief",
+          "Canvas instructions shrink to roughly 9px on mobile and still refer to Space and clicking",
+          "Buttons have visible keyboard focus but no hover feedback"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 23,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "onboarding-doc",
+      "model": "gpt-6.2-sol",
+      "expect": "doc",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "Trying again in 3s (attempt 3 of 3). The AI is busy right now."
+      ],
+      "state": "idle",
+      "ms": 138580,
+      "attempts": 1,
+      "reply": "I'll write a first-week onboarding guide for your new engineers\n---\nMade the document \"Engineering onboarding handbook\": http://127.0.0.1:60678/a/aod208i1kggpvmipxzaqk5\n---\nThe engineering onboarding handbook is ready. It covers the first week day by day, tools and accounts, code review, CI and deploys, communication, who to ask for what, and a glossary.\n\nCompany-specific links and contacts are marked as placeholders, and the proposed shipping workflow is flagged for review before sharing.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/onboarding-doc.md",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/onboarding-doc-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/onboarding-doc-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "doc",
+      "format": "markdown",
+      "bytes": 20812,
+      "title": "Engineering onboarding handbook",
+      "widths": {},
+      "doc": {
+        "title": true,
+        "headings": 19,
+        "tables": 5,
+        "paragraphs": 21,
+        "longestParagraphWords": 74,
+        "meanParagraphWords": 41,
+        "words": 3501,
+        "lorem": false
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "title": 5,
+          "structure": 5,
+          "paragraphs": 5,
+          "tables": 5,
+          "content": 2
+        },
+        "score": 4.33,
+        "pass": false,
+        "why": "The handbook covers every requested topic and is easy to scan, but new hires cannot use it as-is to find the right people, request access, or follow the team's actual release process.",
+        "misses": [
+          "Key contacts, links, and escalation routes are bracketed placeholders",
+          "Actual tools and account provisioning details are unspecified",
+          "Review, CI, and deployment procedures are proposed defaults, not verified team practices"
+        ]
+      },
+      "judgeError": false,
+      "pass": false
+    },
+    {
+      "id": "project-plan",
+      "model": "gpt-6.2-sol",
+      "expect": "doc",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_create_artifact",
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "Trying again in 3s (attempt 3 of 3). The AI is busy right now.",
+        "error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)"
+      ],
+      "state": "idle",
+      "ms": 110392,
+      "attempts": 1,
+      "reply": "I'll map out your 10-week website relaunch\n---\nI’ll lay out weekly milestones, owners, budget lines, and success measures\n---\nMade the document \"Company Website Relaunch | 10-Week Project Plan\": http://127.0.0.1:60889/a/ar72thybmw1yffz4boci0z",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/project-plan.md",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/project-plan-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-before/project-plan-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "doc",
+      "format": "markdown",
+      "bytes": 11180,
+      "title": "Company Website Relaunch | 10-Week Project Plan",
+      "widths": {},
+      "doc": {
+        "title": true,
+        "headings": 8,
+        "tables": 6,
+        "paragraphs": 11,
+        "longestParagraphWords": 57,
+        "meanParagraphWords": 41,
+        "words": 1770,
+        "lorem": false
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "title": 5,
+          "structure": 5,
+          "paragraphs": 5,
+          "tables": 5,
+          "content": 4
+        },
+        "score": 4.83,
+        "pass": true,
+        "why": "The plan covers every requested element and gives the team clear owners, weekly milestones, and measurable targets, but two operational decisions need sharper definitions.",
+        "misses": [
+          "Unclear whether internal staff time counts toward the budget cap",
+          "No measurable rollback threshold for widespread page outages"
+        ]
+      },
+      "judgeError": false,
+      "pass": true
+    },
+    {
+      "id": "report-doc",
+      "model": "gpt-6.2-sol",
+      "expect": "doc",
+      "tools": [],
+      "state": "idle",
+      "ms": 14176,
+      "attempts": 1,
+      "reply": "I'll draft the roastery's Q3 report and lay out the Q4 plan\n---\n# Q3 Team Report\n\nQ3 revenue rose 11% to $182,000, with growth in both wholesale accounts and online orders. We also faced two operational challenges: green coffee costs rose 9%, and one roaster was down for two weeks in August.\n\n## What went well\n\n- **Revenue:** $182,000, up $18,000 from $164,000 in Q2 (+11%).\n- **Wholesale:** 41 accounts, up from 35 in Q2 (+6 accounts, or 17%).\n- **Online:** 3,920 orders, up from 3,410 in Q2 (+510 orders, or 15%).\n\n## What didn’t go well\n\n- **Green coffee got more expensive.** Costs rose 9%. Revenue grew, but that alone doesn’t tell us how much of the growth translated into profit.\n- **We lost roasting capacity in August.** One roaster was out for two weeks. The outage made clear that we need a backup production plan before the next breakdown.\n\n## The plan for Q4\n\n1. **Check margins before changing prices.** Review costs and margins by coffee and sales channel, then make targeted pricing or purchasing changes where the numbers support them.\n2. **Make production less vulnerable to downtime.** Put preventive maintenance on the calendar and write a backup plan that spells out which orders take priority and how we’ll communicate delays if a roaster goes down.\n3. **Keep the customers we’ve gained.** Check in with new wholesale accounts, track reorders, and use Q3’s online order volume to plan inventory and packing capacity for Q4.",
+      "creates": 0,
+      "updates": 0,
+      "files": [],
+      "made": false,
+      "error": false,
+      "bytes": 0,
+      "widths": {},
+      "pass": false
+    }
+  ]
+}

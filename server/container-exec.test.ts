@@ -38,9 +38,17 @@ describe("containerExec", () => {
 
   it("reports a stopped command as timed out", async () => {
     for (const code of [124, 137]) {
-      const { exec } = fakeExec({ code });
-      expect(await containerExec(target, "sleep 999", { runtime: "podman", exec, timeoutSeconds: 1 })).toMatchObject({ timedOut: true, exitCode: code });
+      let clock = 0;
+      const exec = async () => { clock += 6_000; return { stdout: "", stderr: "", code }; };
+      expect(await containerExec(target, "sleep 999", { runtime: "podman", exec, timeoutSeconds: 1, now: () => clock })).toMatchObject({ timedOut: true, exitCode: code });
     }
+  });
+
+  it("reports a SIGKILL well before the limit as killed, most likely for memory, not as timed out", async () => {
+    let clock = 0;
+    const exec = async () => { clock += 3_000; return { stdout: "", stderr: "", code: 137 }; };
+    expect(await containerExec(target, "npm install", { runtime: "docker", exec, timeoutSeconds: 60, now: () => clock }))
+      .toMatchObject({ exitCode: 137, timedOut: false, stopped: "killed" });
   });
 
   it("bounds the time limit and rejects an empty or oversized command", async () => {

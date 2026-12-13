@@ -300,6 +300,32 @@ it.skipIf(process.platform !== "darwin")("never moves an unavailable cloud desti
   } finally { await h.close(); }
 }, 60_000);
 
+it.skipIf(process.platform === "win32")("runs a routine with no browser when the shared computer can't be prepared, instead of failing it for want of one", async () => {
+  const h = await harness({ missingInitially: true });
+  try {
+    expect((await h.api("PUT", "/api/config", { vps: { sshAlias: "fixture-vps", mode: "shared", autoStart: false } })).status).toBe(200);
+    const bot = (await h.api("POST", "/api/bots", { name: "Routine beside a missing shared computer" })).body.bot;
+    expect((await h.api("GET", `/api/bots/${bot.id}/computer`)).body.teamComputer?.id).toBeTypeOf("string");
+    // an unattended run never defers the shared computer, so it tries to mount it and goes on without it
+    const routine = await h.api("POST", "/api/routines", { name: "Morning check", prompt: "Do the morning check.", botId: bot.id, enabled: false,
+      schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 } });
+    expect(routine.status).toBe(201);
+    const started = await h.api("POST", `/api/routines/${routine.body.routine.id}/run`);
+    expect(started.status).toBe(201);
+    const runThread = async () => (await h.api("GET", "/api/routines")).body.runs.find((run: any) => run.id === started.body.run.id);
+    await expect.poll(async () => (await runThread())?.threadId, { timeout: 15_000 }).toBeTypeOf("string");
+    const { threadId, status } = await runThread();
+    h.evidence.push({ threadId, status });
+    const sent = await h.launched(threadId);
+    expect(sent.mcpConfig.mcpServers.computer).toBeUndefined();
+    expect(sent.mcpConfig.mcpServers.browser).toBeUndefined();
+    h.release(sent.pid);
+    await expect.poll(async () => (await runThread())?.status, { timeout: 15_000 }).toBe("completed");
+    const { messages } = (await h.api("GET", `/api/threads/${threadId}/messages?limit=50`)).body;
+    expect(messages.filter((message: any) => message.tool?.ok === false)).toEqual([]);
+  } finally { await h.close(); }
+}, 60_000);
+
 it.skipIf(process.platform !== "darwin")("keeps fresh native Auto chat on its synthetic local connection without probing Docker when no VPS is configured", async () => {
   const h = await harness({ host: true });
   try {

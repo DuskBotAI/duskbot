@@ -3,6 +3,7 @@ import { t } from "../i18n";
 import { claimCallReplies } from "../spoken-reply-stream";
 import type { SpeechStream } from "../tts";
 import { MicError } from "../voice-input/mic-capture";
+import { deviceKnownWord, mendTranscript, vocabularyHints, type VocabTerm } from "../voice-input/vocabulary";
 import { CAPTURE_RATE, FRAME_MS, FrameRing, joinFrames, openCallMic, wavBytes, type CallMic } from "./capture";
 import { playChime, type ChimeKind } from "./chime";
 import { SYSTEM_ENDPOINT_MS, SystemListener, systemListenerAvailable, systemSpeak, systemVoiceAvailable } from "./fallback";
@@ -66,7 +67,7 @@ export interface CallIo {
   /** Null where the computer has no voice of its own. */
   systemVoice: (speed: () => number, language?: string) => SystemVoice | null;
   /** Null where the computer has no recognizer of its own. */
-  systemListener: (onSaid: (text: string) => void, language?: string) => FallbackListener | null;
+  systemListener: (onSaid: (text: string) => void, language?: string, vocabulary?: string[]) => FallbackListener | null;
   /** How often to look again while the models are still on their way. */
   pollMs: number;
   chime: (kind: ChimeKind) => Promise<void>;
@@ -86,7 +87,7 @@ const defaultIo = (): CallIo => ({
   player: (render, prepare, events, system) => new CallPlayer(render, prepare, events, system),
   now: () => performance.now(),
   systemVoice: (speed, language) => (systemVoiceAvailable() ? { use: () => true, speak: (text, signal) => systemSpeak(text, { speed: speed(), signal, language }) } : null),
-  systemListener: (onSaid, language) => (systemListenerAvailable() ? new SystemListener(onSaid, language) : null),
+  systemListener: (onSaid, language, vocabulary) => (systemListenerAvailable() ? new SystemListener(onSaid, language, vocabulary) : null),
   pollMs: 1_500,
   chime: (kind) => playChime(kind),
 });
@@ -127,6 +128,9 @@ export class VoiceCallSession {
   private halves = { hear: false, speak: false };
   private waiting: Array<() => void> = [];
   private listener: FallbackListener | null = null;
+  /** A reply whose first words have not played yet: talking now is the person's own turn, never a barge-in. */
+  private replyUnheard = false;
+  private floorWaiters: Array<() => void> = [];
   /** The connect chime: the bot's first words wait for it. */
   private chimed: Promise<void> = Promise.resolve();
   private endChimed = false;
@@ -145,6 +149,7 @@ export class VoiceCallSession {
    * mid-call. */
   private accountKept = false;
   private voiceKnown = false;
+  private readonly vocabulary: readonly VocabTerm[];
 
   constructor(
     private readonly bot: { id: string; threadId: string },
@@ -157,9 +162,12 @@ export class VoiceCallSession {
       /** A voice is set up in Settings. */
       accountVoice?: boolean;
       /** That voice is a voice service (ElevenLabs, Fish Audio…), not the computer's own. */
-      accountService?: boolean },
+      accountService?: boolean;
+      /** Names the person is likely to say, mended in what is heard. */
+      vocabulary?: readonly VocabTerm[] },
   ) {
     this.accountVoiceId = opts.accountVoiceId;
+    this.vocabulary = opts.vocabulary ?? [];
     this.language = opts.language;
     const knows = builtInVoiceKnows(opts.language);
     this.hearing = knows ? "built-in" : opts.serverHears ? "server" : "system";
@@ -181,7 +189,7 @@ export class VoiceCallSession {
       },
       system ? { use: () => !this.speaksWithAccount() && !this.halves.speak, speak: (text, signal) => system.speak(text, signal) } : null,
     );
-    this.listener = this.io.systemListener((text) => this.heardBySystem(text), opts.language);
+    this.listener = this.io.systemListener((text) => this.heardBySystem(text), opts.language, vocabularyHints(this.vocabulary));
   }
 
   subscribe(fn: () => void): () => void {
@@ -216,6 +224,8 @@ export class VoiceCallSession {
 
   /** The phase follows from who holds the floor. */
   private refresh(): void {
+    if (!this.player.speaking) this.replyUnheard = false;
+    if (this.floorFree()) for (const fn of this.floorWaiters.splice(0)) fn();
     if (this.closed || this.snapshot.phase === "error" || !this.ready) return;
     const now = this.io.now();
     if (this.awaitingSince !== null && !this.facts.busy && (this.sawBusy || now - this.awaitingSince > REPLY_WAIT_MS) && !this.player.speaking) {
@@ -242,8 +252,13 @@ export class VoiceCallSession {
     else if (!want && listener.active) listener.stop();
   }
 
-  private heardBySystem(text: string): void {
+  private mend(text: string): string {
+    return mendTranscript(text, this.vocabulary, deviceKnownWord());
+  }
+
+  private heardBySystem(heard: string): void {
     if (this.closed || this.pageHears()) return;
+    const text = this.mend(heard);
     this.utterance = null;
     this.vad.reset();
     const now = this.io.now();
@@ -394,10 +409,28 @@ export class VoiceCallSession {
     return body.utterances ?? [text];
   }
 
+  /** The person is not in the middle of a turn: nothing being said, nothing heard waiting to be sent. */
+  private floorFree(): boolean {
+    return this.closed || (!this.utterance && !this.heardPrefix);
+  }
+
+  /** A reply's first words wait for the connect chime and for the person to finish what they are saying. */
+  private async replyGate(index: number): Promise<void> {
+    await this.chimed;
+    if (index === 0 && !this.floorFree()) await new Promise<void>((resolve) => this.floorWaiters.push(resolve));
+    this.replyUnheard = false;
+  }
+
   private replyStream(): SpeechStream {
-    const stream = this.player.begin(() => this.chimed);
+    const stream = this.player.begin((_text, index) => this.replyGate(index));
+    this.replyUnheard = true;
     this.refresh();
     return stream;
+  }
+
+  private say(text: string): Promise<void> {
+    this.replyUnheard = false;
+    return this.player.say(text);
   }
 
   private blockStarted(text: string): void {
@@ -416,7 +449,7 @@ export class VoiceCallSession {
     this.micLevel = 0;
     if (this.snapshot.muted) return;
     const now = this.io.now();
-    const botTalking = this.player.speaking;
+    const botTalking = this.player.speaking && !this.replyUnheard;
     const event = this.vad.feed(level, FRAME_MS, now, botTalking, crestOf(frame));
     this.micLevel = this.vad.speaking ? this.vad.gated(level) : 0;
     // The computer's own voice plays outside the echo canceller: while it talks the call takes turns.
@@ -478,7 +511,7 @@ export class VoiceCallSession {
       : `/api/voice/local/transcribe${partial ? "?partial=1" : ""}`;
     const res = await this.io.fetch(url, { method: "POST", headers: { "content-type": "audio/wav" }, body: wavBytes(samples, CAPTURE_RATE) });
     if (!res.ok) throw new Error(`transcription answered ${res.status}`);
-    return String(((await res.json()) as { text?: string }).text ?? "").trim();
+    return this.mend(String(((await res.json()) as { text?: string }).text ?? "").trim());
   }
 
   private async finishUtterance(endedAt: number): Promise<void> {
@@ -532,7 +565,7 @@ export class VoiceCallSession {
         this.awaitingSince = this.io.now();
         this.sawBusy = false;
       } else {
-        void this.player.say(t("call.confirmYesNo"));
+        void this.say(t("call.confirmYesNo"));
       }
       this.refresh();
       return;
@@ -568,16 +601,16 @@ export class VoiceCallSession {
     if (this.asked?.kind === "question" && facts.question?.requestId !== this.asked.requestId) this.asked = null;
     if (facts.approval && !this.asked) {
       this.asked = { kind: "approval", requestId: facts.approval.requestId };
-      void this.player.say(facts.approval.prompt);
+      void this.say(facts.approval.prompt);
     } else if (facts.question && !this.asked) {
       this.asked = { kind: "question", requestId: facts.question.requestId, messageId: facts.question.messageId };
-      void this.player.say(facts.question.prompt);
+      void this.say(facts.question.prompt);
     } else if (facts.step && facts.busy && !this.spokenSteps.has(facts.step.id)) {
       this.spokenSteps.add(facts.step.id);
       const now = this.io.now();
       if (!this.player.speaking && !this.utterance && now - this.lastStepAt > STEP_GAP_MS) {
         this.lastStepAt = now;
-        void this.player.say(facts.step.spoken);
+        void this.say(facts.step.spoken);
       }
     }
     this.refresh();
@@ -615,7 +648,7 @@ export class VoiceCallSession {
   }
 
   preview(text: string): void {
-    void this.player.say(text);
+    void this.say(text);
   }
 
   /** The hang-up sound, once, and only for a call that connected. */
@@ -629,6 +662,7 @@ export class VoiceCallSession {
     if (this.closed) return;
     this.endChime();
     this.closed = true;
+    for (const fn of this.floorWaiters.splice(0)) fn();
     this.listener?.stop();
     for (const fn of Array.from(this.waiting)) fn();
     this.snapshot = { ...this.snapshot, heard: "", caption: "" };

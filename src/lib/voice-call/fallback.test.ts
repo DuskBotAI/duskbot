@@ -10,7 +10,8 @@ it("a bot's call language reaches the computer's recognizer, and Auto-detect sen
   (window as { duskDesktop?: unknown }).duskDesktop = { speechStart, speechStop: vi.fn(async () => {}), onSpeechTranscript: () => () => {}, onSpeechEnd: () => () => {} };
   new SystemListener(() => {}, "de").start();
   new SystemListener(() => {}).start();
-  expect(speechStart.mock.calls).toEqual([[{ endpointMs: 800, locale: "de" }], [{ endpointMs: 800 }]]);
+  new SystemListener(() => {}, undefined, ["Juno", "dusk bot"]).start();
+  expect(speechStart.mock.calls).toEqual([[{ endpointMs: 800, locale: "de" }], [{ endpointMs: 800 }], [{ endpointMs: 800, vocabulary: ["Juno", "dusk bot"] }]]);
 });
 
 it("the computer's voice for a call speaks the bot's call language when one is installed", () => {

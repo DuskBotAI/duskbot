@@ -4,6 +4,7 @@ import type { LiveStatus } from "@/state/turn-status";
 import { t, tOptional } from "./i18n";
 import { phraseCycle, turnNowPhrases, type LiveActivityPhrases } from "./live-activity";
 import { tokenApp } from "../../shared/app-tokens";
+import { stepPhrases } from "./live-step-words";
 
 // The working line's words, all in one place. A pool says its `words` wherever the active language has them, else its
 // `legacy` words, which every language has.
@@ -163,13 +164,16 @@ function toolPool(name: string | undefined): PoolName | null {
   return tool ? BY_TOOL.find(([pattern]) => pattern.test(tool))?.[1] ?? null : null;
 }
 
-/** Simple mode's rotating line for what the bot is doing now: plain words in place of file names, sizes and timers,
- * chosen by the kind of step (a tool's spoken narration is read by its name, as every other step is). */
-export function friendlyNowPhrases(status: LiveStatus | null, message?: Message): LiveActivityPhrases {
+/** Simple mode's line for what the bot is doing now. With the running ask's `calls` (the chat's own line) a step says what
+ * it is ("Running tests", "Editing App.tsx"); without them, or when the step has nothing safe to name, plain words for its
+ * kind (a tool's spoken narration is read by its name, as every other step is). */
+export function friendlyNowPhrases(status: LiveStatus | null, message?: Message, calls?: readonly Message[]): LiveActivityPhrases {
   const plain = message?.kind === "activity" && message.tool?.spoken ? { ...message, tool: { ...message.tool, spoken: undefined } } : message;
   const now = turnNowPhrases(status, plain);
   // a wait on background work says so plainly: no playful words stand in for it
   if (now?.phase.startsWith("notice:") || now?.phase.startsWith("toolStep.")) return now;
+  const specific = calls ? stepPhrases(status, message, calls) : null;
+  if (specific) return specific;
   if (now?.phase.startsWith("step:")) {
     const name = STEP_POOLS[now.phase.split(":")[1] ?? ""];
     return name ? phrases(name) : now;

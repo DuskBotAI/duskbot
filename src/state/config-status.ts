@@ -15,6 +15,9 @@ export interface ConfigStatus {
   configFile?: { file: string; reason: string; lastGood: boolean } | null;
   /** The workspace's banner picture (GET /api/workspace/banner), by a version that changes with it; null without one. */
   workspaceBanner?: import("@/lib/place-banner").BannerSummary | null;
+  /** The server reads chats, documents, artifacts and files a message points at with @; absent on an older server.
+   * `files`: this person may point at the bot's files (the owner or an admin). */
+  references?: { files: boolean };
   xai?: SavedKey;
   mistral?: SavedKey;
   cerebras?: SavedKey;

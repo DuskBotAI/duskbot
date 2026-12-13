@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RuntimeEvent } from "./contracts.ts";
 import { toolStep } from "./step-summary.ts";
 import {
-  ACK_IDLE_MS, ACK_SILENT_MS, RETRY_BUSY_MS, beatPrompt, beatsNote, cleanBeat, createTurnBeats, looksLikeWork, MILESTONE_QUIET_MS, PLAN_MIN_MS, PLAN_WRITE_MS, type BeatKind,
+  ACK_IDLE_MS, ACK_SILENT_MS, GENERAL_ACKS, RETRY_BUSY_MS, beatPrompt, beatsNote, cleanBeat, cleanBeatLine, createTurnBeats, parrotsAsk, pickGeneralAck, looksLikeWork, MILESTONE_QUIET_MS, PLAN_MIN_MS, PLAN_WRITE_MS, type BeatKind,
 } from "./turn-beats.ts";
 
 const THREAD = "th1";
@@ -23,7 +23,7 @@ function setup(options: { replies?: Partial<Record<BeatKind, string>>; enabled?:
   const logs: string[] = [];
   const posts: Array<{ kind: BeatKind; text: string; turnId: string }> = [];
   let live = true;
-  const replies = { ack: "On it, comparing budget keyboards now.", plan: "You'll get a short list of three picks with prices. I'll check the prices are current before sending.", milestone: "Seven review sites read so far; now checking prices.", ...options.replies };
+  const replies = { ack: "I'll compare budget keyboards and pick the best ones", plan: "You'll get a short list of three picks with prices. I'll check the prices are current before sending.", milestone: "Seven review sites read so far; now checking prices.", ...options.replies };
   const beats = createTurnBeats({
     enabled: () => options.enabled !== false,
     // like the engines' one-off calls, an aborted write rejects
@@ -62,20 +62,20 @@ describe("turn beats", () => {
     await vi.advanceTimersByTimeAsync(900);
     expect(posts).toEqual([]);
     await vi.advanceTimersByTimeAsync(200);
-    expect(posts).toEqual([{ kind: "ack", text: "On it, comparing budget keyboards now.", turnId: TURN }]);
+    expect(posts).toEqual([{ kind: "ack", text: "I'll compare budget keyboards and pick the best ones", turnId: TURN }]);
     send(toolDone("s1"));
     send(toolStart("WebFetch", { url: "https://www.rtings.com/keyboard" }, "f1"));
     await vi.advanceTimersByTimeAsync(PLAN_WRITE_MS - 2_100);
     expect(prompts.map((p) => p.kind)).toEqual(["ack", "plan"]);
     expect(prompts[1]!.prompt).toContain("- Searching for budget mechanical keyboards");
     expect(prompts[1]!.prompt).toContain("- Reading rtings.com");
-    expect(prompts[1]!.prompt).toContain("On it, comparing budget keyboards now.");
+    expect(prompts[1]!.prompt).toContain("I'll compare budget keyboards and pick the best ones");
     await vi.advanceTimersByTimeAsync(PLAN_MIN_MS - PLAN_WRITE_MS + 300);
     expect(posts.map((p) => p.kind)).toEqual(["ack", "plan"]);
     send(said("My pick is the Keychron K2."));
     send(event({ type: "turn.completed", ok: true }));
     const note = beats.note(THREAD);
-    expect(note).toContain("\"On it, comparing budget keyboards now.\"");
+    expect(note).toContain("\"I'll compare budget keyboards and pick the best ones\"");
     expect(note).toContain("I'll check the prices are current");
     expect(beats.note(THREAD)).toBe("");
   });
@@ -374,17 +374,35 @@ describe("turn beats", () => {
 describe("turn beats on a slow writer", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("sends the short ack the writer is asked for", async () => {
-    for (const ack of ["On it", "One sec", "Looking now", "En ello", "Un segundo"]) {
-      const { beats, posts, send } = setup({ replies: { ack } });
+  it("sends a rotated general ack for a small ask and the writer's own line otherwise", async () => {
+    for (const [reply, expected] of [["GENERAL", null], ["On it", null], ["One sec.", null], ["En ello", "En ello"], ["Un segundo", "Un segundo"],
+      ["I'll compare the keyboards and pick three", "I'll compare the keyboards and pick three"]] as const) {
+      const { beats, posts, send } = setup({ replies: { ack: reply } });
       beats.start({ botId: "b", threadId: THREAD, text: "Research the best budget mechanical keyboards in India", attachments: 0, unattended: false });
       send(event({ type: "turn.started" }));
       send(toolStart("WebSearch", { query: "budget mechanical keyboards India" }, "s1"));
       await vi.advanceTimersByTimeAsync(2_500);
-      expect(posts).toEqual([{ kind: "ack", text: ack, turnId: TURN }]);
+      expect(posts).toHaveLength(1);
+      if (expected) expect(posts[0]!.text).toBe(expected);
+      else expect(GENERAL_ACKS).toContain(posts[0]!.text);
+      expect(posts[0]!.text).not.toMatch(/^on it\b/i);
       send(event({ type: "turn.completed", ok: true }));
       vi.useRealTimers();
     }
+  });
+
+  it("never gives one chat the same general ack as any of its last few", async () => {
+    const { beats, posts, send } = setup({ replies: { ack: "GENERAL" } });
+    for (let turn = 0; turn < 12; turn++) {
+      beats.start({ botId: "b", threadId: THREAD, text: "Check the weather in Pune", attachments: 0, unattended: false });
+      send(event({ type: "turn.started" }));
+      send(toolStart("WebSearch", { query: "Pune weather" }, `s${turn}`));
+      await vi.advanceTimersByTimeAsync(2_500);
+      send(event({ type: "turn.completed", ok: true }));
+    }
+    const said = posts.map((post) => post.text);
+    expect(said).toHaveLength(12);
+    for (let i = 1; i < said.length; i++) expect(said.slice(Math.max(0, i - 5), i)).not.toContain(said[i]);
   });
 
   it("writes the second message early enough for a slow writer to have it out by PLAN_MIN_MS", async () => {
@@ -417,13 +435,43 @@ describe("turn beats on a slow writer", () => {
   });
 });
 
+describe("general acks", () => {
+  it("has about ten plain lines, none of them On it, with no exclamation or full stop", () => {
+    expect(GENERAL_ACKS.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(GENERAL_ACKS).size).toBe(GENERAL_ACKS.length);
+    for (const line of GENERAL_ACKS) expect(line).toMatch(/^[A-Z][a-z ,]+[a-z]$/);
+    expect(GENERAL_ACKS).not.toContain("On it");
+  });
+
+  it("picks one the chat has not heard lately, and any once all were heard", () => {
+    const recent = GENERAL_ACKS.slice(0, 5);
+    for (let i = 0; i < 50; i++) expect(recent).not.toContain(pickGeneralAck(recent));
+    expect(GENERAL_ACKS).toContain(pickGeneralAck(GENERAL_ACKS));
+  });
+
+  it("turns an ack that says the person's message back into a general one", () => {
+    const ask = "Can you compare the Notion and Obsidian pricing pages for teams of ten";
+    expect(parrotsAsk("I'll compare the Notion and Obsidian pricing pages", ask)).toBe(true);
+    expect(parrotsAsk("I'll check both sites and compare the team plans", ask)).toBe(false);
+    expect(parrotsAsk("I'll summarise the EndNote export and flag duplicate references", "summarise this EndNote library export and flag duplicate references")).toBe(false);
+    expect(cleanBeatLine("ack", "Comparing the Notion and Obsidian pricing pages now", ask)).toEqual({ text: "", asks: false, general: true });
+    expect(cleanBeatLine("ack", "Voy a buscar el mejor precio para un iPhone 16 en Madrid", "busca el mejor precio para un iPhone 16 en Madrid")).toBeNull();
+    expect(cleanBeatLine("ack", "I'll check both sites and compare the team plans", ask)).toEqual({ text: "I'll check both sites and compare the team plans", asks: false });
+  });
+});
+
 describe("beat text", () => {
   it("keeps one short plain line and refuses the rest", () => {
-    expect(cleanBeat("ack", "\"On it, checking the fares now!\"")).toBe("On it, checking the fares now.");
+    expect(cleanBeat("ack", "\"On it, checking the fares now!\"")).toBe("Checking the fares now.");
     expect(cleanBeat("ack", "Message: Got it, pulling the reviews.")).toBe("Got it, pulling the reviews.");
     expect(cleanBeat("ack", "SKIP")).toBeNull();
-    expect(cleanBeat("ack", "On it")).toBe("On it");
-    expect(cleanBeat("ack", "\"Looking now.\"")).toBe("Looking now.");
+    expect(cleanBeat("ack", "On it")).toBe("GENERAL");
+    expect(cleanBeat("ack", "\"Looking now.\"")).toBe("GENERAL");
+    expect(cleanBeat("ack", "GENERAL")).toBe("GENERAL");
+    expect(cleanBeat("ack", "I'll go through the logs and find what broke")).toBe("I'll go through the logs and find what broke");
+    expect(cleanBeat("ack", "Good morning. I'll go through the logs and find what broke")).toBe("I'll go through the logs and find what broke");
+    expect(cleanBeat("ack", "Good evening, checking your support inbox.")).toBe("Checking your support inbox.");
+    expect(cleanBeat("ack", "I'll start by opening the site, then read every pricing page, then compare each plan and write it up")).toBe("GENERAL");
     expect(cleanBeat("ack", "Want me to check prices too?")).toBeNull();
     expect(cleanBeat("ack", "ASK: Which area are you near?")).toBe("Which area are you near?");
     expect(cleanBeat("ack", "ASK: Looking for the closest pharmacy now.")).toBeNull();

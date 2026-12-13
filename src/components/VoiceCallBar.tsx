@@ -20,6 +20,7 @@ import { BotAvatar } from "./Avatar";
 import { OpenSystemSettings } from "./OpenSystemSettings";
 import { pendingApprovals, spokenApprovalPrompt } from "./PendingApproval";
 import { VoiceCallWave, type WaveFrame, type WaveSource } from "./VoiceCallWave";
+import { voiceVocabulary } from "@/lib/voice-input/vocabulary";
 
 /** The sheet curve's exit (spec: sheetOut): accelerating, gone in 200 ms. */
 const LEAVE_MS = 200;
@@ -91,6 +92,8 @@ export function VoiceCall({ bot }: { bot: Bot }) {
   botRef.current = bot;
   const configRef = useRef(state.config);
   configRef.current = state.config;
+  const botsRef = useRef(state.bots);
+  botsRef.current = state.bots;
 
   useEffect(() => {
     const { id, threadId } = botRef.current;
@@ -106,6 +109,7 @@ export function VoiceCall({ bot }: { bot: Bot }) {
         language: callLanguage({ bot: callLanguageFor(voicePrefs(id)), voiceInput: voiceInputPrefs().language, app: languageChoice() ?? configRef.current?.language, device: globalThis.navigator?.language }),
         serverHears: voiceInputPrefs().engine !== "system" && serverListeningReady(configRef.current), accountVoice: configRef.current?.tts?.ready === true,
         accountService: voiceServiceSpeaks(configRef.current?.tts),
+        vocabulary: voiceVocabulary({ bots: botsRef.current, person: configRef.current?.profile?.name }),
       },
     );
     next.skipSteps(visibleMessages(botRef.current).filter((m) => m.kind === "activity").map((m) => m.id));

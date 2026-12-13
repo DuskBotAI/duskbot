@@ -6,6 +6,7 @@ import { useStore, type Message } from "@/state/store";
 import { Download, LoaderCircle, RotateCcw } from "../../icons";
 import { openBotSettingsPage } from "../bot-panel/panel-link";
 import { FileKindIcon } from "../bot-panel/FileKindIcon";
+import { MentionCardButton } from "../MentionCardButton";
 import { documentApi, documentShapeLine, downloadDocument, glyphName, setOpenDocument, type ChatDocumentCard } from "./document-data";
 
 /** The card's peek at the file: the top of the page, fading out where the card ends. Spans only, inside the button. */
@@ -67,8 +68,10 @@ function DownloadButton({ card }: { card: ChatDocumentCard }) {
 
 /** A document the bot made, in the chat: its name, what it is, a peek at the top, Open, which shows it in the bot's panel
  * to read and edit, and a download. Neither starts a turn. */
-export function DocumentCard({ message }: { message: Message }) {
-  const { dispatch } = useStore();
+export function DocumentCard({ message, threadId }: { message: Message; threadId?: string }) {
+  const { dispatch, state } = useStore();
+  const refsOffered = Boolean(state?.config?.references);
+  const mentionable = Boolean(threadId) && refsOffered;
   const card = message.document;
   if (!card) return null;
   const open = () => {
@@ -97,10 +100,12 @@ export function DocumentCard({ message }: { message: Message }) {
             {t("documents.open")}
           </span>
           <span aria-hidden="true" className="size-8 shrink-0" />
+          {mentionable && <span aria-hidden="true" className="size-8 shrink-0" />}
         </span>
         <Peek card={card} />
       </button>
       <DownloadButton card={card} />
+      {mentionable && threadId && <MentionCardButton threadId={threadId} value={{ kind: "document", id: card.id, botId: card.botId, label: card.title }} className="end-12" />}
     </div>
   );
 }

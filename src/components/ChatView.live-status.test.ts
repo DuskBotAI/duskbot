@@ -375,9 +375,11 @@ describe("the line after a reply has taken its place, on the phone", () => {
     render(busyBot([sending], false));
     act(() => void vi.advanceTimersByTime(3_000));
     expect(line(), "the bubble still says Sending…: nothing has reached the bot").toBeNull();
+    expect(host.querySelector(".turn-status-slot [data-send-room]"), "the line's room opened with the send, as before").not.toBeNull();
     render(busyBot([{ ...sending, id: "m-s1" }], false));
     act(() => void vi.advanceTimersByTime(100));
     expect(line(), "the server has the message: the bot picks it up").not.toBeNull();
+    expect(host.querySelector("[data-send-room]")).toBeNull();
   });
 
   it("shows the line at once when the server starts the turn before the send's answer arrives", () => {

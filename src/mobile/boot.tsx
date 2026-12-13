@@ -50,7 +50,7 @@ function FirstPaint({ done }: { done: () => void }): null {
 
 /** `firstPaint` runs once the app has drawn its first screen (the native splash goes away then): the chat list, a chat,
  * a sign-in or pairing screen, or a wait long enough to show its mascot. */
-export function mountMobile(platform: MobilePlatform, firstPaint?: () => void): void {
+export function mountMobile(platform: MobilePlatform, firstPaint?: () => void | Promise<void>): void {
   // the preview page's switches (?frame, ?scheme, ?pair) are for the browser preview: the installed app reads none of them
   const params = new URLSearchParams(platform.native ? "" : location.search);
   if (params.has("frame")) document.documentElement.dataset.phoneFrame = "";
@@ -79,7 +79,7 @@ export function mountMobile(platform: MobilePlatform, firstPaint?: () => void): 
   // the install is claimed before anything this launch writes a preference, which would make a new install look like an
   // update; what an earlier build kept under its old names moves before anything reads it
   // the launch screen fades over the first frame; what the native side draws over the page waits until it has gone
-  const launchLeaves = () => { firstPaint?.(); setTimeout(noteLaunchScreenGone, LAUNCH_FADE_MS); };
+  const launchLeaves = () => { void Promise.resolve(firstPaint?.()).finally(() => setTimeout(noteLaunchScreenGone, LAUNCH_FADE_MS)); };
   if (!firstPaint) noteLaunchScreenGone();
   // the splash's own safety timer (3s) hides it even when nothing paints
   else setTimeout(noteLaunchScreenGone, 3_000 + LAUNCH_FADE_MS);

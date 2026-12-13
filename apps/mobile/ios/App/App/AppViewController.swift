@@ -12,21 +12,39 @@ final class WebContainerView: UIView {}
 /// frame's insets, and WebKit would lay the page out again for them.
 final class PageWebView: WKWebView {
     private var restingSafeArea: UIEdgeInsets?
+    private var restingSize: CGSize = .zero
 
     override var safeAreaInsets: UIEdgeInsets { restingSafeArea ?? super.safeAreaInsets }
 
     var keyboardLift: CGFloat = 0 {
         didSet {
-            if keyboardLift > 0, restingSafeArea == nil { restingSafeArea = super.safeAreaInsets }
+            // each lift starts from the insets UIKit has for the page at rest now: the ones kept from the last lift may
+            // be stale if UIKit never reported a change after it
+            if keyboardLift > 0, oldValue <= 0, transform.isIdentity { restingSafeArea = super.safeAreaInsets }
+            else if keyboardLift > 0, restingSafeArea == nil { restingSafeArea = super.safeAreaInsets }
             transform = keyboardLift > 0 ? CGAffineTransform(translationX: 0, y: -keyboardLift) : .identity
         }
     }
 
-    /// Back at rest, once the move down has finished: the safe area follows the screen again.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // a new scene size at rest (rotation, a resized window) has insets of its own
+        guard bounds.size != restingSize else { return }
+        restingSize = bounds.size
+        if keyboardLift <= 0, transform.isIdentity { restingSafeArea = nil }
+    }
+
+    /// Back at rest, once the move down has finished: the page keeps the insets it had before the lift until UIKit next
+    /// reports them. UIKit works a view's insets out from where it sits on screen and keeps them until it lays the view
+    /// out again, which a transform never asks for, so the ones it found while the page was lifted outlive the lift.
     func landed() {
-        guard keyboardLift <= 0, let resting = restingSafeArea else { return }
-        restingSafeArea = nil
-        if super.safeAreaInsets != resting { safeAreaInsetsDidChange() }
+        guard keyboardLift <= 0, restingSafeArea != nil else { return }
+        superview?.setNeedsLayout()
+    }
+
+    override func safeAreaInsetsDidChange() {
+        if keyboardLift <= 0, transform.isIdentity { restingSafeArea = nil }
+        super.safeAreaInsetsDidChange()
     }
 }
 

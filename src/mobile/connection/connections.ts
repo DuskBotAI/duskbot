@@ -2,14 +2,14 @@ import { feature } from "@/lib/product-analytics";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { MobileConnectionRecord, MobileRelayChannel, MobileTransport } from "../../../shared/mobile-link";
 import { usePlatform, type MobilePlatform } from "../platform";
-import { deviceChannelKey, type RelaySecrets } from "../transport/link-crypto";
+import { deviceChannelKey, parseRelaySecrets } from "../transport/link-crypto";
 import { DIAL_AFTER_START_MS, withDirect } from "../transport/direct";
 import { frameGuard, open as openRelay, RelayGoneError } from "../transport/relay";
 import type { PhoneTransport } from "../transport/transport";
 import { forgetTranscriptShelf } from "@/state/transcript-cache";
 import { outboxKey } from "./active";
 import { PairError } from "./pair";
-import { RACED_COMPANION_TRY_MS, raceRoutes, routeHeadStart, routeKey, routeOrder, type RouteOutcome } from "./route-order";
+import { raceRoutes, routeTryMs, routeHeadStart, routeKey, routeOrder, type RouteOutcome } from "./route-order";
 import { asleepAnswer, goneAnswer, wakingAnswer } from "@/lib/cloud-power";
 
 /** `asleep`: the place's edge said its dusk cloud sleeps (or is waking). It is still the place: the app opens on it and
@@ -41,8 +41,8 @@ async function openRoute(record: MobileConnectionRecord, token: string, platform
   if (route.kind === "relay") {
     const relay = record.relay;
     const saved = await platform.secrets.get(`relay.${record.id}`);
-    if (!relay?.agentPub || !saved) return null;
-    const keys = JSON.parse(saved) as RelaySecrets;
+    const keys = saved ? parseRelaySecrets(saved) : null;
+    if (!relay?.agentPub || !keys) return null;
     const key = await deviceChannelKey(keys.priv, relay.agentPub, relay.channel);
     // direct first: a webrtc link to the server takes requests once it is up, the relay stays underneath
     const guard = frameGuard();
@@ -74,7 +74,7 @@ export async function connectToWorkspace(record: MobileConnectionRecord, token: 
     let transport: PhoneTransport | null = null;
     let response: Response;
     try {
-      const timed = AbortSignal.any([raced, AbortSignal.timeout(route.kind === "companion" ? RACED_COMPANION_TRY_MS : 15_000)]);
+      const timed = AbortSignal.any([raced, AbortSignal.timeout(routeTryMs(route))]);
       const headers = { Authorization: `Bearer ${token}` };
       transport = opened && routeKey(opened) === routeKey(route) ? opened : await openRoute(record, token, platform, route);
       if (!transport) return { kind: "failed" };

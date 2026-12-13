@@ -51,7 +51,7 @@ const NO_COMPUTER = "This turn has no cloud computer.";
 
 /** One stdio MCP session to the driver bridge, spawned by this server outside any bot box. */
 export function openBridgeSession(bridge: RelayBridge): McpSession {
-  const child = spawn(bridge.command, bridge.args, { env: { ...process.env, ...bridge.env }, stdio: ["pipe", "pipe", "pipe"] });
+  const child = spawn(bridge.command, bridge.args, { env: { ...process.env, ...bridge.env }, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
   const pending = new Map<number, (answer: RelayAnswer) => void>();
   let closed = false, buffer = "", nextId = 1;
   const end = (why: string) => {

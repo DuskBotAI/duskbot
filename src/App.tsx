@@ -25,6 +25,8 @@ import { ThreadRefsProvider } from "@/components/ThreadRefs";
 import { parseComputerHelp } from "@/lib/computer-control";
 import { Sidebar } from "@/components/Sidebar";
 import { ChatView } from "@/components/ChatView";
+import { ArtifactPanel } from "@/components/artifacts/ArtifactPanel";
+import { useArtifactPanel } from "@/components/artifacts/panel-state";
 import { GroupView } from "@/components/GroupView";
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
 import { useEdgeSwipeOpen } from "@/components/SidebarDrawer";
@@ -76,6 +78,7 @@ import { phonePairingSettingsAction, takePhonePairingRequest } from "@/lib/phone
 import { useDesktopNotificationOpens, useExternalChatLinks } from "@/hooks/use-external-chat-links"; import { useNotesFromDownloads, useNotesReminder } from "@/components/NotesWaiting"; import { useSlackOAuthLinks } from "@/lib/slack-oauth-link";
 import { useReadShownChatOnFocus } from "@/hooks/use-read-shown-chat";
 import { usePresence } from "@/hooks/use-presence";
+import { startDesktopPresence } from "@/lib/desktop-presence";
 import { useComputerPanelActivity } from "@/hooks/use-computer-panel-activity";
 import { useBrowserPanelReveal } from "@/hooks/use-browser-panel-reveal";
 import { AppEmptyMain } from "@/components/AppEmptyMain";
@@ -164,6 +167,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   useNotesReminder();
   useNotesFromDownloads();
   usePresence(state, dispatch);
+  useEffect(() => startDesktopPresence(), []);
   const [drawerOpen, setDrawerOpen] = useState(false);
   usePageLanguage(effectiveLanguage(useLanguageChoice(), state.config?.language));
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -314,6 +318,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   }, [dispatch]);
 
   const settingsOverlay = !botPanelDocks;
+  const artifactRail = useArtifactPanel().rail;
   const overlayBot = state.settingsOpen && bot && !remoteClient && settingsOverlay ? bot : null;
   const overlayBefore = useRef(false);
   const overlaySlidesIn = !overlayBefore.current;
@@ -357,6 +362,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <div className={framed ? "relative flex min-h-0 flex-1" : "contents"}>
       <Sidebar
         open={drawerOpen}
+        collapseToIcons={artifactRail}
         onClose={() => {
           setDrawerOpen(false);
           menuButtonRef.current?.focus();
@@ -378,6 +384,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         <AppEmptyMain loading={loading} notice={state.notice} say={wakingLine && t(wakingLine)} />
       )}
       <AnimatePresence>{macPrompt && macFrom && !firstRun && !noEngines && <MacEmptyMain key="mac-empty-main" from={macFrom} onClose={dismissMacPrompt} />}</AnimatePresence>
+      {(bot || group) && !firstRun && !noEngines && <ArtifactPanel threadId={bot?.threadId ?? group?.threadId} />}
       {/* Sibling panels need distinct keys: two keyed `bot.id` collide in React's keyed reconciliation. */}
       {state.settingsOpen && bot && remoteClient && <RemoteAgentSettingsPanel bot={bot} />}
       <AnimatePresence custom={Boolean(overlayBot)}>

@@ -225,5 +225,22 @@ export interface Health {
   backup: { configured: boolean; at: number | null; ageHours: number | null; ok: boolean | null };
   errors: { service: { hour: number; day: number; sinceStart: number }; page: { hour: number; day: number; sinceStart: number }; spooled: number };
   checks: Array<{ name: string; url: string; ok: boolean; status: number | null; latencyMs: number | null }>;
+  /** customers' clouds with an open health incident; null when the watch is not running or its store could not be read */
+  atRisk?: AtRiskRow[] | null;
+  /** dusk Artifacts and its automatic check; null when the account service has no artifacts link */
+  artifacts?: ArtifactsHealth | null;
+}
+export interface ArtifactsHealth {
+  ok: boolean; problems: string[]; scanning?: boolean; autoHold?: boolean;
+  queue?: { pending: number; oldestOverdueMs: number; dead: number };
+  lastScanAt?: number | null;
+  flags?: { open: { high: number; medium: number; low: number } };
+  underReview?: number;
+  mailFailures?: { total: number; givenUp: number };
+}
+export interface AtRiskRow {
+  id: string; cloudId: string; accountId: string; email: string | null; plan: string; trial: boolean; cloudName: string;
+  signal: string; label: string; value: string; openedAt: number | null; theirs: boolean;
+  lastHeal: { note: string; at: number; ok: boolean | null } | null;
 }
 export interface AuditEntry { id: string; at: number; actor: string; actorEmail: string | null; action: string; target: string | null; detail: Record<string, string | number | boolean | null> }

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RelayGoneError } from "./relay";
-import { answersWithBytes, ASLEEP_PROBE_GAP_MS, asleepProbe, BearerEventSource, createSseParser, installTransport, mediaUrl, rewriteApiUrl } from "./transport";
+import { StreamMovedError } from "./relay";
+import { answersWithBytes, ASLEEP_PROBE_GAP_MS, RESUME_MS, asleepProbe, BearerEventSource, createSseParser, installTransport, mediaUrl, rewriteApiUrl } from "./transport";
 import { cloudAsleep, cloudGone, noteCloudPageActivity, resetCloudPowerForTests } from "@/lib/cloud-power";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -81,6 +82,55 @@ describe("native byte routes", () => {
 });
 
 describe("bearer event source", () => {
+  it("a second resume still starts from the last event with an id, not from the id-less hello of the first", async () => {
+    const encode = (text: string) => new TextEncoder().encode(text);
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:4\ndata: one\n\n")); setTimeout(() => controller.error(new StreamMovedError()), 10); } })))
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("data: hello\n\n")); setTimeout(() => controller.error(new StreamMovedError()), 10); } })))
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:5\ndata: two\n\n")); } })));
+    const source = new BearerEventSource("/api/events", undefined, { url: "https://workspace.test/api/events", token: "t", fetch: fetcher });
+    const message = vi.fn();
+    source.onmessage = message;
+    await vi.waitFor(() => expect(message).toHaveBeenCalledTimes(3));
+    expect(fetcher.mock.calls[2][1]).toMatchObject({ headers: { "Last-Event-ID": "s:4" } });
+    source.close();
+  });
+
+  it("a resume with no answer in RESUME_MS shows as a lost stream, so the usual reconnecting state appears", async () => {
+    const encode = (text: string) => new TextEncoder().encode(text);
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:4\ndata: one\n\n")); setTimeout(() => controller.error(new StreamMovedError()), 10); } })))
+      .mockImplementationOnce((_input, init) => new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason), { once: true })));
+    const source = new BearerEventSource("/api/events", undefined, { url: "https://workspace.test/api/events", token: "t", fetch: fetcher });
+    const error = vi.fn();
+    source.onerror = error;
+    const started = Date.now();
+    await vi.waitFor(() => expect(error).toHaveBeenCalledOnce(), { timeout: RESUME_MS + 2000 });
+    expect(Date.now() - started).toBeGreaterThanOrEqual(RESUME_MS - 50);
+    expect(source.readyState).toBe(source.CLOSED);
+  });
+
+  it("a stream whose way changed (direct took over, a relay read broke) opens again from its last event, with no error or second open", async () => {
+    const encode = (text: string) => new TextEncoder().encode(text);
+    const moved = new StreamMovedError();
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:4\ndata: one\n\nid: s:5\ndata: half")); setTimeout(() => controller.error(moved), 10); } })))
+      .mockResolvedValueOnce(new Response(new ReadableStream({ start(controller) { controller.enqueue(encode("id: s:5\ndata: two\n\n")); } })));
+    const source = new BearerEventSource("/api/events", undefined, { url: "https://workspace.test/api/events?since=s:1", token: "t", fetch: fetcher });
+    const open = vi.fn(), error = vi.fn(), message = vi.fn();
+    source.onopen = open;
+    source.onerror = error;
+    source.onmessage = message;
+    await vi.waitFor(() => expect(message).toHaveBeenCalledTimes(2));
+    expect(message.mock.calls.map(([event]) => event.data)).toEqual(["one", "two"]);
+    expect(open).toHaveBeenCalledOnce();
+    expect(error).not.toHaveBeenCalled();
+    expect(source.readyState).toBe(source.OPEN);
+    // from the last event handed on, not one cut off half way
+    expect(fetcher.mock.calls[1]).toEqual(["https://workspace.test/api/events?since=s:1", expect.objectContaining({ headers: { Authorization: "Bearer t", Accept: "text/event-stream", "Last-Event-ID": "s:4" } })]);
+    source.close();
+  });
+
   it("opens one streamed request and dispatches named messages before EOF closes it", async () => {
     const bytes = new TextEncoder().encode("id: 9\nevent: ping\ndata: alive\n\ndata: hello\n\n");
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(new ReadableStream({ start(controller) { for (const byte of bytes) controller.enqueue(Uint8Array.of(byte)); controller.close(); } })));

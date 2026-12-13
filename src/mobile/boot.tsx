@@ -28,7 +28,7 @@ import { moveLegacyStorage } from "./legacy-storage";
 import { ConnectionGate } from "./connection/ConnectionGate";
 import { MobileApp } from "./MobileApp";
 import { installNativeAbort } from "./transport/native-abort";
-import { whenContentShown } from "./first-content";
+import { LAUNCH_FADE_MS, noteLaunchScreenGone, whenContentShown } from "./first-content";
 import { startBootReads } from "@/state/boot-reads";
 
 const PHONE_SKINS: readonly SkinChoice[] = ["system", THEME_SKINS.light, THEME_SKINS.dark];
@@ -78,11 +78,16 @@ export function mountMobile(platform: MobilePlatform, firstPaint?: () => void): 
   document.title = productName();
   // the install is claimed before anything this launch writes a preference, which would make a new install look like an
   // update; what an earlier build kept under its old names moves before anything reads it
+  // the launch screen fades over the first frame; what the native side draws over the page waits until it has gone
+  const launchLeaves = () => { firstPaint?.(); setTimeout(noteLaunchScreenGone, LAUNCH_FADE_MS); };
+  if (!firstPaint) noteLaunchScreenGone();
+  // the splash's own safety timer (3s) hides it even when nothing paints
+  else setTimeout(noteLaunchScreenGone, 3_000 + LAUNCH_FADE_MS);
   const storage = platform.native ? claimFreshInstall(platform).then(() => moveLegacyStorage(platform)).catch(() => {}) : null;
   void Promise.all([storage, loadPageLanguage(), installHaptics(platform), installLiveActivitySetting(platform)]).then(() => {
     createRoot(document.getElementById("root")!).render(
       <StrictMode>
-        {firstPaint ? <FirstPaint done={firstPaint} /> : null}
+        {firstPaint ? <FirstPaint done={launchLeaves} /> : null}
         <PageBoundary>
           <PlatformContext value={platform}>
             <AccountGate>

@@ -35,3 +35,33 @@ export function whenContentShown(done: () => void, root: ParentNode = document, 
   frame(tick);
   return () => { stopped = true; waiting.delete(finish); };
 }
+
+/** The native launch screen's own fade once it is told to go (the splash plugin's default fadeOutDuration). */
+export const LAUNCH_FADE_MS = 200;
+let launchGone = false;
+const afterLaunch = new Set<() => void>();
+
+/** The launch screen has finished leaving: native chrome drawn over the page (the home bar's glass) may show now. */
+export function noteLaunchScreenGone(): void {
+  if (launchGone) return;
+  launchGone = true;
+  for (const run of Array.from(afterLaunch)) run();
+  afterLaunch.clear();
+}
+
+export function launchScreenGone(): boolean {
+  return launchGone;
+}
+
+/** Runs `run` once the launch screen has gone (at once if it already has); returns the stop. */
+export function whenLaunchScreenGone(run: () => void): () => void {
+  if (launchGone) { run(); return () => {}; }
+  afterLaunch.add(run);
+  return () => { afterLaunch.delete(run); };
+}
+
+/** Tests only. */
+export function resetLaunchScreen(): void {
+  launchGone = false;
+  afterLaunch.clear();
+}

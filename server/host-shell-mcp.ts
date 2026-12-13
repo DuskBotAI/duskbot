@@ -132,7 +132,7 @@ export const runProcess: Runner = (file, args, { cwd, env, timeoutMs }) => new P
     timedOut = true;
     try {
       if (posix && child.pid) process.kill(-child.pid, "SIGKILL");
-      else if (child.pid) execFile("taskkill", ["/pid", String(child.pid), "/t", "/f"], () => {});
+      else if (child.pid) execFile("taskkill", ["/pid", String(child.pid), "/t", "/f"], { windowsHide: true }, () => {});
     } catch { child.kill("SIGKILL"); }
   };
   const timer = setTimeout(stop, timeoutMs);

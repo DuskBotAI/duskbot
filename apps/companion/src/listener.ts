@@ -131,6 +131,8 @@ async function refreshTailnetNameOnce(
           // large tailnet with ENOBUFS, which would read as "not installed".
           maxBuffer: 16 * 1024 * 1024,
           env: tailscaleEnvironment(),
+          // the companion has no console, so Windows would open one for the CLI
+          windowsHide: true,
         },
         (error, stdout) => {
           if (error) {

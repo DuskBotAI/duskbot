@@ -147,6 +147,18 @@ p { text-wrap-style: pretty; }
   .animate-mark-pop { animation: none; }
 }
 
+/* two icons in one slot: the shown one sharp and whole, the other faded, blurred and small */
+.icon-swap { position: relative; display: inline-grid; place-items: center; }
+.icon-swap-icon {
+  grid-area: 1 / 1;
+  transition: opacity var(--dur-fast) ease-in-out, filter var(--dur-fast) ease-in-out, transform var(--dur-fast) ease-in-out;
+}
+.icon-swap[data-state="a"] [data-icon="a"], .icon-swap[data-state="b"] [data-icon="b"] { opacity: 1; filter: blur(0); transform: scale(1); }
+.icon-swap[data-state="a"] [data-icon="b"], .icon-swap[data-state="b"] [data-icon="a"] { opacity: 0; filter: blur(2px); transform: scale(0.25); }
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap-icon { transition: none; }
+}
+
 dialog::backdrop { background: var(--color-scrim); animation: fade-in var(--dur-fast) var(--ease-out-soft) both; }
 dialog { color: inherit; }
 

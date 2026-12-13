@@ -12,7 +12,7 @@ import { accountRecap, ACCOUNT_RECAP_PATH, type AccountRecap } from "../../../sh
 import { MCP_CLIENT_METADATA, MCP_CLIENT_METADATA_PATH } from "../../../shared/mcp-client-metadata.ts";
 import { AuthError, createAuth, isAppCorsRoute, reviewAccountFromEnv, type ReviewAccount } from "./auth/index.ts";
 import type { ProviderConfigs } from "./auth/providers.ts";
-import { createTestMailbox, isTestAccount, isTestAddress, sinkTestMail } from "./auth/mail.ts";
+import { createTestMailbox, isTestAccount, isTestAddress, mailFailure, sinkTestMail } from "./auth/mail.ts";
 import { isOpsMade, withoutOps } from "./admin/money-mode.ts";
 import type { Mailer, MailMessage, TestMailbox } from "./auth/mail.ts";
 import type { RoutedMailer } from "./auth/mail-router.ts";
@@ -49,6 +49,7 @@ import { opsFixture } from "./admin/ops/fixture.ts";
 import type { WarmStore } from "./admin/web-warm.ts";
 import { CANARY_IDS, cloudFleetOf, serverFleet, type FleetAnswer } from "./admin/ops/fleet.ts";
 import { createOps } from "./admin/ops/index.ts";
+import { createHealthWatch, healthCustomers, memoryHealthStore, type HealthStore } from "./admin/customer-health.ts";
 import { memoryOpsStore, type OpsStore } from "./admin/ops/store.ts";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { mongoAiStashStore } from "./clouds/ai-stash.ts";
@@ -107,7 +108,7 @@ export interface DashboardAppOptions {
   slackEdge?: { env?: NodeJS.ProcessEnv; socket?: EdgeSocketFactory };
   /** product analytics: MongoDB in production (main.ts), memory otherwise; the waitlist is dusk.waitlist when connected */
   /** `notesCarryOver`: accounts whose session notes setting carries over as on, applied once */
-  analytics?: { sink?: AnalyticsSink; waitlist?: WaitlistSource | null; trackOrigins?: string[]; usage?: UsageStore; infra?: InfraStore; ops?: OpsStore; db?: Db | null; notesCarryOver?: string[] | null };
+  analytics?: { sink?: AnalyticsSink; waitlist?: WaitlistSource | null; trackOrigins?: string[]; usage?: UsageStore; infra?: InfraStore; ops?: OpsStore; health?: HealthStore; db?: Db | null; notesCarryOver?: string[] | null };
   /** the owner's panel at /admin: DUSK_ADMIN_EMAILS by default */
   admin?: { emails?: string[]; growthEmails?: string[]; backupDir?: string | null; environment?: string; env?: NodeJS.ProcessEnv; opsFixture?: boolean; live?: LiveData | null;
     /** how long the admin keeps an analytics answer (main.ts: 30 s); none by default, so a fixture shows each event at once */
@@ -300,9 +301,11 @@ export function createDashboardApp(options: DashboardAppOptions) {
         message: `a new kind of frustration: ${category?.replace(/_/g, " ")} with ${touch} on ${engine}${group.example ? `. example: ${group.example}` : ""}` });
     } });
   analytics.onForget(id => void usage.forget(id));
+  // the account's other workspaces hear it now, not at their next report
+  analytics.onUsageChange(id => { for (const ws of state.workspaces) if (ws.ownerAccountId === id) waits.get(ws.id)?.finish(); });
   analytics.carryOver(options.analytics?.notesCarryOver ?? null);
   const send = (to: string | null | undefined, message: Rendered) => {
-    if (to) void mailer.send({ to, ...message }).catch(() => console.warn("account: an email failed"));
+    if (to) void mailer.send({ to, ...message }).catch(error => console.warn(`account: an email failed (${mailFailure(error)})`));
   };
   const emailOf = (accountId: string) => auth.account(accountId)?.email;
   const sendTo = (accountId: string, kind: "required" | keyof NotificationPrefs, message: Rendered) => {
@@ -350,7 +353,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const ledgerState = () => withoutOps({ subscriptions: billing.store.state.subscriptions, invoices: billing.store.state.invoices, checkouts: billing.store.state.checkouts, ledger: billing.store.state.ledger ?? [] });
   function ledgerRow(entry: LedgerEntry) {
     const accountId = entry.accountId;
-    const paidBefore = !!accountId && ledgerState().invoices.some(invoice => invoice.accountId === accountId && invoice.status !== "failed" && invoice.amountCents > 0);
+    const paidBefore = !!accountId && ledgerState().invoices.some(invoice => invoice.accountId === accountId && invoice.status === "paid" && invoice.amountCents > 0);
     const email = accountId ? auth.account(accountId)?.email ?? null : null;
     // a payment's row is written before its invoice and subscription link it to a grant: judge it once the webhook settles.
     // a grant, a comp or App Review's plan is our own action: no analytics event and no money alert
@@ -436,8 +439,8 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const infra = createInfraCollector({ store: infraStore, clouds: () => billing.clouds.all?.() ?? [], usage: managedUsage ? (c, from) => managedUsage(c, from) : null, now });
   infra.start();
   const bugReportStore = options.bugReports?.store ?? memoryBugReportStore();
-  const admin = createAdmin({ emails: adminEmails, growthEmails, auth, billing, workspaces: () => state.workspaces, analytics, usage, bugReports: bugReportStore, infra: { store: infraStore },
-    ops: { answer: () => ops.answer(), collect: () => ops.collect(), accounts: (relays, query) => ops.accounts(relays, query) }, wakeStats: () => slackEdge?.edge.wakeStats() ?? {},
+  const admin = createAdmin({ emails: adminEmails, growthEmails, auth, billing, workspaces: () => state.workspaces, analytics, usage, bugReports: bugReportStore, infra: { store: infraStore, workspaceCost: billing.clouds.managed?.workspaceCost ? () => billing.clouds.managed!.workspaceCost!() : undefined },
+    ops: { answer: () => ops.answer(), collect: () => ops.collect(), accounts: (relays, query) => ops.accounts(relays, query) }, atRisk: () => healthWatch.atRisk(), ...(artifactsLink ? { artifacts: () => artifactsLink.moderationHealth() } : {}), wakeStats: () => slackEdge?.edge.wakeStats() ?? {},
     waitlist: options.analytics?.waitlist ?? null, live: options.admin?.live ?? null, now, fetch: options.fetch, env: options.admin?.env, errors: errorsSeen, readBody, bodyObject, json, relayFixture: options.admin?.opsFixture, readCacheMs: options.admin?.readCacheMs ?? 0, warm: options.admin?.warm ?? null,
     service: { version: options.version ?? null, startedAt, environment: options.admin?.environment ?? (dev ? "development" : "production"), dataDir: options.dataDir,
       backupDir: options.admin?.backupDir ?? null, database: () => stateBackend()?.health() ?? null } });
@@ -460,6 +463,25 @@ export function createDashboardApp(options: DashboardAppOptions) {
     fixture: options.admin?.opsFixture ? () => opsFixture(now()) : undefined, host: !options.admin?.opsFixture && !!options.analytics?.ops,
     mailUsage: "usage" in options.mailer && typeof options.mailer.usage === "function" ? () => (options.mailer as RoutedMailer).usage() : null });
   if (options.analytics?.ops) ops.start();
+  const managedOps = billing.clouds.managed;
+  // heals act on customers' clouds: production only unless DUSK_HEALTH_HEAL says otherwise ("off" keeps the watch to emails)
+  const healOn = adminEnv.DUSK_HEALTH_HEAL === "on" || (adminEnv.DUSK_HEALTH_HEAL !== "off" && alertsEnv === "production");
+  const healthHeals = !healOn ? null : {
+    async backup(cloud: StoredCloud) {
+      if (!managedOps?.backupNow) throw Object.assign(new Error("no backup path"), { code: "unsupported" });
+      return await managedOps.backupNow(cloud) ? "took a backup now" : "asked for a backup; it did not run yet (asked too soon or not awake)";
+    },
+    async wake(cloud: StoredCloud) { await billing.clouds.power(cloud.accountId, cloud.id, "on"); return "asked its pending wake again"; },
+    async stop(cloud: StoredCloud) { await billing.clouds.power(cloud.accountId, cloud.id, "off"); },
+    async start(cloud: StoredCloud) { await billing.clouds.power(cloud.accountId, cloud.id, "on"); },
+  };
+  const healthReview = adminEnv.DUSK_REVIEW_EMAIL?.trim().toLowerCase() || null;
+  const healthWatch = createHealthWatch({ store: options.analytics?.health ?? memoryHealthStore(), now, heals: healthHeals, alerts: alerts.health, timer: !dev,
+    customers: () => healthCustomers({ clouds: billing.clouds.all?.() ?? [], subscriptions: billing.store.state.subscriptions, workspaces: state.workspaces, email: id => emailOf(id) ?? null,
+      reviewEmail: healthReview, adminEmails: [...adminEmails, ...growthEmails], opsMade: sub => isOpsMade(sub), now: now(),
+      plan: cloud => BILLING_CONFIG.desktops[cloud.kind]?.label.toLowerCase() ?? cloud.kind, pendingUpdate: cloud => managedOps?.pendingUpdate?.(cloud) ?? null }),
+    counts: (kind, ids, since, until, limit) => usage.store.workspaceCounts(kind, ids, since, until, limit),
+    cloud: id => billing.clouds.get(id) });
   noteMail = message => {
     const to = message.to.trim().toLowerCase(), account = auth.directory().accounts.find(item => item.email.toLowerCase() === to);
     if (account) ops.noteMail(account.id, CODE_SUBJECT.test(message.subject));
@@ -917,7 +939,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
       if (!testMail.readable || !token || given.length !== token.length + 7 || !timingSafeEqual(Buffer.from(given), Buffer.from(`Bearer ${token}`))) { rate(req, "test-reset-denied", 20); fail(404, "not_found", "Route not found."); }
       const email = String(bodyObject(await readBody(req)).email ?? "").trim().toLowerCase();
       if (!allowed.includes(email)) fail(403, "forbidden", "Only an address in DUSK_TEST_RESET_EMAILS can be reset.");
-      return json(res, 200, { deleted: await auth.deleteByEmail(email) });
+      return json(res, 200, { deleted: await auth.deleteByEmail(email, { endBilling: true }) });
     }
     // the release tool's view of the fleet (scripts/release-all.mjs status): counts only, to DUSK_OPS_TOKEN only
     if (path === "/v1/ops/fleet" && method === "GET") {
@@ -1222,6 +1244,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
     close() {
       infra.close();
       ops.close();
+      healthWatch.close();
       edgeHost.close();
       billing.close();
       closed = true;

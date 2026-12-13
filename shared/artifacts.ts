@@ -60,9 +60,37 @@ export interface ChatArtifactCard {
   version: number;
   url: string;
   change: "created" | "updated";
+  /** An update's what-changed line, the bot's own `note` (at most 200 characters). */
+  note?: string;
   lines?: string[];
   share: ShareLevel;
   updatedAt: number;
+}
+
+/**
+ * An artifact the bot is writing right now, read from its create_artifact or update_artifact call while the engine
+ * streams the call's input (turn.progress `artifact`). Live only: never stored. Every field is the model's own words
+ * so far, cut to fit; the card it becomes says what was saved.
+ */
+export interface ArtifactDraft {
+  action: "create" | "update";
+  /** The id an update names, once the input has said it. */
+  id?: string;
+  title?: string;
+  kind?: ArtifactKind;
+  /** Lines of content written so far. */
+  lines?: number;
+  /** A doc's heading the content has reached, at most 60 characters. */
+  section?: string;
+  /** An update's what-changed line, at most 120 characters. */
+  note?: string;
+}
+
+const ARTIFACT_TOOL = /(?:^|__|_|:|\.)(create|update)_artifact$/;
+/** "create" or "update" for an engine's name of the artifact write tools ("mcp__agents__create_artifact"), else null. */
+export function artifactWriteAction(toolName: string | undefined): ArtifactDraft["action"] | null {
+  const match = toolName ? ARTIFACT_TOOL.exec(toolName) : null;
+  return match ? (match[1] as ArtifactDraft["action"]) : null;
 }
 
 export const ARTIFACT_ROUTES = {

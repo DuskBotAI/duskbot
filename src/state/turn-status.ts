@@ -57,12 +57,13 @@ export function noteTurnEvent(event: RuntimeEvent): void {
     case "session.exited":
       return put(threadId, { turnId, ended: true, status: null });
     case "turn.progress": {
-      const { activity, tool, file, bytes, itemId, target, detail, quiet, tail } = event;
+      const { activity, tool, file, bytes, itemId, target, detail, quiet, tail, artifact } = event;
       const label = event.label || live.label;
       if (tool === STATUS_TOOL) return put(threadId, { turnId, ended: false, status: live.status, ...(label ? { label } : {}) });
       return put(threadId, { turnId, ended: false, ...(label ? { label } : {}), status: {
         activity, ...(tool ? { tool } : {}), ...(file ? { file } : {}), ...(bytes !== undefined ? { bytes } : {}), ...(itemId ? { itemId } : {}),
         ...(target ? { target } : {}), ...(detail ? { detail } : {}), ...(quiet ? { quiet } : {}), ...(tail?.length ? { tail } : {}),
+        ...(artifact ? { artifact } : {}),
       } });
     }
     case "content.delta":

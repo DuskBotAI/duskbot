@@ -9,7 +9,9 @@ const external = vi.fn(async (_url: string) => {});
 vi.mock("@/lib/app-links", () => ({ openExternalLink: (url: string) => external(url) }));
 
 const { ArtifactCard } = await import("./ArtifactCard");
+const { StoreContext } = await import("@/state/store");
 const { artifactMetaLine, openArtifact, safeArtifactUrl, shareLabel } = await import("./artifact-data");
+const { artifactPanelState, noteThreadShown, resetArtifactPanelForTests } = await import("./panel-state");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -31,6 +33,23 @@ const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.
 
 beforeEach(() => { external.mockClear(); delete (window as { duskDesktop?: unknown }).duskDesktop; });
 afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ""; });
+
+describe("the card's @", () => {
+  const mountIn = (config: Record<string, unknown> | null) => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const card = createElement(ArtifactCard, { message: { id: "m1", role: "bot", kind: "text", text: "", at: 1, artifact: doc } as never, threadId: "t1" });
+    act(() => { root = createRoot(host); root.render(config ? createElement(StoreContext.Provider, { value: { state: { config }, dispatch: () => {} } as never }, card) : card); });
+    return host;
+  };
+  it("is offered only by a server that reads what a message points at", () => {
+    expect(mountIn({ references: { files: false } }).querySelector("[data-mention-card]")?.getAttribute("aria-label")).toBe("Mention Launch plan in your message");
+    act(() => root?.unmount()); document.body.innerHTML = "";
+    expect(mountIn({}).querySelector("[data-mention-card]")).toBeNull();
+    act(() => root?.unmount()); document.body.innerHTML = "";
+    expect(mountIn(null).querySelector("[data-mention-card]")).toBeNull();
+  });
+});
 
 describe("artifact data", () => {
   it("names who can see it", () => {
@@ -118,6 +137,13 @@ describe("the chat's artifact card", () => {
     expect([...peek.children].map((line) => line.hasAttribute("data-peek-heading"))).toEqual([false, true, false]);
   });
 
+  it("shows an edited doc's lines without markdown's backslash escapes", () => {
+    const host = mount({ ...doc, version: 2, lines: ["\\[Product Name\\] Launch Announcement", "Price: \\$20 \\*early\\*"] });
+    const peek = host.querySelector("[data-artifact-peek=doc]")!;
+    expect(peek.textContent).toContain("[Product Name] Launch Announcement");
+    expect(peek.textContent).not.toContain("\\");
+  });
+
   it("lets a long title wrap to two lines instead of cutting it short", () => {
     const title = mount({ ...doc, title: "Quarterly operating review for the northern region garden cooperative, with every appendix" }).querySelector("[data-artifact-title]")!;
     expect(title.className).toContain("line-clamp-2");
@@ -143,5 +169,66 @@ describe("the chat's artifact card", () => {
     expect(timed.length).toBe(3);
     for (const el of timed) expect(el.className).toMatch(/duration-\(--dusk-duration-normal\) ease-\(--dusk-ease-out\)/);
     expect(host.innerHTML).not.toMatch(/duration-\[|duration-\d/);
+  });
+});
+
+describe("the card beside the chat", () => {
+  const desktopWithPanel = () => {
+    (window as { duskDesktop?: unknown }).duskDesktop = { cloudAccount: { openPage: vi.fn(async () => ({ opened: true as const })), artifactsPanel: { open: vi.fn(), place: vi.fn(), hide: vi.fn(), focus: vi.fn(), onEvent: () => () => {} } } };
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
+  };
+  beforeEach(() => resetArtifactPanelForTests());
+
+  it("opens the artifact beside the chat at the card's version, and says Viewing while it shows there", async () => {
+    desktopWithPanel();
+    const host = mount({ ...doc, version: 2 });
+    act(() => host.querySelector<HTMLButtonElement>("button[data-artifact-card]")!.click());
+    await flush();
+    expect(artifactPanelState().open).toMatchObject({ id: doc.id, version: 2, title: "Launch plan", kind: "doc" });
+    expect(external).not.toHaveBeenCalled();
+    expect(host.querySelector("[data-artifact-open]")!.textContent).toBe("ViewingViewing");
+    expect(host.querySelector("button[data-artifact-card]")!.getAttribute("aria-current")).toBe("true");
+  });
+
+  it("opens a new artifact by itself, once, and leaves one read back from history alone", async () => {
+    desktopWithPanel();
+    const at = (when: number, id: string) => {
+      const host = document.createElement("div");
+      document.body.append(host);
+      act(() => { root = createRoot(host); root.render(createElement(ArtifactCard, { message: { id, role: "bot", kind: "text", text: "", at: when, artifact: doc } as never, threadId: "t1" })); });
+      act(() => root?.unmount());
+    };
+    noteThreadShown("t1", Date.now() - 5_000);
+    at(Date.now() - 3 * 60_000, "old");
+    expect(artifactPanelState().open).toBeNull();
+    at(Date.now() - 200, "new");
+    expect(artifactPanelState().open).toMatchObject({ id: doc.id, version: 3, threadId: "t1" });
+  });
+
+  it("leaves a card that landed before the person came to this chat alone, and moves the panel to an update", async () => {
+    desktopWithPanel();
+    const at = (when: number, id: string, version: number) => {
+      const host = document.createElement("div");
+      document.body.append(host);
+      act(() => { root = createRoot(host); root.render(createElement(ArtifactCard, { message: { id, role: "bot", kind: "text", text: "", at: when, artifact: { ...doc, version } } as never, threadId: "t2" })); });
+      act(() => root?.unmount());
+    };
+    noteThreadShown("t2", Date.now() - 1_000);
+    at(Date.now() - 3_000, "landed-before", 3);
+    expect(artifactPanelState().open).toBeNull();
+    at(Date.now() - 100, "made", 3);
+    expect(artifactPanelState().open).toMatchObject({ version: 3 });
+    at(Date.now() - 50, "updated", 4);
+    expect(artifactPanelState().open).toMatchObject({ id: doc.id, version: 4 });
+  });
+
+  it("falls back to its own window when the window is too narrow to dock it", async () => {
+    desktopWithPanel();
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 800 });
+    const host = mount(doc);
+    act(() => host.querySelector<HTMLButtonElement>("button[data-artifact-card]")!.click());
+    await flush();
+    expect(artifactPanelState().open).toBeNull();
+    expect((window as unknown as { duskDesktop: { cloudAccount: { openPage: ReturnType<typeof vi.fn> } } }).duskDesktop.cloudAccount.openPage).toHaveBeenCalledWith("artifacts", doc.id);
   });
 });

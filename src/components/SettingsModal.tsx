@@ -39,6 +39,7 @@ import { phoneApp } from "@/lib/store-app";
 import { BotsPane, chooseBotsScope, scopeOf, targetPage } from "./SettingsBots";
 import { BOT_SHARING_ENABLED } from "../../shared/bot-sharing";
 import { hasSharedPeople } from "./bot-access/access";
+import { prefetchProviders } from "@/lib/model-providers";
 import "../styles/settings.css";
 
 
@@ -153,6 +154,8 @@ export function SettingsModal() {
   const page = pane === "advanced" && at.page && advancedPages.includes(at.page) ? at.page : undefined;
   const paneEntry = SETTINGS_PANES.find((entry) => entry.id === pane)!;
   useEffect(() => { trailNavigation("settings", { pane, page, section: requested }); }, [pane, page, requested]);
+  const modelsOffered = has("engines") && ownerOrAdmin !== false;
+  useEffect(() => { if (modelsOffered) prefetchProviders(); }, [modelsOffered]);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);

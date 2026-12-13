@@ -64,6 +64,16 @@ export async function unseal(key: Uint8Array, aad: string, sealed: string): Prom
 
 export type RelaySecrets = { priv: string; pub: string; token: string };
 
+/** Saved relay keys, or null when what was saved is damaged. */
+export function parseRelaySecrets(raw: string): RelaySecrets | null {
+  try {
+    const keys: unknown = JSON.parse(raw);
+    if (!keys || typeof keys !== "object") return null;
+    const { priv, pub, token } = keys as Record<string, unknown>;
+    return typeof priv === "string" && typeof pub === "string" && typeof token === "string" ? { priv, pub, token } : null;
+  } catch { return null; }
+}
+
 /** WebCrypto X25519 shipped in Chromium 133; older and vendor-locked Android web views get the same keys from
  * @noble/curves. A private key is kept as RFC 8410 PKCS#8 (this prefix, then the 32-byte key), as WebCrypto exports it. */
 const X25519_PKCS8_PREFIX = Uint8Array.from([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6e, 0x04, 0x22, 0x04, 0x20]);

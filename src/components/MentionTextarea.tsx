@@ -25,27 +25,21 @@ function syncZoomedLength(
   const current = Number.parseFloat(mirrorStyle.getPropertyValue(property));
   if (mirror.style.getPropertyValue(property) && Number.isFinite(current) && Math.abs(current - target) <= 0.05) return;
   let specified = target;
-  let previousError = Number.POSITIVE_INFINITY;
+  let drift = Number.POSITIVE_INFINITY;
   mirror.style.setProperty(property, value);
   for (let step = 0; step < 2; step++) {
     const actual = Number.parseFloat(mirrorStyle.getPropertyValue(property));
-    if (!Number.isFinite(actual) || actual <= 0) {
+    const next = Math.abs(actual - target);
+    if (next <= 0.05) return;
+    // Chromium reports a running transition's start value until the next frame, so a computed length that a correction
+    // did not bring closer is not this write's result; scaling by it runs the text to 0px or thousands of px
+    if (!(actual > 0) || next > drift / 2) {
       mirror.style.setProperty(property, value);
       return;
     }
-    const error = Math.abs(actual - target);
-    if (error <= 0.05) return;
-    if (error >= previousError * 0.5) {
-      mirror.style.setProperty(property, value);
-      return;
-    }
-    previousError = error;
+    drift = next;
     specified *= target / actual;
     mirror.style.setProperty(property, `${Math.round(specified * 1000) / 1000}px`);
-  }
-  const settled = Number.parseFloat(mirrorStyle.getPropertyValue(property));
-  if (!Number.isFinite(settled) || settled <= 0 || Math.abs(settled - target) >= previousError * 0.5) {
-    mirror.style.setProperty(property, value);
   }
 }
 

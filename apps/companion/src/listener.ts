@@ -1,6 +1,6 @@
 // Where this computer can be reached and what it is called there. Binds nothing.
 import { execFile } from "node:child_process";
-import { homedir, networkInterfaces } from "node:os";
+import { homedir, networkInterfaces, type NetworkInterfaceInfo } from "node:os";
 import { delimiter, join } from "node:path";
 
 /** Interfaces that tunnel, bridge, virtualize or mesh. Their addresses stay
@@ -32,16 +32,32 @@ const interfaceRank = (name: string): number => {
   return 1;
 };
 
+let unlisted = false;
+
+/** `networkInterfaces()`, or none when the system will not list them: Node
+ * throws "A system error occurred: undefined returned undefined (undefined)"
+ * when Windows refuses the adapter list (libuv ENOSYS) or an adapter name is
+ * not UTF-8, and an mDNS query must not end the companion over it. */
+export function interfaceTable(read: () => NodeJS.Dict<NetworkInterfaceInfo[]> = networkInterfaces): NodeJS.Dict<NetworkInterfaceInfo[]> {
+  try {
+    return read();
+  } catch (error) {
+    if (!unlisted) console.warn(`network interfaces could not be listed; treating this computer as offline until they can: ${error instanceof Error ? error.message : String(error)}`);
+    unlisted = true;
+    return {};
+  }
+}
+
 /** Link-local (169.254/16) is dropped: DHCP failed. Ranked because
  * `networkInterfaces()` promises no order and callers put the first
  * non-tailnet entry into the pairing QR; the sort is stable. */
-export function lanAddresses(interfaces = networkInterfaces()): string[] {
+export function lanAddresses(interfaces = interfaceTable()): string[] {
   return lanInterfaces(interfaces).map((entry) => entry.address);
 }
 
 /** The name is what Windows calls the adapter ("Wi-Fi"), used to ask whether
  * Windows has that network down as Public. */
-export function lanInterfaces(interfaces = networkInterfaces()): Array<{ name: string; address: string }> {
+export function lanInterfaces(interfaces = interfaceTable()): Array<{ name: string; address: string }> {
   const found: Array<{ rank: number; name: string; address: string }> = [];
   for (const [name, entries] of Object.entries(interfaces)) {
     for (const entry of entries ?? []) {

@@ -31,7 +31,7 @@ export function canonicalUrl(value) {
     url.hostname = url.hostname.replace(/^www\./, '').replace(/^job-boards\.greenhouse\.io$/, 'boards.greenhouse.io');
     url.hash = '';
     url.pathname = url.pathname.replace(/\/apply\/?$|\/+$/g, '') || '/';
-    for (const name of [...url.searchParams.keys()]) {
+    for (const name of Array.from(url.searchParams.keys())) {
       if (/^(utm_.*|ref|source|trackingId|gh_src|embed|action)$/i.test(name)) url.searchParams.delete(name);
     }
     url.searchParams.sort();

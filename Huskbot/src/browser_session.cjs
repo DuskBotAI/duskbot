@@ -98,7 +98,7 @@ async function run() {
             const id=++serial;
             return new Promise((ok,fail)=>{
                 const timer=setTimeout(()=>{pending.delete(id);fail(Error('Browser did not respond.'));},10000);
-                pending.set(id,msg=>{clearTimeout(timer);pending.delete(id);msg.error?fail(Error(msg.error.message)):ok(msg.result);});
+                pending.set(id,msg=>{clearTimeout(timer);pending.delete(id);if(msg.error) fail(Error(msg.error.message)); else ok(msg.result);});
                 socket.send(JSON.stringify({id,method,params}));
             });
         }

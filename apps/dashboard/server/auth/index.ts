@@ -17,6 +17,7 @@ import type { EmailConfig } from "../email/templates.ts";
 import { createProviderRegistry, type ProviderConfigs, type ProviderProfile } from "./providers.ts";
 import { clientIp, rateIp } from "../client-ip.ts";
 import { bestEffort } from "../persistence/backend.ts";
+import { markRoutine } from "../request-trail.ts";
 
 /** sign-in limits an hour, set so a real person never meets them; the per-code tries (EMAIL_CODE_TRIES), the resend
  *  wait and the overall mail cap are what stop abuse */
@@ -904,6 +905,7 @@ export function createAuth(options: AuthOptions) {
       const known = error as { status?: number; code?: string; message?: string };
       if (path === R.appToken) { json({ error: "invalid_grant" }, 400); return true; }
       const status = known.status ?? 500, code = known.code ?? "failed";
+      if (code === "authorization_pending") markRoutine(res);
       json({ error: path.startsWith("/api/cloud/") ? code : known.status ? known.message : "Request failed.", ...(path.startsWith("/api/cloud/") ? {} : { code }), ...(error instanceof AuthError ? error.fields : {}) }, status);
     }
     return true;

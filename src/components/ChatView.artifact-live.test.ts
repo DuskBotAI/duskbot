@@ -158,7 +158,7 @@ describe("an artifact being written", () => {
     expect(liveRow()).toBeNull();
     const newest = cards()[cards().length - 1]!;
     expect(text(newest.querySelector("[data-artifact-meta]"))).toContain("Version 2");
-    expect(text(newest.querySelector("[data-artifact-note]"))).toBe("Totals now split by person");
+    expect(newest.querySelector("[data-artifact-note]")).toBeNull();
   });
 
   it("falls back to the call's own row on an engine that streams no input", () => {

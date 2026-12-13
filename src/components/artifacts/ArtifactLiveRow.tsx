@@ -61,7 +61,6 @@ export function ArtifactLiveRow({ draft, look = artifactLiveLook() }: { draft: A
               {progress && <span dir="auto" data-artifact-live-progress="" className="min-w-0 truncate whitespace-pre tabular-nums">{` · ${progress}`}</span>}
             </span>
           </span>
-          {draft.note && <span dir="auto" data-artifact-note="" className="mt-0.5 line-clamp-1 text-[12px] leading-[18px] text-ink-secondary">{draft.note}</span>}
         </span>
       </span>
     </div>

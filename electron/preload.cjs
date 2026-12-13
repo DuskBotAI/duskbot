@@ -12,6 +12,10 @@ ipcRenderer.on("package:install", (_event, url) => {
   for (const listener of packageInstallListeners) listener(url);
 });
 
+// ipcRenderer warns past ten listeners on one channel, and more than ten screens follow the account at once
+const cloudStateListeners = new Set();
+ipcRenderer.on("cloud-account:state-changed", (_event, state) => { for (const listener of cloudStateListeners) listener(state); });
+
 let pendingChatLink = null;
 const chatLinkListeners = new Set();
 ipcRenderer.on("chat:open", (_event, link) => {
@@ -620,9 +624,8 @@ const bridge = {
     holdSignIns: () => ipcRenderer.invoke("cloud-account:holdSignIns"),
     carriedAis: () => ipcRenderer.invoke("cloud-account:carriedAis"),
     onState: cb => {
-      const handler = (_event, state) => cb(state);
-      ipcRenderer.on("cloud-account:state-changed", handler);
-      return () => ipcRenderer.removeListener("cloud-account:state-changed", handler);
+      cloudStateListeners.add(cb);
+      return () => cloudStateListeners.delete(cb);
     },
     files: {
       state: () => ipcRenderer.invoke("files:state"),

@@ -97,18 +97,23 @@ export function roomBeside(slot?: Element | null): Room {
   return panelFits(panelMaxWidth(slot, "sidebar")) ? "rail" : "none";
 }
 
-let putAway: (() => void) | null = null;
+/** Puts the collapsible columns away, and returns what gives back the ones that were open. */
+export type RoomMaker = () => (() => void) | void;
+
+let putAway: RoomMaker | null = null;
+let giveBack: (() => void) | null = null;
 let makingRoomUntil = 0;
 
 /** What puts the collapsible columns away (the app's panel registers it). */
-export function setRoomMaker(fn: (() => void) | null): void {
+export function setRoomMaker(fn: RoomMaker | null): void {
   putAway = fn;
 }
 
 export function makeRoom(room: Room): void {
   if (room !== "collapse" && room !== "rail") return;
   makingRoomUntil = Date.now() + MAKING_ROOM_MS;
-  putAway?.();
+  const back = putAway?.();
+  if (back && !giveBack) giveBack = back;
   if (room === "rail" && !state.rail) { state = { ...state, rail: true }; emit(); }
 }
 
@@ -117,6 +122,9 @@ export const makingRoom = (): boolean => Date.now() < makingRoomUntil;
 
 /** How long until the columns put away for the panel have closed. */
 export const roomReadyIn = (): number => Math.max(0, makingRoomUntil - Date.now());
+
+/** The widest the panel may be once the columns being put away for it have closed, so it opens at its width in one go. */
+export const panelMaxWidthOnceRoomMade = (slot: Element | null): number => panelMaxWidth(slot, makingRoom() ? (state.rail ? "sidebar" : "panels") : "nothing");
 
 const shownSince = new Map<string, number>();
 
@@ -162,7 +170,10 @@ export function closePanel(byPerson = true): void {
   if (!state.open) return;
   if (byPerson && state.open.threadId) closedIn.add(state.open.threadId);
   state = { open: null, seq: state.seq, rail: false };
+  const back = giveBack;
+  giveBack = null;
   emit();
+  back?.();
 }
 
 export function mayOpenByItself(threadId: string | undefined): boolean {
@@ -189,4 +200,5 @@ export function resetArtifactPanelForTests(): void {
   closedIn.clear();
   shownSince.clear();
   makingRoomUntil = 0;
+  giveBack = null;
 }

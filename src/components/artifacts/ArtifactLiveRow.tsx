@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import { devToolsShown } from "@/lib/bots-elsewhere";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/state/store";
-import { AppWindow } from "../../icons";
+import { AppWindow, PencilLine } from "../../icons";
 import { FileKindIcon } from "../bot-panel/FileKindIcon";
 import { VersionRun } from "./VersionRun";
 import type { Message } from "@/state/store";
@@ -28,7 +28,7 @@ const SHELL = "w-full max-w-md rounded-[18px] bg-(--chat-card) p-1";
 function KindTile({ kind, breathing = false }: { kind: ArtifactLive["kind"]; breathing?: boolean }) {
   return (
     <span data-artifact-tile="" className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ink/[0.05] text-ink-secondary", breathing && "artifact-live-breathe")}>
-      {kind === "doc" ? <FileKindIcon name="page.md" /> : <AppWindow size={18} aria-hidden="true" />}
+      {kind === "doc" ? <FileKindIcon name="page.md" /> : kind === "app" ? <AppWindow size={18} aria-hidden="true" /> : <PencilLine size={18} aria-hidden="true" />}
     </span>
   );
 }

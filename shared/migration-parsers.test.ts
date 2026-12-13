@@ -223,4 +223,15 @@ describe("migration parsers", () => {
     expect(undone).toEqual({ ok: true, revertedNotes: 0, removedPresets: 0 });
     expect(callApi).not.toHaveBeenCalledWith("/api/bot-presets/preset-existing", { method: "DELETE" });
   });
+
+  it("deduplicates colliding GPT or project preset keys without failing preview", async () => {
+    const preview = await parseChatGptExport({
+      gpts: [
+        { name: "Code Reviewer", instructions: "First prompt" },
+        { name: "Code Reviewer!", instructions: "Second prompt" },
+      ],
+    });
+    expect(preview.presets.map((p) => p.key)).toEqual(["gpt-code-reviewer", "gpt-code-reviewer-2"]);
+    expect(() => parsePackageDocument(preview.packageDocument, { trust: "file" })).not.toThrow();
+  });
 });

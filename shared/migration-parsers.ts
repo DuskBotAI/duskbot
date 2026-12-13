@@ -222,7 +222,19 @@ export async function extractZipEntries(bytes: Uint8Array): Promise<Map<string, 
 
 function buildPresetPackage(source: MigrationSource, presets: PackagePreset[]): { document: PackageDocument | null; redacted: number; warnings: string[] } {
   if (presets.length === 0) return { document: null, redacted: 0, warnings: [] };
-  const trimmed = presets.slice(0, PACKAGE_MAX_PRESETS);
+  const usedKeys = new Set<string>();
+  const deduped = presets.slice(0, PACKAGE_MAX_PRESETS).map((preset) => {
+    let candidate = preset.key;
+    let suffix = 2;
+    while (usedKeys.has(candidate)) {
+      const tail = `-${suffix}`;
+      candidate = `${preset.key.slice(0, Math.max(1, 48 - tail.length))}${tail}`;
+      suffix += 1;
+    }
+    usedKeys.add(candidate);
+    return candidate === preset.key ? preset : { ...preset, key: candidate };
+  });
+  const trimmed = deduped;
   const warnings: string[] = [];
   if (presets.length > PACKAGE_MAX_PRESETS) {
     warnings.push(`Keeping the first ${PACKAGE_MAX_PRESETS} presets (package limit).`);

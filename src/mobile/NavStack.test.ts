@@ -238,6 +238,16 @@ describe("going back", () => {
     expect(shown()).toBe(null);
     expect(host.querySelector<HTMLElement>(".mobile-nav")!.firstElementChild!.getAttribute("style") ?? "").not.toMatch(/translateX\(-/);
   });
+
+  it("keeps the list's raised parts under an open page with reduced motion, where the list has no transform to hold them", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce"), addEventListener() {}, removeEventListener() {} }));
+    const list = () => host.querySelector<HTMLElement>(".mobile-nav")!.firstElementChild as HTMLElement;
+    render(false);
+    expect(list().style.isolation).toBe("");
+    await act(async () => render(true));
+    await act(async () => { await new Promise((done) => setTimeout(done, 400)); });
+    expect(list().style.isolation).toBe("isolate");
+  });
 });
 
 describe("Android's back gesture", () => {

@@ -1,0 +1,518 @@
+{
+  "label": "quality-after2-forms",
+  "at": "2026-12-12T11:47:21.821Z",
+  "repo": "/Users/siddharth/Desktop/code/dusk-wt-art-bot",
+  "judge": "gpt-6.2-sol",
+  "out": "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms",
+  "calls": {
+    "bot": 40,
+    "judge": 5
+  },
+  "summary": {
+    "gpt-6.2-sol": {
+      "tasks": 5,
+      "gateway errors": 0,
+      "judge unavailable": 0,
+      "made": "100% (5/5)",
+      "apps with no console errors": "100% (5/5)",
+      "apps with no overflow at 390": "100% (5/5)",
+      "apps with no overflow at 1440": "100% (5/5)",
+      "apps with a form submit blocked": "0% (0/5)",
+      "apps non-trivial": "100% (5/5)",
+      "judge mean score (1-5)": 4.1,
+      "judge pass": "40% (2/5)",
+      "pass": "40% (2/5)"
+    }
+  },
+  "results": [
+    {
+      "id": "saas-landing",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 94424,
+      "attempts": 1,
+      "reply": "I'll build a landing page for Tally that speaks to freelancers\n---\nMade the app \"Tally | Invoicing for freelancers\": http://127.0.0.1:56861/a/a2vwcl1xnprkxxz65npzfy\n---\nTally’s landing page is ready, with a sample invoice in the hero, a three-step walkthrough, features, pricing, FAQs, and a signup section.\n\nThe pricing buttons preselect Free, Pro ($12/mo), or Team ($29/mo). Signup is preview-only and doesn’t create accounts.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/saas-landing.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/saas-landing-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/saas-landing-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 12521,
+      "title": "Tally | Invoicing for freelancers",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 4785,
+          "textChars": 1613,
+          "elements": 135,
+          "canvases": 0,
+          "controls": 12,
+          "visibleText": "Tally\nStart free\n↗\n\nINVOICING FOR FREELANCERS\n\nDo the work.\nSend the bill.\n\nCreate professional invoices, send them to clients, and see what’s paid or overdue without digging through your inbox.\n\nStart free\n↗\nSee how it works\nInvoice #024\nPaid\n\nBilled to\n\nStudio North\nBrand identity\n$1,200.00\nIllustration\n$350.00\nTotal\n$1,550.00\nSample invoice\n\nHOW IT WORKS\n\nThree steps from draft to paid\n01\nCreate an invoice\n\nAdd your client, list the work, and set a due date.\n\n02\nSend it to your client\n\nShare an itemized bill so your client knows exactly what they’re paying for.\n\n03\nTrack the status\n\nSee wha",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Manrope, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 3334,
+          "textChars": 1648,
+          "elements": 140,
+          "canvases": 0,
+          "controls": 16,
+          "visibleText": "Tally\nHow it works\nFeatures\nPricing\nFAQs\nStart free\n↗\n\nINVOICING FOR FREELANCERS\n\nDo the work.\nSend the bill.\n\nCreate professional invoices, send them to clients, and see what’s paid or overdue without digging through your inbox.\n\nStart free\n↗\nSee how it works\nInvoice #024\nPaid\n\nBilled to\n\nStudio North\nBrand identity\n$1,200.00\nIllustration\n$350.00\nTotal\n$1,550.00\nSample invoice\n\nHOW IT WORKS\n\nThree steps from draft to paid\n01\nCreate an invoice\n\nAdd your client, list the work, and set a due date.\n\n02\nSend it to your client\n\nShare an itemized bill so your client knows exactly what they’re paying",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Manrope, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 5,
+          "colour": 5,
+          "content": 3,
+          "finish": 3,
+          "motion": 3
+        },
+        "score": 3.83,
+        "pass": false,
+        "why": "The clearly labeled sample invoice, strong type hierarchy, and restrained palette give Tally a polished identity at both widths, but the primary signup action is only a demo.",
+        "misses": [
+          "Signup only previews a plan selection; it does not create an account",
+          "Pricing cards do not explain what each tier includes",
+          "FAQs mostly repeat the page rather than answer practical signup questions",
+          "Mobile navigation hides section links without a replacement"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 1,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 5,
+        "fontFamilies": [
+          "Manrope"
+        ]
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "sales-dashboard",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "data_data_sql",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 109656,
+      "attempts": 1,
+      "reply": "I'll build a meeting-ready sales dashboard with realistic outdoor gear shop data\n---\nMade the app \"Trailhead Outfitters | 2026 Sales Dashboard\": http://127.0.0.1:56862/a/a63k9u5zu2t6eq383rnelu\n---\nYour 2026 sales dashboard is ready for Monday: monthly revenue, top five products, regional sales, and four headline metrics. The fictional USD data is clearly labeled, with December marked partial through the 12th.\n\nUse **Download CSV** for the template, then **Import CSV** to swap in your real numbers.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/sales-dashboard.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/sales-dashboard-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/sales-dashboard-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 13119,
+      "title": "Trailhead Outfitters | 2026 Sales Dashboard",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 1324,
+          "textChars": 868,
+          "elements": 196,
+          "canvases": 0,
+          "controls": 3,
+          "visibleText": "TRAILHEAD OUTFITTERS Sample data\n2026 sales dashboard\n\nJan 1 to Dec 12, 2026 · USD\n\nFilter by region\nAll regions\nMidwest\nNortheast\nSouth\nWest\nDownload CSV\nImport CSV\nTOTAL REVENUE\n$719,601\nUNITS SOLD\n9,966\nREVENUE PER UNIT\n$72.21\nHIGHEST REVENUE MONTH\nJul · $81.2K\nRevenue by month\n\nJul led at $81,213. Dec is partial through day 12 (striped).\n\n$90K\n$60K\n$30K\n$0\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\nShow monthly figures\nTop products\n\nTop five by revenue\n\nRidge Daypack\n$171,570\nPinecrest 2P Tent\n$137,970\nStormline Rain Shell\n$87,346\nSummit Headlamp\n$78,438\nAlpine Sleeping Pad\n$71,645\nSa",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 982,
+          "textChars": 868,
+          "elements": 196,
+          "canvases": 0,
+          "controls": 3,
+          "visibleText": "TRAILHEAD OUTFITTERS Sample data\n2026 sales dashboard\n\nJan 1 to Dec 12, 2026 · USD\n\nFilter by region\nAll regions\nMidwest\nNortheast\nSouth\nWest\nDownload CSV\nImport CSV\nTOTAL REVENUE\n$719,601\nUNITS SOLD\n9,966\nREVENUE PER UNIT\n$72.21\nHIGHEST REVENUE MONTH\nJul · $81.2K\nRevenue by month\n\nJul led at $81,213. Dec is partial through day 12 (striped).\n\n$90K\n$60K\n$30K\n$0\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec\nShow monthly figures\nTop products\n\nTop five by revenue\n\nRidge Daypack\n$171,570\nPinecrest 2P Tent\n$137,970\nStormline Rain Shell\n$87,346\nSummit Headlamp\n$78,438\nAlpine Sleeping Pad\n$71,645\nSa",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 5,
+          "colour": 5,
+          "content": 4,
+          "finish": 4,
+          "motion": 3
+        },
+        "score": 4.33,
+        "pass": true,
+        "why": "The outdoor-shop assortment, seasonal sales pattern, and restrained evergreen palette give this meeting-ready dashboard a clear identity, and it delivers every requested view with clearly labeled sample data and a practical CSV replacement workflow.",
+        "misses": [
+          "Chart labels are small on mobile and for projection",
+          "Fixed product and regional proportions make the sample data feel a little too uniform",
+          "The region panel stops being a comparison when a single region is selected",
+          "Imported transaction dates are treated as reporting coverage, which can mislabel a complete month as partial"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 2,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 8,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": true
+    },
+    {
+      "id": "mortgage",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 85762,
+      "attempts": 1,
+      "reply": "I'll build a mortgage calculator that breaks down your payments by year\n---\nI’ll show the monthly payment and total interest side by side\n---\nMade the app \"Mortgage Calculator\": http://127.0.0.1:56863/a/aan55w7pvmozacvb1qoryu\n---\nThe mortgage calculator is ready. Edit the home price, down payment, interest rate, or term to see your monthly payment, total interest, and a year-by-year breakdown of principal, interest, and remaining balance.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/mortgage.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/mortgage-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/mortgage-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 7838,
+      "title": "Mortgage Calculator",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 1806,
+          "textChars": 1617,
+          "elements": 150,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "HOME FINANCING\nMortgage calculator\n\nSee what you’d pay each month and how your loan balance changes year by year.\n\nLoan details\nHome price\nDown payment (amount)\nAnnual interest (%)\nTerm (years)\nCurrency\nINR (₹)\nUSD ($)\nGBP (£)\nEUR (€)\nCAD (CA$)\nAUD (A$)\n\nStarts with sample figures in INR. Changing currency only changes the display, not the amounts.\n\nMonthly principal + interest\n₹41,655.52\nTotal interest\n₹51,97,323.65\nLoan amount\n₹48,00,000.00\n\nExcludes taxes, insurance, and fees.\n\nYearly amortization\n\nSee how each year’s payments split between principal and interest.\n\nYear\tPrincipal\tInterest\tE",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 1792,
+          "textChars": 1617,
+          "elements": 150,
+          "canvases": 0,
+          "controls": 6,
+          "visibleText": "HOME FINANCING\nMortgage calculator\n\nSee what you’d pay each month and how your loan balance changes year by year.\n\nLoan details\nHome price\nDown payment (amount)\nAnnual interest (%)\nTerm (years)\nCurrency\nINR (₹)\nUSD ($)\nGBP (£)\nEUR (€)\nCAD (CA$)\nAUD (A$)\n\nStarts with sample figures in INR. Changing currency only changes the display, not the amounts.\n\nMonthly principal + interest\n₹41,655.52\nTotal interest\n₹51,97,323.65\nLoan amount\n₹48,00,000.00\n\nExcludes taxes, insurance, and fees.\n\nYearly amortization\n\nSee how each year’s payments split between principal and interest.\n\nYear\tPrincipal\tInterest\tE",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 5,
+          "type": 5,
+          "colour": 5,
+          "content": 5,
+          "finish": 4,
+          "motion": 4
+        },
+        "score": 4.67,
+        "pass": true,
+        "why": "The calculator delivers every requested result, clearly labels its sample figures and assumptions, and uses a restrained ledger-like design, with minor usability issues on mobile.",
+        "misses": [
+          "The phone table clips the end-balance column without a visible scroll cue.",
+          "The wrapped down-payment label misaligns the first row of inputs on mobile.",
+          "Ungrouped price and down-payment digits are harder to scan."
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": [
+          "Fraunces"
+        ]
+      },
+      "emoji": [],
+      "pass": true
+    },
+    {
+      "id": "habit-tracker",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 93233,
+      "attempts": 1,
+      "reply": "I'll build a habit tracker with weekly checkoffs and streaks\n---\nMade the app \"Habit Ledger\": http://127.0.0.1:56864/a/ahzf99jyepxwte2sot104a\n---\nHabit Ledger is ready. Add habits, tick them off each day, and see your current and longest streaks.\n\nDownload a backup before closing so you can pick up where you left off.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/habit-tracker.html",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/habit-tracker-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/habit-tracker-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "html",
+      "bytes": 9861,
+      "title": "Habit Ledger",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 399,
+          "elements": 42,
+          "canvases": 0,
+          "controls": 7,
+          "visibleText": "WEEKLY HABIT TRACKER\n\nHabit Ledger\n\nMark the days you show up. See how many you’ve strung together.\n\nHabit name\nAdd habit\n7 Dec – 13 Dec\n←\nThis week\n→\nMon\n7\nTue\n8\nWed\n9\nThu\n10\nFri\n11\nSat\n12\nSun\n13\n\nNo habits yet. Add one above to get started.\n\nStreaks count consecutive days through today or yesterday.\n\nDownload a backup before closing. This tracker doesn’t autosave.\n\nDownload backup\nImport backup",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 405,
+          "elements": 43,
+          "canvases": 0,
+          "controls": 7,
+          "visibleText": "WEEKLY HABIT TRACKER\n\nHabit Ledger\n\nMark the days you show up. See how many you’ve strung together.\n\nHabit name\nAdd habit\n7 Dec – 13 Dec\n←\nThis week\n→\nHabit\nMon\n7\nTue\n8\nWed\n9\nThu\n10\nFri\n11\nSat\n12\nSun\n13\n\nNo habits yet. Add one above to get started.\n\nStreaks count consecutive days through today or yesterday.\n\nDownload a backup before closing. This tracker doesn’t autosave.\n\nDownload backup\nImport backup",
+          "bodyFont": "\"DM Sans\", sans-serif",
+          "headingFont": "Fraunces, Georgia, serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 4,
+          "type": 5,
+          "colour": 5,
+          "content": 4,
+          "finish": 2,
+          "motion": 3
+        },
+        "score": 3.83,
+        "pass": false,
+        "why": "The paper-ledger styling makes the weekly grid feel purpose-built, but requiring a manual backup and restore to keep streaks across visits makes the core daily workflow too fragile to ship.",
+        "misses": [
+          "Habits and checkmarks are lost on reload unless manually exported and reimported",
+          "Day toggles and week arrows have small touch targets on mobile"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": [
+          "Fraunces"
+        ]
+      },
+      "emoji": [],
+      "pass": false
+    },
+    {
+      "id": "kanban",
+      "model": "gpt-6.2-sol",
+      "expect": "app",
+      "tools": [
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 78575,
+      "attempts": 1,
+      "reply": "I'll build a kanban board for your team with cards you can drag\n---\nMade the app \"Team Kanban\": http://127.0.0.1:58113/a/aoa1znuaeciczrmmk3f9oc\n---\nTeam Kanban is ready. Add cards and drag them between To do, Doing, and Done.\n\nCards reset on reload and don’t sync across teammates.\n---\nThe **Team Kanban** board is saved and private. Open its card above. I checked the saved board, but couldn’t test drag-and-drop live.",
+      "creates": 1,
+      "updates": 0,
+      "files": [
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/kanban.jsx",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/kanban-390.png",
+        "/Users/siddharth/Desktop/dusk-review/2026-12-12-artifacts/evals/quality-after2-forms/kanban-1440.png"
+      ],
+      "made": true,
+      "error": false,
+      "kind": "app",
+      "format": "jsx",
+      "bytes": 6282,
+      "title": "Team Kanban",
+      "widths": {
+        "390": {
+          "width": 390,
+          "rendered": true,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "height": 844,
+          "textChars": 246,
+          "elements": 29,
+          "canvases": 0,
+          "controls": 3,
+          "visibleText": "TEAM WORKSPACE\n\nKanban board\n\nDrag cards between columns, or use the move menu on any card.\n\nTo do\nDoing\nDone\nAdd card\nTo do\n0\n\nNo cards yet\n\nDoing\n0\n\nNo cards yet\n\nDone\n0\n\nNo cards yet\n\nCards reset on reload. Changes don’t sync across teammates.",
+          "bodyFont": "-apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "headingFont": "Manrope, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        },
+        "1440": {
+          "width": 1440,
+          "rendered": true,
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "height": 900,
+          "textChars": 246,
+          "elements": 29,
+          "canvases": 0,
+          "controls": 3,
+          "visibleText": "TEAM WORKSPACE\n\nKanban board\n\nDrag cards between columns, or use the move menu on any card.\n\nTo do\nDoing\nDone\nAdd card\nTo do\n0\n\nNo cards yet\n\nDoing\n0\n\nNo cards yet\n\nDone\n0\n\nNo cards yet\n\nCards reset on reload. Changes don’t sync across teammates.",
+          "bodyFont": "-apple-system, \"system-ui\", \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "headingFont": "Manrope, sans-serif",
+          "errors": [],
+          "forms": 0,
+          "formBlocked": 0
+        }
+      },
+      "nonTrivial": {
+        "ok": true,
+        "why": ""
+      },
+      "verdict": {
+        "scores": {
+          "subject": 3,
+          "type": 4,
+          "colour": 4,
+          "content": 4,
+          "finish": 4,
+          "motion": 4
+        },
+        "score": 3.83,
+        "pass": false,
+        "why": "The board is clean and responsive, with clear column counts and useful drop feedback, but desktop drag-and-drop and session-only cards fall short of a board the team can use together.",
+        "misses": [
+          "No touch drag support; phone users must use the move menu",
+          "Cards are lost on reload",
+          "Teammates cannot share the same board"
+        ]
+      },
+      "judgeError": false,
+      "flags": {
+        "lorem": false,
+        "gradients": 0,
+        "purpleBlueGradient": false,
+        "glow": false,
+        "glass": false,
+        "hexColours": 4,
+        "fontFamilies": []
+      },
+      "emoji": [],
+      "pass": false
+    }
+  ]
+}

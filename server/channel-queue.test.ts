@@ -12,9 +12,19 @@ import {
   resolveHeldReplyTarget,
   settleHeldChannelQueueHead,
 } from "./channel-queue.ts";
-import { saveChatFollowup } from "./message-db.ts";
+import { conversationsDb, saveChatFollowup, settleChatFollowups } from "./message-db.ts";
 
 describe("channel queue", () => {
+  it("keeps each queued line's @ refs for the room turn that drains them", () => {
+    const refs = [{ kind: "file" as const, path: "/w/quote.txt", label: "quote.txt" }];
+    queueChannelMessage("group-refs", "thread-refs", "check @quote.txt", { refs });
+    queueChannelMessage("group-refs", "thread-refs", "and nothing else");
+    const run = vi.fn();
+    drainChannelMessages(() => false, run);
+    const items = run.mock.calls.flatMap(([input]) => input.items);
+    expect(items.find((item) => item.text === "check @quote.txt")).toMatchObject({ refs });
+    expect(items.find((item) => item.text === "and nothing else")).not.toHaveProperty("refs");
+  });
   it("keeps readable citation prompts byte-for-byte through room queue and steer hold", () => {
     const prompt = '<!--omb-citation-v1:fixture-->\n> Quoted message:\n> multiline 🐭\n>   code\n\nComment:\nCheck it';
     const queued = queueChannelMessage("group-citation", "thread-citation", prompt);
@@ -100,6 +110,23 @@ describe("channel queue", () => {
     const legacy = run.mock.calls.map(([input]) => input).find((input) => input.threadId === "thread-legacy")?.items[0];
     expect(legacy).toMatchObject({ id: "legacy-channel-followup-without-sender", text: "queued by an older build", mode: "chat" });
     expect(legacy.sender).toBeUndefined();
+  });
+
+  it("boots past a queued row for a room that no longer owns the chat, keeps it, and runs the owning room's", () => {
+    saveChatFollowup({ id: "boot-old-room", kind: "channel", ownerId: "group-moved-away", threadId: "thread-boot-room", payload: { text: "old room", mode: "chat" } });
+    saveChatFollowup({ id: "boot-room", kind: "channel", ownerId: "group-owner", threadId: "thread-boot-room", payload: { text: "owner room", mode: "chat" } });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(() => restoreChannelMessages((groupId) => groupId !== "group-moved-away")).not.toThrow();
+      const run = vi.fn();
+      drainChannelMessages(() => false, run);
+      const items = run.mock.calls.map(([input]) => input).filter((input) => input.threadId === "thread-boot-room").flatMap((input) => input.items.map((item: { text: string }) => item.text));
+      expect(items).toEqual(["owner room"]);
+      expect(conversationsDb().prepare("SELECT status FROM chat_followups WHERE id = 'boot-old-room'").get()).toEqual({ status: "pending" });
+    } finally {
+      settleChatFollowups(["boot-old-room", "boot-room"], null);
+      warn.mockRestore();
+    }
   });
 
   it("cancels only the requested channel message", () => {

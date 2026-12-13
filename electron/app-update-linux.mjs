@@ -88,7 +88,7 @@ export function appImageUpdates({ app, dir, env = process.env, argv = process.ar
   const target = env.APPIMAGE;
   return {
     platform: "linux", appImage: true, signed: async () => true, blocked: async () => appImagePlace(target),
-    asset: appImageIn, sources: appImageSources, keep: [SWAPPED],
+    asset: appImageIn, sources: appImageSources, keep: [SWAPPED], bases: () => [target],
     installer: appImageInstaller({ target, dir, current: app.getVersion(), log, quit: () => app.quit(),
       relaunch: (file) => app.relaunch({ execPath: file, args: relaunchArgs(argv.slice(1)) }) }),
   };

@@ -379,7 +379,7 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
       <motion.div
         ref={baseRef}
         className="absolute inset-0"
-        style={{ x: pageShown && !still ? baseX : 0, willChange: moving ? "transform" : undefined }}
+        style={{ x: pageShown && !still ? baseX : 0, willChange: moving ? "transform" : undefined, isolation: pageShown ? "isolate" : undefined }}
         inert={pageShown && covered ? true : undefined}
         aria-hidden={pageShown && covered ? true : undefined}
       >

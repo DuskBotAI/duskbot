@@ -60,6 +60,8 @@ export interface ServiceOptions {
   /** the account service: who has a dusk bot account, and the sign-up invite for who has not */
   accounts?: AccountClient | null;
   reportEmails?: string[];
+  /** a share level changed or a version was written: the automatic check queues a scan when the artifact is shared */
+  onChange?: (record: ArtifactRecord, why: "share" | "version", sharerIp?: string) => void;
   now?: () => number;
   log?: (line: string) => void;
 }
@@ -362,6 +364,7 @@ export function createArtifactService(options: ServiceOptions) {
     await repo.addBytes(record._id, stored.bytes);
     await repo.incUsage(input.actor.accountId, day(now()), "versions");
     await prune(record._id).catch(error => log(`versions: pruning ${record._id} failed (${(error as Error).message})`));
+    options.onChange?.(claimed!, "version");
     return { record: { ...claimed!, bytes: claimed!.bytes + stored.bytes }, version };
   }
 
@@ -697,6 +700,7 @@ export function createArtifactService(options: ServiceOptions) {
       const rank = { private: 0, invited: 1, link: 2, public: 3 } as const;
       if (rank[level] < rank[record.share.level] || (linkRole === "view" && record.share.linkRole === "comment")) closeLive(id);
       await audit(viewer.accountId!, "share", id, { level, linkRole, pinned: pinnedVersion });
+      options.onChange?.(updated!, "share", viewer.ipHash);
       return updated!;
     },
 

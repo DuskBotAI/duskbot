@@ -2,7 +2,7 @@
 // harness sets for it (see agents-proxy.ts): the stdio proxy an engine starts and the HTTP endpoint an engine reaches
 // both answer through it.
 import { resolveAgentsCall } from "../../shared/agents-tool-names.ts";
-import { BRIDGE_HOT_TOOL_NAMES, TOOL_BRIDGE_ENV, createToolBridge } from "./agents-bridge.ts";
+import { TOOL_BRIDGE_ENV, createToolBridge, listedUpFront } from "./agents-bridge.ts";
 import { AGENTS_DEFER_ENV } from "./agents-mcp-env.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 import { callTool, capResult, toolCallContextFromEnv } from "./agents-call.ts";
@@ -20,8 +20,9 @@ const ALWAYS_LOAD_META = "anthropic/alwaysLoad";
 export function agentsToolList(env: NodeJS.ProcessEnv) {
   const available = availableTools(catalogProfileFromEnv(env));
   const bridge = env[TOOL_BRIDGE_ENV] === "1" ? createToolBridge(available) : undefined;
+  const profile = new Set(available.map((tool) => tool.name));
   const listed = bridge ? bridge.listed : env[AGENTS_DEFER_ENV] === "1"
-    ? available.map((tool) => BRIDGE_HOT_TOOL_NAMES.has(tool.name) ? tool : { ...tool, _meta: { [ALWAYS_LOAD_META]: false } })
+    ? available.map((tool) => listedUpFront(tool.name, profile) ? tool : { ...tool, _meta: { [ALWAYS_LOAD_META]: false } })
     : available;
   return { available, bridge, listed };
 }

@@ -14,7 +14,13 @@ import { setFlowNote } from "../lib/flow-note";
 /** the app's sign-in from linking its own server (electron/vps-link-main) */
 export const SERVER_LINK_SOURCE = "server_link";
 
-type Device = { created?: true; device: { name: string; platform: string }; userCode: string; expiresAt: number; intent?: { kind: string; source?: string }; next?: string };
+type Device = { created?: true; device: { name: string; platform: string }; userCode: string; expiresAt: number; intent?: { kind: string; source?: string }; next?: string; hop?: true };
+/** what the page goes on to once the app took the sign-in through its own listener and sent the browser back here */
+const HOP_KEY = "dusk.desktopHop";
+type HopNote = { code: string; device: Device["device"]; created?: true; next?: string };
+/** a phone or tablet opened the link: 127.0.0.1 there is not the computer the app runs on. iPadOS Safari says Macintosh */
+const onPhone = () => /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const ownPath = (next?: string) => Boolean(next && next !== "/" && next.startsWith("/") && !next.startsWith("//"));
 
 /** the app's own link: it brings dusk bot forward (the app already signed itself in, so coming back is optional) */
 export const APP_LINK = "duskbot://open";
@@ -31,13 +37,48 @@ export function DeviceApprovalPage() {
   const cloud = useCloud();
   const code = query.get("code") ?? "";
   const [found, setFound] = useState<Device | null>(null);
-  const [state, setState] = useState<"loading" | "ask" | "approved" | "denied" | "missing">("loading");
+  const [state, setState] = useState<"loading" | "hopping" | "ask" | "approved" | "denied" | "missing">("loading");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  /** the app is signed in: the account's next step (the plan checkout or billing, a new account's first steps) or "you're signed in" */
+  const signedIn = async (d: { created?: true; next?: string }) => {
+    if (ownPath(d.next)) {
+      try { sessionStorage.setItem(FROM_APP_KEY, "1"); } catch {}
+      // the app's own first run is this account's first run: the plans come next, not a second one here
+      if (cloud.account && !cloud.account.profile.onboarded) await cloud.finishOnboarding().catch(() => {});
+      navigate(d.next!, { replace: true }); return;
+    }
+    // a new account goes on with the usual first steps (name, plan) minus getting the app, which they are in; anyone else
+    // gets a clear "you're signed in" with the way back to the app instead of the dashboard, which they did not come for
+    if (d.created && !PRELAUNCH) { try { sessionStorage.setItem(FROM_APP_KEY, "1"); } catch {} navigate("/", { replace: true }); return; }
+    setState("approved");
+  };
+
   useEffect(() => {
     if (!code) { setState("missing"); return; }
-    api.deviceLookup(code).then((d) => { setFound(d); setState("ask"); }, (e) => { setState("missing"); setError(e instanceof ApiError && e.status !== 404 ? e.message : null); });
+    if (query.get("signed") === "1") {
+      let note: HopNote | null = null;
+      try { note = JSON.parse(sessionStorage.getItem(HOP_KEY) ?? "null") as HopNote | null; sessionStorage.removeItem(HOP_KEY); } catch {}
+      const mine = note?.code === code ? note : null;
+      setFound({ device: mine?.device ?? { name: "dusk bot", platform: "" }, userCode: code, expiresAt: 0 });
+      void signedIn(mine ?? {});
+      return;
+    }
+    api.deviceLookup(code).then(async (d) => {
+      setFound(d);
+      if (!d.hop) { setState("ask"); return; }
+      const skipped = query.get("hop") === "failed" ? "failed" : onPhone() ? "mobile" : null;
+      if (skipped) { void api.deviceHopSkipped(code, skipped).catch(() => {}); setState("ask"); return; }
+      setState("hopping");
+      try {
+        const { url } = await api.deviceHop(code);
+        const note: HopNote = { code, device: d.device, ...(d.created ? { created: d.created } : {}), ...(d.next ? { next: d.next } : {}) };
+        try { sessionStorage.setItem(HOP_KEY, JSON.stringify(note)); } catch {}
+        // a top-level navigation: browsers do not let a page fetch 127.0.0.1 without asking, and the app answers with a redirect back here
+        window.location.assign(url);
+      } catch { setState("ask"); }
+    }, (e) => { setState("missing"); setError(e instanceof ApiError && e.status !== 404 ? e.message : null); });
   }, [code]);
 
   // the app asked from its own server's setup: the server is being linked, so the sidebar says that rather than "no workspace"
@@ -52,21 +93,7 @@ export function DeviceApprovalPage() {
     if (!found) return;
     setBusy(true); setError(null);
     try {
-      if (yes) {
-        await api.deviceApprove(found.userCode); toast(`${found.device.name} is signed in`);
-        // the app's account step said where to go: the plan checkout or billing; a plain sign-in stays here, with the way back
-        if (found.next && found.next !== "/" && found.next.startsWith("/") && !found.next.startsWith("//")) {
-          try { sessionStorage.setItem(FROM_APP_KEY, "1"); } catch {}
-          // the app's own first run is this account's first run: the plans come next, not a second one here
-          if (cloud.account && !cloud.account.profile.onboarded) await cloud.finishOnboarding().catch(() => {});
-          navigate(found.next, { replace: true }); return;
-        }
-        // the app notices the sign-in on its own (it polls). a new account goes on with the usual first steps (name, plan)
-        // minus getting the app, which they are in; anyone else gets a clear "you're signed in" with the way back to the app
-        // instead of the dashboard, which they did not come for
-        if (found.created && !PRELAUNCH) { try { sessionStorage.setItem(FROM_APP_KEY, "1"); } catch {} navigate("/", { replace: true }); return; }
-        setState("approved");
-      }
+      if (yes) { await api.deviceApprove(found.userCode); toast(`${found.device.name} is signed in`); await signedIn(found); }
       else { await api.deviceDeny(found.userCode); setState("denied"); }
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
@@ -80,6 +107,8 @@ export function DeviceApprovalPage() {
       <Card className="enter relative -mt-4">
         {state === "loading" || !found ? (
           <p className="text-14 text-ink-3" aria-busy="true">looking up the device</p>
+        ) : state === "hopping" ? (
+          <p className="text-14 text-ink-3" aria-busy="true">signing in {found.device.name}</p>
         ) : state === "approved" ? (
           <>
             <h1 className="text-20 font-medium text-ink">you're signed in</h1>

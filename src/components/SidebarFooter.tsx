@@ -5,9 +5,8 @@ import { setSidebarFooterSlot } from "@/lib/sidebar-footer-slot";
 import { useStore } from "@/state/store";
 
 import { AccountMoveStatus, useAccountMoveLine } from "./AccountMove";
-import { CloudRoomCard } from "./CloudRoomCard";
+import { SidebarCloudCards } from "./CloudDiskCard";
 import { useSidebarCloudCta } from "./CloudUpsell";
-import { CloudUsageCard } from "./CloudUsageMeter";
 import { endCloudHowTo, useWorkspacePlace, type WorkspacePlace } from "./DesktopWorkspaceSwitcher";
 import { ConnectAppsButton, useSidebarApps } from "./SidebarConnectApps";
 import { SidebarProfileMenu, useSimpleAccount, type ArchivedBots } from "./SidebarProfileMenu";
@@ -38,8 +37,7 @@ export function SidebarFooter({ owner = null, archived }: { owner?: string | nul
   const openAccount = () => footer.current?.querySelector("[data-sidebar-account]")?.closest("button")?.click();
   return (
     <div ref={footer} data-sidebar-footer="simple" className="px-3 pb-4">
-      <CloudRoomCard />
-      <CloudUsageCard />
+      <SidebarCloudCards />
       <SidebarPlaceStatus place={place} className="mb-2 px-1" />
       <AccountMoveStatus kind={move.kind} place={move.place} retry={move.retry} onOpen={openAccount} className="ps-1" />
       <div ref={setSidebarFooterSlot} data-sidebar-footer-slot="" className="empty:hidden" />

@@ -1,8 +1,7 @@
 // The offer to move this computer's bots to the person's new My Cloud (one-home.mjs does the move). The first move waits
 // for the person's yes: once a Cloud is ready and this computer has bots or chats the move would carry, a sheet asks once;
-// closed, a slim line at the top of the window asks; closed too, Settings → Computer keeps the action. A computer with
-// nothing to carry moves by itself, until the person chooses This computer or brings bots back from a move (`stays`):
-// from then on nothing moves without their yes, for any Cloud.
+// closed, a slim line at the top of the window asks; closed too, Settings → Computer keeps the action. Nothing moves by
+// itself: a computer with nothing to carry never starts a move (a new cloud opens onto its own first run instead).
 //
 // Everything here is read from state, never from an event: a Cloud that became ready while the app was closed is asked
 // about at the next launch the same way. What the person chose is kept per Cloud (userData/cloud-move-offer.json), so a
@@ -30,7 +29,7 @@ export const offerKey = (cloud) => `${cloud.account} ${cloud.origin}`;
 
 /** What this computer's move summary (GET /api/cloud-send?move=1) would carry: its bots (a fresh install's untouched
  * starter is never in it), whether there is anything of the person's own at all, and whether the person talked with any
- * of those bots (`talked`): only then is the move asked about; otherwise what the first run brought in goes by itself. */
+ * of those bots (`talked`). */
 export function movable(summary) {
   const items = record(summary) && Array.isArray(summary.items) ? summary.items.filter(record) : [];
   const bots = items.filter((item) => item.kind === "bot");
@@ -61,7 +60,7 @@ export function offerStage({ cloud, journal, keep = false, own = false, local, s
   const moving = parseJournal(journal);
   // A move under way or done says so on its own line; one that came home may be offered again.
   if (moving && moving.phase !== "back") return "none";
-  if (!local?.something || (!local.talked && !saved?.stays)) return "none";
+  if (!local?.something) return "none";
   if (keep) return "settings";
   if (saved?.accepted) return "none";
   if (saved?.stays) return "settings";
@@ -84,7 +83,7 @@ export function offerStage({ cloud, journal, keep = false, own = false, local, s
  *   now?(): number,
  *   log?(line: string): void,
  * }} deps `summary()`: this computer's move summary, rejecting while its server doesn't answer. `kick()`: one-home goes on
- * (a yes, or a computer found to have nothing to carry). `track()`: a product event from main.
+ * (on the person's yes). `track()`: a product event from main.
  */
 export function createCloudMoveOffer({ store, cloud, journal, keep, own = () => false, summary, kick, onChange = () => {}, track = () => {}, now = Date.now, log = () => {} }) {
   const unread = createOutageLog(log);
@@ -119,9 +118,6 @@ export function createCloudMoveOffer({ store, cloud, journal, keep, own = () => 
     publish();
   };
   const cameBack = () => keeps() || parseJournal(journal())?.phase === "back";
-  /** No bot here the person talked with, by this computer's own summary, and This computer was never chosen: the move
-   * needs no yes. */
-  const empty = () => local !== null && !local.talked && !stays() && !cameBack();
 
   /** Reads this computer's summary again when the offer could show and the last look is old (or `force`). */
   async function refresh({ force = false } = {}) {
@@ -131,12 +127,10 @@ export function createCloudMoveOffer({ store, cloud, journal, keep, own = () => 
     if (!force && now() - lookedAt < LOOK_MS) return;
     if (looking) return looking;
     looking = (async () => {
-      const wasEmpty = empty();
       try { local = movable(await summary()); lookedAt = now(); unread.ok(null); }
       catch (error) { unread.failed(errorText(error), `move offer: this computer's summary waits (${errorText(error)})`); }
       finally { looking = null; }
       publish();
-      if (empty() && !wasEmpty) kick();
     })();
     return looking;
   }
@@ -144,9 +138,8 @@ export function createCloudMoveOffer({ store, cloud, journal, keep, own = () => 
   return {
     state,
     refresh,
-    /** The first move may start: the person said yes to this Cloud, or this computer has nothing to carry and was never
-     * chosen to stay. */
-    consent: () => empty() || accepted(),
+    /** The first move may start: only on the person's yes to this Cloud. */
+    consent: () => accepted(),
     /** The person chose This computer: no move starts by itself again. */
     stay,
     /** The person said yes to this Cloud, and does not keep this computer's bots here since. */

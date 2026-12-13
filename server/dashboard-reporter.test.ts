@@ -10,6 +10,7 @@ import { SIGNATURE_HEADERS, signedPayload } from "../shared/dashboard-protocol.t
 import type { DashboardCommand, WorkspaceReport } from "../shared/dashboard-protocol.ts";
 import type { createDashboardCollector } from "./dashboard-report.ts";
 import { createDashboardReporter } from "./dashboard-reporter.ts";
+import { createUsageSignalsSwitch } from "./usage-signals-switch.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
 const servers: Server[] = [], dirs: string[] = [], reporters: ReturnType<typeof createDashboardReporter>[] = [];
@@ -229,6 +230,64 @@ describe("dashboard reporter and the help-improve switch", () => {
     reporter.syncChoice();
     await vi.waitFor(() => expect(bodies.length).toBeGreaterThan(2));
     expect(bodies.at(-1)!.usageOptOut).toBeUndefined();
+  }, 30_000);
+  it("keeps usage turned on while a report that carried only notes was on its way, whatever that report's answer says", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dashboard-switch-")); dirs.push(dir);
+    const sw = createUsageSignalsSwitch(dir, {});
+    sw.fromAccount({ optOut: true });
+    sw.set({ notes: false });
+    const bodies: WorkspaceReport[] = [];
+    let account = true;
+    const fetcher = (async (input: string, init?: { body?: string }) => {
+      const url = String(input), reply = (status: number, body: object) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+      if (url.endsWith("/v1/enroll")) return reply(200, { v: 1, workspaceId: "workspace", claimUrl: "http://x/claim", dashboardUrl: "http://x", claimExpiresAt: 0 });
+      if (url.endsWith("/v1/report")) {
+        const body = JSON.parse(init!.body!) as WorkspaceReport; bodies.push(body);
+        if (typeof body.usageOptOut === "boolean") account = body.usageOptOut;
+        // the person turns it on while this report is on its way
+        if (bodies.length === 1) sw.set({ enabled: true });
+        return reply(200, { v: 1, watching: false, nextReportMs: 600_000, commands: [], usageOptOut: account, usageAsk: false });
+      }
+      return new Promise(() => {});
+    }) as unknown as typeof fetch;
+    const reporter = createDashboardReporter({ dataDir: dir, collect: collector(), choice: sw, execute: async (c) => ({ id: c.id, ok: true, message: null, at: Date.now() }), fetch: fetcher }); reporters.push(reporter);
+    await reporter.link("http://127.0.0.1:1");
+    await vi.waitFor(() => expect(bodies.length).toBe(1));
+    expect(bodies[0]).toMatchObject({ usageNotes: false }); expect(bodies[0]!.usageOptOut).toBeUndefined();
+    await vi.waitFor(() => expect(reporter.status().lastReportAt).not.toBeNull());
+    expect(sw.choice().enabled).toBe(true);
+    reporter.syncChoice();
+    await vi.waitFor(() => expect(bodies.length).toBe(2));
+    expect(bodies[1]!.usageOptOut).toBe(false);
+    await vi.waitFor(() => expect(sw.pending()).toBeNull());
+    expect(sw.choice().enabled).toBe(true); expect(account).toBe(false);
+  }, 30_000);
+  it("reports at once when a wait answer says the account's switch moved, and takes it only from that report", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dashboard-wake-")); dirs.push(dir);
+    const sw = createUsageSignalsSwitch(dir, {});
+    let account = false, wake: (() => void) | null = null, waits = 0;
+    const bodies: WorkspaceReport[] = [];
+    const fetcher = (async (input: string, init?: { body?: string }) => {
+      const url = String(input), reply = (status: number, body: object) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+      if (url.endsWith("/v1/enroll")) return reply(200, { v: 1, workspaceId: "workspace", claimUrl: "http://x/claim", dashboardUrl: "http://x", claimExpiresAt: 0 });
+      if (url.endsWith("/v1/report")) { bodies.push(JSON.parse(init!.body!)); return reply(200, { v: 1, watching: false, nextReportMs: 600_000, commands: [], usageOptOut: account, usageAsk: false }); }
+      waits++;
+      return new Promise((resolve) => { wake = () => resolve(reply(200, { v: 1, watching: false, nextReportMs: 600_000, commands: [], usageOptOut: account, usageAsk: false })); });
+    }) as unknown as typeof fetch;
+    const reporter = createDashboardReporter({ dataDir: dir, collect: collector(), choice: sw, execute: async (c) => ({ id: c.id, ok: true, message: null, at: Date.now() }), fetch: fetcher }); reporters.push(reporter);
+    await reporter.link("http://127.0.0.1:1");
+    await vi.waitFor(() => expect(reporter.status().lastReportAt).not.toBeNull());
+    await vi.waitFor(() => expect(waits).toBe(1));
+    expect(sw.choice().enabled).toBe(true);
+    // the person turned it off on their dusk cloud
+    account = true; wake!();
+    await vi.waitFor(() => expect(bodies.length).toBe(2));
+    await vi.waitFor(() => expect(sw.choice().enabled).toBe(false));
+    // a wait answer that agrees asks for nothing
+    await vi.waitFor(() => expect(waits).toBe(2));
+    wake!();
+    await vi.waitFor(() => expect(waits).toBe(3));
+    expect(bodies.length).toBe(2);
   }, 30_000);
   it("carries the notes answer and owed deletes until a report gets through, and hands the account's notes state back", async () => {
     const dir = mkdtempSync(join(tmpdir(), "dashboard-notes-")); dirs.push(dir);

@@ -738,6 +738,7 @@ jobs:
             scripts/release-manifest.ts
             scripts/release-assets.ts
             scripts/release-notes.ts
+            electron/app-update-blocks.mjs
             apps/cloud-service/src/release-signing.ts
             apps/site/public/landing/releases/changelog.json
             docs/releases/unreleased.json
@@ -758,8 +759,14 @@ jobs:
           fi
           mkdir -p site
           cp assets/DuskBot-"$VERSION"-* assets/DuskBot{.dmg,-intel.dmg,-setup.exe,-amd64.deb,.AppImage,-windows.zip,.apk} assets/duskbot{,-"$VERSION"}.tgz site/
-          # latest.json also names the APK (version from aapt2 on the runner's Android SDK), the CLI package and the image
+          # latest.json also names the APK (version from aapt2 on the runner's Android SDK), the CLI package and the image;
+          # the block maps for delta updates are cut here from the final installers and go into the release beside them
           node src/scripts/release-assets.ts "$VERSION" --dir site
+          for name in setup.exe arm64.zip x64.zip x86_64.AppImage; do
+            test -s "site/DuskBot-$VERSION-$name.blocks" || { echo "::error::no block map for DuskBot-$VERSION-$name"; exit 1; }
+            grep -q "  DuskBot-$VERSION-$name.blocks\$" site/SHA256SUMS || { echo "::error::SHA256SUMS does not list DuskBot-$VERSION-$name.blocks"; exit 1; }
+            cp "site/DuskBot-$VERSION-$name.blocks" assets/
+          done
           find site -maxdepth 1 -name 'duskbot*.tgz' -delete
           find site -maxdepth 1 -name 'DuskBot*' -delete
           cat site/SHA256SUMS

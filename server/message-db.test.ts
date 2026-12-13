@@ -32,6 +32,7 @@ import { closeMessageDb,
   setActiveLeaf,
   updateMessage } from "./message-db.ts";
 import { describeMissingFts5 } from "./message-text-index.ts";
+import { phonePushLog } from "./mobile/push-log.ts";
 import type { NotificationLogEntry } from "../shared/notification.ts";
 import { withPeerProvenance } from "./peer-provenance.ts";
 import { Store, type Message } from "./store.ts";
@@ -555,6 +556,31 @@ describe("notification_log", () => {
     expect(rows.map((r) => r.id)).toEqual(["n2", "n1"]);
     expect(rows.every((r) => r.read === false)).toBe(true);
     expect(rows.find((r) => r.id === "n2")?.groupId).toBe("room-1");
+  });
+
+  it("keeps what phones were shown and which pushes wait on a desktop, across a reopen, until each is let go", () => {
+    insertNotificationLog(entry("n1", 1000));
+    phonePushLog.setShown("phone-1", "thread-1", { botId: "bot-1", botName: "Scout", ids: ["n1"] });
+    phonePushLog.setShown("phone-1", "thread-1", { botId: "bot-1", botName: "Scout", ids: ["n1", "n2"] });
+    phonePushLog.setShown("phone-2", "thread-2", { botId: "bot-2", botName: "Quill", ids: ["n3"] });
+    const ask = { id: "n4", kind: "approval", title: "Scout asks", botId: "bot-1", botName: "Scout", threadId: "thread-1", requestId: "req-1" };
+    phonePushLog.setHeld("phone-1", "n4", { message: ask, preview: "Scout asks: Which?", at: 5, desktops: ["desk-a"] });
+    phonePushLog.setHeld("phone-2", "n4", { message: ask, preview: "Scout asks: Which?", at: 6, desktops: ["desk-a", "desk-b"] });
+    closeMessageDb();
+    expect(phonePushLog.load()).toEqual({
+      shown: [
+        { deviceId: "phone-1", threadId: "thread-1", botId: "bot-1", botName: "Scout", ids: ["n1", "n2"] },
+        { deviceId: "phone-2", threadId: "thread-2", botId: "bot-2", botName: "Quill", ids: ["n3"] },
+      ],
+      held: [
+        { deviceId: "phone-1", message: ask, preview: "Scout asks: Which?", at: 5, desktops: ["desk-a"] },
+        { deviceId: "phone-2", message: ask, preview: "Scout asks: Which?", at: 6, desktops: ["desk-a", "desk-b"] },
+      ],
+    });
+    phonePushLog.setShown("phone-1", "thread-1", null);
+    phonePushLog.setHeld("phone-1", "n4", null);
+    phonePushLog.forgetDevice("phone-2");
+    expect(phonePushLog.load()).toEqual({ shown: [], held: [] });
   });
 
   it("stamps a notification once and returns the stored entry", () => {

@@ -4,7 +4,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { existsSync, readFileSync } from "node:fs";
 import { createErrorReporter, reportProcessErrors } from "../../../electron/error-report.mjs";
 import { fileSpool } from "../../../electron/error-report-spool.mjs";
-import { TRAIL_HEADER, configureTrail, createStdoutWriter, createTrailWriter, trail, validTrailId } from "../../../electron/trail.mjs";
+import { configureTrail, createStdoutWriter, createTrailWriter } from "../../../electron/trail.mjs";
 import { createDashboardApp } from "./app.ts";
 import { providersFromEnv } from "./auth/providers.ts";
 import { createTestMailbox, mailerFromEnv } from "./auth/mail.ts";
@@ -27,7 +27,7 @@ import { mongoBugReportStore } from "./bug-reports/store.ts";
 import { tapConsole, watchDatabase, watchProcess } from "./incidents/process.ts";
 import { stateBackend } from "./persistence/backend.ts";
 import { gracefulStop, listenWhenFree, readyGate } from "./serve.ts";
-import { traceWorthy } from "./request-trail.ts";
+import { traced } from "./request-trail.ts";
 
 const port = Number(process.env.DUSK_DASHBOARD_PORT ?? 7480);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid dashboard port.");
@@ -117,24 +117,13 @@ const app = createDashboardApp({ errors: { service, page }, incidents, bugReport
 // the debug trail (electron/trail.mjs): a request the app named with x-dusk-trail is one line here, in the same format as
 // the app's own, so one action can be followed across machines. DUSK_TRAIL_DIR writes a file; otherwise the service's output.
 configureTrail({ src: "cloud", writer: process.env.DUSK_TRAIL_DIR ? createTrailWriter({ dir: process.env.DUSK_TRAIL_DIR, prefix: "trail-cloud", capBytes: 50 * 1024 * 1024 }) : createStdoutWriter() });
-function traced(req: IncomingMessage, res: ServerResponse) {
-  const cid = req.headers[TRAIL_HEADER];
-  if (validTrailId(cid)) {
-    const startedAt = Date.now();
-    res.once("close", () => {
-      const ms = Date.now() - startedAt;
-      if (traceWorthy(req.url, res.statusCode, ms)) trail("cloud.req", { cid, method: req.method, path: req.url, status: res.statusCode, ms });
-    });
-  }
-  return durable(req, res);
-}
 const written = answerWhenWritten(app.handle, createDropLog(line => console.error(`persistence: ${line}`)));
 function durable(req: IncomingMessage, res: ServerResponse) {
   if (!database || req.url?.split("?")[0] === "/v1/health") return app.handle(req, res);
   return written(req, res);
 }
 closers.push(() => app.close(), () => void incidents.close());
-gate.open(traced);
+gate.open(traced(durable));
 await listening;
 console.log(`dashboard service listening on http://${host}:${port}`);
 

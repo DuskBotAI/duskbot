@@ -21,6 +21,7 @@ import { CHECKOUT_SOON, trialAction } from "./cloud-offer";
 import { track, trackOnboardingStep } from "../lib/analytics";
 import { per, planSelection, teamSelection, type PaidPlan } from "./plan-sheet";
 import { fromApp } from "../lib/from-app";
+import { nameFromEmail } from "../lib/format";
 import { APP_LANDING_PATH, type WebsiteHome } from "../../../../shared/account-api";
 
 const STEPS = ["name", "plan", "app"] as const;
@@ -188,7 +189,7 @@ export function Onboarding() {
   const wanted: Step = asked === "done" ? "app" : isStep(asked) ? asked : isStep(saved) ? saved : "name";
   const step: Step = wanted === "plan" && bought ? "app" : wanted;
   const at = STEPS.indexOf(step);
-  const guess = account?.profile.name || me?.name || me?.email.split("@")[0] || "";
+  const guess = account?.profile.name || me?.name || nameFromEmail(me?.email);
   const [name, setName] = useState<string | null>(null);
   const [home, setHome] = useState<Home>("cloud");
   const [plan, setPlan] = useState<PaidPlan | "team">(intent?.plan ?? "pro");
@@ -213,7 +214,8 @@ export function Onboarding() {
   // not paid (back from the payment page, or it failed) the steps run as usual with that plan chosen
   const autoPay = Boolean(intent) && !bought && !inApp && !opened;
   const paying = useRef(false);
-  const skipping = step === "name" && !skippedOnce && account !== null && /\p{L}/u.test(given) && !autoPay;
+  // from the app the name is asked, filled in with the one the sign-in brought, so one tap goes on
+  const skipping = step === "name" && !skippedOnce && account !== null && /\p{L}/u.test(given) && !autoPay && !inApp;
 
   const search = query.toString();
   const address = (to: Step) => {

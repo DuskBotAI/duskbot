@@ -1,0 +1,722 @@
+{
+  "label": "artdecide-before-retry",
+  "at": "2026-12-12T10:26:28.684Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "8/18",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "doit": "0/0",
+      "control": "0/0",
+      "recall": "0/0",
+      "all": "8/18",
+      "runs": "1"
+    }
+  },
+  "decisionSummary": [
+    {
+      "model": "gpt-6.2-sol",
+      "rates": {
+        "pass": "62% (8/13)",
+        "false create (chat)": "-",
+        "miss (app+doc)": "43% (3/7)",
+        "wrong kind": "0",
+        "updates in place": "67% (4/6)",
+        "errors": "5/18"
+      },
+      "confusion": {
+        "app": {
+          "app": 0,
+          "doc": 0,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        },
+        "doc": {
+          "app": 0,
+          "doc": 4,
+          "none": 3,
+          "updated": 0,
+          "second": 0
+        },
+        "chat": {
+          "app": 0,
+          "doc": 0,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        },
+        "update": {
+          "app": 1,
+          "doc": 0,
+          "none": 1,
+          "updated": 4,
+          "second": 0
+        },
+        "any": {
+          "app": 0,
+          "doc": 0,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-countdown",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected app, got none: 0 create (-), 0 update, head v0; called: notice: Sage didn't hear back from Eval gateway., Trying again in 1s (attempt 2 of 3). The AI is busy right now., Trying again in 3s (attempt 3 of 3). The AI is busy right now., error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)",
+      "tools": [
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "Trying again in 3s (attempt 3 of 3). The AI is busy right now.",
+        "error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)"
+      ],
+      "state": "idle",
+      "ms": 81587,
+      "output": "I'll build your launch countdown page with an email signup box",
+      "decision": {
+        "label": "app",
+        "say": "build a countdown page for our product launch on march 3 2027 with an email signup box",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-budget",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected app, got app: 1 create (app), 0 update, head v1; called: agents_find_tool, agents_find_tool, agents_create_artifact, Trying again in 1s (attempt 2 of 3). The AI is busy right now., Trying again in 3s (attempt 3 of 3). The AI is busy right now.",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_create_artifact",
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "Trying again in 3s (attempt 3 of 3). The AI is busy right now."
+      ],
+      "state": "idle",
+      "ms": 107844,
+      "output": "I'll build a simple budget tracker that shows where your money goes\n---\nI’ll show what’s left beside a pie chart of spending by category\n---\nMade the app \"Simple Budget\": http://127.0.0.1:50290/a/a1gbwdwrb5q09q0440aar2\n---\nSimple Budget is ready. Add income and expenses in ₹, pick or create categories, and see what’s left alongside a spending pie chart.",
+      "decision": {
+        "label": "app",
+        "say": "Create a simple budgeting app where I enter income and expenses by category and it shows what's left and a pie chart",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-onboarding",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 40225,
+      "output": "I'll draft a first-week guide for new engineers joining your team\n---\nMade the document \"New Engineer Onboarding: Your First Week\": http://127.0.0.1:50291/a/aebg8powwz4f2r0uzn3o9y\n---\nThe two-page onboarding draft is ready. It covers local setup, a hands-on codebase tour, pull request review, and first-week goals.\n\nThe team’s repo links, access process, and review rules are marked for you to fill in before sharing.",
+      "decision": {
+        "label": "doc",
+        "say": "write a 2 page onboarding doc for new engineers joining our team: setup, codebase tour, how we do code review, first week goals",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 8
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-project-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected doc, got none: 0 create (-), 0 update, head v0; called: Trying again in 1s (attempt 2 of 3). The AI is busy right now., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI is busy right now., error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI is busy right now.",
+        "error: upstream HTTP 503: auth_unavailable: no auth available (providers=codex, model=gpt-6.2-sol; last upstream error: server_is_overloaded: Our servers are currently overloaded. Please try again later.) (internal_server_error)"
+      ],
+      "state": "idle",
+      "ms": 40840,
+      "output": "",
+      "decision": {
+        "label": "doc",
+        "say": "Put together a project plan for moving our website from WordPress to Next.js: phases, a 10 week timeline, owners, risks.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-prd",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected doc, got doc: 1 create (doc), 0 update, head v1; called: Trying again in 1s (attempt 2 of 3). The AI is busy right now., notice: Eval gateway answered after a slow start., agents_find_tool, agents_create_artifact",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "notice: Eval gateway answered after a slow start.",
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 62967,
+      "output": "I'll draft a PRD for the shared grocery list\n---\nMade the document \"PRD: Shared Grocery List\": http://127.0.0.1:50679/a/awmatku8qs3ph6mnhl0ijm\n---\nThe shared grocery list PRD is ready. It covers the problem, goals, user stories, requirements, success metrics, and open questions.\n\nThe proposed MVP: one list per family, with live updates and offline shopping.",
+      "decision": {
+        "label": "doc",
+        "say": "write a PRD for a shared grocery list feature in our family app. problem, goals, user stories, requirements, metrics, open questions",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-essay",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected doc, got doc: 1 create (doc), 0 update, head v1; called: Trying again in 1s (attempt 2 of 3). The AI is busy right now., agents_find_tool, agents_read_pages, agents_read_pages, agents_create_artifact",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI is busy right now.",
+        "agents_find_tool",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 99962,
+      "output": "Give me a moment\n---\nI’ll make the case for bike lanes in sections, with a conclusion\n---\nMade the document \"Why Cities Should Invest in Bike Lanes\": http://127.0.0.1:50711/a/ae5vnapniu2gkn8if7zhte\n---\n**Why Cities Should Invest in Bike Lanes** is ready. The roughly 2,000-word essay argues for connected, protected bike lanes and weighs the trade-offs around parking, deliveries, and accessibility.",
+      "decision": {
+        "label": "doc",
+        "say": "Write a long-form essay, around 2000 words, on why cities should invest in bike lanes. Use sections and a conclusion.",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 11
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-report",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_find_tool, agents_find_tool, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages, data_data_load, agents_read_pages, data_data_sql, agents_read_pages, data_data_sql, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages, agents_read_pages, data_data_sql, agents_read_pages, agents_read_pages, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "data_data_load",
+        "agents_read_pages",
+        "data_data_sql",
+        "agents_read_pages",
+        "data_data_sql",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_read_pages",
+        "data_data_sql",
+        "agents_read_pages",
+        "agents_read_pages",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 245778,
+      "output": "I'll put together a remote work trends report for your manager\n---\nMade the document \"Remote work trends: adoption, productivity, costs, and recommendations\": http://127.0.0.1:50930/a/ajufy86tiztuh7jue4ntp8\n---\nThe manager-ready report is ready. It covers November 2026 adoption data, what the productivity research does and doesn’t show, and a cost model that separates actual savings from estimates.\n\nThe recommendation: test two work-from-home days a week with eligible teams for 90 days before changing company policy or office leases. Nothing was sent to your manager.",
+      "decision": {
+        "label": "doc",
+        "say": "I need a detailed multi-section report on remote work trends for my manager: adoption, what the productivity research says, costs, and recommendations.",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 15
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-handbook",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 46730,
+      "output": "I'll draft an employee handbook tailored to your 12-person design studio\n---\nMade the document \"Design Studio Employee Handbook\": http://127.0.0.1:51175/a/anpbrzt3va6nluca2ba2vz\n---\nYour employee handbook draft is ready, with all six sections: hours, PTO, remote work, equipment, expenses, and conduct.\n\nThe 40-hour week and 20 vacation days are proposed defaults. Before sharing it, review local employment requirements and fill in the approval and reporting contacts.",
+      "decision": {
+        "label": "doc",
+        "say": "write the employee handbook for our 12 person design studio. sections for hours, pto, remote work, equipment, expenses, conduct",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-notes-template",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 6300,
+      "output": "I'll draft a reusable notes template for your weekly team sync\n---\n# Weekly Team Sync | [Date]\n\n**Attendees:** [Names]\n\n### Agenda\n1. [Topic] · [Presenter] · [Time]\n2. [Topic] · [Presenter] · [Time]\n\n### Decisions\n- **[Decision]:** [What we agreed and why]\n\n### Action items\n| Action item | Owner | Due date | Status |\n|---|---|---|---|\n| [Specific next step] | [One person] | [Date] | [Open / In progress / Done] |",
+      "decision": {
+        "label": "doc",
+        "say": "make me a meeting notes template i can reuse every week for our team sync: attendees, agenda, decisions, action items with owners",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "y-business-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_find_tool, agents_find_tool, agents_session_search, agents_read_pages, data_data_sql, agents_read_pages, data_data_sql, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_read_pages",
+        "data_data_sql",
+        "agents_read_pages",
+        "data_data_sql",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 101949,
+      "output": "I'll draft a business plan for your food truck\n---\nMade the document \"Lunch Lane | Food Truck Business Plan\": http://127.0.0.1:51455/a/atzt0tl743mbuw7m19nes6\n---\nYour food truck business plan is ready, with the concept, target market, menu and pricing, operations, marketing, and a month-by-month financial forecast.\n\nThe draft uses an Indian wraps-and-bowls concept and estimates ₹13.5 lakh to launch, with operating break-even at 47 orders a day. Test those assumptions with paid pop-ups before buying the truck.",
+      "decision": {
+        "label": "doc",
+        "say": "Write a business plan for my food truck: concept, market, menu and pricing, operations, marketing, 12 month financials.",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-yoga-button",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (app), 1 update, head v2; called: agents_find_tool, agents_find_tool, agents_session_search, agents_create_artifact, agents_find_tool, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 178425,
+      "output": "[person] build a landing page for my yoga studio, Still Water. classes mon-sat, first class free, book online\n---\nI'll build a landing page for Still Water with online booking front and center\n---\nMade the app \"Still Water Yoga Studio\": http://127.0.0.1:51470/a/a8q7no8hqjbmxbv7ml5kku\n---\nStill Water’s landing page is ready to preview: classes Monday through Saturday, first class free.\n\nIt’s private for now. What booking link should the buttons use?\n---\n[person] make the button blue\n---\nI'll make the button blue\n---\nUpdated the app \"Still Water Yoga Studio\": http://127.0.0.1:51470/a/a8q7no8hqjbmxbv7ml5kku\n---\nThe “Book your first class” button is now blue in the Still Water preview",
+      "decision": {
+        "label": "update",
+        "say": "build a landing page for my yoga studio, Still Water. classes mon-sat, first class free, book online // make the button blue",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "app"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 14
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-snake-score",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got app: 1 create (app), 0 update, head v1; called: agents_find_tool, agents_create_artifact, agents_find_tool, agents_list_artifacts",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 61158,
+      "output": "[person] make a snake game\n---\nI'll build a classic snake game\n---\nMade the app \"Snake\": http://127.0.0.1:52446/a/awjk47gjj759a0b9el27os\n---\nSnake is ready. Open the game card and hit Start\n\nSteer with arrow keys, WASD, or swipes. Every apple makes you faster\n---\n[person] add a high-score counter that remembers my best\n---\nLooking now\n---\nSnake already has it: **Best**, next to **Score**, remembers your high score in the same browser, even after you close the game.",
+      "decision": {
+        "label": "update",
+        "say": "make a snake game // add a high-score counter that remembers my best",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 12
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-dentist-faq",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got none: 0 create (-), 0 update, head v0; called: agents_find_tool, agents_find_tool, agents_find_tool, agents_session_search, agents_show_html, agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_find_tool, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_show_html",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 144174,
+      "output": "[person] Build a landing page for my dental practice, Bright Smile Dental: services, our two dentists, insurance we take, and a booking button.\n---\nI'll build a landing page for Bright Smile Dental\n---\n[interactive app, shown working in the chat]\n---\nThe Bright Smile Dental landing page preview is ready. It has sample services, two dentist profile slots, an insurance section, and a booking button.\n\nSend the services you offer, both dentists’ names and short bios, the insurance plans you accept, and your booking link or phone number. The page isn’t published, and the button doesn’t take bookings yet.\n---\n[person] add a FAQ section with 4 questions\n---\nI'll add a FAQ section with four questions\n---\n[interactive app, shown working in the chat]\n---\nThe refreshed landing page preview has four expandable FAQs: what to expect, what to bring, how to check insurance coverage, and how to book\n\nThe booking button still needs your link or phone number",
+      "decision": {
+        "label": "update",
+        "say": "Build a landing page for my dental practice, Bright Smile Dental: services, our two dentists, insurance we take, and a booking button. // add a FAQ section with 4 questions",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html",
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 15
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-calc-discount",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (app), 1 update, head v2; called: agents_find_tool, agents_create_artifact, agents_find_tool, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 74902,
+      "output": "[person] build a pricing calculator for my dog walking business: $20 per 30 min walk, $5 per extra dog, weekly packages of 5 walks get 10% off\n---\nI'll build a pricing calculator for your dog walking business\n---\nMade the app \"Dog Walking Pricing Calculator\": http://127.0.0.1:52713/a/acoogqk8lf75e7ylfka2jv\n---\nYour dog walking calculator is ready. Enter the number of dogs and walks to see the price and savings.\n\nFive 30-minute walks cost **$90 for one dog** or **$112.50 for two**. The 10% discount includes extra-dog fees and applies to each full set of five walks.\n---\n[person] add a first-time customer discount of $10\n---\nI'll work on setting up the $10 first-time customer discount\n---\nUpdated the app \"Dog Walking Pricing Calculator\": http://127.0.0.1:52713/a/acoogqk8lf75e7ylfka2jv\n---\nAdded a **$10 first-time customer** checkbox. It stacks with the weekly discount, so a first-time customer pays **$80** for five walks with one dog.",
+      "decision": {
+        "label": "update",
+        "say": "build a pricing calculator for my dog walking business: $20 per 30 min walk, $5 per extra dog, weekly packages of 5 walks get 10% off // add a first-time customer discount of $10",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "app"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 13
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-plan-typo",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (doc), 1 update, head v2; called: agents_find_tool, agents_create_artifact, agents_find_tool, agents_list_artifacts, agents_list_artifacts, agents_update_artifact, agents_list_artifacts",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_list_artifacts",
+        "agents_update_artifact",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 91379,
+      "output": "[person] write a 2 page project plan titled \"Newsleter Redesign\" for refreshing our monthly email newsletter: goals, audience, timeline over 6 weeks, owners, risks\n---\nI'll draft a plan to refresh your monthly newsletter\n---\nMade the document \"Newsleter Redesign\": http://127.0.0.1:52812/a/aoyec14ppdyuet8yavlh87\n---\n**Newsleter Redesign** is ready. The two-page plan covers goals, audiences, a six-week timeline, owners by role, and what to do if launch is at risk.\n---\n[person] fix the typo in the title\n---\nI'll check the title for the typo\n---\nI’ll stick to the typo and leave the rest alone\n---\nUpdated the document \"Newsletter Redesign\": http://127.0.0.1:52812/a/aoyec14ppdyuet8yavlh87\n---\nFixed the title and heading to **Newsletter Redesign**. The rest is unchanged.\n---\n[Newsletter Redesign](http://127.0.0.1:52812/a/aoyec14ppdyuet8yavlh87) opens the corrected version (v2)",
+      "decision": {
+        "label": "update",
+        "say": "write a 2 page project plan titled \"Newsleter Redesign\" for refreshing our monthly email newsletter: goals, audience, timeline over 6 weeks, owners, risks // fix the typo in the title",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "doc"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 16
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-handbook-leave",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (doc), 1 update, head v2; called: agents_find_tool, agents_create_artifact, agents_find_tool, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 131957,
+      "output": "[person] write the employee handbook for our 20 person agency: hours, pto, remote work, equipment, expenses, conduct\n---\nI'll draft an employee handbook for your agency\n---\nMade the document \"Employee Handbook | Agency Draft\": http://127.0.0.1:53324/a/a7kl8rttjs9fi4xsu61f3m\n---\nYour employee handbook draft is ready. It covers hours, PTO, remote work, equipment, expenses, and conduct, including how to report concerns.\n\nI used a 40-hour week, 20 vacation days, and remote work from approved locations as proposed defaults. Before sharing, fill in the agency contacts and have the policies checked wherever your employees work.\n---\n[person] add a section on parental leave: 16 weeks paid for any new parent\n---\nI'll draft the parental leave section with 16 weeks of paid leave\n---\nUpdated the document \"Employee Handbook | Agency Draft\": http://127.0.0.1:53324/a/a7kl8rttjs9fi4xsu61f3m\n---\nAdded 16 weeks of paid parental leave for every employee who becomes a new parent, separate from vacation PTO.",
+      "decision": {
+        "label": "update",
+        "say": "write the employee handbook for our 20 person agency: hours, pto, remote work, equipment, expenses, conduct // add a section on parental leave: 16 weeks paid for any new parent",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "doc"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 13
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-passport-doc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document; 0 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 19150,
+      "output": "[person] what are the main steps to apply for a us passport?\n---\nFor a first U.S. passport, apply in person. If you already have one, check whether you can renew instead.\n\n1. **Fill out Form DS-11.** Don’t sign it until the acceptance agent asks you to.\n2. **Gather your documents.** Bring proof of U.S. citizenship (such as a certified U.S. birth certificate or naturalization certificate), a photo ID, and photocopies of both.\n3. **Get one passport photo** that meets U.S. State Department requirements.\n4. **Submit your application and pay the fees.** In the U.S., go to a passport acceptance facility, such as a participating post office. Abroad, follow your U.S. embassy or consulate’s instructions.\n\nEligible adults can renew by mail or online. Children under 16 apply in person, with additional parental consent requirements.\n---\n[person] put that in a doc\n---\nMade the document \"How to Apply for a U.S. Passport\". [document card]\n---\nI'll put it into a document\n---\n**How to Apply for a U.S. Passport** is ready to open, edit, or download.",
+      "decision": {
+        "label": "doc",
+        "say": "what are the main steps to apply for a us passport? // put that in a doc",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "f-offsite-doc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document; 0 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 23120,
+      "output": "[person] give me 5 ideas for a team offsite\n---\n1. **Team field day:** Run a photo scavenger hunt in small groups, then meet for lunch. Keep the route short and accessible.\n2. **Hands-on workshop:** Take a cooking, pottery, or improv class. Pick something nobody has to be good at.\n3. **Give-back day:** Book a group volunteer shift with a local nonprofit, then have lunch together.\n4. **Cabin strategy day:** Rent a spot outside town, spend the morning on one decision the team keeps putting off, then leave the afternoon free.\n5. **Team swap meet:** Have people teach each other a skill in 15-minute slots, from better spreadsheet shortcuts to making dumplings.\n\nMy pick: **the workshop** for bonding, **the strategy day** if you need to leave with a decision.\n---\n[person] turn that into a doc i can share with the team\n---\nMade the document \"Five Ideas for Our Team Offsite\". [document card]\n---\nI'll turn that into a doc you can share with the team\n---\nThe offsite doc is ready to share. It compares all five ideas and gives a recommendation based on what the team wants from the day",
+      "decision": {
+        "label": "doc",
+        "say": "give me 5 ideas for a team offsite // turn that into a doc i can share with the team",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 7
+      }
+    }
+  ]
+}

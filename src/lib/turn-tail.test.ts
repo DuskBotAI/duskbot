@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Message } from "@/state/store";
-import { awaitedMemberId, landedReply, LINE_BACK_AFTER_REPLY_MS, replyHidesLine, showWorkingDots } from "./turn-tail";
+import { awaitedMemberId, landedReply, LINE_BACK_AFTER_REPLY_MS, PHONE_LINE_BACK_AFTER_REPLY_MS, replyHidesLine, sendNotYetDelivered, showWorkingDots } from "./turn-tail";
 
 const msg = (m: Partial<Message>): Message => ({ id: "m1", role: "bot", kind: "text", at: 1, ...m });
 
@@ -91,5 +91,23 @@ describe("a landed reply and the working line", () => {
     expect(replyHidesLine(0, "friendly:code")).toBe(false);
     expect(replyHidesLine(LINE_BACK_AFTER_REPLY_MS - 1, "friendly:generic")).toBe(true);
     expect(replyHidesLine(LINE_BACK_AFTER_REPLY_MS, "friendly:generic")).toBe(false);
+  });
+
+  it("on the phone keeps the line away through a turn's wrap-up, and brings it back for a bot still thinking long after", () => {
+    expect(PHONE_LINE_BACK_AFTER_REPLY_MS).toBeGreaterThan(LINE_BACK_AFTER_REPLY_MS);
+    expect(replyHidesLine(LINE_BACK_AFTER_REPLY_MS, "friendly:thinking", true)).toBe(true);
+    expect(replyHidesLine(PHONE_LINE_BACK_AFTER_REPLY_MS - 1, "friendly:thinking", true)).toBe(true);
+    expect(replyHidesLine(PHONE_LINE_BACK_AFTER_REPLY_MS, "friendly:thinking", true)).toBe(false);
+    expect(replyHidesLine(Infinity, "friendly:thinking", true), "a reply that landed before the chat was opened").toBe(false);
+    expect(replyHidesLine(0, "friendly:code", true), "a named step").toBe(false);
+  });
+});
+
+describe("sendNotYetDelivered", () => {
+  it("holds while the newest words are still on their way and the server has not started the turn", () => {
+    expect(sendNotYetDelivered(true, { id: "optimistic-abc" })).toBe(true);
+    expect(sendNotYetDelivered(true, { id: "m1" }), "the server has the message").toBe(false);
+    expect(sendNotYetDelivered(false, { id: "optimistic-abc" }), "the turn is running").toBe(false);
+    expect(sendNotYetDelivered(true, undefined)).toBe(false);
   });
 });

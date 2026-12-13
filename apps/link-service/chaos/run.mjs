@@ -5,6 +5,7 @@
 //   node apps/link-service/chaos/run.mjs --quick          the short set (ci)
 //   node apps/link-service/chaos/run.mjs --only a,b       some scenarios
 //   --md file / --json file write the matrix; --verbose streams every process's log
+//   --client phone [--phone-via oracle-in]  the phone's relay transport, paired through a node of choice
 import { request as httpRequest } from "node:http";
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -75,7 +76,9 @@ async function bringUp() {
       for (let i = 0; i < 200 && !bot.agentPub(); i += 1) await sleep(100);
       if (!bot.agentPub()) throw new Error("the agent never asked the server for phone channels");
       await sleep(1500);
-      app = createApp({ link: { base, id: cid, token, key: sealKeyOf(pair.priv, pair.pub, bot.agentPub(), cid).toString("base64url") }, ca: certs.ca, log, runner: "phone-runner.mjs" });
+      // --phone-via <node>: the phone was paired through that node, whichever node the server lives on
+      const via = option("--phone-via");
+      app = createApp({ link: { base: via ? `https://localhost:${pub[via]}` : base, id: cid, token, key: sealKeyOf(pair.priv, pair.pub, bot.agentPub(), cid).toString("base64url") }, ca: certs.ca, log, runner: "phone-runner.mjs" });
     } else {
       if (rtc) process.env.DUSK_CHAOS_DIRECT = "rtc";
       app = createApp({ link, ca: certs.ca, log });
@@ -273,7 +276,8 @@ function seen(verdict, extra) {
 async function main() {
   const only = option("--only")?.split(",") ?? null;
   const quick = flag("--quick");
-  const chosen = SCENARIOS.filter((scenario) => (only ? only.includes(scenario.name) : !quick || scenario.quick));
+  const client = option("--client") ?? "app";
+  const chosen = SCENARIOS.filter((scenario) => (!scenario.client || scenario.client === client) && (only ? only.includes(scenario.name) : !quick || scenario.quick));
   if (!chosen.length) throw new Error(`no scenario matches; known: ${SCENARIOS.map((scenario) => scenario.name).join(", ")}`);
   say(`bringing up two nodes, a server and the app`);
   const world = await bringUp();
@@ -314,7 +318,7 @@ async function main() {
     const verdict = judge(probe, { from: outcome.from ?? from, cleared, to: healthyIn === null ? to : to - 3000 });
     const recovered = healthyIn !== null;
     const pass = !error && recovered && (outcome.pass ?? true) && (scenario.budgetMs ? verdict.recoverMs <= scenario.budgetMs : true);
-    const row = { name: scenario.name, title: scenario.title, pass, recovered, ...verdict, sees: seen(verdict, outcome.sees), note: error ? `error: ${error.message}` : outcome.note ?? "", budgetMs: scenario.budgetMs ?? null, home: await world.homeOf() };
+    const row = { name: scenario.name, title: scenario.title, pass, recovered, ...verdict, sees: seen(verdict, outcome.sees), note: error ? `error: ${error.message}` : outcome.note ?? "", ...(outcome.data ? { data: outcome.data } : {}), budgetMs: scenario.budgetMs ?? null, home: await world.homeOf() };
     rows.push(row);
     say(`${pass ? "ok" : "FAIL"} ${scenario.name}: recover ${(row.recoverMs / 1000).toFixed(1)} s, ${row.failed}/${row.requests} failed, live down ${(row.liveDownMs / 1000).toFixed(1)} s${row.note ? `, ${row.note}` : ""}`);
     if (!pass && verbose) say(`errors: ${row.errors.join("; ")}`);

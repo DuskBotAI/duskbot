@@ -32,7 +32,22 @@ function isComposerField(field: HTMLElement): boolean {
 function revealField(root: HTMLElement): void {
   const field = document.activeElement;
   if (!(field instanceof HTMLElement) || !root.contains(field) || !field.matches(TEXT_FIELD) || isComposerField(field)) return;
-  requestAnimationFrame(() => field.scrollIntoView({ block: "nearest", inline: "nearest" }));
+  requestAnimationFrame(() => {
+    const box = scrollingBox(field, root);
+    // a screen pads itself by the keyboard's height, which scrollIntoView counts as visible: the field and its form's
+    // submit button are lifted clear of that padding instead
+    const target = field.closest("form")?.querySelector<HTMLElement>('[type="submit"]') ?? field;
+    const below = box ? target.getBoundingClientRect().bottom + 12 - (box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).paddingBottom)) : 0;
+    if (box && below > 0) box.scrollBy({ top: below, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    else field.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
+}
+
+function scrollingBox(field: HTMLElement, root: HTMLElement): HTMLElement | null {
+  for (let node = field.parentElement; node && node !== root; node = node.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node;
+  }
+  return null;
 }
 
 /** The composer's field, when it holds focus (the keyboard is up for it). */
@@ -152,12 +167,12 @@ export function useKeyboardSync(platform: MobilePlatform, rootRef: RefObject<HTM
     const root = rootRef.current;
     if (!root) return;
     const curve = platform.kind === "android" ? keyboardCurve.android : keyboardCurve.ios;
-    root.style.setProperty("--m-kb-dur", `${prefersReducedMotion() ? 0.01 : curve.duration}s`);
+    root.style.setProperty("--m-kb-dur", `${prefersReducedMotion() ? 0 : curve.duration}s`);
     root.style.setProperty("--m-kb-ease", curve.css);
     let committed = 0;
     let settleTimer = 0;
     const ride = (frame: KeyboardFrame) => {
-      if (prefersReducedMotion()) return { duration: 0.01, delayMs: 0 };
+      if (prefersReducedMotion()) return { duration: 0, delayMs: 0 };
       const timing = keyboardRide(frame, curve.duration);
       root.style.setProperty("--m-kb-dur", `${timing.duration}s`);
       root.style.setProperty("--m-kb-delay", `${-timing.delayMs}ms`);
@@ -215,11 +230,15 @@ export function useKeyboardSync(platform: MobilePlatform, rootRef: RefObject<HTM
     };
 
     if (platform.onKeyboard) {
+      /** the height the newest keyboard move announced, which a settled frame stands for */
+      let announced: number | null = null;
       const stop = platform.onKeyboard((frame) => {
-        const { height, phase } = frame;
+        const { phase } = frame;
+        let { height } = frame;
         if (frame.lift !== undefined) {
           kbTrace(phase === "did" ? "native settled" : "native will", { height, lift: frame.lift });
           nativeRide = true;
+          if (phase === "will") announced = height;
           root.style.setProperty("--m-lift", `${height > 0 ? frame.lift : 0}px`);
           window.clearTimeout(settleTimer);
           // on the way down the covered part is under the keyboard still: given back at once, as it starts to go
@@ -228,6 +247,14 @@ export function useKeyboardSync(platform: MobilePlatform, rootRef: RefObject<HTM
         }
         if (nativeRide && phase === "did") return;
         nativeRide = false;
+        // on the iPhone a move is announced by the native glass and settled by the keyboard plugin, which can measure the
+        // first keyboard after an install as its QuickType bar alone (reported as 0) after the full keyboard was
+        // announced: the field would be left under it. Android's settled insets are the system's own and stand.
+        if (phase === "will") announced = height;
+        else if (platform.kind === "ios" && announced !== null && announced !== height) {
+          kbTrace("settle disagrees", { settled: height, announced });
+          height = announced;
+        }
         root.style.setProperty("--m-lift", "0px");
         if (height > 0) {
           if (phase === "did") { commitShown(height); return; }

@@ -10,6 +10,7 @@ import { ConversationSwitcher } from "@/components/ConversationSwitcher";
 import { t } from "@/lib/i18n";
 import { BackGlyph, RoundButton } from "./RoundButton";
 import { ConnectionPill, useLiveConnection } from "./connection/ConnectionProblem";
+import { useSteadyNotice } from "./connection/connection-notice";
 import { PhoneChatMenu } from "./PhoneChatMenu";
 import { usePlatform } from "./platform";
 import { installMessageTimes } from "./message-times";
@@ -43,6 +44,7 @@ export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer 
   }, []);
   const live = Boolean(bot && (bot.busy || state.computerControl[bot.id]?.held));
   const link = useLiveConnection();
+  const linkNotice = useSteadyNotice(link.notice === "reconnecting" ? null : link.notice);
   const leaving = useNavLeaving();
   useNativeBar(BAR_RANK.chat, leaving ? null : "none", {});
   const pressedAt = useRef(-Infinity);
@@ -116,7 +118,7 @@ export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer 
           </button>
           )}
           {bot && crumb && !glass && <ConversationSwitcher bot={bot} open={switching} onClose={closeSwitcher} anchor={pillAnchor} />}
-          <ConnectionPill notice={link.notice === "reconnecting" ? null : link.notice} trying={link.trying} onRetry={link.retry} testId="mobile-chat-cloud-status" className="absolute top-[calc(100%+8px)] h-8 px-3" />
+          <ConnectionPill notice={linkNotice} trying={link.trying} onRetry={link.retry} testId="mobile-chat-cloud-status" className="absolute top-[calc(100%+8px)] h-8 px-3" />
         </div>
         <div className="flex justify-end gap-2">
           {more && bot && <PhoneChatMenu bot={bot} />}

@@ -7,6 +7,7 @@ import { LoaderCircle, RefreshCw } from "../../icons";
 import { engineReady } from "@/components/EngineLibrary";
 import { activeLocale, t } from "@/lib/i18n";
 import { api, useStore, type InstanceInfo } from "@/state/store";
+import { freeFallback } from "../../../shared/ai-ranking";
 import { AiCards, bringBackAi } from "./AiCards";
 import { ConnectAiDialog } from "./ConnectAi";
 import { aiTileOf, aiTiles, autoConnects, freeModel, type AiTileId } from "./funnel";
@@ -49,6 +50,9 @@ export function AiStep({ tested, cloud = false, computerAis = [], onNext, onPick
   useAutoConnect(state.instances, failed);
   const tiles = aiTiles(state.instances, engineReady);
   const connected = tiles.filter((tile) => engineReady(tile.instance) && !failed.includes(tile.instance.instanceId));
+  const extraConnected = state.instances.some(
+    (inst) => engineReady(inst) && !freeFallback(inst) && !failed.includes(inst.instanceId),
+  );
   // a dusk cloud being made brings free models of its own
   const free = cloud ? "ready" : freeOffer(state.instances, state.config?.freeBackupDownloading === true);
   const used = computerTiles(computerAis, state.instances);
@@ -59,12 +63,13 @@ export function AiStep({ tested, cloud = false, computerAis = [], onNext, onPick
     : cloud && carried && connected.length ? carriedLine(connected, staysHere)
     : cloud ? t(free ? "funnel.ai.subCloud" : "funnel.ai.subCloudNoFree")
     : connected.length ? t("funnel.ai.connectSubFound", { ais: list(connected) }) : t("funnel.ai.connectSub");
-  const goes = connected.length > 0 || free === "ready";
+  const hasConnected = connected.length > 0 || extraConnected;
+  const goes = hasConnected || free === "ready";
   return (
     <StepFrame art={<StepArt art="plug" />} title={t("funnel.ai.connectTitle")} sub={sub} wide
       footer={<>
         <button type="button" data-primary="" data-funnel-ai-continue="" autoFocus={goes} disabled={!goes}
-          onClick={() => onNext(connected.length ? "connected" : "free")} className={PRIMARY}>{t("funnel.next")}</button>
+          onClick={() => onNext(hasConnected ? "connected" : "free")} className={PRIMARY}>{t("funnel.next")}</button>
         {!connected.length && free === "ready" && !cloud && <p data-funnel-free-line="" className="text-center text-[13px] leading-[18px] text-ink-tertiary">{t("funnel.ai.freeUntil")}</p>}
         {!connected.length && free === "downloading" && (
           <p role="status" data-funnel-free-line="" className="flex items-center gap-1.5 text-[13px] leading-[18px] text-ink-tertiary">

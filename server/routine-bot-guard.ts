@@ -207,7 +207,7 @@ export function onceCapRefusal(waiting: ReadonlyArray<Pick<OnceSibling, "id" | "
 }
 
 /** Why a bot's new routine from `threadId` is one it already has, or null: the same check of the same thing, one more
- * one-time run of a job it already set up, or a one-time routine due within ONCE_CAP_WINDOW_DAYS past the most it may have waiting. */
+ * one-time run of a job it already set up, or a one-time routine due within PENDING_ONCE_DAYS past the most it may have waiting. */
 export function repeatRefusal(routines: readonly (ExistingRoutine & OnceSibling)[], botId: string, threadId: string, definition: RoutineRequestDefinition, now: number): string | null {
   const twin = duplicateOf(routines, botId, definition);
   if (twin) return duplicateRefusal(twin);

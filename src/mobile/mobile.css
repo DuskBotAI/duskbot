@@ -609,7 +609,7 @@ html[data-native-glass-composer] .dusk-mobile [data-mobile-chat] [data-tour="com
   .dusk-mobile [data-mobile-chat] .chat-jump {
     animation: none;
     transform: translateZ(0) translateY(0) scale(1);
-    transition: opacity var(--phone-jump-in) var(--phone-jump-ease), transform var(--phone-jump-in) var(--phone-jump-ease), background-color 120ms ease-out, color 120ms ease-out;
+    transition: opacity var(--phone-jump-in) var(--phone-jump-ease), transform var(--phone-jump-in) var(--phone-jump-ease);
   }
   @starting-style {
     .dusk-mobile [data-mobile-chat] .chat-jump { opacity: 0; transform: translateZ(0) translateY(var(--phone-jump-drop)) scale(var(--phone-jump-scale)); }

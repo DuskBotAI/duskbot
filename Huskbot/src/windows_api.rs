@@ -159,7 +159,7 @@ pub fn save_key(target: &str, key: &str) -> Result<()> {
     let mut target = wide(target);
     let mut username = wide("PersonalBot");
     let mut bytes = key.as_bytes().to_vec();
-    let credential = CREDENTIALW {
+    let mut credential = CREDENTIALW {
         Type: CRED_TYPE_GENERIC,
         TargetName: target.as_mut_ptr(),
         CredentialBlobSize: bytes.len() as u32,
@@ -170,7 +170,16 @@ pub fn save_key(target: &str, key: &str) -> Result<()> {
         ..unsafe { mem::zeroed() }
     };
     // The pointers in the credential remain valid during the synchronous write.
-    unsafe { success(CredWriteW(&credential, 0)) }.context("Save in Windows Credential Manager")
+    match unsafe { success(CredWriteW(&credential, 0)) } {
+        Ok(()) => Ok(()),
+        Err(error) if error.raw_os_error() == Some(5) => {
+            credential.Persist = CRED_PERSIST_SESSION;
+            unsafe { success(CredWriteW(&credential, 0)) }.context(
+                "Windows Credential Manager denied persistent access in this logon session (try your normal Windows login or a session key)",
+            )
+        }
+        Err(error) => Err(error).context("Save in Windows Credential Manager"),
+    }
 }
 
 pub fn remove_key(target: &str) -> Result<()> {

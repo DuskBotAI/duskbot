@@ -10,6 +10,8 @@ mod vault;
 mod openai_models;
 #[path = "browser.rs"]
 mod browser;
+#[path = "migration.rs"]
+mod migration;
 
 use std::{
     collections::{HashMap, HashSet},
@@ -52,6 +54,7 @@ enum View {
     Routines,
     Providers,
     Connections,
+    Import,
     Vault,
 }
 
@@ -63,6 +66,7 @@ impl View {
             Self::Routines => "Routines",
             Self::Providers => "Providers",
             Self::Connections => "Account connections",
+            Self::Import => "Move to Silas",
             Self::Vault => "Password vault",
         }
     }
@@ -107,6 +111,7 @@ struct ChatSession {
     failed: bool,
     unsaved_reply: Option<Message>,
     error: Option<String>,
+    queued_drafts: Vec<String>,
 }
 
 struct RenameBot {
@@ -126,6 +131,7 @@ pub struct App {
     job_tools: job_connections::JobTools,
     browser: browser::Browser,
     bot_panel: bot_panel::Panel,
+    migration: migration::Wizard,
     display_name: String,
     workspace: Workspace,
     data_path: PathBuf,
@@ -150,6 +156,7 @@ pub struct App {
     selected_provider: Provider,
     key_input: String,
     key_feedback: Option<(String, bool)>,
+    key_check: Option<(Provider, Receiver<provider::KeyCheckOutcome>)>,
     login_check: Option<(Provider, Receiver<Result<(), String>>)>,
     login_status: HashMap<Provider, (String, bool)>,
     connection_edit: Option<(usize, BotConnection)>,
@@ -168,6 +175,51 @@ impl App {
         let mut app = Self::new(workspace, path);
         app.display_name = name;
         app
+    }
+
+    pub(crate) fn set_session_key(&mut self, provider: Provider, key: String) {
+        self.session_keys.insert(provider, key);
+    }
+
+    fn rebuild_workspace_indexes(&mut self) {
+        let bot_indices: HashMap<_, _> = self
+            .workspace
+            .bots
+            .iter()
+            .enumerate()
+            .map(|(index, bot)| (bot.id.as_str(), index))
+            .collect();
+        self.chat_scopes = self
+            .workspace
+            .chats
+            .iter()
+            .map(|chat| {
+                if chat.is_group || !chat.member_ids.is_empty() {
+                    return ChatScope::Groups;
+                }
+                chat.bot_id
+                    .as_deref()
+                    .and_then(|id| bot_indices.get(id))
+                    .map_or(ChatScope::Other, |&index| ChatScope::Bot(index))
+            })
+            .collect();
+        self.bot_avatars = assign_avatars(&self.workspace.bots);
+        self.selected_chats.retain(|_, idx| *idx < self.workspace.chats.len());
+        for (index, &owner) in self.chat_scopes.iter().enumerate() {
+            self.selected_chats.entry(owner).or_insert(index);
+        }
+        self.search_dirty = true;
+    }
+
+    fn hint_seen(&self, id: &str) -> bool {
+        self.workspace.seen_hints.iter().any(|h| h == id)
+    }
+
+    fn mark_hint_seen(&mut self, id: &str) {
+        if !self.hint_seen(id) {
+            self.workspace.seen_hints.push(id.to_owned());
+            let _ = storage::save(&self.data_path, &self.workspace);
+        }
     }
     pub fn new(mut workspace: Workspace, data_path: PathBuf) -> Self {
         if workspace.job_folder.is_empty() {
@@ -221,6 +273,7 @@ impl App {
             job_tools: Default::default(),
             browser: Default::default(),
             bot_panel: Default::default(),
+            migration: migration::Wizard::new(),
             bot_avatars,
             header_opened: None,
             display_name: String::new(),
@@ -245,6 +298,7 @@ impl App {
             selected_provider: Provider::OpenAi,
             key_input: String::new(),
             key_feedback: None,
+            key_check: None,
             login_check: None,
             login_status: HashMap::new(),
             connection_edit: None,
@@ -323,6 +377,12 @@ impl App {
                     self.sessions.entry(index).or_default().actions = reply.actions;
                     if !reply.text.trim().is_empty() {
                         self.save_reply(index, new_message("assistant", reply.text));
+                    }
+                    let next_queued = self.sessions.get_mut(&index).and_then(|s| {
+                        if s.queued_drafts.is_empty() { None } else { Some(s.queued_drafts.remove(0)) }
+                    });
+                    if let Some(queued_text) = next_queued {
+                        self.sessions.entry(index).or_default().draft = queued_text;
                     }
                 }
                 Err(error) => {
@@ -574,11 +634,15 @@ impl App {
                                     ui.label(RichText::new(&self.display_name).strong());
                                     ui.separator();
                                 }
-                                for view in [View::Bots, View::Providers, View::Connections, View::Vault] {
+                                for view in [View::Bots, View::Providers, View::Connections, View::Import, View::Vault] {
                                     if ui.selectable_label(self.view == view, view.label()).clicked() {
                                         self.change_view(view);
                                         ui.close_menu();
                                     }
+                                }
+                                ui.separator();
+                                if ui.checkbox(&mut self.workspace.reduced_motion, "Reduce motion").changed() {
+                                    let _ = storage::save(&self.data_path, &self.workspace);
                                 }
                             });
                             if nav_button(ui, View::Routines.label(), self.view == View::Routines).clicked() {
@@ -592,6 +656,7 @@ impl App {
                     View::Routines => self.render_routine_list(ui),
                     View::Providers => self.render_provider_list(ui),
                     View::Connections => self.connector_sections(ui),
+                    View::Import => { ui.heading("Move to Silas"); ui.weak("ChatGPT, Claude, or notes"); }
                     View::Vault => {ui.heading("Local passwords");},
                 }
             });
@@ -918,6 +983,22 @@ impl App {
                             };
                             ui.label(RichText::new(text).size(17.0).color(MUTED));
                         });
+                        if let ChatScope::Bot(bot_index) = scope {
+                            let provider = self.workspace.bots[bot_index].connection.provider;
+                            let starters = starter_jobs_for(provider, !self.workspace.job_folder.is_empty());
+                            ui.add_space(10.0);
+                            ui.horizontal_wrapped(|ui| {
+                                for (label, prompt) in starters {
+                                    let chip = Button::new(RichText::new(label).size(12.5).color(TEXT))
+                                        .fill(SURFACE)
+                                        .stroke(Stroke::new(1.0_f32, BORDER))
+                                        .corner_radius(16);
+                                    if ui.add(chip).clicked() {
+                                        session.draft = prompt.to_owned();
+                                    }
+                                }
+                            });
+                        }
                     }
                     let visible = ui.clip_rect().expand(64.0);
                     for (offset, message) in visible_messages[start..].iter().enumerate() {
@@ -992,28 +1073,83 @@ impl App {
         let mut scan = false;
         let mut open_providers = false;
         let mut change_model = false;
+        let mut quick_model: Option<(Provider, String)> = None;
         let mut send = false;
+        let mut queue_send = false;
+        let mut stop_reply = false;
+        let mut edit_failed = false;
+        let mut dismiss_hint: Option<&'static str> = None;
         let mut retry = false;
         let mut retry_save = false;
         let mut review = false;
+        let seen_stream_hint = self.hint_seen("streaming_stop_queue");
+        let models_snapshot = self.models.clone();
+        let openai_default = self.workspace.openai_default_model.clone();
         let session = self.sessions.entry(index).or_default();
+        let streaming = session.pending.is_some();
         panel_frame(SURFACE, Margin::same(11))
             .stroke(Stroke::new(1.0_f32, BORDER))
-            .corner_radius(14)
+            .corner_radius(16)
             .show(ui, |ui| {
+                if streaming && !seen_stream_hint {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            RichText::new("Tip: keep typing to queue your next message, or click Stop to cancel this reply.")
+                                .small()
+                                .color(ACCENT),
+                        );
+                        if ui.small_button("Got it").clicked() {
+                            dismiss_hint = Some("streaming_stop_queue");
+                        }
+                    });
+                }
+                if !session.queued_drafts.is_empty() {
+                    let mut remove_idx = None;
+                    let mut edit_idx = None;
+                    for (qi, queued) in session.queued_drafts.iter().enumerate() {
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new(format!("Queued: {}", preview_line(queued, 54))).small().color(MUTED));
+                            if ui.small_button("Edit").clicked() { edit_idx = Some(qi); }
+                            if ui.small_button("Remove").clicked() { remove_idx = Some(qi); }
+                        });
+                    }
+                    if let Some(qi) = edit_idx {
+                        session.draft = session.queued_drafts.remove(qi);
+                    } else if let Some(qi) = remove_idx {
+                        session.queued_drafts.remove(qi);
+                    }
+                }
                 let enter = compose_draft(ui, index, session, &bot_display_name(bot));
 
                 let persisted = session.unsaved_reply.is_none();
-                let ready = session.pending.is_none() && persisted && session.actions.is_empty() && model.is_some();
+                let ready = !streaming && persisted && session.actions.is_empty() && model.is_some();
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let button = Button::new(RichText::new("Send").strong().color(BACKGROUND))
-                        .fill(ACCENT)
-                        .corner_radius(9)
-                        .min_size(Vec2::new(58.0, 29.0));
-                    let browser_command = browser::application_request(&session.draft).is_some();
-                    let can_send = ((job_connections::scan_request(&session.draft) || job_connections::gmail_request(&session.draft)) && self.job_tools.idle()) || browser_command || self.browser.accepts_reply(index, &session.draft) || (ready && !session.draft.trim().is_empty());
-                    send = ui.add_enabled(can_send, button).on_hover_text("Enter to send · Shift+Enter for a new line").clicked()
-                        || (can_send && enter);
+                    if streaming {
+                        let stop_btn = Button::new(RichText::new("Stop").strong().color(BACKGROUND))
+                            .fill(WARNING)
+                            .corner_radius(16)
+                            .min_size(Vec2::new(56.0, 29.0));
+                        if ui.add(stop_btn).on_hover_text("Cancel the in-progress reply").clicked() {
+                            stop_reply = true;
+                        }
+                        let can_queue = !session.draft.trim().is_empty();
+                        let q_btn = Button::new(RichText::new("Queue").strong().color(BACKGROUND))
+                            .fill(ACCENT)
+                            .corner_radius(16)
+                            .min_size(Vec2::new(60.0, 29.0));
+                        if ui.add_enabled(can_queue, q_btn).clicked() || (can_queue && enter) {
+                            queue_send = true;
+                        }
+                    } else {
+                        let button = Button::new(RichText::new("Send").strong().color(BACKGROUND))
+                            .fill(ACCENT)
+                            .corner_radius(16)
+                            .min_size(Vec2::new(58.0, 29.0));
+                        let browser_command = browser::application_request(&session.draft).is_some();
+                        let can_send = ((job_connections::scan_request(&session.draft) || job_connections::gmail_request(&session.draft)) && self.job_tools.idle()) || browser_command || self.browser.accepts_reply(index, &session.draft) || (ready && !session.draft.trim().is_empty());
+                        send = ui.add_enabled(can_send, button).on_hover_text("Enter to send · Shift+Enter for a new line").clicked()
+                            || (can_send && enter);
+                    }
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                         ui.menu_button("+", |ui| {
                             if ui.button("Account connections").clicked() { open_tools=true; ui.close_menu(); }
@@ -1038,7 +1174,31 @@ impl App {
                             }
                         }).response.on_hover_text("Chat actions");
                         let active = if !bot.connection.model.is_empty() { &bot.connection.model } else { model.filter(|m| !m.is_empty()).map_or(provider.label(), |m| m.as_str()) };
-                        change_model = ui.button(format!("Model · {}", preview_line(active, 22))).clicked();
+                        ui.menu_button(format!("Model · {}", preview_line(active, 22)), |ui| {
+                            ui.label(RichText::new("Switch model").small().color(MUTED));
+                            for m in models_snapshot.iter().take(5) {
+                                if ui.selectable_label(provider == Provider::Ollama && active == m, format!("Ollama · {m}")).clicked() {
+                                    quick_model = Some((Provider::Ollama, m.clone()));
+                                    ui.close_menu();
+                                }
+                            }
+                            for p in Provider::CLOUD {
+                                let default_m = if p == Provider::OpenAi && !openai_default.is_empty() {
+                                    openai_default.clone()
+                                } else {
+                                    provider::default_model(p).to_owned()
+                                };
+                                if ui.selectable_label(provider == p && active == default_m, format!("{} · {default_m}", p.label())).clicked() {
+                                    quick_model = Some((p, default_m));
+                                    ui.close_menu();
+                                }
+                            }
+                            ui.separator();
+                            if ui.button("All providers & custom model…").clicked() {
+                                change_model = true;
+                                ui.close_menu();
+                            }
+                        }).response.on_hover_text("Switch active model for this bot");
                         if !local && !provider.is_plan() && !has_key {
                             open_providers = ui.button("Add API key").clicked();
                         } else if provider.is_plan() {
@@ -1057,6 +1217,9 @@ impl App {
                     ui.horizontal_wrapped(|ui| {
                         if session.failed && last_is_user {
                             retry = ui.add_enabled(ready, Button::new("Retry reply")).clicked();
+                            if ui.add_enabled(ready, Button::new("Edit & resend")).clicked() {
+                                edit_failed = true;
+                            }
                         }
                         if !persisted {
                             retry_save = ui.button("Retry saving reply").clicked();
@@ -1067,20 +1230,57 @@ impl App {
                 }
                 show_error(ui, session.error.as_deref());
             });
+        let chosen_model = model.cloned();
+        if let Some(hint_id) = dismiss_hint {
+            self.mark_hint_seen(hint_id);
+        }
         if retry_save {
-            if let Some(reply) = session.unsaved_reply.take() {
+            if let Some(reply) = self.sessions.entry(index).or_default().unsaved_reply.take() {
                 self.save_reply(index, reply);
             }
+        } else if stop_reply {
+            let session = self.sessions.entry(index).or_default();
+            session.pending = None;
+            session.progress = None;
+            session.partial_text.clear();
+            session.error = Some("Reply stopped.".into());
+        } else if queue_send {
+            let session = self.sessions.entry(index).or_default();
+            let text = session.draft.trim().to_owned();
+            if !text.is_empty() {
+                session.queued_drafts.push(text);
+                session.draft.clear();
+            }
+        } else if edit_failed {
+            if let Some(last) = self.workspace.chats[index].messages.pop() {
+                let _ = storage::save(&self.data_path, &self.workspace);
+                let session = self.sessions.entry(index).or_default();
+                session.draft = last.text;
+                session.failed = false;
+                session.error = None;
+            }
         } else if send || retry {
-            if send && ((job_connections::scan_request(&session.draft) || job_connections::gmail_request(&session.draft)) || self.browser.accepts_reply(index, &session.draft) || browser::application_request(&session.draft).is_some()) {
+            let draft_is_special = send && {
+                let draft = &self.sessions.entry(index).or_default().draft;
+                job_connections::scan_request(draft)
+                    || job_connections::gmail_request(draft)
+                    || self.browser.accepts_reply(index, draft)
+                    || browser::application_request(draft).is_some()
+            };
+            if draft_is_special {
                 self.send_message(index, bot_index, String::new(), ui.ctx());
-            } else if let Some(model) = model.cloned() {
+            } else if let Some(model) = chosen_model {
                 if send {
                     self.send_message(index, bot_index, model, ui.ctx());
                 } else {
                     self.launch_reply(index, bot_index, model, ui.ctx());
                 }
             }
+        }
+        if let Some((new_provider, new_model)) = quick_model {
+            self.workspace.bots[bot_index].connection.provider = new_provider;
+            self.workspace.bots[bot_index].connection.model = new_model;
+            let _ = storage::save(&self.data_path, &self.workspace);
         }
         if review {
             self.review_chat = Some(index);
@@ -1169,6 +1369,18 @@ impl App {
         edit.state.store(ui.ctx(), edit.response.id);
         ui.horizontal_wrapped(|ui| {
             let has_input = !self.key_input.trim().is_empty();
+            let checking = self.key_check.is_some();
+            if ui.add_enabled(has_input && !checking, Button::new("Test key")).clicked() {
+                let key = self.key_input.clone();
+                let (tx, rx) = mpsc::channel();
+                let ctx = ui.ctx().clone();
+                self.key_check = Some((provider, rx));
+                self.key_feedback = Some(("Testing key with provider…".into(), false));
+                thread::spawn(move || {
+                    let _ = tx.send(provider::verify_key(provider, &key));
+                    ctx.request_repaint();
+                });
+            }
             if ui.add_enabled(has_input, Button::new("Save on this device")).clicked() {
                 let result = provider::save_key(provider, &self.key_input);
                 match result {
@@ -1521,6 +1733,7 @@ impl App {
                 View::Routines => self.render_routine(ui),
                 View::Providers => self.render_provider(ui),
                 View::Connections => self.job_connections(ui),
+                View::Import => self.render_migration(ui),
                 View::Vault => self.vault.show(ui),
             });
         self.render_action_review(ctx);
@@ -1719,6 +1932,27 @@ impl eframe::App for App {
                 self.login_check = None;
             }
         }
+        if let Some((provider, receiver)) = &self.key_check {
+            match receiver.try_recv() {
+                Ok(outcome) => {
+                    let ok = outcome.is_ok();
+                    let msg = if ok { format!("✓ {}", outcome.message()) } else { outcome.message().to_owned() };
+                    self.key_feedback = Some((msg, !ok));
+                    let _ = provider;
+                    self.key_check = None;
+                }
+                Err(TryRecvError::Disconnected) => {
+                    self.key_feedback = Some(("Key check stopped.".into(), true));
+                    self.key_check = None;
+                }
+                Err(TryRecvError::Empty) => {}
+            }
+        }
+        if self.workspace.reduced_motion && ctx.style().animation_time > 0.0 {
+            let mut style = (*ctx.style()).clone();
+            style.animation_time = 0.0;
+            ctx.set_style(style);
+        }
         self.poll_replies();
         if self.model_request.is_some() {
             ctx.request_repaint_after(Duration::from_millis(100));
@@ -1848,6 +2082,20 @@ fn paint_avatar(ui: &Ui, center: egui::Pos2, badge: Avatar, size: f32, response:
     let painter = ui.painter();
     match badge {
         Avatar::Bot(index) => {
+            let reduced = ui.style().animation_time <= 0.0;
+            let ring_radius = size * 0.54;
+            let angle = if reduced { 0.0 } else { (ui.input(|i| i.time) as f32 * 0.7) + (index as f32 * 0.9) };
+            let sides = 5 + (index % 4);
+            let ring_points: Vec<egui::Pos2> = (0..sides)
+                .map(|s| {
+                    let theta = angle + (s as f32) * std::f32::consts::TAU / (sides as f32);
+                    center + Vec2::new(theta.cos() * ring_radius, theta.sin() * ring_radius)
+                })
+                .collect();
+            painter.add(egui::Shape::closed_line(
+                ring_points,
+                Stroke::new(1.25_f32, ACCENT.linear_multiply(0.55 + 0.35 * motion)),
+            ));
             let texture = portrait_texture(ui.ctx());
             let slot = index % PORTRAITS;
             let side = 1.0 / ATLAS_COLS as f32;
@@ -2023,6 +2271,34 @@ fn render_message(ui: &mut Ui, message: &Message) {
             }
         });
     }
+}
+
+fn starter_jobs_for(provider: Provider, has_job_folder: bool) -> Vec<(&'static str, &'static str)> {
+    let mut jobs = Vec::new();
+    if has_job_folder {
+        jobs.push(("Run job scan", "run job scan"));
+    }
+    jobs.push(("Check Gmail confirmations", "/gmail"));
+    match provider {
+        Provider::Ollama => {
+            jobs.push(("Summarize local notes", "Help me organize and summarize my notes privately on this computer."));
+            jobs.push(("Plan my week", "Help me map out my top three priorities for this week."));
+        }
+        Provider::OpenAi | Provider::ChatGptPlan => {
+            jobs.push(("Plan my week", "Help me plan my week with focused daily blocks and key deliverables."));
+            jobs.push(("Draft outreach email", "Draft a concise, friendly follow-up email for a role I applied to."));
+        }
+        Provider::Anthropic | Provider::ClaudePlan => {
+            jobs.push(("Review & tighten writing", "Help me tighten a draft so it is clear, direct, and half as long."));
+            jobs.push(("Research & compare", "Compare two options in a compact table with trade-offs and a recommendation."));
+        }
+        Provider::Gemini | Provider::Xai => {
+            jobs.push(("Quick research brief", "Give me a structured 5-bullet briefing on a topic I'm exploring."));
+            jobs.push(("Plan my week", "Help me plan my week and flag any likely bottlenecks."));
+        }
+    }
+    jobs.truncate(4);
+    jobs
 }
 
 fn preview_line(text: &str, max_chars: usize) -> String {

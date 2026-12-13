@@ -118,6 +118,7 @@ pub fn import(source: &Path) -> Result<Workspace> {
                 created_here: false,
             })
             .collect(),
+        ..Workspace::default()
     };
 
     let mut chats = BTreeMap::new();

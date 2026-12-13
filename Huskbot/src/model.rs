@@ -12,6 +12,27 @@ pub struct Workspace {
     pub bots: Vec<Bot>,
     pub chats: Vec<Chat>,
     pub routines: Vec<Routine>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub migrations: Vec<MigrationRecord>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seen_hints: Vec<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reduced_motion: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MigrationRecord {
+    pub id: String,
+    pub source: String,
+    pub at: i64,
+    #[serde(default)]
+    pub bot_ids: Vec<String>,
+    #[serde(default)]
+    pub chat_ids: Vec<String>,
+    #[serde(default)]
+    pub redacted_secrets: usize,
+    #[serde(default)]
+    pub undone: bool,
 }
 
 impl Default for Workspace {
@@ -23,6 +44,9 @@ impl Default for Workspace {
             bots: Vec::new(),
             chats: Vec::new(),
             routines: Vec::new(),
+            migrations: Vec::new(),
+            seen_hints: Vec::new(),
+            reduced_motion: false,
         }
     }
 }

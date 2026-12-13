@@ -330,6 +330,104 @@ pub fn validate_key(key: &str) -> Result<&str> {
     Ok(key)
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum KeyCheckOutcome {
+    Verified(String),
+    Invalid(String),
+    NoCredit(String),
+    Unreachable(String),
+}
+
+impl KeyCheckOutcome {
+    pub fn is_ok(&self) -> bool {
+        matches!(self, Self::Verified(_))
+    }
+
+    pub fn message(&self) -> &str {
+        match self {
+            Self::Verified(msg) | Self::Invalid(msg) | Self::NoCredit(msg) | Self::Unreachable(msg) => msg,
+        }
+    }
+}
+
+pub fn default_model(provider: Provider) -> &'static str {
+    match provider {
+        Provider::OpenAi => "gpt-4o-mini",
+        Provider::Anthropic => "claude-sonnet-4-20250514",
+        Provider::Gemini => "gemini-2.5-flash",
+        Provider::Xai => "grok-3-mini",
+        Provider::ChatGptPlan | Provider::ClaudePlan | Provider::Ollama => "",
+    }
+}
+
+fn verify_endpoint(provider: Provider, key: &str) -> Result<(&'static str, &'static str, String)> {
+    match provider {
+        Provider::OpenAi => Ok(("api.openai.com", "/v1/models", format!("Authorization: Bearer {key}\r\n"))),
+        Provider::Anthropic => Ok((
+            "api.anthropic.com",
+            "/v1/models",
+            format!("x-api-key: {key}\r\nanthropic-version: 2023-06-01\r\n"),
+        )),
+        Provider::Gemini => Ok((
+            "generativelanguage.googleapis.com",
+            "/v1beta/openai/models",
+            format!("Authorization: Bearer {key}\r\n"),
+        )),
+        Provider::Xai => Ok(("api.x.ai", "/v1/models", format!("Authorization: Bearer {key}\r\n"))),
+        Provider::ChatGptPlan | Provider::ClaudePlan | Provider::Ollama => {
+            bail!("Select an API-key provider to validate a key.")
+        }
+    }
+}
+
+pub fn interpret_key_status(provider: Provider, status: u32) -> KeyCheckOutcome {
+    let name = provider.label();
+    match status {
+        200..=299 => KeyCheckOutcome::Verified(format!("{name} verified and ready.")),
+        401 | 403 => KeyCheckOutcome::Invalid(format!(
+            "Wrong {name} API key or missing model permissions. Double-check the key and try again."
+        )),
+        402 => KeyCheckOutcome::NoCredit(format!(
+            "{name} recognized this key, but billing or credits are not active yet."
+        )),
+        429 => KeyCheckOutcome::NoCredit(format!(
+            "{name} recognized this key, but the account is rate-limited or out of quota."
+        )),
+        500..=599 => KeyCheckOutcome::Unreachable(format!(
+            "{name} returned a temporary server error (HTTP {status}). Try again in a moment."
+        )),
+        other => KeyCheckOutcome::Invalid(format!(
+            "{name} rejected the check (HTTP {other}). Verify the key and try again."
+        )),
+    }
+}
+
+pub fn verify_key(provider: Provider, key: &str) -> KeyCheckOutcome {
+    let key = match validate_key(key) {
+        Ok(k) => k,
+        Err(e) => return KeyCheckOutcome::Invalid(e.to_string()),
+    };
+    let (host, path, headers) = match verify_endpoint(provider, key) {
+        Ok(v) => v,
+        Err(e) => return KeyCheckOutcome::Invalid(e.to_string()),
+    };
+    #[cfg(windows)]
+    {
+        match crate::windows_api::request("GET", host, path, &headers, &[], |_| Ok(())) {
+            Ok(status) => interpret_key_status(provider, status),
+            Err(error) => KeyCheckOutcome::Unreachable(format!(
+                "Could not reach {} ({error:#}). Check your internet connection.",
+                provider.label()
+            )),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (host, path, headers);
+        KeyCheckOutcome::Unreachable("Live key verification requires the Windows build.".into())
+    }
+}
+
 #[cfg(windows)]
 fn post(endpoint: &Endpoint, headers: &str, body: &[u8], receive: impl FnMut(&[u8]) -> Result<()>) -> Result<u32> {
     crate::windows_api::request("POST", endpoint.host, endpoint.path, headers, body, receive)
@@ -437,5 +535,17 @@ mod tests {
         }
         assert!(reply.actions.is_empty());
         assert!(!valid_key("example\r\nX-Injected: 1"));
+    }
+
+    #[test]
+    fn key_status_maps_to_plain_language_outcomes_and_endpoints() {
+        assert!(interpret_key_status(Provider::OpenAi, 200).is_ok());
+        assert!(matches!(interpret_key_status(Provider::Anthropic, 401), KeyCheckOutcome::Invalid(_)));
+        assert!(matches!(interpret_key_status(Provider::OpenAi, 402), KeyCheckOutcome::NoCredit(_)));
+        assert!(matches!(interpret_key_status(Provider::Gemini, 429), KeyCheckOutcome::NoCredit(_)));
+        assert!(matches!(interpret_key_status(Provider::Xai, 503), KeyCheckOutcome::Unreachable(_)));
+        assert!(matches!(verify_key(Provider::OpenAi, "bad\nkey"), KeyCheckOutcome::Invalid(_)));
+        assert!(!default_model(Provider::OpenAi).is_empty());
+        assert!(!default_model(Provider::Anthropic).is_empty());
     }
 }

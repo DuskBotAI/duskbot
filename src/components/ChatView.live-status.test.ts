@@ -10,7 +10,7 @@ import type { ModelPicker } from "./ModelPicker";
 import { STATUS_EXIT_MS, STATUS_HOLD_MS, STATUS_QUIET_MS } from "./TurnPresence";
 import { STATUS_MOUNT_MS } from "@/hooks/use-reached";
 import { TYPING_MIN_MS } from "@/hooks/use-typing-hold";
-import { LINE_BACK_AFTER_REPLY_MS } from "@/lib/turn-tail";
+import { LINE_BACK_AFTER_REPLY_MS, PHONE_LINE_BACK_AFTER_REPLY_MS } from "@/lib/turn-tail";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -356,16 +356,53 @@ describe("the line after a reply has taken its place, on the phone", () => {
     expect(order()).toEqual(["ask", "reply", "slot"]);
     // the reply's last words and the engine wrapping up arrive after it landed, while the turn has not ended here yet
     engine({ type: "content.delta", streamKind: "assistant_text", itemId: "m1", delta: "." } as Partial<RuntimeEvent>);
-    for (let i = 0; i < 4; i++) {
+    for (let since = TYPING_MIN_MS + LINE_BACK_AFTER_REPLY_MS; since < PHONE_LINE_BACK_AFTER_REPLY_MS; since += LINE_BACK_AFTER_REPLY_MS) {
       act(() => void vi.advanceTimersByTime(LINE_BACK_AFTER_REPLY_MS));
       render(busyBot([ask, reply]));
-      expect(order(), `${(i + 1) * LINE_BACK_AFTER_REPLY_MS}ms on, the reply still holds the line's place`).toEqual(["ask", "reply", "slot"]);
+      expect(order(), `${since}ms on, the reply still holds the line's place`).toEqual(["ask", "reply", "slot"]);
     }
     expect(host.querySelector(".turn-status-out"), "nothing of the line folding away under it").toBeNull();
     engine({ type: "turn.completed", ok: true } as Partial<RuntimeEvent>);
     render(busyBot([ask, reply], false));
     expect(order()).toEqual(["ask", "reply", "slot"]);
     expect(host.querySelector(".turn-status-out")).toBeNull();
+  });
+
+  it("waits for a send to reach the server before it says the bot is at work", () => {
+    vi.setSystemTime(started);
+    const sending: Message = { ...ask, id: "optimistic-s1", sendId: "s1" };
+    act(() => noteSentTurn(THREAD, "s1", started));
+    render(busyBot([sending], false));
+    act(() => void vi.advanceTimersByTime(3_000));
+    expect(line(), "the bubble still says Sending…: nothing has reached the bot").toBeNull();
+    render(busyBot([{ ...sending, id: "m-s1" }], false));
+    act(() => void vi.advanceTimersByTime(100));
+    expect(line(), "the server has the message: the bot picks it up").not.toBeNull();
+  });
+
+  it("shows the line at once when the server starts the turn before the send's answer arrives", () => {
+    vi.setSystemTime(started);
+    const sending: Message = { ...ask, id: "optimistic-s1", sendId: "s1" };
+    act(() => noteSentTurn(THREAD, "s1", started));
+    render(busyBot([sending], false));
+    expect(line()).toBeNull();
+    engine({ type: "turn.started" });
+    render(busyBot([sending]));
+    act(() => void vi.advanceTimersByTime(100));
+    expect(line()).not.toBeNull();
+  });
+
+  it("comes back quietly for a bot still thinking long after its first words", () => {
+    engine({ type: "turn.started" });
+    render(busyBot([ask]));
+    const reply = fresh("reply", "Let me think this through.");
+    render(busyBot([ask, reply]));
+    act(() => void vi.advanceTimersByTime(TYPING_MIN_MS));
+    render(busyBot([ask, reply]));
+    act(() => void vi.advanceTimersByTime(PHONE_LINE_BACK_AFTER_REPLY_MS - 1));
+    expect(order()).toEqual(["ask", "reply", "slot"]);
+    act(() => void vi.advanceTimersByTime(1));
+    expect(order(), "still at work well past a wrap-up").toEqual(["ask", "reply", "line"]);
   });
 
   it("comes back for real work: a named step after the reply", () => {

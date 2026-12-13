@@ -63,7 +63,7 @@ import { browserPartFor } from "@/lib/browser-part";
 import { advancedFeature, artifactsEnabled, liveCallEnabled, voiceCallsEnabled, showToolCallsEnabled } from "@/lib/feature-flags";
 import { normalizeState } from "@/lib/mascot";
 import { peerLine, peerRequest, type PeerLine } from "@/lib/peer-message";
-import { replyHidesLine, showWorkingDots } from "@/lib/turn-tail";
+import { lineBackAfterReplyMs, replyHidesLine, sendNotYetDelivered, showWorkingDots } from "@/lib/turn-tail";
 import { useLandedReply } from "@/hooks/use-landed-reply";
 import { useNotesWork } from "@/lib/notes-arrival";
 import { useTypingHold } from "@/hooks/use-typing-hold";
@@ -1152,11 +1152,14 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const networkWait = waitsForNetwork(messages, useOffline());
   const turnBusy = Boolean(bot.busy) || sent?.phase === "sending";
   const turnStartedAt = sent?.at ?? bot.turnStartedAt;
-  const landed = useLandedReply(`${bot.id}:${bot.threadId ?? ""}`, messages);
+  const phoneAppLine = phoneApp();
+  const landed = useLandedReply(`${bot.id}:${bot.threadId ?? ""}`, messages, undefined, lineBackAfterReplyMs(phoneAppLine));
   // a reply takes the line's place in the frame it lands, even before the turn's end reaches this client; the line comes
-  // back under it for a named step or once the turn has gone on a while (on the phone only for a named step)
+  // back under it for a named step or once the turn has gone on a while (longer on the phone)
+  // on the phone a send still on its way has reached no bot yet: the line waits for the server, not for the bubble
   const waiting = Boolean(turnBusy && bot.activity !== "waiting-on-you" && showWorkingDots(turnBusy, lastMessage, undefined, sent?.phase === "sending" ? false : live.ended))
-    && !replyHidesLine(landed.sinceMs, now.phase, phoneApp());
+    && !replyHidesLine(landed.sinceMs, now.phase, phoneAppLine)
+    && !(phoneAppLine && !bot.busy && sendNotYetDelivered(sent?.phase === "sending", lastTypedMessage));
   const teammatesWorking = !bot.busy && Boolean(bot.waitingForTeammates);
   // the reply is written whole; while the engine types it the mark only looks like it is answering
   const streamingReply = useLiveReplyActive(bot.threadId);

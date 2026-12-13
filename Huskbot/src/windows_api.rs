@@ -197,3 +197,27 @@ fn credential_manager_round_trip() -> Result<()> {
     assert!(read_key(&target)?.is_none());
     Ok(())
 }
+
+pub fn list_vault_targets(prefix: &str) -> Result<Vec<String>> {
+    let filter = wide(&format!("{prefix}*"));
+    let mut count = 0;
+    let mut entries = ptr::null_mut();
+    let result = unsafe { success(CredEnumerateW(filter.as_ptr(), 0, &mut count, &mut entries)) };
+    match result {
+        Err(e) if e.raw_os_error() == Some(ERROR_NOT_FOUND as i32) => return Ok(Vec::new()),
+        other => other.context("List local vault entries")?,
+    }
+    let mut names = Vec::new();
+    // The returned array and its NUL-terminated target names share one WinCred allocation.
+    unsafe {
+        for entry in slice::from_raw_parts(entries, count as usize) {
+            let name = (**entry).TargetName;
+            let mut len = 0;
+            while *name.add(len) != 0 { len += 1; }
+            names.push(String::from_utf16_lossy(slice::from_raw_parts(name,len)));
+        }
+        CredFree(entries.cast());
+    }
+    names.sort();
+    Ok(names)
+}

@@ -34,3 +34,19 @@ test('verification pauses before filling, and the same form can resume after man
     inspectForm(profile, location.origin);
     assert.equal(field.value, 'manually-edited@example.test');
 });
+
+test('application entry can open Easy Apply and excludes final submission', () => {
+    const { applicationEntry } = require('../src/browser_session.cjs');
+    let clicked = 0;
+    const button = { innerText: 'Easy Apply', getAttribute: () => null, getClientRects: () => [{}], click: () => clicked++ };
+    global.getComputedStyle = () => ({visibility:'visible'});
+    global.location = {hostname:'www.linkedin.com',pathname:'/jobs/view/123'};
+    global.document = {querySelector: () => null, querySelectorAll: () => [button]};
+    assert.equal(applicationEntry(false), true);
+    assert.equal(clicked, 0);
+    assert.equal(applicationEntry(true), true);
+    assert.equal(clicked, 1);
+    button.innerText = 'Submit application';
+    assert.equal(applicationEntry(true), false);
+    assert.equal(clicked, 1);
+});

@@ -45,7 +45,7 @@ fn run(arguments: Vec<OsString>) -> Result<()> {
     match arguments.as_slice() {
         [] => show(default_workspace()?, Some(default_source()?)),
         [flag] if flag == OsStr::new("--help") => {
-            println!("{APP_NAME}\n  huskbot\n  huskbot open <workspace.json>\n  huskbot check-import <dusk-folder>\n  huskbot import <dusk-folder> <new-workspace.json>");
+            println!("{APP_NAME}\n  {APP_NAME}\n  {APP_NAME} open <workspace.json>\n  {APP_NAME} check-import <dusk-folder>\n  {APP_NAME} import <dusk-folder> <new-workspace.json>");
             Ok(())
         }
         [command, path] if command == OsStr::new("open") => {
@@ -63,7 +63,7 @@ fn run(arguments: Vec<OsString>) -> Result<()> {
             println!("Workspace written to {}", Path::new(destination).display());
             Ok(())
         }
-        _ => bail!("Run huskbot --help for usage."),
+        _ => bail!("Run {APP_NAME} --help for usage."),
     }
 }
 

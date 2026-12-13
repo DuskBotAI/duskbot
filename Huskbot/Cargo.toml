@@ -1,8 +1,11 @@
 [package]
 name = "huskbot"
-version = "0.8.0"
+version = "0.8.6"
 edition = "2021"
 publish = false
+
+[features]
+silas = []
 
 [dependencies]
 anyhow = "1"

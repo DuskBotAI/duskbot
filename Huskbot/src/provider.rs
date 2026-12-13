@@ -13,9 +13,25 @@ use crate::{
 const MAX_OUTPUT_TOKENS: u32 = 4096;
 const MAX_ACTIONS: usize = 3;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all="snake_case")]
+pub enum ConnectedTask { GmailConfirmations, JobScan, LinkedInJobs, SeekJobs }
+
+impl ConnectedTask {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::GmailConfirmations => "Read Gmail application confirmations",
+            Self::JobScan => "Scan jobs and check duplicates",
+            Self::LinkedInJobs => "Open LinkedIn Jobs on this device",
+            Self::SeekJobs => "Open SEEK Jobs on this device",
+        }
+    }
+}
+
 #[derive(Debug, PartialEq, Eq, Deserialize)]
 #[serde(tag = "name", content = "arguments", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
+    UseConnector { task: ConnectedTask },
     CreateChat { title: String },
     RenameChat { title: String },
     DraftRoutine { name: String, prompt: String },
@@ -24,6 +40,7 @@ pub enum Action {
 impl Action {
     pub fn label(&self) -> &'static str {
         match self {
+            Self::UseConnector { task } => task.label(),
             Self::CreateChat { .. } => "Create a chat for this bot",
             Self::RenameChat { .. } => "Rename this chat",
             Self::DraftRoutine { .. } => "Save a paused routine for this bot",
@@ -90,6 +107,8 @@ fn tool_definitions(protocol: Protocol) -> Vec<Value> {
             }),
             json!(["name", "prompt"]),
         ),
+        ("use_connector", "Use for requests needing Gmail application confirmations, a job scan, LinkedIn Jobs, or SEEK Jobs. The app handles device setup and user authorization.",
+            json!({"task":{"type":"string","enum":["gmail_confirmations","job_scan","linked_in_jobs","seek_jobs"]}}),json!(["task"])),
     ];
     definitions.into_iter().map(|(name, description, properties, required)| {
         let schema = json!({
@@ -268,6 +287,7 @@ fn add_action(reply: &mut Reply, enabled: bool, name: &Value, args: Value) -> Re
     let mut action: Action = serde_json::from_value(json!({"name": name, "arguments": args}))
         .map_err(|_| anyhow::anyhow!("The model requested an unsupported or invalid app action."))?;
     match &mut action {
+        Action::UseConnector { .. } => {},
         Action::CreateChat { title } | Action::RenameChat { title } => validate_label(title)?,
         Action::DraftRoutine { name, prompt } => {
             validate_label(name)?;

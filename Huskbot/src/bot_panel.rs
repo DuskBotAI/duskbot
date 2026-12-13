@@ -111,7 +111,7 @@ impl App {
                         self.selected_routine = Some(routine.id.clone());
                         self.view = View::Routines;
                     }
-                    ui.weak("Paused in Huskbot");
+                    ui.weak(format!("Paused in {}", crate::brand::APP_NAME));
                 }
                 if count == 0 { ui.weak("No routines for this bot."); }
                 ui.separator();
@@ -207,7 +207,7 @@ fn draft_attachment(path: &Path) -> anyhow::Result<String> {
 }
 
 #[cfg(windows)]
-fn browse_file() -> Option<PathBuf> {
+pub(super) fn browse_file() -> Option<PathBuf> {
     use std::os::windows::ffi::OsStringExt;
     use windows_sys::Win32::UI::Controls::Dialogs::{
         GetOpenFileNameW, OPENFILENAMEW, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR,

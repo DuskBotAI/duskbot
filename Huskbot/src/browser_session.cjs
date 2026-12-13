@@ -14,6 +14,9 @@ function inspectForm(profile, allowedOrigin) {
         .some(el => visible(el) && /captcha|turnstile|challenge|verify.*human/i.test([el.src, el.title, el.id, el.className].join(' ')));
     if (challenge || /verify (that )?you are (a )?human|checking your browser|complete (the |this )?captcha|verify you.re human/i.test(document.body?.innerText || ''))
         return 'I need your help with a verification step. Complete it in the open browser, then type done in this chat or select Resume.';
+    if ([...document.querySelectorAll('input[type=password]')].some(visible) ||
+        /\/(login|signin|sign-in|authwall|checkpoint)(\/|$)/i.test(location.pathname || ''))
+        return 'Sign in yourself in the browser, then return to the job listing and select Resume.';
     let count = 0;
     for (const input of document.querySelectorAll('input')) {
         if (!visible(input) || input.value || input.readOnly || input.disabled || !['text','email'].includes(input.type)) continue;
@@ -31,6 +34,20 @@ function inspectForm(profile, allowedOrigin) {
         'Your turn. Review this page, handle any remaining fields, and select Resume after moving to the next step. You control final submission.';
 }
 
+// Only offer the initial application action on a job detail page.
+function applicationEntry(activate) {
+    const linkedin = location.hostname === 'www.linkedin.com' && location.pathname.startsWith('/jobs/');
+    const seek = /^(www\.)?seek\.com\.au$/.test(location.hostname) && /^\/job\/\d+/.test(location.pathname);
+    if (!(linkedin || seek) || document.querySelector('[role="dialog"],input[type=password]')) return false;
+    const allowed = linkedin ? ['easy apply', 'apply'] : ['quick apply','apply','apply now'];
+    const button = [...document.querySelectorAll('button,a[href]')].find(el =>
+        !el.disabled && el.getAttribute('aria-disabled') !== 'true' && el.getClientRects().length &&
+        getComputedStyle(el).visibility !== 'hidden' && allowed.includes((el.innerText || '').trim().toLowerCase()));
+    if (!button) return false;
+    if (activate) button.click();
+    return true;
+}
+
 async function run() {
     const input = createInterface({input: process.stdin});
     const lines = input[Symbol.asyncIterator]();
@@ -40,20 +57,28 @@ async function run() {
     const url = new URL(config.url);
     if (url.protocol !== 'https:' || url.username || url.password) throw Error('Enter an HTTPS application URL.');
     const candidates = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA].filter(Boolean);
-    const exe = ['Google/Chrome/Application/chrome.exe','Microsoft/Edge/Application/msedge.exe']
+    const exe = (config.profileDir ? ['Google/Chrome/Application/chrome.exe'] : ['Google/Chrome/Application/chrome.exe','Microsoft/Edge/Application/msedge.exe'])
         .flatMap(name => candidates.map(root => path.join(root,name))).find(p => fs.existsSync(p));
     if (!exe) throw Error('Install Chrome or Edge to open a browser session.');
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(),'huskbot-browser-'));
-    let child, socket;
+    const dir = config.profileDir || fs.mkdtempSync(path.join(os.tmpdir(),'huskbot-browser-'));
+    fs.mkdirSync(dir,{recursive:true});
+    let child, socket, closeBrowser;
     try {
-        child = spawn(exe, ['--user-data-dir='+dir,'--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--new-window','about:blank'], {stdio:'ignore'});
+        child = spawn(exe, ['--user-data-dir='+dir,'--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--new-window','about:blank'], {stdio:['ignore','ignore','pipe']});
+        // Use only the debugging endpoint announced by the process started here.
+        let port;
+        const diagnostics = createInterface({input:child.stderr});
+        diagnostics.on('line', line=>{
+            const match = line.match(/^DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\/devtools\/browser\//);
+            if (match) port=Number(match[1]);
+        });
         let launchError;
         child.once('error', e => { launchError = e; });
         let target;
         for (let i=0; i<100 && !target; i++) {
-            if (launchError || child.exitCode !== null) throw Error('The browser could not start.');
+            if (launchError || child.exitCode !== null) throw Error('Close all connector Chrome windows, then start the application browser again.');
             try {
-                const port = fs.readFileSync(path.join(dir,'DevToolsActivePort'),'utf8').split(/\r?\n/)[0];
+                if (!port) { await wait(150); continue; }
                 const tabs = await (await fetch('http://127.0.0.1:'+Number(port)+'/json/list',{signal:AbortSignal.timeout(1000)})).json();
                 target = tabs.find(t => t.type==='page' && t.url==='about:blank');
             } catch {}
@@ -78,6 +103,7 @@ async function run() {
             });
         }
         const navigation=await call('Page.navigate',{url:url.href});
+        closeBrowser = () => call('Browser.close');
         if (navigation.errorText) throw Error('Could not open the application: '+navigation.errorText);
         for (;;) {
             let loaded=false;
@@ -91,22 +117,38 @@ async function run() {
                 const result=await call('Runtime.evaluate',{expression:'('+inspectForm.toString()+')('+JSON.stringify({name:config.name,email:config.email})+','+JSON.stringify(url.origin)+')',returnByValue:true});
                 status=result.result.value || 'I could not read this page. Please take over, then select Resume.';
             }
-            console.log('PAUSED '+status);
+            let offerApply=false;
+            if(loaded && !/verification step|Sign in yourself|different website/.test(status)) {
+                const check=await call('Runtime.evaluate',{expression:'('+applicationEntry.toString()+')(false)'});
+                offerApply=check.result.value===true;
+            }
+            console.log((offerApply?'APPLY ':'PAUSED ')+status);
             const command=await lines.next();
-            if(command.done || command.value!=='resume') break;
+            if(command.done || command.value==='stop') break;
+            if(command.value==='apply' && offerApply) {
+                await call('Runtime.evaluate',{expression:'('+applicationEntry.toString()+')(true)',userGesture:true});
+                await wait(500);
+                console.log('PAUSED Application action requested. Review the form in Chrome. If it opened in a new tab, continue there manually. You control final submission.');
+                const next=await lines.next();
+                if(next.done || next.value!=='resume') break;
+            } else if(command.value!=='resume') break;
         }
     } finally {
         input.close();
         process.stdin.pause();
+        if(closeBrowser && socket?.readyState===WebSocket.OPEN) {
+            try { await Promise.race([closeBrowser(),wait(900)]); } catch {}
+        }
         if(socket) socket.close();
         if(child && child.exitCode===null) {
             const exited=new Promise(resolve=>child.once('exit',resolve));
-            child.kill();
+            if(config.profileDir) await Promise.race([exited,wait(1200)]);
+            if(child.exitCode===null) child.kill();
             await Promise.race([exited, wait(1500)]);
         }
-        try { fs.rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:150}); } catch {}
+        if (!config.profileDir) try { fs.rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:150}); } catch {}
     }
 }
 
 if(require.main===module) run().catch(e=>{console.log('ERROR '+e.message);process.exitCode=1;});
-module.exports={inspectForm};
+module.exports={inspectForm,applicationEntry};

@@ -2,6 +2,10 @@
 mod transcript;
 #[path = "bot_panel.rs"]
 mod bot_panel;
+#[path = "job_connections.rs"]
+mod job_connections;
+#[path = "vault.rs"]
+mod vault;
 #[path = "openai_models.rs"]
 mod openai_models;
 #[path = "browser.rs"]
@@ -47,6 +51,8 @@ enum View {
     Bots,
     Routines,
     Providers,
+    Connections,
+    Vault,
 }
 
 impl View {
@@ -56,6 +62,8 @@ impl View {
             Self::Bots => "Bot profiles",
             Self::Routines => "Routines",
             Self::Providers => "Providers",
+            Self::Connections => "Account connections",
+            Self::Vault => "Password vault",
         }
     }
 }
@@ -114,6 +122,8 @@ enum ReplyRequest {
 }
 
 pub struct App {
+    vault: vault::Vault,
+    job_tools: job_connections::JobTools,
     browser: browser::Browser,
     bot_panel: bot_panel::Panel,
     display_name: String,
@@ -159,7 +169,10 @@ impl App {
         app.display_name = name;
         app
     }
-    pub fn new(workspace: Workspace, data_path: PathBuf) -> Self {
+    pub fn new(mut workspace: Workspace, data_path: PathBuf) -> Self {
+        if workspace.job_folder.is_empty() {
+            if let Some(path) = job_connections::discover_folder() { workspace.job_folder = path.display().to_string(); }
+        }
         let bot_indices: HashMap<_, _> = workspace
             .bots
             .iter()
@@ -204,6 +217,8 @@ impl App {
         }
         let bot_avatars = assign_avatars(&workspace.bots);
         let mut app = Self {
+            vault: Default::default(),
+            job_tools: Default::default(),
             browser: Default::default(),
             bot_panel: Default::default(),
             bot_avatars,
@@ -430,6 +445,20 @@ impl App {
             return;
         }
 
+        if job_connections::gmail_request(&text) {
+            if self.job_tools.idle() {
+                session.draft.clear();
+                self.chat_job("gmail",index,ctx);
+            }
+            return;
+        }
+        if job_connections::scan_request(&text) {
+            if self.job_tools.idle() {
+                session.draft.clear();
+                self.chat_job("scan",index,ctx);
+            }
+            return;
+        }
         if self.browser.accepts_reply(index, &text) {
             self.browser.resume();
             session.draft.clear();
@@ -501,6 +530,7 @@ impl App {
     fn change_view(&mut self, view: View) {
         if self.view != view {
             self.key_input.clear();
+            self.vault = Default::default();
             self.view = view;
             self.header_opened = None;
         }
@@ -516,20 +546,23 @@ impl App {
                     crate::brand::show(ui, 28.0);
                     ui.label(RichText::new(crate::brand::APP_NAME).strong().size(19.0));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if self.view == View::Chats {
-                            ui.menu_button("+ New", |ui| {
-                                if ui.button("New bot").clicked() {
-                                    self.new_bot = Some(Bot::default());
-                                    self.create_error = None;
-                                    ui.close_menu();
-                                }
-                                self.render_new_chat(ui);
-                            }).response.on_hover_text("Create a bot or conversation");
-                        } else if ui.button("Back to chats").clicked() {
+                        if self.view != View::Chats && ui.button("Back to chats").clicked() {
                             self.change_view(View::Chats);
                         }
                     });
                 });
+                if matches!(self.view, View::Chats | View::Bots) {
+                    ui.horizontal(|ui| {
+                        if ui.button("New bot").clicked() {
+                            self.new_bot = Some(Bot::default());
+                            self.create_error = None;
+                        }
+                        self.render_new_chat(ui);
+                    });
+                }
+                if ui.selectable_label(self.view == View::Connections, "Connectors").clicked() {
+                    self.change_view(View::Connections);
+                }
                 ui.add_space(5.0);
                 egui::TopBottomPanel::bottom("sidebar-footer")
                     .exact_height(44.0)
@@ -541,7 +574,7 @@ impl App {
                                     ui.label(RichText::new(&self.display_name).strong());
                                     ui.separator();
                                 }
-                                for view in [View::Bots, View::Providers] {
+                                for view in [View::Bots, View::Providers, View::Connections, View::Vault] {
                                     if ui.selectable_label(self.view == view, view.label()).clicked() {
                                         self.change_view(view);
                                         ui.close_menu();
@@ -558,17 +591,26 @@ impl App {
                     View::Bots => self.render_bot_list(ui),
                     View::Routines => self.render_routine_list(ui),
                     View::Providers => self.render_provider_list(ui),
+                    View::Connections => self.connector_sections(ui),
+                    View::Vault => {ui.heading("Local passwords");},
                 }
             });
     }
 
     fn render_new_chat(&mut self, ui: &mut Ui) {
-        if let ChatScope::Bot(index) = self.scope {
-            if ui.button("New chat").clicked() {
+        let owner = if self.view == View::Bots {
+            self.workspace.bots.iter().position(|b| Some(&b.id) == self.selected_bot.as_ref())
+        } else if let ChatScope::Bot(i) = self.scope { Some(i) } else { None };
+        if let Some(index) = owner {
+            if ui.button("New chat").on_hover_text(format!("Start a chat with {}", self.workspace.bots[index].name)).clicked() {
                 self.create_chat(index);
-                ui.close_menu();
             }
-        } else if !self.workspace.bots.is_empty() {
+        } else if self.workspace.bots.is_empty() {
+            if ui.button("New chat").on_hover_text("Create your first bot to start chatting").clicked() {
+                self.new_bot = Some(Bot::default());
+                self.create_error = None;
+            }
+        } else {
             let mut choice = None;
             ui.menu_button("New chat", |ui| {
                 for (index, bot) in self.workspace.bots.iter().enumerate() {
@@ -816,6 +858,7 @@ impl App {
         };
         self.render_chat_header(ui, index);
         let index = self.selected_chats[&self.scope];
+        self.chat_connection_prompt(ui,index);
         let scope = self.chat_scopes[index];
         let current = &self.workspace.chats[index];
         let last_is_user = current.messages.last().is_some_and(|message| message.role == "user");
@@ -944,6 +987,9 @@ impl App {
             Some(bot.connection.effective_model(&self.workspace.openai_default_model)).filter(|model| provider.is_plan() || (has_key && !model.trim().is_empty()))
         };
 
+        if self.job_tools.scanning_chat(index) { ui.label("Checking job connections…"); }
+        let mut open_tools = false;
+        let mut scan = false;
         let mut open_providers = false;
         let mut change_model = false;
         let mut send = false;
@@ -965,11 +1011,22 @@ impl App {
                         .corner_radius(9)
                         .min_size(Vec2::new(58.0, 29.0));
                     let browser_command = browser::application_request(&session.draft).is_some();
-                    let can_send = browser_command || self.browser.accepts_reply(index, &session.draft) || (ready && !session.draft.trim().is_empty());
+                    let can_send = ((job_connections::scan_request(&session.draft) || job_connections::gmail_request(&session.draft)) && self.job_tools.idle()) || browser_command || self.browser.accepts_reply(index, &session.draft) || (ready && !session.draft.trim().is_empty());
                     send = ui.add_enabled(can_send, button).on_hover_text("Enter to send · Shift+Enter for a new line").clicked()
                         || (can_send && enter);
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                         ui.menu_button("+", |ui| {
+                            if ui.button("Account connections").clicked() { open_tools=true; ui.close_menu(); }
+                            if ui.button("Gmail · check confirmations").clicked() {
+                                session.draft = "/gmail".into(); send = true; ui.close_menu();
+                            }
+                            for (site,url) in browser::ACCOUNT_SITES {
+                                if ui.button(format!("Open {site} jobs")).clicked() {
+                                    if let Err(e)=browser::open_account_site(url){session.error=Some(e.to_string());}
+                                    ui.close_menu();
+                                }
+                            }
+                            if ui.add_enabled(self.job_tools.idle(),Button::new("Run job scan")).clicked() { scan=true; ui.close_menu(); }
                             if ui.button("Open application browser").clicked() {
                                 self.bot_panel.open_computer(bot_index);
                                 self.browser.open(index, "");
@@ -1015,7 +1072,7 @@ impl App {
                 self.save_reply(index, reply);
             }
         } else if send || retry {
-            if send && (self.browser.accepts_reply(index, &session.draft) || browser::application_request(&session.draft).is_some()) {
+            if send && ((job_connections::scan_request(&session.draft) || job_connections::gmail_request(&session.draft)) || self.browser.accepts_reply(index, &session.draft) || browser::application_request(&session.draft).is_some()) {
                 self.send_message(index, bot_index, String::new(), ui.ctx());
             } else if let Some(model) = model.cloned() {
                 if send {
@@ -1031,6 +1088,10 @@ impl App {
         if change_model {
             self.connection_feedback = None;
             self.model_picker = Some((bot_index, self.workspace.bots[bot_index].connection.clone()));
+        }
+        if open_tools { self.change_view(View::Connections); }
+        if scan {
+            self.chat_job("scan",index,ui.ctx());
         }
         if open_providers {
             self.key_input.clear();
@@ -1172,7 +1233,7 @@ impl App {
         show_feedback(ui, self.key_feedback.as_ref());
     }
 
-    fn finish_action(&mut self, index: usize, approve: bool) {
+    fn finish_action(&mut self, index: usize, approve: bool, ctx: &Context) {
         let ChatScope::Bot(bot_index) = self.chat_scopes[index] else {
             return;
         };
@@ -1189,8 +1250,17 @@ impl App {
         let chat_count = self.workspace.chats.len();
         let routine_count = self.workspace.routines.len();
         let mut old_title = None;
+        let mut connector = None;
         let outcome = if approve {
             match action {
+                Action::UseConnector { task } => {
+                    if !self.job_tools.idle() || self.browser.active() {
+                        session.error=Some("Finish the active connection task, then approve again.".into());
+                        return;
+                    }
+                    connector=Some(*task);
+                    format!("Approved: {}",task.label())
+                }
                 Action::CreateChat { title } => {
                     self.workspace.chats.push(new_bot_chat(&bot.id, title.clone()));
                     format!("Created chat “{title}” for {}.", bot.name)
@@ -1238,6 +1308,14 @@ impl App {
         if session.actions.is_empty() {
             self.review_chat = None;
         }
+        use provider::ConnectedTask::*;
+        match connector {
+            Some(GmailConfirmations)=>self.chat_job("gmail",index,ctx),
+            Some(JobScan)=>self.chat_job("scan",index,ctx),
+            Some(LinkedInJobs)=>self.browser.open(index,browser::ACCOUNT_SITES[0].1),
+            Some(SeekJobs)=>self.browser.open(index,browser::ACCOUNT_SITES[1].1),
+            None=>{}
+        }
     }
 
     fn render_action_review(&mut self, ctx: &Context) {
@@ -1265,6 +1343,7 @@ impl App {
                 ui.heading(action.label());
                 ui.label(format!("{} · {}", bot.name, display_chat_title(&self.workspace.chats[index])));
                 ScrollArea::vertical().max_height(220.0).show(ui, |ui| match action {
+                    Action::UseConnector { .. } => {ui.label("This chat will ask you to connect if needed.");}
                     Action::CreateChat { title } | Action::RenameChat { title } => {
                         detail_card(ui, "Proposed title", title, false);
                     }
@@ -1287,7 +1366,7 @@ impl App {
                 });
             });
         if let Some(approve) = decision {
-            self.finish_action(index, approve);
+            self.finish_action(index, approve,ctx);
         } else if !open {
             self.review_chat = None;
         }
@@ -1318,13 +1397,11 @@ impl App {
         }
         ui.add_space(12.0);
         let mut open = false;
-        let mut create = false;
         ui.horizontal_wrapped(|ui| {
             if ui.button("Rename bot").clicked() {
                 self.rename = Some(RenameBot { index, name: bot.name.clone(), error: None });
             }
             open = ui.button("Open chats").clicked();
-            create = ui.button("New chat").clicked();
         });
         show_error(ui, self.create_error.as_deref());
         ui.add_space(14.0);
@@ -1393,9 +1470,7 @@ impl App {
                 }
             }
         }
-        if create {
-            self.create_chat(index);
-        } else if open {
+        if open {
             self.select_scope(ChatScope::Bot(index));
             self.view = View::Chats;
         }
@@ -1412,7 +1487,7 @@ impl App {
             return;
         };
         section_title(ui, "ROUTINE", &routine.name);
-        ui.label(RichText::new("Paused in Huskbot").color(WARNING).strong());
+        ui.label(RichText::new(format!("Paused in {}", crate::brand::APP_NAME)).color(WARNING).strong());
         if !routine.created_here {
             let state = if routine.was_enabled { "Enabled in Dusk Bot" } else { "Disabled in Dusk Bot" };
             ui.label(RichText::new(state).color(MUTED));
@@ -1434,6 +1509,7 @@ impl App {
     }
 
     fn render(&mut self, ctx: &Context) {
+        self.poll_job_tools(ctx);
         self.browser.poll();
         self.render_sidebar(ctx);
         self.render_bot_panel(ctx);
@@ -1444,6 +1520,8 @@ impl App {
                 View::Bots => self.render_bot(ui),
                 View::Routines => self.render_routine(ui),
                 View::Providers => self.render_provider(ui),
+                View::Connections => self.job_connections(ui),
+                View::Vault => self.vault.show(ui),
             });
         self.render_action_review(ctx);
         self.render_new_bot(ctx);
@@ -2114,6 +2192,23 @@ mod tests {
     }
 
     #[test]
+    fn new_device_scan_offers_folder_setup_in_the_origin_chat() {
+        let dir=tempfile::tempdir().unwrap();
+        let mut app=App::new(workspace(),dir.path().join("workspace.json"));
+        app.workspace.job_folder=dir.path().join("missing").display().to_string();
+        app.sessions.entry(0).or_default().draft="run the full job scan".into();
+        let ctx=Context::default();
+        app.send_message(0,0,String::new(),&ctx);
+        for (chat,expected) in [(1,false),(0,true)] {
+            let frame=ctx.run(Default::default(),|ctx|{
+                egui::CentralPanel::default().show(ctx,|ui|app.chat_connection_prompt(ui,chat));
+            });
+            assert_eq!(frame.shapes.iter().any(|s|matches!(&s.shape,egui::Shape::Text(t) if t.galley.text().contains("Connect your job-search folder"))),expected);
+        }
+        assert!(app.job_tools.idle());
+    }
+
+    #[test]
     fn new_bot_opens_its_own_saved_conversation() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("workspace.json");
@@ -2384,15 +2479,15 @@ mod tests {
             Action::CreateChat { title: "New chat".into() },
             Action::DraftRoutine { name: "Daily plan".into(), prompt: "Prepare the plan".into() },
         ];
-        app.finish_action(0, true);
+        app.finish_action(0, true,&Context::default());
         assert_eq!(app.workspace.chats[0].title, "Planning");
         assert_eq!(app.sessions[&0].actions.len(), 3);
 
         app.workspace.bots[0].connection.workspace_actions = true;
         app.select_scope(ChatScope::Bot(1));
-        app.finish_action(0, true);
-        app.finish_action(0, true);
-        app.finish_action(0, false);
+        app.finish_action(0, true,&Context::default());
+        app.finish_action(0, true,&Context::default());
+        app.finish_action(0, false,&Context::default());
         let saved = storage::load(&path).unwrap();
         assert_eq!(saved.chats[0].title, "New title");
         assert_eq!(saved.chats[2].title, "Planning");
@@ -2403,7 +2498,7 @@ mod tests {
 
         app.sessions.get_mut(&0).unwrap().actions.push(Action::RenameChat { title: "Bad save".into() });
         app.data_path = path.join("unwritable.json");
-        app.finish_action(0, true);
+        app.finish_action(0, true,&Context::default());
         assert_eq!(app.workspace.chats[0].title, "New title");
         assert_eq!(app.workspace.chats[0].messages.len(), 3);
         assert_eq!(app.sessions[&0].actions.len(), 1);

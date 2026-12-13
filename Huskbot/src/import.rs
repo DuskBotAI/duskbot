@@ -101,6 +101,7 @@ pub fn import(source: &Path) -> Result<Workspace> {
     let routines =
         optional_json::<DuskRoutines>(snapshot.path(), ROUTINES)?.map_or_else(Vec::new, |r| r.routines);
     let mut workspace = Workspace {
+        job_folder: String::new(),
         openai_default_model: String::new(),
         schema_version: SCHEMA_VERSION,
         bots: Vec::new(),

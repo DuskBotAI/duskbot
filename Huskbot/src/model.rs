@@ -7,6 +7,8 @@ pub struct Workspace {
     pub schema_version: u32,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub openai_default_model: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub job_folder: String,
     pub bots: Vec<Bot>,
     pub chats: Vec<Chat>,
     pub routines: Vec<Routine>,
@@ -16,6 +18,7 @@ impl Default for Workspace {
     fn default() -> Self {
         Self {
             schema_version: SCHEMA_VERSION,
+            job_folder: String::new(),
             openai_default_model: String::new(),
             bots: Vec::new(),
             chats: Vec::new(),

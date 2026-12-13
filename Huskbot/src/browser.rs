@@ -11,6 +11,7 @@ pub(super) struct Browser {
     name: String,
     email: String,
     error: String,
+    temporary: bool,
     session: Option<Session>,
 }
 
@@ -20,6 +21,7 @@ struct Session {
     events: Receiver<String>,
     status: String,
     paused: bool,
+    can_apply: bool,
     finished: bool,
 }
 
@@ -28,6 +30,11 @@ struct Session {
 pub(super) fn application_request(text: &str) -> Option<&str> {
     let text = text.trim();
     let (verb, rest) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
+    for (site,url) in ACCOUNT_SITES {
+        if ["open","connect","sign in to"].iter().any(|v|text.eq_ignore_ascii_case(&format!("{v} {site}"))) {
+            return Some(url);
+        }
+    }
     if verb.eq_ignore_ascii_case("/apply") {
         return Some(rest.trim());
     }
@@ -38,6 +45,26 @@ pub(super) fn application_request(text: &str) -> Option<&str> {
     let request = request.trim_end_matches(':').trim_end();
     ["apply to this job", "apply for this job", "open application browser"]
         .iter().any(|phrase| request.eq_ignore_ascii_case(phrase)).then_some(url)
+}
+
+pub(super) const ACCOUNT_SITES: [(&str, &str); 2] = [
+    ("LinkedIn", "https://www.linkedin.com/jobs/"),
+    ("SEEK", "https://www.seek.com.au/"),
+];
+
+fn account_profile() -> anyhow::Result<PathBuf> {
+    let local = std::env::var_os("LOCALAPPDATA").ok_or_else(|| anyhow::anyhow!("Local app data folder unavailable."))?;
+    Ok(PathBuf::from(local).join(crate::brand::APP_NAME).join("ChromeProfile"))
+}
+
+pub(super) fn open_account_site(url: &str) -> anyhow::Result<()> {
+    let exe = ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"].iter()
+        .filter_map(std::env::var_os).map(|p| PathBuf::from(p).join("Google/Chrome/Application/chrome.exe"))
+        .find(|p| p.is_file()).ok_or_else(|| anyhow::anyhow!("Google Chrome is not installed."))?;
+    let mut profile_arg = std::ffi::OsString::from("--user-data-dir=");
+    profile_arg.push(account_profile()?);
+    Command::new(exe).arg(profile_arg).args(["--no-first-run","--no-default-browser-check",url]).spawn()?;
+    Ok(())
 }
 
 impl Browser {
@@ -71,7 +98,8 @@ impl Browser {
             .map_err(|e| anyhow::anyhow!("Could not start the Node.js browser helper: {e}"))?;
         let mut input = child.stdin.take().unwrap();
         let output = child.stdout.take().unwrap();
-        let config = serde_json::json!({"url":url,"name":self.name.trim(),"email":self.email.trim()});
+        let profile_dir = if self.temporary { None } else { Some(account_profile()?) };
+        let config = serde_json::json!({"profileDir":profile_dir,"url":url,"name":self.name.trim(),"email":self.email.trim()});
         writeln!(input, "{config}")?;
         let (tx, events) = mpsc::channel();
         let ctx = ctx.clone();
@@ -84,7 +112,7 @@ impl Browser {
             drop(tx);
             ctx.request_repaint();
         });
-        self.session = Some(Session { chat, input, events, status:"Opening the application…".into(), paused:false, finished:false });
+        self.session = Some(Session { chat, input, events, status:"Opening the application…".into(), paused:false, can_apply:false, finished:false });
         Ok(())
     }
 
@@ -96,10 +124,25 @@ impl Browser {
             ui.heading("Application browser");
             ui.label("Application URL");
             ui.text_edit_singleline(&mut self.url);
+            ui.checkbox(&mut self.temporary, "Use a temporary browser profile");
+            if !self.temporary { ui.weak("Uses your saved connector sign-ins. Close the connector Chrome windows before starting."); }
+            if !self.temporary {
+                let host=self.url.strip_prefix("https://").and_then(|rest|rest.split('/').next()).unwrap_or("");
+                for (site,url) in ACCOUNT_SITES {
+                    if Some(host.trim_start_matches("www."))==url.strip_prefix("https://www.").and_then(|r|r.split('/').next()) {
+                        if ui.button(format!("Sign in to {site} on this device")).clicked() {
+                            self.error=match open_account_site(url) {
+                                Ok(())=>"After signing in, close the connector Chrome window and select Open application to continue.".into(),
+                                Err(e)=>e.to_string()
+                            };
+                        }
+                    }
+                }
+            }
             ui.label("Fill these optional contact details on this website");
             ui.add(TextEdit::singleline(&mut self.name).hint_text("Full name"));
             ui.add(TextEdit::singleline(&mut self.email).hint_text("Email address"));
-            ui.weak("Huskbot opens a separate browser window and pauses for verification. You control final submission.");
+            ui.weak(format!("{} opens a separate browser window and pauses for verification. You control final submission.", crate::brand::APP_NAME));
             if !self.error.is_empty() { ui.colored_label(WARNING, &self.error); }
             ui.horizontal(|ui| {
                 start = ui.button("Open application").clicked();
@@ -130,7 +173,8 @@ impl Browser {
         while !s.finished {
             match s.events.try_recv() {
                 Ok(line) => {
-                    if let Some(message) = line.strip_prefix("PAUSED ") {
+                    if let Some(message) = line.strip_prefix("PAUSED ").or_else(||line.strip_prefix("APPLY ")) {
+                        s.can_apply = line.starts_with("APPLY ");
                         s.status = message.to_owned();
                         s.paused = true;
                     } else if let Some(error) = line.strip_prefix("ERROR ") {
@@ -157,6 +201,13 @@ impl Browser {
                 if s.finished {
                     dismiss = ui.button("Dismiss").clicked();
                 } else {
+                    if s.can_apply && s.paused && ui.button("Open application form").clicked() {
+                        if writeln!(s.input, "apply").is_ok() {
+                            s.paused=false;
+                            s.can_apply=false;
+                            s.status="Opening the application form…".into();
+                        } else { s.finished=true; s.status="Browser connection closed.".into(); }
+                    }
                     if ui.add_enabled(s.paused, Button::new("Resume")).clicked() {
                         s.resume();
                     }

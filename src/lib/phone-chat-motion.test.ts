@@ -43,6 +43,14 @@ describe("the phone chat's measured receive side", () => {
     expect(chat).not.toContain("--phone-");
   });
 
+  it("moves the page's jump pill on transitions, so a flick back while it leaves turns it around instead of restarting", () => {
+    const css = readFileSync(join(here, "../mobile/mobile.css"), "utf8");
+    expect(css).not.toMatch(/@keyframes phone-jump-(in|out)/);
+    expect(css).toMatch(/\.chat-jump \{\n    animation: none;\n[^}]*transition: opacity var\(--phone-jump-in\) var\(--phone-jump-ease\), transform var\(--phone-jump-in\)/);
+    expect(css).toMatch(/\.chat-jump\[data-leaving\] \{\n    opacity: 0;\n[^}]*transition-duration: var\(--phone-jump-out\);/);
+    expect(css).toMatch(/@starting-style \{\n    \.dusk-mobile \[data-mobile-chat\] \.chat-jump \{ opacity: 0;/);
+  });
+
   it("draws the native jump pill with the same values", () => {
     const swift = readFileSync(join(here, "../../apps/mobile/ios/App/App/GlassChromePlugin.swift"), "utf8");
     const { inMs, outMs, scale, drop, curve } = PHONE_CHAT_MOTION.jump;

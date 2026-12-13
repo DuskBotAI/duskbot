@@ -101,6 +101,9 @@ export const ACCOUNT_ROUTES = {
   deviceLookup: "/v1/auth/device", //           GET ?code=XXXXX-XXXXX -> DeviceLookupAnswer
   deviceApprove: "/v1/auth/device/approve", //  POST { userCode } -> { ok: true }
   deviceDeny: "/v1/auth/device/deny", //        POST { userCode } -> { ok: true }
+  /** the same-machine hop (RFC 8252 loopback): a desktop sign-in whose app listens on 127.0.0.1 gets a one-time grant and the
+   *  app's own address to take it to, instead of the approve page. `skipped` only reports why the page shows instead. */
+  deviceHop: "/v1/auth/device/hop", //          POST { userCode, skipped?: "mobile" | "failed" } -> { url } | { ok: true }
   // apps
   /** GET ?provider&code_challenge&code_challenge_method=S256&state&redirect_uri=APP_AUTH_REDIRECT: 302 to the provider
    * (provider=email opens the website sign-in first); it ends at the deep link with a one-time code. */
@@ -148,7 +151,10 @@ export const ACCOUNT_ROUTES = {
   /** a phone redeems a desktop's PhoneSignInGrant code -> AppGrant; errors { error: invalid_request | invalid_code |
    * expired | used | rate_limited } */
   appPhoneSignIn: "/api/cloud/app/sign-in/phone", // POST { code, deviceName, platform, appVersion? }
+  /** POST { deviceName, platform, appVersion?, intent?, email?, loopbackPort? }: loopbackPort is the app's one-off listener on
+   *  127.0.0.1 for this sign-in (DESKTOP_HOP_PATH), which lets the website skip the approve page */
   desktopAuthorize: "/api/cloud/desktop/authorize",
+  /** POST { deviceCode, grant? }: `grant` is the one the website sent to the app's listener; without it, the usual polling */
   desktopToken: "/api/cloud/desktop/token",
   appSession: "/api/cloud/desktop/session", //  GET -> AppSessionAnswer; DELETE {} -> { ok: true }
   /** bearer app session: the person's avatar (shared/user-avatar.ts): "photo", "g:<seed>", or null for the default. */
@@ -200,7 +206,11 @@ export interface NotificationPrefs {
 export const NOTIFICATION_DEFAULTS: NotificationPrefs = { cloudStatus: true, product: true };
 /** `onboarded`: the page's first-run steps were finished, in any browser */
 export interface AccountAnswer { account: AccountView; identities: IdentityView[]; sessions: SessionView[]; notifications: NotificationPrefs; onboarded: boolean }
-export interface DeviceLookupAnswer { /** this browser signed in after the app asked: approved without a click */ fresh?: boolean; /** and the account was made by this sign-in */ created?: true; device: { name: string; platform: string }; userCode: string; expiresAt: number; /** the app's account step, bound to this sign-in */ intent?: AccountIntent; /** where the website goes once approved */ next?: string }
+export interface DeviceLookupAnswer { /** this browser signed in after the app asked: approved without a click */ fresh?: boolean; /** and the account was made by this sign-in */ created?: true; device: { name: string; platform: string }; userCode: string; expiresAt: number; /** the app's account step, bound to this sign-in */ intent?: AccountIntent; /** where the website goes once approved */ next?: string; /** the app on this computer can take the sign-in itself: ask deviceHop */ hop?: true }
+/** the path of the desktop app's one-off loopback listener: GET ?code=<userCode>&grant=<grant>, answered with a 302 back to the website */
+export const DESKTOP_HOP_PATH = "/dusk-signin";
+/** the website's answer to a hop: the app's listener address with the code and grant */
+export interface DeviceHopAnswer { url: string }
 /** what an app sign-in ends in (Admin contract v1's verify answer). */
 export interface AppGrant {
   cloudContractVersion: 1;

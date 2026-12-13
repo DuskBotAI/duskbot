@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pacedMs } from "@/lib/motion-speed";
 
 
-import { FOLLOW, OWN_ENTRANCE, ROW_ENTER_EASE, ROW_ENTER_MS, ROW_RISE_PX, rowEnter, springTiming, useArrivalFlow } from "./use-arrival-flow";
+import { FOLLOW, OWN_ENTRANCE, PHONE_SEND_FLOW, ROW_ENTER_EASE, ROW_ENTER_MS, ROW_RISE_PX, rowEnter, sendFlow, springTiming, useArrivalFlow } from "./use-arrival-flow";
 
 // happy-dom has no layout: each element reports the offsets the test gives it, and animations are recorded
 type Recorded = { el: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions };
@@ -106,6 +106,21 @@ describe("useArrivalFlow", () => {
     expect(scroller.scrollTop).toBe(860);
     expect(holds).toBe(1);
     expect(moved(column)[0]?.keyframes[0]?.transform).toBe(`translateY(${860 - before}px)`);
+  });
+
+  it("on the phone follows a reply taller than the view to its end, and keeps following", () => {
+    document.documentElement.dataset.mobileApp = "ios";
+    try {
+      draw(true, 0);
+      addRow(900, "start");
+      place(slot, 1800, column);
+      scrollHeight = 1900;
+      draw(true, 1);
+      expect(scroller.scrollTop).toBe(scrollHeight - CLIENT);
+      expect(holds).toBe(0);
+    } finally {
+      delete document.documentElement.dataset.mobileApp;
+    }
   });
 
   it("follows a reply that fits to the end, as before", () => {
@@ -260,5 +275,98 @@ describe("the follow", () => {
     const points = curve(springTiming(420, 32));
     expect(Math.max(...points)).toBeGreaterThan(1);
     expect(points.at(-1)).toBe(1);
+  });
+});
+
+describe("two sends in a row", () => {
+  const send = (top: number, height: number) => {
+    addRow(top, "end");
+    place(slot, top + height, column);
+    scrollHeight += height;
+    scroller.scrollTop = scrollHeight - CLIENT;
+  };
+
+  it("on the phone stacks the second glide onto the first still running, so the list keeps the speed it has", () => {
+    document.documentElement.dataset.mobileApp = "ios";
+    try {
+      draw(true, 0);
+      send(900, 56);
+      draw(true, 1);
+      send(956, 56);
+      draw(true, 2);
+      const [first, second] = moved(column);
+      expect(first?.options).toEqual({ duration: PHONE_SEND_FLOW.duration, easing: PHONE_SEND_FLOW.easing });
+      expect(second?.options).toEqual({ duration: PHONE_SEND_FLOW.duration, easing: PHONE_SEND_FLOW.easing, composite: "add" });
+      expect(second?.keyframes[0]?.transform, "only what the second added: the first carries its own").toBe("translateY(56px)");
+    } finally {
+      delete document.documentElement.dataset.mobileApp;
+    }
+  });
+
+  it("on the desktop replaces the first glide with one ease, exactly as on dev", () => {
+    const cancels: ReturnType<typeof vi.fn>[] = [];
+    vi.mocked(HTMLElement.prototype.animate).mockImplementation(function (this: HTMLElement, keyframes, options) {
+      recorded.push({ el: this, keyframes: keyframes as Keyframe[], options: options as KeyframeAnimationOptions });
+      const anim = fakeAnimation();
+      cancels.push(anim.cancel);
+      return anim as unknown as Animation;
+    });
+    draw(true, 0);
+    send(900, 56);
+    draw(true, 1);
+    send(956, 56);
+    draw(true, 2);
+    const glides = moved(column);
+    // dev's desktop send glide: 200ms on the entering ease, at the shipped pace
+    const desk = { duration: 280, easing: "cubic-bezier(0.25, 0.85, 0.3, 1)" };
+    expect(sendFlow()).toEqual(desk);
+    expect(glides.map((glide) => glide.options)).toEqual([desk, desk]);
+    expect(cancels[recorded.indexOf(glides[0]!)], "the first glide gives way to the second").toHaveBeenCalled();
+  });
+
+  it("never lets a glide the engine refuses break the send", () => {
+    document.documentElement.dataset.mobileApp = "ios";
+    try {
+      vi.mocked(HTMLElement.prototype.animate).mockImplementation(() => { throw new TypeError("Failed to parse easing"); });
+      draw(true, 0);
+      send(900, 56);
+      expect(() => draw(true, 1)).not.toThrow();
+      expect(scroller.scrollTop, "the list still reaches its end").toBe(scrollHeight - CLIENT);
+    } finally {
+      delete document.documentElement.dataset.mobileApp;
+    }
+  });
+});
+
+describe("a chat too short to scroll", () => {
+  /** The rows rest on the list's foot: the card above them goes with a send, so the newest row drops by `drop`. */
+  const sendDropping = (drop: number) => {
+    scrollHeight = CLIENT;
+    scroller.scrollTop = 0;
+    const intro = column.querySelector<HTMLElement>("[data-message-row]")!;
+    let introTop = 300;
+    intro.getBoundingClientRect = () => ({ top: introTop }) as DOMRect;
+    draw(true, 0);
+    introTop = 300 + drop;
+    addRow(560, "end");
+    draw(true, 1);
+  };
+
+  it("on the phone glides its rows down when what sat above them leaves with a send, instead of dropping them in a frame", () => {
+    document.documentElement.dataset.mobileApp = "ios";
+    try {
+      sendDropping(150);
+      const [glide] = moved(column);
+      expect(glide?.keyframes).toEqual([{ transform: "translateY(-150px)" }, { transform: "translateY(0px)" }]);
+      expect(glide?.options).toEqual({ duration: PHONE_SEND_FLOW.duration, easing: PHONE_SEND_FLOW.easing });
+      expect(clip.style.overflowY, "rows drawn above the list's foot stay visible: nothing clips them while they glide down").toBe("");
+    } finally {
+      delete document.documentElement.dataset.mobileApp;
+    }
+  });
+
+  it("on the desktop leaves the rows where they land, as on dev", () => {
+    sendDropping(150);
+    expect(moved(column)).toHaveLength(0);
   });
 });

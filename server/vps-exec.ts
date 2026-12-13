@@ -4,14 +4,13 @@ import { tmpdir } from "node:os";
 import { dirname, join, posix, relative, sep } from "node:path";
 import { guestWorkspaceToHost } from "./bot-attachment.ts";
 import { clipExecOutput, VM_WORKSPACE_GUEST, type ContainerExecResult } from "./container-computer.ts";
+import { EXEC_WRAPPER, execStop, parseExecMarker } from "./exec-outcome.ts";
 import { defaultRunner, vpsDockerArgs, type VpsCommandRunner } from "./vps-computer.ts";
 
 const CONTAINER_ID = /^[a-f0-9]{12,64}$/i;
 const DEFAULT_SECONDS = 60;
 const MAX_SECONDS = 300;
 const MAX_COMMAND = 20_000;
-// the command runs as one argv entry inside the box: nothing the bot writes is parsed by a shell on the host
-const WRAPPER = 'timeout -k 5 "$1" sh -lc "$2"; code=$?; printf "\\n%s%s\\n" "$3" "$code" >&2';
 
 export const NO_EXEC_COMPUTER =
   "You have no Local VM or VPS desktop in this turn, so this command did not run. For a command on this computer use your own shell tool (Bash, shell_run_command) if you have one; for a VM or VPS desktop call select_computer first; with neither, do the task another way and do not call vm_exec again this turn.";
@@ -28,7 +27,8 @@ export function vpsExecArgs(alias: string, containerId: string, command: string,
     "exec", "-u", "cua", "-w", VM_WORKSPACE_GUEST,
     "-e", "HOME=/home/cua", "-e", `DISPLAY=:${opts.display}`,
     containerId,
-    "sh", "-c", WRAPPER, "dusk-exec", String(opts.seconds), command, opts.marker,
+    // the command runs as one argv entry inside the box: nothing the bot writes is parsed by a shell on the host
+    "sh", "-c", EXEC_WRAPPER, "dusk-exec", String(opts.seconds), command, opts.marker,
   ]);
 }
 
@@ -37,7 +37,7 @@ export async function vpsContainerExec(
   alias: string,
   containerId: string,
   command: string,
-  options: { timeoutSeconds?: number; display?: number; runner?: VpsCommandRunner; signal?: AbortSignal } = {},
+  options: { timeoutSeconds?: number; display?: number; runner?: VpsCommandRunner; signal?: AbortSignal; now?: () => number } = {},
 ): Promise<ContainerExecResult> {
   if (typeof command !== "string" || !command.trim()) throw refusal("command is required", 400);
   if (command.length > MAX_COMMAND) throw refusal("command is too long", 400);
@@ -45,6 +45,8 @@ export async function vpsContainerExec(
   const seconds = Math.min(Math.max(Math.floor(options.timeoutSeconds ?? DEFAULT_SECONDS), 1), MAX_SECONDS);
   const marker = `dusk-exit-${randomBytes(8).toString("hex")}:`;
   const args = vpsExecArgs(alias, containerId, command, { seconds, display: options.display ?? 1, marker });
+  const now = options.now ?? Date.now;
+  const started = now();
   let out: { stdout: string; stderr: string };
   try {
     out = await (options.runner ?? defaultRunner)(args, { timeoutMs: (seconds + 20) * 1000, ...(options.signal ? { signal: options.signal } : {}) });
@@ -57,10 +59,13 @@ export async function vpsContainerExec(
   }
   const at = out.stderr.lastIndexOf(marker);
   if (at < 0) throw refusal("The command's result was lost on the way back from your VPS computer. Check its effect before running it again.", 502);
-  const exitCode = Number.parseInt(out.stderr.slice(at + marker.length), 10);
+  const { exitCode, memory } = parseExecMarker(out.stderr.slice(at + marker.length));
   const stderr = out.stderr.slice(0, at).replace(/\n$/, "");
-  const code = Number.isInteger(exitCode) ? exitCode : 1;
-  return { exitCode: code, stdout: clipExecOutput(out.stdout), stderr: clipExecOutput(stderr), timedOut: code === 124 || code === 137 };
+  const stopped = execStop({ exitCode, seconds, ranMs: now() - started, memory });
+  return {
+    exitCode, stdout: clipExecOutput(out.stdout), stderr: clipExecOutput(stderr), timedOut: stopped === "timeout",
+    ...(stopped ? { stopped } : {}), ...(stopped && stopped !== "timeout" && memory.limitBytes ? { memoryLimitBytes: memory.limitBytes } : {}),
+  };
 }
 
 const GUEST_HOME = "/home/cua";

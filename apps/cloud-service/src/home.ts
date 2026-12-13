@@ -6,6 +6,7 @@
 // platform's own folders and swap; the root disk (Docker's images and volumes) persists across a stop and a reboot; exec
 // and file uploads run as that user; a pause keeps memory and processes, so nothing has to stop before it.
 import { CLOUD_HOME } from "../../../electron/legacy-names.mjs";
+import { createHash } from "node:crypto";
 import { CLOUD_HOME_MARKER_FILE, homeEnv, shellQuote, type DashboardLink } from "../../dashboard/server/clouds/bootstrap.ts";
 import type { MachineImage, HomeBootInput } from "./provider.ts";
 import { machineVerifyScript, type ReleaseKey } from "./release-signing.ts";
@@ -405,9 +406,12 @@ case "\${1:-}" in
   stop) systemctl stop omb-home.service; echo stopped ;;
   status) systemctl is-active omb-home.service || true; [ -f ${ROOT}/installed ] && cat ${ROOT}/installed || echo none ;;
   snapshot)
-    # the volume as a backup reads it, from the running home: each SQLite database through an online backup, the rest as it is
-    out=${INSTABOX_SNAPSHOT_FILE}; part="$out.part"; rm -f "$out" "$part"
-    dbs="$(mktemp -d ${INSTABOX_USER_HOME}/.omb-dbs.XXXXXX)"
+    # the volume as a backup reads it, from the running home: each SQLite database through an online backup, the rest as it is.
+    # /data is the home user's own, so the machine user's folder in it is entered once and must be that user's real
+    # folder; everything after is relative to it, so nothing swapped in under its name is ever written through as root
+    cd ${INSTABOX_USER_HOME} && [ "$(stat -c %U .)" = user ] || { echo "snapshot failed"; exit 3; }
+    out=${INSTABOX_SNAPSHOT_FILE.split("/").at(-1)}; part="$out.part"; rm -f "$out" "$part"
+    dbs="$(mktemp -d ./.omb-dbs.XXXXXX)"
     sync
     while IFS= read -r -d '' db; do
       install -d "$dbs/$(dirname "$db")"
@@ -420,7 +424,7 @@ case "\${1:-}" in
     if [ -d "$dbs/data" ]; then tar -C "$dbs" --numeric-owner -rf "$part" data; fi
     rm -rf "$dbs"; chown user:user "$part"; chmod 0600 "$part"; mv "$part" "$out"
     echo "snapshot $(stat -c %s "$out")" ;;
-  snapshot-done) rm -f ${INSTABOX_SNAPSHOT_FILE}; echo removed ;;
+  snapshot-done) cd ${INSTABOX_USER_HOME} && [ "$(stat -c %U .)" = user ] && rm -f ${INSTABOX_SNAPSHOT_FILE.split("/").at(-1)}; echo removed ;;
   desktop-status)
     s="$(cat ${DESKTOP_IMAGE_STATUS} 2>/dev/null || echo none)"
     if [ "$s" != ready ] && systemctl is-active --quiet omb-desktop-image.service; then echo building; else echo "$s"; fi ;;
@@ -464,7 +468,14 @@ export function startCommand(origin: string, upstream: string = origin): string 
 export const RESTORE_COMMAND = `sudo -n ${HOME_CONTROL} restore ${INSTABOX_RESTORE_FILE}`;
 export const ROLLBACK_COMMAND = `sudo -n ${HOME_CONTROL} rollback`;
 export const SNAPSHOT_COMMAND = `sudo -n ${HOME_CONTROL} snapshot`;
-export const SNAPSHOT_DONE_COMMAND = `sudo -n ${HOME_CONTROL} snapshot-done`;
+/** The tar emptied before it is removed: a read the backup stopped part way can leave the provider's reader holding it
+ *  open, and a removed file still held open keeps its 6 GB on the home's disk (2026-12-10). Emptied as the machine user,
+ *  who owns it, and only when it is a plain file: as root, a link planted in its place would empty whatever it named */
+export function snapshotDoneCommand(file = INSTABOX_SNAPSHOT_FILE, done = `sudo -n ${HOME_CONTROL} snapshot-done`): string {
+  const f = shellQuote(file);
+  return `if [ -f ${f} ] && [ ! -L ${f} ]; then : > ${f}; fi; ${done}`;
+}
+export const SNAPSHOT_DONE_COMMAND = snapshotDoneCommand();
 export const DESKTOP_STATUS_COMMAND = `sudo -n ${HOME_CONTROL} desktop-status`;
 /** marks the self-test read in a command line (the fake machine answers it by this) */
 export const SELF_TEST_CHECKS_MARK = "dusk-selftest-checks";
@@ -554,6 +565,76 @@ if [ -n "$fixed" ]; then echo "healed$fixed"; else echo ok; fi
 `;
 export const computerCheckCommand = (refreshGate: boolean) => `sudo -n bash -c ${shellQuote(COMPUTER_CHECK_SCRIPT)} ${COMPUTER_CHECK_MARK}${refreshGate ? " refresh" : ""}`;
 
+/** marks the disk upkeep in a command line (the fake machine answers it by this) */
+export const DISK_UPKEEP_MARK = "dusk-disk-upkeep";
+/** a disk at or above this share used, or with less than this free, is under pressure */
+export const DISK_LINE = { pct: 90, freeKb: 1024 * 1024 } as const;
+/**
+ * Frees what can be had again on a home whose root disk (docker's images and volumes, a fixed 16 GiB on InstaBox) is
+ * under pressure, safest first, measuring again after each step and stopping once it is under the line: docker's build
+ * cache, dangling images, the journal down to 200 MB, apt's cache, tags of the bot computers' image other than the one
+ * the installed package names (`docker image rm` refuses one a container uses). With the argument `snapshot` (sent only
+ * when no backup can be reading it) it also removes a backup's leftover snapshot tar and its scratch older than 30
+ * minutes, whatever the disks hold: the tar holds the home's secrets in clear. Never containers, volumes or anything
+ * else of /data. Prints one line:
+ * `disk root <pct> <free kb> data <pct> <free kb> freed <kb> [step|step-failed]...`, or `disk unknown`.
+ */
+export const DISK_UPKEEP_SCRIPT = `set -u
+# ${DISK_UPKEEP_MARK}
+snapshot="\${1:-}"
+snap=${INSTABOX_SNAPSHOT_FILE}
+use() { df -Pk "$1" 2>/dev/null | awk 'NR==2 { sub("%", "", $5); print $5, $4, $1 }'; }
+measure() {
+  local r d
+  r="$(use /)"; d="$(use /data)"; [ -n "$d" ] || d="$r"
+  read -r root_pct root_kb root_fs <<< "$r"
+  read -r data_pct data_kb data_fs <<< "$d"
+}
+over() { [ "$1" -ge ${DISK_LINE.pct} ] || [ "$2" -lt ${DISK_LINE.freeKb} ]; }
+pressed() { case "$1" in root) over "$root_pct" "$root_kb" ;; data) over "$data_pct" "$data_kb" ;; *) true ;; esac; }
+steps=""
+# a step's own exit: 0 freed something, 2 had nothing to do, else failed
+step() {
+  local name="$1" disk="$2" rc; shift 2
+  pressed "$disk" || return 0
+  "$@" >/dev/null 2>&1; rc=$?
+  case "$rc" in 0) steps="$steps $name" ;; 2) ;; *) steps="$steps $name-failed" ;; esac
+  measure
+}
+docker_up() { command -v docker >/dev/null 2>&1 && [ -S /var/run/docker.sock ]; }
+old_images() {
+  local want img removed=""
+  want="$(sed -n 's/^export const BOT_DESKTOP_IMAGE = "\\(.*\\)";.*/\\1/p' ${APP}/shared/bot-desktop.ts 2>/dev/null | head -n 1)"
+  [[ "$want" =~ ^[a-z0-9./-]+:v[0-9]+$ ]] || return 2
+  while IFS= read -r img; do
+    [ "$img" = "$want" ] && continue
+    timeout 60 docker image rm "$img" >/dev/null 2>&1 && removed=1
+  done < <(timeout 30 docker image ls --format '{{.Repository}}:{{.Tag}}' "\${want%:*}" 2>/dev/null | grep -v ':<none>$')
+  [ -n "$removed" ] || return 2
+}
+old_snapshot() {
+  local found=""
+  [ -n "$(find "$snap.part" -maxdepth 0 -mmin +30 2>/dev/null)" ] && { rm -f "$snap.part"; found=1; }
+  [ -n "$(find ${INSTABOX_USER_HOME} -maxdepth 1 -name '.omb-dbs.*' -mmin +30 2>/dev/null)" ] && { find ${INSTABOX_USER_HOME} -maxdepth 1 -name '.omb-dbs.*' -mmin +30 -exec rm -rf {} +; found=1; }
+  if [ -n "$(find "$snap" -maxdepth 0 -mmin +30 2>/dev/null)" ]; then ${SNAPSHOT_DONE_COMMAND} || return 1; found=1; fi
+  [ -n "$found" ] || return 2
+}
+measure
+[ -n "$root_pct" ] || { echo "disk unknown"; exit 0; }
+root0=$root_kb; data0=$data_kb
+if docker_up; then
+  step build-cache root timeout 90 docker builder prune -f
+  step dangling-images root timeout 90 docker image prune -f
+fi
+command -v journalctl >/dev/null 2>&1 && step journal root timeout 90 journalctl --vacuum-size=200M
+command -v apt-get >/dev/null 2>&1 && step apt root timeout 90 apt-get clean
+docker_up && step old-images root old_images
+[ "$snapshot" = snapshot ] && step snapshot always old_snapshot
+freed=$((root_kb - root0)); [ "$data_fs" = "$root_fs" ] || freed=$((freed + data_kb - data0)); [ "$freed" -ge 0 ] || freed=0
+echo "disk root $root_pct $root_kb data $data_pct $data_kb freed $freed$steps"
+`;
+export const diskUpkeepCommand = (snapshot: boolean) => `sudo -n bash -c ${shellQuote(DISK_UPKEEP_SCRIPT)} ${DISK_UPKEEP_MARK}${snapshot ? " snapshot" : ""}`;
+
 /** marks the clock check in a command line (the fake machine answers it by this) */
 export const CLOCK_CHECK_MARK = "dusk-clock-check";
 const CLOCK_CHECK_SCRIPT = `set -u
@@ -566,9 +647,28 @@ export function clockCheckCommand(nowMs: number): string {
   return `sudo -n bash -c ${shellQuote(CLOCK_CHECK_SCRIPT)} ${CLOCK_CHECK_MARK} ${Math.floor(nowMs / 1000)}`;
 }
 
+/**
+ * Puts this service's omb-home on a home that runs another one, in place: omb-home is written once at setup, so its
+ * fixes (the snapshot's link checks, 2026-12-11) reached no home set up before them. Prints `control current` when the
+ * file already matches, `control updated` once replaced, else `control failed`. The new file is checked against its
+ * sha256 before it goes in, and goes in under a new name renamed over the old, so a run of the old one finishes as it
+ * began. Nothing restarts: each omb-home command reads the file anew. `sudo` and `owner` are for tests only.
+ */
+export function controlRefresh(options: { releaseKeys: readonly ReleaseKey[]; requireSigned: boolean }, at = { path: HOME_CONTROL, sudo: "sudo -n ", owner: "-o root -g root " }): { sha256: string; command: string } {
+  const script = homeControlScript(options), sha256 = createHash("sha256").update(script).digest("hex");
+  const { path, sudo, owner } = at, next = shellQuote(`${path}.new`), dest = shellQuote(path);
+  const command = [
+    `want=${sha256}; have=$(${sudo}sha256sum ${dest} 2>/dev/null | cut -c1-64)`,
+    `if [ "$have" = "$want" ]; then echo "control current"; exit 0; fi`,
+    `t=$(mktemp) || { echo "control failed"; exit 3; }`,
+    `if printf '%s' ${shellQuote(Buffer.from(script).toString("base64"))} | base64 -d > "$t" && [ "$(sha256sum "$t" | cut -c1-64)" = "$want" ] && ${sudo}install ${owner}-m 0755 "$t" ${next} && ${sudo}mv -f ${next} ${dest}; then rm -f "$t"; echo "control updated"; else rm -f "$t"; ${sudo}rm -f ${next}; echo "control failed"; exit 3; fi`,
+  ].join("; ");
+  return { sha256, command };
+}
+
 export const HOME_IMAGE: MachineImage = {
   homeVolume: INSTABOX_HOME_VOLUME, packagePath: INSTABOX_PACKAGE_FILE, restorePath: INSTABOX_RESTORE_FILE,
   bootFile, claimBootFile, bootContent, setupScript: homeSetupScript,
   installCommand, startCommand, restoreCommand: RESTORE_COMMAND, rollbackCommand: ROLLBACK_COMMAND, desktopStatusCommand: DESKTOP_STATUS_COMMAND, phoneRelayAsideCommand: PHONE_RELAY_ASIDE_COMMAND,
-  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, runFailuresCommand, computerCheckCommand, clockCheckCommand,
+  selfTestChecksCommand: SELF_TEST_CHECKS_COMMAND, runFailuresCommand, computerCheckCommand, diskUpkeepCommand, clockCheckCommand, controlRefresh: options => controlRefresh(options),
 };

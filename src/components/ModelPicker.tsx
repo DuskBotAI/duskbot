@@ -624,6 +624,7 @@ export function ModelPicker({
   const aiOrder = useAiOrder();
   const simpleMenu = simpleModelMenu({
     instances,
+    cloudHome: state.config?.cloudHome === true,
     listed: pickerInstances,
     selection,
     bot: { name: profile.name, selection: profile.modelSelection, follows },

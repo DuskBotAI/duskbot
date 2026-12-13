@@ -80,4 +80,24 @@ describe("Settings > Models", () => {
     await settle();
     expect(document.querySelector('[data-panel-modal="connect-provider"]')?.textContent).toContain("Connect Groq");
   });
+
+  it("shows the last known list on the first frame, before the server answers, and keeps it across restarts", async () => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => { kept.set(key, value); } });
+    serve("computer");
+    flushSync(() => root.render(createElement(ModelDirectory)));
+    await settle();
+    expect(kept.get("dusk.modelDirectory.v1")).toContain("Anthropic");
+    flushSync(() => root.unmount());
+
+    vi.resetModules();
+    const fetcher = vi.fn(() => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetcher);
+    const restarted = await import("./ModelDirectory");
+    root = createRoot(host);
+    flushSync(() => root.render(createElement(restarted.ModelDirectory)));
+    expect(fetcher).toHaveBeenCalled();
+    expect(host.querySelector('[data-provider-row="anthropic"]')?.textContent).toContain("Connected");
+    expect(host.querySelector('[data-settings-block="model-directory"] [role=status]')).toBeNull();
+  });
 });

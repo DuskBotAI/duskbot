@@ -17,6 +17,7 @@ import { MARKS } from "./marks";
 const PROVIDER_LABEL = { apple: "accountGate.apple", google: "accountGate.google" } as const;
 const CODE_LENGTH = 8;
 
+const sameProviders = (a: readonly OAuthProvider[], b: readonly OAuthProvider[]) => a.length === b.length && a.every((provider, index) => provider === b[index]);
 const digits = (value: string) => value.replace(/\D/g, "").slice(0, CODE_LENGTH);
 
 /** The phone's own dusk account sign-in, in the app's look: the providers the service has on, then an emailed code in one
@@ -25,7 +26,7 @@ export function MobileSignIn({ onSignedIn, initialEmail = "" }: { onSignedIn: ()
   const account = useMobileAccount();
   const platform = usePlatform();
   const id = useId();
-  const [providers, setProviders] = useState<OAuthProvider[] | null>(null);
+  const [providers, setProviders] = useState<readonly OAuthProvider[]>(() => account?.signIn.initialProviders ?? []);
   const [email, setEmail] = useState(initialEmail);
   const [sent, setSent] = useState<Extract<CloudSignInStart, { outcome: "sent" }> | null>(null);
   const [code, setCode] = useState("");
@@ -39,7 +40,7 @@ export function MobileSignIn({ onSignedIn, initialEmail = "" }: { onSignedIn: ()
   useEffect(() => {
     if (!signIn) return;
     let alive = true;
-    void signIn.providers().then((list) => { if (alive) setProviders(list); }, () => { if (alive) setProviders([]); });
+    void signIn.providers().then((list) => { if (alive && list) setProviders((shown) => sameProviders(shown, list) ? shown : list); }, () => {});
     return () => { alive = false; };
   }, [signIn]);
   const signInsAtOpen = useRef(account?.signIns ?? 0);
@@ -68,6 +69,12 @@ export function MobileSignIn({ onSignedIn, initialEmail = "" }: { onSignedIn: ()
     if (result.outcome === "sent") { setSent(result); setEmail(result.email); setCode(""); setNow(Date.now()); }
     else { haptic("error"); setProblem({ kind: result.outcome, triesLeft: null }); }
   });
+  const continueWith = (provider: OAuthProvider) => run(async () => {
+    const offered = await signIn.providers();
+    if (!offered) throw new Error("account service unreachable");
+    setProviders((shown) => sameProviders(shown, offered) ? shown : offered);
+    if (offered.includes(provider)) await signIn.browser(provider);
+  });
   const verify = (value: string) => run(async () => {
     const result = await signIn.emailVerify(value);
     if (result.outcome === "signed-in") { haptic("success"); signIn.signedIn(); return; }
@@ -88,11 +95,11 @@ export function MobileSignIn({ onSignedIn, initialEmail = "" }: { onSignedIn: ()
       <h1 className={HEADLINE}>{t(sent ? "mobile.entry.codeSentTitle" : "mobile.entry.signInTitle")}</h1>
       <p className={LINE}>{sent ? t("mobile.entry.codeSentBody", { email: sent.email }) : t(storeApp() ? "mobile.entry.signInBodyStore" : "mobile.entry.signInBody")}</p>
 
-      {!sent && providers && providers.length > 0 && (
+      {!sent && providers.length > 0 && (
         <div className="mt-7 flex w-full flex-col gap-2.5">
           {providers.map((provider) => (
             <button key={provider} type="button" disabled={busy} className={TONAL}
-              onClick={() => void run(async () => { await signIn.browser(provider); })}>
+              onClick={() => void continueWith(provider)}>
               {MARKS[provider]}{t(PROVIDER_LABEL[provider])}
             </button>
           ))}
@@ -101,7 +108,7 @@ export function MobileSignIn({ onSignedIn, initialEmail = "" }: { onSignedIn: ()
       )}
 
       {!sent ? (
-        <div className={`w-full text-left ${providers?.length ? "" : "mt-7"}`}>
+        <div className={`w-full text-left ${providers.length ? "" : "mt-7"}`}>
           <label htmlFor={`${id}-email`} className="mb-1.5 block px-1 text-[15px] font-medium text-ink">{t("cloudBuy.signIn.email")}</label>
           <input id={`${id}-email`} ref={field} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} disabled={busy}
             placeholder={t("mobile.entry.emailPlaceholder")} value={email} onChange={(event) => { setEmail(event.target.value); setProblem(null); }}

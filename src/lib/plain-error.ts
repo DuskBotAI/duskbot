@@ -106,6 +106,7 @@ function rawTextOf(reason: unknown): string {
 /** The server's own English refusals a person can meet, said in the app's words and language instead. */
 const SERVER_REFUSALS: Array<[RegExp, LocaleKey]> = [
   [/^the message being replied to is no longer available$/i, "chat.error.replyGone"],
+  [/^body too large$/i, "error.plain.tooLarge"],
 ];
 
 export function friendlyError(reason: unknown, fallback?: string): string {

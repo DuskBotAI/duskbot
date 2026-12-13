@@ -14,10 +14,11 @@ const PATTERNS: ReadonlyArray<[RegExp, ForeignAntigravity]> = [
 
 /** Which of the person's own Gemini or Antigravity programs a process list shows, leaving out dusk bot's managed copy. */
 export function foreignAntigravityIn(commandLines: readonly string[], ownRoot: string): ForeignAntigravity[] {
-  const own = resolve(ownRoot).toLowerCase();
+  const plain = (text: string) => text.replaceAll("\\", "/").toLowerCase();
+  const own = plain(resolve(ownRoot)).replace(/^[a-z]:/u, "");
   const found = new Set<ForeignAntigravity>();
   for (const line of commandLines) {
-    if (line.toLowerCase().includes(own)) continue;
+    if (plain(line).includes(own)) continue;
     for (const [pattern, kind] of PATTERNS) if (pattern.test(line)) found.add(kind);
   }
   return [...found];

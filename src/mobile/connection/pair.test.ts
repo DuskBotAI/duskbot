@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mobileLinkUrl, pairingFromPayload, type MobileLinkPayload, type MobilePairingPayload, type MobileRedeemResponse } from "../../../shared/mobile-link";
 import type { MobilePlatform } from "../platform";
 import { connectToWorkspace, createConnectionStore, PlaceGoneError } from "./connections";
-import { LINK_DEADLINE_MS, linkDeadline, PairError, pairError, parseTypedPairing, readScanned, redeemPairing, resolveTypedCode } from "./pair";
+import { LINK_DEADLINE_MS, linkDeadline, PairError, pairError, parseTypedPairing, readScanned, redeemPairing, relaySecrets, resolveTypedCode } from "./pair";
 import { MOBILE_LINK_VERSION, universalPairLink, universalSignInLink } from "../../../shared/mobile-link";
 import * as relay from "../transport/relay";
 import * as linkCrypto from "../transport/link-crypto";
@@ -717,5 +717,17 @@ describe("why a pairing failed", () => {
     const source = pairingFromPayload({ ...v2Payload(), via: [lan, { kind: "https", url: "https://workspace.test" }] });
     await expect(redeemPairing(source, fake.platform)).rejects.toMatchObject({ code: "unreachable" });
     await expect(redeemPairing(pairingFromPayload({ ...v2Payload(), via: [lan] }), fake.platform)).rejects.toMatchObject({ code: "unsupported" });
+  });
+});
+
+describe("relay keys", () => {
+  it("makes new keys when the saved ones are damaged, so linking this phone again can always work", async () => {
+    const { platform, secrets } = fakePlatform();
+    for (const damaged of ["not json", "null", "{\"priv\":1}"]) {
+      secrets.set("relay.place-1", damaged);
+      const keys = await relaySecrets(platform, "place-1");
+      expect(typeof keys.priv === "string" && typeof keys.pub === "string" && typeof keys.token === "string").toBe(true);
+      expect(JSON.parse(secrets.get("relay.place-1")!)).toEqual(keys);
+    }
   });
 });

@@ -6,10 +6,10 @@ import { RESUME_CAUSE, RESUME_OPENS, TAKEOVER_CAUSE } from "../limit-resume.ts";
 import { carriedSteps, chatLimitFacts, createCarriedWork, sharedCarriedWork } from "./openai-chat-carry.ts";
 
 describe("chatLimitFacts", () => {
-  it("reports a rate limit or a quota as the engine's limit, with the reset the provider named", () => {
+  it("reports a rate limit or a quota as the engine's limit, with the reset the provider named and none it did not", () => {
     expect(chatLimitFacts(Object.assign(new Error("upstream HTTP 429: Rate limit reached"), { retryAfterMs: 90_000 }), 1_000)).toEqual({ limit: "engine", limitResetsAt: 91_000 });
     expect(chatLimitFacts(new Error("upstream HTTP 402: Insufficient Balance"))).toEqual({ limit: "engine" });
-    expect(chatLimitFacts(new Error("upstream HTTP 429: Too Many Requests"), 1_000)).toEqual({ limit: "engine", limitResetsAt: 61_000 });
+    expect(chatLimitFacts(new Error("upstream HTTP 429: Too Many Requests"), 1_000)).toEqual({ limit: "engine" });
     expect(chatLimitFacts(Object.assign(new Error("upstream HTTP 429: Rate limit exceeded: free-models-per-day."), { limitResetAt: 7_200_000 }), 1_000))
       .toEqual({ limit: "engine", limitResetsAt: 7_200_000 });
   });

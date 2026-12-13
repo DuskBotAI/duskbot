@@ -163,10 +163,9 @@ it("turns a longer answer into a point, then short lines in plain words, whichev
 });
 
 describe("acks and greetings", () => {
-  it("asks for varied acks, a specific line for bigger work, and greets by time of day only at the start", () => {
+  it("asks for varied acks and a specific line for bigger work; a mid-chat time-of-day greeting is removed in code, not asked for in the prompt", () => {
     expect(REPLY_HABITS_PROMPT).toContain("never \"On it\"");
     expect(REPLY_HABITS_PROMPT).toContain("for a bigger job one line on what you will do");
-    expect(REPLY_HABITS_PROMPT).toContain("Greet by time of day (\"Good morning\") only in your first message of a new chat");
-    expect(replyHabitsPrompt(true)).toContain("never mid-conversation");
+    expect(REPLY_HABITS_PROMPT).not.toContain("Good morning");
   });
 });

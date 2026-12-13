@@ -17,7 +17,9 @@ import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 
-import { failReason, resumableDownload, UpdateError } from "./app-update-download.mjs";
+import { blocksName } from "./app-update-blocks.mjs";
+import { updateDownload } from "./app-update-delta.mjs";
+import { failReason, UpdateError } from "./app-update-download.mjs";
 
 export const DESKTOP_MANIFEST_URL = "https://dusk.bot/releases/latest.json";
 export const sumsUrl = (version) => `https://dusk.bot/releases/${version}/SHA256SUMS`;
@@ -302,6 +304,30 @@ export const DOWNLOAD_PAGE = "https://dusk.bot/download";
 export const mirrorUrl = (version, name) => `https://dusk.bot/releases/${version}/${name}`;
 /** where a release's update zip can come from, in the order they are tried */
 export const zipSources = (version, name) => [zipUrl(version, name), mirrorUrl(version, name)];
+/** where a release file's block map can come from: dusk.bot's copy, then the downloads repo's */
+export const blocksSources = (version, name) => [mirrorUrl(version, name), zipUrl(version, name)];
+
+/**
+ * the file a delta update of `name` (`version`'s asset) starts from: the newest other version of the same asset left in
+ * `dir` (the update this app installed itself), else the first of `others` that is a file; null when there is none
+ */
+export function deltaBase(dir, name, version, others = [], list = readdirSync) {
+  const at = name.indexOf(version);
+  if (at < 0) return null;
+  const family = new RegExp(`^${literal(name.slice(0, at))}(\\d+\\.\\d+\\.\\d+)${literal(name.slice(at + version.length))}$`);
+  let best = null, bestVersion = null;
+  try {
+    for (const entry of list(dir)) {
+      const found = family.exec(entry)?.[1];
+      if (!found || found === version || (bestVersion && !newer(found, bestVersion))) continue;
+      best = entry; bestVersion = found;
+    }
+  } catch { /* no folder yet */ }
+  if (best) return join(dir, best);
+  return others.find((file) => { try { return statSync(file).isFile(); } catch { return false; } }) ?? null;
+}
+const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 /** where a release's windows installer can come from: dusk.bot's copy, then the downloads repo's stable name (the same
  * bytes, checked against the same sha256) */
 export const setupSources = (version, name) => [mirrorUrl(version, name), zipUrl(version, "DuskBot-setup.exe")];
@@ -341,7 +367,7 @@ export async function installerUrl(version, name, fetchImpl = fetch) {
  * of App Nap, which throttles its disk and timers, while it downloads and installs, and returns the release.
  */
 export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys = RELEASE_KEYS, installs = true, platform = "darwin", appImage = false, signed, blocked = async () => null,
-  asset = (sums, version) => zipIn(sums, version, arch), sources = zipSources, keep = [], installer, quiet, fallback, onState = () => {}, onFailed = () => {}, log = () => {}, firstDelayMs = 20_000, intervalMs = CHECK_EVERY_MS, jitterMs = JITTER_MS, random = Math.random,
+  asset = (sums, version) => zipIn(sums, version, arch), sources = zipSources, keep = [], bases = () => [], installer, quiet, fallback, onState = () => {}, onFailed = () => {}, log = () => {}, firstDelayMs = 20_000, intervalMs = CHECK_EVERY_MS, jitterMs = JITTER_MS, random = Math.random,
   quietEveryMs = 60_000, timers = globalThis, download = {}, awake = () => () => {}, policySources = POLICY_SOURCES, bucket = () => storedBucket(join(dirname(dir), "update-bucket.json")), serverRuns = () => null }) {
   let ready = null, available = null, progress = null, timer = null, quietTimer = null, checking = null, installing = false, failed = false, retrying = false, stuck = null, manual = null, kick = null, again = false;
   const toldBlocked = new Set();
@@ -431,12 +457,17 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
     const zip = asset(sums, version);
     if (!zip) throw new UpdateError("manifest", "no_zip", `release ${version} has no update for ${platform} ${arch}`);
     mkdirSync(dir, { recursive: true });
-    for (const name of readdirSync(dir)) if (name !== zip.name && name !== `${zip.name}.part` && !keep.includes(name)) rmSync(join(dir, name), { recursive: true, force: true });
+    const blocks = assetIn(sums, blocksName(zip.name));
+    const base = blocks ? deltaBase(dir, zip.name, version, bases()) : null;
+    const own = base && dirname(base) === dir ? base : null;
+    for (const name of readdirSync(dir)) if (name !== zip.name && name !== `${zip.name}.part` && !keep.includes(name) && join(dir, name) !== own) rmSync(join(dir, name), { recursive: true, force: true });
     const file = join(dir, zip.name);
+    const dropBase = () => { if (own) rmSync(own, { force: true }); };
     progress = 0; retrying = false; tell();
     const asleepAgain = awake();
     try {
-      await resumableDownload({ sources: sources(version, zip.name), file, sha256: zip.sha256, fetchImpl, ...download,
+      await updateDownload({ sources: sources(version, zip.name), file, sha256: zip.sha256, fetchImpl, ...download, log, dropBase,
+        base, map: blocks && { sha256: blocks.sha256, sources: blocksSources(version, blocks.name) },
         setKick: (fn) => { kick = fn; },
         onProgress: (fraction) => {
           // whole percents, so the window hears at most a hundred changes
@@ -444,6 +475,7 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
           if (now !== progress || retrying) { progress = now; retrying = false; tell(); }
         },
         onRetry: (error, tries) => { retrying = true; log(`app update: download try ${tries} failed (${failReason(error)}), trying again`); tell(); } });
+      dropBase();
       try { await installer.prepare(file, version); } catch (error) { throw new UpdateError("install", `install_${failReason(error)}`.slice(0, 40).replace(/_+$/, ""), `the update could not install: ${error instanceof Error ? error.message : String(error)}`); }
     } finally { progress = null; retrying = false; kick = null; try { asleepAgain(); } catch { /* the hold is gone */ } }
     ready = version;

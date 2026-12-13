@@ -339,6 +339,7 @@ impl Desktop {
                         } else {
                             let label = state.selected_provider.label();
                             ui.label(RichText::new(format!("{label} API key")).strong().color(INK));
+                            ui.hyperlink_to(format!("Get a {label} key (opens your browser)"), provider::key_page(state.selected_provider));
                             let mut field = egui::TextEdit::singleline(&mut state.api_key)
                                 .id_salt(("onboarding-key", state.selected_provider))
                                 .password(true)

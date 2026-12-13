@@ -112,6 +112,8 @@ struct ChatSession {
     unsaved_reply: Option<Message>,
     error: Option<String>,
     queued_drafts: Vec<String>,
+    group_queue: Vec<usize>,
+    replying_bot: Option<usize>,
 }
 
 struct RenameBot {
@@ -349,7 +351,7 @@ impl App {
         }
     }
 
-    fn poll_replies(&mut self) {
+    fn poll_replies(&mut self, ctx: &Context) {
         let mut completed = Vec::new();
         for (&index, session) in &mut self.sessions {
             if let Some(progress) = &session.progress {
@@ -374,10 +376,20 @@ impl App {
         for (index, result) in completed {
             match result {
                 Ok(reply) => {
-                    self.sessions.entry(index).or_default().actions = reply.actions;
+                    let session = self.sessions.entry(index).or_default();
+                    session.actions = reply.actions;
+                    let speaker = session.replying_bot.take()
+                        .filter(|_| self.chat_scopes.get(index) == Some(&ChatScope::Groups))
+                        .and_then(|bot| self.workspace.bots.get(bot))
+                        .map(|bot| bot.name.clone());
                     if !reply.text.trim().is_empty() {
-                        self.save_reply(index, new_message("assistant", reply.text));
+                        let text = match speaker {
+                            Some(name) => format!("**{name}:** {}", reply.text),
+                            None => reply.text,
+                        };
+                        self.save_reply(index, new_message("assistant", text));
                     }
+                    self.continue_group(index, ctx);
                     let next_queued = self.sessions.get_mut(&index).and_then(|s| {
                         if s.queued_drafts.is_empty() { None } else { Some(s.queued_drafts.remove(0)) }
                     });
@@ -389,8 +401,148 @@ impl App {
                     let session = self.sessions.entry(index).or_default();
                     session.failed = true;
                     session.error = Some(error);
+                    session.group_queue.clear();
+                    session.replying_bot = None;
                 }
             }
+        }
+    }
+
+    fn reply_model(&self, bot_index: usize) -> Option<String> {
+        let bot = &self.workspace.bots[bot_index];
+        let provider = bot.connection.provider;
+        if provider == Provider::Ollama {
+            let installed = |model: &&String| self.models.contains(model);
+            return if bot.connection.model.is_empty() {
+                Some(&bot.model).filter(installed).or_else(|| self.models.first())
+            } else {
+                Some(&bot.connection.model).filter(installed)
+            }.cloned();
+        }
+        let has_key = self.configured_keys.contains(&provider) || self.session_keys.contains_key(&provider);
+        Some(bot.connection.effective_model(&self.workspace.openai_default_model))
+            .filter(|model| provider.is_plan() || (has_key && !model.trim().is_empty()))
+            .cloned()
+    }
+
+    fn group_members(&self, index: usize) -> Vec<usize> {
+        self.workspace.chats[index].member_ids.iter()
+            .filter_map(|id| self.workspace.bots.iter().position(|bot| &bot.id == id))
+            .collect()
+    }
+
+    fn continue_group(&mut self, index: usize, ctx: &Context) {
+        let mut skipped = Vec::new();
+        loop {
+            let session = self.sessions.entry(index).or_default();
+            if session.pending.is_some() || session.group_queue.is_empty() {
+                break;
+            }
+            let bot_index = session.group_queue.remove(0);
+            if bot_index >= self.workspace.bots.len() {
+                continue;
+            }
+            match self.reply_model(bot_index) {
+                Some(model) => {
+                    self.sessions.entry(index).or_default().replying_bot = Some(bot_index);
+                    self.launch_reply(index, bot_index, model, ctx);
+                }
+                None => skipped.push(self.workspace.bots[bot_index].name.clone()),
+            }
+        }
+        if !skipped.is_empty() {
+            self.sessions.entry(index).or_default().error =
+                Some(format!("{} skipped: connect an AI model in the bot's profile.", skipped.join(", ")));
+        }
+    }
+
+    fn send_group_message(&mut self, index: usize, ctx: &Context) {
+        let members = self.group_members(index);
+        let session = self.sessions.entry(index).or_default();
+        let text = session.draft.trim().to_owned();
+        if text.is_empty() {
+            return;
+        }
+        if members.is_empty() {
+            session.error = Some("Add at least one bot under Members to chat in this group.".into());
+            return;
+        }
+        self.workspace.chats[index].messages.push(new_message("user", text));
+        if let Err(error) = storage::save(&self.data_path, &self.workspace) {
+            self.workspace.chats[index].messages.pop();
+            session.error = Some(format!("Could not save your message: {error}"));
+            return;
+        }
+        session.draft.clear();
+        session.jump_to_latest = true;
+        session.error = None;
+        session.group_queue = members;
+        self.search_dirty = true;
+        self.continue_group(index, ctx);
+    }
+
+    fn create_group(&mut self) {
+        let index = self.workspace.chats.len();
+        self.workspace.chats.push(Chat {
+            id: Uuid::new_v4().to_string(),
+            title: "Group chat".into(),
+            is_group: true,
+            member_ids: self.workspace.bots.iter().map(|bot| bot.id.clone()).collect(),
+            ..Chat::default()
+        });
+        if let Err(error) = storage::save(&self.data_path, &self.workspace) {
+            self.workspace.chats.pop();
+            self.create_error = Some(format!("Could not save the new group: {error}"));
+            return;
+        }
+        self.chat_scopes.push(ChatScope::Groups);
+        self.select_scope(ChatScope::Groups);
+        self.selected_chats.insert(ChatScope::Groups, index);
+        self.search.clear();
+        self.search_dirty = true;
+        self.create_error = None;
+        self.view = View::Chats;
+    }
+
+    fn render_group_composer(&mut self, ui: &mut Ui, index: usize) {
+        let members = self.group_members(index);
+        let names = members.iter().map(|&bot| self.workspace.bots[bot].name.as_str()).collect::<Vec<_>>().join(", ");
+        let mut send = false;
+        let mut stop = false;
+        let session = self.sessions.entry(index).or_default();
+        let streaming = session.pending.is_some();
+        panel_frame(SURFACE, Margin::symmetric(14, 12))
+            .stroke(Stroke::new(1.0_f32, BORDER))
+            .corner_radius(22)
+            .show(ui, |ui| {
+                let enter = compose_draft(ui, index, session, "the group");
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if streaming {
+                        let button = Button::new(RichText::new("Stop").strong().color(BACKGROUND))
+                            .fill(WARNING).corner_radius(16).min_size(Vec2::new(56.0, 29.0));
+                        stop = ui.add(button).clicked();
+                    } else {
+                        let can_send = !session.draft.trim().is_empty();
+                        let button = Button::new(RichText::new("Send").strong().color(BACKGROUND))
+                            .fill(ACCENT).corner_radius(16).min_size(Vec2::new(58.0, 29.0));
+                        send = ui.add_enabled(can_send, button).clicked() || (can_send && enter);
+                    }
+                    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                        let summary = if names.is_empty() { "No bots in this group yet".to_owned() } else { format!("Replies from {names}") };
+                        ui.add(egui::Label::new(RichText::new(summary).small().color(MUTED)).truncate());
+                    });
+                });
+                show_error(ui, session.error.as_deref());
+            });
+        if stop {
+            session.pending = None;
+            session.progress = None;
+            session.partial_text.clear();
+            session.group_queue.clear();
+            session.replying_bot = None;
+            session.error = Some("Reply stopped.".into());
+        } else if send {
+            self.send_group_message(index, ui.ctx());
         }
     }
 
@@ -445,7 +597,11 @@ impl App {
     fn launch_reply(&mut self, index: usize, bot_index: usize, model: String, ctx: &Context) {
         let bot = &self.workspace.bots[bot_index];
         let instructions = &bot.instructions;
-        let history = &self.workspace.chats[index].messages;
+        let history = &self.workspace.chats[index].messages[..];
+        let history = if self.chat_scopes.get(index) == Some(&ChatScope::Groups) {
+            let end = history.iter().rposition(|m| m.role == "user").map_or(history.len(), |p| p + 1);
+            &history[..end]
+        } else { history };
         let session = self.sessions.entry(index).or_default();
         let mut connection = bot.connection.clone();
         connection.model = model;
@@ -678,7 +834,11 @@ impl App {
         let owner = if self.view == View::Bots {
             self.workspace.bots.iter().position(|b| Some(&b.id) == self.selected_bot.as_ref())
         } else if let ChatScope::Bot(i) = self.scope { Some(i) } else { None };
-        if let Some(index) = owner {
+        if self.view == View::Chats && self.scope == ChatScope::Groups && !self.workspace.bots.is_empty() {
+            if ui.button("New group").on_hover_text("Start a group chat with your bots").clicked() {
+                self.create_group();
+            }
+        } else if let Some(index) = owner {
             if ui.button("New chat").on_hover_text(format!("Start a chat with {}", self.workspace.bots[index].name)).clicked() {
                 self.create_chat(index);
             }
@@ -850,6 +1010,7 @@ impl App {
         let current = &self.workspace.chats[index];
         let title = display_chat_title(current);
         let owner = scope.label(&self.workspace.bots);
+        let mut toggle_member = None;
         let mut profile = None;
         let mut next_chat = None;
         let now = ui.input(|input| input.time);
@@ -904,9 +1065,32 @@ impl App {
                     let subtitle = if names.is_empty() { owner.to_owned() } else { names.join(", ") };
                     ui.add(egui::Label::new(RichText::new(subtitle).small().color(MUTED)).truncate());
                 });
+                if scope == ChatScope::Groups {
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        ui.menu_button("Members", |ui| {
+                            for bot in &self.workspace.bots {
+                                let mut member = current.member_ids.contains(&bot.id);
+                                if ui.checkbox(&mut member, &bot.name).changed() {
+                                    toggle_member = Some(bot.id.clone());
+                                }
+                            }
+                        });
+                    });
+                }
             }
         });
         ui.separator();
+        if let Some(id) = toggle_member {
+            let members = &mut self.workspace.chats[index].member_ids;
+            match members.iter().position(|m| m == &id) {
+                Some(position) => { members.remove(position); }
+                None => members.push(id),
+            }
+            self.workspace.chats[index].is_group = true;
+            if let Err(error) = storage::save(&self.data_path, &self.workspace) {
+                self.sessions.entry(index).or_default().error = Some(format!("Could not save group members: {error}"));
+            }
+        }
         if let Some(index) = next_chat {
             self.select_chat(index);
         }
@@ -943,6 +1127,8 @@ impl App {
             let extra = self.sessions.get(&index).is_some_and(|s| s.error.is_some() || s.unsaved_reply.is_some() || !s.actions.is_empty());
             let missing_model = self.workspace.bots[bot_index].connection.provider == Provider::Ollama && self.models.is_empty();
             if extra { 218.0 } else if missing_model { 167.0 } else { 138.0 }
+        } else if scope == ChatScope::Groups {
+            if self.sessions.get(&index).is_some_and(|s| s.error.is_some()) { 168.0 } else { 132.0 }
         } else { 44.0 };
         egui::TopBottomPanel::bottom(egui::Id::new(("chat-actions", index)))
             .exact_height(footer_height)
@@ -952,6 +1138,8 @@ impl App {
                 chat_column(ui, |ui| {
                     if let ChatScope::Bot(bot_index) = scope {
                         self.render_composer(ui, index, bot_index, last_is_user);
+                    } else if scope == ChatScope::Groups {
+                        self.render_group_composer(ui, index);
                     } else {
                         ui.label(RichText::new("Imported history \u{00b7} Read only").small().color(MUTED));
                     }
@@ -964,6 +1152,8 @@ impl App {
         let session = self.sessions.entry(index).or_default();
         let bot_label = match scope {
             ChatScope::Bot(bot_index) => self.workspace.bots[bot_index].name.as_str(),
+            ChatScope::Groups => session.replying_bot.and_then(|bot| self.workspace.bots.get(bot))
+                .map_or("The group", |bot| bot.name.as_str()),
             _ => "Assistant",
         };
         let start = *session.first_visible_page.get_or_insert_with(|| count.saturating_sub(MESSAGE_PAGE));
@@ -992,6 +1182,7 @@ impl App {
                             ui.add_space(14.0);
                             let headline = match scope {
                                 ChatScope::Bot(_) => format!("What can {bot_label} help with?"),
+                                ChatScope::Groups => "Message the group — each bot replies in turn.".to_owned(),
                                 _ => "This conversation is empty.".to_owned(),
                             };
                             ui.label(RichText::new(headline).size(23.0).strong().color(TEXT));
@@ -1105,8 +1296,6 @@ impl App {
         };
 
         if self.job_tools.scanning_chat(index) { ui.label("Checking job connections…"); }
-        let mut open_tools = false;
-        let mut scan = false;
         let mut open_providers = false;
         let mut change_model = false;
         let mut quick_model: Option<(Provider, String)> = None;
@@ -1187,28 +1376,9 @@ impl App {
                             || (can_send && enter);
                     }
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                        ui.menu_button("+", |ui| {
-                            if ui.button("Account connections").clicked() { open_tools=true; ui.close_menu(); }
-                            if ui.button("Gmail · check confirmations").clicked() {
-                                session.draft = "/gmail".into(); send = true; ui.close_menu();
-                            }
-                            for (site,url) in browser::ACCOUNT_SITES {
-                                if ui.button(format!("Open {site} jobs")).clicked() {
-                                    if let Err(e)=browser::open_account_site(url){session.error=Some(e.to_string());}
-                                    ui.close_menu();
-                                }
-                            }
-                            if ui.add_enabled(self.job_tools.idle(),Button::new("Run job scan")).clicked() { scan=true; ui.close_menu(); }
-                            if ui.button("Open application browser").clicked() {
-                                self.bot_panel.open_computer(bot_index);
-                                self.browser.open(index, "");
-                                ui.close_menu();
-                            }
-                            if ui.button("Add file from library").clicked() {
-                                self.bot_panel.open_library(bot_index);
-                                ui.close_menu();
-                            }
-                        }).response.on_hover_text("Chat actions");
+                        if ui.button("+").on_hover_text("Add a file from this bot's library").clicked() {
+                            self.bot_panel.open_library(bot_index);
+                        }
                         let active = if !bot.connection.model.is_empty() { &bot.connection.model } else { model.filter(|m| !m.is_empty()).map_or(provider.label(), |m| m.as_str()) };
                         ui.menu_button(format!("Model · {}", preview_line(active, 22)), |ui| {
                             ui.label(RichText::new("Switch model").small().color(MUTED));
@@ -1325,10 +1495,6 @@ impl App {
             self.connection_feedback = None;
             self.model_picker = Some((bot_index, self.workspace.bots[bot_index].connection.clone()));
         }
-        if open_tools { self.change_view(View::Connections); }
-        if scan {
-            self.chat_job("scan",index,ui.ctx());
-        }
         if open_providers {
             self.key_input.clear();
             self.key_feedback = None;
@@ -1388,6 +1554,8 @@ impl App {
             return;
         }
         section_title(ui, "PROVIDER API KEY", provider.label());
+        ui.hyperlink_to(format!("1. Get your {} API key", provider.label()), provider::key_page(provider));
+        ui.label("2. Paste it below and click Connect.");
         let saved = self.configured_keys.contains(&provider);
         let temporary = self.session_keys.contains_key(&provider);
         let status = if temporary { "Using a session key" } else if saved { "Key saved" } else { "No key configured" };
@@ -1406,7 +1574,7 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             let has_input = !self.key_input.trim().is_empty();
             let checking = self.key_check.is_some();
-            if ui.add_enabled(has_input && !checking, Button::new("Test key")).clicked() {
+            if ui.add_enabled(has_input && !checking, Button::new(RichText::new("Connect").strong())).on_hover_text("Checks the key with the provider, then saves it").clicked() {
                 let key = self.key_input.clone();
                 let (tx, rx) = mpsc::channel();
                 let ctx = ui.ctx().clone();
@@ -1971,10 +2139,22 @@ impl eframe::App for App {
         if let Some((provider, receiver)) = &self.key_check {
             match receiver.try_recv() {
                 Ok(outcome) => {
+                    let provider = *provider;
                     let ok = outcome.is_ok();
-                    let msg = if ok { format!("✓ {}", outcome.message()) } else { outcome.message().to_owned() };
+                    let mut msg = if ok { format!("✓ {}", outcome.message()) } else { outcome.message().to_owned() };
+                    if ok && !self.key_input.trim().is_empty() {
+                        if provider::save_key(provider, &self.key_input).is_ok() {
+                            self.session_keys.remove(&provider);
+                            self.configured_keys.insert(provider);
+                            msg.push_str(" Saved on this device.");
+                        } else if let Ok(key) = provider::validate_key(&self.key_input) {
+                            self.session_keys.insert(provider, key.to_owned());
+                            msg.push_str(" Connected until you close Silas (this device could not save it).");
+                        }
+                        if provider == Provider::OpenAi { self.openai_models = Default::default(); }
+                        self.key_input.clear();
+                    }
                     self.key_feedback = Some((msg, !ok));
-                    let _ = provider;
                     self.key_check = None;
                 }
                 Err(TryRecvError::Disconnected) => {
@@ -1989,7 +2169,7 @@ impl eframe::App for App {
             style.animation_time = 0.0;
             ctx.set_style(style);
         }
-        self.poll_replies();
+        self.poll_replies(ctx);
         if self.model_request.is_some() {
             ctx.request_repaint_after(Duration::from_millis(100));
         }
@@ -2127,33 +2307,30 @@ fn paint_avatar(ui: &Ui, center: egui::Pos2, badge: Avatar, size: f32, response:
     let motion = hover.max(pulse);
     let center = center - Vec2::new(0.0, 1.0 * motion);
     let size = size * (1.0 + 0.03 * motion);
-    let rect = egui::Rect::from_center_size(center, Vec2::splat(size));
     let painter = ui.painter();
     match badge {
         Avatar::Bot(index) => {
             let aura = bot_aura_color(index);
             let t = if reduced { 0.0 } else { ui.input(|i| i.time) as f32 };
-            let breathe = if reduced { 0.0 } else { 0.5 + 0.5 * (t * 1.4 + index as f32 * 1.3).sin() };
+            let phase = index as f32 * 1.3;
             if !reduced {
                 ui.ctx().request_repaint_after(Duration::from_millis(33));
             }
-            let halo_r = size * (0.54 + 0.04 * breathe + 0.04 * motion);
-            painter.circle_filled(center, halo_r, aura.linear_multiply(0.08 + 0.07 * breathe + 0.10 * motion));
-            painter.circle_stroke(
-                center,
-                size * 0.52,
-                Stroke::new(1.1_f32, aura.linear_multiply(0.28 + 0.22 * breathe + 0.25 * motion)),
-            );
-            let orbit_angle = (t * 0.35) + (index as f32 * 1.7);
-            let orbit_pos = center + Vec2::new(orbit_angle.cos(), orbit_angle.sin()) * (size * 0.52);
-            painter.circle_filled(orbit_pos, (size * 0.065).clamp(1.8, 3.8), aura.linear_multiply(0.85));
+            let float = (t * 1.6 + phase).sin();
+            let sway = (t * 1.1 + phase).sin() * 0.05 + (t * 9.0).sin() * 0.06 * motion;
+            let scale = 1.0 + 0.025 * (t * 2.2 + phase).sin() + 0.05 * motion;
+            let center = center + Vec2::new(0.0, -size * 0.035 * float - size * 0.05 * motion);
+            let rect = egui::Rect::from_center_size(center, Vec2::splat(size * scale));
+            painter.circle_stroke(center, size * scale * 0.53,
+                Stroke::new(1.1_f32, aura.linear_multiply(0.35 + 0.35 * motion)));
 
             let texture = portrait_texture(ui.ctx());
             let slot = index % PORTRAITS;
             let side = 1.0 / ATLAS_COLS as f32;
             let origin = egui::pos2((slot % ATLAS_COLS) as f32 * side, (slot / ATLAS_COLS) as f32 * side);
             let uv = egui::Rect::from_min_size(origin, Vec2::splat(side));
-            egui::Image::new((texture.id(), rect.size())).uv(uv).corner_radius(size * 0.5).paint_at(ui, rect);
+            egui::Image::new((texture.id(), rect.size())).uv(uv).corner_radius(size * 0.5)
+                .rotate(sway, Vec2::splat(0.5)).paint_at(ui, rect);
             if index >= PORTRAITS {
                 let pos = rect.right_bottom() - Vec2::splat(size * 0.17);
                 painter.circle_filled(pos, size * 0.23, BACKGROUND);
@@ -2538,6 +2715,38 @@ mod tests {
     }
 
     #[test]
+    fn group_message_is_saved_and_each_member_reply_is_attributed() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("workspace.json");
+        let mut app = App::new(workspace(), path.clone());
+        let ctx = Context::default();
+        app.create_group();
+        let index = app.workspace.chats.len() - 1;
+        assert_eq!(app.chat_scopes[index], ChatScope::Groups);
+        let members = app.group_members(index);
+        assert_eq!(members.len(), app.workspace.bots.len());
+
+        app.sessions.entry(index).or_default().draft = "Hello team".into();
+        app.send_group_message(index, &ctx);
+        let saved = storage::load(&path).unwrap();
+        assert!(saved.chats[index].is_group);
+        assert_eq!(saved.chats[index].messages[0].text, "Hello team");
+        assert_eq!(saved.chats[index].messages[0].role, "user");
+
+        let (sender, receiver) = mpsc::channel();
+        let session = app.sessions.entry(index).or_default();
+        session.pending = Some(receiver);
+        session.replying_bot = Some(members[0]);
+        session.group_queue.clear();
+        session.error = None;
+        sender.send(Ok(Reply { text: "Hi".into(), ..Reply::default() })).unwrap();
+        app.poll_replies(&ctx);
+        let name = app.workspace.bots[members[0]].name.clone();
+        let saved = storage::load(&path).unwrap();
+        assert_eq!(saved.chats[index].messages[1].text, format!("**{name}:** Hi"));
+    }
+
+    #[test]
     fn new_bot_opens_its_own_saved_conversation() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("workspace.json");
@@ -2597,7 +2806,7 @@ mod tests {
         app.select_scope(ChatScope::Bot(1));
         beta.send(Ok(Reply { text: "Beta reply".into(), ..Reply::default() })).unwrap();
         alpha.send(Err("Alpha failed".into())).unwrap();
-        app.poll_replies();
+        app.poll_replies(&Context::default());
         let saved = storage::load(&path).unwrap();
         assert_eq!(saved.chats[2].messages[0].text, "Beta reply");
         assert!(saved.chats[index].messages.is_empty());

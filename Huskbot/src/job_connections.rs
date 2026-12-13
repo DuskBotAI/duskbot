@@ -148,6 +148,30 @@ fn default_client() -> Option<PathBuf> {
     find_google_client(exe.as_deref().and_then(Path::parent), downloads.as_deref())
 }
 
+fn remember_client(path: PathBuf) -> PathBuf {
+    let kept = std::env::current_exe().ok()
+        .and_then(|exe| exe.parent().map(|dir| dir.join("google-desktop-client.json")));
+    match kept {
+        Some(kept) if kept != path && fs::copy(&path, &kept).is_ok() => kept,
+        _ => path,
+    }
+}
+
+fn gmail_setup_steps(ui: &mut Ui) {
+    ui.label("One-time Google setup (about two minutes). Silas remembers it afterwards:");
+    ui.horizontal_wrapped(|ui| {
+        ui.label("1.");
+        ui.hyperlink_to("Turn on the Gmail API", "https://console.cloud.google.com/apis/library/gmail.googleapis.com");
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.label("2.");
+        ui.hyperlink_to("Create an OAuth client", "https://console.cloud.google.com/apis/credentials");
+        ui.label("→ Create credentials → OAuth client ID → Desktop app → Download JSON.");
+    });
+    ui.label("3. Click Connect Gmail. Silas finds the file in Downloads, or lets you pick it.");
+    ui.weak("If Google says the app is in testing, add your own address as a test user on the consent screen.");
+}
+
 impl JobTools {
     pub(super) fn idle(&self) -> bool { self.pending.is_none() }
     pub(super) fn scanning_chat(&self, index: usize) -> bool { self.pending.is_some() && self.destination == Some(index) }
@@ -177,12 +201,13 @@ impl App {
                 Needed::Gmail => {
                     ui.strong("Connect Gmail on this device");
                     ui.label("Allow read-only access to check application confirmations. Google opens in your browser.");
+                    gmail_setup_steps(ui);
                     if ui.add_enabled(idle,Button::new("Connect Gmail")).clicked() {
                         let mut path=default_client();
                         #[cfg(windows)]
                         if path.is_none(){path=bot_panel::browse_file();}
                         if let Some(path)=path {
-                            self.job_tools.client_file=path.display().to_string();
+                            self.job_tools.client_file=remember_client(path).display().to_string();
                             op=Some("connect");
                         } else {form.detail="Choose a Google Desktop OAuth client JSON file to start sign-in.".into();}
                     }
@@ -355,27 +380,18 @@ impl App {
                 }
             } else {
                 ui.weak("Let the bot check application confirmations with read-only access.");
-                if ui.add_enabled(idle,Button::new("Connect read-only Gmail")).clicked() {
-                    let exe=std::env::current_exe().ok();
-                    let downloads=std::env::var_os("USERPROFILE").map(|p|PathBuf::from(p).join("Downloads"));
-                    let candidate=find_google_client(exe.as_deref().and_then(Path::parent), downloads.as_deref());
-                    if let Some(path)=candidate {
-                        self.job_tools.client_file=path.display().to_string();
+                gmail_setup_steps(ui);
+                if ui.add_enabled(idle,Button::new("Connect Gmail")).clicked() {
+                    let mut path=default_client();
+                    #[cfg(windows)]
+                    if path.is_none(){path=bot_panel::browse_file();}
+                    if let Some(path)=path {
+                        self.job_tools.client_file=remember_client(path).display().to_string();
                         self.start_job_tool("connect",None,ui.ctx());
                     } else {
-                        self.job_tools.feedback="Read-only access needs a Google Desktop OAuth client. Choose its file below or follow the Google setup guide.".into();
+                        self.job_tools.feedback="No Google client file was chosen. Finish step 2, then click Connect Gmail again.".into();
                     }
                 }
-                ui.collapsing("Set up or choose a Google client", |ui| {
-                    ui.hyperlink_to("Google's Gmail desktop setup guide","https://developers.google.com/workspace/gmail/api/quickstart/nodejs#authorize_credentials_for_a_desktop_application");
-                    #[cfg(windows)]
-                    if ui.add_enabled(idle,Button::new("Choose client file and connect")).clicked() {
-                        if let Some(path)=bot_panel::browse_file() {
-                            self.job_tools.client_file=path.display().to_string();
-                            self.start_job_tool("connect",None,ui.ctx());
-                        }
-                    }
-                });
             }
             }
             Section::Chrome => {

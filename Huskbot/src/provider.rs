@@ -350,6 +350,18 @@ impl KeyCheckOutcome {
     }
 }
 
+pub fn key_page(provider: Provider) -> &'static str {
+    match provider {
+        Provider::OpenAi => "https://platform.openai.com/api-keys",
+        Provider::Anthropic => "https://console.anthropic.com/settings/keys",
+        Provider::Gemini => "https://aistudio.google.com/apikey",
+        Provider::Xai => "https://console.x.ai/",
+        Provider::ChatGptPlan => "https://chatgpt.com/",
+        Provider::ClaudePlan => "https://claude.ai/",
+        Provider::Ollama => "https://ollama.com/download",
+    }
+}
+
 pub fn default_model(provider: Provider) -> &'static str {
     match provider {
         Provider::OpenAi => "gpt-4o-mini",

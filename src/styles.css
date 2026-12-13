@@ -1,5 +1,80 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "General Sans";
+  src: url("../apps/dashboard/src/fonts/general-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../apps/dashboard/src/fonts/pixelify-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../apps/dashboard/src/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+:root {
+  --font-silas-sans: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-silas-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-silas-pixel: "Pixelify Sans", var(--font-silas-sans);
+}
+
+body {
+  font-family: var(--font-silas-sans);
+}
+
+.silas-pixel-tag {
+  font-family: var(--font-silas-pixel);
+  letter-spacing: 0.02em;
+}
+
+.silas-wash-card {
+  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--color-ink) 3.5%, transparent);
+}
+
+@keyframes silas-geo-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes silas-geo-breathe {
+  0%, 100% { transform: scale(0.96); opacity: 0.85; }
+  50% { transform: scale(1.03); opacity: 1; }
+}
+
+.silas-geo-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: silas-geo-spin 22s linear infinite;
+}
+
+.silas-geo-spin-fast {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: silas-geo-spin 4s linear infinite;
+}
+
+.silas-geo-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: silas-geo-breathe 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .silas-geo-spin,
+  .silas-geo-spin-fast,
+  .silas-geo-breathe {
+    animation: none !important;
+  }
+}
+
 /* the composer's live height (src/lib/composer-dock.ts): set on each element that reads it, never inherited, so a change
    restyles those elements alone instead of the whole transcript under the scroller */
 @property --composer-dock { syntax: "*"; inherits: false; }

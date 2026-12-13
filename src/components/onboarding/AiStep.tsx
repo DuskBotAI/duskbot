@@ -10,8 +10,11 @@ import { api, useStore, type InstanceInfo } from "@/state/store";
 import { AiCards, bringBackAi } from "./AiCards";
 import { ConnectAiDialog } from "./ConnectAi";
 import { aiTileOf, aiTiles, autoConnects, freeModel, type AiTileId } from "./funnel";
-import { PRIMARY, QUIET, StepArt, StepFrame } from "./FunnelSteps";
+import { PRIMARY, QUIET, StepArt, StepFrame, TILE } from "./FunnelSteps";
+import { InlineKeyConnect } from "./InlineKeyConnect";
 import type { WelcomeAiNow } from "./welcome-ai";
+import { cn } from "@/lib/cn";
+import { Sparkles, KeyRound } from "../../icons";
 
 export type AiChoice = "connected" | "free" | "later";
 
@@ -33,11 +36,15 @@ function useAutoConnect(instances: readonly InstanceInfo[], failed: readonly str
 
 /** `onNext` says how the person went on, for the funnel's numbers. `cloud`: the person's dusk cloud is being made
  * meanwhile, which the line says, with the AIs whose sign-in goes along. */
-export function AiStep({ tested, cloud = false, computerAis = [], onNext }: { tested: WelcomeAiNow | null; cloud?: boolean;
+export function AiStep({ tested, cloud = false, computerAis = [], onNext, onPickPlan }: { tested: WelcomeAiNow | null; cloud?: boolean;
   /** on a cloud the desktop app set up: the AIs signed in on that computer, by instance id */
-  computerAis?: readonly string[]; onNext: (how: AiChoice) => void }) {
+  computerAis?: readonly string[]; onNext: (how: AiChoice) => void;
+  /** routes to Silas plan (Dodo checkout via apps/dashboard billing) without blocking free fallback */
+  onPickPlan?: () => void }) {
   const { state, refreshInstances } = useStore();
   const [more, setMore] = useState(false);
+  const [showInlineKey, setShowInlineKey] = useState(false);
+  const [mode, setMode] = useState<"byo" | "plan">("byo");
   const failed = tested?.state === "failed" ? [tested.instance.instanceId] : [];
   useAutoConnect(state.instances, failed);
   const tiles = aiTiles(state.instances, engineReady);
@@ -66,8 +73,75 @@ export function AiStep({ tested, cloud = false, computerAis = [], onNext }: { te
         )}
         {!goes && !free && <button type="button" data-funnel-later="" onClick={() => onNext("later")} className={QUIET}>{t("funnel.ai.later")}</button>}
       </>}>
+      {!cloud && (
+        <div data-funnel-plan-fork="" role="group" aria-label={t("funnel.ai.forkLabel")} className="mb-5 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            data-funnel-plan-choice="subscription"
+            aria-pressed={mode === "plan"}
+            onClick={() => {
+              setMode("plan");
+              onPickPlan?.();
+            }}
+            className={cn(
+              TILE,
+              "flex flex-col items-start gap-1 rounded-[20px] p-4 text-start",
+              mode === "plan" && "bg-ink/[0.08] ring-1 ring-ink/15",
+            )}
+          >
+            <span className="flex items-center gap-2 text-[14px] font-medium leading-5 text-ink">
+              <Sparkles size={15} aria-hidden="true" className="shrink-0 text-ink-secondary" />
+              {t("funnel.ai.silasPlanTitle")}
+            </span>
+            <span className="text-[12.5px] leading-[18px] text-ink-secondary">
+              {t("funnel.ai.silasPlanSub")}
+            </span>
+          </button>
+          <button
+            type="button"
+            data-funnel-plan-choice="byo"
+            aria-pressed={mode === "byo"}
+            onClick={() => setMode("byo")}
+            className={cn(
+              TILE,
+              "flex flex-col items-start gap-1 rounded-[20px] p-4 text-start",
+              mode === "byo" && "bg-ink/[0.08] ring-1 ring-ink/15",
+            )}
+          >
+            <span className="flex items-center gap-2 text-[14px] font-medium leading-5 text-ink">
+              <KeyRound size={15} aria-hidden="true" className="shrink-0 text-ink-secondary" />
+              {t("funnel.ai.byoKeysTitle")}
+            </span>
+            <span className="text-[12.5px] leading-[18px] text-ink-secondary">
+              {t("funnel.ai.byoKeysSub")}
+            </span>
+          </button>
+        </div>
+      )}
+
       <AiCards tested={tested} onMore={() => setMore(true)} suggested={used} staysHere={staysHere} foundFirst
         onMissing={(id) => bringBackAi(id, refreshInstances, () => setMore(true))} />
+
+      <div className="mt-2 flex justify-center">
+        <button
+          type="button"
+          data-funnel-inline-key-toggle=""
+          aria-expanded={showInlineKey}
+          onClick={() => setShowInlineKey((open) => !open)}
+          className="min-h-9 rounded-full px-3 text-[13px] leading-[18px] text-ink-secondary transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
+        >
+          {t("funnel.ai.inlineKeyTitle")}
+        </button>
+      </div>
+
+      {showInlineKey && (
+        <InlineKeyConnect
+          onMore={() => setMore(true)}
+          onConnected={() => {
+            void Promise.resolve(refreshInstances?.()).catch(() => {});
+          }}
+        />
+      )}
 
       {tested?.state === "failed" && (
         <div role="alert" data-ai-silent="" className="mt-5 flex flex-col items-center gap-2 text-[13px] leading-5 text-ink">

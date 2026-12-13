@@ -40,12 +40,14 @@ describe("the funnel's steps", () => {
     expect(funnelSteps({ account: true, desktop: true, path: "cloud" }), "dusk cloud's checkout and making come after it").toEqual(["welcome", "account", "checkout", "ai", "making"]);
   });
 
-  it("decides the sign-in step from the account: there until it is known to be signed in, never on a replay or where this window can't sign in", () => {
-    expect(accountDue({ canSignIn: true, signedIn: undefined }), "not read yet: kept, so Get started never skips past it").toBe(true);
-    expect(accountDue({ canSignIn: true, signedIn: false })).toBe(true);
-    expect(accountDue({ canSignIn: true, signedIn: true }), "a handoff from the website or an account from before").toBe(false);
-    expect(accountDue({ canSignIn: false, signedIn: false }), "a browser, a server's own page").toBe(false);
-    expect(accountDue({ canSignIn: true, signedIn: false, replay: true }), "the welcome again from Settings").toBe(false);
+  it("only asks to sign in before value when the install strictly requires an account", () => {
+    expect(accountDue({ canSignIn: true, signedIn: undefined }), "no account wall by default").toBe(false);
+    expect(accountDue({ canSignIn: true, signedIn: false })).toBe(false);
+    expect(accountDue({ canSignIn: true, signedIn: false, required: true }), "DUSK_REQUIRE_ACCOUNT=1").toBe(true);
+    expect(accountDue({ canSignIn: true, signedIn: undefined, required: true })).toBe(true);
+    expect(accountDue({ canSignIn: true, signedIn: true, required: true }), "already signed in").toBe(false);
+    expect(accountDue({ canSignIn: false, signedIn: false, required: true }), "a browser, a server's own page").toBe(false);
+    expect(accountDue({ canSignIn: true, signedIn: false, replay: true, required: true }), "the welcome again from Settings").toBe(false);
   });
 
   it("skips the hello on a server opened from the desktop app, where the person already met dusk bot", () => {

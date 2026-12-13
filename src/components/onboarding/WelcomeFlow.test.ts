@@ -486,11 +486,11 @@ describe("on the desktop app", () => {
   });
 
   /** the packaged app's account bridge, where an account is optional: signed out unless told otherwise */
-  const optionalGate = (start: { status: string } = { status: "signed-out" }) => {
+  const optionalGate = (start: { status?: string; required?: boolean; blocked?: boolean } = {}) => {
     const listeners = new Set<() => void>();
     const gate = {
-      now: start,
-      state: vi.fn(async () => ({ required: false, blocked: false, ...gate.now })),
+      now: { status: "signed-out", ...start },
+      state: vi.fn(async () => ({ required: false, blocked: start.required === true, ...gate.now })),
       options: vi.fn(async () => ({ providers: ["google", "apple"], recovery: true })),
       signInStart: vi.fn(async (email: string) => ({ outcome: "sent", email, expiresAt: Date.now() + 600_000, resendAt: Date.now() + 30_000, signupOpen: true })),
       signInVerify: vi.fn(async () => { gate.now = { status: "connected" }; return { outcome: "signed-in" }; }),
@@ -501,39 +501,32 @@ describe("on the desktop app", () => {
     return gate;
   };
 
-  it("signing in comes right after Get started and before the AI choice, with a quiet way on without an account", async () => {
+  it("goes straight from Get started to Connect AI with no account wall before value", async () => {
     vi.stubEnv("VITE_DUSK_PHONE_APP", "0");
     desktop({ accountGate: optionalGate() });
     await show();
     expect(step(), "the hello comes first").toBe("welcome");
     await press("Get started");
-    expect(step()).toBe("account");
-    expect(title()).toBe("Sign in to dusk bot");
-    expect(document.body.querySelector("[data-funnel-progress]")?.getAttribute("data-funnel-progress")).toBe("2/3");
-    expect(button("Continue with Google")).toBeDefined();
-    expect(document.body.querySelector("[data-sign-in-legal]"), "signing in is where the terms line lives").not.toBeNull();
-    expect(text(), "no dash anywhere").not.toMatch(/\u2014/);
-    await press("Continue without an account");
-    expect(step()).toBe("ai");
-    expect(document.body.querySelector("[data-funnel-progress]")?.getAttribute("data-funnel-progress")).toBe("3/3");
+    expect(step(), "no account wall before value").toBe("ai");
+    expect(document.body.querySelector("[data-funnel-progress]")?.getAttribute("data-funnel-progress")).toBe("2/2");
+    expect(document.body.querySelector("[data-funnel-plan-choice='subscription']")).not.toBeNull();
+    expect(document.body.querySelector("[data-funnel-plan-choice='byo']")).not.toBeNull();
     await press("Back");
-    expect(step(), "back goes to the sign-in").toBe("account");
+    expect(step()).toBe("welcome");
   });
 
-  it("with Claude signed in here: hello, sign in, then straight to Dusk's chat", async () => {
+  it("with Claude signed in here: hello goes straight to Dusk's chat with no account wall", async () => {
     f.state = { ...f.state, instances: [freeOpenCode, { ...claude(true, "passed"), found: true }] };
     desktop({ accountGate: optionalGate() });
     await show();
     await press("Get started");
-    expect(step()).toBe("account");
-    expect(document.body.querySelector("[data-funnel-progress]")?.getAttribute("data-funnel-progress"), "two screens").toBe("2/2");
-    await press("Continue without an account");
+    expect(step()).not.toBe("account");
     expect(step()).not.toBe("ai");
     expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
   });
 
-  it("signing in with an emailed code goes on to the AI choice by itself", async () => {
-    const gate = optionalGate();
+  it("signing in with an emailed code goes on to the AI choice when an account is required", async () => {
+    const gate = optionalGate({ required: true });
     desktop({ accountGate: gate });
     await show();
     await press("Get started");
@@ -547,8 +540,8 @@ describe("on the desktop app", () => {
     expect(step()).toBe("ai");
   });
 
-  it("Back from the AI choice after signing in stays on the sign-in, which says who is signed in", async () => {
-    const gate = optionalGate();
+  it("Back from the AI choice after signing in stays on the sign-in when required", async () => {
+    const gate = optionalGate({ required: true });
     desktop({ accountGate: gate });
     await show();
     await press("Get started");
@@ -557,7 +550,6 @@ describe("on the desktop app", () => {
     const digits = [...document.body.querySelectorAll<HTMLInputElement>("input")];
     for (const [index, digit] of digits.entries()) await type(digit, String(index + 1));
     await press("Sign in");
-    // main tells every window of the new sign-in too, a moment after the code is taken
     await gate.tell({ status: "connected" });
     expect(step()).toBe("ai");
     await press("Back");
@@ -573,7 +565,7 @@ describe("on the desktop app", () => {
   });
 
   it("a sign-in that lands while the hello shows skips the sign-in step", async () => {
-    const gate = optionalGate();
+    const gate = optionalGate({ required: true });
     desktop({ accountGate: gate });
     await show();
     expect(step()).toBe("welcome");
@@ -582,9 +574,9 @@ describe("on the desktop app", () => {
     expect(step()).toBe("ai");
   });
 
-  it("a run saved on the sign-in resumes there, or on the AI choice once signed in", async () => {
+  it("a run saved on the sign-in resumes on AI choice when no account wall is required, or on sign-in when required", async () => {
     localStorage.setItem("dusk.onboarding.welcomeDraft", JSON.stringify({ version: WELCOME_VERSION, beat: "account" }));
-    desktop({ accountGate: optionalGate() });
+    desktop({ accountGate: optionalGate({ required: true }) });
     await show();
     expect(step()).toBe("account");
     await act(async () => root.unmount());
@@ -593,6 +585,23 @@ describe("on the desktop app", () => {
     desktop({ accountGate: optionalGate({ status: "connected" }) });
     await show();
     expect(step()).toBe("ai");
+  });
+
+  it("Silas plan fork card routes to Dodo checkout while keeping free fallback available on back-out", async () => {
+    const continueInBrowser = vi.fn(async () => ({ outcome: "browser" }));
+    desktop({ accountGate: optionalGate(), cloudAccount: { continueInBrowser, cancel: vi.fn(async () => {}), state: async () => ({ status: "signed-out" }), onState: () => () => {} } });
+    await show();
+    await press("Get started");
+    expect(step()).toBe("ai");
+    const planCard = document.body.querySelector<HTMLButtonElement>("[data-funnel-plan-choice='subscription']");
+    expect(planCard).not.toBeNull();
+    await act(async () => { planCard!.click(); });
+    await settle();
+    expect(step()).toBe("checkout");
+    await press("Use this computer instead");
+    expect(step()).toBe("ai");
+    await press("Continue");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
   });
 
   it("a replay from Settings never asks to sign in", async () => {

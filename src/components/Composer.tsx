@@ -39,7 +39,9 @@ import { useOfferedComposerFiles } from "@/lib/composer-offers";
 import { DEVS_CHOICE, MentionMenu, teammateChoices, type MentionChoice } from "./MentionMenu"; import { useTeammates } from "@/state/team-people"; import { hiddenFromSidebar, useViewerEmail } from "@/lib/default-bot";
 import { SlashCommandMenu } from "./SlashCommandMenu";
 import { MentionTextarea } from "./MentionTextarea";
-import { ComposerAttachments, ComposerAttachmentStrip, pathForFile } from "./ComposerAttachments"; import { ComposerFailedSends } from "./ComposerFailedSends"; import { AttachNoticeCard, PickProblemCard, useComposerFilePickers } from "./ComposerFilePickers";
+import { ComposerAttachments, ComposerAttachmentStrip, pathForFile } from "./ComposerAttachments"; import { ComposerFailedSends } from "./ComposerFailedSends";
+import { FirstUseHint } from "./FirstUseHint";
+import { ModelPicker } from "./ModelPicker"; import { AttachNoticeCard, PickProblemCard, useComposerFilePickers } from "./ComposerFilePickers";
 import { PointedChips } from "./app/PointedChips"; import { SetupRequestChip, setupRequestPlaceholder } from "./SetupOffer";
 import { takePointedChips } from "@/lib/pointed-chips";
 import { withoutCitationMarkers } from "@/lib/citations";
@@ -985,6 +987,18 @@ export const Composer = memo(function Composer({
           uploadFile={uploadFile}
         />
         <NotesWaitingLine botId={group ? undefined : bot?.id} />
+        {busy && !locked && (
+          <FirstUseHint
+            id="streaming"
+            text="Streaming live — keep typing to queue your next message, or press Stop in the header to cancel."
+          />
+        )}
+        {queuedMessages.length > 0 && !locked && (
+          <FirstUseHint
+            id="queue"
+            text="Queued messages send automatically once this reply finishes — click Edit to adjust."
+          />
+        )}
         <QueuedComposerMessages
           items={queuedMessages}
           oneThreadPerBot={state.config?.cloudStarter === true}
@@ -1020,6 +1034,11 @@ export const Composer = memo(function Composer({
           {!locked && !singleRow && (
             <div className={cn("flex items-center gap-1", simpleDock ? "shrink-0" : "flex-wrap")}>
               {simpleDock && <ComposerPlusMenu onAttach={pickers.files} attachChoices={pickers.choices} />}
+              {bot && !group && (
+                <span data-composer-model-chip="" className="inline-flex shrink-0">
+                  <ModelPicker key={bot.threadId} bot={bot} threadId={bot.threadId} />
+                </span>
+              )}
               {/* a mode's chip shows only while it is on, so a choice made in the + menu or the bot panel stays in view */}
               {goal?.on && typedGoalText === null && <GoalToggle {...goal} compact={simpleDock} />}
               {simpleDock && approvalChoice && profile && bot && approvalModeFor(bot) !== approvalModeFor(profile) && <ApprovalChip choice={approvalChoice} />}

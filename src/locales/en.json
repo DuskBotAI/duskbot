@@ -10506,5 +10506,15 @@
   "pausedCloud.keptPlain": "Your bots and their chats are kept until {date}.",
   "pausedCloud.keptNoDate": "Your bots and their chats are kept for now.",
   "pausedCloud.buyBack": "Buy back my cloud",
-  "pausedCloud.opened": "Finish checking out in your browser. Your cloud comes back as soon as it's paid."
+  "pausedCloud.opened": "Finish checking out in your browser. Your cloud comes back as soon as it's paid.",
+  "funnel.ai.forkLabel": "Choose how to power Silas",
+  "funnel.ai.silasPlanTitle": "Silas plan",
+  "funnel.ai.silasPlanSub": "Managed models & 24/7 cloud via Silas billing — no API keys needed.",
+  "funnel.ai.byoKeysTitle": "I have my own keys",
+  "funnel.ai.byoKeysSub": "Connect ChatGPT, Claude, or paste your own provider API key.",
+  "funnel.ai.inlineKeyTitle": "Paste an API key",
+  "funnel.ai.inlineKeyProvider": "API key provider",
+  "funnel.ai.inlineKeyConnect": "Test & connect",
+  "funnel.ai.inlineKeyConnected": "{name} verified and connected.",
+  "funnel.ai.inlineKeyMore": "Browse all providers & custom endpoints"
 }

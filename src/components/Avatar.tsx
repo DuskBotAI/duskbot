@@ -15,6 +15,7 @@ import { hoverGaze, type MarkReaction } from "./mascot-engine";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotFaceInk, type BotAvatarCrop, type MascotFaceColor } from "../../shared/bot-avatar";
 import { bodyShapeFor, type StoredBodyId } from "../../shared/bot-body";
 import { useHalloweenDressed, wornBody } from "@/lib/halloween-dress";
+import { GeometricAvatar } from "./GeometricAvatar";
 
 export const EYE_SCALE = 1.12;
 export const MOUTH_WEIGHT = 11;
@@ -215,17 +216,32 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
   });
 
   if (outcome !== "flatImage") {
+    const busy = mascotProps.state === "thinking" || mascotProps.state === "working" || mascotProps.state === "loading";
     return (
-      <MausAvatar
-        bodyId={wornBody(bot.mascotBody, bot.color, dressed)}
-        {...mascotProps}
-        color={bot.color}
-        faceColor={bot.mascotFaceColor}
-        gradient={readable ? roomAvatarGradient(bot.color) : undefined}
-        size={size}
-        label={label ?? bot.name}
-        cueKey={mascotProps.cueKey ?? bot.id}
-      />
+      <span
+        className="relative inline-flex shrink-0 items-center justify-center"
+        style={{ width: size, height: size }}
+      >
+        <span className="pointer-events-none absolute inset-[-2px] flex items-center justify-center">
+          <GeometricAvatar
+            seed={bot.id || bot.name || "silas"}
+            color={bot.color}
+            size={size + 4}
+            busy={busy}
+            animated={mascotProps.animated !== false}
+          />
+        </span>
+        <MausAvatar
+          bodyId={wornBody(bot.mascotBody, bot.color, dressed)}
+          {...mascotProps}
+          color={bot.color}
+          faceColor={bot.mascotFaceColor}
+          gradient={readable ? roomAvatarGradient(bot.color) : undefined}
+          size={size}
+          label={label ?? bot.name}
+          cueKey={mascotProps.cueKey ?? bot.id}
+        />
+      </span>
     );
   }
 

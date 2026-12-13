@@ -128,6 +128,45 @@ export function introAsks(apps: readonly string[]): IntroAsk[] {
   ].slice(0, 3);
 }
 
+export interface ProviderStarterJob {
+  id: string;
+  label: string;
+  prompt: string;
+}
+
+/** Suggested first jobs fitted to connected providers and apps, extending introAsks. */
+export function providerFittedAsks(
+  apps: readonly string[],
+  providers: readonly string[],
+): ProviderStarterJob[] {
+  const jobs: ProviderStarterJob[] = [];
+  const p = new Set(providers.map((item) => item.toLowerCase()));
+  const base = introAsks(apps);
+
+  if (base.includes("inboxSummary")) {
+    jobs.push({ id: "inboxSummary", label: "Summarize my inbox", prompt: "Summarize my unread emails and highlight anything urgent today." });
+  }
+  if (base.includes("today")) {
+    jobs.push({ id: "today", label: "Prep my calendar today", prompt: "Review my calendar for today and give me a quick prep brief." });
+  }
+  if (p.has("claude") || p.has("codex") || p.has("cursor") || p.has("copilot") || p.has("anthropic")) {
+    jobs.push({ id: "codeReview", label: "Review a recent diff or bug", prompt: "Help me review a recent code change and spot edge cases or missing tests." });
+  }
+  if (p.has("openai") || p.has("google") || p.has("openrouter") || p.has("xai")) {
+    jobs.push({ id: "research", label: "Research & compare options", prompt: "Research a topic for me and summarize the key tradeoffs in a short table." });
+  }
+  if (p.has("ollama") || p.has("local")) {
+    jobs.push({ id: "privateNotes", label: "Organize private local notes", prompt: "Help me organize my local notes into a clean action list without leaving this machine." });
+  }
+  if (jobs.length < 3) {
+    jobs.push({ id: "week", label: "Plan my week", prompt: "Help me plan my top three priorities for this week." });
+  }
+  if (jobs.length < 3) {
+    jobs.push({ id: "draft", label: "Draft a clear message", prompt: "Help me draft a concise, clear message I need to send today." });
+  }
+  return jobs.slice(0, 3);
+}
+
 /** The first jobs show while any AI answers, OpenCode's free backup included (most new people start on it); none while
  * the bot has no AI to send them to. */
 export function introAsksOffered(ai: "own" | "backup" | "none"): boolean {

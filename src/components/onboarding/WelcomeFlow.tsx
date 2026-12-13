@@ -4,6 +4,7 @@ import { cn } from "@/lib/cn";
 import { chiefFor, chiefStepFits, createChiefPatch, myDefaultBot, stageIntro, useViewerEmail } from "@/lib/default-bot";
 import { completionPatch, computerAiIds, firstRunPatch, markWelcomeFinished, resumeBeat, showWelcome, type BeatId } from "@/lib/onboarding";
 import { clearWelcomeDraft, readWelcomeDraft, saveWelcomeDraft } from "@/lib/welcome-draft";
+import { continueInBrowser } from "@/lib/account-intent";
 import { looksLikeNotes } from "@/lib/assistant-notes";
 import { greetingName } from "../../../shared/greeting-name";
 import { freeFallback } from "../../../shared/ai-ranking";
@@ -110,8 +111,13 @@ export function WelcomeFlow({
   const [notesLine, setNotesLine] = useState<string | null>(null);
 
   const saved = initialBeat ?? draft?.beat;
-  // signing in comes right after Get started for anyone not signed in yet; skipped, the chat asks once something needs it
-  const accountStep = accountDue({ canSignIn: Boolean(account), signedIn: firstKnown.current?.signedIn, replay });
+  // no account wall before value: only shown when the install strictly requires an account (DUSK_REQUIRE_ACCOUNT=1)
+  const accountStep = accountDue({
+    canSignIn: Boolean(account),
+    signedIn: firstKnown.current?.signedIn,
+    replay,
+    required: firstKnown.current?.required === true,
+  });
   // an AI of the person's own signed in here (the best one by the shared ranking, unless its test went unanswered): the
   // run goes from the sign-in straight to the chat on it. Read while the hello and the sign-in show, then held
   const tested = useWelcomeAi(state.instances);
@@ -122,12 +128,12 @@ export function WelcomeFlow({
   const steps = funnelSteps({ account: accountStep, desktop, path, paid,
     hello: window.duskDesktop?.remoteClient?.active !== true, cloudBring, aiAsked: cloudHome && !replay, aiFound: aiFound.current });
 
-  const [at, setAt] = useState<FunnelStep>(() => resumeBeat(steps, saved));
+  const [at, setAt] = useState<FunnelStep>(() => (saved === "account" && account ? "account" : resumeBeat(steps, saved)));
   atNow.current = at;
-  // a run resumed on the sign-in by someone signed in since goes on to what comes after it
+  // a run resumed on the sign-in by someone signed in since (or where no account wall is required) goes on to what comes after it
   useLayoutEffect(() => {
-    if (at === "account" && !steps.includes("account")) setAt(resumeBeat(steps, "account"));
-  }, [at, steps]);
+    if (at === "account" && known !== null && !steps.includes("account")) setAt(resumeBeat(steps, "account"));
+  }, [at, known, steps]);
   // the second click of a double click lands on the step it opened: it must not choose there
   const stepShownAt = useRef(0);
   useEffect(() => { stepShownAt.current = Date.now(); }, [at]);
@@ -314,10 +320,26 @@ export function WelcomeFlow({
       body = <CheckoutStep start={checkoutStart} onPaid={cloudPaid} onMac={toMac} />;
       break;
     case "ai":
-      body = <AiStep tested={tested} cloud={cloud} computerAis={cloudHome ? computerAiIds(state.config?.onboarding) : []} onNext={(how) => {
-        track("onboarding_ai", { action: how });
-        next();
-      }} />;
+      body = <AiStep
+        tested={tested}
+        cloud={cloud}
+        computerAis={cloudHome ? computerAiIds(state.config?.onboarding) : []}
+        onPickPlan={() => {
+          track("onboarding_place", { choice: "cloud", via: "plan_fork" });
+          if (window.duskDesktop?.cloudAccount) {
+            setPath("cloud");
+            setCheckoutStart(true);
+            setFrom("next");
+            setAt("checkout");
+          } else {
+            void continueInBrowser({ kind: "upgrade", source: "app_onboarding", move: "computer" });
+          }
+        }}
+        onNext={(how) => {
+          track("onboarding_ai", { action: how });
+          next();
+        }}
+      />;
       break;
     case "bring":
       body = <CloudBringStep onNext={next} />;

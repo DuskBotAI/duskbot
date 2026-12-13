@@ -206,4 +206,21 @@ describe("migration parsers", () => {
     expect(callApi).toHaveBeenCalledWith("/api/bot-presets/preset-1", { method: "DELETE" });
     expect(listMigrationJournal()[0]!.undoneAt).toBeTypeOf("number");
   });
+
+  it("does not journal or delete pre-existing presets on repeat migration undo", async () => {
+    const preview = await parseClaudeExport({
+      projects: [{ name: "Briefing Bot", prompt_template: "Keep briefings short." }],
+    });
+    const callApi = vi.fn(async (path: string) => {
+      if (path === "/api/bot-presets") return { presets: [{ id: "preset-existing" }] };
+      if (path.startsWith("/api/teams/import")) return { presets: [{ id: "preset-existing", name: "Briefing Bot" }] };
+      return { ok: true };
+    });
+
+    const entry = await applyMigration(preview, { botId: null, includeNotes: false, includePresets: true, callApi });
+    expect(entry.presetWrites).toEqual([]);
+    const undone = await undoMigration(entry.id, callApi);
+    expect(undone).toEqual({ ok: true, revertedNotes: 0, removedPresets: 0 });
+    expect(callApi).not.toHaveBeenCalledWith("/api/bot-presets/preset-existing", { method: "DELETE" });
+  });
 });

@@ -74,12 +74,19 @@ export async function applyMigration(
   }
 
   if (options.includePresets && preview.packageDocument) {
+    let existingIds = new Set<string>();
+    try {
+      const before = (await call("/api/bot-presets", { method: "GET" })) as { presets?: Array<{ id?: string }> } | null;
+      existingIds = new Set((before?.presets ?? []).map((p) => p?.id).filter((id): id is string => typeof id === "string"));
+    } catch {
+      // if listing fails, fall back to journaling returned presets
+    }
     const response = (await call("/api/teams/import?mode=add", {
       method: "POST",
       body: JSON.stringify(preview.packageDocument),
     })) as { presets?: Array<{ id?: string; name?: string }> } | null;
     for (const preset of response?.presets ?? []) {
-      if (typeof preset?.id === "string") {
+      if (typeof preset?.id === "string" && !existingIds.has(preset.id)) {
         presetWrites.push({ id: preset.id, name: preset.name ?? preset.id });
       }
     }

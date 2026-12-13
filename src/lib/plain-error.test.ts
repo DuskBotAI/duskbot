@@ -82,3 +82,7 @@ it("never shows an engine's internal error or a wall of text, only the plain lin
 it("says a reply's quoted message is gone in the app's own sentence, not the server's lowercase English", () => {
   expect(friendlyError(new Error("the message being replied to is no longer available"))).toBe("The message you replied to is gone. Remove the quote and send it again.");
 });
+
+it("says a send over the server's size limit is too large in plain words, never the server's own 'body too large'", () => {
+  expect(friendlyError(new Error("body too large"))).toBe("That's too large to send. Try a smaller file or a shorter message.");
+});

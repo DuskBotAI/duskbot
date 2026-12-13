@@ -26,6 +26,7 @@ async function withRecoveryFixture(
     backupPrompts: () => any[];
     backupReceipt: () => { argv: string[]; prompt: unknown; systemPrompt: string };
     dataDir: string; failureFile: string; gateFile: string; evidence: unknown[];
+    restart: (change: () => void) => Promise<void>;
   }) => Promise<void>,
 ) {
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined,
@@ -82,23 +83,27 @@ async function withRecoveryFixture(
     };
     config.automaticRecovery = { enabled: options.enabled !== false, backup };
     writeFileSync(configPath, JSON.stringify(config));
-    const log = openSync(logPath, "a", 0o600);
-    server = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 20_000 }).toBe(true);
+    const start = async () => {
+      const log = openSync(logPath, "a", 0o600);
+      server = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
+        env: verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), stdio: ["ignore", log, log],
+      });
+      closeSync(log);
+      await expect.poll(async () => {
+        try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
+      }, { timeout: 20_000 }).toBe(true);
+    };
+    await start();
     // The server listens before it has read its engines' model lists (startup-model-catalog.ts). That read starts the
     // primary fixture too, so the failure is armed only once it is done: an initialize armed under it is held by the
     // gate, and the new bot waits on that read past the client's timeout.
-    await expect.poll(async () => {
+    const catalogRead = () => expect.poll(async () => {
       const { instances } = await api("GET", "/api/instances") as { instances: any[] };
       return ["opencodeGo", "secondary"].every((id) => instances.find((instance) => instance.instanceId === id)?.models.options
         .some((option: any) => option.id === primary.model));
     }, { timeout: 20_000 }).toBe(true);
+    await catalogRead();
     // A later start listens before Codex lists its models (startup-model-catalog.ts), and a recovery backup must be
     // a model the engine offers.
     if (options.codexBackup) await expect.poll(async () => {
@@ -120,6 +125,15 @@ async function withRecoveryFixture(
         return { argv, prompt, systemPrompt };
       },
       dataDir, failureFile, gateFile, evidence,
+      restart: async (change) => {
+        await waitForExit(server, { signal: "SIGTERM" });
+        const armed = readFileSync(failureFile, "utf8");
+        rmSync(failureFile);
+        change();
+        await start();
+        await catalogRead();
+        writeFileSync(failureFile, armed);
+      },
     });
   } finally {
     evidence.push({ calls: jsonLines(rpcFile), backupPrompts: jsonLines(backupFile) });
@@ -177,6 +191,44 @@ it("recovers once on the same thread with its history and permissions, leaving t
     evidence.push({ beforeTask, task, messages, receipt });
   });
 }, 90_000);
+
+it("recovers an older thread that never pinned a working folder instead of failing it with a recovery refusal", async () => {
+  await withRecoveryFixture({}, async ({ api, control, backupPrompts, dataDir, restart, evidence }) => {
+    const { bot } = await control("new-bot", "--name", "Older thread");
+    const threadId = bot.activeTaskId;
+    const route = `/api/bots/${bot.id}/tasks/${threadId}`;
+    const wait = () => control("wait", "--bot", bot.id, "--task", threadId, "--timeout", "30");
+    await api("PATCH", route, { modelSelection: { ...primary, instanceId: "history" } });
+    await control("send", "--bot", bot.id, "--task", threadId, "--text", "EARLIER_WORK_3K");
+    expect((await wait()).status).toBe("settled");
+    // a thread from before folders were pinned: it already has an engine session, so it pins no folder from here on
+    const botsFile = join(dataDir, "bots.json");
+    await restart(() => {
+      const saved = JSON.parse(readFileSync(botsFile, "utf8"));
+      const unpin = (value: any): void => {
+        if (Array.isArray(value)) value.forEach(unpin);
+        else if (value && typeof value === "object") {
+          if (value.threadId === threadId && "cwd" in value) delete value.cwd;
+          Object.values(value).forEach(unpin);
+        }
+      };
+      unpin(saved);
+      writeFileSync(botsFile, JSON.stringify(saved));
+    });
+    await api("PATCH", route, { modelSelection: primary, updateBotDefault: true });
+    const text = "RECOVER_OLDER_THREAD_5P";
+    await control("send", "--bot", bot.id, "--task", threadId, "--text", text);
+    const settled = await wait();
+    const { messages } = await api("GET", `/api/threads/${threadId}/messages?limit=100`);
+    const task = (await api("GET", "/api/bots")).bots.find((entry: any) => entry.id === bot.id).tasks.find((entry: any) => entry.threadId === threadId);
+    evidence.push({ settled, messages, task });
+    expect(settled.status).toBe("settled");
+    expect(backupPrompts()).toHaveLength(1);
+    expect(messages.some((message: any) => message.tool?.ok === false)).toBe(false);
+    expect(messages.filter((message: any) => message.tool?.name?.startsWith("recovery:"))).toHaveLength(1);
+    expect(task).toMatchObject({ modelSelection: backup, busy: false });
+  });
+}, 120_000);
 
 it("keeps a Set me up request a setup turn on the backup, and an edit of it too", async () => {
   await withRecoveryFixture({}, async ({ api, control, calls, backupPrompts, backupReceipt, evidence }) => {

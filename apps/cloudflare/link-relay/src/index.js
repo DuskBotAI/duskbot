@@ -1,6 +1,6 @@
 import { PINNED_GRANT_KEYS, parseGrantKeys, verifyLinkGrant } from "./grant.js";
 import { monthOf } from "./fair-use.js";
-import { ACCT, HEX64, TUNNEL_ID, bearerOf, json, sameHex, sha256hex } from "./protocol.js";
+import { ACCT, HEX64, RELAY_ROBOTS, TUNNEL_ID, bearerOf, json, sameHex, sha256hex } from "./protocol.js";
 
 export { TunnelRelay } from "./tunnel.js";
 export { AccountUsage, OpsUsage } from "./accounts.js";
@@ -24,8 +24,6 @@ async function opsAllowed(request, env) {
   if (!env.OPS_TOKEN || !token) return false;
   return sameHex(await sha256hex(token), await sha256hex(env.OPS_TOKEN));
 }
-
-export const RELAY_ROBOTS = "User-agent: *\nDisallow: /\n";
 
 // the relay hosts are never pages for search; a websocket answer (101) keeps its own headers
 function noindex(response) {

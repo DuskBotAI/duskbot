@@ -143,17 +143,17 @@ test("a message sent while My Cloud wakes is held, and My Cloud's page gets it o
   assert.equal(w.home.takeHeld(event), null, "sent once");
 });
 
-test("a wake that never comes up is a real outage after 5 min: Can't reach, and Try again recovers at once when it is back", async () => {
+test("a wake that never comes up is a real outage after 10 min, as long as the cloud service follows a wake: Can't reach, and Try again recovers at once when it is back", async () => {
   const w = sleepingWorld({ bootMs: Infinity });
   await w.home.show();
   await w.flush();
   await w.home.wake("type");
   await w.flush();
-  const seen = await w.watch(4 * 60_000);
-  assert.ok(!seen.includes("offline"), "4 min in: still waking");
+  const seen = await w.watch(9 * 60_000);
+  assert.ok(!seen.includes("offline"), "9 min in (a slow restore): still waking");
   assert.equal(w.home.view().slow, true, "past a minute it says it's taking longer than usual");
   await w.later(70_000);
-  assert.equal(w.home.view().screen, "offline", "5 min with no answer: the offline screen");
+  assert.equal(w.home.view().screen, "offline", "10 min with no answer: the offline screen");
   w.phase = "awake"; w.since = w.clock;
   await w.home.retry();
   await w.flush();

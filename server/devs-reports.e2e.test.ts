@@ -138,7 +138,8 @@ it("still sends the report, with the server's facts, when the bot never calls re
   await until(() => received.length === 2, 30_000);
   const report = received[1]!;
   expect(report.description.split("\n")[0]).toBe("the send button froze again");
-  expect(report.description).toContain("No summary from a bot: the bot did not call report_bug.");
+  const turns = (await rows()).filter((row) => row.kind === "activity").map((row) => `${row.tool?.name}:${row.tool?.ok}`).join(", ");
+  expect(report.description, `received ${received.length} reports; the chat's tool rows: ${turns}`).toContain("No summary from a bot: the bot did not call report_bug.");
   expect(report.diagnostics).toContain("tool Bash failed: convert: command not found");
   expect(report.diagnostics).toContain("notice: Sent to the dusk team (report report-1)");
   const line = "Sent to the dusk team (report report-2). The dusk team gets it by email and will reply to ada@example.com.";

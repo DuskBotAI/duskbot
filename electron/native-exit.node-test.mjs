@@ -89,14 +89,15 @@ test("a failed flush is logged and the quit still ends the process", async () =>
   assert.deepEqual(lines, ["quit: session storage flush failed (disk full)"]);
 });
 
-test("a second will-quit does nothing more", async () => {
+test("a second will-quit during the flush is held too, so electron's own shutdown never runs, and flushes nothing more", async () => {
   const one = fakeSession();
   const { app, created } = appWith(one);
   const proc = fakeProcess(undefined);
-  exitWithoutNodeTeardown({ app, needed: () => true, proc });
+  let asked = 0;
+  exitWithoutNodeTeardown({ app, needed: () => { asked += 1; return asked === 1; }, proc });
   created();
   quit(app);
-  assert.equal(quit(app), false);
+  assert.equal(quit(app), true);
   await proc.exited;
   assert.equal(one.flushed, 1);
   assert.deepEqual(proc.exits, [0]);

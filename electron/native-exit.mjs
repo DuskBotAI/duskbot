@@ -12,7 +12,9 @@ export function exitWithoutNodeTeardown({ app, needed, proc = process, flushTime
   app.on("session-created", (one) => sessions.add(one));
   let exiting = false;
   app.on("will-quit", (event) => {
-    if (exiting || !needed()) return;
+    // a second quit while the flush runs must not fall through to electron's shutdown, which frees the environment
+    if (exiting) { event.preventDefault(); return; }
+    if (!needed()) return;
     exiting = true;
     event.preventDefault();
     const flushed = Promise.allSettled([...sessions].map(async (one) => {

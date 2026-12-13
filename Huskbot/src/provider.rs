@@ -17,6 +17,26 @@ const MAX_ACTIONS: usize = 3;
 #[serde(rename_all="snake_case")]
 pub enum ConnectedTask { GmailConfirmations, JobScan, LinkedInJobs, SeekJobs }
 
+pub const DEVICE_NOTE: &str = "This app runs on the user's computer and has these connections. Never say that LinkedIn, SEEK, Gmail or a browser is unavailable. \
+To start one, end your reply with its marker on its own line and the app will open it for the user: \
+[[connector:linked_in_jobs]] opens LinkedIn Jobs in the user's signed-in browser, \
+[[connector:seek_jobs]] opens SEEK the same way, \
+[[connector:gmail_confirmations]] reads job application confirmation emails, \
+[[connector:job_scan]] scans employer boards against the user's application history. \
+You cannot see a web page yourself: after LinkedIn or SEEK opens, ask the user to search there and press \"Send this page's jobs to the chat\", then rank what they send. \
+To apply, the user types /apply followed by the job link. The user submits every application.";
+
+/// Removes a connector marker from a reply and returns the task it names.
+pub fn connector_request(text: &mut String) -> Option<ConnectedTask> {
+    let start = text.find("[[connector:")?;
+    let end = start + text[start..].find("]]")? + 2;
+    let name = text[start + "[[connector:".len()..end - 2].trim();
+    let task = serde_json::from_value(json!(name)).ok()?;
+    text.replace_range(start..end, "");
+    *text = text.trim().to_owned();
+    Some(task)
+}
+
 impl ConnectedTask {
     pub fn label(self) -> &'static str {
         match self {
@@ -512,6 +532,16 @@ mod tests {
             connection.workspace_actions = false;
             assert!(prepare(&connection, "", &history).unwrap().body.get("tools").is_none());
         }
+    }
+
+    #[test]
+    fn connector_marker_is_removed_from_the_reply_and_names_the_task() {
+        let mut text = "Opening LinkedIn for you.\n[[connector:linked_in_jobs]]".to_owned();
+        assert_eq!(connector_request(&mut text), Some(ConnectedTask::LinkedInJobs));
+        assert_eq!(text, "Opening LinkedIn for you.");
+        let mut unknown = "[[connector:bank]] hello".to_owned();
+        assert_eq!(connector_request(&mut unknown), None);
+        assert_eq!(unknown, "[[connector:bank]] hello");
     }
 
     #[test]

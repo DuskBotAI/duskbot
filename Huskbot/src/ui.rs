@@ -115,6 +115,7 @@ struct ChatSession {
     group_queue: Vec<usize>,
     replying_bot: Option<usize>,
     working_since: Option<f64>,
+    writing_since: Option<f64>,
     seen_rows: Option<usize>,
     arrival: Option<(usize, f64)>,
 }
@@ -378,9 +379,14 @@ impl App {
 
         for (index, result) in completed {
             match result {
-                Ok(reply) => {
+                Ok(mut reply) => {
                     let session = self.sessions.entry(index).or_default();
+                    let requested = provider::connector_request(&mut reply.text);
                     session.actions = reply.actions;
+                    if let Some(task) = requested.filter(|_| session.actions.is_empty()) {
+                        session.actions.push(Action::UseConnector { task });
+                        self.review_chat = Some(index);
+                    }
                     let speaker = session.replying_bot.take()
                         .filter(|_| self.chat_scopes.get(index) == Some(&ChatScope::Groups))
                         .and_then(|bot| self.workspace.bots.get(bot))
@@ -599,7 +605,7 @@ impl App {
 
     fn launch_reply(&mut self, index: usize, bot_index: usize, model: String, ctx: &Context) {
         let bot = &self.workspace.bots[bot_index];
-        let instructions = &bot.instructions;
+        let instructions = &format!("{}\n\n{}", bot.instructions.trim(), provider::DEVICE_NOTE);
         let history = &self.workspace.chats[index].messages[..];
         let history = if self.chat_scopes.get(index) == Some(&ChatScope::Groups) {
             let end = history.iter().rposition(|m| m.role == "user").map_or(history.len(), |p| p + 1);
@@ -1162,7 +1168,8 @@ impl App {
         let start = *session.first_visible_page.get_or_insert_with(|| count.saturating_sub(MESSAGE_PAGE));
         let anchor = session.older_page_anchor.take();
         let now = ui.input(|input| input.time);
-        if session.seen_rows.is_some_and(|seen| count > seen) && ui.style().animation_time > 0.0 {
+        let streamed = session.writing_since.is_some();
+        if session.seen_rows.is_some_and(|seen| count > seen) && ui.style().animation_time > 0.0 && !streamed {
             session.arrival = Some((count - 1, now));
         }
         session.seen_rows = Some(count);
@@ -1274,23 +1281,26 @@ impl App {
                         session.row_heights.insert(position, ui.cursor().top() - top - rise);
                     }
                     if session.pending.is_some() {
-                        let writing = !session.partial_text.is_empty();
-                        if writing {
+                        let since = *session.working_since.get_or_insert(now);
+                        if session.partial_text.is_empty() {
+                            working_row(ui, working_bot, (now - since) as f32)
+                                .on_hover_text(format!("{bot_label} is thinking…"));
+                        } else {
+                            let started = *session.writing_since.get_or_insert(now);
+                            let entrance = row_entrance((now - started) as f32);
                             ui.push_id("in-progress", |ui| {
-                                transcript::show(ui, &session.partial_text);
+                                if let Some((rise, alpha)) = entrance {
+                                    ui.add_space(rise);
+                                    ui.multiply_opacity(alpha);
+                                    ui.ctx().request_repaint();
+                                }
+                                panel_frame(BACKGROUND, Margin::symmetric(4, 10)).corner_radius(12)
+                                    .show(ui, |ui| transcript::show(ui, &session.partial_text));
                             });
                         }
-                        let since = *session.working_since.get_or_insert(now);
-                        ui.horizontal(|ui| {
-                            match working_bot {
-                                Some(portrait) => working_avatar(ui, portrait, 30.0, (now - since) as f32),
-                                None => { ui.add(egui::Spinner::new().size(14.0).color(ACCENT)); }
-                            }
-                            let state = if writing { "is replying…" } else { "is thinking…" };
-                            ui.label(RichText::new(format!("{bot_label} {state}")).small().color(MUTED));
-                        });
                     } else {
                         session.working_since = None;
+                        session.writing_since = None;
                     }
                     if jump {
                         ui.scroll_to_cursor(Some(Align::Max));
@@ -1688,7 +1698,8 @@ impl App {
         let Some(action) = session.actions.first() else {
             return;
         };
-        if approve && (bot.connection.provider == Provider::Ollama || !bot.connection.workspace_actions) {
+        if approve && !matches!(action, Action::UseConnector { .. })
+            && (bot.connection.provider == Provider::Ollama || !bot.connection.workspace_actions) {
             session.error = Some("Enable app actions for this bot before approving, or decline this action.".into());
             return;
         }
@@ -1957,6 +1968,14 @@ impl App {
     fn render(&mut self, ctx: &Context) {
         self.poll_job_tools(ctx);
         self.browser.poll();
+        if let Some((chat, jobs)) = self.browser.take_jobs() {
+            let session = self.sessions.entry(chat).or_default();
+            if jobs.is_empty() {
+                session.error = Some("No job listings found on the open page. Open a job search results page, then try again.".into());
+            } else {
+                session.draft = jobs;
+            }
+        }
         self.render_sidebar(ctx);
         self.render_bot_panel(ctx);
         egui::CentralPanel::default()
@@ -2320,52 +2339,74 @@ fn row_entrance(elapsed: f32) -> Option<(f32, f32)> {
     })
 }
 
-struct WorkingMotion { opacity: f32, scale: f32, lift: f32, tilt: f32, orbit: f32, orbit_reach: f32, orbit_opacity: f32, dot: f32 }
+struct WorkingMotion { opacity: f32, scale: f32, lift: f32, tilt: f32 }
 
 fn working_motion(elapsed: f32) -> WorkingMotion {
     const ARRIVE: f32 = 0.38;
     const CYCLE: f32 = 1.15;
     let arrived = 1.0 - (1.0 - (elapsed / ARRIVE).clamp(0.0, 1.0)).powi(3);
-    let turn = (elapsed / CYCLE).fract();
-    let swing = (1.0 - (std::f32::consts::TAU * turn).cos()) * 0.5;
+    let swing = (1.0 - (std::f32::consts::TAU * (elapsed / CYCLE).fract()).cos()) * 0.5;
     WorkingMotion {
         opacity: arrived,
         scale: (0.82 + 0.18 * arrived) * (0.98 + 0.05 * swing),
         lift: 3.0 * swing,
         tilt: (-2.0 + 5.0 * swing).to_radians(),
-        orbit: std::f32::consts::TAU * turn,
-        orbit_reach: 0.78 + 0.30 * turn,
-        orbit_opacity: 0.18 + 0.72 * (std::f32::consts::PI * turn).sin(),
-        dot: 0.65 + 0.45 * swing,
     }
 }
 
-fn portrait_image(ctx: &Context, index: usize, size: Vec2) -> egui::Image<'static> {
-    let texture = portrait_texture(ctx);
-    let slot = index % PORTRAITS;
-    let side = 1.0 / ATLAS_COLS as f32;
-    let origin = egui::pos2((slot % ATLAS_COLS) as f32 * side, (slot / ATLAS_COLS) as f32 * side);
-    egui::Image::new((texture.id(), size))
-        .uv(egui::Rect::from_min_size(origin, Vec2::splat(side)))
-        .corner_radius(size.x * 0.5)
+fn typing_dot(elapsed: f32, dot: usize) -> f32 {
+    const CYCLE: f32 = 1.2;
+    let turn = ((elapsed - dot as f32 * 0.16) / CYCLE).rem_euclid(1.0);
+    if turn < 0.5 { (std::f32::consts::PI * turn / 0.5).sin() } else { 0.0 }
 }
 
-fn working_avatar(ui: &mut Ui, index: usize, size: f32, elapsed: f32) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::splat(size + 12.0), egui::Sense::hover());
+fn paint_portrait(ui: &Ui, index: usize, center: egui::Pos2, diameter: f32, angle: f32, opacity: f32) {
+    const SEGMENTS: usize = 48;
+    let slot = index % PORTRAITS;
+    let side = 1.0 / ATLAS_COLS as f32;
+    let tile = egui::pos2(((slot % ATLAS_COLS) as f32 + 0.5) * side, ((slot / ATLAS_COLS) as f32 + 0.5) * side);
+    let tint = Color32::WHITE.gamma_multiply(opacity);
+    let mut mesh = egui::Mesh::with_texture(portrait_texture(ui.ctx()).id());
+    mesh.vertices.push(egui::epaint::Vertex { pos: center, uv: tile, color: tint });
+    for step in 0..SEGMENTS {
+        let around = std::f32::consts::TAU * step as f32 / SEGMENTS as f32;
+        mesh.vertices.push(egui::epaint::Vertex {
+            pos: center + Vec2::angled(around + angle) * diameter * 0.5,
+            uv: tile + Vec2::angled(around) * side * 0.5,
+            color: tint,
+        });
+        mesh.add_triangle(0, 1 + step as u32, 1 + ((step + 1) % SEGMENTS) as u32);
+    }
+    ui.painter().add(mesh);
+}
+
+fn working_row(ui: &mut Ui, index: Option<usize>, elapsed: f32) -> egui::Response {
     let still = ui.style().animation_time <= 0.0;
-    let motion = working_motion(if still { 0.38 } else { elapsed });
-    let center = rect.center() - Vec2::new(0.0, motion.lift);
-    let portrait = egui::Rect::from_center_size(center, Vec2::splat(size * motion.scale));
-    portrait_image(ui.ctx(), index, portrait.size())
-        .tint(Color32::WHITE.gamma_multiply(motion.opacity))
-        .rotate(motion.tilt, Vec2::splat(0.5))
-        .paint_at(ui, portrait);
-    if still { return; }
-    let reach = (size * 0.5 + 4.0) * motion.orbit_reach;
-    let dot = rect.center() + Vec2::angled(motion.orbit) * reach;
-    ui.painter().circle_filled(dot, 2.4 * motion.dot,
-        bot_aura_color(index).gamma_multiply(motion.orbit_opacity * motion.opacity));
-    ui.ctx().request_repaint_after(Duration::from_millis(33));
+    let elapsed = if still { 0.38 } else { elapsed };
+    let motion = working_motion(elapsed);
+    let row = ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(42.0), egui::Sense::hover());
+        if let Some(index) = index {
+            let center = rect.center() - Vec2::new(0.0, motion.lift);
+            let diameter = 36.0 * motion.scale;
+            ui.painter().circle_stroke(center, diameter * 0.5 + 1.5,
+                Stroke::new(1.2_f32, bot_aura_color(index).gamma_multiply(0.55 * motion.opacity)));
+            paint_portrait(ui, index, center, diameter, motion.tilt, motion.opacity);
+        }
+        let (bubble, _) = ui.allocate_exact_size(Vec2::new(58.0, 34.0), egui::Sense::hover());
+        let grow = 0.84 + 0.16 * motion.opacity;
+        let bubble = egui::Rect::from_min_size(
+            bubble.left_bottom() - Vec2::new(0.0, bubble.height() * grow), bubble.size() * grow);
+        ui.painter().rect_filled(bubble, bubble.height() * 0.5, SURFACE.gamma_multiply(motion.opacity));
+        for dot in 0..3 {
+            let pulse = if still { 0.0 } else { typing_dot(elapsed, dot) };
+            let at = bubble.center() + Vec2::new((dot as f32 - 1.0) * 11.0 * grow, -3.0 * pulse);
+            ui.painter().circle_filled(at, 3.0 * grow, MUTED.gamma_multiply((0.45 + 0.55 * pulse) * motion.opacity));
+        }
+    });
+    if !still { ui.ctx().request_repaint_after(Duration::from_millis(16)); }
+    row.response
 }
 
 fn avatar(ui: &mut Ui, badge: Avatar, size: f32, pulse: f32) {
@@ -2410,7 +2451,7 @@ fn paint_avatar(ui: &Ui, center: egui::Pos2, badge: Avatar, size: f32, response:
             painter.circle_stroke(center, size * scale * 0.53,
                 Stroke::new(1.1_f32, aura.linear_multiply(0.35 + 0.35 * motion)));
 
-            portrait_image(ui.ctx(), index, rect.size()).rotate(sway, Vec2::splat(0.5)).paint_at(ui, rect);
+            paint_portrait(ui, index, rect.center(), rect.width(), sway, 1.0);
             if index >= PORTRAITS {
                 let pos = rect.right_bottom() - Vec2::splat(size * 0.17);
                 painter.circle_filled(pos, size * 0.23, BACKGROUND);
@@ -2694,6 +2735,8 @@ mod tests {
         let peak = working_motion(1.15 * 1.5);
         assert_eq!(peak.opacity, 1.0);
         assert!((peak.lift - 3.0).abs() < 0.01 && (peak.scale - 1.03).abs() < 0.01);
+        assert!(typing_dot(0.3, 0) > 0.99 && typing_dot(0.3 + 0.16, 1) > 0.99);
+        assert_eq!(typing_dot(0.9, 0), 0.0);
         assert_eq!(row_entrance(0.0), Some((12.0, 0.0)));
         let (rise, alpha) = row_entrance(0.12).unwrap();
         assert!(rise < 6.0 && alpha > 0.5);

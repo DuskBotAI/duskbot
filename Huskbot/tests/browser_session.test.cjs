@@ -85,3 +85,15 @@ test('saved login is typed only on its own website and submitted once', () => {
     assert.equal(signIn(login), 'submitted');
     assert.deepEqual([user.value, password.value, submitted], [login.user, login.password, 1]);
 });
+
+test('jobs on the open page are listed once each with a clean link', () => {
+    const { listJobs } = require('../src/browser_session.cjs');
+    global.location = { origin: 'https://www.linkedin.com' };
+    const card = { innerText: 'Support Engineer\nAcme\nSydney, NSW\nAcme' };
+    const link = pathname => ({ pathname, innerText: 'Support Engineer\nwith verification', getAttribute: () => null, closest: () => card });
+    global.document = { querySelectorAll: () => [link('/jobs/view/42/'), link('/jobs/view/42/'), link('/jobs/view/other')] };
+    assert.deepEqual(listJobs(location.origin), [{
+        title: 'Support Engineer', details: 'Acme · Sydney, NSW', link: 'https://www.linkedin.com/jobs/view/42/',
+    }]);
+    assert.deepEqual(listJobs('https://elsewhere.example'), []);
+});

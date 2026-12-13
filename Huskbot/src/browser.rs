@@ -23,6 +23,7 @@ struct Session {
     paused: bool,
     can_apply: bool,
     finished: bool,
+    jobs: Option<String>,
 }
 
 // Plain-language shortcuts only match a complete request. Quoted commands and
@@ -115,7 +116,7 @@ impl Browser {
             drop(tx);
             ctx.request_repaint();
         });
-        self.session = Some(Session { chat, input, events, status:"Opening the application…".into(), paused:false, can_apply:false, finished:false });
+        self.session = Some(Session { chat, input, events, status:"Opening the application…".into(), paused:false, can_apply:false, finished:false, jobs:None });
         Ok(())
     }
 
@@ -180,6 +181,8 @@ impl Browser {
                         s.can_apply = line.starts_with("APPLY ");
                         s.status = message.to_owned();
                         s.paused = true;
+                    } else if let Some(found) = line.strip_prefix("JOBS ") {
+                        s.jobs = Some(job_list(found));
                     } else if let Some(message) = line.strip_prefix("STATUS ") {
                         s.status = message.to_owned();
                     } else if let Some(error) = line.strip_prefix("ERROR ") {
@@ -194,6 +197,11 @@ impl Browser {
                 }
             }
         }
+    }
+
+    pub fn take_jobs(&mut self) -> Option<(usize, String)> {
+        let session = self.session.as_mut()?;
+        Some((session.chat, session.jobs.take()?))
     }
 
     pub fn show(&mut self, ui: &mut Ui, chat: usize) {
@@ -216,6 +224,13 @@ impl Browser {
                     if ui.add_enabled(s.paused, Button::new("Resume")).clicked() {
                         s.resume();
                     }
+                    if ui.add_enabled(s.paused, Button::new("Send this page's jobs to the chat"))
+                        .on_hover_text("Copies the job titles, companies and links on the open page into your message box.").clicked() {
+                        if writeln!(s.input, "read").is_ok() {
+                            s.paused = false;
+                            s.status = "Reading the jobs on this page…".into();
+                        } else { s.finished = true; s.status = "Browser connection closed.".into(); }
+                    }
                     if ui.button("End and close browser").clicked() {
                         let _ = writeln!(s.input, "stop");
                         s.paused = false;
@@ -233,6 +248,14 @@ mod tests {
     use super::application_request;
 
     #[test]
+    fn jobs_read_from_the_page_become_a_numbered_message() {
+        use super::job_list;
+        let text = job_list(r#"[{"title":"Support Engineer","details":"Acme · Sydney","link":"https://www.linkedin.com/jobs/view/1"}]"#);
+        assert_eq!(text, "Shortlist these jobs from the page I have open:\n1. Support Engineer · Acme · Sydney\n   https://www.linkedin.com/jobs/view/1\n");
+        assert_eq!(job_list("[]"), "");
+    }
+
+    #[test]
     fn explicit_application_requests_work_with_or_without_a_model() {
         let link = "https://example.org/jobs/1";
         for command in [format!("/apply\t{link}"), format!("Apply to this job: {link}")] {
@@ -244,6 +267,18 @@ mod tests {
     }
 }
 
+
+fn job_list(found: &str) -> String {
+    #[derive(serde::Deserialize)]
+    struct Job { title: String, details: String, link: String }
+    let jobs: Vec<Job> = serde_json::from_str(found).unwrap_or_default();
+    if jobs.is_empty() { return String::new(); }
+    let mut text = String::from("Shortlist these jobs from the page I have open:\n");
+    for (number, job) in jobs.iter().enumerate() {
+        text.push_str(&format!("{}. {} · {}\n   {}\n", number + 1, job.title, job.details, job.link));
+    }
+    text
+}
 
 impl Session {
     fn resume(&mut self) {

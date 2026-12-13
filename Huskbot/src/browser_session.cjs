@@ -62,6 +62,21 @@ function signIn(login) {
     return 'submitted';
 }
 
+function listJobs(allowedOrigin) {
+    if (location.origin !== allowedOrigin) return [];
+    const jobs = new Map();
+    for (const link of document.querySelectorAll('a[href*="/jobs/view/"],a[href*="/job/"]')) {
+        const id = /\/(?:jobs\/view|job)\/(?:[^/?#]*-)?(\d+)/.exec(link.pathname || '');
+        const title = (link.getAttribute('aria-label') || link.innerText || '').trim().split('\n')[0].trim();
+        if (!id || !title || jobs.has(id[1]) || jobs.size >= 25) continue;
+        const card = link.closest('li,article') || link;
+        const details = [...new Set((card.innerText || '').split('\n').map(line => line.trim()).filter(Boolean))]
+            .filter(line => line !== title).slice(0, 5).join(' · ').slice(0, 240);
+        jobs.set(id[1], {title: title.slice(0, 160), details, link: location.origin + link.pathname});
+    }
+    return [...jobs.values()];
+}
+
 // Only offer the initial application action on a job detail page.
 function applicationEntry(activate) {
     const linkedin = location.hostname === 'www.linkedin.com' && location.pathname.startsWith('/jobs/');
@@ -172,6 +187,11 @@ async function run() {
             console.log((offerApply?'APPLY ':'PAUSED ')+status);
             const command=await lines.next();
             if(command.done || command.value==='stop') break;
+            if(command.value==='read') {
+                const found=await call('Runtime.evaluate',{expression:'('+listJobs.toString()+')('+JSON.stringify(url.origin)+')',returnByValue:true});
+                console.log('JOBS '+JSON.stringify(found.result.value || []));
+                continue;
+            }
             if(command.value==='apply' && offerApply) {
                 await call('Runtime.evaluate',{expression:'('+applicationEntry.toString()+')(true)',userGesture:true});
                 await wait(500);
@@ -198,4 +218,4 @@ async function run() {
 }
 
 if(require.main===module) run().catch(e=>{console.log('ERROR '+e.message);process.exitCode=1;});
-module.exports={inspectForm,applicationEntry,signIn};
+module.exports={inspectForm,applicationEntry,signIn,listJobs};

@@ -303,7 +303,7 @@ function formatConversationNote(
   const scrubbed = scrubSecrets(raw);
   return {
     note: {
-      path: `topics/import-${prefix}-${slug}.md`,
+      path: `memory/import-${prefix}-${slug}.md`,
       title: cleanTitle,
       content: scrubbed.text,
       messageCount: messages.length,
@@ -388,7 +388,7 @@ export async function parseChatGptExport(input: Uint8Array | string | Record<str
       .map((line) => `- ${line.trim()}`);
     if (lines.length > 0) {
       const scrubbed = scrubSecrets(`# ChatGPT Memories\n\n${lines.join("\n")}`.slice(0, MAX_NOTE_CHARS));
-      notes.unshift({ path: "topics/import-chatgpt-memories.md", title: "ChatGPT Memories", content: scrubbed.text, messageCount: lines.length });
+      notes.unshift({ path: "memory/import-chatgpt-memories.md", title: "ChatGPT Memories", content: scrubbed.text, messageCount: lines.length });
       rawTexts.push(scrubbed.text);
       redactedSecrets += scrubbed.count;
     }
@@ -533,7 +533,7 @@ export async function parseClaudeExport(input: Uint8Array | string | Record<stri
       .map((line) => `- ${line.trim()}`);
     if (lines.length > 0) {
       const scrubbed = scrubSecrets(`# Claude Memories\n\n${lines.join("\n")}`.slice(0, MAX_NOTE_CHARS));
-      notes.unshift({ path: "topics/import-claude-memories.md", title: "Claude Memories", content: scrubbed.text, messageCount: lines.length });
+      notes.unshift({ path: "memory/import-claude-memories.md", title: "Claude Memories", content: scrubbed.text, messageCount: lines.length });
       rawTexts.push(scrubbed.text);
       redactedSecrets += scrubbed.count;
     }
@@ -576,7 +576,7 @@ export async function parseManualPaste(rawText: string): Promise<MigrationPrevie
   const headingMatch = scrubbed.text.match(/^#\s+(.+)$/m);
   const title = oneLine(headingMatch?.[1] ?? "Imported Notes", 80);
   const notes: MigrationMemoryNote[] = [{
-    path: `topics/import-paste-${slugify(title, "notes", 32)}.md`,
+    path: `memory/import-paste-${slugify(title, "notes", 32)}.md`,
     title,
     content: headingMatch ? scrubbed.text : `# ${title}\n\n${scrubbed.text}`,
     messageCount: scrubbed.text.split(/\n+/).filter(Boolean).length,

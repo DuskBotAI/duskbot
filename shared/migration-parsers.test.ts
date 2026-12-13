@@ -115,7 +115,7 @@ describe("migration parsers", () => {
     const preview = await parseChatGptExport(zip);
     expect(preview.source).toBe("chatgpt");
     expect(preview.memoryNotes).toHaveLength(1);
-    expect(preview.memoryNotes[0]!.path).toBe("topics/import-chatgpt-weekly-gmail-github-triage.md");
+    expect(preview.memoryNotes[0]!.path).toBe("memory/import-chatgpt-weekly-gmail-github-triage.md");
     expect(preview.memoryNotes[0]!.content).toContain("[REDACTED]");
     expect(preview.memoryNotes[0]!.content).not.toContain("sk-proj-secret");
     expect(preview.redactedSecrets).toBeGreaterThanOrEqual(1);
@@ -196,7 +196,7 @@ describe("migration parsers", () => {
       callApi,
     });
 
-    expect(entry.memoryWrites).toEqual([{ botId: "bot-1", path: "topics/import-claude-morning-brief.md", entryId: "entry-1" }]);
+    expect(entry.memoryWrites).toEqual([{ botId: "bot-1", path: "memory/import-claude-morning-brief.md", entryId: "entry-1" }]);
     expect(entry.presetWrites).toEqual([{ id: "preset-1", name: "Briefing Bot" }]);
     expect(listMigrationJournal()).toHaveLength(1);
 

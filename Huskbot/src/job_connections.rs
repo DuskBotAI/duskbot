@@ -29,6 +29,8 @@ impl Section {
 pub(super) struct JobTools {
     folder: String,
     client_file: String,
+    gmail_address: String,
+    gmail_password: String,
     web_query: String,
     account: Option<String>,
     checked: bool,
@@ -50,6 +52,7 @@ fn worker(args: Value, tx: &mpsc::Sender<Value>, ctx: &Context) -> anyhow::Resul
         ("jobs.mjs", include_str!("../connectors/jobs.mjs")),
         ("tracker.mjs", include_str!("../connectors/tracker.mjs")),
         ("gmail.mjs", include_str!("../connectors/gmail.mjs")),
+        ("imap.mjs", include_str!("../connectors/imap.mjs")),
         ("boards.json", include_str!("../connectors/boards.json")),
     ] { fs::write(dir.path().join(name), data)?; }
     let node = std::env::var_os("ProgramFiles").map(PathBuf::from).map(|p|p.join("nodejs/node.exe"))
@@ -157,6 +160,22 @@ fn remember_client(path: PathBuf) -> PathBuf {
     }
 }
 
+fn gmail_password_form(ui: &mut Ui, idle: bool, address: &mut String, password: &mut String) -> bool {
+    ui.horizontal_wrapped(|ui| {
+        ui.label("1.");
+        ui.hyperlink_to("Create a Google app password", "https://myaccount.google.com/apppasswords");
+        ui.label("(Google asks for 2-Step Verification first).");
+    });
+    ui.label("2. Type your Gmail address and paste the 16-character password.");
+    ui.add_enabled(idle, TextEdit::singleline(address).hint_text("you@gmail.com").desired_width(320.0));
+    let mut field = TextEdit::singleline(password).password(true).hint_text("App password").desired_width(320.0).show(ui);
+    field.state.clear_undoer();
+    field.state.store(ui.ctx(), field.response.id);
+    ui.weak("Silas only reads the subject and sender of application confirmations. The app password itself can open your whole mailbox, so it stays in Windows Credential Manager and you can revoke it in Google at any time.");
+    let ready = idle && address.contains('@') && !password.trim().is_empty();
+    ui.add_enabled(ready, Button::new(RichText::new("Connect Gmail").strong())).clicked()
+}
+
 fn gmail_setup_steps(ui: &mut Ui) {
     ui.label("One-time Google setup (about two minutes). Silas remembers it afterwards:");
     ui.horizontal_wrapped(|ui| {
@@ -168,7 +187,7 @@ fn gmail_setup_steps(ui: &mut Ui) {
         ui.hyperlink_to("Create an OAuth client", "https://console.cloud.google.com/apis/credentials");
         ui.label("→ Create credentials → OAuth client ID → Desktop app → Download JSON.");
     });
-    ui.label("3. Click Connect Gmail. Silas finds the file in Downloads, or lets you pick it.");
+    ui.label("3. Click Connect with Google. Silas finds the file in Downloads, or lets you pick it.");
     ui.weak("If Google says the app is in testing, add your own address as a test user on the consent screen.");
 }
 
@@ -200,20 +219,22 @@ impl App {
             match form.needed {
                 Needed::Gmail => {
                     ui.strong("Connect Gmail on this device");
-                    ui.label("Allow read-only access to check application confirmations. Google opens in your browser.");
-                    gmail_setup_steps(ui);
-                    if ui.add_enabled(idle,Button::new("Connect Gmail")).clicked() {
-                        let mut path=default_client();
-                        #[cfg(windows)]
-                        if path.is_none(){path=bot_panel::browse_file();}
-                        if let Some(path)=path {
-                            self.job_tools.client_file=remember_client(path).display().to_string();
-                            op=Some("connect");
-                        } else {form.detail="Choose a Google Desktop OAuth client JSON file to start sign-in.".into();}
+                    if gmail_password_form(ui,idle,&mut self.job_tools.gmail_address,&mut self.job_tools.gmail_password) {
+                        op=Some("connect_password");
                     }
-                    if !form.detail.is_empty() {
-                        ui.hyperlink_to("Google desktop client setup","https://developers.google.com/workspace/gmail/api/quickstart/nodejs");
-                    }
+                    ui.collapsing("Use a Google client file instead (read-only access)",|ui|{
+                        gmail_setup_steps(ui);
+                        if ui.add_enabled(idle,Button::new("Connect with Google")).clicked() {
+                            #[allow(unused_mut)]
+                            let mut path=default_client();
+                            #[cfg(windows)]
+                            if path.is_none(){path=bot_panel::browse_file();}
+                            if let Some(path)=path {
+                                self.job_tools.client_file=remember_client(path).display().to_string();
+                                op=Some("connect");
+                            } else {form.detail="Choose a Google Desktop OAuth client JSON file to start sign-in.".into();}
+                        }
+                    });
                     if form.task=="scan" && ui.add_enabled(idle,Button::new("Scan without Gmail")).clicked(){op=Some("scan_offline_mail");}
                 }
                 Needed::Folder => {
@@ -243,7 +264,11 @@ impl App {
         if self.job_tools.pending.is_some() { return; }
         let folder = if op == "tracker" { self.job_tools.folder.trim() } else { &self.workspace.job_folder };
         if op=="tracker" { self.job_tools.tracker_candidate=folder.to_owned(); }
-        let args = json!({"op":op, "folder":folder,"client":self.job_tools.client_file.trim().trim_matches('"')});
+        let mut args = json!({"op":op, "folder":folder,"client":self.job_tools.client_file.trim().trim_matches('"')});
+        if op=="connect_password" {
+            args["email"]=json!(self.job_tools.gmail_address.trim());
+            args["password"]=json!(std::mem::take(&mut self.job_tools.gmail_password));
+        }
         let (tx,rx) = mpsc::channel();
         self.job_tools.pending = Some(rx);
         self.job_tools.operation = op.into();
@@ -284,7 +309,7 @@ impl App {
             if let Some(key) = event["credential"].as_str() {
                 match crate::windows_api::save_key(GMAIL,key) {
                     Ok(())=>{
-                        self.job_tools.checked=false; self.job_tools.feedback="Gmail connected with read-only access.".into();
+                        self.job_tools.checked=false; self.job_tools.feedback="Gmail connected.".into();
                         if let Some(i)=self.job_tools.destination.take() {
                             if let Some(form)=self.job_tools.setup.remove(&i){
                                 self.job_tools.pending=None;self.start_job_tool(form.task,Some(i),ctx);return;
@@ -320,7 +345,7 @@ impl App {
                 if let Some(form)=self.job_tools.setup.get_mut(&i) {
                     form.detail=text.clone(); self.job_tools.feedback=text; continue;
                 }
-                if error.is_some() && (text.contains("HTTP 401") || text.contains("Google returned HTTP 400")) {
+                if error.is_some() && (text.contains("HTTP 401") || text.contains("Google returned HTTP 400") || text.contains("Gmail refused")) {
                     let task=if self.job_tools.operation=="gmail" {"gmail"} else {"scan"};
                     self.job_tools.setup.insert(i,ChatSetup{task,needed:Needed::Gmail,detail:"Google authorization needs attention. Reconnect to continue.".into(),folder:String::new()});
                     continue;
@@ -379,19 +404,25 @@ impl App {
                     }
                 }
             } else {
-                ui.weak("Let the bot check application confirmations with read-only access.");
-                gmail_setup_steps(ui);
-                if ui.add_enabled(idle,Button::new("Connect Gmail")).clicked() {
-                    let mut path=default_client();
-                    #[cfg(windows)]
-                    if path.is_none(){path=bot_panel::browse_file();}
-                    if let Some(path)=path {
-                        self.job_tools.client_file=remember_client(path).display().to_string();
-                        self.start_job_tool("connect",None,ui.ctx());
-                    } else {
-                        self.job_tools.feedback="No Google client file was chosen. Finish step 2, then click Connect Gmail again.".into();
-                    }
+                ui.weak("Let the bot check application confirmations in your inbox.");
+                if gmail_password_form(ui,idle,&mut self.job_tools.gmail_address,&mut self.job_tools.gmail_password) {
+                    self.start_job_tool("connect_password",None,ui.ctx());
                 }
+                ui.collapsing("Use a Google client file instead (read-only access)",|ui|{
+                    gmail_setup_steps(ui);
+                    if ui.add_enabled(idle,Button::new("Connect with Google")).clicked() {
+                        #[allow(unused_mut)]
+                        let mut path=default_client();
+                        #[cfg(windows)]
+                        if path.is_none(){path=bot_panel::browse_file();}
+                        if let Some(path)=path {
+                            self.job_tools.client_file=remember_client(path).display().to_string();
+                            self.start_job_tool("connect",None,ui.ctx());
+                        } else {
+                            self.job_tools.feedback="No Google client file was chosen. Finish step 2, then click Connect with Google again.".into();
+                        }
+                    }
+                });
             }
             }
             Section::Chrome => {

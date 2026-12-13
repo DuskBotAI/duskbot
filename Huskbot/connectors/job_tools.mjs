@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {readBoard,evaluate,roleKey} from './jobs.mjs';
 import {readTracker,trackerIndex} from './tracker.mjs';
 import {connectGmail} from './gmail.mjs';
+import {checkAppPassword,searchMail} from './imap.mjs';
 
 const emit = event => console.log(JSON.stringify(event));
 const api = 'https://gmail.googleapis.com/gmail/v1/users/me/';
@@ -16,10 +17,11 @@ async function json(url,options) {
 }
 
 async function confirmations(auth) {
+  const query = 'newer_than:1y {"thank you for applying" "application received" "thanks for applying" "your application to"}';
+  if(auth.appPassword) return searchMail(auth,query);
   const token = await json('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({
     client_id:auth.googleId,client_secret:auth.googleSecret,refresh_token:auth.googleToken,grant_type:'refresh_token'})});
   const get = route => json(api+route,{headers:{authorization:'Bearer '+token.access_token}});
-  const query = 'newer_than:1y {"thank you for applying" "application received" "thanks for applying" "your application to"}';
   const messages = [];
   const batch = await get('messages?'+new URLSearchParams({q:query,maxResults:100}));
   for(let i=0;i<(batch.messages??[]).length;i+=8) {
@@ -96,6 +98,10 @@ async function main() {
   const {value}=await input[Symbol.asyncIterator]().next();input.close();
   const args=JSON.parse(value);
   if(args.op==='connect')return authorize(args.client);
+  if(args.op==='connect_password'){
+    const auth={email:String(args.email??'').trim(),appPassword:String(args.password??'').replace(/\s+/g,'')};
+    await checkAppPassword(auth);emit({credential:JSON.stringify(auth)});return;
+  }
   if(args.op==='tracker'){const tracker=await workspaceTracker(args.folder);emit({text:'Tracker connected. '+tracker.count+' application rows.'+(tracker.blocked?' '+tracker.blocked+' blocked vacancy rows also indexed.':'')});return;}
   if(args.op==='gmail'){
     const {messages,more}=await confirmations(args.auth);

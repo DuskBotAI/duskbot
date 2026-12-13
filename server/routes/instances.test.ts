@@ -276,6 +276,23 @@ describe("hiding a provider", () => {
     expect((await call("GET", "/api/instances/hidden")).instances).toEqual([]);
   });
 
+  it("marks a disconnected provider the person added as removable, and removes it", async () => {
+    const cfg = { instances: { a: { driver: "fake" }, hermes: { driver: "fake", displayName: "Hermes", hidden: true },
+      "openai-compat-lab": { driver: "openai-compat", displayName: "Lab", hidden: true, config: { url: "http://127.0.0.1:11434/v1" } } } };
+    const { call } = await serve({
+      cfg: cfg as unknown as AppConfig,
+      store: { bots: [{ id: "pen", modelSelection: { instanceId: "a", model: "m" } }], tasks: () => [] } as never,
+      persistProviderInstance: async (_id: string, instances: Record<string, unknown>) => { (cfg as { instances: unknown }).instances = instances; },
+    });
+    expect((await call("GET", "/api/instances/hidden")).instances).toEqual([
+      { instanceId: "hermes", driverKind: "fake", displayName: "Hermes" },
+      { instanceId: "openai-compat-lab", driverKind: "openai-compat", displayName: "Lab", removable: true },
+    ]);
+    await call("DELETE", "/api/instances/openai-compat-lab");
+    expect(cfg.instances).not.toHaveProperty("openai-compat-lab");
+    expect((await call("GET", "/api/instances/hidden")).instances).toEqual([{ instanceId: "hermes", driverKind: "fake", displayName: "Hermes" }]);
+  });
+
   it("disconnects a provider in use by moving what uses it off first, and Use it marks one chosen", async () => {
     const persisted: Array<Record<string, { driver: string; hidden?: boolean; chosen?: boolean }>> = [];
     const cfg = { instances: { a: { driver: "fake" }, grok: { driver: "fake", displayName: "Grok" } } };

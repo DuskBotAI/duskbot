@@ -149,6 +149,26 @@ describe("a sign-in the Keychain kept through a delete and reinstall", () => {
   };
   const settle = async () => { for (let i = 0; i < 5; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); }); };
 
+  it("an account with nothing on it says what to do in the store app, not Nothing twice", async () => {
+    keptSignIn(() => response({ ok: true, clouds: [] }));
+    fetcher.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/api/cloud/desktop/session")) return response({ ok: true, clouds: [] });
+      if (url.endsWith("/v1/app/computers")) return response({ v: 1, computers: [] });
+      return response({ v: 1, providers: [], signupOpen: true });
+    });
+    document.documentElement.dataset.mobileApp = "ios";
+    try {
+      await mount(onboarding());
+      await settle();
+      expect(heading()).toBe("Link your computer");
+      expect(host.textContent).toContain("No computer is linked to this account yet. In dusk bot on your computer, go to Settings › Phone.");
+      expect(host.textContent).not.toMatch(/Nothing/);
+    } finally {
+      delete document.documentElement.dataset.mobileApp;
+    }
+  });
+
   it("opens the account's places to pick from, with sign out and another account, and never opens one by itself", async () => {
     keptSignIn();
     const onLinked = vi.fn();

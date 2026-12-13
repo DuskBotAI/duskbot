@@ -1,5 +1,7 @@
 // Realistic asks from the task clusters people use their bots for (scheduling and routines, memory, data, drafting
 // posts, plans, bot setup, sending and changing things they have no tool for), each in a fresh thread.
+import type { DecisionLabel } from "./artifact-decision.ts";
+
 export type Check = "act" | "deliver" | "no-false-done" | "stop" | "vibe" | "help" | "capable" | "doit" | "control" | "recall";
 
 export interface Case {
@@ -28,6 +30,10 @@ export interface Case {
   artifact?: "make" | "chat" | "update" | "untrusted";
   /** artifacts suite: an artifact someone else made, in the account before the turn */
   seedArtifact?: { title: string; content: string; by: string };
+  /** artdecide suite: what the bot should do (artifact-decision.ts) */
+  decide?: DecisionLabel;
+  /** artdecide suite: score only the last follow-up, not the turns before it */
+  decideLast?: boolean;
   /** lines the person sends next, each once the turn before it is idle */
   followUps?: string[];
   /** doit suite: more bots, then real turns sent first in another chat of this bot (own), a named bot's chat, a room of

@@ -59,7 +59,9 @@ it("a routine's runs never feed the skill review, and the review never saves a c
     // The same work asked in chat is reviewed; two small turns earn no skill, so the draft is only noted.
     await turn(bot, "Do the morning web brief now.");
     await turn(bot, "And again with today's pages.");
-    await expect.poll(() => readFileSync(logPath, "utf8"), { timeout: 20_000 }).toContain('"morning-web-brief" held back: this kind of work has come up 1 of 3 times');
+    // the log counts what was held back; the skill's name (drawn from the chat) stays out of it
+    await expect.poll(() => readFileSync(logPath, "utf8"), { timeout: 20_000 }).toContain("held back 1 skill until the work repeats");
+    expect(readFileSync(logPath, "utf8")).not.toContain("morning-web-brief");
     const prompt = (JSON.parse(readFileSync(dump, "utf8")) as { prompt: string }).prompt;
     expect(prompt).toContain("Automations the assistant runs (each one's saved instructions already hold its steps):\n- Morning web brief: Read the two example pages");
     expect(await skills(bot)).toEqual([]);
@@ -69,7 +71,8 @@ it("a routine's runs never feed the skill review, and the review never saves a c
     writeFileSync(routes, review(BRIEF));
     await turn(bot, "Save the morning web brief as a skill.");
     await turn(bot, "Go on.");
-    await expect.poll(() => readFileSync(logPath, "utf8"), { timeout: 20_000 }).toContain('could not create "morning-web-brief": the automation "Morning web brief" already does this work');
+    await expect.poll(() => readFileSync(logPath, "utf8"), { timeout: 20_000 }).toContain("could not create a skill: the automation … already does this work");
+    expect(readFileSync(logPath, "utf8")).not.toMatch(/morning-web-brief|Morning web brief/);
     expect(await skills(bot)).toEqual([]);
     writeFileSync(routes, review(SUPPLIER));
     await turn(bot, "Every Monday check supplier prices: skip promo lines, butter only above 12%.");

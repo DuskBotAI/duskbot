@@ -907,7 +907,7 @@ const support = (loadCatalog: OpenCodeCatalogLoader, ownAccess = new Map<string,
       || await canRunOpenCode(env, config.cli, loadCatalog);
   },
   classifyError: classifyOpenCodeError,
-  describeAccountError: describeOpenCodeAccountError,
+  describeAccountError: (code, model) => describeOpenCodeAccountError(code, model),
   resolveModels: async (environment, config, _instanceId, fresh) => mergeLocalInject(
     await loadCatalog(environment, config.cli, { refresh: fresh === true }),
     environment,

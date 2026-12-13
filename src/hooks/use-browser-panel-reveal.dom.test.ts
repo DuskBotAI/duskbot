@@ -6,6 +6,7 @@ import { publishLiveFrame } from "@/lib/live-events";
 import type { ServerFrame } from "../../shared/wire";
 
 const { useBrowserPanelReveal } = await import("./use-browser-panel-reveal");
+const { closePanel, resetArtifactPanelForTests, showInPanel } = await import("@/components/artifacts/panel-state");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -26,7 +27,7 @@ beforeEach(() => {
   (window as unknown as { duskDesktop: unknown }).duskDesktop = { platform: "darwin" };
   root = createRoot(document.body.appendChild(document.createElement("div")));
 });
-afterEach(async () => { await act(async () => root?.unmount()); root = null; });
+afterEach(async () => { await act(async () => root?.unmount()); root = null; resetArtifactPanelForTests(); });
 
 describe("the bot starting to browse in a turn", () => {
   it("opens the panel's Computer tab at its first browser call, once per turn, with no wait", async () => {
@@ -47,5 +48,17 @@ describe("the bot starting to browse in a turn", () => {
     await render("memory");
     started("mcp__browser__agent_browser_open", "turn-d");
     expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it("leaves an artifact docked beside the chat where it is: the bot checking its work never takes its room", async () => {
+    showInPanel({ id: "a0123456789abcdefghijk", title: "Focus Dial", kind: "app", version: 2, botId: "dusk", threadId: "t1" });
+    await render(null);
+    started("mcp__browser__agent_browser_open", "turn-e");
+    expect(dispatch).not.toHaveBeenCalled();
+    closePanel();
+    started("mcp__browser__agent_browser_snapshot", "turn-e");
+    expect(dispatch, "not later in the same turn either").not.toHaveBeenCalled();
+    started("mcp__browser__agent_browser_open", "turn-f");
+    expect(dispatch).toHaveBeenCalledWith({ type: "toggleComputer", open: true });
   });
 });

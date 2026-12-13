@@ -20,6 +20,9 @@ export function showWorkingDots(
 
 /** A turn still running this long after its reply landed shows the line again: it has more to do. */
 export const LINE_BACK_AFTER_REPLY_MS = 1_500;
+/** The phone waits longer: its line opens room under a settled list, so a turn's short wrap-up after its reply never
+ * brings it back, and a bot still thinking well past that does. */
+export const PHONE_LINE_BACK_AFTER_REPLY_MS = 6_000;
 /** useTurnNow's phases that name no step: the wait itself, reasoning, the reply being written. */
 const QUIET_PHASES: ReadonlySet<string | undefined> = new Set([undefined, "friendly:generic", "friendly:thinking", "friendly:chat.typing"]);
 
@@ -39,9 +42,20 @@ export function isQuietPhase(phase: string | undefined): boolean {
 }
 
 /** A reply that just landed takes the line's place in the same frame, whatever the engine still calls the turn; only a
- * named step, or the turn still running a while later, brings the line back under it. */
-export function replyHidesLine(sinceReplyMs: number | null, phase: string | undefined): boolean {
-  return sinceReplyMs !== null && sinceReplyMs < LINE_BACK_AFTER_REPLY_MS && QUIET_PHASES.has(phase);
+ * named step, or the turn still running a while later, brings the line back under it. On the `phone` that while is
+ * {@link PHONE_LINE_BACK_AFTER_REPLY_MS}. */
+export function replyHidesLine(sinceReplyMs: number | null, phase: string | undefined, phone = false): boolean {
+  return sinceReplyMs !== null && sinceReplyMs < lineBackAfterReplyMs(phone) && QUIET_PHASES.has(phase);
+}
+
+export function lineBackAfterReplyMs(phone = false): number {
+  return phone ? PHONE_LINE_BACK_AFTER_REPLY_MS : LINE_BACK_AFTER_REPLY_MS;
+}
+
+/** The phone: the person's newest words are still on their way (their bubble says Sending…) and the server has not
+ * started the turn, so nothing has reached the bot yet and no line says it is at work. */
+export function sendNotYetDelivered(sending: boolean, lastSaid: Pick<Message, "id"> | undefined): boolean {
+  return sending && Boolean(lastSaid?.id.startsWith("optimistic-"));
 }
 
 export function awaitedMemberId(

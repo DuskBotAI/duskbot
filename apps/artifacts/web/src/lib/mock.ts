@@ -1,7 +1,8 @@
 // A local stand-in for the artifacts service, for `VITE_ARTIFACTS_MOCK=1` dev runs and screenshots only. The names and
 // numbers are invented sample data. `?as=stranger|anon|member` views as someone else, `?gate=1` makes the account too
 // new for link sharing, `?conflict=1` makes the first save collide with a bot's, `?empty=1` starts with nothing.
-// `?pending=1` adds two invites waiting for Sid to accept or decline.
+// `?pending=1` adds two invites waiting for Sid to accept or decline. `/a/abrokenchart0000000000` is an app that throws on
+// load. `duskMockBotSave(id)` in the console saves a new version as a bot and returns its number.
 import { markdownLines } from "../../../../../shared/documents";
 import type { Reply, Transport } from "./api";
 import type { ArtifactListItem, ArtifactMeta, ArtifactShare, ArtifactVersionMeta, Member, MemberRole, PendingInvite } from "./contract";
@@ -85,6 +86,15 @@ export default function Habits() {
   );
 }
 `;
+
+const BROKEN = `<!doctype html>
+<html><head><meta charset="utf-8"><title>Weekly sales</title>
+<style>body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f6f4ef; color: #22221f; } main { max-width: 640px; margin: 48px auto; padding: 0 24px; }</style></head>
+<body><main><h1 style="font-weight:500">Weekly sales</h1><canvas id="chart"></canvas></main>
+<script>
+  const rows = [["Mon", 412], ["Tue", 388], ["Wed", 503]];
+  new SalesChart(document.getElementById("chart"), { rows });
+</script></body></html>`;
 
 const LAUNCH = `# Q4 launch plan
 
@@ -187,6 +197,9 @@ const seed = (): Stored[] => params.get("empty") ? [] : [
     head: 4, ago: 26, by: { name: "Quill", bot: "Quill" }, createdBy: { kind: "bot", botName: "Quill" }, level: "link", views: 148,
     notes: ["Totals round to whole dollars", "Added compost delivery", "Slider for waterings"],
   }),
+  make({ id: id("brokenchart"), title: "Weekly sales chart", kind: "app", format: "html" }, BROKEN, {
+    head: 2, ago: 8, by: { name: "Tally", bot: "Tally" }, createdBy: { kind: "bot", botName: "Tally" }, level: "private",
+  }),
   make({ id: id("offsite"), title: "Team offsite agenda", kind: "doc", format: "pm" }, OFFSITE, {
     head: 6, ago: 95, by: { name: "Priya Raman" }, createdBy: { kind: "person" }, level: "invited", owner: { id: "u_priya", name: "Priya Raman" },
   }),
@@ -233,6 +246,17 @@ function bump(s: Stored, content: string, author: { name: string; bot?: string }
   s.meta = { ...s.meta, head: n, updatedAt: Date.now() };
   s.lastEditedBy = author;
 }
+
+Object.assign(globalThis, {
+  duskMockBotSave(artifactId: string) {
+    const s = store.find((x) => x.meta.id === artifactId);
+    if (!s) return null;
+    const head = s.versions[s.versions.length - 1];
+    const by = s.lastEditedBy?.bot ? s.lastEditedBy : { name: "Quill", bot: "Quill" };
+    bump(s, head.content.replace("</main>", "  <p style=\"margin-top:18px;color:#5b6656\">Prices include tax.</p>\n</main>").replace("Q4 launch plan", "Q4 launch plan (updated)"), by, "bot", "Bot edit");
+    return s.meta.head;
+  },
+});
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

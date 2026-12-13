@@ -200,10 +200,15 @@ export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWr
     if ((dirty.size || appends.length) && !timer) schedule(0);
   }
 
-  function wait(timeoutMs: number, all: boolean) {
+  function wait(timeoutMs: number, all: boolean, own = false) {
     const changed = all ? undefined : storesChangedByRequest();
+    // outside a request there is no record of what it changed, so it waits for everything as a mutation does
+    const onlyOwn = own && changed !== undefined;
     const need = new Map<string, number>();
-    for (const [unit, at] of changedAt) if (pending(unit) && (all || !broken.has(unit) || changed?.has(unit))) need.set(unit, at);
+    for (const [unit, at] of changedAt) {
+      if (!pending(unit)) continue;
+      if (onlyOwn ? changed.has(unit) : all || !broken.has(unit) || changed?.has(unit)) need.set(unit, at);
+    }
     if (!need.size) return Promise.resolve();
     return new Promise<void>((resolve, reject) => {
       const waiter: Waiter = { need, changed: all ? new Set(need.keys()) : changed, resolve: () => { clearTimeout(timeout); resolve(); } };
@@ -253,7 +258,7 @@ export function createDiffBackend(options: { loaded: LoadedData; writer: BatchWr
       };
     },
     append(name, entry) { touch(logUnit(name)); appends.push({ log: name, entry: JSON.parse(JSON.stringify(entry)) as Doc }); schedule(0); },
-    settled(timeoutMs = 10_000) { return wait(timeoutMs, false); },
+    settled(timeoutMs = 10_000, scope) { return wait(timeoutMs, false, scope?.own ?? false); },
     written(name, field, key) {
       const store = stores.get(name), spec = store?.layout[field];
       const json = spec ? store!.rowJson.get(spec.collection)?.get(key) : undefined;

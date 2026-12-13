@@ -1,9 +1,12 @@
 // a site's own icon, fetched by the app (server/site-icons.ts) so no icon service learns which sites appear here
+const DUSK_ICON = "/app-icon.svg";
 const DOMAIN = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
 /** The app's address for a site's icon, or null for anything that is not a public site name. */
 export function siteIconUrl(domain: string | null | undefined): string | null {
   const name = String(domain ?? "").trim().toLowerCase().replace(/\.$/, "");
+  // our own hosts (artifacts, the site) publish no icon a fetch could find: they show the app's own mark
+  if (name === "dusk.bot" || name.endsWith(".dusk.bot")) return DUSK_ICON;
   return DOMAIN.test(name) ? `/api/site-icon?domain=${encodeURIComponent(name)}` : null;
 }
 

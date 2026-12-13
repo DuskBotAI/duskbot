@@ -334,13 +334,11 @@ describe("PhoneTakeoverShell", () => {
       expect(ev.defaultPrevented).toBe(true);
     }
 
-    // pointerdown on trackpad prevents default so Safari/WKWebView does not blur the hidden keyboard input.
     const downEv = new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 9, pointerType: "touch", clientX: 50, clientY: 50 } as PointerEventInit);
     pad.dispatchEvent(downEv);
     expect(downEv.defaultPrevented).toBe(true);
     pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 9, pointerType: "touch", clientX: 50, clientY: 50 } as PointerEventInit));
 
-    // Trigger tap-then-drag then lose capture mid-drag without pointerup.
     vi.useFakeTimers();
     try {
       await act(async () => {
@@ -403,7 +401,6 @@ describe("PhoneTakeoverShell", () => {
       const cursorEl = document.querySelector<HTMLElement>("[data-screen-cursor]")!;
       const beforeTransform = cursorEl.style.transform;
 
-      // Simulate keyboard opening shifting canvas top without changing element width/height.
       canvasTop = 120;
       await act(async () => {
         vvTarget.dispatchEvent(new Event("resize"));
@@ -411,7 +408,13 @@ describe("PhoneTakeoverShell", () => {
       await new Promise((r) => setTimeout(r, 30));
       expect(cursorEl.style.transform).not.toBe(beforeTransform);
 
-      // Remote resolution shrinks while cursor was near bottom-right: click must clamp inside new bounds.
+      const afterViewport = cursorEl.style.transform;
+      canvasTop = 60;
+      await act(async () => {
+        screen.current!.dispatchEvent(new Event("scroll"));
+      });
+      expect(cursorEl.style.transform).not.toBe(afterViewport);
+
       remoteSize = { width: 640, height: 400 };
       sent.length = 0;
       await act(async () => {
@@ -426,7 +429,7 @@ describe("PhoneTakeoverShell", () => {
     }
   });
 
-  it("lands 20 taps accurately on a 24x24 target across portrait, landscape, and debug overlay mode", async () => {
+  it("lands 20 taps on the drawn pointer across portrait and landscape", async () => {
     const sent: Array<[number, number, number]> = [];
     const input: RemoteInput = {
       size: () => ({ width: 1280, height: 800 }),
@@ -436,87 +439,73 @@ describe("PhoneTakeoverShell", () => {
     };
     const screen = createRef<HTMLDivElement>();
     const keyboard = createRef<HTMLInputElement>();
-    const prevUrl = window.location.href;
-    window.history.replaceState(null, "", "?duskDebugTrackpad=1");
     const host = document.body.appendChild(document.createElement("div"));
     root = createRoot(host);
+    await act(async () => {
+      root!.render(createElement(PlatformContext.Provider, { value: makePlatform() },
+        createElement("div", { "data-computer-fullscreen": "" },
+          createElement("div", { className: "relative" },
+            createElement("div", { ref: screen }, createElement("canvas")),
+            createElement(ScreenTrackpad, { screen, input, keyboard, label: "screen", mode: "trackpad" }),
+          ),
+        ),
+      ));
+    });
+
+    const pad = document.querySelector<HTMLElement>("[data-screen-trackpad]")!;
+    const canvas = document.querySelector("canvas")!;
+    pad.getBoundingClientRect = () => ({ left: 0, top: 0, right: 390, bottom: 844, width: 390, height: 844, x: 0, y: 0, toJSON() {} });
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 300, right: 390, bottom: 543.75, width: 390, height: 243.75, x: 0, y: 300, toJSON() {} });
+
+    vi.useFakeTimers();
     try {
       await act(async () => {
-        root!.render(createElement(PlatformContext.Provider, { value: makePlatform() },
-          createElement("div", { "data-computer-fullscreen": "" },
-            createElement("div", { className: "relative" },
-              createElement("div", { ref: screen }, createElement("canvas")),
-              createElement(ScreenTrackpad, { screen, input, keyboard, label: "screen", mode: "trackpad" }),
-            ),
-          ),
-        ));
+        vi.setSystemTime(new Date(1000));
+        pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: 50, clientY: 600 } as PointerEventInit));
+        vi.advanceTimersByTime(100);
+        pad.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: 110, clientY: 575 } as PointerEventInit));
+        vi.advanceTimersByTime(20);
+        pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: 110, clientY: 575 } as PointerEventInit));
       });
 
-      const pad = document.querySelector<HTMLElement>("[data-screen-trackpad]")!;
-      const canvas = document.querySelector("canvas")!;
-      // Portrait letterboxed layout
-      pad.getBoundingClientRect = () => ({ left: 0, top: 0, right: 390, bottom: 844, width: 390, height: 844, x: 0, y: 0, toJSON() {} });
-      canvas.getBoundingClientRect = () => ({ left: 0, top: 300, right: 390, bottom: 543.75, width: 390, height: 243.75, x: 0, y: 300, toJSON() {} });
+      const cursorEl = document.querySelector<HTMLElement>("[data-screen-cursor]")!;
+      let boxLeft = 0;
+      let boxTop = 300;
+      let boxWidth = 390;
+      let boxHeight = 243.75;
 
-      // Move cursor from (640, 400) via a slow drag and then do 20 taps across portrait and rotated landscape.
-      vi.useFakeTimers();
-      try {
-        await act(async () => {
-          vi.setSystemTime(new Date(1000));
-          pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: 50, clientY: 600 } as PointerEventInit));
-          vi.advanceTimersByTime(100);
-          pad.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: 110, clientY: 575 } as PointerEventInit));
-          vi.advanceTimersByTime(20);
-          pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, pointerType: "touch", clientX: 110, clientY: 575 } as PointerEventInit));
-        });
-
-        const cursorEl = document.querySelector<HTMLElement>("[data-screen-cursor]")!;
-        let boxLeft = 0;
-        let boxTop = 300;
-        let boxWidth = 390;
-        let boxHeight = 243.75;
-
-        // 20 taps spread across the whole screen (portrait + rotated landscape), spaced >350ms so each is a single tap:
-        // all 20 must click at the drawn virtual pointer within 1 remote px.
-        for (let i = 0; i < 20; i++) {
-          if (i === 10) {
-            boxLeft = 110;
-            boxTop = 0;
-            boxWidth = 624;
-            boxHeight = 390;
-            pad.getBoundingClientRect = () => ({ left: 0, top: 0, right: 844, bottom: 390, width: 844, height: 390, x: 0, y: 0, toJSON() {} });
-            canvas.getBoundingClientRect = () => ({ left: boxLeft, top: boxTop, right: boxLeft + boxWidth, bottom: boxTop + boxHeight, width: boxWidth, height: boxHeight, x: boxLeft, y: boxTop, toJSON() {} });
-            window.dispatchEvent(new Event("orientationchange"));
-          }
-          sent.length = 0;
-          await act(async () => {
-            vi.advanceTimersByTime(400);
-            const tapX = 20 + (i * 19) % 300;
-            const tapY = 40 + (i * 29) % 320;
-            pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 10 + i, pointerType: "touch", clientX: tapX, clientY: tapY } as PointerEventInit));
-            vi.advanceTimersByTime(30);
-            pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 10 + i, pointerType: "touch", clientX: tapX, clientY: tapY } as PointerEventInit));
-          });
-          const match = /translate3d\(([\d.-]+)px,\s*([\d.-]+)px/.exec(cursorEl.style.transform);
-          expect(match).not.toBeNull();
-          const drawnRemoteX = (Number(match![1]) - boxLeft) * (1280 / boxWidth);
-          const drawnRemoteY = (Number(match![2]) - boxTop) * (800 / boxHeight);
-          const down = sent.find(([, , mask]) => mask === 1)!;
-          expect(down).toBeDefined();
-          expect(down[0]).toBeGreaterThan(640);
-          expect(down[1]).toBeLessThan(400);
-          expect(Math.abs(down[0] - drawnRemoteX)).toBeLessThanOrEqual(1);
-          expect(Math.abs(down[1] - drawnRemoteY)).toBeLessThanOrEqual(1);
+      for (let i = 0; i < 20; i++) {
+        if (i === 10) {
+          boxLeft = 110;
+          boxTop = 0;
+          boxWidth = 624;
+          boxHeight = 390;
+          pad.getBoundingClientRect = () => ({ left: 0, top: 0, right: 844, bottom: 390, width: 844, height: 390, x: 0, y: 0, toJSON() {} });
+          canvas.getBoundingClientRect = () => ({ left: boxLeft, top: boxTop, right: boxLeft + boxWidth, bottom: boxTop + boxHeight, width: boxWidth, height: boxHeight, x: boxLeft, y: boxTop, toJSON() {} });
+          window.dispatchEvent(new Event("orientationchange"));
         }
-      } finally {
-        vi.useRealTimers();
+        sent.length = 0;
+        await act(async () => {
+          vi.advanceTimersByTime(400);
+          const tapX = 20 + (i * 19) % 300;
+          const tapY = 40 + (i * 29) % 320;
+          pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 10 + i, pointerType: "touch", clientX: tapX, clientY: tapY } as PointerEventInit));
+          vi.advanceTimersByTime(30);
+          pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 10 + i, pointerType: "touch", clientX: tapX, clientY: tapY } as PointerEventInit));
+        });
+        const match = /translate3d\(([\d.-]+)px,\s*([\d.-]+)px/.exec(cursorEl.style.transform);
+        expect(match).not.toBeNull();
+        const drawnRemoteX = (Number(match![1]) - boxLeft) * (1280 / boxWidth);
+        const drawnRemoteY = (Number(match![2]) - boxTop) * (800 / boxHeight);
+        const down = sent.find(([, , mask]) => mask === 1)!;
+        expect(down).toBeDefined();
+        expect(down[0]).toBeGreaterThan(640);
+        expect(down[1]).toBeLessThan(400);
+        expect(Math.abs(down[0] - drawnRemoteX)).toBeLessThanOrEqual(1);
+        expect(Math.abs(down[1] - drawnRemoteY)).toBeLessThanOrEqual(1);
       }
-
-      const debugOverlay = document.querySelector<HTMLElement>("[data-screen-trackpad-debug]")!;
-      expect(debugOverlay).not.toBeNull();
-      expect(debugOverlay.querySelector("[data-debug-hud]")?.textContent).toContain("remote:1280x800");
     } finally {
-      window.history.replaceState(null, "", prevUrl);
+      vi.useRealTimers();
     }
   });
 

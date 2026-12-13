@@ -65,3 +65,22 @@ export function FirstUseHint({
     </div>
   );
 }
+
+export function ComposerUseHints({ busy, queued }: { busy: boolean; queued: boolean }) {
+  return (
+    <>
+      {busy && (
+        <FirstUseHint
+          id="streaming"
+          text="Streaming live — keep typing to queue your next message, or press Stop in the header to cancel."
+        />
+      )}
+      {queued && (
+        <FirstUseHint
+          id="queue"
+          text="Queued messages send automatically once this reply finishes — click Edit to adjust."
+        />
+      )}
+    </>
+  );
+}

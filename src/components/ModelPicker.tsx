@@ -826,3 +826,11 @@ export function switchedText(bots: ReadonlyArray<Pick<Bot, "name" | "busy">>, mo
   const busy = bots.filter((one) => one.busy).length;
   return [t("model.picker.allNowUseNamed", { count: bots.length, model, names: shown }), ...(busy === 1 ? [t("model.picker.afterReply.one")] : busy ? [t("model.picker.afterReply", { count: busy })] : [])].join(" ");
 }
+
+export function ComposerModelChip({ bot }: { bot: Bot }) {
+  return (
+    <span data-composer-model-chip="" className="inline-flex shrink-0">
+      <ModelPicker bot={bot} threadId={bot.threadId} />
+    </span>
+  );
+}

@@ -34,18 +34,18 @@ use crate::{
     storage,
 };
 
-const BACKGROUND: Color32 = Color32::from_rgb(20, 21, 26);
-const RAIL: Color32 = Color32::from_rgb(26, 27, 33);
-const SURFACE: Color32 = Color32::from_rgb(36, 38, 46);
-const BORDER: Color32 = Color32::from_rgb(59, 62, 73);
-const TEXT: Color32 = Color32::from_rgb(238, 241, 252);
-const MUTED: Color32 = Color32::from_rgb(168, 181, 205);
-const ACCENT: Color32 = Color32::from_rgb(179, 194, 255);
+const BACKGROUND: Color32 = Color32::from_rgb(11, 12, 15);
+const RAIL: Color32 = Color32::from_rgb(17, 19, 24);
+const SURFACE: Color32 = Color32::from_rgb(24, 27, 34);
+const BORDER: Color32 = Color32::from_rgb(42, 46, 58);
+const TEXT: Color32 = Color32::from_rgb(242, 244, 248);
+const MUTED: Color32 = Color32::from_rgb(148, 156, 172);
+const ACCENT: Color32 = Color32::from_rgb(91, 228, 155);
 const WARNING: Color32 = Color32::from_rgb(243, 187, 121);
-const USER_SURFACE: Color32 = Color32::from_rgb(51, 55, 76);
+const USER_SURFACE: Color32 = Color32::from_rgb(33, 38, 49);
 const MESSAGE_PAGE: usize = 100;
-const CHAT_ROW_HEIGHT: f32 = 51.0;
-const CHAT_CONTENT_WIDTH: f32 = 760.0;
+const CHAT_ROW_HEIGHT: f32 = 54.0;
+const CHAT_CONTENT_WIDTH: f32 = 740.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum View {
@@ -612,17 +612,29 @@ impl App {
                     });
                 });
                 if matches!(self.view, View::Chats | View::Bots) {
+                    ui.add_space(6.0);
                     ui.horizontal(|ui| {
-                        if ui.button("New bot").clicked() {
+                        self.render_new_chat(ui);
+                        let new_bot_btn = Button::new(RichText::new("+ New bot").size(12.5).color(TEXT))
+                            .fill(SURFACE)
+                            .stroke(Stroke::new(1.0_f32, BORDER))
+                            .corner_radius(18)
+                            .min_size(Vec2::new(86.0, 30.0));
+                        if ui.add(new_bot_btn).clicked() {
                             self.new_bot = Some(Bot::default());
                             self.create_error = None;
                         }
-                        self.render_new_chat(ui);
                     });
                 }
-                if ui.selectable_label(self.view == View::Connections, "Connectors").clicked() {
-                    self.change_view(View::Connections);
-                }
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    if nav_button(ui, "Connectors", self.view == View::Connections).clicked() {
+                        self.change_view(View::Connections);
+                    }
+                    if nav_button(ui, "Move to Silas", self.view == View::Import).clicked() {
+                        self.change_view(View::Import);
+                    }
+                });
                 ui.add_space(5.0);
                 egui::TopBottomPanel::bottom("sidebar-footer")
                     .exact_height(44.0)
@@ -974,30 +986,54 @@ impl App {
                         session.older_page_anchor = Some(start);
                     }
                     if count == 0 {
-                        ui.add_space(22.0);
+                        ui.add_space(44.0);
                         ui.vertical_centered(|ui| {
-                            avatar(ui, Avatar::for_scope(scope, &self.bot_avatars), 54.0, 0.0);
-                            let text = match scope {
-                                ChatScope::Bot(_) => format!("Message {bot_label}"),
+                            avatar(ui, Avatar::for_scope(scope, &self.bot_avatars), 68.0, 0.0);
+                            ui.add_space(14.0);
+                            let headline = match scope {
+                                ChatScope::Bot(_) => format!("What can {bot_label} help with?"),
                                 _ => "This conversation is empty.".to_owned(),
                             };
-                            ui.label(RichText::new(text).size(17.0).color(MUTED));
+                            ui.label(RichText::new(headline).size(23.0).strong().color(TEXT));
+                            if let ChatScope::Bot(bot_index) = scope {
+                                let bot = &self.workspace.bots[bot_index];
+                                let active_model = bot.connection.effective_model(&self.workspace.openai_default_model);
+                                let subtitle = if active_model.is_empty() {
+                                    bot.connection.provider.label().to_owned()
+                                } else {
+                                    format!("{} · {}", bot.connection.provider.label(), active_model)
+                                };
+                                ui.add_space(4.0);
+                                ui.label(RichText::new(subtitle).size(12.5).color(MUTED));
+                            }
                         });
                         if let ChatScope::Bot(bot_index) = scope {
                             let provider = self.workspace.bots[bot_index].connection.provider;
                             let starters = starter_jobs_for(provider, !self.workspace.job_folder.is_empty());
-                            ui.add_space(10.0);
-                            ui.horizontal_wrapped(|ui| {
-                                for (label, prompt) in starters {
-                                    let chip = Button::new(RichText::new(label).size(12.5).color(TEXT))
+                            ui.add_space(22.0);
+                            let card_width = ((ui.available_width() - 12.0) * 0.5).clamp(180.0, 340.0);
+                            egui::Grid::new(("starter-grid", bot_index))
+                                .num_columns(2)
+                                .spacing(Vec2::new(10.0, 10.0))
+                                .show(ui, |ui| {
+                                    for (idx, (label, prompt)) in starters.iter().enumerate() {
+                                        let card = Button::new(
+                                            RichText::new(format!("{label}\n{}", preview_line(prompt, 44)))
+                                                .size(12.5)
+                                                .color(TEXT),
+                                        )
                                         .fill(SURFACE)
                                         .stroke(Stroke::new(1.0_f32, BORDER))
-                                        .corner_radius(16);
-                                    if ui.add(chip).clicked() {
-                                        session.draft = prompt.to_owned();
+                                        .corner_radius(14)
+                                        .min_size(Vec2::new(card_width, 56.0));
+                                        if ui.add(card).clicked() {
+                                            session.draft = (*prompt).to_owned();
+                                        }
+                                        if idx % 2 == 1 {
+                                            ui.end_row();
+                                        }
                                     }
-                                }
-                            });
+                                });
                         }
                     }
                     let visible = ui.clip_rect().expand(64.0);
@@ -1087,9 +1123,9 @@ impl App {
         let openai_default = self.workspace.openai_default_model.clone();
         let session = self.sessions.entry(index).or_default();
         let streaming = session.pending.is_some();
-        panel_frame(SURFACE, Margin::same(11))
+        panel_frame(SURFACE, Margin::symmetric(14, 12))
             .stroke(Stroke::new(1.0_f32, BORDER))
-            .corner_radius(16)
+            .corner_radius(22)
             .show(ui, |ui| {
                 if streaming && !seen_stream_hint {
                     ui.horizontal_wrapped(|ui| {
@@ -2071,37 +2107,53 @@ fn avatar(ui: &mut Ui, badge: Avatar, size: f32, pulse: f32) {
     paint_avatar(ui, rect.center(), badge, size, &response, pulse);
 }
 
+fn bot_aura_color(index: usize) -> Color32 {
+    const PALETTE: [Color32; 6] = [
+        Color32::from_rgb(91, 228, 155),  // emerald
+        Color32::from_rgb(96, 185, 255),  // sky
+        Color32::from_rgb(180, 142, 255), // violet
+        Color32::from_rgb(251, 191, 108), // amber
+        Color32::from_rgb(248, 134, 168), // rose
+        Color32::from_rgb(76, 224, 210),  // teal
+    ];
+    PALETTE[index % PALETTE.len()]
+}
+
 fn paint_avatar(ui: &Ui, center: egui::Pos2, badge: Avatar, size: f32, response: &egui::Response, pulse: f32) {
-    let hover = if ui.style().animation_time > 0.0 {
+    let reduced = ui.style().animation_time <= 0.0;
+    let hover = if !reduced {
         ui.ctx().animate_bool_responsive(response.id.with("avatar-hover"), response.hovered())
     } else { 0.0 };
     let motion = hover.max(pulse);
-    let center = center - Vec2::new(0.0, 1.5 * motion);
-    let size = size * (1.0 + 0.06 * motion);
+    let center = center - Vec2::new(0.0, 1.0 * motion);
+    let size = size * (1.0 + 0.03 * motion);
     let rect = egui::Rect::from_center_size(center, Vec2::splat(size));
     let painter = ui.painter();
     match badge {
         Avatar::Bot(index) => {
-            let reduced = ui.style().animation_time <= 0.0;
-            let ring_radius = size * 0.54;
-            let angle = if reduced { 0.0 } else { (ui.input(|i| i.time) as f32 * 0.7) + (index as f32 * 0.9) };
-            let sides = 5 + (index % 4);
-            let ring_points: Vec<egui::Pos2> = (0..sides)
-                .map(|s| {
-                    let theta = angle + (s as f32) * std::f32::consts::TAU / (sides as f32);
-                    center + Vec2::new(theta.cos() * ring_radius, theta.sin() * ring_radius)
-                })
-                .collect();
-            painter.add(egui::Shape::closed_line(
-                ring_points,
-                Stroke::new(1.25_f32, ACCENT.linear_multiply(0.55 + 0.35 * motion)),
-            ));
+            let aura = bot_aura_color(index);
+            let t = if reduced { 0.0 } else { ui.input(|i| i.time) as f32 };
+            let breathe = if reduced { 0.0 } else { 0.5 + 0.5 * (t * 1.4 + index as f32 * 1.3).sin() };
+            if !reduced {
+                ui.ctx().request_repaint_after(Duration::from_millis(33));
+            }
+            let halo_r = size * (0.54 + 0.04 * breathe + 0.04 * motion);
+            painter.circle_filled(center, halo_r, aura.linear_multiply(0.08 + 0.07 * breathe + 0.10 * motion));
+            painter.circle_stroke(
+                center,
+                size * 0.52,
+                Stroke::new(1.1_f32, aura.linear_multiply(0.28 + 0.22 * breathe + 0.25 * motion)),
+            );
+            let orbit_angle = (t * 0.35) + (index as f32 * 1.7);
+            let orbit_pos = center + Vec2::new(orbit_angle.cos(), orbit_angle.sin()) * (size * 0.52);
+            painter.circle_filled(orbit_pos, (size * 0.065).clamp(1.8, 3.8), aura.linear_multiply(0.85));
+
             let texture = portrait_texture(ui.ctx());
             let slot = index % PORTRAITS;
             let side = 1.0 / ATLAS_COLS as f32;
             let origin = egui::pos2((slot % ATLAS_COLS) as f32 * side, (slot / ATLAS_COLS) as f32 * side);
             let uv = egui::Rect::from_min_size(origin, Vec2::splat(side));
-            egui::Image::new((texture.id(), rect.size())).uv(uv).corner_radius(size * 0.25).paint_at(ui, rect);
+            egui::Image::new((texture.id(), rect.size())).uv(uv).corner_radius(size * 0.5).paint_at(ui, rect);
             if index >= PORTRAITS {
                 let pos = rect.right_bottom() - Vec2::splat(size * 0.17);
                 painter.circle_filled(pos, size * 0.23, BACKGROUND);
@@ -2247,8 +2299,9 @@ fn render_message(ui: &mut Ui, message: &Message) {
         ).size().x.ceil()).clamp(85.0, limit.max(85.0));
         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
             ui.set_max_width(width + 26.0);
-            panel_frame(USER_SURFACE, Margin::symmetric(13, 9))
-                .corner_radius(13)
+            panel_frame(USER_SURFACE, Margin::symmetric(15, 10))
+                .stroke(Stroke::new(1.0_f32, BORDER))
+                .corner_radius(18)
                 .show(ui, |ui| {
                     ui.with_layout(Layout::top_down(Align::Min), |ui| {
                         ui.set_width(width);
@@ -2258,7 +2311,7 @@ fn render_message(ui: &mut Ui, message: &Message) {
                 });
         });
     } else {
-        let bubble = panel_frame(RAIL, Margin::symmetric(14, 10)).corner_radius(13).show(ui, contents);
+        let bubble = panel_frame(BACKGROUND, Margin::symmetric(4, 10)).corner_radius(12).show(ui, contents);
         // Capture only a right-click so text selection and links keep their normal input.
         let response = if ui.rect_contains_pointer(bubble.response.rect)
             && ui.input(|i| i.pointer.secondary_down() || i.pointer.button_released(egui::PointerButton::Secondary)) {

@@ -34,6 +34,34 @@ function inspectForm(profile, allowedOrigin) {
         'Your turn. Review this page, handle any remaining fields, and select Resume after moving to the next step. You control final submission.';
 }
 
+// The saved password is only ever typed into a page served by the website it was saved for.
+function signIn(login) {
+    const site = login.site.replace(/^www\./, '');
+    if (location.protocol !== 'https:' || !(location.hostname === site || location.hostname.endsWith('.' + site))) return 'none';
+    const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+    const password = [...document.querySelectorAll('input[type=password]')].find(visible);
+    if (!password) {
+        const link = [...document.querySelectorAll('a[href]')].find(el => visible(el) &&
+            ['sign in', 'log in'].includes((el.innerText || '').trim().toLowerCase()));
+        if (!link) return 'none';
+        link.click();
+        return 'opened';
+    }
+    const scope = password.form || document;
+    const user = [...scope.querySelectorAll('input')].find(el => visible(el) && ['text', 'email', 'tel'].includes(el.type));
+    const type = (input, value) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        input.dispatchEvent(new Event('change', {bubbles:true}));
+    };
+    if (user) type(user, login.user);
+    type(password, login.password);
+    const submit = [...scope.querySelectorAll('button[type=submit],input[type=submit]')].find(visible);
+    if (submit) submit.click(); else if (password.form) password.form.requestSubmit();
+    else return 'none';
+    return 'submitted';
+}
+
 // Only offer the initial application action on a job detail page.
 function applicationEntry(activate) {
     const linkedin = location.hostname === 'www.linkedin.com' && location.pathname.startsWith('/jobs/');
@@ -105,12 +133,22 @@ async function run() {
         const navigation=await call('Page.navigate',{url:url.href});
         closeBrowser = () => call('Browser.close');
         if (navigation.errorText) throw Error('Could not open the application: '+navigation.errorText);
+        let signIns=0, linkOpened=false, formOpened=false;
         for (;;) {
             let loaded=false;
             for(let i=0;i<40;i++){
                 const ready=await call('Runtime.evaluate',{expression:"location.href !== 'about:blank' && document.readyState !== 'loading'"});
                 if(ready.result.value){loaded=true;break;}
                 await wait(200);
+            }
+            if(loaded && config.login && signIns<2) {
+                const step=(await call('Runtime.evaluate',{expression:'('+signIn.toString()+')('+JSON.stringify(config.login)+')',userGesture:true})).result.value;
+                if(step==='submitted' || (step==='opened' && !linkOpened)) {
+                    if(step==='submitted') signIns++; else linkOpened=true;
+                    console.log('STATUS Signing in with your saved login…');
+                    await wait(3500);
+                    continue;
+                }
             }
             let status='The page is still loading. Check the browser, then select Resume.';
             if(loaded){
@@ -121,6 +159,15 @@ async function run() {
             if(loaded && !/verification step|Sign in yourself|different website/.test(status)) {
                 const check=await call('Runtime.evaluate',{expression:'('+applicationEntry.toString()+')(false)'});
                 offerApply=check.result.value===true;
+            }
+            if(signIns && /Sign in yourself/.test(status))
+                status='I used your saved login, but the website still needs you. Finish signing in in the browser, then select Resume.';
+            if(offerApply && !formOpened) {
+                formOpened=true;
+                await call('Runtime.evaluate',{expression:'('+applicationEntry.toString()+')(true)',userGesture:true});
+                console.log('STATUS Opening the application form…');
+                await wait(1500);
+                continue;
             }
             console.log((offerApply?'APPLY ':'PAUSED ')+status);
             const command=await lines.next();
@@ -151,4 +198,4 @@ async function run() {
 }
 
 if(require.main===module) run().catch(e=>{console.log('ERROR '+e.message);process.exitCode=1;});
-module.exports={inspectForm,applicationEntry};
+module.exports={inspectForm,applicationEntry,signIn};

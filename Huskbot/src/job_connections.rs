@@ -446,7 +446,8 @@ impl App {
                         };
                     }
                 });
-            ui.weak("For help applying, close the connector Chrome windows and enter /apply followed by the listing URL in chat. You review and submit the application.");
+            ui.weak(format!("To apply, close the connector Chrome windows and enter /apply followed by the listing URL in chat. It opens signed in and goes to the application form. If {site} asks you to sign in again, your saved login is used. You review and submit the application."));
+            if ui.button(format!("Save my {site} login in the Password vault")).clicked() { self.change_view(View::Vault); }
             }
             Section::Web => {
             ui.label("The scan reads live employer boards. Open web search for wider discovery.");

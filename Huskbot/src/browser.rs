@@ -99,7 +99,10 @@ impl Browser {
         let mut input = child.stdin.take().unwrap();
         let output = child.stdout.take().unwrap();
         let profile_dir = if self.temporary { None } else { Some(account_profile()?) };
-        let config = serde_json::json!({"profileDir":profile_dir,"url":url,"name":self.name.trim(),"email":self.email.trim()});
+        let host = url.strip_prefix("https://").and_then(|rest| rest.split(['/', '?', '#']).next()).unwrap_or("");
+        let login = super::vault::login_for(host)
+            .map(|(site, user, password)| serde_json::json!({"site":site,"user":user,"password":password}));
+        let config = serde_json::json!({"profileDir":profile_dir,"url":url,"name":self.name.trim(),"email":self.email.trim(),"login":login});
         writeln!(input, "{config}")?;
         let (tx, events) = mpsc::channel();
         let ctx = ctx.clone();
@@ -125,7 +128,7 @@ impl Browser {
             ui.label("Application URL");
             ui.text_edit_singleline(&mut self.url);
             ui.checkbox(&mut self.temporary, "Use a temporary browser profile");
-            if !self.temporary { ui.weak("Uses your saved connector sign-ins. Close the connector Chrome windows before starting."); }
+            if !self.temporary { ui.weak("Opens already signed in. If the website asks again, your login from the Password vault is used. Close the connector Chrome windows before starting."); }
             if !self.temporary {
                 let host=self.url.strip_prefix("https://").and_then(|rest|rest.split('/').next()).unwrap_or("");
                 for (site,url) in ACCOUNT_SITES {
@@ -177,6 +180,8 @@ impl Browser {
                         s.can_apply = line.starts_with("APPLY ");
                         s.status = message.to_owned();
                         s.paused = true;
+                    } else if let Some(message) = line.strip_prefix("STATUS ") {
+                        s.status = message.to_owned();
                     } else if let Some(error) = line.strip_prefix("ERROR ") {
                         s.status = error.to_owned();
                         s.finished = true;

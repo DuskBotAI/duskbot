@@ -50,3 +50,38 @@ test('application entry can open Easy Apply and excludes final submission', () =
     assert.equal(applicationEntry(true), false);
     assert.equal(clicked, 1);
 });
+
+test('saved login is typed only on its own website and submitted once', () => {
+    const { signIn } = require('../src/browser_session.cjs');
+    global.getComputedStyle = () => ({visibility:'visible'});
+    class Input {
+        constructor(type) { this.type = type; }
+        get value() { return this.text || ''; }
+        set value(value) { this.text = value; }
+        getClientRects() { return [{}]; }
+        dispatchEvent() {}
+    }
+    global.HTMLInputElement = Input;
+    const user = new Input('text'), password = new Input('password');
+    let submitted = 0, opened = 0;
+    const submit = { getClientRects: () => [{}], click: () => submitted++ };
+    const form = { querySelectorAll: selector => selector === 'input' ? [user, password] : [submit] };
+    password.form = form;
+    const link = { innerText: 'Sign in', getClientRects: () => [{}], click: () => opened++ };
+    let signedOut = true;
+    global.document = { querySelectorAll: selector => selector === 'input[type=password]' ? (signedOut ? [] : [password]) : [link] };
+    const login = { site: 'linkedin.com', user: 'person@example.test', password: 'saved-secret' };
+
+    global.location = { protocol: 'https:', hostname: 'linkedin.com.evil.example' };
+    signedOut = false;
+    assert.equal(signIn(login), 'none');
+    assert.equal(password.value, '');
+
+    global.location = { protocol: 'https:', hostname: 'www.linkedin.com' };
+    signedOut = true;
+    assert.equal(signIn(login), 'opened');
+    assert.equal(opened, 1);
+    signedOut = false;
+    assert.equal(signIn(login), 'submitted');
+    assert.deepEqual([user.value, password.value, submitted], [login.user, login.password, 1]);
+});

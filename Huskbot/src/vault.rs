@@ -30,6 +30,32 @@ fn labels(key: &str) -> Option<(String,String)> {
     Some((decode(site)?,decode(user)?))
 }
 
+fn site_host(site: &str) -> &str {
+    let site = site.trim();
+    let site = site.strip_prefix("https://").or_else(|| site.strip_prefix("http://")).unwrap_or(site);
+    let site = site.split(['/', '?', '#']).next().unwrap_or(site);
+    site.strip_prefix("www.").unwrap_or(site)
+}
+
+fn serves(site: &str, host: &str) -> bool {
+    let site = site_host(site);
+    !site.is_empty() && site.contains('.') && (host == site || host.strip_suffix(site).is_some_and(|rest| rest.ends_with('.')))
+}
+
+/// The saved login for the website serving `host`, as (website, user, password).
+#[cfg(windows)]
+pub(super) fn login_for(host: &str) -> Option<(String, String, String)> {
+    use crate::windows_api::{list_vault_targets, read_key};
+    let mut entries: Vec<_> = list_vault_targets(PREFIX).ok()?.iter().filter_map(|name| labels(name)).collect();
+    entries.sort();
+    let (site, user) = entries.into_iter().find(|(site, _)| serves(site, &host.to_lowercase()))?;
+    let password = read_key(&target(&site, &user)).ok()??;
+    Some((site_host(&site).to_owned(), user, password))
+}
+
+#[cfg(not(windows))]
+pub(super) fn login_for(_host: &str) -> Option<(String, String, String)> { None }
+
 impl Vault {
     #[cfg(windows)]
     pub(super) fn show(&mut self, ui: &mut Ui) {
@@ -59,7 +85,7 @@ impl Vault {
             ui.separator();
             let editing=self.selected.is_some();
             ui.label("Website");
-            ui.add_enabled(!editing,TextEdit::singleline(&mut self.site).hint_text("e.g. seek.com.au").char_limit(256));
+            ui.add_enabled(!editing,TextEdit::singleline(&mut self.site).hint_text("e.g. linkedin.com").char_limit(256));
             ui.label("Username or email");
             ui.add_enabled(!editing,TextEdit::singleline(&mut self.user).char_limit(256));
             ui.label(if editing {"New password"} else {"Password"});
@@ -120,6 +146,15 @@ impl Vault {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn saved_login_is_only_offered_to_its_own_website() {
+        assert!(serves("linkedin.com", "www.linkedin.com"));
+        assert!(serves("https://www.linkedin.com/login", "www.linkedin.com"));
+        assert!(!serves("linkedin.com", "notlinkedin.com"));
+        assert!(!serves("linkedin.com", "linkedin.com.evil.example"));
+        assert!(!serves("com", "www.linkedin.com"));
+    }
+
     #[test]
     fn credential_names_keep_accounts_distinct_and_round_trip() {
         assert_ne!(target("seek.com.au","Atlas"),target("seek.com.au","atlas"));

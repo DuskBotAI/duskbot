@@ -169,7 +169,16 @@ fn http_url(url: &str) -> bool {
     (url.starts_with("https://") || url.starts_with("http://")) && !url.chars().any(|c| c.is_whitespace() || c.is_control())
 }
 
+fn bare_url(s: &str) -> Option<&str> {
+    if !s.starts_with("https://") && !s.starts_with("http://") { return None; }
+    let end = s.find(|c: char| c.is_whitespace() || c.is_control() || matches!(c, '<' | '>' | '"' | '`' | '*')).unwrap_or(s.len());
+    let mut url = s[..end].trim_end_matches(['.', ',', ';', ':', '!', '?', '\'']);
+    while url.ends_with(')') && url.matches(')').count() > url.matches('(').count() { url = &url[..url.len() - 1]; }
+    (url.split_once("://")?.1.len() > 2).then_some(url)
+}
+
 fn markup(s: &str) -> Option<(usize, &str, Mark<'_>)> {
+    if let Some(url) = bare_url(s) { return Some((url.len(), url, Mark::Link(url))); }
     if let Some(label) = s.strip_prefix('[') {
         let (label, tail) = label.split_once("](")?;
         let (url, _) = tail.split_once(')')?;
@@ -188,7 +197,11 @@ fn markup(s: &str) -> Option<(usize, &str, Mark<'_>)> {
     None
 }
 
-fn inline(ui: &mut Ui, text: &str, size: f32) {
+pub(super) fn show_links(ui: &mut Ui, text: &str) { spans(ui, text, 15.0, true); }
+
+fn inline(ui: &mut Ui, text: &str, size: f32) { spans(ui, text, size, false); }
+
+fn spans(ui: &mut Ui, text: &str, size: f32, links_only: bool) {
     let mut job = LayoutJob::default();
     let mut links = Vec::new();
     let mut append = |span: &str, mark: Mark<'_>| {
@@ -209,9 +222,11 @@ fn inline(ui: &mut Ui, text: &str, size: f32) {
     };
     let mut plain = 0;
     let mut scan = 0;
-    while let Some(offset) = text[scan..].find(['`', '*', '_', '[']) {
+    let starts: &[char] = if links_only { &['h'] } else { &['`', '*', '_', '[', 'h'] };
+    while let Some(offset) = text[scan..].find(starts) {
         let at = scan + offset;
-        if let Some((length, content, style)) = markup(&text[at..]) {
+        let found = if links_only { bare_url(&text[at..]).map(|url| (url.len(), url, Mark::Link(url))) } else { markup(&text[at..]) };
+        if let Some((length, content, style)) = found {
             if plain < at { append(&text[plain..at], Mark::Plain); }
             append(content, style);
             scan = at + length;
@@ -252,7 +267,7 @@ mod tests {
             ..Default::default()
         }, |ctx| {
             egui::CentralPanel::default().show(ctx, |ui| {
-                show(ui, "[Docs](https://example.org)\n\n```rs\nlet a = 1;\n```");
+                show(ui, "[Docs](https://example.org)\n\nSee https://example.com/job_1 now\n\n```rs\nlet a = 1;\n```");
             });
         });
         let output = frame(vec![]);
@@ -268,6 +283,7 @@ mod tests {
             frame(vec![event(false)]).platform_output.commands
         };
         assert!(click("Docs").iter().any(|cmd| matches!(cmd, egui::OutputCommand::OpenUrl(url) if url.url == "https://example.org")));
+        assert!(click("See https://example.com/job_1 now").iter().any(|cmd| matches!(cmd, egui::OutputCommand::OpenUrl(url) if url.url == "https://example.com/job_1")));
         assert!(click("Copy code").iter().any(|cmd| matches!(cmd, egui::OutputCommand::CopyText(text) if text == "let a = 1;")));
     }
 
@@ -279,6 +295,9 @@ mod tests {
         assert_eq!(parse("~~~~\n~~~\nunfinished"), vec![Block::Code(String::new(), "~~~\nunfinished".into())]);
         assert!(matches!(markup("[docs](https://example.org)"), Some((_, "docs", Mark::Link(_)))));
         assert!(markup("[run](file:///example)").is_none());
+        assert_eq!(bare_url("https://www.linkedin.com/jobs/view/12_3?a=b). Next"), Some("https://www.linkedin.com/jobs/view/12_3?a=b"));
+        assert_eq!(bare_url("https://en.wikipedia.org/wiki/Rust_(language)."), Some("https://en.wikipedia.org/wiki/Rust_(language)"));
+        assert!(bare_url("https://").is_none() && bare_url("file:///example").is_none());
         assert!(markup("**unfinished").is_none());
         assert_eq!(parse("| Name | Value |\n| :--- | ---: |\n| Alpha | 4 |"), vec![Block::Table(vec![vec!["Name".into(), "Value".into()], vec!["Alpha".into(), "4".into()]])]);
     }

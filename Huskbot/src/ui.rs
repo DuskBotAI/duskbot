@@ -2586,7 +2586,7 @@ fn render_message(ui: &mut Ui, message: &Message) {
             if matches!(message.role.as_str(), "assistant" | "bot") {
                 transcript::show(ui, &message.text);
             } else {
-                ui.add(egui::Label::new(RichText::new(&message.text).size(15.0).color(TEXT)).wrap().selectable(true));
+                transcript::show_links(ui, &message.text);
             }
         }
     };

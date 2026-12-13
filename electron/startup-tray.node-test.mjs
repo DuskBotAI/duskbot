@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { createStartupScreen, STARTUP_TRY_AGAIN } from "./startup-screen.mjs";
@@ -301,4 +302,10 @@ test("hold pauses the stuck timer across reloads and keeps update waits out of t
 test("Windows and Linux get a tray icon, but only Windows hides the window to it on close", () => {
   assert.deepEqual(["win32", "linux", "darwin"].map(platform => [hasSystemTray(platform), closesToTray(platform)]),
     [[true, true], [true, false], [false, false]]);
+});
+
+test("the app makes its tray and hides to it on close through those rules, not a platform check of its own", () => {
+  const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
+  assert.match(main, /if \(hasSystemTray\(\)\) \{\s*try \{\s*desktopTray = createSystemTray\(/);
+  assert.match(main, /if \(closesToTray\(\) && !desktopShutdownStarted && desktopTray\)/);
 });

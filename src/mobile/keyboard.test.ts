@@ -207,6 +207,25 @@ describe("a keyboard the native side lifts the page for", () => {
   });
 });
 
+describe("the first keyboard after an install", () => {
+  it("stays up for a settle that measured only the QuickType bar after the full keyboard was announced", () => {
+    vi.useFakeTimers();
+    flushSync(() => root.render(createElement(Shell, { platform: platform(true) })));
+    const shell = host.querySelector<HTMLElement>(".dusk-mobile")!;
+    keyboard!({ height: 0, phase: "will" });
+    keyboard!({ height: 302, phase: "will", duration: 0.38 });
+    vi.advanceTimersByTime(1_000);
+    expect(shell.style.getPropertyValue("--m-kb")).toBe("302px");
+    keyboard!({ height: 0, phase: "did" });
+    expect(shell.style.getPropertyValue("--m-kb")).toBe("302px");
+    expect(shell.dataset.keyboard).toBe("open");
+    keyboard!({ height: 0, phase: "will" });
+    keyboard!({ height: 0, phase: "did" });
+    expect(shell.style.getPropertyValue("--m-kb")).toBe("0px");
+    vi.useRealTimers();
+  });
+});
+
 describe("a field in a dialog on the page", () => {
   const dialogField = (id: string) => {
     const input = document.createElement("input");

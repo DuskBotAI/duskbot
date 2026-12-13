@@ -167,12 +167,12 @@ export function useKeyboardSync(platform: MobilePlatform, rootRef: RefObject<HTM
     const root = rootRef.current;
     if (!root) return;
     const curve = platform.kind === "android" ? keyboardCurve.android : keyboardCurve.ios;
-    root.style.setProperty("--m-kb-dur", `${prefersReducedMotion() ? 0.01 : curve.duration}s`);
+    root.style.setProperty("--m-kb-dur", `${prefersReducedMotion() ? 0 : curve.duration}s`);
     root.style.setProperty("--m-kb-ease", curve.css);
     let committed = 0;
     let settleTimer = 0;
     const ride = (frame: KeyboardFrame) => {
-      if (prefersReducedMotion()) return { duration: 0.01, delayMs: 0 };
+      if (prefersReducedMotion()) return { duration: 0, delayMs: 0 };
       const timing = keyboardRide(frame, curve.duration);
       root.style.setProperty("--m-kb-dur", `${timing.duration}s`);
       root.style.setProperty("--m-kb-delay", `${-timing.delayMs}ms`);

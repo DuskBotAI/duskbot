@@ -94,16 +94,18 @@ describe("bounds", () => {
     expect(slow).toEqual([]);
   }, 120_000);
 
+  // a runaway pattern takes minutes; shared CI runners take 3 to 4 s for what a laptop does in under 1
+  const BOUND_MS = process.env.CI ? 10_000 : 3_000;
   it("scans 2 MB of the worst inputs, and a 4 MB doc, in bounded time, reading at most the limits", () => {
     const worst = adversarialInputs(2 * 1024 * 1024).filter(item => /"sk-"|"123-45-"|"<iframe "|"xn--"|"<h1>"|"<script "|"\{\/\* "|"<a-"/.test(item.name));
     expect(worst.length).toBeGreaterThanOrEqual(6);
     for (const { text } of worst) {
       const started = performance.now();
       scanContent({ kind: "app", format: "html", title: "x", text: text + "x".repeat(1024 * 1024) });
-      expect(performance.now() - started).toBeLessThan(3_000);
+      expect(performance.now() - started).toBeLessThan(BOUND_MS);
     }
     const started = performance.now();
     scanContent({ kind: "doc", format: "pm", title: "x", text: "in stock order now price list ".repeat(100_000) + "word ".repeat(1_000_000) });
-    expect(performance.now() - started).toBeLessThan(3_000);
+    expect(performance.now() - started).toBeLessThan(BOUND_MS);
   }, 60_000);
 });

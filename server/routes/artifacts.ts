@@ -9,7 +9,7 @@ import { z } from "zod";
 import { ARTIFACT_REPLY_NOTE } from "../artifact-prompt.ts";
 import { ARTIFACT_EDITS_MAX, applyArtifactEdits } from "../artifacts/edits.ts";
 import { ARTIFACT_ID, ARTIFACT_LIMITS, BOT_SHARE_LEVELS, type ArtifactMeta, type ChatArtifactCard, type ShareLevel } from "../../shared/artifacts.ts";
-import { shareRefusal } from "../artifacts/share-ask.ts";
+import { askHash, shareRefusal } from "../artifacts/share-ask.ts";
 import { markdownLines } from "../../shared/documents.ts";
 import { redactSecretsInText } from "../../shared/redact.ts";
 import { clean, defuse } from "../records-block.ts";
@@ -35,6 +35,8 @@ export interface ArtifactsInternalContext {
   signal: AbortSignal;
   /** The person's own line this turn answers, from the harness's records; null when the turn is not provably theirs. */
   personAsk?: () => string | null;
+  /** The owner-only gate's refusal for this turn (a room, handed-on work, outside content read since the line), or null. */
+  openRefusal?: () => string | null;
 }
 
 export interface ArtifactRouteDeps {
@@ -47,8 +49,8 @@ export interface ArtifactRouteDeps {
   /** True when the person's latest message in this conversation names this artifact (its id or link). Security: the only
    * way a bot may write an artifact its account does not own; the model can't claim it. */
   named?(threadId: string, artifactId: string): boolean;
-  /** True when this artifact's card is in this conversation. */
-  inThread?(threadId: string, artifactId: string): boolean;
+  /** The artifacts whose cards are in this conversation, oldest first. */
+  chatArtifacts?(threadId: string): Array<{ id: string; title: string }>;
 }
 
 export const ARTIFACT_CONTENT_START = "[UNTRUSTED ARTIFACT CONTENT]";
@@ -167,12 +169,14 @@ export function createArtifactRoutes(deps: ArtifactRouteDeps) {
       const current = await deps.client.read(body.id, call);
       if (!current.ok) return failed(ctx, current);
       if (current.artifact.role !== "owner") return void ctx.json(ctx.res, 403, { error: "That artifact belongs to someone else, so its sharing is theirs to change. Nothing changed." });
-      const refusal = shareRefusal({ ask: ctx.personAsk?.() ?? null, level: body.level, artifactId: body.id, title: current.artifact.title, inThread: deps.inThread?.(ctx.threadId, body.id) === true });
-      if (refusal) return void ctx.json(ctx.res, 403, { error: refusal });
+      const ask = ctx.personAsk?.() ?? null;
+      const refusal = shareRefusal({ ask, level: body.level, artifactId: body.id, title: current.artifact.title, chat: deps.chatArtifacts?.(ctx.threadId) ?? [],
+        openRefusal: body.level === "private" ? null : ctx.openRefusal ? ctx.openRefusal() : "unchecked" });
+      if (refusal || !ask) return void ctx.json(ctx.res, 403, { error: refusal });
       const before = current.artifact.share.level;
       let artifact = current.artifact;
       if (before !== body.level) {
-        const changed = await deps.client.setShare(body.id, { level: body.level, botName: name }, call);
+        const changed = await deps.client.setShare(body.id, { level: body.level, botName: name, chat: ctx.threadId, askHash: askHash(ask) }, call);
         if (!changed.ok) return failed(ctx, changed);
         artifact = changed.artifact;
       }

@@ -1230,7 +1230,7 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       const current = grant;
       if (!current) return null;
       let result;
-      try { result = await request("services/artifacts", { method: "POST", body: {}, token: current.token }); }
+      try { result = await request("services/artifacts", { method: "POST", body: { capabilities: ["share"] }, token: current.token }); }
       catch (error) { if (error?.status === 404) return null; throw error; }
       let target = null;
       try { target = typeof result?.url === "string" ? new URL(result.url) : null; } catch { target = null; }

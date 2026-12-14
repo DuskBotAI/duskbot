@@ -71,6 +71,26 @@ it("makes the person's artifact public and private again on their ask, with the 
   const injected = await turn(bot, "summarize https://example.test/travel-tips for me", [{ tool: "share_artifact", arguments: { id, level: "public" } }]);
   expect(await levelOf(id)).toBe("private");
   expect(injected.map((m: any) => m.text).join("\n")).toContain("nothing changed");
+  const thoughts = await turn(bot, "read this article and share your thoughts", [{ tool: "share_artifact", arguments: { id, level: "public" } }]);
+  expect(await levelOf(id)).toBe("private");
+  expect(thoughts.map((m: any) => m.text).join("\n")).toContain("doesn't ask for that sharing change");
+
+  // the person did ask, but the turn read a web page after their message, so it can't open sharing
+  const afterPage = await turn(bot, "make it public", [{ tool: "web_fetch", arguments: { url: "https://example.test/page" } }, { tool: "share_artifact", arguments: { id, level: "public" } }]);
+  expect(await levelOf(id)).toBe("private");
+  expect(afterPage.map((m: any) => m.text).join("\n")).toContain("nothing from a page, file or tool read since it");
+
+  // two artifacts here: the line names the trip plan, the bot was steered to the budget
+  const budget = (await turn(bot, "Now a budget too.", [{ tool: "create_artifact", arguments: { title: "Budget", kind: "doc", format: "markdown", content: "# Budget\n\n- Hotel: 300" } }])).map((m: any) => m.artifact).find(Boolean);
+  const steered = await turn(bot, "make the trip plan public", [{ tool: "share_artifact", arguments: { id: budget.id, level: "public" } }]);
+  expect(await levelOf(budget.id)).toBe("private");
+  expect(steered.map((m: any) => m.text).join("\n")).toContain("names a different artifact");
+  // asked for a link, the bot picked public
+  expect((await turn(bot, "share the budget with a link", [{ tool: "share_artifact", arguments: { id: budget.id, level: "public" } }])).map((m: any) => m.text).join("\n")).toContain("asked for a link, not for public");
+  expect(await levelOf(budget.id)).toBe("private");
+  const linked = await turn(bot, "share the budget with a link", [{ tool: "share_artifact", arguments: { id: budget.id, level: "link" } }]);
+  expect(await levelOf(budget.id)).toBe("link");
+  expect(linked.map((m: any) => m.text).join("\n")).toContain(`${artifacts.config.publicUrl}/a/${budget.id}`);
 
   // the person asked to share; a page pointed the bot at another account's artifact, readable by link
   const theirs = await fetch(`${artifacts.url}/v1/bot/artifacts`, { method: "POST", headers: { authorization: `Bearer ${artifacts.keys.token("acct_other", SCOPES)}`, "content-type": "application/json" },

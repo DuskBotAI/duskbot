@@ -4,7 +4,7 @@
 // DUSK_ARTIFACTS_INTERNAL_SECRET. All 404 while artifacts are off.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { ARTIFACTS_DESKTOP_PATH, ARTIFACTS_TOKEN_PATH } from "../../../../server/artifacts/access.ts";
-import { ARTIFACT_ID, ARTIFACT_ACCOUNT_ROUTES } from "../../../../shared/artifacts.ts";
+import { ARTIFACT_ID, ARTIFACT_ACCOUNT_ROUTES, requestsShare } from "../../../../shared/artifacts.ts";
 import type { AccountRef } from "../billing/types.ts";
 import type { ArtifactsLink } from "./service.ts";
 
@@ -58,7 +58,10 @@ export function createArtifactsLinkRoutes(link: ArtifactsLink | null, deps: {
         if (url.pathname === ARTIFACTS_DESKTOP_PATH && method === "POST") {
           const account = /^Bearer omc_[A-Za-z0-9_-]{43}$/.test(req.headers.authorization ?? "") ? deps.fromBearer(req) : null;
           if (!account) { send(res, 401, { error: "invalid_token" }); return true; }
-          send(res, 200, link.issue(account.id, "desktop"));
+          const raw = await readBody(req, 4096);
+          let body: unknown = null;
+          try { body = raw ? JSON.parse(raw) : null; } catch { body = null; }
+          send(res, 200, link.issue(account.id, "desktop", requestsShare(body)));
           return true;
         }
         if (url.pathname === ARTIFACTS_TOKEN_PATH && method === "POST") {

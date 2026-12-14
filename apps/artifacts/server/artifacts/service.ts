@@ -183,7 +183,7 @@ export function createArtifactService(options: ServiceOptions) {
     }
   }
 
-  async function changeShare(record: ArtifactRecord, viewer: Viewer, input: { level?: unknown; linkRole?: unknown; pinnedVersion?: unknown }) {
+  async function changeShare(record: ArtifactRecord, viewer: Viewer, input: { level?: unknown; linkRole?: unknown; pinnedVersion?: unknown }, bot?: { chat: string | null; askHash: string | null }) {
     const id = record._id;
     if (record.state !== "active") fail(409, "not_editable", "Sharing cannot change while this artifact is in this state.");
     const level = (input.level ?? record.share.level) as ShareLevel;
@@ -198,12 +198,12 @@ export function createArtifactService(options: ServiceOptions) {
     }
     const opening = (level === "link" || level === "public") && level !== record.share.level;
     if (opening) await shareGate(viewer, "Link and public sharing open 24 hours after you make your dusk bot account. You can invite people by email now.");
-    rate("shareChanges", viewer.accountId!);
+    rate(bot ? "botShareChanges" : "shareChanges", viewer.accountId!);
     const share = { level, linkRole, pinnedVersion };
     const updated = await repo.updateArtifact(id, { share, updatedAt: new Date(now()) });
     const rank = { private: 0, invited: 1, link: 2, public: 3 } as const;
     if (rank[level] < rank[record.share.level] || (linkRole === "view" && record.share.linkRole === "comment")) closeLive(id);
-    await audit(viewer.accountId!, "share", id, { level, linkRole, pinned: pinnedVersion, ...(viewer.kind === "bot" ? { bot: viewer.botName ?? true } : {}) });
+    await audit(viewer.accountId!, "share", id, { level, linkRole, pinned: pinnedVersion, ...(bot ? { bot: viewer.botName ?? true, chat: bot.chat, askHash: bot.askHash } : {}) });
     options.onChange?.(updated!, "share", viewer.ipHash);
     return updated!;
   }
@@ -711,16 +711,20 @@ export function createArtifactService(options: ServiceOptions) {
       return changeShare(record, viewer, input);
     },
 
-    /** Security: a bot changes sharing only with a bot:share token, only on its own account's artifacts, only to private,
-     * link or public, and only when its harness says the person asked in their own words (`personAsked`). The day-old
-     * account gate, the rate limit and moderation apply as for the person. */
-    async botSetShare(id: string, viewer: Viewer, input: { level?: unknown; personAsked?: unknown }) {
+    /** Security: a bot changes sharing only with a bot:share token, only on its own account's artifacts and only to
+     * private, link or public. Whether the person asked is decided by the account's own harness
+     * (server/artifacts/share-ask.ts); `personAsked` is its statement, a hint this service cannot check. The day-old
+     * account gate and moderation apply as for the person, with a rate limit of the bots' own, and the audit keeps the
+     * chat and a hash of the line that asked. */
+    async botSetShare(id: string, viewer: Viewer, input: { level?: unknown; personAsked?: unknown; chat?: unknown; askHash?: unknown }) {
       if (viewer.kind !== "bot" || !viewer.scope?.includes(BOT_SHARE_SCOPE)) return fail(403, "forbidden", "This bot can't change sharing. The person can, from the artifact's Share button.");
       if (input.personAsked !== true) return fail(403, "not_asked", "A bot changes sharing only when the person asks for it.");
       if (!(BOT_SHARE_LEVELS as readonly unknown[]).includes(input.level)) return fail(400, "invalid", "Pick private, link or public.");
       const { record, role } = await open(id, viewer);
       if (role !== "owner") fail(403, "not_owner", "A bot can change sharing only on this account's own artifacts.");
-      return changeShare(record, viewer, { level: input.level });
+      const chat = typeof input.chat === "string" && /^[\w-]{1,100}$/.test(input.chat) ? input.chat : null;
+      const askHash = typeof input.askHash === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(input.askHash) ? input.askHash : null;
+      return changeShare(record, viewer, { level: input.level }, { chat, askHash });
     },
 
     async members(id: string, viewer: Viewer) {

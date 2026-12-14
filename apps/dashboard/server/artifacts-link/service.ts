@@ -7,7 +7,7 @@ import { createHash, randomBytes, sign, timingSafeEqual } from "node:crypto";
 import type { IncomingHttpHeaders } from "node:http";
 import { join } from "node:path";
 import { artifactsHomeSignature } from "../../../../server/artifacts/access.ts";
-import { ARTIFACT_ID, ARTIFACT_ROUTES, BOT_SHARE_SCOPE } from "../../../../shared/artifacts.ts";
+import { ARTIFACT_ID, ARTIFACT_ROUTES, BOT_SHARE_SCOPE, requestsShare } from "../../../../shared/artifacts.ts";
 import { cleanEmail } from "../../../../shared/email-address.ts";
 import { parseEntitlementSigner, type EntitlementSigner } from "../../../../shared/entitlement.ts";
 import { createJsonStore } from "../billing/json-store.ts";
@@ -57,9 +57,10 @@ export function artifactsOrigin(value: string | undefined): string | null {
   }
 }
 
-export function signArtifactToken(signer: EntitlementSigner, input: { accountId: string; src: string; now: number; jti: string }): { token: string; expiresAt: number } {
+/** `share`: the requesting harness declared share_artifact (ARTIFACT_TOKEN_REQUEST), so the token may change sharing. */
+export function signArtifactToken(signer: EntitlementSigner, input: { accountId: string; src: string; now: number; jti: string; share?: boolean }): { token: string; expiresAt: number } {
   const iat = Math.floor(input.now / 1000), exp = iat + ARTIFACT_TOKEN_TTL_S;
-  const payload = { v: 1, kid: signer.kid, sub: input.accountId, aud: "artifacts", scope: ["bot:write", BOT_SHARE_SCOPE], src: input.src, iat, exp, jti: input.jti };
+  const payload = { v: 1, kid: signer.kid, sub: input.accountId, aud: "artifacts", scope: input.share ? ["bot:write", BOT_SHARE_SCOPE] : ["bot:write"], src: input.src, iat, exp, jti: input.jti };
   // the signature covers the base64url payload alone (apps/artifacts/server/auth/tokens.ts verifies exactly that)
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return { token: `dusk_ar_${body}.${sign(null, Buffer.from(body), signer.privateKey).toString("base64url")}`, expiresAt: exp * 1000 };
@@ -97,8 +98,8 @@ export function createArtifactsLink(options: {
     const mailed = invites.state.mailed;
     for (const key of Object.keys(mailed)) if (mailed[key]!.every(time => time <= at - INVITE_WINDOW_MS)) delete mailed[key];
   };
-  const issue = (accountId: string, src: string): ArtifactsTokenAnswer => {
-    const minted = signArtifactToken(options.signer, { accountId, src, now: now(), jti: random(16).toString("base64url") });
+  const issue = (accountId: string, src: string, share = false): ArtifactsTokenAnswer => {
+    const minted = signArtifactToken(options.signer, { accountId, src, now: now(), jti: random(16).toString("base64url"), share });
     return { cloudContractVersion: 1, url: options.url, ...minted };
   };
   const profile = (accountId: string) => {
@@ -136,7 +137,9 @@ export function createArtifactsLink(options: {
         return null;
       }
       nonces.set(nonceKey, now() + 2 * HOME_SKEW_MS);
-      return issue(cloud.accountId, `cloud:${cloud.id}`);
+      let body: unknown = null;
+      try { body = JSON.parse(rawBody); } catch { body = null; }
+      return issue(cloud.accountId, `cloud:${cloud.id}`, requestsShare(body));
     },
     /** The single-use code a signed-in browser carries back to the artifacts service, bound to its `state` and to the web
      * sign-in (`session`) it was minted in. */

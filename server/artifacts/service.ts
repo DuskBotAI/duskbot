@@ -26,8 +26,8 @@ export function createArtifacts(options: {
   exportDir?(botId: string): string;
   /** The text of the person's latest message in a conversation, for the write rule in routes/artifacts.ts. */
   lastAsk?(threadId: string): string | null;
-  /** Whether this artifact's card was posted in this conversation, for share_artifact's gate. */
-  inThread?(threadId: string, artifactId: string): boolean;
+  /** The artifacts whose cards are in a conversation, oldest first, for share_artifact's gate. */
+  chatArtifacts?(threadId: string): Array<{ id: string; title: string }>;
   fetch?: typeof fetch;
   /** Artifacts just became offered here, or stopped being: the apps' config should be sent again. */
   offerChanged?(): void;
@@ -51,6 +51,6 @@ export function createArtifacts(options: {
     void ask();
   }
   const named = (threadId: string, artifactId: string) => namesArtifact(options.lastAsk?.(threadId) ?? null, artifactId);
-  const internal = createArtifactRoutes({ client, botName: options.botName, post: options.post, named, ...(options.inThread ? { inThread: options.inThread } : {}), ...(options.exportDir ? { exportDir: options.exportDir } : {}) });
+  const internal = createArtifactRoutes({ client, botName: options.botName, post: options.post, named, ...(options.chatArtifacts ? { chatArtifacts: options.chatArtifacts } : {}), ...(options.exportDir ? { exportDir: options.exportDir } : {}) });
   return { client, internal, receive: applyIncludedArtifactsMessage };
 }

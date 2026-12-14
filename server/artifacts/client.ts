@@ -1,4 +1,4 @@
-import { ARTIFACT_ID, ARTIFACT_ROUTES, type ArtifactFormat, type BotShareLevel, type ArtifactKind, type ArtifactMeta } from "../../shared/artifacts.ts";
+import { ARTIFACT_ID, ARTIFACT_ROUTES, ARTIFACT_TOKEN_REQUEST, type ArtifactFormat, type BotShareLevel, type ArtifactKind, type ArtifactMeta } from "../../shared/artifacts.ts";
 import { artifactTokenExpiry, artifactsHomeHeaders, artifactsServiceUrl, noteHomeOffered, type ArtifactsAccess, type DesktopRefresh } from "./access.ts";
 
 export type ArtifactsFailure = {
@@ -97,7 +97,7 @@ export function createArtifactsClient(options: {
   };
 
   const mint = async (access: Extract<ArtifactsAccess, { kind: "home" }>, call: ArtifactsCall): Promise<{ url: string; token: string; desktop: boolean } | ArtifactsFailure> => {
-    const body = "{}";
+    const body = JSON.stringify(ARTIFACT_TOKEN_REQUEST);
     let response: Response;
     try {
       response = await http(access.tokenUrl, { method: "POST", redirect: "error", signal: callSignal(call, TOKEN_TIMEOUT_MS), body,
@@ -163,7 +163,7 @@ export function createArtifactsClient(options: {
       return request(call, one(id), { method: "PUT", body: input, write: true }).then(saved);
     },
     /** Security: callers send it only for the person's own request (server/artifacts/share-ask.ts). */
-    setShare(id: string, input: { level: BotShareLevel; botName: string }, call: ArtifactsCall = {}) {
+    setShare(id: string, input: { level: BotShareLevel; botName: string; chat: string; askHash: string }, call: ArtifactsCall = {}) {
       return request(call, ARTIFACT_ROUTES.botShare.replace(":id", id), { method: "PUT", body: { ...input, personAsked: true }, write: true }).then(saved);
     },
     async read(id: string, call: ArtifactsCall = {}): Promise<Read | ArtifactsFailure> {

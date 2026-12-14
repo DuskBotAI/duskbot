@@ -10,6 +10,14 @@ export const BOT_SHARE_LEVELS = ["private", "link", "public"] as const;
 export type BotShareLevel = typeof BOT_SHARE_LEVELS[number];
 /** The bot token scope that lets a bot change its own account's artifacts' sharing; every bot token also needs bot:write. */
 export const BOT_SHARE_SCOPE = "bot:share";
+/** The token request body a harness that has share_artifact sends (the desktop's and a Cloud home's): its token then
+ * carries BOT_SHARE_SCOPE. A request without it, from an older build, gets bot:write alone. */
+export const ARTIFACT_TOKEN_REQUEST = { capabilities: ["share"] } as const;
+/** Whether a token request body declares share_artifact. */
+export function requestsShare(body: unknown): boolean {
+  const capabilities = body && typeof body === "object" ? (body as { capabilities?: unknown }).capabilities : undefined;
+  return Array.isArray(capabilities) && capabilities.includes("share");
+}
 export type Role = "none" | "viewer" | "commenter" | "editor" | "owner";
 export type ArtifactState = "active" | "trashed" | "under_review" | "taken_down";
 

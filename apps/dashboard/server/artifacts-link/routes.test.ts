@@ -6,7 +6,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import { artifactsHomeHeaders } from "../../../../server/artifacts/access.ts";
-import { ARTIFACT_TOKEN } from "../../../../shared/artifacts.ts";
+import { ARTIFACT_TOKEN, ARTIFACT_TOKEN_REQUEST } from "../../../../shared/artifacts.ts";
 import { generateEntitlementSigner, parseEntitlementSigner } from "../../../../shared/entitlement.ts";
 import type { StoredCloud } from "../clouds/types.ts";
 import { artifactInviteEmail, emailConfig } from "../email/templates.ts";
@@ -75,10 +75,24 @@ describe("artifacts link: bot tokens", () => {
     expect(verifyBotToken(body.token, [{ kid: "art-test", key: createPublicKey(signer.privateKey) }])).toMatchObject({ ok: true, payload: { sub: "acct-1" } });
     expect(verifyBotToken(body.token, [{ kid: "other", key: createPublicKey(signer.privateKey) }])).toEqual({ ok: false, reason: "unknown_kid" });
     const payload = payloadOf(body.token);
-    expect(payload).toMatchObject({ v: 1, kid: "art-test", sub: "acct-1", aud: "artifacts", scope: ["bot:write", "bot:share"], src: "desktop" });
+    // an app that does not declare share_artifact gets a token that cannot change sharing
+    expect(payload).toMatchObject({ v: 1, kid: "art-test", sub: "acct-1", aud: "artifacts", scope: ["bot:write"], src: "desktop" });
     expect(payload.exp - payload.iat).toBe(3600);
     expect(body.expiresAt).toBe(payload.exp * 1000);
     expect((await f.go("/api/cloud/desktop/services/artifacts", { method: "POST", headers: { authorization: "Bearer omc_nope" } })).status).toBe(401);
+  });
+
+  it("adds bot:share only for a harness that declares share_artifact", async () => {
+    const f = await setup();
+    const desktop = await f.go("/api/cloud/desktop/services/artifacts", { method: "POST", headers: { authorization: `Bearer omc_${"o".repeat(43)}`, "content-type": "application/json" }, body: JSON.stringify(ARTIFACT_TOKEN_REQUEST) });
+    expect(payloadOf((await desktop.json() as { token: string }).token).scope).toEqual(["bot:write", "bot:share"]);
+    const garbled = await f.go("/api/cloud/desktop/services/artifacts", { method: "POST", headers: { authorization: `Bearer omc_${"o".repeat(43)}` }, body: "{not json" });
+    expect(payloadOf((await garbled.json() as { token: string }).token).scope).toEqual(["bot:write"]);
+    const body = JSON.stringify(ARTIFACT_TOKEN_REQUEST);
+    const home = await f.go("/api/cloud/artifacts/token", { method: "POST", headers: artifactsHomeHeaders({ machineId: "cl_1", secret: HOME_SECRET }, body), body });
+    expect(payloadOf((await home.json() as { token: string }).token)).toMatchObject({ sub: "acct-home", scope: ["bot:write", "bot:share"] });
+    const old = await f.go("/api/cloud/artifacts/token", { method: "POST", headers: artifactsHomeHeaders({ machineId: "cl_1", secret: HOME_SECRET }, "{}"), body: "{}" });
+    expect(payloadOf((await old.json() as { token: string }).token).scope).toEqual(["bot:write"]);
   });
 
   it("gives a Cloud home a token for its account only with a fresh signed request, never twice for one nonce", async () => {

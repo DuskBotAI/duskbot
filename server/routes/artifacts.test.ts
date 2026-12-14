@@ -3,7 +3,7 @@ import type { ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { ChatArtifactCard } from "../../shared/artifacts.ts";
+import { ARTIFACT_TOKEN_REQUEST, type ChatArtifactCard } from "../../shared/artifacts.ts";
 import { applyIncludedArtifactsMessage, artifactsHomeSignature } from "../artifacts/access.ts";
 import { createArtifacts, namesArtifact } from "../artifacts/service.ts";
 import { fakeArtifactToken, fakeArtifactsService } from "../testing/fake-artifacts.ts";
@@ -219,7 +219,7 @@ describe("artifact tools", () => {
     await f.call(app);
     expect(f.homeTokens).toHaveLength(1);
     const h = f.homeTokens[0]!;
-    const expected = artifactsHomeSignature(HOME.bootstrapSecret, HOME.machineId, h["x-dusk-cloud-timestamp"]!, h["x-dusk-cloud-nonce"]!, "{}");
+    const expected = artifactsHomeSignature(HOME.bootstrapSecret, HOME.machineId, h["x-dusk-cloud-timestamp"]!, h["x-dusk-cloud-nonce"]!, JSON.stringify(ARTIFACT_TOKEN_REQUEST));
     expect(h["x-dusk-cloud-signature"]).toBe(`v1=${expected}`);
     expect(f.service.requests.every((r) => r.sub === "acct-home")).toBe(true);
   });

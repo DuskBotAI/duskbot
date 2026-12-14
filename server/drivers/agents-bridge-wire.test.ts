@@ -88,8 +88,8 @@ const BUDGET_BASELINE: Record<string, number> = {
   "skills+voice+non-chief": 28978,
   "skills+voice+cloud-home": 29081,
   "skills+voice+non-chief+cloud-home": 28995,
-  "skills+voice+x": 29192,
-  "skills+voice+x+team": 29608,
+  "skills+voice+x": 30227,
+  "skills+voice+x+team": 30643,
   "skills+skill-reader": 28702,
   "default+legacy-switches": 28259,
   "default+dusk": 28311,
@@ -271,7 +271,9 @@ describe("agents proxy tools/list golden with the tool bridge on", () => {
       // with artifacts on, create_artifact is listed in create_document's place
       const artifacts = PROFILES[name]!.DUSK_ARTIFACTS === "1";
       expect(hotOf(name).includes("create_artifact"), name).toBe(artifacts);
-      expect(hotOf(name).filter((tool) => tool !== "send_voice_note" && tool !== "read_skill").map((tool) => tool === "create_artifact" ? "create_document" : tool), name)
+      // share_artifact changes who can open an artifact: the host counts it as outbound, so it is always listed
+      expect(hotOf(name).includes("share_artifact"), name).toBe(artifacts);
+      expect(hotOf(name).filter((tool) => tool !== "send_voice_note" && tool !== "read_skill" && tool !== "share_artifact").map((tool) => tool === "create_artifact" ? "create_document" : tool), name)
         .toEqual(selects ? base : base.filter((tool) => tool !== "select_computer"));
       expect(hotOf(name).includes("send_voice_note"), name).toBe(PROFILES[name]!.DUSK_VOICE_NOTES === "1");
       expect(hotOf(name).includes("read_skill"), name).toBe(PROFILES[name]!.DUSK_SKILL_READER === "1");

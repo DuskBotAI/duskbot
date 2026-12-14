@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asksForShare, shareRefusal } from "./share-ask.ts";
+import { asksForShare, personShareAsk, shareRefusal } from "./share-ask.ts";
 
 const ID = "a0123456789abcdefghijk";
 const ask = (text: string | null, level: "private" | "link" | "public" = "public", more: { inThread?: boolean; title?: string } = {}) =>
@@ -20,6 +20,14 @@ describe("share_artifact's gate", () => {
     expect(ask("don't make it public")).toMatch(/doesn't ask for that/);
     expect(ask("make it private, not public")).toMatch(/doesn't ask for that/);
     expect(ask("make it public", "private")).toMatch(/doesn't ask for that/);
+  });
+
+  it("takes the person's line only from a turn that is provably theirs, and on a Cloud home only the owner's", () => {
+    const user = { kind: "user" as const, request: "make it public" };
+    expect(personShareAsk({ origin: user, outsideDriven: false, notOwner: false })).toBe("make it public");
+    expect(personShareAsk({ origin: { kind: "outside" }, outsideDriven: false, notOwner: false })).toBeNull();
+    expect(personShareAsk({ origin: user, outsideDriven: true, notOwner: false })).toBeNull();
+    expect(personShareAsk({ origin: user, outsideDriven: false, notOwner: true })).toBeNull();
   });
 
   it("changes only an artifact in this chat, or one the person names by id, link or title", () => {

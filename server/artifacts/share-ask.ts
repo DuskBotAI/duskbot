@@ -2,7 +2,15 @@
 // origin from the harness's records, never model text, a page, a file, tool output or another bot), only in the
 // direction that line asks for, and only for an artifact this conversation already holds or that line names.
 import type { BotShareLevel } from "../../shared/artifacts.ts";
+import type { WorkOrigin } from "../peer-provenance.ts";
 import { namesArtifact } from "./service.ts";
+
+/** The person's own line a turn answers; null when the turn is not provably theirs (a routine, webhook, guest, another
+ * bot, a relayed or API line, a conversation driven from outside), and on a Cloud home unless it is its owner's, since
+ * the artifacts are the owner's account's. */
+export function personShareAsk(turn: { origin: WorkOrigin; outsideDriven: boolean; notOwner: boolean }): string | null {
+  return turn.origin.kind === "user" && !turn.outsideDriven && !turn.notOwner ? turn.origin.request : null;
+}
 
 const word = (alternatives: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternatives})(?![\\p{L}\\p{N}])`, "iu");
 const OPEN = word("public(?:ly)?|publish|share|shared|sharing|shareable|sharable|anyone|everyone|compartir|compartilhar|compartelo|público|publico|publique|publicar|partager|partage|teilen|öffentlich|pubblico|condividi");

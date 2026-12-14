@@ -107,6 +107,16 @@ linuxBox("the required box's fence", () => {
   });
 });
 
+// fencedPath only folds and compares paths, so its decisions are the same on every platform; the box itself runs on Linux alone.
+describe("the fence's path decisions", () => {
+  it("folds a shaped path before it decides", () => {
+    expect(fencedPath(`${home}/projects/../.ssh/id_ed25519`, fence, dataDir)).toBe(true);
+    expect(fencedPath(`${dataDir}/bots/../bots/bot-a/SOUL.md`, fence, dataDir, true)).toBe(true);
+    expect(fencedPath(`${dataDir}/workspaces/bot-a/notes/../plan.md`, fence, dataDir, true)).toBe(false);
+    expect(fencedPath(`${home}/projects/site/../site/index.html`, fence, dataDir)).toBe(false);
+  });
+});
+
 linuxBox("a required box runs engines in their own home", () => {
   const dirs: string[] = [];
   afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });

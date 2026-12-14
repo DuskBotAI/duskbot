@@ -2,6 +2,127 @@
   "v": 1,
   "releases": [
     {
+      "version": "0.2.46",
+      "date": "2026-12-14",
+      "title": "A finished phone app, steadier artifacts, and fixes",
+      "items": [
+        {
+          "text": "The phone app feels finished: replies arrive smoothly, the working line shows only once the bot has your message, long thinking stays in view, and the first keyboard opens without a jump.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        },
+        {
+          "text": "A desktop sign-in link only works from the network that started it, so a link someone else opens can't sign in to your computer.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "key"
+        },
+        {
+          "text": "A docked artifact stays open while the bot checks its own work, and the panel no longer jumps between widths.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The note line under an artifact card is gone, so the chat stays clean.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "Prompt box text keeps its size after you switch bots.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On Windows, no console windows flash open while the app runs.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A routine left behind by a deleted bot no longer stops your computer's server from starting.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The phone companion keeps running on a computer whose network adapters can't be listed.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On iPhone and iPad, trackpad clicks land where the pointer is.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "The Android back button works again after you leave a chat.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "On the phone, Open and download on a document card work.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "file"
+        },
+        {
+          "text": "In a call you can keep talking while a reply waits for you to finish.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The model menu keeps a signed-in provider when a related one is signed out.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Choosing This Mac while you're on a personal server opens this computer.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On Linux, dusk bot shows its icon in the system tray.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "The app finds a new version even when one of its update feeds is behind.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "bolt"
+        },
+        {
+          "text": "One-time routines set more than a week ahead are no longer refused.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Charts keep impossible dates as written instead of rolling them into the next month.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Fewer noisy log lines and error reports, so real problems stand out.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eraser"
+        }
+      ]
+    },
+    {
       "version": "0.2.45",
       "date": "2026-12-12",
       "title": "Artifacts beside the chat, notifications that know where you are",

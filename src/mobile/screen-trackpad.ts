@@ -18,6 +18,10 @@ export const PINCH_RATIO = 0.08;
 export const WHEEL_STEP = 18;
 export const MAX_ZOOM = 4;
 
+export type FrameSize = { w: number; h: number };
+export type FrameRect = { left: number; top: number; width: number; height: number };
+export type Point2D = { x: number; y: number };
+
 export type Button = "left" | "right";
 
 export type TrackpadAction =
@@ -57,6 +61,10 @@ export class TrackpadGestures {
   /** a long press is due at this time, or null when no finger is waiting for one */
   holdDueAt(): number | null {
     return this.mode === "one" ? this.startAt + HOLD_MS : null;
+  }
+
+  hasTouch(id: number): boolean {
+    return this.touches.has(id);
   }
 
   down(id: number, x: number, y: number, at: number): TrackpadAction[] {
@@ -280,6 +288,111 @@ export function wheelEvents(steps: number, horizontal: boolean, x: number, y: nu
   const out: Array<[number, number, number]> = [];
   for (let i = 0; i < Math.min(12, Math.abs(steps)); i += 1) out.push([x, y, held | bit], [x, y, held]);
   return out;
+}
+
+/** Rendered content box of an `object-fit: contain` frame inside `el`. */
+export function containRect(el: FrameRect, content: FrameSize): FrameRect {
+  if (el.width <= 0 || el.height <= 0 || content.w <= 0 || content.h <= 0) {
+    return { left: el.left, top: el.top, width: 0, height: 0 };
+  }
+  const scale = Math.min(el.width / content.w, el.height / content.h);
+  const width = content.w * scale;
+  const height = content.h * scale;
+  return {
+    left: el.left + (el.width - width) / 2,
+    top: el.top + (el.height - height) / 2,
+    width,
+    height,
+  };
+}
+
+/** Clamps a remote pixel coordinate inside `[0, remote.w - 1] x [0, remote.h - 1]`. */
+export function clampRemotePoint(p: Point2D, remote: FrameSize): Point2D {
+  if (remote.w <= 0 || remote.h <= 0) return { x: 0, y: 0 };
+  return {
+    x: Math.min(remote.w - 1, Math.max(0, p.x)),
+    y: Math.min(remote.h - 1, Math.max(0, p.y)),
+  };
+}
+
+/** Maps a client-viewport point into clamped remote pixels. */
+export function clientToRemote(p: Point2D, box: FrameRect, remote: FrameSize): Point2D {
+  if (box.width <= 0 || box.height <= 0 || remote.w <= 0 || remote.h <= 0) return { x: 0, y: 0 };
+  return clampRemotePoint({
+    x: ((p.x - box.left) * remote.w) / box.width,
+    y: ((p.y - box.top) * remote.h) / box.height,
+  }, remote);
+}
+
+/** Maps a remote pixel point into client-viewport coordinates for rendering the pointer overlay. */
+export function remoteToClient(p: Point2D, box: FrameRect, remote: FrameSize): Point2D {
+  if (box.width <= 0 || box.height <= 0 || remote.w <= 0 || remote.h <= 0) return { x: box.left, y: box.top };
+  return {
+    x: box.left + (p.x * box.width) / remote.w,
+    y: box.top + (p.y * box.height) / remote.h,
+  };
+}
+
+/** Outbound pointer event with monotonic sequence number for ordered transport delivery. */
+export interface SequencedPointerMessage {
+  seq: number;
+  kind: "move" | "button" | "scroll";
+  x: number;
+  y: number;
+  mask: number;
+}
+
+/** Coalesces moves latest-wins, flushes any pending move before button or scroll events, and never drops button/scroll events. */
+export class PointerDispatchQueue {
+  private seq = 0;
+  private pendingMove: { x: number; y: number; mask: number } | null = null;
+  private sentMove: { x: number; y: number; mask: number } | null = null;
+
+  constructor(private readonly emit: (msg: SequencedPointerMessage) => void) {}
+
+  queueMove(x: number, y: number, mask: number, remote?: FrameSize | null): void {
+    const pt = remote ? clampRemotePoint({ x, y }, remote) : { x, y };
+    this.pendingMove = { x: pt.x, y: pt.y, mask };
+  }
+
+  flushMove(): SequencedPointerMessage | null {
+    const next = this.pendingMove;
+    if (!next) return null;
+    this.pendingMove = null;
+    if (this.sentMove && this.sentMove.x === next.x && this.sentMove.y === next.y && this.sentMove.mask === next.mask) {
+      return null;
+    }
+    this.sentMove = next;
+    const msg: SequencedPointerMessage = { seq: ++this.seq, kind: "move", ...next };
+    this.emit(msg);
+    return msg;
+  }
+
+  sendButton(x: number, y: number, mask: number, remote?: FrameSize | null): SequencedPointerMessage {
+    this.flushMove();
+    const pt = remote ? clampRemotePoint({ x, y }, remote) : { x, y };
+    this.sentMove = { x: pt.x, y: pt.y, mask };
+    const msg: SequencedPointerMessage = { seq: ++this.seq, kind: "button", x: pt.x, y: pt.y, mask };
+    this.emit(msg);
+    return msg;
+  }
+
+  sendScroll(x: number, y: number, mask: number, remote?: FrameSize | null): SequencedPointerMessage {
+    this.flushMove();
+    const pt = remote ? clampRemotePoint({ x, y }, remote) : { x, y };
+    const msg: SequencedPointerMessage = { seq: ++this.seq, kind: "scroll", x: pt.x, y: pt.y, mask };
+    this.emit(msg);
+    return msg;
+  }
+
+  hasSent(x: number, y: number, mask: number): boolean {
+    return this.sentMove !== null && this.sentMove.x === x && this.sentMove.y === y && this.sentMove.mask === mask;
+  }
+
+  reset(): void {
+    this.pendingMove = null;
+    this.sentMove = null;
+  }
 }
 
 /** X keysyms for the keys a phone keyboard (or one paired to it) sends that are not text. */

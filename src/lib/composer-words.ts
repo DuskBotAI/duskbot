@@ -14,7 +14,10 @@ export function composerWords(): ComposerWords | null {
 
 type Rect = { x: number; y: number; w: number; h: number };
 /** Where a sent message's bubble rests and how it is drawn, for a native composer that flies the words there. */
-export type FlightTarget = { bubble: Rect; text: Rect; radii: number[]; ground: string; ink: string; fontSize: number; lineHeight: number; duration: number; reduced: boolean };
+/** `spring` (mass 1) is the one the words rise on, `across` the one their ground sweeps across on, each starting `delay`
+ * ms after the press; `duration` is when they rest. */
+export type FlightSpring = { stiffness: number; damping: number; delay?: number };
+export type FlightTarget = { bubble: Rect; text: Rect; radii: number[]; ground: string; ink: string; fontSize: number; lineHeight: number; duration: number; spring: FlightSpring; across: FlightSpring; reduced: boolean };
 /** The page's own glide that moves a bubble's resting place: `curve` as cubic-bezier numbers, `at` its start (epoch ms). */
 export type FlightGlide = { duration: number; curve: number[]; at: number };
 export type SendFlyer = {

@@ -751,6 +751,25 @@ describe("useNativeGlass", () => {
     expect(glass.update.mock.lastCall![0].jumpHandoff).toBeUndefined();
   });
 
+  it("keeps the page's jump button unseen while it leaves after the native one stood in for it", () => {
+    const { $ } = mount({ jump: true });
+    const jump = document.createElement("button");
+    jump.className = "chat-jump";
+    $("dock").prepend(jump);
+    place(jump, 173, 714, 44, 44);
+    document.elementFromPoint = (_x, y) => (y >= 700 && y <= 758 ? jump : y > 758 ? $("field") : $("title"));
+    runFrame();
+    expect(document.documentElement.dataset.nativeGlassJump).toBe("");
+
+    jump.setAttribute("data-leaving", "");
+    runFrame();
+    expect(document.documentElement.dataset.nativeGlassJump).toBe("");
+
+    jump.remove();
+    runFrame();
+    expect(document.documentElement.dataset.nativeGlassJump).toBeUndefined();
+  });
+
   it("leaves the page's jump button visible when the native binary does not support native jump", () => {
     const { glass, $ } = mount();
     const jump = document.createElement("button");

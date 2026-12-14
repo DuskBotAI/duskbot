@@ -247,7 +247,7 @@ export class VoiceCallSession {
   private syncListener(): void {
     const listener = this.listener;
     if (!listener) return;
-    const want = this.ready && !this.closed && !this.pageHears() && !listener.failed && !this.snapshot.muted && !this.player.speaking;
+    const want = this.ready && !this.closed && !this.pageHears() && !listener.failed && !this.snapshot.muted && (!this.player.speaking || this.replyUnheard);
     if (want && !listener.active) listener.start();
     else if (!want && listener.active) listener.stop();
   }
@@ -419,11 +419,12 @@ export class VoiceCallSession {
     await this.chimed;
     if (index === 0 && !this.floorFree()) await new Promise<void>((resolve) => this.floorWaiters.push(resolve));
     this.replyUnheard = false;
+    this.syncListener();
   }
 
   private replyStream(): SpeechStream {
-    const stream = this.player.begin((_text, index) => this.replyGate(index));
     this.replyUnheard = true;
+    const stream = this.player.begin((_text, index) => this.replyGate(index));
     this.refresh();
     return stream;
   }

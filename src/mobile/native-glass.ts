@@ -710,6 +710,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     let sentAt = 0;
     let composerShown = false;
     let flying = false;
+    let jumpNative = false;
     const handoff = composerHandoff();
     const sends = sendClearing((flight, took) => glass.answerSend?.(flight, took));
     const thumbCache: ThumbCache = { src: "", data: null };
@@ -722,7 +723,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     const chat = () => root.querySelector<HTMLElement>("[data-mobile-chat]");
     const nav = () => chat()?.querySelector<HTMLElement>("[data-glass-nav]") ?? null;
     const shell = () => chat()?.querySelector<HTMLElement>('[data-tour="composer"]') ?? null;
-    const jump = () => chat()?.querySelector<HTMLElement>(".chat-jump") ?? null;
+    const jump = () => chat()?.querySelector<HTMLElement>(".chat-jump:not([data-leaving])") ?? null;
 
     // the page is measured each frame only while something outside the transcript changed in the last half second or a
     // page slides; otherwise four times a second, so a resting or streaming chat does not restyle every frame for it
@@ -831,7 +832,8 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         flying = flies;
         setSendFlyer(flies ? { fly: glass.flight!, shift: glass.shiftFlight!, end: glass.endFlight!, plan: glass.planFlight!, drop: glass.dropFlight! } : null);
       }
-      flag("nativeGlassJump", Boolean(nativeJump));
+      jumpNative = Boolean(nativeJump) || (jumpNative && Boolean(chatEl?.querySelector(".chat-jump[data-leaving]")));
+      flag("nativeGlassJump", jumpNative);
       if (nativeOwns !== composerShown) {
         composerShown = nativeOwns;
         kbTrace(composerShown ? "native composer" : "page composer", { why: composerShown ? "shown" : handoff.refusal() ?? (chatEl ? handoffReason(shellEl, chatEl, allowReply, allowAttachments) : "chat closed") });

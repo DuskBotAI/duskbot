@@ -10010,7 +10010,8 @@ if (CLOUD_HOME && CLOUD_OWNER_KEY && cloudRoutineAuthors) {
   ownerOnlyCache.clear();
 }
 // Only now: an earlier owner key is the owner's once settled.
-routines.clearFrozenResultsThreads(); proactive.ensureWatch();
+// a watch that cannot be set up now is tried again every minute; it never stops this server from starting
+routines.clearFrozenResultsThreads(); try { proactive.ensureWatch(); } catch (error) { console.warn("watch: not made at start", error); }
 orgLibrary = new OrgLibrary({
   dataDir: DATA_DIR,
   store,

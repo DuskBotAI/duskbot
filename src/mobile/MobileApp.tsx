@@ -16,7 +16,7 @@ import { openChatLink } from "@/components/ThreadRefs";
 import { parseBotRefUrl, parseThreadRefUrl } from "@/lib/thread-refs"; import { completeSlackOAuth } from "@/lib/slack-oauth-link"; import { parseSlackOAuthLink } from "../../shared/slack";
 import { effectiveLanguage, useLanguageChoice, usePageLanguage } from "@/lib/language-preference";
 import { parseMobileOpenLink, type MobileOpenTarget } from "../../shared/mobile-link";
-import { setAppAway, setChatCovered } from "@/lib/chat-in-front";
+import { setAppAway, setAppSaysAway, setChatCovered } from "@/lib/chat-in-front";
 import { readSkinChoice, subscribeSkin, THEME_SKINS } from "@/lib/skins";
 import { AiConsentProvider, AiConsentSheet } from "./consent/AiConsent";
 import { installAiReport } from "@/lib/ai-report";
@@ -124,7 +124,8 @@ function Shell() {
   useEffect(() => { setChatCovered(chatId === null); return () => setChatCovered(false); }, [chatId]);
   useEffect(() => {
     const stops = [platform.onPause?.(() => setAppAway(true)), platform.onResume?.(() => setAppAway(false))];
-    return () => { for (const stop of stops) stop?.(); setAppAway(false); };
+    setAppSaysAway(Boolean(stops[0] && stops[1]));
+    return () => { for (const stop of stops) stop?.(); setAppAway(false); setAppSaysAway(false); };
   }, [platform]);
   // the conversation on screen never pushes or shows a banner here; pushes already seen leave Notification Center
   const viewingThread = chatId ? visibleNotificationThread(state) : null;
@@ -140,6 +141,7 @@ function Shell() {
   }, [dispatch]);
   const tapChat = useCallback((id: string) => { haptic("openChat"); openChat(id); }, [openChat]);
   const backToList = useCallback(() => { haptic("back"); setChat(null); }, []);
+  const keepChat = useCallback((id: string) => setChat({ id, entrance: "slide" }), []);
 
   const openSheet = useCallback((next: MobileSheet) => {
     const panel = panelOpenAction(next);
@@ -351,6 +353,7 @@ function Shell() {
         pageKey={page ? chatId : null}
         entrance={chat?.entrance}
         onBack={backToList}
+        onKeep={keepChat}
         onSettled={pageSettled}
         onSlide={slideGlass}
         onLeave={leaveChat}

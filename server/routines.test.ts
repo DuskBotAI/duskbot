@@ -4384,6 +4384,18 @@ describe("turning a schedule back on, and a deleted bot's schedules", () => {
     expect(JSON.parse(readFileSync(h.options.file!, "utf8")).routines.map((routine: { id: string }) => routine.id)).toEqual([kept.id]);
   });
 
+  it("still pauses or rewords a routine whose bot is gone, and refuses only pointing it at a missing bot or turning it on", () => {
+    const h = harness();
+    const routine = h.manager.create({ name: "Brief", prompt: "Old words", botId: "maus-1", enabled: true,
+      schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 } });
+    h.setBot("missing");
+    expect(h.manager.update(routine.id, { prompt: "New words" })?.prompt).toBe("New words");
+    expect(h.manager.update(routine.id, { enabled: false })?.enabled).toBe(false);
+    expect(() => h.manager.update(routine.id, { enabled: true })).toThrow("The assigned bot no longer exists");
+    expect(() => h.manager.update(routine.id, { botId: "maus-2" })).toThrow("The assigned bot no longer exists");
+    expect(h.manager.listRoutines()[0]).toMatchObject({ botId: "maus-1", enabled: false, prompt: "New words" });
+  });
+
   it("never starts a due schedule whose bot no longer exists", async () => {
     const s = start();
     const h = harness(s);

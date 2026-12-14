@@ -45,7 +45,7 @@ import { createStartupScreen, expectedLoadMs, rememberLoad, startupDark } from "
 import { createStartupTrace } from "./startup-trace.mjs"; import { heldUntilReleased } from "./held-until-released.mjs";
 import { devUserDataDir } from "./dev-defaults.mjs";
 import { createDevServerChild, devOwnServerWanted, devServerConflictMessage, watchServerSource } from "./dev-server-child.mjs"; import { desktopLogDir } from "./dev-log-dir.mjs";
-import { createSystemTray } from "./system-tray.mjs";
+import { closesToTray, createSystemTray, hasSystemTray } from "./system-tray.mjs";
 let startupScreen = null;
 const startupTrace = createStartupTrace({ log: line => slog(line), onMark: name => startupScreen?.progress(name) });
 let desktopTray = null;
@@ -2321,7 +2321,7 @@ function createWindow({ deferNavigation = false } = {}) {
   win.on("show", () => desktopTray?.windowShown(win));
   win.on("focus", () => { if (cloudAccount?.checkoutPending()) void cloudAccount.refresh().catch(() => {}); });
   win.on("close", (event) => {
-    if (process.platform === "win32" && !desktopShutdownStarted && desktopTray) {
+    if (closesToTray() && !desktopShutdownStarted && desktopTray) {
       event.preventDefault();
       desktopTray.hide(win);
     }
@@ -3347,7 +3347,7 @@ app.whenReady().then(async () => {
   app.setAboutPanelOptions(aboutPanelOptions(app.getVersion()));
   startupTrace.mark("ready");
   windowPlacement.install();
-  if (process.platform === "win32") {
+  if (hasSystemTray()) {
     try {
       desktopTray = createSystemTray({
         Tray, Menu, nativeImage, resourcesDir: path.join(__dirname, "resources"),

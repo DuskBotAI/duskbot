@@ -8,6 +8,9 @@ const STARTED_FROM_A_WINDOWLESS_PROCESS = [
   "server/container-computer.ts",
   "server/local-vm-profiles.ts",
   "electron/cua.mjs",
+  "apps/companion/src/listener.ts",
+  "server/vps-computer-relay.ts",
+  "server/drivers/pi-mcp-extension.ts",
 ];
 const STARTS_A_CHILD = /(?<![.\w])(?:spawn|spawnSync|execFile|execFileSync|execFileAsync|run)\(/gu;
 const POSIX_ONLY_BINARY = /^\w+\(\s*"\/(?:usr|bin)\//u;

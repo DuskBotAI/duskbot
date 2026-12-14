@@ -10012,6 +10012,7 @@
   "signIn.source.local": "This computer",
   "signIn.status.done": "Done",
   "models.directory.title": "All models",
+  "models.directory.providers": "Providers",
   "models.directory.search": "Search every model and provider",
   "models.directory.loading": "Loading providers…",
   "models.directory.searching": "Searching…",

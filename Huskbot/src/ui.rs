@@ -2609,18 +2609,7 @@ fn render_message(ui: &mut Ui, message: &Message) {
                 });
         });
     } else {
-        let bubble = panel_frame(BACKGROUND, Margin::symmetric(4, 10)).corner_radius(12).show(ui, contents);
-        // Capture only a right-click so text selection and links keep their normal input.
-        let response = if ui.rect_contains_pointer(bubble.response.rect)
-            && ui.input(|i| i.pointer.secondary_down() || i.pointer.button_released(egui::PointerButton::Secondary)) {
-            bubble.response.interact(egui::Sense::click())
-        } else { bubble.response };
-        response.context_menu(|ui| {
-            if ui.button("Copy message").clicked() {
-                ui.ctx().copy_text(message.text.clone());
-                ui.close_menu();
-            }
-        });
+        panel_frame(BACKGROUND, Margin::symmetric(4, 10)).corner_radius(12).show(ui, contents);
     }
 }
 

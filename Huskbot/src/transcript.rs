@@ -108,20 +108,20 @@ pub(super) fn show(ui: &mut Ui, source: &str) {
             ui.add_space(4.0);
         }
         match block {
-            Block::Paragraph(text) => inline(ui, text, 15.0),
+            Block::Paragraph(text) => inline(ui, source, text, 15.0),
             Block::Heading(level, text) => {
-                inline(ui, text, if *level <= 2 { 20.0 } else { 17.0 });
+                inline(ui, source, text, if *level <= 2 { 20.0 } else { 17.0 });
             }
             Block::List(marker, text) => {
                 ui.horizontal_top(|ui| {
                     ui.label(RichText::new(marker).size(15.0).color(ACCENT));
-                    ui.vertical(|ui| inline(ui, text, 15.0));
+                    ui.vertical(|ui| inline(ui, source, text, 15.0));
                 });
             }
             Block::Quote(text) => {
                 let row = ui.horizontal_top(|ui| {
                     ui.add_space(9.0);
-                    ui.vertical(|ui| inline(ui, text, 15.0));
+                    ui.vertical(|ui| inline(ui, source, text, 15.0));
                 }).response.rect;
                 ui.painter().vline(row.left() + 2.0, row.y_range(), egui::Stroke::new(2.0_f32, BORDER));
             }
@@ -149,7 +149,7 @@ pub(super) fn show(ui: &mut Ui, source: &str) {
                             for cell in row {
                                 ui.vertical(|ui| {
                                     ui.set_width(width);
-                                    inline(ui, cell, if index == 0 { 15.5 } else { 14.0 });
+                                    inline(ui, source, cell, if index == 0 { 15.5 } else { 14.0 });
                                 });
                             }
                         });
@@ -197,11 +197,11 @@ fn markup(s: &str) -> Option<(usize, &str, Mark<'_>)> {
     None
 }
 
-pub(super) fn show_links(ui: &mut Ui, text: &str) { spans(ui, text, 15.0, true); }
+pub(super) fn show_links(ui: &mut Ui, text: &str) { spans(ui, text, text, 15.0, true); }
 
-fn inline(ui: &mut Ui, text: &str, size: f32) { spans(ui, text, size, false); }
+fn inline(ui: &mut Ui, message: &str, text: &str, size: f32) { spans(ui, message, text, size, false); }
 
-fn spans(ui: &mut Ui, text: &str, size: f32, links_only: bool) {
+fn spans(ui: &mut Ui, message: &str, text: &str, size: f32, links_only: bool) {
     let mut job = LayoutJob::default();
     let mut links = Vec::new();
     let mut append = |span: &str, mark: Mark<'_>| {
@@ -237,6 +237,12 @@ fn spans(ui: &mut Ui, text: &str, size: f32, links_only: bool) {
     job.wrap.max_width = ui.available_width();
     let galley = ui.fonts(|fonts| fonts.layout_job(job));
     let response = ui.add(Label::new(galley.clone()).wrap().selectable(true));
+    response.context_menu(|ui| {
+        if ui.button("Copy message").clicked() {
+            ui.ctx().copy_text(message.to_owned());
+            ui.close_menu();
+        }
+    });
     if !links.is_empty() && response.hovered() {
         if let Some(pos) = ui.ctx().pointer_hover_pos() {
             let local = pos - response.rect.min;

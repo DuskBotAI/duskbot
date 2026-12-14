@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import test from "node:test";
 
 import { artifactsPartition } from "./artifacts-window.mjs";
-import { PANEL_UA_TOKEN, artifactOf, createArtifactsPanel, panelAsk, panelHash } from "./artifacts-panel.mjs";
+import { PAGE_FADE_OUT_MS, PANEL_UA_TOKEN, REVEAL_CSS, artifactOf, createArtifactsPanel, panelAsk, panelHash } from "./artifacts-panel.mjs";
 
 const BASE = "https://artifacts.dusk.bot", ID = `a${"b".repeat(21)}`, HOSTS = { artifactsUrl: BASE, usercontentOrigin: "https://usercontent.dusk.bot", accountUrl: "https://dusk.bot" };
 
@@ -16,7 +16,8 @@ function fixture({ zoom = 1 } = {}) {
   const views = [];
   const createView = (options) => {
     const contents = Object.assign(new EventEmitter(), { url: "", loaded: [], ua: "Chrome/1", policy: null, opener: null, focused: 0, closed: false, ran: [], drawn: true, mainFrame: { url: "" },
-      executeJavaScript(code) { this.ran.push(code); return Promise.resolve(code.includes("duskPanel") ? this.drawn : undefined); },
+      css: [], executeJavaScript(code) { this.ran.push(code); return Promise.resolve(code.includes("duskPanel") || code.includes("data-preview-state") ? this.drawn : undefined); },
+      insertCSS(css) { this.css.push(css); return Promise.resolve("key"); },
       loadURL(url) { this.loaded.push(url); this.url = url; return Promise.resolve(); }, getURL() { return this.url; },
       getUserAgent() { return this.ua; }, setUserAgent(ua) { this.ua = ua; }, setWebRTCIPHandlingPolicy(policy) { this.policy = policy; },
       setWindowOpenHandler(handler) { this.opener = handler; }, focus() { this.focused++; }, isDestroyed() { return this.closed; }, close() { this.closed = true; } });
@@ -30,6 +31,13 @@ function fixture({ zoom = 1 } = {}) {
   const panel = createArtifactsPanel({ createView, session, shell: { openExternal() {} }, send: (event) => sent.push(event), frameFromId: (pid, rid) => frames.get(`${pid}:${rid}`) ?? null });
   panel.attach(win);
   return { panel, win, page, views, children, sent, partitions, cleared, frames };
+}
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** The page loads and the artifacts app draws the artifact. */
+async function drawn(contents) {
+  contents.emit("dom-ready");
+  contents.emit("did-finish-load");
+  await sleep(200);
 }
 const navigate = (contents, url) => { let stopped = false; contents.emit("will-navigate", { preventDefault: () => { stopped = true; } }, url); return stopped; };
 
@@ -48,11 +56,12 @@ test("reads the artifacts app's asks only on its own origin", () => {
   assert.equal(panelHash({ version: 0, theme: "pink" }), "");
 });
 
-test("shows the artifact in the artifacts partition, says it is the panel, and lays it where the page measured", () => {
+test("shows the artifact in the artifacts partition, says it is the panel, and lays it where the page measured", async () => {
   const f = fixture({ zoom: 1.25 });
   f.panel.place({ x: 800, y: 8, width: 600, height: 880 });
   f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, hash: "#v=2&theme=light", ...HOSTS });
   const [view] = f.views;
+  await drawn(view.webContents);
   assert.deepEqual(f.partitions, [artifactsPartition(null)]);
   assert.equal(view.webContents.policy, "disable_non_proxied_udp");
   assert.ok(view.webContents.ua.endsWith(` ${PANEL_UA_TOKEN}`));
@@ -63,6 +72,55 @@ test("shows the artifact in the artifacts partition, says it is the panel, and l
   assert.equal(view.webContents.loaded.length, 1, "the same address is not loaded again");
   f.panel.place(null);
   assert.deepEqual(f.children, [], "no room, no view");
+});
+
+test("the page goes over the app only once it has drawn the artifact, and fades out before it goes", async () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 600, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, hash: "#v=1&theme=light", ...HOSTS });
+  const contents = f.views[0].webContents;
+  contents.drawn = false;
+  contents.emit("dom-ready");
+  assert.deepEqual(contents.css, [REVEAL_CSS], "every page starts see-through");
+  contents.emit("did-finish-load");
+  await sleep(200);
+  assert.deepEqual(f.children, [], "still loading its own placeholder: the app's stays");
+  assert.ok(!f.sent.some((event) => event.type === "shown"));
+  contents.drawn = true;
+  await sleep(200);
+  assert.deepEqual(f.children, [f.views[0]]);
+  assert.deepEqual(f.sent.filter((event) => event.type === "shown"), [{ type: "shown", id: ID }]);
+  assert.ok(contents.ran.some((code) => code.includes("duskShown = \"1\"")), "marked shown, which fades it in");
+
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, hash: "#v=2&theme=light", ...HOSTS });
+  contents.emit("did-start-navigation", { isMainFrame: true, isSameDocument: true });
+  assert.deepEqual(f.children, [f.views[0]], "another version of the same artifact stays drawn");
+
+  f.panel.hide();
+  f.panel.place(null);
+  assert.deepEqual(f.children, [f.views[0]], "fading out where it was");
+  assert.ok(contents.ran.some((code) => code.includes("duskLeaving = \"1\"")));
+  await sleep(PAGE_FADE_OUT_MS + 60);
+  assert.deepEqual(f.children, [], "gone once faded");
+});
+
+test("another artifact's page never shows the last one's while it loads", async () => {
+  const f = fixture();
+  f.panel.place({ x: 0, y: 0, width: 600, height: 800 });
+  f.panel.show({ id: ID, url: `${BASE}/a/${ID}`, ...HOSTS });
+  const contents = f.views[0].webContents;
+  await drawn(contents);
+  assert.equal(f.children.length, 1);
+  const other = `a${"c".repeat(21)}`;
+  f.panel.show({ id: other, url: `${BASE}/a/${other}`, ...HOSTS });
+  assert.deepEqual(f.children, [], "taken away at once");
+  contents.drawn = false;
+  contents.emit("did-finish-load");
+  await sleep(200);
+  assert.deepEqual(f.children, []);
+  contents.drawn = true;
+  await sleep(200);
+  assert.equal(f.children.length, 1);
 });
 
 test("after a sign-in handoff, the version and theme follow once the artifact's page is up", () => {

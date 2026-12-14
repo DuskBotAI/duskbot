@@ -2,6 +2,7 @@
 // page leaves for it, in the artifacts window's partition and with its WebRTC policy and navigation guards. The page
 // says where that space is; the artifacts app asks to close, pop out or send errors back by navigating to /__panel/*,
 // which never loads.
+import { DRAWN_CHECK, DRAWN_MAX_MS, PAGE_FADE_OUT_MS, REVEAL_CSS } from "./artifacts-panel-reveal.mjs";
 import { ARTIFACTS_PARTITION, ARTIFACTS_WEBRTC_POLICY, artifactsPartition, clearArtifactsSession, artifactsFrameNavigationAllowed, artifactsNavigationAllowed, artifactsOrigins } from "./artifacts-window.mjs";
 
 export const PANEL_UA_TOKEN = "DuskArtifactsPanel/1";
@@ -13,6 +14,12 @@ const GRANTED = new Set(["fullscreen", "clipboard-sanitized-write"]);
 const PANEL_RADIUS = 14;
 /** Chromium's net::ERR_ABORTED: a load replaced by another, not a page that failed. */
 const ABORTED = -3;
+export { DRAWN_CHECK, PAGE_FADE_IN_MS, PAGE_FADE_OUT_MS, REVEAL_CSS } from "./artifacts-panel-reveal.mjs";
+/** A page off the artifacts app (the account's sign-in) waits this long, so a redirect never shows. */
+const SIGN_IN_SETTLE_MS = 600;
+const PROBE_MS = 80;
+const SHOW_PAGE = 'requestAnimationFrame(() => requestAnimationFrame(() => { const r = document.documentElement; delete r.dataset.duskLeaving; r.dataset.duskShown = "1"; }))';
+const HIDE_PAGE = 'void (() => { const r = document.documentElement; r.dataset.duskLeaving = "1"; delete r.dataset.duskShown; })()';
 
 /** The artifact's own frame: under the shim, which is under the page. A frame the artifact made sits one level deeper. */
 export function isArtifactFrame(frame, mainFrame) {
@@ -74,19 +81,69 @@ const ROUND = (value) => Math.max(0, Math.round(Number(value) || 0));
 export function createArtifactsPanel({ createView, session, shell, send, frameFromId = () => null, log = () => {} }) {
   let account = null, legacyCleared = false;
   let view = null, win = null, origins = null, base = null, bounds = null, placed = false, shown = null, pending = null, signedIn = false, failed = false;
+  // drawn: the loaded page has drawn the artifact; revealed: it is marked shown; leaving: it is fading out before it goes
+  let drawn = false, revealed = false, leaving = null, probe = null, loads = 0;
   const alive = () => Boolean(win && !win.isDestroyed());
   const contents = () => (view && !view.webContents.isDestroyed() ? view.webContents : null);
 
+  const run = (script) => { void Promise.resolve(contents()?.executeJavaScript?.(script, true)).catch(() => {}); };
   const detach = () => {
+    if (leaving) { clearTimeout(leaving); leaving = null; }
     if (placed && alive() && view) win.contentView.removeChildView(view);
     placed = false;
+    revealed = false;
+  };
+  const reveal = () => {
+    if (revealed || !shown) return;
+    revealed = true;
+    run(SHOW_PAGE);
+    send({ type: "shown", id: shown });
   };
   const layout = () => {
     if (!view || !alive()) return;
-    const on = Boolean(shown && bounds && bounds.width > 0 && bounds.height > 0);
-    if (!on) { detach(); return; }
+    const on = Boolean(shown && drawn && bounds && bounds.width > 0 && bounds.height > 0);
+    // a page fading out stays where it is until it has gone
+    if (!on) { if (!leaving) detach(); return; }
+    if (leaving) { clearTimeout(leaving); leaving = null; }
     if (!placed) { win.contentView.addChildView(view); placed = true; }
     view.setBounds(bounds);
+    reveal();
+  };
+  const fadeOut = () => {
+    if (!placed || !revealed || leaving) { if (!leaving) detach(); return; }
+    revealed = false;
+    run(HIDE_PAGE);
+    leaving = setTimeout(() => { leaving = null; if (!shown || !drawn) detach(); else layout(); }, PAGE_FADE_OUT_MS + 20);
+  };
+  const stopProbe = () => { if (probe) { clearInterval(probe); probe = null; } };
+  /** Waits for the page to draw the artifact, then lays it over the app's placeholder. */
+  const watchDrawn = () => {
+    stopProbe();
+    const load = loads, started = Date.now();
+    let asking = false;
+    probe = setInterval(() => {
+      const page = contents();
+      if (!page || load !== loads) { stopProbe(); return; }
+      if (asking) return;
+      const waited = Date.now() - started;
+      const onApp = Boolean(base && artifactOf(page.getURL(), base));
+      asking = true;
+      const check = onApp ? Promise.resolve(page.executeJavaScript(DRAWN_CHECK, true)) : Promise.resolve(waited >= SIGN_IN_SETTLE_MS);
+      void check.then((done) => {
+        asking = false;
+        if (load !== loads || (!done && waited < DRAWN_MAX_MS)) return;
+        stopProbe();
+        drawn = true;
+        layout();
+      }).catch(() => { asking = false; });
+    }, PROBE_MS);
+  };
+  /** Another document is coming: the page goes at once, and shows again once that one has drawn. */
+  const newDocument = () => {
+    loads += 1;
+    drawn = false;
+    stopProbe();
+    detach();
   };
 
   const ensureView = () => {
@@ -119,6 +176,13 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
       tellFrameLeft(page, frame);
     });
     page.on("will-attach-webview", (event) => event.preventDefault());
+    page.on("did-start-navigation", (details, ...rest) => {
+      // electron passes (details) or (event, url, isInPlace, isMainFrame)
+      const mainFrame = typeof details?.isMainFrame === "boolean" ? details.isMainFrame : rest[2];
+      const inPlace = typeof details?.isSameDocument === "boolean" ? details.isSameDocument : rest[1];
+      if (mainFrame && !inPlace) newDocument();
+    });
+    page.on("dom-ready", () => { void Promise.resolve(page.insertCSS?.(REVEAL_CSS)).catch(() => {}); });
     page.on("did-fail-load", (_event, code, _description, _url, mainFrame, frameProcessId, frameRoutingId) => {
       if (!mainFrame) {
         if (code !== ABORTED) { let frame = null; try { frame = frameFromId(frameProcessId, frameRoutingId); } catch {} tellFrameLeft(page, frame); }
@@ -129,6 +193,7 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
       send({ type: "failed", id: shown });
     });
     page.on("did-finish-load", () => {
+      if (!failed) watchDrawn();
       // a failed load ends on the browser's error page, which is no artifacts app at all
       if (failed || !shown || !base || !artifactOf(page.getURL(), base)) return;
       // an artifacts app from before the panel draws no close button of its own: the page then draws one
@@ -153,7 +218,7 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
       const v = Number(new URLSearchParams(url.split("#")[1] ?? "").get("v"));
       if (id && id === shown && Number.isInteger(v) && v > 0) send({ type: "version", id, v });
     });
-    page.on("render-process-gone", () => { log("artifacts panel: its page went away"); detach(); view = null; signedIn = false; if (shown) send({ type: "closed", id: shown }); shown = null; });
+    page.on("render-process-gone", () => { log("artifacts panel: its page went away"); stopProbe(); detach(); view = null; drawn = false; signedIn = false; if (shown) send({ type: "closed", id: shown }); shown = null; });
     return view;
   };
 
@@ -173,8 +238,10 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
       // another place's page, or this one reloaded: it says again what it shows
       win.webContents.on("did-navigate", () => { if (shown) { panel.hide(); } });
       win.once("closed", () => {
+        stopProbe();
+        if (leaving) { clearTimeout(leaving); leaving = null; }
         if (view && !view.webContents.isDestroyed()) view.webContents.close?.({ waitForBeforeUnload: false });
-        view = null; win = null; placed = false; shown = null; pending = null;
+        view = null; win = null; placed = false; shown = null; pending = null; drawn = false; revealed = false;
       });
     },
     /** Whether a plain load of an artifact's page is signed in, so no handoff is needed for this service. */
@@ -207,6 +274,8 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
       shown = input.id;
       const current = page.getURL();
       if (current !== target || input.force || failed) {
+        // only the version or theme after the "#" changed: the drawn page stays and follows it
+        if (current.split("#")[0] !== target.split("#")[0] || input.force || failed) newDocument();
         failed = false;
         void page.loadURL(target).catch((error) => log(`artifacts panel: ${error?.message ?? error}`));
       }
@@ -222,7 +291,7 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
     },
     hide() {
       shown = null; pending = null;
-      detach();
+      fadeOut();
       if (alive() && !win.webContents.isDestroyed()) win.webContents.focus();
     },
     focus() { if (shown) contents()?.focus(); },
@@ -239,7 +308,8 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
       const id = shown;
       detach();
       if (view && !view.webContents.isDestroyed()) view.webContents.close?.({ waitForBeforeUnload: false });
-      view = null; shown = null; pending = null; signedIn = false; base = null; origins = null;
+      stopProbe();
+      view = null; shown = null; pending = null; signedIn = false; base = null; origins = null; drawn = false;
       if (id) send({ type: "closed", id, reason: "account" });
       if (before) await clearArtifactsSession(session.fromPartition(artifactsPartition(before)));
       return true;

@@ -7,11 +7,11 @@ import { useStore } from "@/state/store";
 import { closeInbox, currentInboxPanel, openInbox } from "@/state/inbox";
 import { useRefsOffered } from "@/lib/mention-refs";
 import { usePanelWidth } from "@/lib/panel-wide";
-import { X } from "../../icons";
+import { ArrowUpRight, ChevronLeft, ChevronRight, MoreHorizontal, X } from "../../icons";
 import type { ArtifactsPanelBridge, ArtifactsPanelEvent } from "../../../electron/cloud-account.mjs";
 import { openArtifactWindow, setSettingsCloser } from "./artifact-data";
 import {
-  artifactPanelState, clampPanelWidth, closePanel, forgetThreadShown, noteThreadShown, notePanelVersion, panelBridge, panelFits, panelMaxWidth, panelMaxWidthOnceRoomMade, setRoomMaker, rememberPanelWidth, roomReadyIn, storedPanelWidth, useArtifactPanel, type PanelArtifact,
+  artifactPanelState, clampPanelWidth, closePanel, forgetThreadShown, noteThreadShown, notePageShown, notePanelVersion, panelBridge, panelFits, panelMaxWidth, panelMaxWidthOnceRoomMade, setRoomMaker, rememberPanelWidth, roomReadyIn, storedPanelWidth, useArtifactPanel, type PanelArtifact,
 } from "./panel-state";
 
 const KEY_STEP = 24;
@@ -70,21 +70,41 @@ export function fixMessage(report: string, title: string, version?: number): str
   return `${ask}\n\n${t("artifacts.panel.fixReport")}\n${said.map((line) => `> ${line}`).join("\n")}`;
 }
 
-function PanelSkeleton({ app }: { app: boolean }) {
+/**
+ * What the panel shows until the artifact's page has drawn, and again while the page fades out on close: the page's own
+ * bar (close, title, version, its controls) and the shape of its body, laid where the page lays them and on its grounds,
+ * so the page comes in over it without anything moving.
+ */
+function PanelSkeleton({ artifact, onClose }: { artifact: PanelArtifact; onClose: () => void }) {
+  const app = artifact.kind === "app";
   return (
-    <div aria-hidden="true" data-artifact-panel-skeleton="" className="flex size-full flex-col">
-      <div className="flex h-12 shrink-0 items-center gap-2 px-2">
-        <span className="size-8 rounded-full bg-ink/[0.05]" />
-        <span className="h-3 w-36 rounded-full bg-ink/[0.07]" />
-        <span className="h-3 w-14 rounded-full bg-ink/[0.045]" />
-        <span className="ms-auto h-7 w-28 rounded-full bg-ink/[0.05]" />
-        <span className="size-8 rounded-full bg-ink/[0.05]" />
+    <div data-artifact-panel-skeleton="" className="flex size-full flex-col bg-app">
+      <div className="flex h-12 shrink-0 items-center gap-1 px-2">
+        <button type="button" aria-label={t("artifacts.panel.close")} onClick={onClose} className="dusk-press inline-flex size-8 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-[background-color,color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-ink/[0.06] hover:text-ink">
+          <X size={17} aria-hidden="true" />
+        </button>
+        <span dir="auto" className="min-w-0 truncate px-1.5 text-[14.5px] font-medium text-ink">{artifact.title}</span>
+        {artifact.version > 1 && (
+          <span aria-hidden="true" className="flex shrink-0 items-center text-ink-secondary">
+            <span className="ms-1 me-2 h-4 w-px bg-ink/10" />
+            <span className="inline-flex size-7 items-center justify-center"><ChevronLeft size={15} /></span>
+            <span className="px-1.5 text-[13px] font-medium tabular-nums text-ink">v{artifact.version}</span>
+            <span className="inline-flex size-7 items-center justify-center opacity-40"><ChevronRight size={15} /></span>
+          </span>
+        )}
+        <span aria-hidden="true" className="ms-auto flex shrink-0 items-center gap-1.5 text-ink-secondary">
+          <span className="inline-flex size-8 items-center justify-center"><ArrowUpRight size={16} /></span>
+          <span className="inline-flex h-8 items-center rounded-full bg-ink px-3.5 text-[13px] font-medium text-app">{t("artifacts.panel.share")}</span>
+          <span className="inline-flex size-8 items-center justify-center"><MoreHorizontal size={17} /></span>
+        </span>
       </div>
-      <div className="min-h-0 flex-1 px-6 pt-8">
-        {(app ? [38, 64, 100, 92, 56] : [52, 100, 96, 100, 70, 88]).map((width, index) => (
-          <span key={index} className="mb-3 block rounded-full bg-ink/[0.05]" style={{ width: `${width}%`, height: index === 0 ? 18 : 11 }} />
-        ))}
-        {app && <span className="mt-6 block h-28 rounded-[12px] bg-ink/[0.04]" />}
+      <div aria-hidden="true" className={cn("min-h-0 flex-1", app && "bg-panel")}>
+        <div className="mx-auto w-full max-w-[640px] px-6 pt-12">
+          {(app ? [44, 72, 100, 94, 60] : [52, 100, 96, 100, 70, 88]).map((width, index) => (
+            <span key={index} className="block rounded-full bg-ink/[0.05]" style={{ width: `${width}%`, height: index === 0 ? 22 : 12, marginBottom: index === 0 ? 14 : index === 1 ? 32 : 12 }} />
+          ))}
+          {app && <span className="mt-8 block h-24 rounded-[12px] bg-ink/[0.04]" />}
+        </div>
       </div>
     </div>
   );
@@ -146,7 +166,7 @@ export function ArtifactPanel({ bridge: given, threadId, back }: { bridge?: Arti
     // the app's light or dark changed, and the page follows; retry: Try again after a failed load
   }, [bridge, open?.id, open?.version, seq, theme, retry]);
 
-  useEffect(() => { setReady(false); setFailed(false); setLegacy(false); }, [shownId, retry]);
+  useEffect(() => { setReady(false); setFailed(false); setLegacy(false); notePageShown(false); }, [shownId, retry]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -219,7 +239,13 @@ export function ArtifactPanel({ bridge: given, threadId, back }: { bridge?: Arti
   }, [open, bridge]);
   useLayoutEffect(() => {
     const el = slot.current;
-    if (el && !open && holding) el.style.width = `${backWidth}px`;
+    if (!el || open || !holding) return;
+    // the page fades out over the placeholder where it is first, then the column shrinks
+    const shrink = () => { el.style.width = `${backWidth}px`; };
+    const wait = artifactPanelState().shrinkAfter;
+    if (!wait) { shrink(); return; }
+    const timer = setTimeout(shrink, wait);
+    return () => clearTimeout(timer);
   }, [open, holding, backWidth]);
 
   // the person opened the bot's panel or the inbox while the artifact held their place: they take it back
@@ -271,6 +297,7 @@ export function ArtifactPanel({ bridge: given, threadId, back }: { bridge?: Arti
       if (event.type === "version") { notePanelVersion(event.id, event.v); return; }
       if (event.type === "failed") { setFailed(true); return; }
       if (event.type === "legacy") { setLegacy(true); return; }
+      if (event.type === "shown") { if (event.id === artifactPanelState().open?.id) notePageShown(true); return; }
       if (event.type === "fix" && current?.botId && event.text) {
         dispatch({ type: "send", botId: current.botId, threadId: current.threadId, text: fixMessage(event.text, current.title, event.v ?? current.version), ...(refsOffered ? { refs: [{ kind: "artifact" as const, id: current.id }] } : {}) });
       }
@@ -370,7 +397,7 @@ export function ArtifactPanel({ bridge: given, threadId, back }: { bridge?: Arti
                 <p className="max-w-[320px] text-pretty text-[13px] leading-[18px] text-ink-secondary">{t("artifacts.panel.failedBody")}</p>
                 <button type="button" onClick={() => { setFailed(false); setRetry((n) => n + 1); }} className="ui-button ui-button-primary mt-3">{t("artifacts.panel.retry")}</button>
               </div>
-            ) : open && (!ready || covered || dragging) ? <PanelSkeleton app={open.kind === "app"} /> : null}
+            ) : shown ? <PanelSkeleton artifact={shown} onClose={() => { closePanel(true); returnFocus(shown.id); }} /> : null}
           </div>
         </div>
       </aside>

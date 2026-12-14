@@ -10187,6 +10187,7 @@
 "artifacts.panel.failedTitle": "This artifact didn't open",
 "artifacts.panel.failedBody": "Check your connection, then try again. It opens by itself once you're back online.",
 "artifacts.panel.retry": "Try again",
+"artifacts.panel.share": "Share",
 "artifacts.live.writing": "Writing",
 "artifacts.live.updating": "Updating",
 "artifacts.live.newApp": "New app",

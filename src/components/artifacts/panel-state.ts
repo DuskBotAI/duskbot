@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import type { ArtifactsPanelBridge } from "../../../electron/cloud-account.mjs";
+import { PAGE_FADE_OUT_MS } from "../../../electron/artifacts-panel-reveal.mjs";
 import { desktopMotion } from "@/lib/desktop-motion";
 import { reducedMotion } from "@/lib/onboarding";
 import type { ChatArtifactCard } from "./artifact-data";
@@ -30,6 +31,8 @@ interface PanelState {
   from: number;
   /** The inbox's share of `from`, which it shrinks back to when the inbox returns. */
   fromInbox: number;
+  /** Closing: how long the page takes to fade out over the placeholder before the column shrinks. */
+  shrinkAfter: number;
 }
 
 const WIDTH_KEY = "dusk-artifact-panel-width";
@@ -48,9 +51,15 @@ const MAKING_ROOM_MS = 900;
 const RIGHT = '[data-panel-slot="open"]';
 const INBOX = '[data-inbox-column="open"]';
 
-const IDLE: PanelState = { open: null, seq: 0, rail: false, holding: false, from: 0, fromInbox: 0 };
+const IDLE: PanelState = { open: null, seq: 0, rail: false, holding: false, from: 0, fromInbox: 0, shrinkAfter: 0 };
 let state: PanelState = IDLE;
 let release: ReturnType<typeof setTimeout> | null = null;
+let pageOnScreen = false;
+
+/** Whether the artifact's page is drawn over the panel's placeholder now. */
+export function notePageShown(on: boolean): void {
+  pageOnScreen = on;
+}
 const listeners = new Set<() => void>();
 /** Conversations whose panel the person closed: a new artifact there no longer opens it by itself. */
 const closedIn = new Set<string>();
@@ -196,21 +205,23 @@ export function notePanelVersion(id: string, version: number): void {
 export function closePanel(byPerson = true): void {
   if (!state.open) return;
   if (byPerson && state.open.threadId) closedIn.add(state.open.threadId);
-  state = { ...state, open: null, rail: false };
+  const shrinkAfter = pageOnScreen && !reducedMotion() ? PAGE_FADE_OUT_MS : 0;
+  pageOnScreen = false;
+  state = { ...state, open: null, rail: false, shrinkAfter };
   const back = giveBack;
   giveBack = null;
   emit();
   back?.();
   // it shrinks to the width of what comes back, which takes its place once it is there
   if (release) clearTimeout(release);
-  release = setTimeout(releaseRight, reducedMotion() ? 0 : desktopMotion().panel.ms + 20);
+  release = setTimeout(releaseRight, reducedMotion() ? 0 : shrinkAfter + desktopMotion().panel.ms + 20);
 }
 
 /** The panel has shrunk back: the bot's panel and the inbox take the right of the window again. */
 export function releaseRight(): void {
   if (release) { clearTimeout(release); release = null; }
   if (state.open || !state.holding) return;
-  state = { ...state, holding: false, from: 0, fromInbox: 0 };
+  state = { ...state, holding: false, from: 0, fromInbox: 0, shrinkAfter: 0 };
   emit();
 }
 
@@ -235,6 +246,7 @@ export function rememberPanelWidth(width: number): void {
 
 export function resetArtifactPanelForTests(): void {
   state = IDLE;
+  pageOnScreen = false;
   if (release) { clearTimeout(release); release = null; }
   closedIn.clear();
   shownSince.clear();

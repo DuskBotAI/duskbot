@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { launchVerificationServer, runControlDusk } from "../scripts/control-dusk.ts";
 import { agentsToolList } from "./drivers/agents-mcp.ts";
 
-const ARTIFACT_TOOLS = ["create_artifact", "update_artifact", "list_artifacts"];
+const ARTIFACT_TOOLS = ["create_artifact", "update_artifact", "list_artifacts", "share_artifact"];
 
 async function observe(artifacts: "0" | undefined) {
   const { DUSK_ARTIFACTS: _inherited, ...env } = process.env;

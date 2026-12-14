@@ -7,7 +7,7 @@ import { createHash, randomBytes, sign, timingSafeEqual } from "node:crypto";
 import type { IncomingHttpHeaders } from "node:http";
 import { join } from "node:path";
 import { artifactsHomeSignature } from "../../../../server/artifacts/access.ts";
-import { ARTIFACT_ID, ARTIFACT_ROUTES } from "../../../../shared/artifacts.ts";
+import { ARTIFACT_ID, ARTIFACT_ROUTES, BOT_SHARE_SCOPE } from "../../../../shared/artifacts.ts";
 import { cleanEmail } from "../../../../shared/email-address.ts";
 import { parseEntitlementSigner, type EntitlementSigner } from "../../../../shared/entitlement.ts";
 import { createJsonStore } from "../billing/json-store.ts";
@@ -59,7 +59,7 @@ export function artifactsOrigin(value: string | undefined): string | null {
 
 export function signArtifactToken(signer: EntitlementSigner, input: { accountId: string; src: string; now: number; jti: string }): { token: string; expiresAt: number } {
   const iat = Math.floor(input.now / 1000), exp = iat + ARTIFACT_TOKEN_TTL_S;
-  const payload = { v: 1, kid: signer.kid, sub: input.accountId, aud: "artifacts", scope: ["bot:write"], src: input.src, iat, exp, jti: input.jti };
+  const payload = { v: 1, kid: signer.kid, sub: input.accountId, aud: "artifacts", scope: ["bot:write", BOT_SHARE_SCOPE], src: input.src, iat, exp, jti: input.jti };
   // the signature covers the base64url payload alone (apps/artifacts/server/auth/tokens.ts verifies exactly that)
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return { token: `dusk_ar_${body}.${sign(null, Buffer.from(body), signer.privateKey).toString("base64url")}`, expiresAt: exp * 1000 };

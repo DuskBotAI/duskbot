@@ -138,7 +138,7 @@ export function createArtifactsApp(options: AppOptions) {
           const body = await ctx.body(BOT_BODY_PREVIEW);
           if (typeof body.botName === "string") botName = body.botName.replace(/\s+/g, " ").trim().slice(0, 60) || undefined;
         }
-        return { accountId: check.payload.sub, email: account?.email || null, kind: "bot", ipHash, networkHash, account, ...(botName ? { botName } : {}) };
+        return { accountId: check.payload.sub, email: account?.email || null, kind: "bot", ipHash, networkHash, account, scope: check.payload.scope, ...(botName ? { botName } : {}) };
       },
       body: (maxBytes = 64 * 1024) => (parsed ??= Number(req.headers["content-length"] ?? 0) > 0 || req.headers["transfer-encoding"] !== undefined ? readJson(req, maxBytes) : Promise.resolve({})),
     };

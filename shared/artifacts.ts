@@ -5,6 +5,11 @@ export const ARTIFACT_ID = /^a[a-z0-9]{21}$/;
 export type ArtifactKind = "app" | "doc";
 export type ArtifactFormat = "html" | "jsx" | "pm";
 export type ShareLevel = "private" | "invited" | "link" | "public";
+/** The levels a bot may set, and only when the person asked for it in their own words (see BOT_SHARE_SCOPE). */
+export const BOT_SHARE_LEVELS = ["private", "link", "public"] as const;
+export type BotShareLevel = typeof BOT_SHARE_LEVELS[number];
+/** The bot token scope that lets a bot change its own account's artifacts' sharing; every bot token also needs bot:write. */
+export const BOT_SHARE_SCOPE = "bot:share";
 export type Role = "none" | "viewer" | "commenter" | "editor" | "owner";
 export type ArtifactState = "active" | "trashed" | "under_review" | "taken_down";
 
@@ -119,6 +124,9 @@ export const ARTIFACT_ROUTES = {
   view: "/v1/artifacts/:id/view",
   botCreate: "/v1/bot/artifacts",
   botOne: "/v1/bot/artifacts/:id",
+  /** PUT (bot token with bot:share, the artifact's owner account) `{ level: BotShareLevel, personAsked: true, botName? }`:
+   * `{ artifact: ArtifactMeta, share }`. The harness sends it only for the person's own request in that conversation. */
+  botShare: "/v1/bot/artifacts/:id/share",
   internalDeleted: "/v1/internal/accounts/:id/deleted",
   takedown: "/v1/admin/artifacts/:id/takedown",
 } as const;

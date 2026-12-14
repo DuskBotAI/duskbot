@@ -75,7 +75,7 @@ describe("artifacts link: bot tokens", () => {
     expect(verifyBotToken(body.token, [{ kid: "art-test", key: createPublicKey(signer.privateKey) }])).toMatchObject({ ok: true, payload: { sub: "acct-1" } });
     expect(verifyBotToken(body.token, [{ kid: "other", key: createPublicKey(signer.privateKey) }])).toEqual({ ok: false, reason: "unknown_kid" });
     const payload = payloadOf(body.token);
-    expect(payload).toMatchObject({ v: 1, kid: "art-test", sub: "acct-1", aud: "artifacts", scope: ["bot:write"], src: "desktop" });
+    expect(payload).toMatchObject({ v: 1, kid: "art-test", sub: "acct-1", aud: "artifacts", scope: ["bot:write", "bot:share"], src: "desktop" });
     expect(payload.exp - payload.iat).toBe(3600);
     expect(body.expiresAt).toBe(payload.exp * 1000);
     expect((await f.go("/api/cloud/desktop/services/artifacts", { method: "POST", headers: { authorization: "Bearer omc_nope" } })).status).toBe(401);

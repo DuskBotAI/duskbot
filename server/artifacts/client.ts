@@ -1,4 +1,4 @@
-import { ARTIFACT_ID, ARTIFACT_ROUTES, type ArtifactFormat, type ArtifactKind, type ArtifactMeta } from "../../shared/artifacts.ts";
+import { ARTIFACT_ID, ARTIFACT_ROUTES, type ArtifactFormat, type BotShareLevel, type ArtifactKind, type ArtifactMeta } from "../../shared/artifacts.ts";
 import { artifactTokenExpiry, artifactsHomeHeaders, artifactsServiceUrl, noteHomeOffered, type ArtifactsAccess, type DesktopRefresh } from "./access.ts";
 
 export type ArtifactsFailure = {
@@ -161,6 +161,10 @@ export function createArtifactsClient(options: {
     },
     update(id: string, input: { content?: string; title?: string; baseVersion?: number; note?: string; botName: string; personNamed?: true }, call: ArtifactsCall = {}) {
       return request(call, one(id), { method: "PUT", body: input, write: true }).then(saved);
+    },
+    /** Security: callers send it only for the person's own request (server/artifacts/share-ask.ts). */
+    setShare(id: string, input: { level: BotShareLevel; botName: string }, call: ArtifactsCall = {}) {
+      return request(call, ARTIFACT_ROUTES.botShare.replace(":id", id), { method: "PUT", body: { ...input, personAsked: true }, write: true }).then(saved);
     },
     async read(id: string, call: ArtifactsCall = {}): Promise<Read | ArtifactsFailure> {
       const sent = await request(call, one(id), { method: "GET", write: false });

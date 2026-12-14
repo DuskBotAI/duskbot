@@ -56,6 +56,8 @@
 //   FAKE_CLAUDE_MCP_TOOLS  JSON [{server?, tool, arguments?}] each turn first calls on its launch's MCP servers (server
 //     default "agents", the card tools), e.g. request_credential or show_widget, so a run draws the real cards those tools post
 //   FAKE_CLAUDE_MCP_TOOLS_FILE  path of the same JSON, read again each turn; missing: none
+//   FAKE_CLAUDE_MCP_REPLY  1: a turn that made FAKE_CLAUDE_MCP_TOOLS calls replies with the last one's result text, as a
+//     model passing on what its tool said
 //   FAKE_CLAUDE_HOOKS  1: run the --settings hooks like the CLI (PostToolUse per tool_result, PostToolUseFailure for
 //     an ok:false call with its additionalContext echoed into the reply, Stop at the end)
 //   FAKE_CLAUDE_COMPACT  1: from the second turn, play a compaction (PreCompact, compact_boundary, then SessionStart "compact")
@@ -1196,13 +1198,14 @@ const playTurn = (prompt: JsonValue, late = false) => {
   if (process.env.FAKE_CLAUDE_CONNECT_APPS) connectApps(process.env.FAKE_CLAUDE_CONNECT_APPS.split(",").filter(Boolean));
   let mcpTools = process.env.FAKE_CLAUDE_MCP_TOOLS;
   if (!mcpTools && process.env.FAKE_CLAUDE_MCP_TOOLS_FILE) { try { mcpTools = readFileSync(process.env.FAKE_CLAUDE_MCP_TOOLS_FILE, "utf8"); } catch {} }
+  let mcpAnswer: string | undefined;
   if (mcpTools) {
     for (const call of JSON.parse(mcpTools) as Array<{ server?: string; tool: string; arguments?: Record<string, unknown> }>) {
-      callMcpTool(call.server ?? "agents", call.tool, call.arguments ?? {});
+      mcpAnswer = callMcpTool(call.server ?? "agents", call.tool, call.arguments ?? {})?.text;
     }
   }
 
-  let replyParts = replyForPrompt(prompt) ?? nextScriptedReply();
+  let replyParts = process.env.FAKE_CLAUDE_MCP_REPLY === "1" && mcpAnswer ? [mcpAnswer] : replyForPrompt(prompt) ?? nextScriptedReply();
   const defaultToolId = `tu-${process.pid}-${++toolUseCount}`;
   if (process.env.FAKE_CLAUDE_TURN_STATE) {
     let n = 0;

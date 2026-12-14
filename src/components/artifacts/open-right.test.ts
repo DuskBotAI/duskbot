@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { isKnownArtifactLink, noteArtifactCard, openArtifactFromChat, openArtifactLink, openListedArtifact, setSettingsCloser } = await import("./artifact-data");
-const { artifactPanelState, closePanel, makingRoom, mayAutoOpen, panelMaxWidthOnceRoomMade, noteThreadShown, resetArtifactPanelForTests, roomBeside, setRoomMaker, showInPanel } = await import("./panel-state");
+const { artifactLinkTarget, isArtifactLink, noteArtifactCard, openArtifactFromChat, openArtifactLink, openListedArtifact, setSettingsCloser } = await import("./artifact-data");
+const { artifactPanelState, closePanel, makingRoom, mayAutoOpen, panelMaxWidthOnceRoomMade, noteThreadShown, releaseRight, resetArtifactPanelForTests, roomBeside, setRoomMaker, showInPanel } = await import("./panel-state");
 
 const ID = "a0123456789abcdefghijk";
 const card = { id: ID, url: `https://artifacts.dusk.bot/a/${ID}`, title: "Tip splitter", kind: "app" as const, version: 2 };
@@ -138,10 +138,80 @@ describe("an artifact always opens on the right", () => {
     row(1440);
     noteArtifactCard(card, { threadId: "t1" });
     noteArtifactCard({ ...card, version: 1 }, { threadId: "t1" });
-    expect(isKnownArtifactLink(card.url)).toBe(true);
-    expect(isKnownArtifactLink("https://example.com/a/x")).toBe(false);
+    expect(isArtifactLink(card.url)).toBe(true);
+    expect(isArtifactLink("https://example.com/a/x")).toBe(false);
     expect(openArtifactLink(card.url)).toBe(true);
-    expect(artifactPanelState().open).toMatchObject({ id: ID, version: 2 });
+    expect(artifactPanelState().open).toMatchObject({ id: ID, version: 2, title: "Tip splitter" });
     expect(openArtifactLink("https://example.com/")).toBe(false);
+  });
+});
+
+describe("an artifact link in a bot's reply", () => {
+  const OTHER = "a9876543210zyxwvutsrqp";
+
+  it("opens beside the chat even when no card in this chat showed it, named by the link's words", () => {
+    row(1440);
+    const href = `https://artifacts.dusk.bot/a/${OTHER}`;
+    expect(isArtifactLink(href)).toBe(true);
+    expect(openArtifactLink(href, { title: " Full comparison and paste-ready prompt ", botId: "b1", threadId: "t1" })).toBe(true);
+    expect(artifactPanelState().open).toMatchObject({ id: OTHER, version: 0, title: "Full comparison and paste-ready prompt", botId: "b1", threadId: "t1" });
+    expect(openPage, "never the browser").not.toHaveBeenCalled();
+  });
+
+  it("reads the version a link names, on the preview service and on a public page too", () => {
+    expect(artifactLinkTarget(`https://artifacts.dusk.bot/a/${OTHER}#v=3&theme=dark`)).toEqual({ id: OTHER, version: 3 });
+    expect(artifactLinkTarget(`https://artifacts.dusk.bot/a/${OTHER}/?v=2`)).toEqual({ id: OTHER, version: 2 });
+    expect(artifactLinkTarget(`https://artifacts-preview.dusk.bot/p/${OTHER}`)).toEqual({ id: OTHER, version: 0 });
+    expect(artifactLinkTarget(`https://artifacts.dusk.bot/a/${OTHER}/history`), "another page of the artifacts app").toBeNull();
+    expect(artifactLinkTarget(`https://evil.example/a/${OTHER}`)).toBeNull();
+    expect(artifactLinkTarget(`http://artifacts.dusk.bot/a/${OTHER}`), "never plain http off this computer").toBeNull();
+    expect(artifactLinkTarget("https://artifacts.dusk.bot/")).toBeNull();
+  });
+
+  it("a link to an artifact a card shows, at another version or address, opens that card's artifact", () => {
+    row(1440);
+    noteArtifactCard(card, { botId: "b1", threadId: "t1" });
+    expect(openArtifactLink(`https://artifacts.dusk.bot/a/${ID}#v=1`, { title: "the link" })).toBe(true);
+    expect(artifactPanelState().open).toMatchObject({ id: ID, version: 1, title: "Tip splitter", kind: "app", threadId: "t1" });
+  });
+
+  it("is left to the browser where there is no panel (the web app, the remote client)", () => {
+    delete (window as { duskDesktop?: unknown }).duskDesktop;
+    expect(isArtifactLink(`https://artifacts.dusk.bot/a/${OTHER}`)).toBe(false);
+    expect(openArtifactLink(`https://artifacts.dusk.bot/a/${OTHER}`)).toBe(false);
+  });
+});
+
+describe("the panel takes the right of the window", () => {
+  it("in place of an open bot panel even when both would fit, from that panel's width, and gives it back after shrinking", async () => {
+    row(2400, { botPanel: 320 });
+    expect(roomBeside(), "never both on the right").toBe("collapse");
+    const giveBack = vi.fn();
+    setRoomMaker(() => giveBack);
+    await openArtifactFromChat(card, { botId: "b1", threadId: "t1" });
+    expect(artifactPanelState()).toMatchObject({ holding: true, from: 320, fromInbox: 0 });
+    closePanel();
+    expect(giveBack).toHaveBeenCalledTimes(1);
+    expect(artifactPanelState(), "still holding while it shrinks back").toMatchObject({ open: null, holding: true });
+    releaseRight();
+    expect(artifactPanelState()).toMatchObject({ holding: false, from: 0 });
+  });
+
+  it("reopened while shrinking back, keeps holding and never lets go mid-way", async () => {
+    vi.useFakeTimers();
+    try {
+      row(1440, { botPanel: 320, inbox: 380 });
+      await openArtifactFromChat(card, { threadId: "t1" });
+      expect(artifactPanelState()).toMatchObject({ from: 700, fromInbox: 380 });
+      closePanel();
+      showInPanel({ id: ID, title: "Tip splitter", kind: "app", version: 2, threadId: "t1" });
+      vi.advanceTimersByTime(2_000);
+      expect(artifactPanelState()).toMatchObject({ holding: true, from: 700 });
+      closePanel();
+      vi.advanceTimersByTime(2_000);
+      expect(artifactPanelState().holding, "let go once it has shrunk back").toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

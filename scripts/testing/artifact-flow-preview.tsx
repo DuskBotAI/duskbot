@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import type { ChatArtifactCard } from "../../shared/artifacts";
 import type { ArtifactsPanelBridge, ArtifactsPanelEvent } from "../../electron/cloud-account.mjs";
 import { ArtifactPanel } from "../../src/components/artifacts/ArtifactPanel";
+import { useArtifactPanel } from "../../src/components/artifacts/panel-state";
 import { BotSettingsDialog } from "../../src/components/BotSettingsDialog";
 import { PanelSlot } from "../../src/components/PanelSlot";
 import { ChatView } from "../../src/components/ChatView";
@@ -78,7 +79,12 @@ const card = (version: number, change: ChatArtifactCard["change"]): ChatArtifact
 let n = 0;
 const user = (text: string): Message => ({ id: `fu${n++}`, role: "user", kind: "text", text, at: Date.now() });
 const made = (text: string, artifact: ChatArtifactCard): Message => ({ id: `fb${n++}`, role: "bot", kind: "text", text, at: Date.now(), turnTerminal: true, artifact });
-const SCRIPT: Array<() => Message> = [
+// ?link=1: the bot's reply carries only a markdown link to an artifact this chat never showed as a card
+const LINKED = "alaunchplan0000000000000".slice(0, 22);
+const SCRIPT: Array<() => Message> = params.has("link") ? [
+  () => user("Compare the two launch plans and give me a prompt I can paste."),
+  () => ({ id: `fb${n++}`, role: "bot", kind: "text", text: `Done. [Full comparison and paste-ready prompt](${WEB}/a/${LINKED}) has both plans side by side.`, at: Date.now(), turnTerminal: true }),
+] : [
   () => user("Make a little pricing calculator for the garden plots."),
   () => made("Here it is. Drag the sliders and the yearly price updates.", card(3, "created")),
   () => user("Round the totals to whole dollars."),
@@ -91,20 +97,23 @@ function Flow() {
   const [messages, setMessages] = useState<Message[]>([]);
   useEffect(() => {
     const step = () => setMessages((now) => (now.length < SCRIPT.length ? [...now, SCRIPT[now.length]!()] : now));
-    Object.assign(window, { __flow: { step } });
+    // what the artifact's own close button does in the panel
+    const close = () => { const id = shownId; if (!id) return; shownId = null; frame.style.display = "none"; for (const listener of listeners) listener({ type: "closed", id }); };
+    Object.assign(window, { __flow: { step, close } });
     for (let i = 0; i < Number(params.get("steps") ?? 0); i++) step();
   }, []);
   const bot = useMemo(() => base && { ...base, messages, hasMore: false, transcriptLoaded: true }, [base, messages]);
   // ?side=1: the app's sidebar and the bot's own panel open, as the owner had them
   const side = params.has("side");
+  const { holding } = useArtifactPanel();
   useEffect(() => { if (side && base) dispatch({ type: "toggleSettings", open: true, botId: base.id }); }, [side, base?.id]);
   if (!bot) return <p>Waiting for the fixture's bot</p>;
   return (
     <div data-flow-ready="" className="flex h-dvh bg-app text-ink">
       {side && <div data-flow-sidebar="" className="h-full w-[288px] shrink-0 bg-panel" />}
       <div className="min-w-0 flex-1"><ChatView bot={bot} /></div>
-      <ArtifactPanel bridge={bridge} threadId={bot.threadId} />
-      {side && <PanelSlot open={Boolean(state.settingsOpen)}><BotSettingsDialog bot={bot} /></PanelSlot>}
+      <ArtifactPanel bridge={bridge} threadId={bot.threadId} back={{ panel: side && Boolean(state.settingsOpen), inbox: false }} />
+      {side && !holding && <PanelSlot open={Boolean(state.settingsOpen)}><BotSettingsDialog bot={bot} /></PanelSlot>}
     </div>
   );
 }

@@ -318,13 +318,14 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   }, [dispatch]);
 
   const settingsOverlay = !botPanelDocks;
-  const artifactRail = useArtifactPanel().rail;
+  const { rail: artifactRail, holding: artifactHolds } = useArtifactPanel();
   const overlayBot = state.settingsOpen && bot && !remoteClient && settingsOverlay ? bot : null;
   const overlayBefore = useRef(false);
   const overlaySlidesIn = !overlayBefore.current;
   useEffect(() => { overlayBefore.current = overlayBot !== null; });
   // a reload with the panel open keeps its column from the first frame, not only once the bots arrive
   const panelLoading = state.settingsOpen && !bot && !group && state.hydrated !== true && !remoteClient && !settingsOverlay;
+  const sidePanelOpen = Boolean(state.settingsOpen && bot && !remoteClient && !settingsOverlay) || Boolean(roomPanelOpen && group) || panelLoading;
   const framed = windowFramed(capabilities);
   const pastLights = narrowPastLights(capabilities);
   const strips = <>
@@ -384,18 +385,20 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         <AppEmptyMain loading={loading} notice={state.notice} say={wakingLine && t(wakingLine)} />
       )}
       <AnimatePresence>{macPrompt && macFrom && !firstRun && !noEngines && <MacEmptyMain key="mac-empty-main" from={macFrom} onClose={dismissMacPrompt} />}</AnimatePresence>
-      {(bot || group) && !firstRun && !noEngines && <ArtifactPanel threadId={bot?.threadId ?? group?.threadId} />}
+      {(bot || group) && !firstRun && !noEngines && <ArtifactPanel threadId={bot?.threadId ?? group?.threadId} back={{ panel: sidePanelOpen, inbox: inboxShown }} />}
       {/* Sibling panels need distinct keys: two keyed `bot.id` collide in React's keyed reconciliation. */}
       {state.settingsOpen && bot && remoteClient && <RemoteAgentSettingsPanel bot={bot} />}
       <AnimatePresence custom={Boolean(overlayBot)}>
         {overlayBot && <BotSettingsDialog key={`settings:${overlayBot.id}`} bot={overlayBot} overlay slideIn={overlaySlidesIn} />}
       </AnimatePresence>
-      {/* bot and room panels share one slot, so moving between a bot and a room swaps the content without the column closing */}
-      <PanelSlot open={Boolean(state.settingsOpen && bot && !remoteClient && !settingsOverlay) || Boolean(roomPanelOpen && group) || panelLoading}>
+      {/* bot and room panels share one slot, so moving between a bot and a room swaps the content without the column closing;
+          while an artifact holds the right of the window they are not drawn at all, and come back at full width in the
+          frame it leaves */}
+      {!artifactHolds && <PanelSlot open={sidePanelOpen}>
         {bot ? <BotSettingsDialog key={`settings:${bot.id}`} bot={bot} /> : group ? <RoomPanel key={`room:${group.id}`} group={group} />
           : panelLoading ? <PanelPlaceholder onClose={() => dispatch({ type: "toggleSettings", open: false })} /> : null}
-      </PanelSlot>
-      <AnimatePresence initial={false}>{inboxShown && <InboxColumn key="inbox"><InboxPanel /></InboxColumn>}</AnimatePresence>
+      </PanelSlot>}
+      {!artifactHolds && <AnimatePresence initial={false}>{inboxShown && <InboxColumn key="inbox"><InboxPanel /></InboxColumn>}</AnimatePresence>}
       </div>
       </div>
       <AnimatePresence>{state.appSettingsOpen && <SettingsModal key="settings" />}</AnimatePresence>

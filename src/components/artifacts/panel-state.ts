@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 
 import type { ArtifactsPanelBridge } from "../../../electron/cloud-account.mjs";
+import { desktopMotion } from "@/lib/desktop-motion";
+import { reducedMotion } from "@/lib/onboarding";
 import type { ChatArtifactCard } from "./artifact-data";
 
 /** The artifact docked beside the chat, and the conversation it was opened from (where "Ask to fix it" goes). */
@@ -19,6 +21,15 @@ interface PanelState {
   seq: number;
   /** The sidebar shows as its icon rail while the panel is open, to leave the chat its minimum. */
   rail: boolean;
+  /**
+   * The panel holds the right of the window, in place of the bot's panel and the inbox: from the moment it opens until
+   * it has shrunk back after closing. Those columns are never drawn beside it.
+   */
+  holding: boolean;
+  /** The width of the columns it took the place of when it opened, which it grows from. */
+  from: number;
+  /** The inbox's share of `from`, which it shrinks back to when the inbox returns. */
+  fromInbox: number;
 }
 
 const WIDTH_KEY = "dusk-artifact-panel-width";
@@ -34,8 +45,12 @@ const SLOT = "[data-artifact-panel]";
 const COLLAPSIBLE = "[data-panel-slot], [data-inbox-column]";
 /** How long the columns put away for the panel take to close, during which the room is counted without them. */
 const MAKING_ROOM_MS = 900;
+const RIGHT = '[data-panel-slot="open"]';
+const INBOX = '[data-inbox-column="open"]';
 
-let state: PanelState = { open: null, seq: 0, rail: false };
+const IDLE: PanelState = { open: null, seq: 0, rail: false, holding: false, from: 0, fromInbox: 0 };
+let state: PanelState = IDLE;
+let release: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 /** Conversations whose panel the person closed: a new artifact there no longer opens it by itself. */
 const closedIn = new Set<string>();
@@ -92,7 +107,8 @@ export type Room = "fits" | "collapse" | "rail" | "none";
  * also down to its rail ("rail"), or not even then ("none": the artifact opens in its own window).
  */
 export function roomBeside(slot?: Element | null): Room {
-  if (panelFits(panelMaxWidth(slot))) return "fits";
+  // the bot's panel or the inbox, when open, always gives its place to the artifact: never both on the right
+  if (panelFits(panelMaxWidth(slot)) && !rightWidth()) return "fits";
   if (panelFits(panelMaxWidth(slot, "panels"))) return "collapse";
   return panelFits(panelMaxWidth(slot, "sidebar")) ? "rail" : "none";
 }
@@ -152,9 +168,20 @@ export function mayAutoOpen(threadId: string | undefined, at: number, artifactId
   return since !== undefined && at >= since;
 }
 
+const widthOf = (selector: string): number => {
+  if (typeof document === "undefined") return 0;
+  return Array.from(document.querySelectorAll(selector)).reduce((sum, el) => sum + Math.round(el.getBoundingClientRect().width), 0);
+};
+
+/** How wide the bot's panel and the inbox are on screen now. */
+export const rightWidth = (): number => widthOf(RIGHT) + widthOf(INBOX);
+
 export function showInPanel(artifact: PanelArtifact): void {
   if (artifact.threadId) closedIn.delete(artifact.threadId);
-  state = { ...state, open: artifact, seq: state.seq + 1 };
+  if (release) { clearTimeout(release); release = null; }
+  // measured before the columns it replaces go: it opens at their width, so the right of the window never jumps
+  const took = state.holding ? { from: state.from, fromInbox: state.fromInbox } : { from: rightWidth(), fromInbox: widthOf(INBOX) };
+  state = { ...state, ...took, open: artifact, seq: state.seq + 1, holding: true };
   emit();
 }
 
@@ -169,11 +196,22 @@ export function notePanelVersion(id: string, version: number): void {
 export function closePanel(byPerson = true): void {
   if (!state.open) return;
   if (byPerson && state.open.threadId) closedIn.add(state.open.threadId);
-  state = { open: null, seq: state.seq, rail: false };
+  state = { ...state, open: null, rail: false };
   const back = giveBack;
   giveBack = null;
   emit();
   back?.();
+  // it shrinks to the width of what comes back, which takes its place once it is there
+  if (release) clearTimeout(release);
+  release = setTimeout(releaseRight, reducedMotion() ? 0 : desktopMotion().panel.ms + 20);
+}
+
+/** The panel has shrunk back: the bot's panel and the inbox take the right of the window again. */
+export function releaseRight(): void {
+  if (release) { clearTimeout(release); release = null; }
+  if (state.open || !state.holding) return;
+  state = { ...state, holding: false, from: 0, fromInbox: 0 };
+  emit();
 }
 
 export function mayOpenByItself(threadId: string | undefined): boolean {
@@ -196,7 +234,8 @@ export function rememberPanelWidth(width: number): void {
 }
 
 export function resetArtifactPanelForTests(): void {
-  state = { open: null, seq: 0, rail: false };
+  state = IDLE;
+  if (release) { clearTimeout(release); release = null; }
   closedIn.clear();
   shownSince.clear();
   makingRoomUntil = 0;

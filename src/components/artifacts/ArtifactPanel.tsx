@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { useStore } from "@/state/store";
 import { closeInbox, currentInboxPanel, openInbox } from "@/state/inbox";
 import { useRefsOffered } from "@/lib/mention-refs";
+import { usePanelWidth } from "@/lib/panel-wide";
 import { X } from "../../icons";
 import type { ArtifactsPanelBridge, ArtifactsPanelEvent } from "../../../electron/cloud-account.mjs";
 import { openArtifactWindow, setSettingsCloser } from "./artifact-data";
@@ -14,6 +15,8 @@ import {
 } from "./panel-state";
 
 const KEY_STEP = 24;
+/** The inbox column's usual width, for an inbox opened while the panel held its place. */
+const INBOX_WIDTH = 380;
 
 const scheme = (): "light" | "dark" => (document.documentElement.dataset.scheme === "dark" ? "dark" : "light");
 
@@ -89,11 +92,15 @@ function PanelSkeleton({ app }: { app: boolean }) {
 
 /**
  * The artifact beside the chat on the desktop: this column holds its room and a resize edge, and main lays the artifacts
- * page over the room it measures here. Opening grows the column from the right; the chat keeps working beside it.
+ * page over the room it measures here. It takes the place of the bot's panel and the inbox (`back`: which of them come
+ * back once it closes): it grows from their width to its own, and shrinks back to the width of what returns. The chat
+ * keeps working beside it.
  */
-export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsPanelBridge | null; threadId?: string }) {
+export function ArtifactPanel({ bridge: given, threadId, back }: { bridge?: ArtifactsPanelBridge | null; threadId?: string; back?: { panel: boolean; inbox: boolean } }) {
   const bridge = given === undefined ? panelBridge() : given;
-  const { open, seq } = useArtifactPanel();
+  const { open, seq, holding, fromInbox } = useArtifactPanel();
+  const sideWidth = usePanelWidth();
+  const backWidth = (back?.panel ? sideWidth : 0) + (back?.inbox ? fromInbox || INBOX_WIDTH : 0);
   const { state: app, dispatch } = useStore();
   const appNow = useRef(app);
   appNow.current = app;
@@ -107,13 +114,12 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
   const covered = useCovered(room);
   const [width, setWidth] = useState(() => (typeof window === "undefined" ? 520 : storedPanelWidth(panelMaxWidth(), window.innerWidth)));
   const maxWidth = () => panelMaxWidth(slot.current);
-  const [mounted, setMounted] = useState(Boolean(open));
+  const mounted = Boolean(open) || holding;
   const [settled, setSettled] = useState(false);
   const [ready, setReady] = useState(false);
   const [dragging, setDragging] = useState(false);
   const last = useRef<PanelArtifact | null>(open);
   if (open) last.current = open;
-  if (open && !mounted) setMounted(true);
   const shownId = open?.id ?? null;
 
   const place = useCallback(() => {
@@ -185,29 +191,45 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
     return () => window.removeEventListener("online", again);
   }, [failed]);
 
-  // the column grows from the right before the page goes in, so the page never rides a moving edge
+  // the column grows to its width before the page goes in, so the page never rides a moving edge
   useLayoutEffect(() => {
     const el = slot.current;
     if (!el) return;
-    if (!open) { setSettled(false); el.style.width = "0px"; return; }
+    if (!open) { setSettled(false); return; }
     if (el.style.width === `${width}px`) { setSettled(true); return; }
     // the width it keeps once the columns put away for it have closed, so it grows to it in one go
     const target = storedPanelWidth(panelMaxWidthOnceRoomMade(el), window.innerWidth);
     if (target !== width) setWidth(target);
-    el.style.width = "0px";
-    void el.offsetWidth;
+    // it starts at the width of the columns it takes the place of; reopened while shrinking back, from where it is
+    if (!el.getBoundingClientRect().width) {
+      el.style.transitionProperty = "none";
+      el.style.width = `${artifactPanelState().from}px`;
+      void el.offsetWidth;
+      el.style.transitionProperty = "";
+    }
     const frame = requestAnimationFrame(() => { el.style.width = `${target}px`; });
     const done = setTimeout(() => setSettled(true), desktopMotion().panel.ms + 20);
     return () => { cancelAnimationFrame(frame); clearTimeout(done); };
     // width changes while open are set directly (resize), not slid
   }, [Boolean(open), mounted]);
 
+  // closing: the page goes at once, and the column shrinks to the width of what comes back in its place
   useEffect(() => {
-    if (open) return;
-    const timer = setTimeout(() => setMounted(false), desktopMotion().panel.ms + 50);
-    if (bridge) void bridge.hide().catch(() => {});
-    return () => clearTimeout(timer);
+    if (!open && bridge) void bridge.hide().catch(() => {});
   }, [open, bridge]);
+  useLayoutEffect(() => {
+    const el = slot.current;
+    if (el && !open && holding) el.style.width = `${backWidth}px`;
+  }, [open, holding, backWidth]);
+
+  // the person opened the bot's panel or the inbox while the artifact held their place: they take it back
+  const wantsRight = Boolean(back?.panel || back?.inbox);
+  const wanted = useRef(wantsRight);
+  useEffect(() => {
+    const was = wanted.current;
+    wanted.current = wantsRight;
+    if (wantsRight && !was && artifactPanelState().open) closePanel(false);
+  }, [wantsRight]);
 
   // the width it was clamped to while room was still being made: once the room is there, it takes the width it keeps
   useEffect(() => {
@@ -296,7 +318,7 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
   };
 
   if (!bridge) return null;
-  if (!mounted) return <div ref={slot} data-artifact-panel="idle" aria-hidden="true" className="w-0 shrink-0 max-md:hidden" />;
+  if (!mounted) return <div ref={slot} data-artifact-panel="idle" aria-hidden="true" style={{ width: 0 }} className="shrink-0 max-md:hidden" />;
   const shown = last.current;
   const slide = desktopMotionVars(desktopMotion());
   return (
@@ -348,7 +370,7 @@ export function ArtifactPanel({ bridge: given, threadId }: { bridge?: ArtifactsP
                 <p className="max-w-[320px] text-pretty text-[13px] leading-[18px] text-ink-secondary">{t("artifacts.panel.failedBody")}</p>
                 <button type="button" onClick={() => { setFailed(false); setRetry((n) => n + 1); }} className="ui-button ui-button-primary mt-3">{t("artifacts.panel.retry")}</button>
               </div>
-            ) : (!ready || covered || dragging) && shown ? <PanelSkeleton app={shown.kind === "app"} /> : null}
+            ) : open && (!ready || covered || dragging) ? <PanelSkeleton app={open.kind === "app"} /> : null}
           </div>
         </div>
       </aside>

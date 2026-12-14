@@ -100,26 +100,50 @@ export function openListedArtifact(a: Pick<ChatArtifactCard, "id" | "url" | "tit
   return openArtifactFromChat({ id: a.id, url: a.url, title: a.title, kind: a.kind, version: a.head });
 }
 
-/** Links to an artifact a card in this chat shows, by address: a click on one opens it like its card. */
+/** Artifacts cards in this chat shows, by id: a link to one opens it like its card, with its title and kind. */
 const knownCards = new Map<string, { card: Pick<ChatArtifactCard, "id" | "url" | "title" | "kind" | "version">; from: { botId?: string; threadId?: string } }>();
 
 export function noteArtifactCard(card: Pick<ChatArtifactCard, "id" | "url" | "title" | "kind" | "version">, from: { botId?: string; threadId?: string }): void {
-  const url = safeArtifactUrl(card.url);
-  if (!url) return;
-  const known = knownCards.get(url);
-  if (!known || known.card.version <= card.version) knownCards.set(url, { card, from });
+  if (!safeArtifactUrl(card.url)) return;
+  const known = knownCards.get(card.id);
+  if (!known || known.card.version <= card.version) knownCards.set(card.id, { card, from });
 }
 
-export function isKnownArtifactLink(href: string | undefined): boolean {
+const ARTIFACT_HOSTS = new Set(["artifacts.dusk.bot", "artifacts-preview.dusk.bot"]);
+const ARTIFACT_PATH = /^\/[ap]\/(a[a-z0-9]{21})\/?$/;
+
+/**
+ * The artifact a link points at, and the version it names (0: the latest): an artifacts.dusk.bot page, or the artifacts
+ * app on this computer for development. Any other address is null.
+ */
+export function artifactLinkTarget(href: string | undefined): { id: string; version: number } | null {
   const url = safeArtifactUrl(href);
-  return Boolean(url && knownCards.has(url) && panelBridge());
+  if (!url) return null;
+  const parsed = new URL(url);
+  if (parsed.protocol === "https:" && !ARTIFACT_HOSTS.has(parsed.hostname)) return null;
+  const id = ARTIFACT_PATH.exec(parsed.pathname)?.[1];
+  if (!id) return null;
+  const v = Number(new URLSearchParams(parsed.hash.slice(1)).get("v") ?? parsed.searchParams.get("v"));
+  return { id, version: Number.isInteger(v) && v > 0 ? v : 0 };
 }
 
-/** True when the link was an artifact's and it opened beside the chat (or in its own window). */
-export function openArtifactLink(href: string | undefined): boolean {
-  const url = safeArtifactUrl(href);
-  const known = url ? knownCards.get(url) : undefined;
-  if (!known || !panelBridge()) return false;
-  void openArtifactFromChat(known.card, known.from);
+/** A link that opens beside the chat on this desktop instead of in the browser. */
+export function isArtifactLink(href: string | undefined): boolean {
+  return Boolean(artifactLinkTarget(href) && panelBridge());
+}
+
+/**
+ * True when the link was an artifact's and it opened beside the chat (or in its own window), signed in as this app's
+ * account. One a card here shows opens like that card; any other opens by its address, named by `seen.title`.
+ */
+export function openArtifactLink(href: string | undefined, seen: { title?: string; botId?: string; threadId?: string } = {}): boolean {
+  const target = artifactLinkTarget(href);
+  if (!target || !panelBridge()) return false;
+  const known = knownCards.get(target.id);
+  const { title, ...from } = seen;
+  const card = known
+    ? { ...known.card, ...(target.version ? { version: target.version } : {}) }
+    : { id: target.id, url: safeArtifactUrl(href)!, title: title?.trim() || t("artifacts.live.untitled"), kind: "doc" as const, version: target.version };
+  void openArtifactFromChat(card, known ? { ...from, ...known.from } : from);
   return true;
 }

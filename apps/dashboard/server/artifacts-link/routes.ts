@@ -77,10 +77,12 @@ export function createArtifactsLinkRoutes(link: ArtifactsLink | null, deps: {
           const state = url.searchParams.get("state"), next = artifactPath(url.searchParams.get("next"));
           if (!state || !STATE.test(state) || next === null) { send(res, 400, { error: "invalid_request" }); return true; }
           const account = deps.fromCookie(req);
-          if (!account) {
-            // the dashboard's sign-in comes back to its own /artifacts page, which starts the artifacts sign-in afresh
+          const switching = url.searchParams.get("switch") === "1";
+          if (!account || switching) {
+            // the dashboard's sign-in comes back to its own /artifacts page, which starts the artifacts sign-in afresh;
+            // switching only shows the signed-in account there, the sign-out stays a click (a POST with its CSRF)
             const back = `/artifacts${next.startsWith("/a/") ? `?artifact=${next.slice(3)}` : ""}`;
-            redirect(res, `${deps.pagesUrl}/sign-in?next=${encodeURIComponent(back)}`);
+            redirect(res, `${deps.pagesUrl}/sign-in?next=${encodeURIComponent(back)}${account ? "&switch=1" : ""}`);
             return true;
           }
           const code = link.mintCode(account.id, state, deps.webSessionOf?.(req) ?? null);

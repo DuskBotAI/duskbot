@@ -111,6 +111,17 @@ describe("artifacts link: web sign-in handoff", () => {
     expect(res.headers.get("location")).toBe(`https://dusk.test/dashboard/sign-in?next=${encodeURIComponent(`/artifacts?artifact=${ID}`)}`);
   });
 
+  it("asked to switch, shows a signed-in browser its account on the sign-in page instead of minting a code", async () => {
+    const f = await setup();
+    const back = `https://dusk.test/dashboard/sign-in?next=${encodeURIComponent(`/artifacts?artifact=${ID}`)}`;
+    const signedIn = await f.go(`/v1/artifacts/handoff?state=${state}&next=/a/${ID}&switch=1`, { headers: { cookie: "signed=in" } });
+    expect(signedIn.status).toBe(302);
+    expect(signedIn.headers.get("location")).toBe(`${back}&switch=1`);
+    const signedOut = await f.go(`/v1/artifacts/handoff?state=${state}&next=/a/${ID}&switch=1`);
+    expect(signedOut.headers.get("location")).toBe(back);
+    expect((await f.go(`/v1/artifacts/handoff?state=${state}&next=//evil.test&switch=1`, { headers: { cookie: "signed=in" } })).status).toBe(400);
+  });
+
   it("refuses a next that isn't an artifacts path, and a missing state", async () => {
     const f = await setup();
     expect((await f.go(`/v1/artifacts/handoff?state=${state}&next=//evil.test`)).status).toBe(400);

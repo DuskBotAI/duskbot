@@ -26,7 +26,7 @@ import { countLabel } from "../lib/format";
 import { headBehind, pinFor, viewedVersion } from "../lib/follow";
 import { frameUser } from "../lib/frame-user";
 import { askPanelToFix, openPanelWindow, panelMode, usePanelHash, writePanelVersion } from "../lib/panel";
-import { navigate, signInUrl } from "../lib/router";
+import { navigate, signInUrl, switchAccountUrl } from "../lib/router";
 import { useSession } from "../lib/session";
 import { useTheme } from "../lib/theme";
 import { toast } from "../lib/toast";
@@ -55,12 +55,23 @@ export function useArtifact(id: string | null) {
 }
 
 export function StatePage({ load, onRetry, signedIn }: { load: Exclude<Load, { state: "ready" }>; onRetry: () => void; signedIn: boolean }) {
+  const session = useSession();
+  const email = session.state === "ready" ? session.account?.email : undefined;
   if (load.state === "loading") return <EditorSkeleton />;
   if (load.state === "review") return <ReviewNotice />;
   if (load.state === "removed") return <RemovedNotice owner={false} />;
   if (load.state === "failed") return <Notice title="This artifact didn't load" body="Check your connection, then try again." action={<Button tone="primary" onClick={onRetry}>Try again</Button>} />;
   if (load.state === "signin" || (load.state === "missing" && !signedIn)) {
     return <Notice title="Sign in to open this" body="If it was shared with you, sign in with that account to open it." action={<a href={signInUrl()} className={buttonClass("primary")}>Sign in</a>} />;
+  }
+  if (signedIn && email && !panelMode) {
+    return (
+      <Notice
+        title="This artifact isn't here"
+        body={<>You're signed in as <span className="text-ink [overflow-wrap:anywhere]">{email}</span>, and this link doesn't open for that account.</>}
+        action={<><a href={switchAccountUrl()} className={buttonClass("primary")}>Use another account</a><Button tone="quiet" onClick={() => navigate("/")}>Go to your artifacts</Button></>}
+      />
+    );
   }
   return <Notice title="This artifact isn't here" body="It was deleted, or the link is wrong, or it isn't shared with you." action={signedIn || panelMode ? <LeaveButton /> : undefined} />;
 }

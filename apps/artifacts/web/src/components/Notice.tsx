@@ -4,7 +4,7 @@ import { DuskMark } from "./ui";
 import { PanelCorner } from "./ViewerBar";
 
 /** A whole page with one message: missing, removed, under review, signed out. */
-export function Notice({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
+export function Notice({ title, body, action }: { title: string; body: ReactNode; action?: ReactNode }) {
   return (
     <main className="flex min-h-[100dvh] flex-col items-center justify-center px-6 pb-[12vh] text-center">
       <PanelCorner />

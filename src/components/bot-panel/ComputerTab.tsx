@@ -3,6 +3,7 @@ import { phoneApp, storeApp } from "@/lib/store-app";
 
 
 import { cloudMoveStage, openCloudMove, runsOnHost, type CloudMoveStage, type RunsOnHost } from "@/lib/cloud-move";
+import { ipcErrorText } from "@/lib/cloud-send";
 import { cloudPlanView } from "@/lib/cloud-plan";
 import { cn } from "@/lib/cn";
 import { builtInBrowserEnabled } from "@/lib/feature-flags";
@@ -118,7 +119,10 @@ export function usePlacePicker(bot: Bot, derived: Derived) {
 }
 
 export function WherePage({ bot, derived }: { bot: Bot; derived: Derived }) {
+  const { state } = useStore();
+  const { capabilities } = useDesktopCapabilities();
   const { options, current, usingNow, choosePlace, warning, cloudDesktop } = usePlacePicker(bot, derived);
+  const cloudOnWindows = state.config?.cloudHome === true && capabilities.host?.platform === "win32";
 
   return (
     <>
@@ -137,6 +141,7 @@ export function WherePage({ bot, derived }: { bot: Bot; derived: Derived }) {
           ))}
         </div>
       </Card>
+      {cloudOnWindows && <NoteRow data-panel-cloud-windows-note="">{t("computer.problem.cloudWindowsRemote")}</NoteRow>}
       {cloudDesktop && <Card><CloudDesktopListRow cloudDesktop={cloudDesktop} /></Card>}
       {usingNow && <p data-panel-using-now className="mx-1 text-[13px] text-ink-secondary">{t("botPanel.ui.computerSimpleUsingNow", { place: usingNow })}</p>}
       <BotServerField bot={bot} />
@@ -194,9 +199,9 @@ const isLocalHost = (host: RunsOnHost) => host.kind === "mac" || host.kind === "
 /** The one move to the cloud, as a calm card on a soft blue tint: the bots on this computer and the cloud beside it, a short
  * title and one line, and the primary button. Pointing at the button (a mouse, or keyboard focus) hops them over to the cloud;
  * a tap on touch would leave them stuck there, so only a mouse previews. */
-function cloudCta({ bots, anchor, step, there, asleep, title, body, action, label, disabled, hopping, setHopping }: {
+function cloudCta({ bots, anchor, step, there, asleep, title, body, error, action, label, disabled, hopping, setHopping }: {
   bots: readonly Bot[]; anchor: string; step: string; there: boolean; asleep: boolean; title: string; body: string;
-  action: () => void; label: string; disabled: boolean; hopping: boolean; setHopping: (on: boolean) => void;
+  error?: string | null; action: () => void; label: string; disabled: boolean; hopping: boolean; setHopping: (on: boolean) => void;
 }) {
   const preview = (on: boolean) => (event: { pointerType: string }) => { if (event.pointerType === "mouse") setHopping(on); };
   return (
@@ -207,6 +212,7 @@ function cloudCta({ bots, anchor, step, there, asleep, title, body, action, labe
         <div className="min-w-0">
           <p className="m-0 text-pretty text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>
           <p className="m-0 mt-1 text-pretty text-[12px] leading-4 text-ink-secondary">{body}</p>
+          {error && <p role="alert" className="m-0 mt-1 text-[12px] leading-4 text-danger">{error}</p>}
         </div>
         <button type="button" data-panel-action="move-cloud" className={cn(mdPrimaryCls, "w-full")} disabled={disabled} onClick={action}
           onPointerEnter={preview(true)} onPointerLeave={preview(false)} onFocus={() => setHopping(true)} onBlur={() => setHopping(false)}>{label}</button>
@@ -245,15 +251,18 @@ export function cloudCtaStep(stage: CloudMoveStage | null): CloudCtaStep {
 export function CloudCtaCard({ bot, group, stage, cloudDesktop }: { bot: Bot; group?: readonly Bot[]; stage: CloudMoveStage | null; cloudDesktop: CloudDesktopRow | null }) {
   const { dispatch } = useStore();
   const [hopping, setHopping] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
   const step = cloudCtaStep(stage);
   const device = deviceWord();
   const bots = group && group.length > 0 ? group : [bot];
   const many = bots.length > 1;
   const signedOut = cloudDesktop?.account ? cloudPlanView(cloudDesktop.account).kind === "signed-out" : false;
   const act = () => {
+    setSwitchError(null);
     if (step === "get") dispatch({ type: "openCloudAdd", source: "app_bot_panel", ...(signedOut ? { signIn: true as const } : {}) });
-    else if (step === "switch" && cloudDesktop?.openHome) void cloudDesktop.openHome().catch(() => {});
-    else openCloudMove("cloud");
+    else if (step === "switch" && cloudDesktop?.openHome) {
+      void cloudDesktop.openHome().catch((cause: unknown) => setSwitchError(ipcErrorText(cause) ?? t("connectedWorkspaces.switchError")));
+    } else openCloudMove("cloud");
   };
   const label = t(step === "get" ? "runsOn.getCloud" : step === "switch" ? "runsOn.switchCloud" : step === "moving" ? "runsOn.movingCloud" : "runsOn.moveDuskCloud");
   // these bots work on this computer, so the card is always the offer, with the switch once the account has a cloud
@@ -262,6 +271,7 @@ export function CloudCtaCard({ bot, group, stage, cloudDesktop }: { bot: Bot; gr
     bots, anchor: "dusk-cloud", step, there: step === "moving", asleep: step === "get", hopping, setHopping,
     title: t(many ? "runsOn.cta.groupTitle" : "runsOn.cta.title", vars),
     body: t(many ? "runsOn.cta.groupBody" : "runsOn.cta.body", vars),
+    error: switchError,
     action: act, label, disabled: step === "moving",
   });
 }

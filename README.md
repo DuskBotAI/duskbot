@@ -193,6 +193,8 @@ Backups are one encrypted file you can move anywhere:
 | --- | --- | --- |
 | Free, no account. Bots work while it's awake. | We host it. Bots keep working with your laptop shut. | Free. One line on Ubuntu or Debian, and bots stay on as long as it does. |
 
+See [Where bots run: cloud, your computer and your server](docs/where-bots-run.md) for running bots across places, Windows vs macOS/Linux limits, moving bots, and backups.
+
 Text your bots from anywhere with the phone app: [iPhone on the App Store](https://apps.apple.com/app/id6834725640) or [Android (.apk)](https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/DuskBot.apk).
 
 ## Install

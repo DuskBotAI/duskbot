@@ -1054,6 +1054,18 @@ describe("the Where it works page", () => {
       fixture.capabilities = undefined;
     }
   });
+
+  it("explains why My Cloud bots cannot access a Windows PC on the Where it works page", () => {
+    fixture.capabilities = { host: { platform: "win32" } };
+    fixture.storeState = { ...fixture.storeState, config: { cloudHome: true } };
+    try {
+      const rendered = where(makeBot({ computer: "cloud" }));
+      expect(rendered.html).toContain("data-panel-cloud-windows-note");
+      expect(rendered.html).toContain("Run the bot on this PC instead");
+    } finally {
+      fixture.capabilities = undefined;
+    }
+  });
 });
 
 

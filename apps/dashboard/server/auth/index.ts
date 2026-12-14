@@ -666,13 +666,14 @@ export function createAuth(options: AuthOptions) {
     device.fallbackNoted = true; saveDevices();
     console.log(`desktop sign-in: approve page shown (${why}, ${device.device.platform} ${device.device.appVersion ?? "dev"})`);
   }
-  /** whether this browser should take the sign-in to the app's listener. the browser the app opened is on its computer; an
-   *  emailed link may be opened anywhere, so it hops only from the same network (an address family change proves nothing) */
+  /** whether this browser should take the sign-in to the app's listener. the browser the app opened is on its computer, but
+   *  anyone can start a sign-in and send its link (or have it mailed), so it hops only from the network that started it; a
+   *  stranger's link sends no grant to this computer's 127.0.0.1 without a click (an address family change proves nothing) */
   function hopFor(device: DeviceAuthorization, req: IncomingMessage): true | undefined {
     if (!device.loopback) { noteFallback(device, "the app has no listener"); return undefined; }
-    if (device.emailed && device.network) {
+    if (device.network) {
       const here = ip(req);
-      if (hmac(here) !== device.network && here.includes(":") === Boolean(device.v6)) { noteFallback(device, "the emailed link opened on another network"); return undefined; }
+      if (hmac(here) !== device.network && here.includes(":") === Boolean(device.v6)) { noteFallback(device, device.emailed ? "the emailed link opened on another network" : "the link opened on another network"); return undefined; }
     }
     return true;
   }

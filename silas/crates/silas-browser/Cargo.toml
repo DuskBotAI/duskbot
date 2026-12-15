@@ -6,10 +6,12 @@ publish.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+async-trait = "0.1"
 serde.workspace = true
 serde_json.workspace = true
 silas-core.workspace = true
 silas-connectors.workspace = true
+silas-ai.workspace = true
 tokio = { workspace = true, features = ["net"] }
 reqwest.workspace = true
 tokio-tungstenite = "0.24"

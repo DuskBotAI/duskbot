@@ -91,6 +91,22 @@ impl Cdp {
         Ok(result.pointer("/result/value").cloned().unwrap_or(Value::Null))
     }
 
+    /// Evaluates an expression with a user gesture, awaits a Promise result and returns its JSON
+    /// value. A thrown exception is an `Err`.
+    pub(crate) async fn evaluate_awaited(&self, expression: &str) -> Result<Value> {
+        let params = json!({"expression": expression, "awaitPromise": true, "returnByValue": true, "userGesture": true});
+        let result = self.call("Runtime.evaluate", params).await?;
+        if let Some(details) = result.get("exceptionDetails") {
+            let message = details
+                .pointer("/exception/description")
+                .or_else(|| details.get("text"))
+                .and_then(Value::as_str)
+                .unwrap_or("Script error");
+            return Err(anyhow!(message.lines().next().unwrap_or("Script error").to_owned()));
+        }
+        Ok(result.pointer("/result/value").cloned().unwrap_or(Value::Null))
+    }
+
     pub(crate) async fn close(&self) {
         let _ = self.sink.lock().await.close().await;
     }

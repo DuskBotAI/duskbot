@@ -3594,7 +3594,7 @@ dependencies = [
 
 [[package]]
 name = "silas-ai"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3609,10 +3609,12 @@ dependencies = [
 
 [[package]]
 name = "silas-app"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "anyhow",
  "async-trait",
+ "javascriptcore-rs",
+ "rquickjs",
  "serde",
  "serde_json",
  "silas-ai",
@@ -3627,18 +3629,23 @@ dependencies = [
  "tokio",
  "url",
  "uuid",
+ "webkit2gtk",
+ "webview2-com",
+ "windows-core",
 ]
 
 [[package]]
 name = "silas-browser"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "futures-util",
  "reqwest 0.12.28",
  "rquickjs",
  "serde",
  "serde_json",
+ "silas-ai",
  "silas-connectors",
  "silas-core",
  "tempfile",
@@ -3649,7 +3656,7 @@ dependencies = [
 
 [[package]]
 name = "silas-connectors"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -3674,7 +3681,7 @@ dependencies = [
 
 [[package]]
 name = "silas-core"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "anyhow",
  "rusqlite",

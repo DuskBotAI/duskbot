@@ -14,6 +14,9 @@ use tokio::task::AbortHandle;
 use uuid::Uuid;
 
 use crate::approval::Approvals;
+use crate::browser::EmbeddedBrowsers;
+use crate::dto::WorkspaceView;
+use crate::local_settings::LocalSettings;
 
 pub enum Pending {
     Model(Action),
@@ -42,6 +45,8 @@ pub struct AppState {
     pub previews: Mutex<HashMap<String, Preview>>,
     pub browsers: Mutex<HashMap<String, BrowserEntry>>,
     pub approvals: Arc<Approvals>,
+    pub embedded: EmbeddedBrowsers,
+    pub local: Mutex<LocalSettings>,
 }
 
 impl AppState {
@@ -53,7 +58,6 @@ impl AppState {
         }
         let workspace = store.load()?;
         Ok(Self {
-            data_dir,
             store,
             workspace: Mutex::new(workspace),
             session_keys: Mutex::default(),
@@ -62,11 +66,18 @@ impl AppState {
             previews: Mutex::default(),
             browsers: Mutex::default(),
             approvals: Arc::default(),
+            embedded: EmbeddedBrowsers::default(),
+            local: Mutex::new(LocalSettings::load(&data_dir)),
+            data_dir,
         })
     }
 
     pub fn ws(&self) -> MutexGuard<'_, Workspace> {
         self.workspace.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    pub fn view(&self, workspace: &Workspace) -> WorkspaceView {
+        WorkspaceView { external_browser: lock(&self.local).external_browser, ..WorkspaceView::from(workspace) }
     }
 
     pub fn session_key(&self, provider: Provider) -> Option<String> {

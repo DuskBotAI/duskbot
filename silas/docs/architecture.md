@@ -155,3 +155,57 @@ edit, and skills as Markdown files. Subscription connections (Codex CLI, Claude 
 - UI: approval cards inline in the chat (tool, plain-language summary, arguments, Approve / Decline),
   collapsible tool activity rows, bot panel Memory tab (list, search, edit, delete, add), Skills tab
   (list, Markdown editor), autonomy selector in the Model tab.
+
+# Phase 3: built-in browser the bot controls
+
+Goal: each bot has its own browser inside the Silas window, next to the chat. The bot drives it with
+tools; the user watches live, can take over at any time (a sign-in, a captcha) and hand it back.
+The phase 1 job-application flow is rebuilt on top. The external Chrome session stays as a fallback.
+
+## silas-browser (owner: browser-agent agent)
+- `driver::PageDriver` (async-trait, `Send + Sync`):
+  `eval(&self, script: &str) -> Result<serde_json::Value>` evaluates a JS expression (may be a
+  Promise) in the page's main frame and returns its JSON value; `navigate(url)`, `current_url()`,
+  `go_back()`, `go_forward()`, `reload()`.
+  Implementations: `CdpDriver` (over the existing CDP code, for external Chrome and for tests) and,
+  in the app, the embedded webview driver.
+- `control::Control`: shared state `{ user_has_control: bool, bot_busy: bool }` with
+  `take_over()`, `hand_back()`, `subscribe()` (watch channel). While the user has control every
+  browser tool returns "The user is using the browser. Wait for them to hand it back." without acting.
+- `agent::BrowserTools::new(driver: Arc<dyn PageDriver>, control: Arc<Control>, vault_dir: PathBuf)`
+  with `specs() -> Vec<silas_ai::ToolSpec>` and `call(&ToolCall) -> Result<String>`
+  (silas-browser may depend on silas-ai for the tool types). Tools:
+  Safe: `browser_open {url}` (http/https only), `browser_snapshot` (title, URL and a compact text
+  outline of the visible page with interactive elements numbered `[e12]`; bounded to 12 KiB),
+  `browser_read {ref?}` (readable text of the page or one element), `browser_find {text}`,
+  `browser_click {ref}`, `browser_type {ref, text, submit?}`, `browser_select {ref, value}`,
+  `browser_press {key}`, `browser_scroll {direction, ref?}`, `browser_back`, `browser_wait {ms<=10000}`.
+  Risky: `browser_click_sensitive {ref}` (the only way to press an element whose label or form looks
+  like submit, apply, pay, buy, order, send, delete, sign out; `browser_click` refuses those and names
+  this tool), `browser_sign_in` (fills the vault login for the current site only; the password never
+  appears in any tool output, snapshot or event).
+  Every result notes captchas / sign-in walls detected by the page script and tells the model to ask
+  the user to take over.
+- Page scripts live in `src/agent/*.js`, injected per call, with element refs stored on the page in a
+  non-enumerable WeakRef map; refs are invalidated on navigation.
+- Tests: pure-Rust tests for tool dispatch with a fake driver, plus integration tests that run the
+  page scripts in real headless Chromium through `CdpDriver` against local fixture pages (Chromium
+  is at /opt/pw-browsers/chromium; skip with a clear message if it is missing).
+
+## app (owner: app agent)
+- Tauri `unstable` multi-webview: one child webview per bot (`label = "bot-browser-<botId>"`), created
+  lazily, positioned over the Browser pane's rectangle reported by the front end, hidden when the
+  pane is hidden, with its own data directory `<data_dir>/browser/<botId>` so sign-ins persist per bot.
+- `EmbeddedDriver: PageDriver` uses each platform's evaluate-with-result through
+  `Webview::with_webview` (Windows WebView2 `ExecuteScript`, Linux WebKitGTK `evaluate_javascript`,
+  macOS `evaluateJavaScript`). Remote pages get no Tauri IPC capability.
+- `BrowserTools` added to `AppToolHost` for API/Ollama bots.
+- Commands: `browser_pane_bounds {botId, x, y, width, height, visible}`, `browser_navigate`,
+  `browser_back`, `browser_forward`, `browser_reload`, `browser_take_over`, `browser_hand_back`.
+  Events: `browser:state {botId, url, title, loading, userHasControl, botBusy, attention?}`.
+- UI: a Browser pane beside the chat (toggle from the header and the bot panel) with address bar,
+  back / forward / reload, a "Silas is browsing" bar with Take over, and "You have control" with Hand
+  back; an attention banner when a captcha or sign-in wall is detected. Narrow windows show the pane
+  as a full-height drawer over the chat.
+- The application browser (`open_browser` tool, `/apply`, "Apply to this job: URL") opens in the
+  embedded pane by default; Settings has "Use external Chrome for applications" for the old flow.

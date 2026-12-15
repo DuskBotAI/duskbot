@@ -1,0 +1,278 @@
+use std::{
+    collections::BTreeMap,
+    path::PathBuf,
+    sync::{Arc, Mutex},
+};
+
+use anyhow::Result;
+use serde_json::{json, Value};
+use silas_ai::tools::ToolCall;
+use silas_browser::{agent::LoginLookup, BrowserTools, CdpDriver, CdpLaunch, Control, PageDriver};
+use silas_connectors::{secret::SecretStore, vault::Vault};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+const PASSWORD: &str = "correct-horse-battery-staple";
+
+const FORM: &str = r#"<!doctype html><title>Application</title>
+<h1>Apply for Support Engineer</h1>
+<p>Tell us about   yourself.</p>
+<div style="display:none">HIDDEN TEXT</div>
+<form id="details" onsubmit="event.preventDefault()">
+  <label for="name">Full name</label><input id="name" value="Ada">
+  <input id="email" type="email" placeholder="you@example.com">
+  <label>Password <input id="pw" type="password" value="stored-pw-value"></label>
+  <label>Country <select id="country"><option value="">Choose</option><option value="au">Australia</option><option value="nz">New Zealand</option></select></label>
+  <label><input id="agree" type="checkbox"> I agree</label>
+</form>
+<a href="/jobs?page=2">More jobs</a>
+<button id="go" onclick="log('click')" onpointerdown="log('pointerdown')" onmousedown="log('mousedown')" onmouseup="log('mouseup')">Show details</button>
+<button onclick="log('paid')">Pay now</button>
+<form action="/checkout" onsubmit="event.preventDefault(); log('checkout')"><button>Continue</button></form>
+<a href="/logout">Leave</a>
+<iframe title="Chat widget" src="about:blank"></iframe>
+<div id="log"></div>
+<script>function log(text) { document.getElementById('log').textContent += text + ';'; }</script>
+"#;
+
+const SEARCH: &str = r#"<!doctype html><title>Search</title>
+<form action="/results"><input name="q" aria-label="Search jobs"><button>Search</button></form>"#;
+
+const LOGIN: &str = r#"<!doctype html><title>Sign in</title>
+<form action="/account" onsubmit="event.preventDefault()">
+  <label>Email <input id="user" type="email" autocomplete="username"></label>
+  <label>Password <input id="pass" type="password" autocomplete="current-password"></label>
+  <button type="submit">Sign in</button>
+</form>"#;
+
+const CAPTCHA: &str = r#"<!doctype html><title>Check</title>
+<p>Verify you are human</p><div class="g-recaptcha" style="width:300px;height:80px"></div>"#;
+
+fn page(path: &str) -> String {
+    let (route, query) = path.split_once('?').unwrap_or((path, ""));
+    match route {
+        "/form" => FORM.into(),
+        "/search" => SEARCH.into(),
+        "/login" => LOGIN.into(),
+        "/captcha" => CAPTCHA.into(),
+        "/results" => format!("<!doctype html><title>Results</title><p>Results for {}</p>", query.replace('+', " ")),
+        _ => format!("<!doctype html><title>Page</title><p>Route {route}</p>"),
+    }
+}
+
+async fn serve() -> String {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            tokio::spawn(async move {
+                let mut buffer = vec![0u8; 8192];
+                let Ok(n) = socket.read(&mut buffer).await else { return };
+                let request = String::from_utf8_lossy(&buffer[..n]);
+                let path = request.split(' ').nth(1).unwrap_or("/").to_owned();
+                let body = page(&path);
+                let reply = format!(
+                    "HTTP/1.1 200 OK\r\ncontent-type: text/html; charset=utf-8\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = socket.write_all(reply.as_bytes()).await;
+            });
+        }
+    });
+    format!("http://{address}")
+}
+
+fn chromium() -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("SILAS_TEST_CHROMIUM") {
+        return Some(PathBuf::from(path)).filter(|p| p.is_file());
+    }
+    let mut builds: Vec<PathBuf> = std::fs::read_dir("/opt/pw-browsers")
+        .ok()?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("chromium-")))
+        .collect();
+    builds.sort();
+    builds.into_iter().rev().map(|b| b.join("chrome-linux64/chrome")).find(|p| p.is_file())
+}
+
+#[derive(Default)]
+struct TestStore(Mutex<BTreeMap<String, String>>);
+
+impl SecretStore for TestStore {
+    fn read(&self, name: &str) -> Result<Option<String>> {
+        Ok(self.0.lock().unwrap().get(name).cloned())
+    }
+    fn write(&self, name: &str, secret: &str) -> Result<()> {
+        self.0.lock().unwrap().insert(name.into(), secret.into());
+        Ok(())
+    }
+    fn delete(&self, name: &str) -> Result<()> {
+        self.0.lock().unwrap().remove(name);
+        Ok(())
+    }
+}
+
+struct Browser {
+    driver: Arc<CdpDriver>,
+    tools: BrowserTools,
+    base: String,
+    _profile: tempfile::TempDir,
+    _vault: tempfile::TempDir,
+}
+
+impl Browser {
+    async fn start(test: &str) -> Option<Self> {
+        let Some(exe) = chromium() else {
+            eprintln!("Skipping {test}: Chromium was not found under /opt/pw-browsers (set SILAS_TEST_CHROMIUM).");
+            return None;
+        };
+        let profile = tempfile::tempdir().unwrap();
+        let options = CdpLaunch {
+            headless: true,
+            extra_args: ["--no-sandbox", "--no-proxy-server", "--disable-gpu"].map(String::from).to_vec(),
+        };
+        let driver = Arc::new(CdpDriver::launch(&exe, profile.path(), &options).await.expect("Chromium starts"));
+        let vault_dir = tempfile::tempdir().unwrap();
+        let vault = Vault::with_store(vault_dir.path(), TestStore::default());
+        vault.save("127.0.0.1", "me@example.test", PASSWORD, false).unwrap();
+        let logins: LoginLookup = Arc::new(move |host: &str| vault.login_for(host));
+        let tools = BrowserTools::with_logins(driver.clone(), Arc::new(Control::new()), logins);
+        Some(Self { driver, tools, base: serve().await, _profile: profile, _vault: vault_dir })
+    }
+
+    async fn call(&self, name: &str, arguments: Value) -> String {
+        let call = ToolCall { id: "1".into(), name: name.into(), arguments };
+        match self.tools.call(&call).await {
+            Ok(text) => text,
+            Err(error) => format!("ERROR {error}"),
+        }
+    }
+
+    async fn open(&self, path: &str) -> String {
+        self.call("browser_open", json!({"url": format!("{}{path}", self.base)})).await
+    }
+
+    async fn eval(&self, script: &str) -> Value {
+        self.driver.eval(script).await.unwrap()
+    }
+}
+
+fn reference<'a>(snapshot: &'a str, needle: &str) -> &'a str {
+    let line = snapshot.lines().find(|l| l.contains(needle)).unwrap_or_else(|| panic!("no line with {needle} in\n{snapshot}"));
+    line.trim_start_matches('[').split(']').next().unwrap()
+}
+
+#[tokio::test]
+async fn snapshot_numbers_visible_elements_and_outlines_text() {
+    let Some(browser) = Browser::start("snapshot").await else { return };
+    let snapshot = browser.open("/form").await;
+    assert!(snapshot.starts_with(&format!("Title: Application\nURL: {}/form\n\n# Apply for Support Engineer\nTell us about yourself.", browser.base)), "{snapshot}");
+    for expected in [
+        "] textbox \"Full name\" = \"Ada\"",
+        "] textbox (email) placeholder \"you@example.com\"",
+        "] password \"Password\" (filled)",
+        "] select \"Country\" = \"Choose\" options: \"Choose\", \"Australia\", \"New Zealand\"",
+        "] checkbox \"I agree\" unchecked",
+        "] link \"More jobs\" -> /jobs?page=2",
+        "] button \"Show details\"",
+        "[frame \"Chat widget\": contents not shown]",
+    ] {
+        assert!(snapshot.contains(expected), "missing {expected} in\n{snapshot}");
+    }
+    assert!(!snapshot.contains("HIDDEN TEXT") && !snapshot.contains("stored-pw-value"));
+    assert!(!snapshot.lines().any(|l| ["Full name", "Password", "Country", "I agree"].contains(&l)), "{snapshot}");
+    let refs: Vec<&str> = snapshot.lines().filter(|l| l.starts_with("[e")).map(|l| reference(l, "[e")).collect();
+    assert_eq!(refs[0], "e1");
+    assert!(refs.windows(2).all(|w| w[0] != w[1]));
+    assert_eq!(browser.open("/form").await.lines().find(|l| l.contains("Full name")).unwrap(), snapshot.lines().find(|l| l.contains("Full name")).unwrap());
+
+    let found = browser.call("browser_find", json!({"text": "about"})).await;
+    assert!(found.contains("text \"Tell us about yourself.\""), "{found}");
+    let read = browser.call("browser_read", json!({"ref": reference(&snapshot, "Password")})).await;
+    assert!(read.contains("\n\n(password field)") && !read.contains("stored-pw-value"), "{read}");
+    browser.driver.close().await;
+}
+
+#[tokio::test]
+async fn click_types_and_selects_like_a_person() {
+    let Some(browser) = Browser::start("click").await else { return };
+    let snapshot = browser.open("/form").await;
+    let clicked = browser.call("browser_click", json!({"ref": reference(&snapshot, "Show details")})).await;
+    assert!(clicked.starts_with("Clicked [e"), "{clicked}");
+    assert_eq!(browser.eval("document.getElementById('log').textContent").await, "pointerdown;mousedown;mouseup;click;");
+
+    browser.call("browser_type", json!({"ref": reference(&snapshot, "(email)"), "text": "ada@example.test"})).await;
+    assert_eq!(browser.eval("document.getElementById('email').value").await, "ada@example.test");
+    let selected = browser.call("browser_select", json!({"ref": reference(&snapshot, "] select"), "value": "new zealand"})).await;
+    assert!(selected.contains("= \"New Zealand\""), "{selected}");
+    assert_eq!(browser.eval("document.getElementById('country').value").await, "nz");
+    browser.call("browser_click", json!({"ref": reference(&snapshot, "I agree")})).await;
+    assert_eq!(browser.eval("document.getElementById('agree').checked").await, true);
+
+    let more = browser.call("browser_click", json!({"ref": reference(&snapshot, "More jobs")})).await;
+    assert!(more.contains("The page changed.") && more.contains("/jobs?page=2"), "{more}");
+    let stale = browser.call("browser_click", json!({"ref": reference(&snapshot, "Show details")})).await;
+    assert!(stale.contains("not on the page any more"), "{stale}");
+    let back = browser.call("browser_back", json!({})).await;
+    assert!(back.starts_with("Title: Application"), "{back}");
+    browser.driver.close().await;
+}
+
+#[tokio::test]
+async fn typing_with_submit_sends_the_search_form() {
+    let Some(browser) = Browser::start("submit").await else { return };
+    let snapshot = browser.open("/search").await;
+    let typed = browser.call("browser_type", json!({"ref": reference(&snapshot, "Search jobs"), "text": "rust jobs", "submit": true})).await;
+    assert!(typed.contains("pressed Enter") && typed.contains("Title: Results"), "{typed}");
+    let read = browser.call("browser_read", json!({})).await;
+    assert!(read.contains("Results for q=rust jobs"), "{read}");
+    browser.driver.close().await;
+}
+
+#[tokio::test]
+async fn sensitive_buttons_need_the_risky_tool() {
+    let Some(browser) = Browser::start("sensitive").await else { return };
+    let snapshot = browser.open("/form").await;
+    let log = "document.getElementById('log').textContent";
+    for needle in ["Pay now", "\"Continue\"", "\"Leave\""] {
+        let refused = browser.call("browser_click", json!({"ref": reference(&snapshot, needle)})).await;
+        assert!(refused.starts_with("Did not click") && refused.contains("browser_click_sensitive"), "{refused}");
+    }
+    assert_eq!(browser.eval(log).await, "");
+    browser.call("browser_click_sensitive", json!({"ref": reference(&snapshot, "Pay now")})).await;
+    browser.call("browser_click_sensitive", json!({"ref": reference(&snapshot, "\"Continue\"")})).await;
+    assert_eq!(browser.eval(log).await, "paid;checkout;");
+    browser.driver.close().await;
+}
+
+#[tokio::test]
+async fn sign_in_fills_the_saved_login_without_showing_the_password() {
+    let Some(browser) = Browser::start("sign_in").await else { return };
+    let snapshot = browser.open("/login").await;
+    assert!(snapshot.contains("this page asks to sign in"), "{snapshot}");
+    let filled = browser.call("browser_sign_in", json!({})).await;
+    assert!(filled.starts_with("Filled the saved user name and password for 127.0.0.1. To continue, press [e"), "{filled}");
+    assert_eq!(browser.eval("document.getElementById('user').value").await, "me@example.test");
+    assert_eq!(browser.eval("document.getElementById('pass').value").await, PASSWORD);
+    let after = browser.call("browser_snapshot", json!({})).await;
+    assert!(after.contains("] password \"Password\" (filled)"), "{after}");
+    for output in [filled, after, browser.call("browser_read", json!({})).await, browser.call("browser_find", json!({"text": "horse"})).await] {
+        assert!(!output.contains(PASSWORD), "{output}");
+    }
+
+    let other = browser.call("browser_open", json!({"url": browser.base.replace("127.0.0.1", "localhost") + "/login"})).await;
+    assert!(!other.starts_with("ERROR"), "{other}");
+    let refused = browser.call("browser_sign_in", json!({})).await;
+    assert!(refused.starts_with("No login is saved for localhost."), "{refused}");
+    assert_eq!(browser.eval("document.getElementById('pass').value").await, "");
+    browser.driver.close().await;
+}
+
+#[tokio::test]
+async fn captchas_are_noted_for_the_model() {
+    let Some(browser) = Browser::start("captcha").await else { return };
+    let snapshot = browser.open("/captcha").await;
+    assert!(snapshot.contains("captcha or a check that a human is present") && snapshot.contains("take over"), "{snapshot}");
+    let waited = browser.call("browser_wait", json!({"ms": 10})).await;
+    assert!(waited.contains("Do not try to solve it."), "{waited}");
+    browser.driver.close().await;
+}

@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window: events, file dialogs and opening links in the browser.",
-  "windows": ["main"],
+  "description": "The Silas screens (the main webview only, not the bots' browser webviews): events, file dialogs and opening links in the browser.",
+  "webviews": ["main"],
   "permissions": [
     "core:default",
     "dialog:allow-open",

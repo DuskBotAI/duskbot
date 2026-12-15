@@ -4,6 +4,7 @@
   import ChatView from "./ChatView.svelte";
   import GroupView from "./GroupView.svelte";
   import BotPanel from "./BotPanel.svelte";
+  import BrowserPane from "./BrowserPane.svelte";
   import Settings from "./settings/Settings.svelte";
   import NewBotDialog from "./NewBotDialog.svelte";
   import BrowserDialog from "./BrowserDialog.svelte";
@@ -14,6 +15,7 @@
   const docked = $derived(width >= 1100);
   const chat = $derived(app.activeChat);
   const showPanel = $derived(app.view === "chats" && app.panelOpen && !!app.panelBot && !chat?.isGroup);
+  const showPane = $derived(app.view === "chats" && app.paneOpen && !!app.panelBot && !chat?.isGroup);
 
   $effect(() => {
     if (!docked) app.panelOpen = false;
@@ -22,7 +24,7 @@
 
 <svelte:window bind:innerWidth={width} />
 
-<div class="shell" class:docked={docked && showPanel}>
+<div class="shell" class:docked={docked && showPanel} class:with-pane={docked && showPane}>
   <Sidebar />
   <main class="main">
     {#if app.view === "settings"}
@@ -37,6 +39,12 @@
       <EmptyState />
     {/if}
   </main>
+  {#if showPane && app.panelBot}
+    {#if !docked}
+      <button class="scrim" aria-label="Close browser" onclick={() => (app.paneOpen = false)}></button>
+    {/if}
+    {#key app.panelBot.id}<BrowserPane bot={app.panelBot} {chat} drawer={!docked} />{/key}
+  {/if}
   {#if showPanel && app.panelBot}
     {#if !docked}
       <button class="scrim" aria-label="Close bot panel" onclick={() => (app.panelOpen = false)}></button>
@@ -61,6 +69,10 @@
 
   .shell.docked {
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--panel-w);
+  }
+
+  .shell.with-pane {
+    grid-template-columns: var(--sidebar-w) minmax(380px, 1fr) minmax(420px, 1.15fr);
   }
 
   .main {

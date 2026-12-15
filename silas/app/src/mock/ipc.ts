@@ -8,6 +8,7 @@ import type {
   MemoryNote,
   Message,
   MigrationRecord,
+  PaneState,
   ProposedAction,
   ProviderId,
   ProviderStatus,
@@ -105,12 +106,85 @@ const workspace: Workspace = {
   jobFolder: "",
   reducedMotion: false,
   seenHints: [],
+  externalBrowser: false,
 };
 
 let profile = params.has("onboarding") ? null : { displayName: "Avery" };
 const keys = new Map<ProviderId, "saved" | "session">([["anthropic", "saved"], ["open_ai", "saved"], ["open_router", "session"]]);
 const vault: VaultLogin[] = [{ host: "jobs.ashbyhq.com", username: "avery@example.com" }];
 const browser = new Map<string, BrowserStatus>();
+const panes = new Map<string, PaneState>();
+const JOB_URL = "https://jobs.northwind.example/roles/senior-platform-engineer";
+const JOB_TITLE = "Senior Platform Engineer — Northwind";
+
+function pane(botId: string): PaneState {
+  let state = panes.get(botId);
+  if (!state) {
+    state = { botId, url: "", title: "", loading: false, userHasControl: false, botBusy: false };
+    const preset = params.get("pane");
+    if (preset && botId === "bot-rivet") {
+      Object.assign(state, { url: JOB_URL, title: JOB_TITLE });
+      if (preset === "busy") state.botBusy = true;
+      if (preset === "control") state.userHasControl = true;
+      if (preset === "captcha") Object.assign(state, { attention: "captcha", title: "Just a moment…" });
+      if (preset === "signin") Object.assign(state, { attention: "sign_in", title: "Sign in · Northwind Careers" });
+    }
+    panes.set(botId, state);
+  }
+  return state;
+}
+
+function setPane(botId: string, patch: Partial<PaneState>) {
+  const next = { ...pane(botId), ...patch };
+  if (patch.url !== undefined && patch.url !== pane(botId).url) delete next.attention;
+  panes.set(botId, next);
+  void emit("browser:state", next);
+  return next;
+}
+
+function titleFor(url: string): string {
+  if (url.includes("northwind")) return JOB_TITLE;
+  try {
+    return new URL(url).host.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function load(botId: string, url: string) {
+  setPane(botId, { url, loading: true, title: "" });
+  window.setTimeout(() => setPane(botId, { loading: false, title: titleFor(url) }), 700);
+}
+
+/** A bot turn that drives the embedded browser with the browser tools. */
+function browserTurn(c: Chat, text: string) {
+  const botId = c.botId!;
+  const url = /https?:\/\/\S+/.exec(text)?.[0] ?? JOB_URL;
+  void emit("reply:delta", { chatId: c.id, botId, text: "" });
+  const steps: [string, Record<string, unknown>, string, () => void][] = [
+    ["browser_open", { url }, `Title: ${titleFor(url)}\nURL: ${url}`, () => load(botId, url)],
+    ["browser_snapshot", {}, "[e4] textbox “Full name”\n[e5] textbox “Email”\n[e9] button “Submit application”", () => {}],
+    ["browser_type", { ref: "e4", text: "Avery Quinn" }, "Typed into [e4] textbox “Full name”.", () => {}],
+    ["browser_type", { ref: "e5", text: "avery@example.com" }, "Typed into [e5] textbox “Email”.", () => {}],
+  ];
+  let at = 200;
+  later(c.id, at, () => setPane(botId, { botBusy: true }));
+  for (const [name, args, preview, effect] of steps) {
+    const callId = id("call");
+    later(c.id, at, () => {
+      tool(c.id, botId, { id: callId, name, phase: "started", arguments: args });
+      effect();
+    });
+    later(c.id, at + 900, () => tool(c.id, botId, { id: callId, name, phase: "finished", ok: true, preview }));
+    at += 1200;
+  }
+  later(c.id, at, () => {
+    setPane(botId, { botBusy: false });
+    stream(c.id, botId, "I opened the posting and filled in your **name** and **email**. The résumé upload and the final submit are yours — review the form in the browser and submit when you’re happy.", (message) =>
+      void emit("reply:done", { chatId: c.id, botId, message, actions: [], more: false }),
+    );
+  });
+}
 const pendingActions = new Map<string, ProposedAction[]>();
 const timers = new Map<string, number[]>();
 
@@ -347,6 +421,7 @@ mockIPC(
         if (s.openaiDefaultModel !== undefined) workspace.openaiDefaultModel = s.openaiDefaultModel;
         if (s.jobFolder !== undefined) workspace.jobFolder = s.jobFolder;
         if (s.seenHint) workspace.seenHints.push(s.seenHint);
+        if (s.externalBrowser !== undefined) workspace.externalBrowser = s.externalBrowser;
         return workspace;
       }
       case "bot_create": {
@@ -389,6 +464,11 @@ mockIPC(
         const user = msg("user", text, Date.now());
         if (text) c.messages.push(user);
         if (c.messages.length <= 1 && c.title === "New chat") c.title = text.slice(0, 56);
+        const toolBot = c.botId && !workspace.bots.find((b) => b.id === c.botId)?.connection.provider.endsWith("_plan");
+        if (toolBot && /apply|browse|job page/i.test(text)) {
+          browserTurn(c, text);
+          return user;
+        }
         if (/rename|routine|plan|remember/i.test(text) && c.botId && !workspace.bots.find((b) => b.id === c.botId)?.connection.provider.endsWith("_plan")) {
           agentTurn(c, text);
           return user;
@@ -526,6 +606,26 @@ mockIPC(
         return browser.get(args.chatId);
       case "browser_read_jobs":
         return null;
+      case "browser_pane_bounds":
+        return null;
+      case "browser_state":
+        return pane(args.botId);
+      case "browser_navigate": {
+        const typed = String(args.url).trim();
+        const url = /^https?:\/\//.test(typed) ? typed : typed.includes(".") && !typed.includes(" ") ? `https://${typed}` : `https://duckduckgo.com/?q=${encodeURIComponent(typed)}`;
+        load(args.botId, url);
+        return null;
+      }
+      case "browser_back":
+      case "browser_forward":
+        return null;
+      case "browser_reload":
+        load(args.botId, pane(args.botId).url);
+        return null;
+      case "browser_take_over":
+        return setPane(args.botId, { userHasControl: true });
+      case "browser_hand_back":
+        return setPane(args.botId, { userHasControl: false });
       case "gmail_connect":
         return { ok: true, message: "Gmail connected." };
       case "jobs_scan":

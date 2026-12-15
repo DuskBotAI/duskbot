@@ -1,13 +1,23 @@
+function humanCheck() {
+    const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+    const challenge = [...document.querySelectorAll('iframe, [class*="captcha" i], [id*="captcha" i]')]
+        .some(el => visible(el) && /captcha|turnstile|challenge|verify.*human/i.test([el.src, el.title, el.id, el.className].join(' ')));
+    return challenge || /verify (that )?you are (a )?human|checking your browser|complete (the |this )?captcha|verify you.re human/i.test(document.body?.innerText || '');
+}
+
+function signInWall() {
+    const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+    return [...document.querySelectorAll('input[type=password]')].some(visible) ||
+        /\/(login|signin|sign-in|authwall|checkpoint)(\/|$)/i.test(location.pathname || '');
+}
+
 function inspectForm(profile, allowedOrigin) {
     if (location.origin !== allowedOrigin)
         return 'This tab moved to a different website. Continue there yourself or start a session for that URL.';
     const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
-    const challenge = [...document.querySelectorAll('iframe, [class*="captcha" i], [id*="captcha" i]')]
-        .some(el => visible(el) && /captcha|turnstile|challenge|verify.*human/i.test([el.src, el.title, el.id, el.className].join(' ')));
-    if (challenge || /verify (that )?you are (a )?human|checking your browser|complete (the |this )?captcha|verify you.re human/i.test(document.body?.innerText || ''))
+    if (humanCheck())
         return 'I need your help with a verification step. Complete it in the open browser, then type done in this chat or select Resume.';
-    if ([...document.querySelectorAll('input[type=password]')].some(visible) ||
-        /\/(login|signin|sign-in|authwall|checkpoint)(\/|$)/i.test(location.pathname || ''))
+    if (signInWall())
         return 'Sign in yourself in the browser, then return to the job listing and select Resume.';
     let count = 0;
     for (const input of document.querySelectorAll('input')) {

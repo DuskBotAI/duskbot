@@ -110,11 +110,12 @@ pub(crate) struct Launched {
 
 /// Starts the browser with its own profile and remote debugging on a loopback port chosen by
 /// the browser, and waits for its blank page target.
-pub(crate) async fn launch(exe: &Path, profile_dir: &Path) -> Result<Launched> {
+pub(crate) async fn launch(exe: &Path, profile_dir: &Path, extra_args: &[&str]) -> Result<Launched> {
     let mut profile = OsString::from("--user-data-dir=");
     profile.push(profile_dir);
     let mut child = Command::new(exe)
         .arg(profile)
+        .args(extra_args)
         .args([
             "--remote-debugging-address=127.0.0.1",
             "--remote-debugging-port=0",

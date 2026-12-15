@@ -293,28 +293,74 @@ function scroll({direction, ref}) {
 
 const LOOPBACK = ['127.0.0.1', 'localhost', '[::1]'];
 
-// The saved password is only ever typed into a page of the website it was saved for, over HTTPS
-// or a loopback address.
-function fillLogin(login) {
-    const site = login.site.toLowerCase().replace(/^www\./, '');
+// Saved logins and one-time codes are only ever typed into a page of the website they were saved
+// for, over HTTPS or a loopback address.
+function checkSite(site) {
+    site = site.toLowerCase().replace(/^www\./, '');
     const host = location.hostname.toLowerCase();
     if (!(host === site || host.endsWith('.' + site))) throw Error('This page is not on the website the login was saved for.');
     if (location.protocol !== 'https:' && !(location.protocol === 'http:' && LOOPBACK.includes(host)))
         throw Error('This page is not secure (HTTPS), so the saved login was not filled.');
-    const usable = el => shown(el) && !el.disabled && !el.readOnly;
+}
+
+const usable = el => shown(el) && !el.disabled && !el.readOnly;
+const CODE_LABEL = /one[- ]?time|\botp\b|2fa|two[- ]?(factor|step)|verification|security code|authenticat|\bcode\b/i;
+const CODE_NAME = /otp|2fa|one-?time|mfa/i;
+
+// The visible one-time-code field, or its single-digit boxes in order.
+function codeFields() {
+    const inputs = [...document.querySelectorAll('input')].filter(el => usable(el) && ['text', 'tel', 'number'].includes(el.type));
+    const labelled = el => CODE_LABEL.test([el.name, el.id, el.getAttribute('placeholder'), nameOf(el)].join(' '));
+    const numeric = el => ['numeric', 'decimal'].includes((el.getAttribute('inputmode') || '').toLowerCase()) || ['tel', 'number'].includes(el.type);
+    const field = inputs.find(el => /one-time-code/i.test(el.getAttribute('autocomplete') || '')) ||
+        inputs.find(el => numeric(el) && labelled(el)) ||
+        inputs.find(el => CODE_NAME.test([el.name, el.id].join(' ')));
+    if (!field) return [];
+    if (field.maxLength === 1) {
+        const scope = field.form || field.parentElement?.parentElement || document;
+        const boxes = [...scope.querySelectorAll('input')].filter(el => usable(el) && el.maxLength === 1 && ['text', 'tel', 'number'].includes(el.type));
+        if (boxes.length >= 4) return boxes;
+    }
+    return [field];
+}
+
+function continueButton(fields, pattern) {
+    const forms = fields.map(el => el?.form).filter(Boolean);
+    for (const form of forms) {
+        const button = defaultButton(form);
+        if (button) return button;
+    }
+    const scope = forms[0] || document;
+    return [...scope.querySelectorAll('button,input[type=submit],[role=button]')].filter(shown).find(el => pattern.test(nameOf(el))) || null;
+}
+
+function fillLogin(login) {
+    checkSite(login.site);
+    const codes = codeFields();
     const password = [...document.querySelectorAll('input[type=password]')].find(usable);
     const scope = password?.form || document;
-    const candidates = [...scope.querySelectorAll('input')].filter(el => usable(el) && ['text', 'email', 'tel', ''].includes(el.getAttribute('type') ?? '') && el.type !== 'password');
+    const candidates = [...scope.querySelectorAll('input')].filter(el => usable(el) && ['text', 'email', 'tel', ''].includes(el.getAttribute('type') ?? '') && el.type !== 'password' && !codes.includes(el));
     const user = candidates.find(el => /username|email/i.test(el.autocomplete || '')) ||
         candidates.find(el => el.type === 'email' || /user|email|login|account|identifier/i.test([el.name, el.id, nameOf(el)].join(' '))) ||
         (password ? candidates.find(el => el.compareDocumentPosition(password) & Node.DOCUMENT_POSITION_FOLLOWING) : null);
-    if (!password && !user) throw Error('There are no sign-in fields on this page.');
+    if (!password && !user) {
+        if (codes.length) return {user: false, password: false, otp: true, submit: null};
+        throw Error('There are no sign-in fields on this page.');
+    }
     if (user) setValue(user, login.user);
     if (password) setValue(password, login.password);
-    const buttons = [...scope.querySelectorAll('button,input[type=submit],[role=button]')].filter(shown);
-    const submit = (password?.form && defaultButton(password.form)) || (user?.form && defaultButton(user.form)) ||
-        buttons.find(el => /sign in|log in|login|next|continue/i.test(nameOf(el)));
-    return {user: !!user, password: !!password, submit: submit ? describe(submit) : null};
+    const submit = continueButton([password, user], /sign in|log in|login|next|continue/i);
+    return {user: !!user, password: !!password, otp: codeFields().length > 0, submit: submit ? describe(submit) : null};
+}
+
+function fillCode({site, code}) {
+    checkSite(site);
+    const fields = codeFields();
+    if (!fields.length) throw Error('There is no one-time code field on this page.');
+    if (fields.length > 1) fields.forEach((el, i) => setValue(el, code[i] ?? ''));
+    else setValue(fields[0], code);
+    const submit = continueButton(fields, /verify|continue|next|sign in|log in|submit|confirm/i);
+    return {filled: true, submit: submit ? describe(submit) : null};
 }
 
 function pageState() {
@@ -337,6 +383,8 @@ const TOOLS = {
     press,
     scroll,
     sign_in: fillLogin,
+    code_field: () => ({otp: codeFields().length > 0}),
+    fill_code: fillCode,
     state: () => ({}),
 };
 

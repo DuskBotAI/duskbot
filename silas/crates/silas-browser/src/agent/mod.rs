@@ -32,12 +32,16 @@ otherwise ask the user to take over the browser, sign in and hand it back.";
 /// Finds the saved login for a host. Must only return a login saved for that host's own site.
 pub type LoginLookup = Arc<dyn Fn(&str) -> Option<Login> + Send + Sync>;
 
+/// The current one-time code for a host, or `None`. The app decides whether the bot may use it.
+pub type TotpLookup = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
+
 /// The browser tools of one bot, driving its page through a `PageDriver`. Every tool waits
 /// without acting while the user has control.
 pub struct BrowserTools {
     driver: Arc<dyn PageDriver>,
     control: Arc<Control>,
     logins: LoginLookup,
+    totp: Option<TotpLookup>,
     secrets: Mutex<Vec<String>>,
 }
 
@@ -162,7 +166,13 @@ impl BrowserTools {
     }
 
     pub fn with_logins(driver: Arc<dyn PageDriver>, control: Arc<Control>, logins: LoginLookup) -> Self {
-        Self { driver, control, logins, secrets: Mutex::new(Vec::new()) }
+        Self { driver, control, logins, totp: None, secrets: Mutex::new(Vec::new()) }
+    }
+
+    /// Lets `browser_sign_in` fill a one-time code from `lookup` when the page asks for one.
+    pub fn with_totp(mut self, lookup: TotpLookup) -> Self {
+        self.totp = Some(lookup);
+        self
     }
 
     pub fn specs(&self) -> Vec<ToolSpec> {
@@ -322,41 +332,77 @@ impl BrowserTools {
         }
     }
 
+    fn hide(&self, secret: &str) {
+        let mut secrets = self.secrets.lock().unwrap();
+        if !secrets.iter().any(|known| known == secret) {
+            secrets.push(secret.to_owned());
+        }
+    }
+
     async fn sign_in(&self) -> Result<String> {
         let url = Url::parse(&self.driver.current_url().await?).map_err(|_| anyhow!("The browser shows no website."))?;
         let host = url.host_str().unwrap_or_default().to_lowercase();
         if !matches!(url.scheme(), "http" | "https") || host.is_empty() {
             bail!("The browser shows no website.");
         }
-        let Some(login) = (self.logins)(&host) else {
-            return Ok(format!(
-                "No login is saved for {host}. Ask the user to take over the browser, sign in and hand it back."
-            ));
+        let no_login = || format!("No login is saved for {host}. Ask the user to take over the browser, sign in and hand it back.");
+        let mut sentences = Vec::new();
+        let mut submit = None;
+        let mut password_later = false;
+        let (site, asks_code) = match (self.logins)(&host) {
+            Some(login) => {
+                if !vault::serves(&login.site, &host) {
+                    bail!("The saved login is not for {host}.");
+                }
+                self.hide(&login.password);
+                let reply = self.run("sign_in", json!({"site": login.site, "user": login.user, "password": login.password})).await?;
+                let (user, password) = (reply["user"] == Value::Bool(true), reply["password"] == Value::Bool(true));
+                let filled = match (user, password) {
+                    (true, true) => Some("the saved user name and password"),
+                    (false, true) => Some("the saved password"),
+                    (true, false) => Some("the saved user name"),
+                    (false, false) => None,
+                };
+                if let Some(filled) = filled {
+                    sentences.push(format!("Filled {filled} for {host}."));
+                }
+                password_later = user && !password;
+                submit = reply["submit"].as_str().map(str::to_owned);
+                (login.site, reply["otp"] == Value::Bool(true))
+            }
+            None if self.totp.is_some() => {
+                let reply = self.run("code_field", json!({})).await?;
+                if reply["otp"] != Value::Bool(true) {
+                    return Ok(no_login());
+                }
+                (host.clone(), true)
+            }
+            None => return Ok(no_login()),
         };
-        if !vault::serves(&login.site, &host) {
-            bail!("The saved login is not for {host}.");
-        }
-        {
-            let mut secrets = self.secrets.lock().unwrap();
-            if !secrets.contains(&login.password) {
-                secrets.push(login.password.clone());
+        if asks_code {
+            match self.totp.as_ref().and_then(|lookup| lookup(&host)) {
+                Some(code) => {
+                    self.hide(&code);
+                    let reply = self.run("fill_code", json!({"site": site, "code": code})).await?;
+                    sentences.push("Filled a one-time code.".to_owned());
+                    submit = reply["submit"].as_str().map(str::to_owned).or(submit);
+                }
+                None => sentences.push(
+                    "The page asks for a one-time code and none is available to you. Ask the user to take over the browser, enter it and hand it back.".to_owned(),
+                ),
             }
         }
-        let reply = self.run("sign_in", json!({"site": login.site, "user": login.user, "password": login.password})).await?;
-        let filled = match (reply["user"].as_bool(), reply["password"].as_bool()) {
-            (Some(true), Some(true)) => "the saved user name and password",
-            (_, Some(true)) => "the saved password",
-            _ => "the saved user name",
-        };
-        let mut text = format!("Filled {filled} for {host}.");
-        match reply["submit"].as_str() {
-            Some(button) => text.push_str(&format!(" To continue, press {button} with browser_click.")),
-            None => text.push_str(" Press Enter with browser_press to continue."),
+        let filled_something = sentences.iter().any(|s| s.starts_with("Filled"));
+        if filled_something {
+            match submit {
+                Some(button) => sentences.push(format!("To continue, press {button} with browser_click.")),
+                None => sentences.push("Press Enter with browser_press to continue.".to_owned()),
+            }
         }
-        if reply["password"] != Value::Bool(true) {
-            text.push_str(" When the password field appears, call browser_sign_in again.");
+        if password_later {
+            sentences.push("When the password field appears, call browser_sign_in again.".to_owned());
         }
-        Ok(text)
+        Ok(sentences.join(" "))
     }
 }
 

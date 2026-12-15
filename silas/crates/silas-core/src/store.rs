@@ -16,7 +16,7 @@ use crate::model::{
 
 pub const DB_FILE: &str = "silas.db";
 
-const STORE_VERSION: i64 = 2;
+const STORE_VERSION: i64 = 3;
 
 const KEY_OPENAI_DEFAULT_MODEL: &str = "openai_default_model";
 const KEY_JOB_FOLDER: &str = "job_folder";
@@ -101,6 +101,34 @@ CREATE TABLE memory_notes (
     updated_at INTEGER NOT NULL
 );
 CREATE INDEX memory_notes_bot ON memory_notes(bot_id, updated_at);
+";
+
+const UPGRADE_TO_V3: &str = "
+CREATE TABLE connectors (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL,
+    enabled INTEGER NOT NULL,
+    bot_ids TEXT NOT NULL,
+    tool_overrides TEXT NOT NULL,
+    config TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+CREATE TABLE vault_access (
+    site TEXT NOT NULL,
+    user TEXT NOT NULL,
+    bot_ids TEXT NOT NULL,
+    PRIMARY KEY (site, user)
+);
+CREATE TABLE vault_audit (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    at INTEGER NOT NULL,
+    bot_id TEXT NOT NULL,
+    site TEXT NOT NULL,
+    user TEXT NOT NULL,
+    action TEXT NOT NULL
+);
 ";
 
 /// The workspace database. One connection behind a mutex, so a `Store` can be shared
@@ -262,6 +290,10 @@ fn migrate(connection: &mut Connection) -> Result<()> {
     if current < 2 {
         transaction.execute_batch(UPGRADE_TO_V2)?;
         current = 2;
+    }
+    if current < 3 {
+        transaction.execute_batch(UPGRADE_TO_V3)?;
+        current = 3;
     }
     transaction.execute("UPDATE schema_version SET version = ?1", [current])?;
     transaction.commit()?;
@@ -881,6 +913,52 @@ mod tests {
         let store = Store::open(&path)?;
         assert_eq!(store.load()?.bots[0].autonomy, Autonomy::AskEveryTime);
         assert_eq!(store.memory_search("old", "upgraded", 5)?, [note]);
+        Ok(())
+    }
+
+    #[test]
+    fn a_version_2_database_upgrades_to_vault_and_connector_tables() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join(DB_FILE);
+        {
+            let connection = Connection::open(&path)?;
+            connection.execute_batch(SCHEMA_V1)?;
+            connection.execute_batch(UPGRADE_TO_V2)?;
+            connection.execute_batch(
+                "CREATE TABLE schema_version (version INTEGER NOT NULL);
+                 INSERT INTO schema_version (version) VALUES (2);
+                 INSERT INTO bots (id, position, name, title, description, instructions, model,
+                   primary_thread, library, provider, connection_model, workspace_actions, base_url,
+                   autonomy)
+                 VALUES ('b', 0, 'Bot', '', '', '', '', 'c', '[]', '\"ollama\"', '', 0, '', 'run_alone');
+                 INSERT INTO memory_notes (id, bot_id, title, body, created_at, updated_at)
+                   VALUES ('n', 'b', 'Kept', '', 1, 1);",
+            )?;
+        }
+        let store = Store::open(&path)?;
+        assert_eq!(store.load()?.bots[0].autonomy, Autonomy::RunAlone);
+        assert_eq!(store.memory_list("b")?[0].title, "Kept");
+        assert!(store.connector_list()?.is_empty());
+        assert!(store.vault_grants_list()?.is_empty());
+        assert!(store.vault_audit_list(10)?.is_empty());
+        let connector = store.connector_upsert(&crate::connectors::ConnectorConfig {
+            name: "Jobs".into(),
+            ..Default::default()
+        })?;
+        store.vault_grants_upsert(&crate::vault_access::VaultGrant {
+            site: "x.com".into(),
+            user: "me".into(),
+            bot_ids: vec!["b".into()],
+        })?;
+        drop(store);
+        let store = Store::open(&path)?;
+        assert_eq!(store.connector_list()?, [connector]);
+        assert!(store.vault_grants_get("x.com", "me")?.allows_bot("b"));
+        let version: i64 =
+            store
+                .lock()?
+                .query_row("SELECT version FROM schema_version", [], |row| row.get(0))?;
+        assert_eq!(version, 3);
         Ok(())
     }
 

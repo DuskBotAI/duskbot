@@ -1,0 +1,115 @@
+use std::{sync::OnceLock, time::Duration};
+
+use anyhow::{ensure, Context, Result};
+use reqwest::{redirect::Policy, Client, Response, Url};
+
+fn build(direct: bool, connect: Duration) -> Client {
+    let mut builder = Client::builder()
+        .redirect(Policy::none())
+        .connect_timeout(connect)
+        .read_timeout(Duration::from_secs(120))
+        .user_agent(concat!("Silas/", env!("CARGO_PKG_VERSION")));
+    if direct {
+        builder = builder.no_proxy();
+    }
+    builder.build().expect("the HTTP client configuration is static")
+}
+
+/// Loopback servers (Ollama, local OpenAI-compatible servers, test doubles) bypass any system proxy.
+pub(crate) fn client(url: &str) -> Client {
+    static PROXIED: OnceLock<Client> = OnceLock::new();
+    static DIRECT: OnceLock<Client> = OnceLock::new();
+    if is_loopback(url) {
+        DIRECT.get_or_init(|| build(true, Duration::from_secs(3))).clone()
+    } else {
+        PROXIED.get_or_init(|| build(false, Duration::from_secs(15))).clone()
+    }
+}
+
+pub(crate) fn is_loopback(url: &str) -> bool {
+    Url::parse(url).ok().and_then(|url| url.host_str().map(str::to_owned)).is_some_and(|host| {
+        host == "localhost"
+            || host.trim_matches(['[', ']']).parse::<std::net::IpAddr>().is_ok_and(|ip| ip.is_loopback())
+    })
+}
+
+pub(crate) async fn read_limited(mut response: Response, limit: usize, too_large: &str) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.context("The connection closed while reading the response.")? {
+        ensure!(bytes.len() + chunk.len() <= limit, "{too_large}");
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+
+#[cfg(test)]
+pub(crate) mod mock {
+    use tokio::{
+        io::{AsyncReadExt, AsyncWriteExt},
+        net::TcpListener,
+        task::JoinHandle,
+    };
+
+    /// Serves one canned HTTP response on 127.0.0.1 and returns the raw request it received.
+    pub(crate) async fn serve(status: u16, content_type: &str, body: impl Into<Vec<u8>>) -> (String, JoinHandle<String>) {
+        serve_many(vec![(status, content_type.to_owned(), body.into())]).await
+    }
+
+    pub(crate) async fn serve_many(responses: Vec<(u16, String, Vec<u8>)>) -> (String, JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let handle = tokio::spawn(async move {
+            let mut requests = String::new();
+            for (status, content_type, body) in responses {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut raw = Vec::new();
+                let mut buffer = [0_u8; 4096];
+                loop {
+                    let count = socket.read(&mut buffer).await.unwrap();
+                    raw.extend_from_slice(&buffer[..count]);
+                    let text = String::from_utf8_lossy(&raw).to_string();
+                    if let Some(end) = text.find("\r\n\r\n") {
+                        let length = text[..end]
+                            .lines()
+                            .find_map(|line| line.to_ascii_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap()))
+                            .unwrap_or(0);
+                        if raw.len() >= end + 4 + length {
+                            break;
+                        }
+                    }
+                    if count == 0 {
+                        break;
+                    }
+                }
+                requests.push_str(&String::from_utf8_lossy(&raw));
+                let head = format!(
+                    "HTTP/1.1 {status} Mock\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                socket.write_all(head.as_bytes()).await.unwrap();
+                for piece in body.chunks(7) {
+                    socket.write_all(piece).await.unwrap();
+                    socket.flush().await.unwrap();
+                }
+                socket.shutdown().await.ok();
+            }
+            requests
+        });
+        (base, handle)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_loopback_hosts_bypass_the_proxy() {
+        assert!(is_loopback("http://127.0.0.1:11434/api/tags"));
+        assert!(is_loopback("http://localhost:1234/v1"));
+        assert!(is_loopback("http://[::1]:8080/v1"));
+        assert!(!is_loopback("https://api.openai.com/v1"));
+        assert!(!is_loopback("http://127.0.0.1.example.com/v1"));
+        assert!(!is_loopback("not a url"));
+    }
+}

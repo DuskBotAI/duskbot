@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/silas-core",
+    "crates/silas-ai",
+    "crates/silas-browser",
+    "crates/silas-connectors",
+    "app/src-tauri",
+]
+
+[workspace.package]
+version = "0.9.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+uuid = { version = "1", features = ["v4"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "process", "io-util", "fs"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service", "crypto-rust"] }
+silas-core = { path = "crates/silas-core" }
+silas-ai = { path = "crates/silas-ai" }
+silas-browser = { path = "crates/silas-browser" }
+silas-connectors = { path = "crates/silas-connectors" }

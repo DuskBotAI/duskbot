@@ -71,13 +71,23 @@ fun UiDevice.reachHome(timeoutMs: Long = 90_000) {
 }
 
 fun UiDevice.row(name: String): UiObject2 {
-    val row = wait(Until.findObject(By.descStartsWith(name)), 15_000) ?: error("no row for $name")
+    // a list keeps only the rows in view in the tree: a row further down is scrolled to, a slow drag at a time
+    var row = wait(Until.findObject(By.descStartsWith(name)), 5_000)
+    repeat(8) {
+        if (row != null) return@repeat
+        swipe(displayWidth / 2, displayHeight * 3 / 5, displayWidth / 2, displayHeight / 4, 120)
+        waitForIdle(1_000)
+        row = findObject(By.descStartsWith(name))
+    }
+    val found = row ?: error("no row for $name; on screen: ${onScreen()}")
     // a row low on the list sits under the floating search bar; bring it up first so the tap lands on the row
-    if (row.visibleBounds.bottom < displayHeight * 3 / 4) return row
+    if (found.visibleBounds.bottom < displayHeight * 3 / 4) return found
     // drag in the middle of the list; a scroll from the list's own edges starts on the bars and does nothing
     // slow, so the list does not fling on and swallow the tap that follows
     swipe(displayWidth / 2, displayHeight * 3 / 5, displayWidth / 2, displayHeight / 4, 120)
     waitForIdle(1_500)
+    // at the list's end the drag only stretches it, and a tap while the stretch settles stops it instead of clicking
+    SystemClock.sleep(800)
     return findObject(By.descStartsWith(name)) ?: error("no row for $name after scrolling")
 }
 
@@ -152,8 +162,9 @@ fun UiDevice.sendAndWaitForReply(text: String) {
 }
 
 fun UiDevice.toggleFolder(name: String = Dusk.FOLDER) {
-    tap(By.text(name), "folder $name"); waitForIdle(800)
-    tap(By.text(name), "folder $name"); waitForIdle(800)
+    // folding moves the header while the rows slide; the second tap waits for it to land, or it opens the chat below
+    tap(By.text(name), "folder $name"); waitForIdle(800); SystemClock.sleep(600)
+    tap(By.text(name), "folder $name"); waitForIdle(800); SystemClock.sleep(600)
 }
 
 fun UiDevice.searchFor(query: String) {

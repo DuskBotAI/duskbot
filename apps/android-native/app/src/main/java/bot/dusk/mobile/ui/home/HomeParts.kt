@@ -111,7 +111,7 @@ private fun WorkingArc(color: androidx.compose.ui.graphics.Color, modifier: Modi
 fun HomeEntry.previewLine(): String {
     if (this is HomeEntry.Bot && bot.activity == "waiting-on-you") return "Needs you"
     if (busy) return "Working…"
-    val text = last?.text?.let(ChatRows::botTextForDisplay)?.lineSequence()?.firstOrNull { it.isNotBlank() }?.let(::plainLine).orEmpty()
+    val text = last?.text?.let(ChatRows::botTextForDisplay)?.let(::previewText).orEmpty()
     return text.ifEmpty { if (last?.attachments.isNullOrEmpty()) "No messages yet" else "Attachment" }
 }
 
@@ -120,6 +120,18 @@ private val MarkdownLink = Regex("""!?\[([^\]]*)]\([^)]*\)""")
 
 /** One line of markdown as plain words, for a one-line preview. */
 internal fun plainLine(line: String): String = line.replace(MarkdownLink, "$1").replace(MarkdownMarks, "").trim()
+
+/**
+ * A message as one line of plain words, the way a messenger previews it: every line joined, code fences dropped, so a
+ * message that opens with `{` or a fence still reads as its words.
+ */
+internal fun previewText(text: String): String =
+    text.lineSequence().filterNot { it.trimStart().startsWith("```") }.map(::plainLine).filter { it.isNotEmpty() }
+        .take(PREVIEW_LINES).joinToString(" ").replace(Spaces, " ").take(PREVIEW_CHARS)
+
+private val Spaces = Regex("\\s+")
+private const val PREVIEW_LINES = 6
+private const val PREVIEW_CHARS = 200
 
 fun HomeEntry.lastAt(): Long = last?.at?.takeIf { it > 0 }
     ?: (this as? HomeEntry.Bot)?.bot?.tasks?.maxOfOrNull { it.updatedAt ?: it.createdAt } ?: 0L

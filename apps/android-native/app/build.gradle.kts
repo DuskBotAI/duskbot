@@ -37,6 +37,11 @@ android {
 
 kotlin { jvmToolchain(21) }
 
+baselineProfile {
+    // the repo's root .gitignore drops every folder named release, so the profile lives under main where git keeps it
+    mergeIntoMain = true
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(platform(libs.compose.bom))

@@ -137,7 +137,7 @@ import bot.dusk.mobile.ui.sheets.hideThen
 import bot.dusk.mobile.ui.sheets.rememberDuskSheetState
 import bot.dusk.mobile.ui.shell.Presence
 import bot.dusk.mobile.ui.shell.markFirstDraw
-import bot.dusk.mobile.ui.home.plainLine
+import bot.dusk.mobile.ui.home.previewText
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
 import bot.dusk.mobile.ui.settings.AiConsent
 import bot.dusk.mobile.ui.settings.rememberReduceEffects
@@ -352,7 +352,7 @@ fun ChatScreen(
     fun transcript(): String = rows.joinToString("\n\n") { r -> (if (r.mine) "**You:** " else "**$name:** ") + r.text }
     // the hold menu's Reply and a swipe to the right both start a reply the same way
     fun startReply(row: ChatRow) {
-        val plain = plainLine(row.text.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty())
+        val plain = previewText(row.text)
         replyTo = ReplyTarget(row.id, if (row.mine) "yourself" else name, plain.trimStart('#', ' ', '>', '-', '*'))
         scope.launch { delay(180); fieldFocus.requestFocus(); keyboard?.show() }
     }
@@ -427,7 +427,7 @@ fun ChatScreen(
         pinnedId?.let { id ->
             val pinned = thread.branch.firstOrNull { it.id == id }
             PinnedLine(
-                text = pinned?.let { m -> plainLine(ChatRowModel.rows(listOf(m), emptyMap()).firstOrNull()?.text?.lineSequence()?.firstOrNull { it.isNotBlank() }.orEmpty()) },
+                text = pinned?.let { m -> previewText(ChatRowModel.rows(listOf(m), emptyMap()).firstOrNull()?.text.orEmpty()) },
                 onJump = { haptics.play(Haptic.Light); focusTarget = ChatFocusTarget(id, onActivePath = pinned != null) },
                 onUnpin = { haptics.play(Haptic.Light); scope.launch { if (!vm.pin(null)) failNote("Couldn't unpin it. Try again") } },
                 modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 4.dp),

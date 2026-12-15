@@ -39,7 +39,7 @@ import bot.dusk.mobile.ui.chat.MascotMood
 import bot.dusk.mobile.ui.home.HomeRowContent
 import bot.dusk.mobile.ui.home.lastAt
 import bot.dusk.mobile.ui.home.listTime
-import bot.dusk.mobile.ui.home.plainLine
+import bot.dusk.mobile.ui.home.previewText
 import bot.dusk.mobile.ui.theme.DuskSize
 import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.theme.DuskType
@@ -105,7 +105,7 @@ fun roomPreview(entry: HomeEntry.Room, bots: List<WireBot>): String {
     }
     val last = entry.last ?: return "No messages yet"
     val line = (if (last.role == "user") last.text.orEmpty() else ChatRows.botTextForDisplay(last.text))
-        .lineSequence().firstOrNull { it.isNotBlank() }?.let(::plainLine).orEmpty()
+        .let(::previewText)
         .ifEmpty { if (last.attachments.isNullOrEmpty()) "" else "Attachment" }
     if (line.isEmpty()) return "No messages yet"
     return when {

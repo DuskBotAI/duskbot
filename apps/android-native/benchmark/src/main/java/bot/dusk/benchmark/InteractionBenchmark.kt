@@ -17,6 +17,7 @@ import bot.dusk.perf.scrollTranscript
 import bot.dusk.perf.searchFor
 import bot.dusk.perf.sendAndWaitForReply
 import bot.dusk.perf.toggleFolder
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,6 +26,7 @@ import org.junit.runner.RunWith
  * Frame timing for the main flows, each measured from a warm Home. Only the measure block is traced, so setup
  * (launching, opening the chat to scroll) does not count. Long and streaming chats come from the bench fixture:
  * Longread has 40 long markdown turns, Pulse starts empty and grows a turn per streaming iteration.
+ * `-e compilation none` measures JIT only (a sideloaded APK before profiles); the default is the shipped baseline profile.
  */
 @RunWith(AndroidJUnit4::class)
 class InteractionBenchmark {
@@ -55,10 +57,14 @@ class InteractionBenchmark {
     private fun frames(setup: MacrobenchmarkScope.() -> Unit, measure: MacrobenchmarkScope.() -> Unit) = rule.measureRepeated(
         packageName = Dusk.PKG,
         metrics = listOf(FrameTimingMetric()),
-        compilationMode = CompilationMode.Partial(BaselineProfileMode.Require),
+        compilationMode = compilation(),
         startupMode = StartupMode.WARM,
         iterations = ITERATIONS,
         setupBlock = setup,
         measureBlock = measure,
     )
+
+    private fun compilation(): CompilationMode =
+        if (InstrumentationRegistry.getArguments().getString("compilation") == "none") CompilationMode.None()
+        else CompilationMode.Partial(BaselineProfileMode.Require)
 }

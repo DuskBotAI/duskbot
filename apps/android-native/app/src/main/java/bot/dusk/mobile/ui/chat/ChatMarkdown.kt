@@ -192,7 +192,9 @@ private fun rememberReplyLook(onCopy: (String) -> Unit): ReplyLook {
     )
     // the renderer (0.46.0) puts three block spacers between paragraphs (two line ends and the paragraph), so 3.7 sets them 10 apart
     val padding = markdownPadding(block = 3.7.dp, list = 0.dp, listItemTop = 3.dp, listItemBottom = 3.dp, listIndent = 6.dp, codeBlock = PaddingValues(start = 14.dp, end = 14.dp, bottom = 4.dp))
-    val dimens = markdownDimens(codeBackgroundCornerSize = 14.dp, blockQuoteThickness = 2.dp)
+    // the renderer (0.46.0) gives every column one width and scrolls sideways past the bubble: at its 160 a three-column table
+    // already hides a column, so a column asks for 96 and spreads to fill whatever room there is
+    val dimens = markdownDimens(codeBackgroundCornerSize = 14.dp, blockQuoteThickness = 2.dp, tableCellWidth = 96.dp, tableCellPadding = 12.dp)
     val copy by androidx.compose.runtime.rememberUpdatedState(onCopy)
     val highlights = remember(c.dark) { Highlights.Builder().theme(SyntaxThemes.default(darkMode = c.dark)) }
     val components = remember(highlights) {

@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 
 /**
  * `ANDROID_SERIAL=emulator-5592 ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.pairLink=...`
- * writes app/src/release/generated/baselineProfiles/{baseline,startup}-prof.txt. The startup profile (includeInStartupProfile)
+ * writes app/src/main/generated/baselineProfiles/{baseline,startup}-prof.txt. The startup profile (includeInStartupProfile)
  * covers launch to a loaded Home; the rest covers the screens people use right after.
  */
 @RunWith(AndroidJUnit4::class)

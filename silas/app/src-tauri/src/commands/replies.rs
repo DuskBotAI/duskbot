@@ -16,7 +16,7 @@ use silas_connectors::{gmail, jobs};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::approval::AppApprover;
-use crate::dto::{message_view, speaker_prefix, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ToolEvent, WorkspaceView};
+use crate::dto::{message_view, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ToolEvent, WorkspaceView};
 use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::prompt::{system_prompt, SkillAccess};
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
@@ -44,7 +44,7 @@ fn title_from(text: &str) -> String {
     title
 }
 
-fn view(state: &AppState, chat_id: &str, message: &Message) -> MessageView {
+pub(crate) fn view(state: &AppState, chat_id: &str, message: &Message) -> MessageView {
     let ws = state.ws();
     let members: Vec<&Bot> = match ws.chats.iter().find(|c| c.id == chat_id) {
         Some(chat) if chat.is_group => ws.bots.iter().collect(),
@@ -53,7 +53,7 @@ fn view(state: &AppState, chat_id: &str, message: &Message) -> MessageView {
     message_view(message, &members)
 }
 
-fn save_user_message(state: &AppState, chat_id: &str, body: &str) -> Result<Message> {
+pub(crate) fn save_user_message(state: &AppState, chat_id: &str, body: &str) -> Result<Message> {
     let message = new_message("user", body.to_owned());
     let mut ws = state.ws();
     let chat = find_chat(&mut ws, chat_id)?;
@@ -71,13 +71,13 @@ fn save_user_message(state: &AppState, chat_id: &str, body: &str) -> Result<Mess
     Ok(message)
 }
 
-fn last_user_message(state: &AppState, chat_id: &str) -> Result<Message> {
+pub(crate) fn last_user_message(state: &AppState, chat_id: &str) -> Result<Message> {
     let mut ws = state.ws();
     let chat = find_chat(&mut ws, chat_id)?;
     chat.messages.iter().rev().find(|m| m.role == "user").cloned().context("Write a message first.")
 }
 
-fn begin(state: &Arc<AppState>, chat_id: &str, work: impl Future<Output = ()> + Send + 'static) -> Result<()> {
+pub(crate) fn begin(state: &Arc<AppState>, chat_id: &str, work: impl Future<Output = ()> + Send + 'static) -> Result<()> {
     let mut replies = lock(&state.replies);
     if replies.get(chat_id).is_some_and(|r| !r.is_finished()) {
         bail!("A reply is already on its way. Stop it or wait for it to finish.");
@@ -93,11 +93,11 @@ fn begin(state: &Arc<AppState>, chat_id: &str, work: impl Future<Output = ()> + 
     Ok(())
 }
 
-fn emit_done(app: &AppHandle, done: ReplyDone) {
+pub(crate) fn emit_done(app: &AppHandle, done: ReplyDone) {
     let _ = app.emit("reply:done", done);
 }
 
-fn emit_error(app: &AppHandle, chat_id: &str, error: String) {
+pub(crate) fn emit_error(app: &AppHandle, chat_id: &str, error: String) {
     let _ = app.emit("reply:error", ReplyError { chat_id: chat_id.to_owned(), error });
 }
 
@@ -164,21 +164,21 @@ fn proposed(action: &PendingAction) -> ProposedAction {
     view
 }
 
-struct Turn {
+pub(crate) struct Turn {
     bot: Bot,
     chat_id: String,
     own_chat: bool,
-    request: AgentRequest,
+    pub(crate) request: AgentRequest,
 }
 
 /// What a turn left for the chat: its text and the changes that still need the person's approval.
-struct TurnReply {
-    text: String,
+pub(crate) struct TurnReply {
+    pub(crate) text: String,
     actions: Vec<Action>,
     connected_task: Option<ConnectedTask>,
 }
 
-fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &str) -> Turn {
+pub(crate) fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &str) -> Turn {
     let notes = state.store.memory_list(&bot.id).unwrap_or_default();
     let skills = skills::list(&state.data_dir, &bot.id).unwrap_or_default();
     let access = if bot.connection.provider.is_plan() { SkillAccess::Inline } else { SkillAccess::Tools };
@@ -217,7 +217,7 @@ fn emit_tool(app: &AppHandle, chat_id: &str, bot_id: &str, event: AgentEvent) {
     let _ = app.emit("agent:tool", tool);
 }
 
-async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn) -> Result<TurnReply> {
+pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn) -> Result<TurnReply> {
     let Turn { bot, chat_id, own_chat, request } = turn;
     let _ = app.emit("reply:delta", ReplyDelta { chat_id: &chat_id, bot_id: &bot.id, text: "" });
     if bot.connection.provider.is_plan() {
@@ -331,57 +331,7 @@ fn finish_bot_reply(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &s
 
 #[tauri::command]
 pub async fn group_send(app: AppHandle, shared: State<'_, Shared>, chat_id: String, text: String) -> Res<MessageView> {
-    let state = shared.get()?;
-    let body = text.trim().to_owned();
-    let members: Vec<Bot> = {
-        let ws = state.ws();
-        let chat = ws.chats.iter().find(|c| c.id == chat_id).ok_or("This chat no longer exists.")?;
-        chat.member_ids.iter().filter_map(|id| ws.bots.iter().find(|b| &b.id == id).cloned()).collect()
-    };
-    if members.is_empty() {
-        return Err("Add at least one bot under Members to chat in this group.".into());
-    }
-    let saved = if body.is_empty() {
-        last_user_message(&state, &chat_id).map_err(crate::state::text)?
-    } else {
-        save_user_message(&state, &chat_id, &body).map_err(crate::state::text)?
-    };
-    let worker = state.clone();
-    let id = chat_id.clone();
-    begin(&state, &chat_id, async move {
-        let mut skipped = Vec::new();
-        let count = members.len();
-        for (index, bot) in members.into_iter().enumerate() {
-            let next = {
-                let ws = worker.ws();
-                let Some(chat) = ws.chats.iter().find(|c| c.id == id) else { return };
-                turn(&worker, &bot, chat, &ws.openai_default_model)
-            };
-            let more = index + 1 < count;
-            match run_turn(&app, &worker, next).await {
-                Ok(reply) if !reply.text.trim().is_empty() => {
-                    let stored = format!("{}{}", speaker_prefix(&bot.name), reply.text.trim_start());
-                    match worker.append(&id, new_message("assistant", stored)) {
-                        Ok(saved) => {
-                            let message = Some(view(&worker, &id, &saved));
-                            emit_done(&app, ReplyDone { chat_id: id.clone(), bot_id: Some(bot.id.clone()), message, actions: Vec::new(), more });
-                        }
-                        Err(error) => return emit_error(&app, &id, crate::state::text(error)),
-                    }
-                }
-                Ok(_) => emit_done(&app, ReplyDone { chat_id: id.clone(), bot_id: Some(bot.id.clone()), message: None, actions: Vec::new(), more }),
-                Err(error) => {
-                    skipped.push(format!("{}: {error:#}", bot.name));
-                    emit_done(&app, ReplyDone { chat_id: id.clone(), bot_id: Some(bot.id.clone()), message: None, actions: Vec::new(), more });
-                }
-            }
-        }
-        if !skipped.is_empty() {
-            emit_error(&app, &id, format!("Some members could not reply. {}", skipped.join(" · ")));
-        }
-    })
-    .map_err(crate::state::text)?;
-    Ok(view(&state, &chat_id, &saved))
+    crate::commands::rooms::send(app, shared.get()?, chat_id, text).await
 }
 
 #[tauri::command]
@@ -501,12 +451,7 @@ pub fn apply_action(state: &AppState, chat_id: &str, bot_id: &str, action: Actio
             let before = ws.routines.clone();
             ws.routines.push(Routine {
                 id: new_id(),
-                name: name.clone(),
-                prompt,
-                bot_id: Some(bot_id.to_owned()),
-                schedule: schedule.map_or(serde_json::Value::Null, |s| json!({ "suggested": s })),
-                was_enabled: false,
-                created_here: true,
+                ..crate::routines::from_tool(bot_id, name.clone(), prompt, schedule.as_deref(), false, crate::state::now_ms())
             });
             if let Err(error) = state.store.save(&ws) {
                 ws.routines = before;

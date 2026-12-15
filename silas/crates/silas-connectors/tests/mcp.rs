@@ -36,17 +36,23 @@ impl SecretStore for Secrets {
 }
 
 fn server_binary() -> PathBuf {
-    let exe = std::env::current_exe().unwrap();
-    let dir = exe.parent().unwrap().parent().unwrap().join("examples");
-    let path = dir.join(format!("mcp_test_server{}", std::env::consts::EXE_SUFFIX));
-    if !path.exists() {
-        let status = std::process::Command::new(env!("CARGO"))
-            .args(["build", "-p", "silas-connectors", "--example", "mcp_test_server"])
-            .status()
+    static PATH: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    PATH.get_or_init(|| {
+        let output = std::process::Command::new(env!("CARGO"))
+            .args(["build", "-p", "silas-connectors", "--example", "mcp_test_server", "--message-format=json"])
+            .stderr(std::process::Stdio::inherit())
+            .output()
             .unwrap();
-        assert!(status.success());
-    }
-    path
+        assert!(output.status.success());
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .lines()
+            .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+            .find(|message| message["target"]["name"] == "mcp_test_server" && message["executable"].is_string())
+            .map(|message| PathBuf::from(message["executable"].as_str().unwrap()))
+            .expect("cargo reports the example's executable")
+    })
+    .clone()
 }
 
 fn call(name: &str, arguments: Value) -> ToolCall {

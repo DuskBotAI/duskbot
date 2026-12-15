@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Check, CircleAlert, KeyRound, RotateCcw, Upload } from "../icons";
 import { cn } from "@/lib/cn";
+import { friendlyError } from "@/lib/plain-error";
 import { myDefaultBot, useViewerEmail } from "@/lib/default-bot";
 import { applyMigration, listMigrationJournal, undoMigration, type MigrationJournalEntry } from "@/lib/migration-journal";
 import { useStore } from "@/state/store";
@@ -46,7 +47,7 @@ export function MigrationWizard({ onOpenConnections }: { onOpenConnections?: () 
       setIncludePresets(result.presets.length > 0);
       setStep("preview");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not read that export file.");
+      setError(friendlyError(err, "Could not read that export file."));
     } finally {
       setBusy(false);
     }
@@ -67,7 +68,7 @@ export function MigrationWizard({ onOpenConnections }: { onOpenConnections?: () 
       setIncludePresets(result.presets.length > 0);
       setStep("preview");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not parse pasted content.");
+      setError(friendlyError(err, "Could not parse pasted content."));
     } finally {
       setBusy(false);
     }
@@ -88,7 +89,7 @@ export function MigrationWizard({ onOpenConnections }: { onOpenConnections?: () 
       setJournal(listMigrationJournal());
       setStep("done");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Migration failed. Nothing partial was committed.");
+      setError(friendlyError(err, "Migration failed. Nothing partial was committed."));
     } finally {
       setBusy(false);
     }
@@ -105,7 +106,7 @@ export function MigrationWizard({ onOpenConnections }: { onOpenConnections?: () 
         if (lastEntry?.id === id) setLastEntry(null);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not undo migration.");
+      setError(friendlyError(err, "Could not undo migration."));
     } finally {
       setBusy(false);
     }

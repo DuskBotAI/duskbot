@@ -21,7 +21,7 @@ import type {
 } from "./types";
 
 export type Scope = "bots" | "all" | "groups";
-export type PanelTab = "model" | "memory" | "skills" | "computer" | "library" | "activity";
+export type PanelTab = "model" | "memory" | "skills" | "computer" | "library" | "activity" | "routines";
 export type SettingsTab = "providers" | "bots" | "vault" | "connectors" | "move" | "appearance";
 
 export interface ReplyState {
@@ -73,7 +73,7 @@ class AppStore {
   });
   providers = $state<ProviderStatus[]>([]);
 
-  view = $state<"chats" | "settings">("chats");
+  view = $state<"chats" | "settings" | "routines">("chats");
   settingsTab = $state<SettingsTab>("providers");
   settingsProvider = $state<ProviderId>("chat_gpt_plan");
   settingsBotId = $state<string | null>(null);

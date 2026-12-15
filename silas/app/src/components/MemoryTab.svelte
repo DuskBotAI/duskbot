@@ -4,6 +4,8 @@
   import { app } from "../lib/state.svelte";
   import type { Bot, MemoryNote } from "../lib/types";
   import Icon from "./Icon.svelte";
+  import EmptyHint from "./EmptyHint.svelte";
+  import Skeleton from "./Skeleton.svelte";
 
   let { bot }: { bot: Bot } = $props();
 
@@ -111,11 +113,11 @@
 
 <div class="notes">
   {#if notes === undefined}
-    <p class="note">Loading memory…</p>
+    <Skeleton rows={3} label="Loading memory" />
   {:else if notes.length === 0}
-    <p class="note">
-      Nothing saved yet. {bot.name} keeps short notes here when you share something worth remembering, and you can add your own.
-    </p>
+    <EmptyHint icon="book" title="Nothing remembered yet">
+      {bot.name} keeps short notes here when you share something worth remembering, and you can add your own.
+    </EmptyHint>
   {:else if shown.length === 0}
     <p class="note">No notes match “{query.trim()}”.</p>
   {/if}

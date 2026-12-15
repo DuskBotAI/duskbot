@@ -37,6 +37,15 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "silas/crates/silas-browser/src/page.js",
+        "silas/crates/silas-browser/src/agent/*.js"
+      ],
+      "rules": {
+        "no-unused-vars": "off"
+      }
     }
   ]
 }

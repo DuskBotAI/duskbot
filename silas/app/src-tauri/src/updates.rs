@@ -1,0 +1,327 @@
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
+
+use anyhow::{bail, Context, Result};
+use semver::Version;
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Emitter};
+
+use crate::state::lock;
+
+pub const DEFAULT_REPOSITORY: &str = "Hrithik028/Huskbot";
+const GITHUB_API: &str = "https://api.github.com";
+const TAG_PREFIX: &str = "silas-v";
+const CHECK_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
+const FIRST_CHECK_AFTER: Duration = Duration::from_secs(5);
+pub const EVENT: &str = "update:available";
+/// Key under `plugins` in `tauri.conf.json` whose `repository` names the GitHub repository to check.
+const CONFIG_KEY: &str = "silas-updates";
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Update {
+    pub version: String,
+    pub name: String,
+    pub url: String,
+}
+
+/// `<data_dir>/updates.json`, which people may edit.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct UpdateSettings {
+    /// `owner/name` of the GitHub repository whose `silas-v*` releases are checked, in place of the
+    /// one in `tauri.conf.json`.
+    pub repository: Option<String>,
+    /// Turns the update check off.
+    pub disabled: bool,
+    /// The version whose banner the person closed; it is not shown again.
+    pub dismissed: Option<String>,
+}
+
+fn settings_file(data_dir: &Path) -> PathBuf {
+    data_dir.join("updates.json")
+}
+
+impl UpdateSettings {
+    pub fn load(data_dir: &Path) -> Self {
+        std::fs::read(settings_file(data_dir)).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default()
+    }
+
+    pub fn save(&self, data_dir: &Path) -> Result<()> {
+        std::fs::create_dir_all(data_dir)?;
+        std::fs::write(settings_file(data_dir), serde_json::to_vec_pretty(self)?)?;
+        Ok(())
+    }
+}
+
+#[derive(Deserialize)]
+struct Release {
+    tag_name: String,
+    html_url: String,
+    #[serde(default)]
+    name: Option<String>,
+    #[serde(default)]
+    draft: bool,
+    #[serde(default)]
+    prerelease: bool,
+}
+
+fn valid_repository(repository: &str) -> bool {
+    let mut parts = repository.split('/');
+    let part_ok = |part: Option<&str>| {
+        part.is_some_and(|p| !p.is_empty() && p != "." && p != ".." && p.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c)))
+    };
+    part_ok(parts.next()) && part_ok(parts.next()) && parts.next().is_none()
+}
+
+fn newest(releases: Vec<Release>, current: &Version) -> Option<Update> {
+    releases
+        .into_iter()
+        .filter(|r| !r.draft && !r.prerelease)
+        .filter_map(|r| {
+            let version = Version::parse(r.tag_name.strip_prefix(TAG_PREFIX)?).ok()?;
+            (version.pre.is_empty() && version > *current).then_some((version, r))
+        })
+        .max_by(|(a, _), (b, _)| a.cmp(b))
+        .map(|(version, r)| Update {
+            name: r.name.filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("Silas {version}")),
+            version: version.to_string(),
+            url: r.html_url,
+        })
+}
+
+/// The newest published `silas-v*` release of `repository` that is newer than `current`.
+pub async fn check(client: &reqwest::Client, api_base: &str, repository: &str, current: &Version) -> Result<Option<Update>> {
+    if !valid_repository(repository) {
+        bail!("The update repository must look like owner/name.");
+    }
+    let response = client
+        .get(format!("{api_base}/repos/{repository}/releases?per_page=100"))
+        .header(reqwest::header::USER_AGENT, concat!("Silas/", env!("CARGO_PKG_VERSION")))
+        .header(reqwest::header::ACCEPT, "application/vnd.github+json")
+        .header("X-GitHub-Api-Version", "2022-11-28")
+        .timeout(Duration::from_secs(20))
+        .send()
+        .await
+        .context("Could not reach GitHub")?;
+    if !response.status().is_success() {
+        bail!("GitHub answered {} for the releases of {repository}", response.status());
+    }
+    let releases: Vec<Release> = response.json().await.context("GitHub's release list was not readable")?;
+    Ok(newest(releases, current))
+}
+
+fn current_version() -> Version {
+    Version::parse(env!("CARGO_PKG_VERSION")).expect("the crate version is semver")
+}
+
+fn configured_repository(app: &AppHandle) -> Option<String> {
+    let config = app.config().plugins.0.get(CONFIG_KEY)?;
+    config.get("repository")?.as_str().map(str::to_owned)
+}
+
+static FOUND: Mutex<Option<Update>> = Mutex::new(None);
+static STARTED: OnceLock<()> = OnceLock::new();
+
+fn shown(found: Option<Update>, settings: &UpdateSettings) -> Option<Update> {
+    found.filter(|u| settings.dismissed.as_deref() != Some(u.version.as_str()))
+}
+
+/// Starts the startup and daily checks once per app run; later calls do nothing.
+pub fn start(app: &AppHandle, data_dir: PathBuf) {
+    if STARTED.set(()).is_err() {
+        return;
+    }
+    let app = app.clone();
+    let built_in = configured_repository(&app).unwrap_or_else(|| DEFAULT_REPOSITORY.to_owned());
+    tauri::async_runtime::spawn(async move {
+        let client = reqwest::Client::new();
+        let current = current_version();
+        tokio::time::sleep(FIRST_CHECK_AFTER).await;
+        loop {
+            let settings = UpdateSettings::load(&data_dir);
+            if !settings.disabled {
+                let repository = settings.repository.clone().unwrap_or_else(|| built_in.clone());
+                if let Ok(found) = check(&client, GITHUB_API, &repository, &current).await {
+                    *lock(&FOUND) = found.clone();
+                    if let Some(update) = shown(found, &settings) {
+                        let _ = app.emit_to(crate::MAIN_WEBVIEW, EVENT, update);
+                    }
+                }
+            }
+            tokio::time::sleep(CHECK_EVERY).await;
+        }
+    });
+}
+
+pub fn available(data_dir: &Path) -> Option<Update> {
+    shown(lock(&FOUND).clone(), &UpdateSettings::load(data_dir))
+}
+
+pub fn dismiss(data_dir: &Path, version: &str) -> Result<()> {
+    let mut settings = UpdateSettings::load(data_dir);
+    settings.dismissed = Some(version.to_owned());
+    settings.save(data_dir)
+}
+
+pub const PROGRESS_EVENT: &str = "update:progress";
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Progress {
+    pub downloaded: u64,
+    pub total: Option<u64>,
+}
+
+/// The `latest.json` that the release workflow attaches to the `silas-v<version>` release.
+fn manifest_url(repository: &str, version: &str) -> String {
+    format!("https://github.com/{repository}/releases/download/{TAG_PREFIX}{version}/latest.json")
+}
+
+/// Downloads `version`, checks its signature against the key in `tauri.conf.json`, installs it and restarts Silas.
+pub async fn install(app: &AppHandle, data_dir: &Path, version: &str) -> Result<()> {
+    use tauri_plugin_updater::UpdaterExt;
+    let built_in = configured_repository(app).unwrap_or_else(|| DEFAULT_REPOSITORY.to_owned());
+    let repository = UpdateSettings::load(data_dir).repository.unwrap_or(built_in);
+    if !valid_repository(&repository) {
+        bail!("The update repository must look like owner/name.");
+    }
+    let endpoint = manifest_url(&repository, version).parse().context("The update address is not valid")?;
+    let update = app
+        .updater_builder()
+        .endpoints(vec![endpoint])
+        .context("The update address is not valid")?
+        .build()
+        .context("The updater could not start")?
+        .check()
+        .await
+        .context("Could not read the update")?
+        .context("This version has no installer for this computer yet")?;
+    let progress = app.clone();
+    let mut downloaded = 0u64;
+    update
+        .download_and_install(
+            move |chunk, total| {
+                downloaded += chunk as u64;
+                let _ = progress.emit_to(crate::MAIN_WEBVIEW, PROGRESS_EVENT, Progress { downloaded, total });
+            },
+            || {},
+        )
+        .await
+        .context("The update could not be installed")?;
+    app.restart();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+
+    /// Answers one request with `status` and `body`, and hands back the request line it got.
+    async fn serve_once(status: &'static str, body: String) -> (String, tokio::task::JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let handle = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut request = Vec::new();
+            let mut buf = [0u8; 1024];
+            while !request.windows(4).any(|w| w == b"\r\n\r\n") {
+                let n = socket.read(&mut buf).await.unwrap();
+                if n == 0 {
+                    break;
+                }
+                request.extend_from_slice(&buf[..n]);
+            }
+            let response = format!(
+                "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            socket.write_all(response.as_bytes()).await.unwrap();
+            String::from_utf8_lossy(&request).into_owned()
+        });
+        (base, handle)
+    }
+
+    #[test]
+    fn manifests_come_from_the_versions_release() {
+        assert_eq!(
+            manifest_url("o/r", "1.2.3"),
+            "https://github.com/o/r/releases/download/silas-v1.2.3/latest.json"
+        );
+    }
+
+    fn release(tag: &str, draft: bool, prerelease: bool) -> serde_json::Value {
+        serde_json::json!({
+            "tag_name": tag,
+            "html_url": format!("https://github.com/o/r/releases/tag/{tag}"),
+            "name": "",
+            "draft": draft,
+            "prerelease": prerelease,
+        })
+    }
+
+    #[tokio::test]
+    async fn the_newest_silas_release_above_the_current_version_is_offered() {
+        let body = serde_json::json!([
+            release("v9.9.9", false, false),
+            release("silas-v0.13.0", false, false),
+            release("silas-v0.14.0-beta.1", false, false),
+            release("silas-v0.15.0", true, false),
+            release("silas-v0.16.0", false, true),
+            release("silas-v0.13.2", false, false),
+            release("silas-vnot-a-version", false, false),
+        ])
+        .to_string();
+        let (base, request) = serve_once("200 OK", body).await;
+        let found = check(&reqwest::Client::new(), &base, "o/r", &Version::new(0, 12, 0)).await.unwrap();
+        assert_eq!(
+            found,
+            Some(Update {
+                version: "0.13.2".into(),
+                name: "Silas 0.13.2".into(),
+                url: "https://github.com/o/r/releases/tag/silas-v0.13.2".into(),
+            })
+        );
+        let request = request.await.unwrap();
+        assert!(request.starts_with("GET /repos/o/r/releases?per_page=100 HTTP/1.1"), "{request}");
+        assert!(request.to_ascii_lowercase().contains("user-agent: silas/"), "{request}");
+    }
+
+    #[tokio::test]
+    async fn nothing_newer_means_no_update() {
+        let body = serde_json::json!([release("silas-v0.12.0", false, false), release("silas-v0.11.3", false, false)]).to_string();
+        let (base, _) = serve_once("200 OK", body).await;
+        assert_eq!(check(&reqwest::Client::new(), &base, "o/r", &Version::new(0, 12, 0)).await.unwrap(), None);
+    }
+
+    #[tokio::test]
+    async fn an_error_status_is_an_error() {
+        let (base, _) = serve_once("403 Forbidden", r#"{"message":"rate limited"}"#.into()).await;
+        let error = check(&reqwest::Client::new(), &base, "o/r", &Version::new(0, 12, 0)).await.unwrap_err();
+        assert!(error.to_string().contains("403"), "{error}");
+    }
+
+    #[tokio::test]
+    async fn a_malformed_repository_is_refused_before_any_request() {
+        for repository in ["", "owner", "a/b/c", "../x", "o/r?x=1", "o/.."] {
+            assert!(check(&reqwest::Client::new(), "http://127.0.0.1:9", repository, &Version::new(0, 1, 0)).await.is_err(), "{repository}");
+        }
+        assert!(valid_repository(DEFAULT_REPOSITORY));
+    }
+
+    #[test]
+    fn a_dismissed_version_is_hidden_and_settings_round_trip() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(UpdateSettings::load(dir.path()), UpdateSettings::default());
+        let update = Update { version: "1.0.0".into(), name: "Silas 1.0.0".into(), url: "https://example.com".into() };
+        assert_eq!(shown(Some(update.clone()), &UpdateSettings::load(dir.path())), Some(update.clone()));
+        dismiss(dir.path(), "1.0.0").unwrap();
+        assert_eq!(shown(Some(update.clone()), &UpdateSettings::load(dir.path())), None);
+        let newer = Update { version: "1.1.0".into(), ..update };
+        assert_eq!(shown(Some(newer.clone()), &UpdateSettings::load(dir.path())), Some(newer));
+        std::fs::write(settings_file(dir.path()), "{broken").unwrap();
+        assert_eq!(UpdateSettings::load(dir.path()), UpdateSettings::default());
+    }
+}

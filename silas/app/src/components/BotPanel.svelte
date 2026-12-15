@@ -8,6 +8,8 @@
   import Icon, { type IconName } from "./Icon.svelte";
   import MemoryTab from "./MemoryTab.svelte";
   import SkillsTab from "./SkillsTab.svelte";
+  import RoutinesTab from "./routines/RoutinesTab.svelte";
+  import { routines as routineStore } from "../lib/routines.svelte";
 
   let { bot, chat }: { bot: Bot; chat: Chat | null } = $props();
 
@@ -17,6 +19,7 @@
     { id: "skills", label: "Skills", icon: "spark" },
     { id: "computer", label: "Browser", icon: "globe" },
     { id: "library", label: "Library", icon: "folder" },
+    { id: "routines", label: "Routines", icon: "calendar" },
     { id: "activity", label: "Activity", icon: "activity" },
   ];
 
@@ -97,6 +100,11 @@
     if (app.panelTab === "computer" && !app.workspace.externalBrowser) void app.refreshPane(bot.id);
   });
   const routines = $derived(app.workspace.routines.filter((r) => r.botId === bot.id));
+  function routineState(id: string): string {
+    const live = routineStore.list.find((r) => r.id === id);
+    if (!live) return "Paused";
+    return live.enabled ? `On · ${live.scheduleText}` : "Paused";
+  }
   const files = $derived.by(() => {
     const q = query.trim().toLowerCase();
     const list = [...bot.library]
@@ -411,6 +419,8 @@
         </div>
         <p class="note">Prefer Chrome for applications? Turn on <em>Use external Chrome for applications</em> in Settings → Connectors.</p>
       {/if}
+    {:else if app.panelTab === "routines"}
+      <RoutinesTab {bot} />
     {:else if app.panelTab === "library"}
       <label class="search">
         <Icon name="search" size={14} />
@@ -446,10 +456,10 @@
       {#each routines as routine (routine.id)}
         <div class="routine card">
           <strong>{routine.name}</strong>
-          <span class="note">Paused in Silas</span>
+          <span class="note">{routineState(routine.id)}</span>
         </div>
       {:else}
-        <p class="note">No routines for this bot. A bot with chat and routine tools can save one; it starts paused.</p>
+        <p class="note">No routines for this bot. Add one in the Routines tab, or ask the bot to save one.</p>
       {/each}
       <h4>Voice</h4>
       <p class="note">Voice calls aren’t available yet. On Windows, press Windows + H in the message box to dictate.</p>
@@ -519,7 +529,7 @@
 
   .tabs {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2px;
     margin: 0 12px;
     padding: 3px;

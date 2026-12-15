@@ -299,7 +299,7 @@
     height: 64px;
     padding: 0 14px 0 20px;
     border-bottom: 1px solid var(--border);
-    background: rgba(11, 12, 15, 0.7);
+    background: var(--header-glass);
     backdrop-filter: blur(12px);
     z-index: 10;
   }
@@ -522,7 +522,7 @@
     padding: 12px 14px;
     border-radius: 16px;
     border: 1px solid var(--border);
-    background: rgba(22, 25, 32, 0.6);
+    background: var(--glass-soft);
     text-align: left;
     transition:
       border-color 0.15s,

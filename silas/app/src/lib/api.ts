@@ -34,6 +34,11 @@ import type {
   ReplyDelta,
   ReplyDone,
   ReplyError,
+  RoutineDraft,
+  RoutineRun,
+  RoutineSchedule,
+  RoutineView,
+  SchedulePreview,
   SearchHit,
   Skill,
   ToolEvent,
@@ -43,6 +48,8 @@ import type {
   VaultLogin,
   VaultUse,
   Workspace,
+  UpdateInfo,
+  UpdateProgress,
 } from "./types";
 
 export function errorText(error: unknown): string {
@@ -149,6 +156,28 @@ export const api = {
   browserHandBack: (botId: string) => invoke<PaneState>("browser_hand_back", { botId }),
   gmailConnect: (request: GmailConnect) => invoke<CheckOutcome>("gmail_connect", { request }),
   jobsScan: (chatId: string | null) => invoke<CheckOutcome>("jobs_scan", { chatId }),
+
+  /** Every routine, or only one bot's. */
+  routinesList: (botId: string | null) => invoke<RoutineView[]>("routines_list", { botId }),
+  routineSave: (draft: RoutineDraft) => invoke<RoutineView>("routine_save", { draft }),
+  routineDelete: (id: string) => invoke<boolean>("routine_delete", { id }),
+  routineToggle: (id: string, enabled: boolean) => invoke<RoutineView>("routine_toggle", { id, enabled }),
+  /** Starts a run now; it reports through `routine:changed` and `routine:run`. */
+  routineRunNow: (id: string) => invoke<RoutineView>("routine_run_now", { id }),
+  routineRuns: (routineId: string, limit: number) => invoke<RoutineRun[]>("routine_runs", { routineId, limit }),
+  /** Reads plain words or checks a structured schedule; gives the next three run times. */
+  schedulePreview: (text: string | null, schedule: RoutineSchedule | null) =>
+    invoke<SchedulePreview>("schedule_preview", { text, schedule }),
+  /** Steps of unattended routine runs still waiting for the person. */
+  routineApprovals: () => invoke<ApprovalRequest[]>("routine_approvals"),
+  /** Approves a `save_routine` step and says whether the routine starts on or paused. */
+  routineSaveApprove: (requestId: string, callId: string, enable: boolean) =>
+    invoke<void>("routine_save_approve", { requestId, callId, enable }),
+  /** Starts the startup and daily update checks; the newer release found so far, unless dismissed. */
+  updateStatus: () => invoke<UpdateInfo | null>("update_status"),
+  updateDismiss: (version: string) => invoke<void>("update_dismiss", { version }),
+  /** Downloads and verifies `version`, installs it and restarts Silas; it resolves only on failure. */
+  updateInstall: (version: string) => invoke<void>("update_install", { version }),
 };
 
 export const events = {
@@ -166,4 +195,14 @@ export const events = {
     listen<BrowserStatusEvent>("browser:status", (e) => handler(e.payload)),
   onBrowserState: (handler: (event: PaneState) => void): Promise<UnlistenFn> =>
     listen<PaneState>("browser:state", (e) => handler(e.payload)),
+  onRoutineChanged: (handler: (event: RoutineView) => void): Promise<UnlistenFn> =>
+    listen<RoutineView>("routine:changed", (e) => handler(e.payload)),
+  onRoutineRemoved: (handler: (event: { id: string }) => void): Promise<UnlistenFn> =>
+    listen<{ id: string }>("routine:removed", (e) => handler(e.payload)),
+  onRoutineRun: (handler: (event: RoutineRun) => void): Promise<UnlistenFn> =>
+    listen<RoutineRun>("routine:run", (e) => handler(e.payload)),
+  onUpdateAvailable: (handler: (event: UpdateInfo) => void): Promise<UnlistenFn> =>
+    listen<UpdateInfo>("update:available", (e) => handler(e.payload)),
+  onUpdateProgress: (handler: (event: UpdateProgress) => void): Promise<UnlistenFn> =>
+    listen<UpdateProgress>("update:progress", (e) => handler(e.payload)),
 };

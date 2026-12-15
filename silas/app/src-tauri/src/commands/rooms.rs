@@ -1,0 +1,225 @@
+use std::sync::{Arc, Mutex};
+
+use anyhow::Result;
+use silas_ai::{Approver, ToolCall, ToolSpec};
+use silas_core::model::{Autonomy, Bot};
+use tauri::{AppHandle, Emitter, State};
+
+use crate::approval::AppApprover;
+use crate::commands::replies::{begin, emit_done, emit_error, last_user_message, run_turn, save_user_message, turn, view};
+use crate::dto::{speaker_prefix, MessageView, ReplyDone};
+use crate::host::AppToolHost;
+use crate::rooms::{self, Chain, Member, Notify, RoomSettings, RoomStatus, Step, StepOutcome};
+use crate::state::{lock, new_message, text, AppState, Res, Shared};
+
+fn members_of(state: &AppState, chat_id: &str) -> Res<Vec<Bot>> {
+    let ws = state.ws();
+    let chat = ws.chats.iter().find(|c| c.id == chat_id).ok_or("This chat no longer exists.")?;
+    Ok(chat.member_ids.iter().filter_map(|id| ws.bots.iter().find(|b| &b.id == id).cloned()).collect())
+}
+
+fn notifier(app: &AppHandle) -> Notify {
+    let app = app.clone();
+    Arc::new(move |status: RoomStatus| {
+        let _ = app.emit("room:state", status);
+    })
+}
+
+/// Saves the person's message and runs the room: the addressed bots, then the handoffs they make.
+pub async fn send(app: AppHandle, state: Arc<AppState>, chat_id: String, text: String) -> Res<MessageView> {
+    let body = text.trim().to_owned();
+    let members = members_of(&state, &chat_id)?;
+    if members.is_empty() {
+        return Err("Add at least one bot under Members to chat in this group.".into());
+    }
+    let saved = if body.is_empty() { last_user_message(&state, &chat_id) } else { save_user_message(&state, &chat_id, &body) }.map_err(crate::state::text)?;
+    let settings = state.rooms.settings(&chat_id);
+    let room: Vec<Member> = members.iter().map(Member::from).collect();
+    let first = rooms::addressed(&saved.text, &room, settings.lead_bot_id.as_deref());
+    let chain = Chain::new(room, &first);
+    let worker = state.clone();
+    let id = chat_id.clone();
+    let notify = notifier(&app);
+    begin(&state, &chat_id, async move {
+        let failures = Arc::new(Mutex::new(Vec::new()));
+        let lead = settings.lead_bot_id.clone();
+        let rooms = worker.rooms.clone();
+        let errors = failures.clone();
+        let (state, app_handle, chat) = (worker.clone(), app.clone(), id.clone());
+        rooms::drive(rooms, &id, chain, notify, move |step, first, chain| {
+            let (state, app, chat_id, lead, errors) = (state.clone(), app_handle.clone(), chat.clone(), lead.clone(), errors.clone());
+            let bot = members.iter().find(|b| b.id == step.bot()).cloned();
+            async move {
+                let Some(bot) = bot else { return StepOutcome { answered: false } };
+                run_step(&app, &state, &chat_id, &bot, &step, first, lead.as_deref(), &chain, &errors).await
+            }
+        })
+        .await;
+        let failed = lock(&failures).clone();
+        if !failed.is_empty() {
+            emit_error(&app, &id, format!("Some members could not reply. {}", failed.join(" · ")));
+        }
+    })
+    .map_err(crate::state::text)?;
+    Ok(view(&state, &chat_id, &saved))
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn run_step(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    chat_id: &str,
+    bot: &Bot,
+    step: &Step,
+    first: bool,
+    lead: Option<&str>,
+    chain: &Arc<Mutex<Chain>>,
+    failures: &Arc<Mutex<Vec<String>>>,
+) -> StepOutcome {
+    let next = {
+        let ws = state.ws();
+        let Some(chat) = ws.chats.iter().find(|c| c.id == chat_id) else { return StepOutcome { answered: false } };
+        let mut next = turn(state, bot, chat, &ws.openai_default_model);
+        let current = lock(chain);
+        let prompt = rooms::room_prompt(&current.members, &bot.id, lead, !bot.connection.provider.is_plan());
+        next.request.instructions = [next.request.instructions.trim(), prompt.as_str()].join("\n\n").trim().to_owned();
+        if let Some(note) = rooms::step_prompt(&current, step, first) {
+            next.request.history.push(new_message("user", note));
+        }
+        next
+    };
+    let reply = run_turn(app, state, next).await;
+    let (more, rows, limit_note) = {
+        let mut current = lock(chain);
+        let rows: Vec<(&'static str, String)> = current.take_rows().iter().map(|row| (rooms::row_kind(row.pass), rooms::row_text(&current, row))).collect();
+        let note = std::mem::take(&mut current.limit_reached).then(|| {
+            format!("The room reached its limit of {} handoffs for this message. Send another message to continue.", rooms::HANDOFF_LIMIT)
+        });
+        (current.has_next() || matches!(step, Step::Task { pass: rooms::Pass::Ask, .. }), rows, note)
+    };
+    let answered = match reply {
+        Ok(reply) if !reply.text.trim().is_empty() => {
+            let stored = format!("{}{}", speaker_prefix(&bot.name), reply.text.trim_start());
+            match state.append(chat_id, new_message("assistant", stored)) {
+                Ok(saved) => {
+                    let message = Some(view(state, chat_id, &saved));
+                    emit_done(app, ReplyDone { chat_id: chat_id.to_owned(), bot_id: Some(bot.id.clone()), message, actions: Vec::new(), more: true });
+                    true
+                }
+                Err(error) => {
+                    lock(failures).push(format!("{}: {}", bot.name, text(error)));
+                    false
+                }
+            }
+        }
+        Ok(_) => false,
+        Err(error) => {
+            lock(failures).push(format!("{}: {error:#}", bot.name));
+            false
+        }
+    };
+    for (kind, body) in rows.into_iter().chain(limit_note.map(|note| (rooms::NOTE_KIND, note))) {
+        post_row(app, state, chat_id, kind, body);
+    }
+    emit_done(app, ReplyDone { chat_id: chat_id.to_owned(), bot_id: Some(bot.id.clone()), message: None, actions: Vec::new(), more });
+    StepOutcome { answered }
+}
+
+fn post_row(app: &AppHandle, state: &AppState, chat_id: &str, kind: &str, body: String) {
+    let mut message = new_message("app", body);
+    message.kind = kind.to_owned();
+    match state.append(chat_id, message) {
+        Ok(saved) => {
+            let message = Some(view(state, chat_id, &saved));
+            emit_done(app, ReplyDone { chat_id: chat_id.to_owned(), bot_id: None, message, actions: Vec::new(), more: true });
+        }
+        Err(error) => eprintln!("A room row could not be saved: {error:#}"),
+    }
+}
+
+/// The room tools of a member bot while its room is running.
+pub fn tool_specs(host: &AppToolHost) -> Vec<ToolSpec> {
+    let Some(chain) = host.state.rooms.active(&host.chat_id) else { return Vec::new() };
+    let auto = host.state.rooms.settings(&host.chat_id).auto_handoff;
+    let current = lock(&chain);
+    if current.member(&host.bot.id).is_none() {
+        return Vec::new();
+    }
+    rooms::tool_specs(&current, &host.bot.id, auto)
+}
+
+/// Runs `room_handoff` or `room_ask`; `None` for any other tool.
+pub async fn call(host: &AppToolHost, call: &ToolCall) -> Option<Result<String>> {
+    let (pass, field) = rooms::tool_pass(&call.name)?;
+    Some(pass_work(host, call, pass, field).await)
+}
+
+async fn pass_work(host: &AppToolHost, call: &ToolCall, pass: rooms::Pass, field: &str) -> Result<String> {
+    let chain = host.state.rooms.active(&host.chat_id).ok_or_else(|| anyhow::anyhow!("Room tools work only in a running room."))?;
+    let to = rooms::text_arg(&call.arguments, "to_bot").ok_or_else(|| anyhow::anyhow!("Missing \"to_bot\"."))?;
+    let task = rooms::text_arg(&call.arguments, field).ok_or_else(|| anyhow::anyhow!("Missing \"{field}\"."))?;
+    let settings = host.state.rooms.settings(&host.chat_id);
+    if !settings.auto_handoff && host.bot.autonomy == Autonomy::RunAlone && !ask_person(host, call).await {
+        return Ok("The person declined this handoff. Do the work yourself.".into());
+    }
+    let outcome = lock(&chain).pass(&host.bot.id, &to, &task, pass);
+    Ok(match outcome {
+        Ok(target) => rooms::accepted(&target, pass),
+        Err(refusal) => refusal.message(),
+    })
+}
+
+/// A bot that runs alone skips the agent's approvals, so a room that asks before handoffs asks here.
+async fn ask_person(host: &AppToolHost, call: &ToolCall) -> bool {
+    let Some(spec) = tool_specs(host).into_iter().find(|spec| spec.name == call.name) else { return false };
+    let app = host.app.clone();
+    let approver = AppApprover {
+        approvals: host.state.approvals.clone(),
+        chat_id: host.chat_id.clone(),
+        bot_id: host.bot.id.clone(),
+        notify: Box::new(move |request| {
+            let _ = app.emit("approval:request", request);
+        }),
+    };
+    approver.approve(call, &spec).await
+}
+
+#[tauri::command]
+pub async fn room_get(shared: State<'_, Shared>, chat_id: String) -> Res<RoomSettings> {
+    Ok(shared.get()?.rooms.settings(&chat_id))
+}
+
+#[tauri::command]
+pub async fn room_save(shared: State<'_, Shared>, chat_id: String, settings: RoomSettings) -> Res<RoomSettings> {
+    let state = shared.get()?;
+    let members = members_of(&state, &chat_id)?;
+    if settings.lead_bot_id.as_ref().is_some_and(|lead| !members.iter().any(|b| &b.id == lead)) {
+        return Err("Choose a lead bot from this room's members.".into());
+    }
+    state.rooms.save(&chat_id, settings).map_err(text)
+}
+
+#[tauri::command]
+pub async fn room_status(shared: State<'_, Shared>, chat_id: String) -> Res<RoomStatus> {
+    Ok(shared.get()?.rooms.status(&chat_id))
+}
+
+/// Stops the room's chain and notes how far it got; `None` when nothing was running.
+#[tauri::command]
+pub async fn room_stop(shared: State<'_, Shared>, chat_id: String) -> Res<Option<MessageView>> {
+    let state = shared.get()?;
+    let handoffs = state.rooms.status(&chat_id).handoffs;
+    let running = lock(&state.replies).remove(&chat_id);
+    state.approvals.cancel_chat(&chat_id);
+    let Some(handle) = running else { return Ok(None) };
+    handle.abort();
+    let note = match handoffs {
+        0 => "You stopped the room.".to_owned(),
+        1 => "You stopped the room after 1 handoff.".to_owned(),
+        n => format!("You stopped the room after {n} handoffs."),
+    };
+    let mut message = new_message("app", note);
+    message.kind = rooms::NOTE_KIND.to_owned();
+    let saved = state.append(&chat_id, message).map_err(text)?;
+    Ok(Some(view(&state, &chat_id, &saved)))
+}

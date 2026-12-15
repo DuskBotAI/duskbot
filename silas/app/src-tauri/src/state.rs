@@ -49,6 +49,8 @@ pub struct AppState {
     pub embedded: EmbeddedBrowsers,
     pub local: Mutex<LocalSettings>,
     pub connections: Connections,
+    pub rooms: Arc<crate::rooms::Rooms>,
+    pub routines: crate::routines::Routines,
 }
 
 impl AppState {
@@ -73,6 +75,8 @@ impl AppState {
             embedded: EmbeddedBrowsers::default(),
             local: Mutex::new(LocalSettings::load(&data_dir)),
             connections: Connections::default(),
+            rooms: Arc::new(crate::rooms::Rooms::load(&data_dir)),
+            routines: crate::routines::Routines::default(),
             data_dir,
         })
     }

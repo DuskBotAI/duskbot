@@ -85,7 +85,7 @@ pub fn tool_specs(app_actions: bool, application: ApplicationBrowser) -> Vec<Too
         spec("rename_chat", "Rename the current chat.", Risk::Risky, json!({ "title": text("The new title.") }), &["title"]),
         spec(
             "save_routine",
-            "Save a routine the person can turn on later. It is saved paused.",
+            "Save a routine that runs on a schedule. The person sees when it would run and chooses to turn it on or save it paused.",
             Risk::Risky,
             json!({ "name": text("Short name."), "prompt": text("What to do each time it runs."), "schedule": text("When it should run, in plain words.") }),
             &["name", "prompt"],
@@ -240,10 +240,15 @@ impl AppToolHost {
 #[async_trait]
 impl ToolHost for AppToolHost {
     fn specs(&self) -> Vec<ToolSpec> {
-        all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()), self.connectors.as_ref())
+        let mut specs = all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()), self.connectors.as_ref());
+        specs.extend(crate::commands::rooms::tool_specs(self));
+        specs
     }
 
     async fn call(&self, call: &ToolCall) -> Result<String> {
+        if let Some(result) = crate::commands::rooms::call(self, call).await {
+            return result;
+        }
         if let Some(browser) = self.browser.as_ref().filter(|b| b.tools.specs().iter().any(|spec| spec.name == call.name)) {
             return browser.tools.call(call).await;
         }
@@ -276,11 +281,12 @@ impl ToolHost for AppToolHost {
             }
             "create_chat" => self.apply(Action::CreateChat { title: required(arguments, "title")? }),
             "rename_chat" => self.apply(Action::RenameChat { title: required(arguments, "title")? }),
-            "save_routine" => self.apply(Action::SaveRoutine {
-                name: required(arguments, "name")?,
-                prompt: required(arguments, "prompt")?,
-                schedule: string_arg(arguments, "schedule"),
-            }),
+            "save_routine" => {
+                ensure!(self.app_actions(), "Chat and routine tools are turned off for this bot.");
+                let enable = self.state.routines.take_save_choice(&call.id);
+                let (name, prompt) = (required(arguments, "name")?, required(arguments, "prompt")?);
+                crate::routines::save_from_tool(&self.app, &self.state, &self.bot.id, name, prompt, string_arg(arguments, "schedule").as_deref(), enable)
+            }
             "open_browser" => self.open_browser(arguments).await,
             "browser_read_jobs" => {
                 let entry = session(&self.state, &self.chat_id).map_err(anyhow::Error::msg)?;

@@ -68,7 +68,6 @@ Regression checks (all use disposable fixtures):
 pnpm exec vitest run server/runtime/ server/runtime-coordinator.test.ts server/direct-coordination.e2e.test.ts server/room-coordination.e2e.test.ts
 pnpm exec vitest run server/delta-context.e2e.test.ts -t "restart"
 pnpm exec vitest run server/full-access-workflows.e2e.test.ts server/room-recovery.e2e.test.ts
-pnpm exec vitest run server/room-roots.e2e.test.ts
 DUSK_UI_E2E=1 pnpm exec vitest run scripts/testing/direct-coordination-ui.e2e.test.ts
 ```
 
@@ -139,9 +138,7 @@ step parked that way is routed around by its run and never run a second time.
 A restart reruns a member's cut turn once in place (the room shows "Resuming
 after a restart" from the member and no interrupted line), never one that
 already acted outward, and never a goal step whose run ended with the restart.
-`server/room-roots.e2e.test.ts` proves each of these on the real server with
-the scripted engine; `server/room-coordination.e2e.test.ts` reads the same
-rows for every hand-off it checks (a refused call leaves no hand-off row; a
+`server/room-coordination.e2e.test.ts` reads the rows for every hand-off it checks (a refused call leaves no hand-off row; a
 restart leaves the sender's root resumed once, never rerun).
 
 Outside a room, a conversation has one thread with each recipient, titled

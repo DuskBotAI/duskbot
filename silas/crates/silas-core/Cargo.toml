@@ -11,3 +11,7 @@ serde_json.workspace = true
 tempfile.workspace = true
 uuid.workspace = true
 rusqlite = { version = "0.34", features = ["bundled"] }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+chrono-tz = "0.10"
+iana-time-zone = "0.1"
+croner = "5"

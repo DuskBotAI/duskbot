@@ -64,7 +64,43 @@ fn decode(json: &str) -> Result<String> {
         .context("The page could not run the script.")
 }
 
-#[cfg(not(any(target_os = "linux", windows)))]
+#[cfg(target_os = "macos")]
+pub fn evaluate(webview: &Webview, script: String) -> Result<Answer> {
+    use anyhow::anyhow;
+    use block2::RcBlock;
+    use objc2::runtime::AnyObject;
+    use objc2_foundation::{NSError, NSString};
+    use objc2_web_kit::WKWebView;
+    use std::cell::Cell;
+
+    let (answer, receiver) = oneshot::channel();
+    webview.with_webview(move |platform| {
+        let answer = Cell::new(Some(answer));
+        let handler = RcBlock::new(move |value: *mut AnyObject, error: *mut NSError| {
+            let Some(answer) = answer.take() else { return };
+            // SAFETY: WebKit passes null or objects that stay alive for the duration of the callback.
+            let (value, error) = unsafe { (value.as_ref(), error.as_ref()) };
+            let text = match (value, error) {
+                (_, Some(error)) => Err(anyhow!("The page could not run the script: {}", error.localizedDescription())),
+                (Some(value), None) => value
+                    .downcast_ref::<NSString>()
+                    .map(NSString::to_string)
+                    .ok_or_else(|| anyhow!("The page script did not return text.")),
+                (None, None) => Err(anyhow!("The page script did not return text.")),
+            };
+            let _ = answer.send(text);
+        });
+        // SAFETY: on macOS `inner()` is wry's live WKWebView, and `with_webview` runs this on the main
+        // thread, which WebKit requires.
+        unsafe {
+            let view = &*platform.inner().cast::<WKWebView>();
+            view.evaluateJavaScript_completionHandler(&NSString::from_str(&script), Some(&handler));
+        }
+    })?;
+    Ok(receiver)
+}
+
+#[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
 pub fn evaluate(_webview: &Webview, _script: String) -> Result<Answer> {
     anyhow::bail!("The built-in browser cannot run page scripts on this system yet. Turn on “Use external Chrome for applications” in Settings.")
 }

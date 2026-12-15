@@ -25,6 +25,8 @@ import type {
   VaultLogin,
   Workspace,
 } from "../lib/types";
+import { routinesMock } from "./routines";
+import { createRooms, seedRoom } from "./rooms";
 
 const params = new URLSearchParams(location.search);
 const now = Date.now();
@@ -511,7 +513,7 @@ function agentTurn(c: Chat, text: string) {
             preview = `Renamed this chat to “${c.title}”.`;
           } else {
             workspace.routines.push({ id: id("r"), name: String(call.arguments.name), prompt: String(call.arguments.prompt), botId, schedule: { suggested: call.arguments.schedule }, wasEnabled: false, createdHere: true });
-            preview = `Saved the paused routine “${call.arguments.name}”.`;
+            preview = `Saved the routine “${call.arguments.name}”.`;
           }
           tool(c.id, botId, { id: callId, name: call.tool, phase: "finished", ok: true, preview });
           const saveId = id("call");
@@ -525,7 +527,7 @@ function agentTurn(c: Chat, text: string) {
               botId,
               call.tool === "rename_chat"
                 ? "Done — this chat is now **Beta launch plan**, and I noted the Friday review habit in memory."
-                : "Done — the **Friday launch review** routine is saved and paused. Turn it on in Activity when you want it to run.",
+                : "Done — the **Friday launch review** routine is saved. You’ll find it under Routines.",
               (message) => void emit("reply:done", { chatId: c.id, botId, message, actions: [], more: false }),
             );
           });
@@ -625,6 +627,22 @@ function search(query: string): SearchHit[] {
   return hits;
 }
 
+let updateDismissed = false;
+
+seedRoom(workspace);
+const roomMock = createRooms({
+  workspace,
+  chat,
+  stream,
+  later,
+  tool,
+  approvals,
+  stopTimers: (chatId) => {
+    (timers.get(chatId) ?? []).forEach(clearTimeout);
+    timers.delete(chatId);
+  },
+});
+
 mockWindows("main");
 mockIPC(
   async (cmd, raw) => {
@@ -705,26 +723,13 @@ mockIPC(
         });
         return user;
       }
-      case "group_send": {
-        const c = chat(args.chatId);
-        const user = msg("user", String(args.text), Date.now());
-        c.messages.push(user);
-        const lines: Record<string, string> = {
-          "bot-nova": "I’ll pull **three data points** on how similar betas performed.",
-          "bot-quill": "Headline idea: *Quietly powerful, finally here.*",
-          "bot-echo": "Blocked Thursday 2–4 pm for the dry run.",
-        };
-        const members = c.memberIds;
-        let delay = 0;
-        members.forEach((memberId, i) => {
-          const text = lines[memberId] ?? "On it.";
-          stream(c.id, memberId, text, (message) => {
-            void emit("reply:done", { chatId: c.id, botId: memberId, message, actions: [], more: i < members.length - 1 });
-          }, delay);
-          delay += 900 + (text.length / 7) * 28 + 200;
-        });
-        return user;
-      }
+      case "group_send":
+        return roomMock.send(chat(args.chatId), String(args.text));
+      case "room_get":
+      case "room_save":
+      case "room_status":
+      case "room_stop":
+        return roomMock.command(cmd, args);
       case "reply_stop":
         (timers.get(args.chatId) ?? []).forEach(clearTimeout);
         timers.delete(args.chatId);
@@ -860,7 +865,7 @@ mockIPC(
         const existing = connectors.find((c) => c.id === draft.id);
         const keys = draft.transport ? (draft.transport.type === "stdio" ? draft.transport.envKeys : draft.transport.headerKeys) : [];
         const view = connector({
-          ...(existing ?? {}),
+          ...existing,
           id: draft.id || id("mcp"),
           kind: draft.kind,
           name: draft.name,
@@ -933,10 +938,40 @@ mockIPC(
         return { ok: true, message: "Gmail connected." };
       case "jobs_scan":
         return { ok: true, message: "Found 12 new roles across 31 boards." };
+      case "routines_list":
+      case "routine_save":
+      case "routine_delete":
+      case "routine_toggle":
+      case "routine_run_now":
+      case "routine_runs":
+      case "routine_approvals":
+      case "schedule_preview":
+        return routinesMock(cmd, args, workspace);
+      case "routine_save_approve": {
+        routinesMock(cmd, args, workspace);
+        const pending = approvals.get(args.requestId);
+        if (!pending) throw "This step was already answered or the reply stopped.";
+        approvals.delete(args.requestId);
+        pending.resume(true);
+        return null;
+      }
       case "plugin:dialog|open":
         return "/home/me/Downloads/conversations.json";
       case "plugin:opener|open_url":
         return null;
+      case "update_status":
+        return updateDismissed ? null : { version: "0.14.0", name: "Silas 0.14.0", url: "https://github.com/Hrithik028/Huskbot/releases/tag/silas-v0.14.0" };
+      case "update_dismiss":
+        updateDismissed = true;
+        return null;
+      case "update_install": {
+        const total = 11_000_000;
+        for (let downloaded = 0; downloaded <= total; downloaded += 1_100_000) {
+          void emit("update:progress", { downloaded, total });
+          await new Promise((done) => setTimeout(done, 120));
+        }
+        throw "The mock can't restart. In the app, Silas restarts on the new version here.";
+      }
       default:
         throw `Mock has no command ${cmd}`;
     }

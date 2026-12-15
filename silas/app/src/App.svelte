@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { app } from "./lib/state.svelte";
+  import { loadProgress } from "./lib/onboarding";
   import Brand from "./components/Brand.svelte";
   import Onboarding from "./components/Onboarding.svelte";
   import Shell from "./components/Shell.svelte";
@@ -9,13 +10,13 @@
 
   onMount(async () => {
     await app.boot();
-    onboarding = !app.profile;
+    onboarding = !app.profile || loadProgress() !== null;
   });
 
   async function retry() {
     app.bootError = null;
     await app.boot();
-    onboarding = !app.profile;
+    onboarding = !app.profile || loadProgress() !== null;
   }
 </script>
 
@@ -29,10 +30,25 @@
       <button class="btn primary" onclick={retry}>Try again</button>
     </div>
   {:else if !app.booted || onboarding === null}
-    <div class="splash">
-      <Brand size={64} />
-      <span class="spinner" aria-hidden="true"></span>
-      <p class="muted">Opening your workspace…</p>
+    <div class="booting" role="status" aria-label="Opening your workspace">
+      <aside>
+        <span class="skeleton" style:width="96px" style:height="22px"></span>
+        <span class="skeleton" style:height="34px" style:border-radius="99px"></span>
+        <span class="skeleton" style:height="38px"></span>
+        {#each [0, 1, 2, 3] as i (i)}
+          <div class="bot-row">
+            <span class="skeleton" style:width="38px" style:height="38px" style:border-radius="50%"></span>
+            <div>
+              <span class="skeleton" style:width="{70 - i * 8}%" style:height="11px"></span>
+              <span class="skeleton" style:width="{90 - i * 6}%" style:height="8px"></span>
+            </div>
+          </div>
+        {/each}
+      </aside>
+      <section>
+        <Brand size={48} />
+        <p class="muted">Opening your workspace…</p>
+      </section>
     </div>
   {:else if onboarding}
     <Onboarding onDone={() => (onboarding = false)} />
@@ -67,18 +83,50 @@
     max-width: 440px;
   }
 
-  .spinner {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 2px solid var(--border-strong);
-    border-top-color: var(--accent);
-    animation: spin 0.8s linear infinite;
+  .booting {
+    height: 100%;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
   }
 
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
+  .booting aside {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px 16px;
+    background: var(--rail);
+    border-right: 1px solid var(--border);
+  }
+
+  .bot-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bot-row div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .booting section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+
+  .booting section p {
+    margin: 0;
+  }
+
+  @keyframes breathe {
+    50% {
+      opacity: 0.55;
     }
   }
 </style>

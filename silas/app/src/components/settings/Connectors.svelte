@@ -11,6 +11,7 @@
   import ConnectorLogo from "./ConnectorLogo.svelte";
   import McpDialog from "./McpDialog.svelte";
   import StatusDot from "./StatusDot.svelte";
+  import Skeleton from "../Skeleton.svelte";
 
   let connectors = $state<ConnectorView[]>([]);
   let catalog = $state<CatalogEntry[]>([]);
@@ -19,6 +20,7 @@
   let adding = $state(false);
   let setup = $state<CatalogEntry | null>(null);
   let failure = $state("");
+  let loaded = $state(false);
 
   onMount(async () => {
     try {
@@ -26,6 +28,7 @@
     } catch (error) {
       failure = errorText(error);
     }
+    loaded = true;
   });
 
   const selected = $derived(connectors.find((c) => c.id === selectedId) ?? null);
@@ -86,6 +89,7 @@
   {#if failure}<p class="note warn-text">{failure}</p>{/if}
 
   <section class="panel list">
+    {#if !loaded}<Skeleton rows={3} avatar label="Loading connectors" />{/if}
     {#each connectors as view (view.id)}
       <div class="item" class:off={!view.enabled}>
         <button class="open" onclick={() => open(view)} aria-label="Open {view.name}">

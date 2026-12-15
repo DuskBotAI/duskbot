@@ -259,3 +259,62 @@ app plugs in as tools, through built-in connectors or any MCP server.
 - Commands: `connectors_list`, `connector_save`, `connector_delete`, `connector_test`, `connector_tools`,
   `catalog_list`, `vault_totp_save`, `vault_totp_code`, `vault_import_csv`, `vault_generate`,
   `vault_grants_list`, `vault_grant_save`, `vault_audit_list`.
+
+# Phases 5 and 6: routines, rooms, polish and release (built together by a swarm)
+
+Five agents work at once. Shared files in the app (`src-tauri/src/main.rs` invoke_handler list,
+`commands/mod.rs`, `host.rs` tool registry, `state.rs` AppState, `src/lib/api.ts`, `src/lib/types.ts`,
+`src/mock/ipc.ts`, `Shell.svelte`, `BotPanel.svelte`, `Sidebar.svelte`): **only add lines or small
+blocks; never rewrite, reorder or reformat others' code**; re-read a shared file right before each edit.
+New code goes in new files you own.
+
+## A. Routine engine (owner: routines-core agent) — `crates/silas-core`
+- `routines::Schedule` (serde tagged `kind`): `Once { at }`, `Interval { every_minutes, window?: { start "HH:MM", end "HH:MM", days } }`,
+  `Daily { times: ["HH:MM"], days: [mon..sun] }`, `Monthly { day, time }`, `Cron { expr }`, all with
+  `timezone` (IANA, default local). `Schedule::next_after(DateTime<Utc>) -> Option<DateTime<Utc>>`, DST-safe.
+  `Schedule::parse_natural(&str)` for "every weekday at 8", "every 2 hours 9-17", "1st of the month at 9am",
+  "tomorrow at 3pm". `Schedule::from_legacy(&Value)` reads imported Dusk schedules.
+- `Routine` gains (serde default): `enabled`, `schedule_v2: Option<Schedule>`, `next_run_at`, `last_run_at`,
+  `consecutive_failures`, `paused_reason`, `chat_id` (where results go), `autonomy_override`.
+- Store v4: `routine_runs` (`RoutineRun { id, routine_id, started_at, finished_at, status: running|ok|failed|needs_approval|skipped, summary, chat_message_id }`)
+  with `run_start/run_finish/runs_list(routine_id, limit)`; `routines_due(now)`; `routine_upsert/delete`.
+  Auto-pause after 3 consecutive failures (`paused_reason`).
+
+## B. Routine runner and screens (owner: routines-app agent) — app
+- A scheduler task in the app (tokio) wakes at the earliest `next_run_at`, runs due routines as a normal bot
+  turn (`agent::run`) in the routine's chat with a "Routine: <name>" header message, records the run, posts the
+  result, raises an OS notification (tauri-plugin-notification). Missed runs while the app was closed run
+  once at startup (not once per missed slot). Unattended approvals: a risky step posts the approval card and the
+  run ends as `needs_approval`; approving it continues the turn.
+- `save_routine` tool now creates an enabled-or-paused real schedule (the card shows the parsed schedule and the
+  next three run times; the user chooses Enable or Save paused).
+- Routines screen (sidebar entry and bot panel tab): list with next run, status, toggle, Run now; editor with
+  natural-language schedule box + parsed preview + structured fields; run history with links to the messages.
+- Commands: `routines_list`, `routine_save`, `routine_delete`, `routine_toggle`, `routine_run_now`,
+  `routine_runs`, `schedule_preview {text|schedule} -> {schedule, next: [..3], error?}`.
+
+## C. Rooms: bots hand work to each other (owner: rooms agent) — app
+- In group chats, each member bot gets tools `room_handoff {to_bot, task}` (Safe) and `room_ask {to_bot, question}`
+  (Safe), and sees the member list with roles. A room orchestrator runs turns: user message -> addressed bot
+  (an @mention, else the room's lead bot, else the first member) -> handoffs run the target bot's turn with the
+  task, results flow back to the room, with a 6-handoff limit per user message and loop detection.
+  Approval cards still come to the user. "Stop room" halts the chain.
+- Room settings: lead bot, members, "bots may hand off without asking" toggle. @mention autocomplete in the
+  group composer. Handoffs render as compact "Nova → Quill: …" rows.
+
+## D. Platforms and release (owner: platform agent)
+- macOS `EmbeddedDriver` eval via objc2 `evaluateJavaScript:completionHandler:` (compile-check only if no Mac).
+- Update check: on startup and daily, query the GitHub Releases API of the configured repository for a
+  newer `silas-v*` tag; show a "Silas X.Y is available" banner linking to the release (no auto-install).
+- `.github/workflows/silas-release.yml`: on `silas-v*` tags and manual dispatch, build and test the Silas
+  workspace and produce installers for Windows (NSIS), macOS (dmg, universal) and Linux (AppImage, deb) with
+  tauri-action, attaching them to a draft release; `.github/workflows/silas-ci.yml`: on PRs touching `silas/**`,
+  run cargo test/clippy and `pnpm build` on Ubuntu and Windows. Must not change existing workflows.
+- `silas/README.md`: install, build from source, data locations, architecture overview.
+
+## E. Onboarding and polish (owner: polish agent) — app front end only
+- Onboarding refresh: welcome, connect an AI (with live check), create your first bot from templates (job hunt,
+  research, inbox, planner — instructions, skills and suggested connectors), import from Dusk/ChatGPT/Claude,
+  done. Skippable, resumable.
+- Motion and polish pass: message entrance, typing, panel transitions, skeleton loading, empty states, keyboard
+  shortcuts sheet (Ctrl+/), focus rings, reduced motion respected everywhere, light theme toggle.

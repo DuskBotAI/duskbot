@@ -1,0 +1,525 @@
+use std::sync::Mutex;
+
+use async_trait::async_trait;
+use serde_json::json;
+
+use super::*;
+use crate::http::mock;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Proto {
+    OpenAi,
+    Xai,
+    Anthropic,
+    Gemini,
+    OpenRouter,
+    Compatible,
+    Ollama,
+}
+
+const ALL: [Proto; 7] = [Proto::OpenAi, Proto::Xai, Proto::Anthropic, Proto::Gemini, Proto::OpenRouter, Proto::Compatible, Proto::Ollama];
+
+impl Proto {
+    fn provider(self) -> Provider {
+        match self {
+            Self::OpenAi => Provider::OpenAi,
+            Self::Xai => Provider::Xai,
+            Self::Anthropic => Provider::Anthropic,
+            Self::Gemini => Provider::Gemini,
+            Self::OpenRouter => Provider::OpenRouter,
+            Self::Compatible => Provider::OpenAiCompatible,
+            Self::Ollama => Provider::Ollama,
+        }
+    }
+
+    fn result_marker(self) -> &'static str {
+        match self {
+            Self::OpenAi | Self::Xai => r#""type":"function_call_output""#,
+            Self::Anthropic => r#""type":"tool_result""#,
+            Self::Gemini | Self::OpenRouter | Self::Compatible | Self::Ollama => r#""role":"tool""#,
+        }
+    }
+}
+
+struct Call<'a> {
+    id: &'a str,
+    name: &'a str,
+    arguments: &'a str,
+}
+
+fn call<'a>(id: &'a str, name: &'a str, arguments: &'a str) -> Call<'a> {
+    Call { id, name, arguments }
+}
+
+fn sse(events: &[Value]) -> String {
+    events.iter().map(|event| format!("data: {event}\n\n")).collect()
+}
+
+fn halves(text: &str) -> [&str; 2] {
+    let middle = text.len() / 2;
+    [&text[..middle], &text[middle..]]
+}
+
+/// One model turn in the wire format of `proto`, split the way each provider streams it.
+fn model_turn(proto: Proto, text: &str, calls: &[Call]) -> (u16, String, Vec<u8>) {
+    let body = match proto {
+        Proto::OpenAi | Proto::Xai => {
+            let mut events = Vec::new();
+            if !text.is_empty() {
+                for piece in halves(text) {
+                    events.push(json!({"type": "response.output_text.delta", "delta": piece}));
+                }
+            }
+            let mut items = Vec::new();
+            for (index, call) in calls.iter().enumerate() {
+                let item = json!({
+                    "type": "function_call", "id": format!("fc_{index}"), "call_id": call.id,
+                    "name": call.name, "arguments": call.arguments, "status": "completed"
+                });
+                events.push(json!({"type": "response.output_item.added", "output_index": index, "item": {"type": "function_call", "arguments": ""}}));
+                events.push(json!({"type": "response.function_call_arguments.delta", "output_index": index, "delta": call.arguments}));
+                events.push(json!({"type": "response.output_item.done", "output_index": index, "item": item}));
+                items.push(item);
+            }
+            events.push(json!({"type": "response.completed", "response": {"output": items}}));
+            sse(&events)
+        }
+        Proto::Anthropic => {
+            let mut events = vec![json!({"type": "message_start", "message": {"role": "assistant", "content": []}})];
+            let mut index = 0;
+            if !text.is_empty() {
+                events.push(json!({"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}));
+                for piece in halves(text) {
+                    events.push(json!({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": piece}}));
+                }
+                events.push(json!({"type": "content_block_stop", "index": 0}));
+                index = 1;
+            }
+            for call in calls {
+                events.push(json!({
+                    "type": "content_block_start", "index": index,
+                    "content_block": {"type": "tool_use", "id": call.id, "name": call.name, "input": {}}
+                }));
+                for piece in halves(call.arguments) {
+                    events.push(json!({
+                        "type": "content_block_delta", "index": index, "delta": {"type": "input_json_delta", "partial_json": piece}
+                    }));
+                }
+                events.push(json!({"type": "content_block_stop", "index": index}));
+                index += 1;
+            }
+            let stop = if calls.is_empty() { "end_turn" } else { "tool_use" };
+            events.push(json!({"type": "message_delta", "delta": {"stop_reason": stop}}));
+            events.push(json!({"type": "message_stop"}));
+            sse(&events)
+        }
+        Proto::Gemini | Proto::OpenRouter | Proto::Compatible => {
+            let mut events = Vec::new();
+            if !text.is_empty() {
+                events.push(json!({"choices": [{"delta": {"role": "assistant", "content": text}}]}));
+            }
+            for (index, call) in calls.iter().enumerate() {
+                let mut part = json!({"index": index, "id": call.id, "type": "function", "function": {"name": call.name, "arguments": ""}});
+                if proto == Proto::Gemini {
+                    part["extra_content"] = json!({"google": {"thought_signature": format!("sig-{index}")}});
+                }
+                events.push(json!({"choices": [{"delta": {"tool_calls": [part]}}]}));
+            }
+            for half in 0..2 {
+                for (index, call) in calls.iter().enumerate() {
+                    let piece = halves(call.arguments)[half];
+                    events.push(json!({"choices": [{"delta": {"tool_calls": [{"index": index, "function": {"arguments": piece}}]}}]}));
+                }
+            }
+            let finish = if calls.is_empty() { "stop" } else { "tool_calls" };
+            events.push(json!({"choices": [{"delta": {}, "finish_reason": finish}]}));
+            let mut body = sse(&events);
+            body.push_str("data: [DONE]\n\n");
+            body
+        }
+        Proto::Ollama => {
+            let mut frames = vec![json!({"message": {"role": "assistant", "content": text}, "done": false})];
+            if !calls.is_empty() {
+                let calls: Vec<_> = calls
+                    .iter()
+                    .map(|call| {
+                        let arguments = serde_json::from_str::<Value>(call.arguments).unwrap_or_else(|_| json!(call.arguments));
+                        json!({"function": {"name": call.name, "arguments": arguments}})
+                    })
+                    .collect();
+                frames.push(json!({"message": {"role": "assistant", "content": "", "tool_calls": calls}, "done": false}));
+            }
+            frames.push(json!({"message": {"role": "assistant", "content": ""}, "done": true}));
+            frames.iter().map(|frame| format!("{frame}\n")).collect()
+        }
+    };
+    let content_type = if proto == Proto::Ollama { "application/x-ndjson" } else { "text/event-stream" };
+    (200, content_type.into(), body.into_bytes())
+}
+
+struct Host {
+    calls: Mutex<Vec<ToolCall>>,
+    output: String,
+}
+
+impl Host {
+    fn new() -> Self {
+        Self { calls: Mutex::new(Vec::new()), output: String::new() }
+    }
+
+    fn called(&self) -> Vec<String> {
+        self.calls.lock().unwrap().iter().map(|call| format!("{}{}", call.name, call.arguments)).collect()
+    }
+}
+
+#[async_trait]
+impl ToolHost for Host {
+    fn specs(&self) -> Vec<ToolSpec> {
+        let parameters = json!({"type": "object", "properties": {"q": {"type": "string"}}});
+        vec![
+            ToolSpec { name: "lookup".into(), description: "Looks something up.".into(), parameters: parameters.clone(), risk: Risk::Safe },
+            ToolSpec { name: "delete_file".into(), description: "Deletes a file.".into(), parameters, risk: Risk::Risky },
+        ]
+    }
+
+    async fn call(&self, call: &ToolCall) -> Result<String> {
+        self.calls.lock().unwrap().push(call.clone());
+        if call.arguments["q"] == "fail" {
+            bail!("disk is full");
+        }
+        if !self.output.is_empty() {
+            return Ok(self.output.clone());
+        }
+        Ok(format!("result for {}", call.arguments["q"].as_str().unwrap_or_default()))
+    }
+}
+
+struct Answer {
+    approve: bool,
+    asked: Mutex<Vec<String>>,
+}
+
+impl Answer {
+    fn new(approve: bool) -> Self {
+        Self { approve, asked: Mutex::new(Vec::new()) }
+    }
+
+    fn asked(&self) -> Vec<String> {
+        self.asked.lock().unwrap().clone()
+    }
+}
+
+#[async_trait]
+impl Approver for Answer {
+    async fn approve(&self, call: &ToolCall, spec: &ToolSpec) -> bool {
+        assert_eq!(call.name, spec.name);
+        self.asked.lock().unwrap().push(call.name.clone());
+        self.approve
+    }
+}
+
+fn history() -> Vec<Message> {
+    vec![Message { role: "user".into(), text: "Find the report".into(), ..Message::default() }]
+}
+
+struct Outcome {
+    outcome: Result<AgentOutcome>,
+    events: Vec<String>,
+    deltas: String,
+    requests: Vec<String>,
+}
+
+async fn run_with(proto: Proto, turns: Vec<(u16, String, Vec<u8>)>, autonomy: Autonomy, max_steps: usize, host: &Host, approver: &Answer) -> Outcome {
+    let mut responses = turns;
+    if proto == Proto::Ollama {
+        responses.insert(0, (200, "application/json".into(), br#"{"models":[{"name":"llama3:latest"}]}"#.to_vec()));
+    }
+    let (base, server) = mock::serve_many(responses).await;
+    let specs = with_connector_tool(host.specs());
+    let conversation = if proto == Proto::Ollama {
+        Conversation::ollama(&base, "llama3:latest", "Be kind", &history(), &specs).await.unwrap()
+    } else {
+        let connection = BotConnection { provider: proto.provider(), model: "m".into(), workspace_actions: false, base_url: base.clone() };
+        let mut conversation = Conversation::api(&connection, "m", "Be kind", &history(), &specs, Some("k".into())).unwrap();
+        conversation.url = format!("{base}/model");
+        conversation
+    };
+    let mut events = Vec::new();
+    let mut deltas = String::new();
+    let outcome = drive(conversation, Policy::new(autonomy, max_steps, specs), host, approver, &mut |event| {
+        match &event {
+            AgentEvent::Delta(text) => {
+                deltas.push_str(text);
+                if !events.last().is_some_and(|last: &String| last == "text") {
+                    events.push("text".to_owned());
+                }
+            }
+            AgentEvent::ToolStarted { name, .. } => events.push(format!("started {name}")),
+            AgentEvent::ToolFinished { name, ok, .. } => events.push(format!("finished {name} {ok}")),
+            AgentEvent::Declined { name, .. } => events.push(format!("declined {name}")),
+        }
+    })
+    .await;
+    let raw = tokio::time::timeout(std::time::Duration::from_secs(5), server).await.ok().and_then(Result::ok).unwrap_or_default();
+    let requests = raw
+        .split("POST /")
+        .skip(1)
+        .map(|request| request.split_once("\r\n\r\n").map(|(_, body)| body.to_owned()).unwrap_or_default())
+        .collect();
+    Outcome { outcome, events, deltas, requests }
+}
+
+#[tokio::test]
+async fn two_step_tool_turn_on_every_protocol() {
+    for proto in ALL {
+        let host = Host::new();
+        let approver = Answer::new(true);
+        let turns = vec![
+            model_turn(proto, "Checking.", &[call("c1", "lookup", r#"{"q":"report"}"#)]),
+            model_turn(proto, "Found it.", &[]),
+        ];
+        let ran = run_with(proto, turns, Autonomy::AskForRisky, 12, &host, &approver).await;
+        let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+        assert_eq!(outcome.text, "Checking.\n\nFound it.", "{proto:?}");
+        assert_eq!(ran.deltas, outcome.text, "{proto:?}");
+        assert_eq!(ran.events, ["text", "started lookup", "finished lookup true", "text"], "{proto:?}");
+        assert_eq!(host.called(), [r#"lookup{"q":"report"}"#], "{proto:?}");
+        assert!(approver.asked().is_empty(), "{proto:?}");
+        let [step] = &outcome.steps[..] else { panic!("{proto:?}: {:?}", outcome.steps) };
+        assert_eq!((step.name.as_str(), step.status, step.output.as_str()), ("lookup", StepStatus::Done, "result for report"));
+        if proto != Proto::Ollama {
+            assert_eq!(step.id, "c1", "{proto:?}");
+        }
+        assert_eq!(ran.requests.len(), 2, "{proto:?}");
+        let (first, second) = (&ran.requests[0], &ran.requests[1]);
+        assert!(first.contains(r#""stream":true"#) && first.contains(r#""lookup""#) && first.contains("Be kind"), "{proto:?}");
+        assert!(first.contains(r#""use_connector""#), "{proto:?}");
+        assert!(!first.contains(proto.result_marker()), "{proto:?}");
+        assert!(second.contains(proto.result_marker()) && second.contains("result for report"), "{proto:?}: {second}");
+        assert!(second.contains("Checking."), "{proto:?}");
+        if proto == Proto::Gemini {
+            assert!(second.contains("sig-0"), "the thought signature goes back with the call");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_declined_risky_call_is_reported_to_the_model() {
+    for proto in ALL {
+        let host = Host::new();
+        let approver = Answer::new(false);
+        let turns = vec![
+            model_turn(proto, "", &[call("c1", "delete_file", r#"{"q":"a.txt"}"#)]),
+            model_turn(proto, "Okay, I left it.", &[]),
+        ];
+        let ran = run_with(proto, turns, Autonomy::AskForRisky, 12, &host, &approver).await;
+        let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+        assert_eq!(outcome.text, "Okay, I left it.");
+        assert_eq!(ran.events, ["declined delete_file", "text"], "{proto:?}");
+        assert_eq!(approver.asked(), ["delete_file"]);
+        assert!(host.called().is_empty());
+        assert_eq!(outcome.steps[0].status, StepStatus::Declined);
+        assert!(ran.requests[1].contains(DECLINED_OUTPUT), "{proto:?}");
+    }
+}
+
+#[tokio::test]
+async fn run_alone_never_asks_and_ask_every_time_asks_for_safe_calls_too() {
+    for proto in ALL {
+        for (autonomy, asked) in [(Autonomy::RunAlone, vec![]), (Autonomy::AskEveryTime, vec!["lookup", "delete_file"])] {
+            let host = Host::new();
+            let approver = Answer::new(true);
+            let turns = vec![
+                model_turn(proto, "", &[call("c1", "lookup", r#"{"q":"a"}"#)]),
+                model_turn(proto, "", &[call("c2", "delete_file", r#"{"q":"b"}"#)]),
+                model_turn(proto, "Done.", &[]),
+            ];
+            let ran = run_with(proto, turns, autonomy, 12, &host, &approver).await;
+            let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+            assert_eq!(approver.asked(), asked, "{proto:?} {autonomy:?}");
+            assert_eq!(host.called(), [r#"lookup{"q":"a"}"#, r#"delete_file{"q":"b"}"#], "{proto:?}");
+            assert_eq!(outcome.steps.len(), 2);
+            assert_eq!(outcome.text, "Done.");
+        }
+    }
+}
+
+#[tokio::test]
+async fn parallel_calls_in_one_response_run_in_order_and_all_report_back() {
+    for proto in ALL {
+        let host = Host::new();
+        let approver = Answer::new(true);
+        let turns = vec![
+            model_turn(proto, "Two lookups.", &[call("c1", "lookup", r#"{"q":"first"}"#), call("c2", "lookup", r#"{"q":"second"}"#)]),
+            model_turn(proto, "Both done.", &[]),
+        ];
+        let ran = run_with(proto, turns, Autonomy::AskForRisky, 12, &host, &approver).await;
+        let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+        assert_eq!(host.called(), [r#"lookup{"q":"first"}"#, r#"lookup{"q":"second"}"#], "{proto:?}");
+        assert_eq!(
+            ran.events,
+            ["text", "started lookup", "finished lookup true", "started lookup", "finished lookup true", "text"],
+            "{proto:?}"
+        );
+        let ids: Vec<_> = outcome.steps.iter().map(|step| step.id.as_str()).collect();
+        assert_ne!(ids[0], ids[1], "{proto:?}");
+        let second = &ran.requests[1];
+        let (first_result, second_result) = (second.find("result for first").unwrap(), second.find("result for second").unwrap());
+        assert!(first_result < second_result, "{proto:?}");
+        assert_eq!(second.matches(proto.result_marker()).count(), 2, "{proto:?}");
+    }
+}
+
+#[tokio::test]
+async fn stops_with_a_clear_message_at_max_steps() {
+    for proto in ALL {
+        let host = Host::new();
+        let approver = Answer::new(true);
+        let turns = vec![
+            model_turn(proto, "Looking.", &[call("c1", "lookup", r#"{"q":"one"}"#)]),
+            model_turn(proto, "", &[call("c2", "lookup", r#"{"q":"two"}"#)]),
+        ];
+        let ran = run_with(proto, turns, Autonomy::RunAlone, 2, &host, &approver).await;
+        let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+        assert_eq!(ran.requests.len(), 2);
+        assert_eq!(host.called(), [r#"lookup{"q":"one"}"#], "the call at the limit does not run");
+        assert_eq!(outcome.steps.len(), 1);
+        assert_eq!(
+            outcome.text,
+            "Looking.\n\nI stopped after 2 steps before finishing. Send a message if you want me to continue."
+        );
+        assert_eq!(ran.deltas, outcome.text);
+    }
+}
+
+#[tokio::test]
+async fn malformed_arguments_are_reported_without_running_the_tool() {
+    for proto in ALL {
+        let host = Host::new();
+        let approver = Answer::new(true);
+        let turns = vec![
+            model_turn(proto, "", &[call("c1", "lookup", r#"{"q": "unfinished"#)]),
+            model_turn(proto, "Sorry, retrying later.", &[]),
+        ];
+        let ran = run_with(proto, turns, Autonomy::AskEveryTime, 12, &host, &approver).await;
+        let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+        assert!(host.called().is_empty() && approver.asked().is_empty(), "{proto:?}");
+        assert_eq!(ran.events, ["started lookup", "finished lookup false", "text"], "{proto:?}");
+        let step = &outcome.steps[0];
+        assert_eq!(step.status, StepStatus::Failed);
+        assert_eq!(step.arguments, json!(r#"{"q": "unfinished"#));
+        assert!(ran.requests[1].contains("not a valid JSON object"), "{proto:?}");
+        assert!(serde_json::from_str::<Value>(&ran.requests[1]).is_ok(), "{proto:?}");
+    }
+}
+
+#[tokio::test]
+async fn unknown_tools_failures_and_large_outputs_go_back_to_the_model() {
+    let mut host = Host::new();
+    host.output = "é".repeat(MAX_TOOL_OUTPUT_BYTES);
+    let approver = Answer::new(true);
+    let turns = vec![
+        model_turn(Proto::Anthropic, "", &[call("c1", "teleport", "{}"), call("c2", "lookup", r#"{"q":"big"}"#)]),
+        model_turn(Proto::Anthropic, "Done.", &[]),
+    ];
+    let ran = run_with(Proto::Anthropic, turns, Autonomy::RunAlone, 12, &host, &approver).await;
+    let outcome = ran.outcome.unwrap();
+    assert_eq!(outcome.steps[0].status, StepStatus::Failed);
+    assert!(outcome.steps[0].output.contains("no tool named \"teleport\""));
+    let big = &outcome.steps[1].output;
+    assert!(big.len() <= MAX_TOOL_OUTPUT_BYTES && big.ends_with(CLIPPED_NOTE));
+    assert!(ran.requests[1].contains(r#""is_error":true"#));
+
+    let host = Host::new();
+    let turns = vec![model_turn(Proto::OpenAi, "", &[call("c1", "lookup", r#"{"q":"fail"}"#)]), model_turn(Proto::OpenAi, "It failed.", &[])];
+    let ran = run_with(Proto::OpenAi, turns, Autonomy::RunAlone, 12, &host, &approver).await;
+    let outcome = ran.outcome.unwrap();
+    assert_eq!(outcome.steps[0].status, StepStatus::Failed);
+    assert_eq!(outcome.steps[0].output, "The tool failed: disk is full");
+    assert!(ran.events.contains(&"finished lookup false".to_owned()));
+}
+
+#[tokio::test]
+async fn use_connector_and_the_marker_become_the_connected_task() {
+    let host = Host::new();
+    let approver = Answer::new(false);
+    let turns = vec![
+        model_turn(Proto::Compatible, "", &[call("c1", "use_connector", r#"{"task":"seek_jobs"}"#)]),
+        model_turn(Proto::Compatible, "Opening SEEK.", &[]),
+    ];
+    let ran = run_with(Proto::Compatible, turns, Autonomy::AskEveryTime, 12, &host, &approver).await;
+    let outcome = ran.outcome.unwrap();
+    assert_eq!(outcome.connected_task, Some(ConnectedTask::SeekJobs));
+    assert!(approver.asked().is_empty() && host.called().is_empty());
+    assert!(ran.requests[1].contains("Open SEEK Jobs on this device"));
+
+    let sse = "data: {\"choices\":[{\"delta\":{\"content\":\"Scanning.\\n[[connector:job_scan]]\"}}]}\n\ndata: [DONE]\n\n";
+    let (base, server) = mock::serve(200, "text/event-stream", sse).await;
+    let request = AgentRequest {
+        connection: BotConnection { provider: Provider::OpenAiCompatible, model: "m".into(), workspace_actions: false, base_url: format!("{base}/v1") },
+        instructions: "Be kind".into(),
+        history: history(),
+        session_key: Some("sk-session".into()),
+        ..AgentRequest::default()
+    };
+    let mut deltas = String::new();
+    let outcome = run(request, &Host::new(), &Answer::new(true), |event| {
+        if let AgentEvent::Delta(text) = event {
+            deltas.push_str(&text);
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(outcome.text, "Scanning.");
+    assert_eq!(outcome.connected_task, Some(ConnectedTask::JobScan));
+    assert!(deltas.contains("[[connector:job_scan]]"));
+    let raw = server.await.unwrap();
+    assert!(raw.starts_with("POST /v1/chat/completions") && raw.contains("[[connector:job_scan]]"));
+    assert!(raw.to_ascii_lowercase().contains("authorization: bearer sk-session"));
+}
+
+#[tokio::test]
+async fn ollama_models_without_tool_support_continue_as_plain_chat() {
+    let host = Host::new();
+    let approver = Answer::new(true);
+    let turns = vec![
+        (400, "application/json".to_owned(), br#"{"error":"registry.ollama.ai/library/gemma:latest does not support tools"}"#.to_vec()),
+        model_turn(Proto::Ollama, "Plain answer.", &[]),
+    ];
+    let ran = run_with(Proto::Ollama, turns, Autonomy::AskForRisky, 12, &host, &approver).await;
+    assert_eq!(ran.outcome.unwrap().text, "Plain answer.");
+    assert!(ran.requests[0].contains(r#""tools""#) && !ran.requests[1].contains(r#""tools""#));
+}
+
+#[tokio::test]
+async fn stream_errors_and_setup_problems_are_reported() {
+    let host = Host::new();
+    let approver = Answer::new(true);
+    let error_turn = (200, "text/event-stream".to_owned(), b"data: {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\"}}\n\n".to_vec());
+    let ran = run_with(Proto::Anthropic, vec![error_turn], Autonomy::AskForRisky, 12, &host, &approver).await;
+    assert!(ran.outcome.unwrap_err().to_string().contains("stopped before completing"));
+    let cut = (200, "text/event-stream".to_owned(), b"data: {\"choices\":[{\"delta\":{\"content\":\"partial\"}}]}\n\n".to_vec());
+    let ran = run_with(Proto::Gemini, vec![cut], Autonomy::AskForRisky, 12, &host, &approver).await;
+    assert!(ran.outcome.unwrap_err().to_string().contains("disconnected"));
+    let ran = run_with(Proto::OpenRouter, vec![(429, "application/json".into(), b"{}".to_vec())], Autonomy::AskForRisky, 12, &host, &approver).await;
+    assert!(ran.outcome.unwrap_err().to_string().contains("rate limit"));
+
+    let request = AgentRequest {
+        connection: BotConnection { provider: Provider::OpenAiCompatible, model: "m".into(), ..BotConnection::default() },
+        history: history(),
+        ..AgentRequest::default()
+    };
+    let error = run(request, &host, &approver, |_| {}).await.unwrap_err();
+    assert!(error.to_string().contains("server address"));
+}
+
+#[test]
+fn the_turn_future_is_send_and_requests_default_to_twelve_steps() {
+    fn assert_send<T: Send>(_: &T) {}
+    let (host, approver) = (Host::new(), Answer::new(true));
+    let future = run(AgentRequest::default(), &host, &approver, |_| {});
+    assert_send(&future);
+    assert_eq!(AgentRequest::default().max_steps, DEFAULT_MAX_STEPS);
+    let request: AgentRequest = serde_json::from_value(json!({"autonomy": "run_alone"})).unwrap();
+    assert_eq!((request.autonomy, request.max_steps), (Autonomy::RunAlone, 12));
+}

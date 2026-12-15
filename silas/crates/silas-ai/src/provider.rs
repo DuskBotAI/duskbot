@@ -6,7 +6,7 @@ use silas_core::model::{BotConnection, Message, Provider};
 
 use crate::{http, keys, ollama, stream::ChatStream};
 
-const MAX_OUTPUT_TOKENS: u32 = 4096;
+pub(crate) const MAX_OUTPUT_TOKENS: u32 = 4096;
 const MAX_ACTIONS: usize = 3;
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 pub(crate) const OPENROUTER_URL: &str = "https://openrouter.ai/api/v1";
@@ -92,7 +92,7 @@ pub(crate) enum Protocol {
     Completions,
 }
 
-fn protocol(provider: Provider) -> Result<Protocol> {
+pub(crate) fn protocol(provider: Provider) -> Result<Protocol> {
     Ok(match provider {
         Provider::OpenAi | Provider::Xai => Protocol::Responses,
         Provider::Anthropic => Protocol::Claude,
@@ -103,7 +103,7 @@ fn protocol(provider: Provider) -> Result<Protocol> {
 }
 
 /// The API root for a provider, without a trailing slash.
-fn api_base(provider: Provider, base_url: &str) -> Result<String> {
+pub(crate) fn api_base(provider: Provider, base_url: &str) -> Result<String> {
     Ok(match provider {
         Provider::OpenAi => "https://api.openai.com/v1".into(),
         Provider::Anthropic => "https://api.anthropic.com/v1".into(),
@@ -257,7 +257,7 @@ fn authorize(request: RequestBuilder, provider: Provider, key: Option<&str>) -> 
 }
 
 /// Session keys win over the keychain. An OpenAI-compatible server may run without a key.
-async fn resolve_key(provider: Provider, session_key: Option<String>) -> Result<Option<String>> {
+pub(crate) async fn resolve_key(provider: Provider, session_key: Option<String>) -> Result<Option<String>> {
     let key = match session_key {
         Some(key) => Some(key),
         None => keys::read(provider).await?,
@@ -274,21 +274,26 @@ pub(crate) async fn execute(request: Request, session_key: Option<String>, on_de
     execute_with_key(request, key.as_deref(), on_delta).await
 }
 
-pub(crate) async fn execute_with_key(request: Request, key: Option<&str>, on_delta: &mut (impl FnMut(&str) + Send)) -> Result<Reply> {
-    let label = request.provider.label();
-    let builder = http::client(&request.url).post(&request.url).json(&request.body);
-    let mut response = authorize(builder, request.provider, key)
+/// Posts a request body and maps transport failures and HTTP errors to messages for the user.
+pub(crate) async fn post(provider: Provider, url: &str, body: &Value, key: Option<&str>) -> Result<reqwest::Response> {
+    let label = provider.label();
+    let builder = http::client(url).post(url).json(body);
+    let response = authorize(builder, provider, key)
         .send()
         .await
         .map_err(|error| anyhow::anyhow!("Could not reach {label} ({}). Check your internet connection.", describe(&error)))?;
     let status = response.status().as_u16();
     match status {
-        200..=299 => {}
+        200..=299 => Ok(response),
         401 | 403 => bail!("{label} rejected this key or its permissions (HTTP {status})."),
         402 | 429 => bail!("{label} reported a billing, quota, or rate limit issue (HTTP {status})."),
         400 | 404 | 422 => bail!("{label} rejected the request (HTTP {status}). Check the model ID and its tool support."),
         _ => bail!("{label} returned HTTP {status}."),
     }
+}
+
+pub(crate) async fn execute_with_key(request: Request, key: Option<&str>, on_delta: &mut (impl FnMut(&str) + Send)) -> Result<Reply> {
+    let mut response = post(request.provider, &request.url, &request.body, key).await?;
     if request.actions_enabled {
         let bytes = http::read_limited(response, MAX_RESPONSE_BYTES, "Provider response is too large.").await?;
         let body = serde_json::from_slice(&bytes).context("Provider returned an unexpected response format.")?;

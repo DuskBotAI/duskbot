@@ -99,3 +99,59 @@ pnpm --dir app tauri dev        # desktop app
 pnpm --dir app dev:mock         # screens only, in a browser, with mocked data
 cargo test --workspace
 ```
+
+# Phase 2: agent loop, approvals, memory and skills
+
+Goal: every bot turn on an API or Ollama connection becomes model -> tool calls -> results -> model,
+with risky steps waiting for the user's approval card, per-bot memory notes the user can read and
+edit, and skills as Markdown files. Subscription connections (Codex CLI, Claude Code) keep using
+`engine::reply` and receive memory and skills as instructions only; they get no tools in phase 2.
+
+## silas-core (owner: core agent)
+- `model::Autonomy { AskEveryTime, #[default] AskForRisky, RunAlone }` (serde snake_case),
+  `Bot.autonomy: Autonomy` with `#[serde(default)]`; persisted by `Store`.
+- `memory`: `MemoryNote { id, bot_id, title, body, created_at, updated_at }`.
+  `Store::{memory_list(bot_id) -> Vec<MemoryNote>, memory_get(id), memory_upsert(&MemoryNote),
+  memory_delete(id) -> bool, memory_search(bot_id, query, limit) -> Vec<MemoryNote>}`
+  (SQLite FTS5 over title and body, falling back to LIKE). Deleting a bot deletes its notes.
+  `memory::prompt_block(&[MemoryNote], max_bytes) -> String`: the notes as a compact instructions block.
+- `skills`: Markdown files at `<data_dir>/bots/<bot_id>/skills/<slug>.md` with a front matter of
+  `name` and `description`. `Skill { slug, name, description, body }`;
+  `skills::{list(data_dir, bot_id), get, save(data_dir, bot_id, &Skill) -> Skill, delete}`;
+  `skills::catalog(&[Skill]) -> String` (name + description lines for the system prompt).
+  Slugs are sanitised; paths never leave the skills folder.
+
+## silas-ai (owner: agent-loop agent)
+- `tools`: `Risk { Safe, Risky }`; `ToolSpec { name, description, parameters: serde_json::Value
+  (JSON Schema), risk }`; `ToolCall { id, name, arguments: Value }`;
+  `#[async_trait] trait ToolHost: Send + Sync { fn specs(&self) -> Vec<ToolSpec>;
+  async fn call(&self, call: &ToolCall) -> Result<String>; }`;
+  `#[async_trait] trait Approver: Send + Sync { async fn approve(&self, call: &ToolCall, spec: &ToolSpec) -> bool; }`.
+- `agent::run(req: AgentRequest, host: &dyn ToolHost, approver: &dyn Approver,
+  on_event: impl FnMut(AgentEvent) + Send) -> Result<AgentOutcome>`:
+  `AgentRequest { connection, instructions, history, session_key, openai_default_model, autonomy,
+  max_steps (default 12) }`.
+  `AgentEvent::{Delta(String), ToolStarted { id, name, arguments }, ToolFinished { id, name, ok, output_preview },
+  Declined { id, name }}`. `AgentOutcome { text, steps: Vec<ToolStep>, connected_task }`.
+  Approval: `AskEveryTime` asks for every call, `AskForRisky` only for `Risky`, `RunAlone` never.
+  A declined call returns "The user declined this step." to the model. Tool output is clipped to 16 KiB.
+- Native tool calling for OpenAI Responses, Anthropic Messages, Gemini/OpenRouter/OpenAI-compatible
+  chat completions, xAI, and Ollama `/api/chat` tools, all streamed. Subscriptions fall back to
+  `engine::reply`.
+- The three old app actions become ordinary tools supplied by the app's host.
+
+## app (owner: app agent)
+- `AppToolHost` per turn with tools:
+  Safe: `memory_save`, `memory_search`, `memory_forget`, `load_skill`, `list_chats`, `read_library_file`,
+  `gmail_search_confirmations`, `jobs_scan`.
+  Risky: `create_chat`, `rename_chat`, `save_routine`, `open_browser` (application browser),
+  `browser_read_jobs`.
+- System prompt = bot instructions + memory `prompt_block` + skills `catalog`.
+- `AppApprover` emits `approval:request { requestId, chatId, botId, tool, arguments, risk }` and waits
+  for the `approval_resolve { requestId, approve }` command (no timeout; cancelled by `reply_stop`).
+- Events: `agent:tool { chatId, botId, id, name, phase: started|finished|declined, ok?, preview? }`.
+- Commands: `memory_list`, `memory_save`, `memory_delete`, `skills_list`, `skill_save`, `skill_delete`,
+  `bot_update` accepts `autonomy`.
+- UI: approval cards inline in the chat (tool, plain-language summary, arguments, Approve / Decline),
+  collapsible tool activity rows, bot panel Memory tab (list, search, edit, delete, add), Skills tab
+  (list, Markdown editor), autonomy selector in the Model tab.

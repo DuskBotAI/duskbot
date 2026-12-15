@@ -2,19 +2,24 @@ import { api, errorText, events } from "./api";
 import { assignAvatars } from "./avatars";
 import { chatActivity } from "./format";
 import type {
+  ApprovalRequest,
   Bot,
   BrowserStatus,
   Chat,
+  MemoryNote,
   Message,
   Profile,
   ProposedAction,
   ProviderId,
   ProviderStatus,
+  Skill,
+  ToolEvent,
+  ToolPhase,
   Workspace,
 } from "./types";
 
 export type Scope = "bots" | "all" | "groups";
-export type PanelTab = "model" | "computer" | "library" | "activity";
+export type PanelTab = "model" | "memory" | "skills" | "computer" | "library" | "activity";
 export type SettingsTab = "providers" | "bots" | "vault" | "connectors" | "move" | "appearance";
 
 export interface ReplyState {
@@ -23,11 +28,25 @@ export interface ReplyState {
   startedAt: number;
 }
 
+/** One tool call in a bot turn, shown after the message that was last when it started. */
+export interface ToolRow {
+  id: string;
+  botId: string;
+  name: string;
+  arguments: Record<string, unknown>;
+  phase: ToolPhase | "stopped";
+  ok: boolean | null;
+  preview: string;
+  after: string | null;
+}
+
 export interface Toast {
   id: number;
   text: string;
   tone: "ok" | "warn";
 }
+
+const WORKSPACE_TOOLS = new Set(["create_chat", "rename_chat", "save_routine"]);
 
 class AppStore {
   booted = $state(false);
@@ -61,6 +80,10 @@ class AppStore {
   failed = $state<Record<string, boolean>>({});
   drafts = $state<Record<string, string>>({});
   browser = $state<Record<string, BrowserStatus>>({});
+  approvals = $state<Record<string, ApprovalRequest[]>>({});
+  tools = $state<Record<string, ToolRow[]>>({});
+  memory = $state<Record<string, MemoryNote[]>>({});
+  skills = $state<Record<string, Skill[]>>({});
 
   panelOpen = $state(true);
   panelTab = $state<PanelTab>("model");
@@ -96,6 +119,7 @@ class AppStore {
   });
 
   private toastSeq = 0;
+  private approvedArguments = new Map<string, Record<string, unknown>>();
 
   slot(): string {
     return this.scope === "bots" ? `bot:${this.selectedBotId ?? ""}` : this.scope;
@@ -143,16 +167,96 @@ class AppStore {
         this.replies[chatId] = { botId: null, partial: "", startedAt: Date.now() };
       } else {
         delete this.replies[chatId];
+        this.endTurn(chatId);
       }
     });
     events.onReplyError(({ chatId, error }) => {
       delete this.replies[chatId];
+      this.endTurn(chatId);
       this.errors[chatId] = error;
       this.failed[chatId] = true;
     });
+    events.onApprovalRequest((request) => {
+      this.approvedArguments.set(request.callId, request.arguments);
+      this.approvals[request.chatId] = [...(this.approvals[request.chatId] ?? []), request];
+    });
+    events.onAgentTool((event) => this.toolEvent(event));
     events.onBrowserStatus(({ chatId, status }) => {
       this.browser[chatId] = status;
     });
+  }
+
+  private toolEvent(event: ToolEvent) {
+    this.tools[event.chatId] ??= [];
+    const rows = this.tools[event.chatId];
+    let row = rows.find((r) => r.id === event.id);
+    if (!row) {
+      const messages = this.chat(event.chatId)?.messages ?? [];
+      rows.push({
+        id: event.id,
+        botId: event.botId,
+        name: event.name,
+        arguments: event.arguments ?? this.approvedArguments.get(event.id) ?? {},
+        phase: event.phase,
+        ok: null,
+        preview: "",
+        after: messages[messages.length - 1]?.id ?? null,
+      });
+      row = rows[rows.length - 1];
+    }
+    row.phase = event.phase;
+    if (event.arguments) row.arguments = event.arguments;
+    if (event.ok !== undefined) row.ok = event.ok;
+    if (event.preview !== undefined) row.preview = event.preview;
+    if (event.phase !== "started") this.approvedArguments.delete(event.id);
+    if (event.phase === "finished" && event.ok) {
+      if (event.name === "memory_save" || event.name === "memory_forget") void this.loadMemory(event.botId);
+      if (WORKSPACE_TOOLS.has(event.name)) void this.reloadWorkspace();
+    }
+  }
+
+  private async reloadWorkspace() {
+    try {
+      this.setWorkspace(await api.workspaceLoad());
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+    }
+  }
+
+  /** A finished or stopped turn can no longer use the tool calls it left waiting. */
+  private endTurn(chatId: string) {
+    delete this.approvals[chatId];
+    for (const row of this.tools[chatId] ?? []) {
+      if (row.phase === "started") row.phase = "stopped";
+    }
+  }
+
+  async resolveApproval(request: ApprovalRequest, approve: boolean) {
+    const remove = () =>
+      (this.approvals[request.chatId] = (this.approvals[request.chatId] ?? []).filter((r) => r.requestId !== request.requestId));
+    try {
+      await api.approvalResolve(request.requestId, approve);
+      remove();
+    } catch (error) {
+      remove();
+      this.errors[request.chatId] = errorText(error);
+    }
+  }
+
+  async loadMemory(botId: string) {
+    try {
+      this.memory[botId] = await api.memoryList(botId);
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+    }
+  }
+
+  async loadSkills(botId: string) {
+    try {
+      this.skills[botId] = await api.skillsList(botId);
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+    }
   }
 
   setWorkspace(workspace: Workspace) {
@@ -280,6 +384,7 @@ class AppStore {
       await api.replyStop(chatId);
     } finally {
       delete this.replies[chatId];
+      this.endTurn(chatId);
       this.errors[chatId] = "Reply stopped.";
     }
   }

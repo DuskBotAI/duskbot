@@ -1,4 +1,5 @@
 //! Bot replies from Ollama, cloud APIs and subscription CLIs, plus API keys and model lists.
+pub mod agent;
 pub mod engine;
 mod http;
 pub mod keys;
@@ -7,6 +8,9 @@ pub mod ollama;
 pub mod provider;
 mod stream;
 pub mod subscription;
+pub mod tools;
 
+pub use agent::{AgentEvent, AgentOutcome, AgentRequest, StepStatus, ToolStep};
 pub use engine::{reply, ReplyRequest};
 pub use provider::{Action, ConnectedTask, KeyCheckOutcome, Reply};
+pub use tools::{Approver, Risk, ToolCall, ToolHost, ToolSpec};

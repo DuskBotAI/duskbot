@@ -3,16 +3,20 @@
   import { fileName, libraryCategory, PROVIDERS, providerKind, providerLabel, type LibraryCategory } from "../lib/format";
   import { pickFile } from "../lib/links";
   import { app, type PanelTab } from "../lib/state.svelte";
-  import type { Bot, BrowserStatus, Chat, Connection } from "../lib/types";
+  import type { Autonomy, Bot, BrowserStatus, Chat, Connection } from "../lib/types";
   import BotAvatar from "./BotAvatar.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
+  import MemoryTab from "./MemoryTab.svelte";
+  import SkillsTab from "./SkillsTab.svelte";
 
   let { bot, chat }: { bot: Bot; chat: Chat | null } = $props();
 
   const tabs: { id: PanelTab; label: string; icon: IconName }[] = [
     { id: "model", label: "Model", icon: "cpu" },
-    { id: "computer", label: "Computer", icon: "monitor" },
-    { id: "library", label: "Library", icon: "book" },
+    { id: "memory", label: "Memory", icon: "book" },
+    { id: "skills", label: "Skills", icon: "spark" },
+    { id: "computer", label: "Browser", icon: "globe" },
+    { id: "library", label: "Library", icon: "folder" },
     { id: "activity", label: "Activity", icon: "activity" },
   ];
 
@@ -24,6 +28,24 @@
   let feedback = $state<{ text: string; ok: boolean } | null>(null);
   let saving = $state(false);
   let renaming = $state<string | null>(null);
+  let autonomyNote = $state<{ text: string; ok: boolean } | null>(null);
+
+  const AUTONOMY: { id: Autonomy; label: string; detail: string }[] = [
+    { id: "ask_every_time", label: "Ask every time", detail: "Approve each tool before it runs, even reading memory." },
+    { id: "ask_for_risky", label: "Ask for changes", detail: "Reading and remembering run on their own; anything that changes your chats, routines or browser waits for you." },
+    { id: "run_alone", label: "Run on its own", detail: "Every tool runs without asking. You still see each step in the chat." },
+  ];
+
+  async function setAutonomy(autonomy: Autonomy) {
+    if (autonomy === bot.autonomy) return;
+    autonomyNote = null;
+    try {
+      app.upsertBot(await api.botUpdate({ botId: bot.id, autonomy }));
+      autonomyNote = { text: "Saved. Applies from the next message.", ok: true };
+    } catch (error) {
+      autonomyNote = { text: errorText(error), ok: false };
+    }
+  }
 
   let query = $state("");
   let category = $state<"all" | LibraryCategory>("all");
@@ -36,6 +58,7 @@
       editFor = bot.id;
       edit = { ...bot.connection };
       feedback = null;
+      autonomyNote = null;
       models = [];
     }
   });
@@ -257,10 +280,10 @@
       {#if loadingModels}<p class="note">Loading models…</p>{/if}
       {#if modelsError}<p class="note warn-text">{modelsError}</p>{/if}
 
-      {#if kind === "api"}
+      {#if kind !== "plan"}
         <label class="check">
           <input type="checkbox" bind:checked={edit.workspaceActions} />
-          Allow this model to propose app actions
+          Let it create and rename chats and save routines
         </label>
       {/if}
 
@@ -279,6 +302,38 @@
 
       <button class="btn primary" disabled={!changed || !valid || saving} onclick={useModel}>Use model</button>
       {#if feedback}<p class="note" class:ok-text={feedback.ok} class:warn-text={!feedback.ok}>{feedback.text}</p>{/if}
+
+      <h4>When it uses tools</h4>
+      {#if providerKind(bot.connection.provider) === "plan"}
+        <p class="note">
+          Subscription plans reply through their own app, so {bot.name} gets memory and skills as instructions but no tools.
+          Pick an API key or a local model to let it use tools.
+        </p>
+      {:else}
+        <div class="autonomy" role="radiogroup" aria-label="When it uses tools">
+          {#each AUTONOMY as option (option.id)}
+            <button
+              role="radio"
+              aria-checked={bot.autonomy === option.id}
+              class:on={bot.autonomy === option.id}
+              onclick={() => setAutonomy(option.id)}
+            >
+              <span class="dot"></span>
+              <span class="a-text">
+                <strong>{option.label}</strong>
+                <span>{option.detail}</span>
+              </span>
+            </button>
+          {/each}
+        </div>
+        {#if autonomyNote}
+          <p class="note" class:ok-text={autonomyNote.ok} class:warn-text={!autonomyNote.ok}>{autonomyNote.text}</p>
+        {/if}
+      {/if}
+    {:else if app.panelTab === "memory"}
+      <MemoryTab {bot} />
+    {:else if app.panelTab === "skills"}
+      <SkillsTab {bot} />
     {:else if app.panelTab === "computer"}
       <div class="status card">
         <div class="status-top">
@@ -355,7 +410,7 @@
           <span class="note">Paused in Silas</span>
         </div>
       {:else}
-        <p class="note">No routines for this bot. A bot with app actions can propose one; you approve it first.</p>
+        <p class="note">No routines for this bot. A bot with chat and routine tools can save one; it starts paused.</p>
       {/each}
       <h4>Voice</h4>
       <p class="note">Voice calls aren’t available yet. On Windows, press Windows + H in the message box to dictate.</p>
@@ -425,7 +480,7 @@
 
   .tabs {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
     margin: 0 12px;
     padding: 3px;
@@ -441,9 +496,16 @@
     gap: 2px;
     padding: 6px 0 5px;
     border-radius: 9px;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 550;
     color: var(--muted);
+    min-width: 0;
+  }
+
+  .tabs button span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .tabs button:hover {
@@ -677,6 +739,65 @@
     gap: 2px;
     padding: 10px 12px;
     font-size: 13px;
+  }
+
+  .autonomy {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .autonomy button {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+    transition:
+      border-color 0.15s,
+      background 0.15s;
+  }
+
+  .autonomy button:hover {
+    border-color: var(--border-strong);
+  }
+
+  .autonomy button.on {
+    border-color: rgba(91, 228, 155, 0.45);
+    background: var(--accent-soft);
+  }
+
+  .dot {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 2px;
+    border-radius: 99px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg);
+  }
+
+  .on .dot {
+    border: 4px solid var(--accent);
+  }
+
+  .a-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .a-text strong {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .a-text span {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
   }
 
   @keyframes pulse {

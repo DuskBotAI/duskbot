@@ -5,11 +5,11 @@ use silas_core::model::Message;
 use crate::http;
 
 pub const OLLAMA_URL: &str = "http://127.0.0.1:11434";
-const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
+pub(crate) const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 pub(crate) const MAX_CONTEXT_BYTES: usize = 32 * 1024;
 const MAX_INSTRUCTIONS_BYTES: usize = 8 * 1024;
 const MAX_CONTEXT_MESSAGES: usize = 24;
-const MAX_RESPONSE_TOKENS: u32 = 1536;
+pub(crate) const MAX_RESPONSE_TOKENS: u32 = 1536;
 
 #[derive(Deserialize)]
 struct InstalledModels {
@@ -35,7 +35,7 @@ impl InstalledModel {
 }
 
 /// Ollama names its hosted models with a `cloud` tag; those run off the device.
-fn cloud_name(name: &str) -> bool {
+pub(crate) fn cloud_name(name: &str) -> bool {
     let basename = name.rsplit('/').next().unwrap_or(name).to_ascii_lowercase();
     basename.split(':').any(|part| part == "cloud" || part.ends_with("-cloud"))
 }
@@ -72,8 +72,9 @@ struct AssistantMessage {
     content: String,
 }
 
-async fn send(request: reqwest::RequestBuilder) -> Result<reqwest::Response> {
-    let response = request.send().await.map_err(|error| {
+/// Sends without checking the status, so callers can read an error body.
+pub(crate) async fn connect(request: reqwest::RequestBuilder) -> Result<reqwest::Response> {
+    request.send().await.map_err(|error| {
         let kind = if error.is_timeout() {
             "timed out"
         } else if error.is_connect() {
@@ -82,7 +83,11 @@ async fn send(request: reqwest::RequestBuilder) -> Result<reqwest::Response> {
             "request failed"
         };
         anyhow::anyhow!("Could not reach local Ollama ({kind}). Check that Ollama is running.")
-    })?;
+    })
+}
+
+async fn send(request: reqwest::RequestBuilder) -> Result<reqwest::Response> {
+    let response = connect(request).await?;
     let status = response.status().as_u16();
     ensure!(status == 200, "Ollama returned HTTP {status}.");
     Ok(response)
@@ -107,7 +112,7 @@ pub(crate) async fn models_at(base: &str) -> Result<Vec<String>> {
     Ok(installed_names(parse_response(&bytes)?))
 }
 
-fn clip(text: &str, max_bytes: usize) -> &str {
+pub(crate) fn clip(text: &str, max_bytes: usize) -> &str {
     let mut end = text.len().min(max_bytes);
     while !text.is_char_boundary(end) {
         end -= 1;

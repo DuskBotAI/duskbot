@@ -64,6 +64,18 @@ pub struct Bot {
     pub library: Vec<std::path::PathBuf>,
     #[serde(default)]
     pub connection: BotConnection,
+    #[serde(default)]
+    pub autonomy: Autonomy,
+}
+
+/// How far a bot may go with tool calls before asking the user.
+#[derive(Clone, Copy, Debug, Default, Hash, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Autonomy {
+    AskEveryTime,
+    #[default]
+    AskForRisky,
+    RunAlone,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

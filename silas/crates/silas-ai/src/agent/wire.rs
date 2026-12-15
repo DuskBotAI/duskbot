@@ -1,0 +1,523 @@
+use std::collections::BTreeMap;
+
+use anyhow::{bail, ensure, Context, Result};
+use serde_json::{json, Map, Value};
+use silas_core::model::{BotConnection, Message, Provider};
+
+use crate::{
+    http, ollama,
+    provider::{self, Protocol, MAX_OUTPUT_TOKENS},
+    stream::{parse_event, SseFrames, MAX_EVENT_BYTES},
+    tools::ToolSpec,
+};
+
+const MAX_OLLAMA_ERROR_BYTES: usize = 64 * 1024;
+
+pub(crate) struct ModelCall {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    /// `Err` holds the raw text when the model sent arguments that are not a JSON object.
+    pub(crate) arguments: Result<Value, String>,
+    /// Provider data that must go back with the call, such as a Gemini thought signature.
+    extra: Option<Value>,
+}
+
+pub(crate) struct ModelTurn {
+    pub(crate) text: String,
+    pub(crate) calls: Vec<ModelCall>,
+}
+
+pub(crate) struct ToolResult {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    pub(crate) output: String,
+    pub(crate) ok: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Wire {
+    Api(Protocol),
+    Ollama,
+}
+
+/// One agent turn's request state in the shape its provider expects.
+pub(crate) struct Conversation {
+    wire: Wire,
+    provider: Provider,
+    pub(crate) url: String,
+    pub(crate) key: Option<String>,
+    model: String,
+    system: String,
+    messages: Vec<Value>,
+    tools: Vec<Value>,
+    generated_ids: usize,
+}
+
+fn schema(spec: &ToolSpec) -> Value {
+    if spec.parameters.is_object() {
+        spec.parameters.clone()
+    } else {
+        json!({"type": "object", "properties": {}})
+    }
+}
+
+fn function_tool(spec: &ToolSpec) -> Value {
+    json!({"type": "function", "function": {"name": spec.name, "description": spec.description, "parameters": schema(spec)}})
+}
+
+impl Conversation {
+    pub(crate) fn api(
+        connection: &BotConnection,
+        model: &str,
+        instructions: &str,
+        history: &[Message],
+        specs: &[ToolSpec],
+        key: Option<String>,
+    ) -> Result<Self> {
+        let model = model.trim();
+        ensure!(!model.is_empty(), "Enter a model ID in Bot profiles.");
+        let protocol = provider::protocol(connection.provider)?;
+        let base = provider::api_base(connection.provider, &connection.base_url)?;
+        let path = match protocol {
+            Protocol::Responses => "/responses",
+            Protocol::Claude => "/messages",
+            Protocol::Completions => "/chat/completions",
+        };
+        let tools = specs
+            .iter()
+            .map(|spec| match protocol {
+                Protocol::Responses => json!({
+                    "type": "function", "name": spec.name, "description": spec.description, "parameters": schema(spec)
+                }),
+                Protocol::Claude => json!({"name": spec.name, "description": spec.description, "input_schema": schema(spec)}),
+                Protocol::Completions => function_tool(spec),
+            })
+            .collect();
+        let mut conversation = Self {
+            wire: Wire::Api(protocol),
+            provider: connection.provider,
+            url: format!("{base}{path}"),
+            key,
+            model: model.to_owned(),
+            system: String::new(),
+            messages: Vec::new(),
+            tools,
+            generated_ids: 0,
+        };
+        conversation.start(instructions, history)?;
+        Ok(conversation)
+    }
+
+    pub(crate) async fn ollama(base: &str, model: &str, instructions: &str, history: &[Message], specs: &[ToolSpec]) -> Result<Self> {
+        let model = model.trim();
+        let mut conversation = Self {
+            wire: Wire::Ollama,
+            provider: Provider::Ollama,
+            url: format!("{base}/api/chat"),
+            key: None,
+            model: model.to_owned(),
+            system: String::new(),
+            messages: Vec::new(),
+            tools: specs.iter().map(function_tool).collect(),
+            generated_ids: 0,
+        };
+        conversation.start(instructions, history)?;
+        ensure!(
+            !model.is_empty() && !ollama::cloud_name(model) && ollama::models_at(base).await?.iter().any(|name| name == model),
+            "Select an installed local Ollama model."
+        );
+        Ok(conversation)
+    }
+
+    fn start(&mut self, instructions: &str, history: &[Message]) -> Result<()> {
+        let mut turns = ollama::prompt(instructions, history)?;
+        if self.wire == Wire::Api(Protocol::Claude) && turns.first().is_some_and(|turn| turn.role == "system") {
+            self.system = turns.remove(0).content;
+        }
+        self.messages = turns.into_iter().map(|turn| json!(turn)).collect();
+        Ok(())
+    }
+
+    fn body(&self) -> Value {
+        let mut body = match self.wire {
+            Wire::Api(Protocol::Responses) => json!({
+                "model": self.model, "input": self.messages, "max_output_tokens": MAX_OUTPUT_TOKENS, "store": false
+            }),
+            Wire::Api(Protocol::Claude) => {
+                let mut body = json!({"model": self.model, "messages": self.messages, "max_tokens": MAX_OUTPUT_TOKENS});
+                if !self.system.is_empty() {
+                    body["system"] = json!(self.system);
+                }
+                body
+            }
+            Wire::Api(Protocol::Completions) => {
+                json!({"model": self.model, "messages": self.messages, "max_tokens": MAX_OUTPUT_TOKENS})
+            }
+            Wire::Ollama => json!({
+                "model": self.model, "messages": self.messages, "options": {"num_predict": ollama::MAX_RESPONSE_TOKENS}
+            }),
+        };
+        body["stream"] = json!(true);
+        if !self.tools.is_empty() {
+            body["tools"] = json!(self.tools);
+        }
+        body
+    }
+
+    /// Sends the conversation and streams the model's next turn, passing visible text to `on_text`.
+    pub(crate) async fn step(&mut self, on_text: &mut (impl FnMut(&str) + Send)) -> Result<ModelTurn> {
+        let mut turn = match self.wire {
+            Wire::Api(protocol) => {
+                let mut response = provider::post(self.provider, &self.url, &self.body(), self.key.as_deref()).await?;
+                let mut reader = SseTurn::new(protocol);
+                while let Some(chunk) = response.chunk().await.context("The provider connection closed during the reply.")? {
+                    reader.push(&chunk, on_text)?;
+                }
+                reader.finish()?
+            }
+            Wire::Ollama => {
+                let mut response = self.send_ollama().await?;
+                let mut reader = OllamaTurn::default();
+                let mut finished = None;
+                while let Some(chunk) = response.chunk().await.context("Could not read the Ollama stream.")? {
+                    if let Some(turn) = reader.push(&chunk, on_text)? {
+                        finished = Some(turn);
+                        break;
+                    }
+                }
+                finished.context("Ollama disconnected before completing the reply.")?
+            }
+        };
+        for call in &mut turn.calls {
+            if call.id.trim().is_empty() {
+                self.generated_ids += 1;
+                call.id = format!("call_{}", self.generated_ids);
+            }
+        }
+        Ok(turn)
+    }
+
+    /// Models without tool support make Ollama answer 400; those continue as plain chat.
+    async fn send_ollama(&mut self) -> Result<reqwest::Response> {
+        loop {
+            let response = ollama::connect(http::client(&self.url).post(&self.url).json(&self.body())).await?;
+            let status = response.status().as_u16();
+            if status == 200 {
+                return Ok(response);
+            }
+            if status == 400 && !self.tools.is_empty() {
+                let body = http::read_limited(response, MAX_OLLAMA_ERROR_BYTES, "Ollama returned HTTP 400.").await?;
+                if String::from_utf8_lossy(&body).contains("does not support tools") {
+                    self.tools.clear();
+                    continue;
+                }
+            }
+            bail!("Ollama returned HTTP {status}.");
+        }
+    }
+
+    /// Appends the model's turn and the results of its calls, in the order the calls were made.
+    pub(crate) fn record(&mut self, turn: &ModelTurn, results: &[ToolResult]) {
+        let arguments_text = |call: &ModelCall| match &call.arguments {
+            Ok(value) => value.to_string(),
+            Err(_) => "{}".to_owned(),
+        };
+        let arguments_value = |call: &ModelCall| call.arguments.clone().unwrap_or_else(|_| json!({}));
+        match self.wire {
+            Wire::Api(Protocol::Responses) => {
+                if !turn.text.is_empty() {
+                    self.messages.push(json!({"role": "assistant", "content": turn.text}));
+                }
+                for call in &turn.calls {
+                    self.messages.push(json!({
+                        "type": "function_call", "call_id": call.id, "name": call.name, "arguments": arguments_text(call)
+                    }));
+                }
+                for result in results {
+                    self.messages.push(json!({"type": "function_call_output", "call_id": result.id, "output": result.output}));
+                }
+            }
+            Wire::Api(Protocol::Claude) => {
+                let mut content = Vec::new();
+                if !turn.text.trim().is_empty() {
+                    content.push(json!({"type": "text", "text": turn.text}));
+                }
+                for call in &turn.calls {
+                    content.push(json!({"type": "tool_use", "id": call.id, "name": call.name, "input": arguments_value(call)}));
+                }
+                self.messages.push(json!({"role": "assistant", "content": content}));
+                let results: Vec<_> = results
+                    .iter()
+                    .map(|result| {
+                        let mut block = json!({"type": "tool_result", "tool_use_id": result.id, "content": result.output});
+                        if !result.ok {
+                            block["is_error"] = json!(true);
+                        }
+                        block
+                    })
+                    .collect();
+                self.messages.push(json!({"role": "user", "content": results}));
+            }
+            Wire::Api(Protocol::Completions) => {
+                let calls: Vec<_> = turn
+                    .calls
+                    .iter()
+                    .map(|call| {
+                        let mut entry = json!({
+                            "id": call.id, "type": "function",
+                            "function": {"name": call.name, "arguments": arguments_text(call)}
+                        });
+                        if let Some(extra) = &call.extra {
+                            entry["extra_content"] = extra.clone();
+                        }
+                        entry
+                    })
+                    .collect();
+                let content = if turn.text.is_empty() { Value::Null } else { json!(turn.text) };
+                self.messages.push(json!({"role": "assistant", "content": content, "tool_calls": calls}));
+                for result in results {
+                    self.messages.push(json!({"role": "tool", "tool_call_id": result.id, "content": result.output}));
+                }
+            }
+            Wire::Ollama => {
+                let calls: Vec<_> = turn
+                    .calls
+                    .iter()
+                    .map(|call| json!({"function": {"name": call.name, "arguments": arguments_value(call)}}))
+                    .collect();
+                self.messages.push(json!({"role": "assistant", "content": turn.text, "tool_calls": calls}));
+                for result in results {
+                    self.messages.push(json!({"role": "tool", "tool_name": result.name, "content": result.output}));
+                }
+            }
+        }
+    }
+}
+
+fn parse_arguments(raw: &str) -> Result<Value, String> {
+    if raw.trim().is_empty() {
+        return Ok(json!({}));
+    }
+    match serde_json::from_str::<Value>(raw) {
+        Ok(value) if value.is_object() => Ok(value),
+        _ => Err(raw.to_owned()),
+    }
+}
+
+#[derive(Default)]
+struct PartialCall {
+    id: String,
+    name: String,
+    arguments: String,
+    extra: Option<Value>,
+}
+
+/// One streamed model turn over server-sent events: visible text plus tool calls assembled by index.
+struct SseTurn {
+    protocol: Protocol,
+    frames: SseFrames,
+    text: String,
+    calls: BTreeMap<u64, PartialCall>,
+    call_bytes: usize,
+    done: bool,
+}
+
+impl SseTurn {
+    fn new(protocol: Protocol) -> Self {
+        Self { protocol, frames: SseFrames::default(), text: String::new(), calls: BTreeMap::new(), call_bytes: 0, done: false }
+    }
+
+    fn push(&mut self, bytes: &[u8], on_text: &mut impl FnMut(&str)) -> Result<()> {
+        let mut frames = std::mem::take(&mut self.frames);
+        let result = frames.push(bytes, &mut |data| self.dispatch(data, on_text));
+        self.frames = frames;
+        result
+    }
+
+    fn add_text(&mut self, delta: Option<&str>, on_text: &mut impl FnMut(&str)) -> Result<()> {
+        if let Some(delta) = delta.filter(|text| !text.is_empty()) {
+            ensure!(self.text.len() + delta.len() <= MAX_EVENT_BYTES, "Provider reply is too large.");
+            self.text.push_str(delta);
+            on_text(delta);
+        }
+        Ok(())
+    }
+
+    fn call(&mut self, index: u64) -> &mut PartialCall {
+        self.calls.entry(index).or_default()
+    }
+
+    fn add_arguments(&mut self, index: u64, delta: &str) -> Result<()> {
+        self.call_bytes += delta.len();
+        ensure!(self.call_bytes <= MAX_EVENT_BYTES, "The model's tool arguments are too large.");
+        self.call(index).arguments.push_str(delta);
+        Ok(())
+    }
+
+    fn add_responses_call(&mut self, item: &Value) -> Result<()> {
+        let index = self.calls.len() as u64;
+        let call = self.call(index);
+        call.id = item["call_id"].as_str().unwrap_or_default().to_owned();
+        call.name = item["name"].as_str().unwrap_or_default().to_owned();
+        self.add_arguments(index, item["arguments"].as_str().unwrap_or_default())
+    }
+
+    fn dispatch(&mut self, data: &str, on_text: &mut impl FnMut(&str)) -> Result<()> {
+        if data == "[DONE]" {
+            if self.protocol == Protocol::Completions {
+                self.done = true;
+            }
+            return Ok(());
+        }
+        let value = parse_event(data)?;
+        ensure!(!self.done, "Provider sent data after the end of its reply.");
+        let kind = value["type"].as_str().unwrap_or_default();
+        match self.protocol {
+            Protocol::Responses => match kind {
+                "response.output_text.delta" | "response.refusal.delta" => self.add_text(value["delta"].as_str(), on_text)?,
+                "response.output_item.done" if value["item"]["type"] == "function_call" => {
+                    self.add_responses_call(&value["item"])?
+                }
+                "response.completed" => {
+                    self.done = true;
+                    if self.calls.is_empty() {
+                        let output = value["response"]["output"].as_array().cloned().unwrap_or_default();
+                        for item in output.iter().filter(|item| item["type"] == "function_call") {
+                            self.add_responses_call(item)?;
+                        }
+                    }
+                }
+                _ => {}
+            },
+            Protocol::Claude => {
+                let index = value["index"].as_u64().unwrap_or_default();
+                match kind {
+                    "content_block_start" => {
+                        let block = &value["content_block"];
+                        match block["type"].as_str() {
+                            Some("text") => self.add_text(block["text"].as_str(), on_text)?,
+                            Some("tool_use") => {
+                                let call = self.call(index);
+                                call.id = block["id"].as_str().unwrap_or_default().to_owned();
+                                call.name = block["name"].as_str().unwrap_or_default().to_owned();
+                                if block["input"].as_object().is_some_and(|input| !input.is_empty()) {
+                                    self.add_arguments(index, &block["input"].to_string())?;
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                    "content_block_delta" => match value["delta"]["type"].as_str() {
+                        Some("text_delta") => self.add_text(value["delta"]["text"].as_str(), on_text)?,
+                        Some("input_json_delta") => {
+                            ensure!(self.calls.contains_key(&index), "Provider sent tool input for an unknown call.");
+                            self.add_arguments(index, value["delta"]["partial_json"].as_str().unwrap_or_default())?;
+                        }
+                        _ => {}
+                    },
+                    "message_stop" => self.done = true,
+                    _ => {}
+                }
+            }
+            Protocol::Completions => {
+                let choice = &value["choices"][0];
+                if choice["finish_reason"] == "content_filter" {
+                    bail!("The provider's content filter stopped the reply.");
+                }
+                let delta = &choice["delta"];
+                self.add_text(delta["content"].as_str().or_else(|| delta["refusal"].as_str()), on_text)?;
+                if let Some(calls) = delta["tool_calls"].as_array() {
+                    for (position, part) in calls.iter().enumerate() {
+                        let index = part["index"].as_u64().unwrap_or(position as u64);
+                        let call = self.call(index);
+                        if let Some(id) = part["id"].as_str().filter(|id| !id.is_empty()) {
+                            call.id = id.to_owned();
+                        }
+                        if let Some(name) = part["function"]["name"].as_str().filter(|_| call.name.is_empty()) {
+                            call.name = name.to_owned();
+                        }
+                        if !part["extra_content"].is_null() {
+                            call.extra = Some(part["extra_content"].clone());
+                        }
+                        let arguments = &part["function"]["arguments"];
+                        match arguments {
+                            Value::String(text) => self.add_arguments(index, text)?,
+                            Value::Object(_) => self.add_arguments(index, &arguments.to_string())?,
+                            _ => {}
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn finish(self) -> Result<ModelTurn> {
+        ensure!(self.done, "Provider disconnected before completing the reply.");
+        let calls = self
+            .calls
+            .into_values()
+            .map(|call| ModelCall { id: call.id, name: call.name, arguments: parse_arguments(&call.arguments), extra: call.extra })
+            .collect();
+        Ok(ModelTurn { text: self.text, calls })
+    }
+}
+
+/// One streamed Ollama `/api/chat` turn: newline-delimited JSON frames.
+#[derive(Default)]
+struct OllamaTurn {
+    line: Vec<u8>,
+    total: usize,
+    text: String,
+    calls: Vec<ModelCall>,
+}
+
+impl OllamaTurn {
+    fn push(&mut self, bytes: &[u8], on_text: &mut impl FnMut(&str)) -> Result<Option<ModelTurn>> {
+        self.total += bytes.len();
+        ensure!(self.total <= ollama::MAX_RESPONSE_BYTES, "The Ollama stream exceeded the size limit.");
+        for fragment in bytes.split_inclusive(|byte| *byte == b'\n') {
+            self.line.extend_from_slice(fragment);
+            if fragment.ends_with(b"\n") {
+                let line = std::mem::take(&mut self.line);
+                if self.frame(&line, on_text)? {
+                    let text = std::mem::take(&mut self.text);
+                    return Ok(Some(ModelTurn { text, calls: std::mem::take(&mut self.calls) }));
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    fn frame(&mut self, line: &[u8], on_text: &mut impl FnMut(&str)) -> Result<bool> {
+        if line.iter().all(u8::is_ascii_whitespace) {
+            return Ok(false);
+        }
+        let frame: Value = serde_json::from_slice(line).context("Ollama sent an invalid chat frame.")?;
+        if let Some(error) = frame["error"].as_str() {
+            bail!("Ollama stopped the reply: {}", ollama::clip(error, 300));
+        }
+        let message = &frame["message"];
+        ensure!(message["role"] == "assistant", "Ollama did not return an assistant message.");
+        if let Some(content) = message["content"].as_str().filter(|content| !content.is_empty()) {
+            self.text.push_str(content);
+            on_text(content);
+        }
+        for call in message["tool_calls"].as_array().map(Vec::as_slice).unwrap_or_default() {
+            let function = &call["function"];
+            let arguments = match &function["arguments"] {
+                Value::Object(map) => Ok(Value::Object(map.clone())),
+                Value::String(text) => parse_arguments(text),
+                Value::Null => Ok(Value::Object(Map::new())),
+                other => Err(other.to_string()),
+            };
+            self.calls.push(ModelCall {
+                id: call["id"].as_str().unwrap_or_default().to_owned(),
+                name: function["name"].as_str().unwrap_or_default().to_owned(),
+                arguments,
+                extra: None,
+            });
+        }
+        Ok(frame["done"] == true)
+    }
+}

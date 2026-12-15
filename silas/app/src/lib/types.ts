@@ -20,6 +20,9 @@ export interface Connection {
   baseUrl: string;
 }
 
+/** How often a bot on an API or local model stops to ask before using a tool. */
+export type Autonomy = "ask_every_time" | "ask_for_risky" | "run_alone";
+
 export interface Bot {
   id: string;
   name: string;
@@ -31,6 +34,7 @@ export interface Bot {
   primaryThread: string;
   library: string[];
   connection: Connection;
+  autonomy: Autonomy;
 }
 
 export interface Message {
@@ -100,6 +104,7 @@ export interface BotPatch {
   instructions?: string;
   connection?: Connection;
   library?: string[];
+  autonomy?: Autonomy;
 }
 
 export interface CreatedBot {
@@ -118,6 +123,58 @@ export interface ProposedAction {
   name: string | null;
   prompt: string | null;
   schedule: string | null;
+}
+
+export type Risk = "safe" | "risky";
+
+/** A tool call that waits for the person's answer through `approval_resolve`. */
+export interface ApprovalRequest {
+  requestId: string;
+  /** The tool call's id, as later `agent:tool` events name it. */
+  callId: string;
+  chatId: string;
+  botId: string;
+  tool: string;
+  arguments: Record<string, unknown>;
+  risk: Risk;
+}
+
+export type ToolPhase = "started" | "finished" | "declined";
+
+export interface ToolEvent {
+  chatId: string;
+  botId: string;
+  id: string;
+  name: string;
+  phase: ToolPhase;
+  ok?: boolean;
+  preview?: string;
+  /** Sent with `started`. */
+  arguments?: Record<string, unknown>;
+}
+
+export interface MemoryNote {
+  id: string;
+  botId: string;
+  title: string;
+  body: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface MemoryDraft {
+  botId: string;
+  /** Empty for a new note. */
+  id: string;
+  title: string;
+  body: string;
+}
+
+export interface Skill {
+  slug: string;
+  name: string;
+  description: string;
+  body: string;
 }
 
 export interface ActionOutcome {

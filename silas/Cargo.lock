@@ -3594,9 +3594,10 @@ dependencies = [
 
 [[package]]
 name = "silas-ai"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "keyring",
  "reqwest 0.12.28",
  "serde",
@@ -3608,9 +3609,10 @@ dependencies = [
 
 [[package]]
 name = "silas-app"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "serde",
  "serde_json",
  "silas-ai",
@@ -3629,7 +3631,7 @@ dependencies = [
 
 [[package]]
 name = "silas-browser"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "futures-util",
@@ -3647,7 +3649,7 @@ dependencies = [
 
 [[package]]
 name = "silas-connectors"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -3672,7 +3674,7 @@ dependencies = [
 
 [[package]]
 name = "silas-core"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "rusqlite",

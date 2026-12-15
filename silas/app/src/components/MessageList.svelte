@@ -3,10 +3,14 @@
   import { dayDivider, isConversationMessage } from "../lib/format";
   import { app } from "../lib/state.svelte";
   import type { Chat, Message } from "../lib/types";
-  import ActionReview from "./ActionReview.svelte";
+  import { actionAsTool } from "../lib/tools";
+  import type { ToolRow } from "../lib/state.svelte";
+  import type { ProposedAction } from "../lib/types";
+  import ApprovalCard from "./ApprovalCard.svelte";
   import BotAvatar from "./BotAvatar.svelte";
   import Icon from "./Icon.svelte";
   import Markdown from "./Markdown.svelte";
+  import ToolActivity from "./ToolActivity.svelte";
   import TypingRow from "./TypingRow.svelte";
 
   let { chat, onRetry }: { chat: Chat; onRetry: () => void } = $props();
@@ -24,6 +28,28 @@
   const shown = $derived(visible.slice(start));
   const reply = $derived(app.replies[chat.id]);
   const actions = $derived(app.actions[chat.id] ?? []);
+  const approvals = $derived(app.approvals[chat.id] ?? []);
+  const rows = $derived(app.tools[chat.id] ?? []);
+  const rowsAfter = $derived.by(() => {
+    const shownIds = new Set(shown.map((m) => m.id));
+    const byMessage = new Map<string, ToolRow[]>();
+    const loose: ToolRow[] = [];
+    for (const row of rows) {
+      if (row.after && shownIds.has(row.after)) byMessage.set(row.after, [...(byMessage.get(row.after) ?? []), row]);
+      else if (!row.after || !visible.some((m) => m.id === row.after)) loose.push(row);
+    }
+    return { byMessage, loose };
+  });
+  const chatBot = $derived(app.bot(chat.botId));
+  const actionsBlocked = $derived(
+    !chatBot || chatBot.connection.provider === "ollama" || !chatBot.connection.workspaceActions
+      ? "App actions are turned off for this bot. Turn them on in its model settings to approve."
+      : null,
+  );
+
+  function actionNote(action: ProposedAction): string | undefined {
+    return action.kind === "use_connector" ? "This runs on this computer. Results appear in this chat." : undefined;
+  }
   const error = $derived(app.errors[chat.id]);
 
   function speakerOf(message: Message): string | null {
@@ -57,6 +83,8 @@
     void shown.length;
     void reply?.partial;
     void actions.length;
+    void approvals.length;
+    void rows.length;
     void error;
     if (stuck) tick().then(() => toLatest(false));
   });
@@ -87,7 +115,11 @@
           </div>
         </div>
       {/if}
+      {@const after = rowsAfter.byMessage.get(message.id)}
+      {#if after}<ToolActivity rows={after} />{/if}
     {/each}
+
+    {#if rowsAfter.loose.length}<ToolActivity rows={rowsAfter.loose} />{/if}
 
     {#if reply}
       {#if reply.partial}
@@ -98,13 +130,33 @@
             <Markdown text={reply.partial} />
           </div>
         </div>
-      {:else}
+      {:else if !approvals.length}
         <TypingRow botId={reply.botId ?? (chat.isGroup ? (chat.memberIds[0] ?? null) : chat.botId)} />
       {/if}
     {/if}
 
+    {#each approvals as request (request.requestId)}
+      <ApprovalCard
+        tool={request.tool}
+        args={request.arguments}
+        risk={request.risk}
+        botName={app.bot(request.botId)?.name ?? null}
+        onDecide={(approve) => app.resolveApproval(request, approve)}
+      />
+    {/each}
+
     {#each actions as action (action.id)}
-      <ActionReview chatId={chat.id} {action} bot={app.bot(chat.botId)} />
+      {@const call = actionAsTool(action)}
+      <ApprovalCard
+        tool={call.tool}
+        args={call.args}
+        risk={null}
+        botName={chatBot?.name ?? null}
+        title={action.kind === "use_connector" ? action.label : undefined}
+        note={actionNote(action)}
+        blocked={action.kind === "use_connector" ? null : actionsBlocked}
+        onDecide={(approve) => app.resolveAction(chat.id, action, approve)}
+      />
     {/each}
 
     {#if error && !reply}

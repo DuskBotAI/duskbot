@@ -1,0 +1,303 @@
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use anyhow::{bail, ensure, Context, Result};
+use async_trait::async_trait;
+use serde_json::{json, Value};
+use silas_ai::{Action, Risk, ToolCall, ToolHost, ToolSpec};
+use silas_core::memory::MemoryNote;
+use silas_core::model::Bot;
+use silas_core::skills::{self, Skill};
+use tauri::{AppHandle, Emitter};
+
+use crate::commands::connectors::{open_browser, session};
+use crate::commands::replies::{apply_action, attachment, gmail_confirmations, job_scan};
+use crate::dto::BrowserEvent;
+use crate::state::AppState;
+
+const MEMORY_SEARCH_LIMIT: usize = 8;
+
+/// Tools that change chats or routines; offered only in the bot's own chat with app actions on.
+const APP_ACTION_TOOLS: [&str; 3] = ["create_chat", "rename_chat", "save_routine"];
+
+fn spec(name: &str, description: &str, risk: Risk, properties: Value, required: &[&str]) -> ToolSpec {
+    ToolSpec {
+        name: name.into(),
+        description: description.into(),
+        parameters: json!({
+            "type": "object",
+            "properties": properties,
+            "required": required,
+            "additionalProperties": false,
+        }),
+        risk,
+    }
+}
+
+pub fn tool_specs(app_actions: bool) -> Vec<ToolSpec> {
+    let text = |description: &str| json!({ "type": "string", "description": description });
+    let all = vec![
+        spec(
+            "memory_save",
+            "Save a short note to your memory so you remember it in later chats. Pass the id of an existing note to update it instead.",
+            Risk::Safe,
+            json!({ "title": text("A few words naming the note."), "body": text("The fact to remember, in one or two sentences."), "id": text("Only to update an existing note.") }),
+            &["title", "body"],
+        ),
+        spec(
+            "memory_search",
+            "Search your memory notes by words. Returns matching notes with their ids.",
+            Risk::Safe,
+            json!({ "query": text("Words to look for.") }),
+            &["query"],
+        ),
+        spec("memory_forget", "Delete one of your memory notes by its id.", Risk::Safe, json!({ "id": text("The note's id.") }), &["id"]),
+        spec(
+            "load_skill",
+            "Read the full text of one of your skills before doing the task it covers.",
+            Risk::Safe,
+            json!({ "name": text("The skill's name or slug from the skills list.") }),
+            &["name"],
+        ),
+        spec("list_chats", "List your chats with this person: titles and message counts.", Risk::Safe, json!({}), &[]),
+        spec(
+            "read_library_file",
+            "Read a text file from your library (files the person added for you).",
+            Risk::Safe,
+            json!({ "file": text("The file's name or full path.") }),
+            &["file"],
+        ),
+        spec(
+            "gmail_search_confirmations",
+            "Search the person's Gmail for job application confirmation emails. Read only.",
+            Risk::Safe,
+            json!({}),
+            &[],
+        ),
+        spec("jobs_scan", "Scan employer job boards against the person's job tracker.", Risk::Safe, json!({}), &[]),
+        spec("create_chat", "Start a new chat between you and the person.", Risk::Risky, json!({ "title": text("The new chat's title.") }), &["title"]),
+        spec("rename_chat", "Rename the current chat.", Risk::Risky, json!({ "title": text("The new title.") }), &["title"]),
+        spec(
+            "save_routine",
+            "Save a routine the person can turn on later. It is saved paused.",
+            Risk::Risky,
+            json!({ "name": text("Short name."), "prompt": text("What to do each time it runs."), "schedule": text("When it should run, in plain words.") }),
+            &["name", "prompt"],
+        ),
+        spec(
+            "open_browser",
+            "Open a job page in the application browser. It may sign in with the person's saved login for that site and fill their name and email; it never submits an application.",
+            Risk::Risky,
+            json!({ "url": text("The page's https address.") }),
+            &["url"],
+        ),
+        spec(
+            "browser_read_jobs",
+            "Read the job links on the page open in the application browser.",
+            Risk::Risky,
+            json!({}),
+            &[],
+        ),
+    ];
+    all.into_iter().filter(|spec| app_actions || !APP_ACTION_TOOLS.contains(&spec.name.as_str())).collect()
+}
+
+fn string_arg(arguments: &Value, key: &str) -> Option<String> {
+    arguments.get(key).and_then(Value::as_str).map(str::trim).filter(|value| !value.is_empty()).map(str::to_owned)
+}
+
+fn required(arguments: &Value, key: &str) -> Result<String> {
+    string_arg(arguments, key).with_context(|| format!("Missing \"{key}\"."))
+}
+
+/// A library file by its full path or its file name; nothing outside the library.
+pub fn library_file(library: &[PathBuf], wanted: &str) -> Option<PathBuf> {
+    let wanted = wanted.trim().trim_matches('"');
+    library
+        .iter()
+        .find(|path| path.as_path() == Path::new(wanted))
+        .or_else(|| library.iter().find(|path| path.file_name().is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case(wanted))))
+        .cloned()
+}
+
+/// A skill by slug or by name, ignoring case.
+pub fn find_skill<'a>(skills: &'a [Skill], wanted: &str) -> Option<&'a Skill> {
+    let slug = skills::sanitize_slug(wanted);
+    skills.iter().find(|s| s.slug == slug).or_else(|| skills.iter().find(|s| s.name.eq_ignore_ascii_case(wanted.trim())))
+}
+
+fn note_line(note: &MemoryNote) -> String {
+    let body = note.body.split_whitespace().collect::<Vec<_>>().join(" ");
+    format!("- [{}] {}: {body}", note.id, if note.title.is_empty() { "Untitled" } else { &note.title })
+}
+
+/// The tools of one bot turn in one chat.
+pub struct AppToolHost {
+    pub app: AppHandle,
+    pub state: Arc<AppState>,
+    pub chat_id: String,
+    pub bot: Bot,
+    /// The chat belongs to this bot alone (not a group).
+    pub own_chat: bool,
+}
+
+impl AppToolHost {
+    fn app_actions(&self) -> bool {
+        self.own_chat && self.bot.connection.workspace_actions
+    }
+
+    fn apply(&self, action: Action) -> Result<String> {
+        ensure!(self.app_actions(), "Chat and routine tools are turned off for this bot.");
+        Ok(apply_action(&self.state, &self.chat_id, &self.bot.id, action)?.note)
+    }
+
+    fn memory_save(&self, arguments: &Value) -> Result<String> {
+        let id = string_arg(arguments, "id").unwrap_or_default();
+        if !id.is_empty() {
+            self.owned_note(&id)?;
+        }
+        let note = MemoryNote {
+            id,
+            bot_id: self.bot.id.clone(),
+            title: string_arg(arguments, "title").unwrap_or_default(),
+            body: required(arguments, "body")?,
+            ..MemoryNote::default()
+        };
+        let saved = self.state.store.memory_upsert(&note)?;
+        Ok(format!("Saved note [{}] {}.", saved.id, saved.title))
+    }
+
+    fn owned_note(&self, id: &str) -> Result<MemoryNote> {
+        match self.state.store.memory_get(id)? {
+            Some(note) if note.bot_id == self.bot.id => Ok(note),
+            _ => bail!("There is no memory note with id {id}."),
+        }
+    }
+
+    fn list_chats(&self) -> String {
+        let ws = self.state.ws();
+        let lines: Vec<String> = ws
+            .chats
+            .iter()
+            .filter(|c| c.bot_id.as_deref() == Some(&self.bot.id) || (c.is_group && c.member_ids.contains(&self.bot.id)))
+            .map(|c| {
+                let current = if c.id == self.chat_id { " (this chat)" } else { "" };
+                let group = if c.is_group { " (group)" } else { "" };
+                format!("- {}{group}{current}: {} messages", c.title, c.messages.len())
+            })
+            .collect();
+        if lines.is_empty() { "No chats yet.".into() } else { lines.join("\n") }
+    }
+
+    async fn open_browser(&self, arguments: &Value) -> Result<String> {
+        let url = required(arguments, "url")?;
+        let status = open_browser(&self.app, &self.state, &self.chat_id, &url).await?;
+        let detail = status.detail.clone();
+        let _ = self.app.emit("browser:status", BrowserEvent { chat_id: self.chat_id.clone(), status });
+        Ok(if detail.is_empty() { format!("Opened {url} in the application browser.") } else { detail })
+    }
+}
+
+#[async_trait]
+impl ToolHost for AppToolHost {
+    fn specs(&self) -> Vec<ToolSpec> {
+        tool_specs(self.app_actions())
+    }
+
+    async fn call(&self, call: &ToolCall) -> Result<String> {
+        let arguments = &call.arguments;
+        match call.name.as_str() {
+            "memory_save" => self.memory_save(arguments),
+            "memory_search" => {
+                let found = self.state.store.memory_search(&self.bot.id, &required(arguments, "query")?, MEMORY_SEARCH_LIMIT)?;
+                Ok(if found.is_empty() { "No matching notes.".into() } else { found.iter().map(note_line).collect::<Vec<_>>().join("\n") })
+            }
+            "memory_forget" => {
+                let note = self.owned_note(&required(arguments, "id")?)?;
+                self.state.store.memory_delete(&note.id)?;
+                Ok(format!("Forgot the note “{}”.", note.title))
+            }
+            "load_skill" => {
+                let wanted = required(arguments, "name")?;
+                let all = skills::list(&self.state.data_dir, &self.bot.id)?;
+                let skill = find_skill(&all, &wanted).with_context(|| format!("There is no skill called {wanted}."))?;
+                Ok(format!("# {}\n\n{}", skill.name, skill.body.trim()))
+            }
+            "list_chats" => Ok(self.list_chats()),
+            "read_library_file" => {
+                let wanted = required(arguments, "file")?;
+                let path = library_file(&self.bot.library, &wanted).with_context(|| format!("{wanted} is not in your library."))?;
+                attachment(&path)
+            }
+            "gmail_search_confirmations" => gmail_confirmations().await,
+            "jobs_scan" => {
+                let folder = self.state.ws().job_folder.clone();
+                job_scan(folder).await
+            }
+            "create_chat" => self.apply(Action::CreateChat { title: required(arguments, "title")? }),
+            "rename_chat" => self.apply(Action::RenameChat { title: required(arguments, "title")? }),
+            "save_routine" => self.apply(Action::SaveRoutine {
+                name: required(arguments, "name")?,
+                prompt: required(arguments, "prompt")?,
+                schedule: string_arg(arguments, "schedule"),
+            }),
+            "open_browser" => self.open_browser(arguments).await,
+            "browser_read_jobs" => {
+                let entry = session(&self.state, &self.chat_id).map_err(anyhow::Error::msg)?;
+                let found = entry.session.read_jobs().await?;
+                Ok(if found.trim().is_empty() { "No job links on this page.".into() } else { found })
+            }
+            other => bail!("There is no tool named {other}."),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn risky_tools_are_the_ones_that_change_things() {
+        let risky: Vec<String> = tool_specs(true).into_iter().filter(|s| s.risk == Risk::Risky).map(|s| s.name).collect();
+        assert_eq!(risky, ["create_chat", "rename_chat", "save_routine", "open_browser", "browser_read_jobs"]);
+        let safe: Vec<String> = tool_specs(true).into_iter().filter(|s| s.risk == Risk::Safe).map(|s| s.name).collect();
+        assert_eq!(
+            safe,
+            ["memory_save", "memory_search", "memory_forget", "load_skill", "list_chats", "read_library_file", "gmail_search_confirmations", "jobs_scan"]
+        );
+    }
+
+    #[test]
+    fn chat_and_routine_tools_need_app_actions() {
+        let names: Vec<String> = tool_specs(false).into_iter().map(|s| s.name).collect();
+        assert!(APP_ACTION_TOOLS.iter().all(|tool| !names.iter().any(|n| n == tool)));
+        assert!(names.iter().any(|n| n == "open_browser"));
+    }
+
+    #[test]
+    fn every_schema_is_a_closed_object_listing_its_required_fields() {
+        for spec in tool_specs(true) {
+            assert_eq!(spec.parameters["type"], "object", "{}", spec.name);
+            for field in spec.parameters["required"].as_array().unwrap() {
+                assert!(spec.parameters["properties"].get(field.as_str().unwrap()).is_some(), "{}", spec.name);
+            }
+        }
+    }
+
+    #[test]
+    fn library_files_match_by_path_or_name_and_nothing_else() {
+        let library = [PathBuf::from("/notes/Reading-List.md"), PathBuf::from("/docs/offer.pdf")];
+        assert_eq!(library_file(&library, "reading-list.md"), Some(library[0].clone()));
+        assert_eq!(library_file(&library, "/docs/offer.pdf"), Some(library[1].clone()));
+        assert_eq!(library_file(&library, "/etc/passwd"), None);
+        assert_eq!(library_file(&library, "../notes/Reading-List.md"), None);
+    }
+
+    #[test]
+    fn skills_are_found_by_slug_or_name() {
+        let all = [Skill { slug: "weekly-review".into(), name: "Weekly review".into(), ..Skill::default() }];
+        assert!(find_skill(&all, "weekly-review").is_some());
+        assert!(find_skill(&all, "Weekly Review").is_some());
+        assert!(find_skill(&all, "monthly").is_none());
+    }
+}

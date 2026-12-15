@@ -146,6 +146,7 @@ pub fn import(source: &Path) -> Result<Workspace> {
             primary_thread: bot.thread_id,
             library: Vec::new(),
             connection: Default::default(),
+            autonomy: Default::default(),
         });
     }
     for group in groups.into_iter().filter(|group| !group.hidden) {

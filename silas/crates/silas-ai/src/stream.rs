@@ -7,22 +7,16 @@ use crate::provider::Protocol;
 pub(crate) const MAX_WIRE_BYTES: usize = 8 * 1024 * 1024;
 pub(crate) const MAX_EVENT_BYTES: usize = 1024 * 1024;
 
-/// Server-sent events from a provider's streaming endpoint, reduced to the visible reply text.
-pub(crate) struct ChatStream {
-    protocol: Protocol,
+/// Server-sent event framing with the wire and event size limits; yields each event's data.
+#[derive(Default)]
+pub(crate) struct SseFrames {
     line: Vec<u8>,
     data: String,
     wire_bytes: usize,
-    text: String,
-    done: bool,
 }
 
-impl ChatStream {
-    pub(crate) fn new(protocol: Protocol) -> Self {
-        Self { protocol, line: Vec::new(), data: String::new(), wire_bytes: 0, text: String::new(), done: false }
-    }
-
-    pub(crate) fn push(&mut self, bytes: &[u8], on_delta: &mut impl FnMut(&str)) -> Result<()> {
+impl SseFrames {
+    pub(crate) fn push(&mut self, bytes: &[u8], on_event: &mut impl FnMut(&str) -> Result<()>) -> Result<()> {
         self.wire_bytes += bytes.len();
         ensure!(self.wire_bytes <= MAX_WIRE_BYTES, "Provider stream exceeded the size limit.");
         for fragment in bytes.split_inclusive(|b| *b == b'\n') {
@@ -33,8 +27,8 @@ impl ChatStream {
             }
             let line = std::str::from_utf8(&self.line)?.trim_end_matches(['\r', '\n']);
             if line.is_empty() && !self.data.is_empty() {
-                self.dispatch(on_delta)?;
-                self.data.clear();
+                let data = std::mem::take(&mut self.data);
+                on_event(data.trim())?;
             } else if let Some(field) = line.strip_prefix("data:") {
                 let field = field.strip_prefix(' ').unwrap_or(field);
                 ensure!(self.data.len() + field.len() < MAX_EVENT_BYTES, "Provider event is too large.");
@@ -45,56 +39,35 @@ impl ChatStream {
         }
         Ok(())
     }
+}
 
-    fn dispatch(&mut self, on_delta: &mut impl FnMut(&str)) -> Result<()> {
-        let data = self.data.trim();
-        if data == "[DONE]" {
-            if matches!(self.protocol, Protocol::Completions) {
-                self.done = true;
-            }
-            return Ok(());
-        }
-        let value: Value = serde_json::from_str(data).context("Provider sent an invalid stream event.")?;
-        let kind = value["type"].as_str().unwrap_or_default();
-        ensure!(
-            value["error"].is_null() && !matches!(kind, "error" | "response.failed" | "response.incomplete"),
-            "Provider stopped before completing the reply."
-        );
-        ensure!(!self.done, "Provider sent data after the end of its reply.");
-        let delta = match self.protocol {
-            Protocol::Responses => match kind {
-                "response.completed" => {
-                    self.done = true;
-                    None
-                }
-                "response.output_text.delta" | "response.refusal.delta" => value["delta"].as_str(),
-                _ => None,
-            },
-            Protocol::Claude => match kind {
-                "message_stop" => {
-                    self.done = true;
-                    None
-                }
-                "content_block_start" if value["content_block"]["type"] == "text" => {
-                    value["content_block"]["text"].as_str()
-                }
-                "content_block_delta" if value["delta"]["type"] == "text_delta" => value["delta"]["text"].as_str(),
-                _ => None,
-            },
-            Protocol::Completions => {
-                let choice = &value["choices"][0];
-                if choice["finish_reason"] == "content_filter" {
-                    bail!("The provider's content filter stopped the reply.");
-                }
-                choice["delta"]["content"].as_str().or_else(|| choice["delta"]["refusal"].as_str())
-            }
-        };
-        if let Some(delta) = delta.filter(|text| !text.is_empty()) {
-            ensure!(self.text.len() + delta.len() <= MAX_EVENT_BYTES, "Provider reply is too large.");
-            self.text.push_str(delta);
-            on_delta(delta);
-        }
-        Ok(())
+/// Parses one event's JSON and rejects the error shapes every protocol shares.
+pub(crate) fn parse_event(data: &str) -> Result<Value> {
+    let value: Value = serde_json::from_str(data).context("Provider sent an invalid stream event.")?;
+    let kind = value["type"].as_str().unwrap_or_default();
+    ensure!(
+        value["error"].is_null() && !matches!(kind, "error" | "response.failed" | "response.incomplete"),
+        "Provider stopped before completing the reply."
+    );
+    Ok(value)
+}
+
+/// Server-sent events from a provider's streaming endpoint, reduced to the visible reply text.
+pub(crate) struct ChatStream {
+    protocol: Protocol,
+    frames: SseFrames,
+    text: String,
+    done: bool,
+}
+
+impl ChatStream {
+    pub(crate) fn new(protocol: Protocol) -> Self {
+        Self { protocol, frames: SseFrames::default(), text: String::new(), done: false }
+    }
+
+    pub(crate) fn push(&mut self, bytes: &[u8], on_delta: &mut impl FnMut(&str)) -> Result<()> {
+        let Self { protocol, frames, text, done } = self;
+        frames.push(bytes, &mut |data| dispatch(*protocol, data, text, done, on_delta))
     }
 
     pub(crate) fn finish(self) -> Result<String> {
@@ -102,6 +75,50 @@ impl ChatStream {
         ensure!(!self.text.trim().is_empty(), "The provider returned an empty reply.");
         Ok(self.text)
     }
+}
+
+fn dispatch(protocol: Protocol, data: &str, text: &mut String, done: &mut bool, on_delta: &mut impl FnMut(&str)) -> Result<()> {
+    if data == "[DONE]" {
+        if matches!(protocol, Protocol::Completions) {
+            *done = true;
+        }
+        return Ok(());
+    }
+    let value = parse_event(data)?;
+    let kind = value["type"].as_str().unwrap_or_default();
+    ensure!(!*done, "Provider sent data after the end of its reply.");
+    let delta = match protocol {
+        Protocol::Responses => match kind {
+            "response.completed" => {
+                *done = true;
+                None
+            }
+            "response.output_text.delta" | "response.refusal.delta" => value["delta"].as_str(),
+            _ => None,
+        },
+        Protocol::Claude => match kind {
+            "message_stop" => {
+                *done = true;
+                None
+            }
+            "content_block_start" if value["content_block"]["type"] == "text" => value["content_block"]["text"].as_str(),
+            "content_block_delta" if value["delta"]["type"] == "text_delta" => value["delta"]["text"].as_str(),
+            _ => None,
+        },
+        Protocol::Completions => {
+            let choice = &value["choices"][0];
+            if choice["finish_reason"] == "content_filter" {
+                bail!("The provider's content filter stopped the reply.");
+            }
+            choice["delta"]["content"].as_str().or_else(|| choice["delta"]["refusal"].as_str())
+        }
+    };
+    if let Some(delta) = delta.filter(|text| !text.is_empty()) {
+        ensure!(text.len() + delta.len() <= MAX_EVENT_BYTES, "Provider reply is too large.");
+        text.push_str(delta);
+        on_delta(delta);
+    }
+    Ok(())
 }
 
 #[cfg(test)]

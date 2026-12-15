@@ -1,10 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod approval;
 mod commands;
 mod dto;
+mod host;
+mod prompt;
 mod state;
 
-use commands::{chats, connectors, providers, replies, workspace};
+use commands::{chats, connectors, knowledge, providers, replies, workspace};
 
 fn main() {
     tauri::Builder::default()
@@ -32,6 +35,13 @@ fn main() {
             replies::group_send,
             replies::reply_stop,
             replies::actions_resolve,
+            replies::approval_resolve,
+            knowledge::memory_list,
+            knowledge::memory_save,
+            knowledge::memory_delete,
+            knowledge::skills_list,
+            knowledge::skill_save,
+            knowledge::skill_delete,
             replies::attachment_read,
             providers::providers_status,
             providers::key_save,

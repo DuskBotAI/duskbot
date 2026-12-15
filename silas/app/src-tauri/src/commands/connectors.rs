@@ -68,7 +68,7 @@ fn contact(state: &AppState) -> Contact {
     Contact { name, email }
 }
 
-fn session(state: &AppState, chat_id: &str) -> Res<BrowserEntry> {
+pub fn session(state: &AppState, chat_id: &str) -> Res<BrowserEntry> {
     lock(&state.browsers).get(chat_id).cloned().ok_or_else(|| "Open the application browser first.".to_owned())
 }
 
@@ -90,19 +90,22 @@ fn watch(app: AppHandle, chat_id: String, url: String, session: Arc<Session>) {
     });
 }
 
-#[tauri::command]
-pub async fn browser_open(app: AppHandle, shared: State<'_, Shared>, chat_id: String, url: String) -> Res<BrowserStatusView> {
-    let state = shared.get()?;
-    if let Some(previous) = lock(&state.browsers).remove(&chat_id) {
+pub async fn open_browser(app: &AppHandle, state: &AppState, chat_id: &str, url: &str) -> anyhow::Result<BrowserStatusView> {
+    if let Some(previous) = lock(&state.browsers).remove(chat_id) {
         previous.session.stop();
     }
     let profile_dir = Some(state.data_dir.join("browser-profile"));
-    let opened = Session::open(&chat_id, url.trim(), profile_dir, contact(&state), Some(&state.data_dir)).await.map_err(text)?;
-    let opened = Arc::new(opened);
-    lock(&state.browsers).insert(chat_id.clone(), BrowserEntry { session: opened.clone(), url: url.trim().to_owned() });
-    let view = status_view(&chat_id, url.trim(), &opened.poll());
-    watch(app, chat_id, url.trim().to_owned(), opened);
+    let opened = Arc::new(Session::open(chat_id, url, profile_dir, contact(state), Some(&state.data_dir)).await?);
+    lock(&state.browsers).insert(chat_id.to_owned(), BrowserEntry { session: opened.clone(), url: url.to_owned() });
+    let view = status_view(chat_id, url, &opened.poll());
+    watch(app.clone(), chat_id.to_owned(), url.to_owned(), opened);
     Ok(view)
+}
+
+#[tauri::command]
+pub async fn browser_open(app: AppHandle, shared: State<'_, Shared>, chat_id: String, url: String) -> Res<BrowserStatusView> {
+    let state = shared.get()?;
+    open_browser(&app, &state, &chat_id, url.trim()).await.map_err(text)
 }
 
 #[tauri::command]

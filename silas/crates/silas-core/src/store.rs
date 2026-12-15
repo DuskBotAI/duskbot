@@ -10,12 +10,13 @@ use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{de::DeserializeOwned, Serialize};
 
 use crate::model::{
-    Bot, BotConnection, Chat, Message, MigrationRecord, Routine, Workspace, SCHEMA_VERSION,
+    Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Routine, Workspace,
+    SCHEMA_VERSION,
 };
 
 pub const DB_FILE: &str = "silas.db";
 
-const STORE_VERSION: i64 = 1;
+const STORE_VERSION: i64 = 2;
 
 const KEY_OPENAI_DEFAULT_MODEL: &str = "openai_default_model";
 const KEY_JOB_FOLDER: &str = "job_folder";
@@ -23,7 +24,7 @@ const KEY_REDUCED_MOTION: &str = "reduced_motion";
 const KEY_SEEN_HINTS: &str = "seen_hints";
 const KEY_LEGACY_IMPORT: &str = "legacy_import";
 
-const SCHEMA: &str = "
+const SCHEMA_V1: &str = "
 CREATE TABLE settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -88,6 +89,20 @@ CREATE TABLE migrations (
 );
 ";
 
+const UPGRADE_TO_V2: &str = "
+ALTER TABLE bots ADD COLUMN autonomy TEXT NOT NULL DEFAULT 'ask_for_risky';
+CREATE TABLE memory_notes (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    bot_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX memory_notes_bot ON memory_notes(bot_id, updated_at);
+";
+
 /// The workspace database. One connection behind a mutex, so a `Store` can be shared
 /// between threads (`Arc<Store>`).
 pub struct Store {
@@ -116,6 +131,7 @@ impl Store {
         );
         connection.execute_batch("PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;")?;
         migrate(&mut connection)?;
+        crate::memory::ensure_search_index(&connection)?;
         Ok(Store {
             connection: Mutex::new(connection),
             path: path.to_owned(),
@@ -177,6 +193,16 @@ impl Store {
         Ok(())
     }
 
+    /// Deletes a bot and its memory notes. Returns whether the bot existed.
+    pub fn delete_bot(&self, bot_id: &str) -> Result<bool> {
+        let mut connection = self.lock()?;
+        let transaction = connection.transaction()?;
+        let existed = transaction.execute("DELETE FROM bots WHERE id = ?1", [bot_id])? > 0;
+        transaction.execute("DELETE FROM memory_notes WHERE bot_id = ?1", [bot_id])?;
+        transaction.commit()?;
+        Ok(existed)
+    }
+
     /// Deletes a chat with its members and messages. Returns whether it existed.
     pub fn delete_chat(&self, chat_id: &str) -> Result<bool> {
         let connection = self.lock()?;
@@ -209,7 +235,7 @@ impl Store {
         Ok(true)
     }
 
-    fn lock(&self) -> Result<MutexGuard<'_, Connection>> {
+    pub(crate) fn lock(&self) -> Result<MutexGuard<'_, Connection>> {
         self.connection
             .lock()
             .map_err(|_| anyhow!("The workspace database lock was poisoned"))
@@ -224,17 +250,20 @@ fn migrate(connection: &mut Connection) -> Result<()> {
         transaction.query_row("SELECT MAX(version) FROM schema_version", [], |row| {
             row.get(0)
         })?;
-    match version {
+    let mut current = match version {
         None => {
-            transaction.execute_batch(SCHEMA)?;
-            transaction.execute(
-                "INSERT INTO schema_version (version) VALUES (?1)",
-                [STORE_VERSION],
-            )?;
+            transaction.execute_batch(SCHEMA_V1)?;
+            transaction.execute("INSERT INTO schema_version (version) VALUES (1)", [])?;
+            1
         }
-        Some(STORE_VERSION) => {}
+        Some(found) if (1..=STORE_VERSION).contains(&found) => found,
         Some(other) => bail!("This build cannot read database version {other}"),
+    };
+    if current < 2 {
+        transaction.execute_batch(UPGRADE_TO_V2)?;
+        current = 2;
     }
+    transaction.execute("UPDATE schema_version SET version = ?1", [current])?;
     transaction.commit()?;
     Ok(())
 }
@@ -312,6 +341,10 @@ fn write_workspace(transaction: &Transaction<'_>, workspace: &Workspace) -> Resu
     for (position, bot) in workspace.bots.iter().enumerate() {
         insert_bot(transaction, position as i64, bot)?;
     }
+    transaction.execute(
+        "DELETE FROM memory_notes WHERE bot_id NOT IN (SELECT id FROM bots)",
+        [],
+    )?;
     for (position, chat) in workspace.chats.iter().enumerate() {
         transaction
             .execute(
@@ -360,8 +393,9 @@ fn insert_bot(connection: &Connection, position: i64, bot: &Bot) -> Result<()> {
     connection
         .execute(
             "INSERT INTO bots (id, position, name, title, description, instructions, model,
-               primary_thread, library, provider, connection_model, workspace_actions, base_url)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+               primary_thread, library, provider, connection_model, workspace_actions, base_url,
+               autonomy)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
             params![
                 bot.id,
                 position,
@@ -376,10 +410,23 @@ fn insert_bot(connection: &Connection, position: i64, bot: &Bot) -> Result<()> {
                 bot.connection.model,
                 bot.connection.workspace_actions,
                 bot.connection.base_url,
+                autonomy_text(bot.autonomy),
             ],
         )
         .with_context(|| format!("Save bot {}", bot.id))?;
     Ok(())
+}
+
+fn autonomy_text(autonomy: Autonomy) -> &'static str {
+    match autonomy {
+        Autonomy::AskEveryTime => "ask_every_time",
+        Autonomy::AskForRisky => "ask_for_risky",
+        Autonomy::RunAlone => "run_alone",
+    }
+}
+
+fn autonomy_from_text(text: String) -> Result<Autonomy> {
+    serde_json::from_value(serde_json::Value::String(text)).context("Read stored bot autonomy")
 }
 
 fn insert_chat_children(connection: &Connection, chat: &Chat) -> Result<()> {
@@ -424,13 +471,14 @@ fn load(connection: &Connection) -> Result<Workspace> {
 
     let mut statement = connection.prepare(
         "SELECT id, name, title, description, instructions, model, primary_thread, library,
-           provider, connection_model, workspace_actions, base_url
+           provider, connection_model, workspace_actions, base_url, autonomy
          FROM bots ORDER BY position",
     )?;
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         let library: String = row.get(7)?;
         let provider: String = row.get(8)?;
+        let autonomy: String = row.get(12)?;
         workspace.bots.push(Bot {
             id: row.get(0)?,
             name: row.get(1)?,
@@ -446,6 +494,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
                 workspace_actions: row.get(10)?,
                 base_url: row.get(11)?,
             },
+            autonomy: autonomy_from_text(autonomy)?,
         });
     }
 
@@ -564,6 +613,7 @@ mod tests {
                         workspace_actions: true,
                         base_url: "http://localhost:1234/v1".into(),
                     },
+                    autonomy: Autonomy::RunAlone,
                 },
                 Bot {
                     id: "b2".into(),
@@ -758,6 +808,92 @@ mod tests {
                 .lock()?
                 .query_row("SELECT version FROM schema_version", [], |row| row.get(0))?;
         assert_eq!(version, STORE_VERSION);
+        Ok(())
+    }
+
+    #[test]
+    fn autonomy_column_text_matches_serde() -> Result<()> {
+        for autonomy in [
+            Autonomy::AskEveryTime,
+            Autonomy::AskForRisky,
+            Autonomy::RunAlone,
+        ] {
+            assert_eq!(
+                to_json(&autonomy)?,
+                format!("\"{}\"", autonomy_text(autonomy))
+            );
+            assert_eq!(
+                autonomy_from_text(autonomy_text(autonomy).into())?,
+                autonomy
+            );
+        }
+        assert!(autonomy_from_text("reckless".into()).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn a_version_1_database_upgrades_in_place() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join(DB_FILE);
+        {
+            let connection = Connection::open(&path)?;
+            connection.execute_batch(SCHEMA_V1)?;
+            connection.execute_batch(
+                "CREATE TABLE schema_version (version INTEGER NOT NULL);
+                 INSERT INTO schema_version (version) VALUES (1);
+                 INSERT INTO bots (id, position, name, title, description, instructions, model,
+                   primary_thread, library, provider, connection_model, workspace_actions, base_url)
+                 VALUES ('old', 0, 'Old', '', '', 'Be kind', '', 'c', '[]', '\"anthropic\"',
+                   'claude', 1, '');
+                 INSERT INTO chats (id, position, title, bot_id, is_group) VALUES ('c', 0, 'C', 'old', 0);
+                 INSERT INTO messages (chat_id, id, role, kind, text, at)
+                   VALUES ('c', 'm', 'user', 'text', 'hi', 1);",
+            )?;
+        }
+        let store = Store::open(&path)?;
+        let loaded = store.load()?;
+        assert_eq!(loaded.bots.len(), 1);
+        let bot = &loaded.bots[0];
+        assert_eq!(bot.autonomy, Autonomy::AskForRisky);
+        assert_eq!(bot.instructions, "Be kind");
+        assert_eq!(bot.connection.provider, Provider::Anthropic);
+        assert_eq!(loaded.chats[0].messages[0].text, "hi");
+        let versions: Vec<i64> = {
+            let connection = store.lock()?;
+            let mut statement = connection.prepare("SELECT version FROM schema_version")?;
+            let versions = statement
+                .query_map([], |row| row.get(0))?
+                .collect::<rusqlite::Result<_>>()?;
+            versions
+        };
+        assert_eq!(versions, [STORE_VERSION]);
+
+        let mut bot = bot.clone();
+        bot.autonomy = Autonomy::AskEveryTime;
+        store.upsert_bot(&bot)?;
+        let note = store.memory_upsert(&crate::memory::MemoryNote {
+            bot_id: "old".into(),
+            title: "Upgraded".into(),
+            ..Default::default()
+        })?;
+        drop(store);
+
+        let store = Store::open(&path)?;
+        assert_eq!(store.load()?.bots[0].autonomy, Autonomy::AskEveryTime);
+        assert_eq!(store.memory_search("old", "upgraded", 5)?, [note]);
+        Ok(())
+    }
+
+    #[test]
+    fn a_newer_database_is_refused() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join(DB_FILE);
+        drop(Store::open(&path)?);
+        Connection::open(&path)?.execute("UPDATE schema_version SET version = 99", [])?;
+        let error = Store::open(&path)
+            .err()
+            .context("opened a newer database")?;
+        assert!(error.to_string().contains("version 99"));
         Ok(())
     }
 

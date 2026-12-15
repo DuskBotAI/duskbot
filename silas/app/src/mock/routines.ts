@@ -248,7 +248,7 @@ export function routinesMock(cmd: string, args: Record<string, any>, workspace: 
       const checked = preview(null, draft.schedule);
       if (checked.error) throw checked.error;
       const existing = list.find((r) => r.id === draft.id);
-      const next = view({ ...(existing ?? {}), id: existing?.id ?? `r-${++seq + 100}`, name: draft.name, prompt: draft.prompt, botId: draft.botId, enabled: draft.enabled, autonomyOverride: draft.autonomyOverride, pausedReason: draft.enabled ? null : (existing?.pausedReason ?? null) }, draft.schedule);
+      const next = view({ ...existing, id: existing?.id ?? `r-${++seq + 100}`, name: draft.name, prompt: draft.prompt, botId: draft.botId, enabled: draft.enabled, autonomyOverride: draft.autonomyOverride, pausedReason: draft.enabled ? null : (existing?.pausedReason ?? null) }, draft.schedule);
       if (existing) list[list.indexOf(existing)] = next;
       else list.push(next);
       return next;

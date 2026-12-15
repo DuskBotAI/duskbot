@@ -63,7 +63,7 @@
   const createdTemplate = $derived(TEMPLATES.find((t) => t.id === progress.templateId) ?? null);
   const validName = $derived.by(() => {
     const trimmed = name.trim();
-    return trimmed.length > 0 && [...trimmed].length <= 60 && !/[\u0000-\u001f\u007f]/.test(trimmed);
+    return trimmed.length > 0 && [...trimmed].length <= 60 && ![...trimmed].some((char) => char < " " || char === "\u007f");
   });
   const apiProviders = PROVIDERS.filter((p) => p.kind === "api");
 

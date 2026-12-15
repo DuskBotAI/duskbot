@@ -11,7 +11,7 @@ export const AURAS = ["#5be49b", "#60b9ff", "#b48eff", "#fbbf6c", "#f886a8", "#4
 export function assignAvatars(bots: Bot[]): Map<string, number> {
   const out = new Map<string, number>();
   for (let sheet = 0; sheet * PORTRAITS < bots.length; sheet++) {
-    const used = new Array<boolean>(PORTRAITS).fill(false);
+    const used = Array.from({ length: PORTRAITS }, () => false);
     for (const bot of bots.slice(sheet * PORTRAITS, (sheet + 1) * PORTRAITS)) {
       let slot = fnv1a(bot.id) % PORTRAITS;
       while (used[slot]) slot = (slot + 1) % PORTRAITS;

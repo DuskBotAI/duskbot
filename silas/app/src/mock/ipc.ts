@@ -865,7 +865,7 @@ mockIPC(
         const existing = connectors.find((c) => c.id === draft.id);
         const keys = draft.transport ? (draft.transport.type === "stdio" ? draft.transport.envKeys : draft.transport.headerKeys) : [];
         const view = connector({
-          ...(existing ?? {}),
+          ...existing,
           id: draft.id || id("mcp"),
           kind: draft.kind,
           name: draft.name,

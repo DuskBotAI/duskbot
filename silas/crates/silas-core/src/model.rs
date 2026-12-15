@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 pub const SCHEMA_VERSION: u32 = 1;
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Workspace {
     pub schema_version: u32,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -51,7 +51,7 @@ impl Default for Workspace {
     }
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Bot {
     pub id: String,
     pub name: String,
@@ -71,6 +71,8 @@ pub struct BotConnection {
     pub provider: Provider,
     pub model: String,
     pub workspace_actions: bool,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub base_url: String,
 }
 
 impl BotConnection {
@@ -94,6 +96,8 @@ pub enum Provider {
     Anthropic,
     Gemini,
     Xai,
+    OpenRouter,
+    OpenAiCompatible,
 }
 
 impl Provider {
@@ -112,11 +116,13 @@ impl Provider {
             Self::Anthropic => "Anthropic",
             Self::Gemini => "Google Gemini",
             Self::Xai => "xAI Grok",
+            Self::OpenRouter => "OpenRouter",
+            Self::OpenAiCompatible => "OpenAI-compatible",
         }
     }
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Chat {
     pub id: String,
     pub title: String,
@@ -127,7 +133,7 @@ pub struct Chat {
     pub messages: Vec<Message>,
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Message {
     pub id: String,
     pub role: String,
@@ -136,7 +142,7 @@ pub struct Message {
     pub at: i64,
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Routine {
     pub id: String,
     pub name: String,

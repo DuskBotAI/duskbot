@@ -10,3 +10,4 @@ serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 uuid.workspace = true
+rusqlite = { version = "0.34", features = ["bundled"] }

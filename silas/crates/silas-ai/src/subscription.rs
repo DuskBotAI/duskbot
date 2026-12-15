@@ -15,7 +15,11 @@ use tokio::{
     process::Command,
 };
 
-use crate::{ollama, provider::Reply};
+use crate::{
+    images::{self, Image},
+    ollama,
+    provider::Reply,
+};
 
 const OUTPUT_LIMIT: usize = 1024 * 1024;
 #[cfg(windows)]
@@ -313,6 +317,30 @@ fn failure(provider: Provider, stdout: &str, stderr: &str) -> anyhow::Error {
 }
 
 /// Claude replies stream as they arrive; Codex prints only its final message, delivered at the end.
+/// The CLI arguments and standard input that send `prompt` with the person's images: Claude Code
+/// reads them as stream-json content blocks, Codex as `--image` files.
+fn with_images(provider: Provider, mut args: Vec<String>, prompt: String, images: &[Image]) -> (Vec<String>, Vec<u8>) {
+    if images.is_empty() {
+        return (args, prompt.into_bytes());
+    }
+    if provider == Provider::ChatGptPlan {
+        let stdin_marker = args.pop();
+        for image in images {
+            args.extend(["--image".to_owned(), image.path.clone()]);
+        }
+        args.extend(stdin_marker);
+        return (args, prompt.into_bytes());
+    }
+    args.extend(["--input-format".to_owned(), "stream-json".to_owned()]);
+    let mut content: Vec<serde_json::Value> = images
+        .iter()
+        .map(|i| serde_json::json!({"type": "image", "source": {"type": "base64", "media_type": i.mime, "data": i.base64}}))
+        .collect();
+    content.push(serde_json::json!({"type": "text", "text": prompt}));
+    let line = serde_json::json!({"type": "user", "message": {"role": "user", "content": content}});
+    (args, format!("{line}\n").into_bytes())
+}
+
 pub async fn reply(
     provider: Provider,
     model: &str,
@@ -328,9 +356,10 @@ pub async fn reply(
     check_login(provider).await?;
     let dir = tempfile::tempdir()?;
     let mut command = client(provider)?;
-    command.args(reply_args(provider, model));
+    let (args, input) = with_images(provider, reply_args(provider, model), prompt, &images::latest(history));
+    command.args(args);
     let mut stream = ClaudeStream::default();
-    let output = run(command, dir.path(), prompt.as_bytes(), Duration::from_secs(150), |bytes| {
+    let output = run(command, dir.path(), &input, Duration::from_secs(150), |bytes| {
         if provider == Provider::ClaudePlan {
             stream.read(bytes, &mut on_delta)?;
         }
@@ -441,6 +470,21 @@ mod tests {
         if cfg!(target_os = "macos") {
             assert!(found.contains(&PathBuf::from("/opt/homebrew/bin/claude")));
         }
+    }
+
+    #[test]
+    fn images_reach_claude_as_content_blocks_and_codex_as_image_files() {
+        let image = Image { mime: "image/png".into(), base64: "AQID".into(), path: "/a/shot.png".into() };
+        let (args, input) = with_images(Provider::ChatGptPlan, reply_args(Provider::ChatGptPlan, ""), "Hi".into(), std::slice::from_ref(&image));
+        assert_eq!(args[args.len() - 3..], ["--image", "/a/shot.png", "-"]);
+        assert_eq!(input, b"Hi");
+        let (args, input) = with_images(Provider::ClaudePlan, reply_args(Provider::ClaudePlan, ""), "Hi".into(), &[image]);
+        assert_eq!(args[args.len() - 2..], ["--input-format", "stream-json"]);
+        let line: serde_json::Value = serde_json::from_slice(&input).unwrap();
+        assert_eq!(line["message"]["content"][0]["source"]["data"], "AQID");
+        assert_eq!(line["message"]["content"][1], serde_json::json!({"type": "text", "text": "Hi"}));
+        let (plain, input) = with_images(Provider::ClaudePlan, vec!["-p".into()], "Hi".into(), &[]);
+        assert_eq!((plain, input), (vec!["-p".to_owned()], b"Hi".to_vec()));
     }
 
     #[test]

@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod approval;
+mod attachments;
 mod browser;
 mod commands;
 mod connections;
@@ -51,7 +52,11 @@ fn main() {
         knowledge::skills_list,
         knowledge::skill_save,
         knowledge::skill_delete,
-        replies::attachment_read,
+        replies::attachment_add,
+        replies::attachment_paste,
+        replies::attachment_remove,
+        replies::attachment_image,
+        replies::attachment_open,
         providers::providers_status,
         providers::key_save,
         providers::key_remove,

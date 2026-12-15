@@ -45,6 +45,19 @@ export interface Message {
   at: number;
   /** In a group chat, the member that wrote this reply. */
   speakerBotId: string | null;
+  attachments: AttachmentView[];
+}
+
+/** A file sent with, or waiting to be sent with, a message. */
+export interface AttachmentView {
+  id: string;
+  name: string;
+  /** The app's own copy of the file. */
+  path: string;
+  mime: string;
+  size: number;
+  /** The model can read this file's text. */
+  readable: boolean;
 }
 
 export interface Chat {

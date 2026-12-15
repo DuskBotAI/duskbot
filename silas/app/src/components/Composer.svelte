@@ -3,7 +3,8 @@
   import { providerLabel } from "../lib/format";
   import { pickFile } from "../lib/links";
   import { app } from "../lib/state.svelte";
-  import type { Bot } from "../lib/types";
+  import type { AttachmentView, Bot } from "../lib/types";
+  import AttachmentChip from "./AttachmentChip.svelte";
   import Icon from "./Icon.svelte";
 
   let {
@@ -20,16 +21,18 @@
     busy?: boolean;
     bot?: Bot | null;
     chatId?: string | null;
-    onSend: (text: string) => Promise<boolean>;
+    onSend: (text: string, files: AttachmentView[]) => Promise<boolean>;
     onStop?: () => void;
   } = $props();
 
   let field = $state<HTMLTextAreaElement>();
   let menuOpen = $state(false);
   let sending = $state(false);
+  let adding = $state(0);
 
   const draft = $derived(app.drafts[draftKey] ?? "");
-  const canSend = $derived(!!draft.trim() && !busy && !sending);
+  const files = $derived(app.draftFiles[draftKey] ?? []);
+  const canSend = $derived((!!draft.trim() || files.length > 0) && !busy && !sending && adding === 0);
   const modelLabel = $derived.by(() => {
     if (!bot) return "";
     const c = bot.connection;
@@ -65,11 +68,56 @@
     if (!canSend) return;
     sending = true;
     const text = draft;
+    const sent = files;
     setDraft("");
-    const ok = await onSend(text);
-    if (!ok && !(app.drafts[draftKey] ?? "").trim()) setDraft(text);
+    app.draftFiles[draftKey] = [];
+    const ok = await onSend(text, sent);
+    if (!ok) {
+      if (!(app.drafts[draftKey] ?? "").trim()) setDraft(text);
+      if (!(app.draftFiles[draftKey] ?? []).length) app.draftFiles[draftKey] = sent;
+    }
     sending = false;
     field?.focus();
+  }
+
+  async function addFile(work: Promise<AttachmentView>) {
+    adding += 1;
+    try {
+      const added = await work;
+      app.draftFiles[draftKey] = [...(app.draftFiles[draftKey] ?? []), added];
+    } catch (error) {
+      app.toast(errorText(error), "warn");
+    } finally {
+      adding -= 1;
+    }
+  }
+
+  function removeFile(file: AttachmentView) {
+    app.draftFiles[draftKey] = (app.draftFiles[draftKey] ?? []).filter((f) => f.id !== file.id);
+    void api.attachmentRemove(file.id).catch(() => {});
+  }
+
+  function base64(file: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
+      reader.onerror = () => reject(reader.error ?? new Error("The pasted file could not be read."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function pastedName(file: File, index: number): string {
+    if (file.name && file.name !== "image.png") return file.name;
+    const extension = file.type.split("/")[1]?.replace("jpeg", "jpg") || "png";
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-");
+    return `Pasted image ${stamp}${index ? `-${index + 1}` : ""}.${extension}`;
+  }
+
+  function onPaste(event: ClipboardEvent) {
+    const pasted = Array.from(event.clipboardData?.files ?? []);
+    if (!pasted.length || !bot) return;
+    event.preventDefault();
+    pasted.forEach((file, index) => void addFile(base64(file).then((data) => api.attachmentPaste(pastedName(file, index), data))));
   }
 
   function onKey(event: KeyboardEvent) {
@@ -80,17 +128,12 @@
     if (event.key === "Escape") menuOpen = false;
   }
 
-  function appendToDraft(text: string) {
-    const current = app.drafts[draftKey] ?? "";
-    setDraft(current.trim() ? `${current}\n\n${text}` : text);
-  }
-
   async function attach() {
     menuOpen = false;
     try {
       const path = await pickFile("Attach a file");
       if (!path) return;
-      appendToDraft(await api.attachmentRead(path));
+      await addFile(api.attachmentAdd(path));
       field?.focus();
     } catch (error) {
       app.toast(errorText(error), "warn");
@@ -111,11 +154,20 @@
 <svelte:window onclick={() => (menuOpen = false)} />
 
 <div class="composer">
+  {#if files.length || adding}
+    <div class="files">
+      {#each files as file (file.id)}
+        <AttachmentChip {file} onRemove={() => removeFile(file)} />
+      {/each}
+      {#if adding}<span class="note adding">Adding…</span>{/if}
+    </div>
+  {/if}
   <textarea
     bind:this={field}
     value={draft}
     oninput={(e) => setDraft(e.currentTarget.value)}
     onkeydown={onKey}
+    onpaste={onPaste}
     {placeholder}
     rows="1"
     aria-label={placeholder}
@@ -211,6 +263,17 @@
 
   textarea::placeholder {
     color: var(--faint);
+  }
+
+  .files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 2px 0 6px;
+  }
+
+  .adding {
+    align-self: center;
   }
 
   .bar {

@@ -15,7 +15,7 @@ use crate::model::{
 
 pub const DB_FILE: &str = "silas.db";
 
-const STORE_VERSION: i64 = 4;
+const STORE_VERSION: i64 = 5;
 
 const KEY_OPENAI_DEFAULT_MODEL: &str = "openai_default_model";
 const KEY_JOB_FOLDER: &str = "job_folder";
@@ -129,6 +129,8 @@ CREATE TABLE vault_audit (
     action TEXT NOT NULL
 );
 ";
+
+const UPGRADE_TO_V5: &str = "ALTER TABLE messages ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]';";
 
 /// The workspace database. One connection behind a mutex, so a `Store` can be shared
 /// between threads (`Arc<Store>`).
@@ -299,6 +301,10 @@ fn migrate(connection: &mut Connection) -> Result<()> {
         crate::routines::upgrade_legacy_schedules(&transaction)?;
         current = 4;
     }
+    if current < 5 {
+        transaction.execute_batch(UPGRADE_TO_V5)?;
+        current = 5;
+    }
     transaction.execute("UPDATE schema_version SET version = ?1", [current])?;
     transaction.commit()?;
     Ok(())
@@ -466,9 +472,9 @@ fn insert_chat_children(connection: &Connection, chat: &Chat) -> Result<()> {
 fn insert_message(connection: &Connection, chat_id: &str, message: &Message) -> Result<()> {
     connection
         .prepare_cached(
-            "INSERT INTO messages (chat_id, id, role, kind, text, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            "INSERT INTO messages (chat_id, id, role, kind, text, at, attachments) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         )?
-        .execute(params![chat_id, message.id, message.role, message.kind, message.text, message.at])?;
+        .execute(params![chat_id, message.id, message.role, message.kind, message.text, message.at, to_json(&message.attachments)?])?;
     Ok(())
 }
 
@@ -529,7 +535,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
 
     let mut messages: HashMap<String, Vec<Message>> = HashMap::new();
     let mut statement = connection
-        .prepare("SELECT chat_id, id, role, kind, text, at FROM messages ORDER BY seq")?;
+        .prepare("SELECT chat_id, id, role, kind, text, at, attachments FROM messages ORDER BY seq")?;
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         messages.entry(row.get(0)?).or_default().push(Message {
@@ -538,6 +544,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
             kind: row.get(3)?,
             text: row.get(4)?,
             at: row.get(5)?,
+            attachments: serde_json::from_str(&row.get::<_, String>(6)?).unwrap_or_default(),
         });
     }
 
@@ -583,7 +590,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{Provider, Routine};
+    use crate::model::{Attachment, Provider, Routine};
 
     fn message(id: &str, role: &str, at: i64) -> Message {
         Message {
@@ -592,6 +599,7 @@ mod tests {
             kind: "text".into(),
             text: format!("text {id}"),
             at,
+            attachments: Vec::new(),
         }
     }
 
@@ -633,7 +641,20 @@ mod tests {
                     bot_id: Some("b1".into()),
                     is_group: false,
                     member_ids: Vec::new(),
-                    messages: vec![message("m1", "user", 10), message("m2", "assistant", 5)],
+                    messages: vec![
+                        Message {
+                            attachments: vec![Attachment {
+                                id: "a1".into(),
+                                name: "cv.pdf".into(),
+                                path: "/data/attachments/a1-cv.pdf".into(),
+                                mime: "application/pdf".into(),
+                                size: 42,
+                                text: Some("Resume".into()),
+                            }],
+                            ..message("m1", "user", 10)
+                        },
+                        message("m2", "assistant", 5),
+                    ],
                 },
                 Chat {
                     id: "room".into(),

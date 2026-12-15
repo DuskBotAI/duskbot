@@ -121,6 +121,7 @@ pub fn parse_export(source: SourceKind, raw: &str, paste_title: &str) -> anyhow:
                     kind: "text".into(),
                     text: clean.clone(),
                     at: now_ms(),
+                    attachments: Vec::new(),
                 }],
             });
             preview.bots.push(Bot {
@@ -192,6 +193,7 @@ fn parse_chatgpt_value(value: &Value, preview: &mut Preview, combined: &mut Stri
                         kind: "text".into(),
                         text: clean,
                         at: now_ms(),
+                        attachments: Vec::new(),
                     });
                 }
             }
@@ -304,6 +306,7 @@ fn parse_claude_value(value: &Value, preview: &mut Preview, combined: &mut Strin
                         kind: "text".into(),
                         text: clean,
                         at: now_ms(),
+                        attachments: Vec::new(),
                     });
                 }
             }

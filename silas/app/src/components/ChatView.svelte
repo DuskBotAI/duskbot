@@ -11,7 +11,7 @@
     type Starter,
   } from "../lib/format";
   import { app } from "../lib/state.svelte";
-  import type { Bot, Chat } from "../lib/types";
+  import type { AttachmentView, Bot, Chat } from "../lib/types";
   import BotAvatar from "./BotAvatar.svelte";
   import Composer from "./Composer.svelte";
   import Icon from "./Icon.svelte";
@@ -62,9 +62,10 @@
     return app.newChat(bot.id);
   }
 
-  async function send(text: string): Promise<boolean> {
+  async function send(text: string, files: AttachmentView[]): Promise<boolean> {
     const target = await ensureChat();
     if (!target) return false;
+    if (files.length) return app.send(target, text, files);
     const apply = applicationRequest(text);
     if (apply && !app.workspace.externalBrowser) return applyInPane(target, apply.url, text);
     if (apply) {

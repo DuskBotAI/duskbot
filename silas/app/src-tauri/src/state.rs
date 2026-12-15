@@ -8,7 +8,7 @@ use silas_ai::Action;
 use silas_ai::ConnectedTask;
 use silas_browser::Session;
 use silas_core::migration::Preview;
-use silas_core::model::{Chat, Message, Provider, Workspace};
+use silas_core::model::{Attachment, Chat, Message, Provider, Workspace};
 use silas_core::{paths, Store};
 use tokio::task::AbortHandle;
 use uuid::Uuid;
@@ -43,6 +43,8 @@ pub struct AppState {
     pub session_keys: Mutex<HashMap<Provider, String>>,
     pub replies: Mutex<HashMap<String, AbortHandle>>,
     pub actions: Mutex<HashMap<String, Vec<PendingAction>>>,
+    /// Files added to a draft and not sent yet, by attachment id.
+    pub staged: Mutex<HashMap<String, Attachment>>,
     pub previews: Mutex<HashMap<String, Preview>>,
     pub browsers: Mutex<HashMap<String, BrowserEntry>>,
     pub approvals: Arc<Approvals>,
@@ -69,6 +71,7 @@ impl AppState {
             session_keys: Mutex::default(),
             replies: Mutex::default(),
             actions: Mutex::default(),
+            staged: Mutex::default(),
             previews: Mutex::default(),
             browsers: Mutex::default(),
             approvals: Arc::default(),
@@ -126,7 +129,7 @@ pub fn new_id() -> String {
 }
 
 pub fn new_message(role: &str, text: String) -> Message {
-    Message { id: new_id(), role: role.to_owned(), kind: "text".into(), text, at: now_ms() }
+    Message { id: new_id(), role: role.to_owned(), kind: "text".into(), text, at: now_ms(), attachments: Vec::new() }
 }
 
 pub fn text(error: anyhow::Error) -> String {

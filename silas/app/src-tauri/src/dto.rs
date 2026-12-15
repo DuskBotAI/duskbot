@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::local_settings::SiteBrowser;
 use silas_ai::ConnectedTask;
 use silas_core::memory::MemoryNote;
-use silas_core::model::{Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Provider, Routine, Workspace};
+use silas_core::model::{Attachment, Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Provider, Routine, Workspace};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -69,6 +69,26 @@ pub struct MessageView {
     pub text: String,
     pub at: i64,
     pub speaker_bot_id: Option<String>,
+    pub attachments: Vec<AttachmentView>,
+}
+
+/// A file sent with a message, without the text read from it.
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AttachmentView {
+    pub id: String,
+    pub name: String,
+    pub path: String,
+    pub mime: String,
+    pub size: u64,
+    /// The model can read this file's text.
+    pub readable: bool,
+}
+
+impl From<&Attachment> for AttachmentView {
+    fn from(a: &Attachment) -> Self {
+        Self { id: a.id.clone(), name: a.name.clone(), path: a.path.clone(), mime: a.mime.clone(), size: a.size, readable: a.text.is_some() }
+    }
 }
 
 /// Group replies are stored as `**Name:** text`; the view names the member and drops the prefix.
@@ -80,6 +100,7 @@ pub fn message_view(message: &Message, group_members: &[&Bot]) -> MessageView {
         text: message.text.clone(),
         at: message.at,
         speaker_bot_id: None,
+        attachments: message.attachments.iter().map(AttachmentView::from).collect(),
     };
     if matches!(message.role.as_str(), "assistant" | "bot") {
         for bot in group_members {

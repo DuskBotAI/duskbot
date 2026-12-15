@@ -7,6 +7,7 @@ import { createHash, randomBytes, sign, timingSafeEqual } from "node:crypto";
 import type { IncomingHttpHeaders } from "node:http";
 import { join } from "node:path";
 import { artifactsHomeSignature } from "../../../../server/artifacts/access.ts";
+import { ARTIFACT_SERVER_GRANT, SERVER_KEY } from "../../../../server/artifacts/server-link.ts";
 import { ARTIFACT_ID, ARTIFACT_ROUTES, BOT_SHARE_SCOPE, requestsShare } from "../../../../shared/artifacts.ts";
 import { cleanEmail } from "../../../../shared/email-address.ts";
 import { parseEntitlementSigner, type EntitlementSigner } from "../../../../shared/entitlement.ts";
@@ -21,6 +22,9 @@ const loopback = (hostname: string) => ["127.0.0.1", "localhost", "[::1]"].inclu
 const HOME_SKEW_MS = 300_000, MAX_CODES = 10_000, MAX_NONCES = 10_000;
 const RETRY_EVERY_MS = 60_000, RETRY_MAX_MS = 6 * 3_600_000, NOTICE_KEPT_MS = 30 * 86_400_000;
 const INVITE_WINDOW_MS = 86_400_000, MAX_INVITE_ADDRESSES = 10_000;
+/** self-hosted servers one account may link (the least recently used one goes past it), and in all */
+export const SERVER_GRANTS_PER_ACCOUNT = 20;
+const MAX_SERVER_GRANTS = 50_000, GRANT_USED_EVERY_MS = 86_400_000;
 
 /** A deletion the artifacts service has not confirmed yet: kept until it does, so a restart never loses one. */
 interface DeletionNotice { accountId: string; at: number; tries: number; nextAt: number }
@@ -35,9 +39,18 @@ const validInviteLog = (value: unknown): value is InviteLog => {
   return !!mailed && typeof mailed === "object" && Object.values(mailed).every(times => Array.isArray(times) && times.every(Number.isSafeInteger));
 };
 
+/** A self-hosted server's link to an account: only the digest of its `dusk_ag_` grant is kept. */
+interface ServerGrant { id: string; accountId: string; server: string; name: string; hash: string; createdAt: number; usedAt: number }
+const validServerGrants = (value: unknown): value is { grants: ServerGrant[] } => {
+  const list = (value as { grants?: unknown } | null)?.grants;
+  return Array.isArray(list) && list.every(g => g && typeof g.id === "string" && typeof g.accountId === "string" && typeof g.server === "string" && typeof g.hash === "string"
+    && typeof g.name === "string" && Number.isSafeInteger(g.createdAt) && Number.isSafeInteger(g.usedAt));
+};
+
 export interface ArtifactsAccount { id: string; name?: string | null; email: string; avatarUrl?: string | null; createdAt: number }
 export interface ArtifactsInviteMail { to: string; from: string; title: string; artifactId: string }
 export interface ArtifactsTokenAnswer { cloudContractVersion: 1; url: string; token: string; expiresAt: number }
+export interface ArtifactsServerGrantAnswer { cloudContractVersion: 1; grant: string; account: string }
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const header = (headers: IncomingHttpHeaders, key: string) => typeof headers[key] === "string" ? headers[key] as string : "";
@@ -89,6 +102,7 @@ export function createArtifactsLink(options: {
   let retrying = false;
   const outbox = createJsonStore(join(options.dataDir, "artifacts-link.json"), () => ({ deletions: [] as DeletionNotice[] }), validOutbox);
   const invites = createJsonStore<InviteLog>(join(options.dataDir, "artifacts-invites.json"), () => ({ mailed: {} }), validInviteLog);
+  const servers = createJsonStore(join(options.dataDir, "artifacts-servers.json"), () => ({ grants: [] as ServerGrant[] }), validServerGrants);
   const codes = new Map<string, { accountId: string; state: string; session: string | null; expiresAt: number }>(), nonces = new Map<string, number>();
 
   const cleanup = () => {
@@ -140,6 +154,33 @@ export function createArtifactsLink(options: {
       let body: unknown = null;
       try { body = JSON.parse(rawBody); } catch { body = null; }
       return issue(cloud.accountId, `cloud:${cloud.id}`, requestsShare(body));
+    },
+    /** A new grant for one of the account's self-hosted servers (`server`: the key the server keeps), replacing the one
+     * it had; null when the request is not good, "full" when no more can be kept. Security: only a signed-in app asks,
+     * for its own account, and hands the grant to its owner's server; the grant is shown once and kept as a digest. */
+    linkServer(accountId: string, input: unknown): ArtifactsServerGrantAnswer | "full" | null {
+      const body = (input && typeof input === "object" ? input : {}) as { server?: unknown; name?: unknown };
+      if (typeof body.server !== "string" || !SERVER_KEY.test(body.server) || !options.account(accountId)) return null;
+      const at = now(), mine = servers.state.grants.filter(g => g.accountId === accountId && g.server !== body.server).sort((a, b) => b.usedAt - a.usedAt);
+      const kept = new Set(mine.slice(0, SERVER_GRANTS_PER_ACCOUNT - 1));
+      const rest = servers.state.grants.filter(g => g.accountId !== accountId || kept.has(g));
+      if (rest.length >= MAX_SERVER_GRANTS) return "full";
+      const grant = `dusk_ag_${random(32).toString("base64url")}`;
+      servers.state.grants = [...rest, { id: `sg_${random(12).toString("base64url")}`, accountId, server: body.server, name: text(body.name, 80), hash: digest(grant), createdAt: at, usedAt: at }];
+      servers.commit();
+      return { cloudContractVersion: 1, grant, account: accountId };
+    },
+    /** A self-hosted server's token, asked with its grant; null when the grant is not one this service holds, or its
+     * account is gone. */
+    issueForServer(authorization: string | undefined, rawBody: string): ArtifactsTokenAnswer | null {
+      const grant = /^Bearer (\S{1,128})$/.exec(authorization ?? "")?.[1] ?? "";
+      if (!ARTIFACT_SERVER_GRANT.test(grant)) return null;
+      const hash = digest(grant), found = servers.state.grants.find(g => g.hash === hash);
+      if (!found || !options.account(found.accountId)) return null;
+      if (now() - found.usedAt >= GRANT_USED_EVERY_MS) { found.usedAt = now(); servers.changedRow("grants", found); }
+      let body: unknown = null;
+      try { body = JSON.parse(rawBody); } catch { body = null; }
+      return issue(found.accountId, `server:${found.id}`, requestsShare(body));
     },
     /** The single-use code a signed-in browser carries back to the artifacts service, bound to its `state` and to the web
      * sign-in (`session`) it was minted in. */
@@ -196,6 +237,10 @@ export function createArtifactsLink(options: {
     /** Tells the artifacts service an account is gone, so it deletes that account's artifacts, sessions and memberships.
      * The call is idempotent there, so a retry is safe. */
     async accountDeleted(accountId: string): Promise<boolean> {
+      if (servers.state.grants.some(g => g.accountId === accountId)) {
+        servers.state.grants = servers.state.grants.filter(g => g.accountId !== accountId);
+        servers.commit();
+      }
       if (!outbox.state.deletions.some(n => n.accountId === accountId)) {
         outbox.state.deletions.push({ accountId, at: now(), tries: 0, nextAt: now() });
         outbox.commit();
@@ -206,7 +251,7 @@ export function createArtifactsLink(options: {
     retryDue,
     pendingDeletions: () => outbox.state.deletions.map(n => ({ ...n })),
     moderationHealth,
-    close() { if (timer) clearInterval(timer); outbox.close(); invites.close(); },
+    close() { if (timer) clearInterval(timer); outbox.close(); invites.close(); servers.close(); },
   };
 
   /** The artifacts service's own health (its automatic check, user-content host and database), over the internal secret;

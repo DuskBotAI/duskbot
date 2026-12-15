@@ -121,7 +121,7 @@ export function createArtifactRoutes(deps: ArtifactRouteDeps) {
     if (failure.reason === "conflict" && artifactId) {
       return void ctx.json(ctx.res, 409, { error: `Someone saved version ${failure.head ?? "a newer version"} of ${artifactId} after you last read it, so nothing was saved. Call list_artifacts with this id to read the current content, merge your change into it, then call update_artifact again.` });
     }
-    const status = failure.reason === "gone" ? 404 : failure.reason === "sign_in" ? 401 : failure.reason === "unavailable" ? 503 : 400;
+    const status = failure.reason === "gone" ? 404 : failure.reason === "sign_in" || failure.reason === "link" ? 401 : failure.reason === "unavailable" ? 503 : 400;
     return void ctx.json(ctx.res, status, { error: failure.message });
   };
 

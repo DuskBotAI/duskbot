@@ -106,6 +106,31 @@ describe("the Artifacts pane", () => {
     expect(host.querySelector("[data-panel-empty=artifacts]")).not.toBeNull();
   });
 
+  it("a self-hosted server with no link says so, and Link now asks the app to link it, then lists", async () => {
+    const now = vi.fn(async () => ({ linked: 1 }));
+    window.duskDesktop = { artifactsLink: { now } } as never;
+    try {
+      answer.mockResolvedValueOnce({ ok: false, reason: "link", artifacts: [] }).mockResolvedValueOnce({ ok: true, artifacts: [mine] });
+      const host = await mount();
+      expect(host.textContent).toContain("Link this server to see your artifacts");
+      expect(host.textContent).not.toContain("couldn't reach");
+      const button = host.querySelector<HTMLButtonElement>("[data-artifacts-notice] button")!;
+      expect(button.textContent).toBe("Link now");
+      act(() => button.click());
+      await flush();
+      expect(now).toHaveBeenCalledTimes(1);
+      expect(answer).toHaveBeenLastCalledWith("/api/artifacts?fresh=1");
+      expect([...host.querySelectorAll<HTMLElement>("[data-artifact-row]")].map((row) => row.dataset.artifactRow)).toEqual(["a1"]);
+    } finally { delete (window as { duskDesktop?: unknown }).duskDesktop; }
+  });
+
+  it("in a browser, an unlinked server says where it gets linked", async () => {
+    answer.mockResolvedValueOnce({ ok: false, reason: "link", artifacts: [] });
+    const host = await mount();
+    expect(host.textContent).toContain("Open this server once in the dusk bot app");
+    expect(host.querySelector("[data-artifacts-notice] button")!.textContent).toBe("Try again");
+  });
+
   it("recovers by itself: a failed list is asked again in the background, with a new credential, backing off", async () => {
     vi.useFakeTimers();
     try {

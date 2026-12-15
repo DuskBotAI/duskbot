@@ -9,12 +9,12 @@ import { AppWindow, Atom, FileText, Globe, Link, Lock, Search, Users } from "../
 import { shortAge } from "../bot-panel/LibraryTab";
 import { Card, PanelEmpty, reducedMotion } from "../ListRows";
 import { Segmented } from "../ui/Segmented";
-import { openListedArtifact, shareLabel } from "./artifact-data";
+import { linkThisServer, openListedArtifact, shareLabel } from "./artifact-data";
 import { VersionRun } from "./VersionRun";
 
 /** A row of GET /api/artifacts: the artifact, who last touched it and, for a doc, its first lines. */
 export type ListedArtifact = ArtifactMeta & { lastEditedBy?: { name: string; bot?: string }; lines?: string[] };
-type Listed = { state: "loading" } | { state: "ready"; artifacts: ListedArtifact[] } | { state: "signin" } | { state: "failed" };
+type Listed = { state: "loading" } | { state: "ready"; artifacts: ListedArtifact[] } | { state: "signin" } | { state: "link" } | { state: "failed" };
 type Who = "all" | "you" | "bots" | "shared";
 type Kind = "all" | "app" | "doc";
 
@@ -72,7 +72,7 @@ export function useArtifactList() {
     if (ask.shown) setListed((current) => (current.state === "ready" ? current : { state: "loading" }));
     // only what a retry can fix is asked again: the service or credential being unreachable, and signed out (a sign-in
     // elsewhere in the app then fills the pane without reopening it); a limit or a refusal waits for Try again
-    const failed = (state: "failed" | "signin", retry = true) => {
+    const failed = (state: "failed" | "signin" | "link", retry = true) => {
       if (!live) return;
       setListed((current) => (current.state === "ready" && state === "failed" ? current : { state }));
       if (!retry) return;
@@ -83,7 +83,7 @@ export function useArtifactList() {
     api<{ ok: boolean; reason?: string; artifacts: ListedArtifact[] }>(ask.fresh ? "/api/artifacts?fresh=1" : "/api/artifacts")
       .then((answer) => {
         if (!live) return;
-        if (!answer.ok) return failed(answer.reason === "sign_in" ? "signin" : "failed", answer.reason === "sign_in" || answer.reason === "unavailable");
+        if (!answer.ok) return failed(answer.reason === "sign_in" ? "signin" : answer.reason === "link" ? "link" : "failed", answer.reason === "sign_in" || answer.reason === "link" || answer.reason === "unavailable");
         failures.current = 0;
         setListed({ state: "ready", artifacts: answer.artifacts });
       })
@@ -193,6 +193,10 @@ export function ArtifactsPane() {
   const now = Date.now();
   if (listed.state === "signin") {
     return <Notice title={t("artifacts.pane.signInTitle")} body={t("artifacts.pane.signInBody")} action={t("artifacts.pane.signIn")} onAction={() => dispatch({ type: "openCloudAdd", source: "app_settings", signIn: true })} />;
+  }
+  if (listed.state === "link") {
+    const app = Boolean(window.duskDesktop?.artifactsLink);
+    return <Notice title={t("artifacts.pane.linkTitle")} body={t(app ? "artifacts.pane.linkBody" : "artifacts.pane.linkBodyBrowser")} action={t(app ? "artifacts.pane.link" : "artifacts.pane.retry")} onAction={() => void linkThisServer().finally(reload)} />;
   }
   if (listed.state === "failed") return <Notice title={t("artifacts.pane.failedTitle")} body={t("artifacts.pane.failedBody")} action={t("artifacts.pane.retry")} onAction={reload} />;
   if (all && all.length === 0) {

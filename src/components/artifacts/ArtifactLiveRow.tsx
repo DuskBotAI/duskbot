@@ -1,5 +1,6 @@
 import { cn } from "@/lib/cn";
 import { devToolsShown } from "@/lib/bots-elsewhere";
+import { artifactsLinkNeeded } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
 import { useStore } from "@/state/store";
 import { AppWindow, PencilLine } from "../../icons";
@@ -7,6 +8,7 @@ import { FileKindIcon } from "../bot-panel/FileKindIcon";
 import { VersionRun } from "./VersionRun";
 import type { Message } from "@/state/store";
 import { artifactFailure, type ArtifactLive } from "./artifact-live";
+import { linkThisServer } from "./artifact-data";
 
 /** How the live row shows that work is under way. "sheen": the working line's sheen on its word; "breathe": the icon
  * tile breathes and the words stay still. Dev builds pick with localStorage "dusk-artifact-live" ("sheen" | "breathe"). */
@@ -69,23 +71,26 @@ export function ArtifactLiveRow({ draft, look = artifactLiveLook() }: { draft: A
 
 /** A save that did not go through: the card's place says so once, with one way to try again. */
 export function ArtifactFailedRow({ message, transcript, running, botId, threadId }: { message: Message; transcript: readonly Message[]; running: boolean; botId?: string; threadId?: string }) {
-  const { dispatch } = useStore();
+  const { state, dispatch } = useStore();
   const failure = artifactFailure(message, transcript, running);
   if (!failure) return null;
+  // a self-hosted server not linked to the account yet: the desktop app links it, then the bot is asked again
+  const unlinked = artifactsLinkNeeded(state.config), linkable = unlinked && Boolean(window.duskDesktop?.artifactsLink);
   const heading = failure.title ? t("artifacts.failed.title", { title: failure.title }) : t(failure.action === "update" ? "artifacts.failed.untitledUpdate" : "artifacts.failed.untitledCreate");
   const ask = failure.title ? t("artifacts.failed.retryAsk", { title: failure.title }) : t("artifacts.failed.retryAskUntitled");
-  const retry = botId ? () => dispatch({ type: "send", botId, threadId, text: ask }) : undefined;
+  const send = botId ? () => dispatch({ type: "send", botId, threadId, text: ask }) : undefined;
+  const retry = send && linkable ? () => void linkThisServer().then((linked) => { if (linked) send(); }) : send;
   return (
     <div data-artifact-failed={failure.action} className={cn("@container relative", SHELL)}>
       <span className="flex min-w-0 items-start gap-2.5 px-2.5 py-2">
         <KindTile kind={failure.kind} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span dir="auto" className="line-clamp-2 max-w-full self-start break-words text-[14px] font-medium leading-5 text-ink">{heading}</span>
-          <span className="text-[12px] leading-[18px] text-ink-tertiary">{t(failure.action === "update" ? "artifacts.failed.updated" : "artifacts.failed.created")}</span>
+          <span className="text-[12px] leading-[18px] text-ink-tertiary">{t(unlinked ? "artifacts.failed.notLinked" : failure.action === "update" ? "artifacts.failed.updated" : "artifacts.failed.created")}</span>
         </span>
         {retry && (
           <button type="button" onClick={retry} className="dusk-press mt-1 inline-flex h-7 shrink-0 items-center rounded-full bg-ink/[0.07] px-3 text-[13px] font-medium leading-5 text-ink transition-[background-color] duration-(--dusk-duration-normal) ease-(--dusk-ease-out) hover:bg-ink/[0.11] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-            {t("artifacts.failed.retry")}
+            {t(linkable ? "artifacts.failed.link" : "artifacts.failed.retry")}
           </button>
         )}
       </span>

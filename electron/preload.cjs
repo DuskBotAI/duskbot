@@ -294,6 +294,8 @@ const bridge = {
     organization: (name, color) => isLocalPage || navigator.userActivation?.isActive === true
       ? ipcRenderer.invoke("cloud-add:organization", String(name), color === null ? null : String(color)) : Promise.reject(new Error("Choose Create organization.")),
   },
+  /** Links the person's own servers to this app's dusk account for artifacts now; only the count comes back. */
+  artifactsLink: { now: () => ipcRenderer.invoke("artifacts-server-link:now") },
   getCapabilities: () => ipcRenderer.invoke("desktop:capabilities"),
   onCapabilitiesChanged: (cb) => {
     const handler = (_event, capabilities) => cb(capabilities);

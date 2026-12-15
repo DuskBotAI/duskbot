@@ -87,6 +87,15 @@ export function openArtifactFromChat(card: Pick<ChatArtifactCard, "id" | "url" |
   return Promise.resolve();
 }
 
+/** Asks the desktop app to link this server to its dusk account now; false where there is no app to ask (a browser, the
+ * phone) or nothing was linked. */
+export async function linkThisServer(desktop: Window["duskDesktop"] = window.duskDesktop): Promise<boolean> {
+  const link = desktop?.artifactsLink?.now;
+  if (!link) return false;
+  const answer = await link().catch(() => null);
+  return (answer?.linked ?? 0) > 0;
+}
+
 let leaveSettings: (() => void) | null = null;
 
 /** What closes Settings, so an artifact opened from its list is not left under it (the app's panel registers it). */

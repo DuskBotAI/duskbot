@@ -21,7 +21,8 @@ const loopback = (hostname: string) => ["127.0.0.1", "localhost", "[::1]"].inclu
 
 export type ArtifactsAccess =
   | { kind: "desktop"; url: string; token: string; expiresAt: number }
-  | { kind: "home"; tokenUrl: string; machineId: string; secret: string };
+  | { kind: "home"; tokenUrl: string; machineId: string; secret: string }
+  | { kind: "server"; tokenUrl: string; grant: string; server: string };
 
 /** Must match apps/dashboard/server/artifacts-link/service.ts, which checks it. */
 export function artifactsHomeSignature(secret: string, machineId: string, timestamp: string, nonce: string, body: string): string {
@@ -142,8 +143,11 @@ export function artifactsAvailable(home: unknown, env: NodeJS.ProcessEnv = proce
   return artifactsEnabled(env) && !artifactsNotOffered(home);
 }
 
-/** A Cloud home's own credential, else a signed-in desktop's; null when this server is signed in to no dusk account. */
-export function artifactsAccess(home: { adminOrigin: string; machineId: string; bootstrapSecret: string } | null): ArtifactsAccess | null {
+/** A Cloud home's own credential, else a self-hosted server's link, else a signed-in desktop's; null when this server is
+ * signed in to no dusk account. */
+export function artifactsAccess(home: { adminOrigin: string; machineId: string; bootstrapSecret: string } | null,
+  serverLink: { access(): { tokenUrl: string; grant: string; server: string } | null } | null = null): ArtifactsAccess | null {
   if (home) return { kind: "home", tokenUrl: `${home.adminOrigin}${ARTIFACTS_TOKEN_PATH}`, machineId: home.machineId, secret: home.bootstrapSecret };
+  if (serverLink) { const linked = serverLink.access(); return linked ? { kind: "server", ...linked } : null; }
   return desktop ? { kind: "desktop", ...desktop } : null;
 }

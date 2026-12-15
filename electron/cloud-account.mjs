@@ -1241,6 +1241,20 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       }
       return { url: target.origin, token: result.token, expiresAt: result.expiresAt };
     },
+    /** A new artifacts grant (`dusk_ag_`) for one of the person's own servers, identified by the key it keeps, with the
+     * account service's origin and the account it is for; null when there is no sign-in or artifacts are off (404). The
+     * grant goes straight to that server (electron/artifacts-server-link.mjs) and is never kept here. */
+    async artifactsServerGrant(server, name) {
+      const current = grant;
+      if (!current) return null;
+      let result;
+      try { result = await request("services/artifacts/server", { method: "POST", body: { server, name: String(name ?? "").slice(0, 80) }, token: current.token }); }
+      catch (error) { if (error?.status === 404) return null; throw error; }
+      if (result?.cloudContractVersion !== 1 || typeof result.grant !== "string" || !/^dusk_ag_[A-Za-z0-9_-]{43}$/.test(result.grant) || result.account !== current.account.id) {
+        throw new Error("Invalid Cloud artifacts link response.");
+      }
+      return { origin, grant: result.grant, account: result.account };
+    },
     /** another account takes over: nothing more is asked or written for this sign-in. */
     quiesce() { quiet = true; reset(); },
     /** Reads the sign-in saved in `store` afresh: nothing of the one before stays. Told once, when the Admin has answered. */

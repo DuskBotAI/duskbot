@@ -3,9 +3,9 @@ import { artifactTokenExpiry, artifactsHomeHeaders, artifactsServiceUrl, noteHom
 
 export type ArtifactsFailure = {
   ok: false;
-  /** sign_in: no dusk account here, or its sign-in ended. conflict: someone saved after `baseVersion`. refused: the
+  /** sign_in: no dusk account here, or its sign-in ended. link: a self-hosted server with no working link to one. conflict: someone saved after `baseVersion`. refused: the
    * content itself was refused (too big, a JSX error with its line). */
-  reason: "sign_in" | "limit" | "rate_limited" | "gone" | "conflict" | "refused" | "unavailable";
+  reason: "sign_in" | "link" | "limit" | "rate_limited" | "gone" | "conflict" | "refused" | "unavailable";
   message: string;
   head?: number;
 };
@@ -24,7 +24,8 @@ export type Listed = { ok: true; artifacts: ArtifactMeta[]; cursor: string | nul
 export const SIGN_IN_MESSAGE = "Making an artifact needs a dusk bot account. Sign in to dusk bot in the app's Settings, then ask again.";
 const UNAVAILABLE = "Artifacts aren't available right now. Try again in a few minutes.";
 const NOT_TURNED_ON = "Artifacts aren't turned on for this account yet. There is no setting the person can change for it, so don't send them to Settings: use create_document instead.";
-export const SELF_HOSTED_MESSAGE = "Artifacts aren't available on self-hosted servers yet.";
+export const NOT_LINKED_MESSAGE = "Nothing was saved: artifacts live on the person's dusk bot account, and this server isn't linked to it yet. Tell them to open this server once in the dusk bot app on their computer while signed in, which links it by itself, then ask again. Don't tell them artifacts can't be saved here.";
+const LINK_ENDED = "Nothing was saved: this server's link to the person's dusk bot account stopped working. Tell them to open this server once in the dusk bot app on their computer while signed in, which links it again by itself, then ask again.";
 const ENDED = "Your dusk bot sign-in has ended. Sign in to dusk bot again in the app's Settings, then ask again.";
 // FRESH_GAP_MS: a Cloud home mints for Try again at most this often
 const TOKEN_TIMEOUT_MS = 15_000, CALL_TIMEOUT_MS = 60_000, EXPIRY_MARGIN_MS = 60_000, FRESH_GAP_MS = 10_000;
@@ -57,12 +58,16 @@ const versionOf = (value: unknown, artifact: ArtifactMeta) => Number.isSafeInteg
 
 export function createArtifactsClient(options: {
   access: () => ArtifactsAccess | null; notOffered?: () => boolean; selfHosted?: boolean; fetch?: typeof fetch; now?: () => number;
+  /** A self-hosted server's grant the account service refused: the link is spent until the owner's app links it again. */
+  serverRefused?: (grant: string) => void;
   /** The desktop's: asks its main process for the sign-in's token now and resolves once it answered (or gave up). */
   refreshAccess?: () => Promise<DesktopRefresh>;
 }) {
   const http = options.fetch ?? fetch, now = options.now ?? Date.now;
-  let minted: { machineId: string; url: string; token: string; expiresAt: number } | null = null;
-  let minting: { machineId: string; done: Promise<unknown> } | null = null;
+  type Minting = Extract<ArtifactsAccess, { kind: "home" | "server" }>;
+  const keyOf = (access: Minting) => access.kind === "home" ? `home:${access.machineId}` : `server:${access.grant}`;
+  let minted: { key: string; url: string; token: string; expiresAt: number } | null = null;
+  let minting: { key: string; done: Promise<unknown> } | null = null;
   let freshAt = -Infinity;
 
   const desktopUsable = (access: ArtifactsAccess | null) => access?.kind === "desktop" && access.expiresAt - EXPIRY_MARGIN_MS > now();
@@ -76,40 +81,42 @@ export function createArtifactsClient(options: {
       // signed in but no token could be had just now: a retry fixes it, signing in again does not
       if (!access && outcome !== "answered") return fail("unavailable", UNAVAILABLE);
     }
-    if (call.fresh && access?.kind === "home" && now() - freshAt >= FRESH_GAP_MS) { freshAt = now(); minted = null; }
+    if (call.fresh && (access?.kind === "home" || access?.kind === "server") && now() - freshAt >= FRESH_GAP_MS) { freshAt = now(); minted = null; }
     if (!access) {
       if (options.notOffered?.()) return fail("unavailable", NOT_TURNED_ON);
-      return options.selfHosted ? fail("unavailable", SELF_HOSTED_MESSAGE) : fail("sign_in", SIGN_IN_MESSAGE);
+      return options.selfHosted ? fail("link", NOT_LINKED_MESSAGE) : fail("sign_in", SIGN_IN_MESSAGE);
     }
     if (access.kind === "desktop") {
       // the desktop renews its token before it ends; one that ran out means the app is offline or signed out meanwhile
       return desktopUsable(access) ? { url: access.url, token: access.token, desktop: true } : fail("unavailable", UNAVAILABLE);
     }
-    const held = () => minted && minted.machineId === access.machineId && minted.expiresAt - EXPIRY_MARGIN_MS > now() ? { url: minted.url, token: minted.token, desktop: false } : null;
-    if (minting?.machineId === access.machineId) await minting.done.catch(() => {});
+    const key = keyOf(access);
+    const held = () => minted && minted.key === key && minted.expiresAt - EXPIRY_MARGIN_MS > now() ? { url: minted.url, token: minted.token, desktop: false } : null;
+    if (minting?.key === key) await minting.done.catch(() => {});
     const reuse = held();
     if (reuse) return reuse;
     call.assertActive?.();
     let finish = () => {};
-    const mine = { machineId: access.machineId, done: new Promise<void>((resolve) => { finish = resolve; }) };
+    const mine = { key, done: new Promise<void>((resolve) => { finish = resolve; }) };
     minting = mine;
     try { return await mint(access, call); } finally { finish(); if (minting === mine) minting = null; }
   };
 
-  const mint = async (access: Extract<ArtifactsAccess, { kind: "home" }>, call: ArtifactsCall): Promise<{ url: string; token: string; desktop: boolean } | ArtifactsFailure> => {
+  const mint = async (access: Minting, call: ArtifactsCall): Promise<{ url: string; token: string; desktop: boolean } | ArtifactsFailure> => {
     const body = JSON.stringify(ARTIFACT_TOKEN_REQUEST);
     let response: Response;
     try {
       response = await http(access.tokenUrl, { method: "POST", redirect: "error", signal: callSignal(call, TOKEN_TIMEOUT_MS), body,
-        headers: { "content-type": "application/json", accept: "application/json", ...artifactsHomeHeaders(access, body, now()) } });
+        headers: { "content-type": "application/json", accept: "application/json", ...(access.kind === "home" ? artifactsHomeHeaders(access, body, now()) : { authorization: `Bearer ${access.grant}` }) } });
     } catch {
       return fail("unavailable", UNAVAILABLE);
     }
     const answer = await readJson(response);
+    if (response.status === 401 && access.kind === "server") { options.serverRefused?.(access.grant); return fail("link", LINK_ENDED); }
     if (response.status === 404) { noteHomeOffered(false); return fail("unavailable", NOT_TURNED_ON); }
     const url = artifactsServiceUrl(answer.url), token = typeof answer.token === "string" ? answer.token : "", expiresAt = artifactTokenExpiry(token);
     if (!response.ok || answer.cloudContractVersion !== 1 || !url || expiresAt === null) return fail("unavailable", UNAVAILABLE);
-    minted = { machineId: access.machineId, url, token, expiresAt };
+    minted = { key: keyOf(access), url, token, expiresAt };
     noteHomeOffered(true);
     return { url, token, desktop: false };
   };

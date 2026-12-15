@@ -36,6 +36,16 @@ artifacts.dusk.bot            dusk-artifacts (apps/artifacts/server/main.ts): ap
   `dusk.bot/v1/artifacts/handoff`, which returns a single-use 60 s code that the artifacts service redeems over
   `DUSK_ARTIFACTS_INTERNAL_SECRET`. Bot tokens (`dusk_ar_…`, Ed25519, one hour) are minted by the account service with
   `DUSK_ARTIFACTS_SIGNING_KEY` and verified offline with `DUSK_ARTIFACTS_VERIFY_KEYS`.
+- Where a bot's token comes from: the desktop app's main process fetches its sign-in's token and hands it to its own
+  server; a Cloud home signs a request with its bootstrap secret (`/api/cloud/artifacts/token`); a self-hosted server
+  (`duskbot serve`, the VPS install) is linked by its owner's signed-in app. That app reads the server's key at the
+  owner-only `GET /api/artifacts/link`, asks the account service for a grant for it
+  (`POST /api/cloud/desktop/services/artifacts/server`, the app's `omc_` bearer), and `PUT`s it to the server, which
+  keeps it in `artifacts-link.json` (0600) and trades it for tokens at `/api/cloud/artifacts/server-token`, with every
+  app closed. The account service keeps only the grant's digest (collection `artifact_server_grants`, 20 servers per
+  account), replaces it when the same server is linked again and drops it with the account. A refused grant makes the
+  server say it needs linking again (`features.artifactsLink: "needed"`); the app relinks it within five minutes, or at
+  once from the pane's or chat card's Link button.
 - Live documents: Yjs served by Hocuspocus on `/v1/live`. deployd's nginx template already upgrades websockets and
   keeps them for 3600 s; Hocuspocus pings every 30 s, under Cloudflare's 100 s idle cut.
 

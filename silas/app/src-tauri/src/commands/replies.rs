@@ -6,12 +6,17 @@ use std::sync::Arc;
 use anyhow::{bail, ensure, Context, Result};
 use serde::Serialize;
 use serde_json::json;
+use silas_ai::agent::{self, AgentEvent, AgentRequest};
 use silas_ai::{Action, ConnectedTask, ReplyRequest};
 use silas_core::model::{Bot, Chat, Message, Provider, Routine};
+use silas_core::skills;
 use silas_connectors::{gmail, jobs};
 use tauri::{AppHandle, Emitter, State};
 
-use crate::dto::{message_view, speaker_prefix, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, WorkspaceView};
+use crate::approval::AppApprover;
+use crate::dto::{message_view, speaker_prefix, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ToolEvent, WorkspaceView};
+use crate::host::AppToolHost;
+use crate::prompt::{system_prompt, SkillAccess};
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
 
 const HISTORY: usize = 40;
@@ -80,6 +85,7 @@ fn begin(state: &Arc<AppState>, chat_id: &str, work: impl Future<Output = ()> + 
     let handle = tokio::spawn(async move {
         work.await;
         lock(&state_for_cleanup.replies).remove(&id);
+        state_for_cleanup.approvals.cancel_chat(&id);
     });
     replies.insert(chat_id.to_owned(), handle.abort_handle());
     Ok(())
@@ -107,12 +113,12 @@ fn device_task(app: AppHandle, state: Arc<AppState>, chat_id: String, task: impl
     })
 }
 
-async fn gmail_confirmations() -> Result<String> {
+pub async fn gmail_confirmations() -> Result<String> {
     let auth = gmail::stored()?.context("Connect Gmail in Settings → Connectors first.")?;
     Ok(gmail::confirmations_summary(&gmail::search_confirmations(&auth).await?))
 }
 
-async fn job_scan(folder: String) -> Result<String> {
+pub async fn job_scan(folder: String) -> Result<String> {
     ensure!(!folder.is_empty(), "Choose your job tracker folder in Settings → Connectors first.");
     let auth = gmail::stored().ok().flatten();
     jobs::scan(Path::new(&folder), auth.as_ref()).await
@@ -158,31 +164,92 @@ fn proposed(action: &PendingAction) -> ProposedAction {
 
 struct Turn {
     bot: Bot,
-    request: ReplyRequest,
+    chat_id: String,
+    own_chat: bool,
+    request: AgentRequest,
 }
 
-fn turn(state: &AppState, bot: &Bot, history: Vec<Message>, openai_default: &str) -> Turn {
+/// What a turn left for the chat: its text and the changes that still need the person's approval.
+struct TurnReply {
+    text: String,
+    actions: Vec<Action>,
+    connected_task: Option<ConnectedTask>,
+}
+
+fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &str) -> Turn {
+    let notes = state.store.memory_list(&bot.id).unwrap_or_default();
+    let skills = skills::list(&state.data_dir, &bot.id).unwrap_or_default();
+    let access = if bot.connection.provider.is_plan() { SkillAccess::Inline } else { SkillAccess::Tools };
     Turn {
         bot: bot.clone(),
-        request: ReplyRequest {
+        chat_id: chat.id.clone(),
+        own_chat: !chat.is_group && chat.bot_id.as_deref() == Some(&bot.id),
+        request: AgentRequest {
             connection: bot.connection.clone(),
-            instructions: bot.instructions.clone(),
-            history,
+            instructions: system_prompt(&bot.instructions, &notes, &skills, access),
+            history: history(chat),
             session_key: state.session_key(bot.connection.provider),
             openai_default_model: openai_default.to_owned(),
+            autonomy: bot.autonomy,
+            ..AgentRequest::default()
         },
     }
 }
 
-async fn run_turn(app: &AppHandle, chat_id: &str, turn: Turn) -> Result<silas_ai::Reply> {
+fn emit_tool(app: &AppHandle, chat_id: &str, bot_id: &str, event: AgentEvent) {
+    let tool = match event {
+        AgentEvent::Delta(text) => {
+            let _ = app.emit("reply:delta", ReplyDelta { chat_id, bot_id, text: &text });
+            return;
+        }
+        AgentEvent::ToolStarted { id, name, arguments } => {
+            ToolEvent { chat_id, bot_id, id, name, phase: "started", ok: None, preview: None, arguments: Some(arguments) }
+        }
+        AgentEvent::ToolFinished { id, name, ok, output_preview } => {
+            ToolEvent { chat_id, bot_id, id, name, phase: "finished", ok: Some(ok), preview: Some(output_preview), arguments: None }
+        }
+        AgentEvent::Declined { id, name } => {
+            ToolEvent { chat_id, bot_id, id, name, phase: "declined", ok: None, preview: None, arguments: None }
+        }
+    };
+    let _ = app.emit("agent:tool", tool);
+}
+
+async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn) -> Result<TurnReply> {
+    let Turn { bot, chat_id, own_chat, request } = turn;
+    let _ = app.emit("reply:delta", ReplyDelta { chat_id: &chat_id, bot_id: &bot.id, text: "" });
+    if bot.connection.provider.is_plan() {
+        let emitter = app.clone();
+        let (id, bot_id) = (chat_id.clone(), bot.id.clone());
+        let request = ReplyRequest {
+            connection: request.connection,
+            instructions: request.instructions,
+            history: request.history,
+            session_key: request.session_key,
+            openai_default_model: request.openai_default_model,
+        };
+        let reply = silas_ai::reply(request, move |delta| {
+            let _ = emitter.emit("reply:delta", ReplyDelta { chat_id: &id, bot_id: &bot_id, text: delta });
+        })
+        .await?;
+        return Ok(TurnReply { text: reply.text, actions: reply.actions, connected_task: reply.connected_task });
+    }
+    let approver = AppApprover {
+        approvals: state.approvals.clone(),
+        chat_id: chat_id.clone(),
+        bot_id: bot.id.clone(),
+        notify: {
+            let app = app.clone();
+            Box::new(move |request| {
+                let _ = app.emit("approval:request", request);
+            })
+        },
+    };
     let emitter = app.clone();
-    let id = chat_id.to_owned();
-    let bot_id = turn.bot.id.clone();
-    let _ = app.emit("reply:delta", ReplyDelta { chat_id, bot_id: &bot_id, text: "" });
-    silas_ai::reply(turn.request, move |delta| {
-        let _ = emitter.emit("reply:delta", ReplyDelta { chat_id: &id, bot_id: &bot_id, text: delta });
-    })
-    .await
+    let (id, bot_id) = (chat_id.clone(), bot.id.clone());
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat };
+    let outcome = agent::run(request, &host, &approver, move |event| emit_tool(&emitter, &id, &bot_id, event)).await?;
+    Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task })
 }
 
 #[tauri::command]
@@ -217,13 +284,13 @@ pub async fn message_send(app: AppHandle, shared: State<'_, Shared>, chat_id: St
         let chat = ws.chats.iter().find(|c| c.id == chat_id).ok_or("This chat no longer exists.")?;
         let bot_id = chat.bot_id.clone().ok_or("This imported chat is read only.")?;
         let bot = ws.bots.iter().find(|b| b.id == bot_id).ok_or("This chat's bot no longer exists.")?;
-        turn(&state, bot, history(chat), &ws.openai_default_model)
+        turn(&state, bot, chat, &ws.openai_default_model)
     };
     let worker = state.clone();
     let id = chat_id.clone();
     begin(&state, &chat_id, async move {
         let bot_id = next.bot.id.clone();
-        match run_turn(&app, &id, next).await {
+        match run_turn(&app, &worker, next).await {
             Ok(reply) => finish_bot_reply(&app, &worker, &id, &bot_id, reply),
             Err(error) => emit_error(&app, &id, crate::state::text(error)),
         }
@@ -232,7 +299,7 @@ pub async fn message_send(app: AppHandle, shared: State<'_, Shared>, chat_id: St
     Ok(reply_view)
 }
 
-fn finish_bot_reply(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, reply: silas_ai::Reply) {
+fn finish_bot_reply(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, reply: TurnReply) {
     let mut message = None;
     if !reply.text.trim().is_empty() {
         match state.append(chat_id, new_message("assistant", reply.text)) {
@@ -276,10 +343,10 @@ pub async fn group_send(app: AppHandle, shared: State<'_, Shared>, chat_id: Stri
             let next = {
                 let ws = worker.ws();
                 let Some(chat) = ws.chats.iter().find(|c| c.id == id) else { return };
-                turn(&worker, &bot, history(chat), &ws.openai_default_model)
+                turn(&worker, &bot, chat, &ws.openai_default_model)
             };
             let more = index + 1 < count;
-            match run_turn(&app, &id, next).await {
+            match run_turn(&app, &worker, next).await {
                 Ok(reply) if !reply.text.trim().is_empty() => {
                     let stored = format!("{}{}", speaker_prefix(&bot.name), reply.text.trim_start());
                     match worker.append(&id, new_message("assistant", stored)) {
@@ -311,7 +378,13 @@ pub async fn reply_stop(shared: State<'_, Shared>, chat_id: String) -> Res<()> {
     if let Some(handle) = lock(&state.replies).remove(&chat_id) {
         handle.abort();
     }
+    state.approvals.cancel_chat(&chat_id);
     Ok(())
+}
+
+#[tauri::command]
+pub async fn approval_resolve(shared: State<'_, Shared>, request_id: String, approve: bool) -> Res<()> {
+    shared.get()?.approvals.resolve(&request_id, approve).map_err(text)
 }
 
 #[derive(Serialize)]
@@ -371,18 +444,34 @@ pub async fn actions_resolve(
 }
 
 fn apply_model_action(state: &AppState, chat_id: &str, action: Action) -> Result<(Message, Option<String>)> {
-    let mut ws = state.ws();
-    let chat = ws.chats.iter().find(|c| c.id == chat_id).context("This chat no longer exists.")?.clone();
-    let bot_id = chat.bot_id.clone().context("Only a bot's own chat can apply app actions.")?;
-    let bot = ws.bots.iter().find(|b| b.id == bot_id).context("This chat's bot no longer exists.")?;
+    let bot = {
+        let ws = state.ws();
+        let chat = ws.chats.iter().find(|c| c.id == chat_id).context("This chat no longer exists.")?;
+        let bot_id = chat.bot_id.clone().context("Only a bot's own chat can apply app actions.")?;
+        ws.bots.iter().find(|b| b.id == bot_id).context("This chat's bot no longer exists.")?.clone()
+    };
     ensure!(
         bot.connection.provider != Provider::Ollama && bot.connection.workspace_actions,
         "App actions are turned off for this bot."
     );
+    let applied = apply_action(state, chat_id, &bot.id, action)?;
+    let message = state.append(chat_id, new_message("app", applied.note))?;
+    Ok((message, applied.opened))
+}
+
+pub struct Applied {
+    pub note: String,
+    pub opened: Option<String>,
+}
+
+/// Creates a chat for the bot, renames `chat_id` or saves a paused routine for the bot.
+pub fn apply_action(state: &AppState, chat_id: &str, bot_id: &str, action: Action) -> Result<Applied> {
+    let mut ws = state.ws();
+    ensure!(ws.bots.iter().any(|b| b.id == bot_id), "This chat's bot no longer exists.");
     let mut opened = None;
     let note = match action {
         Action::CreateChat { title } => {
-            let created = Chat { id: new_id(), title: title.clone(), bot_id: Some(bot_id.clone()), ..Chat::default() };
+            let created = Chat { id: new_id(), title: title.clone(), bot_id: Some(bot_id.to_owned()), ..Chat::default() };
             state.store.upsert_chat(&created)?;
             opened = Some(created.id.clone());
             ws.chats.push(created);
@@ -402,7 +491,7 @@ fn apply_model_action(state: &AppState, chat_id: &str, action: Action) -> Result
                 id: new_id(),
                 name: name.clone(),
                 prompt,
-                bot_id: Some(bot_id),
+                bot_id: Some(bot_id.to_owned()),
                 schedule: schedule.map_or(serde_json::Value::Null, |s| json!({ "suggested": s })),
                 was_enabled: false,
                 created_here: true,
@@ -414,14 +503,12 @@ fn apply_model_action(state: &AppState, chat_id: &str, action: Action) -> Result
             format!("Saved the paused routine “{name}”.")
         }
     };
-    drop(ws);
-    let message = state.append(chat_id, new_message("app", note))?;
-    Ok((message, opened))
+    Ok(Applied { note, opened })
 }
 
 const ATTACHMENT_LIMIT: usize = 32 * 1024;
 
-fn attachment(path: &Path) -> Result<String> {
+pub fn attachment(path: &Path) -> Result<String> {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("File");
     ensure!(path.is_file(), "File is no longer available.");
     let text_like = matches!(

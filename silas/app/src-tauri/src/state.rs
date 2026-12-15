@@ -13,6 +13,8 @@ use silas_core::{paths, Store};
 use tokio::task::AbortHandle;
 use uuid::Uuid;
 
+use crate::approval::Approvals;
+
 pub enum Pending {
     Model(Action),
     Connector(ConnectedTask),
@@ -39,6 +41,7 @@ pub struct AppState {
     pub actions: Mutex<HashMap<String, Vec<PendingAction>>>,
     pub previews: Mutex<HashMap<String, Preview>>,
     pub browsers: Mutex<HashMap<String, BrowserEntry>>,
+    pub approvals: Arc<Approvals>,
 }
 
 impl AppState {
@@ -58,6 +61,7 @@ impl AppState {
             actions: Mutex::default(),
             previews: Mutex::default(),
             browsers: Mutex::default(),
+            approvals: Arc::default(),
         })
     }
 

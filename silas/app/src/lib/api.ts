@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   ActionOutcome,
+  ApprovalRequest,
   AppSettings,
   Bot,
   BotDraft,
@@ -13,6 +14,8 @@ import type {
   CreatedBot,
   GmailConnect,
   ImportSummary,
+  MemoryDraft,
+  MemoryNote,
   Message,
   MigrationApplied,
   MigrationPreview,
@@ -25,6 +28,8 @@ import type {
   ReplyDone,
   ReplyError,
   SearchHit,
+  Skill,
+  ToolEvent,
   VaultLogin,
   Workspace,
 } from "./types";
@@ -60,7 +65,18 @@ export const api = {
   replyStop: (chatId: string) => invoke<void>("reply_stop", { chatId }),
   actionsResolve: (chatId: string, actionId: string, approve: boolean) =>
     invoke<ActionOutcome>("actions_resolve", { chatId, actionId, approve }),
+  /** Answers an `approval:request`; the waiting tool call then runs or is declined. */
+  approvalResolve: (requestId: string, approve: boolean) => invoke<void>("approval_resolve", { requestId, approve }),
   attachmentRead: (path: string) => invoke<string>("attachment_read", { path }),
+
+  memoryList: (botId: string) => invoke<MemoryNote[]>("memory_list", { botId }),
+  memorySave: (note: MemoryDraft) => invoke<MemoryNote>("memory_save", { note }),
+  memoryDelete: (id: string) => invoke<boolean>("memory_delete", { id }),
+  skillsList: (botId: string) => invoke<Skill[]>("skills_list", { botId }),
+  /** An empty `previousSlug` saves a new skill; otherwise the skill keeps that slug and file. */
+  skillSave: (botId: string, skill: Skill, previousSlug: string) =>
+    invoke<Skill>("skill_save", { botId, skill, previousSlug }),
+  skillDelete: (botId: string, slug: string) => invoke<boolean>("skill_delete", { botId, slug }),
 
   providersStatus: () => invoke<ProviderStatus[]>("providers_status"),
   keySave: (provider: ProviderId, key: string, persist: boolean) =>
@@ -103,6 +119,10 @@ export const events = {
     listen<ReplyDone>("reply:done", (e) => handler(e.payload)),
   onReplyError: (handler: (event: ReplyError) => void): Promise<UnlistenFn> =>
     listen<ReplyError>("reply:error", (e) => handler(e.payload)),
+  onApprovalRequest: (handler: (event: ApprovalRequest) => void): Promise<UnlistenFn> =>
+    listen<ApprovalRequest>("approval:request", (e) => handler(e.payload)),
+  onAgentTool: (handler: (event: ToolEvent) => void): Promise<UnlistenFn> =>
+    listen<ToolEvent>("agent:tool", (e) => handler(e.payload)),
   onBrowserStatus: (handler: (event: BrowserStatusEvent) => void): Promise<UnlistenFn> =>
     listen<BrowserStatusEvent>("browser:status", (e) => handler(e.payload)),
 };

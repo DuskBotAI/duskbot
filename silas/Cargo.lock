@@ -3597,6 +3597,7 @@ name = "silas-ai"
 version = "0.9.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "keyring",
  "reqwest 0.12.28",
  "serde",
@@ -3611,6 +3612,7 @@ name = "silas-app"
 version = "0.9.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "serde",
  "serde_json",
  "silas-ai",

@@ -1,7 +1,8 @@
 //! Wire types for the front end. Field names are camelCase to match `src/lib/types.ts`.
 
 use serde::{Deserialize, Serialize};
-use silas_core::model::{Bot, BotConnection, Chat, Message, MigrationRecord, Provider, Routine, Workspace};
+use silas_core::memory::MemoryNote;
+use silas_core::model::{Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Provider, Routine, Workspace};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -36,6 +37,7 @@ pub struct BotView {
     pub primary_thread: String,
     pub library: Vec<String>,
     pub connection: ConnectionView,
+    pub autonomy: Autonomy,
 }
 
 impl From<&Bot> for BotView {
@@ -50,6 +52,7 @@ impl From<&Bot> for BotView {
             primary_thread: b.primary_thread.clone(),
             library: b.library.iter().map(|p| p.to_string_lossy().into_owned()).collect(),
             connection: (&b.connection).into(),
+            autonomy: b.autonomy,
         }
     }
 }
@@ -203,6 +206,23 @@ impl From<&Workspace> for WorkspaceView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct MemoryView {
+    pub id: String,
+    pub bot_id: String,
+    pub title: String,
+    pub body: String,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+impl From<MemoryNote> for MemoryView {
+    fn from(n: MemoryNote) -> Self {
+        Self { id: n.id, bot_id: n.bot_id, title: n.title, body: n.body, created_at: n.created_at, updated_at: n.updated_at }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ProfileView {
     pub display_name: String,
 }
@@ -263,6 +283,22 @@ pub struct ReplyDone {
     pub message: Option<MessageView>,
     pub actions: Vec<ProposedAction>,
     pub more: bool,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolEvent<'a> {
+    pub chat_id: &'a str,
+    pub bot_id: &'a str,
+    pub id: String,
+    pub name: String,
+    pub phase: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ok: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preview: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub arguments: Option<serde_json::Value>,
 }
 
 #[derive(Clone, Serialize)]

@@ -1,15 +1,19 @@
 import { emit } from "@tauri-apps/api/event";
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type {
+  ApprovalRequest,
   Bot,
   BrowserStatus,
   Chat,
+  MemoryNote,
   Message,
   MigrationRecord,
   ProposedAction,
   ProviderId,
   ProviderStatus,
   SearchHit,
+  Skill,
+  ToolEvent,
   VaultLogin,
   Workspace,
 } from "../lib/types";
@@ -30,7 +34,8 @@ function bot(name: string, title: string, provider: ProviderId, model: string, e
     originalModel: "",
     primaryThread: "",
     library: [],
-    connection: { provider, model, workspaceActions: provider !== "ollama", baseUrl: "" },
+    connection: { provider, model, workspaceActions: !provider.endsWith("_plan"), baseUrl: "" },
+    autonomy: "ask_for_risky",
     ...extra,
   };
 }
@@ -108,6 +113,132 @@ const vault: VaultLogin[] = [{ host: "jobs.ashbyhq.com", username: "avery@exampl
 const browser = new Map<string, BrowserStatus>();
 const pendingActions = new Map<string, ProposedAction[]>();
 const timers = new Map<string, number[]>();
+
+function note(botId: string, title: string, body: string, ageMinutes: number): MemoryNote {
+  return { id: id("mem"), botId, title, body, createdAt: minutes(ageMinutes), updatedAt: minutes(ageMinutes) };
+}
+
+const memory: MemoryNote[] = [
+  note("bot-nova", "Home and climate", "Avery lives in Winnipeg; winters reach −35 °C. Heating is a gas furnace from 2009.", 60 * 24 * 6),
+  note("bot-nova", "Writing style", "Prefers short briefs: a one-line answer first, then a table, then sources. No hype words.", 60 * 24 * 2),
+  note("bot-nova", "Beta launch", "The beta ships on Friday the 19th. Quill owns the announcement, Echo the calendar.", 90),
+  note("bot-nova", "Reading list", "Keeps a reading list in reading-list.md; likes long reads saved for weekends.", 60 * 24 * 9),
+  note("bot-rivet", "Target roles", "Staff or senior platform roles, remote or Toronto. No crypto companies.", 60 * 24 * 4),
+];
+
+const skills = new Map<string, Skill[]>([
+  [
+    "bot-nova",
+    [
+      {
+        slug: "research-brief",
+        name: "Research brief",
+        description: "Use when Avery asks to compare options or explain a topic in depth.",
+        body: "## Research brief\n\n1. **Answer first** in one sentence.\n2. Compare the options in a table with *cost*, *effort* and *risk*.\n3. List what would change the answer.\n4. End with two or three sources.\n\n> Keep it under 300 words unless asked for more.",
+      },
+      {
+        slug: "launch-checklist",
+        name: "Launch checklist",
+        description: "Use when planning a release, a launch week or an announcement.",
+        body: "## Launch checklist\n\n- [ ] Freeze scope three days before\n- [ ] Draft the announcement early\n- [ ] Dry run the day before\n- [ ] Ship in the morning, never on Friday evening\n\n### Owners\n\n| Task | Owner |\n|---|---|\n| Post | Quill |\n| Calendar | Echo |",
+      },
+      {
+        slug: "weekly-review",
+        name: "Weekly review",
+        description: "Use on Fridays to summarise the week and plan the next one.",
+        body: "## Weekly review\n\nAsk three questions:\n\n1. What moved forward?\n2. What got stuck, and why?\n3. What is the **one** thing for next week?",
+      },
+    ],
+  ],
+]);
+
+const approvals = new Map<string, { chatId: string; resume: (approve: boolean) => void }>();
+
+function slugify(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "skill";
+}
+
+function later(chatId: string, delay: number, work: () => void) {
+  const handle = window.setTimeout(work, delay);
+  timers.set(chatId, [...(timers.get(chatId) ?? []), handle]);
+}
+
+function tool(chatId: string, botId: string, event: Omit<ToolEvent, "chatId" | "botId">) {
+  void emit("agent:tool", { chatId, botId, ...event });
+}
+
+/** A bot turn that uses safe tools on its own and asks before a change, like the agent loop does. */
+function agentTurn(c: Chat, text: string) {
+  const botId = c.botId!;
+  const routine = /routine|every|weekly/i.test(text);
+  void emit("reply:delta", { chatId: c.id, botId, text: "" });
+  const steps: [string, Record<string, unknown>, string][] = [
+    ["memory_search", { query: "launch plan" }, "Beta launch: The beta ships on Friday the 19th. Quill owns the announcement, Echo the calendar."],
+    ["load_skill", { name: "Launch checklist" }, "## Launch checklist\n\n- [ ] Freeze scope three days before\n- [ ] Draft the announcement early…"],
+    ["list_chats", {}, "Heat pumps vs. gas furnaces\nReading list triage\nLaunch week crew (group)"],
+  ];
+  let at = 250;
+  steps.forEach(([name, args, preview], i) => {
+    const callId = id("call");
+    later(c.id, at, () => tool(c.id, botId, { id: callId, name, phase: "started", arguments: args }));
+    later(c.id, at + 650, () => tool(c.id, botId, { id: callId, name, phase: "finished", ok: true, preview }));
+    at += 800 + i * 100;
+  });
+  const call = routine
+    ? {
+        tool: "save_routine",
+        arguments: {
+          name: "Friday launch review",
+          prompt: "Every Friday at 4 pm, review what shipped this week, what slipped and why, and draft next week’s top three priorities using the Launch checklist skill.",
+          schedule: "Fridays 16:00",
+        },
+      }
+    : { tool: "rename_chat", arguments: { title: "Beta launch plan" } };
+  later(c.id, at, () => {
+    const callId = id("call");
+    const request: ApprovalRequest = { requestId: id("req"), callId, chatId: c.id, botId, tool: call.tool, arguments: call.arguments, risk: "risky" };
+    approvals.set(request.requestId, {
+      chatId: c.id,
+      resume: (approve) => {
+        if (!approve) {
+          tool(c.id, botId, { id: callId, name: call.tool, phase: "declined" });
+          stream(c.id, botId, "No problem — I left that alone. The plan above still stands.", (message) =>
+            void emit("reply:done", { chatId: c.id, botId, message, actions: [], more: false }),
+          );
+          return;
+        }
+        tool(c.id, botId, { id: callId, name: call.tool, phase: "started", arguments: call.arguments });
+        later(c.id, 500, () => {
+          let preview = "";
+          if (call.tool === "rename_chat") {
+            c.title = String(call.arguments.title);
+            preview = `Renamed this chat to “${c.title}”.`;
+          } else {
+            workspace.routines.push({ id: id("r"), name: String(call.arguments.name), prompt: String(call.arguments.prompt), botId, schedule: { suggested: call.arguments.schedule }, wasEnabled: false, createdHere: true });
+            preview = `Saved the paused routine “${call.arguments.name}”.`;
+          }
+          tool(c.id, botId, { id: callId, name: call.tool, phase: "finished", ok: true, preview });
+          const saveId = id("call");
+          const remembered = { title: "Launch review habit", body: "Avery wants a Friday review of each launch week." };
+          tool(c.id, botId, { id: saveId, name: "memory_save", phase: "started", arguments: remembered });
+          later(c.id, 450, () => {
+            memory.unshift(note(botId, remembered.title, remembered.body, 0));
+            tool(c.id, botId, { id: saveId, name: "memory_save", phase: "finished", ok: true, preview: "Saved." });
+            stream(
+              c.id,
+              botId,
+              call.tool === "rename_chat"
+                ? "Done — this chat is now **Beta launch plan**, and I noted the Friday review habit in memory."
+                : "Done — the **Friday launch review** routine is saved and paused. Turn it on in Activity when you want it to run.",
+              (message) => void emit("reply:done", { chatId: c.id, botId, message, actions: [], more: false }),
+            );
+          });
+        });
+      },
+    });
+    void emit("approval:request", request);
+  });
+}
 
 const LABELS: Record<ProviderId, string> = {
   ollama: "Local Ollama",
@@ -258,7 +389,11 @@ mockIPC(
         const user = msg("user", text, Date.now());
         if (text) c.messages.push(user);
         if (c.messages.length <= 1 && c.title === "New chat") c.title = text.slice(0, 56);
-        const wantsAction = /rename/i.test(text);
+        if (/rename|routine|plan|remember/i.test(text) && c.botId && !workspace.bots.find((b) => b.id === c.botId)?.connection.provider.endsWith("_plan")) {
+          agentTurn(c, text);
+          return user;
+        }
+        const wantsAction = /legacy/i.test(text);
         stream(c.id, c.botId!, wantsAction ? "Sure — I can rename this chat. Approve the change below." : STREAM_REPLY, (message) => {
           const actions: ProposedAction[] = wantsAction
             ? [{ id: id("act"), kind: "rename_chat", label: "Rename this chat", title: "Launch week plan", name: null, prompt: null, schedule: null }]
@@ -291,7 +426,47 @@ mockIPC(
       case "reply_stop":
         (timers.get(args.chatId) ?? []).forEach(clearTimeout);
         timers.delete(args.chatId);
+        for (const [key, pending] of approvals) if (pending.chatId === args.chatId) approvals.delete(key);
         return null;
+      case "approval_resolve": {
+        const pending = approvals.get(args.requestId);
+        if (!pending) throw "This step was already answered or the reply stopped.";
+        approvals.delete(args.requestId);
+        pending.resume(Boolean(args.approve));
+        return null;
+      }
+      case "memory_list":
+        return memory.filter((m) => m.botId === args.botId);
+      case "memory_save": {
+        const draft = args.note;
+        if (!String(draft.body).trim()) throw "Write the note first.";
+        const existing = memory.find((m) => m.id === draft.id);
+        if (existing) {
+          Object.assign(existing, { title: draft.title, body: draft.body, updatedAt: Date.now() });
+          return existing;
+        }
+        const created = note(draft.botId, draft.title, draft.body, 0);
+        memory.unshift(created);
+        return created;
+      }
+      case "memory_delete": {
+        const index = memory.findIndex((m) => m.id === args.id);
+        if (index >= 0) memory.splice(index, 1);
+        return index >= 0;
+      }
+      case "skills_list":
+        return skills.get(args.botId) ?? [];
+      case "skill_save": {
+        const list = (skills.get(args.botId) ?? []).filter((s) => s.slug !== args.previousSlug);
+        const saved: Skill = { ...args.skill, slug: args.previousSlug || slugify(args.skill.name) };
+        skills.set(args.botId, [...list.filter((s) => s.slug !== saved.slug), saved]);
+        return saved;
+      }
+      case "skill_delete": {
+        const list = skills.get(args.botId) ?? [];
+        skills.set(args.botId, list.filter((s) => s.slug !== args.slug));
+        return list.some((s) => s.slug === args.slug);
+      }
       case "actions_resolve": {
         const c = chat(args.chatId);
         const action = (pendingActions.get(c.id) ?? []).find((a) => a.id === args.actionId);

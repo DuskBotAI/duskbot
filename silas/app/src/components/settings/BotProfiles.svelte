@@ -105,7 +105,7 @@
       <div class="conn">
         <div>
           <strong>{providerLabel(bot.connection.provider)}</strong>
-          <span class="note">{bot.connection.model || "Provider default"}{bot.connection.workspaceActions ? " · may propose app actions" : ""}</span>
+          <span class="note">{bot.connection.model || "Provider default"}{bot.connection.workspaceActions ? " · chat and routine tools" : ""}</span>
         </div>
         <button class="btn small" onclick={changeModel}>Change model</button>
       </div>

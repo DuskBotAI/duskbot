@@ -1,0 +1,520 @@
+use std::{
+    path::{Path, PathBuf},
+    time::Duration,
+};
+
+use anyhow::{anyhow, bail, Context, Result};
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
+use rand::RngCore;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use tokio::{
+    io::{AsyncReadExt, AsyncWriteExt},
+    net::{TcpListener, TcpStream},
+};
+
+use crate::{
+    imap::{self, AppPassword},
+    jobs::http_client,
+    secret::{Keychain, SecretStore},
+};
+
+/// The subject and sender of one email.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MailMessage {
+    pub subject: String,
+    pub from: String,
+}
+
+/// Messages found by a search, newest first; `more` is true when more matched than were read.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MailSearch {
+    pub messages: Vec<MailMessage>,
+    pub more: bool,
+}
+
+/// The Gmail search used to find application confirmations from the past year.
+pub const CONFIRMATION_QUERY: &str =
+    r#"newer_than:1y {"thank you for applying" "application received" "thanks for applying" "your application to"}"#;
+
+const CREDENTIAL: &str = "Silas/Connections/GmailReadonly";
+
+/// A Google OAuth client for installed (desktop) apps.
+#[derive(Clone, PartialEq, Eq)]
+pub struct GoogleClient {
+    pub client_id: String,
+    pub client_secret: String,
+}
+
+impl GoogleClient {
+    /// Reads the `installed` client from a Google desktop OAuth client JSON file.
+    pub fn from_json(text: &str) -> Result<Self> {
+        #[derive(Deserialize)]
+        struct File {
+            installed: Option<Installed>,
+        }
+        #[derive(Deserialize)]
+        struct Installed {
+            #[serde(default)]
+            client_id: String,
+            #[serde(default)]
+            client_secret: String,
+        }
+        let invalid = || anyhow!("Select a Google Desktop OAuth client JSON file.");
+        let installed = serde_json::from_str::<File>(text).map_err(|_| invalid())?.installed.ok_or_else(invalid)?;
+        if installed.client_id.is_empty() || installed.client_secret.is_empty() {
+            return Err(invalid());
+        }
+        Ok(Self { client_id: installed.client_id, client_secret: installed.client_secret })
+    }
+
+    pub fn from_file(path: &Path) -> Result<Self> {
+        Self::from_json(&std::fs::read_to_string(path).context("Read the Google client file")?)
+    }
+}
+
+/// The Google client file: `google-desktop-client.json` beside the app, or the only
+/// `client_secret_*.apps.googleusercontent.com.json` in Downloads.
+pub fn find_google_client(app_dir: Option<&Path>, downloads: Option<&Path>) -> Option<PathBuf> {
+    let bundled = app_dir.map(|dir| dir.join("google-desktop-client.json"));
+    if let Some(path) = bundled.filter(|p| p.is_file()) {
+        return Some(path);
+    }
+    let mut candidates = std::fs::read_dir(downloads?).ok()?.flatten().filter_map(|entry| {
+        let path = entry.path();
+        let name = path.file_name()?.to_str()?;
+        (name.starts_with("client_secret_")
+            && name.ends_with(".apps.googleusercontent.com.json")
+            && entry.file_type().ok()?.is_file())
+        .then_some(path)
+    });
+    let only = candidates.next()?;
+    candidates.next().is_none().then_some(only)
+}
+
+/// Gmail access granted through OAuth (read-only scope).
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OAuthCredential {
+    #[serde(rename = "googleId")]
+    pub google_id: String,
+    #[serde(rename = "googleSecret")]
+    pub google_secret: String,
+    #[serde(rename = "googleToken")]
+    pub google_token: String,
+    #[serde(default)]
+    pub email: String,
+}
+
+impl std::fmt::Debug for OAuthCredential {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("OAuthCredential").field("email", &self.email).finish_non_exhaustive()
+    }
+}
+
+/// How Gmail is connected. Serialized in the same JSON shape the earlier app stored.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GmailAuth {
+    OAuth(OAuthCredential),
+    AppPassword(AppPassword),
+}
+
+impl GmailAuth {
+    pub fn email(&self) -> &str {
+        match self {
+            Self::OAuth(c) => &c.email,
+            Self::AppPassword(a) => &a.email,
+        }
+    }
+}
+
+/// The Gmail connection saved in the system keychain.
+pub fn stored() -> Result<Option<GmailAuth>> {
+    stored_in(&Keychain)
+}
+
+pub fn store(auth: &GmailAuth) -> Result<()> {
+    Keychain.write(CREDENTIAL, &serde_json::to_string(auth)?)
+}
+
+pub fn forget() -> Result<()> {
+    Keychain.delete(CREDENTIAL)
+}
+
+fn stored_in(store: &impl SecretStore) -> Result<Option<GmailAuth>> {
+    store.read(CREDENTIAL)?.map(|text| serde_json::from_str(&text).context("Invalid saved Gmail connection")).transpose()
+}
+
+/// Google endpoints, replaceable in tests.
+#[derive(Clone, Debug)]
+pub struct Endpoints {
+    pub authorize: String,
+    pub token: String,
+    pub api: String,
+}
+
+impl Default for Endpoints {
+    fn default() -> Self {
+        Self {
+            authorize: "https://accounts.google.com/o/oauth2/v2/auth".into(),
+            token: "https://oauth2.googleapis.com/token".into(),
+            api: "https://gmail.googleapis.com/gmail/v1/users/me/".into(),
+        }
+    }
+}
+
+async fn exchange(endpoints: &Endpoints, params: &[(&str, &str)]) -> Result<Value> {
+    let response = http_client().post(&endpoints.token).form(params).timeout(Duration::from_secs(30)).send().await?;
+    if !response.status().is_success() {
+        bail!("Google authorization failed (HTTP {}). Reconnect Gmail in Personal settings.", response.status().as_u16());
+    }
+    Ok(response.json().await?)
+}
+
+async fn gmail_get(endpoints: &Endpoints, route: &str, token: &str, error: impl Fn(u16) -> String) -> Result<Value> {
+    let response = http_client()
+        .get(format!("{}{route}", endpoints.api))
+        .bearer_auth(token)
+        .timeout(Duration::from_secs(20))
+        .send()
+        .await?;
+    if !response.status().is_success() {
+        bail!(error(response.status().as_u16()));
+    }
+    Ok(response.json().await?)
+}
+
+/// A Google sign-in in progress: open `url` in the browser, then await `finish`.
+pub struct Authorization {
+    pub url: String,
+    listener: TcpListener,
+    state: String,
+    verifier: String,
+    redirect: String,
+    client: GoogleClient,
+    endpoints: Endpoints,
+}
+
+fn random(bytes: usize) -> Vec<u8> {
+    let mut buffer = vec![0u8; bytes];
+    rand::rngs::OsRng.fill_bytes(&mut buffer);
+    buffer
+}
+
+/// Starts a Google sign-in with PKCE and a loopback redirect for read-only Gmail access.
+pub async fn connect(client: &GoogleClient) -> Result<Authorization> {
+    connect_with(client, Endpoints::default()).await
+}
+
+pub async fn connect_with(client: &GoogleClient, endpoints: Endpoints) -> Result<Authorization> {
+    let state: String = random(32).iter().map(|b| format!("{b:02x}")).collect();
+    let verifier = URL_SAFE_NO_PAD.encode(random(48));
+    let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+    let listener = TcpListener::bind("127.0.0.1:0").await.context("Open the local sign-in port")?;
+    let redirect = format!("http://127.0.0.1:{}/oauth", listener.local_addr()?.port());
+    let query = url::form_urlencoded::Serializer::new(String::new())
+        .extend_pairs([
+            ("client_id", client.client_id.as_str()),
+            ("redirect_uri", &redirect),
+            ("response_type", "code"),
+            ("scope", "https://www.googleapis.com/auth/gmail.readonly"),
+            ("access_type", "offline"),
+            ("prompt", "consent"),
+            ("state", &state),
+            ("code_challenge", &challenge),
+            ("code_challenge_method", "S256"),
+        ])
+        .finish();
+    Ok(Authorization {
+        url: format!("{}?{query}", endpoints.authorize),
+        listener,
+        state,
+        verifier,
+        redirect,
+        client: client.clone(),
+        endpoints,
+    })
+}
+
+async fn read_request_target(socket: &mut TcpStream) -> Option<String> {
+    let mut data = Vec::new();
+    let mut chunk = [0u8; 2048];
+    while !data.windows(4).any(|w| w == b"\r\n\r\n") {
+        let n = tokio::time::timeout(Duration::from_secs(10), socket.read(&mut chunk)).await.ok()?.ok()?;
+        if n == 0 || data.len() > 16 * 1024 {
+            return None;
+        }
+        data.extend_from_slice(&chunk[..n]);
+    }
+    let head = String::from_utf8_lossy(&data);
+    head.lines().next()?.split(' ').nth(1).map(str::to_owned)
+}
+
+async fn respond(socket: &mut TcpStream, status: u16, body: &str) {
+    let reason = if status == 200 { "OK" } else { "Bad Request" };
+    let response = format!(
+        "HTTP/1.1 {status} {reason}\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    let _ = socket.write_all(response.as_bytes()).await;
+    let _ = socket.shutdown().await;
+}
+
+impl Authorization {
+    /// Waits up to five minutes for Google to redirect back, then returns the credential.
+    pub async fn finish(self) -> Result<OAuthCredential> {
+        tokio::time::timeout(Duration::from_secs(305), self.wait())
+            .await
+            .map_err(|_| anyhow!("Google sign-in timed out. Try connecting again."))?
+    }
+
+    async fn wait(self) -> Result<OAuthCredential> {
+        loop {
+            let (mut socket, _) = self.listener.accept().await?;
+            let Some(target) = read_request_target(&mut socket).await else { continue };
+            let Ok(url) = url::Url::parse(&format!("http://localhost{target}")) else {
+                respond(&mut socket, 400, "").await;
+                continue;
+            };
+            let param = |name: &str| url.query_pairs().find(|(k, _)| k == name).map(|(_, v)| v.into_owned());
+            if url.path() != "/oauth" || param("state").as_deref() != Some(self.state.as_str()) {
+                respond(&mut socket, 400, "").await;
+                continue;
+            }
+            let code = param("code").unwrap_or_default();
+            return match self.complete(&code).await {
+                Ok(credential) => {
+                    respond(&mut socket, 200, "Gmail is connected. You can close this window.").await;
+                    Ok(credential)
+                }
+                Err(e) => {
+                    respond(&mut socket, 400, "Connection failed. Open Personal settings for details.").await;
+                    Err(e)
+                }
+            };
+        }
+    }
+
+    async fn complete(&self, code: &str) -> Result<OAuthCredential> {
+        let token = exchange(
+            &self.endpoints,
+            &[
+                ("client_id", &self.client.client_id),
+                ("client_secret", &self.client.client_secret),
+                ("code_verifier", &self.verifier),
+                ("grant_type", "authorization_code"),
+                ("redirect_uri", &self.redirect),
+                ("code", code),
+            ],
+        )
+        .await?;
+        let refresh = token.get("refresh_token").and_then(Value::as_str).filter(|t| !t.is_empty());
+        let refresh = refresh.ok_or_else(|| anyhow!("Google did not grant offline access."))?;
+        let access = token.get("access_token").and_then(Value::as_str).unwrap_or("");
+        let profile = gmail_get(&self.endpoints, "profile", access, |s| format!("Gmail returned HTTP {s}")).await?;
+        Ok(OAuthCredential {
+            google_id: self.client.client_id.clone(),
+            google_secret: self.client.client_secret.clone(),
+            google_token: refresh.to_owned(),
+            email: profile.get("emailAddress").and_then(Value::as_str).unwrap_or("").to_owned(),
+        })
+    }
+}
+
+/// A fresh access token from a saved refresh token.
+pub async fn access_token(credential: &OAuthCredential, endpoints: &Endpoints) -> Result<String> {
+    let token = exchange(
+        endpoints,
+        &[
+            ("client_id", &credential.google_id),
+            ("client_secret", &credential.google_secret),
+            ("refresh_token", &credential.google_token),
+            ("grant_type", "refresh_token"),
+        ],
+    )
+    .await?;
+    token.get("access_token").and_then(Value::as_str).map(str::to_owned).ok_or_else(|| anyhow!("Google did not return an access token."))
+}
+
+/// Subjects and senders of recent application confirmations (up to 100, past year).
+pub async fn search_confirmations(auth: &GmailAuth) -> Result<MailSearch> {
+    search_confirmations_with(auth, &Endpoints::default()).await
+}
+
+pub async fn search_confirmations_with(auth: &GmailAuth, endpoints: &Endpoints) -> Result<MailSearch> {
+    let credential = match auth {
+        GmailAuth::AppPassword(password) => return imap::search_mail(password, CONFIRMATION_QUERY, 100).await,
+        GmailAuth::OAuth(credential) => credential,
+    };
+    let token = access_token(credential, endpoints).await?;
+    let error = |s| format!("Google returned HTTP {s}. Check Gmail authorization.");
+    let query = url::form_urlencoded::Serializer::new(String::new())
+        .extend_pairs([("q", CONFIRMATION_QUERY), ("maxResults", "100")])
+        .finish();
+    let batch = gmail_get(endpoints, &format!("messages?{query}"), &token, error).await?;
+    let ids: Vec<&str> = batch
+        .get("messages")
+        .and_then(Value::as_array)
+        .map(|m| m.iter().filter_map(|m| m.get("id").and_then(Value::as_str)).collect())
+        .unwrap_or_default();
+    let token = &token;
+    let mut messages = Vec::new();
+    for group in ids.chunks(8) {
+        let reads = group.iter().map(|id| {
+            let id: String = url::form_urlencoded::byte_serialize(id.as_bytes()).collect();
+            let route = format!("messages/{id}?format=metadata&metadataHeaders=Subject&metadataHeaders=From");
+            async move { gmail_get(endpoints, &route, token, error).await }
+        });
+        for message in futures_util::future::try_join_all(reads).await? {
+            let header = |name: &str| {
+                message
+                    .pointer("/payload/headers")
+                    .and_then(Value::as_array)
+                    .and_then(|h| h.iter().find(|h| h.get("name").and_then(Value::as_str).is_some_and(|n| n.eq_ignore_ascii_case(name))))
+                    .and_then(|h| h.get("value").and_then(Value::as_str))
+                    .unwrap_or("")
+                    .to_owned()
+            };
+            messages.push(MailMessage { subject: header("subject"), from: header("from") });
+        }
+    }
+    let more = batch.get("nextPageToken").is_some_and(|t| !t.is_null() && t != "");
+    Ok(MailSearch { messages, more })
+}
+
+/// The chat message listing confirmation candidates.
+pub fn confirmations_summary(found: &MailSearch) -> String {
+    let mut text = format!("Recent confirmation candidates ({}{})\n", found.messages.len(), if found.more { " of 100+" } else { "" });
+    text.push_str(&found.messages.iter().take(20).map(|m| m.subject.as_str()).collect::<Vec<_>>().join("\n"));
+    text
+}
+
+/// Whether a chat message asks to check Gmail for application confirmations.
+pub fn gmail_request(text: &str) -> bool {
+    matches!(
+        text.trim().trim_end_matches(['.', '!']).to_ascii_lowercase().as_str(),
+        "/gmail"
+            | "check my gmail"
+            | "check gmail"
+            | "check my application confirmations"
+            | "check gmail for application confirmations"
+            | "check my gmail for application confirmations"
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::secret::MemoryStore;
+    use serde_json::json;
+    use std::sync::{Arc, Mutex};
+
+    #[test]
+    fn discovers_a_single_download_and_prefers_the_configured_app_client() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = |name: &str| dir.path().join(name);
+        let one = file("client_secret_alpha.apps.googleusercontent.com.json");
+        std::fs::write(&one, "{}").unwrap();
+        assert_eq!(find_google_client(None, Some(dir.path())), Some(one));
+        std::fs::write(file("client_secret_beta.apps.googleusercontent.com.json"), "{}").unwrap();
+        assert!(find_google_client(None, Some(dir.path())).is_none());
+        let app_client = file("google-desktop-client.json");
+        std::fs::write(&app_client, "{}").unwrap();
+        assert_eq!(find_google_client(Some(dir.path()), Some(dir.path())), Some(app_client));
+    }
+
+    #[test]
+    fn client_files_and_saved_credentials_keep_their_shape() {
+        let client = GoogleClient::from_json(r#"{"installed":{"client_id":"id","client_secret":"s"}}"#).unwrap();
+        assert_eq!(client.client_id, "id");
+        assert!(GoogleClient::from_json(r#"{"web":{"client_id":"id","client_secret":"s"}}"#).is_err());
+        let store = MemoryStore::default();
+        store.write(CREDENTIAL, r#"{"googleId":"i","googleSecret":"s","googleToken":"t","email":"me@gmail.com"}"#).unwrap();
+        assert!(matches!(stored_in(&store).unwrap(), Some(GmailAuth::OAuth(c)) if c.google_token == "t"));
+        store.write(CREDENTIAL, r#"{"email":"me@gmail.com","appPassword":"abcd"}"#).unwrap();
+        let auth = stored_in(&store).unwrap().unwrap();
+        assert_eq!(auth.email(), "me@gmail.com");
+        assert_eq!(serde_json::to_value(&auth).unwrap(), json!({"email":"me@gmail.com","appPassword":"abcd"}));
+        assert!(!format!("{auth:?}").contains("abcd"));
+    }
+
+    #[test]
+    fn summaries_and_requests() {
+        let found = MailSearch { messages: vec![MailMessage { subject: "Thanks for applying".into(), from: "a".into() }], more: true };
+        assert_eq!(confirmations_summary(&found), "Recent confirmation candidates (1 of 100+)\nThanks for applying");
+        assert!(gmail_request("Check my Gmail."));
+        assert!(!gmail_request("check my gmail later"));
+    }
+
+    fn fake_google(seen: Arc<Mutex<Vec<String>>>) -> impl Fn(&crate::test_http::Request) -> (u16, String) {
+        move |req| {
+            seen.lock().unwrap().push(format!("{} {} {}", req.method, req.target, req.body));
+            match req.target.split('?').next().unwrap() {
+                "/token" if req.body.contains("grant_type=authorization_code") => {
+                    if req.body.contains("code=bad") {
+                        return (400, "{}".into());
+                    }
+                    (200, json!({"access_token":"access-1","refresh_token":"refresh-1"}).to_string())
+                }
+                "/token" => (200, json!({"access_token":"access-2"}).to_string()),
+                "/api/profile" => (200, json!({"emailAddress":"me@gmail.com"}).to_string()),
+                "/api/messages" => (200, json!({"messages":(1..=10).map(|i| json!({"id":format!("m{i}")})).collect::<Vec<_>>(),"nextPageToken":"p"}).to_string()),
+                route if route.starts_with("/api/messages/m") => {
+                    assert!(req.headers.contains("authorization: Bearer access-2") || req.headers.to_lowercase().contains("bearer access-2"));
+                    let id = route.trim_start_matches("/api/messages/");
+                    (200, json!({"payload":{"headers":[{"name":"Subject","value":format!("Subject {id}")},{"name":"FROM","value":"jobs@acme.test"}]}}).to_string())
+                }
+                _ => (404, String::new()),
+            }
+        }
+    }
+
+    async fn browser_visit(url: &str) -> (u16, String) {
+        let response = reqwest::Client::builder().no_proxy().build().unwrap().get(url).send().await.unwrap();
+        (response.status().as_u16(), response.text().await.unwrap())
+    }
+
+    #[tokio::test]
+    async fn oauth_sign_in_uses_pkce_and_a_loopback_redirect() {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let base = crate::test_http::serve(fake_google(seen.clone())).await;
+        let endpoints = Endpoints { authorize: format!("{base}/auth"), token: format!("{base}/token"), api: format!("{base}/api/") };
+        let client = GoogleClient { client_id: "client".into(), client_secret: "secret".into() };
+        let auth = connect_with(&client, endpoints.clone()).await.unwrap();
+        let url = url::Url::parse(&auth.url).unwrap();
+        let param = |n: &str| url.query_pairs().find(|(k, _)| k == n).unwrap().1.into_owned();
+        assert_eq!(param("scope"), "https://www.googleapis.com/auth/gmail.readonly");
+        assert_eq!(param("code_challenge_method"), "S256");
+        let redirect = param("redirect_uri");
+        assert!(redirect.starts_with("http://127.0.0.1:") && redirect.ends_with("/oauth"));
+        let (state, challenge) = (param("state"), param("code_challenge"));
+        let finished = tokio::spawn(auth.finish());
+
+        assert_eq!(browser_visit(&format!("{redirect}?state=forged&code=x")).await.0, 400);
+        let (status, body) = browser_visit(&format!("{redirect}?state={state}&code=good")).await;
+        assert_eq!((status, body.as_str()), (200, "Gmail is connected. You can close this window."));
+        let credential = finished.await.unwrap().unwrap();
+        assert_eq!((credential.email.as_str(), credential.google_token.as_str()), ("me@gmail.com", "refresh-1"));
+
+        let exchange = seen.lock().unwrap().iter().find(|l| l.contains("authorization_code")).cloned().unwrap();
+        let body = exchange.rsplit(' ').next().unwrap();
+        let form: std::collections::HashMap<String, String> = url::form_urlencoded::parse(body.as_bytes()).into_owned().collect();
+        assert_eq!(URL_SAFE_NO_PAD.encode(Sha256::digest(form["code_verifier"].as_bytes())), challenge);
+        assert_eq!(form["redirect_uri"], redirect);
+
+        let failing = connect_with(&client, endpoints.clone()).await.unwrap();
+        let redirect = failing.redirect.clone();
+        let state = failing.state.clone();
+        let finished = tokio::spawn(failing.finish());
+        assert_eq!(browser_visit(&format!("{redirect}?state={state}&code=bad")).await.0, 400);
+        assert!(finished.await.unwrap().unwrap_err().to_string().contains("Google authorization failed (HTTP 400)"));
+
+        let found = search_confirmations_with(&GmailAuth::OAuth(credential), &endpoints).await.unwrap();
+        assert_eq!(found.messages.len(), 10);
+        assert_eq!(found.messages[9], MailMessage { subject: "Subject m10".into(), from: "jobs@acme.test".into() });
+        assert!(found.more);
+        let list = seen.lock().unwrap().iter().find(|l| l.contains("/api/messages?")).cloned().unwrap();
+        assert!(list.contains("maxResults=100") && list.contains("newer_than%3A1y"));
+    }
+}

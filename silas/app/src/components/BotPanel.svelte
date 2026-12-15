@@ -1,0 +1,692 @@
+<script lang="ts">
+  import { api, errorText } from "../lib/api";
+  import { fileName, libraryCategory, PROVIDERS, providerKind, providerLabel, type LibraryCategory } from "../lib/format";
+  import { pickFile } from "../lib/links";
+  import { app, type PanelTab } from "../lib/state.svelte";
+  import type { Bot, BrowserStatus, Chat, Connection } from "../lib/types";
+  import BotAvatar from "./BotAvatar.svelte";
+  import Icon, { type IconName } from "./Icon.svelte";
+
+  let { bot, chat }: { bot: Bot; chat: Chat | null } = $props();
+
+  const tabs: { id: PanelTab; label: string; icon: IconName }[] = [
+    { id: "model", label: "Model", icon: "cpu" },
+    { id: "computer", label: "Computer", icon: "monitor" },
+    { id: "library", label: "Library", icon: "book" },
+    { id: "activity", label: "Activity", icon: "activity" },
+  ];
+
+  let edit = $state<Connection>({ provider: "ollama", model: "", workspaceActions: false, baseUrl: "" });
+  let editFor = $state("");
+  let models = $state<string[]>([]);
+  let modelsError = $state<string | null>(null);
+  let loadingModels = $state(false);
+  let feedback = $state<{ text: string; ok: boolean } | null>(null);
+  let saving = $state(false);
+  let renaming = $state<string | null>(null);
+
+  let query = $state("");
+  let category = $state<"all" | LibraryCategory>("all");
+  let alphabetical = $state(false);
+  let expanded = $state(false);
+  let libraryNote = $state<string | null>(null);
+
+  $effect(() => {
+    if (editFor !== bot.id) {
+      editFor = bot.id;
+      edit = { ...bot.connection };
+      feedback = null;
+      models = [];
+    }
+  });
+
+  $effect(() => {
+    if (app.panelTab === "model" && (edit.provider === "ollama" || edit.provider === "open_ai" || edit.provider === "open_router")) {
+      void loadModels(edit.provider);
+    }
+  });
+
+  const kind = $derived(providerKind(edit.provider));
+  const status = $derived(app.providerStatus(edit.provider));
+  const changed = $derived(
+    edit.provider !== bot.connection.provider ||
+      edit.model.trim() !== bot.connection.model ||
+      edit.workspaceActions !== bot.connection.workspaceActions ||
+      edit.baseUrl.trim() !== bot.connection.baseUrl,
+  );
+  const valid = $derived(
+    kind !== "api" ||
+      !!edit.model.trim() ||
+      (edit.provider === "open_ai" && !!app.workspace.openaiDefaultModel) ||
+      false,
+  );
+  const missingKey = $derived(kind === "api" && status !== undefined && !status.keySaved && !status.sessionKey);
+  const browser = $derived(chat ? app.browser[chat.id] : undefined);
+  const routines = $derived(app.workspace.routines.filter((r) => r.botId === bot.id));
+  const files = $derived.by(() => {
+    const q = query.trim().toLowerCase();
+    const list = [...bot.library]
+      .reverse()
+      .filter((p) => (category === "all" || libraryCategory(p) === category) && fileName(p).toLowerCase().includes(q));
+    if (alphabetical) list.sort((a, b) => fileName(a).toLowerCase().localeCompare(fileName(b).toLowerCase()));
+    return list;
+  });
+
+  let lastProvider = "";
+  async function loadModels(provider: Connection["provider"]) {
+    if (lastProvider === provider && models.length) return;
+    lastProvider = provider;
+    loadingModels = true;
+    modelsError = null;
+    try {
+      models = await api.modelsList(provider, edit.baseUrl || undefined);
+    } catch (error) {
+      models = [];
+      modelsError = errorText(error);
+    } finally {
+      loadingModels = false;
+    }
+  }
+
+  function pickProvider(provider: Connection["provider"]) {
+    edit = { provider, model: "", workspaceActions: false, baseUrl: provider === "open_ai_compatible" ? edit.baseUrl : "" };
+    models = [];
+    lastProvider = "";
+    feedback = null;
+  }
+
+  async function useModel() {
+    saving = true;
+    try {
+      const updated = await api.botUpdate({
+        botId: bot.id,
+        connection: { ...edit, model: edit.model.trim(), baseUrl: edit.baseUrl.trim() },
+      });
+      app.upsertBot(updated);
+      edit = { ...updated.connection };
+      feedback = { text: "Saved. New replies use this model.", ok: true };
+    } catch (error) {
+      feedback = { text: errorText(error), ok: false };
+    } finally {
+      saving = false;
+    }
+  }
+
+  async function saveName() {
+    if (renaming === null) return;
+    const name = renaming.trim();
+    renaming = null;
+    if (!name || name === bot.name) return;
+    try {
+      app.upsertBot(await api.botRename(bot.id, name));
+    } catch (error) {
+      app.toast(errorText(error), "warn");
+    }
+  }
+
+  async function addFile() {
+    libraryNote = null;
+    try {
+      const path = await pickFile("Add to library");
+      if (!path) return;
+      if (bot.library.includes(path)) {
+        libraryNote = "Already in this library.";
+        return;
+      }
+      app.upsertBot(await api.botUpdate({ botId: bot.id, library: [...bot.library, path] }));
+      libraryNote = "File linked.";
+    } catch (error) {
+      libraryNote = errorText(error);
+    }
+  }
+
+  async function useFile(path: string) {
+    if (!chat) return;
+    try {
+      const text = await api.attachmentRead(path);
+      const current = app.drafts[chat.id] ?? "";
+      app.drafts[chat.id] = current.trim() ? `${current}\n\n${text}` : text;
+      libraryNote = "Added to your draft.";
+    } catch (error) {
+      libraryNote = errorText(error);
+    }
+  }
+
+  async function run(command: (chatId: string) => Promise<BrowserStatus>) {
+    if (!chat) return;
+    try {
+      app.browser[chat.id] = await command(chat.id);
+    } catch (error) {
+      app.toast(errorText(error), "warn");
+    }
+  }
+
+  const resume = () => run(api.browserResume);
+
+  const stateLabel: Record<string, string> = {
+    idle: "Not started",
+    starting: "Starting",
+    running: "Working",
+    needs_you: "Needs you",
+    finished: "Finished",
+    failed: "Stopped",
+  };
+</script>
+
+<div class="panel">
+  <button class="icon-btn close" aria-label="Hide panel" title="Hide panel" onclick={() => (app.panelOpen = false)}>
+    <Icon name="x" size={16} />
+  </button>
+
+  <div class="identity">
+    {#key bot.id}
+      <span class="pop"><BotAvatar index={app.avatars.get(bot.id) ?? 0} size={58} /></span>
+    {/key}
+    {#if renaming !== null}
+      <!-- svelte-ignore a11y_autofocus -->
+      <input
+        class="input name-input"
+        bind:value={renaming}
+        maxlength="60"
+        onkeydown={(e) => { if (e.key === "Enter") saveName(); if (e.key === "Escape") renaming = null; }}
+        onblur={saveName}
+        autofocus
+      />
+    {:else}
+      <button class="name" title="Rename bot" onclick={() => (renaming = bot.name)}>
+        {bot.name} <Icon name="edit" size={13} />
+      </button>
+    {/if}
+    {#if bot.title}<span class="role">{bot.title}</span>{/if}
+  </div>
+
+  <div class="tabs" role="tablist">
+    {#each tabs as tab (tab.id)}
+      <button role="tab" aria-selected={app.panelTab === tab.id} class:on={app.panelTab === tab.id} onclick={() => (app.panelTab = tab.id)}>
+        <Icon name={tab.icon} size={14} />
+        <span>{tab.label}</span>
+      </button>
+    {/each}
+  </div>
+
+  <div class="body">
+    {#if app.panelTab === "model"}
+      <label class="field">
+        <span>Provider</span>
+        <select class="input" value={edit.provider} onchange={(e) => pickProvider(e.currentTarget.value as Connection["provider"])}>
+          {#each PROVIDERS as p (p.id)}
+            <option value={p.id}>{p.label}</option>
+          {/each}
+        </select>
+      </label>
+
+      {#if edit.provider === "open_ai_compatible"}
+        <label class="field">
+          <span>Base URL</span>
+          <input class="input" bind:value={edit.baseUrl} placeholder="https://host/v1" spellcheck="false" />
+        </label>
+      {/if}
+
+      <label class="field">
+        <span class="label-row">
+          {kind === "plan" ? "Model (optional)" : kind === "local" ? "Local model" : "Model"}
+          {#if edit.provider === "ollama" || edit.provider === "open_ai" || edit.provider === "open_router"}
+            <button class="mini" disabled={loadingModels} onclick={() => { lastProvider = ""; loadModels(edit.provider); }}>
+              <Icon name="refresh" size={12} /> Refresh
+            </button>
+          {/if}
+        </span>
+        {#if models.length && edit.provider !== "open_ai_compatible"}
+          <select class="input" bind:value={edit.model}>
+            <option value="">{kind === "local" ? "Automatic" : edit.provider === "open_ai" ? `API default${app.workspace.openaiDefaultModel ? ` (${app.workspace.openaiDefaultModel})` : ""}` : "Choose a model"}</option>
+            {#each models as m (m)}
+              <option value={m}>{m}</option>
+            {/each}
+            {#if edit.model && !models.includes(edit.model)}<option value={edit.model}>{edit.model}</option>{/if}
+          </select>
+        {:else}
+          <input
+            class="input"
+            bind:value={edit.model}
+            placeholder={kind === "plan" ? "Use the plan default" : status?.defaultModel || "Model ID from your provider"}
+            spellcheck="false"
+            maxlength="200"
+          />
+        {/if}
+      </label>
+      {#if loadingModels}<p class="note">Loading models…</p>{/if}
+      {#if modelsError}<p class="note warn-text">{modelsError}</p>{/if}
+
+      {#if kind === "api"}
+        <label class="check">
+          <input type="checkbox" bind:checked={edit.workspaceActions} />
+          Allow this model to propose app actions
+        </label>
+      {/if}
+
+      <p class="note">
+        {#if kind === "local"}
+          Replies run on this computer with Ollama.
+        {:else}
+          Replies send {bot.name}’s instructions and recent messages to {providerLabel(edit.provider)}.
+        {/if}
+      </p>
+      {#if missingKey}
+        <button class="warn-box" onclick={() => { app.settingsProvider = edit.provider; app.openSettings("providers"); }}>
+          <Icon name="key" size={14} /> Add a {providerLabel(edit.provider)} key in Providers
+        </button>
+      {/if}
+
+      <button class="btn primary" disabled={!changed || !valid || saving} onclick={useModel}>Use model</button>
+      {#if feedback}<p class="note" class:ok-text={feedback.ok} class:warn-text={!feedback.ok}>{feedback.text}</p>{/if}
+    {:else if app.panelTab === "computer"}
+      <div class="status card">
+        <div class="status-top">
+          <span class="pill {browser?.state ?? 'idle'}">{stateLabel[browser?.state ?? "idle"]}</span>
+          <Icon name="globe" size={16} />
+        </div>
+        {#if browser && browser.state !== "idle"}
+          <strong class="selectable">{browser.title || "Application browser"}</strong>
+          <span class="url selectable">{browser.url}</span>
+          {#if browser.detail}<p class="note">{browser.detail}</p>{/if}
+        {:else}
+          <strong>Application browser</strong>
+          <p class="note">
+            Opens Chrome or Edge with {bot.name}’s own profile. It signs in with a saved vault login for that site only, fills
+            your name and email, and never submits an application — you do.
+          </p>
+        {/if}
+      </div>
+      {#if browser?.state === "needs_you"}
+        <div class="row">
+          <button class="btn primary" onclick={resume}><Icon name="play" size={13} /> Resume</button>
+          {#if browser.canApply}
+            <button class="btn" onclick={() => run(api.browserApply)}>Open application form</button>
+          {/if}
+          <button class="btn ghost" onclick={() => chat && api.browserReadJobs(chat.id).catch((e) => app.toast(errorText(e), "warn"))}>
+            Read jobs
+          </button>
+        </div>
+        <p class="note">Finish the step in the browser, then choose Resume or type <code>done</code> in the chat.</p>
+      {/if}
+      <button
+        class="btn"
+        disabled={!chat || browser?.state === "running" || browser?.state === "starting"}
+        onclick={() => chat && (app.browserDialog = { chatId: chat.id, url: browser?.url ?? "" })}
+      >
+        <Icon name="globe" size={14} /> Open application browser
+      </button>
+      {#if !chat}<p class="note">Open a conversation to start a browser session.</p>{/if}
+    {:else if app.panelTab === "library"}
+      <label class="search">
+        <Icon name="search" size={14} />
+        <input bind:value={query} placeholder="Search this library" spellcheck="false" />
+      </label>
+      <div class="chips">
+        {#each [["all", "All"], ["pages", "Pages"], ["media", "Media"], ["files", "Files"]] as [id, label] (id)}
+          <button class="chip" class:on={category === id} onclick={() => { category = id as typeof category; expanded = false; }}>{label}</button>
+        {/each}
+        <button class="chip sort" class:on={alphabetical} title="Sort by name" onclick={() => (alphabetical = !alphabetical)}>
+          <Icon name="sort" size={13} /> A–Z
+        </button>
+      </div>
+      <div class="files">
+        {#if files.length === 0}
+          <p class="note">{bot.library.length ? "No matching files." : "No files in this library yet."}</p>
+        {/if}
+        {#each files.slice(0, expanded ? files.length : 5) as path (path)}
+          <button class="file" title="{path}&#10;Add to this chat’s draft" disabled={!chat} onclick={() => useFile(path)}>
+            <span class="f-icon"><Icon name={libraryCategory(path) === "media" ? "image" : "file"} size={15} /></span>
+            <span class="f-name">{fileName(path)}</span>
+            <Icon name="plus" size={14} />
+          </button>
+        {/each}
+        {#if files.length > 5}
+          <button class="mini more" onclick={() => (expanded = !expanded)}>{expanded ? "Show fewer" : `Show all ${files.length}`}</button>
+        {/if}
+      </div>
+      <button class="btn" onclick={addFile}><Icon name="folder" size={14} /> Add a local file</button>
+      {#if libraryNote}<p class="note">{libraryNote}</p>{/if}
+    {:else}
+      <h4>Routines</h4>
+      {#each routines as routine (routine.id)}
+        <div class="routine card">
+          <strong>{routine.name}</strong>
+          <span class="note">Paused in Silas</span>
+        </div>
+      {:else}
+        <p class="note">No routines for this bot. A bot with app actions can propose one; you approve it first.</p>
+      {/each}
+      <h4>Voice</h4>
+      <p class="note">Voice calls aren’t available yet. On Windows, press Windows + H in the message box to dictate.</p>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  .identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 26px 18px 14px;
+    text-align: center;
+  }
+
+  .pop {
+    display: grid;
+    margin-bottom: 6px;
+    animation: pulse 0.45s var(--ease);
+  }
+
+  .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 17px;
+    font-weight: 650;
+    padding: 0 6px;
+    border-radius: 8px;
+  }
+
+  .name :global(svg) {
+    color: var(--faint);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .name:hover :global(svg) {
+    opacity: 1;
+  }
+
+  .name-input {
+    height: 32px;
+    text-align: center;
+    max-width: 220px;
+  }
+
+  .role {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin: 0 12px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .tabs button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 0 5px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--muted);
+  }
+
+  .tabs button:hover {
+    color: var(--text);
+  }
+
+  .tabs button.on {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  .tabs button.on :global(svg) {
+    color: var(--accent);
+  }
+
+  .body {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 16px 20px;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .mini:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .warn-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--warn-soft);
+    border: 1px solid rgba(243, 187, 121, 0.25);
+    color: var(--warn);
+    font-size: 12.5px;
+    text-align: left;
+  }
+
+  .status {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+  }
+
+  .status-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .status strong {
+    font-size: 14px;
+  }
+
+  .url {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .pill {
+    font-size: 11px;
+    font-weight: 650;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+
+  .pill.running,
+  .pill.starting,
+  .pill.finished {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .pill.needs_you {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+
+  .pill.failed {
+    background: rgba(255, 143, 126, 0.12);
+    color: var(--danger);
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--surface-2);
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 11px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--faint);
+  }
+
+  .search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    font-size: 13px;
+    user-select: text;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .chip.on {
+    border-color: rgba(91, 228, 155, 0.5);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .sort {
+    margin-left: auto;
+  }
+
+  .files {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: left;
+    color: var(--soft);
+  }
+
+  .file:hover:not(:disabled) {
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .f-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+
+  .f-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .more {
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+
+  h4 {
+    margin: 4px 0 -4px;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--faint);
+  }
+
+  .routine {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(0.85);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.04);
+      opacity: 1;
+    }
+  }
+</style>

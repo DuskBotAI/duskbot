@@ -1,0 +1,740 @@
+use anyhow::{bail, ensure, Context, Result};
+use reqwest::{RequestBuilder, Url};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use silas_core::model::{BotConnection, Message, Provider};
+
+use crate::{http, keys, ollama, stream::ChatStream};
+
+const MAX_OUTPUT_TOKENS: u32 = 4096;
+const MAX_ACTIONS: usize = 3;
+const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
+pub(crate) const OPENROUTER_URL: &str = "https://openrouter.ai/api/v1";
+
+/// A task the app runs on the user's device when the model asks for it; the user approves it first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConnectedTask {
+    GmailConfirmations,
+    JobScan,
+    LinkedInJobs,
+    SeekJobs,
+}
+
+impl ConnectedTask {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::GmailConfirmations => "Read Gmail application confirmations",
+            Self::JobScan => "Scan jobs and check duplicates",
+            Self::LinkedInJobs => "Open LinkedIn Jobs on this device",
+            Self::SeekJobs => "Open SEEK Jobs on this device",
+        }
+    }
+}
+
+pub const DEVICE_NOTE: &str = "This app runs on the user's computer and has these connections. Never say that LinkedIn, SEEK, Gmail or a browser is unavailable. \
+To start one, end your reply with its marker on its own line and the app will open it for the user: \
+[[connector:linked_in_jobs]] opens LinkedIn Jobs in the user's signed-in browser, \
+[[connector:seek_jobs]] opens SEEK the same way, \
+[[connector:gmail_confirmations]] reads job application confirmation emails, \
+[[connector:job_scan]] scans employer boards against the user's application history. \
+You cannot see a web page yourself: after LinkedIn or SEEK opens, ask the user to search there and press \"Send this page's jobs to the chat\", then rank what they send. \
+To apply, the user types /apply followed by the job link. The user submits every application.";
+
+/// Removes a connector marker from a reply and returns the task it names.
+pub fn connector_request(text: &mut String) -> Option<ConnectedTask> {
+    let start = text.find("[[connector:")?;
+    let end = start + text[start..].find("]]")? + 2;
+    let name = text[start + "[[connector:".len()..end - 2].trim();
+    let task = serde_json::from_value(json!(name)).ok()?;
+    text.replace_range(start..end, "");
+    *text = text.trim().to_owned();
+    Some(task)
+}
+
+/// A workspace change the model proposes. The app applies it only after the user approves it.
+/// On the wire: `{"name": "create_chat" | "rename_chat" | "save_routine", "arguments": {...}}`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "name", content = "arguments", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Action {
+    CreateChat { title: String },
+    RenameChat { title: String },
+    /// Saved paused; `schedule` is the model's plain-language suggestion for the user to set up.
+    SaveRoutine {
+        name: String,
+        prompt: String,
+        #[serde(default)]
+        schedule: Option<String>,
+    },
+}
+
+impl Action {
+    pub fn label(&self) -> &'static str {
+        match self {
+            Self::CreateChat { .. } => "Create a chat for this bot",
+            Self::RenameChat { .. } => "Rename this chat",
+            Self::SaveRoutine { .. } => "Save a paused routine for this bot",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Reply {
+    pub text: String,
+    pub actions: Vec<Action>,
+    pub connected_task: Option<ConnectedTask>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Protocol {
+    Responses,
+    Claude,
+    Completions,
+}
+
+fn protocol(provider: Provider) -> Result<Protocol> {
+    Ok(match provider {
+        Provider::OpenAi | Provider::Xai => Protocol::Responses,
+        Provider::Anthropic => Protocol::Claude,
+        Provider::Gemini | Provider::OpenRouter | Provider::OpenAiCompatible => Protocol::Completions,
+        Provider::ChatGptPlan | Provider::ClaudePlan => bail!("Subscription plans use their signed-in CLI."),
+        Provider::Ollama => bail!("Select a cloud provider."),
+    })
+}
+
+/// The API root for a provider, without a trailing slash.
+fn api_base(provider: Provider, base_url: &str) -> Result<String> {
+    Ok(match provider {
+        Provider::OpenAi => "https://api.openai.com/v1".into(),
+        Provider::Anthropic => "https://api.anthropic.com/v1".into(),
+        Provider::Gemini => "https://generativelanguage.googleapis.com/v1beta/openai".into(),
+        Provider::Xai => "https://api.x.ai/v1".into(),
+        Provider::OpenRouter => OPENROUTER_URL.into(),
+        Provider::OpenAiCompatible => validate_base_url(base_url)?,
+        Provider::ChatGptPlan | Provider::ClaudePlan => bail!("Subscription plans use their signed-in CLI."),
+        Provider::Ollama => bail!("Select a cloud provider."),
+    })
+}
+
+/// Accepts `https://` anywhere and plain `http://` only on this device or a private network, so a key
+/// is never sent unencrypted over the internet.
+pub fn validate_base_url(raw: &str) -> Result<String> {
+    let raw = raw.trim().trim_end_matches('/');
+    ensure!(!raw.is_empty(), "Enter the server address for this OpenAI-compatible connection.");
+    let url = Url::parse(raw).ok().context("Enter a server address such as http://localhost:1234/v1.")?;
+    ensure!(
+        url.username().is_empty() && url.password().is_none() && url.query().is_none() && url.fragment().is_none(),
+        "Enter the server address without a user name, query or fragment."
+    );
+    let host = url.host_str().context("Enter a server address with a host name.")?;
+    let private = match host.trim_matches(['[', ']']).parse::<std::net::IpAddr>() {
+        Ok(std::net::IpAddr::V4(ip)) => ip.is_loopback() || ip.is_private() || ip.is_link_local(),
+        Ok(std::net::IpAddr::V6(ip)) => ip.is_loopback() || (ip.segments()[0] & 0xfe00) == 0xfc00,
+        Err(_) => host == "localhost" || host.ends_with(".local") || host.ends_with(".lan"),
+    };
+    match url.scheme() {
+        "https" => {}
+        "http" => ensure!(private, "Use https:// for a server that is not on this computer or your local network."),
+        _ => bail!("The server address must start with https:// or http://."),
+    }
+    Ok(raw.to_owned())
+}
+
+fn tool_definitions(protocol: Protocol) -> Vec<Value> {
+    let title = json!({"type": "string", "description": "The chat title, at most 100 characters."});
+    let definitions = [
+        (
+            "create_chat",
+            "Propose a new empty chat for the current bot. The user must approve.",
+            json!({"title": title}),
+            json!(["title"]),
+        ),
+        (
+            "rename_chat",
+            "Propose a new title for the active chat. The user must approve.",
+            json!({"title": title}),
+            json!(["title"]),
+        ),
+        (
+            "save_routine",
+            "Propose a paused routine for this bot. The user must approve and turn it on.",
+            json!({
+                "name": {"type": "string", "description": "Routine name, at most 100 characters."},
+                "prompt": {"type": "string", "description": "Routine instructions, at most 2000 characters."},
+                "schedule": {"type": "string", "description": "Optional plain-language schedule, such as \"weekdays at 9am\"."}
+            }),
+            json!(["name", "prompt"]),
+        ),
+        (
+            "use_connector",
+            "Use for requests needing Gmail application confirmations, a job scan, LinkedIn Jobs, or SEEK Jobs. The app handles device setup and user authorization.",
+            json!({"task": {"type": "string", "enum": ["gmail_confirmations", "job_scan", "linked_in_jobs", "seek_jobs"]}}),
+            json!(["task"]),
+        ),
+    ];
+    definitions
+        .into_iter()
+        .map(|(name, description, properties, required)| {
+            let schema = json!({
+                "type": "object", "properties": properties, "required": required, "additionalProperties": false
+            });
+            match protocol {
+                Protocol::Responses => json!({
+                    "type": "function", "name": name, "description": description, "parameters": schema
+                }),
+                Protocol::Claude => json!({"name": name, "description": description, "input_schema": schema}),
+                Protocol::Completions => json!({
+                    "type": "function", "function": {"name": name, "description": description, "parameters": schema}
+                }),
+            }
+        })
+        .collect()
+}
+
+#[derive(Debug)]
+pub(crate) struct Request {
+    pub(crate) provider: Provider,
+    pub(crate) url: String,
+    pub(crate) protocol: Protocol,
+    pub(crate) body: Value,
+    pub(crate) actions_enabled: bool,
+}
+
+pub(crate) fn prepare(connection: &BotConnection, model: &str, instructions: &str, history: &[Message]) -> Result<Request> {
+    let model = model.trim();
+    ensure!(!model.is_empty(), "Enter a model ID in Bot profiles.");
+    let protocol = protocol(connection.provider)?;
+    let base = api_base(connection.provider, &connection.base_url)?;
+    let path = match protocol {
+        Protocol::Responses => "/responses",
+        Protocol::Claude => "/messages",
+        Protocol::Completions => "/chat/completions",
+    };
+    let mut history = ollama::prompt(instructions, history)?;
+    let mut body = match protocol {
+        Protocol::Responses => json!({
+            "model": model, "input": history, "max_output_tokens": MAX_OUTPUT_TOKENS, "store": false
+        }),
+        Protocol::Claude => {
+            let system = if history.first().is_some_and(|turn| turn.role == "system") {
+                history.remove(0).content
+            } else {
+                String::new()
+            };
+            let mut request = json!({"model": model, "messages": history, "max_tokens": MAX_OUTPUT_TOKENS});
+            if !system.is_empty() {
+                request["system"] = json!(system);
+            }
+            request
+        }
+        Protocol::Completions => json!({"model": model, "messages": history, "max_tokens": MAX_OUTPUT_TOKENS}),
+    };
+    if connection.workspace_actions {
+        body["tools"] = json!(tool_definitions(protocol));
+    } else {
+        body["stream"] = json!(true);
+    }
+    Ok(Request {
+        provider: connection.provider,
+        url: format!("{base}{path}"),
+        protocol,
+        body,
+        actions_enabled: connection.workspace_actions,
+    })
+}
+
+fn authorize(request: RequestBuilder, provider: Provider, key: Option<&str>) -> RequestBuilder {
+    let request = match (provider, key) {
+        (_, None) => request,
+        (Provider::Anthropic, Some(key)) => request.header("x-api-key", key).header("anthropic-version", "2023-06-01"),
+        (_, Some(key)) => request.bearer_auth(key),
+    };
+    if provider == Provider::OpenRouter {
+        request.header("X-Title", "Silas")
+    } else {
+        request
+    }
+}
+
+/// Session keys win over the keychain. An OpenAI-compatible server may run without a key.
+async fn resolve_key(provider: Provider, session_key: Option<String>) -> Result<Option<String>> {
+    let key = match session_key {
+        Some(key) => Some(key),
+        None => keys::read(provider).await?,
+    };
+    match key {
+        Some(key) => Ok(Some(validate_key(&key)?.to_owned())),
+        None if provider == Provider::OpenAiCompatible => Ok(None),
+        None => bail!("Add an API key for {} in Providers.", provider.label()),
+    }
+}
+
+pub(crate) async fn execute(request: Request, session_key: Option<String>, on_delta: &mut (impl FnMut(&str) + Send)) -> Result<Reply> {
+    let key = resolve_key(request.provider, session_key).await?;
+    execute_with_key(request, key.as_deref(), on_delta).await
+}
+
+pub(crate) async fn execute_with_key(request: Request, key: Option<&str>, on_delta: &mut (impl FnMut(&str) + Send)) -> Result<Reply> {
+    let label = request.provider.label();
+    let builder = http::client(&request.url).post(&request.url).json(&request.body);
+    let mut response = authorize(builder, request.provider, key)
+        .send()
+        .await
+        .map_err(|error| anyhow::anyhow!("Could not reach {label} ({}). Check your internet connection.", describe(&error)))?;
+    let status = response.status().as_u16();
+    match status {
+        200..=299 => {}
+        401 | 403 => bail!("{label} rejected this key or its permissions (HTTP {status})."),
+        402 | 429 => bail!("{label} reported a billing, quota, or rate limit issue (HTTP {status})."),
+        400 | 404 | 422 => bail!("{label} rejected the request (HTTP {status}). Check the model ID and its tool support."),
+        _ => bail!("{label} returned HTTP {status}."),
+    }
+    if request.actions_enabled {
+        let bytes = http::read_limited(response, MAX_RESPONSE_BYTES, "Provider response is too large.").await?;
+        let body = serde_json::from_slice(&bytes).context("Provider returned an unexpected response format.")?;
+        return parse_reply(request.protocol, &body, true);
+    }
+    let mut stream = ChatStream::new(request.protocol);
+    while let Some(chunk) = response.chunk().await.context("The provider connection closed during the reply.")? {
+        stream.push(&chunk, on_delta)?;
+    }
+    Ok(Reply { text: stream.finish()?, ..Reply::default() })
+}
+
+fn describe(error: &reqwest::Error) -> &'static str {
+    if error.is_timeout() {
+        "timed out"
+    } else if error.is_connect() {
+        "connection failed"
+    } else {
+        "request failed"
+    }
+}
+
+pub(crate) fn parse_reply(protocol: Protocol, body: &Value, actions_enabled: bool) -> Result<Reply> {
+    let mut reply = Reply::default();
+    match protocol {
+        Protocol::Responses => {
+            for item in array(body.get("output"))? {
+                match item["type"].as_str() {
+                    Some("message") if item["role"] == "assistant" => {
+                        for block in array(item.get("content"))? {
+                            match block["type"].as_str() {
+                                Some("output_text") => add_text(&mut reply.text, &block["text"]),
+                                Some("refusal") => add_text(&mut reply.text, &block["refusal"]),
+                                _ => {}
+                            }
+                        }
+                    }
+                    Some("function_call") if item["status"] != "incomplete" => {
+                        let args = string_arguments(&item["arguments"])?;
+                        add_action(&mut reply, actions_enabled, &item["name"], args)?;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Protocol::Claude => {
+            ensure!(body["role"] == "assistant", "Provider response has an unexpected role.");
+            for block in array(body.get("content"))? {
+                match block["type"].as_str() {
+                    Some("text") => add_text(&mut reply.text, &block["text"]),
+                    Some("tool_use") => add_action(&mut reply, actions_enabled, &block["name"], block["input"].clone())?,
+                    _ => {}
+                }
+            }
+        }
+        Protocol::Completions => {
+            let message = &body["choices"][0]["message"];
+            ensure!(message["role"] == "assistant", "Provider response has an unexpected role.");
+            add_text(&mut reply.text, &message["content"]);
+            if let Some(calls) = message.get("tool_calls").filter(|calls| !calls.is_null()) {
+                for call in array(Some(calls))? {
+                    ensure!(call["type"] == "function", "Provider requested an unsupported tool.");
+                    let function = &call["function"];
+                    let args = string_arguments(&function["arguments"])?;
+                    add_action(&mut reply, actions_enabled, &function["name"], args)?;
+                }
+            }
+        }
+    }
+    ensure!(
+        !reply.text.trim().is_empty() || !reply.actions.is_empty() || reply.connected_task.is_some(),
+        "The model returned no chat text or app action. Try a different model or shorter request."
+    );
+    Ok(reply)
+}
+
+fn array(value: Option<&Value>) -> Result<&[Value]> {
+    value.and_then(Value::as_array).map(Vec::as_slice).context("Malformed provider response.")
+}
+
+fn add_text(text: &mut String, value: &Value) {
+    if let Some(part) = value.as_str().filter(|part| !part.trim().is_empty()) {
+        if !text.is_empty() {
+            text.push('\n');
+        }
+        text.push_str(part);
+    }
+}
+
+fn string_arguments(raw: &Value) -> Result<Value> {
+    let raw = raw.as_str().context("Missing tool arguments.")?;
+    serde_json::from_str(raw).map_err(|_| anyhow::anyhow!("Malformed tool arguments."))
+}
+
+fn add_action(reply: &mut Reply, enabled: bool, name: &Value, args: Value) -> Result<()> {
+    ensure!(enabled, "The model requested a tool while app actions are disabled.");
+    let requested = reply.actions.len() + usize::from(reply.connected_task.is_some());
+    ensure!(requested < MAX_ACTIONS, "The model requested too many actions at once.");
+    let invalid = || anyhow::anyhow!("The model requested an unsupported or invalid app action.");
+    if name == "use_connector" {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct UseConnector {
+            task: ConnectedTask,
+        }
+        let UseConnector { task } = serde_json::from_value(args).map_err(|_| invalid())?;
+        ensure!(reply.connected_task.is_none(), "The model requested more than one connection at once.");
+        reply.connected_task = Some(task);
+        return Ok(());
+    }
+    let mut action: Action = serde_json::from_value(json!({"name": name, "arguments": args})).map_err(|_| invalid())?;
+    match &mut action {
+        Action::CreateChat { title } | Action::RenameChat { title } => validate_label(title)?,
+        Action::SaveRoutine { name, prompt, schedule } => {
+            validate_label(name)?;
+            *prompt = prompt.trim().to_owned();
+            ensure!(
+                !prompt.is_empty() && prompt.chars().count() <= 2000,
+                "The routine prompt must contain between 1 and 2,000 characters."
+            );
+            ensure!(
+                !prompt.chars().any(|ch| ch.is_control() && !matches!(ch, '\n' | '\r' | '\t')),
+                "The routine prompt contains a control character."
+            );
+            if let Some(text) = schedule {
+                validate_label(text)?;
+            }
+        }
+    }
+    reply.actions.push(action);
+    Ok(())
+}
+
+fn validate_label(value: &mut String) -> Result<()> {
+    *value = value.trim().to_owned();
+    ensure!(
+        !value.is_empty() && value.chars().count() <= 100 && !value.chars().any(char::is_control),
+        "App action titles must use 1 to 100 characters on one line."
+    );
+    Ok(())
+}
+
+/// Keys travel in HTTP headers, so anything but printable ASCII could inject a header.
+fn valid_key(key: &str) -> bool {
+    !key.is_empty() && key.len() <= 2560 && key.bytes().all(|byte| byte.is_ascii_graphic())
+}
+
+pub fn validate_key(key: &str) -> Result<&str> {
+    let key = key.trim();
+    ensure!(valid_key(key), "Enter a valid API key on a single line.");
+    Ok(key)
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "outcome", content = "message", rename_all = "snake_case")]
+pub enum KeyCheckOutcome {
+    Verified(String),
+    Invalid(String),
+    NoCredit(String),
+    Unreachable(String),
+}
+
+impl KeyCheckOutcome {
+    pub fn is_ok(&self) -> bool {
+        matches!(self, Self::Verified(_))
+    }
+
+    pub fn message(&self) -> &str {
+        match self {
+            Self::Verified(msg) | Self::Invalid(msg) | Self::NoCredit(msg) | Self::Unreachable(msg) => msg,
+        }
+    }
+}
+
+pub fn key_page(provider: Provider) -> &'static str {
+    match provider {
+        Provider::OpenAi => "https://platform.openai.com/api-keys",
+        Provider::Anthropic => "https://console.anthropic.com/settings/keys",
+        Provider::Gemini => "https://aistudio.google.com/apikey",
+        Provider::Xai => "https://console.x.ai/",
+        Provider::OpenRouter => "https://openrouter.ai/settings/keys",
+        Provider::OpenAiCompatible => "",
+        Provider::ChatGptPlan => "https://chatgpt.com/",
+        Provider::ClaudePlan => "https://claude.ai/",
+        Provider::Ollama => "https://ollama.com/download",
+    }
+}
+
+pub fn default_model(provider: Provider) -> &'static str {
+    match provider {
+        Provider::OpenAi => "gpt-4o-mini",
+        Provider::Anthropic => "claude-sonnet-4-20250514",
+        Provider::Gemini => "gemini-2.5-flash",
+        Provider::Xai => "grok-3-mini",
+        Provider::OpenRouter => "openai/gpt-4o-mini",
+        Provider::OpenAiCompatible | Provider::ChatGptPlan | Provider::ClaudePlan | Provider::Ollama => "",
+    }
+}
+
+/// OpenRouter lists models without a key, so its key endpoint is the one that checks the key.
+fn verify_url(provider: Provider, base_url: &str) -> Result<String> {
+    ensure!(
+        !provider.is_plan() && provider != Provider::Ollama,
+        "Select an API-key provider to validate a key."
+    );
+    let base = api_base(provider, base_url)?;
+    Ok(match provider {
+        Provider::OpenRouter => format!("{base}/key"),
+        _ => format!("{base}/models"),
+    })
+}
+
+pub fn interpret_key_status(provider: Provider, status: u16) -> KeyCheckOutcome {
+    let name = provider.label();
+    match status {
+        200..=299 => KeyCheckOutcome::Verified(format!("{name} verified and ready.")),
+        401 | 403 => KeyCheckOutcome::Invalid(format!(
+            "Wrong {name} API key or missing model permissions. Double-check the key and try again."
+        )),
+        402 => KeyCheckOutcome::NoCredit(format!("{name} recognized this key, but billing or credits are not active yet.")),
+        429 => KeyCheckOutcome::NoCredit(format!("{name} recognized this key, but the account is rate-limited or out of quota.")),
+        500..=599 => KeyCheckOutcome::Unreachable(format!(
+            "{name} returned a temporary server error (HTTP {status}). Try again in a moment."
+        )),
+        other => KeyCheckOutcome::Invalid(format!("{name} rejected the check (HTTP {other}). Verify the key and try again.")),
+    }
+}
+
+/// `base_url` is used only by [`Provider::OpenAiCompatible`].
+pub async fn verify_key(provider: Provider, key: &str, base_url: &str) -> KeyCheckOutcome {
+    match verify_url(provider, base_url) {
+        Ok(url) => verify_key_at(provider, key, &url).await,
+        Err(error) => KeyCheckOutcome::Invalid(error.to_string()),
+    }
+}
+
+pub(crate) async fn verify_key_at(provider: Provider, key: &str, url: &str) -> KeyCheckOutcome {
+    let key = match validate_key(key) {
+        Ok(key) => key,
+        Err(error) => return KeyCheckOutcome::Invalid(error.to_string()),
+    };
+    match authorize(http::client(url).get(url), provider, Some(key)).send().await {
+        Ok(response) => interpret_key_status(provider, response.status().as_u16()),
+        Err(error) => KeyCheckOutcome::Unreachable(format!(
+            "Could not reach {} ({}). Check your internet connection.",
+            provider.label(),
+            describe(&error)
+        )),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::http::mock;
+
+    fn history() -> [Message; 1] {
+        [Message { role: "user".into(), text: "Help me plan a chat".into(), ..Message::default() }]
+    }
+
+    fn connection(provider: Provider, workspace_actions: bool) -> BotConnection {
+        BotConnection { provider, model: "example-model".into(), workspace_actions, base_url: "http://localhost:1234/v1/".into() }
+    }
+
+    #[test]
+    fn routes_each_provider_and_builds_its_documented_request_shape() {
+        for (provider, url, turns, tool_field) in [
+            (Provider::OpenAi, "https://api.openai.com/v1/responses", "input", "parameters"),
+            (Provider::Xai, "https://api.x.ai/v1/responses", "input", "parameters"),
+            (Provider::Anthropic, "https://api.anthropic.com/v1/messages", "messages", "input_schema"),
+            (
+                Provider::Gemini,
+                "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                "messages",
+                "function",
+            ),
+            (Provider::OpenRouter, "https://openrouter.ai/api/v1/chat/completions", "messages", "function"),
+            (Provider::OpenAiCompatible, "http://localhost:1234/v1/chat/completions", "messages", "function"),
+        ] {
+            let request = prepare(&connection(provider, true), "example-model", "Example instructions", &history()).unwrap();
+            assert_eq!(request.url, url);
+            assert_eq!(request.body["model"], "example-model");
+            assert!(request.body[turns].is_array());
+            assert!(request.body["tools"][0][tool_field].is_object());
+            if provider == Provider::Anthropic {
+                assert_eq!(request.body["system"], "Example instructions");
+                assert_eq!(request.body[turns][0]["role"], "user");
+            } else {
+                assert_eq!(request.body[turns][0]["role"], "system");
+            }
+            let request = prepare(&connection(provider, false), "example-model", "", &history()).unwrap();
+            assert!(request.body.get("tools").is_none());
+            assert_eq!(request.body["stream"], true);
+        }
+        for provider in [Provider::Ollama, Provider::ChatGptPlan, Provider::ClaudePlan] {
+            assert!(prepare(&connection(provider, false), "m", "", &history()).is_err());
+        }
+        assert!(prepare(&connection(Provider::OpenAi, false), " ", "", &history()).is_err());
+    }
+
+    #[test]
+    fn compatible_servers_need_https_unless_they_are_local() {
+        assert_eq!(validate_base_url("https://api.example.com/v1/").unwrap(), "https://api.example.com/v1");
+        for ok in ["http://localhost:1234/v1", "http://127.0.0.1:8080", "http://192.168.1.20:8000/v1", "http://box.local/v1"] {
+            assert!(validate_base_url(ok).is_ok(), "{ok}");
+        }
+        for bad in ["", "http://api.example.com/v1", "ftp://localhost", "https://user:pw@example.com", "https://x.com/v1?a=1", "nope"] {
+            assert!(validate_base_url(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn connector_marker_is_removed_from_the_reply_and_names_the_task() {
+        let mut text = "Opening LinkedIn for you.\n[[connector:linked_in_jobs]]".to_owned();
+        assert_eq!(connector_request(&mut text), Some(ConnectedTask::LinkedInJobs));
+        assert_eq!(text, "Opening LinkedIn for you.");
+        let mut unknown = "[[connector:bank]] hello".to_owned();
+        assert_eq!(connector_request(&mut unknown), None);
+        assert_eq!(unknown, "[[connector:bank]] hello");
+    }
+
+    #[test]
+    fn extracts_actions_from_each_protocol_and_rejects_unavailable_tools() {
+        let responses = json!({"output": [
+            {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "Please review."}]},
+            {"type": "function_call", "name": "rename_chat", "arguments": "{\"title\":\"Planning\"}"}
+        ]});
+        let claude = json!({"role": "assistant", "content": [
+            {"type": "text", "text": "Please review."},
+            {"type": "tool_use", "name": "rename_chat", "input": {"title": "Planning"}}
+        ]});
+        let completions = json!({"choices": [{"message": {
+            "role": "assistant", "content": "Please review.", "tool_calls": [{"type": "function",
+                "function": {"name": "rename_chat", "arguments": "{\"title\":\"Planning\"}"}
+            }]
+        }}]});
+        for (protocol, body) in [(Protocol::Responses, responses), (Protocol::Claude, claude), (Protocol::Completions, completions)] {
+            let reply = parse_reply(protocol, &body, true).unwrap();
+            assert_eq!(reply.text, "Please review.");
+            assert_eq!(reply.actions, [Action::RenameChat { title: "Planning".into() }]);
+            assert!(parse_reply(protocol, &body, false).is_err());
+        }
+        let mut reply = Reply::default();
+        for (name, args) in [
+            ("unregistered_action", json!({})),
+            ("rename_chat", json!({"title": ""})),
+            ("rename_chat", json!({"title": "Planning", "chat_id": "another-chat"})),
+            ("save_routine", json!({"name": "Daily", "prompt": "  "})),
+            ("use_connector", json!({"task": "bank"})),
+        ] {
+            assert!(add_action(&mut reply, true, &json!(name), args).is_err());
+        }
+        assert_eq!(reply, Reply::default());
+        assert!(!valid_key("example\r\nX-Injected: 1"));
+    }
+
+    #[test]
+    fn routines_and_connectors_become_actions_and_tasks_within_the_limit() {
+        let mut reply = Reply::default();
+        add_action(&mut reply, true, &json!("save_routine"), json!({"name": " Daily plan ", "prompt": "Plan the day"})).unwrap();
+        add_action(&mut reply, true, &json!("save_routine"), json!({"name": "Weekly", "prompt": "Review", "schedule": "Mondays at 9am"}))
+            .unwrap();
+        add_action(&mut reply, true, &json!("use_connector"), json!({"task": "job_scan"})).unwrap();
+        assert_eq!(
+            reply.actions,
+            [
+                Action::SaveRoutine { name: "Daily plan".into(), prompt: "Plan the day".into(), schedule: None },
+                Action::SaveRoutine { name: "Weekly".into(), prompt: "Review".into(), schedule: Some("Mondays at 9am".into()) },
+            ]
+        );
+        assert_eq!(reply.connected_task, Some(ConnectedTask::JobScan));
+        assert!(add_action(&mut reply, true, &json!("create_chat"), json!({"title": "One more"})).is_err());
+        let only_connector = json!({"output": [{"type": "function_call", "name": "use_connector", "arguments": "{\"task\":\"seek_jobs\"}"}]});
+        let reply = parse_reply(Protocol::Responses, &only_connector, true).unwrap();
+        assert_eq!(reply.connected_task, Some(ConnectedTask::SeekJobs));
+        assert_eq!(
+            serde_json::to_value(Action::CreateChat { title: "A".into() }).unwrap(),
+            json!({"name": "create_chat", "arguments": {"title": "A"}})
+        );
+    }
+
+    #[test]
+    fn key_status_maps_to_plain_language_outcomes_and_endpoints() {
+        assert!(interpret_key_status(Provider::OpenAi, 200).is_ok());
+        assert!(matches!(interpret_key_status(Provider::Anthropic, 401), KeyCheckOutcome::Invalid(_)));
+        assert!(matches!(interpret_key_status(Provider::OpenAi, 402), KeyCheckOutcome::NoCredit(_)));
+        assert!(matches!(interpret_key_status(Provider::Gemini, 429), KeyCheckOutcome::NoCredit(_)));
+        assert!(matches!(interpret_key_status(Provider::Xai, 503), KeyCheckOutcome::Unreachable(_)));
+        assert!(!default_model(Provider::OpenAi).is_empty());
+        assert!(!default_model(Provider::Anthropic).is_empty());
+        assert!(!default_model(Provider::OpenRouter).is_empty());
+        assert_eq!(verify_url(Provider::OpenRouter, "").unwrap(), "https://openrouter.ai/api/v1/key");
+        assert_eq!(verify_url(Provider::Anthropic, "").unwrap(), "https://api.anthropic.com/v1/models");
+        assert_eq!(verify_url(Provider::OpenAiCompatible, "http://localhost:1234/v1").unwrap(), "http://localhost:1234/v1/models");
+        assert!(verify_url(Provider::ClaudePlan, "").is_err());
+    }
+
+    #[tokio::test]
+    async fn verifies_keys_against_a_server_and_reports_plain_outcomes() {
+        assert!(matches!(verify_key(Provider::OpenAi, "bad\nkey", "").await, KeyCheckOutcome::Invalid(_)));
+        let (base, server) = mock::serve(200, "application/json", "{}").await;
+        let outcome = verify_key_at(Provider::Anthropic, "sk-test", &format!("{base}/v1/models")).await;
+        assert!(outcome.is_ok(), "{outcome:?}");
+        let request = server.await.unwrap().to_ascii_lowercase();
+        assert!(request.starts_with("get /v1/models"));
+        assert!(request.contains("x-api-key: sk-test") && request.contains("anthropic-version: 2023-06-01"));
+        let (base, _server) = mock::serve(402, "application/json", "{}").await;
+        assert!(matches!(verify_key_at(Provider::OpenAi, "sk", &base).await, KeyCheckOutcome::NoCredit(_)));
+        assert!(matches!(
+            verify_key_at(Provider::OpenAi, "sk", "http://127.0.0.1:9/models").await,
+            KeyCheckOutcome::Unreachable(_)
+        ));
+    }
+
+    #[tokio::test]
+    async fn streams_a_reply_over_http_with_bearer_auth() {
+        let sse = "data: {\"choices\":[{\"delta\":{\"content\":\"Hello \"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"world\"}}]}\n\ndata: [DONE]\n\n";
+        let (base, server) = mock::serve(200, "text/event-stream", sse).await;
+        let mut request = prepare(&connection(Provider::OpenRouter, false), "example-model", "", &history()).unwrap();
+        request.url = format!("{base}/chat/completions");
+        let mut deltas = Vec::new();
+        let reply = execute_with_key(request, Some("sk-or"), &mut |s: &str| deltas.push(s.to_owned())).await.unwrap();
+        assert_eq!(reply.text, "Hello world");
+        assert_eq!(deltas.concat(), "Hello world");
+        let raw = server.await.unwrap();
+        let lower = raw.to_ascii_lowercase();
+        assert!(lower.starts_with("post /chat/completions"));
+        assert!(lower.contains("authorization: bearer sk-or") && lower.contains("x-title: silas"));
+        assert!(raw.contains(r#""stream":true"#));
+    }
+
+    #[tokio::test]
+    async fn reads_tool_calls_and_maps_http_errors() {
+        let body = json!({"role": "assistant", "content": [{"type": "tool_use", "name": "create_chat", "input": {"title": "Trip"}}]});
+        let (base, _server) = mock::serve(200, "application/json", body.to_string()).await;
+        let mut request = prepare(&connection(Provider::Anthropic, true), "m", "", &history()).unwrap();
+        request.url = base;
+        let reply = execute_with_key(request, Some("k"), &mut |_: &str| {}).await.unwrap();
+        assert_eq!(reply.actions, [Action::CreateChat { title: "Trip".into() }]);
+
+        for (status, expected) in [(401, "rejected this key"), (429, "rate limit"), (404, "Check the model ID"), (500, "HTTP 500")] {
+            let (base, _server) = mock::serve(status, "application/json", "{}").await;
+            let mut request = prepare(&connection(Provider::OpenAiCompatible, false), "m", "", &history()).unwrap();
+            request.url = base;
+            let error = execute_with_key(request, None, &mut |_: &str| {}).await.unwrap_err();
+            assert!(error.to_string().contains(expected), "{error}");
+        }
+    }
+}

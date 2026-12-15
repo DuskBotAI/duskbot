@@ -1,0 +1,137 @@
+import type { Bot, Chat, Message, ProviderId, ProviderKind } from "./types";
+
+export const PROVIDERS: { id: ProviderId; label: string; kind: ProviderKind; blurb: string }[] = [
+  { id: "chat_gpt_plan", label: "ChatGPT plan", kind: "plan", blurb: "Your ChatGPT subscription via Codex CLI" },
+  { id: "claude_plan", label: "Claude plan", kind: "plan", blurb: "Your Claude subscription via Claude Code" },
+  { id: "open_ai", label: "OpenAI", kind: "api", blurb: "GPT models with an API key" },
+  { id: "anthropic", label: "Anthropic", kind: "api", blurb: "Claude models with an API key" },
+  { id: "gemini", label: "Google Gemini", kind: "api", blurb: "Gemini models with an API key" },
+  { id: "xai", label: "xAI Grok", kind: "api", blurb: "Grok models with an API key" },
+  { id: "open_router", label: "OpenRouter", kind: "api", blurb: "Hundreds of models behind one key" },
+  { id: "open_ai_compatible", label: "OpenAI-compatible", kind: "api", blurb: "Any server that speaks the OpenAI API" },
+  { id: "ollama", label: "Local Ollama", kind: "local", blurb: "Private models on this computer" },
+];
+
+export function providerLabel(id: ProviderId): string {
+  return PROVIDERS.find((p) => p.id === id)?.label ?? id;
+}
+
+export function providerKind(id: ProviderId): ProviderKind {
+  return PROVIDERS.find((p) => p.id === id)?.kind ?? "api";
+}
+
+export function previewLine(text: string, max: number): string {
+  const line = (text.split("\n").find((l) => l.trim()) ?? "").trim();
+  const chars = [...line];
+  return chars.length > max ? chars.slice(0, max).join("") + "…" : line;
+}
+
+export function displayChatTitle(chat: Chat): string {
+  return chat.title.trim() || "Untitled conversation";
+}
+
+export function botDisplayName(bot: Bot): string {
+  const role = bot.title.trim();
+  if (!role || bot.name.toLowerCase().includes(role.toLowerCase())) return bot.name;
+  return `${bot.name} · ${role}`;
+}
+
+const ROUTINE_TRIGGER = /^\[(Scheduled routine|Routine) ".*", do this now:\]$/;
+
+export function isConversationMessage(message: Message): boolean {
+  if (!["assistant", "bot", "user", "app"].includes(message.role)) return false;
+  if (!["", "text", "options"].includes(message.kind)) return false;
+  if (!message.text.trim()) return false;
+  const [header = "", next = ""] = message.text.split("\n");
+  return !(message.role === "user" && ROUTINE_TRIGGER.test(header.trimEnd()) && next.startsWith("Trigger id: "));
+}
+
+export function chatActivity(chat: Chat): number {
+  for (let i = chat.messages.length - 1; i >= 0; i--) {
+    if (isConversationMessage(chat.messages[i])) return chat.messages[i].at;
+  }
+  return 0;
+}
+
+export function stripMarkdown(text: string): string {
+  return text
+    .replace(/```[\s\S]*?```/g, " code ")
+    .replace(/[#>*_`~|]/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function timeLabel(at: number): string {
+  if (!at) return "";
+  const date = new Date(at);
+  const now = new Date();
+  const sameDay = date.toDateString() === now.toDateString();
+  if (sameDay) return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const days = (now.getTime() - at) / 86_400_000;
+  if (days < 6) return date.toLocaleDateString([], { weekday: "short" });
+  return date.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+
+export function dayDivider(previous: Message | undefined, current: Message): string | null {
+  if (!current.at) return null;
+  if (previous && previous.at && current.at - previous.at < 30 * 60_000) {
+    if (new Date(previous.at).toDateString() === new Date(current.at).toDateString()) return null;
+  }
+  const date = new Date(current.at);
+  const day = date.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  return `${day} · ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+}
+
+export interface Starter {
+  label: string;
+  prompt: string;
+  icon: "spark" | "calendar" | "mail" | "pen" | "table" | "search" | "briefcase";
+}
+
+export function startersFor(provider: ProviderId, hasJobFolder: boolean): Starter[] {
+  const jobs: Starter[] = [];
+  if (hasJobFolder) jobs.push({ label: "Run job scan", prompt: "run job scan", icon: "briefcase" });
+  jobs.push({ label: "Check Gmail confirmations", prompt: "/gmail", icon: "mail" });
+  switch (provider) {
+    case "ollama":
+      jobs.push({ label: "Summarize local notes", prompt: "Help me organize and summarize my notes privately on this computer.", icon: "pen" });
+      jobs.push({ label: "Plan my week", prompt: "Help me map out my top three priorities for this week.", icon: "calendar" });
+      break;
+    case "open_ai":
+    case "chat_gpt_plan":
+      jobs.push({ label: "Plan my week", prompt: "Help me plan my week with focused daily blocks and key deliverables.", icon: "calendar" });
+      jobs.push({ label: "Draft outreach email", prompt: "Draft a concise, friendly follow-up email for a role I applied to.", icon: "mail" });
+      break;
+    case "anthropic":
+    case "claude_plan":
+      jobs.push({ label: "Review & tighten writing", prompt: "Help me tighten a draft so it is clear, direct, and half as long.", icon: "pen" });
+      jobs.push({ label: "Research & compare", prompt: "Compare two options in a compact table with trade-offs and a recommendation.", icon: "table" });
+      break;
+    default:
+      jobs.push({ label: "Quick research brief", prompt: "Give me a structured 5-bullet briefing on a topic I'm exploring.", icon: "search" });
+      jobs.push({ label: "Plan my week", prompt: "Help me plan my week and flag any likely bottlenecks.", icon: "calendar" });
+  }
+  return jobs.slice(0, 4);
+}
+
+const APPLY = /^\s*(?:\/apply\b|apply to this job:?)\s*(\S+)?/i;
+
+export function applicationRequest(text: string): { url: string } | null {
+  const match = APPLY.exec(text);
+  if (!match) return null;
+  return { url: match[1] ?? "" };
+}
+
+export function fileName(path: string): string {
+  return path.split(/[\\/]/).pop() || "File";
+}
+
+export type LibraryCategory = "pages" | "media" | "files";
+
+export function libraryCategory(path: string): LibraryCategory {
+  const ext = (path.split(".").pop() ?? "").toLowerCase();
+  if (["md", "txt", "markdown"].includes(ext)) return "pages";
+  if (["jpg", "jpeg", "png", "webp", "gif", "mp3", "wav", "mp4", "mov"].includes(ext)) return "media";
+  return "files";
+}

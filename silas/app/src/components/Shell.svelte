@@ -1,0 +1,122 @@
+<script lang="ts">
+  import { app } from "../lib/state.svelte";
+  import Sidebar from "./Sidebar.svelte";
+  import ChatView from "./ChatView.svelte";
+  import GroupView from "./GroupView.svelte";
+  import BotPanel from "./BotPanel.svelte";
+  import Settings from "./settings/Settings.svelte";
+  import NewBotDialog from "./NewBotDialog.svelte";
+  import BrowserDialog from "./BrowserDialog.svelte";
+  import Toasts from "./Toasts.svelte";
+  import EmptyState from "./EmptyState.svelte";
+
+  let width = $state(window.innerWidth);
+  const docked = $derived(width >= 1100);
+  const chat = $derived(app.activeChat);
+  const showPanel = $derived(app.view === "chats" && app.panelOpen && !!app.panelBot && !chat?.isGroup);
+
+  $effect(() => {
+    if (!docked) app.panelOpen = false;
+  });
+</script>
+
+<svelte:window bind:innerWidth={width} />
+
+<div class="shell" class:docked={docked && showPanel}>
+  <Sidebar />
+  <main class="main">
+    {#if app.view === "settings"}
+      <Settings />
+    {:else if chat?.isGroup}
+      {#key chat.id}<GroupView {chat} />{/key}
+    {:else if chat}
+      {#key chat.id}<ChatView bot={app.bot(chat.botId)} {chat} />{/key}
+    {:else if app.scope === "bots" && app.selectedBot}
+      {#key app.selectedBot.id}<ChatView bot={app.selectedBot} chat={null} />{/key}
+    {:else}
+      <EmptyState />
+    {/if}
+  </main>
+  {#if showPanel && app.panelBot}
+    {#if !docked}
+      <button class="scrim" aria-label="Close bot panel" onclick={() => (app.panelOpen = false)}></button>
+    {/if}
+    <aside class="panel" class:floating={!docked}>
+      <BotPanel bot={app.panelBot} {chat} />
+    </aside>
+  {/if}
+</div>
+
+{#if app.newBotOpen}<NewBotDialog />{/if}
+{#if app.browserDialog}<BrowserDialog />{/if}
+<Toasts />
+
+<style>
+  .shell {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .shell.docked {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--panel-w);
+  }
+
+  .main {
+    position: relative;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(70% 40% at 50% -10%, rgba(91, 228, 155, 0.045), transparent 70%), var(--bg);
+  }
+
+  .panel {
+    min-width: 0;
+    height: 100%;
+    border-left: 1px solid var(--border);
+    background: var(--rail);
+    overflow: hidden;
+  }
+
+  .panel.floating {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: min(var(--panel-w), calc(100% - 24px));
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    z-index: 30;
+    animation: slide 0.28s var(--ease);
+  }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 29;
+    background: rgba(5, 6, 8, 0.45);
+    animation: fade 0.2s;
+  }
+
+  @keyframes slide {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .shell {
+      --sidebar-w: 244px;
+    }
+  }
+</style>

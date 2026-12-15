@@ -4,7 +4,14 @@ import type {
   ApprovalRequest,
   Bot,
   BrowserStatus,
+  CatalogEntry,
   Chat,
+  ConnectorTool,
+  ConnectorView,
+  McpTransport,
+  TotpCode,
+  VaultGrant,
+  VaultUse,
   MemoryNote,
   Message,
   MigrationRecord,
@@ -111,7 +118,222 @@ const workspace: Workspace = {
 
 let profile = params.has("onboarding") ? null : { displayName: "Avery" };
 const keys = new Map<ProviderId, "saved" | "session">([["anthropic", "saved"], ["open_ai", "saved"], ["open_router", "session"]]);
-const vault: VaultLogin[] = [{ host: "jobs.ashbyhq.com", username: "avery@example.com" }];
+const vault: VaultLogin[] = [
+  { host: "jobs.ashbyhq.com", username: "avery@example.com", hasTotp: true },
+  { host: "github.com", username: "avery-dev", hasTotp: true },
+  { host: "linkedin.com", username: "avery@example.com", hasTotp: false },
+  { host: "boards.greenhouse.io", username: "avery@example.com", hasTotp: false },
+  { host: "notion.so", username: "avery@example.com", hasTotp: false },
+  { host: "seek.com.au", username: "avery.p@example.com", hasTotp: false },
+];
+const grants: VaultGrant[] = [
+  { site: "jobs.ashbyhq.com", user: "avery@example.com", botIds: ["bot-rivet"] },
+  { site: "github.com", user: "avery-dev", botIds: ["bot-nova", "bot-rivet"] },
+  { site: "linkedin.com", user: "avery@example.com", botIds: ["bot-rivet"] },
+  { site: "boards.greenhouse.io", user: "avery@example.com", botIds: ["bot-rivet"] },
+];
+const audit: VaultUse[] = [
+  { at: minutes(4), botId: "bot-rivet", site: "jobs.ashbyhq.com", user: "avery@example.com", action: "fill" },
+  { at: minutes(4), botId: "bot-rivet", site: "jobs.ashbyhq.com", user: "avery@example.com", action: "totp" },
+  { at: minutes(38), botId: "", site: "github.com", user: "avery-dev", action: "reveal" },
+  { at: minutes(95), botId: "bot-nova", site: "github.com", user: "avery-dev", action: "fill" },
+  { at: minutes(96), botId: "bot-nova", site: "github.com", user: "avery-dev", action: "totp" },
+  { at: minutes(60 * 26), botId: "bot-rivet", site: "linkedin.com", user: "avery@example.com", action: "fill" },
+  { at: minutes(60 * 50), botId: "bot-rivet", site: "boards.greenhouse.io", user: "avery@example.com", action: "fill" },
+];
+
+function totp(host: string): TotpCode {
+  const step = Math.floor(Date.now() / 30_000) + [...host].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 0) % 99_991;
+  const code = String((step * 7919 + 104_729) % 1_000_000).padStart(6, "0");
+  return { code, secondsLeft: 30 - Math.floor((Date.now() / 1000) % 30), period: 30 };
+}
+
+function generate(length: number, symbols: boolean): string {
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789" + (symbols ? "!#$%&*+-=?@^_~" : "");
+  const bytes = crypto.getRandomValues(new Uint32Array(length));
+  return Array.from(bytes, (n) => letters[n % letters.length]).join("");
+}
+
+const stdio = (command: string, args: string[], envKeys: string[] = []): McpTransport => ({ type: "stdio", command, args, envKeys });
+const key = (name: string, label: string, helpUrl = "", secret = true) => ({ name, label, helpUrl, secret });
+const NODE = "Node.js (npx)";
+
+const catalog: CatalogEntry[] = [
+  {
+    id: "github",
+    name: "GitHub",
+    description: "Repositories, issues, pull requests and code search through GitHub's hosted MCP server.",
+    transport: { type: "http", url: "https://api.githubcopilot.com/mcp/", headerKeys: ["Authorization"] },
+    keys: [key("Authorization", "Personal access token", "https://github.com/settings/personal-access-tokens/new")],
+    docsUrl: "https://github.com/github/github-mcp-server",
+    requires: "",
+  },
+  {
+    id: "notion",
+    name: "Notion",
+    description: "Search, read and edit the Notion pages shared with your integration.",
+    transport: stdio("npx", ["-y", "@notionhq/notion-mcp-server"], ["NOTION_TOKEN"]),
+    keys: [key("NOTION_TOKEN", "Internal integration secret", "https://www.notion.so/profile/integrations")],
+    docsUrl: "https://github.com/makenotion/notion-mcp-server",
+    requires: NODE,
+  },
+  {
+    id: "linear",
+    name: "Linear",
+    description: "Find, create and update Linear issues, projects and comments through Linear's hosted MCP server.",
+    transport: { type: "http", url: "https://mcp.linear.app/mcp", headerKeys: ["Authorization"] },
+    keys: [key("Authorization", "Personal API key", "https://linear.app/settings/account/security")],
+    docsUrl: "https://linear.app/docs/mcp",
+    requires: "",
+  },
+  {
+    id: "slack",
+    name: "Slack",
+    description: "Read channels, threads and direct messages and search a Slack workspace.",
+    transport: stdio("npx", ["-y", "slack-mcp-server@latest", "--transport", "stdio"], ["SLACK_MCP_XOXP_TOKEN"]),
+    keys: [key("SLACK_MCP_XOXP_TOKEN", "User OAuth token (xoxp-)", "https://api.slack.com/apps")],
+    docsUrl: "https://github.com/korotovsky/slack-mcp-server",
+    requires: NODE,
+  },
+  {
+    id: "filesystem",
+    name: "Files",
+    description: "Read, search and write files inside one folder you choose.",
+    transport: stdio("npx", ["-y", "@modelcontextprotocol/server-filesystem", "{folder}"]),
+    keys: [key("folder", "Folder", "", false)],
+    docsUrl: "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+    requires: NODE,
+  },
+  {
+    id: "fetch",
+    name: "Fetch",
+    description: "Fetch a web page and return it as Markdown.",
+    transport: stdio("uvx", ["mcp-server-fetch"]),
+    keys: [],
+    docsUrl: "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+    requires: "uv (uvx)",
+  },
+  {
+    id: "memory",
+    name: "Knowledge graph memory",
+    description: "A local knowledge graph of people, things and facts the bot can store and recall.",
+    transport: stdio("npx", ["-y", "@modelcontextprotocol/server-memory"]),
+    keys: [],
+    docsUrl: "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
+    requires: NODE,
+  },
+  {
+    id: "brave-search",
+    name: "Brave Search",
+    description: "Web, news, image, video and local search with the Brave Search API.",
+    transport: stdio("npx", ["-y", "@brave/brave-search-mcp-server"], ["BRAVE_API_KEY"]),
+    keys: [key("BRAVE_API_KEY", "Brave Search API key", "https://api-dashboard.search.brave.com/app/keys")],
+    docsUrl: "https://github.com/brave/brave-search-mcp-server",
+    requires: NODE,
+  },
+  {
+    id: "google-drive",
+    name: "Google Drive",
+    description: "Search and read Google Drive files and Google Sheets with your own Google OAuth client.",
+    transport: stdio("npx", ["-y", "@isaacphi/mcp-gdrive"], ["CLIENT_ID", "CLIENT_SECRET"]),
+    keys: [
+      key("CLIENT_ID", "OAuth client ID (Desktop app)", "https://console.cloud.google.com/apis/credentials/oauthclient"),
+      key("CLIENT_SECRET", "OAuth client secret", "https://console.cloud.google.com/apis/credentials"),
+      key("credentials_folder", "Folder for the sign-in token", "", false),
+    ],
+    docsUrl: "https://github.com/isaacphi/mcp-gdrive",
+    requires: NODE,
+  },
+];
+
+function connector(view: Partial<ConnectorView> & Pick<ConnectorView, "id" | "name" | "kind">): ConnectorView {
+  return {
+    description: "",
+    enabled: true,
+    botIds: [],
+    toolOverrides: {},
+    preset: "",
+    transport: null,
+    savedKeys: [],
+    status: { state: "ok", message: "" },
+    toolCount: null,
+    createdAt: minutes(60 * 24 * 9),
+    ...view,
+  };
+}
+
+const connectors: ConnectorView[] = [
+  connector({ id: "gmail", kind: "builtin", preset: "gmail", name: "Gmail", description: "Search and read your mail, write drafts, and send with your approval.", status: { state: "ok", message: "Connected as avery@example.com." }, toolCount: 5 }),
+  connector({ id: "jobs", kind: "builtin", preset: "jobs", name: "Job boards", description: "Scan Ashby, Greenhouse and Lever boards from your tracker folder.", botIds: ["bot-rivet"], status: { state: "ok", message: "31 boards in your tracker folder" }, toolCount: 2 }),
+  connector({ id: "tracker", kind: "builtin", preset: "tracker", name: "Job tracker", description: "Read your application tracker, a CSV file or a Google Sheet.", status: { state: "unknown", message: "Choose a tracker folder" }, toolCount: 1 }),
+  connector({
+    id: "mcp-github",
+    kind: "mcp",
+    preset: "github",
+    name: "GitHub",
+    description: catalog[0].description,
+    botIds: ["bot-nova", "bot-rivet"],
+    transport: catalog[0].transport,
+    savedKeys: ["Authorization"],
+    toolOverrides: { push_files: { enabled: false, risk: null }, get_file_contents: { enabled: true, risk: null }, create_issue: { enabled: true, risk: "safe" } },
+    status: { state: "ok", message: "Connected. 9 tools." },
+    toolCount: 9,
+  }),
+  connector({
+    id: "mcp-notion",
+    kind: "mcp",
+    preset: "notion",
+    name: "Notion",
+    description: catalog[1].description,
+    transport: catalog[1].transport,
+    savedKeys: ["NOTION_TOKEN"],
+    status: { state: "error", message: "Notion rejected the integration secret (401)." },
+  }),
+  connector({
+    id: "mcp-home",
+    kind: "mcp",
+    name: "Home Assistant",
+    description: "",
+    enabled: false,
+    transport: { type: "http", url: "http://homeassistant.local:8123/mcp_server/sse", headerKeys: ["Authorization"] },
+    savedKeys: ["Authorization"],
+    status: { state: "off", message: "Turned off" },
+    toolCount: 14,
+  }),
+];
+
+const t = (name: string, description: string, risk: "safe" | "risky"): Omit<ConnectorTool, "enabled" | "riskOverride"> => ({ name, description, risk });
+const connectorTools: Record<string, Omit<ConnectorTool, "enabled" | "riskOverride">[]> = {
+  gmail: [
+    t("search", "Search your mail with Gmail search words, newest first.", "safe"),
+    t("read_message", "Read one message: sender, subject, date and text.", "safe"),
+    t("list_labels", "List your labels and how many unread messages each has.", "safe"),
+    t("create_draft", "Write a draft reply or a new message. Nothing is sent.", "safe"),
+    t("send", "Send a message from your address.", "risky"),
+  ],
+  jobs: [t("scan_boards", "Scan the boards in your tracker folder for new roles.", "safe"), t("shortlist", "Rank scanned roles against your filters.", "safe")],
+  tracker: [t("read", "Read the rows of your application tracker.", "safe")],
+  "mcp-github": [
+    t("search_repositories", "Search GitHub repositories.", "safe"),
+    t("get_file_contents", "Read a file or directory from a repository.", "safe"),
+    t("list_issues", "List issues in a repository with filters.", "safe"),
+    t("get_pull_request", "Read a pull request and its status.", "safe"),
+    t("search_code", "Search code across GitHub.", "safe"),
+    t("create_issue", "Open a new issue in a repository.", "risky"),
+    t("add_issue_comment", "Comment on an issue or pull request.", "risky"),
+    t("create_pull_request", "Open a pull request from a branch.", "risky"),
+    t("push_files", "Commit and push several files in one commit.", "risky"),
+  ],
+  "mcp-home": Array.from({ length: 14 }, (_, i) => t(`Hass${["TurnOn", "TurnOff", "LightSet", "ClimateSet", "MediaPause", "MediaUnpause", "MediaNext", "SetVolume", "CancelTimer", "ListAddItem", "GetState", "GetLiveContext", "HassBroadcast", "HassVacuumStart"][i]}`, "Home Assistant intent.", i > 9 ? "safe" : "risky")),
+};
+
+function toolsOf(id: string): ConnectorTool[] {
+  const view = connectors.find((c) => c.id === id);
+  return (connectorTools[id] ?? []).map((tool) => {
+    const override = view?.toolOverrides[tool.name];
+    return { ...tool, enabled: override?.enabled ?? true, riskOverride: override?.risk ?? null };
+  });
+}
 const browser = new Map<string, BrowserStatus>();
 const panes = new Map<string, PaneState>();
 const JOB_URL = "https://jobs.northwind.example/roles/senior-platform-engineer";
@@ -587,8 +809,89 @@ mockIPC(
       case "vault_list":
         return vault;
       case "vault_save":
-        vault.push({ host: args.host, username: args.username });
+        if (!vault.some((v) => v.host === args.host && v.username === args.username)) vault.push({ host: args.host, username: args.username, hasTotp: false });
         return vault;
+      case "vault_totp_save": {
+        const login = vault.find((v) => v.host === args.host && v.username === args.username);
+        if (!login) throw "Save the login first.";
+        if (!/^otpauth:\/\/totp\//i.test(args.secret) && !/^[A-Z2-7 =]{16,}$/i.test(args.secret)) throw "That is not an otpauth:// link or a base32 secret.";
+        login.hasTotp = true;
+        return totp(args.host);
+      }
+      case "vault_totp_code":
+        return vault.find((v) => v.host === args.host && v.username === args.username)?.hasTotp ? totp(args.host) : null;
+      case "vault_reveal":
+        audit.unshift({ at: Date.now(), botId: "", site: args.host, user: args.username, action: "reveal" });
+        return "correct-horse-battery-staple";
+      case "vault_import_csv":
+        for (const [host, username] of [["indeed.com", "avery@example.com"], ["workday.com", "avery@example.com"], ["lever.co", "avery@example.com"]]) {
+          if (!vault.some((v) => v.host === host)) vault.push({ host, username, hasTotp: false });
+        }
+        return {
+          format: "chrome",
+          added: 14,
+          replaced: 0,
+          skipped: 2,
+          duplicates: 3,
+          withTotp: 1,
+        };
+      case "vault_generate":
+        return generate(args.length, args.symbols);
+      case "vault_grants_list":
+        return grants;
+      case "vault_grant_save": {
+        const grant = args.grant as VaultGrant;
+        const at = grants.findIndex((g) => g.site === grant.site && g.user === grant.user);
+        if (at >= 0) grants[at] = grant;
+        else grants.push(grant);
+        return grants;
+      }
+      case "vault_audit_list":
+        return audit.slice(0, args.limit);
+      case "connectors_list":
+        return connectors;
+      case "catalog_list":
+        return catalog;
+      case "connector_tools":
+        return toolsOf(args.id);
+      case "connector_save": {
+        const draft = args.draft;
+        const preset = catalog.find((c) => c.id === draft.preset);
+        const existing = connectors.find((c) => c.id === draft.id);
+        const keys = draft.transport ? (draft.transport.type === "stdio" ? draft.transport.envKeys : draft.transport.headerKeys) : [];
+        const view = connector({
+          ...(existing ?? {}),
+          id: draft.id || id("mcp"),
+          kind: draft.kind,
+          name: draft.name,
+          enabled: draft.enabled,
+          botIds: draft.botIds,
+          toolOverrides: draft.toolOverrides,
+          preset: draft.preset,
+          description: existing?.description ?? preset?.description ?? "",
+          transport: draft.transport,
+          savedKeys: [...new Set([...(existing?.savedKeys ?? []), ...Object.keys(draft.secrets).filter((k: string) => keys.includes(k))])],
+          status: draft.enabled ? (existing?.status ?? { state: "unknown", message: "Not tested yet" }) : { state: "off", message: "Turned off" },
+        });
+        if (existing) connectors[connectors.indexOf(existing)] = view;
+        else connectors.push(view);
+        return view;
+      }
+      case "connector_delete": {
+        const at = connectors.findIndex((c) => c.id === args.id);
+        if (at >= 0) connectors.splice(at, 1);
+        return at >= 0;
+      }
+      case "connector_test": {
+        const view = connectors.find((c) => c.id === args.id)!;
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        if (view.id === "mcp-notion") return { ok: false, message: view.status.message, tools: 0 };
+        const tools = connectorTools[view.id]?.length ?? 6;
+        if (!connectorTools[view.id]) connectorTools[view.id] = Array.from({ length: 6 }, (_, i) => t(["search", "read_page", "list_items", "create_item", "update_item", "delete_item"][i], "A tool from this server.", i < 3 ? "safe" : "risky"));
+        view.status = { state: "ok", message: `Connected · ${tools} tools` };
+        view.toolCount = tools;
+        return { ok: true, message: `Connected. The server offers ${tools} tools.`, tools };
+      }
       case "vault_remove":
         vault.splice(0, vault.length, ...vault.filter((v) => v.host !== args.host || v.username !== args.username));
         return vault;

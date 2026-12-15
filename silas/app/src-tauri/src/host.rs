@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use silas_ai::{Action, Risk, ToolCall, ToolHost, ToolSpec};
 use silas_browser::agent::web_url;
 use silas_browser::BrowserTools;
+use silas_connectors::framework::ConnectorHub;
 use silas_core::memory::MemoryNote;
 use silas_core::model::Bot;
 use silas_core::skills::{self, Skill};
@@ -14,9 +15,10 @@ use tauri::{AppHandle, Emitter};
 
 use crate::browser::BotBrowser;
 use crate::commands::connectors::{open_browser, session};
-use crate::commands::replies::{apply_action, attachment, gmail_confirmations, job_scan};
+use crate::commands::replies::{apply_action, attachment};
 use crate::dto::BrowserEvent;
 use crate::state::AppState;
+use crate::vault_gate::VaultGate;
 
 const MEMORY_SEARCH_LIMIT: usize = 8;
 
@@ -79,14 +81,6 @@ pub fn tool_specs(app_actions: bool, application: ApplicationBrowser) -> Vec<Too
             json!({ "file": text("The file's name or full path.") }),
             &["file"],
         ),
-        spec(
-            "gmail_search_confirmations",
-            "Search the person's Gmail for job application confirmation emails. Read only.",
-            Risk::Safe,
-            json!({}),
-            &[],
-        ),
-        spec("jobs_scan", "Scan employer job boards against the person's job tracker.", Risk::Safe, json!({}), &[]),
         spec("create_chat", "Start a new chat between you and the person.", Risk::Risky, json!({ "title": text("The new chat's title.") }), &["title"]),
         spec("rename_chat", "Rename the current chat.", Risk::Risky, json!({ "title": text("The new title.") }), &["title"]),
         spec(
@@ -126,10 +120,11 @@ pub fn tool_specs(app_actions: bool, application: ApplicationBrowser) -> Vec<Too
         .collect()
 }
 
-/// The app's tools followed by the bot's browser tools, when it has a browser.
-pub fn all_specs(app_actions: bool, application: ApplicationBrowser, browser: Option<&BrowserTools>) -> Vec<ToolSpec> {
+/// The app's tools, then the bot's browser tools and the tools of the connectors it may use.
+pub fn all_specs(app_actions: bool, application: ApplicationBrowser, browser: Option<&BrowserTools>, connectors: Option<&ConnectorHub>) -> Vec<ToolSpec> {
     let mut specs = tool_specs(app_actions, application);
     specs.extend(browser.map(BrowserTools::specs).unwrap_or_default());
+    specs.extend(connectors.map(ToolHost::specs).unwrap_or_default());
     specs
 }
 
@@ -173,6 +168,8 @@ pub struct AppToolHost {
     /// The bot's embedded browser; none where the app has no window for it.
     pub browser: Option<BotBrowser>,
     pub application: ApplicationBrowser,
+    /// Tools of the connectors this bot may use.
+    pub connectors: Option<ConnectorHub>,
 }
 
 impl AppToolHost {
@@ -231,7 +228,9 @@ impl AppToolHost {
             let page = browser.tools.call(&open).await?;
             return Ok(format!("{page}\n\nThe page is open in your browser beside the chat. Fill what you can; the person reviews and submits the application."));
         }
-        let status = open_browser(&self.app, &self.state, &self.chat_id, &url).await?;
+        let host = url::Url::parse(&url).ok().and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_default();
+        let use_vault = VaultGate::new(&self.state.data_dir, self.state.store.clone(), &self.bot.id).allows(&host);
+        let status = open_browser(&self.app, &self.state, &self.chat_id, &url, use_vault).await?;
         let detail = status.detail.clone();
         let _ = self.app.emit("browser:status", BrowserEvent { chat_id: self.chat_id.clone(), status });
         Ok(if detail.is_empty() { format!("Opened {url} in the application browser.") } else { detail })
@@ -241,12 +240,15 @@ impl AppToolHost {
 #[async_trait]
 impl ToolHost for AppToolHost {
     fn specs(&self) -> Vec<ToolSpec> {
-        all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()))
+        all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()), self.connectors.as_ref())
     }
 
     async fn call(&self, call: &ToolCall) -> Result<String> {
         if let Some(browser) = self.browser.as_ref().filter(|b| b.tools.specs().iter().any(|spec| spec.name == call.name)) {
             return browser.tools.call(call).await;
+        }
+        if let Some(hub) = self.connectors.as_ref().filter(|hub| hub.specs().iter().any(|spec| spec.name == call.name)) {
+            return hub.call(call).await;
         }
         let arguments = &call.arguments;
         match call.name.as_str() {
@@ -271,11 +273,6 @@ impl ToolHost for AppToolHost {
                 let wanted = required(arguments, "file")?;
                 let path = library_file(&self.bot.library, &wanted).with_context(|| format!("{wanted} is not in your library."))?;
                 attachment(&path)
-            }
-            "gmail_search_confirmations" => gmail_confirmations().await,
-            "jobs_scan" => {
-                let folder = self.state.ws().job_folder.clone();
-                job_scan(folder).await
             }
             "create_chat" => self.apply(Action::CreateChat { title: required(arguments, "title")? }),
             "rename_chat" => self.apply(Action::RenameChat { title: required(arguments, "title")? }),
@@ -339,7 +336,7 @@ mod tests {
         assert_eq!(names(&external, Risk::Risky), ["create_chat", "rename_chat", "save_routine", "open_browser", "browser_read_jobs"]);
         assert_eq!(
             names(&external, Risk::Safe),
-            ["memory_save", "memory_search", "memory_forget", "load_skill", "list_chats", "read_library_file", "gmail_search_confirmations", "jobs_scan"]
+            ["memory_save", "memory_search", "memory_forget", "load_skill", "list_chats", "read_library_file"]
         );
         let embedded = tool_specs(true, ApplicationBrowser::Embedded);
         assert_eq!(names(&embedded, Risk::Risky), ["create_chat", "rename_chat", "save_routine", "open_browser"]);
@@ -356,7 +353,7 @@ mod tests {
     fn the_bots_browser_tools_join_the_app_tools_once_each() {
         let tools = browser_tools();
         for application in [ApplicationBrowser::Embedded, ApplicationBrowser::External] {
-            let specs = all_specs(true, application, Some(&tools));
+            let specs = all_specs(true, application, Some(&tools), None);
             let mut seen: Vec<&str> = specs.iter().map(|s| s.name.as_str()).collect();
             seen.sort_unstable();
             seen.dedup();
@@ -368,13 +365,13 @@ mod tests {
             assert!(risky.contains(&"browser_click_sensitive") && risky.contains(&"browser_sign_in"));
             assert!(!risky.contains(&"browser_click"));
         }
-        let without = all_specs(true, ApplicationBrowser::Embedded, None);
+        let without = all_specs(true, ApplicationBrowser::Embedded, None, None);
         assert!(!without.iter().any(|s| s.name.starts_with("browser_")));
     }
 
     #[test]
     fn every_schema_is_a_closed_object_listing_its_required_fields() {
-        for spec in all_specs(true, ApplicationBrowser::External, Some(&browser_tools())) {
+        for spec in all_specs(true, ApplicationBrowser::External, Some(&browser_tools()), None) {
             assert_eq!(spec.parameters["type"], "object", "{}", spec.name);
             for field in spec.parameters["required"].as_array().unwrap() {
                 assert!(spec.parameters["properties"].get(field.as_str().unwrap()).is_some(), "{}", spec.name);

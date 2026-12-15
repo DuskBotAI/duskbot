@@ -5,3 +5,4 @@ pub mod knowledge;
 pub mod providers;
 pub mod replies;
 pub mod workspace;
+pub mod vault;

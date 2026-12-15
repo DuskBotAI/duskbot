@@ -15,6 +15,7 @@ use uuid::Uuid;
 
 use crate::approval::Approvals;
 use crate::browser::EmbeddedBrowsers;
+use crate::connections::Connections;
 use crate::dto::WorkspaceView;
 use crate::local_settings::LocalSettings;
 
@@ -36,7 +37,7 @@ pub struct BrowserEntry {
 
 pub struct AppState {
     pub data_dir: PathBuf,
-    pub store: Store,
+    pub store: Arc<Store>,
     pub workspace: Mutex<Workspace>,
     /// Keys entered with "Use for this session"; never written anywhere.
     pub session_keys: Mutex<HashMap<Provider, String>>,
@@ -47,16 +48,19 @@ pub struct AppState {
     pub approvals: Arc<Approvals>,
     pub embedded: EmbeddedBrowsers,
     pub local: Mutex<LocalSettings>,
+    pub connections: Connections,
 }
 
 impl AppState {
     pub fn open() -> Result<Self> {
         let data_dir = paths::data_dir()?;
-        let store = Store::open(&paths::database_path()?)?;
+        let store = Arc::new(Store::open(&paths::database_path()?)?);
         if let Ok(legacy) = paths::legacy_workspace_json() {
             store.import_legacy_json(&legacy).context("Import the earlier workspace.json")?;
         }
         let workspace = store.load()?;
+        let bot_ids: Vec<String> = workspace.bots.iter().map(|b| b.id.clone()).collect();
+        crate::vault_gate::grant_existing_logins(&data_dir, &store, &bot_ids).context("Give earlier vault logins to the bots")?;
         Ok(Self {
             store,
             workspace: Mutex::new(workspace),
@@ -68,6 +72,7 @@ impl AppState {
             approvals: Arc::default(),
             embedded: EmbeddedBrowsers::default(),
             local: Mutex::new(LocalSettings::load(&data_dir)),
+            connections: Connections::default(),
             data_dir,
         })
     }

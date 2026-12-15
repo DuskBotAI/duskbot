@@ -7,7 +7,7 @@ use std::{
 use anyhow::Result;
 use serde_json::{json, Value};
 use silas_ai::tools::ToolCall;
-use silas_browser::{agent::LoginLookup, BrowserTools, CdpDriver, CdpLaunch, Control, PageDriver};
+use silas_browser::{agent::{LoginLookup, TotpLookup}, BrowserTools, CdpDriver, CdpLaunch, Control, PageDriver};
 use silas_connectors::{secret::SecretStore, vault::Vault};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -44,6 +44,29 @@ const LOGIN: &str = r#"<!doctype html><title>Sign in</title>
   <button type="submit">Sign in</button>
 </form>"#;
 
+const LOGIN_WITH_CODE: &str = r#"<!doctype html><title>Sign in</title>
+<form onsubmit="event.preventDefault()">
+  <label>Email <input id="user" type="email"></label>
+  <label>Password <input id="pass" type="password"></label>
+  <label>Authenticator code <input id="otp" autocomplete="one-time-code" inputmode="numeric"></label>
+  <button type="submit">Sign in</button>
+</form>"#;
+
+const CODE_PAGE: &str = r#"<!doctype html><title>Two-step verification</title>
+<form onsubmit="event.preventDefault()">
+  <label>Enter the code from your authenticator app for your email account
+    <input id="code" name="code" inputmode="numeric"></label>
+  <button type="submit">Verify</button>
+</form>"#;
+
+const CODE_BOXES: &str = r#"<!doctype html><title>Verify</title>
+<form onsubmit="event.preventDefault()"><div>
+  <input class="d" maxlength="1" inputmode="numeric" aria-label="Digit 1 of the code" autocomplete="one-time-code">
+  <input class="d" maxlength="1" inputmode="numeric" aria-label="Digit 2"><input class="d" maxlength="1" inputmode="numeric" aria-label="Digit 3">
+  <input class="d" maxlength="1" inputmode="numeric" aria-label="Digit 4"><input class="d" maxlength="1" inputmode="numeric" aria-label="Digit 5">
+  <input class="d" maxlength="1" inputmode="numeric" aria-label="Digit 6">
+</div><button type="submit">Continue</button></form>"#;
+
 const CAPTCHA: &str = r#"<!doctype html><title>Check</title>
 <p>Verify you are human</p><div class="g-recaptcha" style="width:300px;height:80px"></div>"#;
 
@@ -53,6 +76,9 @@ fn page(path: &str) -> String {
         "/form" => FORM.into(),
         "/search" => SEARCH.into(),
         "/login" => LOGIN.into(),
+        "/login-code" => LOGIN_WITH_CODE.into(),
+        "/code" => CODE_PAGE.into(),
+        "/code-boxes" => CODE_BOXES.into(),
         "/captcha" => CAPTCHA.into(),
         "/results" => format!("<!doctype html><title>Results</title><p>Results for {}</p>", query.replace('+', " ")),
         _ => format!("<!doctype html><title>Page</title><p>Route {route}</p>"),
@@ -111,9 +137,12 @@ impl SecretStore for TestStore {
     }
 }
 
+const TOTP_SECRET: &str = "JBSWY3DPEHPK3PXP";
+
 struct Browser {
     driver: Arc<CdpDriver>,
     tools: BrowserTools,
+    vault: Arc<Vault<TestStore>>,
     base: String,
     _profile: tempfile::TempDir,
     _vault: tempfile::TempDir,
@@ -132,11 +161,15 @@ impl Browser {
         };
         let driver = Arc::new(CdpDriver::launch(&exe, profile.path(), &options).await.expect("Chromium starts"));
         let vault_dir = tempfile::tempdir().unwrap();
-        let vault = Vault::with_store(vault_dir.path(), TestStore::default());
+        let vault = Arc::new(Vault::with_store(vault_dir.path(), TestStore::default()));
         vault.save("127.0.0.1", "me@example.test", PASSWORD, false).unwrap();
-        let logins: LoginLookup = Arc::new(move |host: &str| vault.login_for(host));
-        let tools = BrowserTools::with_logins(driver.clone(), Arc::new(Control::new()), logins);
-        Some(Self { driver, tools, base: serve().await, _profile: profile, _vault: vault_dir })
+        vault.totp_save("127.0.0.1", "me@example.test", TOTP_SECRET).unwrap();
+        let lookup = vault.clone();
+        let logins: LoginLookup = Arc::new(move |host: &str| lookup.login_for(host));
+        let lookup = vault.clone();
+        let codes: TotpLookup = Arc::new(move |host: &str| lookup.totp_for(host).map(|found| found.code));
+        let tools = BrowserTools::with_logins(driver.clone(), Arc::new(Control::new()), logins).with_totp(codes);
+        Some(Self { driver, tools, vault, base: serve().await, _profile: profile, _vault: vault_dir })
     }
 
     async fn call(&self, name: &str, arguments: Value) -> String {
@@ -264,6 +297,45 @@ async fn sign_in_fills_the_saved_login_without_showing_the_password() {
     let refused = browser.call("browser_sign_in", json!({})).await;
     assert!(refused.starts_with("No login is saved for localhost."), "{refused}");
     assert_eq!(browser.eval("document.getElementById('pass').value").await, "");
+    browser.driver.close().await;
+}
+
+#[tokio::test]
+async fn sign_in_fills_one_time_codes_without_showing_them() {
+    let Some(browser) = Browser::start("totp").await else { return };
+    let totp = browser.vault.totp("127.0.0.1", "me@example.test").unwrap().unwrap();
+    let current = |typed: &Value| {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+        [now, now - 30].iter().any(|&at| typed.as_str() == Some(totp.code_at(at).as_str()))
+    };
+
+    browser.open("/login-code").await;
+    let filled = browser.call("browser_sign_in", json!({})).await;
+    assert!(filled.starts_with("Filled the saved user name and password for 127.0.0.1. Filled a one-time code. To continue, press [e"), "{filled}");
+    assert_eq!(browser.eval("document.getElementById('user').value").await, "me@example.test");
+    let typed = browser.eval("document.getElementById('otp').value").await;
+    assert!(current(&typed), "{typed}");
+    let snapshot = browser.call("browser_snapshot", json!({})).await;
+    for output in [&filled, &snapshot] {
+        assert!(!output.contains(typed.as_str().unwrap()) && !output.contains(PASSWORD), "{output}");
+    }
+
+    browser.open("/code").await;
+    let second_step = browser.call("browser_sign_in", json!({})).await;
+    assert!(second_step.starts_with("Filled a one-time code. To continue, press [e") && second_step.contains("Verify"), "{second_step}");
+    let typed = browser.eval("document.getElementById('code').value").await;
+    assert!(current(&typed), "{typed}");
+    assert!(!second_step.contains(typed.as_str().unwrap()));
+
+    browser.open("/code-boxes").await;
+    let boxes = browser.call("browser_sign_in", json!({})).await;
+    assert!(boxes.starts_with("Filled a one-time code."), "{boxes}");
+    let digits = browser.eval("[...document.querySelectorAll('.d')].map(e => e.value).join('')").await;
+    assert!(current(&digits), "{digits}");
+
+    browser.open("/login").await;
+    let plain = browser.call("browser_sign_in", json!({})).await;
+    assert!(!plain.contains("one-time code"), "{plain}");
     browser.driver.close().await;
 }
 

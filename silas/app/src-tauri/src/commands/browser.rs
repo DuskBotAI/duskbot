@@ -9,7 +9,7 @@ pub fn embedded(app: &AppHandle, state: &AppState, bot_id: &str) -> Res<Arc<Embe
     if !state.ws().bots.iter().any(|bot| bot.id == bot_id) {
         return Err("This bot no longer exists.".into());
     }
-    Ok(state.embedded.get(app, &state.data_dir, bot_id).driver)
+    Ok(state.embedded.get(app, &state.data_dir, &state.store, bot_id).driver)
 }
 
 #[tauri::command]

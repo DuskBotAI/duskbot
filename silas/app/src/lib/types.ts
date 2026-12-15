@@ -247,6 +247,134 @@ export interface MigrationUndone {
 export interface VaultLogin {
   host: string;
   username: string;
+  /** A one-time-code secret is saved next to the password. */
+  hasTotp: boolean;
+}
+
+/** Which bots may use one login. Empty `botIds` means no bot; a login without a grant is the same. */
+export interface VaultGrant {
+  site: string;
+  user: string;
+  botIds: string[];
+}
+
+export type VaultAction = "fill" | "totp" | "reveal";
+
+/** One use of a saved login. `botId` is empty when the person used it themselves. */
+export interface VaultUse {
+  at: number;
+  botId: string;
+  site: string;
+  user: string;
+  action: VaultAction;
+}
+
+export interface TotpCode {
+  code: string;
+  secondsLeft: number;
+  period: number;
+}
+
+export type ExportFormat = "chrome" | "firefox" | "bitwarden" | "one_password";
+
+/** `skipped` rows were not logins or lacked a website, user name or password; `duplicates` were already saved and left alone. */
+export interface VaultImportReport {
+  format: ExportFormat;
+  added: number;
+  replaced: number;
+  skipped: number;
+  duplicates: number;
+  /** Imported logins that brought a one-time-code secret. */
+  withTotp: number;
+}
+
+export type ConnectorKind = "builtin" | "mcp";
+
+export interface ToolOverride {
+  enabled: boolean;
+  /** Null keeps the tool's own risk. */
+  risk: Risk | null;
+}
+
+/** How Silas starts or reaches an MCP server. Key values live in the keychain, never here. */
+export type McpTransport =
+  | { type: "stdio"; command: string; args: string[]; envKeys: string[]; env?: Record<string, string> }
+  | { type: "http"; url: string; headerKeys: string[] };
+
+export type ConnectorState = "ok" | "error" | "off" | "unknown";
+
+export interface ConnectorStatusView {
+  state: ConnectorState;
+  message: string;
+}
+
+export interface ConnectorView {
+  id: string;
+  kind: ConnectorKind;
+  name: string;
+  description: string;
+  enabled: boolean;
+  /** Empty means every bot. */
+  botIds: string[];
+  toolOverrides: Record<string, ToolOverride>;
+  /** The built-in connector ("gmail", "jobs", "tracker") or the catalog entry it came from; empty for a custom server. */
+  preset: string;
+  transport: McpTransport | null;
+  /** Keys that have a value saved in the keychain. */
+  savedKeys: string[];
+  status: ConnectorStatusView;
+  /** Null until the connector has listed its tools. */
+  toolCount: number | null;
+  createdAt: number;
+}
+
+export interface ConnectorDraft {
+  /** Empty for a new connector. */
+  id: string;
+  kind: ConnectorKind;
+  name: string;
+  enabled: boolean;
+  botIds: string[];
+  toolOverrides: Record<string, ToolOverride>;
+  preset: string;
+  transport: McpTransport | null;
+  /** New key values to save in the keychain; a key left out keeps its saved value. */
+  secrets: Record<string, string>;
+}
+
+export interface ConnectorTool {
+  name: string;
+  description: string;
+  /** The tool's own risk before any override. */
+  risk: Risk;
+  enabled: boolean;
+  riskOverride: Risk | null;
+}
+
+export interface ConnectorTest {
+  ok: boolean;
+  message: string;
+  tools: number;
+}
+
+/** A value a catalog entry needs: a secret key for the keychain, or a plain setting such as a folder. */
+export interface CatalogKey {
+  name: string;
+  label: string;
+  /** Where to create the key; empty for plain settings. */
+  helpUrl: string;
+  secret: boolean;
+}
+
+export interface CatalogEntry {
+  id: string;
+  name: string;
+  description: string;
+  transport: McpTransport;
+  keys: CatalogKey[];
+  docsUrl: string;
+  /** What must be installed first, such as "Node.js (npx)"; empty when nothing is. */
+  requires: string;
 }
 
 export type BrowserState = "idle" | "starting" | "running" | "needs_you" | "finished" | "failed";

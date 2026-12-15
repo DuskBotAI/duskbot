@@ -185,3 +185,71 @@ async fn snapshots_and_outputs_are_bounded() {
     let read = tools.call(&call("browser_read", json!({"ref": "e2"}))).await.unwrap();
     assert!(read.len() <= READ_LIMIT);
 }
+
+fn code_page(name: &str, args: &Value) -> Value {
+    match name {
+        "sign_in" => json!({"user": false, "password": false, "otp": true, "submit": null}),
+        "code_field" => json!({"otp": true}),
+        "fill_code" => {
+            assert_eq!(args["code"], "246810");
+            json!({"filled": true, "submit": "[e3] button \"Verify\""})
+        }
+        "snapshot" => json!({"lines": ["[e2] textbox \"Code\" = \"246810\""]}),
+        _ => json!({}),
+    }
+}
+
+#[tokio::test]
+async fn one_time_codes_are_filled_from_the_lookup_and_never_shown() {
+    let driver = FakeDriver::new(code_page);
+    let (tools, _) = tools(driver.clone());
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let seen = asked.clone();
+    let tools = tools.with_totp(Arc::new(move |host: &str| {
+        seen.lock().unwrap().push(host.to_owned());
+        Some("246810".to_owned())
+    }));
+    let filled = tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert_eq!(filled, "Filled a one-time code. To continue, press [e3] button \"Verify\" with browser_click.");
+    assert_eq!(*asked.lock().unwrap(), ["shop.example"]);
+    assert_eq!(driver.log()[1], r#"fill_code {"code":"246810","site":"shop.example"}"#);
+    let snapshot = tools.call(&call("browser_snapshot", json!({}))).await.unwrap();
+    assert!(!snapshot.contains("246810") && snapshot.contains(HIDDEN), "{snapshot}");
+
+    *driver.url.lock().unwrap() = "https://elsewhere.example/2fa".into();
+    let without_login = tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert!(without_login.starts_with("Filled a one-time code."), "{without_login}");
+    assert_eq!(asked.lock().unwrap().last().unwrap(), "elsewhere.example");
+}
+
+#[tokio::test]
+async fn without_a_granted_code_the_user_is_asked() {
+    let driver = FakeDriver::new(code_page);
+    let (refused, _) = tools(driver.clone());
+    let refused = refused.with_totp(Arc::new(|_: &str| None));
+    let text = refused.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert!(text.starts_with("The page asks for a one-time code and none is available to you."), "{text}");
+    assert!(!driver.log().iter().any(|line| line.starts_with("fill_code")));
+
+    let driver = FakeDriver::new(code_page);
+    let (plain, _) = tools(driver.clone());
+    *driver.url.lock().unwrap() = "https://elsewhere.example/2fa".into();
+    let text = plain.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert!(text.starts_with("No login is saved for elsewhere.example."), "{text}");
+    assert!(driver.log().is_empty());
+}
+
+#[tokio::test]
+async fn a_code_field_beside_the_login_is_filled_in_the_same_step() {
+    let driver = FakeDriver::new(|name, args| match name {
+        "sign_in" => json!({"user": true, "password": true, "otp": true, "submit": "[e9] button \"Sign in\""}),
+        _ => code_page(name, args),
+    });
+    let (tools, _) = tools(driver.clone());
+    let tools = tools.with_totp(Arc::new(|_: &str| Some("246810".to_owned())));
+    let filled = tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert_eq!(
+        filled,
+        "Filled the saved user name and password for shop.example. Filled a one-time code. To continue, press [e3] button \"Verify\" with browser_click."
+    );
+}

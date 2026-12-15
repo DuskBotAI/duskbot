@@ -1,47 +1,24 @@
-use std::path::{Path, PathBuf};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
+use silas_ai::Risk;
 use silas_browser::{Contact, Session, Status};
+use silas_connectors::catalog::{self, Preset};
+use silas_connectors::framework::{Connector, ConnectorStatus};
 use silas_connectors::gmail::{self, GmailAuth, GoogleClient};
 use silas_connectors::imap::{self, AppPassword};
-use silas_connectors::{jobs, vault};
+use silas_connectors::mcp::{self, McpTransport};
+use silas_core::connectors::{ConnectorConfig, ConnectorKind, ToolOverride, ToolRisk};
 use silas_core::profile;
 use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::dto::{BrowserEvent, BrowserStatusView, CheckOutcome, ReplyDone};
+use crate::connections::{builtin, check_draft, configs, mcp_config, preset_of, ConnectorDraft, WARM_TIMEOUT};
 use crate::state::{lock, new_message, text, AppState, BrowserEntry, Res, Shared};
-
-#[derive(Serialize)]
-pub struct VaultLogin {
-    host: String,
-    username: String,
-}
-
-fn logins(data_dir: &Path) -> Res<Vec<VaultLogin>> {
-    Ok(vault::list(data_dir).map_err(text)?.into_iter().map(|e| VaultLogin { host: e.site, username: e.user }).collect())
-}
-
-#[tauri::command]
-pub async fn vault_list(shared: State<'_, Shared>) -> Res<Vec<VaultLogin>> {
-    logins(&shared.get()?.data_dir)
-}
-
-#[tauri::command]
-pub async fn vault_save(shared: State<'_, Shared>, host: String, username: String, password: String) -> Res<Vec<VaultLogin>> {
-    let state = shared.get()?;
-    vault::save(&state.data_dir, host.trim(), username.trim(), &password, true).map_err(text)?;
-    logins(&state.data_dir)
-}
-
-#[tauri::command]
-pub async fn vault_remove(shared: State<'_, Shared>, host: String, username: String) -> Res<Vec<VaultLogin>> {
-    let state = shared.get()?;
-    vault::remove(&state.data_dir, &host, &username).map_err(text)?;
-    logins(&state.data_dir)
-}
 
 fn status_view(chat_id: &str, url: &str, status: &Status) -> BrowserStatusView {
     let state = if status.finished {
@@ -90,12 +67,13 @@ fn watch(app: AppHandle, chat_id: String, url: String, session: Arc<Session>) {
     });
 }
 
-pub async fn open_browser(app: &AppHandle, state: &AppState, chat_id: &str, url: &str) -> anyhow::Result<BrowserStatusView> {
+/// `use_vault` lets the external session sign in with the vault login for the page's site.
+pub async fn open_browser(app: &AppHandle, state: &AppState, chat_id: &str, url: &str, use_vault: bool) -> anyhow::Result<BrowserStatusView> {
     if let Some(previous) = lock(&state.browsers).remove(chat_id) {
         previous.session.stop();
     }
     let profile_dir = Some(state.data_dir.join("browser-profile"));
-    let opened = Arc::new(Session::open(chat_id, url, profile_dir, contact(state), Some(&state.data_dir)).await?);
+    let opened = Arc::new(Session::open(chat_id, url, profile_dir, contact(state), use_vault.then_some(state.data_dir.as_path())).await?);
     lock(&state.browsers).insert(chat_id.to_owned(), BrowserEntry { session: opened.clone(), url: url.to_owned() });
     let view = status_view(chat_id, url, &opened.poll());
     watch(app.clone(), chat_id.to_owned(), url.to_owned(), opened);
@@ -105,7 +83,7 @@ pub async fn open_browser(app: &AppHandle, state: &AppState, chat_id: &str, url:
 #[tauri::command]
 pub async fn browser_open(app: AppHandle, shared: State<'_, Shared>, chat_id: String, url: String) -> Res<BrowserStatusView> {
     let state = shared.get()?;
-    open_browser(&app, &state, &chat_id, url.trim()).await.map_err(text)
+    open_browser(&app, &state, &chat_id, url.trim(), true).await.map_err(text)
 }
 
 #[tauri::command]
@@ -162,7 +140,7 @@ pub async fn gmail_connect(app: AppHandle, request: GmailConnect) -> Res<CheckOu
         "oauth" => {
             let file = PathBuf::from(request.client_file.ok_or("Choose your Google desktop client file.")?);
             let client = GoogleClient::from_file(&file).map_err(text)?;
-            let authorization = gmail::connect(&client).await.map_err(text)?;
+            let authorization = gmail::connect_compose(&client).await.map_err(text)?;
             app.opener().open_url(authorization.url.clone(), None::<&str>).map_err(|e| e.to_string())?;
             match authorization.finish().await {
                 Ok(credential) => GmailAuth::OAuth(credential),
@@ -182,8 +160,7 @@ pub async fn jobs_scan(app: AppHandle, shared: State<'_, Shared>, chat_id: Optio
     if folder.is_empty() {
         return Ok(CheckOutcome::failed("Choose your job tracker folder first."));
     }
-    let auth = gmail::stored().ok().flatten();
-    let report = match jobs::scan(Path::new(&folder), auth.as_ref()).await {
+    let report = match crate::commands::replies::job_scan(folder).await {
         Ok(report) => report,
         Err(error) => return Ok(CheckOutcome::failed(text(error))),
     };
@@ -194,4 +171,218 @@ pub async fn jobs_scan(app: AppHandle, shared: State<'_, Shared>, chat_id: Optio
     }
     let summary = report.lines().next().unwrap_or("Scan finished.").to_owned();
     Ok(CheckOutcome::ok(summary))
+}
+
+#[derive(Serialize)]
+pub struct StatusView {
+    state: &'static str,
+    message: String,
+}
+
+impl StatusView {
+    fn of(status: &ConnectorStatus) -> Self {
+        Self { state: if status.ok { "ok" } else { "error" }, message: status.message.clone() }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectorView {
+    id: String,
+    kind: ConnectorKind,
+    name: String,
+    description: String,
+    enabled: bool,
+    bot_ids: Vec<String>,
+    tool_overrides: BTreeMap<String, ToolOverride>,
+    preset: String,
+    transport: Option<McpTransport>,
+    saved_keys: Vec<String>,
+    status: StatusView,
+    tool_count: Option<usize>,
+    created_at: i64,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolView {
+    name: String,
+    description: String,
+    risk: Risk,
+    enabled: bool,
+    risk_override: Option<ToolRisk>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestView {
+    ok: bool,
+    message: String,
+    tools: usize,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CatalogKeyView {
+    name: String,
+    label: String,
+    help_url: String,
+    secret: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CatalogView {
+    id: String,
+    name: String,
+    description: String,
+    transport: McpTransport,
+    keys: Vec<CatalogKeyView>,
+    docs_url: String,
+    requires: String,
+}
+
+fn placeholder_label(name: &str) -> String {
+    let words = name.replace('_', " ");
+    let mut chars = words.chars();
+    chars.next().map(|first| first.to_uppercase().chain(chars).collect()).unwrap_or_default()
+}
+
+fn catalog_view(preset: Preset) -> CatalogView {
+    let mut keys: Vec<CatalogKeyView> =
+        preset.keys.into_iter().map(|k| CatalogKeyView { name: k.key, label: k.label, help_url: k.help_url, secret: true }).collect();
+    keys.extend(preset.placeholders.iter().map(|p| CatalogKeyView { name: p.clone(), label: placeholder_label(p), help_url: String::new(), secret: false }));
+    CatalogView {
+        id: preset.id,
+        name: preset.name,
+        description: preset.description,
+        transport: preset.config.transport,
+        keys,
+        docs_url: preset.docs_url,
+        requires: preset.requires,
+    }
+}
+
+fn instance(state: &AppState, configs: &[ConnectorConfig], id: &str) -> Res<Arc<dyn Connector>> {
+    let folder = state.ws().job_folder.clone();
+    state.connections.instances(configs, &folder).into_iter().find(|c| c.id() == id).ok_or_else(|| "This connector no longer exists.".to_owned())
+}
+
+async fn view(state: &AppState, config: &ConnectorConfig, connector: Option<&Arc<dyn Connector>>) -> ConnectorView {
+    let mcp = mcp_config(config);
+    let keys = mcp.as_ref().map(|m| m.secret_keys().to_vec()).unwrap_or_default();
+    let missing = mcp.as_ref().map(|m| mcp::missing_secrets(&config.id, m).unwrap_or_else(|_| keys.clone())).unwrap_or_default();
+    let saved_keys: Vec<String> = keys.iter().filter(|k| !missing.contains(k)).cloned().collect();
+    let preset = preset_of(config);
+    let description = match builtin(&config.id).filter(|_| config.kind == ConnectorKind::Builtin) {
+        Some(b) => b.description.to_owned(),
+        None => catalog::presets().into_iter().find(|p| p.id == preset).map(|p| p.description).unwrap_or_default(),
+    };
+    let status = if !config.enabled {
+        StatusView { state: "off", message: "Turned off".into() }
+    } else if !missing.is_empty() {
+        StatusView { state: "error", message: format!("Add the {} key.", missing.join(", ")) }
+    } else if let Some(status) = state.connections.last_status(&config.id) {
+        StatusView::of(&status)
+    } else if let (ConnectorKind::Builtin, Some(connector)) = (config.kind, connector) {
+        StatusView::of(&connector.status().await)
+    } else {
+        StatusView { state: "unknown", message: "Not checked yet".into() }
+    };
+    let tool_count = connector.map(|c| c.specs().len()).filter(|n| *n > 0 || config.kind == ConnectorKind::Builtin);
+    ConnectorView {
+        id: config.id.clone(),
+        kind: config.kind,
+        name: config.name.clone(),
+        description,
+        enabled: config.enabled,
+        bot_ids: config.bot_ids.clone(),
+        tool_overrides: config.tool_overrides.clone(),
+        preset,
+        transport: mcp.map(|m| m.transport),
+        saved_keys,
+        status,
+        tool_count,
+        created_at: config.created_at,
+    }
+}
+
+async fn views(state: &AppState) -> Res<Vec<ConnectorView>> {
+    let configs = configs(&state.store).map_err(text)?;
+    let folder = state.ws().job_folder.clone();
+    let instances = state.connections.instances(&configs, &folder);
+    let mut out = Vec::new();
+    for config in &configs {
+        out.push(view(state, config, instances.iter().find(|c| c.id() == config.id)).await);
+    }
+    Ok(out)
+}
+
+#[tauri::command]
+pub async fn connectors_list(shared: State<'_, Shared>) -> Res<Vec<ConnectorView>> {
+    let state = shared.get()?;
+    views(&state).await
+}
+
+/// Key values go to the keychain here and are never sent back.
+#[tauri::command]
+pub async fn connector_save(shared: State<'_, Shared>, draft: ConnectorDraft) -> Res<ConnectorView> {
+    let state = shared.get()?;
+    let existing = configs(&state.store).map_err(text)?;
+    let bot_ids: Vec<String> = state.ws().bots.iter().map(|b| b.id.clone()).collect();
+    let checked = check_draft(draft, &existing, &catalog::presets(), &bot_ids).map_err(text)?;
+    for (key, value) in &checked.secrets {
+        mcp::save_secret(&checked.config.id, key, value).map_err(text)?;
+    }
+    let saved = state.store.connector_upsert(&checked.config).map_err(text)?;
+    let configs = configs(&state.store).map_err(text)?;
+    let connector = instance(&state, &configs, &saved.id).ok();
+    Ok(view(&state, &saved, connector.as_ref()).await)
+}
+
+#[tauri::command]
+pub async fn connector_delete(shared: State<'_, Shared>, id: String) -> Res<bool> {
+    let state = shared.get()?;
+    let Some(config) = state.store.connector_get(&id).map_err(text)? else { return Ok(false) };
+    if config.kind == ConnectorKind::Builtin {
+        return Err("Built-in connectors can be turned off but not removed.".into());
+    }
+    state.connections.forget(&id);
+    if let Some(mcp) = mcp_config(&config) {
+        mcp::remove_secrets(&id, &mcp).map_err(text)?;
+    }
+    state.store.connector_delete(&id).map_err(text)
+}
+
+#[tauri::command]
+pub async fn connector_test(shared: State<'_, Shared>, id: String) -> Res<TestView> {
+    let state = shared.get()?;
+    let configs = configs(&state.store).map_err(text)?;
+    let connector = instance(&state, &configs, &id)?;
+    let status = state.connections.test(&connector).await;
+    Ok(TestView { ok: status.ok, message: status.message, tools: connector.specs().len() })
+}
+
+#[tauri::command]
+pub async fn connector_tools(shared: State<'_, Shared>, id: String) -> Res<Vec<ToolView>> {
+    let state = shared.get()?;
+    let configs = configs(&state.store).map_err(text)?;
+    let config = configs.iter().find(|c| c.id == id).ok_or("This connector no longer exists.")?;
+    let connector = instance(&state, &configs, &id)?;
+    if connector.specs().is_empty() && state.connections.last_status(&id).is_none() {
+        state.connections.check(&connector, WARM_TIMEOUT).await;
+    }
+    Ok(connector
+        .specs()
+        .into_iter()
+        .map(|spec| {
+            let choice = config.tool_overrides.get(&spec.name).copied().unwrap_or_default();
+            ToolView { name: spec.name, description: spec.description, risk: spec.risk, enabled: choice.enabled, risk_override: choice.risk }
+        })
+        .collect())
+}
+
+#[tauri::command]
+pub async fn catalog_list() -> Res<Vec<CatalogView>> {
+    Ok(catalog::presets().into_iter().map(catalog_view).collect())
 }

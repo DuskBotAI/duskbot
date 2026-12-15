@@ -1,3 +1,4 @@
+pub mod connectors;
 pub mod import;
 pub mod memory;
 pub mod migration;
@@ -6,5 +7,6 @@ pub mod paths;
 pub mod profile;
 pub mod skills;
 pub mod store;
+pub mod vault_access;
 
 pub use store::Store;

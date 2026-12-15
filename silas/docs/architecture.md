@@ -209,3 +209,53 @@ The phase 1 job-application flow is rebuilt on top. The external Chrome session 
   as a full-height drawer over the chat.
 - The application browser (`open_browser` tool, `/apply`, "Apply to this job: URL") opens in the
   embedded pane by default; Settings has "Use external Chrome for applications" for the old flow.
+
+# Phase 4: vault and connectors
+
+Goal: a vault good enough to be the bot's only way into accounts, and a connector framework so any
+app plugs in as tools, through built-in connectors or any MCP server.
+
+## silas-core (owner: core agent)
+- Store v3 tables and methods:
+  `connectors` (`ConnectorConfig { id, kind: builtin|mcp, name, enabled, bot_ids: Vec<String> (empty = all bots),
+  tool_overrides: BTreeMap<String, ToolOverride { enabled, risk: Option<"safe"|"risky"> }>, config: serde_json::Value, created_at }`)
+  with `connector_list/get/upsert/delete`; `vault_access` (`VaultGrant { site, user, bot_ids }`) with
+  `vault_grants_list/upsert/delete`; `vault_audit` (`VaultUse { at, bot_id, site, user, action: fill|totp|reveal }`)
+  with `vault_audit_append`, `vault_audit_list(limit)`. Secrets never go in these tables.
+
+## silas-connectors: vault (owner: core agent)
+- TOTP: `vault::totp_save(index_dir, site, user, otpauth_uri_or_base32)`, `totp_code(..) -> (code, seconds_left)`
+  (RFC 6238, SHA1/256/512, 6-8 digits), secret in the keychain next to the password.
+- Import: `vault::import_csv(index_dir, csv_text) -> ImportReport { added, skipped, duplicates }` for Chrome/Edge,
+  Firefox, Bitwarden and 1Password CSV exports (detected by header); never overwrites without `replace`.
+- `vault::generate_password(len, symbols) -> String` (OS RNG).
+- `browser_sign_in` (silas-browser) gets an optional TOTP step: if the page shows a one-time-code field
+  and a TOTP secret exists for that site and the bot has a grant, fill it. Grants checked by the app.
+
+## silas-connectors: framework and MCP (owner: connectors agent)
+- `framework::Connector` (async-trait): `id()`, `name()`, `status() -> ConnectorStatus { ok, message }`,
+  `specs() -> Vec<ToolSpec>`, `call(&ToolCall) -> Result<String>`. `ConnectorHub::new(Vec<Arc<dyn Connector>>)`
+  implements `silas_ai::tools::ToolHost`, namespacing tool names as `<connector>__<tool>` (<= 64 chars,
+  `[a-zA-Z0-9_-]`), applying per-tool overrides (disable, risk).
+- Built-in connectors: `gmail` (search, read message, list labels: Safe; create draft: Safe; send: Risky) over
+  OAuth or IMAP/SMTP app password; `jobs` (scan boards, shortlist: Safe); `tracker` (read: Safe).
+- `mcp`: an MCP client using the official Rust SDK `rmcp` (stdio child process and streamable HTTP with
+  optional bearer header), `McpConfig { transport: Stdio { command, args, env_keys } | Http { url, header_keys } }`
+  where secret env/header values live in the keychain under `Silas/MCP/<id>/<key>`. `McpConnector` lists tools
+  (paginated, refresh on `tools/list_changed`), maps `readOnlyHint=true` to Safe and everything else to Risky,
+  calls tools with a 60 s timeout, renders text/image/resource results to text (images noted, not inlined),
+  restarts a crashed stdio server once per call. Stdio children never inherit API-key env vars of Silas.
+- `catalog`: presets with name, description, transport template and required keys for well-known MCP
+  servers (verify each package exists on the npm registry: GitHub, Notion, Linear, Slack, filesystem,
+  fetch, memory, Brave search, Google Drive), shown as one-click setup.
+
+## app (owner: app agent)
+- Connectors screen: catalog cards, "Add MCP server" (stdio command or URL, keys), Test connection, enable,
+  per-bot access, tool list with enable/risk overrides, status dots; Gmail and jobs move here.
+- Vault screen: list with search, add/edit with generator and TOTP (paste otpauth URI or scan text),
+  live code with countdown, CSV import with report, per-login bot access, usage log.
+- `AppToolHost` adds `ConnectorHub` tools for bots that have access; vault grants enforced on
+  `browser_sign_in` and TOTP; every vault use appended to the audit log.
+- Commands: `connectors_list`, `connector_save`, `connector_delete`, `connector_test`, `connector_tools`,
+  `catalog_list`, `vault_totp_save`, `vault_totp_code`, `vault_import_csv`, `vault_generate`,
+  `vault_grants_list`, `vault_grant_save`, `vault_audit_list`.

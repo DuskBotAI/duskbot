@@ -143,6 +143,8 @@ export interface ConfigStatus {
   computerName?: string;
   /** How every bot talks; the server sends warm when none was chosen. */
   talkingStyle?: import("../../shared/talking-style").TalkingStyle;
+  /** What a voice call says while a bot works. Absent from older servers, which means human. */
+  spokenProgress?: import("../../shared/spoken-progress").SpokenProgress;
   /** Opt-in flags. Absent means off. */
   features?: { skillAuthoring: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; advancedMode?: boolean; browser?: boolean; acpPlanLines?: boolean; advancedSteps?: boolean; advancedContext?: boolean; advancedCompactions?: boolean; replySources?: boolean; advancedStopStep?: boolean; advancedStopInComposer?: boolean; advancedTrace?: boolean; advancedModelName?: boolean; advancedTurnUsage?: boolean; advancedTurnTiming?: boolean; claudeUserMcp?: boolean; llmThreadTitles?: boolean; quickUpdates?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; suggestions?: boolean; artifacts?: boolean };
   /** First-run progress: whether the welcome tour was finished and which

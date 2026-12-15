@@ -305,10 +305,44 @@ describe("VoiceCallSession", () => {
     const { session, player } = harness();
     session.skipSteps(["old"]);
     await session.start();
-    session.update({ busy: true, approval: null, question: null, step: { id: "old", spoken: "Searching the web" } });
+    session.update({ busy: true, approval: null, question: null, step: { id: "old", tool: "WebSearch" } });
     expect(player.say).not.toHaveBeenCalled();
-    session.update({ busy: true, approval: null, question: null, step: { id: "new", spoken: "Checking your calendar" } });
-    expect(player.say).toHaveBeenCalledWith("Checking your calendar");
+    session.update({ busy: true, approval: null, question: null, step: { id: "new", tool: "mcp__composio__COMPOSIO_SEARCH_TOOLS" } });
+    expect(player.say).toHaveBeenCalledWith("One sec, I'm checking");
+  });
+
+  it("speaks human lines while a bot works, six seconds apart and never the same twice in a row", async () => {
+    const { session, player, advance } = harness();
+    await session.start();
+    const step = (id: string, tool: string) => session.update({ busy: true, approval: null, question: null, step: { id, tool } });
+    step("s1", "Bash");
+    step("s2", "Read");
+    await advance(6_500);
+    step("s3", "mcp__composio__COMPOSIO_SEARCH_TOOLS");
+    await advance(6_500);
+    step("s4", "WebSearch");
+    await advance(6_500);
+    step("s5", "WebSearch");
+    await advance(6_500);
+    step("s6", "mcp__agents__ask_bot");
+    const said = player.say.mock.calls.map((call) => (call as unknown[])[0]);
+    expect(said).toEqual(["One sec, I'm checking", "Still checking, hang on", "Checking online, one sec", "One sec, I'm checking", "Checking with the team"]);
+    for (let i = 1; i < said.length; i += 1) expect(said[i]).not.toBe(said[i - 1]);
+    expect(said.join(" ")).not.toMatch(/running|COMPOSIO|mcp|Bash/i);
+  });
+
+  it("says each step plainly in Detailed, and nothing in Off", async () => {
+    const detailed = harness();
+    await detailed.session.start();
+    detailed.session.update({ busy: true, approval: null, question: null, step: { id: "a", tool: "mcp__composio__COMPOSIO_SEARCH_TOOLS" }, progress: "detailed" });
+    await detailed.advance(6_500);
+    detailed.session.update({ busy: true, approval: null, question: null, step: { id: "b", tool: "Read" }, progress: "detailed" });
+    expect(detailed.player.say.mock.calls.map((call) => (call as unknown[])[0])).toEqual(["Working on it", "reading a file"]);
+
+    const off = harness();
+    await off.session.start();
+    off.session.update({ busy: true, approval: null, question: null, step: { id: "a", tool: "Bash" }, progress: "off" });
+    expect(off.player.say).not.toHaveBeenCalled();
   });
 
   it("hears nothing while muted", async () => {

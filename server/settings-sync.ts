@@ -30,7 +30,7 @@ const KEY = /^[\w.:-]{1,160}$/u;
 const MAX_VALUE = 64 * 1024;
 
 /** Whole settings, as one. */
-const WHOLE = ["language", "talkingStyle", "defaultModelSelection", "automaticRecovery", "cacheKeepWarm", "newBotDefaults", "newBots", "rooms", "mcp", "context", "memory", "loopGuard", "safetyFloor"] as const;
+const WHOLE = ["language", "talkingStyle", "spokenProgress", "defaultModelSelection", "automaticRecovery", "cacheKeepWarm", "newBotDefaults", "newBots", "rooms", "mcp", "context", "memory", "loopGuard", "safetyFloor"] as const;
 /** One field of a section, the rest of which may belong to this computer or hold a secret. In order: a voice provider
  * goes before its voice, which a change of provider clears. */
 const FIELDS = [

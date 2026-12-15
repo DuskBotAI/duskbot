@@ -149,7 +149,12 @@ impl SecretStore for TestStore {
 
 const TOTP_SECRET: &str = "JBSWY3DPEHPK3PXP";
 
+/// Chromium needs most of a small CI runner to start within the launch timeout, so the tests that
+/// start one take turns.
+static ONE_BROWSER_AT_A_TIME: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 struct Browser {
+    _turn: tokio::sync::MutexGuard<'static, ()>,
     driver: Arc<CdpDriver>,
     tools: BrowserTools,
     vault: Arc<Vault<TestStore>>,
@@ -164,6 +169,7 @@ impl Browser {
             eprintln!("Skipping {test}: Chromium was not found under /opt/pw-browsers (set SILAS_TEST_CHROMIUM).");
             return None;
         };
+        let turn = ONE_BROWSER_AT_A_TIME.lock().await;
         let profile = tempfile::tempdir().unwrap();
         let options = CdpLaunch {
             headless: true,
@@ -179,7 +185,7 @@ impl Browser {
         let lookup = vault.clone();
         let codes: TotpLookup = Arc::new(move |host: &str| lookup.totp_for(host).map(|found| found.code));
         let tools = BrowserTools::with_logins(driver.clone(), Arc::new(Control::new()), logins).with_totp(codes);
-        Some(Self { driver, tools, vault, base: serve().await, _profile: profile, _vault: vault_dir })
+        Some(Self { _turn: turn, driver, tools, vault, base: serve().await, _profile: profile, _vault: vault_dir })
     }
 
     async fn call(&self, name: &str, arguments: Value) -> String {
@@ -395,7 +401,7 @@ async fn typed_logins_are_kept_for_the_vault_but_filled_ones_are_not() {
 
 #[tokio::test]
 async fn sign_up_fills_the_email_and_one_new_password_into_every_password_field() {
-    let Some(Browser { driver, tools, vault, base, _profile, _vault }) = Browser::start("sign_up").await else { return };
+    let Some(Browser { _turn, driver, tools, vault, base, _profile, _vault }) = Browser::start("sign_up").await else { return };
     let saver = vault.clone();
     let tools = tools.with_sign_up(Arc::new(move |host: &str, email: Option<&str>| {
         let user = email.unwrap_or("jobs@example.test");

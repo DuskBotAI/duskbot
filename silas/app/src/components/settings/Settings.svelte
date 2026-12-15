@@ -12,7 +12,7 @@
     { id: "providers", label: "Providers", icon: "key" },
     { id: "bots", label: "Bot profiles", icon: "bot" },
     { id: "vault", label: "Vault", icon: "lock" },
-    { id: "connectors", label: "Connectors", icon: "mail" },
+    { id: "connectors", label: "Connectors", icon: "plug" },
     { id: "move", label: "Move in", icon: "import" },
     { id: "appearance", label: "You", icon: "sliders" },
   ];

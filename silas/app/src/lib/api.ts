@@ -8,6 +8,11 @@ import type {
   BotDraft,
   BotPatch,
   BrowserStatus,
+  CatalogEntry,
+  ConnectorDraft,
+  ConnectorTest,
+  ConnectorTool,
+  ConnectorView,
   BrowserStatusEvent,
   Chat,
   CheckOutcome,
@@ -32,7 +37,11 @@ import type {
   SearchHit,
   Skill,
   ToolEvent,
+  TotpCode,
+  VaultGrant,
+  VaultImportReport,
   VaultLogin,
+  VaultUse,
   Workspace,
 } from "./types";
 
@@ -104,6 +113,24 @@ export const api = {
   vaultSave: (host: string, username: string, password: string) =>
     invoke<VaultLogin[]>("vault_save", { host, username, password }),
   vaultRemove: (host: string, username: string) => invoke<VaultLogin[]>("vault_remove", { host, username }),
+  /** Accepts an otpauth:// URI or a base32 secret; returns the current code. */
+  vaultTotpSave: (host: string, username: string, secret: string) =>
+    invoke<TotpCode>("vault_totp_save", { host, username, secret }),
+  vaultTotpCode: (host: string, username: string) => invoke<TotpCode | null>("vault_totp_code", { host, username }),
+  /** Shows the person their own saved password; logged as a reveal. */
+  vaultReveal: (host: string, username: string) => invoke<string>("vault_reveal", { host, username }),
+  vaultImportCsv: (text: string, replace: boolean) => invoke<VaultImportReport>("vault_import_csv", { text, replace }),
+  vaultGenerate: (length: number, symbols: boolean) => invoke<string>("vault_generate", { length, symbols }),
+  vaultGrantsList: () => invoke<VaultGrant[]>("vault_grants_list"),
+  vaultGrantSave: (grant: VaultGrant) => invoke<VaultGrant[]>("vault_grant_save", { grant }),
+  vaultAuditList: (limit: number) => invoke<VaultUse[]>("vault_audit_list", { limit }),
+
+  connectorsList: () => invoke<ConnectorView[]>("connectors_list"),
+  connectorSave: (draft: ConnectorDraft) => invoke<ConnectorView>("connector_save", { draft }),
+  connectorDelete: (id: string) => invoke<boolean>("connector_delete", { id }),
+  connectorTest: (id: string) => invoke<ConnectorTest>("connector_test", { id }),
+  connectorTools: (id: string) => invoke<ConnectorTool[]>("connector_tools", { id }),
+  catalogList: () => invoke<CatalogEntry[]>("catalog_list"),
 
   browserOpen: (chatId: string, url: string) => invoke<BrowserStatus>("browser_open", { chatId, url }),
   browserResume: (chatId: string) => invoke<BrowserStatus>("browser_resume", { chatId }),

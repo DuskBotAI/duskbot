@@ -3,13 +3,15 @@
 mod approval;
 mod browser;
 mod commands;
+mod connections;
 mod dto;
 mod host;
 mod local_settings;
 mod prompt;
 mod state;
+mod vault_gate;
 
-use commands::{browser as pane, chats, connectors, knowledge, providers, replies, workspace};
+use commands::{browser as pane, chats, connectors, knowledge, providers, replies, vault, workspace};
 
 const MAIN_WEBVIEW: &str = "main";
 
@@ -50,14 +52,28 @@ fn main() {
         providers::subscription_check,
         providers::subscription_sign_in,
         providers::models_list,
-        connectors::vault_list,
-        connectors::vault_save,
-        connectors::vault_remove,
+        vault::vault_list,
+        vault::vault_save,
+        vault::vault_remove,
+        vault::vault_totp_save,
+        vault::vault_totp_code,
+        vault::vault_reveal,
+        vault::vault_import_csv,
+        vault::vault_generate,
+        vault::vault_grants_list,
+        vault::vault_grant_save,
+        vault::vault_audit_list,
         connectors::browser_open,
         connectors::browser_resume,
         connectors::browser_apply,
         connectors::browser_read_jobs,
         connectors::gmail_connect,
+        connectors::connectors_list,
+        connectors::connector_save,
+        connectors::connector_delete,
+        connectors::connector_test,
+        connectors::connector_tools,
+        connectors::catalog_list,
         connectors::jobs_scan,
         pane::browser_pane_bounds,
         pane::browser_state,

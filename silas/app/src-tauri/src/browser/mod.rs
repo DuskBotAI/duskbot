@@ -12,6 +12,7 @@ use async_trait::async_trait;
 use serde::Serialize;
 use serde_json::Value;
 use silas_browser::{BrowserTools, Control, PageDriver};
+use silas_core::Store;
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Webview, WebviewBuilder, WebviewUrl};
 use tokio::sync::watch;
@@ -22,6 +23,7 @@ pub use bounds::{PaneBounds, Placement};
 use script::Outcome;
 
 use crate::state::{lock, new_id};
+use crate::vault_gate::VaultGate;
 
 const MAIN_WINDOW: &str = "main";
 const LABEL_PREFIX: &str = "bot-browser-";
@@ -410,12 +412,13 @@ pub struct BotBrowser {
 pub struct EmbeddedBrowsers(Mutex<HashMap<String, BotBrowser>>);
 
 impl EmbeddedBrowsers {
-    pub fn get(&self, app: &AppHandle, data_dir: &Path, bot_id: &str) -> BotBrowser {
+    pub fn get(&self, app: &AppHandle, data_dir: &Path, store: &Arc<Store>, bot_id: &str) -> BotBrowser {
         lock(&self.0)
             .entry(bot_id.to_owned())
             .or_insert_with(|| {
                 let driver = EmbeddedDriver::new(app.clone(), data_dir, bot_id);
-                let tools = BrowserTools::new(driver.clone(), driver.control.clone(), data_dir.to_owned());
+                let (logins, totp) = VaultGate::new(data_dir, store.clone(), bot_id).lookups();
+                let tools = BrowserTools::with_logins(driver.clone(), driver.control.clone(), logins).with_totp(totp);
                 BotBrowser { driver, tools: Arc::new(tools) }
             })
             .clone()

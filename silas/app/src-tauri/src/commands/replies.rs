@@ -1,15 +1,17 @@
 use std::future::Future;
 use std::io::Read;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::{bail, ensure, Context, Result};
 use serde::Serialize;
 use serde_json::json;
 use silas_ai::agent::{self, AgentEvent, AgentRequest};
-use silas_ai::{Action, ConnectedTask, ReplyRequest};
+use silas_ai::{Action, ConnectedTask, ReplyRequest, ToolCall};
 use silas_core::model::{Bot, Chat, Message, Provider, Routine};
 use silas_core::skills;
+use silas_connectors::builtin::JobsConnector;
+use silas_connectors::framework::Connector;
 use silas_connectors::{gmail, jobs};
 use tauri::{AppHandle, Emitter, State};
 
@@ -120,8 +122,8 @@ pub async fn gmail_confirmations() -> Result<String> {
 
 pub async fn job_scan(folder: String) -> Result<String> {
     ensure!(!folder.is_empty(), "Choose your job tracker folder in Settings → Connectors first.");
-    let auth = gmail::stored().ok().flatten();
-    jobs::scan(Path::new(&folder), auth.as_ref()).await
+    let scan = ToolCall { id: String::new(), name: "scan".into(), arguments: json!({}) };
+    JobsConnector::new(PathBuf::from(folder), true).call(&scan).await
 }
 
 fn proposed(action: &PendingAction) -> ProposedAction {
@@ -247,9 +249,17 @@ async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn) -> Result<
     };
     let emitter = app.clone();
     let (id, bot_id) = (chat_id.clone(), bot.id.clone());
-    let browser = Some(state.embedded.get(app, &state.data_dir, &bot.id));
+    let browser = Some(state.embedded.get(app, &state.data_dir, &state.store, &bot.id));
     let application = if lock(&state.local).external_browser { ApplicationBrowser::External } else { ApplicationBrowser::Embedded };
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application };
+    let job_folder = state.ws().job_folder.clone();
+    let connectors = match state.connections.hub_for(&state.store, &job_folder, &bot.id).await {
+        Ok(hub) => Some(hub),
+        Err(error) => {
+            eprintln!("Connectors are unavailable this turn: {error:#}");
+            None
+        }
+    };
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors };
     let outcome = agent::run(request, &host, &approver, move |event| emit_tool(&emitter, &id, &bot_id, event)).await?;
     Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task })
 }

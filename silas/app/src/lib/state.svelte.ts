@@ -1,3 +1,4 @@
+import { untrack } from "svelte";
 import { api, errorText, events } from "./api";
 import { assignAvatars } from "./avatars";
 import { chatActivity } from "./format";
@@ -384,10 +385,10 @@ class AppStore {
 
   /** Counts an open dialog or menu until the returned function is called. */
   holdOverlay(): () => void {
-    this.overlays += 1;
+    untrack(() => (this.overlays += 1));
     let held = true;
     return () => {
-      if (held) this.overlays -= 1;
+      if (held) untrack(() => (this.overlays -= 1));
       held = false;
     };
   }

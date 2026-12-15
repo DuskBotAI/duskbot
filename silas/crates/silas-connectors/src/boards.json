@@ -1,0 +1,74 @@
+{
+  "boards": [
+    {
+      "company": "Lorikeet",
+      "type": "ashby",
+      "slug": "lorikeet"
+    },
+    {
+      "company": "Relevance AI",
+      "type": "ashby",
+      "slug": "relevanceai"
+    },
+    {
+      "company": "Maincode",
+      "type": "ashby",
+      "slug": "maincode"
+    },
+    {
+      "company": "NinjaTech AI",
+      "type": "ashby",
+      "slug": "ninjatech.ai"
+    },
+    {
+      "company": "Airwallex",
+      "type": "ashby",
+      "slug": "airwallex"
+    },
+    {
+      "company": "Xero",
+      "type": "ashby",
+      "slug": "xero"
+    },
+    {
+      "company": "Eucalyptus",
+      "type": "greenhouse",
+      "slug": "eucalyptus"
+    },
+    {
+      "company": "Neara",
+      "type": "ashby",
+      "slug": "neara"
+    },
+    {
+      "company": "Dataro",
+      "type": "ashby",
+      "slug": "dataro"
+    },
+    {
+      "company": "UpGuard",
+      "type": "ashby",
+      "slug": "upguard"
+    },
+    {
+      "company": "Deputy",
+      "type": "lever",
+      "slug": "deputy"
+    },
+    {
+      "company": "Immutable",
+      "type": "lever",
+      "slug": "immutable"
+    },
+    {
+      "company": "Q-CTRL",
+      "type": "lever",
+      "slug": "q-ctrl"
+    },
+    {
+      "company": "Zip Co",
+      "type": "greenhouse",
+      "slug": "zipcolimited"
+    }
+  ]
+}

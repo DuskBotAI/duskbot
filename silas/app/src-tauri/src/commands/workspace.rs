@@ -1,0 +1,311 @@
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+use silas_core::migration::{self, SourceKind};
+use silas_core::model::Workspace;
+use silas_core::{import, paths, profile};
+use tauri::State;
+
+use crate::dto::{MigrationView, ProfileView, WorkspaceView};
+use crate::state::{lock, new_id, text, Res, Shared};
+
+#[tauri::command]
+pub async fn workspace_load(shared: State<'_, Shared>) -> Res<WorkspaceView> {
+    let state = shared.get()?;
+    let ws = state.ws();
+    Ok(WorkspaceView::from(&*ws))
+}
+
+#[tauri::command]
+pub async fn profile_get(shared: State<'_, Shared>) -> Res<Option<ProfileView>> {
+    let state = shared.get()?;
+    let found = profile::read(&state.data_dir).map_err(text)?;
+    Ok(found.map(|p| ProfileView { display_name: p.display_name }))
+}
+
+#[tauri::command]
+pub async fn profile_create(shared: State<'_, Shared>, name: String) -> Res<ProfileView> {
+    let state = shared.get()?;
+    let created = profile::create(&state.data_dir, &name).map_err(text)?;
+    Ok(ProfileView { display_name: created.display_name })
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Settings {
+    reduced_motion: Option<bool>,
+    openai_default_model: Option<String>,
+    job_folder: Option<String>,
+    seen_hint: Option<String>,
+}
+
+#[tauri::command]
+pub async fn settings_update(shared: State<'_, Shared>, settings: Settings) -> Res<WorkspaceView> {
+    let state = shared.get()?;
+    let mut ws = state.ws();
+    let before = ws.clone();
+    if let Some(value) = settings.reduced_motion {
+        ws.reduced_motion = value;
+    }
+    if let Some(model) = settings.openai_default_model {
+        ws.openai_default_model = model.trim().to_owned();
+    }
+    if let Some(folder) = settings.job_folder {
+        if !folder.is_empty() && !PathBuf::from(&folder).is_dir() {
+            return Err("Choose an existing folder.".into());
+        }
+        ws.job_folder = folder;
+    }
+    if let Some(hint) = settings.seen_hint {
+        if !ws.seen_hints.contains(&hint) {
+            ws.seen_hints.push(hint);
+        }
+    }
+    if let Err(error) = state.store.save(&ws) {
+        *ws = before;
+        return Err(text(error));
+    }
+    Ok(WorkspaceView::from(&*ws))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchHit {
+    chat_id: String,
+    message_id: Option<String>,
+    title: String,
+    snippet: String,
+    bot_id: Option<String>,
+    is_group: bool,
+    at: i64,
+}
+
+fn snippet(text: &str, at_byte: usize) -> String {
+    let start = text[..at_byte].char_indices().rev().nth(30).map_or(0, |(i, _)| i);
+    let body: String = text[start..].chars().take(90).collect();
+    let line = body.split_whitespace().collect::<Vec<_>>().join(" ");
+    if start > 0 { format!("…{line}") } else { line }
+}
+
+#[tauri::command]
+pub async fn search(shared: State<'_, Shared>, query: String) -> Res<Vec<SearchHit>> {
+    let state = shared.get()?;
+    let needle = query.trim().to_lowercase();
+    if needle.is_empty() {
+        return Ok(Vec::new());
+    }
+    let ws = state.ws();
+    let mut hits = Vec::new();
+    for chat in &ws.chats {
+        let title = if chat.title.trim().is_empty() { "Untitled conversation".to_owned() } else { chat.title.clone() };
+        let found = chat.messages.iter().rev().find_map(|m| {
+            let lower = m.text.to_lowercase();
+            lower.find(&needle).filter(|&i| m.text.is_char_boundary(i)).map(|i| (m, i))
+        });
+        match found {
+            Some((message, at)) => hits.push(SearchHit {
+                chat_id: chat.id.clone(),
+                message_id: Some(message.id.clone()),
+                title,
+                snippet: snippet(&message.text, at),
+                bot_id: chat.bot_id.clone(),
+                is_group: chat.is_group,
+                at: message.at,
+            }),
+            None if title.to_lowercase().contains(&needle) => hits.push(SearchHit {
+                chat_id: chat.id.clone(),
+                message_id: None,
+                snippet: format!("{} messages", chat.messages.len()),
+                title,
+                bot_id: chat.bot_id.clone(),
+                is_group: chat.is_group,
+                at: chat.messages.last().map_or(0, |m| m.at),
+            }),
+            None => {}
+        }
+    }
+    hits.sort_by_key(|h| std::cmp::Reverse(h.at));
+    hits.truncate(60);
+    Ok(hits)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportSummary {
+    workspace: WorkspaceView,
+    bots: usize,
+    chats: usize,
+    routines: usize,
+}
+
+fn merge(into: &mut Workspace, from: Workspace) -> (usize, usize, usize) {
+    let mut counts = (0, 0, 0);
+    for bot in from.bots {
+        if !into.bots.iter().any(|b| b.id == bot.id) {
+            into.bots.push(bot);
+            counts.0 += 1;
+        }
+    }
+    for chat in from.chats {
+        if !into.chats.iter().any(|c| c.id == chat.id) {
+            into.chats.push(chat);
+            counts.1 += 1;
+        }
+    }
+    for routine in from.routines {
+        if !into.routines.iter().any(|r| r.id == routine.id) {
+            into.routines.push(routine);
+            counts.2 += 1;
+        }
+    }
+    counts
+}
+
+#[tauri::command]
+pub async fn import_dusk(shared: State<'_, Shared>, path: Option<String>) -> Res<ImportSummary> {
+    let state = shared.get()?;
+    let source = match path {
+        Some(path) => PathBuf::from(path),
+        None => paths::dusk_dir().map_err(text)?,
+    };
+    let imported = tauri::async_runtime::spawn_blocking(move || import::import(&source))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(text)?;
+    let mut ws = state.ws();
+    let before = ws.clone();
+    let (bots, chats, routines) = merge(&mut ws, imported);
+    if let Err(error) = state.store.save(&ws) {
+        *ws = before;
+        return Err(text(error));
+    }
+    Ok(ImportSummary { workspace: WorkspaceView::from(&*ws), bots, chats, routines })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreviewChat {
+    title: String,
+    messages: usize,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreviewBot {
+    name: String,
+    title: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreviewView {
+    id: String,
+    source: String,
+    chats: Vec<PreviewChat>,
+    bots: Vec<PreviewBot>,
+    detected_apps: Vec<String>,
+    redacted_secrets: usize,
+    warnings: Vec<String>,
+}
+
+#[tauri::command]
+pub async fn migration_preview(
+    shared: State<'_, Shared>,
+    source: String,
+    path: Option<String>,
+    text: Option<String>,
+    title: Option<String>,
+) -> Res<PreviewView> {
+    let state = shared.get()?;
+    let kind = match source.as_str() {
+        "chatgpt" => SourceKind::ChatGpt,
+        "claude" => SourceKind::Claude,
+        "paste" => SourceKind::Paste,
+        other => return Err(format!("Unknown export source {other}.")),
+    };
+    let raw = match (path, text) {
+        (Some(path), _) => {
+            if path.to_ascii_lowercase().ends_with(".zip") {
+                return Err("Unzip the export first, then choose conversations.json.".into());
+            }
+            tokio::fs::read_to_string(&path).await.map_err(|e| format!("Could not read {path}: {e}"))?
+        }
+        (None, Some(text)) => text,
+        (None, None) => return Err("Choose an export file or paste some text.".into()),
+    };
+    let preview = migration::parse_export(kind, &raw, title.as_deref().unwrap_or("")).map_err(crate::state::text)?;
+    let id = new_id();
+    let view = PreviewView {
+        id: id.clone(),
+        source: preview.source.label().to_owned(),
+        chats: preview.chats.iter().map(|c| PreviewChat { title: c.title.clone(), messages: c.messages.len() }).collect(),
+        bots: preview.bots.iter().map(|b| PreviewBot { name: b.name.clone(), title: b.title.clone() }).collect(),
+        detected_apps: preview.detected_apps.clone(),
+        redacted_secrets: preview.redacted_secrets,
+        warnings: preview.warnings.clone(),
+    };
+    lock(&state.previews).insert(id, preview);
+    Ok(view)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Applied {
+    workspace: WorkspaceView,
+    record: MigrationView,
+}
+
+#[tauri::command]
+pub async fn migration_apply(
+    shared: State<'_, Shared>,
+    preview_id: String,
+    include_chats: bool,
+    include_bots: bool,
+) -> Res<Applied> {
+    let state = shared.get()?;
+    let preview = lock(&state.previews).remove(&preview_id).ok_or("This preview expired. Choose the file again.")?;
+    let mut ws = state.ws();
+    let before = ws.clone();
+    let record = migration::apply_preview(&mut ws, &preview, include_chats, include_bots);
+    if let Err(error) = state.store.save(&ws) {
+        *ws = before;
+        return Err(text(error));
+    }
+    Ok(Applied { workspace: WorkspaceView::from(&*ws), record: MigrationView::from(&record) })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Undone {
+    workspace: WorkspaceView,
+    bots: usize,
+    chats: usize,
+}
+
+#[tauri::command]
+pub async fn migration_undo(shared: State<'_, Shared>, migration_id: String) -> Res<Undone> {
+    let state = shared.get()?;
+    let mut ws = state.ws();
+    let before = ws.clone();
+    let (bots, chats) = migration::undo_migration(&mut ws, &migration_id).ok_or("This move-in was already undone.")?;
+    if let Err(error) = state.store.save(&ws) {
+        *ws = before;
+        return Err(text(error));
+    }
+    Ok(Undone { workspace: WorkspaceView::from(&*ws), bots, chats })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snippets_start_near_the_match_on_a_char_boundary() {
+        let text = format!("{}é needle here", "ä".repeat(80));
+        let at = text.find("needle").unwrap();
+        let found = snippet(&text, at);
+        assert!(found.starts_with('…'));
+        assert!(found.contains("needle"));
+        assert_eq!(snippet("needle first", 0), "needle first");
+    }
+}

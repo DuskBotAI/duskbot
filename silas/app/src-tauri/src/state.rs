@@ -1,0 +1,120 @@
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use anyhow::{Context, Result};
+use silas_ai::Action;
+use silas_ai::ConnectedTask;
+use silas_browser::Session;
+use silas_core::migration::Preview;
+use silas_core::model::{Chat, Message, Provider, Workspace};
+use silas_core::{paths, Store};
+use tokio::task::AbortHandle;
+use uuid::Uuid;
+
+pub enum Pending {
+    Model(Action),
+    Connector(ConnectedTask),
+}
+
+pub struct PendingAction {
+    pub id: String,
+    pub pending: Pending,
+}
+
+#[derive(Clone)]
+pub struct BrowserEntry {
+    pub session: Arc<Session>,
+    pub url: String,
+}
+
+pub struct AppState {
+    pub data_dir: PathBuf,
+    pub store: Store,
+    pub workspace: Mutex<Workspace>,
+    /// Keys entered with "Use for this session"; never written anywhere.
+    pub session_keys: Mutex<HashMap<Provider, String>>,
+    pub replies: Mutex<HashMap<String, AbortHandle>>,
+    pub actions: Mutex<HashMap<String, Vec<PendingAction>>>,
+    pub previews: Mutex<HashMap<String, Preview>>,
+    pub browsers: Mutex<HashMap<String, BrowserEntry>>,
+}
+
+impl AppState {
+    pub fn open() -> Result<Self> {
+        let data_dir = paths::data_dir()?;
+        let store = Store::open(&paths::database_path()?)?;
+        if let Ok(legacy) = paths::legacy_workspace_json() {
+            store.import_legacy_json(&legacy).context("Import the earlier workspace.json")?;
+        }
+        let workspace = store.load()?;
+        Ok(Self {
+            data_dir,
+            store,
+            workspace: Mutex::new(workspace),
+            session_keys: Mutex::default(),
+            replies: Mutex::default(),
+            actions: Mutex::default(),
+            previews: Mutex::default(),
+            browsers: Mutex::default(),
+        })
+    }
+
+    pub fn ws(&self) -> MutexGuard<'_, Workspace> {
+        self.workspace.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    pub fn session_key(&self, provider: Provider) -> Option<String> {
+        lock(&self.session_keys).get(&provider).cloned()
+    }
+
+    pub fn append(&self, chat_id: &str, message: Message) -> Result<Message> {
+        let mut ws = self.ws();
+        let chat = find_chat(&mut ws, chat_id)?;
+        self.store.append_message(chat_id, &message)?;
+        chat.messages.push(message.clone());
+        Ok(message)
+    }
+}
+
+pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+pub fn find_chat<'a>(ws: &'a mut Workspace, chat_id: &str) -> Result<&'a mut Chat> {
+    ws.chats.iter_mut().find(|c| c.id == chat_id).context("This chat no longer exists.")
+}
+
+pub fn now_ms() -> i64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
+}
+
+pub fn new_id() -> String {
+    Uuid::new_v4().to_string()
+}
+
+pub fn new_message(role: &str, text: String) -> Message {
+    Message { id: new_id(), role: role.to_owned(), kind: "text".into(), text, at: now_ms() }
+}
+
+pub fn text(error: anyhow::Error) -> String {
+    format!("{error:#}")
+}
+
+#[derive(Default)]
+pub struct Shared(Mutex<Option<Arc<AppState>>>);
+
+pub type Res<T> = std::result::Result<T, String>;
+
+impl Shared {
+    pub fn get(&self) -> Res<Arc<AppState>> {
+        let mut slot = lock(&self.0);
+        if let Some(state) = slot.as_ref() {
+            return Ok(state.clone());
+        }
+        let state = Arc::new(AppState::open().map_err(text)?);
+        *slot = Some(state.clone());
+        Ok(state)
+    }
+}

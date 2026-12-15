@@ -73,3 +73,29 @@ Commands (all `async`, JSON in and out, camelCase on the TS side):
 `browser_open`, `browser_resume`, `gmail_connect`, `jobs_scan`.
 Events: `reply:delta {chatId, botId, text}`, `reply:done {chatId, message, actions}`,
 `reply:error {chatId, error}`, `browser:status {chatId, status}`.
+
+## As built (phase 1)
+
+Signatures in each crate's `lib.rs` are authoritative. Differences from the plan above:
+- `Store::open` takes the database file path (`paths::database_path()`); call `import_legacy_json`
+  before the first `save`.
+- `silas_ai::engine::reply` adds the device note itself and turns `[[connector:…]]` markers or the
+  `use_connector` tool into `Reply.connected_task`. Keys, models and subscription calls are async;
+  `keys::verify_at` takes the base URL of an OpenAI-compatible server.
+- Vault functions take an `index_dir` (the data dir) because the OS keychain can't list entries.
+- `Session::open(chat_id, url, profile_dir, contact, vault_dir)` is async and adds `apply`, `stop`,
+  `changed` and `accepts_reply`; `read_jobs` returns the chat message text.
+- Gmail: `gmail::{stored, store, forget}` and `connect(&GoogleClient) -> Authorization { url }.finish()`.
+- Extra app commands: `settings_update`, `chat_set_members`, `reply_stop`, `attachment_read`,
+  `browser_apply`, `browser_read_jobs`. `vault_remove` takes host and username. `reply:done` carries
+  `botId` and `more`.
+
+## Run from source
+
+```
+cd silas
+pnpm install
+pnpm --dir app tauri dev        # desktop app
+pnpm --dir app dev:mock         # screens only, in a browser, with mocked data
+cargo test --workspace
+```

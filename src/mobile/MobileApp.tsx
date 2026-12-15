@@ -32,7 +32,8 @@ import { NavStack } from "./NavStack";
 import { ChatScreen } from "./ChatScreen";
 import { prefetchChat } from "@/state/push-prefetch";
 import { placeForTarget, readOpenChat, rememberOpenChat, rereadDue, restoredChat } from "./open-chat-restore";
-import { HomeScreen, releasePressed } from "./HomeScreen";
+import { HomeScreen, lastAt, releasePressed } from "./HomeScreen";
+import { useSplitView } from "./split";
 import { panelOpenAction, SheetHost } from "./SheetHost";
 import { backLayerCount, closeTopSheet, Sheet, subscribeBackLayers } from "./Sheet";
 import { t } from "@/lib/i18n";
@@ -71,6 +72,7 @@ function Shell() {
   // the chat open when the app closed draws in the first frame when the saved list already has it
   const [chat, setChat] = useState<{ id: string; entrance: Entrance } | null>(() => kept && restoredChat(kept, state) === kept ? { id: kept, entrance: "instant" } : null);
   const chatId = chat?.id ?? null;
+  const split = useSplitView();
   const places = useConnections();
   const saved = useRef(places);
   saved.current = places;
@@ -313,6 +315,25 @@ function Shell() {
     return () => clearTimeout(warm);
   }, [chatId]);
 
+  // folding or unfolding keeps the chat on screen, drawn in its new place with no slide; the inner screen opens on the
+  // chat last open, or the newest one, so its right side is never empty
+  const wasSplit = useRef(split);
+  useEffect(() => {
+    if (wasSplit.current === split) return;
+    wasSplit.current = split;
+    if (shownChat.current) setChat({ id: shownChat.current, entrance: "instant" });
+  }, [split]);
+  const lastShown = useRef(chatId);
+  if (chatId) lastShown.current = chatId;
+  useEffect(() => {
+    if (!split || chatId || restoring.current || !state.hydrated) return;
+    const last = lastShown.current ?? readOpenChat(place);
+    const listed = [...state.bots.filter((b) => !b.hidden), ...state.groups];
+    const next = (last && listed.some((owner) => owner.id === last) ? last : null)
+      ?? listed.reduce<{ id: string; at: number } | null>((best, owner) => { const at = lastAt(owner); return !best || at > best.at ? { id: owner.id, at } : best; }, null)?.id;
+    if (next) openChat(next, "instant");
+  }, [split, chatId, state.hydrated, state.bots, state.groups, place, openChat]);
+
   const group = chatId ? state.groups.find((g) => g.id === chatId) : undefined;
   const bot = chatId && !group ? state.bots.find((b) => b.id === chatId) : undefined;
   const members = useMemo(() => group ? state.bots.filter((b) => group.memberIds.includes(b.id)) : [], [group, state.bots]);
@@ -337,6 +358,7 @@ function Shell() {
       group={group}
       members={members}
       onBack={backToList}
+      split={split}
       onProfile={() => openSheet({ kind: "profile", id: chatId! })}
       onComputer={() => {
         if (bot && opensBrowserTakeoverDirectly(bot, state)) openBrowserTakeover(bot.id);
@@ -347,17 +369,26 @@ function Shell() {
 
   return (
     <div ref={rootRef} className="dusk-mobile relative">
-      <NavStack
-        base={<HomeScreen onOpenChat={tapChat} onOpenSheet={openSheet} />}
-        page={page}
-        pageKey={page ? chatId : null}
-        entrance={chat?.entrance}
-        onBack={backToList}
-        onKeep={keepChat}
-        onSettled={pageSettled}
-        onSlide={slideGlass}
-        onLeave={leaveChat}
-      />
+      {split ? (
+        <div className="mobile-split flex h-full">
+          <div data-split-list="" className="relative h-full shrink-0">
+            <HomeScreen onOpenChat={tapChat} onOpenSheet={openSheet} activeId={chatId} />
+          </div>
+          <div key={chatId ?? ""} data-split-chat="" className="relative h-full min-w-0 flex-1 bg-app">{page}</div>
+        </div>
+      ) : (
+        <NavStack
+          base={<HomeScreen onOpenChat={tapChat} onOpenSheet={openSheet} />}
+          page={page}
+          pageKey={page ? chatId : null}
+          entrance={chat?.entrance}
+          onBack={backToList}
+          onKeep={keepChat}
+          onSettled={pageSettled}
+          onSlide={slideGlass}
+          onLeave={leaveChat}
+        />
+      )}
       <SheetHost sheet={sheet} open={sheetOpen} onClose={closeSheet} onOpenSheet={openSheet} onOpenChat={(id) => { closeSheet(); tapChat(id); }} />
       <ConnectAppsHost />
       <MessageHold rootRef={rootRef} />

@@ -73,12 +73,12 @@ const LIST_TOP = "calc(var(--m-safe-top) + 58px)";
 /** Under the system's bar the safe area already ends below its buttons; keep that height while a chat hides the bar. */
 const LIST_TOP_UNDER_BAR = "calc(max(var(--m-safe-top), var(--m-home-bar-top, var(--m-home-bar-fallback, 0px))) + 8px)";
 
-function lastAt(owner: Bot | Group): number {
+export function lastAt(owner: Bot | Group): number {
   return lastPreviewable(sidebarPreviewMessages(owner))?.at ?? owner.tasks?.reduce((max, task) => Math.max(max, task.createdAt ?? 0), 0) ?? 0;
 }
 
 /** Grok's home: a few round buttons floating over the top, the pinned bots big, then every chat as a plain row. */
-export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: string) => void; onOpenSheet: OpenSheet }) {
+export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpenChat: (id: string) => void; onOpenSheet: OpenSheet; activeId?: string | null }) {
   const { state, dispatch } = useStore();
   const connection = useContext(ActiveConnection);
   const platform = usePlatform();
@@ -307,7 +307,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
                           <ul role="list" aria-label={folder.name} className="px-2">
                             {folder.entries.map((entry) => (
                               <li key={entry.id} data-flip-key={entry.id} {...dragRow(entry)}>
-                                <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} reordering={reordering} />
+                                <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} reordering={reordering} active={entry.id === activeId} />
                               </li>
                             ))}
                           </ul>
@@ -321,7 +321,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet }: { onOpenChat: (id: strin
                       <ul role="list" aria-label={t("mobile.home.chats")} className="px-2">
                         {loose.map((entry) => (
                           <li key={entry.id} data-flip-key={entry.id} {...dragRow(entry)}>
-                            <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} reordering={reordering} />
+                            <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} reordering={reordering} active={entry.id === activeId} />
                           </li>
                         ))}
                       </ul>
@@ -444,7 +444,7 @@ export function unreadRowLabel(name: string, entry: Pick<Entry, "unread" | "at" 
   return [t("mobile.home.unreadChat", { name }), entry.at > 0 ? listTime(entry.at) : "", entry.preview.trim()].filter(Boolean).join(", ");
 }
 
-const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reordering = false }: { entry: Entry; onOpen: (id: string) => void; onMenu: (entry: Entry, rect: DOMRect, source: HTMLElement | null) => void; native?: (entry: Entry) => NativePress; reordering?: boolean }) {
+const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reordering = false, active = false }: { entry: Entry; onOpen: (id: string) => void; onMenu: (entry: Entry, rect: DOMRect, source: HTMLElement | null) => void; native?: (entry: Entry) => NativePress; reordering?: boolean; active?: boolean }) {
   const ref = useRef<HTMLButtonElement>(null);
   useLongPress(ref, (rect) => onMenu(entry, rect, ref.current), !reordering, native?.(entry));
   const name = entry.kind === "bot" ? entry.bot.name : entry.group.name;
@@ -462,6 +462,7 @@ const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reorderin
       type="button"
       onClick={(event) => { holdPressed(event.currentTarget); onOpen(entry.id); }}
       aria-label={unreadRowLabel(name, entry)}
+      aria-current={active ? "page" : undefined}
       className="mobile-row block w-full rounded-[18px] text-left"
     >
       <RowFace entry={entry} />

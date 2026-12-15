@@ -268,7 +268,7 @@ describe("useNativeGlass", () => {
     place($("back"), 100, 59, 44, 44);
     runFrame();
     expect(glass.update).toHaveBeenCalledTimes(2);
-    expect(glass.update.mock.calls[1]![0].header?.back.x).toBe(100);
+    expect(glass.update.mock.calls[1]![0].header?.back?.x).toBe(100);
   });
 
   it("measures a resting chat a few times a second, and every frame once something outside its transcript changes", async () => {
@@ -290,7 +290,7 @@ describe("useNativeGlass", () => {
     await new Promise((done) => setTimeout(done, 0));
     runFrame();
     expect(glass.update).toHaveBeenCalledTimes(sent + 1);
-    expect(glass.update.mock.lastCall![0].header?.back.x).toBe(100);
+    expect(glass.update.mock.lastCall![0].header?.back?.x).toBe(100);
   });
 
   it("sends frames where they rest on the page and the page's offset, and nothing while the native side plays a slide", () => {

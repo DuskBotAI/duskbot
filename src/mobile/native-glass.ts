@@ -41,7 +41,8 @@ export {
 export interface GlassFrame { x: number; y: number; w: number; h: number }
 
 export interface GlassHeader {
-  back: GlassFrame;
+  /** null beside the chat list, where there is nowhere to go back to */
+  back: GlassFrame | null;
   title: GlassFrame;
   right: GlassFrame | null;
   name: string;
@@ -121,6 +122,8 @@ export interface GlassState {
   jump?: GlassJump | null;
   /** the button is mounted but covered by a sheet or menu, so the page's own stands in at once */
   jumpHandoff?: boolean;
+  /** the chat shows beside the list: the list's bar stays and the composer keeps its own width while typing */
+  split?: boolean;
   /** a call's bar has the composer's place: the composer fades out under it as it comes, and back in as it goes, instead
    * of swapping at once (apps before 1.4 ignore it) */
   call?: boolean;
@@ -482,14 +485,14 @@ function readHeader(nav: Element, dx: number): GlassHeader | null {
   const back = nav.querySelector("[data-glass=back]");
   const title = nav.querySelector("[data-glass=title]");
   const right = nav.querySelector<HTMLElement>("[data-glass=right]");
-  if (!back || !title) return null;
+  if (!title) return null;
   return {
-    back: restingFrame(back, dx),
+    back: back ? restingFrame(back, dx) : null,
     title: restingFrame(title, dx),
     right: right ? restingFrame(right, dx) : null,
     name: title.querySelector("[data-glass-name]")?.textContent ?? "",
     live: Boolean(right?.querySelector("[data-glass-live]")),
-    backLabel: back.getAttribute("aria-label") ?? "",
+    backLabel: back?.getAttribute("aria-label") ?? "",
     titleLabel: title.getAttribute("aria-label") ?? "",
     rightLabel: right?.getAttribute("aria-label") ?? "",
   };
@@ -814,6 +817,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         handoff: Boolean(chatEl) && (!header || !nativeComposer),
         ...(glass.jump ? { jump: nativeJump, ...(jumpHidden ? { jumpHandoff: true } : {}) } : {}),
         ...(calling ? { call: true } : {}),
+        ...(html.dataset.split !== undefined ? { split: true } : {}),
       };
       // the pill's picture goes before the update that shows it: a chat's header never arrives with the last chat's
       // avatar, and a new name brings its avatar along. A drawn one is checked again once a second, never mid-slide;

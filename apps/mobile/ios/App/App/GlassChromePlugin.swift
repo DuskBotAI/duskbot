@@ -728,6 +728,8 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
     private let liveDot = UIView()
 
     private let composer = PassthroughView()
+    /// the chat shows beside the list (iPhone Duo's inner screen): the list's bar stays and nothing slides
+    private var split = false
     private let jump = PassthroughView()
     private let jumpMotion = PassthroughView()
     private let jumpButton = UIButton(configuration: .glass())
@@ -978,7 +980,7 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
 
     /// the page's own frame at rest, nearly the full width while typing
     private func applyComposerWidth() {
-        let typing = keyboardOverlap > 0 && (mainHost?.bounds.width ?? 0) > 0
+        let typing = keyboardOverlap > 0 && (mainHost?.bounds.width ?? 0) > 0 && !split
         leading.constant = typing ? Self.typingInset : restingFrame.minX
         width.constant = typing ? (mainHost?.bounds.width ?? restingFrame.width) - Self.typingInset * 2 : restingFrame.width
     }
@@ -1141,8 +1143,8 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
             header.alpha = headerAlpha(for: x)
         }
         if homeFollows {
-            home.follow(page: x)
-            root?.followMainBar(page: x)
+            home.follow(page: split ? nil : x)
+            root?.followMainBar(page: split ? .greatestFiniteMagnitude : x)
         }
     }
 
@@ -1349,6 +1351,8 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
             // a band already over the status bar takes the new ground too (a light or dark switch with the keyboard up)
             if changed && !topBand.isHidden { showTopBand() }
         }
+        let splitNow = state["split"] as? Bool ?? false
+        if splitNow != split { split = splitNow; applyComposerWidth() }
         if let x = (state["offset"] as? NSNumber).map({ CGFloat($0.doubleValue) }), !sliding { setOffset(x) }
         let handing = state["handoff"] as? Bool ?? false
         let calling = state["call"] as? Bool ?? false
@@ -1418,11 +1422,16 @@ final class ChatGlassChrome: NSObject, UITextViewDelegate {
     }
 
     private func applyHeader(_ data: [String: Any]?) {
-        guard let data, let backFrame = Frame(data["back"]), let titleFrame = Frame(data["title"]) else {
+        guard let data, let titleFrame = Frame(data["title"]) else {
             show(header, false, \.headerShown)
             return
         }
-        if !back.isTracking, back.frame != backFrame.rect { back.frame = backFrame.rect }
+        if let backFrame = Frame(data["back"]) {
+            back.isHidden = false
+            if !back.isTracking, back.frame != backFrame.rect { back.frame = backFrame.rect }
+        } else {
+            back.isHidden = true
+        }
         if let label = data["backLabel"] as? String, !label.isEmpty { back.accessibilityLabel = label }
         let newName = data["name"] as? String ?? ""
         if newName != name { name = newName; refreshPill() }

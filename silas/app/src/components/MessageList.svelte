@@ -3,9 +3,9 @@
   import { dayDivider, isConversationMessage } from "../lib/format";
   import { app } from "../lib/state.svelte";
   import type { Chat, Message } from "../lib/types";
-  import { actionAsTool } from "../lib/tools";
+  import { actionAsTool, opensJobSite, SITE_BROWSERS } from "../lib/tools";
   import type { ToolRow } from "../lib/state.svelte";
-  import type { ProposedAction } from "../lib/types";
+  import type { ProposedAction, SiteBrowser } from "../lib/types";
   import ApprovalCard from "./ApprovalCard.svelte";
   import RoutineApprovalCard from "./routines/RoutineApprovalCard.svelte";
   import BotAvatar from "./BotAvatar.svelte";
@@ -164,7 +164,8 @@
         title={action.kind === "use_connector" ? action.label : undefined}
         note={actionNote(action)}
         blocked={action.kind === "use_connector" ? null : actionsBlocked}
-        onDecide={(approve) => app.resolveAction(chat.id, action, approve)}
+        choice={opensJobSite(action) ? { label: "Open in", options: SITE_BROWSERS, value: app.workspace.siteBrowser } : null}
+        onDecide={(approve, browser) => app.resolveAction(chat.id, action, approve, browser as SiteBrowser | undefined)}
       />
     {/each}
 

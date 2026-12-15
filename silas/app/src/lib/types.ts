@@ -91,7 +91,12 @@ export interface Workspace {
   signUpEmail: string;
   /** Logins typed in a bot's browser are saved to the vault. */
   saveTypedPasswords: boolean;
+  /** Where LinkedIn and SEEK open when a bot connects to them. */
+  siteBrowser: SiteBrowser;
 }
+
+/** silas: the bot's browser pane; chrome, edge: that browser with the app's profile; system: the default browser. */
+export type SiteBrowser = "silas" | "chrome" | "edge" | "system";
 
 export interface Profile {
   displayName: string;
@@ -124,6 +129,8 @@ export type ActionKind = "create_chat" | "rename_chat" | "save_routine" | "use_c
 export interface ProposedAction {
   id: string;
   kind: ActionKind;
+  /** The connected task of a use_connector action, such as "linked_in_jobs". */
+  task: string | null;
   label: string;
   title: string | null;
   name: string | null;
@@ -187,6 +194,8 @@ export interface ActionOutcome {
   workspace: Workspace;
   message: Message | null;
   openChatId: string | null;
+  /** LinkedIn or SEEK opened in the bot's browser pane. */
+  openPane: boolean;
 }
 
 export interface ProviderStatus {
@@ -408,6 +417,7 @@ export interface AppSettings {
   externalBrowser?: boolean;
   signUpEmail?: string;
   saveTypedPasswords?: boolean;
+  siteBrowser?: SiteBrowser;
 }
 
 /** A login typed in, or made by, a bot's browser that was saved to the vault. */

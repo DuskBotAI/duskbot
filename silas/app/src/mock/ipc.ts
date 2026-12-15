@@ -116,6 +116,7 @@ const workspace: Workspace = {
   reducedMotion: false,
   seenHints: [],
   externalBrowser: false,
+  siteBrowser: "chrome",
   signUpEmail: "",
   saveTypedPasswords: true,
 };
@@ -666,6 +667,7 @@ mockIPC(
         if (s.jobFolder !== undefined) workspace.jobFolder = s.jobFolder;
         if (s.seenHint) workspace.seenHints.push(s.seenHint);
         if (s.externalBrowser !== undefined) workspace.externalBrowser = s.externalBrowser;
+        if (s.siteBrowser !== undefined) workspace.siteBrowser = s.siteBrowser;
         if (s.signUpEmail !== undefined) {
           const email = s.signUpEmail.trim();
           if (email && !email.includes("@")) throw "Enter an email address, such as you@example.com.";
@@ -724,10 +726,14 @@ mockIPC(
           return user;
         }
         const wantsAction = /legacy/i.test(text);
-        stream(c.id, c.botId!, wantsAction ? "Sure — I can rename this chat. Approve the change below." : STREAM_REPLY, (message) => {
-          const actions: ProposedAction[] = wantsAction
-            ? [{ id: id("act"), kind: "rename_chat", label: "Rename this chat", title: "Launch week plan", name: null, prompt: null, schedule: null }]
-            : [];
+        const wantsLinkedIn = /linkedin/i.test(text);
+        const said = wantsLinkedIn ? "I'll open LinkedIn Jobs for you." : wantsAction ? "Sure — I can rename this chat. Approve the change below." : STREAM_REPLY;
+        stream(c.id, c.botId!, said, (message) => {
+          const actions: ProposedAction[] = wantsLinkedIn
+            ? [{ id: id("act"), kind: "use_connector", task: "linked_in_jobs", label: "Open LinkedIn Jobs on this device", title: null, name: null, prompt: null, schedule: null }]
+            : wantsAction
+              ? [{ id: id("act"), kind: "rename_chat", task: null, label: "Rename this chat", title: "Launch week plan", name: null, prompt: null, schedule: null }]
+              : [];
           pendingActions.set(c.id, actions);
           void emit("reply:done", { chatId: c.id, botId: c.botId, message, actions, more: false });
         });
@@ -788,9 +794,11 @@ mockIPC(
         const c = chat(args.chatId);
         const action = (pendingActions.get(c.id) ?? []).find((a) => a.id === args.actionId);
         if (args.approve && action?.kind === "rename_chat" && action.title) c.title = action.title;
-        const message = msg("app", args.approve ? `Renamed this chat to “${action?.title}”.` : "Declined the proposed change.", Date.now());
+        if (args.browser) workspace.siteBrowser = args.browser;
+        const opened = action?.kind === "use_connector" ? `Opened LinkedIn in ${args.browser ?? workspace.siteBrowser}.` : `Renamed this chat to “${action?.title}”.`;
+        const message = msg("app", args.approve ? opened : "Declined the proposed change.", Date.now());
         c.messages.push(message);
-        return { workspace, message, openChatId: null };
+        return { workspace, message, openChatId: null, openPane: args.approve && args.browser === "silas" };
       }
       case "attachment_read":
         return `${String(args.path).split("/").pop()}\n\nNotes from the file.`;

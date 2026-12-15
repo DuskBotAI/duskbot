@@ -12,6 +12,7 @@ import type {
   PaneState,
   Profile,
   ProposedAction,
+  SiteBrowser,
   ProviderId,
   ProviderStatus,
   Skill,
@@ -72,6 +73,7 @@ class AppStore {
     externalBrowser: false,
     signUpEmail: "",
     saveTypedPasswords: true,
+    siteBrowser: "chrome",
   });
   providers = $state<ProviderStatus[]>([]);
 
@@ -421,6 +423,14 @@ class AppStore {
     }
   }
 
+  async setSiteBrowser(value: SiteBrowser) {
+    try {
+      this.setWorkspace(await api.settingsUpdate({ siteBrowser: value }));
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+    }
+  }
+
   async setExternalBrowser(value: boolean) {
     try {
       this.setWorkspace(await api.settingsUpdate({ externalBrowser: value }));
@@ -481,11 +491,13 @@ class AppStore {
     }
   }
 
-  async resolveAction(chatId: string, action: ProposedAction, approve: boolean) {
+  async resolveAction(chatId: string, action: ProposedAction, approve: boolean, browser?: SiteBrowser) {
     try {
-      const outcome = await api.actionsResolve(chatId, action.id, approve);
+      const outcome = await api.actionsResolve(chatId, action.id, approve, browser);
       this.setWorkspace(outcome.workspace);
       this.actions[chatId] = (this.actions[chatId] ?? []).filter((a) => a.id !== action.id);
+      if (outcome.message) this.appendMessage(chatId, outcome.message);
+      if (outcome.openPane) this.openPane();
       if (outcome.openChatId) {
         const chat = this.chat(outcome.openChatId);
         if (chat) this.openChat(chat);

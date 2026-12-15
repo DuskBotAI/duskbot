@@ -72,7 +72,8 @@ In that folder:
 - `bots/<bot id>/skills/*.md`: each bot's skills as Markdown files
 - `browser/<bot id>/`: each bot's own browser profile, so its sign-ins persist
 - `app-settings.json`: this device's settings: using external Chrome for applications, the
-  sign-up email and whether logins typed in a bot's browser are saved to the vault
+  sign-up email, whether logins typed in a bot's browser are saved to the vault, and where
+  LinkedIn and SEEK open (`siteBrowser`: `silas`, `chrome`, `edge` or `system`)
 - `updates.json`: the update check (`repository` to check another GitHub repository's releases,
   `disabled: true` to turn the check off, and the version whose banner you closed)
 

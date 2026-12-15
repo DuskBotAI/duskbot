@@ -1,6 +1,9 @@
 //! Wire types for the front end. Field names are camelCase to match `src/lib/types.ts`.
 
 use serde::{Deserialize, Serialize};
+
+use crate::local_settings::SiteBrowser;
+use silas_ai::ConnectedTask;
 use silas_core::memory::MemoryNote;
 use silas_core::model::{Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Provider, Routine, Workspace};
 
@@ -190,6 +193,7 @@ pub struct WorkspaceView {
     pub external_browser: bool,
     pub sign_up_email: String,
     pub save_typed_passwords: bool,
+    pub site_browser: SiteBrowser,
 }
 
 impl From<&Workspace> for WorkspaceView {
@@ -206,6 +210,7 @@ impl From<&Workspace> for WorkspaceView {
             external_browser: false,
             sign_up_email: String::new(),
             save_typed_passwords: true,
+            site_browser: SiteBrowser::default(),
         }
     }
 }
@@ -255,6 +260,8 @@ impl CheckOutcome {
 pub struct ProposedAction {
     pub id: String,
     pub kind: &'static str,
+    /// The connected task a `use_connector` action runs.
+    pub task: Option<ConnectedTask>,
     pub label: String,
     pub title: Option<String>,
     pub name: Option<String>,

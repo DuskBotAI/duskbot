@@ -40,6 +40,7 @@ import type {
   RoutineView,
   SchedulePreview,
   SearchHit,
+  SiteBrowser,
   Skill,
   ToolEvent,
   TotpCode,
@@ -82,8 +83,8 @@ export const api = {
   messageSend: (chatId: string, text: string) => invoke<Message>("message_send", { chatId, text }),
   groupSend: (chatId: string, text: string) => invoke<Message>("group_send", { chatId, text }),
   replyStop: (chatId: string) => invoke<void>("reply_stop", { chatId }),
-  actionsResolve: (chatId: string, actionId: string, approve: boolean) =>
-    invoke<ActionOutcome>("actions_resolve", { chatId, actionId, approve }),
+  actionsResolve: (chatId: string, actionId: string, approve: boolean, browser?: SiteBrowser) =>
+    invoke<ActionOutcome>("actions_resolve", { chatId, actionId, approve, browser: browser ?? null }),
   /** Answers an `approval:request`; the waiting tool call then runs or is declined. */
   approvalResolve: (requestId: string, approve: boolean) => invoke<void>("approval_resolve", { requestId, approve }),
   attachmentRead: (path: string) => invoke<string>("attachment_read", { path }),

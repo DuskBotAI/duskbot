@@ -2,7 +2,7 @@
   import { api, errorText } from "../../lib/api";
   import { openExternal, pickFile } from "../../lib/links";
 
-  let { onConnected, readOnly = false }: { onConnected: () => void; readOnly?: boolean } = $props();
+  let { onConnected, upgrade = null }: { onConnected: () => void; upgrade?: string | null } = $props();
 
   let mode = $state<"oauth" | "password">("oauth");
   let address = $state("");
@@ -45,10 +45,10 @@
   }
 </script>
 
-{#if readOnly}
+{#if upgrade}
   <div class="upgrade">
-    <p class="note warn-text">Gmail was connected for reading only, so bots cannot write drafts or send.</p>
-    <button class="btn small" onclick={connectOauth} disabled={busy}>Reconnect to draft and send</button>
+    <p class="note warn-text">{upgrade}</p>
+    <button class="btn small" onclick={connectOauth} disabled={busy}>Reconnect with Google</button>
   </div>
 {/if}
 <div class="seg" role="tablist">
@@ -61,6 +61,12 @@
       In
       <button class="link" onclick={() => openExternal("https://console.cloud.google.com/apis/credentials")}>Google Cloud Console</button>,
       create an OAuth client ID of type <em>Desktop app</em> and download its JSON file.
+    </li>
+    <li>
+      In the same project, turn on the
+      <button class="link" onclick={() => openExternal("https://console.cloud.google.com/apis/library/gmail.googleapis.com")}>Gmail API</button>
+      and the
+      <button class="link" onclick={() => openExternal("https://console.cloud.google.com/apis/library/sheets.googleapis.com")}>Google Sheets API</button>.
     </li>
     <li>Choose Connect and pick that file. Google opens in your browser to approve access.</li>
   </ol>

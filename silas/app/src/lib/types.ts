@@ -45,6 +45,19 @@ export interface Message {
   at: number;
   /** In a group chat, the member that wrote this reply. */
   speakerBotId: string | null;
+  attachments: AttachmentView[];
+}
+
+/** A file sent with, or waiting to be sent with, a message. */
+export interface AttachmentView {
+  id: string;
+  name: string;
+  /** The app's own copy of the file. */
+  path: string;
+  mime: string;
+  size: number;
+  /** The model can read this file's text. */
+  readable: boolean;
 }
 
 export interface Chat {
@@ -91,7 +104,12 @@ export interface Workspace {
   signUpEmail: string;
   /** Logins typed in a bot's browser are saved to the vault. */
   saveTypedPasswords: boolean;
+  /** Where LinkedIn and SEEK open when a bot connects to them. */
+  siteBrowser: SiteBrowser;
 }
+
+/** silas: the bot's browser pane; chrome, edge: that browser with the app's profile; system: the default browser. */
+export type SiteBrowser = "silas" | "chrome" | "edge" | "system";
 
 export interface Profile {
   displayName: string;
@@ -124,6 +142,8 @@ export type ActionKind = "create_chat" | "rename_chat" | "save_routine" | "use_c
 export interface ProposedAction {
   id: string;
   kind: ActionKind;
+  /** The connected task of a use_connector action, such as "linked_in_jobs". */
+  task: string | null;
   label: string;
   title: string | null;
   name: string | null;
@@ -187,6 +207,8 @@ export interface ActionOutcome {
   workspace: Workspace;
   message: Message | null;
   openChatId: string | null;
+  /** LinkedIn or SEEK opened in the bot's browser pane. */
+  openPane: boolean;
 }
 
 export interface ProviderStatus {
@@ -321,7 +343,7 @@ export interface ConnectorView {
   /** Empty means every bot. */
   botIds: string[];
   toolOverrides: Record<string, ToolOverride>;
-  /** The built-in connector ("gmail", "jobs", "tracker") or the catalog entry it came from; empty for a custom server. */
+  /** The built-in connector ("gmail", "sheets", "jobs", "tracker") or the catalog entry it came from; empty for a custom server. */
   preset: string;
   transport: McpTransport | null;
   /** Keys that have a value saved in the keychain. */
@@ -408,6 +430,7 @@ export interface AppSettings {
   externalBrowser?: boolean;
   signUpEmail?: string;
   saveTypedPasswords?: boolean;
+  siteBrowser?: SiteBrowser;
 }
 
 /** A login typed in, or made by, a bot's browser that was saved to the vault. */

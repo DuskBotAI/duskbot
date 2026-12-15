@@ -2,6 +2,8 @@
   import { onMount } from "svelte";
   import { api, errorText } from "../../lib/api";
   import { draftOf } from "../../lib/connectors";
+  import { SITE_BROWSERS } from "../../lib/tools";
+  import type { SiteBrowser } from "../../lib/types";
   import { app } from "../../lib/state.svelte";
   import type { CatalogEntry, ConnectorTest, ConnectorView } from "../../lib/types";
   import BotAvatar from "../BotAvatar.svelte";
@@ -161,6 +163,17 @@
         <small>Opens Chrome or Edge with the app’s own profile instead, signs in from the Vault and fills your name and email.</small>
       </span>
       <input type="checkbox" class="switch" checked={app.workspace.externalBrowser} onchange={(e) => app.setExternalBrowser(e.currentTarget.checked)} />
+    </label>
+    <label class="toggle">
+      <span>
+        <strong>Open LinkedIn and SEEK in</strong>
+        <small>Where a bot opens LinkedIn or SEEK when it connects to them. You can also change it on each request.</small>
+      </span>
+      <select class="input site-browser" value={app.workspace.siteBrowser} onchange={(e) => app.setSiteBrowser(e.currentTarget.value as SiteBrowser)}>
+        {#each SITE_BROWSERS as option (option.value)}
+          <option value={option.value}>{option.label}</option>
+        {/each}
+      </select>
     </label>
   </section>
 {/if}
@@ -385,5 +398,9 @@
     .meta > span:first-child {
       display: none;
     }
+  }
+  .site-browser {
+    width: auto;
+    min-width: 220px;
   }
 </style>

@@ -4,7 +4,7 @@ Silas is a desktop app for your own bots. Each bot talks to the AI you connect (
 Anthropic, Gemini, xAI, OpenRouter, any OpenAI-compatible server, or a Codex CLI / Claude Code
 subscription), remembers notes, follows skills, drives its own browser inside the window, signs in
 with logins from the vault (and saves the ones you type there, or makes a new one with your sign-up
-email when you ask it to create an account), uses connectors (Gmail, job boards, a tracker, any MCP server), runs
+email when you ask it to create an account), uses connectors (Gmail, Google Sheets you can open, job boards, a tracker, any MCP server), runs
 routines on a schedule, and works with other bots in rooms. Risky steps wait for your approval.
 
 It is a Tauri 2 app: all logic is Rust, the screens are Svelte + TypeScript. Nothing needs Node.js
@@ -72,7 +72,8 @@ In that folder:
 - `bots/<bot id>/skills/*.md`: each bot's skills as Markdown files
 - `browser/<bot id>/`: each bot's own browser profile, so its sign-ins persist
 - `app-settings.json`: this device's settings: using external Chrome for applications, the
-  sign-up email and whether logins typed in a bot's browser are saved to the vault
+  sign-up email, whether logins typed in a bot's browser are saved to the vault, and where
+  LinkedIn and SEEK open (`siteBrowser`: `silas`, `chrome`, `edge` or `system`)
 - `updates.json`: the update check (`repository` to check another GitHub repository's releases,
   `disabled: true` to turn the check off, and the version whose banner you closed)
 
@@ -92,7 +93,7 @@ silas/
   crates/silas-ai          AI providers, subscriptions, streaming, API keys,
                            the agent loop with tools and approvals
   crates/silas-browser     the bot's browser tools, over an embedded webview or Chrome DevTools
-  crates/silas-connectors  vault (keychain, TOTP, CSV import), Gmail, job boards, tracker,
+  crates/silas-connectors  vault (keychain, TOTP, CSV import), Gmail, Google Sheets, job boards, tracker,
                            the connector framework and the MCP client
   app/                     Svelte front end (Vite) and app/src-tauri, the Tauri shell:
                            commands, events, the embedded browsers, the routine scheduler, rooms

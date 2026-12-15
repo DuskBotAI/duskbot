@@ -5,7 +5,9 @@ use serde_json::{json, Map, Value};
 use silas_core::model::{BotConnection, Message, Provider};
 
 use crate::{
-    http, ollama,
+    http,
+    images::{self, Image},
+    ollama,
     provider::{self, Protocol, MAX_OUTPUT_TOKENS},
     stream::{parse_event, SseFrames, MAX_EVENT_BYTES},
     tools::ToolSpec,
@@ -51,6 +53,23 @@ pub(crate) struct Conversation {
     messages: Vec<Value>,
     tools: Vec<Value>,
     generated_ids: usize,
+}
+
+/// A user message's content with its images, in the shape each API expects.
+fn with_images(protocol: Protocol, text: &str, images: &[Image]) -> Value {
+    let mut parts = Vec::new();
+    for image in images {
+        parts.push(match protocol {
+            Protocol::Claude => json!({"type": "image", "source": {"type": "base64", "media_type": image.mime, "data": image.base64}}),
+            Protocol::Responses => json!({"type": "input_image", "image_url": image.data_url()}),
+            Protocol::Completions => json!({"type": "image_url", "image_url": {"url": image.data_url()}}),
+        });
+    }
+    parts.push(match protocol {
+        Protocol::Responses => json!({"type": "input_text", "text": text}),
+        _ => json!({"type": "text", "text": text}),
+    });
+    Value::Array(parts)
 }
 
 fn schema(spec: &ToolSpec) -> Value {
@@ -135,6 +154,14 @@ impl Conversation {
             self.system = turns.remove(0).content;
         }
         self.messages = turns.into_iter().map(|turn| json!(turn)).collect();
+        let images = images::latest(history);
+        if let Some(last) = self.messages.last_mut().filter(|_| !images.is_empty()) {
+            let text = last["content"].as_str().unwrap_or("").to_owned();
+            match self.wire {
+                Wire::Ollama => last["images"] = json!(images.iter().map(|i| i.base64.as_str()).collect::<Vec<_>>()),
+                Wire::Api(protocol) => last["content"] = with_images(protocol, &text, &images),
+            }
+        }
         Ok(())
     }
 
@@ -519,5 +546,23 @@ impl OllamaTurn {
             });
         }
         Ok(frame["done"] == true)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn images_go_first_in_each_apis_own_shape() {
+        let image = Image { mime: "image/png".into(), base64: "AQID".into(), path: String::new() };
+        let claude = with_images(Protocol::Claude, "Look", std::slice::from_ref(&image));
+        assert_eq!(claude[0]["source"], json!({"type": "base64", "media_type": "image/png", "data": "AQID"}));
+        assert_eq!(claude[1], json!({"type": "text", "text": "Look"}));
+        let responses = with_images(Protocol::Responses, "Look", std::slice::from_ref(&image));
+        assert_eq!(responses[0], json!({"type": "input_image", "image_url": "data:image/png;base64,AQID"}));
+        assert_eq!(responses[1]["type"], "input_text");
+        let completions = with_images(Protocol::Completions, "Look", &[image]);
+        assert_eq!(completions[0]["image_url"]["url"], "data:image/png;base64,AQID");
     }
 }

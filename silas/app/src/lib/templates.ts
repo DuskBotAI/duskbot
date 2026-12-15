@@ -7,7 +7,7 @@ export interface TemplateSkill {
 }
 
 export interface SuggestedConnector {
-  /** A built-in connector id ("gmail", "jobs", "tracker") or a catalog entry id. */
+  /** A built-in connector id ("gmail", "sheets", "jobs", "tracker") or a catalog entry id. */
   id: string;
   why: string;
 }
@@ -51,6 +51,7 @@ export const TEMPLATES: BotTemplate[] = [
     connectors: [
       { id: "jobs", why: "Scans Ashby, Greenhouse and Lever boards" },
       { id: "tracker", why: "Reads your application tracker" },
+      { id: "sheets", why: "Reads a tracker you keep in Google Sheets" },
       { id: "gmail", why: "Finds application confirmations" },
     ],
   },

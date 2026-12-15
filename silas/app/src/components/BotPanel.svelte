@@ -185,10 +185,9 @@
   async function useFile(path: string) {
     if (!chat) return;
     try {
-      const text = await api.attachmentRead(path);
-      const current = app.drafts[chat.id] ?? "";
-      app.drafts[chat.id] = current.trim() ? `${current}\n\n${text}` : text;
-      libraryNote = "Added to your draft.";
+      const added = await api.attachmentAdd(path);
+      app.draftFiles[chat.id] = [...(app.draftFiles[chat.id] ?? []), added];
+      libraryNote = "Attached to your draft.";
     } catch (error) {
       libraryNote = errorText(error);
     }

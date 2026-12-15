@@ -4,7 +4,7 @@
 
   let { name, preset = "", size = 38 }: { name: string; preset?: string; size?: number } = $props();
 
-  const BUILTIN: Record<string, IconName> = { gmail: "mail", jobs: "briefcase", tracker: "table", filesystem: "folder", fetch: "globe", memory: "spark" };
+  const BUILTIN: Record<string, IconName> = { gmail: "mail", sheets: "table", jobs: "briefcase", tracker: "table", filesystem: "folder", fetch: "globe", memory: "spark" };
   const icon = $derived(BUILTIN[preset]);
   const color = $derived(tint(name));
 </script>

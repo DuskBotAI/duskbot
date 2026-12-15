@@ -2,6 +2,7 @@ import { emit } from "@tauri-apps/api/event";
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type {
   ApprovalRequest,
+  AttachmentView,
   Bot,
   BrowserStatus,
   CatalogEntry,
@@ -50,8 +51,11 @@ function bot(name: string, title: string, provider: ProviderId, model: string, e
   };
 }
 
+const staged = new Map<string, AttachmentView>();
+const pastedImages = new Map<string, string>();
+
 function msg(role: string, text: string, at: number, speakerBotId: string | null = null): Message {
-  return { id: id("m"), role, kind: "text", text, at, speakerBotId };
+  return { id: id("m"), role, kind: "text", text, at, speakerBotId, attachments: [] };
 }
 
 const bots: Bot[] = [
@@ -116,6 +120,7 @@ const workspace: Workspace = {
   reducedMotion: false,
   seenHints: [],
   externalBrowser: false,
+  siteBrowser: "chrome",
   signUpEmail: "",
   saveTypedPasswords: true,
 };
@@ -268,6 +273,7 @@ function connector(view: Partial<ConnectorView> & Pick<ConnectorView, "id" | "na
 
 const connectors: ConnectorView[] = [
   connector({ id: "gmail", kind: "builtin", preset: "gmail", name: "Gmail", description: "Search and read your mail, write drafts, and send with your approval.", status: { state: "ok", message: "Connected as avery@example.com." }, toolCount: 5 }),
+  connector({ id: "sheets", kind: "builtin", preset: "sheets", name: "Google Sheets", description: "Read Google Sheets you can open, with your Gmail Google sign-in.", status: { state: "ok", message: "Reads sheets avery@example.com can open." }, toolCount: 1 }),
   connector({ id: "jobs", kind: "builtin", preset: "jobs", name: "Job boards", description: "Scan Ashby, Greenhouse and Lever boards from your tracker folder.", botIds: ["bot-rivet"], status: { state: "ok", message: "31 boards in your tracker folder" }, toolCount: 2 }),
   connector({ id: "tracker", kind: "builtin", preset: "tracker", name: "Job tracker", description: "Read your application tracker, a CSV file or a Google Sheet.", status: { state: "unknown", message: "Choose a tracker folder" }, toolCount: 1 }),
   connector({
@@ -316,6 +322,7 @@ const connectorTools: Record<string, Omit<ConnectorTool, "enabled" | "riskOverri
     t("send", "Send a message from your address.", "risky"),
   ],
   jobs: [t("scan_boards", "Scan the boards in your tracker folder for new roles.", "safe"), t("shortlist", "Rank scanned roles against your filters.", "safe")],
+  sheets: [t("read", "Read rows from a Google Sheet you can open.", "safe")],
   tracker: [t("read", "Read the rows of your application tracker.", "safe")],
   "mcp-github": [
     t("search_repositories", "Search GitHub repositories.", "safe"),
@@ -664,6 +671,7 @@ mockIPC(
         if (s.jobFolder !== undefined) workspace.jobFolder = s.jobFolder;
         if (s.seenHint) workspace.seenHints.push(s.seenHint);
         if (s.externalBrowser !== undefined) workspace.externalBrowser = s.externalBrowser;
+        if (s.siteBrowser !== undefined) workspace.siteBrowser = s.siteBrowser;
         if (s.signUpEmail !== undefined) {
           const email = s.signUpEmail.trim();
           if (email && !email.includes("@")) throw "Enter an email address, such as you@example.com.";
@@ -710,7 +718,8 @@ mockIPC(
         const c = chat(args.chatId);
         const text = String(args.text);
         const user = msg("user", text, Date.now());
-        if (text) c.messages.push(user);
+        user.attachments = ((args.attachments ?? []) as string[]).flatMap((a) => (staged.has(a) ? [staged.get(a)!] : []));
+        if (text || user.attachments.length) c.messages.push(user);
         if (c.messages.length <= 1 && c.title === "New chat") c.title = text.slice(0, 56);
         const toolBot = c.botId && !workspace.bots.find((b) => b.id === c.botId)?.connection.provider.endsWith("_plan");
         if (toolBot && /apply|browse|job page/i.test(text)) {
@@ -722,10 +731,14 @@ mockIPC(
           return user;
         }
         const wantsAction = /legacy/i.test(text);
-        stream(c.id, c.botId!, wantsAction ? "Sure — I can rename this chat. Approve the change below." : STREAM_REPLY, (message) => {
-          const actions: ProposedAction[] = wantsAction
-            ? [{ id: id("act"), kind: "rename_chat", label: "Rename this chat", title: "Launch week plan", name: null, prompt: null, schedule: null }]
-            : [];
+        const wantsLinkedIn = /linkedin/i.test(text);
+        const said = wantsLinkedIn ? "I'll open LinkedIn Jobs for you." : wantsAction ? "Sure — I can rename this chat. Approve the change below." : STREAM_REPLY;
+        stream(c.id, c.botId!, said, (message) => {
+          const actions: ProposedAction[] = wantsLinkedIn
+            ? [{ id: id("act"), kind: "use_connector", task: "linked_in_jobs", label: "Open LinkedIn Jobs on this device", title: null, name: null, prompt: null, schedule: null }]
+            : wantsAction
+              ? [{ id: id("act"), kind: "rename_chat", task: null, label: "Rename this chat", title: "Launch week plan", name: null, prompt: null, schedule: null }]
+              : [];
           pendingActions.set(c.id, actions);
           void emit("reply:done", { chatId: c.id, botId: c.botId, message, actions, more: false });
         });
@@ -786,12 +799,35 @@ mockIPC(
         const c = chat(args.chatId);
         const action = (pendingActions.get(c.id) ?? []).find((a) => a.id === args.actionId);
         if (args.approve && action?.kind === "rename_chat" && action.title) c.title = action.title;
-        const message = msg("app", args.approve ? `Renamed this chat to “${action?.title}”.` : "Declined the proposed change.", Date.now());
+        if (args.browser) workspace.siteBrowser = args.browser;
+        const opened = action?.kind === "use_connector" ? `Opened LinkedIn in ${args.browser ?? workspace.siteBrowser}.` : `Renamed this chat to “${action?.title}”.`;
+        const message = msg("app", args.approve ? opened : "Declined the proposed change.", Date.now());
         c.messages.push(message);
-        return { workspace, message, openChatId: null };
+        return { workspace, message, openChatId: null, openPane: args.approve && args.browser === "silas" };
       }
-      case "attachment_read":
-        return `${String(args.path).split("/").pop()}\n\nNotes from the file.`;
+      case "attachment_add":
+      case "attachment_paste": {
+        const name = String(args.name ?? String(args.path).split("/").pop());
+        const image = /\.(png|jpe?g|gif|webp)$/i.test(name);
+        const file: AttachmentView = {
+          id: id("att"),
+          name,
+          path: `/mock/attachments/${name}`,
+          mime: image ? "image/png" : name.endsWith(".pdf") ? "application/pdf" : "text/plain",
+          size: args.data ? Math.round((String(args.data).length * 3) / 4) : 48_213,
+          readable: !image,
+        };
+        if (args.data) pastedImages.set(file.path, `data:image/png;base64,${args.data}`);
+        staged.set(file.id, file);
+        return file;
+      }
+      case "attachment_remove":
+        staged.delete(String(args.id));
+        return null;
+      case "attachment_image":
+        return pastedImages.get(String(args.path)) ?? "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMTQwIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE0MCIgZmlsbD0iIzJhM2E0YSIvPjwvc3ZnPg==";
+      case "attachment_open":
+        return null;
       case "providers_status":
         return (Object.keys(LABELS) as ProviderId[]).map(status);
       case "key_save":
@@ -968,7 +1004,7 @@ mockIPC(
       case "plugin:opener|open_url":
         return null;
       case "update_status":
-        return updateDismissed ? null : { version: "0.15.0", name: "Silas 0.15.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.15.0" };
+        return updateDismissed ? null : { version: "0.16.0", name: "Silas 0.16.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.16.0" };
       case "update_dismiss":
         updateDismissed = true;
         return null;

@@ -2,6 +2,7 @@
 pub mod agent;
 pub mod engine;
 mod http;
+mod images;
 pub mod keys;
 pub mod models;
 pub mod ollama;

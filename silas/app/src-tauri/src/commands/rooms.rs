@@ -6,7 +6,7 @@ use silas_core::model::{Autonomy, Bot};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::approval::AppApprover;
-use crate::commands::replies::{begin, emit_done, emit_error, last_user_message, run_turn, save_user_message, turn, view};
+use crate::commands::replies::{begin, emit_done, emit_error, run_turn, save_or_resend, take_staged, turn, view};
 use crate::dto::{speaker_prefix, MessageView, ReplyDone};
 use crate::host::AppToolHost;
 use crate::rooms::{self, Chain, Member, Notify, RoomSettings, RoomStatus, Step, StepOutcome};
@@ -26,13 +26,14 @@ fn notifier(app: &AppHandle) -> Notify {
 }
 
 /// Saves the person's message and runs the room: the addressed bots, then the handoffs they make.
-pub async fn send(app: AppHandle, state: Arc<AppState>, chat_id: String, text: String) -> Res<MessageView> {
+pub async fn send(app: AppHandle, state: Arc<AppState>, chat_id: String, text: String, attachments: Vec<String>) -> Res<MessageView> {
     let body = text.trim().to_owned();
     let members = members_of(&state, &chat_id)?;
     if members.is_empty() {
         return Err("Add at least one bot under Members to chat in this group.".into());
     }
-    let saved = if body.is_empty() { last_user_message(&state, &chat_id) } else { save_user_message(&state, &chat_id, &body) }.map_err(crate::state::text)?;
+    let files = take_staged(&state, &attachments).map_err(crate::state::text)?;
+    let saved = save_or_resend(&state, &chat_id, &body, files).map_err(crate::state::text)?;
     let settings = state.rooms.settings(&chat_id);
     let room: Vec<Member> = members.iter().map(Member::from).collect();
     let first = rooms::addressed(&saved.text, &room, settings.lead_bot_id.as_deref());

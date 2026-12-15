@@ -6,7 +6,7 @@ use crate::http;
 
 pub const OLLAMA_URL: &str = "http://127.0.0.1:11434";
 pub(crate) const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
-pub(crate) const MAX_CONTEXT_BYTES: usize = 32 * 1024;
+pub(crate) const MAX_CONTEXT_BYTES: usize = 192 * 1024;
 const MAX_INSTRUCTIONS_BYTES: usize = 8 * 1024;
 const MAX_CONTEXT_MESSAGES: usize = 24;
 pub(crate) const MAX_RESPONSE_TOKENS: u32 = 1536;
@@ -120,7 +120,7 @@ pub(crate) fn clip(text: &str, max_bytes: usize) -> &str {
     &text[..end]
 }
 
-fn chat_turn(message: &Message) -> Option<(&'static str, &str)> {
+fn chat_turn(message: &Message) -> Option<(&'static str, String)> {
     if !matches!(message.kind.as_str(), "" | "text") {
         return None;
     }
@@ -129,7 +129,15 @@ fn chat_turn(message: &Message) -> Option<(&'static str, &str)> {
         "bot" | "assistant" => "assistant",
         _ => return None,
     };
-    let content = message.text.trim();
+    let mut content = message.text.trim().to_owned();
+    for file in &message.attachments {
+        let block = match &file.text {
+            Some(text) => format!("[Attached file: {}]\n{}", file.name, text),
+            None if file.is_image() => format!("[Attached image: {}]", file.name),
+            None => format!("[Attached file: {} (its contents could not be read)]", file.name),
+        };
+        content = if content.is_empty() { block } else { format!("{content}\n\n{block}") };
+    }
     (!content.is_empty()).then_some((role, content))
 }
 
@@ -143,13 +151,13 @@ pub(crate) fn prompt(instructions: &str, history: &[Message]) -> Result<Vec<Turn
     ensure!(content.len() <= remaining, "This message is too long for the local context limit.");
     remaining -= content.len();
 
-    let mut turns = vec![Turn { role, content: content.to_owned() }];
+    let mut turns = vec![Turn { role, content }];
     for (role, content) in history.take(MAX_CONTEXT_MESSAGES - 1) {
         if content.len() > remaining {
             break;
         }
         remaining -= content.len();
-        turns.push(Turn { role, content: content.to_owned() });
+        turns.push(Turn { role, content });
     }
     if !instructions.is_empty() {
         turns.push(Turn { role: "system", content: instructions.to_owned() });
@@ -246,6 +254,15 @@ mod tests {
 
     fn message(role: &str, kind: &str, text: &str) -> Message {
         Message { role: role.into(), kind: kind.into(), text: text.into(), ..Message::default() }
+    }
+
+    #[test]
+    fn attached_files_are_read_into_the_message_and_images_are_named() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut sent = crate::images::tests::with_image(dir.path());
+        sent.attachments[1].text = Some("Data analyst, Sydney".into());
+        let turns = prompt("", &[sent]).unwrap();
+        assert_eq!(turns[0].content, "What is this?\n\n[Attached image: shot.png]\n\n[Attached file: cv.pdf]\nData analyst, Sydney");
     }
 
     fn read_chat_stream(body: &[u8], mut on_delta: impl FnMut(&str)) -> Result<String> {

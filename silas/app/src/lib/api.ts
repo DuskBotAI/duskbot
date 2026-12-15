@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   ActionOutcome,
   ApprovalRequest,
+  AttachmentView,
   AppSettings,
   Bot,
   BotDraft,
@@ -40,6 +41,7 @@ import type {
   RoutineView,
   SchedulePreview,
   SearchHit,
+  SiteBrowser,
   Skill,
   ToolEvent,
   TotpCode,
@@ -79,14 +81,21 @@ export const api = {
    * Saves the person's message and starts the reply; the reply arrives as `reply:*` events.
    * Empty text asks again for the last message without saving a new one.
    */
-  messageSend: (chatId: string, text: string) => invoke<Message>("message_send", { chatId, text }),
-  groupSend: (chatId: string, text: string) => invoke<Message>("group_send", { chatId, text }),
+  messageSend: (chatId: string, text: string, attachments: string[] = []) => invoke<Message>("message_send", { chatId, text, attachments }),
+  groupSend: (chatId: string, text: string, attachments: string[] = []) => invoke<Message>("group_send", { chatId, text, attachments }),
   replyStop: (chatId: string) => invoke<void>("reply_stop", { chatId }),
-  actionsResolve: (chatId: string, actionId: string, approve: boolean) =>
-    invoke<ActionOutcome>("actions_resolve", { chatId, actionId, approve }),
+  actionsResolve: (chatId: string, actionId: string, approve: boolean, browser?: SiteBrowser) =>
+    invoke<ActionOutcome>("actions_resolve", { chatId, actionId, approve, browser: browser ?? null }),
   /** Answers an `approval:request`; the waiting tool call then runs or is declined. */
   approvalResolve: (requestId: string, approve: boolean) => invoke<void>("approval_resolve", { requestId, approve }),
-  attachmentRead: (path: string) => invoke<string>("attachment_read", { path }),
+  /** Copies a picked file into the app and holds it for the next message. */
+  attachmentAdd: (path: string) => invoke<AttachmentView>("attachment_add", { path }),
+  /** Saves a pasted file, given as base64, and holds it for the next message. */
+  attachmentPaste: (name: string, data: string) => invoke<AttachmentView>("attachment_paste", { name, data }),
+  attachmentRemove: (id: string) => invoke<void>("attachment_remove", { id }),
+  /** An attached image as a data URL. */
+  attachmentImage: (path: string) => invoke<string>("attachment_image", { path }),
+  attachmentOpen: (path: string) => invoke<void>("attachment_open", { path }),
 
   memoryList: (botId: string) => invoke<MemoryNote[]>("memory_list", { botId }),
   memorySave: (note: MemoryDraft) => invoke<MemoryNote>("memory_save", { note }),

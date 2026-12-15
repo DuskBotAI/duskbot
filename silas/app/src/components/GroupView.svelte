@@ -2,7 +2,7 @@
   import { api, errorText } from "../lib/api";
   import { displayChatTitle, isConversationMessage } from "../lib/format";
   import { app } from "../lib/state.svelte";
-  import type { Chat } from "../lib/types";
+  import type { AttachmentView, Chat } from "../lib/types";
   import BotAvatar from "./BotAvatar.svelte";
   import Composer from "./Composer.svelte";
   import GroupAvatar from "./GroupAvatar.svelte";
@@ -37,12 +37,12 @@
     else void app.stop(chat.id);
   }
 
-  async function send(text: string): Promise<boolean> {
+  async function send(text: string, files: AttachmentView[]): Promise<boolean> {
     if (!members.length) {
       app.errors[chat.id] = "Add at least one bot under Members to chat in this group.";
       return false;
     }
-    return app.send(chat, text);
+    return app.send(chat, text, files);
   }
 
   async function saveTitle() {

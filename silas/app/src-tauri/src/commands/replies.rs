@@ -1,5 +1,4 @@
 use std::future::Future;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -8,16 +7,20 @@ use serde::Serialize;
 use serde_json::json;
 use silas_ai::agent::{self, AgentEvent, AgentRequest};
 use silas_ai::{Action, ConnectedTask, ReplyRequest, ToolCall};
-use silas_core::model::{Bot, Chat, Message, Provider, Routine};
+use silas_core::model::{Attachment, Bot, Chat, Message, Provider, Routine};
+use silas_browser::AccountBrowser;
 use silas_core::skills;
 use silas_connectors::builtin::JobsConnector;
 use silas_connectors::framework::Connector;
 use silas_connectors::{gmail, jobs};
 use tauri::{AppHandle, Emitter, State};
+use tauri_plugin_opener::OpenerExt;
 
 use crate::approval::AppApprover;
-use crate::dto::{message_view, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ToolEvent, WorkspaceView};
+use crate::attachments;
+use crate::dto::{message_view, AttachmentView, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ToolEvent, WorkspaceView};
 use crate::host::{AppToolHost, ApplicationBrowser};
+use crate::local_settings::{LocalSettings, SiteBrowser};
 use crate::prompt::{system_prompt, SkillAccess};
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
 
@@ -53,14 +56,31 @@ pub(crate) fn view(state: &AppState, chat_id: &str, message: &Message) -> Messag
     message_view(message, &members)
 }
 
-pub(crate) fn save_user_message(state: &AppState, chat_id: &str, body: &str) -> Result<Message> {
-    let message = new_message("user", body.to_owned());
+/// Takes the staged attachments a send names; an id that was not staged is an error.
+pub(crate) fn take_staged(state: &AppState, ids: &[String]) -> Result<Vec<Attachment>> {
+    let mut staged = lock(&state.staged);
+    ensure!(ids.iter().all(|id| staged.contains_key(id)), "An attached file is no longer available. Attach it again.");
+    Ok(ids.iter().filter_map(|id| staged.remove(id)).collect())
+}
+
+/// Saves the person's message, or returns their last one to answer again when they send nothing.
+pub(crate) fn save_or_resend(state: &AppState, chat_id: &str, body: &str, attachments: Vec<Attachment>) -> Result<Message> {
+    if body.is_empty() && attachments.is_empty() {
+        last_user_message(state, chat_id)
+    } else {
+        save_user_message(state, chat_id, body, attachments)
+    }
+}
+
+pub(crate) fn save_user_message(state: &AppState, chat_id: &str, body: &str, attachments: Vec<Attachment>) -> Result<Message> {
+    let title = if body.is_empty() { attachments.first().map(|a| a.name.clone()).unwrap_or_default() } else { body.to_owned() };
+    let message = Message { attachments, ..new_message("user", body.to_owned()) };
     let mut ws = state.ws();
     let chat = find_chat(&mut ws, chat_id)?;
     let fresh = !chat.messages.iter().any(conversation);
     if fresh && !chat.is_group && matches!(chat.title.trim(), "" | "New chat") {
         let mut next = chat.clone();
-        next.title = title_from(body);
+        next.title = title_from(&title);
         next.messages.push(message.clone());
         state.store.upsert_chat(&next)?;
         *chat = next;
@@ -130,6 +150,7 @@ fn proposed(action: &PendingAction) -> ProposedAction {
     let mut view = ProposedAction {
         id: action.id.clone(),
         kind: "",
+        task: None,
         label: String::new(),
         title: None,
         name: None,
@@ -158,6 +179,7 @@ fn proposed(action: &PendingAction) -> ProposedAction {
         }
         Pending::Connector(task) => {
             view.kind = "use_connector";
+            view.task = Some(*task);
             view.label = task.label().to_owned();
         }
     }
@@ -265,14 +287,17 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
 }
 
 #[tauri::command]
-pub async fn message_send(app: AppHandle, shared: State<'_, Shared>, chat_id: String, text: String) -> Res<MessageView> {
+pub async fn message_send(
+    app: AppHandle,
+    shared: State<'_, Shared>,
+    chat_id: String,
+    text: String,
+    attachments: Option<Vec<String>>,
+) -> Res<MessageView> {
     let state = shared.get()?;
     let body = text.trim().to_owned();
-    let saved = if body.is_empty() {
-        last_user_message(&state, &chat_id).map_err(crate::state::text)?
-    } else {
-        save_user_message(&state, &chat_id, &body).map_err(crate::state::text)?
-    };
+    let files = take_staged(&state, &attachments.unwrap_or_default()).map_err(crate::state::text)?;
+    let saved = save_or_resend(&state, &chat_id, &body, files).map_err(crate::state::text)?;
     let reply_view = view(&state, &chat_id, &saved);
 
     let entry = lock(&state.browsers).get(&chat_id).cloned();
@@ -330,8 +355,14 @@ fn finish_bot_reply(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &s
 }
 
 #[tauri::command]
-pub async fn group_send(app: AppHandle, shared: State<'_, Shared>, chat_id: String, text: String) -> Res<MessageView> {
-    crate::commands::rooms::send(app, shared.get()?, chat_id, text).await
+pub async fn group_send(
+    app: AppHandle,
+    shared: State<'_, Shared>,
+    chat_id: String,
+    text: String,
+    attachments: Option<Vec<String>>,
+) -> Res<MessageView> {
+    crate::commands::rooms::send(app, shared.get()?, chat_id, text, attachments.unwrap_or_default()).await
 }
 
 #[tauri::command]
@@ -355,6 +386,8 @@ pub struct ActionOutcome {
     workspace: WorkspaceView,
     message: Option<MessageView>,
     open_chat_id: Option<String>,
+    /// The bot's browser pane should open: LinkedIn or SEEK opened there.
+    open_pane: bool,
 }
 
 #[tauri::command]
@@ -364,6 +397,7 @@ pub async fn actions_resolve(
     chat_id: String,
     action_id: String,
     approve: bool,
+    browser: Option<SiteBrowser>,
 ) -> Res<ActionOutcome> {
     let state = shared.get()?;
     let action = {
@@ -376,23 +410,28 @@ pub async fn actions_resolve(
         message: message.map(|m| view(state, &chat_id, &m)),
         workspace: state.view(&state.ws()),
         open_chat_id,
+        open_pane: false,
     };
     if !approve {
         return Ok(outcome(&state, None, None));
     }
     match action.pending {
+        Pending::Connector(task @ (ConnectedTask::LinkedInJobs | ConnectedTask::SeekJobs)) => {
+            let choice = match browser {
+                Some(choice) => remember_site_browser(&state, choice).map_err(text)?,
+                None => lock(&state.local).site_browser,
+            };
+            let site = silas_browser::ACCOUNT_SITES[usize::from(task == ConnectedTask::SeekJobs)];
+            let opened = open_site(&app, &state, &chat_id, site, choice).await.map_err(text)?;
+            let message = state.append(&chat_id, new_message("app", opened)).map_err(text)?;
+            Ok(ActionOutcome { open_pane: choice == SiteBrowser::Silas, ..outcome(&state, Some(message), None) })
+        }
         Pending::Connector(task) => {
             let folder = state.ws().job_folder.clone();
-            let data_dir = state.data_dir.clone();
             let work = async move {
                 match task {
-                    ConnectedTask::GmailConfirmations => gmail_confirmations().await,
                     ConnectedTask::JobScan => job_scan(folder).await,
-                    ConnectedTask::LinkedInJobs | ConnectedTask::SeekJobs => {
-                        let (site, url) = silas_browser::ACCOUNT_SITES[usize::from(task == ConnectedTask::SeekJobs)];
-                        silas_browser::open_account_site(url, &data_dir.join("browser-profile"))?;
-                        Ok(format!("Opened {site} in Chrome. Sign in there once; the app reuses that profile."))
-                    }
+                    _ => gmail_confirmations().await,
                 }
             };
             device_task(app, state.clone(), chat_id.clone(), work).map_err(text)?;
@@ -401,6 +440,42 @@ pub async fn actions_resolve(
         Pending::Model(model) => {
             let (message, open) = apply_model_action(&state, &chat_id, model).map_err(text)?;
             Ok(outcome(&state, Some(message), open))
+        }
+    }
+}
+
+fn remember_site_browser(state: &AppState, choice: SiteBrowser) -> Result<SiteBrowser> {
+    let mut local = lock(&state.local);
+    if local.site_browser != choice {
+        let next = LocalSettings { site_browser: choice, ..local.clone() };
+        next.save(&state.data_dir)?;
+        *local = next;
+    }
+    Ok(choice)
+}
+
+/// Opens LinkedIn or SEEK where the person chose and says where it opened.
+async fn open_site(app: &AppHandle, state: &AppState, chat_id: &str, (site, url): (&str, &str), choice: SiteBrowser) -> Result<String> {
+    let profile = |name: &str| state.data_dir.join(name);
+    match choice {
+        SiteBrowser::Silas => {
+            let bot_id = state.ws().chats.iter().find(|c| c.id == chat_id).and_then(|c| c.bot_id.clone());
+            let bot_id = bot_id.context("Only a bot's own chat has a browser pane.")?;
+            let driver = state.embedded.get(app, &state.data_dir, &state.store, &bot_id).driver;
+            driver.open(url::Url::parse(url)?).await?;
+            Ok(format!("Opened {site} in the browser beside this chat. Sign in there once; it stays signed in."))
+        }
+        SiteBrowser::Chrome => {
+            silas_browser::open_account_site(url, AccountBrowser::Chrome, &profile("browser-profile"))?;
+            Ok(format!("Opened {site} in Chrome. Sign in there once; the app reuses that profile."))
+        }
+        SiteBrowser::Edge => {
+            silas_browser::open_account_site(url, AccountBrowser::Edge, &profile("browser-profile-edge"))?;
+            Ok(format!("Opened {site} in Microsoft Edge. Sign in there once; the app reuses that profile."))
+        }
+        SiteBrowser::System => {
+            app.opener().open_url(url, None::<&str>)?;
+            Ok(format!("Opened {site} in your default browser."))
         }
     }
 }
@@ -463,27 +538,55 @@ pub fn apply_action(state: &AppState, chat_id: &str, bot_id: &str, action: Actio
     Ok(Applied { note, opened })
 }
 
-const ATTACHMENT_LIMIT: usize = 32 * 1024;
-
-pub fn attachment(path: &Path) -> Result<String> {
-    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("File");
-    ensure!(path.is_file(), "File is no longer available.");
-    let text_like = matches!(
-        path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).as_deref(),
-        Some("md" | "txt" | "markdown" | "csv" | "json")
-    );
-    if !text_like {
-        return Ok(format!("File reference: {name} (contents not included)"));
-    }
-    let mut bytes = Vec::new();
-    std::fs::File::open(path)?.take(ATTACHMENT_LIMIT as u64 + 1).read_to_end(&mut bytes)?;
-    ensure!(bytes.len() <= ATTACHMENT_LIMIT, "Choose a text file of 32 KiB or less.");
-    Ok(format!("{name}\n\n{}", std::str::from_utf8(&bytes).context("This file is not UTF-8 text.")?))
+fn staged_view(state: &AppState, attachment: Attachment) -> AttachmentView {
+    let view = AttachmentView::from(&attachment);
+    lock(&state.staged).insert(attachment.id.clone(), attachment);
+    view
 }
 
+/// Adds a file the person picked to the draft.
 #[tauri::command]
-pub async fn attachment_read(path: String) -> Res<String> {
-    attachment(Path::new(&path)).map_err(text)
+pub async fn attachment_add(shared: State<'_, Shared>, path: String) -> Res<AttachmentView> {
+    let state = shared.get()?;
+    let data_dir = state.data_dir.clone();
+    let added = tokio::task::spawn_blocking(move || attachments::add_file(&data_dir, Path::new(&path))).await.map_err(|e| e.to_string())?.map_err(text)?;
+    Ok(staged_view(&state, added))
+}
+
+/// Adds a pasted file, sent as base64, to the draft.
+#[tauri::command]
+pub async fn attachment_paste(shared: State<'_, Shared>, name: String, data: String) -> Res<AttachmentView> {
+    let state = shared.get()?;
+    let data_dir = state.data_dir.clone();
+    let added = tokio::task::spawn_blocking(move || attachments::add_pasted(&data_dir, &name, &data)).await.map_err(|e| e.to_string())?.map_err(text)?;
+    Ok(staged_view(&state, added))
+}
+
+/// Takes a file off the draft before it is sent.
+#[tauri::command]
+pub async fn attachment_remove(shared: State<'_, Shared>, id: String) -> Res<()> {
+    let state = shared.get()?;
+    if let Some(removed) = lock(&state.staged).remove(&id) {
+        if let Some(dir) = Path::new(&removed.path).parent() {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+    Ok(())
+}
+
+/// An attached image as a data URL, for the chat to show.
+#[tauri::command]
+pub async fn attachment_image(shared: State<'_, Shared>, path: String) -> Res<String> {
+    let state = shared.get()?;
+    attachments::image_data_url(&state.data_dir, &path).map_err(text)
+}
+
+/// Opens an attached file with the computer's default app.
+#[tauri::command]
+pub async fn attachment_open(app: AppHandle, shared: State<'_, Shared>, path: String) -> Res<()> {
+    let state = shared.get()?;
+    let path = attachments::stored_path(&state.data_dir, &path).map_err(text)?;
+    app.opener().open_path(path.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -496,19 +599,6 @@ mod tests {
         let long = "word ".repeat(30);
         assert!(title_from(&long).ends_with('…'));
         assert_eq!(title_from(&long).chars().count(), 57);
-    }
-
-    #[test]
-    fn text_files_are_included_and_other_files_are_references() {
-        let dir = tempfile::tempdir().unwrap();
-        let page = dir.path().join("tasks.MD");
-        let pdf = dir.path().join("report.pdf");
-        std::fs::write(&page, "Review notes").unwrap();
-        std::fs::write(&pdf, [0xff]).unwrap();
-        assert_eq!(attachment(&page).unwrap(), "tasks.MD\n\nReview notes");
-        assert!(attachment(&pdf).unwrap().contains("contents not included"));
-        std::fs::write(&page, vec![b'a'; ATTACHMENT_LIMIT + 1]).unwrap();
-        assert!(attachment(&page).is_err());
     }
 
     #[test]

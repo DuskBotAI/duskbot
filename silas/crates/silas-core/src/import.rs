@@ -319,6 +319,7 @@ fn visible_message(row: &StoredMessage) -> Option<Message> {
         kind: row.kind.clone(),
         text: text.clone(),
         at: row.at,
+        attachments: Vec::new(),
     })
 }
 

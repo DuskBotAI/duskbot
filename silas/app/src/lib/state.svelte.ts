@@ -4,6 +4,7 @@ import { assignAvatars } from "./avatars";
 import { chatActivity } from "./format";
 import type {
   ApprovalRequest,
+  AttachmentView,
   Bot,
   BrowserStatus,
   Chat,
@@ -12,6 +13,7 @@ import type {
   PaneState,
   Profile,
   ProposedAction,
+  SiteBrowser,
   ProviderId,
   ProviderStatus,
   Skill,
@@ -72,6 +74,7 @@ class AppStore {
     externalBrowser: false,
     signUpEmail: "",
     saveTypedPasswords: true,
+    siteBrowser: "chrome",
   });
   providers = $state<ProviderStatus[]>([]);
 
@@ -90,6 +93,8 @@ class AppStore {
   errors = $state<Record<string, string>>({});
   failed = $state<Record<string, boolean>>({});
   drafts = $state<Record<string, string>>({});
+  /** Files attached to each draft and not sent yet, by draft key. */
+  draftFiles = $state<Record<string, AttachmentView[]>>({});
   browser = $state<Record<string, BrowserStatus>>({});
   /** Each bot's embedded browser, by bot id. */
   pane = $state<Record<string, PaneState>>({});
@@ -421,6 +426,14 @@ class AppStore {
     }
   }
 
+  async setSiteBrowser(value: SiteBrowser) {
+    try {
+      this.setWorkspace(await api.settingsUpdate({ siteBrowser: value }));
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+    }
+  }
+
   async setExternalBrowser(value: boolean) {
     try {
       this.setWorkspace(await api.settingsUpdate({ externalBrowser: value }));
@@ -453,15 +466,16 @@ class AppStore {
     }
   }
 
-  async send(chat: Chat, text: string): Promise<boolean> {
+  async send(chat: Chat, text: string, files: AttachmentView[] = []): Promise<boolean> {
     const body = text.trim();
-    if (!body) return false;
+    if (!body && files.length === 0) return false;
     delete this.errors[chat.id];
     delete this.failed[chat.id];
     const created = !this.replies[chat.id];
     if (created) this.replies[chat.id] = { botId: chat.isGroup ? null : chat.botId, partial: "", startedAt: Date.now() };
     try {
-      const message = chat.isGroup ? await api.groupSend(chat.id, body) : await api.messageSend(chat.id, body);
+      const ids = files.map((f) => f.id);
+      const message = chat.isGroup ? await api.groupSend(chat.id, body, ids) : await api.messageSend(chat.id, body, ids);
       this.appendMessage(chat.id, message);
       return true;
     } catch (error) {
@@ -481,11 +495,13 @@ class AppStore {
     }
   }
 
-  async resolveAction(chatId: string, action: ProposedAction, approve: boolean) {
+  async resolveAction(chatId: string, action: ProposedAction, approve: boolean, browser?: SiteBrowser) {
     try {
-      const outcome = await api.actionsResolve(chatId, action.id, approve);
+      const outcome = await api.actionsResolve(chatId, action.id, approve, browser);
       this.setWorkspace(outcome.workspace);
       this.actions[chatId] = (this.actions[chatId] ?? []).filter((a) => a.id !== action.id);
+      if (outcome.message) this.appendMessage(chatId, outcome.message);
+      if (outcome.openPane) this.openPane();
       if (outcome.openChatId) {
         const chat = this.chat(outcome.openChatId);
         if (chat) this.openChat(chat);

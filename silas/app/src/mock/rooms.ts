@@ -20,11 +20,11 @@ const now = Date.now();
 const minutes = (n: number) => now - n * 60_000;
 
 function row(kind: string, text: string, at: number): Message {
-  return { id: next("m"), role: "app", kind, text, at, speakerBotId: null };
+  return { id: next("m"), role: "app", kind, text, at, speakerBotId: null, attachments: [] };
 }
 
 function said(text: string, at: number, botId: string | null): Message {
-  return { id: next("m"), role: botId ? "assistant" : "user", kind: "text", text, at, speakerBotId: botId };
+  return { id: next("m"), role: botId ? "assistant" : "user", kind: "text", text, at, speakerBotId: botId, attachments: [] };
 }
 
 /** A room with a finished chain: a handoff, a question and its answer. */

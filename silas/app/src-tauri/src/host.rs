@@ -15,7 +15,8 @@ use tauri::{AppHandle, Emitter};
 
 use crate::browser::BotBrowser;
 use crate::commands::connectors::{open_browser, session};
-use crate::commands::replies::{apply_action, attachment};
+use crate::attachments;
+use crate::commands::replies::apply_action;
 use crate::dto::BrowserEvent;
 use crate::state::AppState;
 use crate::vault_gate::VaultGate;
@@ -277,7 +278,7 @@ impl ToolHost for AppToolHost {
             "read_library_file" => {
                 let wanted = required(arguments, "file")?;
                 let path = library_file(&self.bot.library, &wanted).with_context(|| format!("{wanted} is not in your library."))?;
-                attachment(&path)
+                attachments::read_file(&path)
             }
             "create_chat" => self.apply(Action::CreateChat { title: required(arguments, "title")? }),
             "rename_chat" => self.apply(Action::RenameChat { title: required(arguments, "title")? }),

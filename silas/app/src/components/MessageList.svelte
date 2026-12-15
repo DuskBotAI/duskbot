@@ -2,10 +2,11 @@
   import { tick } from "svelte";
   import { dayDivider, isConversationMessage } from "../lib/format";
   import { app } from "../lib/state.svelte";
+  import AttachmentChip from "./AttachmentChip.svelte";
   import type { Chat, Message } from "../lib/types";
-  import { actionAsTool } from "../lib/tools";
+  import { actionAsTool, opensJobSite, SITE_BROWSERS } from "../lib/tools";
   import type { ToolRow } from "../lib/state.svelte";
-  import type { ProposedAction } from "../lib/types";
+  import type { ProposedAction, SiteBrowser } from "../lib/types";
   import ApprovalCard from "./ApprovalCard.svelte";
   import RoutineApprovalCard from "./routines/RoutineApprovalCard.svelte";
   import BotAvatar from "./BotAvatar.svelte";
@@ -106,7 +107,12 @@
         <HandoffRow {message} members={app.workspace.bots} fresh={message.at > openedAt} />
       {:else if message.role === "user"}
         <div class="user" class:enter={message.at > openedAt}>
-          <div class="bubble"><Markdown text={message.text} plain /></div>
+          {#if message.attachments?.length}
+            <div class="files">
+              {#each message.attachments as file (file.id)}<AttachmentChip {file} />{/each}
+            </div>
+          {/if}
+          {#if message.text.trim()}<div class="bubble"><Markdown text={message.text} plain /></div>{/if}
         </div>
       {:else}
         {@const speaker = speakerOf(message)}
@@ -164,7 +170,8 @@
         title={action.kind === "use_connector" ? action.label : undefined}
         note={actionNote(action)}
         blocked={action.kind === "use_connector" ? null : actionsBlocked}
-        onDecide={(approve) => app.resolveAction(chat.id, action, approve)}
+        choice={opensJobSite(action) ? { label: "Open in", options: SITE_BROWSERS, value: app.workspace.siteBrowser } : null}
+        onDecide={(approve, browser) => app.resolveAction(chat.id, action, approve, browser as SiteBrowser | undefined)}
       />
     {/each}
 
@@ -228,8 +235,17 @@
 
   .user {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: flex-end;
     padding-left: 18%;
+  }
+
+  .files {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 6px;
   }
 
   .bubble {

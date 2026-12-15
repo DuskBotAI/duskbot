@@ -41,7 +41,7 @@ const ROUTINE_TRIGGER = /^\[(Scheduled routine|Routine) ".*", do this now:\]$/;
 export function isConversationMessage(message: Message): boolean {
   if (!["assistant", "bot", "user", "app"].includes(message.role)) return false;
   if (!["", "text", "options"].includes(message.kind)) return false;
-  if (!message.text.trim()) return false;
+  if (!message.text.trim() && !message.attachments?.length) return false;
   const [header = "", next = ""] = message.text.split("\n");
   return !(message.role === "user" && ROUTINE_TRIGGER.test(header.trimEnd()) && next.startsWith("Trigger id: "));
 }

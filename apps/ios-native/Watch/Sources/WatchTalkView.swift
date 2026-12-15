@@ -17,8 +17,7 @@ struct WatchTalkView: View {
   private var compact: Bool {
     switch talk.phase {
     case .replying, .asking, .failed: true
-    case .idle: !talk.reply.isEmpty
-    default: false
+    default: !talk.reply.isEmpty || !talk.said.isEmpty
     }
   }
 
@@ -59,7 +58,12 @@ struct WatchTalkView: View {
           }
           content
             .id("content")
+          if compact {
+            WatchChatLink(botId: botId, name: name)
+              .padding(.top, 4)
+          }
         }
+        .padding(.bottom, compact ? 40 : 0)
         .animation(WatchMotion.settle, value: compact)
         .animation(WatchMotion.state, value: talk.phase)
       }
@@ -69,14 +73,7 @@ struct WatchTalkView: View {
     }
     .navigationTitle(name)
     .toolbar {
-      ToolbarItemGroup(placement: .bottomBar) {
-        NavigationLink {
-          WatchChatView(botId: botId)
-        } label: {
-          Image(systemName: "bubble.left.and.text.bubble.right")
-        }
-        .accessibilityLabel("Chat with \(name)")
-        Spacer()
+      ToolbarItem(placement: .topBarTrailing) {
         TextFieldLink(prompt: Text("Message \(name)")) {
           Image(systemName: "keyboard")
         } onSubmit: { text in
@@ -84,15 +81,15 @@ struct WatchTalkView: View {
         }
         .accessibilityLabel("Type to \(name)")
       }
-      ToolbarItem(placement: .topBarTrailing) {
-        if talk.isSpeaking || talk.mic.isOn {
-          Button {
-            talk.hush()
-          } label: {
-            Image(systemName: talk.isSpeaking ? "speaker.slash.fill" : "mic.slash.fill")
-          }
-          .accessibilityLabel(talk.isSpeaking ? "Stop speaking" : "Stop listening")
+      ToolbarItemGroup(placement: .bottomBar) {
+        WatchCallKeys.Mute()
+        Spacer()
+        WatchCallKeys.End {
+          talk.end()
+          WatchEntry.shared.path = []
         }
+        Spacer()
+        WatchCallKeys.Speaker()
       }
     }
     .task(id: botId) {
@@ -104,7 +101,7 @@ struct WatchTalkView: View {
 
   @ViewBuilder
   private var head: some View {
-    let dialSize: CGFloat = compact ? 44 : 100
+    let dialSize: CGFloat = compact ? 44 : 92
     HStack(spacing: 10) {
       Button {
         tapDial()
@@ -195,15 +192,15 @@ struct WatchTalkView: View {
     case .failed(let problem):
       WatchProblemCard(problem: problem, name: name)
     case .listening:
-      if !talk.reply.isEmpty { reply(dimmed: true) }
+      if !talk.reply.isEmpty { reply }
     case .idle:
       if !talk.reply.isEmpty {
-        reply(dimmed: false)
+        reply
         WatchQuickReplies(name: name)
       }
     default:
       if !talk.reply.isEmpty {
-        reply(dimmed: false)
+        reply
         if talk.phase == .replying && !talk.isSpeaking && !session.chat.isWorking {
           WatchQuickReplies(name: name)
         }
@@ -211,10 +208,10 @@ struct WatchTalkView: View {
     }
   }
 
-  private func reply(dimmed: Bool) -> some View {
+  private var reply: some View {
     Text(Self.markdown(talk.reply))
-      .font(.title3)
-      .foregroundStyle(dimmed ? WatchColor.inkTertiary : WatchColor.ink)
+      .font(.body.weight(.medium))
+      .foregroundStyle(WatchColor.ink)
       .frame(maxWidth: .infinity, alignment: .leading)
       .contentTransition(.opacity)
   }
@@ -222,6 +219,75 @@ struct WatchTalkView: View {
   static func markdown(_ text: String) -> AttributedString {
     let cleaned = text.replacing(/```[a-zA-Z0-9]*\n?/, with: "")
     return (try? AttributedString(markdown: cleaned, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(cleaned)
+  }
+}
+
+/// The whole conversation, under this turn.
+private struct WatchChatLink: View {
+  let botId: String
+  let name: String
+
+  var body: some View {
+    NavigationLink {
+      WatchChatView(botId: botId)
+    } label: {
+      Label("Chat", systemImage: "bubble.left.and.text.bubble.right")
+        .font(.footnote)
+        .foregroundStyle(WatchColor.inkSecondary)
+        .frame(maxWidth: .infinity)
+    }
+    .buttonStyle(.plain)
+    .padding(.vertical, 6)
+    .accessibilityLabel("Chat with \(name)")
+  }
+}
+
+extension WatchCallKeys {
+  /// The microphone key: off keeps the call from listening until it is turned back on.
+  struct Mute: View {
+    @Environment(WatchTalk.self) private var talk
+
+    var body: some View {
+      Button {
+        Task { await talk.toggleMute() }
+      } label: {
+        Image(systemName: talk.muted ? "mic.slash.fill" : "mic.fill")
+          .contentTransition(.symbolEffect(.replace))
+      }
+      .accessibilityLabel(talk.muted ? "Unmute" : "Mute")
+    }
+  }
+
+  /// Hangs up and goes back to the bots.
+  struct End: View {
+    let action: () -> Void
+
+    var body: some View {
+      Button(action: action) {
+        Image(systemName: "phone.down.fill")
+          .font(.system(size: 17, weight: .semibold))
+          .foregroundStyle(WatchColor.onFill)
+          .frame(width: 44, height: 44)
+          .background(WatchColor.danger, in: .circle)
+      }
+      .buttonStyle(DialPress())
+      .accessibilityLabel("End")
+    }
+  }
+
+  /// Replies said aloud, or only shown.
+  struct Speaker: View {
+    @Environment(WatchTalk.self) private var talk
+
+    var body: some View {
+      Button {
+        talk.speakAloud.toggle()
+      } label: {
+        Image(systemName: talk.speakAloud ? "speaker.wave.2.fill" : "speaker.slash.fill")
+          .contentTransition(.symbolEffect(.replace))
+      }
+      .accessibilityLabel(talk.speakAloud ? "Mute replies" : "Say replies aloud")
+    }
   }
 }
 

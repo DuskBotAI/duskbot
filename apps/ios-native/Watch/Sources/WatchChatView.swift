@@ -57,14 +57,45 @@ struct WatchChatRow: Identifiable, Equatable {
   static func recent(_ messages: [WireMessage], limit: Int) -> [WatchChatRow] {
     let rows = messages.compactMap { message -> WatchChatRow? in
       guard message.kind == "text", message.isUser || message.isBot else { return nil }
-      let text = (message.text ?? "")
-        .replacing(/<attached-(?:image|file)\s[^>]*\/>/, with: "")
-        .replacing(/```[a-zA-Z0-9]*\n?/, with: "")
-        .trimmingCharacters(in: .whitespacesAndNewlines)
+      let text = WatchText.readable(message.text ?? "")
       guard !text.isEmpty else { return nil }
       return WatchChatRow(id: message.id, isUser: message.isUser, text: text)
     }
     return Array(rows.suffix(limit))
+  }
+}
+
+/// Words as the wrist shows them: attachment tags and code fences gone, and data a webhook sent named by its subject
+/// instead of shown as braces.
+nonisolated enum WatchText {
+  static func readable(_ text: String) -> String {
+    let cleaned = text
+      .replacing(/<attached-(?:image|file)\s[^>]*\/>/, with: "")
+      .replacing(/```[a-zA-Z0-9]*\n?/, with: "")
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    return data(cleaned) ?? cleaned
+  }
+
+  /// One line for a list row: readable, markdown marks dropped, lines run together.
+  static func line(_ text: String) -> String {
+    readable(text)
+      .replacing(/(?m)^\s*(?:#{1,6}\s+|[-*•]\s+|>\s?)/, with: "")
+      .replacing(/\*\*|__|`/, with: "")
+      .replacing(/\s+/, with: " ")
+      .trimmingCharacters(in: .whitespaces)
+  }
+
+  private static let subjectKeys = ["subject", "title", "summary", "message", "text", "body", "event", "name", "type"]
+
+  private static func data(_ text: String) -> String? {
+    guard let first = text.first, first == "{" || first == "[", let bytes = text.data(using: .utf8),
+          let object = try? JSONSerialization.jsonObject(with: bytes) else { return nil }
+    let record = (object as? [String: Any]) ?? (object as? [Any])?.first as? [String: Any]
+    if let record, let subject = subjectKeys.lazy.compactMap({ record[$0] as? String }).first(where: { !$0.isEmpty }) {
+      if let from = record["from"] as? String, !from.isEmpty { return "\(from): \(subject)" }
+      return subject
+    }
+    return "Sent some data"
   }
 }
 

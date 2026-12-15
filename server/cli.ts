@@ -11,8 +11,7 @@ import { parseAllowList } from "./account-signin.ts";
 import { appendAdminAction, flushAdminActivity, sharedSignIn } from "./admin-activity.ts";
 import { bindDecisionRetention, decisionRetentionDays } from "./decision-log.ts";
 import { resolveLoopbackTrust } from "./request-auth.ts";
-import { RESTART_EXIT_CODE, restartPolicy } from "./restart.ts";
-import { SERVE_PARENT_ENV } from "./self-update-state.ts";
+import { RESTART_EXIT_CODE, restartPolicy } from "./restart.ts"; import { SERVE_PARENT_ENV } from "./self-update-state.ts"; import { rollBackForServe } from "./self-update.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { ensureCaddy, normalizeDomainOption, startCaddy, type RunningCaddy } from "./caddy.ts";
 import { runServiceCommand } from "./service-cli.ts";
@@ -693,8 +692,7 @@ export async function runServe(options: CliOptions, log: (line: string) => void 
     ...process.env,
     DUSK_DATA_DIR: options.dataDir,
     DUSK_PORT: String(options.port),
-    DUSK_WEBHOOK_PORT: process.env.DUSK_WEBHOOK_PORT || String(options.port + 1), [SELF_HOSTED_ENV]: "1",
-    [SERVE_PARENT_ENV]: "1",
+    DUSK_WEBHOOK_PORT: process.env.DUSK_WEBHOOK_PORT || String(options.port + 1), [SELF_HOSTED_ENV]: "1", [SERVE_PARENT_ENV]: "1",
   };
   if (options.local) delete env.DUSK_PUBLIC_URL;
   // The per-launch secret goes over stdin, not the environment that every engine the server starts inherits.
@@ -870,27 +868,15 @@ export async function runServe(options: CliOptions, log: (line: string) => void 
   }
 }
 
-/** A server exiting with RESTART_EXIT_CODE is started again here at the same address, without a second pairing code; one
- * that dies right after a self-update swapped in a new version is started again on the version before. */
-export async function serveUntilStopped(options: CliOptions, run: (options: CliOptions) => Promise<number> = runServe, now: () => number = Date.now,
-  rollBack: (dataDir: string) => Promise<boolean> = defaultRollBack): Promise<number> {
+/** A server exiting with RESTART_EXIT_CODE is started again here at the same address, without a second pairing code; one dying right after a self-update, on the version before. */
+export async function serveUntilStopped(options: CliOptions, run: (options: CliOptions) => Promise<number> = runServe, now: () => number = Date.now, rollBack = (dataDir: string) => rollBackForServe(dataDir, HERE)): Promise<number> {
   const policy = restartPolicy(now);
-  let launch = options;
-  for (;;) {
+  for (let launch = options; ; launch = { ...options, pair: false, open: false }) {
     const code = await run(launch);
-    if (code !== 0 && code !== RESTART_EXIT_CODE && await rollBack(options.dataDir)) {
-      launch = { ...options, pair: false, open: false };
-      continue;
-    }
+    if (code !== 0 && code !== RESTART_EXIT_CODE && await rollBack(options.dataDir)) continue;
     if (!policy.again(code)) return code;
     console.log("\ndusk bot is starting again…");
-    launch = { ...options, pair: false, open: false };
   }
-}
-
-async function defaultRollBack(dataDir: string): Promise<boolean> {
-  const [{ rollBackUnsettled }, { installedVersion }] = await Promise.all([import("./self-update.ts"), import("./cli-update.ts")]);
-  return rollBackUnsettled(dataDir, HERE, process.platform, installedVersion, (line) => console.log(line));
 }
 
 /** Setup imports stay behind the data-dir override: config binds its paths when first imported. */

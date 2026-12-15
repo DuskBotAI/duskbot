@@ -5,7 +5,7 @@
 // itself on boot: a failed self-test puts the previous package back. A version that will not start at all is put back
 // by the parent (server/cli.ts serveUntilStopped). Off with DUSK_AUTO_UPDATE=0 or `duskbot update --no-auto`.
 import {
-  defaultUpdateProbes, fetchSignedRelease, npmInstallOf, rollbackNpm, stageNpm, swapNpm, takeUpdateLock, UpdateError,
+  defaultUpdateProbes, fetchSignedRelease, installedVersion, npmInstallOf, rollbackNpm, stageNpm, swapNpm, takeUpdateLock, UpdateError,
   type StagedNpm, type UpdateProbes,
 } from "./cli-update.ts";
 import { automaticOff, readSelfUpdate, SERVE_PARENT_ENV, updateSelfUpdate } from "./self-update-state.ts";
@@ -162,4 +162,8 @@ export function rollBackUnsettled(dataDir: string, serverRoot: string, platform:
   updateSelfUpdate(dataDir, (state) => { state.pending = null; state.refused.push(pending.to); });
   if (back) log(`\ndusk bot ${pending.to} stopped right after it started; going back to ${pending.from}…`);
   return back;
+}
+
+export async function rollBackForServe(dataDir: string, serverRoot: string): Promise<boolean> {
+  return rollBackUnsettled(dataDir, serverRoot, process.platform, installedVersion, (line) => console.log(line));
 }

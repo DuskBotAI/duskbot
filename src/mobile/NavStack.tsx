@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { TranscriptStaging } from "@/components/transcript-staging";
 import { wakeSystemControls } from "@/lib/system-control";
@@ -57,13 +57,16 @@ function whenPainted(el: HTMLElement, signal: { cancelled: boolean }): Promise<v
   });
 }
 
-function useWidth(): number {
+function useWidth(ref: RefObject<HTMLElement | null>): number {
   const [width, setWidth] = useState(() => (typeof window === "undefined" ? 390 : window.innerWidth));
-  useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+  useLayoutEffect(() => {
+    const measure = () => setWidth(ref.current?.clientWidth || window.innerWidth);
+    measure();
+    window.addEventListener("resize", measure);
+    const observer = typeof ResizeObserver === "function" && ref.current ? new ResizeObserver(measure) : null;
+    if (observer && ref.current) observer.observe(ref.current);
+    return () => { window.removeEventListener("resize", measure); observer?.disconnect(); };
+  }, [ref]);
   return width;
 }
 
@@ -122,7 +125,8 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
   /** Use UIKit's unscaled navigation push spring (for sheet sub-pages on non-native platforms). */
   snappy?: boolean;
 }) {
-  const width = useWidth();
+  const navRef = useRef<HTMLDivElement>(null);
+  const width = useWidth(navRef);
   const x = useMotionValue(width);
   const baseX = useTransform(x, (value) => -UNDER_SHIFT * (width - value));
   const dim = useTransform(x, [0, width], [1, 0]);
@@ -380,7 +384,7 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
   const pageShown = Boolean(shownKey);
   const still = prefersReducedMotion();
   return (
-    <div className="mobile-nav relative h-full w-full overflow-hidden bg-app">
+    <div ref={navRef} className="mobile-nav relative h-full w-full overflow-hidden bg-app">
       <motion.div
         ref={baseRef}
         className="absolute inset-0"

@@ -624,3 +624,28 @@ html[data-native-glass-composer] .dusk-mobile [data-mobile-chat] [data-tour="com
   .dusk-mobile [data-mobile-chat] .chat-jump[data-leaving] { opacity: 0; transition: opacity var(--phone-jump-out) ease-out; }
 }
 html[data-native-glass-composer] .dusk-mobile [data-mobile-chat] .chat-jump[data-leaving] { opacity: 0; transition: none; }
+
+/* iPhone Duo (the app sets data-foldable from UIHingeInteraction). Its status and navigation bars stand on a side edge,
+   so the shell keeps out of the side safe areas; the inner screen is wider than the phone layout reads well at, so the
+   shell is a centred column there, and the page's phone-width rules that key on the viewport hold for it too. */
+html[data-foldable] {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  background: var(--color-app);
+}
+html[data-foldable] body { overscroll-behavior: none; background: var(--color-app); }
+html[data-foldable] .dusk-mobile {
+  --m-room: calc(100vw - var(--m-safe-left) - var(--m-safe-right));
+  --m-shell-w: var(--m-room);
+  --m-shell-x: var(--m-safe-left);
+  width: var(--m-shell-w);
+  margin-left: var(--m-shell-x);
+}
+@media (min-width: 700px) {
+  html[data-foldable] .dusk-mobile {
+    --m-shell-w: min(var(--m-room), 640px);
+    --m-shell-x: calc(var(--m-safe-left) + (var(--m-room) - var(--m-shell-w)) / 2);
+  }
+}
+html[data-foldable] .dusk-mobile .mobile-sheet-layer > .mobile-sheet { width: var(--m-shell-w); margin-left: var(--m-shell-x); }
+html[data-foldable] .dusk-mobile .mobile-sheet-layer > .mobile-sheet.absolute { right: auto; left: var(--m-shell-x); margin-left: 0; }

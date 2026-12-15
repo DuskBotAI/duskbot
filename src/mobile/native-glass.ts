@@ -782,7 +782,9 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       const chatEl = chat();
       const navEl = nav();
       const shellEl = shell();
-      const left = chatEl?.closest(".mobile-page")?.getBoundingClientRect().left ?? 0;
+      // the page's slide offset inside its stack, which sits off the screen's edge on a wide screen
+      const page = chatEl?.closest(".mobile-page");
+      const left = page ? page.getBoundingClientRect().left - (page.parentElement?.getBoundingClientRect().left ?? 0) : 0;
       const title = navEl?.querySelector("[data-glass=title]");
       const header = chatEl && navEl && title && !covered(title, chatEl) ? readHeader(navEl, left) : null;
       // the line the page's composer rests on, read live: a bottom inset that settles after the chat opened (a cold start

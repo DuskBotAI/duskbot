@@ -33,7 +33,7 @@
   .md {
     font-size: 14.75px;
     line-height: 1.65;
-    color: #e7eaf0;
+    color: var(--prose);
     overflow-wrap: anywhere;
   }
 
@@ -129,7 +129,7 @@
     margin: 0.4em 0 1em;
     border-radius: 14px;
     border: 1px solid var(--border);
-    background: #0e1014;
+    background: var(--code-bg);
     overflow: hidden;
   }
 

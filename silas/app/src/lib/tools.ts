@@ -125,8 +125,8 @@ export function toolCopy(name: string, args: Args): ToolCopy {
         icon: "calendar",
         ask: routine ? `Save a routine called ${quoted(routine)}` : "Save a routine",
         running: "Saving a routine",
-        done: routine ? `Saved the paused routine ${quoted(routine)}` : "Saved a paused routine",
-        note: "The routine is saved paused. Nothing runs until you turn it on.",
+        done: routine ? `Saved the routine ${quoted(routine)}` : "Saved a routine",
+        note: "You see when it would run, then turn it on or save it paused.",
       };
     }
     case "open_browser": {
@@ -146,6 +146,26 @@ export function toolCopy(name: string, args: Args): ToolCopy {
         running: "Reading the browser page",
         done: "Read the job links on the browser page",
       };
+    case "room_handoff": {
+      const to = str(args, "to_bot") || "another bot";
+      return {
+        icon: "users",
+        ask: `Hand work to ${to}: ${quoted(str(args, "task"))}`,
+        running: `Handing work to ${to}`,
+        done: `Handed work to ${to}`,
+        note: `${to} takes it after this reply. Up to 6 handoffs follow each message.`,
+      };
+    }
+    case "room_ask": {
+      const to = str(args, "to_bot") || "another bot";
+      return {
+        icon: "users",
+        ask: `Ask ${to}: ${quoted(str(args, "question"))}`,
+        running: `Asking ${to}`,
+        done: `Asked ${to}`,
+        note: `${to} answers in the room, then the asking bot continues.`,
+      };
+    }
     case "use_connector":
       return {
         icon: "link",
@@ -168,6 +188,9 @@ const LABELS: Record<string, string> = {
   url: "Address",
   file: "File",
   id: "Note id",
+  to_bot: "To",
+  task: "Task",
+  question: "Question",
 };
 
 /** The arguments as label / value pairs, long values kept whole for the card to scroll. */

@@ -10,6 +10,8 @@
   import BrowserDialog from "./BrowserDialog.svelte";
   import Toasts from "./Toasts.svelte";
   import EmptyState from "./EmptyState.svelte";
+  import ShortcutsSheet from "./ShortcutsSheet.svelte";
+  import RoutinesScreen from "./routines/RoutinesScreen.svelte";
 
   let width = $state(window.innerWidth);
   const docked = $derived(width >= 1100);
@@ -29,6 +31,8 @@
   <main class="main">
     {#if app.view === "settings"}
       <Settings />
+    {:else if app.view === "routines"}
+      <RoutinesScreen />
     {:else if chat?.isGroup}
       {#key chat.id}<GroupView {chat} />{/key}
     {:else if chat}
@@ -58,6 +62,7 @@
 {#if app.newBotOpen}<NewBotDialog />{/if}
 {#if app.browserDialog}<BrowserDialog />{/if}
 <Toasts />
+<ShortcutsSheet />
 
 <style>
   .shell {
@@ -90,6 +95,14 @@
     border-left: 1px solid var(--border);
     background: var(--rail);
     overflow: hidden;
+    animation: dock-in 0.24s var(--ease);
+  }
+
+  @keyframes dock-in {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
   }
 
   .panel.floating {
@@ -109,7 +122,7 @@
     position: absolute;
     inset: 0;
     z-index: 29;
-    background: rgba(5, 6, 8, 0.45);
+    background: var(--scrim);
     animation: fade 0.2s;
   }
 

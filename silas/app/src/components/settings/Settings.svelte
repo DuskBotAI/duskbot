@@ -57,6 +57,14 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+    animation: view-in 0.24s var(--ease);
+  }
+
+  @keyframes view-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   }
 
   header {

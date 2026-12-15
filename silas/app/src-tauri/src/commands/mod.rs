@@ -4,5 +4,8 @@ pub mod connectors;
 pub mod knowledge;
 pub mod providers;
 pub mod replies;
+pub mod rooms;
 pub mod workspace;
 pub mod vault;
+pub mod updates;
+pub mod routines;

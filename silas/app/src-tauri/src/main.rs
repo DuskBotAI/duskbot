@@ -10,6 +10,9 @@ mod local_settings;
 mod prompt;
 mod state;
 mod vault_gate;
+mod rooms;
+mod routines;
+mod updates;
 
 use commands::{browser as pane, chats, connectors, knowledge, providers, replies, vault, workspace};
 
@@ -35,6 +38,10 @@ fn main() {
         chats::chat_delete,
         replies::message_send,
         replies::group_send,
+        commands::rooms::room_get,
+        commands::rooms::room_save,
+        commands::rooms::room_status,
+        commands::rooms::room_stop,
         replies::reply_stop,
         replies::actions_resolve,
         replies::approval_resolve,
@@ -83,10 +90,23 @@ fn main() {
         pane::browser_reload,
         pane::browser_take_over,
         pane::browser_hand_back,
+        commands::routines::routines_list,
+        commands::routines::routine_save,
+        commands::routines::routine_delete,
+        commands::routines::routine_toggle,
+        commands::routines::routine_run_now,
+        commands::routines::routine_runs,
+        commands::routines::schedule_preview,
+        commands::routines::routine_approvals,
+        commands::routines::routine_save_approve,
+        commands::updates::update_status,
+        commands::updates::update_dismiss,
     ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(routines::plugin())
         .manage(state::Shared::default())
         .invoke_handler(move |invoke| {
             // Security invariant: bots' browser webviews load web pages and must never reach app commands.

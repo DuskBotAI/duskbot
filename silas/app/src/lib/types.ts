@@ -452,3 +452,84 @@ export interface PaneBounds {
   height: number;
   visible: boolean;
 }
+
+export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+/** `silas_core::routines::Schedule`. An empty `timezone` means the computer's own; empty `days` means every day. */
+export type RoutineSchedule =
+  | { kind: "once"; /** Epoch milliseconds. */ at: number; timezone?: string }
+  | {
+      kind: "interval";
+      every_minutes: number;
+      window?: { start: string; end: string; days: Weekday[] } | null;
+      anchor_at?: number | null;
+      timezone?: string;
+    }
+  | { kind: "daily"; times: string[]; days: Weekday[]; timezone?: string }
+  | { kind: "monthly"; day: number; time: string; timezone?: string }
+  | { kind: "cron"; expr: string; timezone?: string };
+
+export type RunStatus = "running" | "ok" | "failed" | "needs_approval" | "skipped";
+
+export interface RoutineView {
+  id: string;
+  name: string;
+  prompt: string;
+  botId: string | null;
+  /** Where results are posted; null until the first run makes the routine's chat. */
+  chatId: string | null;
+  enabled: boolean;
+  /** Null for an imported routine whose schedule could not be read. */
+  schedule: RoutineSchedule | null;
+  /** The schedule in plain words. */
+  scheduleText: string;
+  /** Epoch milliseconds. */
+  nextRunAt: number | null;
+  lastRunAt: number | null;
+  lastStatus: RunStatus | null;
+  consecutiveFailures: number;
+  /** Why Silas turned the routine off, such as three failures in a row. */
+  pausedReason: string | null;
+  running: boolean;
+  /** Null uses the bot's own setting. */
+  autonomyOverride: Autonomy | null;
+}
+
+export interface RoutineDraft {
+  /** Empty for a new routine. */
+  id: string;
+  name: string;
+  prompt: string;
+  botId: string;
+  schedule: RoutineSchedule;
+  enabled: boolean;
+  autonomyOverride: Autonomy | null;
+}
+
+export interface RoutineRun {
+  id: string;
+  routineId: string;
+  startedAt: number;
+  finishedAt: number | null;
+  status: RunStatus;
+  summary: string;
+  chatId: string | null;
+  chatMessageId: string | null;
+}
+
+export interface SchedulePreview {
+  schedule: RoutineSchedule | null;
+  /** The schedule in plain words; empty with an error. */
+  summary: string;
+  /** The next three run times, epoch milliseconds. */
+  next: number[];
+  error: string | null;
+}
+
+/** A newer Silas release on GitHub. */
+export interface UpdateInfo {
+  version: string;
+  name: string;
+  /** The release page. */
+  url: string;
+}

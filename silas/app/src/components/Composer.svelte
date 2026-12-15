@@ -178,16 +178,16 @@
     border-radius: 24px;
     border: 1px solid var(--border-strong);
     background: var(--surface);
-    box-shadow: 0 10px 40px -18px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 10px 40px -18px var(--lift-shadow);
     transition:
       border-color 0.2s,
       box-shadow 0.2s;
   }
 
   .composer:focus-within {
-    border-color: #414859;
+    border-color: var(--hover-border);
     box-shadow:
-      0 10px 40px -18px rgba(0, 0, 0, 0.8),
+      0 10px 40px -18px var(--lift-shadow),
       0 0 0 4px rgba(91, 228, 155, 0.06);
   }
 

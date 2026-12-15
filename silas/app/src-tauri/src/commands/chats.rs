@@ -204,5 +204,8 @@ pub async fn chat_delete(shared: State<'_, Shared>, chat_id: String) -> Res<()> 
     lock(&state.actions).remove(&chat_id);
     state.store.delete_chat(&chat_id).map_err(text)?;
     state.ws().chats.retain(|c| c.id != chat_id);
+    if let Err(error) = state.rooms.forget(&chat_id) {
+        eprintln!("The deleted room's settings stay in rooms.json: {error:#}");
+    }
     Ok(())
 }

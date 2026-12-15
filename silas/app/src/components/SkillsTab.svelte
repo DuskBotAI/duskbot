@@ -2,6 +2,8 @@
   import { app } from "../lib/state.svelte";
   import type { Bot, Skill } from "../lib/types";
   import Icon from "./Icon.svelte";
+  import EmptyHint from "./EmptyHint.svelte";
+  import Skeleton from "./Skeleton.svelte";
   import SkillEditor from "./SkillEditor.svelte";
 
   let { bot }: { bot: Bot } = $props();
@@ -29,9 +31,9 @@
 
 <div class="skills">
   {#if skills === undefined}
-    <p class="note">Loading skills…</p>
+    <Skeleton rows={3} avatar label="Loading skills" />
   {:else if skills.length === 0}
-    <p class="note">No skills yet. Write one for a task you repeat, like a weekly report or a cover letter checklist.</p>
+    <EmptyHint icon="spark" title="No skills yet">Write one for a task you repeat, like a weekly report or a cover letter checklist.</EmptyHint>
   {/if}
   {#each skills ?? [] as skill (skill.slug)}
     <button class="skill" onclick={() => (editing = { ...skill })}>

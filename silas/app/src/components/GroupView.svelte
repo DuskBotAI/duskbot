@@ -7,7 +7,11 @@
   import Composer from "./Composer.svelte";
   import GroupAvatar from "./GroupAvatar.svelte";
   import Icon from "./Icon.svelte";
+  import MentionMenu from "./MentionMenu.svelte";
   import MessageList from "./MessageList.svelte";
+  import RoomBar from "./RoomBar.svelte";
+  import RoomSettings from "./RoomSettings.svelte";
+  import { leadOf, rooms } from "../lib/rooms.svelte";
 
   let { chat }: { chat: Chat } = $props();
 
@@ -18,16 +22,19 @@
   const busy = $derived(!!app.replies[chat.id]);
   const empty = $derived(!chat.messages.some(isConversationMessage));
   const replying = $derived(app.replies[chat.id]?.botId ?? null);
+  const lead = $derived(app.bot(leadOf(chat, rooms.of(chat.id))));
+  const placeholder = "Message the room · type @ to mention a bot";
 
-  async function toggle(botId: string) {
-    const next = chat.memberIds.includes(botId)
-      ? chat.memberIds.filter((id) => id !== botId)
-      : [...chat.memberIds, botId];
-    try {
-      app.upsertChat(await api.chatSetMembers(chat.id, next));
-    } catch (error) {
-      app.toast(errorText(error), "warn");
-    }
+  let heroHost = $state<HTMLDivElement>();
+  let dockHost = $state<HTMLElement>();
+
+  $effect(() => {
+    void rooms.load(chat.id);
+  });
+
+  function stop() {
+    if (rooms.status[chat.id]) void rooms.stop(chat.id);
+    else void app.stop(chat.id);
   }
 
   async function send(text: string): Promise<boolean> {
@@ -98,19 +105,12 @@
         aria-expanded={membersOpen}
         onclick={(e) => { e.stopPropagation(); membersOpen = !membersOpen; }}
       >
-        <Icon name="users" size={14} /> Members · {members.length}
+        <Icon name="users" size={14} /> Room · {members.length}
       </button>
       {#if membersOpen}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div class="menu" role="menu" tabindex="-1" onclick={(e) => e.stopPropagation()}>
-          <p class="menu-title">Who’s in this group</p>
-          {#each app.workspace.bots as bot (bot.id)}
-            <label class="member">
-              <BotAvatar index={app.avatars.get(bot.id) ?? 0} size={26} motion="still" ring={false} />
-              <span>{bot.name}</span>
-              <input type="checkbox" class="switch" checked={chat.memberIds.includes(bot.id)} onchange={() => toggle(bot.id)} />
-            </label>
-          {/each}
+          <RoomSettings {chat} />
         </div>
       {/if}
     </div>
@@ -125,17 +125,22 @@
           {/each}
         </div>
         <h1>Message the group</h1>
-        <p class="line">Each bot replies in turn, in the order they joined.</p>
-        <div class="hero-composer">
-          <Composer draftKey={chat.id} placeholder="Message the group" {busy} onSend={send} onStop={() => app.stop(chat.id)} />
+        <p class="line">
+          {#if lead}Type @ to address a bot. Otherwise {lead.name} answers first and hands work to the others when it helps.{:else}Add bots to this room under Room.{/if}
+        </p>
+        <div class="hero-composer" bind:this={heroHost}>
+          <MentionMenu host={heroHost} {members} draftKey={chat.id} />
+          <Composer draftKey={chat.id} {placeholder} {busy} onSend={send} onStop={stop} />
         </div>
         {#if app.errors[chat.id]}<p class="note warn-text">{app.errors[chat.id]}</p>{/if}
       </div>
     </div>
   {:else}
     <MessageList {chat} onRetry={retry} />
-    <footer class="dock">
-      <Composer draftKey={chat.id} placeholder="Message the group" {busy} onSend={send} onStop={() => app.stop(chat.id)} />
+    <footer class="dock" bind:this={dockHost}>
+      <RoomBar chatId={chat.id} />
+      <MentionMenu host={dockHost} {members} draftKey={chat.id} />
+      <Composer draftKey={chat.id} {placeholder} {busy} onSend={send} onStop={stop} />
     </footer>
   {/if}
 </section>
@@ -156,7 +161,7 @@
     height: 64px;
     padding: 0 14px 0 20px;
     border-bottom: 1px solid var(--border);
-    background: rgba(11, 12, 15, 0.7);
+    background: var(--header-glass);
     backdrop-filter: blur(12px);
     z-index: 10;
   }
@@ -222,8 +227,8 @@
     position: absolute;
     right: 0;
     top: calc(100% + 6px);
-    width: 250px;
-    max-height: 360px;
+    width: 320px;
+    max-height: min(520px, calc(100vh - 90px));
     overflow-y: auto;
     padding: 6px;
     border-radius: 14px;
@@ -231,33 +236,6 @@
     background: var(--surface-2);
     box-shadow: var(--shadow);
     z-index: 40;
-  }
-
-  .menu-title {
-    margin: 4px 8px 6px;
-    font-size: 11.5px;
-    color: var(--faint);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .member {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 8px;
-    border-radius: 9px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-
-  .member:hover {
-    background: var(--raised);
-  }
-
-  .member span {
-    flex: 1;
   }
 
   .hero {
@@ -305,11 +283,13 @@
   }
 
   .hero-composer {
+    position: relative;
     width: 100%;
     text-align: left;
   }
 
   .dock {
+    position: relative;
     width: min(760px, 100%);
     margin: 0 auto;
     padding: 0 28px 18px;

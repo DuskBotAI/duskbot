@@ -1,0 +1,95 @@
+name: Silas CI
+
+on:
+  pull_request:
+    paths:
+      - "silas/**"
+      - ".github/workflows/silas-ci.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "silas/**"
+      - ".github/workflows/silas-ci.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: silas-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: silas
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libssl-dev libdbus-1-dev libxdo-dev \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: silas
+
+      # pnpm's version comes from packageManager in the repository's root package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: silas/pnpm-lock.yaml
+
+      - name: Install front-end dependencies
+        run: pnpm install --frozen-lockfile
+
+      # tauri::generate_context! embeds app/dist, so the front end is built before any cargo step.
+      - name: Build the front end
+        run: pnpm --dir app build
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      # The silas-browser integration tests drive a real Chromium; without one they skip with a message.
+      - name: Point the browser tests at the runner's Chrome
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            chrome="/c/Program Files/Google/Chrome/Application/chrome.exe"
+            [ -f "$chrome" ] && chrome="$(cygpath -w "$chrome")" || chrome=""
+          else
+            chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          fi
+          if [ -n "$chrome" ]; then
+            echo "SILAS_TEST_CHROMIUM=$chrome" >> "$GITHUB_ENV"
+            echo "Browser tests use $chrome"
+          else
+            echo "::notice::No Chrome on this runner; the browser integration tests will skip."
+          fi
+
+      - name: Test
+        run: cargo test --workspace --locked

@@ -16,6 +16,9 @@
   import BotAvatar from "./BotAvatar.svelte";
   import GroupAvatar from "./GroupAvatar.svelte";
   import Icon from "./Icon.svelte";
+  import UpdateBanner from "./UpdateBanner.svelte";
+  import { routines } from "../lib/routines.svelte";
+  import { onMount } from "svelte";
 
   let hits = $state<SearchHit[] | null>(null);
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -103,6 +106,8 @@
 
   const chatRows = $derived(app.scope === "groups" ? app.groupChats() : app.allChats());
   const activeId = $derived(app.activeChat?.id ?? null);
+  const routinesWaiting = $derived(routines.list.some((r) => r.lastStatus === "needs_approval"));
+  onMount(() => void routines.load());
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -227,10 +232,21 @@
     {/if}
   </div>
 
+  <UpdateBanner />
   <footer class="foot">
     <button class="me" onclick={() => app.openSettings("appearance")} title="Your profile">
       <span class="initial">{(app.profile?.displayName ?? "?").slice(0, 1).toUpperCase()}</span>
       <span class="who">{app.profile?.displayName ?? "You"}</span>
+    </button>
+    <button
+      class="icon-btn routines-btn"
+      class:on={app.view === "routines"}
+      title="Routines"
+      aria-label="Routines"
+      onclick={() => (app.view === "routines" ? (app.view = "chats") : routines.open(routines.selectedId))}
+    >
+      <Icon name="calendar" size={18} />
+      {#if routinesWaiting}<span class="routines-dot" aria-label="A routine needs you"></span>{/if}
     </button>
     <button
       class="icon-btn"
@@ -473,6 +489,21 @@
 
   .empty p {
     margin: 0;
+  }
+
+  .routines-btn {
+    position: relative;
+  }
+
+  .routines-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--warn);
+    box-shadow: 0 0 0 2px var(--rail);
   }
 
   .foot {

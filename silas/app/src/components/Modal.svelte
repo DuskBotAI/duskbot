@@ -34,7 +34,7 @@
   .scrim {
     position: absolute;
     inset: 0;
-    background: rgba(4, 5, 7, 0.6);
+    background: var(--scrim-strong);
     backdrop-filter: blur(3px);
     animation: fade 0.18s;
   }

@@ -7,10 +7,13 @@
   import type { ToolRow } from "../lib/state.svelte";
   import type { ProposedAction } from "../lib/types";
   import ApprovalCard from "./ApprovalCard.svelte";
+  import RoutineApprovalCard from "./routines/RoutineApprovalCard.svelte";
   import BotAvatar from "./BotAvatar.svelte";
   import Icon from "./Icon.svelte";
   import Markdown from "./Markdown.svelte";
   import ToolActivity from "./ToolActivity.svelte";
+  import HandoffRow from "./HandoffRow.svelte";
+  import { isRoomRow, ROOM_TOOLS } from "../lib/rooms.svelte";
   import TypingRow from "./TypingRow.svelte";
 
   let { chat, onRetry }: { chat: Chat; onRetry: () => void } = $props();
@@ -23,13 +26,13 @@
   let showLatest = $state(false);
   let pages = $state(1);
 
-  const visible = $derived(chat.messages.filter(isConversationMessage));
+  const visible = $derived(chat.messages.filter((m) => isConversationMessage(m) || (chat.isGroup && isRoomRow(m))));
   const start = $derived(Math.max(0, visible.length - PAGE * pages));
   const shown = $derived(visible.slice(start));
   const reply = $derived(app.replies[chat.id]);
   const actions = $derived(app.actions[chat.id] ?? []);
   const approvals = $derived(app.approvals[chat.id] ?? []);
-  const rows = $derived(app.tools[chat.id] ?? []);
+  const rows = $derived((app.tools[chat.id] ?? []).filter((r) => !chat.isGroup || !ROOM_TOOLS.has(r.name)));
   const rowsAfter = $derived.by(() => {
     const shownIds = new Set(shown.map((m) => m.id));
     const byMessage = new Map<string, ToolRow[]>();
@@ -99,7 +102,9 @@
     {#each shown as message, i (message.id)}
       {@const divider = dayDivider(shown[i - 1], message)}
       {#if divider}<div class="divider"><span>{divider}</span></div>{/if}
-      {#if message.role === "user"}
+      {#if chat.isGroup && isRoomRow(message)}
+        <HandoffRow {message} members={app.workspace.bots} fresh={message.at > openedAt} />
+      {:else if message.role === "user"}
         <div class="user" class:enter={message.at > openedAt}>
           <div class="bubble"><Markdown text={message.text} plain /></div>
         </div>
@@ -136,6 +141,9 @@
     {/if}
 
     {#each approvals as request (request.requestId)}
+      {#if request.tool === "save_routine"}
+        <RoutineApprovalCard {request} />
+      {:else}
       <ApprovalCard
         tool={request.tool}
         args={request.arguments}
@@ -143,6 +151,7 @@
         botName={app.bot(request.botId)?.name ?? null}
         onDecide={(approve) => app.resolveApproval(request, approve)}
       />
+      {/if}
     {/each}
 
     {#each actions as action (action.id)}

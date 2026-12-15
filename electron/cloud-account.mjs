@@ -10,6 +10,7 @@ import { desktopApprovalLink, handoffDestination, handoffPage } from "./cloud-we
 export { desktopApprovalLink, handoffDestination, handoffPage };
 import { APP_PROVIDERS, APP_TOKEN, cleanCode, cleanEmail, LINK_MS, LINK_PROVIDERS, linkFailure, parseAppLink, parseProviders, parseSignInStart, SIGN_IN_START, SIGN_IN_TRIES, SIGN_IN_VERIFY, signInIdentity, startFailure, verifyFailure } from "./cloud-signin.mjs";
 import { TRAIL_HEADER, newTrailId, trail, trailError } from "./trail.mjs";
+import { artifactsServerGrant, artifactsToken } from "./artifacts-account.mjs";
 
 export const CLOUD_ORIGIN = "https://dusk.bot";
 /** The staging Admin (Dodo test mode, real test Clouds): a fixed address, on only with DUSK_CLOUD_STAGING=1. */
@@ -1223,38 +1224,10 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       }
       return { url: result.url, token: result.token };
     },
-    /** This sign-in's own short-lived artifacts token (`dusk_ar_`, about an hour) for the local server
-     * (electron/included-artifacts.mjs), or null when there is no sign-in or the account service has artifacts off (404).
-     * Never kept on disk. The service must be https, or loopback while the account service itself is. */
-    async artifactsAccess() {
-      const current = grant;
-      if (!current) return null;
-      let result;
-      try { result = await request("services/artifacts", { method: "POST", body: { capabilities: ["share"] }, token: current.token }); }
-      catch (error) { if (error?.status === 404) return null; throw error; }
-      let target = null;
-      try { target = typeof result?.url === "string" ? new URL(result.url) : null; } catch { target = null; }
-      const loopback = (url) => url.protocol === "http:" && (["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) || url.hostname.endsWith(".localhost"));
-      const safe = target && (target.protocol === "https:" || (loopback(target) && loopback(new URL(origin))));
-      if (result?.cloudContractVersion !== 1 || !safe || typeof result.token !== "string" || !/^dusk_ar_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$/.test(result.token) || !Number.isSafeInteger(result.expiresAt)) {
-        throw new Error("Invalid Cloud artifacts response.");
-      }
-      return { url: target.origin, token: result.token, expiresAt: result.expiresAt };
-    },
-    /** A new artifacts grant (`dusk_ag_`) for one of the person's own servers, identified by the key it keeps, with the
-     * account service's origin and the account it is for; null when there is no sign-in or artifacts are off (404). The
-     * grant goes straight to that server (electron/artifacts-server-link.mjs) and is never kept here. */
-    async artifactsServerGrant(server, name) {
-      const current = grant;
-      if (!current) return null;
-      let result;
-      try { result = await request("services/artifacts/server", { method: "POST", body: { server, name: String(name ?? "").slice(0, 80) }, token: current.token }); }
-      catch (error) { if (error?.status === 404) return null; throw error; }
-      if (result?.cloudContractVersion !== 1 || typeof result.grant !== "string" || !/^dusk_ag_[A-Za-z0-9_-]{43}$/.test(result.grant) || result.account !== current.account.id) {
-        throw new Error("Invalid Cloud artifacts link response.");
-      }
-      return { origin, grant: result.grant, account: result.account };
-    },
+    /** This sign-in's own short-lived artifacts token, and a grant for one of the person's own servers
+     * (electron/artifacts-account.mjs); null when there is no sign-in or the account service has artifacts off. */
+    artifactsAccess: () => artifactsToken(grant && ((route, body) => request(route, { method: "POST", body, token: grant.token })), origin),
+    artifactsServerGrant: (server, name) => artifactsServerGrant(grant && ((route, body) => request(route, { method: "POST", body, token: grant.token })), origin, grant?.account.id, server, name),
     /** another account takes over: nothing more is asked or written for this sign-in. */
     quiesce() { quiet = true; reset(); },
     /** Reads the sign-in saved in `store` afresh: nothing of the one before stays. Told once, when the Admin has answered. */

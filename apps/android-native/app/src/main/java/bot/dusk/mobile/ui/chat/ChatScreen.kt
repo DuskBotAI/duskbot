@@ -244,6 +244,8 @@ fun ChatScreen(
     val prefs = remember { PhonePrefs.get(context) }
     val consent by prefs.aiConsent.collectAsStateWithLifecycle()
     val models by vm.models.collectAsStateWithLifecycle()
+    // the More menu names the chat's model; without the list it could only show the raw id
+    LaunchedEffect(Unit) { if (models.instances.isEmpty() && !models.loading) vm.loadModels() }
     val model by vm.model.collectAsStateWithLifecycle()
     val streaming by vm.streaming.collectAsStateWithLifecycle()
     val voice = rememberReadAloud()

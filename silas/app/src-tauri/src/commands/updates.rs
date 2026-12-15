@@ -16,3 +16,9 @@ pub async fn update_dismiss(shared: State<'_, Shared>, version: String) -> Res<(
     let state = shared.get()?;
     updates::dismiss(&state.data_dir, &version).map_err(text)
 }
+
+#[tauri::command]
+pub async fn update_install(app: AppHandle, shared: State<'_, Shared>, version: String) -> Res<()> {
+    let state = shared.get()?;
+    updates::install(&app, &state.data_dir, &version).await.map_err(text)
+}

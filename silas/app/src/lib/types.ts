@@ -533,3 +533,9 @@ export interface UpdateInfo {
   /** The release page. */
   url: string;
 }
+
+/** Bytes of an update downloaded so far; `total` is null when the server does not say. */
+export interface UpdateProgress {
+  downloaded: number;
+  total: number | null;
+}

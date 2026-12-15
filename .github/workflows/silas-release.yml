@@ -53,7 +53,7 @@ jobs:
               -f tag_name="$TAG" \
               -f target_commitish="$GITHUB_SHA" \
               -f name="Silas $VERSION" \
-              -f body="Installers for Windows (NSIS), macOS (universal dmg) and Linux (AppImage, deb). The builds are not code-signed yet." \
+              -f body="Installers for Windows (NSIS), macOS (universal dmg) and Linux (AppImage, deb). Silas installs this version itself from its update banner; the installers are only for a first install. The builds are not code-signed yet." \
               -F draft=true \
               -F prerelease=false \
               --jq .id)"
@@ -114,8 +114,24 @@ jobs:
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.SILAS_UPDATER_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         with:
           projectPath: silas/app
           tauriScript: pnpm tauri
           releaseId: ${{ needs.draft.outputs.release-id }}
           args: ${{ matrix.args }}
+          includeUpdaterJson: true
+
+  # Silas reads latest.json from the release, which GitHub serves only once the release is published.
+  publish:
+    name: Publish release
+    needs: [draft, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ needs.draft.outputs.release-id }}
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false --jq .html_url

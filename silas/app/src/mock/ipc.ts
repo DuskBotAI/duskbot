@@ -960,10 +960,18 @@ mockIPC(
       case "plugin:opener|open_url":
         return null;
       case "update_status":
-        return updateDismissed ? null : { version: "0.13.0", name: "Silas 0.13.0", url: "https://github.com/Hrithik028/Huskbot/releases/tag/silas-v0.13.0" };
+        return updateDismissed ? null : { version: "0.14.0", name: "Silas 0.14.0", url: "https://github.com/Hrithik028/Huskbot/releases/tag/silas-v0.14.0" };
       case "update_dismiss":
         updateDismissed = true;
         return null;
+      case "update_install": {
+        const total = 11_000_000;
+        for (let downloaded = 0; downloaded <= total; downloaded += 1_100_000) {
+          void emit("update:progress", { downloaded, total });
+          await new Promise((done) => setTimeout(done, 120));
+        }
+        throw "The mock can't restart. In the app, Silas restarts on the new version here.";
+      }
       default:
         throw `Mock has no command ${cmd}`;
     }

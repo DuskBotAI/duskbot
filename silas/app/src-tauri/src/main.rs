@@ -101,11 +101,13 @@ fn main() {
         commands::routines::routine_save_approve,
         commands::updates::update_status,
         commands::updates::update_dismiss,
+        commands::updates::update_install,
     ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(routines::plugin())
         .manage(state::Shared::default())
         .invoke_handler(move |invoke| {

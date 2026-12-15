@@ -165,6 +165,54 @@ pub fn dismiss(data_dir: &Path, version: &str) -> Result<()> {
     settings.save(data_dir)
 }
 
+pub const PROGRESS_EVENT: &str = "update:progress";
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Progress {
+    pub downloaded: u64,
+    pub total: Option<u64>,
+}
+
+/// The `latest.json` that the release workflow attaches to the `silas-v<version>` release.
+fn manifest_url(repository: &str, version: &str) -> String {
+    format!("https://github.com/{repository}/releases/download/{TAG_PREFIX}{version}/latest.json")
+}
+
+/// Downloads `version`, checks its signature against the key in `tauri.conf.json`, installs it and restarts Silas.
+pub async fn install(app: &AppHandle, data_dir: &Path, version: &str) -> Result<()> {
+    use tauri_plugin_updater::UpdaterExt;
+    let built_in = configured_repository(app).unwrap_or_else(|| DEFAULT_REPOSITORY.to_owned());
+    let repository = UpdateSettings::load(data_dir).repository.unwrap_or(built_in);
+    if !valid_repository(&repository) {
+        bail!("The update repository must look like owner/name.");
+    }
+    let endpoint = manifest_url(&repository, version).parse().context("The update address is not valid")?;
+    let update = app
+        .updater_builder()
+        .endpoints(vec![endpoint])
+        .context("The update address is not valid")?
+        .build()
+        .context("The updater could not start")?
+        .check()
+        .await
+        .context("Could not read the update")?
+        .context("This version has no installer for this computer yet")?;
+    let progress = app.clone();
+    let mut downloaded = 0u64;
+    update
+        .download_and_install(
+            move |chunk, total| {
+                downloaded += chunk as u64;
+                let _ = progress.emit_to(crate::MAIN_WEBVIEW, PROGRESS_EVENT, Progress { downloaded, total });
+            },
+            || {},
+        )
+        .await
+        .context("The update could not be installed")?;
+    app.restart();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -194,6 +242,14 @@ mod tests {
             String::from_utf8_lossy(&request).into_owned()
         });
         (base, handle)
+    }
+
+    #[test]
+    fn manifests_come_from_the_versions_release() {
+        assert_eq!(
+            manifest_url("o/r", "1.2.3"),
+            "https://github.com/o/r/releases/download/silas-v1.2.3/latest.json"
+        );
     }
 
     fn release(tag: &str, draft: bool, prerelease: bool) -> serde_json::Value {

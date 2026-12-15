@@ -49,6 +49,7 @@ import type {
   VaultUse,
   Workspace,
   UpdateInfo,
+  UpdateProgress,
 } from "./types";
 
 export function errorText(error: unknown): string {
@@ -175,6 +176,8 @@ export const api = {
   /** Starts the startup and daily update checks; the newer release found so far, unless dismissed. */
   updateStatus: () => invoke<UpdateInfo | null>("update_status"),
   updateDismiss: (version: string) => invoke<void>("update_dismiss", { version }),
+  /** Downloads and verifies `version`, installs it and restarts Silas; it resolves only on failure. */
+  updateInstall: (version: string) => invoke<void>("update_install", { version }),
 };
 
 export const events = {
@@ -200,4 +203,6 @@ export const events = {
     listen<RoutineRun>("routine:run", (e) => handler(e.payload)),
   onUpdateAvailable: (handler: (event: UpdateInfo) => void): Promise<UnlistenFn> =>
     listen<UpdateInfo>("update:available", (e) => handler(e.payload)),
+  onUpdateProgress: (handler: (event: UpdateProgress) => void): Promise<UnlistenFn> =>
+    listen<UpdateProgress>("update:progress", (e) => handler(e.payload)),
 };

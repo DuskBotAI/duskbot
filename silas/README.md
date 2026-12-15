@@ -26,7 +26,9 @@ The builds are not code-signed yet. On Windows, SmartScreen may ask you to choos
 and Debian desktops).
 
 Silas checks GitHub for a newer release when it starts and once a day, and shows a "Silas X.Y is
-available" banner that links to the release. It never downloads or installs anything by itself.
+available" banner. Install downloads that release's installer, checks its signature against the
+public key in `tauri.conf.json`, installs it and restarts Silas. Nothing is downloaded until you
+press Install.
 
 ## Build from source
 
@@ -108,4 +110,8 @@ Windows for every change under `silas/`. To release, set the version in `Cargo.t
 (`workspace.package.version`), `app/package.json` and `app/src-tauri/tauri.conf.json`, then push a
 tag `silas-v<version>` (or run the "Silas release" workflow by hand).
 `.github/workflows/silas-release.yml` tests again, builds the Windows, macOS and Linux installers
-and attaches them to a draft GitHub release, which you then review and publish.
+with their update signatures and `latest.json`, attaches them to the release and publishes it, so
+running copies of Silas can install it from their banner. Signing reads the private key from the
+`SILAS_UPDATER_PRIVATE_KEY` repository secret. A local `tauri build` needs the same key in
+`TAURI_SIGNING_PRIVATE_KEY`; without it, build with `--no-sign` or turn off
+`bundle.createUpdaterArtifacts`.

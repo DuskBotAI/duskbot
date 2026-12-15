@@ -188,6 +188,8 @@ pub struct WorkspaceView {
     pub reduced_motion: bool,
     pub seen_hints: Vec<String>,
     pub external_browser: bool,
+    pub sign_up_email: String,
+    pub save_typed_passwords: bool,
 }
 
 impl From<&Workspace> for WorkspaceView {
@@ -202,6 +204,8 @@ impl From<&Workspace> for WorkspaceView {
             reduced_motion: w.reduced_motion,
             seen_hints: w.seen_hints.clone(),
             external_browser: false,
+            sign_up_email: String::new(),
+            save_typed_passwords: true,
         }
     }
 }

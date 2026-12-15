@@ -48,6 +48,11 @@ impl CdpDriver {
         Ok(Self { cdp, child: Mutex::new(Some(launched.child)) })
     }
 
+    /// Sends a raw DevTools Protocol command to the page.
+    pub async fn command(&self, method: &str, params: Value) -> Result<Value> {
+        self.cdp.call(method, params).await
+    }
+
     /// Closes the browser.
     pub async fn close(&self) {
         let _ = tokio::time::timeout(Duration::from_millis(900), self.cdp.call("Browser.close", json!({}))).await;

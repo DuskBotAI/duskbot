@@ -67,6 +67,15 @@ const CODE_BOXES: &str = r#"<!doctype html><title>Verify</title>
   <input class="d" maxlength="1" inputmode="numeric" aria-label="Digit 6">
 </div><button type="submit">Continue</button></form>"#;
 
+const SIGN_UP: &str = r#"<!doctype html><title>Create account</title>
+<form onsubmit="event.preventDefault()">
+  <label>Full name <input id="name"></label>
+  <label>Email <input id="email" type="email"></label>
+  <label>Password <input id="new" type="password" autocomplete="new-password"></label>
+  <label>Confirm password <input id="again" type="password"></label>
+  <button type="submit">Create account</button>
+</form>"#;
+
 const CAPTCHA: &str = r#"<!doctype html><title>Check</title>
 <p>Verify you are human</p><div class="g-recaptcha" style="width:300px;height:80px"></div>"#;
 
@@ -80,6 +89,7 @@ fn page(path: &str) -> String {
         "/code" => CODE_PAGE.into(),
         "/code-boxes" => CODE_BOXES.into(),
         "/captcha" => CAPTCHA.into(),
+        "/sign-up" => SIGN_UP.into(),
         "/results" => format!("<!doctype html><title>Results</title><p>Results for {}</p>", query.replace('+', " ")),
         _ => format!("<!doctype html><title>Page</title><p>Route {route}</p>"),
     }
@@ -347,4 +357,59 @@ async fn captchas_are_noted_for_the_model() {
     let waited = browser.call("browser_wait", json!({"ms": 10})).await;
     assert!(waited.contains("Do not try to solve it."), "{waited}");
     browser.driver.close().await;
+}
+
+#[tokio::test]
+async fn typed_logins_are_kept_for_the_vault_but_filled_ones_are_not() {
+    let Some(browser) = Browser::start("capture").await else { return };
+    let capture = silas_browser::agent::CAPTURE_SCRIPT;
+    browser.driver.command("Page.enable", json!({})).await.unwrap();
+    browser.driver.command("Page.addScriptToEvaluateOnNewDocument", json!({"source": capture})).await.unwrap();
+    let read = silas_browser::agent::CAPTURE_READ;
+
+    browser.open("/login").await;
+    let filled = browser.call("browser_sign_in", json!({})).await;
+    assert!(filled.starts_with("Filled"), "{filled}");
+    assert_eq!(browser.eval(read).await, "null");
+
+    browser.open("/login").await;
+    for (field, text) in [("user", "typed@example.test"), ("pass", "typed-by-a-person")] {
+        browser.eval(&format!("(document.getElementById('{field}').value = '', document.getElementById('{field}').focus(), true)")).await;
+        browser.driver.command("Input.insertText", json!({"text": text})).await.unwrap();
+    }
+    let typed: Value = serde_json::from_str(browser.eval(read).await.as_str().unwrap()).unwrap();
+    assert_eq!(typed, json!({"user": "typed@example.test", "password": "typed-by-a-person", "submitted": false}));
+
+    for kind in ["keyDown", "keyUp"] {
+        let key = json!({"type": kind, "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13});
+        browser.driver.command("Input.dispatchKeyEvent", key).await.unwrap();
+    }
+    let sent: Value = serde_json::from_str(browser.eval(read).await.as_str().unwrap()).unwrap();
+    assert_eq!(sent["submitted"], true);
+    assert_eq!(browser.eval(read).await, "null");
+
+    browser.eval("(document.getElementById('pass').value = 'set-by-the-page', document.getElementById('pass').dispatchEvent(new Event('input', {bubbles: true})), true)").await;
+    assert_eq!(browser.eval(read).await, "null");
+    browser.driver.close().await;
+}
+
+#[tokio::test]
+async fn sign_up_fills_the_email_and_one_new_password_into_every_password_field() {
+    let Some(Browser { driver, tools, vault, base, _profile, _vault }) = Browser::start("sign_up").await else { return };
+    let saver = vault.clone();
+    let tools = tools.with_sign_up(Arc::new(move |host: &str, email: Option<&str>| {
+        let user = email.unwrap_or("jobs@example.test");
+        saver.save(host, user, "Fresh-Pass-42!", false)?;
+        Ok(silas_connectors::vault::Login { site: host.into(), user: user.into(), password: "Fresh-Pass-42!".into() })
+    }));
+    let call = |name: &str, arguments: Value| ToolCall { id: "1".into(), name: name.into(), arguments };
+    tools.call(&call("browser_open", json!({"url": format!("{base}/sign-up")}))).await.unwrap();
+    let reply = tools.call(&call("browser_sign_up", json!({}))).await.unwrap();
+    assert!(reply.starts_with("Saved a new login for 127.0.0.1 to the vault as jobs@example.test, with a new password in 2 field(s)."), "{reply}");
+    assert!(!reply.contains("Fresh-Pass"), "{reply}");
+    for (field, value) in [("email", "jobs@example.test"), ("new", "Fresh-Pass-42!"), ("again", "Fresh-Pass-42!"), ("name", "")] {
+        assert_eq!(driver.eval(&format!("document.getElementById('{field}').value")).await.unwrap(), value, "{field}");
+    }
+    assert_eq!(vault.password("127.0.0.1", "jobs@example.test").unwrap().as_deref(), Some("Fresh-Pass-42!"));
+    driver.close().await;
 }

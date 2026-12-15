@@ -89,7 +89,7 @@ async fn tools_dispatch_to_page_scripts_and_report_the_page() {
     assert!(found.ends_with("[2 more matches not shown.]"));
     assert_eq!(driver.log()[1], r#"click {"ref":"e1","sensitive":false}"#);
     assert!(tools.call(&call("browser_fly", json!({}))).await.is_err());
-    assert_eq!(specs().iter().filter(|s| s.risk == Risk::Risky).map(|s| s.name.as_str()).collect::<Vec<_>>(), ["browser_click_sensitive", "browser_sign_in"]);
+    assert_eq!(specs().iter().filter(|s| s.risk == Risk::Risky).map(|s| s.name.as_str()).collect::<Vec<_>>(), ["browser_click_sensitive", "browser_sign_in", "browser_sign_up"]);
 }
 
 #[tokio::test]
@@ -252,4 +252,37 @@ async fn a_code_field_beside_the_login_is_filled_in_the_same_step() {
         filled,
         "Filled the saved user name and password for shop.example. Filled a one-time code. To continue, press [e3] button \"Verify\" with browser_click."
     );
+}
+
+#[tokio::test]
+async fn sign_up_saves_a_new_login_for_this_site_and_never_shows_its_password() {
+    let driver = FakeDriver::new(|name, args| match name {
+        "sign_up" => {
+            assert_eq!((args["site"].as_str(), args["user"].as_str()), (Some("shop.example"), Some("me@example.test")));
+            assert_eq!(args["password"], "Generated-9!secret");
+            json!({"user": true, "passwords": 2, "submit": "[e4] button \"Create account\""})
+        }
+        "read" => json!({"text": "Confirm Generated-9!secret"}),
+        _ => json!({}),
+    });
+    let made = Arc::new(Mutex::new(Vec::new()));
+    let seen = made.clone();
+    let sign_up: SignUp = Arc::new(move |host: &str, email: Option<&str>| {
+        seen.lock().unwrap().push((host.to_owned(), email.map(str::to_owned)));
+        Ok(Login { site: "shop.example".into(), user: email.unwrap_or("me@example.test").into(), password: "Generated-9!secret".into() })
+    });
+    let (tools, _) = tools(driver.clone());
+    let tools = tools.with_sign_up(sign_up);
+
+    let reply = tools.call(&call("browser_sign_up", json!({}))).await.unwrap();
+    assert_eq!(
+        reply,
+        "Saved a new login for shop.example to the vault as me@example.test, with a new password in 2 field(s). Filled the email or user name field where it was empty. Fill the rest of the form, then press [e4] button \"Create account\" with browser_click_sensitive."
+    );
+    assert_eq!(made.lock().unwrap().as_slice(), [("shop.example".to_owned(), None)]);
+    let read = tools.call(&call("browser_read", json!({}))).await.unwrap();
+    assert!(!read.contains("Generated-9") && read.contains(HIDDEN), "{read}");
+
+    let (plain, _) = self::tools(driver);
+    assert!(plain.call(&call("browser_sign_up", json!({}))).await.is_err());
 }

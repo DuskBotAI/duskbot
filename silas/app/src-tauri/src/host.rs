@@ -100,7 +100,7 @@ pub fn tool_specs(app_actions: bool, application: ApplicationBrowser) -> Vec<Too
             ),
             ApplicationBrowser::Embedded => spec(
                 "open_browser",
-                "Open a job page in your browser beside the chat to help the person apply. Then read it with browser_snapshot, sign in with browser_sign_in and fill the form with the browser tools; the person submits the application.",
+                "Open a job page in your browser beside the chat to help the person apply. Then read it with browser_snapshot, sign in with browser_sign_in (or, when the site needs a new account, create one with browser_sign_up) and fill the form with the browser tools; the person submits the application.",
                 Risk::Risky,
                 json!({ "url": text("The page's https address.") }),
                 &["url"],
@@ -368,7 +368,7 @@ mod tests {
                 assert!(specs.iter().any(|s| s.name == name), "{name}");
             }
             let risky = names(&specs, Risk::Risky);
-            assert!(risky.contains(&"browser_click_sensitive") && risky.contains(&"browser_sign_in"));
+            assert!(risky.contains(&"browser_click_sensitive") && risky.contains(&"browser_sign_in") && risky.contains(&"browser_sign_up"));
             assert!(!risky.contains(&"browser_click"));
         }
         let without = all_specs(true, ApplicationBrowser::Embedded, None, None);

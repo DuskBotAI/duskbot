@@ -164,4 +164,21 @@ pub struct Routine {
     pub was_enabled: bool,
     #[serde(default)]
     pub created_here: bool,
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default)]
+    pub schedule_v2: Option<crate::routines::Schedule>,
+    /// Milliseconds since the Unix epoch, like every other timestamp in the model.
+    #[serde(default)]
+    pub next_run_at: Option<i64>,
+    #[serde(default)]
+    pub last_run_at: Option<i64>,
+    #[serde(default)]
+    pub consecutive_failures: u32,
+    #[serde(default)]
+    pub paused_reason: Option<String>,
+    #[serde(default)]
+    pub chat_id: Option<String>,
+    #[serde(default)]
+    pub autonomy_override: Option<Autonomy>,
 }

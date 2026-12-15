@@ -110,14 +110,18 @@ pub fn import(source: &Path) -> Result<Workspace> {
         chats: Vec::new(),
         routines: routines
             .into_iter()
-            .map(|routine| Routine {
-                id: routine.id,
-                name: routine.name,
-                prompt: routine.prompt,
-                bot_id: routine.bot_id,
-                schedule: clean_schedule(&routine.schedule),
-                was_enabled: routine.enabled,
-                created_here: false,
+            .map(|routine| {
+                let schedule = clean_schedule(&routine.schedule);
+                Routine {
+                    id: routine.id,
+                    name: routine.name,
+                    prompt: routine.prompt,
+                    bot_id: routine.bot_id,
+                    schedule_v2: crate::routines::Schedule::from_legacy(&schedule),
+                    schedule,
+                    was_enabled: routine.enabled,
+                    ..Routine::default()
+                }
             })
             .collect(),
         ..Workspace::default()

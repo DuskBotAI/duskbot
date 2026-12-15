@@ -10,13 +10,12 @@ use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{de::DeserializeOwned, Serialize};
 
 use crate::model::{
-    Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Routine, Workspace,
-    SCHEMA_VERSION,
+    Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Workspace, SCHEMA_VERSION,
 };
 
 pub const DB_FILE: &str = "silas.db";
 
-const STORE_VERSION: i64 = 3;
+const STORE_VERSION: i64 = 4;
 
 const KEY_OPENAI_DEFAULT_MODEL: &str = "openai_default_model";
 const KEY_JOB_FOLDER: &str = "job_folder";
@@ -295,6 +294,11 @@ fn migrate(connection: &mut Connection) -> Result<()> {
         transaction.execute_batch(UPGRADE_TO_V3)?;
         current = 3;
     }
+    if current < 4 {
+        transaction.execute_batch(crate::routines::UPGRADE_TO_V4)?;
+        crate::routines::upgrade_legacy_schedules(&transaction)?;
+        current = 4;
+    }
     transaction.execute("UPDATE schema_version SET version = ?1", [current])?;
     transaction.commit()?;
     Ok(())
@@ -348,7 +352,7 @@ fn set_setting(connection: &Connection, key: &str, value: &str) -> Result<()> {
 fn write_workspace(transaction: &Transaction<'_>, workspace: &Workspace) -> Result<()> {
     transaction.execute_batch(
         "DELETE FROM messages; DELETE FROM chat_members; DELETE FROM chats; DELETE FROM bots;
-         DELETE FROM routines; DELETE FROM migrations;",
+         DELETE FROM migrations;",
     )?;
     set_setting(
         transaction,
@@ -386,22 +390,7 @@ fn write_workspace(transaction: &Transaction<'_>, workspace: &Workspace) -> Resu
             .with_context(|| format!("Save chat {}", chat.id))?;
         insert_chat_children(transaction, chat)?;
     }
-    for (position, routine) in workspace.routines.iter().enumerate() {
-        transaction.execute(
-            "INSERT INTO routines (position, id, name, prompt, bot_id, schedule, was_enabled, created_here)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-            params![
-                position as i64,
-                routine.id,
-                routine.name,
-                routine.prompt,
-                routine.bot_id,
-                to_json(&routine.schedule)?,
-                routine.was_enabled,
-                routine.created_here,
-            ],
-        )?;
-    }
+    crate::routines::write_routines(transaction, &workspace.routines)?;
     for (position, record) in workspace.migrations.iter().enumerate() {
         transaction.execute(
             "INSERT INTO migrations (position, id, source, at, bot_ids, chat_ids, redacted_secrets, undone)
@@ -567,23 +556,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
         });
     }
 
-    let mut statement = connection.prepare(
-        "SELECT id, name, prompt, bot_id, schedule, was_enabled, created_here
-         FROM routines ORDER BY position",
-    )?;
-    let mut rows = statement.query([])?;
-    while let Some(row) = rows.next()? {
-        let schedule: String = row.get(4)?;
-        workspace.routines.push(Routine {
-            id: row.get(0)?,
-            name: row.get(1)?,
-            prompt: row.get(2)?,
-            bot_id: row.get(3)?,
-            schedule: from_json(&schedule, "routine schedule")?,
-            was_enabled: row.get(5)?,
-            created_here: row.get(6)?,
-        });
-    }
+    workspace.routines = crate::routines::read_routines(connection)?;
 
     let mut statement = connection.prepare(
         "SELECT id, source, at, bot_ids, chat_ids, redacted_secrets, undone
@@ -610,7 +583,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::Provider;
+    use crate::model::{Provider, Routine};
 
     fn message(id: &str, role: &str, at: i64) -> Message {
         Message {
@@ -679,6 +652,16 @@ mod tests {
                 schedule: serde_json::json!({ "type": "daily", "time": "09:00", "weekdays": [1, 2] }),
                 was_enabled: true,
                 created_here: true,
+                enabled: true,
+                schedule_v2: Some(crate::routines::Schedule::Daily {
+                    times: vec!["09:00".parse().unwrap()],
+                    days: vec![crate::routines::Day::Mon],
+                    timezone: "Europe/London".into(),
+                }),
+                next_run_at: Some(1_800_000_000_000),
+                chat_id: Some("c1".into()),
+                autonomy_override: Some(Autonomy::AskEveryTime),
+                ..Routine::default()
             }],
             migrations: vec![MigrationRecord {
                 id: "mig-1".into(),
@@ -958,7 +941,7 @@ mod tests {
             store
                 .lock()?
                 .query_row("SELECT version FROM schema_version", [], |row| row.get(0))?;
-        assert_eq!(version, 3);
+        assert_eq!(version, STORE_VERSION);
         Ok(())
     }
 

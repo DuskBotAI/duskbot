@@ -68,7 +68,8 @@ describe("/api/artifacts/link", () => {
     expect(put).toEqual({ status: 200, body: { server, linked: true, account: "acct-1", refused: false, working: true } });
     expect(check).toHaveBeenCalledWith({ fresh: true });
     expect(JSON.stringify(put.body)).not.toContain(GRANT);
-    expect(statSync(join(dir, "artifacts-link.json")).mode & 0o777).toBe(0o600);
+    // Windows has no POSIX file modes
+    if (process.platform !== "win32") expect(statSync(join(dir, "artifacts-link.json")).mode & 0o777).toBe(0o600);
     // the same key after a restart, so the account service replaces this server's grant
     expect(createServerLink(join(dir, "artifacts-link.json")).status()).toMatchObject({ server, linked: true });
   }));

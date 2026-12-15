@@ -116,6 +116,8 @@ const workspace: Workspace = {
   reducedMotion: false,
   seenHints: [],
   externalBrowser: false,
+  signUpEmail: "",
+  saveTypedPasswords: true,
 };
 
 let profile = params.has("onboarding") ? null : { displayName: "Avery" };
@@ -662,6 +664,12 @@ mockIPC(
         if (s.jobFolder !== undefined) workspace.jobFolder = s.jobFolder;
         if (s.seenHint) workspace.seenHints.push(s.seenHint);
         if (s.externalBrowser !== undefined) workspace.externalBrowser = s.externalBrowser;
+        if (s.signUpEmail !== undefined) {
+          const email = s.signUpEmail.trim();
+          if (email && !email.includes("@")) throw "Enter an email address, such as you@example.com.";
+          workspace.signUpEmail = email;
+        }
+        if (s.saveTypedPasswords !== undefined) workspace.saveTypedPasswords = s.saveTypedPasswords;
         return workspace;
       }
       case "bot_create": {
@@ -960,7 +968,7 @@ mockIPC(
       case "plugin:opener|open_url":
         return null;
       case "update_status":
-        return updateDismissed ? null : { version: "0.14.0", name: "Silas 0.14.0", url: "https://github.com/Hrithik028/Huskbot/releases/tag/silas-v0.14.0" };
+        return updateDismissed ? null : { version: "0.15.0", name: "Silas 0.15.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.15.0" };
       case "update_dismiss":
         updateDismissed = true;
         return null;

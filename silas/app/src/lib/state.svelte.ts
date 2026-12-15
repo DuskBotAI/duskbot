@@ -70,6 +70,8 @@ class AppStore {
     reducedMotion: false,
     seenHints: [],
     externalBrowser: false,
+    signUpEmail: "",
+    saveTypedPasswords: true,
   });
   providers = $state<ProviderStatus[]>([]);
 
@@ -200,6 +202,9 @@ class AppStore {
     });
     events.onBrowserState((state) => {
       this.pane[state.botId] = state;
+    });
+    events.onVaultSaved(({ site, user, updated }) => {
+      this.toast(updated ? `Updated the saved password for ${user} on ${site}.` : `Saved the login for ${user} on ${site} to the vault.`);
     });
   }
 
@@ -403,6 +408,16 @@ class AppStore {
       }
     } catch (error) {
       this.toast(errorText(error), "warn");
+    }
+  }
+
+  async setVaultSettings(settings: { signUpEmail?: string; saveTypedPasswords?: boolean }) {
+    try {
+      this.setWorkspace(await api.settingsUpdate(settings));
+      return true;
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+      return false;
     }
   }
 

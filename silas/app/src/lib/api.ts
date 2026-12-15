@@ -49,6 +49,7 @@ import type {
   VaultUse,
   Workspace,
   UpdateInfo,
+  VaultSaved,
   UpdateProgress,
 } from "./types";
 
@@ -201,6 +202,8 @@ export const events = {
     listen<{ id: string }>("routine:removed", (e) => handler(e.payload)),
   onRoutineRun: (handler: (event: RoutineRun) => void): Promise<UnlistenFn> =>
     listen<RoutineRun>("routine:run", (e) => handler(e.payload)),
+  onVaultSaved: (handler: (event: VaultSaved) => void): Promise<UnlistenFn> =>
+    listen<VaultSaved>("vault:saved", (e) => handler(e.payload)),
   onUpdateAvailable: (handler: (event: UpdateInfo) => void): Promise<UnlistenFn> =>
     listen<UpdateInfo>("update:available", (e) => handler(e.payload)),
   onUpdateProgress: (handler: (event: UpdateProgress) => void): Promise<UnlistenFn> =>

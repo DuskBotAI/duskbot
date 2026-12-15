@@ -1,6 +1,7 @@
 mod bounds;
 mod eval;
 mod script;
+mod typed;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -11,7 +12,9 @@ use anyhow::{anyhow, bail, ensure, Context, Result};
 use async_trait::async_trait;
 use serde::Serialize;
 use serde_json::Value;
+use silas_browser::agent::{SignUp, CAPTURE_READ, CAPTURE_SCRIPT};
 use silas_browser::{BrowserTools, Control, PageDriver};
+use silas_connectors::vault::{self, Login, Vault};
 use silas_core::Store;
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Webview, WebviewBuilder, WebviewUrl};
@@ -22,8 +25,8 @@ use url::Url;
 pub use bounds::{PaneBounds, Placement};
 use script::Outcome;
 
-use crate::state::{lock, new_id};
-use crate::vault_gate::VaultGate;
+use crate::state::{lock, new_id, Shared};
+use crate::vault_gate::{self, Remembered, VaultGate};
 
 const MAIN_WINDOW: &str = "main";
 const LABEL_PREFIX: &str = "bot-browser-";
@@ -33,6 +36,19 @@ const STEP_TIMEOUT: Duration = Duration::from_secs(10);
 const LOAD_TIMEOUT: Duration = Duration::from_secs(30);
 const HISTORY_TIMEOUT: Duration = Duration::from_secs(6);
 const POLL_EVERY: Duration = Duration::from_millis(30);
+const TYPED_POLL: Duration = Duration::from_millis(700);
+const SIGN_UP_PASSWORD_LENGTH: usize = 20;
+
+/// `vault:saved`, sent when a login typed in or made by a bot's browser is saved to the vault.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VaultSaved {
+    pub bot_id: String,
+    pub site: String,
+    pub user: String,
+    /// A saved password was replaced rather than a new login added.
+    pub updated: bool,
+}
 
 /// `browser:state`, sent whenever a bot's page or its control changes.
 #[derive(Clone, Debug, Default, Serialize)]
@@ -104,24 +120,31 @@ pub struct EmbeddedDriver {
     me: Weak<EmbeddedDriver>,
     app: AppHandle,
     bot_id: String,
+    data_dir: PathBuf,
+    store: Arc<Store>,
     profile_dir: PathBuf,
     pub control: Arc<Control>,
     page: watch::Sender<Page>,
     placement: Mutex<Placement>,
     webview: tokio::sync::Mutex<Option<Webview>>,
+    /// A login typed on the current page and not submitted yet, by vault site.
+    typed: Mutex<Option<(String, typed::Typed)>>,
 }
 
 impl EmbeddedDriver {
-    fn new(app: AppHandle, data_dir: &Path, bot_id: &str) -> Arc<Self> {
+    fn new(app: AppHandle, data_dir: &Path, store: Arc<Store>, bot_id: &str) -> Arc<Self> {
         let driver = Arc::new_cyclic(|me| Self {
             me: me.clone(),
             app,
             bot_id: bot_id.to_owned(),
+            data_dir: data_dir.to_owned(),
+            store,
             profile_dir: data_dir.join("browser").join(webview_label(bot_id).trim_start_matches(LABEL_PREFIX)),
             control: Arc::new(Control::new()),
             page: watch::Sender::new(Page { url: BLANK.into(), ..Page::default() }),
             placement: Mutex::default(),
             webview: tokio::sync::Mutex::default(),
+            typed: Mutex::default(),
         });
         let mut changes = driver.control.subscribe();
         let weak = driver.me.clone();
@@ -223,6 +246,7 @@ impl EmbeddedDriver {
         .await
         .map_err(|error| anyhow!("The browser could not start: {error}"))??;
         *slot = Some(created.clone());
+        self.watch_typing();
         Ok(created)
     }
 
@@ -230,6 +254,7 @@ impl EmbeddedDriver {
         let origin = self.app_origin();
         let (on_load, on_title, on_popup) = (self.me.clone(), self.me.clone(), self.me.clone());
         let builder = WebviewBuilder::new(webview_label(&self.bot_id), WebviewUrl::External(Url::parse(BLANK)?))
+            .initialization_script(CAPTURE_SCRIPT)
             .on_navigation(move |url| allowed_page(url, origin.as_ref()))
             .on_page_load(move |_, payload| {
                 if let Some(driver) = on_load.upgrade() {
@@ -259,6 +284,9 @@ impl EmbeddedDriver {
 
     fn page_event(&self, url: &str, event: PageLoadEvent) {
         let finished = event == PageLoadEvent::Finished;
+        if !finished {
+            self.keep_typed();
+        }
         self.page.send_modify(|page| {
             if page.url != url {
                 page.attention = None;
@@ -287,6 +315,92 @@ impl EmbeddedDriver {
             self.page.send_modify(|page| page.attention = found);
             self.emit_state();
         }
+    }
+
+    fn watch_typing(&self) {
+        let weak = self.me.clone();
+        tauri::async_runtime::spawn(async move {
+            loop {
+                sleep(TYPED_POLL).await;
+                let Some(driver) = weak.upgrade() else { break };
+                driver.read_typed().await;
+            }
+        });
+    }
+
+    async fn read_typed(&self) {
+        let Some(webview) = self.webview.lock().await.clone() else { return };
+        let Some(site) = webview.url().ok().and_then(|url| typed::site_of(url.as_str())) else { return };
+        let Ok(answer) = Self::evaluate(&webview, CAPTURE_READ.to_owned()).await else { return };
+        let Some(found) = typed::parse(&answer) else { return };
+        if found.submitted {
+            lock(&self.typed).take();
+            self.remember_typed(site, found);
+        } else {
+            *lock(&self.typed) = Some((site, found));
+        }
+    }
+
+    /// The page is being left: a login typed on it was sent, even without a submit the page reported.
+    fn keep_typed(&self) {
+        if let Some((site, found)) = lock(&self.typed).take() {
+            self.remember_typed(site, found);
+        }
+    }
+
+    fn local_settings(&self) -> Option<crate::local_settings::LocalSettings> {
+        let state = self.app.try_state::<Shared>()?.get().ok()?;
+        let settings = lock(&state.local).clone();
+        Some(settings)
+    }
+
+    fn remember_typed(&self, site: String, found: typed::Typed) {
+        if !self.local_settings().is_none_or(|settings| settings.save_typed_passwords) {
+            return;
+        }
+        let Some(driver) = self.me.upgrade() else { return };
+        tauri::async_runtime::spawn_blocking(move || {
+            let vault = Vault::new(&driver.data_dir);
+            let Some(user) = typed::user_for(&found, &site, &vault.list().unwrap_or_default()) else { return };
+            match vault_gate::remember(&vault, &driver.store, &driver.bot_id, &site, &user, &found.password) {
+                Ok(Remembered::Unchanged) => {}
+                Ok(outcome) => driver.announce_saved(&site, &user, outcome == Remembered::Updated),
+                Err(error) => eprintln!("Could not save the typed login for {site}: {error:#}"),
+            }
+        });
+    }
+
+    fn announce_saved(&self, site: &str, user: &str, updated: bool) {
+        let saved = VaultSaved { bot_id: self.bot_id.clone(), site: site.to_owned(), user: user.to_owned(), updated };
+        let _ = self.app.emit_to(crate::MAIN_WEBVIEW, "vault:saved", saved);
+    }
+
+    /// Makes a login for `host` with the person's sign-up email (or `email`) and a new password,
+    /// saved to the vault and granted to this bot.
+    fn make_login(&self, host: &str, email: Option<&str>) -> Result<Login> {
+        let site = vault::site_host(host).to_lowercase();
+        let user = match email {
+            Some(email) => email.to_owned(),
+            None => self
+                .local_settings()
+                .map(|settings| settings.sign_up_email)
+                .filter(|email| !email.is_empty())
+                .context("No sign-up email is set. Ask the user which email to use, or to set one in Settings > Vault.")?,
+        };
+        let vault = Vault::new(&self.data_dir);
+        ensure!(
+            vault.password(&site, &user)?.is_none(),
+            "A login for {site} as {user} is already in the vault. Use browser_sign_in instead."
+        );
+        let password = vault::generate_password(SIGN_UP_PASSWORD_LENGTH, true);
+        vault_gate::remember(&vault, &self.store, &self.bot_id, &site, &user, &password)?;
+        self.announce_saved(&site, &user, false);
+        Ok(Login { site, user, password })
+    }
+
+    fn sign_up(&self) -> SignUp {
+        let weak = self.me.clone();
+        Arc::new(move |host: &str, email: Option<&str>| weak.upgrade().context("The browser closed.")?.make_login(host, email))
     }
 
     /// Starts loading `url` without waiting for it.
@@ -416,9 +530,11 @@ impl EmbeddedBrowsers {
         lock(&self.0)
             .entry(bot_id.to_owned())
             .or_insert_with(|| {
-                let driver = EmbeddedDriver::new(app.clone(), data_dir, bot_id);
+                let driver = EmbeddedDriver::new(app.clone(), data_dir, store.clone(), bot_id);
                 let (logins, totp) = VaultGate::new(data_dir, store.clone(), bot_id).lookups();
-                let tools = BrowserTools::with_logins(driver.clone(), driver.control.clone(), logins).with_totp(totp);
+                let tools = BrowserTools::with_logins(driver.clone(), driver.control.clone(), logins)
+                    .with_totp(totp)
+                    .with_sign_up(driver.sign_up());
                 BotBrowser { driver, tools: Arc::new(tools) }
             })
             .clone()

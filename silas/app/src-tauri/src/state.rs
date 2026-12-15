@@ -86,7 +86,13 @@ impl AppState {
     }
 
     pub fn view(&self, workspace: &Workspace) -> WorkspaceView {
-        WorkspaceView { external_browser: lock(&self.local).external_browser, ..WorkspaceView::from(workspace) }
+        let local = lock(&self.local).clone();
+        WorkspaceView {
+            external_browser: local.external_browser,
+            sign_up_email: local.sign_up_email,
+            save_typed_passwords: local.save_typed_passwords,
+            ..WorkspaceView::from(workspace)
+        }
     }
 
     pub fn session_key(&self, provider: Provider) -> Option<String> {

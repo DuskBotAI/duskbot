@@ -30,6 +30,35 @@ pub fn grant_existing_logins(index_dir: &Path, store: &Store, bot_ids: &[String]
     Ok(true)
 }
 
+/// How [`remember`] changed the vault.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Remembered {
+    Added,
+    Updated,
+    Unchanged,
+}
+
+/// Saves a login for `site` (or replaces its password) and grants it to `bot_id`, keeping any
+/// other bot's grant.
+pub fn remember<S: SecretStore>(vault: &Vault<S>, store: &Store, bot_id: &str, site: &str, user: &str, password: &str) -> Result<Remembered> {
+    let outcome = match vault.password(site, user)? {
+        Some(saved) if saved == password => Remembered::Unchanged,
+        Some(_) => Remembered::Updated,
+        None => Remembered::Added,
+    };
+    if outcome != Remembered::Unchanged {
+        vault.save(site, user, password, true)?;
+    }
+    let mut grant = store.vault_grants_get(site, user)?;
+    if !grant.allows_bot(bot_id) {
+        grant.site = site.to_owned();
+        grant.user = user.to_owned();
+        grant.bot_ids.push(bot_id.to_owned());
+        store.vault_grants_upsert(&grant)?;
+    }
+    Ok(outcome)
+}
+
 /// The vault as one bot sees it: only logins the person granted to that bot, and every use
 /// written to the audit log.
 pub struct VaultGate<S: SecretStore = Keychain> {
@@ -150,6 +179,22 @@ mod tests {
             let grant = VaultGrant { site: site.into(), user: user.into(), bot_ids: bots.iter().map(|b| (*b).to_owned()).collect() };
             self.store.vault_grants_upsert(&grant).unwrap();
         }
+    }
+
+    #[test]
+    fn remembered_logins_are_saved_once_and_granted_to_the_bot_that_typed_them() {
+        let fixture = Fixture::new();
+        fixture.grant("jobs.example.org", "first@example.test", &["rivet"]);
+        let vault = fixture.vault();
+        let remember = |user: &str, password: &str| remember(&vault, &fixture.store, "nova", "jobs.example.org", user, password).unwrap();
+
+        assert_eq!(remember("first@example.test", "first-secret"), Remembered::Unchanged);
+        assert_eq!(remember("first@example.test", "changed-secret"), Remembered::Updated);
+        assert_eq!(remember("new@example.test", "new-secret"), Remembered::Added);
+        assert_eq!(vault.password("jobs.example.org", "first@example.test").unwrap().as_deref(), Some("changed-secret"));
+        let grant = fixture.store.vault_grants_get("jobs.example.org", "first@example.test").unwrap();
+        assert_eq!(grant.bot_ids, ["nova", "rivet"]);
+        assert_eq!(fixture.gate("nova").login("jobs.example.org").map(|l| l.password).as_deref(), Some("changed-secret"));
     }
 
     #[test]

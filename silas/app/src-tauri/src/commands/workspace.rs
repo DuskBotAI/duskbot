@@ -7,7 +7,6 @@ use silas_core::{import, paths, profile};
 use tauri::State;
 
 use crate::dto::{MigrationView, ProfileView, WorkspaceView};
-use crate::local_settings::LocalSettings;
 use crate::state::{lock, new_id, text, Res, Shared};
 
 #[tauri::command]
@@ -39,6 +38,8 @@ pub struct Settings {
     job_folder: Option<String>,
     seen_hint: Option<String>,
     external_browser: Option<bool>,
+    sign_up_email: Option<String>,
+    save_typed_passwords: Option<bool>,
 }
 
 #[tauri::command]
@@ -58,9 +59,22 @@ pub async fn settings_update(shared: State<'_, Shared>, settings: Settings) -> R
         }
         ws.job_folder = folder;
     }
-    if let Some(external_browser) = settings.external_browser {
+    if settings.external_browser.is_some() || settings.sign_up_email.is_some() || settings.save_typed_passwords.is_some() {
         let mut local = lock(&state.local);
-        let next = LocalSettings { external_browser };
+        let mut next = local.clone();
+        if let Some(external_browser) = settings.external_browser {
+            next.external_browser = external_browser;
+        }
+        if let Some(email) = settings.sign_up_email {
+            let email = email.trim();
+            if !email.is_empty() && !email.contains('@') {
+                return Err("Enter an email address, such as you@example.com.".into());
+            }
+            next.sign_up_email = email.to_owned();
+        }
+        if let Some(save) = settings.save_typed_passwords {
+            next.save_typed_passwords = save;
+        }
         next.save(&state.data_dir).map_err(text)?;
         *local = next;
     }

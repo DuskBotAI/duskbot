@@ -87,6 +87,10 @@ export interface Workspace {
   seenHints: string[];
   /** Applications open in Chrome or Edge (the session flow) instead of the bot's browser pane. */
   externalBrowser: boolean;
+  /** The email a bot signs up with when it makes a new account; empty until set. */
+  signUpEmail: string;
+  /** Logins typed in a bot's browser are saved to the vault. */
+  saveTypedPasswords: boolean;
 }
 
 export interface Profile {
@@ -402,6 +406,17 @@ export interface AppSettings {
   openaiDefaultModel?: string;
   seenHint?: string;
   externalBrowser?: boolean;
+  signUpEmail?: string;
+  saveTypedPasswords?: boolean;
+}
+
+/** A login typed in, or made by, a bot's browser that was saved to the vault. */
+export interface VaultSaved {
+  botId: string;
+  site: string;
+  user: string;
+  /** An existing password was replaced. */
+  updated: boolean;
 }
 
 export interface ReplyDelta {

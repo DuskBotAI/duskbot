@@ -19,6 +19,15 @@
   let editing = $state<VaultLogin | "new" | null>(null);
   let importing = $state(false);
   let failure = $state("");
+  let signUpEmail = $state(app.workspace.signUpEmail);
+
+  async function saveSignUpEmail() {
+    if (signUpEmail.trim() === app.workspace.signUpEmail) return;
+    if (await app.setVaultSettings({ signUpEmail })) {
+      signUpEmail = app.workspace.signUpEmail;
+      app.toast(signUpEmail ? `Bots will sign up as ${signUpEmail}.` : "Bots will ask which email to sign up with.");
+    }
+  }
 
   async function load() {
     try {
@@ -73,6 +82,34 @@
   <button class="btn" onclick={() => (importing = true)}><Icon name="upload" size={14} /> Import CSV</button>
   <button class="btn primary" onclick={() => (editing = "new")}><Icon name="plus" size={14} /> Add login</button>
 </div>
+
+<section class="panel browser">
+  <label class="toggle">
+    <span>
+      <strong>Save passwords I type in a bot's browser</strong>
+      <small>When you sign in or sign up on a secure page, the login is saved here and granted to that bot.</small>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      checked={app.workspace.saveTypedPasswords}
+      onchange={(e) => app.setVaultSettings({ saveTypedPasswords: e.currentTarget.checked })}
+    />
+  </label>
+  <label class="field">
+    <span>Sign-up email</span>
+    <input
+      class="input"
+      type="email"
+      bind:value={signUpEmail}
+      onblur={saveSignUpEmail}
+      onkeydown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      placeholder="you@example.com"
+      spellcheck="false"
+    />
+    <small class="note">When you ask a bot to create an account, it signs up with this email and a new strong password, saved here.</small>
+  </label>
+</section>
 
 <section class="panel">
   <div class="guard">
@@ -410,5 +447,29 @@
     .count {
       display: none;
     }
+  }
+  .browser {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+  }
+
+  .toggle span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .toggle small {
+    font-size: 12.5px;
+    color: var(--muted);
   }
 </style>

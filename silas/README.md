@@ -3,7 +3,8 @@
 Silas is a desktop app for your own bots. Each bot talks to the AI you connect (Ollama, OpenAI,
 Anthropic, Gemini, xAI, OpenRouter, any OpenAI-compatible server, or a Codex CLI / Claude Code
 subscription), remembers notes, follows skills, drives its own browser inside the window, signs in
-with logins from the vault, uses connectors (Gmail, job boards, a tracker, any MCP server), runs
+with logins from the vault (and saves the ones you type there, or makes a new one with your sign-up
+email when you ask it to create an account), uses connectors (Gmail, job boards, a tracker, any MCP server), runs
 routines on a schedule, and works with other bots in rooms. Risky steps wait for your approval.
 
 It is a Tauri 2 app: all logic is Rust, the screens are Svelte + TypeScript. Nothing needs Node.js
@@ -12,7 +13,7 @@ at runtime.
 ## Install
 
 Download the installer for your system from the
-[releases page](https://github.com/Hrithik028/Huskbot/releases) (tags named `silas-v*`):
+[releases page](https://github.com/Hrithik028/Silas/releases) (tags named `silas-v*`):
 
 | System  | File                                   |
 | ------- | -------------------------------------- |
@@ -70,7 +71,8 @@ In that folder:
   connector settings, vault access grants and the vault usage log
 - `bots/<bot id>/skills/*.md`: each bot's skills as Markdown files
 - `browser/<bot id>/`: each bot's own browser profile, so its sign-ins persist
-- `app-settings.json`: this device's settings, such as using external Chrome for applications
+- `app-settings.json`: this device's settings: using external Chrome for applications, the
+  sign-up email and whether logins typed in a bot's browser are saved to the vault
 - `updates.json`: the update check (`repository` to check another GitHub repository's releases,
   `disabled: true` to turn the check off, and the version whose banner you closed)
 

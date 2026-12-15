@@ -4,11 +4,21 @@ use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
 /// Settings of this device's app that the workspace model does not carry.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct LocalSettings {
     /// Applications open in Chrome or Edge with the old session flow instead of the bot's pane.
     pub external_browser: bool,
+    /// The email a bot signs up with when it makes a new account; empty until the person sets it.
+    pub sign_up_email: String,
+    /// Logins the person types in a bot's browser are saved to the vault.
+    pub save_typed_passwords: bool,
+}
+
+impl Default for LocalSettings {
+    fn default() -> Self {
+        Self { external_browser: false, sign_up_email: String::new(), save_typed_passwords: true }
+    }
 }
 
 fn file(data_dir: &Path) -> PathBuf {
@@ -35,8 +45,11 @@ mod tests {
     fn settings_round_trip_and_missing_or_broken_files_mean_defaults() {
         let dir = tempfile::tempdir().unwrap();
         assert_eq!(LocalSettings::load(dir.path()), LocalSettings::default());
-        LocalSettings { external_browser: true }.save(dir.path()).unwrap();
-        assert!(LocalSettings::load(dir.path()).external_browser);
+        let changed = LocalSettings { external_browser: true, sign_up_email: "jobs@example.test".into(), save_typed_passwords: false };
+        changed.save(dir.path()).unwrap();
+        assert_eq!(LocalSettings::load(dir.path()), changed);
+        std::fs::write(file(dir.path()), r#"{"externalBrowser":true}"#).unwrap();
+        assert!(LocalSettings::load(dir.path()).save_typed_passwords);
         std::fs::write(file(dir.path()), "{broken").unwrap();
         assert_eq!(LocalSettings::load(dir.path()), LocalSettings::default());
     }

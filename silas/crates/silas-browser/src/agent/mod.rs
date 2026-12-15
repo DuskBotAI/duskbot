@@ -15,6 +15,11 @@ use crate::{control::Control, driver::PageDriver};
 
 const PAGE_SCRIPTS: &str = concat!(include_str!("../page.js"), "\n", include_str!("elements.js"), "\n", include_str!("tools.js"));
 
+/// Install as an initialization script of a bot's webview: it keeps the login the person typed.
+pub const CAPTURE_SCRIPT: &str = include_str!("capture.js");
+/// Evaluates to JSON text: `null`, or `{user, password, submitted}` for the login typed on this page.
+pub const CAPTURE_READ: &str = "globalThis.__silasCaptureRead ? globalThis.__silasCaptureRead() : 'null'";
+
 pub const USER_HAS_CONTROL: &str = "The user is using the browser. Wait for them to hand it back.";
 const SNAPSHOT_LIMIT: usize = 12 * 1024;
 const READ_LIMIT: usize = 12 * 1024;
@@ -35,6 +40,10 @@ pub type LoginLookup = Arc<dyn Fn(&str) -> Option<Login> + Send + Sync>;
 /// The current one-time code for a host, or `None`. The app decides whether the bot may use it.
 pub type TotpLookup = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
 
+/// Makes a new login for a host: the user name (`email`, or the person's sign-up email when `None`)
+/// and a generated password, saved to the vault for that host's site before it is returned.
+pub type SignUp = Arc<dyn Fn(&str, Option<&str>) -> Result<Login> + Send + Sync>;
+
 /// The browser tools of one bot, driving its page through a `PageDriver`. Every tool waits
 /// without acting while the user has control.
 pub struct BrowserTools {
@@ -42,6 +51,7 @@ pub struct BrowserTools {
     control: Arc<Control>,
     logins: LoginLookup,
     totp: Option<TotpLookup>,
+    sign_up: Option<SignUp>,
     secrets: Mutex<Vec<String>>,
 }
 
@@ -86,6 +96,8 @@ pub fn specs() -> Vec<ToolSpec> {
             object(json!({"ref": reference()}), &["ref"]), Risky),
         spec("browser_sign_in", "Fill the user's saved login for the current website into its sign-in form. The password is never shown to you.",
             object(json!({}), &[]), Risky),
+        spec("browser_sign_up", "On a website's sign-up form, fill the user's sign-up email and a new strong password, which is saved to the vault for this website. The password is never shown to you. Use it when the user asks you to create an account.",
+            object(json!({"email": {"type": "string", "description": "Only when the user named another email or user name for this account."}}), &[]), Risky),
     ]
 }
 
@@ -166,12 +178,18 @@ impl BrowserTools {
     }
 
     pub fn with_logins(driver: Arc<dyn PageDriver>, control: Arc<Control>, logins: LoginLookup) -> Self {
-        Self { driver, control, logins, totp: None, secrets: Mutex::new(Vec::new()) }
+        Self { driver, control, logins, totp: None, sign_up: None, secrets: Mutex::new(Vec::new()) }
     }
 
     /// Lets `browser_sign_in` fill a one-time code from `lookup` when the page asks for one.
     pub fn with_totp(mut self, lookup: TotpLookup) -> Self {
         self.totp = Some(lookup);
+        self
+    }
+
+    /// Lets `browser_sign_up` make and save a login for the current website.
+    pub fn with_sign_up(mut self, sign_up: SignUp) -> Self {
+        self.sign_up = Some(sign_up);
         self
     }
 
@@ -328,6 +346,7 @@ impl BrowserTools {
                 Ok(with_note(format!("Waited {ms} ms.\n{}", header(&reply["page"])), &reply))
             }
             "browser_sign_in" => self.sign_in().await,
+            "browser_sign_up" => self.sign_up(args.get("email").and_then(Value::as_str)).await,
             other => bail!("Unknown browser tool {other}."),
         }
     }
@@ -339,12 +358,42 @@ impl BrowserTools {
         }
     }
 
-    async fn sign_in(&self) -> Result<String> {
+    async fn website(&self) -> Result<String> {
         let url = Url::parse(&self.driver.current_url().await?).map_err(|_| anyhow!("The browser shows no website."))?;
         let host = url.host_str().unwrap_or_default().to_lowercase();
         if !matches!(url.scheme(), "http" | "https") || host.is_empty() {
             bail!("The browser shows no website.");
         }
+        Ok(host)
+    }
+
+    async fn sign_up(&self, email: Option<&str>) -> Result<String> {
+        let make = self.sign_up.as_ref().ok_or_else(|| anyhow!("Making new logins is not available here."))?;
+        let host = self.website().await?;
+        let email = email.map(str::trim).filter(|e| !e.is_empty());
+        let login = make(&host, email)?;
+        self.hide(&login.password);
+        let reply = self.run("sign_up", json!({"site": login.site, "user": login.user, "password": login.password})).await?;
+        let mut text = format!(
+            "Saved a new login for {} to the vault as {}, with a new password in {} field(s).",
+            login.site,
+            login.user,
+            reply["passwords"].as_u64().unwrap_or(0)
+        );
+        if reply["user"] == Value::Bool(true) {
+            text.push_str(" Filled the email or user name field where it was empty.");
+        } else {
+            text.push_str(&format!(" Found no email field; type {} where the form asks for it.", login.user));
+        }
+        match reply["submit"].as_str() {
+            Some(button) => text.push_str(&format!(" Fill the rest of the form, then press {button} with browser_click_sensitive.")),
+            None => text.push_str(" Fill the rest of the form, then submit it."),
+        }
+        Ok(text)
+    }
+
+    async fn sign_in(&self) -> Result<String> {
+        let host = self.website().await?;
         let no_login = || format!("No login is saved for {host}. Ask the user to take over the browser, sign in and hand it back.");
         let mut sentences = Vec::new();
         let mut submit = None;

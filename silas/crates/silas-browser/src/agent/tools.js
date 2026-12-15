@@ -353,6 +353,20 @@ function fillLogin(login) {
     return {user: !!user, password: !!password, otp: codeFields().length > 0, submit: submit ? describe(submit) : null};
 }
 
+function fillSignUp(login) {
+    checkSite(login.site);
+    const passwords = [...document.querySelectorAll('input[type=password]')].filter(usable);
+    if (!passwords.length) throw Error('There is no password field on this page. Open the sign-up form first.');
+    const scope = passwords[0].form || document;
+    const candidates = [...scope.querySelectorAll('input')].filter(el => usable(el) && ['text', 'email', 'tel', ''].includes(el.getAttribute('type') ?? '') && el.type !== 'password');
+    const user = candidates.find(el => /username|email/i.test(el.autocomplete || '')) ||
+        candidates.find(el => el.type === 'email' || /email|user|login|account/i.test([el.name, el.id, nameOf(el)].join(' ')));
+    if (user && !user.value.trim()) setValue(user, login.user);
+    passwords.forEach(el => setValue(el, login.password));
+    const submit = continueButton(passwords, /sign up|create|register|join|continue|next|submit/i);
+    return {user: !!user, passwords: passwords.length, submit: submit ? describe(submit) : null};
+}
+
 function fillCode({site, code}) {
     checkSite(site);
     const fields = codeFields();
@@ -383,6 +397,7 @@ const TOOLS = {
     press,
     scroll,
     sign_in: fillLogin,
+    sign_up: fillSignUp,
     code_field: () => ({otp: codeFields().length > 0}),
     fill_code: fillCode,
     state: () => ({}),

@@ -117,9 +117,9 @@ it("New chat from /new in the app opens with the bot's greeting and keeps a chat
     // the app's /new: a new chat made from this one
     const made = await f.api(`/api/bots/${f.bot.id}/tasks`, { from: thread });
     await expect.poll(async () => (await f.messages(made.task.threadId)).map((m) => [m.role, m.kind]), { timeout: 15_000 }).toEqual([["bot", "text"]]);
-    // the next greeting reads the chats, never an earlier greeting as something the bot said
+    // a bot with no notes about the person greets with the plain line; nothing from the chat it left comes along
     const firstGreeting = (await f.messages(made.task.threadId))[0];
-    expect(firstGreeting).toMatchObject({ newChatGreeting: true, text: "Fresh start. Shall we sort out that locker, or start something new?" });
+    expect(firstGreeting).toMatchObject({ newChatGreeting: true, text: "Fresh start. What are we working on?" });
     // /new again from that empty chat keeps it rather than opening and archiving another
     const kept = await f.api(`/api/bots/${f.bot.id}/tasks`, { from: made.task.threadId });
     expect(kept).toMatchObject({ kept: true, task: { threadId: made.task.threadId } });
@@ -130,10 +130,11 @@ it("New chat from /new in the app opens with the bot's greeting and keeps a chat
     const again = await f.api(`/api/bots/${f.bot.id}/tasks`, { from: made.task.threadId });
     await expect.poll(async () => (await f.messages(again.task.threadId)).length, { timeout: 15_000 }).toBe(1);
     const prompts = readFileSync(textLog, "utf8").trim().split("\n").map((line) => JSON.parse(line)).map((entry) => String(entry.prompt ?? entry.text ?? JSON.stringify(entry)));
-    const greetingPrompt = prompts.findLast((prompt) => prompt.includes("opened a fresh chat with you"))!;
-    expect(greetingPrompt).toContain("garden watering schedule");
-    expect(greetingPrompt).not.toContain(firstGreeting.text);
-    expect(greetingPrompt).not.toContain("Durable notes this bot keeps");
+    // no greeting prompt ever carried an earlier chat's words
+    for (const prompt of prompts.filter((line) => line.includes("opened a fresh chat with you"))) {
+      expect(prompt).not.toContain("garden watering schedule");
+      expect(prompt).not.toContain("locker");
+    }
     // New chat from the switcher greets too; an API caller that does not ask gets none
     expect(await f.messages((await f.api(`/api/bots/${f.bot.id}/tasks`, { title: "From Slack" })).task.threadId)).toEqual([]);
     const plain = await f.api(`/api/bots/${f.bot.id}/tasks`, { greet: true });

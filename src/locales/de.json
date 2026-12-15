@@ -420,7 +420,6 @@
   "server.rooms.sameName.chief": "Stabschef",
   "server.rooms.sameNameMissed": "Mehrere Bots hier heißen „{name}“, die Erwähnung hat also keinen von ihnen erreicht.",
   "server.newChat.fallback": "Neuer Anfang. Woran arbeiten wir?",
-  "server.newChat.fallbackTopic": "Neuer Anfang. Sollen wir bei „{topic}“ weitermachen, oder geht es um etwas Neues?",
   "server.rooms.noneActive": "Kein aktives Raummitglied kann antworten. Stelle einen archivierten Bot wieder her oder füge ein aktives Mitglied hinzu.",
   "server.rooms.stillStopping": "{bot} wird noch gestoppt, diese Nachricht wurde nicht zugestellt",
   "server.rooms.someoneStillStopping": "Ein Raummitglied wird noch gestoppt, diese Nachricht wurde nicht zugestellt",

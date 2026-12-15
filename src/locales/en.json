@@ -315,7 +315,6 @@
   "server.batch.paused": "Paused at {progress}: the site asked to slow down, continuing in about {minutes} min",
   "server.reconnect.carryOn": "Reconnected, carrying on",
   "server.newChat.fallback": "Fresh start. What are we working on?",
-  "server.newChat.fallbackTopic": "Fresh start. Want to pick up where we left off on “{topic}”, or is this something new?",
   "server.spend.botCap": "{bot} reached its weekly cap. Its routines wait until its last 7 days are back under it, or until you raise it in usage. It still answers you.",
   "server.spend.routineSpike": "Your routine “{routine}” used {percent}% of today’s usage in {runs} runs, far more than usual. Open it to check its schedule, or give it an address so it runs only when something happens.",
   "server.spend.routineSpikeInterval": "Your routine “{routine}” used {percent}% of today’s usage in {runs} runs, far more than usual. Open it and choose to run it less often, or give it an address so it runs only when something happens.",

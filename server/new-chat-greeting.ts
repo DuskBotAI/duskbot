@@ -1,11 +1,10 @@
-// The bot's first message in a chat the person opens (/new, New chat): one short one-shot on its own engine, grounded
-// only in this bot's notes and its own recent conversations with the person, with a plain line to fall back on.
+// The bot's first message in a chat the person opens (/new, New chat): one short one-shot on its own engine. A new chat
+// is a fresh start, so it is grounded only in this bot's notes about the person, never in what earlier chats were about.
 import { languageName } from "./bot-intro.ts";
 import { redactSecretsInText } from "./redact.ts";
 
 export const GREETING_WAIT_MS = 5_000;
 const NOTES_MAX = 1_200;
-const LINE_MAX = 240;
 const GREETING_MAX = 320;
 
 export interface GreetingFacts {
@@ -13,8 +12,6 @@ export interface GreetingFacts {
   language?: string;
   /** The bot's own memory notes about the person. */
   notes: string;
-  /** This bot's recent conversations with the person, newest first: a title and its last few lines. */
-  recent: Array<{ title: string; lines: Array<{ who: "person" | "bot"; text: string }> }>;
 }
 
 const clip = (text: string, max: number) => {
@@ -24,25 +21,19 @@ const clip = (text: string, max: number) => {
 
 /** Worth a model call: there is something of the person's to ground it in. */
 export function greetingHasHistory(facts: GreetingFacts): boolean {
-  return Boolean(facts.notes.trim()) || facts.recent.length > 0;
+  return Boolean(facts.notes.trim());
 }
 
 export function greetingPrompt(facts: GreetingFacts): string {
   const spoken = languageName(facts.language);
   const notes = clip(facts.notes, NOTES_MAX);
-  const recent = facts.recent.map((chat) => [
-    `- "${clip(chat.title, 80)}"`,
-    ...chat.lines.map((line) => `    ${line.who === "person" ? "They" : "You"}: ${clip(line.text, LINE_MAX)}`),
-  ].join("\n"));
   return [
     `You are ${facts.botName}. The person you help just opened a fresh chat with you. Write your first message in it.`,
-    "One or two short sentences, warm and specific, in your own voice, as a friend picking up where things were.",
-    "Mention where you left off only from the facts below, and offer to continue it or start something new. Never invent a detail that is not below.",
+    "One short sentence, warm, in your own voice, asking what they want to do now. This chat is a fresh start: never bring up an earlier conversation, a task, a project or a topic, even one in the notes below. Use the notes only for their name and how to talk to them.",
     "Do not say that you remember things, and do not mention memory, notes, chats, sessions or tools. No greeting word on its own line, no quotes, no emoji, no markdown.",
     spoken ? `Write in ${spoken}.` : "Write in English.",
     "",
     notes ? `What you know about them:\n${notes}` : "",
-    recent.length ? `Your latest conversations with them, newest first:\n${recent.join("\n")}` : "",
   ].filter((line, index, all) => line || all[index - 1]).join("\n").trim();
 }
 

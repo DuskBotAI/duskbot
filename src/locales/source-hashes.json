@@ -9866,7 +9866,6 @@
       "cloudAsleep.wakingSlow": "4a3ea30a5b8b48ff840b9a3dc815587746bed542226bd8849a9394abb50319ac",
       "keys.purpose.openaiNoLive": "1de6f8eeb4e3eb7cea5d59e842a1327a736a187213a0f0e31fb6a0f35837fba1",
       "server.newChat.fallback": "8e48a3125d7d5d8e4ce34b9c39ed308e677fc75544046274c9cff5461c5736ff",
-      "server.newChat.fallbackTopic": "278a5d1a52b9d7f77e8ec39dec4da43cee80623d11a3ccd6a1a1760721367388",
       "giveFeedback.history": "08bad757e8d4603334586641fc6e5748a605dde13b0fd5f6ab72a02d0514d69d",
       "giveFeedback.historyOneImage": "9ee7a5815f0d143edb57cf90ff0ca573604460241f5a36383ecf84858520175a",
       "giveFeedback.historyImages": "644997c376dd84279c5f9d7d2065fc2e6b7fdba0713a36c9cf69c31aa481c0a8",

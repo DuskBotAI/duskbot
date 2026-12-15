@@ -110,6 +110,20 @@ final class WatchTalk {
   private(set) var reply = ""
   /// After a spoken reply, listen again without a tap.
   var handsFree = true
+  /// The call's speaker key: replies and questions are said aloud. Kept across launches.
+  var speakAloud = WatchCallKeys.speakAloud {
+    didSet {
+      guard speakAloud != oldValue else { return }
+      WatchCallKeys.speakAloud = speakAloud
+      Haptic.play(.click)
+      if !speakAloud, speaker.speaking {
+        speaker.stop()
+        if case .replying = phase, sendId == nil { phase = .idle }
+      }
+    }
+  }
+  /// The call's mute key: nothing listens until it is unmuted or the dial is tapped.
+  private(set) var muted = false
   /// The person is reading the chat: replies stay quiet and nothing listens until they come back to the dial.
   var reading = false {
     didSet { if reading { hush() } }
@@ -201,6 +215,7 @@ final class WatchTalk {
   func listen() async {
     talkLog.info("listen")
     guard botId != nil, !reading else { return }
+    muted = false
     guard aiAllowed else {
       phase = .failed(.notAllowed)
       return
@@ -470,7 +485,7 @@ final class WatchTalk {
     }
     phase = .replying
     let sentences = speech.next(landed: landed.map { ($0.id, $0.text ?? "") }, live: live)
-    if !reading { for sentence in sentences { speaker.enqueue(sentence) } }
+    if !reading && speakAloud { for sentence in sentences { speaker.enqueue(sentence) } }
     if finished {
       sendId = nil
       anchorId = nil
@@ -489,7 +504,7 @@ final class WatchTalk {
     guard phase != .asking(ask) else { return }
     phase = .asking(ask)
     Haptic.play(.notification)
-    if spokenAsk != ask.requestId, !reading {
+    if spokenAsk != ask.requestId, !reading, speakAloud {
       spokenAsk = ask.requestId
       speaker.begin()
       speaker.enqueue(ask.spoken)
@@ -503,9 +518,9 @@ final class WatchTalk {
     switch phase {
     case .replying:
       guard sendId == nil else { return }
-      if handsFree { Task { await listen() } } else { phase = .idle }
+      if handsFree && !muted { Task { await listen() } } else { phase = .idle }
     case .asking:
-      if handsFree && !mic.isOn { Task { await listenForAnswer() } }
+      if handsFree && !muted && !mic.isOn { Task { await listenForAnswer() } }
     default:
       break
     }
@@ -538,14 +553,47 @@ final class WatchTalk {
     }
   }
 
+  /// The call's mute key: stops the microphone and keeps it off, or turns it back on and listens.
+  func toggleMute() async {
+    if muted {
+      await listen()
+    } else {
+      muted = true
+      Haptic.play(.stop)
+      mic.stop()
+      pendingScript = nil
+      if case .listening = phase { phase = .idle }
+      if let answering {
+        self.answering = nil
+        phase = .asking(answering)
+      }
+    }
+  }
+
+  /// Hangs up: the conversation stops, forgets this turn and waits for the next one.
+  func end() {
+    reset()
+    muted = false
+    Haptic.play(.stop)
+  }
+
   /// The person brought the app back after it was away: start listening if the conversation was resting.
   func resumed() async {
     if case .failed(let problem) = phase, case .retrySend(let id) = problem.fix {
       startFollowing()
       keepResending(id)
     }
-    guard botId != nil, phase == .idle else { return }
+    guard botId != nil, phase == .idle, !muted else { return }
     await listen()
+  }
+}
+
+/// The call keys that outlive a launch.
+enum WatchCallKeys {
+  private static let speakKey = "dusk.watch.speakAloud"
+  static var speakAloud: Bool {
+    get { UserDefaults.standard.object(forKey: speakKey) as? Bool ?? true }
+    set { UserDefaults.standard.set(newValue, forKey: speakKey) }
   }
 }
 

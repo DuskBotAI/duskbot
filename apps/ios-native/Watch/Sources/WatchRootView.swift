@@ -169,7 +169,8 @@ enum WatchStatus {
     if bot.raw["waitingForTeammates"].isTruthy { return "Waiting on a teammate…" }
     if bot.busy { return StatusWords.line(for: session.live.turns[bot.threadId])?.text ?? "Working" }
     guard let preview = session.home.previews[bot.id], !preview.text.isEmpty else { return "No messages yet" }
-    return preview.fromUser ? "You: \(preview.text)" : preview.text
+    let text = WatchText.line(preview.text)
+    return preview.fromUser ? "You: \(text)" : text
   }
 
   static func sorted(_ bots: [WireBot], home: HomeStore) -> [WireBot] {

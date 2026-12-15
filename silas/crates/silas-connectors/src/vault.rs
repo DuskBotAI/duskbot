@@ -7,9 +7,12 @@ use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::secret::{Keychain, SecretStore};
+use crate::totp::{Totp, TotpInfo};
+use crate::vault_import::{self, ImportReport};
 
 const PREFIX: &str = "Silas/Vault/v1/";
 const LEGACY_PREFIX: &str = "Huskbot/Vault/v1/";
+const TOTP_PREFIX: &str = "Silas/VaultTotp/v1/";
 const INDEX: &str = "vault-index.json";
 
 /// A saved website login without its password.
@@ -43,6 +46,29 @@ fn target_with(prefix: &str, site: &str, user: &str) -> String {
 
 fn target(site: &str, user: &str) -> String {
     target_with(PREFIX, site, user)
+}
+
+fn totp_target(site: &str, user: &str) -> String {
+    target_with(TOTP_PREFIX, site, user)
+}
+
+fn login_key(site: &str, user: &str) -> (String, String) {
+    (site.trim().to_lowercase(), user.trim().to_owned())
+}
+
+/// A one-time code for a saved login. The code must not appear in any model-visible output.
+#[derive(Clone, PartialEq, Eq)]
+pub struct TotpMatch {
+    pub site: String,
+    pub user: String,
+    pub code: String,
+    pub seconds_left: u64,
+}
+
+impl std::fmt::Debug for TotpMatch {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TotpMatch").field("site", &self.site).field("user", &self.user).finish_non_exhaustive()
+    }
 }
 
 #[cfg(any(windows, test))]
@@ -163,6 +189,7 @@ impl<S: SecretStore> Vault<S> {
 
     pub fn remove(&self, site: &str, user: &str) -> Result<()> {
         self.store.delete(&target(site, user))?;
+        self.store.delete(&totp_target(site, user))?;
         if cfg!(windows) {
             self.store.delete(&target_with(LEGACY_PREFIX, site, user))?;
         }
@@ -182,6 +209,71 @@ impl<S: SecretStore> Vault<S> {
         let password = self.password(&entry.site, &entry.user).ok()??;
         Some(Login { site: site_host(&entry.site).to_owned(), user: entry.user, password })
     }
+
+    /// Saves the one-time-code secret of an existing login from an `otpauth://totp/` URI or a
+    /// base32 secret, replacing an earlier one.
+    pub fn totp_save(&self, site: &str, user: &str, otpauth_uri_or_base32: &str) -> Result<TotpInfo> {
+        let (site, user) = login_key(site, user);
+        ensure!(self.password(&site, &user)?.is_some(), "Save the login before adding its one-time code.");
+        let totp = Totp::parse(otpauth_uri_or_base32)?;
+        self.store.write(&totp_target(&site, &user), &totp.to_uri())?;
+        Ok(totp.info())
+    }
+
+    pub fn totp(&self, site: &str, user: &str) -> Result<Option<Totp>> {
+        let (site, user) = login_key(site, user);
+        self.store.read(&totp_target(&site, &user))?.map(|uri| Totp::parse(&uri)).transpose()
+    }
+
+    /// The current code of a login and the seconds it stays valid.
+    pub fn totp_code(&self, site: &str, user: &str) -> Result<(String, u64)> {
+        let totp = self.totp(site, user)?.context("This login has no one-time code.")?;
+        Ok(totp.code_now())
+    }
+
+    pub fn totp_remove(&self, site: &str, user: &str) -> Result<()> {
+        let (site, user) = login_key(site, user);
+        self.store.delete(&totp_target(&site, &user))
+    }
+
+    /// The current code of the first saved login for the website serving `host` that has one.
+    /// Codes for other sites are never returned.
+    pub fn totp_for(&self, host: &str) -> Option<TotpMatch> {
+        let host = host.to_lowercase();
+        self.list().ok()?.into_iter().filter(|e| serves(&e.site, &host)).find_map(|entry| {
+            let (code, seconds_left) = self.totp(&entry.site, &entry.user).ok()??.code_now();
+            Some(TotpMatch { site: entry.site, user: entry.user, code, seconds_left })
+        })
+    }
+
+    /// Adds the logins of a Chrome/Edge, Firefox, Bitwarden or 1Password CSV export. An existing
+    /// login keeps its password unless `replace` is set.
+    pub fn import_csv(&self, csv_text: &str, replace: bool) -> Result<ImportReport> {
+        vault_import::import(self, csv_text, replace)
+    }
+}
+
+const LOWER: &[u8] = b"abcdefghijkmnopqrstuvwxyz";
+const UPPER: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ";
+const DIGITS: &[u8] = b"23456789";
+const SYMBOLS: &[u8] = b"!#$%&*+-=?@^_~";
+
+/// A random password from the OS random source, `len` clamped to 8..=128, with at least one
+/// lowercase letter, uppercase letter, digit and (when `symbols`) symbol. Look-alike characters
+/// (l, I, O, 0, 1) are left out.
+pub fn generate_password(len: usize, symbols: bool) -> String {
+    use rand::{rngs::OsRng, seq::SliceRandom, Rng};
+    let len = len.clamp(8, 128);
+    let mut classes = vec![LOWER, UPPER, DIGITS];
+    if symbols {
+        classes.push(SYMBOLS);
+    }
+    let all: Vec<u8> = classes.concat();
+    let mut rng = OsRng;
+    let mut password: Vec<u8> = classes.iter().map(|class| class[rng.gen_range(0..class.len())]).collect();
+    password.extend((password.len()..len).map(|_| all[rng.gen_range(0..all.len())]));
+    password.shuffle(&mut rng);
+    password.into_iter().map(char::from).collect()
 }
 
 pub fn list(index_dir: &Path) -> Result<Vec<Entry>> {
@@ -202,6 +294,31 @@ pub fn password(index_dir: &Path, site: &str, user: &str) -> Result<Option<Strin
 
 pub fn login_for(index_dir: &Path, host: &str) -> Option<Login> {
     Vault::new(index_dir).login_for(host)
+}
+
+pub fn totp_save(index_dir: &Path, site: &str, user: &str, otpauth_uri_or_base32: &str) -> Result<TotpInfo> {
+    Vault::new(index_dir).totp_save(site, user, otpauth_uri_or_base32)
+}
+
+/// What a login's one-time code looks like, or `None` when it has none.
+pub fn totp_info(index_dir: &Path, site: &str, user: &str) -> Result<Option<TotpInfo>> {
+    Ok(Vault::new(index_dir).totp(site, user)?.map(|totp| totp.info()))
+}
+
+pub fn totp_code(index_dir: &Path, site: &str, user: &str) -> Result<(String, u64)> {
+    Vault::new(index_dir).totp_code(site, user)
+}
+
+pub fn totp_remove(index_dir: &Path, site: &str, user: &str) -> Result<()> {
+    Vault::new(index_dir).totp_remove(site, user)
+}
+
+pub fn totp_for(index_dir: &Path, host: &str) -> Option<TotpMatch> {
+    Vault::new(index_dir).totp_for(host)
+}
+
+pub fn import_csv(index_dir: &Path, csv_text: &str, replace: bool) -> Result<ImportReport> {
+    Vault::new(index_dir).import_csv(csv_text, replace)
 }
 
 #[cfg(test)]
@@ -253,5 +370,59 @@ mod tests {
         vault.remove("linkedin.com", "me@example.test").unwrap();
         assert!(vault.login_for("www.linkedin.com").is_none());
         assert_eq!(vault.list().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn totp_secrets_live_next_to_the_password_and_stay_on_their_site() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Vault::with_store(dir.path(), MemoryStore::default());
+        let error = vault.totp_save("github.com", "me", "JBSWY3DPEHPK3PXP").unwrap_err();
+        assert!(error.to_string().contains("Save the login"));
+        vault.save("github.com", "me", "pw", false).unwrap();
+        vault.save("gitlab.com", "me", "pw", false).unwrap();
+        assert!(vault.totp_for("github.com").is_none());
+        assert!(vault.totp_code("github.com", "me").is_err());
+        let info = vault
+            .totp_save(" GitHub.com ", "me", "otpauth://totp/GitHub:me?secret=JBSWY3DPEHPK3PXP&issuer=GitHub&digits=8")
+            .unwrap();
+        assert_eq!((info.issuer.as_str(), info.digits), ("GitHub", 8));
+        let stored = vault.store.0.lock().unwrap().get(&totp_target("github.com", "me")).cloned().unwrap();
+        assert!(stored.starts_with("otpauth://totp/"));
+        assert!(!fs::read_to_string(dir.path().join(INDEX)).unwrap().contains("JBSW"));
+
+        let (code, left) = vault.totp_code("github.com", "me").unwrap();
+        assert_eq!(code.len(), 8);
+        assert!((1..=30).contains(&left));
+        let found = vault.totp_for("www.github.com").unwrap();
+        assert_eq!((found.site.as_str(), found.user.as_str(), found.code.len()), ("github.com", "me", 8));
+        assert!(!format!("{found:?}").contains(&found.code));
+        assert!(vault.totp_for("gitlab.com").is_none());
+        assert!(vault.totp_for("github.com.evil.example").is_none());
+
+        vault.remove("github.com", "me").unwrap();
+        vault.save("github.com", "me", "pw", false).unwrap();
+        assert!(vault.totp("github.com", "me").unwrap().is_none());
+        vault.totp_save("github.com", "me", "JBSWY3DPEHPK3PXP").unwrap();
+        vault.totp_remove("github.com", "me").unwrap();
+        assert!(vault.totp_for("github.com").is_none());
+    }
+
+    #[test]
+    fn generated_passwords_have_every_class_and_the_asked_length() {
+        for _ in 0..200 {
+            let password = generate_password(12, true);
+            assert_eq!(password.len(), 12);
+            for class in [LOWER, UPPER, DIGITS, SYMBOLS] {
+                assert!(password.bytes().any(|b| class.contains(&b)), "{password}");
+            }
+            let plain = generate_password(8, false);
+            assert!(plain.bytes().all(|b| b.is_ascii_alphanumeric()), "{plain}");
+            for class in [LOWER, UPPER, DIGITS] {
+                assert!(plain.bytes().any(|b| class.contains(&b)), "{plain}");
+            }
+        }
+        assert_eq!(generate_password(1, true).len(), 8);
+        assert_eq!(generate_password(1000, false).len(), 128);
+        assert_ne!(generate_password(32, true), generate_password(32, true));
     }
 }

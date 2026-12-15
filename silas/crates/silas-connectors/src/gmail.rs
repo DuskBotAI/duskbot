@@ -40,6 +40,10 @@ pub const CONFIRMATION_QUERY: &str =
 
 const CREDENTIAL: &str = "Silas/Connections/GmailReadonly";
 
+pub const READ_SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly";
+/// Needed to create drafts and send; credentials granted before it existed must sign in again.
+pub const COMPOSE_SCOPE: &str = "https://www.googleapis.com/auth/gmail.compose";
+
 /// A Google OAuth client for installed (desktop) apps.
 #[derive(Clone, PartialEq, Eq)]
 pub struct GoogleClient {
@@ -104,6 +108,17 @@ pub struct OAuthCredential {
     pub google_token: String,
     #[serde(default)]
     pub email: String,
+    /// The scopes Google granted, space separated; empty for credentials saved before it was kept.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub scope: String,
+}
+
+impl OAuthCredential {
+    pub fn can_compose(&self) -> bool {
+        self.scope.split_whitespace().any(|s| {
+            s == COMPOSE_SCOPE || s == "https://www.googleapis.com/auth/gmail.modify" || s == "https://mail.google.com/"
+        })
+    }
 }
 
 impl std::fmt::Debug for OAuthCredential {
@@ -172,7 +187,25 @@ async fn exchange(endpoints: &Endpoints, params: &[(&str, &str)]) -> Result<Valu
     Ok(response.json().await?)
 }
 
-async fn gmail_get(endpoints: &Endpoints, route: &str, token: &str, error: impl Fn(u16) -> String) -> Result<Value> {
+pub(crate) async fn gmail_post(endpoints: &Endpoints, route: &str, token: &str, body: &Value) -> Result<Value> {
+    let response = http_client()
+        .post(format!("{}{route}", endpoints.api))
+        .bearer_auth(token)
+        .json(body)
+        .timeout(Duration::from_secs(30))
+        .send()
+        .await?;
+    let status = response.status().as_u16();
+    if status == 403 {
+        bail!("Gmail did not allow this. Reconnect Gmail in Connectors and allow Silas to compose and send email.");
+    }
+    if !response.status().is_success() {
+        bail!("Gmail returned HTTP {status}.");
+    }
+    Ok(response.json().await?)
+}
+
+pub(crate) async fn gmail_get(endpoints: &Endpoints, route: &str, token: &str, error: impl Fn(u16) -> String) -> Result<Value> {
     let response = http_client()
         .get(format!("{}{route}", endpoints.api))
         .bearer_auth(token)
@@ -207,7 +240,17 @@ pub async fn connect(client: &GoogleClient) -> Result<Authorization> {
     connect_with(client, Endpoints::default()).await
 }
 
+/// Starts a Google sign-in that also allows creating drafts and sending.
+pub async fn connect_compose(client: &GoogleClient) -> Result<Authorization> {
+    connect_with_scopes(client, Endpoints::default(), &[READ_SCOPE, COMPOSE_SCOPE]).await
+}
+
 pub async fn connect_with(client: &GoogleClient, endpoints: Endpoints) -> Result<Authorization> {
+    connect_with_scopes(client, endpoints, &[READ_SCOPE]).await
+}
+
+pub async fn connect_with_scopes(client: &GoogleClient, endpoints: Endpoints, scopes: &[&str]) -> Result<Authorization> {
+    let scope = scopes.join(" ");
     let state: String = random(32).iter().map(|b| format!("{b:02x}")).collect();
     let verifier = URL_SAFE_NO_PAD.encode(random(48));
     let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
@@ -218,7 +261,7 @@ pub async fn connect_with(client: &GoogleClient, endpoints: Endpoints) -> Result
             ("client_id", client.client_id.as_str()),
             ("redirect_uri", &redirect),
             ("response_type", "code"),
-            ("scope", "https://www.googleapis.com/auth/gmail.readonly"),
+            ("scope", scope.as_str()),
             ("access_type", "offline"),
             ("prompt", "consent"),
             ("state", &state),
@@ -318,6 +361,7 @@ impl Authorization {
             google_secret: self.client.client_secret.clone(),
             google_token: refresh.to_owned(),
             email: profile.get("emailAddress").and_then(Value::as_str).unwrap_or("").to_owned(),
+            scope: token.get("scope").and_then(Value::as_str).unwrap_or("").to_owned(),
         })
     }
 }

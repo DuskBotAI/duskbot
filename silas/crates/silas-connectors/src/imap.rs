@@ -104,7 +104,7 @@ fn headers(block: &str) -> HashMap<String, String> {
 
 struct Response {
     text: String,
-    literals: Vec<String>,
+    literals: Vec<Vec<u8>>,
 }
 
 #[derive(Debug)]
@@ -146,7 +146,7 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
             if self.buffer.len() < end + 2 + size {
                 return None;
             }
-            literals.push(String::from_utf8_lossy(&self.buffer[end + 2..end + 2 + size]).into_owned());
+            literals.push(self.buffer[end + 2..end + 2 + size].to_vec());
             at = end + 2 + size;
         }
     }
@@ -172,10 +172,31 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
         let id = format!("A{}", self.tag);
         self.stream.write_all(format!("{id} {text}\r\n").as_bytes()).await?;
         self.stream.flush().await?;
+        self.finish(&id, None).await
+    }
+
+    /// Sends `text` ending in a `{n}` literal header, then `data` once the server asks for it.
+    async fn command_with_literal(&mut self, text: &str, data: &[u8]) -> Result<Vec<Response>> {
+        self.tag += 1;
+        let id = format!("A{}", self.tag);
+        self.stream.write_all(format!("{id} {text} {{{}}}\r\n", data.len()).as_bytes()).await?;
+        self.stream.flush().await?;
+        self.finish(&id, Some(data)).await
+    }
+
+    async fn finish(&mut self, id: &str, mut literal: Option<&[u8]>) -> Result<Vec<Response>> {
         let prefix = format!("{id} ");
         let mut untagged = Vec::new();
         loop {
             let item = self.next().await?;
+            if item.text.starts_with('+') {
+                if let Some(data) = literal.take() {
+                    self.stream.write_all(data).await?;
+                    self.stream.write_all(b"\r\n").await?;
+                    self.stream.flush().await?;
+                }
+                continue;
+            }
             let Some(status) = item.text.strip_prefix(&prefix) else {
                 untagged.push(item);
                 continue;
@@ -220,7 +241,42 @@ fn validated(auth: &AppPassword) -> Result<AppPassword> {
     Ok(auth)
 }
 
+/// A mail server address; `tls` means TLS from the first byte (IMAPS 993, SMTPS 465).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MailServer {
+    pub host: String,
+    pub port: u16,
+    pub tls: bool,
+}
+
+impl MailServer {
+    pub fn gmail_imap() -> Self {
+        Self { host: "imap.gmail.com".into(), port: 993, tls: true }
+    }
+
+    pub fn gmail_smtp() -> Self {
+        Self { host: "smtp.gmail.com".into(), port: 465, tls: true }
+    }
+}
+
+pub(crate) trait MailStream: AsyncRead + AsyncWrite + Unpin + Send {}
+impl<T: AsyncRead + AsyncWrite + Unpin + Send> MailStream for T {}
+
+pub(crate) async fn open(server: &MailServer) -> Result<Box<dyn MailStream>> {
+    if server.tls {
+        return Ok(Box::new(tls_stream(&server.host, server.port).await?));
+    }
+    let tcp = tokio::time::timeout(TIMEOUT, tokio::net::TcpStream::connect((server.host.as_str(), server.port)))
+        .await
+        .map_err(|_| anyhow!("The mail server did not answer in time."))??;
+    Ok(Box::new(tcp))
+}
+
 async fn gmail_stream() -> Result<tokio_rustls::client::TlsStream<tokio::net::TcpStream>> {
+    tls_stream("imap.gmail.com", 993).await
+}
+
+async fn tls_stream(host: &str, port: u16) -> Result<tokio_rustls::client::TlsStream<tokio::net::TcpStream>> {
     use tokio_rustls::rustls;
     let roots = rustls::RootCertStore { roots: webpki_roots::TLS_SERVER_ROOTS.to_vec() };
     // rustls 0.23.48 deprecates the ring provider for lacking post-quantum key exchange; ring is
@@ -231,10 +287,10 @@ async fn gmail_stream() -> Result<tokio_rustls::client::TlsStream<tokio::net::Tc
         .with_safe_default_protocol_versions()?
         .with_root_certificates(roots)
         .with_no_client_auth();
-    let tcp = tokio::time::timeout(TIMEOUT, tokio::net::TcpStream::connect(("imap.gmail.com", 993)))
+    let tcp = tokio::time::timeout(TIMEOUT, tokio::net::TcpStream::connect((host, port)))
         .await
         .map_err(|_| anyhow!("Gmail did not answer in time. Check your connection and try again."))??;
-    let name = rustls::pki_types::ServerName::try_from("imap.gmail.com")?;
+    let name = rustls::pki_types::ServerName::try_from(host.to_owned())?;
     Ok(tokio_rustls::TlsConnector::from(Arc::new(config)).connect(name, tcp).await?)
 }
 
@@ -263,6 +319,131 @@ async fn search_mail_on<S: AsyncRead + AsyncWrite + Unpin + Send>(auth: &AppPass
     signed_in(&auth, stream, move |imap| Box::pin(async move { search(imap, &query, limit).await })).await
 }
 
+/// One message found by a search. `id` is Gmail's message id (hex), the same in IMAP and the API.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MailSummary {
+    pub id: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub thread_id: String,
+    pub date: String,
+    pub from: String,
+    pub subject: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub snippet: String,
+}
+
+static LIST: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?i)^\* LIST \(([^)]*)\) (?:"[^"]*"|NIL) (.+)$"#).unwrap());
+
+/// Mailboxes as `(flags, quoted name)`.
+async fn mailboxes<S: AsyncRead + AsyncWrite + Unpin>(imap: &mut Session<S>) -> Result<Vec<(String, String)>> {
+    let boxes = imap.command(r#"LIST "" "*""#).await?;
+    Ok(boxes.iter().filter_map(|b| LIST.captures(&b.text)).map(|m| (m[1].to_owned(), m[2].to_owned())).collect())
+}
+
+async fn special<S: AsyncRead + AsyncWrite + Unpin>(imap: &mut Session<S>, flag: &str, fallback: &str) -> Result<String> {
+    let flag = Regex::new(&format!(r"(?i)\\{flag}(?-u:\b)")).expect("valid flag");
+    Ok(mailboxes(imap).await?.into_iter().find(|(f, _)| flag.is_match(f)).map(|(_, n)| n).unwrap_or_else(|| fallback.to_owned()))
+}
+
+fn unquote(name: &str) -> String {
+    name.strip_prefix('"').and_then(|n| n.strip_suffix('"')).map(|n| n.replace("\\\"", "\"").replace("\\\\", "\\")).unwrap_or_else(|| name.to_owned())
+}
+
+pub(crate) async fn summaries_on<S: AsyncRead + AsyncWrite + Unpin + Send>(auth: &AppPassword, query: &str, limit: usize, stream: S) -> Result<(Vec<MailSummary>, bool)> {
+    static FETCH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^\* ([0-9]+) FETCH(?-u:\b)").unwrap());
+    static MSGID: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)X-GM-MSGID ([0-9]+)").unwrap());
+    static THRID: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)X-GM-THRID ([0-9]+)").unwrap());
+    let auth = validated(auth)?;
+    let query = query.to_owned();
+    signed_in(&auth, stream, move |imap| {
+        Box::pin(async move {
+            let all = special(imap, "All", "INBOX").await?;
+            imap.command(&format!("EXAMINE {all}")).await?;
+            let ids = search_ids(imap, &query).await?;
+            let recent: Vec<u64> = ids[ids.len().saturating_sub(limit)..].iter().rev().copied().collect();
+            if recent.is_empty() {
+                return Ok((Vec::new(), false));
+            }
+            let list = recent.iter().map(u64::to_string).collect::<Vec<_>>().join(",");
+            let fetched = imap.command(&format!("FETCH {list} (X-GM-MSGID X-GM-THRID BODY.PEEK[HEADER.FIELDS (SUBJECT FROM DATE)])")).await?;
+            let mut by_sequence = HashMap::new();
+            for item in fetched {
+                let (Some(hit), Some(literal)) = (FETCH.captures(&item.text), item.literals.first()) else { continue };
+                let h = headers(&String::from_utf8_lossy(literal));
+                let hex = |re: &Regex| re.captures(&item.text).and_then(|c| c[1].parse::<u64>().ok()).map(|n| format!("{n:x}")).unwrap_or_default();
+                let summary = MailSummary {
+                    id: hex(&MSGID),
+                    thread_id: hex(&THRID),
+                    date: h.get("date").cloned().unwrap_or_default(),
+                    from: h.get("from").cloned().unwrap_or_default(),
+                    subject: h.get("subject").cloned().unwrap_or_default(),
+                    snippet: String::new(),
+                };
+                if let Ok(sequence) = hit[1].parse::<u64>() {
+                    by_sequence.insert(sequence, summary);
+                }
+            }
+            Ok((recent.iter().filter_map(|id| by_sequence.remove(id)).collect(), ids.len() > limit))
+        })
+    })
+    .await
+}
+
+async fn search_ids<S: AsyncRead + AsyncWrite + Unpin>(imap: &mut Session<S>, query: &str) -> Result<Vec<u64>> {
+    let found = imap.command(&format!("SEARCH X-GM-RAW {}", quote(query))).await?;
+    Ok(numbers_after(&found, "* SEARCH"))
+}
+
+fn numbers_after(responses: &[Response], prefix: &str) -> Vec<u64> {
+    responses
+        .iter()
+        .filter(|f| starts_with_ignore_case(&f.text, prefix) && !f.text[prefix.len()..].starts_with(|c: char| c.is_alphanumeric()))
+        .flat_map(|f| f.text[prefix.len()..].split(' ').filter_map(|n| n.parse::<u64>().ok()).filter(|&n| n != 0).collect::<Vec<_>>())
+        .collect()
+}
+
+/// The full RFC 5322 source of the message with Gmail id `id` (hex), if it exists.
+pub(crate) async fn raw_message_on<S: AsyncRead + AsyncWrite + Unpin + Send>(auth: &AppPassword, id: &str, stream: S) -> Result<Option<Vec<u8>>> {
+    let Ok(number) = u64::from_str_radix(id.trim(), 16) else { bail!("Unknown message id {id}.") };
+    let auth = validated(auth)?;
+    signed_in(&auth, stream, move |imap| {
+        Box::pin(async move {
+            let all = special(imap, "All", "INBOX").await?;
+            imap.command(&format!("EXAMINE {all}")).await?;
+            let found = imap.command(&format!("UID SEARCH X-GM-MSGID {number}")).await?;
+            let Some(uid) = numbers_after(&found, "* SEARCH").first().copied() else { return Ok(None) };
+            let fetched = imap.command(&format!("UID FETCH {uid} (BODY.PEEK[])")).await?;
+            Ok(fetched.into_iter().find_map(|f| f.literals.into_iter().next()))
+        })
+    })
+    .await
+}
+
+/// Names of the selectable mailboxes, which Gmail shows as labels.
+pub(crate) async fn labels_on<S: AsyncRead + AsyncWrite + Unpin + Send>(auth: &AppPassword, stream: S) -> Result<Vec<String>> {
+    let auth = validated(auth)?;
+    signed_in(&auth, stream, |imap| {
+        Box::pin(async move {
+            Ok(mailboxes(imap).await?.into_iter().filter(|(f, _)| !f.to_ascii_lowercase().contains("\\noselect")).map(|(_, n)| unquote(&n)).collect())
+        })
+    })
+    .await
+}
+
+/// Saves `message` in the Drafts mailbox.
+pub(crate) async fn append_draft_on<S: AsyncRead + AsyncWrite + Unpin + Send>(auth: &AppPassword, message: &[u8], stream: S) -> Result<()> {
+    let auth = validated(auth)?;
+    let message = message.to_vec();
+    signed_in(&auth, stream, move |imap| {
+        Box::pin(async move {
+            let drafts = special(imap, "Drafts", "\"[Gmail]/Drafts\"").await?;
+            imap.command_with_literal(&format!("APPEND {drafts} (\\Draft \\Seen)"), &message).await?;
+            Ok(())
+        })
+    })
+    .await
+}
+
 async fn search<S: AsyncRead + AsyncWrite + Unpin>(imap: &mut Session<S>, query: &str, limit: usize) -> Result<MailSearch> {
     static LIST: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?i)^\* LIST \(([^)]*)\) (?:"[^"]*"|NIL) (.+)$"#).unwrap());
     static ALL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\\All(?-u:\b)").unwrap());
@@ -289,7 +470,7 @@ async fn search<S: AsyncRead + AsyncWrite + Unpin>(imap: &mut Session<S>, query:
     let mut by_sequence = HashMap::new();
     for item in fetched {
         let (Some(hit), Some(literal)) = (FETCH.captures(&item.text), item.literals.first()) else { continue };
-        let h = headers(literal);
+        let h = headers(&String::from_utf8_lossy(literal));
         let message = MailMessage {
             subject: h.get("subject").cloned().unwrap_or_default(),
             from: h.get("from").cloned().unwrap_or_default(),
@@ -304,7 +485,7 @@ async fn search<S: AsyncRead + AsyncWrite + Unpin>(imap: &mut Session<S>, query:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tokio::{io::{AsyncBufReadExt, BufReader}, net::{TcpListener, TcpStream}};
+    use tokio::{io::{AsyncBufReadExt, AsyncReadExt, BufReader}, net::{TcpListener, TcpStream}};
 
     async fn fake_gmail(password: &'static str) -> std::net::SocketAddr {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -373,6 +554,74 @@ mod tests {
         assert!(refused.to_string().contains("refused the address or app password"));
         let invalid = check_app_password(&auth("me", "x")).await.unwrap_err();
         assert!(invalid.to_string().contains("full Gmail address"));
+    }
+
+    async fn fake_mailbox(appended: std::sync::Arc<std::sync::Mutex<Vec<String>>>) -> std::net::SocketAddr {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            while let Ok((socket, _)) = listener.accept().await {
+                let appended = appended.clone();
+                tokio::spawn(async move {
+                    let (read, mut write) = socket.into_split();
+                    write.write_all(b"* OK ready\r\n").await.unwrap();
+                    let mut reader = BufReader::new(read);
+                    let mut line = String::new();
+                    while reader.read_line(&mut line).await.unwrap_or(0) > 0 {
+                        let text = line.trim_end().to_owned();
+                        line.clear();
+                        let tag = text.split(' ').next().unwrap_or("").to_owned();
+                        let mut out = String::new();
+                        if text.contains(" LIST ") {
+                            out.push_str("* LIST (\\HasNoChildren) \"/\" \"INBOX\"\r\n* LIST (\\Noselect) \"/\" \"[Gmail]\"\r\n");
+                            out.push_str("* LIST (\\All) \"/\" \"[Gmail]/All Mail\"\r\n* LIST (\\Drafts) \"/\" \"[Gmail]/Entw&APw-rfe\"\r\n* LIST () \"/\" \"Jobs\"\r\n");
+                        } else if text.contains(" UID SEARCH X-GM-MSGID 255") {
+                            out.push_str("* SEARCH 77\r\n");
+                        } else if text.contains(" UID SEARCH") {
+                            out.push_str("* SEARCH\r\n");
+                        } else if text.contains(" SEARCH ") {
+                            out.push_str("* SEARCH 2 5\r\n");
+                        } else if text.contains(" UID FETCH 77 ") {
+                            let body = "From: Acme <jobs@acme.test>\r\nSubject: Offer\r\n\r\nWelcome aboard.\r\n";
+                            out.push_str(&format!("* 5 FETCH (UID 77 BODY[] {{{}}}\r\n{body})\r\n", body.len()));
+                        } else if text.contains(" FETCH 5,2 ") {
+                            for (n, id, subject) in [(5, 255u64, "Offer"), (2, 16, "Hello")] {
+                                let head = format!("Subject: {subject}\r\nFrom: a@b.test\r\nDate: Mon, 1 Dec 2026 09:00:00 +0000\r\n\r\n");
+                                out.push_str(&format!("* {n} FETCH (X-GM-MSGID {id} X-GM-THRID 1 BODY[HEADER.FIELDS (SUBJECT FROM DATE)] {{{}}}\r\n{head})\r\n", head.len()));
+                            }
+                        } else if let Some(size) = text.strip_suffix('}').and_then(|t| t.rsplit_once('{')).and_then(|(_, n)| n.parse::<usize>().ok()) {
+                            write.write_all(b"+ go ahead\r\n").await.unwrap();
+                            let mut data = vec![0u8; size + 2];
+                            reader.read_exact(&mut data).await.unwrap();
+                            appended.lock().unwrap().push(format!("{text}\n{}", String::from_utf8_lossy(&data[..size])));
+                        }
+                        out.push_str(&format!("{tag} OK done\r\n"));
+                        write.write_all(out.as_bytes()).await.unwrap();
+                    }
+                });
+            }
+        });
+        address
+    }
+
+    #[tokio::test]
+    async fn messages_are_listed_by_gmail_id_read_in_full_and_drafts_appended() {
+        let appended = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let address = fake_mailbox(appended.clone()).await;
+        let open = || TcpStream::connect(address);
+        let me = auth("me@gmail.com", "pw");
+        let (found, more) = summaries_on(&me, "x", 2, open().await.unwrap()).await.unwrap();
+        assert!(!more);
+        assert_eq!(found.iter().map(|m| (m.id.as_str(), m.subject.as_str())).collect::<Vec<_>>(), [("ff", "Offer"), ("10", "Hello")]);
+        assert_eq!(found[0].date, "Mon, 1 Dec 2026 09:00:00 +0000");
+        let raw = raw_message_on(&me, "ff", open().await.unwrap()).await.unwrap().unwrap();
+        assert!(String::from_utf8(raw).unwrap().ends_with("Welcome aboard.\r\n"));
+        assert!(raw_message_on(&me, "ab", open().await.unwrap()).await.unwrap().is_none());
+        assert!(raw_message_on(&me, "not hex", open().await.unwrap()).await.is_err());
+        assert_eq!(labels_on(&me, open().await.unwrap()).await.unwrap(), ["INBOX", "[Gmail]/All Mail", "[Gmail]/Entw&APw-rfe", "Jobs"]);
+        append_draft_on(&me, b"Subject: Draft\r\n\r\nHi", open().await.unwrap()).await.unwrap();
+        let saved = appended.lock().unwrap().clone();
+        assert_eq!(saved, ["A3 APPEND \"[Gmail]/Entw&APw-rfe\" (\\Draft \\Seen) {20}\nSubject: Draft\r\n\r\nHi"]);
     }
 
     #[test]

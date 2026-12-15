@@ -505,6 +505,26 @@ pub async fn scan(folder: &Path, gmail_auth: Option<&gmail::GmailAuth>) -> Resul
 }
 
 pub(crate) async fn scan_with(folder: &Path, inbox: Option<MailSearch>, boards: &[Board], endpoints: &[String]) -> Result<String> {
+    Ok(collect(folder, inbox, boards, endpoints).await?.report())
+}
+
+/// One board scan: the remaining matches and what was checked to find them.
+pub struct ScanResult {
+    pub total_boards: usize,
+    pub unavailable: Vec<String>,
+    pub tracker: Tracker,
+    pub inbox: Option<MailSearch>,
+    pub found: Vec<Evaluation>,
+}
+
+impl ScanResult {
+    pub fn report(&self) -> String {
+        scan_report(self.total_boards, &self.unavailable, &self.tracker, self.inbox.as_ref(), &self.found)
+    }
+}
+
+/// Reads the tracker in `folder` and every board at its endpoint, and shortlists the matches.
+pub async fn collect(folder: &Path, inbox: Option<MailSearch>, boards: &[Board], endpoints: &[String]) -> Result<ScanResult> {
     let tracker = tracker::workspace_tracker(folder).await?;
     let client = http_client();
     let batches = futures_util::future::join_all(boards.iter().zip(endpoints).map(|(b, e)| read_board_at(&client, b, e))).await;
@@ -516,7 +536,7 @@ pub(crate) async fn scan_with(folder: &Path, inbox: Option<MailSearch>, boards: 
     let jobs: Vec<Job> = batches.into_iter().flatten().flatten().collect();
     let messages = inbox.as_ref().map(|i| i.messages.as_slice()).unwrap_or(&[]);
     let found = shortlist(&jobs, &tracker, messages);
-    Ok(scan_report(boards.len(), &unavailable, &tracker, inbox.as_ref(), &found))
+    Ok(ScanResult { total_boards: boards.len(), unavailable, tracker, inbox, found })
 }
 
 /// Whether a chat message asks for a job scan.

@@ -34,6 +34,8 @@ import com.mikepenz.markdown.annotator.buildMarkdownAnnotatedString
 import com.mikepenz.markdown.compose.components.MarkdownComponentModel
 import com.mikepenz.markdown.compose.elements.MarkdownParagraph
 import com.mikepenz.markdown.compose.elements.MarkdownTable
+import com.mikepenz.markdown.compose.elements.MarkdownTableHeader
+import com.mikepenz.markdown.compose.elements.MarkdownTableRow
 import com.mikepenz.markdown.compose.elements.MarkdownText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -240,7 +242,16 @@ private fun TappableTable(model: MarkdownComponentModel) {
     val open = LocalReplyHooks.current?.onOpenBlock
     val source = remember(model.content, model.node) { model.content.substring(model.node.startOffset, model.node.endOffset) }
     Box(if (open == null) Modifier else Modifier.opensOnTap("Open table full screen") { open(ReplyBlock(table = true, text = source)) }) {
-        MarkdownTable(content = model.content, node = model.node, style = model.typography.table)
+        // cells wrap rather than end in an ellipsis, so a narrow column still shows its whole value
+        MarkdownTable(
+            content = model.content, node = model.node, style = model.typography.table,
+            headerBlock = { content, header, tableWidth, style ->
+                MarkdownTableHeader(content, header, tableWidth, style, verticalAlignment = Alignment.Top, maxLines = Int.MAX_VALUE)
+            },
+            rowBlock = { content, row, tableWidth, style ->
+                MarkdownTableRow(content, row, tableWidth, style, verticalAlignment = Alignment.Top, maxLines = Int.MAX_VALUE)
+            },
+        )
     }
 }
 

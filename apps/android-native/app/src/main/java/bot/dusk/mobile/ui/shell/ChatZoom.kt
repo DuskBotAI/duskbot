@@ -18,6 +18,8 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import bot.dusk.mobile.ui.theme.DuskMotion
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** The app's [SharedTransitionScope], or null where shared elements are off (two panes, previews). */
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
@@ -41,7 +43,10 @@ private class Latch { var on = false }
 @Composable
 private fun AnimatedVisibilityScope.scrubbing(): Boolean {
     val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher ?: return false
-    val gesture = dispatcher.transitionState.collectAsState().value is NavigationEventTransitionState.InProgress
+    // the state is a new InProgress on every frame of the swipe: only whether one runs may reach composition, or every
+    // home row recomposes each frame the finger moves
+    val inProgress = remember(dispatcher) { dispatcher.transitionState.map { it is NavigationEventTransitionState.InProgress }.distinctUntilChanged() }
+    val gesture = inProgress.collectAsState(dispatcher.transitionState.value is NavigationEventTransitionState.InProgress).value
     val latch = remember { Latch() }
     if (gesture) latch.on = true else if (!transition.isRunning) latch.on = false
     return latch.on

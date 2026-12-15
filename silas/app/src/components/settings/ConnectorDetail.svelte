@@ -99,6 +99,12 @@
   const shownTools = $derived(filter.trim() ? tools.filter((t) => `${t.name} ${t.description}`.toLowerCase().includes(filter.trim().toLowerCase())) : tools);
   const off = $derived(tools.filter((t) => !t.enabled).length);
   const keys = $derived(transportKeys(connector.transport));
+
+  function upgradeReason(status: string): string | null {
+    if (status.includes("reading only")) return "Gmail was connected for reading only, so bots cannot write drafts or send.";
+    if (/reconnect .*google sheets/i.test(status)) return "Reconnect so bots can read your Google Sheets too.";
+    return null;
+  }
 </script>
 
 <button class="back" onclick={onBack}><Icon name="chevron-left" size={15} /> All connectors</button>
@@ -118,8 +124,8 @@
 
 <section class="panel">
   <h3>Connection</h3>
-  {#if connector.preset === "gmail"}
-    <GmailSetup onConnected={runTest} readOnly={connector.status.message.includes("reading only")} />
+  {#if connector.preset === "gmail" || connector.preset === "sheets"}
+    <GmailSetup onConnected={runTest} upgrade={upgradeReason(connector.status.message)} />
   {:else if connector.preset === "jobs" || connector.preset === "tracker"}
     <JobsSetup />
   {:else if connector.transport}

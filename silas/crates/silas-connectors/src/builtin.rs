@@ -13,6 +13,7 @@ use crate::{
     gmail::{self, GmailAuth},
     jobs::{self, Board},
     mail::{self, Draft, MailEndpoints},
+    sheets::{self, SheetRequest, SheetsEndpoints},
     tracker,
 };
 
@@ -99,7 +100,10 @@ impl Connector for GmailConnector {
     async fn status(&self) -> ConnectorStatus {
         match (self.source)() {
             Ok(Some(GmailAuth::AppPassword(a))) => ConnectorStatus::ok(format!("Connected as {} with an app password.", a.email)),
-            Ok(Some(GmailAuth::OAuth(c))) if c.can_compose() => ConnectorStatus::ok(format!("Connected as {}.", c.email)),
+            Ok(Some(GmailAuth::OAuth(c))) if c.can_compose() && c.can_read_sheets() => ConnectorStatus::ok(format!("Connected as {}.", c.email)),
+            Ok(Some(GmailAuth::OAuth(c))) if c.can_compose() => {
+                ConnectorStatus::ok(format!("Connected as {}; reconnect to let bots read Google Sheets.", c.email))
+            }
             Ok(Some(GmailAuth::OAuth(c))) => {
                 ConnectorStatus::ok(format!("Connected as {} for reading only; reconnect to draft and send.", c.email))
             }
@@ -149,6 +153,82 @@ impl Connector for GmailConnector {
             "send" => mail::send(&auth, &Self::draft(call)?, &self.endpoints).await,
             _ => Err(unknown(call)),
         }
+    }
+}
+
+/// Google Sheets the person can open, read with the Google sign-in saved for Gmail.
+pub struct SheetsConnector {
+    source: GmailSource,
+    endpoints: SheetsEndpoints,
+}
+
+impl Default for SheetsConnector {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl SheetsConnector {
+    pub const ID: &'static str = "sheets";
+
+    pub fn new() -> Self {
+        Self::with(keychain_gmail(), SheetsEndpoints::default())
+    }
+
+    pub fn with(source: GmailSource, endpoints: SheetsEndpoints) -> Self {
+        Self { source, endpoints }
+    }
+}
+
+#[async_trait]
+impl Connector for SheetsConnector {
+    fn id(&self) -> &str {
+        Self::ID
+    }
+
+    fn name(&self) -> &str {
+        "Google Sheets"
+    }
+
+    async fn status(&self) -> ConnectorStatus {
+        match (self.source)() {
+            Ok(Some(GmailAuth::OAuth(c))) if c.can_read_sheets() => ConnectorStatus::ok(format!("Reads sheets {} can open.", c.email)),
+            Ok(Some(GmailAuth::OAuth(_))) => ConnectorStatus::failed("Reconnect Gmail with Google sign-in to allow reading Google Sheets."),
+            Ok(Some(GmailAuth::AppPassword(_))) | Ok(None) => ConnectorStatus::failed("Connect Gmail with Google sign-in to read Google Sheets."),
+            Err(e) => ConnectorStatus::failed(e.to_string()),
+        }
+    }
+
+    fn specs(&self) -> Vec<ToolSpec> {
+        vec![spec(
+            "read",
+            "Read rows from a Google Sheet the person can open, given its docs.google.com/spreadsheets link. Reads the tab in the link (or the first tab) unless a tab is named. Returns the sheet title, its tab names and the rows as arrays of cell text.",
+            json!({
+                "type": "object",
+                "properties": {
+                    "link": {"type": "string", "description": "The Google Sheets link or spreadsheet id."},
+                    "tab": {"type": "string", "description": "Tab name to read."},
+                    "range": {"type": "string", "description": "A1 range inside the tab, such as A1:F200."},
+                    "max_rows": {"type": "integer", "minimum": 1, "maximum": 1000, "description": "Default 300."}
+                },
+                "required": ["link"]
+            }),
+            Risk::Safe,
+        )]
+    }
+
+    async fn call(&self, call: &ToolCall) -> Result<String> {
+        if call.name != "read" {
+            return Err(unknown(call));
+        }
+        let auth = (self.source)()?.ok_or_else(|| anyhow!("Google is not connected. Connect Gmail with Google sign-in in Connectors."))?;
+        let request = SheetRequest {
+            link: text_arg(call, "link")?,
+            tab: optional_text(call, "tab"),
+            range: optional_text(call, "range"),
+            max_rows: call.arguments.get("max_rows").and_then(Value::as_u64).unwrap_or(300).clamp(1, 1000) as usize,
+        };
+        Ok(serde_json::to_string(&sheets::read(&auth, &request, &self.endpoints).await?)?)
     }
 }
 

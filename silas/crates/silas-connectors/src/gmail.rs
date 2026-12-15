@@ -43,6 +43,8 @@ const CREDENTIAL: &str = "Silas/Connections/GmailReadonly";
 pub const READ_SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly";
 /// Needed to create drafts and send; credentials granted before it existed must sign in again.
 pub const COMPOSE_SCOPE: &str = "https://www.googleapis.com/auth/gmail.compose";
+/// Needed to read Google Sheets; credentials granted before it existed must sign in again.
+pub const SHEETS_SCOPE: &str = "https://www.googleapis.com/auth/spreadsheets.readonly";
 
 /// A Google OAuth client for installed (desktop) apps.
 #[derive(Clone, PartialEq, Eq)]
@@ -114,6 +116,10 @@ pub struct OAuthCredential {
 }
 
 impl OAuthCredential {
+    pub fn can_read_sheets(&self) -> bool {
+        self.scope.split_whitespace().any(|s| s == SHEETS_SCOPE || s == "https://www.googleapis.com/auth/spreadsheets")
+    }
+
     pub fn can_compose(&self) -> bool {
         self.scope.split_whitespace().any(|s| {
             s == COMPOSE_SCOPE || s == "https://www.googleapis.com/auth/gmail.modify" || s == "https://mail.google.com/"
@@ -240,9 +246,9 @@ pub async fn connect(client: &GoogleClient) -> Result<Authorization> {
     connect_with(client, Endpoints::default()).await
 }
 
-/// Starts a Google sign-in that also allows creating drafts and sending.
+/// Starts a Google sign-in that also allows creating drafts, sending and reading Google Sheets.
 pub async fn connect_compose(client: &GoogleClient) -> Result<Authorization> {
-    connect_with_scopes(client, Endpoints::default(), &[READ_SCOPE, COMPOSE_SCOPE]).await
+    connect_with_scopes(client, Endpoints::default(), &[READ_SCOPE, COMPOSE_SCOPE, SHEETS_SCOPE]).await
 }
 
 pub async fn connect_with(client: &GoogleClient, endpoints: Endpoints) -> Result<Authorization> {

@@ -268,6 +268,7 @@ function connector(view: Partial<ConnectorView> & Pick<ConnectorView, "id" | "na
 
 const connectors: ConnectorView[] = [
   connector({ id: "gmail", kind: "builtin", preset: "gmail", name: "Gmail", description: "Search and read your mail, write drafts, and send with your approval.", status: { state: "ok", message: "Connected as avery@example.com." }, toolCount: 5 }),
+  connector({ id: "sheets", kind: "builtin", preset: "sheets", name: "Google Sheets", description: "Read Google Sheets you can open, with your Gmail Google sign-in.", status: { state: "ok", message: "Reads sheets avery@example.com can open." }, toolCount: 1 }),
   connector({ id: "jobs", kind: "builtin", preset: "jobs", name: "Job boards", description: "Scan Ashby, Greenhouse and Lever boards from your tracker folder.", botIds: ["bot-rivet"], status: { state: "ok", message: "31 boards in your tracker folder" }, toolCount: 2 }),
   connector({ id: "tracker", kind: "builtin", preset: "tracker", name: "Job tracker", description: "Read your application tracker, a CSV file or a Google Sheet.", status: { state: "unknown", message: "Choose a tracker folder" }, toolCount: 1 }),
   connector({
@@ -316,6 +317,7 @@ const connectorTools: Record<string, Omit<ConnectorTool, "enabled" | "riskOverri
     t("send", "Send a message from your address.", "risky"),
   ],
   jobs: [t("scan_boards", "Scan the boards in your tracker folder for new roles.", "safe"), t("shortlist", "Rank scanned roles against your filters.", "safe")],
+  sheets: [t("read", "Read rows from a Google Sheet you can open.", "safe")],
   tracker: [t("read", "Read the rows of your application tracker.", "safe")],
   "mcp-github": [
     t("search_repositories", "Search GitHub repositories.", "safe"),
@@ -968,7 +970,7 @@ mockIPC(
       case "plugin:opener|open_url":
         return null;
       case "update_status":
-        return updateDismissed ? null : { version: "0.15.0", name: "Silas 0.15.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.15.0" };
+        return updateDismissed ? null : { version: "0.16.0", name: "Silas 0.16.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.16.0" };
       case "update_dismiss":
         updateDismissed = true;
         return null;

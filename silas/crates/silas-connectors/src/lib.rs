@@ -2,6 +2,7 @@ pub mod gmail;
 pub mod imap;
 pub mod jobs;
 pub mod secret;
+pub mod sheets;
 pub mod totp;
 pub mod tracker;
 pub mod vault;

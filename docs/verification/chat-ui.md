@@ -215,11 +215,10 @@ The desktop shows a reply once it is finished; while a turn runs, the chat
 shows the bot's busy state. The renderer keeps no streamed text:
 `runtimeFrameAction` in `src/state/store.tsx` passes only the model-variant
 frames on, and `src/state/store.test.ts` checks that a reply or reasoning
-delta leaves the store state unchanged. `src/components/ChatView.follow.test.ts`
-checks that the finished reply still moves a following transcript to its end.
+delta leaves the store state unchanged.
 
 ```sh
-pnpm exec vitest run src/state/store.test.ts src/components/ChatView.follow.test.ts
+pnpm exec vitest run src/state/store.test.ts
 ```
 
 ## What a bot is doing right now
@@ -264,8 +263,7 @@ The checks are `server/step-summary.test.ts` (the words and their redaction),
 `server/harness/live-steps.test.ts` and `server/harness/bus.test.ts` (one path
 for every engine, the sign of life, the output's last lines),
 `server/bot-visibility.test.ts` (a step reaches only someone who may see the
-chat), `src/components/TurnPresence.test.ts`,
-`src/components/ChatView.live-status.test.ts` (the line and the card) and
+chat), `src/components/TurnPresence.test.ts` and
 `src/components/Sidebar.simple-mode.test.ts` (the sidebar row).
 
 ## Bot setup and MCP access recipe

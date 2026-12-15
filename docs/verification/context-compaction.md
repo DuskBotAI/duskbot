@@ -89,7 +89,7 @@ record is newer than the last reply).
 
 ```sh
 pnpm exec vitest run server/idle-compaction.test.ts server/compaction-summary.test.ts server/context-budget.test.ts server/context-rebuild.test.ts
-pnpm exec vitest run server/chat-commands.e2e.test.ts server/fresh-session.test.ts server/messengers/telegram.test.ts src/components/Composer.chat-commands.test.ts src/components/bot-panel/modals/SessionsModal.test.ts src/lib/receipts.test.ts
+pnpm exec vitest run server/chat-commands.e2e.test.ts server/fresh-session.test.ts server/messengers/telegram.test.ts src/components/bot-panel/modals/SessionsModal.test.ts src/lib/receipts.test.ts
 ```
 
 `server/chat-commands.e2e.test.ts` runs the real server with the fake Claude

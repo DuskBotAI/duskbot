@@ -18,7 +18,7 @@ serde_json.workspace = true
 uuid.workspace = true
 tokio.workspace = true
 silas-core.workspace = true
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["unstable"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 silas-ai.workspace = true
@@ -27,5 +27,14 @@ silas-browser.workspace = true
 url = "2"
 async-trait = "0.1"
 
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "3", features = ["v2_40"] }
+javascriptcore-rs = "2"
+
 [dev-dependencies]
 tempfile.workspace = true
+rquickjs = "0.8"

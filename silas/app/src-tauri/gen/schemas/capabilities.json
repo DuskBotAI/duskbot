@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Main window: events, file dialogs and opening links in the browser.","local":true,"windows":["main"],"permissions":["core:default","dialog:allow-open","opener:allow-open-url"]}}
+{"default":{"identifier":"default","description":"The Silas screens (the main webview only, not the bots' browser webviews): events, file dialogs and opening links in the browser.","local":true,"webviews":["main"],"permissions":["core:default","dialog:allow-open","opener:allow-open-url"]}}

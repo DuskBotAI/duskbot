@@ -21,6 +21,8 @@ import type {
   MigrationPreview,
   MigrationSource,
   MigrationUndone,
+  PaneBounds,
+  PaneState,
   Profile,
   ProviderId,
   ProviderStatus,
@@ -108,6 +110,16 @@ export const api = {
   browserApply: (chatId: string) => invoke<BrowserStatus>("browser_apply", { chatId }),
   /** Posts the job links on the open page into the chat as a `reply:done` event. */
   browserReadJobs: (chatId: string) => invoke<void>("browser_read_jobs", { chatId }),
+  browserPaneBounds: (botId: string, bounds: PaneBounds) => invoke<void>("browser_pane_bounds", { botId, ...bounds }),
+  browserState: (botId: string) => invoke<PaneState>("browser_state", { botId }),
+  /** Opens an address, or searches for words, in the bot's browser pane. */
+  browserNavigate: (botId: string, url: string) => invoke<void>("browser_navigate", { botId, url }),
+  browserBack: (botId: string) => invoke<void>("browser_back", { botId }),
+  browserForward: (botId: string) => invoke<void>("browser_forward", { botId }),
+  browserReload: (botId: string) => invoke<void>("browser_reload", { botId }),
+  /** The bot's browser tools wait without acting until `browserHandBack`. */
+  browserTakeOver: (botId: string) => invoke<PaneState>("browser_take_over", { botId }),
+  browserHandBack: (botId: string) => invoke<PaneState>("browser_hand_back", { botId }),
   gmailConnect: (request: GmailConnect) => invoke<CheckOutcome>("gmail_connect", { request }),
   jobsScan: (chatId: string | null) => invoke<CheckOutcome>("jobs_scan", { chatId }),
 };
@@ -125,4 +137,6 @@ export const events = {
     listen<ToolEvent>("agent:tool", (e) => handler(e.payload)),
   onBrowserStatus: (handler: (event: BrowserStatusEvent) => void): Promise<UnlistenFn> =>
     listen<BrowserStatusEvent>("browser:status", (e) => handler(e.payload)),
+  onBrowserState: (handler: (event: PaneState) => void): Promise<UnlistenFn> =>
+    listen<PaneState>("browser:state", (e) => handler(e.payload)),
 };

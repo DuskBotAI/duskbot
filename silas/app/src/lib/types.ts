@@ -85,6 +85,8 @@ export interface Workspace {
   jobFolder: string;
   reducedMotion: boolean;
   seenHints: string[];
+  /** Applications open in Chrome or Edge (the session flow) instead of the bot's browser pane. */
+  externalBrowser: boolean;
 }
 
 export interface Profile {
@@ -271,6 +273,7 @@ export interface AppSettings {
   jobFolder?: string;
   openaiDefaultModel?: string;
   seenHint?: string;
+  externalBrowser?: boolean;
 }
 
 export interface ReplyDelta {
@@ -296,4 +299,28 @@ export interface ReplyError {
 export interface BrowserStatusEvent {
   chatId: string;
   status: BrowserStatus;
+}
+
+/** Something on the page that needs the person: a captcha or a sign-in wall. */
+export type BrowserAttention = "captcha" | "sign_in";
+
+/** `browser:state`: one bot's embedded browser. */
+export interface PaneState {
+  botId: string;
+  /** Empty while no page is open. */
+  url: string;
+  title: string;
+  loading: boolean;
+  userHasControl: boolean;
+  botBusy: boolean;
+  attention?: BrowserAttention;
+}
+
+/** The Browser pane's rectangle in CSS pixels, so the bot's native webview sits exactly over it. */
+export interface PaneBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  visible: boolean;
 }

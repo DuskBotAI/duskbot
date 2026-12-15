@@ -5,11 +5,14 @@ use anyhow::{bail, ensure, Context, Result};
 use async_trait::async_trait;
 use serde_json::{json, Value};
 use silas_ai::{Action, Risk, ToolCall, ToolHost, ToolSpec};
+use silas_browser::agent::web_url;
+use silas_browser::BrowserTools;
 use silas_core::memory::MemoryNote;
 use silas_core::model::Bot;
 use silas_core::skills::{self, Skill};
 use tauri::{AppHandle, Emitter};
 
+use crate::browser::BotBrowser;
 use crate::commands::connectors::{open_browser, session};
 use crate::commands::replies::{apply_action, attachment, gmail_confirmations, job_scan};
 use crate::dto::BrowserEvent;
@@ -34,7 +37,16 @@ fn spec(name: &str, description: &str, risk: Risk, properties: Value, required: 
     }
 }
 
-pub fn tool_specs(app_actions: bool) -> Vec<ToolSpec> {
+/// Where `open_browser` opens job pages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ApplicationBrowser {
+    /// The bot's own browser pane, driven with the browser tools.
+    Embedded,
+    /// Chrome or Edge with the session flow, for people who turned on the external browser.
+    External,
+}
+
+pub fn tool_specs(app_actions: bool, application: ApplicationBrowser) -> Vec<ToolSpec> {
     let text = |description: &str| json!({ "type": "string", "description": description });
     let all = vec![
         spec(
@@ -84,13 +96,22 @@ pub fn tool_specs(app_actions: bool) -> Vec<ToolSpec> {
             json!({ "name": text("Short name."), "prompt": text("What to do each time it runs."), "schedule": text("When it should run, in plain words.") }),
             &["name", "prompt"],
         ),
-        spec(
-            "open_browser",
-            "Open a job page in the application browser. It may sign in with the person's saved login for that site and fill their name and email; it never submits an application.",
-            Risk::Risky,
-            json!({ "url": text("The page's https address.") }),
-            &["url"],
-        ),
+        match application {
+            ApplicationBrowser::External => spec(
+                "open_browser",
+                "Open a job page in the application browser. It may sign in with the person's saved login for that site and fill their name and email; it never submits an application.",
+                Risk::Risky,
+                json!({ "url": text("The page's https address.") }),
+                &["url"],
+            ),
+            ApplicationBrowser::Embedded => spec(
+                "open_browser",
+                "Open a job page in your browser beside the chat to help the person apply. Then read it with browser_snapshot, sign in with browser_sign_in and fill the form with the browser tools; the person submits the application.",
+                Risk::Risky,
+                json!({ "url": text("The page's https address.") }),
+                &["url"],
+            ),
+        },
         spec(
             "browser_read_jobs",
             "Read the job links on the page open in the application browser.",
@@ -99,7 +120,17 @@ pub fn tool_specs(app_actions: bool) -> Vec<ToolSpec> {
             &[],
         ),
     ];
-    all.into_iter().filter(|spec| app_actions || !APP_ACTION_TOOLS.contains(&spec.name.as_str())).collect()
+    all.into_iter()
+        .filter(|spec| app_actions || !APP_ACTION_TOOLS.contains(&spec.name.as_str()))
+        .filter(|spec| application == ApplicationBrowser::External || spec.name != "browser_read_jobs")
+        .collect()
+}
+
+/// The app's tools followed by the bot's browser tools, when it has a browser.
+pub fn all_specs(app_actions: bool, application: ApplicationBrowser, browser: Option<&BrowserTools>) -> Vec<ToolSpec> {
+    let mut specs = tool_specs(app_actions, application);
+    specs.extend(browser.map(BrowserTools::specs).unwrap_or_default());
+    specs
 }
 
 fn string_arg(arguments: &Value, key: &str) -> Option<String> {
@@ -139,6 +170,9 @@ pub struct AppToolHost {
     pub bot: Bot,
     /// The chat belongs to this bot alone (not a group).
     pub own_chat: bool,
+    /// The bot's embedded browser; none where the app has no window for it.
+    pub browser: Option<BotBrowser>,
+    pub application: ApplicationBrowser,
 }
 
 impl AppToolHost {
@@ -191,6 +225,12 @@ impl AppToolHost {
 
     async fn open_browser(&self, arguments: &Value) -> Result<String> {
         let url = required(arguments, "url")?;
+        if let (ApplicationBrowser::Embedded, Some(browser)) = (self.application, &self.browser) {
+            let url = web_url(&url)?;
+            let open = ToolCall { id: String::new(), name: "browser_open".into(), arguments: json!({ "url": url.as_str() }) };
+            let page = browser.tools.call(&open).await?;
+            return Ok(format!("{page}\n\nThe page is open in your browser beside the chat. Fill what you can; the person reviews and submits the application."));
+        }
         let status = open_browser(&self.app, &self.state, &self.chat_id, &url).await?;
         let detail = status.detail.clone();
         let _ = self.app.emit("browser:status", BrowserEvent { chat_id: self.chat_id.clone(), status });
@@ -201,10 +241,13 @@ impl AppToolHost {
 #[async_trait]
 impl ToolHost for AppToolHost {
     fn specs(&self) -> Vec<ToolSpec> {
-        tool_specs(self.app_actions())
+        all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()))
     }
 
     async fn call(&self, call: &ToolCall) -> Result<String> {
+        if let Some(browser) = self.browser.as_ref().filter(|b| b.tools.specs().iter().any(|spec| spec.name == call.name)) {
+            return browser.tools.call(call).await;
+        }
         let arguments = &call.arguments;
         match call.name.as_str() {
             "memory_save" => self.memory_save(arguments),
@@ -256,27 +299,82 @@ impl ToolHost for AppToolHost {
 mod tests {
     use super::*;
 
+    use silas_browser::{Control, PageDriver};
+
+    struct NoPage;
+
+    #[async_trait]
+    impl PageDriver for NoPage {
+        async fn eval(&self, _script: &str) -> Result<Value> {
+            bail!("no page")
+        }
+        async fn navigate(&self, _url: &str) -> Result<()> {
+            Ok(())
+        }
+        async fn current_url(&self) -> Result<String> {
+            Ok("about:blank".into())
+        }
+        async fn go_back(&self) -> Result<()> {
+            Ok(())
+        }
+        async fn go_forward(&self) -> Result<()> {
+            Ok(())
+        }
+        async fn reload(&self) -> Result<()> {
+            Ok(())
+        }
+    }
+
+    fn browser_tools() -> BrowserTools {
+        BrowserTools::new(Arc::new(NoPage), Arc::new(Control::new()), PathBuf::from("/nonexistent"))
+    }
+
+    fn names(specs: &[ToolSpec], risk: Risk) -> Vec<&str> {
+        specs.iter().filter(|s| s.risk == risk).map(|s| s.name.as_str()).collect()
+    }
+
     #[test]
     fn risky_tools_are_the_ones_that_change_things() {
-        let risky: Vec<String> = tool_specs(true).into_iter().filter(|s| s.risk == Risk::Risky).map(|s| s.name).collect();
-        assert_eq!(risky, ["create_chat", "rename_chat", "save_routine", "open_browser", "browser_read_jobs"]);
-        let safe: Vec<String> = tool_specs(true).into_iter().filter(|s| s.risk == Risk::Safe).map(|s| s.name).collect();
+        let external = tool_specs(true, ApplicationBrowser::External);
+        assert_eq!(names(&external, Risk::Risky), ["create_chat", "rename_chat", "save_routine", "open_browser", "browser_read_jobs"]);
         assert_eq!(
-            safe,
+            names(&external, Risk::Safe),
             ["memory_save", "memory_search", "memory_forget", "load_skill", "list_chats", "read_library_file", "gmail_search_confirmations", "jobs_scan"]
         );
+        let embedded = tool_specs(true, ApplicationBrowser::Embedded);
+        assert_eq!(names(&embedded, Risk::Risky), ["create_chat", "rename_chat", "save_routine", "open_browser"]);
     }
 
     #[test]
     fn chat_and_routine_tools_need_app_actions() {
-        let names: Vec<String> = tool_specs(false).into_iter().map(|s| s.name).collect();
+        let names: Vec<String> = tool_specs(false, ApplicationBrowser::Embedded).into_iter().map(|s| s.name).collect();
         assert!(APP_ACTION_TOOLS.iter().all(|tool| !names.iter().any(|n| n == tool)));
         assert!(names.iter().any(|n| n == "open_browser"));
     }
 
     #[test]
+    fn the_bots_browser_tools_join_the_app_tools_once_each() {
+        let tools = browser_tools();
+        for application in [ApplicationBrowser::Embedded, ApplicationBrowser::External] {
+            let specs = all_specs(true, application, Some(&tools));
+            let mut seen: Vec<&str> = specs.iter().map(|s| s.name.as_str()).collect();
+            seen.sort_unstable();
+            seen.dedup();
+            assert_eq!(seen.len(), specs.len(), "tool names are unique");
+            for name in ["browser_open", "browser_snapshot", "browser_click", "browser_type", "browser_sign_in", "open_browser"] {
+                assert!(specs.iter().any(|s| s.name == name), "{name}");
+            }
+            let risky = names(&specs, Risk::Risky);
+            assert!(risky.contains(&"browser_click_sensitive") && risky.contains(&"browser_sign_in"));
+            assert!(!risky.contains(&"browser_click"));
+        }
+        let without = all_specs(true, ApplicationBrowser::Embedded, None);
+        assert!(!without.iter().any(|s| s.name.starts_with("browser_")));
+    }
+
+    #[test]
     fn every_schema_is_a_closed_object_listing_its_required_fields() {
-        for spec in tool_specs(true) {
+        for spec in all_specs(true, ApplicationBrowser::External, Some(&browser_tools())) {
             assert_eq!(spec.parameters["type"], "object", "{}", spec.name);
             for field in spec.parameters["required"].as_array().unwrap() {
                 assert!(spec.parameters["properties"].get(field.as_str().unwrap()).is_some(), "{}", spec.name);

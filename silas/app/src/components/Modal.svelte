@@ -1,8 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { app } from "../lib/state.svelte";
 
   let { title, onClose, children, width = 420 }: { title: string; onClose: () => void; children: Snippet; width?: number } =
     $props();
+
+  $effect(() => app.holdOverlay());
 
   function onKey(event: KeyboardEvent) {
     if (event.key === "Escape") onClose();

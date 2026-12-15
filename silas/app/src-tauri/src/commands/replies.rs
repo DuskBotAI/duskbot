@@ -15,7 +15,7 @@ use tauri::{AppHandle, Emitter, State};
 
 use crate::approval::AppApprover;
 use crate::dto::{message_view, speaker_prefix, MessageView, ProposedAction, ReplyDelta, ReplyDone, ReplyError, ToolEvent, WorkspaceView};
-use crate::host::AppToolHost;
+use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::prompt::{system_prompt, SkillAccess};
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
 
@@ -247,7 +247,9 @@ async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn) -> Result<
     };
     let emitter = app.clone();
     let (id, bot_id) = (chat_id.clone(), bot.id.clone());
-    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat };
+    let browser = Some(state.embedded.get(app, &state.data_dir, &bot.id));
+    let application = if lock(&state.local).external_browser { ApplicationBrowser::External } else { ApplicationBrowser::Embedded };
+    let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application };
     let outcome = agent::run(request, &host, &approver, move |event| emit_tool(&emitter, &id, &bot_id, event)).await?;
     Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task })
 }
@@ -412,7 +414,7 @@ pub async fn actions_resolve(
     };
     let outcome = |state: &AppState, message: Option<Message>, open_chat_id: Option<String>| ActionOutcome {
         message: message.map(|m| view(state, &chat_id, &m)),
-        workspace: WorkspaceView::from(&*state.ws()),
+        workspace: state.view(&state.ws()),
         open_chat_id,
     };
     if !approve {

@@ -126,7 +126,48 @@
   {#if jobs}<p class="note" class:ok-text={jobs.ok} class:warn-text={!jobs.ok}>{jobs.text}</p>{/if}
 </section>
 
+<section class="panel">
+  <div class="head">
+    <span class="logo"><Icon name="globe" size={18} /></span>
+    <div>
+      <h3>Application browser</h3>
+      <p class="note">Job applications open in the bot’s browser pane beside the chat, where you can watch and take over.</p>
+    </div>
+  </div>
+  <label class="toggle">
+    <span>
+      <strong>Use external Chrome for applications</strong>
+      <small>Opens Chrome or Edge with the app’s own profile instead, signs in from the Vault and fills your name and email.</small>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      checked={app.workspace.externalBrowser}
+      onchange={(e) => app.setExternalBrowser(e.currentTarget.checked)}
+    />
+  </label>
+</section>
+
 <style>
+  .toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+  }
+
+  .toggle span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .toggle small {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
   .head {
     display: flex;
     gap: 12px;

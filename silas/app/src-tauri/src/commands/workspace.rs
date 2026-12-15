@@ -7,13 +7,14 @@ use silas_core::{import, paths, profile};
 use tauri::State;
 
 use crate::dto::{MigrationView, ProfileView, WorkspaceView};
+use crate::local_settings::LocalSettings;
 use crate::state::{lock, new_id, text, Res, Shared};
 
 #[tauri::command]
 pub async fn workspace_load(shared: State<'_, Shared>) -> Res<WorkspaceView> {
     let state = shared.get()?;
     let ws = state.ws();
-    Ok(WorkspaceView::from(&*ws))
+    Ok(state.view(&ws))
 }
 
 #[tauri::command]
@@ -37,6 +38,7 @@ pub struct Settings {
     openai_default_model: Option<String>,
     job_folder: Option<String>,
     seen_hint: Option<String>,
+    external_browser: Option<bool>,
 }
 
 #[tauri::command]
@@ -56,6 +58,12 @@ pub async fn settings_update(shared: State<'_, Shared>, settings: Settings) -> R
         }
         ws.job_folder = folder;
     }
+    if let Some(external_browser) = settings.external_browser {
+        let mut local = lock(&state.local);
+        let next = LocalSettings { external_browser };
+        next.save(&state.data_dir).map_err(text)?;
+        *local = next;
+    }
     if let Some(hint) = settings.seen_hint {
         if !ws.seen_hints.contains(&hint) {
             ws.seen_hints.push(hint);
@@ -65,7 +73,7 @@ pub async fn settings_update(shared: State<'_, Shared>, settings: Settings) -> R
         *ws = before;
         return Err(text(error));
     }
-    Ok(WorkspaceView::from(&*ws))
+    Ok(state.view(&ws))
 }
 
 #[derive(Serialize)]
@@ -179,7 +187,7 @@ pub async fn import_dusk(shared: State<'_, Shared>, path: Option<String>) -> Res
         *ws = before;
         return Err(text(error));
     }
-    Ok(ImportSummary { workspace: WorkspaceView::from(&*ws), bots, chats, routines })
+    Ok(ImportSummary { workspace: state.view(&ws), bots, chats, routines })
 }
 
 #[derive(Serialize)]
@@ -271,7 +279,7 @@ pub async fn migration_apply(
         *ws = before;
         return Err(text(error));
     }
-    Ok(Applied { workspace: WorkspaceView::from(&*ws), record: MigrationView::from(&record) })
+    Ok(Applied { workspace: state.view(&ws), record: MigrationView::from(&record) })
 }
 
 #[derive(Serialize)]
@@ -292,7 +300,7 @@ pub async fn migration_undo(shared: State<'_, Shared>, migration_id: String) -> 
         *ws = before;
         return Err(text(error));
     }
-    Ok(Undone { workspace: WorkspaceView::from(&*ws), bots, chats })
+    Ok(Undone { workspace: state.view(&ws), bots, chats })
 }
 
 #[cfg(test)]

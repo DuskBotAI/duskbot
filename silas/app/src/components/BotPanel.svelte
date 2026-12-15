@@ -85,6 +85,17 @@
   );
   const missingKey = $derived(kind === "api" && status !== undefined && !status.keySaved && !status.sessionKey);
   const browser = $derived(chat ? app.browser[chat.id] : undefined);
+  const pane = $derived(app.pane[bot.id]);
+  const paneLabel = $derived.by((): { text: string; tone: string } => {
+    if (pane?.userHasControl) return { text: "You have control", tone: "needs_you" };
+    if (pane?.attention) return { text: "Needs you", tone: "needs_you" };
+    if (pane?.botBusy) return { text: "Browsing", tone: "running" };
+    return pane?.url ? { text: "Open", tone: "finished" } : { text: "No page open", tone: "idle" };
+  });
+
+  $effect(() => {
+    if (app.panelTab === "computer" && !app.workspace.externalBrowser) void app.refreshPane(bot.id);
+  });
   const routines = $derived(app.workspace.routines.filter((r) => r.botId === bot.id));
   const files = $derived.by(() => {
     const q = query.trim().toLowerCase();
@@ -335,43 +346,71 @@
     {:else if app.panelTab === "skills"}
       <SkillsTab {bot} />
     {:else if app.panelTab === "computer"}
-      <div class="status card">
-        <div class="status-top">
-          <span class="pill {browser?.state ?? 'idle'}">{stateLabel[browser?.state ?? "idle"]}</span>
-          <Icon name="globe" size={16} />
-        </div>
-        {#if browser && browser.state !== "idle"}
-          <strong class="selectable">{browser.title || "Application browser"}</strong>
-          <span class="url selectable">{browser.url}</span>
-          {#if browser.detail}<p class="note">{browser.detail}</p>{/if}
-        {:else}
-          <strong>Application browser</strong>
-          <p class="note">
-            Opens Chrome or Edge with {bot.name}’s own profile. It signs in with a saved vault login for that site only, fills
-            your name and email, and never submits an application — you do.
-          </p>
-        {/if}
-      </div>
-      {#if browser?.state === "needs_you"}
-        <div class="row">
-          <button class="btn primary" onclick={resume}><Icon name="play" size={13} /> Resume</button>
-          {#if browser.canApply}
-            <button class="btn" onclick={() => run(api.browserApply)}>Open application form</button>
+      {#if app.workspace.externalBrowser}
+        <div class="status card">
+          <div class="status-top">
+            <span class="pill {browser?.state ?? 'idle'}">{stateLabel[browser?.state ?? "idle"]}</span>
+            <Icon name="globe" size={16} />
+          </div>
+          {#if browser && browser.state !== "idle"}
+            <strong class="selectable">{browser.title || "Application browser"}</strong>
+            <span class="url selectable">{browser.url}</span>
+            {#if browser.detail}<p class="note">{browser.detail}</p>{/if}
+          {:else}
+            <strong>Application browser</strong>
+            <p class="note">
+              Opens Chrome or Edge with {bot.name}’s own profile. It signs in with a saved vault login for that site only, fills
+              your name and email, and never submits an application — you do.
+            </p>
           {/if}
-          <button class="btn ghost" onclick={() => chat && api.browserReadJobs(chat.id).catch((e) => app.toast(errorText(e), "warn"))}>
-            Read jobs
-          </button>
         </div>
-        <p class="note">Finish the step in the browser, then choose Resume or type <code>done</code> in the chat.</p>
+        {#if browser?.state === "needs_you"}
+          <div class="row">
+            <button class="btn primary" onclick={resume}><Icon name="play" size={13} /> Resume</button>
+            {#if browser.canApply}
+              <button class="btn" onclick={() => run(api.browserApply)}>Open application form</button>
+            {/if}
+            <button class="btn ghost" onclick={() => chat && api.browserReadJobs(chat.id).catch((e) => app.toast(errorText(e), "warn"))}>
+              Read jobs
+            </button>
+          </div>
+          <p class="note">Finish the step in the browser, then choose Resume or type <code>done</code> in the chat.</p>
+        {/if}
+        <button
+          class="btn"
+          disabled={!chat || browser?.state === "running" || browser?.state === "starting"}
+          onclick={() => chat && (app.browserDialog = { chatId: chat.id, url: browser?.url ?? "" })}
+        >
+          <Icon name="globe" size={14} /> Open application browser
+        </button>
+        {#if !chat}<p class="note">Open a conversation to start a browser session.</p>{/if}
+      {:else}
+        <div class="status card">
+          <div class="status-top">
+            <span class="pill {paneLabel.tone}">{paneLabel.text}</span>
+            <Icon name="globe" size={16} />
+          </div>
+          {#if pane?.url}
+            <strong class="selectable">{pane.title || "Untitled page"}</strong>
+            <span class="url selectable">{pane.url}</span>
+          {:else}
+            <strong>{bot.name}’s browser</strong>
+          {/if}
+          <p class="note">
+            {bot.name} browses in a pane beside the chat with its own sign-ins. Clicks that submit, pay or send, and
+            signing in with a saved login, wait for your approval. Take over at any time.
+          </p>
+        </div>
+        <div class="row">
+          <button class="btn primary" onclick={() => app.openPane()}><Icon name="globe" size={14} /> Show browser</button>
+          {#if pane?.userHasControl}
+            <button class="btn" onclick={() => app.paneCommand(() => api.browserHandBack(bot.id))}>Hand back</button>
+          {:else}
+            <button class="btn ghost" onclick={() => app.paneCommand(() => api.browserTakeOver(bot.id))}>Take over</button>
+          {/if}
+        </div>
+        <p class="note">Prefer Chrome for applications? Turn on <em>Use external Chrome for applications</em> in Settings → Connectors.</p>
       {/if}
-      <button
-        class="btn"
-        disabled={!chat || browser?.state === "running" || browser?.state === "starting"}
-        onclick={() => chat && (app.browserDialog = { chatId: chat.id, url: browser?.url ?? "" })}
-      >
-        <Icon name="globe" size={14} /> Open application browser
-      </button>
-      {#if !chat}<p class="note">Open a conversation to start a browser session.</p>{/if}
     {:else if app.panelTab === "library"}
       <label class="search">
         <Icon name="search" size={14} />

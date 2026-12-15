@@ -35,6 +35,26 @@
   });
   const starters = $derived(bot ? startersFor(bot.connection.provider, !!app.workspace.jobFolder) : []);
   const browser = $derived(chat ? app.browser[chat.id] : undefined);
+  const pane = $derived(bot ? app.pane[bot.id] : undefined);
+  const paneDot = $derived.by(() => {
+    if (app.workspace.externalBrowser) return browser && browser.state !== "idle" ? browser.state : null;
+    if (pane?.attention) return "needs_you";
+    if (pane?.userHasControl) return "you";
+    return pane?.botBusy ? "running" : null;
+  });
+
+  $effect(() => {
+    if (switcherOpen || moreOpen) return app.holdOverlay();
+  });
+
+  /** Opens the application in the bot's own browser pane; bots with tools get the request too. */
+  async function applyInPane(target: Chat, url: string, text: string): Promise<boolean> {
+    if (!bot) return false;
+    app.openPane();
+    if (url) await app.paneCommand(() => api.browserNavigate(bot.id, url));
+    if (bot.connection.provider.endsWith("_plan")) return true;
+    return app.send(target, text);
+  }
 
   async function ensureChat(): Promise<Chat | null> {
     if (chat) return chat;
@@ -46,11 +66,12 @@
     const target = await ensureChat();
     if (!target) return false;
     const apply = applicationRequest(text);
+    if (apply && !app.workspace.externalBrowser) return applyInPane(target, apply.url, text);
     if (apply) {
       app.browserDialog = { chatId: target.id, url: apply.url };
       return true;
     }
-    if (browser?.state === "needs_you" && /^\s*done\s*$/i.test(text)) {
+    if (app.workspace.externalBrowser && browser?.state === "needs_you" && /^\s*done\s*$/i.test(text)) {
       try {
         app.browser[target.id] = await api.browserResume(target.id);
       } catch (error) {
@@ -163,16 +184,22 @@
     {/if}
     <span class="grow"></span>
     {#if bot}
-      <button class="btn small ghost" onclick={() => app.openPanel("computer")}>
-        <Icon name="monitor" size={15} /> Computer
-        {#if browser && browser.state !== "idle"}<i class="state {browser.state}"></i>{/if}
+      <button
+        class="btn small ghost"
+        class:on={app.paneOpen}
+        aria-pressed={app.paneOpen}
+        title={app.paneOpen ? "Hide browser" : `Show ${bot.name}’s browser`}
+        onclick={() => (app.workspace.externalBrowser ? app.openPanel("computer") : app.togglePane())}
+      >
+        <Icon name="globe" size={15} /> Browser
+        {#if paneDot}<i class="state {paneDot}"></i>{/if}
       </button>
       <button
         class="icon-btn"
         class:on={app.panelOpen}
         title={app.panelOpen ? "Hide bot panel" : "Show bot panel"}
         aria-label="Toggle bot panel"
-        onclick={() => (app.panelOpen = !app.panelOpen)}
+        onclick={() => app.togglePanel()}
       >
         <Icon name="panel" size={17} />
       </button>
@@ -431,6 +458,15 @@
 
   .state.failed {
     background: var(--danger);
+  }
+
+  .state.you {
+    background: #8fb0ff;
+  }
+
+  .head :global(.btn.ghost.on) {
+    background: var(--surface-2);
+    color: var(--text);
   }
 
   .hero {

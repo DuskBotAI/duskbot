@@ -187,6 +187,7 @@ pub struct WorkspaceView {
     pub job_folder: String,
     pub reduced_motion: bool,
     pub seen_hints: Vec<String>,
+    pub external_browser: bool,
 }
 
 impl From<&Workspace> for WorkspaceView {
@@ -200,6 +201,7 @@ impl From<&Workspace> for WorkspaceView {
             job_folder: w.job_folder.clone(),
             reduced_motion: w.reduced_motion,
             seen_hints: w.seen_hints.clone(),
+            external_browser: false,
         }
     }
 }

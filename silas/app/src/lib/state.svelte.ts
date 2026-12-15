@@ -8,6 +8,7 @@ import type {
   Chat,
   MemoryNote,
   Message,
+  PaneState,
   Profile,
   ProposedAction,
   ProviderId,
@@ -48,6 +49,12 @@ export interface Toast {
 
 const WORKSPACE_TOOLS = new Set(["create_chat", "rename_chat", "save_routine"]);
 
+/** Tools that drive the bot's embedded browser, so its pane opens when they start. */
+function usesPane(tool: string, externalBrowser: boolean): boolean {
+  if (tool === "open_browser") return !externalBrowser;
+  return tool.startsWith("browser_") && tool !== "browser_read_jobs";
+}
+
 class AppStore {
   booted = $state(false);
   bootError = $state<string | null>(null);
@@ -61,6 +68,7 @@ class AppStore {
     jobFolder: "",
     reducedMotion: false,
     seenHints: [],
+    externalBrowser: false,
   });
   providers = $state<ProviderStatus[]>([]);
 
@@ -80,6 +88,11 @@ class AppStore {
   failed = $state<Record<string, boolean>>({});
   drafts = $state<Record<string, string>>({});
   browser = $state<Record<string, BrowserStatus>>({});
+  /** Each bot's embedded browser, by bot id. */
+  pane = $state<Record<string, PaneState>>({});
+  paneOpen = $state(false);
+  /** Open dialogs and menus; the native browser webview hides while any could sit under it. */
+  overlays = $state(0);
   approvals = $state<Record<string, ApprovalRequest[]>>({});
   tools = $state<Record<string, ToolRow[]>>({});
   memory = $state<Record<string, MemoryNote[]>>({});
@@ -184,6 +197,9 @@ class AppStore {
     events.onBrowserStatus(({ chatId, status }) => {
       this.browser[chatId] = status;
     });
+    events.onBrowserState((state) => {
+      this.pane[state.botId] = state;
+    });
   }
 
   private toolEvent(event: ToolEvent) {
@@ -205,6 +221,9 @@ class AppStore {
       row = rows[rows.length - 1];
     }
     row.phase = event.phase;
+    if (event.phase === "started" && usesPane(event.name, this.workspace.externalBrowser) && event.botId === this.panelBot?.id) {
+      this.openPane();
+    }
     if (event.arguments) row.arguments = event.arguments;
     if (event.ok !== undefined) row.ok = event.ok;
     if (event.preview !== undefined) row.preview = event.preview;
@@ -334,7 +353,64 @@ class AppStore {
 
   openPanel(tab: PanelTab) {
     this.panelOpen = true;
+    this.paneOpen = false;
     this.panelTab = tab;
+  }
+
+  togglePanel() {
+    if (this.panelOpen) this.panelOpen = false;
+    else this.openPanel(this.panelTab);
+  }
+
+  openPane() {
+    this.paneOpen = true;
+    this.panelOpen = false;
+    const botId = this.panelBot?.id;
+    if (botId) void this.refreshPane(botId);
+  }
+
+  togglePane() {
+    if (this.paneOpen) this.paneOpen = false;
+    else this.openPane();
+  }
+
+  async refreshPane(botId: string) {
+    try {
+      this.pane[botId] = await api.browserState(botId);
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+    }
+  }
+
+  /** Counts an open dialog or menu until the returned function is called. */
+  holdOverlay(): () => void {
+    this.overlays += 1;
+    let held = true;
+    return () => {
+      if (held) this.overlays -= 1;
+      held = false;
+    };
+  }
+
+  /** Runs a browser pane command; its result arrives as `browser:state` events. */
+  async paneCommand(command: () => Promise<unknown>) {
+    try {
+      const result = await command();
+      if (result && typeof result === "object" && "botId" in result) {
+        const state = result as PaneState;
+        this.pane[state.botId] = state;
+      }
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+    }
+  }
+
+  async setExternalBrowser(value: boolean) {
+    try {
+      this.setWorkspace(await api.settingsUpdate({ externalBrowser: value }));
+    } catch (error) {
+      this.toast(errorText(error), "warn");
+    }
   }
 
   async newChat(botId: string) {

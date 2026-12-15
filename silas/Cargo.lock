@@ -3613,6 +3613,8 @@ version = "0.10.0"
 dependencies = [
  "anyhow",
  "async-trait",
+ "javascriptcore-rs",
+ "rquickjs",
  "serde",
  "serde_json",
  "silas-ai",
@@ -3627,6 +3629,9 @@ dependencies = [
  "tokio",
  "url",
  "uuid",
+ "webkit2gtk",
+ "webview2-com",
+ "windows-core",
 ]
 
 [[package]]
@@ -3634,11 +3639,13 @@ name = "silas-browser"
 version = "0.10.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "futures-util",
  "reqwest 0.12.28",
  "rquickjs",
  "serde",
  "serde_json",
+ "silas-ai",
  "silas-connectors",
  "silas-core",
  "tempfile",

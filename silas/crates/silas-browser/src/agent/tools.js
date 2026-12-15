@@ -1,0 +1,353 @@
+const SKIPPED = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'META', 'LINK']);
+const LINE_LIMIT = 4000;
+
+function outline() {
+    const lines = [];
+    let text = '';
+    const flush = () => {
+        const line = clean(text);
+        if (line && line !== '-') lines.push(clip(line, 400));
+        text = '';
+    };
+    const walk = (node, quiet = false) => {
+        for (const child of node.childNodes) {
+            if (lines.length >= LINE_LIMIT) return;
+            if (child.nodeType === Node.TEXT_NODE) {
+                if (!quiet) text += ' ' + child.textContent;
+                continue;
+            }
+            if (child.nodeType !== Node.ELEMENT_NODE || SKIPPED.has(child.tagName)) continue;
+            const el = child;
+            const style = getComputedStyle(el);
+            if (style.display === 'contents') {
+                walk(el, quiet);
+                continue;
+            }
+            if (!shown(el)) continue;
+            if (el.tagName === 'IFRAME' || el.tagName === 'FRAME') {
+                flush();
+                let host = '';
+                try { host = new URL(el.src).host; } catch { /* about:blank or srcdoc */ }
+                const title = clean(el.title || el.name);
+                lines.push('[frame' + (title ? ' "' + clip(title, 60) + '"' : '') + (host ? ' from ' + host : '') + ': contents not shown]');
+                continue;
+            }
+            const kind = kindOf(el);
+            if (kind) {
+                flush();
+                lines.push(describe(el, kind));
+                if (!isField(el) && el.querySelector(INTERACTIVE)) walk(el);
+                continue;
+            }
+            const block = !style.display.startsWith('inline');
+            if (/^H[1-6]$/.test(el.tagName) && !el.querySelector(INTERACTIVE)) {
+                flush();
+                const heading = clean(el.innerText);
+                if (heading) lines.push('#'.repeat(Number(el.tagName[1])) + ' ' + clip(heading, 200));
+                continue;
+            }
+            if (block) flush();
+            if (el.tagName === 'LI') text = '- ';
+            if (el.tagName === 'IMG' && clean(el.alt)) text += ' [image: ' + clip(clean(el.alt), 60) + ']';
+            walk(el, quiet || labelsAControl(el));
+            if (el.shadowRoot) walk(el.shadowRoot, quiet);
+            if (block) flush();
+        }
+    };
+    if (document.body) walk(document.body);
+    flush();
+    return lines;
+}
+
+function readable(el) {
+    if (isPassword(el)) return '(password field)';
+    if (el instanceof HTMLSelectElement) return [...el.selectedOptions].map(o => clean(o.text)).join(', ');
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return el.value;
+    return (el.innerText || el.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function find(query) {
+    const wanted = clean(query).toLowerCase();
+    if (!wanted) throw Error('Give some text to find.');
+    const found = new Map();
+    let total = 0;
+    for (const el of document.querySelectorAll(INTERACTIVE)) {
+        const kind = kindOf(el);
+        if (!kind || !shown(el)) continue;
+        const value = isPassword(el) ? '' : (el.value ?? '');
+        const haystack = [nameOf(el), el.getAttribute('placeholder'), value, el.getAttribute('href')].join(' ').toLowerCase();
+        if (!haystack.includes(wanted)) continue;
+        total++;
+        if (found.size < 20) found.set(el, describe(el, kind));
+    }
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.toLowerCase().includes(wanted)) continue;
+        const parent = node.parentElement;
+        if (!parent || SKIPPED.has(parent.tagName) || !shown(parent) || parent.closest(INTERACTIVE)) continue;
+        if (found.has(parent)) continue;
+        total++;
+        if (found.size >= 20) continue;
+        const whole = clean(parent.innerText);
+        const at = whole.toLowerCase().indexOf(wanted);
+        const start = Math.max(0, at - 60);
+        const snippet = (start > 0 ? '…' : '') + clip(whole.slice(start), 160);
+        found.set(parent, '[' + refOf(parent) + '] text "' + snippet + '"');
+    }
+    return {matches: [...found.values()], total};
+}
+
+function pointerAt(el) {
+    el.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'});
+    const box = el.getBoundingClientRect();
+    return {x: box.left + box.width / 2, y: box.top + box.height / 2};
+}
+
+function realClick(el) {
+    const {x, y} = pointerAt(el);
+    const base = {bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, screenX: x, screenY: y};
+    const pointer = {...base, pointerId: 1, pointerType: 'mouse', isPrimary: true};
+    const covering = document.elementFromPoint(x, y);
+    el.dispatchEvent(new PointerEvent('pointerover', pointer));
+    el.dispatchEvent(new MouseEvent('mouseover', base));
+    el.dispatchEvent(new PointerEvent('pointerdown', {...pointer, button: 0, buttons: 1}));
+    const down = el.dispatchEvent(new MouseEvent('mousedown', {...base, button: 0, buttons: 1}));
+    if (down && typeof el.focus === 'function') el.focus({preventScroll: true});
+    el.dispatchEvent(new PointerEvent('pointerup', {...pointer, button: 0, buttons: 0}));
+    el.dispatchEvent(new MouseEvent('mouseup', {...base, button: 0, buttons: 0}));
+    el.dispatchEvent(new MouseEvent('click', {...base, button: 0, buttons: 0, detail: 1}));
+    return covering && covering !== el && !el.contains(covering) && !covering.contains(el) ? describe(covering) : null;
+}
+
+function click({ref, sensitive}) {
+    const el = elementFor(ref);
+    const line = describe(el);
+    if (!sensitive) {
+        const reason = sensitiveReason(el);
+        if (reason) return {refused: reason, line};
+    }
+    if (el.disabled) throw Error(line + ' is disabled.');
+    const covered = realClick(el);
+    return {line, covered};
+}
+
+function setValue(el, value) {
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
+    el.dispatchEvent(new InputEvent('input', {bubbles: true, composed: true, inputType: 'insertText', data: value}));
+    el.dispatchEvent(new Event('change', {bubbles: true}));
+}
+
+function keyEvent(el, type, key, modifiers = {}) {
+    const code = key.length === 1 ? (/[a-z]/i.test(key) ? 'Key' + key.toUpperCase() : /\d/.test(key) ? 'Digit' + key : key === ' ' ? 'Space' : '') : key;
+    return el.dispatchEvent(new KeyboardEvent(type, {key, code, bubbles: true, cancelable: true, composed: true, ...modifiers}));
+}
+
+function submitWithEnter(el) {
+    const form = el.form;
+    const proceed = keyEvent(el, 'keydown', 'Enter');
+    if (proceed) keyEvent(el, 'keypress', 'Enter');
+    if (proceed && form && !(el instanceof HTMLTextAreaElement)) {
+        const button = defaultButton(form);
+        if (button) realClick(button);
+        else form.requestSubmit();
+    }
+    keyEvent(el, 'keyup', 'Enter');
+}
+
+function typeInto({ref, text, submit}) {
+    const el = elementFor(ref);
+    const line = describe(el);
+    const textField = (el instanceof HTMLInputElement && ['textbox', 'searchbox', 'password', 'date', 'datetime-local', 'month', 'week', 'time', 'range', 'color'].includes(kindOf(el))) ||
+        el instanceof HTMLTextAreaElement;
+    if (el instanceof HTMLSelectElement) throw Error(line + ' is a select. Use browser_select.');
+    if (!textField && !el.isContentEditable) throw Error(line + ' is not a text field.');
+    if (el.disabled || el.readOnly) throw Error(line + ' cannot be edited.');
+    if (submit && el.form) {
+        const reason = formSubmitReason(el.form);
+        if (reason) return {refused: reason, line, button: defaultButton(el.form) ? describe(defaultButton(el.form)) : null};
+    }
+    pointerAt(el);
+    el.focus({preventScroll: true});
+    if (textField) {
+        setValue(el, String(text));
+    } else {
+        el.textContent = String(text);
+        el.dispatchEvent(new InputEvent('input', {bubbles: true, composed: true, inputType: 'insertText', data: String(text)}));
+    }
+    if (submit) submitWithEnter(el);
+    return {line: el.isConnected ? describe(el) : line};
+}
+
+function choose({ref, value}) {
+    const el = elementFor(ref);
+    const line = describe(el);
+    if (!(el instanceof HTMLSelectElement)) throw Error(line + ' is not a select. Click it to open it, then click the option.');
+    if (el.disabled) throw Error(line + ' is disabled.');
+    const wanted = clean(value).toLowerCase();
+    const options = [...el.options];
+    const option = options.find(o => o.value === String(value)) ||
+        options.find(o => clean(o.text).toLowerCase() === wanted) ||
+        options.find(o => clean(o.text).toLowerCase().includes(wanted));
+    if (!option) throw Error('No option "' + value + '" in ' + line);
+    if (option.disabled) throw Error('The option "' + clean(option.text) + '" is disabled.');
+    pointerAt(el);
+    el.focus({preventScroll: true});
+    option.selected = true;
+    el.dispatchEvent(new Event('input', {bubbles: true}));
+    el.dispatchEvent(new Event('change', {bubbles: true}));
+    return {line: describe(el)};
+}
+
+const KEYS = {enter: 'Enter', tab: 'Tab', escape: 'Escape', esc: 'Escape', space: ' ', backspace: 'Backspace', delete: 'Delete',
+    arrowup: 'ArrowUp', arrowdown: 'ArrowDown', arrowleft: 'ArrowLeft', arrowright: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown',
+    left: 'ArrowLeft', right: 'ArrowRight', pageup: 'PageUp', pagedown: 'PageDown', home: 'Home', end: 'End'};
+
+function focusables() {
+    return [...document.querySelectorAll('a[href],button,input,select,textarea,[tabindex],[contenteditable=""],[contenteditable=true]')]
+        .filter(el => el.tabIndex >= 0 && !el.disabled && !(el instanceof HTMLInputElement && el.type === 'hidden') && shown(el));
+}
+
+function press({key}) {
+    const parts = String(key).split('+').map(p => p.trim()).filter(Boolean);
+    const named = parts.pop() || '';
+    const modifiers = {};
+    for (const part of parts) {
+        const modifier = {shift: 'shiftKey', ctrl: 'ctrlKey', control: 'ctrlKey', alt: 'altKey', meta: 'metaKey', cmd: 'metaKey'}[part.toLowerCase()];
+        if (!modifier) throw Error('Unknown key "' + key + '".');
+        modifiers[modifier] = true;
+    }
+    const name = KEYS[named.toLowerCase()] || (named.length === 1 ? named : null);
+    if (!name) throw Error('Unknown key "' + key + '". Use Enter, Tab, Escape, Space, Backspace, arrows, PageUp, PageDown, Home, End or one character.');
+    const el = document.activeElement && document.activeElement !== document.documentElement ? document.activeElement : document.body;
+    const plain = !modifiers.ctrlKey && !modifiers.altKey && !modifiers.metaKey;
+    if (name === 'Enter' && plain) {
+        const form = el.form || el.closest?.('form');
+        const target = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? (form && formSubmitReason(form)) : sensitiveReason(el);
+        if (el !== document.body && target) return {refused: target, line: describe(el)};
+        if (el instanceof HTMLInputElement && form) {
+            submitWithEnter(el);
+            return {focused: null};
+        }
+    }
+    const proceed = keyEvent(el, 'keydown', name, modifiers);
+    if (proceed && name.length === 1 && plain) keyEvent(el, 'keypress', name, modifiers);
+    if (proceed && plain) {
+        const scrolling = el === document.body || !(isField(el) || el.isContentEditable);
+        if (name === 'Tab') {
+            const order = focusables();
+            const at = order.indexOf(el);
+            const next = order[(at + (modifiers.shiftKey ? -1 : 1) + order.length) % order.length];
+            next?.focus();
+        } else if (name === 'Enter' && el !== document.body && (el instanceof HTMLButtonElement || el instanceof HTMLAnchorElement || kindOf(el) === 'button' || kindOf(el) === 'link')) {
+            realClick(el);
+        } else if (name === ' ' && el instanceof HTMLInputElement && ['checkbox', 'radio'].includes(el.type)) {
+            realClick(el);
+        } else if (el instanceof HTMLSelectElement && (name === 'ArrowDown' || name === 'ArrowUp')) {
+            const index = Math.min(el.options.length - 1, Math.max(0, el.selectedIndex + (name === 'ArrowDown' ? 1 : -1)));
+            if (index !== el.selectedIndex) {
+                el.selectedIndex = index;
+                el.dispatchEvent(new Event('input', {bubbles: true}));
+                el.dispatchEvent(new Event('change', {bubbles: true}));
+            }
+        } else if (scrolling) {
+            const page = innerHeight * 0.8;
+            const by = {PageDown: page, ' ': page, PageUp: -page, ArrowDown: 40, ArrowUp: -40}[name];
+            if (by) scrollBy(0, by);
+            if (name === 'Home') scrollTo(0, 0);
+            if (name === 'End') scrollTo(0, document.documentElement.scrollHeight);
+        }
+    }
+    keyEvent(document.activeElement || el, 'keyup', name, modifiers);
+    const now = document.activeElement;
+    return {focused: now && now !== document.body ? describe(now) : null};
+}
+
+function scrollable(el) {
+    const style = getComputedStyle(el);
+    return (el.scrollHeight > el.clientHeight && /auto|scroll/.test(style.overflowY)) ||
+        (el.scrollWidth > el.clientWidth && /auto|scroll/.test(style.overflowX));
+}
+
+function scroll({direction, ref}) {
+    const where = String(direction || 'down').toLowerCase();
+    if (!['up', 'down', 'left', 'right', 'top', 'bottom'].includes(where)) throw Error('Scroll up, down, left, right, top or bottom.');
+    let box = null;
+    if (ref) {
+        box = elementFor(ref);
+        if (!scrollable(box)) {
+            box.scrollIntoView({block: 'center', behavior: 'instant'});
+            return {position: 'Scrolled ' + describe(box) + ' into view.'};
+        }
+    }
+    const target = box || document.scrollingElement || document.documentElement;
+    const height = box ? box.clientHeight : innerHeight;
+    const width = box ? box.clientWidth : innerWidth;
+    const delta = {up: [0, -0.8 * height], down: [0, 0.8 * height], left: [-0.8 * width, 0], right: [0.8 * width, 0]}[where];
+    if (delta) target.scrollBy({left: delta[0], top: delta[1], behavior: 'instant'});
+    if (where === 'top') target.scrollTo({top: 0, behavior: 'instant'});
+    if (where === 'bottom') target.scrollTo({top: target.scrollHeight, behavior: 'instant'});
+    const top = Math.round(target.scrollTop), most = Math.max(0, target.scrollHeight - target.clientHeight);
+    return {position: (box ? 'Scrolled ' + describe(box) : 'Scrolled the page') + ' ' + where + '. Now at ' + top + ' of ' + most + ' px.'};
+}
+
+const LOOPBACK = ['127.0.0.1', 'localhost', '[::1]'];
+
+// The saved password is only ever typed into a page of the website it was saved for, over HTTPS
+// or a loopback address.
+function fillLogin(login) {
+    const site = login.site.toLowerCase().replace(/^www\./, '');
+    const host = location.hostname.toLowerCase();
+    if (!(host === site || host.endsWith('.' + site))) throw Error('This page is not on the website the login was saved for.');
+    if (location.protocol !== 'https:' && !(location.protocol === 'http:' && LOOPBACK.includes(host)))
+        throw Error('This page is not secure (HTTPS), so the saved login was not filled.');
+    const usable = el => shown(el) && !el.disabled && !el.readOnly;
+    const password = [...document.querySelectorAll('input[type=password]')].find(usable);
+    const scope = password?.form || document;
+    const candidates = [...scope.querySelectorAll('input')].filter(el => usable(el) && ['text', 'email', 'tel', ''].includes(el.getAttribute('type') ?? '') && el.type !== 'password');
+    const user = candidates.find(el => /username|email/i.test(el.autocomplete || '')) ||
+        candidates.find(el => el.type === 'email' || /user|email|login|account|identifier/i.test([el.name, el.id, nameOf(el)].join(' '))) ||
+        (password ? candidates.find(el => el.compareDocumentPosition(password) & Node.DOCUMENT_POSITION_FOLLOWING) : null);
+    if (!password && !user) throw Error('There are no sign-in fields on this page.');
+    if (user) setValue(user, login.user);
+    if (password) setValue(password, login.password);
+    const buttons = [...scope.querySelectorAll('button,input[type=submit],[role=button]')].filter(shown);
+    const submit = (password?.form && defaultButton(password.form)) || (user?.form && defaultButton(user.form)) ||
+        buttons.find(el => /sign in|log in|login|next|continue/i.test(nameOf(el)));
+    return {user: !!user, password: !!password, submit: submit ? describe(submit) : null};
+}
+
+function pageState() {
+    return {title: document.title, url: location.href, ready: document.readyState};
+}
+
+function attention() {
+    if (humanCheck()) return 'captcha';
+    if (signInWall()) return 'sign_in';
+    return null;
+}
+
+const TOOLS = {
+    snapshot: () => ({lines: outline()}),
+    read: ({ref}) => ({text: readable(ref ? elementFor(ref) : document.body || document.documentElement).slice(0, 100000)}),
+    find: ({text}) => find(text),
+    click,
+    type: typeInto,
+    select: choose,
+    press,
+    scroll,
+    sign_in: fillLogin,
+    state: () => ({}),
+};
+
+function silasTool(name, args) {
+    let reply;
+    try {
+        reply = TOOLS[name](args || {});
+    } catch (error) {
+        reply = {error: String(error?.message || error)};
+    }
+    let flagged = null;
+    try { flagged = attention(); } catch { /* a page without a body */ }
+    return {...reply, page: pageState(), attention: flagged};
+}

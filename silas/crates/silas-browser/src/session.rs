@@ -240,7 +240,7 @@ async fn close_browser(cdp: &Cdp) {
 }
 
 async fn run(exe: PathBuf, profile: Profile, config: Config, mut driver: Driver) -> Result<()> {
-    let mut launched = launch::launch(&exe, profile.path()).await?;
+    let mut launched = launch::launch(&exe, profile.path(), &[]).await?;
     let result = async {
         let cdp = Cdp::connect(&launched.page, config.timing.call).await?;
         let result = drive(&cdp, &config, &mut driver).await;

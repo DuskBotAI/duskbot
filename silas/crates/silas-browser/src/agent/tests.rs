@@ -1,0 +1,187 @@
+use std::sync::Mutex;
+
+use super::*;
+
+type Responder = Box<dyn Fn(&str, &Value) -> Value + Send + Sync>;
+
+struct FakeDriver {
+    url: Mutex<String>,
+    respond: Responder,
+    log: Mutex<Vec<String>>,
+}
+
+impl FakeDriver {
+    fn new(respond: impl Fn(&str, &Value) -> Value + Send + Sync + 'static) -> Arc<Self> {
+        Arc::new(Self { url: Mutex::new("https://shop.example/cart".into()), respond: Box::new(respond), log: Mutex::default() })
+    }
+
+    fn log(&self) -> Vec<String> {
+        self.log.lock().unwrap().clone()
+    }
+}
+
+fn tool_call(script: &str) -> Option<(String, Value)> {
+    let call = script.rsplit_once("\nreturn silasTool(")?.1.strip_suffix(");\n})()")?;
+    let (name, args) = call.split_once(", ")?;
+    Some((serde_json::from_str(name).ok()?, serde_json::from_str(args).ok()?))
+}
+
+#[async_trait]
+impl PageDriver for FakeDriver {
+    async fn eval(&self, script: &str) -> Result<Value> {
+        if script == "document.readyState" {
+            return Ok(json!("complete"));
+        }
+        let (name, args) = tool_call(script).expect("a page tool script");
+        self.log.lock().unwrap().push(format!("{name} {args}"));
+        let mut reply = (self.respond)(&name, &args);
+        if reply.get("page").is_none() {
+            reply["page"] = json!({"title": "Cart", "url": self.url.lock().unwrap().clone()});
+        }
+        Ok(reply)
+    }
+    async fn navigate(&self, url: &str) -> Result<()> {
+        self.log.lock().unwrap().push(format!("navigate {url}"));
+        *self.url.lock().unwrap() = url.to_owned();
+        Ok(())
+    }
+    async fn current_url(&self) -> Result<String> {
+        Ok(self.url.lock().unwrap().clone())
+    }
+    async fn go_back(&self) -> Result<()> {
+        self.log.lock().unwrap().push("back".into());
+        Ok(())
+    }
+    async fn go_forward(&self) -> Result<()> {
+        Ok(())
+    }
+    async fn reload(&self) -> Result<()> {
+        Ok(())
+    }
+}
+
+fn tools(driver: Arc<FakeDriver>) -> (BrowserTools, Arc<Control>) {
+    let control = Arc::new(Control::new());
+    let logins: LoginLookup = Arc::new(|host: &str| {
+        vault::serves("shop.example", host).then(|| Login { site: "shop.example".into(), user: "me@example.test".into(), password: "hunter2-secret".into() })
+    });
+    (BrowserTools::with_logins(driver, control.clone(), logins), control)
+}
+
+fn call(name: &str, arguments: Value) -> ToolCall {
+    ToolCall { id: "1".into(), name: name.into(), arguments }
+}
+
+#[tokio::test]
+async fn tools_dispatch_to_page_scripts_and_report_the_page() {
+    let driver = FakeDriver::new(|name, _| match name {
+        "snapshot" => json!({"lines": ["# Cart", "[e1] button \"Continue shopping\""]}),
+        "click" => json!({"line": "[e1] button \"Continue shopping\""}),
+        "find" => json!({"matches": ["[e1] button \"Continue shopping\""], "total": 3}),
+        _ => json!({}),
+    });
+    let (tools, _) = tools(driver.clone());
+    let snapshot = tools.call(&call("browser_snapshot", json!({}))).await.unwrap();
+    assert_eq!(snapshot, "Title: Cart\nURL: https://shop.example/cart\n\n# Cart\n[e1] button \"Continue shopping\"");
+    let clicked = tools.call(&call("browser_click", json!({"ref": "[e1]"}))).await.unwrap();
+    assert_eq!(clicked, "Clicked [e1] button \"Continue shopping\".");
+    let found = tools.call(&call("browser_find", json!({"text": "shop"}))).await.unwrap();
+    assert!(found.ends_with("[2 more matches not shown.]"));
+    assert_eq!(driver.log()[1], r#"click {"ref":"e1","sensitive":false}"#);
+    assert!(tools.call(&call("browser_fly", json!({}))).await.is_err());
+    assert_eq!(specs().iter().filter(|s| s.risk == Risk::Risky).map(|s| s.name.as_str()).collect::<Vec<_>>(), ["browser_click_sensitive", "browser_sign_in"]);
+}
+
+#[tokio::test]
+async fn nothing_happens_while_the_user_has_control() {
+    let driver = FakeDriver::new(|_, _| json!({}));
+    let (tools, control) = tools(driver.clone());
+    control.take_over();
+    for (name, args) in [("browser_open", json!({"url": "https://example.org"})), ("browser_click", json!({"ref": "e1"})), ("browser_sign_in", json!({}))] {
+        assert_eq!(tools.call(&call(name, args)).await.unwrap(), USER_HAS_CONTROL);
+    }
+    assert!(driver.log().is_empty());
+    control.hand_back();
+    tools.call(&call("browser_open", json!({"url": "https://example.org"}))).await.unwrap();
+    assert_eq!(driver.log()[0], "navigate https://example.org/");
+    assert!(!control.state().bot_busy);
+}
+
+#[tokio::test]
+async fn sensitive_clicks_are_refused_and_name_the_risky_tool() {
+    let driver = FakeDriver::new(|name, args| match (name, args["sensitive"].as_bool()) {
+        ("click", Some(false)) => json!({"refused": "its label looks like \"pay\"", "line": "[e4] button \"Pay now\""}),
+        ("click", Some(true)) => json!({"line": "[e4] button \"Pay now\""}),
+        _ => json!({}),
+    });
+    let (tools, _) = tools(driver.clone());
+    let refused = tools.call(&call("browser_click", json!({"ref": "e4"}))).await.unwrap();
+    assert!(refused.starts_with("Did not click [e4] button \"Pay now\": its label looks like \"pay\""), "{refused}");
+    assert!(refused.contains("browser_click_sensitive with ref e4"));
+    let clicked = tools.call(&call("browser_click_sensitive", json!({"ref": 4}))).await.unwrap();
+    assert_eq!(clicked, "Clicked [e4] button \"Pay now\".");
+}
+
+#[tokio::test]
+async fn only_web_addresses_open() {
+    let driver = FakeDriver::new(|_, _| json!({"lines": []}));
+    let (tools, _) = tools(driver.clone());
+    for bad in ["file:///etc/passwd", "javascript:alert(1)", "chrome://settings", "data:text/html,hi", "https://user:pw@example.org/", "ftp://example.org"] {
+        assert!(tools.call(&call("browser_open", json!({"url": bad}))).await.is_err(), "{bad}");
+    }
+    assert!(driver.log().is_empty());
+    assert_eq!(web_url("example.org/jobs").unwrap().as_str(), "https://example.org/jobs");
+    assert_eq!(web_url("http://127.0.0.1:8080/").unwrap().as_str(), "http://127.0.0.1:8080/");
+}
+
+#[tokio::test]
+async fn the_saved_password_never_appears_in_results() {
+    let driver = FakeDriver::new(|name, args| match name {
+        "sign_in" => {
+            assert_eq!(args["password"], "hunter2-secret");
+            json!({"user": true, "password": true, "submit": "[e9] button \"Sign in\""})
+        }
+        "read" => json!({"text": "Your password is hunter2-secret"}),
+        "snapshot" => json!({"lines": ["Welcome hunter2-secret"], "attention": "sign_in"}),
+        "click" => json!({"error": "Element hunter2-secret is gone"}),
+        _ => json!({}),
+    });
+    let (tools, _) = tools(driver.clone());
+    let filled = tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert_eq!(filled, "Filled the saved user name and password for shop.example. To continue, press [e9] button \"Sign in\" with browser_click.");
+    for (name, args) in [("browser_read", json!({})), ("browser_snapshot", json!({}))] {
+        let output = tools.call(&call(name, args)).await.unwrap();
+        assert!(!output.contains("hunter2") && output.contains(HIDDEN), "{output}");
+    }
+    let error = tools.call(&call("browser_click", json!({"ref": "e1"}))).await.unwrap_err().to_string();
+    assert!(!error.contains("hunter2"));
+
+    *driver.url.lock().unwrap() = "https://elsewhere.example/login".into();
+    let none = tools.call(&call("browser_sign_in", json!({}))).await.unwrap();
+    assert!(none.starts_with("No login is saved for elsewhere.example."));
+}
+
+#[tokio::test]
+async fn captchas_and_sign_in_walls_are_noted() {
+    let driver = FakeDriver::new(|name, _| match name {
+        "snapshot" => json!({"lines": ["Verify you are human"], "attention": "captcha"}),
+        _ => json!({"position": "Scrolled the page down.", "attention": "sign_in"}),
+    });
+    let (tools, _) = tools(driver);
+    assert!(tools.call(&call("browser_snapshot", json!({}))).await.unwrap().ends_with(CAPTCHA_NOTE));
+    assert!(tools.call(&call("browser_scroll", json!({"direction": "down"}))).await.unwrap().ends_with(SIGN_IN_NOTE));
+}
+
+#[tokio::test]
+async fn snapshots_and_outputs_are_bounded() {
+    let driver = FakeDriver::new(|name, _| match name {
+        "snapshot" => json!({"lines": vec!["x".repeat(100); 1000], "attention": "captcha"}),
+        _ => json!({"text": "é".repeat(20_000)}),
+    });
+    let (tools, _) = tools(driver);
+    let snapshot = tools.call(&call("browser_snapshot", json!({}))).await.unwrap();
+    assert!(snapshot.len() <= SNAPSHOT_LIMIT && snapshot.ends_with(CAPTCHA_NOTE));
+    assert!(snapshot.contains("[More of the page is not shown."));
+    let read = tools.call(&call("browser_read", json!({"ref": "e2"}))).await.unwrap();
+    assert!(read.len() <= READ_LIMIT);
+}

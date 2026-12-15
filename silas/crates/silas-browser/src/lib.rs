@@ -1,6 +1,15 @@
+pub mod agent;
 mod cdp;
+mod cdp_driver;
+pub mod control;
+pub mod driver;
 mod launch;
 mod session;
+
+pub use agent::BrowserTools;
+pub use cdp_driver::{CdpDriver, CdpLaunch};
+pub use control::{Control, ControlState};
+pub use driver::PageDriver;
 
 pub use launch::{browser_candidates, find_browser, open_account_site};
 pub use session::{Contact, PageJob, Session, Status};

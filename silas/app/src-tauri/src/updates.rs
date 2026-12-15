@@ -9,7 +9,7 @@ use tauri::{AppHandle, Emitter};
 
 use crate::state::lock;
 
-pub const DEFAULT_REPOSITORY: &str = "Hrithik028/Huskbot";
+pub const DEFAULT_REPOSITORY: &str = "Hrithik028/Silas";
 const GITHUB_API: &str = "https://api.github.com";
 const TAG_PREFIX: &str = "silas-v";
 const CHECK_EVERY: Duration = Duration::from_secs(24 * 60 * 60);

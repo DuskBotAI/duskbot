@@ -12,7 +12,7 @@ at runtime.
 ## Install
 
 Download the installer for your system from the
-[releases page](https://github.com/Hrithik028/Huskbot/releases) (tags named `silas-v*`):
+[releases page](https://github.com/Hrithik028/Silas/releases) (tags named `silas-v*`):
 
 | System  | File                                   |
 | ------- | -------------------------------------- |

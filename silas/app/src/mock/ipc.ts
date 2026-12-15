@@ -960,7 +960,7 @@ mockIPC(
       case "plugin:opener|open_url":
         return null;
       case "update_status":
-        return updateDismissed ? null : { version: "0.14.0", name: "Silas 0.14.0", url: "https://github.com/Hrithik028/Huskbot/releases/tag/silas-v0.14.0" };
+        return updateDismissed ? null : { version: "0.14.1", name: "Silas 0.14.1", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.14.1" };
       case "update_dismiss":
         updateDismissed = true;
         return null;

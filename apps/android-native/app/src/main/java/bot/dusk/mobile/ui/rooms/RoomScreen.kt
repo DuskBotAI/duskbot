@@ -141,7 +141,7 @@ import bot.dusk.mobile.ui.fromSession
 import bot.dusk.mobile.ui.glass.DuskGlassStyle
 import bot.dusk.mobile.ui.glass.duskGlass
 import bot.dusk.mobile.ui.glass.duskGlassSource
-import bot.dusk.mobile.ui.home.plainLine
+import bot.dusk.mobile.ui.home.previewText
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
 import bot.dusk.mobile.ui.session
 import bot.dusk.mobile.ui.settings.AiConsent
@@ -468,7 +468,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
                 } else null,
                 actions = buildList {
                     if (landed) add(HoldAction("Reply", R.drawable.chat_reply) {
-                        val plain = plainLine(row.text.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty())
+                        val plain = previewText(row.text)
                         replyTo = ReplyTarget(row.id, who, plain.trimStart('#', ' ', '>', '-', '*'))
                         scope.launch { delay(180); fieldFocus.requestFocus(); keyboard?.show() }
                     })

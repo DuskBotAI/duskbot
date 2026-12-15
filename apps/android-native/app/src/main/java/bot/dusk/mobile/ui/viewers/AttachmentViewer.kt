@@ -75,6 +75,7 @@ fun AttachmentViewer(dusk: Dusk, file: SharedFile, onDismiss: () -> Unit) {
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BackHandler(onBack = onDismiss)
+        DialogBars(look.ground)
         val shown = remember { Animatable(0f) }
         LaunchedEffect(Unit) { shown.animateTo(1f, tween(200, easing = ChatMotion.easeOut)) }
         val context = LocalContext.current

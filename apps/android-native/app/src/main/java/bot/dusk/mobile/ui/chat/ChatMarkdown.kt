@@ -34,6 +34,8 @@ import com.mikepenz.markdown.annotator.buildMarkdownAnnotatedString
 import com.mikepenz.markdown.compose.components.MarkdownComponentModel
 import com.mikepenz.markdown.compose.elements.MarkdownParagraph
 import com.mikepenz.markdown.compose.elements.MarkdownTable
+import com.mikepenz.markdown.compose.elements.MarkdownTableHeader
+import com.mikepenz.markdown.compose.elements.MarkdownTableRow
 import com.mikepenz.markdown.compose.elements.MarkdownText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -192,7 +194,9 @@ private fun rememberReplyLook(onCopy: (String) -> Unit): ReplyLook {
     )
     // the renderer (0.46.0) puts three block spacers between paragraphs (two line ends and the paragraph), so 3.7 sets them 10 apart
     val padding = markdownPadding(block = 3.7.dp, list = 0.dp, listItemTop = 3.dp, listItemBottom = 3.dp, listIndent = 6.dp, codeBlock = PaddingValues(start = 14.dp, end = 14.dp, bottom = 4.dp))
-    val dimens = markdownDimens(codeBackgroundCornerSize = 14.dp, blockQuoteThickness = 2.dp)
+    // the renderer (0.46.0) gives every column one width and scrolls sideways past the bubble: at its 160 a three-column table
+    // already hides a column, so a column asks for 96 and spreads to fill whatever room there is
+    val dimens = markdownDimens(codeBackgroundCornerSize = 14.dp, blockQuoteThickness = 2.dp, tableCellWidth = 96.dp, tableCellPadding = 12.dp)
     val copy by androidx.compose.runtime.rememberUpdatedState(onCopy)
     val highlights = remember(c.dark) { Highlights.Builder().theme(SyntaxThemes.default(darkMode = c.dark)) }
     val components = remember(highlights) {
@@ -238,7 +242,16 @@ private fun TappableTable(model: MarkdownComponentModel) {
     val open = LocalReplyHooks.current?.onOpenBlock
     val source = remember(model.content, model.node) { model.content.substring(model.node.startOffset, model.node.endOffset) }
     Box(if (open == null) Modifier else Modifier.opensOnTap("Open table full screen") { open(ReplyBlock(table = true, text = source)) }) {
-        MarkdownTable(content = model.content, node = model.node, style = model.typography.table)
+        // cells wrap rather than end in an ellipsis, so a narrow column still shows its whole value
+        MarkdownTable(
+            content = model.content, node = model.node, style = model.typography.table,
+            headerBlock = { content, header, tableWidth, style ->
+                MarkdownTableHeader(content, header, tableWidth, style, verticalAlignment = Alignment.Top, maxLines = Int.MAX_VALUE)
+            },
+            rowBlock = { content, row, tableWidth, style ->
+                MarkdownTableRow(content, row, tableWidth, style, verticalAlignment = Alignment.Top, maxLines = Int.MAX_VALUE)
+            },
+        )
     }
 }
 

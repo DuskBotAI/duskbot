@@ -110,8 +110,8 @@ bot's browser is a separate webview with no access to those commands.
 
 `.github/workflows/silas-ci.yml` runs clippy, the tests and the front-end build on Ubuntu and
 Windows for every change under `silas/`. To release, set the version in `Cargo.toml`
-(`workspace.package.version`), `app/package.json` and `app/src-tauri/tauri.conf.json`, then push a
-tag `silas-v<version>` (or run the "Silas release" workflow by hand).
+(`workspace.package.version`), `app/package.json` and `app/src-tauri/tauri.conf.json` and merge it into `personal-bot`: a version
+that has no published release yet is released automatically (a `silas-v<version>` tag does the same).
 `.github/workflows/silas-release.yml` tests again, builds the Windows, macOS and Linux installers
 with their update signatures and `latest.json`, attaches them to the release and publishes it, so
 running copies of Silas can install it from their banner. Signing reads the private key from the

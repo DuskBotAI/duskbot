@@ -273,6 +273,8 @@ function connector(view: Partial<ConnectorView> & Pick<ConnectorView, "id" | "na
 
 const connectors: ConnectorView[] = [
   connector({ id: "gmail", kind: "builtin", preset: "gmail", name: "Gmail", description: "Search and read your mail, write drafts, and send with your approval.", status: { state: "ok", message: "Connected as avery@example.com." }, toolCount: 5 }),
+  connector({ id: "drive", kind: "builtin", preset: "drive", name: "Google Drive", description: "Find Drive files and read Docs, Slides and text files, with your Google sign-in.", status: { state: "ok", message: "Reads Drive files and Docs avery@example.com can open." }, toolCount: 2 }),
+  connector({ id: "calendar", kind: "builtin", preset: "calendar", name: "Google Calendar", description: "See your events and add new ones with your approval, with your Google sign-in.", status: { state: "ok", message: "Reads and adds events on avery@example.com's calendar." }, toolCount: 2 }),
   connector({ id: "sheets", kind: "builtin", preset: "sheets", name: "Google Sheets", description: "Read Google Sheets you can open, with your Gmail Google sign-in.", status: { state: "ok", message: "Reads sheets avery@example.com can open." }, toolCount: 1 }),
   connector({ id: "jobs", kind: "builtin", preset: "jobs", name: "Job boards", description: "Scan Ashby, Greenhouse and Lever boards from your tracker folder.", botIds: ["bot-rivet"], status: { state: "ok", message: "31 boards in your tracker folder" }, toolCount: 2 }),
   connector({ id: "tracker", kind: "builtin", preset: "tracker", name: "Job tracker", description: "Read your application tracker, a CSV file or a Google Sheet.", status: { state: "unknown", message: "Choose a tracker folder" }, toolCount: 1 }),
@@ -322,6 +324,8 @@ const connectorTools: Record<string, Omit<ConnectorTool, "enabled" | "riskOverri
     t("send", "Send a message from your address.", "risky"),
   ],
   jobs: [t("scan_boards", "Scan the boards in your tracker folder for new roles.", "safe"), t("shortlist", "Rank scanned roles against your filters.", "safe")],
+  drive: [t("search", "Search Google Drive for files you can open.", "safe"), t("read", "Read a Doc, Slides or text file from Drive.", "safe")],
+  calendar: [t("list_events", "List events on your calendar.", "safe"), t("create_event", "Add an event to your calendar.", "risky")],
   sheets: [t("read", "Read rows from a Google Sheet you can open.", "safe")],
   tracker: [t("read", "Read the rows of your application tracker.", "safe")],
   "mcp-github": [
@@ -1004,7 +1008,7 @@ mockIPC(
       case "plugin:opener|open_url":
         return null;
       case "update_status":
-        return updateDismissed ? null : { version: "0.16.0", name: "Silas 0.16.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.16.0" };
+        return updateDismissed ? null : { version: "0.17.0", name: "Silas 0.17.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.17.0" };
       case "update_dismiss":
         updateDismissed = true;
         return null;

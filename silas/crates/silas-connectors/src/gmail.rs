@@ -43,8 +43,32 @@ const CREDENTIAL: &str = "Silas/Connections/GmailReadonly";
 pub const READ_SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly";
 /// Needed to create drafts and send; credentials granted before it existed must sign in again.
 pub const COMPOSE_SCOPE: &str = "https://www.googleapis.com/auth/gmail.compose";
-/// Needed to read Google Sheets; credentials granted before it existed must sign in again.
 pub const SHEETS_SCOPE: &str = "https://www.googleapis.com/auth/spreadsheets.readonly";
+pub const DRIVE_SCOPE: &str = "https://www.googleapis.com/auth/drive.readonly";
+pub const CALENDAR_SCOPE: &str = "https://www.googleapis.com/auth/calendar.events";
+
+/// Every Google product Silas reaches, asked for together in one sign-in, with the product each
+/// scope opens. Credentials granted before a scope was added here must sign in again for it.
+pub const GOOGLE_SCOPES: [(&str, &str); 5] = [
+    (READ_SCOPE, "Gmail"),
+    (COMPOSE_SCOPE, "Gmail drafts and sending"),
+    (SHEETS_SCOPE, "Google Sheets"),
+    (DRIVE_SCOPE, "Google Drive and Docs"),
+    (CALENDAR_SCOPE, "Google Calendar"),
+];
+
+/// Broader scopes that also grant the one named.
+fn covers(granted: &str, wanted: &str) -> bool {
+    granted == wanted
+        || match wanted {
+            READ_SCOPE => matches!(granted, "https://www.googleapis.com/auth/gmail.modify" | "https://mail.google.com/"),
+            COMPOSE_SCOPE => matches!(granted, "https://www.googleapis.com/auth/gmail.modify" | "https://mail.google.com/"),
+            SHEETS_SCOPE => matches!(granted, "https://www.googleapis.com/auth/spreadsheets" | "https://www.googleapis.com/auth/drive"),
+            DRIVE_SCOPE => granted == "https://www.googleapis.com/auth/drive",
+            CALENDAR_SCOPE => granted == "https://www.googleapis.com/auth/calendar",
+            _ => false,
+        }
+}
 
 /// A Google OAuth client for installed (desktop) apps.
 #[derive(Clone, PartialEq, Eq)]
@@ -99,8 +123,8 @@ pub fn find_google_client(app_dir: Option<&Path>, downloads: Option<&Path>) -> O
     candidates.next().is_none().then_some(only)
 }
 
-/// Gmail access granted through OAuth (read-only scope).
-#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// Google access granted through OAuth: the products in `scope`.
+#[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OAuthCredential {
     #[serde(rename = "googleId")]
     pub google_id: String,
@@ -116,14 +140,21 @@ pub struct OAuthCredential {
 }
 
 impl OAuthCredential {
+    pub fn allows(&self, scope: &str) -> bool {
+        self.scope.split_whitespace().any(|granted| covers(granted, scope))
+    }
+
     pub fn can_read_sheets(&self) -> bool {
-        self.scope.split_whitespace().any(|s| s == SHEETS_SCOPE || s == "https://www.googleapis.com/auth/spreadsheets")
+        self.allows(SHEETS_SCOPE)
     }
 
     pub fn can_compose(&self) -> bool {
-        self.scope.split_whitespace().any(|s| {
-            s == COMPOSE_SCOPE || s == "https://www.googleapis.com/auth/gmail.modify" || s == "https://mail.google.com/"
-        })
+        self.allows(COMPOSE_SCOPE)
+    }
+
+    /// The Google products this sign-in does not reach yet.
+    pub fn missing(&self) -> Vec<&'static str> {
+        GOOGLE_SCOPES.iter().filter(|(scope, _)| !self.allows(scope)).map(|(_, product)| *product).collect()
     }
 }
 
@@ -246,9 +277,9 @@ pub async fn connect(client: &GoogleClient) -> Result<Authorization> {
     connect_with(client, Endpoints::default()).await
 }
 
-/// Starts a Google sign-in that also allows creating drafts, sending and reading Google Sheets.
-pub async fn connect_compose(client: &GoogleClient) -> Result<Authorization> {
-    connect_with_scopes(client, Endpoints::default(), &[READ_SCOPE, COMPOSE_SCOPE, SHEETS_SCOPE]).await
+/// Starts one Google sign-in for every product in `GOOGLE_SCOPES`.
+pub async fn connect_google(client: &GoogleClient) -> Result<Authorization> {
+    connect_with_scopes(client, Endpoints::default(), &GOOGLE_SCOPES.map(|(scope, _)| scope)).await
 }
 
 pub async fn connect_with(client: &GoogleClient, endpoints: Endpoints) -> Result<Authorization> {
@@ -270,6 +301,7 @@ pub async fn connect_with_scopes(client: &GoogleClient, endpoints: Endpoints, sc
             ("scope", scope.as_str()),
             ("access_type", "offline"),
             ("prompt", "consent"),
+            ("include_granted_scopes", "true"),
             ("state", &state),
             ("code_challenge", &challenge),
             ("code_challenge_method", "S256"),
@@ -334,7 +366,7 @@ impl Authorization {
             let code = param("code").unwrap_or_default();
             return match self.complete(&code).await {
                 Ok(credential) => {
-                    respond(&mut socket, 200, "Gmail is connected. You can close this window.").await;
+                    respond(&mut socket, 200, "Google is connected. You can close this window.").await;
                     Ok(credential)
                 }
                 Err(e) => {
@@ -543,7 +575,7 @@ mod tests {
 
         assert_eq!(browser_visit(&format!("{redirect}?state=forged&code=x")).await.0, 400);
         let (status, body) = browser_visit(&format!("{redirect}?state={state}&code=good")).await;
-        assert_eq!((status, body.as_str()), (200, "Gmail is connected. You can close this window."));
+        assert_eq!((status, body.as_str()), (200, "Google is connected. You can close this window."));
         let credential = finished.await.unwrap().unwrap();
         assert_eq!((credential.email.as_str(), credential.google_token.as_str()), ("me@gmail.com", "refresh-1"));
 

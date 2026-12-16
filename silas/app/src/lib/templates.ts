@@ -7,7 +7,7 @@ export interface TemplateSkill {
 }
 
 export interface SuggestedConnector {
-  /** A built-in connector id ("gmail", "sheets", "jobs", "tracker") or a catalog entry id. */
+  /** A built-in connector id ("gmail", "sheets", "drive", "calendar", "jobs", "tracker") or a catalog entry id. */
   id: string;
   why: string;
 }

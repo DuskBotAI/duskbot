@@ -87,8 +87,8 @@ async fn get(url: &str, query: &[(&str, &str)], token: &str, account: &str) -> R
         );
     }
     match status {
-        401 => bail!("Google sign-in expired. Reconnect Gmail in Connectors."),
-        403 if message.contains("scope") => bail!("Reconnect Gmail in Connectors and allow Silas to read Google Sheets."),
+        401 => bail!("Google sign-in expired. Reconnect Google in Connectors."),
+        403 if message.contains("scope") => bail!("Reconnect Google in Connectors and allow Silas to read Google Sheets."),
         403 | 404 => bail!("{account} cannot open this sheet. Check the link, or share the sheet with {account}."),
         400 if !message.is_empty() => bail!("Google Sheets: {message}"),
         _ => bail!("Google Sheets returned HTTP {status}."),
@@ -104,7 +104,7 @@ pub async fn read(auth: &GmailAuth, request: &SheetRequest<'_>, endpoints: &Shee
         }
     };
     if !credential.can_read_sheets() {
-        bail!("Reconnect Gmail in Connectors and allow Silas to read Google Sheets.");
+        bail!("Reconnect Google in Connectors and allow Silas to read Google Sheets.");
     }
     let id = spreadsheet_id(request.link).ok_or_else(|| anyhow!("That is not a Google Sheets link. Expected https://docs.google.com/spreadsheets/d/…"))?;
     let token = gmail::access_token(credential, &endpoints.google).await?;

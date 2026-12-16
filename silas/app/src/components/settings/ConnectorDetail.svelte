@@ -100,9 +100,11 @@
   const off = $derived(tools.filter((t) => !t.enabled).length);
   const keys = $derived(transportKeys(connector.transport));
 
+  const GOOGLE_PRESETS = ["gmail", "sheets", "drive", "calendar"];
+
   function upgradeReason(status: string): string | null {
     if (status.includes("reading only")) return "Gmail was connected for reading only, so bots cannot write drafts or send.";
-    if (/reconnect .*google sheets/i.test(status)) return "Reconnect so bots can read your Google Sheets too.";
+    if (/reconnect with google/i.test(status)) return "Connect with Google again so bots can use every Google product.";
     return null;
   }
 </script>
@@ -124,7 +126,7 @@
 
 <section class="panel">
   <h3>Connection</h3>
-  {#if connector.preset === "gmail" || connector.preset === "sheets"}
+  {#if GOOGLE_PRESETS.includes(connector.preset)}
     <GmailSetup onConnected={runTest} upgrade={upgradeReason(connector.status.message)} />
   {:else if connector.preset === "jobs" || connector.preset === "tracker"}
     <JobsSetup />

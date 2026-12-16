@@ -343,7 +343,7 @@ export interface ConnectorView {
   /** Empty means every bot. */
   botIds: string[];
   toolOverrides: Record<string, ToolOverride>;
-  /** The built-in connector ("gmail", "sheets", "jobs", "tracker") or the catalog entry it came from; empty for a custom server. */
+  /** The built-in connector ("gmail", "sheets", "drive", "calendar", "jobs", "tracker") or the catalog entry it came from; empty for a custom server. */
   preset: string;
   transport: McpTransport | null;
   /** Keys that have a value saved in the keychain. */

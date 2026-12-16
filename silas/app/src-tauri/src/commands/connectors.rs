@@ -138,9 +138,14 @@ pub async fn gmail_connect(app: AppHandle, request: GmailConnect) -> Res<CheckOu
             }
         }
         "oauth" => {
-            let file = PathBuf::from(request.client_file.ok_or("Choose your Google desktop client file.")?);
-            let client = GoogleClient::from_file(&file).map_err(text)?;
-            let authorization = gmail::connect_compose(&client).await.map_err(text)?;
+            let client = match request.client_file {
+                Some(file) => GoogleClient::from_file(&PathBuf::from(file)).map_err(text)?,
+                None => match gmail::stored().map_err(text)? {
+                    Some(GmailAuth::OAuth(saved)) => GoogleClient { client_id: saved.google_id, client_secret: saved.google_secret },
+                    _ => return Err("Choose your Google desktop client file.".into()),
+                },
+            };
+            let authorization = gmail::connect_google(&client).await.map_err(text)?;
             app.opener().open_url(authorization.url.clone(), None::<&str>).map_err(|e| e.to_string())?;
             match authorization.finish().await {
                 Ok(credential) => GmailAuth::OAuth(credential),
@@ -150,7 +155,15 @@ pub async fn gmail_connect(app: AppHandle, request: GmailConnect) -> Res<CheckOu
         other => return Err(format!("Unknown Gmail connection {other}.")),
     };
     gmail::store(&auth).map_err(text)?;
-    Ok(CheckOutcome::ok(format!("Gmail connected as {}.", auth.email())))
+    let missing = match &auth {
+        GmailAuth::OAuth(credential) => credential.missing(),
+        GmailAuth::AppPassword(_) => Vec::new(),
+    };
+    Ok(match missing.as_slice() {
+        [] if matches!(auth, GmailAuth::OAuth(_)) => CheckOutcome::ok(format!("Google connected as {} for Gmail, Drive, Docs, Sheets and Calendar.", auth.email())),
+        [] => CheckOutcome::ok(format!("Gmail connected as {}.", auth.email())),
+        left => CheckOutcome::ok(format!("Google connected as {}, without {}. Connect again and tick every box to add them.", auth.email(), left.join(", "))),
+    })
 }
 
 #[tauri::command]

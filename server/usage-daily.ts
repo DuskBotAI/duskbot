@@ -43,10 +43,9 @@ export function dailyUsage(entries: readonly DailyEntry[], options: {
   const top = options.top ?? DAILY_SERIES;
   const start = dailyStart(now, count, offsetMinutes);
   const days = Array.from({ length: count }, (_, index) => dayKey(start + index * DAY_MS + 12 * 60 * 60_000, offsetMinutes));
-  const slot = new Map(days.map((day, index) => [day, index]));
   const inRange = entries.flatMap((entry) => {
-    const index = Number.isFinite(entry.at) && entry.at <= now ? slot.get(dayKey(entry.at, offsetMinutes)) : undefined;
-    return index === undefined ? [] : [{ entry, index }];
+    const index = Math.floor((entry.at - start) / DAY_MS);
+    return entry.at <= now && index >= 0 && index < count ? [{ entry, index }] : [];
   });
   const basis = inRange.some(({ entry }) => entry.usd > 0) ? "usd" : "tokens";
 

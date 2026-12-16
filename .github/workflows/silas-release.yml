@@ -1,8 +1,14 @@
 name: Silas release
 
+# A push to personal-bot that changes the app version releases it, so the update banner sees it
+# without a manual run. "Run workflow" in the Actions tab only lists workflows on the default branch.
 on:
   push:
+    branches: [personal-bot]
     tags: ["silas-v*"]
+    paths:
+      - silas/app/src-tauri/tauri.conf.json
+      - .github/workflows/silas-release.yml
   workflow_dispatch:
 
 permissions:
@@ -13,7 +19,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  version:
+    name: Check for a new version
+    runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.check.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="silas-v$(node -p "require('./silas/app/src-tauri/tauri.conf.json').version")"
+          published="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\" and .draft == false) | .id" | head -n 1)"
+          if [ -n "$published" ]; then
+            echo "$tag is already released."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
   test:
+    needs: version
+    if: needs.version.outputs.new == 'true'
     uses: ./.github/workflows/silas-ci.yml
 
   draft:

@@ -561,10 +561,11 @@ const LABELS: Record<ProviderId, string> = {
   xai: "xAI Grok",
   open_router: "OpenRouter",
   open_ai_compatible: "OpenAI-compatible",
+  lm_studio: "LM Studio",
 };
 
 function status(provider: ProviderId): ProviderStatus {
-  const kind = provider === "ollama" ? "local" : provider.endsWith("_plan") ? "plan" : "api";
+  const kind = provider === "ollama" || provider === "lm_studio" ? "local" : provider.endsWith("_plan") ? "plan" : "api";
   return {
     provider,
     label: LABELS[provider],
@@ -846,6 +847,12 @@ mockIPC(
         return { ok: true, message: "Signed in to Codex CLI as avery@example.com." };
       case "subscription_sign_in":
         return { ok: true, message: "Sign-in opened in a terminal. Finish there, then check the connection." };
+      case "lm_studio_models":
+        return [
+          { id: "qwen2.5-7b-instruct", loaded: true, vision: false, tools: true, maxContext: 32768, loadedContext: 4096 },
+          { id: "gemma-3-12b", loaded: false, vision: true, tools: null, maxContext: 131072, loadedContext: null },
+          { id: "llama-3.2-3b-instruct", loaded: false, vision: false, tools: true, maxContext: 131072, loadedContext: null },
+        ];
       case "models_list":
         return args.provider === "ollama" ? ["llama3.2", "qwen2.5:7b", "mistral"] : ["gpt-4o-mini", "gpt-4.1", "o4-mini"];
       case "search":
@@ -1008,7 +1015,7 @@ mockIPC(
       case "plugin:opener|open_url":
         return null;
       case "update_status":
-        return updateDismissed ? null : { version: "0.17.0", name: "Silas 0.17.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.17.0" };
+        return updateDismissed ? null : { version: "0.18.0", name: "Silas 0.18.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.18.0" };
       case "update_dismiss":
         updateDismissed = true;
         return null;

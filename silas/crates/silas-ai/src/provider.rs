@@ -10,6 +10,9 @@ pub(crate) const MAX_OUTPUT_TOKENS: u32 = 4096;
 const MAX_ACTIONS: usize = 3;
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 pub(crate) const OPENROUTER_URL: &str = "https://openrouter.ai/api/v1";
+/// LM Studio's local server address when its Developer tab keeps the default port.
+pub const LM_STUDIO_URL: &str = "http://localhost:1234/v1";
+const MAX_ERROR_BYTES: usize = 16 * 1024;
 
 /// A task the app runs on the user's device when the model asks for it; the user approves it first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -96,7 +99,7 @@ pub(crate) fn protocol(provider: Provider) -> Result<Protocol> {
     Ok(match provider {
         Provider::OpenAi | Provider::Xai => Protocol::Responses,
         Provider::Anthropic => Protocol::Claude,
-        Provider::Gemini | Provider::OpenRouter | Provider::OpenAiCompatible => Protocol::Completions,
+        Provider::Gemini | Provider::OpenRouter | Provider::OpenAiCompatible | Provider::LmStudio => Protocol::Completions,
         Provider::ChatGptPlan | Provider::ClaudePlan => bail!("Subscription plans use their signed-in CLI."),
         Provider::Ollama => bail!("Select a cloud provider."),
     })
@@ -111,16 +114,26 @@ pub(crate) fn api_base(provider: Provider, base_url: &str) -> Result<String> {
         Provider::Xai => "https://api.x.ai/v1".into(),
         Provider::OpenRouter => OPENROUTER_URL.into(),
         Provider::OpenAiCompatible => validate_base_url(base_url)?,
+        Provider::LmStudio => lm_studio_base(base_url)?,
         Provider::ChatGptPlan | Provider::ClaudePlan => bail!("Subscription plans use their signed-in CLI."),
         Provider::Ollama => bail!("Select a cloud provider."),
     })
+}
+
+/// An empty address means LM Studio on this computer at its default port.
+pub fn lm_studio_base(raw: &str) -> Result<String> {
+    if raw.trim().is_empty() {
+        Ok(LM_STUDIO_URL.to_owned())
+    } else {
+        validate_base_url(raw)
+    }
 }
 
 /// Accepts `https://` anywhere and plain `http://` only on this device or a private network, so a key
 /// is never sent unencrypted over the internet.
 pub fn validate_base_url(raw: &str) -> Result<String> {
     let raw = raw.trim().trim_end_matches('/');
-    ensure!(!raw.is_empty(), "Enter the server address for this OpenAI-compatible connection.");
+    ensure!(!raw.is_empty(), "Enter the server address for this connection.");
     let url = Url::parse(raw).ok().context("Enter a server address such as http://localhost:1234/v1.")?;
     ensure!(
         url.username().is_empty() && url.password().is_none() && url.query().is_none() && url.fragment().is_none(),
@@ -258,6 +271,9 @@ fn authorize(request: RequestBuilder, provider: Provider, key: Option<&str>) -> 
 
 /// Session keys win over the keychain. An OpenAI-compatible server may run without a key.
 pub(crate) async fn resolve_key(provider: Provider, session_key: Option<String>) -> Result<Option<String>> {
+    if provider == Provider::LmStudio {
+        return Ok(None);
+    }
     let key = match session_key {
         Some(key) => Some(key),
         None => keys::read(provider).await?,
@@ -283,6 +299,10 @@ pub(crate) async fn post(provider: Provider, url: &str, body: &Value, key: Optio
         .await
         .map_err(|error| anyhow::anyhow!("Could not reach {label} ({}). Check your internet connection.", describe(&error)))?;
     let status = response.status().as_u16();
+    if provider == Provider::LmStudio && !(200..=299).contains(&status) {
+        let body = http::read_limited(response, MAX_ERROR_BYTES, "").await.unwrap_or_default();
+        bail!(lm_studio_error(status, &String::from_utf8_lossy(&body)));
+    }
     match status {
         200..=299 => Ok(response),
         401 | 403 => bail!("{label} rejected this key or its permissions (HTTP {status})."),
@@ -304,6 +324,33 @@ pub(crate) async fn execute_with_key(request: Request, key: Option<&str>, on_del
         stream.push(&chunk, on_delta)?;
     }
     Ok(Reply { text: stream.finish()?, ..Reply::default() })
+}
+
+/// Turns LM Studio's error text into the step that fixes it. The phrases match LM Studio 0.3's
+/// llama.cpp and MLX engines.
+fn lm_studio_error(status: u16, body: &str) -> String {
+    let message = serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|v| v["error"]["message"].as_str().or(v["error"].as_str()).map(str::to_owned))
+        .unwrap_or_else(|| body.trim().to_owned());
+    let lower = message.to_ascii_lowercase();
+    if lower.contains("context length") || lower.contains("context the overflows") || lower.contains("n_ctx") || lower.contains("context window") {
+        "This chat no longer fits in the model's context length in LM Studio. In LM Studio, eject the model and load it again \
+         with a larger Context Length (16k to 32k works well for bots), or start a new chat."
+            .into()
+    } else if lower.contains("no models loaded") || lower.contains("model not found") || lower.contains("failed to load") {
+        "LM Studio has not loaded this model. Load it in LM Studio, or turn on Just-in-Time model loading in its Developer \
+         settings, then try again."
+            .into()
+    } else if lower.contains("tool") && (lower.contains("support") || lower.contains("template")) {
+        "This LM Studio model cannot use tools. Pick a model marked Tools, or turn off app actions for this bot.".into()
+    } else if lower.contains("image") || lower.contains("vision") {
+        "This LM Studio model cannot read images. Pick a model marked Vision, or send the message without the image.".into()
+    } else if message.is_empty() {
+        format!("LM Studio returned HTTP {status}.")
+    } else {
+        format!("LM Studio returned HTTP {status}: {}", message.chars().take(300).collect::<String>())
+    }
 }
 
 fn describe(error: &reqwest::Error) -> &'static str {
@@ -476,6 +523,7 @@ pub fn key_page(provider: Provider) -> &'static str {
         Provider::Xai => "https://console.x.ai/",
         Provider::OpenRouter => "https://openrouter.ai/settings/keys",
         Provider::OpenAiCompatible => "",
+        Provider::LmStudio => "https://lmstudio.ai/download",
         Provider::ChatGptPlan => "https://chatgpt.com/",
         Provider::ClaudePlan => "https://claude.ai/",
         Provider::Ollama => "https://ollama.com/download",
@@ -489,14 +537,14 @@ pub fn default_model(provider: Provider) -> &'static str {
         Provider::Gemini => "gemini-2.5-flash",
         Provider::Xai => "grok-3-mini",
         Provider::OpenRouter => "openai/gpt-4o-mini",
-        Provider::OpenAiCompatible | Provider::ChatGptPlan | Provider::ClaudePlan | Provider::Ollama => "",
+        Provider::OpenAiCompatible | Provider::LmStudio | Provider::ChatGptPlan | Provider::ClaudePlan | Provider::Ollama => "",
     }
 }
 
 /// OpenRouter lists models without a key, so its key endpoint is the one that checks the key.
 fn verify_url(provider: Provider, base_url: &str) -> Result<String> {
     ensure!(
-        !provider.is_plan() && provider != Provider::Ollama,
+        !provider.is_plan() && !provider.is_local(),
         "Select an API-key provider to validate a key."
     );
     let base = api_base(provider, base_url)?;
@@ -689,6 +737,33 @@ mod tests {
         assert_eq!(verify_url(Provider::Anthropic, "").unwrap(), "https://api.anthropic.com/v1/models");
         assert_eq!(verify_url(Provider::OpenAiCompatible, "http://localhost:1234/v1").unwrap(), "http://localhost:1234/v1/models");
         assert!(verify_url(Provider::ClaudePlan, "").is_err());
+        assert!(verify_url(Provider::LmStudio, "").is_err());
+    }
+
+    #[test]
+    fn lm_studio_defaults_to_this_computer_and_needs_no_key() {
+        assert_eq!(api_base(Provider::LmStudio, " ").unwrap(), LM_STUDIO_URL);
+        assert_eq!(api_base(Provider::LmStudio, "http://192.168.1.9:1234/v1/").unwrap(), "http://192.168.1.9:1234/v1");
+        assert!(api_base(Provider::LmStudio, "http://example.com/v1").is_err());
+        let request = prepare(&BotConnection { provider: Provider::LmStudio, model: "qwen".into(), ..BotConnection::default() }, "qwen", "", &history()).unwrap();
+        assert_eq!(request.url, "http://localhost:1234/v1/chat/completions");
+    }
+
+    #[test]
+    fn lm_studio_errors_name_the_fix() {
+        let overflow = r#"{"error":"Trying to keep the first 5000 tokens when context the overflows. However, the model is loaded with context length of only 4096 tokens"}"#;
+        assert!(lm_studio_error(400, overflow).contains("Context Length"));
+        assert!(lm_studio_error(404, r#"{"error":{"message":"No models loaded. Please load a model"}}"#).contains("Just-in-Time"));
+        assert_eq!(lm_studio_error(500, ""), "LM Studio returned HTTP 500.");
+        assert!(lm_studio_error(500, "boom").ends_with(": boom"));
+    }
+
+    #[tokio::test]
+    async fn lm_studio_failures_carry_its_message() {
+        let (base, _server) = mock::serve(400, "application/json", r#"{"error":"n_ctx is too small"}"#).await;
+        let error = post(Provider::LmStudio, &format!("{base}/v1/chat/completions"), &json!({}), None).await.unwrap_err();
+        assert!(error.to_string().contains("Context Length"), "{error}");
+        assert_eq!(resolve_key(Provider::LmStudio, None).await.unwrap(), None);
     }
 
     #[tokio::test]

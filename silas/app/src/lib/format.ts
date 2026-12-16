@@ -1,4 +1,4 @@
-import type { Bot, Chat, Message, ProviderId, ProviderKind } from "./types";
+import type { Bot, Chat, LocalModel, Message, ProviderId, ProviderKind } from "./types";
 
 export const PROVIDERS: { id: ProviderId; label: string; kind: ProviderKind; blurb: string }[] = [
   { id: "chat_gpt_plan", label: "ChatGPT plan", kind: "plan", blurb: "Your ChatGPT subscription via Codex CLI" },
@@ -9,8 +9,39 @@ export const PROVIDERS: { id: ProviderId; label: string; kind: ProviderKind; blu
   { id: "xai", label: "xAI Grok", kind: "api", blurb: "Grok models with an API key" },
   { id: "open_router", label: "OpenRouter", kind: "api", blurb: "Hundreds of models behind one key" },
   { id: "open_ai_compatible", label: "OpenAI-compatible", kind: "api", blurb: "Any server that speaks the OpenAI API" },
+  { id: "lm_studio", label: "LM Studio", kind: "local", blurb: "Any model you load in LM Studio, on this computer or your network" },
   { id: "ollama", label: "Local Ollama", kind: "local", blurb: "Private models on this computer" },
 ];
+
+export const LM_STUDIO_URL = "http://localhost:1234/v1";
+
+/** Bots send instructions, memory and tool descriptions, which need about 8k tokens of context. */
+export const LM_STUDIO_MIN_CONTEXT = 8192;
+
+function tokens(n: number): string {
+  return n >= 1024 ? `${Math.round(n / 1024)}k` : String(n);
+}
+
+export function localModelTags(m: LocalModel): string[] {
+  const tags: string[] = [];
+  if (m.loaded) tags.push("Loaded");
+  if (m.tools) tags.push("Tools");
+  if (m.vision) tags.push("Vision");
+  const context = m.loadedContext ?? m.maxContext;
+  if (context) tags.push(`${tokens(context)} context`);
+  return tags;
+}
+
+/** What to fix in LM Studio before a bot uses this model, in the order it matters. */
+export function localModelWarnings(m: LocalModel, actions: boolean): string[] {
+  const out: string[] = [];
+  if (m.loadedContext && m.loadedContext < LM_STUDIO_MIN_CONTEXT)
+    out.push(`It is loaded with only ${tokens(m.loadedContext)} of context, so longer chats will fail. In LM Studio, load it again with a Context Length of 16k or more.`);
+  if (m.tools === false)
+    out.push(actions ? "LM Studio does not mark it as trained for tools, so web, browser and app actions may be unreliable. Models marked Tools (Qwen 2.5+, Llama 3.1+, Mistral) do better." : "LM Studio does not mark it as trained for tools, so browsing and connectors may be unreliable.");
+  if (m.vision === false) out.push("It cannot read images, so send pictures to a model marked Vision.");
+  return out;
+}
 
 export function providerLabel(id: ProviderId): string {
   return PROVIDERS.find((p) => p.id === id)?.label ?? id;

@@ -1,6 +1,6 @@
 # Silas
 
-Silas is a desktop app for your own bots. Each bot talks to the AI you connect (Ollama, OpenAI,
+Silas is a desktop app for your own bots. Each bot talks to the AI you connect (Ollama, LM Studio, OpenAI,
 Anthropic, Gemini, xAI, OpenRouter, any OpenAI-compatible server, or a Codex CLI / Claude Code
 subscription), remembers notes, follows skills, drives its own browser inside the window, signs in
 with logins from the vault (and saves the ones you type there, or makes a new one with your sign-up

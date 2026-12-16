@@ -110,6 +110,7 @@ pub enum Provider {
     Xai,
     OpenRouter,
     OpenAiCompatible,
+    LmStudio,
 }
 
 impl Provider {
@@ -117,6 +118,11 @@ impl Provider {
 
     pub fn is_plan(self) -> bool {
         matches!(self, Self::ChatGptPlan | Self::ClaudePlan)
+    }
+
+    /// Runs on a model server on this computer or the local network, with no API key.
+    pub fn is_local(self) -> bool {
+        matches!(self, Self::Ollama | Self::LmStudio)
     }
 
     pub fn label(self) -> &'static str {
@@ -130,6 +136,7 @@ impl Provider {
             Self::Xai => "xAI Grok",
             Self::OpenRouter => "OpenRouter",
             Self::OpenAiCompatible => "OpenAI-compatible",
+            Self::LmStudio => "LM Studio",
         }
     }
 }

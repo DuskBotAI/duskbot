@@ -30,6 +30,7 @@ import type {
   PaneBounds,
   PaneState,
   Profile,
+  LocalModel,
   ProviderId,
   ProviderStatus,
   ReplyDelta,
@@ -116,6 +117,7 @@ export const api = {
   subscriptionSignIn: (provider: ProviderId) => invoke<CheckOutcome>("subscription_sign_in", { provider }),
   modelsList: (provider: ProviderId, baseUrl?: string) =>
     invoke<string[]>("models_list", { provider, baseUrl: baseUrl ?? null }),
+  lmStudioModels: (baseUrl?: string) => invoke<LocalModel[]>("lm_studio_models", { baseUrl: baseUrl ?? null }),
 
   search: (query: string) => invoke<SearchHit[]>("search", { query }),
 

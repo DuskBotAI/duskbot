@@ -71,6 +71,11 @@ fn checked_connection(view: ConnectionView) -> Res<BotConnection> {
     connection.model = connection.model.trim().to_owned();
     if connection.provider == Provider::OpenAiCompatible {
         connection.base_url = validate_base_url(&connection.base_url).map_err(text)?;
+    } else if connection.provider == Provider::LmStudio {
+        connection.base_url = connection.base_url.trim().to_owned();
+        if !connection.base_url.is_empty() {
+            connection.base_url = validate_base_url(&connection.base_url).map_err(text)?;
+        }
     } else {
         connection.base_url.clear();
     }

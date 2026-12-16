@@ -64,6 +64,7 @@ fn main() {
         providers::subscription_check,
         providers::subscription_sign_in,
         providers::models_list,
+        providers::lm_studio_models,
         vault::vault_list,
         vault::vault_save,
         vault::vault_remove,

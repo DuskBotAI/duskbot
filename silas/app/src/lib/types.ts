@@ -8,7 +8,18 @@ export type ProviderId =
   | "gemini"
   | "xai"
   | "open_router"
-  | "open_ai_compatible";
+  | "open_ai_compatible"
+  | "lm_studio";
+
+/** A chat model LM Studio has downloaded; a capability is null when LM Studio did not say. */
+export interface LocalModel {
+  id: string;
+  loaded: boolean;
+  vision: boolean | null;
+  tools: boolean | null;
+  maxContext: number | null;
+  loadedContext: number | null;
+}
 
 export type ProviderKind = "local" | "plan" | "api";
 

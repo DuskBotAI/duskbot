@@ -16,7 +16,7 @@ pub fn account(provider: Provider) -> Result<&'static str> {
         Provider::OpenRouter => "openrouter",
         Provider::OpenAiCompatible => "openai_compatible",
         Provider::ChatGptPlan | Provider::ClaudePlan => bail!("Subscription plans use their signed-in CLI."),
-        Provider::Ollama => bail!("Ollama uses the local connection."),
+        Provider::Ollama | Provider::LmStudio => bail!("{} uses the local connection.", provider.label()),
     })
 }
 
@@ -133,7 +133,7 @@ mod tests {
         accounts.sort_unstable();
         accounts.dedup();
         assert_eq!(accounts.len(), providers.len());
-        for provider in [Provider::Ollama, Provider::ChatGptPlan, Provider::ClaudePlan] {
+        for provider in [Provider::Ollama, Provider::LmStudio, Provider::ChatGptPlan, Provider::ClaudePlan] {
             assert!(account(provider).is_err());
         }
         assert_eq!(legacy_target(Provider::Xai), Some("PersonalBot/API/xAI"));

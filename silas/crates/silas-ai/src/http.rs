@@ -3,11 +3,11 @@ use std::{sync::OnceLock, time::Duration};
 use anyhow::{ensure, Context, Result};
 use reqwest::{redirect::Policy, Client, Response, Url};
 
-fn build(direct: bool, connect: Duration) -> Client {
+fn build(direct: bool, connect: Duration, read: Duration) -> Client {
     let mut builder = Client::builder()
         .redirect(Policy::none())
         .connect_timeout(connect)
-        .read_timeout(Duration::from_secs(120))
+        .read_timeout(read)
         .user_agent(concat!("Silas/", env!("CARGO_PKG_VERSION")));
     if direct {
         builder = builder.no_proxy();
@@ -15,15 +15,31 @@ fn build(direct: bool, connect: Duration) -> Client {
     builder.build().expect("the HTTP client configuration is static")
 }
 
-/// Loopback servers (Ollama, local OpenAI-compatible servers, test doubles) bypass any system proxy.
+/// Servers on this computer or the local network (Ollama, LM Studio, test doubles) bypass any system
+/// proxy and get ten minutes per read, because a local model can take minutes to load and to read a
+/// long prompt before its first token.
 pub(crate) fn client(url: &str) -> Client {
     static PROXIED: OnceLock<Client> = OnceLock::new();
-    static DIRECT: OnceLock<Client> = OnceLock::new();
+    static LOOPBACK: OnceLock<Client> = OnceLock::new();
+    static NETWORK: OnceLock<Client> = OnceLock::new();
+    let local_read = Duration::from_secs(600);
     if is_loopback(url) {
-        DIRECT.get_or_init(|| build(true, Duration::from_secs(3))).clone()
+        LOOPBACK.get_or_init(|| build(true, Duration::from_secs(3), local_read)).clone()
+    } else if is_private_network(url) {
+        NETWORK.get_or_init(|| build(true, Duration::from_secs(8), local_read)).clone()
     } else {
-        PROXIED.get_or_init(|| build(false, Duration::from_secs(15))).clone()
+        PROXIED.get_or_init(|| build(false, Duration::from_secs(15), Duration::from_secs(120))).clone()
     }
+}
+
+fn is_private_network(url: &str) -> bool {
+    Url::parse(url).ok().and_then(|url| url.host_str().map(str::to_owned)).is_some_and(|host| {
+        match host.trim_matches(['[', ']']).parse::<std::net::IpAddr>() {
+            Ok(std::net::IpAddr::V4(ip)) => ip.is_private() || ip.is_link_local(),
+            Ok(std::net::IpAddr::V6(ip)) => (ip.segments()[0] & 0xfe00) == 0xfc00,
+            Err(_) => host.ends_with(".local") || host.ends_with(".lan"),
+        }
+    })
 }
 
 pub(crate) fn is_loopback(url: &str) -> bool {
@@ -104,12 +120,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_loopback_hosts_bypass_the_proxy() {
+    fn only_local_hosts_bypass_the_proxy() {
         assert!(is_loopback("http://127.0.0.1:11434/api/tags"));
         assert!(is_loopback("http://localhost:1234/v1"));
         assert!(is_loopback("http://[::1]:8080/v1"));
         assert!(!is_loopback("https://api.openai.com/v1"));
         assert!(!is_loopback("http://127.0.0.1.example.com/v1"));
         assert!(!is_loopback("not a url"));
+        assert!(is_private_network("http://192.168.1.20:1234/v1"));
+        assert!(is_private_network("http://studio.local:1234/v1"));
+        assert!(!is_private_network("https://api.openai.com/v1"));
+        assert!(!is_private_network("http://8.8.8.8/v1"));
     }
 }

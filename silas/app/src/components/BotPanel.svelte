@@ -1,9 +1,9 @@
 <script lang="ts">
   import { api, errorText } from "../lib/api";
-  import { fileName, libraryCategory, PROVIDERS, providerKind, providerLabel, type LibraryCategory } from "../lib/format";
+  import { fileName, libraryCategory, LM_STUDIO_URL, localModelTags, localModelWarnings, PROVIDERS, providerKind, providerLabel, type LibraryCategory } from "../lib/format";
   import { pickFile } from "../lib/links";
   import { app, type PanelTab } from "../lib/state.svelte";
-  import type { Autonomy, Bot, BrowserStatus, Chat, Connection } from "../lib/types";
+  import type { Autonomy, Bot, BrowserStatus, Chat, Connection, LocalModel } from "../lib/types";
   import BotAvatar from "./BotAvatar.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
   import MemoryTab from "./MemoryTab.svelte";
@@ -26,6 +26,7 @@
   let edit = $state<Connection>({ provider: "ollama", model: "", workspaceActions: false, baseUrl: "" });
   let editFor = $state("");
   let models = $state<string[]>([]);
+  let lmModels = $state<LocalModel[]>([]);
   let modelsError = $state<string | null>(null);
   let loadingModels = $state(false);
   let feedback = $state<{ text: string; ok: boolean } | null>(null);
@@ -63,11 +64,13 @@
       feedback = null;
       autonomyNote = null;
       models = [];
+      lmModels = [];
     }
   });
 
   $effect(() => {
-    if (app.panelTab === "model" && (edit.provider === "ollama" || edit.provider === "open_ai" || edit.provider === "open_router")) {
+    if (app.panelTab === "model" && edit.provider === "lm_studio") void loadLmStudio(false);
+    else if (app.panelTab === "model" && (edit.provider === "ollama" || edit.provider === "open_ai" || edit.provider === "open_router")) {
       void loadModels(edit.provider);
     }
   });
@@ -81,11 +84,12 @@
       edit.baseUrl.trim() !== bot.connection.baseUrl,
   );
   const valid = $derived(
-    kind !== "api" ||
+    (kind !== "api" && edit.provider !== "lm_studio") ||
       !!edit.model.trim() ||
       (edit.provider === "open_ai" && !!app.workspace.openaiDefaultModel) ||
       false,
   );
+  const lmPicked = $derived(lmModels.find((m) => m.id === edit.model.trim()));
   const missingKey = $derived(kind === "api" && status !== undefined && !status.keySaved && !status.sessionKey);
   const browser = $derived(chat ? app.browser[chat.id] : undefined);
   const pane = $derived(app.pane[bot.id]);
@@ -130,9 +134,30 @@
     }
   }
 
+  let lmLoadedFor: string | null = null;
+  async function loadLmStudio(force: boolean) {
+    const address = edit.baseUrl.trim();
+    if (!force && lmLoadedFor === address) return;
+    lmLoadedFor = address;
+    loadingModels = true;
+    modelsError = null;
+    try {
+      lmModels = await api.lmStudioModels(address || undefined);
+      if (!edit.model.trim() && lmModels.length) edit.model = lmModels[0].id;
+    } catch (error) {
+      lmModels = [];
+      modelsError = errorText(error);
+    } finally {
+      loadingModels = false;
+    }
+  }
+
   function pickProvider(provider: Connection["provider"]) {
-    edit = { provider, model: "", workspaceActions: false, baseUrl: provider === "open_ai_compatible" ? edit.baseUrl : "" };
+    const keepsAddress = provider === "open_ai_compatible" || provider === "lm_studio";
+    edit = { provider, model: "", workspaceActions: false, baseUrl: keepsAddress ? edit.baseUrl : "" };
     models = [];
+    lmModels = [];
+    lmLoadedFor = null;
     lastProvider = "";
     feedback = null;
   }
@@ -266,18 +291,35 @@
           <span>Base URL</span>
           <input class="input" bind:value={edit.baseUrl} placeholder="https://host/v1" spellcheck="false" />
         </label>
+      {:else if edit.provider === "lm_studio"}
+        <label class="field">
+          <span>Server address</span>
+          <input class="input" bind:value={edit.baseUrl} placeholder={LM_STUDIO_URL} spellcheck="false" onchange={() => loadLmStudio(true)} />
+        </label>
       {/if}
 
       <label class="field">
         <span class="label-row">
           {kind === "plan" ? "Model (optional)" : kind === "local" ? "Local model" : "Model"}
-          {#if edit.provider === "ollama" || edit.provider === "open_ai" || edit.provider === "open_router"}
+          {#if edit.provider === "lm_studio"}
+            <button class="mini" disabled={loadingModels} onclick={() => loadLmStudio(true)}>
+              <Icon name="refresh" size={12} /> Refresh
+            </button>
+          {:else if edit.provider === "ollama" || edit.provider === "open_ai" || edit.provider === "open_router"}
             <button class="mini" disabled={loadingModels} onclick={() => { lastProvider = ""; loadModels(edit.provider); }}>
               <Icon name="refresh" size={12} /> Refresh
             </button>
           {/if}
         </span>
-        {#if models.length && edit.provider !== "open_ai_compatible"}
+        {#if edit.provider === "lm_studio" && lmModels.length}
+          <select class="input" bind:value={edit.model}>
+            {#each lmModels as m (m.id)}
+              {@const tags = localModelTags(m)}
+              <option value={m.id}>{m.id}{tags.length ? ` · ${tags.join(" · ")}` : ""}</option>
+            {/each}
+            {#if edit.model && !lmPicked}<option value={edit.model}>{edit.model}</option>{/if}
+          </select>
+        {:else if models.length && edit.provider !== "open_ai_compatible" && edit.provider !== "lm_studio"}
           <select class="input" bind:value={edit.model}>
             <option value="">{kind === "local" ? "Automatic" : edit.provider === "open_ai" ? `API default${app.workspace.openaiDefaultModel ? ` (${app.workspace.openaiDefaultModel})` : ""}` : "Choose a model"}</option>
             {#each models as m (m)}
@@ -297,6 +339,14 @@
       </label>
       {#if loadingModels}<p class="note">Loading models…</p>{/if}
       {#if modelsError}<p class="note warn-text">{modelsError}</p>{/if}
+      {#if lmPicked && edit.provider === "lm_studio"}
+        {#each localModelWarnings(lmPicked, edit.workspaceActions) as warning (warning)}
+          <p class="note warn-text">{warning}</p>
+        {/each}
+        {#if !lmPicked.loaded}
+          <p class="note">LM Studio loads this model on the first message if Just-in-Time loading is on in its Developer settings. That first reply can take a minute.</p>
+        {/if}
+      {/if}
 
       {#if kind !== "plan"}
         <label class="check">
@@ -306,7 +356,9 @@
       {/if}
 
       <p class="note">
-        {#if kind === "local"}
+        {#if edit.provider === "lm_studio"}
+          Replies run in LM Studio{edit.baseUrl.trim() ? " on your network" : " on this computer"}. Nothing goes to the internet.
+        {:else if kind === "local"}
           Replies run on this computer with Ollama.
         {:else}
           Replies send {bot.name}’s instructions and recent messages to {providerLabel(edit.provider)}.

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { api, errorText } from "../../lib/api";
-  import { PROVIDERS } from "../../lib/format";
+  import { LM_STUDIO_URL, localModelTags, PROVIDERS } from "../../lib/format";
   import { openExternal } from "../../lib/links";
   import { app } from "../../lib/state.svelte";
-  import type { ProviderId } from "../../lib/types";
+  import type { LocalModel, ProviderId } from "../../lib/types";
   import Icon from "../Icon.svelte";
 
   let key = $state("");
@@ -11,6 +11,7 @@
   let busy = $state(false);
   let feedback = $state<{ text: string; ok: boolean } | null>(null);
   let models = $state<string[]>([]);
+  let lmModels = $state<LocalModel[] | null>(null);
   let defaultDraft = $state(app.workspace.openaiDefaultModel);
 
   const selected = $derived(PROVIDERS.find((p) => p.id === app.settingsProvider) ?? PROVIDERS[0]);
@@ -21,7 +22,9 @@
     key = "";
     feedback = null;
     models = [];
+    lmModels = null;
     if (id === "ollama") void loadModels();
+    if (id === "lm_studio") void loadLmStudio();
   }
 
   function stateOf(id: ProviderId): { text: string; on: boolean } {
@@ -89,6 +92,20 @@
     }
   }
 
+  async function loadLmStudio() {
+    feedback = null;
+    busy = true;
+    try {
+      lmModels = await api.lmStudioModels(baseUrl.trim() || undefined);
+      feedback = { text: `LM Studio is running with ${lmModels.length} chat model${lmModels.length === 1 ? "" : "s"}.`, ok: true };
+    } catch (error) {
+      lmModels = [];
+      feedback = { text: errorText(error), ok: false };
+    } finally {
+      busy = false;
+    }
+  }
+
   async function saveDefault() {
     try {
       app.setWorkspace(await api.settingsUpdate({ openaiDefaultModel: defaultDraft.trim() }));
@@ -135,6 +152,29 @@
           Get {status.client} <Icon name="external" size={13} />
         </button>
       {/if}
+    </div>
+  {:else if selected.id === "lm_studio"}
+    <ol class="steps">
+      <li><button class="link" onclick={() => openExternal("https://lmstudio.ai/download")}>Install LM Studio <Icon name="external" size={12} /></button> and download a model in its Discover tab.</li>
+      <li>In LM Studio’s Developer tab, turn on <strong>Start server</strong>. Turn on Just-in-Time model loading so Silas can load any downloaded model.</li>
+      <li>Load models with a Context Length of 16k or more. Bots send instructions, memory and tools with every message.</li>
+      <li>Pick LM Studio and a model in a bot’s Model tab.</li>
+    </ol>
+    <label class="field">
+      <span>Server address (to check)</span>
+      <input class="input" bind:value={baseUrl} placeholder={`${LM_STUDIO_URL} (this computer)`} spellcheck="false" />
+    </label>
+    {#if lmModels?.length}
+      <ul class="models">
+        {#each lmModels as m (m.id)}
+          {@const tags = localModelTags(m)}
+          <li>{m.id}{#if tags.length}&nbsp;<small>· {tags.join(" · ")}</small>{/if}</li>
+        {/each}
+      </ul>
+    {/if}
+    <p class="note">For tools pick a model marked Tools, and for pictures one marked Vision. To use LM Studio on another computer, turn on “Serve on Local Network” there and enter its address in the bot.</p>
+    <div class="row">
+      <button class="btn primary" onclick={loadLmStudio} disabled={busy}><Icon name="refresh" size={14} /> Check LM Studio</button>
     </div>
   {:else if selected.kind === "local"}
     <p class="note">Ollama runs models on this computer. Nothing leaves your machine.</p>

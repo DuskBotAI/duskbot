@@ -7,7 +7,7 @@ use tauri::State;
 use crate::dto::CheckOutcome;
 use crate::state::{lock, text, AppState, Res, Shared};
 
-const ALL: [Provider; 9] = [
+const ALL: [Provider; 10] = [
     Provider::ChatGptPlan,
     Provider::ClaudePlan,
     Provider::OpenAi,
@@ -16,6 +16,7 @@ const ALL: [Provider; 9] = [
     Provider::Xai,
     Provider::OpenRouter,
     Provider::OpenAiCompatible,
+    Provider::LmStudio,
     Provider::Ollama,
 ];
 
@@ -36,7 +37,7 @@ pub struct ProviderStatus {
 
 fn kind(provider: Provider) -> &'static str {
     match provider {
-        Provider::Ollama => "local",
+        p if p.is_local() => "local",
         p if p.is_plan() => "plan",
         _ => "api",
     }
@@ -154,4 +155,9 @@ pub async fn models_list(shared: State<'_, Shared>, provider: Provider) -> Res<V
         Provider::OpenAi => models::openai_models(state.session_key(Provider::OpenAi)).await.map_err(text),
         _ => Ok(Vec::new()),
     }
+}
+
+#[tauri::command]
+pub async fn lm_studio_models(base_url: Option<String>) -> Res<Vec<models::LocalModel>> {
+    models::lm_studio_models(base_url.as_deref().unwrap_or("")).await.map_err(text)
 }

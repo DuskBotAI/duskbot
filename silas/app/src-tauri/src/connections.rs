@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use anyhow::{bail, ensure, Context, Result};
 use serde_json::{json, Value};
-use silas_connectors::builtin::{GmailConnector, JobsConnector, SheetsConnector, TrackerConnector};
+use silas_connectors::builtin::{CalendarConnector, DriveConnector, GmailConnector, JobsConnector, SheetsConnector, TrackerConnector};
 use silas_connectors::catalog::{self, Preset};
 use silas_connectors::framework::{Connector, ConnectorHub, ConnectorStatus};
 use silas_connectors::mcp::{McpConfig, McpConnector, McpTransport};
@@ -25,8 +25,10 @@ pub struct Builtin {
     pub description: &'static str,
 }
 
-pub const BUILTINS: [Builtin; 4] = [
+pub const BUILTINS: [Builtin; 6] = [
     Builtin { id: GmailConnector::ID, name: "Gmail", description: "Search and read your mail, write drafts, and send with your approval." },
+    Builtin { id: DriveConnector::ID, name: "Google Drive", description: "Find Drive files and read Docs, Slides and text files, with your Google sign-in." },
+    Builtin { id: CalendarConnector::ID, name: "Google Calendar", description: "See your events and add new ones with your approval, with your Google sign-in." },
     Builtin { id: SheetsConnector::ID, name: "Google Sheets", description: "Read Google Sheets you can open, with your Gmail Google sign-in." },
     Builtin { id: JobsConnector::ID, name: "Job boards", description: "Scan Ashby, Greenhouse and Lever boards from your tracker folder." },
     Builtin { id: TrackerConnector::ID, name: "Application tracker", description: "Read the application tracker in your job-search folder." },
@@ -96,6 +98,8 @@ fn build(config: &ConnectorConfig, job_folder: &str) -> Option<Built> {
             let connector: Arc<dyn Connector> = match config.id.as_str() {
                 GmailConnector::ID => Arc::new(GmailConnector::new()),
                 SheetsConnector::ID => Arc::new(SheetsConnector::new()),
+                DriveConnector::ID => Arc::new(DriveConnector::new()),
+                CalendarConnector::ID => Arc::new(CalendarConnector::new()),
                 JobsConnector::ID => Arc::new(JobsConnector::new(folder, true)),
                 TrackerConnector::ID => Arc::new(TrackerConnector::new(folder)),
                 _ => return None,

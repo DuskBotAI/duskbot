@@ -4,19 +4,27 @@
 
   let { onConnected, upgrade = null }: { onConnected: () => void; upgrade?: string | null } = $props();
 
+  const GOOGLE_APIS = [
+    { id: "gmail.googleapis.com", name: "Gmail" },
+    { id: "drive.googleapis.com", name: "Google Drive" },
+    { id: "sheets.googleapis.com", name: "Google Sheets" },
+    { id: "calendar-json.googleapis.com", name: "Google Calendar" },
+  ];
+
   let mode = $state<"oauth" | "password">("oauth");
   let address = $state("");
   let password = $state("");
   let busy = $state(false);
   let gmail = $state<{ text: string; ok: boolean } | null>(null);
 
-  async function connectOauth() {
+  /** Reconnecting reuses the client file Silas already has; a first connection asks for it. */
+  async function connectOauth(reuse = false) {
     busy = true;
     gmail = null;
     try {
-      const clientFile = await pickFile("Google desktop client file", ["json"]);
-      if (!clientFile) return;
-      const outcome = await api.gmailConnect({ mode: "oauth", clientFile });
+      const clientFile = reuse ? undefined : await pickFile("Google desktop client file", ["json"]);
+      if (!reuse && !clientFile) return;
+      const outcome = await api.gmailConnect({ mode: "oauth", clientFile: clientFile ?? undefined });
       gmail = { text: outcome.message, ok: outcome.ok };
       if (outcome.ok) onConnected();
     } catch (error) {
@@ -48,7 +56,7 @@
 {#if upgrade}
   <div class="upgrade">
     <p class="note warn-text">{upgrade}</p>
-    <button class="btn small" onclick={connectOauth} disabled={busy}>Reconnect with Google</button>
+    <button class="btn small" onclick={() => connectOauth(true)} disabled={busy}>Reconnect with Google</button>
   </div>
 {/if}
 <div class="seg" role="tablist">
@@ -64,13 +72,17 @@
     </li>
     <li>
       In the same project, turn on the
-      <button class="link" onclick={() => openExternal("https://console.cloud.google.com/apis/library/gmail.googleapis.com")}>Gmail API</button>
-      and the
-      <button class="link" onclick={() => openExternal("https://console.cloud.google.com/apis/library/sheets.googleapis.com")}>Google Sheets API</button>.
+      {#each GOOGLE_APIS as api, i (api.id)}<button class="link" onclick={() => openExternal(`https://console.cloud.google.com/apis/library/${api.id}`)}>{api.name}</button>{i < GOOGLE_APIS.length - 2 ? ", " : i === GOOGLE_APIS.length - 2 ? " and " : ""}{/each}
+      APIs.
     </li>
-    <li>Choose Connect and pick that file. Google opens in your browser to approve access.</li>
+    <li>
+      On the
+      <button class="link" onclick={() => openExternal("https://console.cloud.google.com/auth/audience")}>OAuth audience page</button>,
+      choose <em>Publish app</em>. While it stays in testing, Google signs Silas out every 7 days.
+    </li>
+    <li>Choose Connect and pick that file. One Google sign-in opens Gmail, Drive, Docs, Sheets and Calendar; tick every box.</li>
   </ol>
-  <div class="row"><button class="btn primary" onclick={connectOauth} disabled={busy}>Connect with Google</button></div>
+  <div class="row"><button class="btn primary" onclick={() => connectOauth()} disabled={busy}>Connect with Google</button></div>
 {:else}
   <form class="form" onsubmit={connectPassword}>
     <p class="note">

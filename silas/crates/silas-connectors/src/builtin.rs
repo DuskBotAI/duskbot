@@ -13,6 +13,8 @@ use crate::{
     gmail::{self, GmailAuth},
     jobs::{self, Board},
     mail::{self, Draft, MailEndpoints},
+    calendar::{self, CalendarEndpoints, NewEvent},
+    drive::{self, DriveEndpoints},
     sheets::{self, SheetRequest, SheetsEndpoints},
     tracker,
 };
@@ -100,9 +102,9 @@ impl Connector for GmailConnector {
     async fn status(&self) -> ConnectorStatus {
         match (self.source)() {
             Ok(Some(GmailAuth::AppPassword(a))) => ConnectorStatus::ok(format!("Connected as {} with an app password.", a.email)),
-            Ok(Some(GmailAuth::OAuth(c))) if c.can_compose() && c.can_read_sheets() => ConnectorStatus::ok(format!("Connected as {}.", c.email)),
+            Ok(Some(GmailAuth::OAuth(c))) if c.missing().is_empty() => ConnectorStatus::ok(format!("Connected as {}.", c.email)),
             Ok(Some(GmailAuth::OAuth(c))) if c.can_compose() => {
-                ConnectorStatus::ok(format!("Connected as {}; reconnect to let bots read Google Sheets.", c.email))
+                ConnectorStatus::ok(format!("Connected as {}; reconnect with Google to add {}.", c.email, c.missing().join(", ")))
             }
             Ok(Some(GmailAuth::OAuth(c))) => {
                 ConnectorStatus::ok(format!("Connected as {} for reading only; reconnect to draft and send.", c.email))
@@ -193,8 +195,8 @@ impl Connector for SheetsConnector {
     async fn status(&self) -> ConnectorStatus {
         match (self.source)() {
             Ok(Some(GmailAuth::OAuth(c))) if c.can_read_sheets() => ConnectorStatus::ok(format!("Reads sheets {} can open.", c.email)),
-            Ok(Some(GmailAuth::OAuth(_))) => ConnectorStatus::failed("Reconnect Gmail with Google sign-in to allow reading Google Sheets."),
-            Ok(Some(GmailAuth::AppPassword(_))) | Ok(None) => ConnectorStatus::failed("Connect Gmail with Google sign-in to read Google Sheets."),
+            Ok(Some(GmailAuth::OAuth(_))) => ConnectorStatus::failed("Reconnect with Google to allow reading Google Sheets."),
+            Ok(Some(GmailAuth::AppPassword(_))) | Ok(None) => ConnectorStatus::failed("Connect with Google to read Google Sheets."),
             Err(e) => ConnectorStatus::failed(e.to_string()),
         }
     }
@@ -229,6 +231,200 @@ impl Connector for SheetsConnector {
             max_rows: call.arguments.get("max_rows").and_then(Value::as_u64).unwrap_or(300).clamp(1, 1000) as usize,
         };
         Ok(serde_json::to_string(&sheets::read(&auth, &request, &self.endpoints).await?)?)
+    }
+}
+
+fn google_status(source: &GmailSource, scope: &str, product: &str, ok: impl Fn(&str) -> String) -> ConnectorStatus {
+    match source() {
+        Ok(Some(GmailAuth::OAuth(c))) if c.allows(scope) => ConnectorStatus::ok(ok(&c.email)),
+        Ok(Some(GmailAuth::OAuth(_))) => ConnectorStatus::failed(format!("Reconnect with Google to allow {product}.")),
+        Ok(Some(GmailAuth::AppPassword(_))) | Ok(None) => ConnectorStatus::failed(format!("Connect with Google to use {product}.")),
+        Err(e) => ConnectorStatus::failed(e.to_string()),
+    }
+}
+
+fn google_auth(source: &GmailSource) -> Result<GmailAuth> {
+    source()?.ok_or_else(|| anyhow!("Google is not connected. Connect with Google in Connectors."))
+}
+
+/// Google Drive files the person can open, including Docs, Sheets and Slides as text.
+pub struct DriveConnector {
+    source: GmailSource,
+    endpoints: DriveEndpoints,
+}
+
+impl Default for DriveConnector {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl DriveConnector {
+    pub const ID: &'static str = "drive";
+
+    pub fn new() -> Self {
+        Self::with(keychain_gmail(), DriveEndpoints::default())
+    }
+
+    pub fn with(source: GmailSource, endpoints: DriveEndpoints) -> Self {
+        Self { source, endpoints }
+    }
+}
+
+#[async_trait]
+impl Connector for DriveConnector {
+    fn id(&self) -> &str {
+        Self::ID
+    }
+
+    fn name(&self) -> &str {
+        "Google Drive"
+    }
+
+    async fn status(&self) -> ConnectorStatus {
+        google_status(&self.source, gmail::DRIVE_SCOPE, "Google Drive", |email| format!("Reads Drive files and Docs {email} can open."))
+    }
+
+    fn specs(&self) -> Vec<ToolSpec> {
+        vec![
+            spec(
+                "search",
+                "Search Google Drive for files the person can open, newest first. Plain words match names and contents; Drive query syntax (name contains 'cv', mimeType = 'application/vnd.google-apps.document') also works. Returns id, name, kind, modified time and link.",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string"},
+                        "max_results": {"type": "integer", "minimum": 1, "maximum": 50, "description": "Default 10."}
+                    },
+                    "required": ["query"]
+                }),
+                Risk::Safe,
+            ),
+            spec(
+                "read",
+                "Read a Drive file's text by its link or id: Google Docs and Slides as plain text, Google Sheets as CSV of the first tab (use sheets__read for other tabs), and text files as they are.",
+                json!({"type": "object", "properties": {"file": {"type": "string", "description": "A docs.google.com or drive.google.com link, or a file id from search."}}, "required": ["file"]}),
+                Risk::Safe,
+            ),
+        ]
+    }
+
+    async fn call(&self, call: &ToolCall) -> Result<String> {
+        let auth = google_auth(&self.source)?;
+        match call.name.as_str() {
+            "search" => {
+                let limit = call.arguments.get("max_results").and_then(Value::as_u64).unwrap_or(10) as usize;
+                Ok(serde_json::to_string(&drive::search(&auth, text_arg(call, "query")?, limit, &self.endpoints).await?)?)
+            }
+            "read" => drive::read(&auth, text_arg(call, "file")?, &self.endpoints).await,
+            _ => Err(unknown(call)),
+        }
+    }
+}
+
+/// The person's primary Google Calendar.
+pub struct CalendarConnector {
+    source: GmailSource,
+    endpoints: CalendarEndpoints,
+}
+
+impl Default for CalendarConnector {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl CalendarConnector {
+    pub const ID: &'static str = "calendar";
+
+    pub fn new() -> Self {
+        Self::with(keychain_gmail(), CalendarEndpoints::default())
+    }
+
+    pub fn with(source: GmailSource, endpoints: CalendarEndpoints) -> Self {
+        Self { source, endpoints }
+    }
+}
+
+#[async_trait]
+impl Connector for CalendarConnector {
+    fn id(&self) -> &str {
+        Self::ID
+    }
+
+    fn name(&self) -> &str {
+        "Google Calendar"
+    }
+
+    async fn status(&self) -> ConnectorStatus {
+        google_status(&self.source, gmail::CALENDAR_SCOPE, "Google Calendar", |email| format!("Reads and adds events on {email}'s calendar."))
+    }
+
+    fn specs(&self) -> Vec<ToolSpec> {
+        let time = "2026-12-20T09:00 (this computer's time zone), an RFC 3339 time, or a date like 2026-12-20 for all day.";
+        vec![
+            spec(
+                "list_events",
+                "List events on the person's primary Google Calendar, soonest first. Defaults to the next 7 days.",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "from": {"type": "string", "description": format!("Start of the range: {time}")},
+                        "to": {"type": "string", "description": "End of the range, in the same forms."},
+                        "query": {"type": "string", "description": "Words to match in titles, descriptions and places."},
+                        "max_results": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Default 25."}
+                    }
+                }),
+                Risk::Safe,
+            ),
+            spec(
+                "create_event",
+                "Add an event to the person's primary Google Calendar. Without an end it lasts an hour, or the whole day for a date.",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "title": {"type": "string"},
+                        "start": {"type": "string", "description": time},
+                        "end": {"type": "string"},
+                        "description": {"type": "string"},
+                        "location": {"type": "string"}
+                    },
+                    "required": ["title", "start"]
+                }),
+                Risk::Risky,
+            ),
+        ]
+    }
+
+    async fn call(&self, call: &ToolCall) -> Result<String> {
+        let auth = google_auth(&self.source)?;
+        match call.name.as_str() {
+            "list_events" => {
+                let limit = call.arguments.get("max_results").and_then(Value::as_u64).unwrap_or(25) as usize;
+                let found = calendar::list(
+                    &auth,
+                    optional_text(call, "from"),
+                    optional_text(call, "to"),
+                    optional_text(call, "query"),
+                    limit,
+                    &self.endpoints,
+                )
+                .await?;
+                Ok(serde_json::to_string(&found)?)
+            }
+            "create_event" => {
+                let new = NewEvent {
+                    title: text_arg(call, "title")?,
+                    start: text_arg(call, "start")?,
+                    end: optional_text(call, "end"),
+                    description: optional_text(call, "description"),
+                    location: optional_text(call, "location"),
+                };
+                let made = calendar::create(&auth, &new, &self.endpoints).await?;
+                Ok(format!("Added \"{}\" from {} to {} to the calendar. {}", made.title, made.start, made.end, made.link).trim_end().to_owned())
+            }
+            _ => Err(unknown(call)),
+        }
     }
 }
 

@@ -130,6 +130,22 @@ describe("routine usage", () => {
     expect(spend.routineUsage().map((one) => [one.routineId, one.month.runs])).toEqual([["other", 1], ["r", 2], ["hook", 1]]);
   });
 
+  it("reads the ledger once, then keeps its last 30 days from booked turns", async () => {
+    const data = dir();
+    await appendUsage(data, routineRow("r", "old", 29 * 24 * HOUR));
+    await appendUsage(data, routineRow("r", "new", HOUR));
+    await flushUsageLedger(data);
+    let now = NOW;
+    const spend = createSpend({ dataDir: data, now: () => now });
+    expect(spend.routineUsage()[0]!.month.runs).toBe(2);
+
+    rmSync(join(data, "usage"), { recursive: true, force: true });
+    now += 2 * 24 * HOUR;
+    spend.booked({ ...routineRow("r", "later", 0), at: new Date(now).toISOString() });
+    expect(spend.routineUsage()[0]!.month.runs).toBe(2);
+    expect(spend.since(0).map((entry) => entry.runId)).toEqual(["new", "later"]);
+  });
+
   it("warns once when a routine suddenly takes most of the day, and not for its steady pace", () => {
     const spikes: unknown[] = [];
     const spend = createSpend({ dataDir: dir(), now: () => NOW, onSpike: (hit) => spikes.push(hit) });

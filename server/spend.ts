@@ -26,7 +26,6 @@ import { clampDays, clampOffset, dailyStart, dailyUsage } from "./usage-daily.ts
 const DAY_MS = 24 * 60 * 60_000;
 export const WEEK_MS = 7 * DAY_MS;
 const MONTH_MS = 30 * DAY_MS;
-const MONTH_FRESH_MS = 60_000;
 const FORECAST_RUNS = 5;
 const USUAL_RUNS = 3;
 const RUN_COSTS_SHOWN = 20;
@@ -158,18 +157,17 @@ export function createSpend(deps: SpendDeps) {
 
   function window(): Entry[] {
     const since = now() - WEEK_MS;
-    entries ??= readUsage(deps.dataDir, { from: new Date(since), to: new Date(now()) }).map(entryOf);
+    entries ??= monthWindow().filter((entry) => entry.at >= since);
     if (entries.length && entries[0]!.at < since) entries = entries.filter((entry) => entry.at >= since);
     return entries;
   }
 
-  let month: { at: number; entries: Entry[] } | null = null;
+  let month: Entry[] | null = null;
   function monthWindow(): Entry[] {
-    const at = now();
-    if (!month || at - month.at > MONTH_FRESH_MS) {
-      month = { at, entries: readUsage(deps.dataDir, { from: new Date(at - MONTH_MS), to: new Date(at) }).map(entryOf) };
-    }
-    return month.entries;
+    const since = now() - MONTH_MS;
+    month ??= readUsage(deps.dataDir, { from: new Date(since), to: new Date(now()) }).map(entryOf);
+    if (month.length && month[0]!.at < since) month = month.filter((entry) => entry.at >= since);
+    return month;
   }
 
   /** Use is dollars while anything in the week has a price, else tokens, as the battery reads it. */
@@ -236,7 +234,7 @@ export function createSpend(deps: SpendDeps) {
       check("bot", entry.botId, entry.botId, entry.botName);
       if (entry.routineId) check("routine", entry.routineId, entry.botId, entry.routineName ?? entry.routineId);
       checkSpike(entry);
-      month?.entries.push(entry);
+      month?.push(entry);
       return entry;
     },
 

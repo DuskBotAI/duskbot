@@ -1,16 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { clampDays, clampOffset, dailyUsage, dayKey } from "./usage-daily.ts";
-import type { UsageRow } from "./usage-ledger.ts";
+import { clampDays, clampOffset, dailyUsage, dayKey, type DailyEntry } from "./usage-daily.ts";
 
 const NOW = Date.UTC(2026, 10, 12, 10);
 const HOUR = 60 * 60_000;
 
-function row(botId: string, at: number, costUsd: number | null, tokens = 100): UsageRow {
-  return {
-    at: new Date(at).toISOString(), botId, botName: botId, threadId: "t", instanceId: "i", driverKind: "claude", model: "m",
-    input: tokens, output: 0, costUsd, trigger: { kind: "owner" },
-  };
+function row(botId: string, at: number, usd: number, tokens = 100): DailyEntry {
+  return { at, botId, botName: botId, usd, tokens };
 }
 
 describe("dailyUsage", () => {
@@ -34,7 +30,7 @@ describe("dailyUsage", () => {
   });
 
   it("counts tokens while nothing in the range has a price", () => {
-    const report = dailyUsage([row("a", NOW - HOUR, null, 300), row("b", NOW - HOUR, 0, 100)], { now: NOW, days: 1, offsetMinutes: 0 });
+    const report = dailyUsage([row("a", NOW - HOUR, 0, 300), row("b", NOW - HOUR, 0, 100)], { now: NOW, days: 1, offsetMinutes: 0 });
     expect(report.basis).toBe("tokens");
     expect(report.series.map((one) => one.total)).toEqual([300, 100]);
   });

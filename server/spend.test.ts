@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createSpend, runsPerWeek, validCap, type CapHit } from "./spend.ts";
-import { appendUsage, flushUsageLedger, type UsageRow } from "./usage-ledger.ts";
+import { dailyStart, dailyUsage } from "./usage-daily.ts";
+import { appendUsage, flushUsageLedger, readUsage, type UsageRow } from "./usage-ledger.ts";
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
@@ -157,5 +158,43 @@ describe("routine usage", () => {
     spend.booked(routineRow("poller", "p13", HOUR, 0.5));
     expect(spikes).toHaveLength(1);
     expect(spend.forecast({ id: "poller", botId: "b", schedule: { type: "interval", everyMinutes: 15, anchorAt: NOW } }).warnings).toContain("spike");
+  });
+  it("draws up to 30 days of the usage graph from memory, the same as reading that range from disk", async () => {
+    const data = dir();
+    const bots = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    const priced = (k: number) => (k % 7 === 0 ? null : k % 11 === 0 ? 0 : (k % 13) / 7);
+    const turn = (k: number, at: number): UsageRow =>
+      row({ botId: bots[(k * 5) % bots.length]!, botName: k % 3 ? "" : `Bot ${k % bots.length}`, at: new Date(at).toISOString(),
+        costUsd: priced(k), ...(k % 4 === 0 ? { costSource: "estimated" as const } : {}), input: (k * 37) % 900, output: (k * 11) % 90 });
+    for (let k = 0; k < 700; k += 1) await appendUsage(data, turn(k, NOW - k * 97 * 60_000));
+    await flushUsageLedger(data);
+
+    const botName = (id: string) => (id === "a" ? "Ada" : undefined);
+    const fromDisk = (days: number, offsetMinutes: number) =>
+      dailyUsage(readUsage(data, { from: new Date(dailyStart(NOW, days, offsetMinutes)), to: new Date(NOW) }).map((one) => ({
+        at: Date.parse(one.at), botId: one.botId, botName: one.botName || one.botId, usd: one.costUsd ?? 0, tokens: one.input + one.output,
+      })), { now: NOW, days, offsetMinutes, botName });
+    const spend = createSpend({ dataDir: data, now: () => NOW });
+    const same = () => {
+      for (const offsetMinutes of [-840, -330, 0, 300, 720]) {
+        for (const days of [1, 7, 14, 29, 30]) {
+          expect(JSON.stringify(spend.daily({ days, offsetMinutes, bot: botName }))).toBe(JSON.stringify(fromDisk(days, offsetMinutes)));
+        }
+      }
+    };
+    same();
+
+    for (let k = 700; k < 720; k += 1) {
+      const booked = turn(k, NOW - (k - 700) * 60_000);
+      await appendUsage(data, booked);
+      spend.booked(booked);
+    }
+    await flushUsageLedger(data);
+    same();
+
+    const before = JSON.stringify(spend.daily({ days: 30, offsetMinutes: 0, bot: botName }));
+    rmSync(join(data, "usage"), { recursive: true, force: true });
+    expect(JSON.stringify(spend.daily({ days: 30, offsetMinutes: 0, bot: botName }))).toBe(before);
+    expect(spend.daily({ days: 31, offsetMinutes: 0, bot: botName }).total).toBe(0);
   });
 });

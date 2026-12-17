@@ -271,7 +271,7 @@ describe("connect flow stages", () => {
       snapshot: { state: "available", authenticated },
       authentication: { method: "paste-code" },
     });
-    const { flow, calls } = harness([
+    const { flow, calls, opened } = harness([
       [antigravity(false)],
       () => [antigravity(done)],
     ], {
@@ -284,9 +284,13 @@ describe("connect flow stages", () => {
     });
     flow.start({ tile: "antigravity", candidates: ["antigravity"] });
     await vi.advanceTimersByTimeAsync(0);
-    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1" });
+    expect(opened).toEqual([]);
+    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1", opened: false, manualOpen: true });
     await vi.advanceTimersByTimeAsync(POLL_MS * (LOST_AFTER + 5));
-    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1" });
+    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1", opened: false, manualOpen: true });
+    await flow.openAgain();
+    expect(opened).toEqual(["https://accounts.google.com/o/oauth2/auth?x=1"]);
+    expect(flow.state).toMatchObject({ stage: "waiting", kind: "paste", flowId: "ag1", opened: true, manualOpen: true });
     expect(calls.filter((call) => call.startsWith("GET /api/instances/antigravity/auth/status"))).toHaveLength(1);
     expect(calls).not.toContain("POST /api/instances/antigravity/auth/cancel");
     flow.submit("4/0A-google-code");

@@ -1,16 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { clampDays, clampOffset, dailyUsage, dayKey } from "./usage-daily.ts";
-import type { UsageRow } from "./usage-ledger.ts";
+import { clampDays, clampOffset, dailyStart, dailyUsage, dayKey, type DailyEntry } from "./usage-daily.ts";
 
 const NOW = Date.UTC(2026, 10, 12, 10);
 const HOUR = 60 * 60_000;
 
-function row(botId: string, at: number, costUsd: number | null, tokens = 100): UsageRow {
-  return {
-    at: new Date(at).toISOString(), botId, botName: botId, threadId: "t", instanceId: "i", driverKind: "claude", model: "m",
-    input: tokens, output: 0, costUsd, trigger: { kind: "owner" },
-  };
+function row(botId: string, at: number, usd: number, tokens = 100): DailyEntry {
+  return { at, botId, botName: botId, usd, tokens };
 }
 
 describe("dailyUsage", () => {
@@ -33,8 +29,24 @@ describe("dailyUsage", () => {
     expect(report.series[0]!.values).toEqual([0, 1]);
   });
 
+  it("puts every instant on the day dayKey names, one millisecond either side of each midnight", () => {
+    const DAY = 24 * HOUR;
+    for (const now of [NOW, Date.UTC(2026, 10, 12, 0, 0, 0, 0), Date.UTC(2026, 10, 12, 23, 59, 59, 999)]) {
+      for (const offsetMinutes of [-840, -345, -330, 0, 300, 720, 840]) {
+        const start = dailyStart(now, 3, offsetMinutes);
+        const instants = [start - 1, start, start + 1, start + DAY - 1, start + DAY, start + 2 * DAY - 1, start + 2 * DAY, now - 1, now, now + 1, Number.NaN];
+        for (const at of instants) {
+          const report = dailyUsage([row("a", at, 1)], { now, days: 3, offsetMinutes });
+          const landed = report.totals.findIndex((total) => total > 0);
+          const expected = Number.isFinite(at) && at <= now ? report.days.indexOf(dayKey(at, offsetMinutes)) : -1;
+          expect(landed, `${new Date(now).toISOString()} ${offsetMinutes} ${at}`).toBe(expected);
+        }
+      }
+    }
+  });
+
   it("counts tokens while nothing in the range has a price", () => {
-    const report = dailyUsage([row("a", NOW - HOUR, null, 300), row("b", NOW - HOUR, 0, 100)], { now: NOW, days: 1, offsetMinutes: 0 });
+    const report = dailyUsage([row("a", NOW - HOUR, 0, 300), row("b", NOW - HOUR, 0, 100)], { now: NOW, days: 1, offsetMinutes: 0 });
     expect(report.basis).toBe("tokens");
     expect(report.series.map((one) => one.total)).toEqual([300, 100]);
   });

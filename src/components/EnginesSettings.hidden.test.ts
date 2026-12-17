@@ -181,6 +181,7 @@ describe("a provider's own page in Settings", () => {
     };
     fixture.instances = [primary];
     const openExternal = vi.fn(async () => {});
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
     const previousDesktop = (window as unknown as { duskDesktop?: unknown }).duskDesktop;
     (window as unknown as { duskDesktop?: unknown }).duskDesktop = { openExternal };
     fixture.apiReply = (path) => {
@@ -238,11 +239,22 @@ describe("a provider's own page in Settings", () => {
       await settle();
 
       expect(fixture.calls).toContainEqual({ path: "/api/instances/antigravity-college/auth/start" });
-      expect(openExternal).toHaveBeenCalledWith("https://accounts.google.com/o/oauth2/auth?client_id=test");
+      expect(openExternal).not.toHaveBeenCalled();
       expect(host.textContent).toContain("Sign in to College");
-      expect(host.textContent).toContain("Open Google sign-in again");
+      expect(host.textContent).toContain("Open in browser");
+      expect(host.textContent).toContain("Copy link");
       expect(host.textContent).not.toContain("Sign in to Claude");
       expect(host.textContent).not.toContain("Found on this computer");
+
+      flushSync(() => host.querySelector<HTMLButtonElement>("[data-antigravity-copy-link]")!.click());
+      await settle();
+      expect(writeText).toHaveBeenCalledWith("https://accounts.google.com/o/oauth2/auth?client_id=test");
+      expect(host.querySelector("[data-antigravity-copy-link]")?.textContent).toBe("Copied");
+      expect(openExternal).not.toHaveBeenCalled();
+
+      flushSync(() => host.querySelector<HTMLButtonElement>("[data-antigravity-open]")!.click());
+      await settle();
+      expect(openExternal).toHaveBeenCalledWith("https://accounts.google.com/o/oauth2/auth?client_id=test");
     } finally {
       (window as unknown as { duskDesktop?: unknown }).duskDesktop = previousDesktop;
     }

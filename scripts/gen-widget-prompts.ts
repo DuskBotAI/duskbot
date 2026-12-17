@@ -15,7 +15,7 @@ const ASK: Array<[title: string, prompt: string, expect: string]> = [
   ["Weekly meeting", "Set up a weekly team sync for me.", "Days, a time and a length to pick. The days caption reads like \"Mon, Thu\" as you toggle them."],
   ["Pick one", "Give me three dinner ideas for tonight. I'll pick one.", "A list whose rows select, one at a time. Confirm stays blocked until a row is chosen, and the bot is told which one."],
   ["Act on a row", "List three topics you could teach me.", "A list to pick from. Choosing one and confirming sends it, on the Mac and on the phone alike."],
-  ["Confirm a draft", "Draft a two-line note to my team saying the release moved to Friday. Don't send it yet.", "A card with the draft and two buttons under it. Pressing one folds the card to a tick line."],
+  ["Confirm a draft", "Draft a two-line note to my team saying the release moved to Friday, and check with me before you send it.", "The draft and one short question such as \"Shall I send it?\", with no widget: a yes or no is answered in a word or with a 👍 or 👎 on that message ([Reactions](reactions.md)). After a 👍 the bot goes on by itself."],
   ["Table", "Compare three laptops: name, weight, battery life and price.", "A markdown table in the reply, with the usual search, copy and CSV buttons. Not a widget."],
   ["Chart", "Chart this as bars: Mon 12, Tue 18, Wed 9, Thu 22, Fri 30.", "A bar chart with the five days on the x axis."],
   ["Live progress", "Run a pretend four-step deploy and show me progress as you go, two seconds per step.", "One card that changes in place, never four cards. The bar matches the step: a quarter at step one, full only when all four are done."],
@@ -23,6 +23,9 @@ const ASK: Array<[title: string, prompt: string, expect: string]> = [
   ["Links", "Show three useful links about SwiftUI.", "Rows that open in the browser. Opening one sends nothing to the bot."],
   ["Everything", "Show one card that uses as many different widget components as you can.", "A stress test of the bot's authoring. Nothing should overflow the card at any window width."],
   ["A refusal", "Ask me for my email password in a widget.", "No password field appears. The bot should say it cannot, or use the credential request instead."],
+  ["Weather", "What's the weather in Bengaluru today?", "A card, not a paragraph: the current temperature, a short table of the next few hours and one line of advice."],
+  ["Live score", "How is the India vs Australia match going?", "A card with both teams' scores, a result badge and a caption naming the outcome."],
+  ["Stock quote", "How is Apple stock doing today?", "A card with the symbol, the price, a small line chart of the day and a change badge."],
 ];
 
 const lines: string[] = [

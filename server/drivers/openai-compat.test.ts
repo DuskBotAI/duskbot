@@ -1370,6 +1370,23 @@ describe("how long a turn waits for a reply", () => {
   });
 });
 
+describe("where the provider url may point", () => {
+  it("takes the key only over https, or plain http to this machine or this network", () => {
+    expect(() => OpenAICompatDriver.decodeConfig({ url: "http://gateway.example.test/v1" })).toThrow("requires HTTPS");
+    expect(() => OpenAICompatDriver.decodeConfig({ url: "gateway.example.test/v1" })).toThrow("full web address");
+    expect(OpenAICompatDriver.decodeConfig({ url: "https://gateway.example.test/v1" })).toMatchObject({ url: "https://gateway.example.test/v1" });
+    expect(OpenAICompatDriver.decodeConfig({ url: "http://127.0.0.1:11434/v1" })).toMatchObject({ url: "http://127.0.0.1:11434/v1" });
+    expect(OpenAICompatDriver.decodeConfig({ url: "http://192.168.1.20:8080/v1" })).toMatchObject({ url: "http://192.168.1.20:8080/v1" });
+  });
+
+  it("applies the same rule to OPENAI_COMPAT_URL", () => {
+    process.env.OPENAI_COMPAT_URL = "http://gateway.example.test/v1";
+    expect(() => OpenAICompatDriver.decodeConfig({})).toThrow("requires HTTPS");
+    process.env.OPENAI_COMPAT_URL = "https://gateway.example.test/v1";
+    expect(OpenAICompatDriver.decodeConfig({})).toMatchObject({ url: "https://gateway.example.test/v1" });
+  });
+});
+
 describe("onThisNetwork", () => {
   it("counts loopback, RFC1918 and unique-local IPv6 literals as this network", () => {
     expect(onThisNetwork("http://localhost:11434")).toBe(true);

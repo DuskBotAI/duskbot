@@ -24,7 +24,7 @@ import type {
 
 export type Scope = "bots" | "all" | "groups";
 export type PanelTab = "model" | "memory" | "skills" | "computer" | "library" | "activity" | "routines";
-export type SettingsTab = "providers" | "bots" | "vault" | "connectors" | "move" | "appearance";
+export type SettingsTab = "providers" | "bots" | "vault" | "connectors" | "move" | "phones" | "appearance";
 
 export interface ReplyState {
   botId: string | null;
@@ -246,6 +246,12 @@ class AppStore {
       if (event.name === "memory_save" || event.name === "memory_forget") void this.loadMemory(event.botId);
       if (WORKSPACE_TOOLS.has(event.name)) void this.reloadWorkspace();
     }
+  }
+
+  /** After a phone or tablet lost its connection: events were missed, so start again from the saved state. */
+  resync() {
+    this.replies = {};
+    void this.reloadWorkspace();
   }
 
   private async reloadWorkspace() {

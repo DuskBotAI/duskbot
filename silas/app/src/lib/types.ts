@@ -588,3 +588,24 @@ export interface UpdateProgress {
   downloaded: number;
   total: number | null;
 }
+
+export interface RemoteDevice {
+  id: string;
+  name: string;
+  pairedAt: number;
+  lastSeenAt: number;
+}
+
+/** Phones and tablets that use Silas through this computer. */
+export interface RemoteStatus {
+  enabled: boolean;
+  running: boolean;
+  port: number;
+  urls: string[];
+  code: string | null;
+  codeExpiresAt: number | null;
+  /** An SVG QR code that opens Silas on a phone and pairs it with the current code. */
+  qrSvg: string | null;
+  devices: RemoteDevice[];
+  error: string | null;
+}

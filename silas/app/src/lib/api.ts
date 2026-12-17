@@ -33,6 +33,7 @@ import type {
   LocalModel,
   ProviderId,
   ProviderStatus,
+  RemoteStatus,
   ReplyDelta,
   ReplyDone,
   ReplyError,
@@ -191,6 +192,11 @@ export const api = {
   updateDismiss: (version: string) => invoke<void>("update_dismiss", { version }),
   /** Downloads and verifies `version`, installs it and restarts Silas; it resolves only on failure. */
   updateInstall: (version: string) => invoke<void>("update_install", { version }),
+
+  remoteStatus: () => invoke<RemoteStatus>("remote_status"),
+  remoteSetEnabled: (enabled: boolean) => invoke<RemoteStatus>("remote_set_enabled", { enabled }),
+  remoteNewCode: () => invoke<RemoteStatus>("remote_new_code"),
+  remoteForget: (deviceId: string) => invoke<RemoteStatus>("remote_forget", { deviceId }),
 };
 
 export const events = {

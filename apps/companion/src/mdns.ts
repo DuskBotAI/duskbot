@@ -3,9 +3,9 @@
 import { MDNS_HOST_PREFIX } from "../../../electron/legacy-names.mjs";
 import { createHash } from "node:crypto";
 import { createSocket } from "node:dgram";
-import { hostname, networkInterfaces } from "node:os";
+import { hostname } from "node:os";
 
-import { lanAddresses } from "./listener.ts";
+import { interfaceTable, lanAddresses } from "./listener.ts";
 
 const MDNS_ADDRESS = "224.0.0.251";
 const MDNS_PORT = 5353;
@@ -34,7 +34,7 @@ function toIpv4(address: string): number | null {
 /** RFC 6762 §5.5: a responder answers link-local queries only; answering
  * anyone makes it an off-link discovery service and a UDP reflector (§11).
  * Judged by the interface netmasks; loopback passes. */
-export function isOnLink(from: string, interfaces = networkInterfaces()): boolean {
+export function isOnLink(from: string, interfaces = interfaceTable()): boolean {
   const source = toIpv4(from);
   if (source === null) return false;
   for (const entries of Object.values(interfaces)) {

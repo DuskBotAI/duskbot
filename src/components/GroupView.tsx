@@ -27,7 +27,7 @@ import { RoomHoldsBanner } from "./RoomHoldsBanner";
 import { ThreadChip } from "./ThreadChip";
 import { ToolActivity } from "./ToolActivity";
 import { canCancelLiveTool, sendCancelTool } from "@/lib/cancel-tool";
-import { ThreadRefText } from "./ThreadRefs";
+import { ThreadRefText } from "./ThreadRefs"; import { withRefPeers } from "@/lib/mention-picks";
 import { handoffWorkIds, RoomWorkingLines, roomWorkingIds } from "./RoomWorkingLines";
 import { roomRetryRequest, roomRetryText } from "@/lib/room-retry";
 import { artifactsEnabled, showToolCallsEnabled } from "@/lib/feature-flags";
@@ -269,7 +269,7 @@ function RoomTextMessage({
             <>
               {attachments && !mediaRow && <AttachmentGallery media={m.media} images={attachments.images} files={attachments.files} message={{ threadId: group.threadId, messageId: m.id }} eager={eager} className={!attachments.display ? "mb-0" : undefined} />}
               <div className={cn(collapsible && "max-h-40 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]")}>
-                <QuotedText text={display} render={(rest) => <ThreadRefText text={rest} peers={peers} everyone={!group.dm} />} />
+                <QuotedText text={display} render={(rest) => <ThreadRefText text={rest} peers={withRefPeers(peers, m.refs)} everyone={!group.dm} />} />
               </div>{m.bugReport && <BugReportNote report={m.bugReport} />}
               {m.via === "api" && (
                 <div className="mt-1 text-[11px] text-ink-tertiary">{t("chat.viaBotApi")}</div>
@@ -438,7 +438,7 @@ export const Transcript = memo(function Transcript({
       null
     ) : m.kind === "digest" ? (
       showToolCalls ? <DigestChip message={m} /> : null
-    ) : m.publishedPage ? <PublishedPageCard message={m} /> : m.document ? <DocumentCard message={m} /> : m.artifact && artifacts ? <ArtifactCard message={m} /> : m.kind === "text" && (m.text || m.attachments?.length) ? (
+    ) : m.publishedPage ? <PublishedPageCard message={m} /> : m.document ? <DocumentCard message={m} threadId={group.threadId} /> : m.artifact && artifacts ? <ArtifactCard message={m} threadId={group.threadId} /> : m.kind === "text" && (m.text || m.attachments?.length) ? (
       !user && isPureLeakedBotText(m.text) && !m.attachments?.length ? null : (
         <RoomTextMessage
           group={group}
@@ -1156,11 +1156,7 @@ export function GroupView({ group: room }: { group: Group }) {
       <TranscriptAnnouncer threadKey={transcriptKey} snapshot={announcement} />
 
       <div ref={composerDockRef} data-grok-inset="" className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] chat-column-dock">
-      {!following && (
-        <div className="relative">
-          <JumpToLatestButton onClick={jumpToLatest} className="pointer-events-auto bottom-2" />
-        </div>
-      )}
+      <JumpToLatestButton shown={!following} onClick={jumpToLatest} className="pointer-events-auto bottom-2" />
       <ComposerNoticeSlot>
         <div className="pointer-events-auto"><ChatErrorBanner message={state.error} onDismiss={() => dispatch({ type: "error", message: null })} /></div>
         {/* what went wrong sits in the transcript; above the composer only who the person stopped */}

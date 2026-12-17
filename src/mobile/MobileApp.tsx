@@ -16,7 +16,7 @@ import { openChatLink } from "@/components/ThreadRefs";
 import { parseBotRefUrl, parseThreadRefUrl } from "@/lib/thread-refs"; import { completeSlackOAuth } from "@/lib/slack-oauth-link"; import { parseSlackOAuthLink } from "../../shared/slack";
 import { effectiveLanguage, useLanguageChoice, usePageLanguage } from "@/lib/language-preference";
 import { parseMobileOpenLink, type MobileOpenTarget } from "../../shared/mobile-link";
-import { setAppAway, setChatCovered } from "@/lib/chat-in-front";
+import { setAppAway, setAppSaysAway, setChatCovered } from "@/lib/chat-in-front";
 import { readSkinChoice, subscribeSkin, THEME_SKINS } from "@/lib/skins";
 import { AiConsentProvider, AiConsentSheet } from "./consent/AiConsent";
 import { installAiReport } from "@/lib/ai-report";
@@ -30,8 +30,10 @@ import { visibleNotificationThread } from "@/state/thread-navigation";
 import { supportMail } from "./legal";
 import { NavStack } from "./NavStack";
 import { ChatScreen } from "./ChatScreen";
+import { prefetchChat } from "@/state/push-prefetch";
 import { placeForTarget, readOpenChat, rememberOpenChat, rereadDue, restoredChat } from "./open-chat-restore";
-import { HomeScreen, releasePressed } from "./HomeScreen";
+import { HomeScreen, lastAt, releasePressed } from "./HomeScreen";
+import { useSplitView } from "./split";
 import { panelOpenAction, SheetHost } from "./SheetHost";
 import { backLayerCount, closeTopSheet, Sheet, subscribeBackLayers } from "./Sheet";
 import { t } from "@/lib/i18n";
@@ -41,7 +43,7 @@ import { useNativeGlass } from "./native-glass";
 import { useNativeHomeGlass } from "./native-home-glass";
 import { haptic } from "./haptics";
 import { useChatHaptics } from "./use-chat-haptics";
-import { usePhoneActions } from "./use-phone-actions";
+import { launchOpening, usePhoneActions } from "./use-phone-actions";
 import { useShortcuts } from "./shortcuts";
 import { useTurnActivities } from "./use-turn-activities";
 import { useOutbox } from "./outbox";
@@ -65,13 +67,16 @@ function Shell() {
   const { state, dispatch } = useStore();
   useNoteConnectedAis(state.instances);
   const rootRef = useRef<HTMLDivElement>(null);
-  const [chat, setChat] = useState<{ id: string; entrance: Entrance } | null>(null);
-  const chatId = chat?.id ?? null;
   const place = useContext(ActiveConnection);
+  const [kept] = useState(() => launchOpening(platform) ? null : readOpenChat(place));
+  // the chat open when the app closed draws in the first frame when the saved list already has it
+  const [chat, setChat] = useState<{ id: string; entrance: Entrance } | null>(() => kept && restoredChat(kept, state) === kept ? { id: kept, entrance: "instant" } : null);
+  const chatId = chat?.id ?? null;
+  const split = useSplitView();
   const places = useConnections();
   const saved = useRef(places);
   saved.current = places;
-  const restoring = useRef(readOpenChat(place));
+  const restoring = useRef(kept);
   useEffect(() => { if (!restoring.current) rememberOpenChat(chatId, place); }, [chatId, place]);
   const [sheet, setSheet] = useState<MobileSheet | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -121,7 +126,8 @@ function Shell() {
   useEffect(() => { setChatCovered(chatId === null); return () => setChatCovered(false); }, [chatId]);
   useEffect(() => {
     const stops = [platform.onPause?.(() => setAppAway(true)), platform.onResume?.(() => setAppAway(false))];
-    return () => { for (const stop of stops) stop?.(); setAppAway(false); };
+    setAppSaysAway(Boolean(stops[0] && stops[1]));
+    return () => { for (const stop of stops) stop?.(); setAppAway(false); setAppSaysAway(false); };
   }, [platform]);
   // the conversation on screen never pushes or shows a banner here; pushes already seen leave Notification Center
   const viewingThread = chatId ? visibleNotificationThread(state) : null;
@@ -137,6 +143,7 @@ function Shell() {
   }, [dispatch]);
   const tapChat = useCallback((id: string) => { haptic("openChat"); openChat(id); }, [openChat]);
   const backToList = useCallback(() => { haptic("back"); setChat(null); }, []);
+  const keepChat = useCallback((id: string) => setChat({ id, entrance: "slide" }), []);
 
   const openSheet = useCallback((next: MobileSheet) => {
     const panel = panelOpenAction(next);
@@ -254,17 +261,22 @@ function Shell() {
     return true;
   }), [platform, openTarget, dispatch]);
   useEffect(() => platform.onNotificationOpen?.(openTarget), [platform, openTarget]);
-  usePhoneActions(platform, state, dispatch, openTarget, { place, connections: places.connections, loaded: places.loaded, switchTo: places.switchTo });
+  useEffect(() => platform.onPushReceived?.((target) => {
+    if (target.threadId && !placeForTarget(target.environmentId, saved.current.connections, place)) prefetchChat(target.threadId);
+  }), [platform, place]);
+  const tapWaiting = usePhoneActions(platform, state, dispatch, openTarget, { place, connections: places.connections, loaded: places.loaded, switchTo: places.switchTo });
   // a reload comes back to the chat that was open, opened with no slide once the snapshot shows it is still here
   useEffect(() => {
     const id = restoring.current;
     if (!id) return;
+    // a tap that opened the app waits for its own chat: the one the app was left on never shows in its place
+    if (tapWaiting() || launchOpening(platform)) { restoring.current = null; return; }
     const restored = restoredChat(id, latest.current);
     if (restored === "wait") return;
     restoring.current = null;
-    if (restored && shownChat.current === null) openChat(restored, "instant");
+    if (restored && (shownChat.current === null || shownChat.current === restored)) openChat(restored, "instant");
     else rememberOpenChat(shownChat.current, place);
-  }, [state.hydrated, state.bots, state.groups, openChat, place]);
+  }, [state.hydrated, state.source, state.bots, state.groups, openChat, place, platform, tapWaiting]);
 
   useShortcuts({ platform, state, dispatch, place, connections: places.connections, loaded: places.loaded, switchTo: places.switchTo, openChat });
 
@@ -303,6 +315,25 @@ function Shell() {
     return () => clearTimeout(warm);
   }, [chatId]);
 
+  // folding or unfolding keeps the chat on screen, drawn in its new place with no slide; the inner screen opens on the
+  // chat last open, or the newest one, so its right side is never empty
+  const wasSplit = useRef(split);
+  useEffect(() => {
+    if (wasSplit.current === split) return;
+    wasSplit.current = split;
+    if (shownChat.current) setChat({ id: shownChat.current, entrance: "instant" });
+  }, [split]);
+  const lastShown = useRef(chatId);
+  if (chatId) lastShown.current = chatId;
+  useEffect(() => {
+    if (!split || chatId || restoring.current || !state.hydrated) return;
+    const last = lastShown.current ?? readOpenChat(place);
+    const listed = [...state.bots.filter((b) => !b.hidden), ...state.groups];
+    const next = (last && listed.some((owner) => owner.id === last) ? last : null)
+      ?? listed.reduce<{ id: string; at: number } | null>((best, owner) => { const at = lastAt(owner); return !best || at > best.at ? { id: owner.id, at } : best; }, null)?.id;
+    if (next) openChat(next, "instant");
+  }, [split, chatId, state.hydrated, state.bots, state.groups, place, openChat]);
+
   const group = chatId ? state.groups.find((g) => g.id === chatId) : undefined;
   const bot = chatId && !group ? state.bots.find((b) => b.id === chatId) : undefined;
   const members = useMemo(() => group ? state.bots.filter((b) => group.memberIds.includes(b.id)) : [], [group, state.bots]);
@@ -327,6 +358,7 @@ function Shell() {
       group={group}
       members={members}
       onBack={backToList}
+      split={split}
       onProfile={() => openSheet({ kind: "profile", id: chatId! })}
       onComputer={() => {
         if (bot && opensBrowserTakeoverDirectly(bot, state)) openBrowserTakeover(bot.id);
@@ -337,16 +369,26 @@ function Shell() {
 
   return (
     <div ref={rootRef} className="dusk-mobile relative">
-      <NavStack
-        base={<HomeScreen onOpenChat={tapChat} onOpenSheet={openSheet} />}
-        page={page}
-        pageKey={page ? chatId : null}
-        entrance={chat?.entrance}
-        onBack={backToList}
-        onSettled={pageSettled}
-        onSlide={slideGlass}
-        onLeave={leaveChat}
-      />
+      {split ? (
+        <div className="mobile-split flex h-full">
+          <div data-split-list="" className="relative h-full shrink-0">
+            <HomeScreen onOpenChat={tapChat} onOpenSheet={openSheet} activeId={chatId} />
+          </div>
+          <div key={chatId ?? ""} data-split-chat="" className="relative h-full min-w-0 flex-1 bg-app">{page}</div>
+        </div>
+      ) : (
+        <NavStack
+          base={<HomeScreen onOpenChat={tapChat} onOpenSheet={openSheet} />}
+          page={page}
+          pageKey={page ? chatId : null}
+          entrance={chat?.entrance}
+          onBack={backToList}
+          onKeep={keepChat}
+          onSettled={pageSettled}
+          onSlide={slideGlass}
+          onLeave={leaveChat}
+        />
+      )}
       <SheetHost sheet={sheet} open={sheetOpen} onClose={closeSheet} onOpenSheet={openSheet} onOpenChat={(id) => { closeSheet(); tapChat(id); }} />
       <ConnectAppsHost />
       <MessageHold rootRef={rootRef} />

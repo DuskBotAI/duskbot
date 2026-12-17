@@ -99,6 +99,9 @@ a.link-pill:focus-visible {
      would apply that zoom a second time to the copy */
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
+  /* transition-property defaults to all, so the reduced-motion transition-duration on every element would make each
+     copied size a transition, and the size sync reads its start value back */
+  transition-property: none;
 }
 /* a command with its argument still empty is one line: the hint after it trails off instead of wrapping under it */
 .mention-editor-mirror[data-command-hint] {

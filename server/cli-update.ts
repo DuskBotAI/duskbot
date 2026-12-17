@@ -3,7 +3,7 @@
 // installed only after its sha256 matches the release's SHA256SUMS, whose own sha256 the signature vouches for.
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { accessSync, constants, createWriteStream, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { accessSync, closeSync, constants, createWriteStream, existsSync, mkdtempSync, openSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, sep } from "node:path";
 import { createInterface } from "node:readline/promises";
@@ -11,7 +11,9 @@ import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 import { parseReleaseKeys } from "../apps/cloud-service/src/release-signing.ts";
+import { dataDirFor } from "../electron/legacy-names.mjs";
 import { cloudHomeConfigured } from "./cloud-home.ts";
+import { automaticOff, updateSelfUpdate } from "./self-update-state.ts";
 import { LAUNCHD_LABEL, SYSTEMD_UNIT_NAME } from "./service-unit.ts";
 import { DESKTOP_RELEASE_KEYS, installKind, LINKED_MARKER, newerVersion, OFFICIAL_SERVER_IMAGE, tracksOfficialLatest, verifiedDesktopRelease } from "./update-check.ts";
 
@@ -34,6 +36,8 @@ export interface UpdateArgs {
   yes: boolean;
   json: boolean;
   verbose: boolean;
+  /** `--auto` / `--no-auto`: turn this install's automatic updates on or off */
+  auto?: boolean;
 }
 
 export function parseUpdateArgs(argv: string[]): UpdateArgs | { error: string } {
@@ -45,9 +49,11 @@ export function parseUpdateArgs(argv: string[]): UpdateArgs | { error: string } 
     else if (command === "update" && (arg === "--yes" || arg === "-y")) args.yes = true;
     else if (arg === "--json") args.json = true;
     else if (arg === "--verbose") args.verbose = true;
+    else if (command === "update" && (arg === "--auto" || arg === "--no-auto") && args.auto === undefined) args.auto = arg === "--auto";
     else return { error: `unknown argument "${arg}"` };
   }
   if (args.check && args.yes) return { error: "--check only looks; drop --yes" };
+  if (args.auto !== undefined && (args.check || args.yes)) return { error: "--auto and --no-auto only switch automatic updates; drop the other flags" };
   return args;
 }
 
@@ -55,6 +61,8 @@ export interface UpdateProbes {
   current: string;
   /** the folder of the running bundle (dist-server) */
   serverRoot: string;
+  /** the data folder whose self-update.json holds the automatic-update switch */
+  dataDir: string;
   env: NodeJS.ProcessEnv;
   platform: NodeJS.Platform;
   home: string;
@@ -68,14 +76,16 @@ export interface UpdateProbes {
   tmpDir(): string;
   log(line: string): void;
   error(line: string): void;
+  /** one line rewritten in place on a terminal; `done` ends it */
+  progress(line: string, done: boolean): void;
 }
 
-export function defaultUpdateProbes(current: string, serverRoot: string): UpdateProbes {
+export function defaultUpdateProbes(current: string, serverRoot: string, dataDir = dataDirFor(process.env.DUSK_DATA_DIR, homedir())): UpdateProbes {
   const env = process.env;
   // a test feed may also stand in for the machine's own marker files (/.dockerenv, the link's state), never the real feed
   const fsRoot = env.DUSK_RELEASE_FEED && env.DUSK_UPDATE_FS_ROOT ? env.DUSK_UPDATE_FS_ROOT : "";
   return {
-    current, serverRoot, env, platform: process.platform, home: homedir(),
+    current, serverRoot, dataDir, env, platform: process.platform, home: homedir(),
     isRoot: typeof process.getuid === "function" && process.getuid() === 0,
     isTTY: process.stdin.isTTY === true && process.stdout.isTTY === true,
     fetch: (...args) => fetch(...args),
@@ -94,6 +104,7 @@ export function defaultUpdateProbes(current: string, serverRoot: string): Update
     tmpDir: () => mkdtempSync(join(tmpdir(), "duskbot-update-")),
     log: (line) => console.log(line),
     error: (line) => console.error(line),
+    progress: (line, done) => { process.stdout.write(`\r\u001b[2K${line}${done ? "\n" : ""}`); },
   };
 }
 
@@ -159,7 +170,7 @@ export function serverChanges(body: unknown, current: string, latest: string): C
 }
 
 /** a plain sentence for the person, the raw cause for --verbose */
-class UpdateError extends Error {
+export class UpdateError extends Error {
   readonly raw?: unknown;
   constructor(message: string, raw?: unknown) { super(message); this.raw = raw; }
 }
@@ -235,7 +246,7 @@ function actionFor(install: UpdateInstall, latest: string, probes: UpdateProbes)
     case "npm": {
       const where = npmInstallOf(probes.serverRoot, probes.platform);
       if (!where) return { kind: "manual", message: `This copy of duskbot does not run from a lasting npm install, so it can't update itself. Install it as ${SERVER_DOCS} shows.` };
-      return { kind: "install", command: "duskbot update", message: `duskbot update downloads ${latest}, checks it against the signed release and installs it into ${where.prefix}.` };
+      return { kind: "install", command: "duskbot update", message: `duskbot update downloads ${latest}, checks it against the signed release and installs it into ${where.prefix}. ${automaticLine(probes)}` };
     }
     case "git": {
       const command = "git pull && pnpm install && pnpm build:server";
@@ -254,7 +265,14 @@ function restartHint(probes: UpdateProbes): string {
   return "If the server is running, stop it and start it again to use the new version.";
 }
 
-async function download(probes: UpdateProbes, url: string, file: string): Promise<string> {
+const MB = 1024 * 1024;
+/** "12.3 of 85.0 MB (14%)", or "12.3 MB" when the size is not known */
+export function progressText(got: number, total: number): string {
+  const mb = (bytes: number) => (bytes / MB).toFixed(1);
+  return total > 0 ? `${mb(got)} of ${mb(total)} MB (${Math.min(100, Math.floor((got / total) * 100))}%)` : `${mb(got)} MB`;
+}
+
+async function download(probes: UpdateProbes, url: string, file: string, onProgress?: (got: number, total: number) => void): Promise<string> {
   let response: Response;
   try {
     response = await probes.fetch(url, { redirect: "follow", signal: AbortSignal.timeout(10 * 60_000) });
@@ -262,7 +280,8 @@ async function download(probes: UpdateProbes, url: string, file: string): Promis
     throw new UpdateError("Couldn't download the update. Check this machine's internet connection and try again.", error);
   }
   if (!response.ok || !response.body) throw new UpdateError(`The update download answered with an error (${response.status}). Try again in a few minutes.`);
-  if (Number(response.headers.get("content-length") ?? 0) > PACKAGE_CAP) throw new UpdateError("The update download is larger than any release, so it was refused.");
+  const total = Number(response.headers.get("content-length") ?? 0);
+  if (total > PACKAGE_CAP) throw new UpdateError("The update download is larger than any release, so it was refused.");
   const hash = createHash("sha256");
   let size = 0;
   const count = new Transform({
@@ -270,6 +289,7 @@ async function download(probes: UpdateProbes, url: string, file: string): Promis
       size += chunk.length;
       if (size > PACKAGE_CAP) return done(new UpdateError("The update download is larger than any release, so it was refused."));
       hash.update(chunk);
+      onProgress?.(size, total);
       done(null, chunk);
     },
   });
@@ -287,7 +307,7 @@ function npmCommand(probes: UpdateProbes): { file: string; lead: string[] } {
   return { file: "npm", lead: [] };
 }
 
-function installedVersion(packageDir: string): string | null {
+export function installedVersion(packageDir: string): string | null {
   try {
     const version = Reflect.get(Object(JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"))), "version");
     return typeof version === "string" ? version : null;
@@ -296,7 +316,48 @@ function installedVersion(packageDir: string): string | null {
   }
 }
 
-async function installNpm(probes: UpdateProbes, feed: ReturnType<typeof feedOf>, manifest: unknown, latest: string, sumsSha: string, say: (line: string) => void): Promise<string> {
+/** the newest release as its signed manifest vouches for it */
+export interface SignedRelease { feed: ReturnType<typeof feedOf>; manifest: unknown; latest: string; sumsSha: string }
+
+export async function fetchSignedRelease(probes: UpdateProbes): Promise<SignedRelease> {
+  const feed = feedOf(probes.env);
+  const manifestText = await getText(probes, `${feed.base}/latest.json`, "dusk.bot");
+  if (manifestText.status === 404) throw new UpdateError("dusk.bot has no release to compare with right now. Try again later.");
+  let manifest: unknown;
+  try { manifest = JSON.parse(manifestText.text); } catch (error) { throw new UpdateError("The release information from dusk.bot couldn't be read. Try again later.", error); }
+  const signed = verifiedDesktopRelease(manifest, feed.keys);
+  if (!signed) throw new UpdateError("The release information from dusk.bot didn't pass its signature check, so nothing was changed.");
+  return { feed, manifest, latest: signed.version, sumsSha: signed.sha256 };
+}
+
+/** beside the live package in the same node_modules, so the swap is a rename */
+export function npmSlots(where: { modules: string }) {
+  return { next: join(where.modules, ".duskbot-next"), previous: join(where.modules, ".duskbot-previous"), lock: join(where.modules, ".duskbot-update.lock") };
+}
+
+/** one updater at a time per install: the server's own and `duskbot update` share the prefix */
+export function takeUpdateLock(where: { modules: string }, now = Date.now()): (() => void) | null {
+  const { lock } = npmSlots(where);
+  try {
+    if (now - statSync(lock).mtimeMs > 30 * 60_000) rmSync(lock, { force: true });
+  } catch { /* no lock yet */ }
+  let fd: number;
+  try { fd = openSync(lock, "wx", 0o600); } catch { return null; }
+  closeSync(fd);
+  return () => rmSync(lock, { force: true });
+}
+
+export interface StagedNpm {
+  where: NonNullable<ReturnType<typeof npmInstallOf>>;
+  version: string;
+  /** the verified, installed and started new package, ready to swap in; null when it was installed in place (Windows) */
+  staged: string | null;
+}
+
+/** downloads the release's server package, checks it against the signed SHA256SUMS, installs it beside the live one and
+ * starts it once (`--version`); the live install is untouched until swapNpm */
+export async function stageNpm(probes: UpdateProbes, release: SignedRelease, say: (line: string) => void, showProgress: boolean): Promise<StagedNpm> {
+  const { feed, manifest, latest, sumsSha } = release;
   const where = npmInstallOf(probes.serverRoot, probes.platform);
   if (!where) throw new UpdateError(`This copy of duskbot does not run from a lasting npm install, so it can't update itself. See ${SERVER_DOCS}`);
   if (!probes.writable(where.modules)) {
@@ -327,19 +388,81 @@ async function installNpm(probes: UpdateProbes, feed: ReturnType<typeof feedOf>,
   const dir = probes.tmpDir();
   try {
     const file = join(dir, `duskbot-${latest}.tgz`);
-    say(`Downloading dusk bot ${latest}...`);
-    const got = await download(probes, url, file);
+    const label = `Downloading dusk bot ${latest}`;
+    let shown = 0;
+    let got: string;
+    if (showProgress) {
+      probes.progress(`${label}...`, false);
+      got = await download(probes, url, file, (bytes, total) => {
+        const at = Date.now();
+        if (at - shown < 100) return;
+        shown = at;
+        probes.progress(`${label}  ${progressText(bytes, total)}`, false);
+      });
+      probes.progress(`${label}  done`, true);
+    } else {
+      say(`${label}...`);
+      got = await download(probes, url, file);
+    }
     if (got !== expected) throw new UpdateError("The downloaded server package doesn't match the signed release, so nothing was installed.", new Error(`sha256 ${got}, expected ${expected}`));
-    say(`Installing into ${where.prefix}...`);
     const npm = npmCommand(probes);
-    const result = await probes.run(npm.file, [...npm.lead, "install", "--global", "--no-fund", "--no-audit", "--prefix", where.prefix, file]);
-    if (result.code !== 0) throw new UpdateError("npm couldn't install the update. The version you had is still installed.", new Error(result.stderr.trim() || `npm exited ${result.code}`));
-    const now = installedVersion(where.packageDir);
-    if (now !== latest) throw new UpdateError(`npm finished, but ${where.packageDir} still holds ${now ?? "no readable version"}.`);
-    return now;
+    const npmInstall = (prefix: string) => probes.run(npm.file, [...npm.lead, "install", "--global", "--no-fund", "--no-audit", "--prefix", prefix, file]);
+    if (probes.platform === "win32") {
+      // a loaded native module keeps its folder from being renamed on Windows: install over the live copy
+      say(`Installing into ${where.prefix}...`);
+      const result = await npmInstall(where.prefix);
+      if (result.code !== 0) throw new UpdateError("npm couldn't install the update. The version you had is still installed.", new Error(result.stderr.trim() || `npm exited ${result.code}`));
+      const now = installedVersion(where.packageDir);
+      if (now !== latest) throw new UpdateError(`npm finished, but ${where.packageDir} still holds ${now ?? "no readable version"}.`);
+      return { where, version: latest, staged: null };
+    }
+    const { next } = npmSlots(where);
+    rmSync(next, { recursive: true, force: true });
+    say(`Installing ${latest} beside the running copy...`);
+    const result = await npmInstall(next);
+    const staged = join(next, "lib", "node_modules", "duskbot");
+    if (result.code !== 0) {
+      rmSync(next, { recursive: true, force: true });
+      throw new UpdateError("npm couldn't install the update. The version you had is still installed.", new Error(result.stderr.trim() || `npm exited ${result.code}`));
+    }
+    const now = installedVersion(staged);
+    const started = now === latest ? await probes.run(process.execPath, [join(staged, "cli.js"), "--version"]) : null;
+    if (now !== latest || started?.code !== 0 || started.stdout.trim() !== latest) {
+      rmSync(next, { recursive: true, force: true });
+      throw new UpdateError("The new version didn't start in a test run, so nothing was changed.",
+        new Error(now !== latest ? `staged package holds ${now ?? "no readable version"}` : `--version answered ${started?.code}: ${(started?.stdout || started?.stderr || "").trim().slice(0, 300)}`));
+    }
+    return { where, version: latest, staged };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/** puts the staged package in place, keeping the one it replaces as .duskbot-previous for rollbackNpm */
+export function swapNpm(staged: StagedNpm): void {
+  if (!staged.staged) return;
+  const { next, previous } = npmSlots(staged.where);
+  rmSync(previous, { recursive: true, force: true });
+  renameSync(staged.where.packageDir, previous);
+  try {
+    renameSync(staged.staged, staged.where.packageDir);
+  } catch (error) {
+    renameSync(previous, staged.where.packageDir);
+    throw new UpdateError("The new version couldn't be put in place. The version you had is still installed.", error);
+  }
+  rmSync(next, { recursive: true, force: true });
+}
+
+/** the package swapNpm replaced, back in place; false when there is none */
+export function rollbackNpm(where: { packageDir: string; modules: string }): boolean {
+  const { previous } = npmSlots(where);
+  if (!existsSync(join(previous, "package.json"))) return false;
+  const failed = join(where.modules, ".duskbot-failed");
+  rmSync(failed, { recursive: true, force: true });
+  renameSync(where.packageDir, failed);
+  renameSync(previous, where.packageDir);
+  rmSync(failed, { recursive: true, force: true });
+  return true;
 }
 
 function printReport(report: UpdateReport, probes: UpdateProbes): void {
@@ -363,13 +486,30 @@ function printReport(report: UpdateReport, probes: UpdateProbes): void {
   probes.log(report.action.message);
 }
 
+function automaticLine(probes: UpdateProbes): string {
+  const off = automaticOff(probes.env, probes.dataDir);
+  if (off === "env") return "Automatic updates are off on this machine (DUSK_AUTO_UPDATE). duskbot update installs new versions.";
+  if (off === "setting") return "Automatic updates are off. duskbot update --auto turns them back on.";
+  return "Automatic updates are on: a server started with duskbot serve (or its service) installs new versions itself while no bot is working. duskbot update --no-auto turns them off.";
+}
+
 export async function runUpdate(args: UpdateArgs, probes: UpdateProbes): Promise<number> {
   const install = detectInstall(probes);
   const say = (line: string) => (args.json ? probes.error(line) : probes.log(line));
+  if (args.auto !== undefined) {
+    if (install !== "npm") {
+      probes.error(`Automatic updates are switched here only for a server installed from the release package. ${install === "link" ? "This linked server's updater: sudo systemctl disable --now duskbot-server-update.timer" : "This install updates as duskbot update --check says."}`);
+      return 1;
+    }
+    updateSelfUpdate(probes.dataDir, (state) => { state.automatic = args.auto!; });
+    probes.log(automaticLine(probes));
+    return 0;
+  }
   if (args.command === "version" && !args.check) {
     const where = install === "npm" || install === "link" ? npmInstallOf(probes.serverRoot, probes.platform)?.prefix : undefined;
-    if (args.json) probes.log(JSON.stringify({ version: probes.current, install, ...(where ? { prefix: where } : {}) }, null, 2));
-    else probes.log(`dusk bot ${probes.current} (${install === "link" ? "linked server" : install}${where ? `, ${where}` : ""})`);
+    const automatic = install === "npm" ? automaticOff(probes.env, probes.dataDir) === null : undefined;
+    if (args.json) probes.log(JSON.stringify({ version: probes.current, install, ...(where ? { prefix: where } : {}), ...(automatic === undefined ? {} : { automatic }) }, null, 2));
+    else probes.log(`dusk bot ${probes.current} (${install === "link" ? "linked server" : install}${where ? `, ${where}` : ""}${automatic === undefined ? "" : automatic ? ", updates itself" : ", automatic updates off"})`);
     return 0;
   }
   const report: UpdateReport = {
@@ -386,16 +526,11 @@ export async function runUpdate(args: UpdateArgs, probes: UpdateProbes): Promise
   };
   try {
     const feed = feedOf(probes.env);
-    const [manifestText, changelogText] = await Promise.all([
-      getText(probes, `${feed.base}/latest.json`, "dusk.bot"),
+    const [release, changelogText] = await Promise.all([
+      fetchSignedRelease(probes),
       getText(probes, `${feed.base}/changelog.json`, "dusk.bot").catch(() => null),
     ]);
-    if (manifestText.status === 404) throw new UpdateError("dusk.bot has no release to compare with right now. Try again later.");
-    let manifest: unknown;
-    try { manifest = JSON.parse(manifestText.text); } catch (error) { throw new UpdateError("The release information from dusk.bot couldn't be read. Try again later.", error); }
-    const signed = verifiedDesktopRelease(manifest, feed.keys);
-    if (!signed) throw new UpdateError("The release information from dusk.bot didn't pass its signature check, so nothing was changed.");
-    const latest = signed.version;
+    const latest = release.latest;
     report.latest = latest;
     report.available = newerVersion(latest, probes.current);
     if (changelogText && changelogText.status !== 404) {
@@ -438,7 +573,16 @@ export async function runUpdate(args: UpdateArgs, probes: UpdateProbes): Promise
         return EXIT_UPDATE_AVAILABLE;
       }
     }
-    report.installed = await installNpm(probes, feed, manifest, latest, signed.sha256, say);
+    const where = npmInstallOf(probes.serverRoot, probes.platform);
+    const unlock = where && probes.writable(where.modules) ? takeUpdateLock(where) : () => {};
+    if (!unlock) throw new UpdateError("The server is installing an update right now. Run duskbot version in a few minutes to see it.");
+    try {
+      const staged = await stageNpm(probes, release, say, probes.isTTY && !args.json);
+      swapNpm(staged);
+      report.installed = staged.version;
+    } finally {
+      unlock();
+    }
     say(`Installed dusk bot ${report.installed}.`);
     say(restartHint(probes));
     if (args.json) probes.log(JSON.stringify(report, null, 2));

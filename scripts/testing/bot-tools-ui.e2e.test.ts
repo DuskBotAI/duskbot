@@ -154,6 +154,9 @@ describe("bot setup and tools in the real renderer", () => {
     const formAdd = (await evaluate(`(() => { const form = document.querySelector('textarea[aria-label="Server link or setup command"]').closest('form, [role=dialog]'); return [...form.querySelectorAll('button')].some(button => button.textContent.trim() === 'Add'); })()`)) as boolean;
     expect(formAdd).toBe(true);
     expect(add.length).toBeGreaterThan(0);
+    // the typed text reaches the form's state a beat later; clicking Add while it is still disabled does nothing
+    const formAddReady = `(() => { const form = document.querySelector('textarea[aria-label="Server link or setup command"]').closest('form, [role=dialog]'); return [...form.querySelectorAll('button')].find(button => button.textContent.trim() === 'Add')?.disabled === false; })()`;
+    await expect.poll(() => evaluate(formAddReady), { timeout: 10_000 }).toBe(true);
     await evaluate(`[...document.querySelector('textarea[aria-label="Server link or setup command"]').closest('form, [role=dialog]').querySelectorAll('button')].find(button => button.textContent.trim() === 'Add').click(); true`);
     const registry = async () => (await fetch(`${info.url}/api/mcp/servers`).then((response) => response.json())).servers;
     // It exits before answering, so it is saved but stays off, with the reason on its row.

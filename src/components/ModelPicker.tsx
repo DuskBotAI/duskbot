@@ -30,7 +30,7 @@ import { useAiOrder } from "@/lib/ai-order";
 import { noteRecentModels, useRecentModels } from "@/lib/recent-models";
 import { friendlyError } from "@/lib/plain-error";
 import { modelMenuKey, modelMenuPointerMove } from "./model-menu-keys";
-import { effortLevelsFor, offersReasoning, useRefocusAfterPick, variantChoices } from "./model-picker-reasoning";
+import { effortLevelsFor, useRefocusAfterPick, variantChoices } from "./model-picker-reasoning";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 
 import { t } from "@/lib/i18n";
@@ -126,7 +126,7 @@ export function EffortRow({
 const variantLabel = (option: ModelVariantOption, driverKind?: string): string =>
   option.id === "default" && driverKind === "opencodeGo" ? t("model.variant.openCodeDefault") : option.label;
 
-export function ModelVariantRow({ bot, threadId, updateBotDefault, className, label, compact = false, wide = false, quiet = false }: {
+export function ModelVariantRow({ bot, threadId, updateBotDefault, className, label, compact = false, wide = false, quiet = false, onChosen }: {
   bot: Bot;
   threadId?: string;
   updateBotDefault?: boolean;
@@ -135,6 +135,7 @@ export function ModelVariantRow({ bot, threadId, updateBotDefault, className, la
   compact?: boolean;
   wide?: boolean;
   quiet?: boolean;
+  onChosen?: () => void;
 }) {
   const { state, dispatch } = useStore();
   const selection = bot.modelSelection;
@@ -148,6 +149,7 @@ export function ModelVariantRow({ bot, threadId, updateBotDefault, className, la
     const { effort: _effort, variant: _variant, ...model } = selection;
     dispatch({ type: "setModel", botId: bot.id, threadId, ...(updateBotDefault ? { updateBotDefault: true } : {}),
       selection: { ...model, ...(variant !== undefined ? { variant } : {}) } });
+    onChosen?.();
   };
   if (compact) return (
     <div className={className}>
@@ -493,11 +495,7 @@ export function ModelPicker({
     const was = selection.instanceId ? [starKey(selection.instanceId, selection.model, selection.variant)] : [];
     if (commit(instance, model, variant, to) === "asked") return close(false);
     noteRecentModels(...was, starKey(instance.instanceId, model, variant));
-    const nextSelection = modelSelectionForPick(selection, instance, model);
-    // A model with reasoning levels keeps the menu open, so its level can be set next without opening it again;
-    // picking a variant row already sets that level.
-    if (to === "all" || variant !== undefined || !ownThinking || !offersReasoning(state, instance, nextSelection, threadId ?? bot.threadId)) close(true);
-    else refocusAfterPick();
+    close(true);
   };
 
   /** A Not connected row: Connect an AI opens on that provider with its connect started; one with no card there goes to
@@ -535,15 +533,19 @@ export function ModelPicker({
     dispatch({ type: "setModel", botId: bot.id, threadId, ...(threadId && updatesBotDefault ? { updateBotDefault: true } : {}),
       selection: effort ? { ...model, effort } : model, ...(working && threadId ? { nextTurn: true } : {}) });
   };
+  const pickEffort = (effort: EffortLevel | undefined) => {
+    if (effort !== selection.effort) writeEffort(effort);
+    close(true);
+  };
   const thinking: SimpleThinking | null = !ownThinking ? null
     : variantChoices(state, selection, threadId ?? bot.threadId) ? {
       variants: (
-        <ModelVariantRow compact quiet bot={shown} threadId={threadId} updateBotDefault={Boolean(threadId) && updatesBotDefault} className="px-2 py-1"
+        <ModelVariantRow compact quiet onChosen={() => close(true)} bot={shown} threadId={threadId} updateBotDefault={Boolean(threadId) && updatesBotDefault} className="px-2 py-1"
           label={<span className="shrink-0 text-[12px] font-medium leading-4 text-ink-tertiary">{t("botSettings.simple.thinking")}</span>} />
       ),
     }
     // mid-reply a level lands for the next message; under Switch AI the turn is about to stop, so none is offered
-    : levels.length > 0 && (!shown.busy || (working && threadId)) ? { levels, current: selection.effort, onPick: writeEffort, onReset: () => writeEffort(undefined) }
+    : levels.length > 0 && (!shown.busy || (working && threadId)) ? { levels, current: selection.effort, onPick: pickEffort, onReset: () => pickEffort(undefined) }
     : null;
 
   const onMenuKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {

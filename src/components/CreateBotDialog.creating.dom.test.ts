@@ -3,11 +3,11 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const fixture = vi.hoisted(() => ({ actions: [] as Array<{ type: string; onError?: (message: string) => void; onCreated?: () => void }>, otherBotPending: false }));
+const fixture = vi.hoisted(() => ({ actions: [] as Array<{ type: string; onError?: (message: string) => void; onCreated?: () => void }>, otherBotPending: false, bots: [] as Array<{ id: string; name: string }> }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   const dispatch = (action: { type: string }) => { fixture.actions.push(action); };
-  return { ...original, useStore: () => ({ state: { ...original.initialState, botCreationPending: fixture.otherBotPending }, dispatch }) };
+  return { ...original, useStore: () => ({ state: { ...original.initialState, botCreationPending: fixture.otherBotPending, bots: fixture.bots as never }, dispatch }) };
 });
 vi.mock("@/lib/bot-defaults-prefetch", () => ({ prefetchBotDefaults: () => {} }));
 
@@ -19,6 +19,7 @@ let host: HTMLDivElement, root: Root;
 beforeEach(() => {
   fixture.actions = [];
   fixture.otherBotPending = false;
+  fixture.bots = [];
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -77,4 +78,21 @@ it("puts the keyboard in the new bot's chat box once it is made, however long th
   await act(async () => { made.onCreated!(); });
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
   expect(document.activeElement).toBe(box);
+});
+
+it("never says the new bot's own name is taken while it is being made and the dialog closes", async () => {
+  await startCreating();
+  // the new bot lands in the list before the dialog has gone
+  fixture.bots = [{ id: "b1", name: "Waffle" }];
+  await act(async () => { root.render(createElement(CreateBotDialog)); });
+  expect(document.querySelector("[data-create-bot-same-name]")).toBeNull();
+});
+
+it("still says a name is taken while typing it", async () => {
+  fixture.bots = [{ id: "b1", name: "Waffle" }];
+  await act(async () => { root.render(createElement(CreateBotDialog)); });
+  await act(async () => { openCreateBot(); });
+  const field = dialog()!.querySelector<HTMLInputElement>("input")!;
+  await act(async () => { type(field, "waffle"); });
+  expect(document.querySelector("[data-create-bot-same-name]")).not.toBeNull();
 });

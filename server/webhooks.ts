@@ -342,6 +342,13 @@ function eventPrompt(trigger: StoredWebhookTrigger, event: WebhookEvent, receive
 
 type AttemptDetails = Pick<WebhookAttempt, "outcome" | "statusCode"> & Partial<Pick<WebhookAttempt, "deliveryId" | "runId" | "threadId" | "reason">>;
 
+/** Senders write one event's name in different cases (Tally's FORM_RESPONSE, a person's form_response), so the
+ * filter a person typed matches it whatever the case. */
+function eventAllowed(allowed: readonly string[], name: string | undefined): boolean {
+  const wanted = name?.trim().toLowerCase();
+  return Boolean(wanted) && allowed.some((type) => type.trim().toLowerCase() === wanted);
+}
+
 export class WebhookManager {
   private readonly file: string;
   private readonly now: () => number;
@@ -711,7 +718,7 @@ export class WebhookManager {
     if (this.options.botState(trigger.botId) === "missing") fail(410, "The assigned MAUS no longer exists");
 
     const allowed = trigger.eventTypes ?? [];
-    if (allowed.length > 0 && (!event.eventName || !allowed.includes(event.eventName))) {
+    if (allowed.length > 0 && !eventAllowed(allowed, event.eventName)) {
       const deliveryId = String(event.deliveryId ?? "").trim().slice(0, 200) || randomUUID();
       this.appendAttempt(trigger, event, {
         outcome: "ignored",

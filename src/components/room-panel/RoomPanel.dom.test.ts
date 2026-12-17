@@ -518,12 +518,20 @@ describe("the room's conversations", () => {
   const hold = (threadId: string) => flushSync(() => $(`[data-conversation="${threadId}"] [data-conversation-open]`)!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
   const rowMenu = () => document.querySelector("[data-conversation-row-menu]");
 
-  it("lists the room's own chat first, then the rest newest first, never an archived one", () => {
+  it("lists the room's conversations newest first, the open one current, never an archived one", () => {
     render(withConversations());
     expect($('[data-panel-card="conversations-list"]')).not.toBeNull();
     expect(listed()).toEqual(["desk-thread", "hiring"]);
     expect($('[data-conversation="desk-thread"] [aria-current="true"]')).not.toBeNull();
     expect($('[data-conversation="hiring"] [aria-current="true"]')).toBeNull();
+  });
+
+  it("keeps each row's name and place when another conversation is open", () => {
+    render(withConversations({ threadId: "hiring" }));
+    expect(listed()).toEqual(["desk-thread", "hiring"]);
+    expect($('[data-conversation="hiring"] [aria-current="true"]')).not.toBeNull();
+    expect($('[data-conversation="desk-thread"]')!.textContent).toContain("Desk HQ");
+    expect($('[data-conversation="hiring"]')!.textContent).toContain("Hiring round");
   });
 
   it("shows nothing while the room keeps one conversation", () => {

@@ -68,7 +68,7 @@ export function filterConversations<C extends Pick<BotConversation, "main" | "ti
   });
 }
 
-/** A room's conversations as its panel lists them: the room's own chat first, then the rest newest first. */
+/** A room's conversations as its panel lists them, newest first. A room has no main chat, only the open one. */
 export function roomConversations(group: Pick<Group, "threadId" | "tasks">): BotConversation[] {
   return (group.tasks ?? [])
     .filter((task) => task.threadId === group.threadId || task.archivedAt === undefined)
@@ -76,10 +76,10 @@ export function roomConversations(group: Pick<Group, "threadId" | "tasks">): Bot
       threadId: task.threadId,
       title: task.title,
       at: recency(task),
-      main: task.threadId === group.threadId,
+      main: false,
       current: task.threadId === group.threadId,
       unread: false,
       busy: Boolean(task.working || task.busyBotId),
     }))
-    .sort((a, b) => Number(b.main) - Number(a.main) || b.at - a.at);
+    .sort((a, b) => b.at - a.at);
 }

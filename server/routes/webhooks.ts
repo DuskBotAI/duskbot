@@ -61,6 +61,11 @@ export function createWebhookRoutes({ webhooks, ingress, visible, publicOrigin, 
     const match = path.match(/^\/api\/webhooks\/([\w-]+)(?:\/(rotate|test|address|signing))?$/);
     if (!match) return PASS;
     const id = match[1]!;
+    // Every change to one webhook asks the same question first: may this viewer see the bot it belongs to, and the
+    // room it posts in? A webhook is the bot's own automation, so a viewer who cannot see the bot has no business
+    // renaming it, rotating its address, changing its signing or deleting it.
+    const shown = webhooks.list().find((webhook) => webhook.id === id);
+    if (!shown || !webhookVisible(shown, visible(auth))) return json(res, 404, { error: "no such webhook" });
     if (match[2] === "test" && method === "POST") {
       const result = webhooks.test(id, await readBody(req));
       return result ? json(res, 202, result) : json(res, 404, { error: "no such webhook" });

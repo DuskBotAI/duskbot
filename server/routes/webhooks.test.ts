@@ -77,6 +77,24 @@ describe("a webhook's address for the person", () => {
     expect(legacy.webhooks.currentSecret(old.webhook.id, false)?.secret).toBeNull();
   });
 
+  it("refuses to change or remove a webhook whose bot or room the viewer cannot see", async () => {
+    const hidden = await serve((botId) => botId !== "bot-hidden");
+    const theirs = hidden.webhooks.create({ name: "Hidden", prompt: "Summarize it", botId: "bot-hidden" });
+    const before = hidden.webhooks.list().find((hook) => hook.id === theirs.webhook.id);
+
+    expect(await hidden.call("PATCH", `/api/webhooks/${theirs.webhook.id}`, { name: "Renamed" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("POST", `/api/webhooks/${theirs.webhook.id}/rotate`)).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("POST", `/api/webhooks/${theirs.webhook.id}/signing`, { scheme: "standard" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("DELETE", `/api/webhooks/${theirs.webhook.id}`)).toEqual({ status: 404, body: { error: "no such webhook" } });
+
+    // Nothing about it changed: the name, the secret and the signing scheme are as they were.
+    const after = hidden.webhooks.list().find((hook) => hook.id === theirs.webhook.id);
+    expect(after).toBeDefined();
+    expect(after!.name).toBe(before!.name);
+    expect(hidden.webhooks.currentSecret(theirs.webhook.id, false)?.secret).toBe(theirs.secret);
+    expect(hidden.webhooks.authorize(theirs.webhook.endpointId, theirs.secret)).toBe(true);
+  });
+
   it("shows a room webhook, and what it posted, only to someone who sees the room as well as the bot", async () => {
     const member = await serve(() => true, undefined, (groupId) => groupId !== "room-private");
     member.webhooks.create({ name: "Open room", prompt: "", botId: "bot-a", delivery: "post", groupId: "room-open" });

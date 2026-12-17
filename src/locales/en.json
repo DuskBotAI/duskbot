@@ -8988,6 +8988,8 @@
   "mobile.onboarding.err.relay-unavailable.title": "The link service didn't answer",
   "mobile.onboarding.err.relay-unavailable.body": "Couldn't reach {name} through the link service. Try again in a moment.",
   "mobile.onboarding.err.invalid.title": "That isn't a phone code",
+  "mobile.onboarding.err.newer-app.title": "Update dusk bot to keep chatting",
+  "mobile.onboarding.err.newer-app.body": "This QR code comes from a newer dusk bot than this app knows. Update the app, then scan it again.",
   "mobile.onboarding.err.invalid.body": "Scan the QR code in settings, phone on your computer, or check the code and try again.",
   "mobile.onboarding.err.unsupported.title": "This phone can't link securely",
   "mobile.onboarding.err.unsupported.body": "It's missing the encryption the link needs. Update the system, or link from another phone.",

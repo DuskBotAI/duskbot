@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mobileLinkUrl, pairingFromPayload, type MobileLinkPayload, type MobilePairingPayload, type MobileRedeemResponse } from "../../../shared/mobile-link";
 import type { MobilePlatform } from "../platform";
 import { connectToWorkspace, createConnectionStore, PlaceGoneError } from "./connections";
-import { LINK_DEADLINE_MS, linkDeadline, PairError, pairError, parseTypedPairing, readScanned, redeemPairing, relaySecrets, resolveTypedCode } from "./pair";
+import { LINK_DEADLINE_MS, linkDeadline, PairError, pairError, pairingLinkIsNewer, parseTypedPairing, readScanned, redeemPairing, relaySecrets, resolveTypedCode } from "./pair";
 import { MOBILE_LINK_VERSION, universalPairLink, universalSignInLink } from "../../../shared/mobile-link";
 import * as relay from "../transport/relay";
 import * as linkCrypto from "../transport/link-crypto";
@@ -176,6 +176,16 @@ function v2Answer(): MobileRedeemResponse {
 }
 
 describe("v2 pairing", () => {
+  it("says a link from a newer app apart from a broken one", () => {
+    const newer = { ...v2Payload(), v: MOBILE_LINK_VERSION + 1 } as unknown as MobileLinkPayload;
+    const link = mobileLinkUrl(newer);
+    // The phone refuses it, and can say why: the link is from a newer app, not a broken code.
+    expect(parseTypedPairing(link)).toBeNull();
+    expect(pairingLinkIsNewer(link)).toBe(true);
+    expect(pairingLinkIsNewer(mobileLinkUrl(v2Payload()))).toBe(false);
+    expect(pairingLinkIsNewer("not a link")).toBe(false);
+  });
+
   it("accepts the deep link and normalized hostless codes", () => {
     const source = v2Payload();
     expect(parseTypedPairing(mobileLinkUrl(source))).toEqual(pairingFromPayload(source));

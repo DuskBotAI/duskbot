@@ -153,6 +153,40 @@ pub fn find_skill<'a>(skills: &'a [Skill], wanted: &str) -> Option<&'a Skill> {
     skills.iter().find(|s| s.slug == slug).or_else(|| skills.iter().find(|s| s.name.eq_ignore_ascii_case(wanted.trim())))
 }
 
+const LISTED: usize = 20;
+
+fn listed(names: Vec<String>) -> String {
+    let more = names.len().saturating_sub(LISTED);
+    let mut text = names.into_iter().take(LISTED).collect::<Vec<_>>().join(", ");
+    if more > 0 {
+        text.push_str(&format!(" and {more} more"));
+    }
+    text
+}
+
+/// Says what the library does hold, so the model picks a real file instead of guessing again.
+pub fn missing_library_file(library: &[PathBuf], wanted: &str) -> String {
+    let mut text = if library.is_empty() {
+        format!("{wanted} is not in your library: the person hasn't added any files to it.")
+    } else {
+        let names = library.iter().filter_map(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).collect();
+        format!("{wanted} is not in your library. The files in it are: {}.", listed(names))
+    };
+    if wanted.to_ascii_lowercase().contains("memory") {
+        text.push_str(" Your memory is not a file: your notes are already in your instructions, and memory_search finds them.");
+    }
+    text
+}
+
+/// Names the skills the bot has, so the model stops asking for one that doesn't exist.
+pub fn missing_skill(skills: &[Skill], wanted: &str) -> String {
+    if skills.is_empty() {
+        return format!("There is no skill called {wanted}: you have no skills. Do the task without one.");
+    }
+    let names = skills.iter().map(|s| format!("{} ({})", s.name, s.slug)).collect();
+    format!("There is no skill called {wanted}. Your skills are: {}. Otherwise do the task without one.", listed(names))
+}
+
 fn note_line(note: &MemoryNote) -> String {
     let body = note.body.split_whitespace().collect::<Vec<_>>().join(" ");
     format!("- [{}] {}: {body}", note.id, if note.title.is_empty() { "Untitled" } else { &note.title })
@@ -271,13 +305,13 @@ impl ToolHost for AppToolHost {
             "load_skill" => {
                 let wanted = required(arguments, "name")?;
                 let all = skills::list(&self.state.data_dir, &self.bot.id)?;
-                let skill = find_skill(&all, &wanted).with_context(|| format!("There is no skill called {wanted}."))?;
+                let skill = find_skill(&all, &wanted).with_context(|| missing_skill(&all, &wanted))?;
                 Ok(format!("# {}\n\n{}", skill.name, skill.body.trim()))
             }
             "list_chats" => Ok(self.list_chats()),
             "read_library_file" => {
                 let wanted = required(arguments, "file")?;
-                let path = library_file(&self.bot.library, &wanted).with_context(|| format!("{wanted} is not in your library."))?;
+                let path = library_file(&self.bot.library, &wanted).with_context(|| missing_library_file(&self.bot.library, &wanted))?;
                 attachments::read_file(&path)
             }
             "create_chat" => self.apply(Action::CreateChat { title: required(arguments, "title")? }),
@@ -393,6 +427,28 @@ mod tests {
         assert_eq!(library_file(&library, "/docs/offer.pdf"), Some(library[1].clone()));
         assert_eq!(library_file(&library, "/etc/passwd"), None);
         assert_eq!(library_file(&library, "../notes/Reading-List.md"), None);
+    }
+
+    #[test]
+    fn a_missing_library_file_names_what_is_there() {
+        let library = [PathBuf::from("/notes/cv.pdf"), PathBuf::from("/notes/jobs.xlsx")];
+        let text = missing_library_file(&library, "MEMORY.md");
+        assert!(text.starts_with("MEMORY.md is not in your library. The files in it are: cv.pdf, jobs.xlsx."), "{text}");
+        assert!(text.contains("memory_search"));
+        let text = missing_library_file(&[], "plan.md");
+        assert_eq!(text, "plan.md is not in your library: the person hasn't added any files to it.");
+        let many: Vec<PathBuf> = (0..LISTED + 2).map(|i| PathBuf::from(format!("/f{i}.md"))).collect();
+        assert!(missing_library_file(&many, "x").ends_with(" and 2 more."));
+    }
+
+    #[test]
+    fn a_missing_skill_names_the_skills_there_are() {
+        let all = [Skill { slug: "weekly-review".into(), name: "Weekly review".into(), ..Skill::default() }];
+        assert_eq!(
+            missing_skill(&all, "job-applications-spreadsheet"),
+            "There is no skill called job-applications-spreadsheet. Your skills are: Weekly review (weekly-review). Otherwise do the task without one."
+        );
+        assert!(missing_skill(&[], "x").contains("you have no skills"));
     }
 
     #[test]

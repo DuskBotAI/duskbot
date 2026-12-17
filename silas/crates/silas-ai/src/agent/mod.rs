@@ -3,6 +3,8 @@ mod wire;
 #[cfg(test)]
 mod tests;
 
+use std::collections::HashMap;
+
 use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -180,6 +182,7 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
 ) -> Result<AgentOutcome> {
     let mut transcript = Transcript { text: String::new(), on_event };
     let mut steps = Vec::new();
+    let mut failed: HashMap<String, String> = HashMap::new();
     let mut connected_task = None;
     let max_steps = policy.max_steps;
     for step in 1..=max_steps {
@@ -206,10 +209,17 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
         }
         let mut results = Vec::with_capacity(turn.calls.len());
         for (position, call) in turn.calls.iter().enumerate() {
-            let (step, ok) = if position < MAX_CALLS_PER_STEP {
-                run_call(call, &policy, host, approver, &mut transcript, &mut connected_task).await
-            } else {
+            let key = call_key(call);
+            let (step, ok) = if position >= MAX_CALLS_PER_STEP {
                 skipped(call, &mut transcript)
+            } else if let Some(earlier) = failed.get(&key) {
+                repeated(call, earlier, &mut transcript)
+            } else {
+                let ran = run_call(call, &policy, host, approver, &mut transcript, &mut connected_task).await;
+                if ran.0.status == StepStatus::Failed {
+                    failed.insert(key, ran.0.output.clone());
+                }
+                ran
             };
             results.push(ToolResult { id: step.id.clone(), name: step.name.clone(), output: step.output.clone(), ok });
             steps.push(step);
@@ -254,6 +264,24 @@ fn skipped<F: FnMut(AgentEvent)>(call: &ModelCall, transcript: &mut Transcript<'
     let call = ToolCall { id: call.id.clone(), name: call.name.clone(), arguments: arguments_of(call) };
     started(transcript, &call);
     let output = format!("Skipped: at most {MAX_CALLS_PER_STEP} tool calls run in one step.");
+    finished(transcript, call, StepStatus::Failed, output)
+}
+
+fn call_key(call: &ModelCall) -> String {
+    let arguments = match &call.arguments {
+        Ok(value) => value.to_string(),
+        Err(raw) => raw.clone(),
+    };
+    format!("{}\u{0}{arguments}", call.name)
+}
+
+fn repeated<F: FnMut(AgentEvent)>(call: &ModelCall, earlier: &str, transcript: &mut Transcript<'_, F>) -> (ToolStep, bool) {
+    let call = ToolCall { id: call.id.clone(), name: call.name.clone(), arguments: arguments_of(call) };
+    started(transcript, &call);
+    let output = format!(
+        "Not run: this exact call already failed in this reply ({earlier}). Repeating it won't help. \
+         Try something different, or tell the person what is missing."
+    );
     finished(transcript, call, StepStatus::Failed, output)
 }
 

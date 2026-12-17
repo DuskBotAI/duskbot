@@ -523,3 +523,25 @@ fn the_turn_future_is_send_and_requests_default_to_twelve_steps() {
     let request: AgentRequest = serde_json::from_value(json!({"autonomy": "run_alone"})).unwrap();
     assert_eq!((request.autonomy, request.max_steps), (Autonomy::RunAlone, 12));
 }
+
+#[tokio::test]
+async fn a_call_that_failed_is_not_run_again_in_the_same_reply() {
+    for proto in ALL {
+        let host = Host::new();
+        let approver = Answer::new(true);
+        let turns = vec![
+            model_turn(proto, "", &[call("c1", "lookup", r#"{"q":"fail"}"#)]),
+            model_turn(proto, "", &[call("c2", "lookup", r#"{"q":"fail"}"#)]),
+            model_turn(proto, "", &[call("c3", "lookup", r#"{"q":"other"}"#)]),
+            model_turn(proto, "Done.", &[]),
+        ];
+        let ran = run_with(proto, turns, Autonomy::RunAlone, 12, &host, &approver).await;
+        let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+        assert_eq!(host.called(), [r#"lookup{"q":"fail"}"#, r#"lookup{"q":"other"}"#], "{proto:?}");
+        let statuses: Vec<_> = outcome.steps.iter().map(|step| step.status).collect();
+        assert_eq!(statuses, [StepStatus::Failed, StepStatus::Failed, StepStatus::Done], "{proto:?}");
+        assert!(outcome.steps[1].output.starts_with("Not run: this exact call already failed"), "{proto:?}");
+        assert!(outcome.steps[1].output.contains("disk is full"), "{proto:?}");
+        assert!(ran.requests[2].contains("Not run: this exact call already failed"), "{proto:?}");
+    }
+}

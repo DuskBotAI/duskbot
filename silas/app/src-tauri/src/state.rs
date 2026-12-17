@@ -53,6 +53,7 @@ pub struct AppState {
     pub connections: Connections,
     pub rooms: Arc<crate::rooms::Rooms>,
     pub routines: crate::routines::Routines,
+    pub tool_lessons: crate::tool_lessons::ToolLessons,
 }
 
 impl AppState {
@@ -80,6 +81,7 @@ impl AppState {
             connections: Connections::default(),
             rooms: Arc::new(crate::rooms::Rooms::load(&data_dir)),
             routines: crate::routines::Routines::default(),
+            tool_lessons: crate::tool_lessons::ToolLessons::default(),
             data_dir,
         })
     }

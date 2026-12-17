@@ -22,6 +22,7 @@ use crate::dto::{message_view, AttachmentView, MessageView, ProposedAction, Repl
 use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::local_settings::{LocalSettings, SiteBrowser};
 use crate::prompt::{system_prompt, SkillAccess};
+use crate::tool_lessons::with_note;
 use crate::state::{find_chat, lock, new_id, new_message, text, AppState, Pending, PendingAction, Res, Shared};
 
 const HISTORY: usize = 40;
@@ -240,7 +241,8 @@ fn emit_tool(app: &AppHandle, chat_id: &str, bot_id: &str, event: AgentEvent) {
 }
 
 pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn) -> Result<TurnReply> {
-    let Turn { bot, chat_id, own_chat, request } = turn;
+    let Turn { bot, chat_id, own_chat, mut request } = turn;
+    request.instructions = with_note(&request.instructions, &state.tool_lessons.note(&bot.id));
     let _ = app.emit("reply:delta", ReplyDelta { chat_id: &chat_id, bot_id: &bot.id, text: "" });
     if bot.connection.provider.is_plan() {
         let emitter = app.clone();
@@ -283,6 +285,7 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
     };
     let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id, bot, own_chat, browser, application, connectors };
     let outcome = agent::run(request, &host, &approver, move |event| emit_tool(&emitter, &id, &bot_id, event)).await?;
+    state.tool_lessons.learn(&host.bot.id, &outcome.steps);
     Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task })
 }
 

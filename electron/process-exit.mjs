@@ -46,7 +46,7 @@ const FRAME = /^\s+at\s/;
 const CRASHPAD_NOISE = /crashpad[\\/]client[\\/]crashpad_client_win\.cc:\d+\] not connected\s*$/;
 
 // the properties Node prints under a thrown error's header ({ code: ..., errcode: 10, errstr: 'disk I/O error' }) describe
-// that header: on their own the scrub turns node:sqlite's errstr into "errstr: [text]" (#521)
+// that header: on their own the scrub turns node:sqlite's errstr into "errstr: [text]"
 const PROPERTY = /^\s+[A-Za-z_$][\w$]*: /;
 // SQLite's own fixed wording (sqlite3_errstr) and result code, which carry nothing of the person's: kept as they are
 const SQLITE_ERRSTR = /^\s+errstr: '([A-Za-z][A-Za-z /]{2,60})',?$/;

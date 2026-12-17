@@ -30,6 +30,7 @@ import { rebuiltSessionNotice } from "../resume-recovery.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { MCP_RESTART_ENV } from "../mcp-app-catalog.ts";
 import * as procs from "../procs.ts";
+import { botBox } from "../bot-box/box.ts";
 import { autoVerdict } from "../auto-approve.ts";
 import { formatQuestionAnswers } from "../../shared/ask-question.ts";
 import { testRunMounts } from "../dry-run-mounts.ts";
@@ -871,6 +872,21 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
         expect(turn).toMatchObject({ permissions: "dusk-workspace" });
         expect(turn).not.toHaveProperty("sandboxPolicy");
       }
+    });
+
+    it.each(["ask", "auto"] as const)("runs %s in the bot box without Codex's own sandbox, which cannot start inside it", async (approvalMode) => {
+      vi.stubEnv("DUSK_CODEX_WARM", "0");
+      vi.spyOn(botBox, "enabled").mockReturnValue(true);
+      await create({ mode: "resume", environment: { FAKE_CODEX_IN_BOX: "1" } });
+      const cwd = join(DATA_DIR, "task-workspaces", "b-own", `t-box-${approvalMode}`);
+      mkdirSync(cwd, { recursive: true });
+      const { completed, calls } = await turnCalls(`t-box-${approvalMode}`, { approvalMode, cwd, botId: "b-own" });
+      expect(completed).toMatchObject({ ok: true });
+      const thread = calls.find((call) => call.method === "thread/start")!.params;
+      expect(thread).toMatchObject({ sandbox: "danger-full-access", approvalPolicy: "on-request", approvalsReviewer: approvalMode === "auto" ? "auto_review" : "user" });
+      expect(thread).not.toHaveProperty("permissions");
+      expect(thread.config?.permissions).toBeUndefined();
+      expect(calls.find((call) => call.method === "turn/start")!.params).toMatchObject({ approvalPolicy: "on-request", sandboxPolicy: { type: "dangerFullAccess" } });
     });
 
     it("leaves Full as it was", async () => {

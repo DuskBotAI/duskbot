@@ -36,6 +36,8 @@
 //   FAKE_CODEX_STARTUP_LOG  append {pid, at, event: "initialize" | "turn/start"} per launch
 //   FAKE_CODEX_START_ERROR  JSON-RPC error rejecting thread/start
 //   FAKE_CODEX_REJECT_PERMISSIONS  "1": refuse a named `permissions` profile, as an app-server without profiles does
+//   FAKE_CODEX_IN_BOX       "1": run as codex-cli 0.177 does in the bot box, whose seccomp refuses its bubblewrap: a
+//                           profile without full disk reads fails thread/start while reading AGENTS.md
 //   FAKE_CODEX_MCP_FAILED  MCP server whose startup fails (`mcpServer/startupStatus/updated`) as thread/start begins
 //   FAKE_CODEX_RESTORED_USAGE  report 100/50/10 tokens used before turn/start, as a resumed thread can
 //   FAKE_CODEX_STEER_ERROR  JSON-RPC error rejecting turn/steer
@@ -659,6 +661,8 @@ process.stdin.on("data", (chunk) => {
         }
         if (process.env.FAKE_CODEX_START_ERROR) {
           out({ jsonrpc: "2.0", id: msg.id, error: JSON.parse(process.env.FAKE_CODEX_START_ERROR) });
+        } else if (process.env.FAKE_CODEX_IN_BOX === "1" && threadProfile(msg.params ?? {}) && Object.values(msg.params.config.permissions[threadProfile(msg.params)!].filesystem ?? {}).includes("none")) {
+          out({ jsonrpc: "2.0", id: msg.id, error: { code: -32603, message: "error creating thread: failed to load AGENTS.md instructions for environment `local`: fs sandbox helper failed with status exit status: 1: bwrap: Failed to make / slave: Operation not permitted" } });
         } else if (msg.params?.permissions && (!experimentalApi || mode === "config-profile-unsupported" || process.env.FAKE_CODEX_REJECT_PERMISSIONS === "1")) {
           out({ jsonrpc: "2.0", id: msg.id, error: { code: -32602, message: "experimental API required for permissions" } });
         } else if (undefaultedProfile(msg.params)) {

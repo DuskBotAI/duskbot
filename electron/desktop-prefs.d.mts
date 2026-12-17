@@ -75,3 +75,9 @@ export declare function registerDesktopPrefs(options: {
    * the app to start again; `changed()`, the pages hear it. */
   frame?: { made(): boolean | null; restarts: boolean; changed(): void } | null;
 }): null;
+export declare function registerLocalInMenu(options: {
+  ipcMain: { handle(channel: string, handler: (event: unknown, ...args: unknown[]) => unknown): void };
+  guard(handler: (event: unknown, ...args: unknown[]) => unknown): (event: unknown, ...args: unknown[]) => unknown;
+  prefs(): DesktopPrefs | null;
+  offered(): boolean;
+}): { hidden(): boolean };

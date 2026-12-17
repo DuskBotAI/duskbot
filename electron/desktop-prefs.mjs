@@ -191,3 +191,16 @@ export function registerDesktopPrefs({ prefs: given, ipcMain, read, write, page,
   }));
   return null;
 }
+
+/**
+ * Whether the Server menu lists This computer while another place is on screen, on any page of the window (`guard`:
+ * main's), changed there only from the person's click, which the preload checks. `offered()`: there is another place to
+ * list; with none, This computer always shows. Settings keeps it listed either way, so hiding it is never a dead end.
+ */
+export function registerLocalInMenu({ ipcMain, guard, prefs, offered }) {
+  const hidden = () => offered() && prefs()?.hideLocal() === true;
+  const state = () => ({ offered: offered(), hidden: prefs()?.hideLocal() === true });
+  ipcMain.handle("workspaces:local-in-menu", guard(() => state()));
+  ipcMain.handle("workspaces:hide-local", guard((_event, on) => { prefs()?.setHideLocal(on === true); return state(); }));
+  return { hidden };
+}

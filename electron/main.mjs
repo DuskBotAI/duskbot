@@ -109,7 +109,7 @@ import { ACCOUNT_PAGES, installCloudPlanIpc } from "./cloud-plan-ipc.mjs";
 import { cloudLinkOpensSheet, colorDotIcons, createCloudLook, placeKindIcons, createCloudReadyNotice, installCloudBuy, lookFile } from "./cloud-buy.mjs";
 import { chromiumFirstFetch } from "./account-fetch.mjs"; import { createAccountEnroll } from "./account-enroll.mjs"; import { cloudMoveLinkWorkspace, createServerEnroll } from "./server-enroll.mjs"; import { accountGateRequired, installAccountGate } from "./account-gate.mjs"; import { carryWelcomeToCloud } from "./cloud-welcome-carry.mjs"; import { carriedEngines, localAiSignIns } from "./ai-signins-carry.mjs"; import { holdUntilPainted, PAINTED_SCRIPT } from "./paint-hold.mjs";
 import { createTrialNotices } from "./cloud-trial-notice.mjs";
-import { createDesktopPrefs, DESKTOP_PORTS, jsonFile, registerDesktopPrefs } from "./desktop-prefs.mjs";
+import { createDesktopPrefs, DESKTOP_PORTS, jsonFile, registerDesktopPrefs, registerLocalInMenu } from "./desktop-prefs.mjs";
 import { installMacPermissions } from "./mac-permissions.mjs";
 import { createDesktopIncludedX } from "./included-x.mjs"; import { createDesktopIncludedPages } from "./included-pages.mjs"; import { createDesktopIncludedXIndex } from "./included-x-index.mjs"; import { createDesktopIncludedArtifacts } from "./included-artifacts.mjs"; import { createArtifactsOpener } from "./artifacts-open.mjs"; import { createArtifactsPanel } from "./artifacts-panel.mjs";
 import { createLastSeenStore } from "./cloud-last-seen.mjs";
@@ -3218,7 +3218,7 @@ async function workspaceMenuRows(from, kindIcon) { // the native menu's rows; th
   await cloudOffersReady(); return workspaceMenuTemplate(environmentsState, {
     onSwitch: (id) => void workspaceMenuAction(() => switchEnvironment(id)), onConnect: () => void workspaceMenuAction(openWorkspaceSettings), onForget: (id) => void workspaceMenuAction(() => forgetEnvironment(id)),
     ...(serverCanMove(environmentsState.activeId) ? { onCloudMove: (id) => void askServerCloudMove(id).catch(error => slog(`cloud move menu: ${error?.message ?? error}`)) } : {}),
-    ...cloudMenuOptions(from === "howto" ? "app_howto" : "app_menu"), kindIcon, onLocal: () => void openThisComputer(), localShown: localShown(), hideLocal: localHideOffered() && desktopPrefs?.hideLocal() === true,
+    ...cloudMenuOptions(from === "howto" ? "app_howto" : "app_menu"), kindIcon, onLocal: () => void openThisComputer(), localShown: localShown(), hideLocal: localInMenu.hidden(),
     ...(await placesMenuOptions({ homeOrigin: homeWindow.cloudOrigin(), cloud: cloudHomeEntry(), home: oneHome.away() || ownHome?.away() === true, platform: process.platform, port: SERVER_PORT })),
   });
 }
@@ -3237,12 +3237,7 @@ ipcMain.handle("workspaces:menu", workspaceOnly(async (_event, from) => {
     workspaceMenuOpen = false;
   }
 }));
-registerWorkspacePageMenu(ipcMain, localWorkspaceOnly, (from) => workspaceMenuRows(from, (kind) => kind));
-// This computer can leave the Server menu only while another place is there to list; Settings always keeps it.
-function localHideOffered() { return environmentsState.environments.length > 0 || Boolean(homeWindow.cloudOrigin()); }
-const localInMenu = () => ({ offered: localHideOffered(), hidden: desktopPrefs?.hideLocal() === true });
-ipcMain.handle("workspaces:local-in-menu", workspaceOnly(() => localInMenu()));
-ipcMain.handle("workspaces:hide-local", workspaceOnly((_event, hidden) => { desktopPrefs?.setHideLocal(hidden === true); return localInMenu(); }));
+registerWorkspacePageMenu(ipcMain, localWorkspaceOnly, (from) => workspaceMenuRows(from, (kind) => kind)); const localInMenu = registerLocalInMenu({ ipcMain, guard: workspaceOnly, prefs: () => desktopPrefs, offered: () => environmentsState.environments.length > 0 || Boolean(homeWindow.cloudOrigin()) });
 
 ipcMain.handle("desktop:capabilities", async (event) =>
   desktopCapabilities({

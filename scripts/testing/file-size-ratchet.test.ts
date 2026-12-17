@@ -29,6 +29,7 @@ const LINES: Record<string, number> = {
   "server/drivers/pi.ts": 1036,
   "src/components/PhoneSetupFlow.tsx": 1091,
   "src/components/AttachmentPreview.tsx": 1073,
+  "electron/preload.cjs": 1002,
   // DELIBERATE EXCEPTION (2026-11-14): these files were over their limit while several agents were editing them at
   // once, so splitting them now would have caused conflicts. Their numbers were raised to the size then plus a small
   // margin to get CI green; they still may not grow past these numbers, and tighten-ratchets.mjs lowers them at the

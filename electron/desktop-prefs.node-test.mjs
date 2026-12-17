@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
-import { createDesktopPrefs, DESKTOP_NOTICES, DESKTOP_PORTS, jsonFile, registerDesktopPrefs } from "./desktop-prefs.mjs";
+import { createDesktopPrefs, DESKTOP_NOTICES, DESKTOP_PORTS, jsonFile, registerDesktopPrefs, registerLocalInMenu } from "./desktop-prefs.mjs";
 import { ONBOARDING_CLOUD_HINT, onboardingHints, WELCOME_VERSION } from "./onboarding-record.mjs";
 
 const require = createRequire(import.meta.url);
@@ -442,4 +442,18 @@ test("This computer stays in the Server menu until the person hides it, and the 
   assert.equal(Object.hasOwn(disk, "hideLocal"), false);
   disk = { hideLocal: "yes" };
   assert.equal(store().hideLocal(), false);
+});
+
+test("the Server menu hides This computer only while the person chose it and another place is there to list", async () => {
+  const handlers = new Map();
+  let disk = null, others = true;
+  const prefs = createDesktopPrefs({ read: () => disk, write: value => { disk = value; } });
+  const menu = registerLocalInMenu({ ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) }, guard: handler => handler, prefs: () => prefs, offered: () => others });
+  assert.deepEqual(await handlers.get("workspaces:local-in-menu")({}), { offered: true, hidden: false });
+  assert.equal(menu.hidden(), false);
+  assert.deepEqual(await handlers.get("workspaces:hide-local")({}, true), { offered: true, hidden: true });
+  assert.equal(menu.hidden(), true);
+  others = false;
+  assert.equal(menu.hidden(), false);
+  assert.deepEqual(await handlers.get("workspaces:local-in-menu")({}), { offered: false, hidden: true });
 });

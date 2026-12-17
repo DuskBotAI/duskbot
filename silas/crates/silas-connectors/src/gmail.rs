@@ -39,6 +39,7 @@ pub const CONFIRMATION_QUERY: &str =
     r#"newer_than:1y {"thank you for applying" "application received" "thanks for applying" "your application to"}"#;
 
 const CREDENTIAL: &str = "Silas/Connections/GmailReadonly";
+const CLIENT: &str = "Silas/Connections/GoogleClient";
 
 pub const READ_SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly";
 /// Needed to create drafts and send; credentials granted before it existed must sign in again.
@@ -71,7 +72,7 @@ fn covers(granted: &str, wanted: &str) -> bool {
 }
 
 /// A Google OAuth client for installed (desktop) apps.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GoogleClient {
     pub client_id: String,
     pub client_secret: String,
@@ -104,23 +105,49 @@ impl GoogleClient {
     }
 }
 
-/// The Google client file: `google-desktop-client.json` beside the app, or the only
-/// `client_secret_*.apps.googleusercontent.com.json` in Downloads.
-pub fn find_google_client(app_dir: Option<&Path>, downloads: Option<&Path>) -> Option<PathBuf> {
-    let bundled = app_dir.map(|dir| dir.join("google-desktop-client.json"));
-    if let Some(path) = bundled.filter(|p| p.is_file()) {
-        return Some(path);
+/// The Google client file Silas can use without asking: `google-desktop-client.json` beside the app,
+/// else the newest `client_secret_*.json` download in `dirs` that is a desktop client.
+pub fn find_google_client(app_dir: Option<&Path>, dirs: &[PathBuf]) -> Option<(PathBuf, GoogleClient)> {
+    if let Some(path) = app_dir.map(|dir| dir.join("google-desktop-client.json")).filter(|p| p.is_file()) {
+        if let Ok(client) = GoogleClient::from_file(&path) {
+            return Some((path, client));
+        }
     }
-    let mut candidates = std::fs::read_dir(downloads?).ok()?.flatten().filter_map(|entry| {
-        let path = entry.path();
-        let name = path.file_name()?.to_str()?;
-        (name.starts_with("client_secret_")
-            && name.ends_with(".apps.googleusercontent.com.json")
-            && entry.file_type().ok()?.is_file())
-        .then_some(path)
-    });
-    let only = candidates.next()?;
-    candidates.next().is_none().then_some(only)
+    dirs.iter()
+        .filter_map(|dir| std::fs::read_dir(dir).ok())
+        .flat_map(|entries| entries.flatten())
+        .filter_map(|entry| {
+            let path = entry.path();
+            let name = path.file_name()?.to_str()?;
+            let named = name.starts_with("client_secret") && name.ends_with(".json");
+            let meta = entry.metadata().ok().filter(|m| named && m.is_file() && m.len() < 64 * 1024)?;
+            let client = GoogleClient::from_file(&path).ok()?;
+            Some((meta.modified().ok(), path, client))
+        })
+        .max_by_key(|(modified, ..)| *modified)
+        .map(|(_, path, client)| (path, client))
+}
+
+/// The Google client Silas keeps after the first sign-in, so later connections need no file. Older
+/// versions kept it only inside the Google credential.
+pub fn saved_client() -> Result<Option<GoogleClient>> {
+    saved_client_in(&Keychain)
+}
+
+pub fn save_client(client: &GoogleClient) -> Result<()> {
+    Keychain.write(CLIENT, &serde_json::to_string(client)?)
+}
+
+fn saved_client_in(store: &impl SecretStore) -> Result<Option<GoogleClient>> {
+    if let Some(text) = store.read(CLIENT)? {
+        return serde_json::from_str(&text).map(Some).context("Invalid saved Google client");
+    }
+    Ok(match stored_in(store)? {
+        Some(GmailAuth::OAuth(saved)) if !saved.google_id.is_empty() => {
+            Some(GoogleClient { client_id: saved.google_id, client_secret: saved.google_secret })
+        }
+        _ => None,
+    })
 }
 
 /// Google access granted through OAuth: the products in `scope`.
@@ -493,17 +520,34 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     #[test]
-    fn discovers_a_single_download_and_prefers_the_configured_app_client() {
+    fn finds_the_newest_desktop_client_download_and_prefers_the_app_client() {
         let dir = tempfile::tempdir().unwrap();
+        let dirs = [dir.path().to_path_buf()];
         let file = |name: &str| dir.path().join(name);
-        let one = file("client_secret_alpha.apps.googleusercontent.com.json");
-        std::fs::write(&one, "{}").unwrap();
-        assert_eq!(find_google_client(None, Some(dir.path())), Some(one));
-        std::fs::write(file("client_secret_beta.apps.googleusercontent.com.json"), "{}").unwrap();
-        assert!(find_google_client(None, Some(dir.path())).is_none());
-        let app_client = file("google-desktop-client.json");
-        std::fs::write(&app_client, "{}").unwrap();
-        assert_eq!(find_google_client(Some(dir.path()), Some(dir.path())), Some(app_client));
+        let desktop = |id: &str| format!(r#"{{"installed":{{"client_id":"{id}","client_secret":"s"}}}}"#);
+        assert!(find_google_client(None, &dirs).is_none());
+        std::fs::write(file("client_secret_web.apps.googleusercontent.com.json"), r#"{"web":{"client_id":"w","client_secret":"s"}}"#).unwrap();
+        assert!(find_google_client(None, &dirs).is_none());
+        let old = file("client_secret_old.apps.googleusercontent.com.json");
+        std::fs::write(&old, desktop("old")).unwrap();
+        assert_eq!(find_google_client(None, &dirs).unwrap().0, old);
+        std::thread::sleep(Duration::from_millis(20));
+        std::fs::write(file("client_secret_new (1).json"), desktop("new")).unwrap();
+        assert_eq!(find_google_client(None, &dirs).unwrap().1.client_id, "new");
+        std::fs::write(file("google-desktop-client.json"), desktop("app")).unwrap();
+        assert_eq!(find_google_client(Some(dir.path()), &dirs).unwrap().1.client_id, "app");
+    }
+
+    #[test]
+    fn the_client_outlives_the_connection_and_older_credentials_still_supply_it() {
+        let store = MemoryStore::default();
+        assert!(saved_client_in(&store).unwrap().is_none());
+        store.write(CREDENTIAL, r#"{"googleId":"i","googleSecret":"s","googleToken":"t"}"#).unwrap();
+        assert_eq!(saved_client_in(&store).unwrap().unwrap().client_id, "i");
+        store.write(CREDENTIAL, r#"{"email":"me@gmail.com","appPassword":"abcd"}"#).unwrap();
+        assert!(saved_client_in(&store).unwrap().is_none());
+        store.write(CLIENT, r#"{"client_id":"kept","client_secret":"s"}"#).unwrap();
+        assert_eq!(saved_client_in(&store).unwrap().unwrap().client_id, "kept");
     }
 
     #[test]

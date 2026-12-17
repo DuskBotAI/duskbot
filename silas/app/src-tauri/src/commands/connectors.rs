@@ -13,7 +13,7 @@ use silas_connectors::imap::{self, AppPassword};
 use silas_connectors::mcp::{self, McpTransport};
 use silas_core::connectors::{ConnectorConfig, ConnectorKind, ToolOverride, ToolRisk};
 use silas_core::profile;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::dto::{BrowserEvent, BrowserStatusView, CheckOutcome, ReplyDone};
@@ -123,6 +123,25 @@ pub struct GmailConnect {
     client_file: Option<String>,
 }
 
+const NEEDS_CLIENT_FILE: &str = "Choose your Google desktop client file.";
+
+/// Where the Google client comes from when Connect needs no file: "saved" after an earlier sign-in, or
+/// the path of a downloaded client file.
+fn known_google_client(app: &AppHandle) -> Res<Option<(String, GoogleClient)>> {
+    if let Some(client) = gmail::saved_client().map_err(text)? {
+        return Ok(Some(("saved".into(), client)));
+    }
+    let path = app.path();
+    let dirs: Vec<PathBuf> = [path.download_dir(), path.desktop_dir(), path.document_dir()].into_iter().flatten().collect();
+    let app_dir = std::env::current_exe().ok().and_then(|exe| exe.parent().map(PathBuf::from));
+    Ok(gmail::find_google_client(app_dir.as_deref(), &dirs).map(|(file, client)| (file.display().to_string(), client)))
+}
+
+#[tauri::command]
+pub fn google_client_source(app: AppHandle) -> Res<Option<String>> {
+    Ok(known_google_client(&app)?.map(|(source, _)| source))
+}
+
 #[tauri::command]
 pub async fn gmail_connect(app: AppHandle, request: GmailConnect) -> Res<CheckOutcome> {
     let auth = match request.mode.as_str() {
@@ -140,15 +159,15 @@ pub async fn gmail_connect(app: AppHandle, request: GmailConnect) -> Res<CheckOu
         "oauth" => {
             let client = match request.client_file {
                 Some(file) => GoogleClient::from_file(&PathBuf::from(file)).map_err(text)?,
-                None => match gmail::stored().map_err(text)? {
-                    Some(GmailAuth::OAuth(saved)) => GoogleClient { client_id: saved.google_id, client_secret: saved.google_secret },
-                    _ => return Err("Choose your Google desktop client file.".into()),
-                },
+                None => known_google_client(&app)?.map(|(_, client)| client).ok_or(NEEDS_CLIENT_FILE)?,
             };
             let authorization = gmail::connect_google(&client).await.map_err(text)?;
             app.opener().open_url(authorization.url.clone(), None::<&str>).map_err(|e| e.to_string())?;
             match authorization.finish().await {
-                Ok(credential) => GmailAuth::OAuth(credential),
+                Ok(credential) => {
+                    gmail::save_client(&client).map_err(text)?;
+                    GmailAuth::OAuth(credential)
+                }
                 Err(error) => return Ok(CheckOutcome::failed(text(error))),
             }
         }

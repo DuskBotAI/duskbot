@@ -847,6 +847,8 @@ mockIPC(
         return { ok: true, message: "Signed in to Codex CLI as avery@example.com." };
       case "subscription_sign_in":
         return { ok: true, message: "Sign-in opened in a terminal. Finish there, then check the connection." };
+      case "google_client_source":
+        return "saved";
       case "lm_studio_models":
         return [
           { id: "qwen2.5-7b-instruct", loaded: true, vision: false, tools: true, maxContext: 32768, loadedContext: 4096 },
@@ -1015,7 +1017,7 @@ mockIPC(
       case "plugin:opener|open_url":
         return null;
       case "update_status":
-        return updateDismissed ? null : { version: "0.18.0", name: "Silas 0.18.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.18.0" };
+        return updateDismissed ? null : { version: "0.18.1", name: "Silas 0.18.1", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.18.1" };
       case "update_dismiss":
         updateDismissed = true;
         return null;

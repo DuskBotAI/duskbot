@@ -16,7 +16,7 @@
   let password = $state("");
   let busy = $state(false);
   let gmail = $state<{ text: string; ok: boolean } | null>(null);
-  /** "saved" once Silas has the Google client, a found client file's path, or null when it must ask. */
+  /** "built-in" when this build carries Silas's own Google client, "saved" once Silas has the person's, a found client file's path, or null when it must ask. */
   let clientSource = $state<string | null>(null);
 
   $effect(() => {
@@ -73,6 +73,47 @@
   <button role="tab" aria-selected={mode === "password"} class:on={mode === "password"} onclick={() => (mode = "password")}>App password</button>
 </div>
 {#if mode === "oauth"}
+  {#if clientSource === "built-in"}
+    <p class="note">Choose Connect, sign in to Google and tick every box. One sign-in opens Gmail, Drive, Docs, Sheets and Calendar.</p>
+    <div class="row">
+      <button class="btn primary" onclick={() => connectOauth()} disabled={busy}>Connect with Google</button>
+    </div>
+    <details class="own">
+      <summary>Use my own Google Cloud client instead</summary>
+      {@render ownClientSteps()}
+      <div class="row"><button class="btn ghost" onclick={() => connectOauth(true)} disabled={busy}>Choose client file</button></div>
+    </details>
+  {:else}
+    {@render ownClientSteps()}
+    {#if clientSource === "saved"}
+      <p class="note ok-text">Silas already has your Google client, so Connect goes straight to Google’s sign-in.</p>
+    {:else if clientSource}
+      <p class="note ok-text">Found your Google client file: {clientSource.split(/[\\/]/).pop()}. Connect uses it and remembers it.</p>
+    {:else}
+      <p class="note">Connect asks for the downloaded JSON file once. Silas remembers it after that.</p>
+    {/if}
+    <div class="row">
+      <button class="btn primary" onclick={() => connectOauth()} disabled={busy}>Connect with Google</button>
+      {#if clientSource}<button class="btn ghost" onclick={() => connectOauth(true)} disabled={busy}>Use a different client file</button>{/if}
+    </div>
+  {/if}
+{:else}
+  <form class="form" onsubmit={connectPassword}>
+    <p class="note">
+      Create a 16-character
+      <button type="button" class="link" onclick={() => openExternal("https://myaccount.google.com/apppasswords")}>app password</button>
+      (Google asks for 2-Step Verification first). Silas reads mail over IMAP.
+    </p>
+    <div class="two">
+      <label class="field"><span>Gmail address</span><input class="input" bind:value={address} placeholder="you@gmail.com" spellcheck="false" /></label>
+      <label class="field"><span>App password</span><input class="input" type="password" bind:value={password} autocomplete="off" /></label>
+    </div>
+    <div class="row"><button class="btn primary" type="submit" disabled={busy || !address.trim() || !password}>Connect</button></div>
+  </form>
+{/if}
+{#if gmail}<p class="note" class:ok-text={gmail.ok} class:warn-text={!gmail.ok}>{gmail.text}</p>{/if}
+
+{#snippet ownClientSteps()}
   <ol class="steps">
     <li>
       In
@@ -91,32 +132,7 @@
     </li>
     <li>Choose Connect. One Google sign-in opens Gmail, Drive, Docs, Sheets and Calendar; tick every box.</li>
   </ol>
-  {#if clientSource === "saved"}
-    <p class="note ok-text">Silas already has your Google client, so Connect goes straight to Google’s sign-in.</p>
-  {:else if clientSource}
-    <p class="note ok-text">Found your Google client file: {clientSource.split(/[\\/]/).pop()}. Connect uses it and remembers it.</p>
-  {:else}
-    <p class="note">Connect asks for the downloaded JSON file once. Silas remembers it after that.</p>
-  {/if}
-  <div class="row">
-    <button class="btn primary" onclick={() => connectOauth()} disabled={busy}>Connect with Google</button>
-    {#if clientSource}<button class="btn ghost" onclick={() => connectOauth(true)} disabled={busy}>Use a different client file</button>{/if}
-  </div>
-{:else}
-  <form class="form" onsubmit={connectPassword}>
-    <p class="note">
-      Create a 16-character
-      <button type="button" class="link" onclick={() => openExternal("https://myaccount.google.com/apppasswords")}>app password</button>
-      (Google asks for 2-Step Verification first). Silas reads mail over IMAP.
-    </p>
-    <div class="two">
-      <label class="field"><span>Gmail address</span><input class="input" bind:value={address} placeholder="you@gmail.com" spellcheck="false" /></label>
-      <label class="field"><span>App password</span><input class="input" type="password" bind:value={password} autocomplete="off" /></label>
-    </div>
-    <div class="row"><button class="btn primary" type="submit" disabled={busy || !address.trim() || !password}>Connect</button></div>
-  </form>
-{/if}
-{#if gmail}<p class="note" class:ok-text={gmail.ok} class:warn-text={!gmail.ok}>{gmail.text}</p>{/if}
+{/snippet}
 
 <style>
   .upgrade {
@@ -160,6 +176,17 @@
     gap: 6px;
     font-size: 13px;
     color: var(--soft);
+  }
+
+  .own summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .own[open] {
+    display: grid;
+    gap: 10px;
   }
 
   .link {

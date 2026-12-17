@@ -125,9 +125,12 @@ pub struct GmailConnect {
 
 const NEEDS_CLIENT_FILE: &str = "Choose your Google desktop client file.";
 
-/// Where the Google client comes from when Connect needs no file: "saved" after an earlier sign-in, or
-/// the path of a downloaded client file.
+/// Where the Google client comes from when Connect needs no file: "built-in" when this build carries
+/// Silas's own client, "saved" after an earlier sign-in, or the path of a downloaded client file.
 fn known_google_client(app: &AppHandle) -> Res<Option<(String, GoogleClient)>> {
+    if let Some(client) = GoogleClient::built_in() {
+        return Ok(Some(("built-in".into(), client)));
+    }
     if let Some(client) = gmail::saved_client().map_err(text)? {
         return Ok(Some(("saved".into(), client)));
     }
@@ -165,7 +168,9 @@ pub async fn gmail_connect(app: AppHandle, request: GmailConnect) -> Res<CheckOu
             app.opener().open_url(authorization.url.clone(), None::<&str>).map_err(|e| e.to_string())?;
             match authorization.finish().await {
                 Ok(credential) => {
-                    gmail::save_client(&client).map_err(text)?;
+                    if GoogleClient::built_in().as_ref() != Some(&client) {
+                        gmail::save_client(&client).map_err(text)?;
+                    }
                     GmailAuth::OAuth(credential)
                 }
                 Err(error) => return Ok(CheckOutcome::failed(text(error))),

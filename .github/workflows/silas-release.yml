@@ -144,6 +144,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.SILAS_UPDATER_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+          # Silas's own Google desktop client, so Connect with Google needs no client file.
+          SILAS_GOOGLE_CLIENT_ID: ${{ secrets.SILAS_GOOGLE_CLIENT_ID }}
+          SILAS_GOOGLE_CLIENT_SECRET: ${{ secrets.SILAS_GOOGLE_CLIENT_SECRET }}
         with:
           projectPath: silas/app
           tauriScript: pnpm tauri

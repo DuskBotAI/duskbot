@@ -52,7 +52,8 @@ export function useAdvancedSwitches() {
       const on = advancedFeature(config, feature.key);
       // a piece that shows alongside another turns that one on with it
       return {
-        key: feature.key, title: t(ROWS[feature.key].title), hint: t(ROWS[feature.key].hint), on,
+        key: feature.key, title: t(ROWS[feature.key].title), on,
+        hint: feature.needs ? `${t(ROWS[feature.key].hint)} ${t("settings.advancedTab.needs", { name: t(ROWS[feature.needs].title) })}` : t(ROWS[feature.key].hint),
         toggle: () => void save(!on && feature.needs ? { [feature.key]: true, [feature.needs]: true } : { [feature.key]: !on }),
       };
     }),

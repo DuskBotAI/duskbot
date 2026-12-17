@@ -702,6 +702,8 @@ describe("agents-proxy MCP surface", () => {
       "message_person",
       "report_bug",
       "app_settings",
+      "manage_dusk",
+      "manage_bot_skills",
       "connect_ai_key",
       "chat_app_bots",
       "memory_update",
@@ -837,7 +839,7 @@ describe("agents-proxy MCP surface", () => {
     expect(schedule.properties.expression.description).toContain("0 9 L * *");
     expect(schedule.properties.expression.description).toContain("MON#2");
     expect(schedule.properties.timeZone.description).toContain("IANA");
-    expect(create.description).toContain("never ask for confirmation first");
+    expect(create.description).toContain("never ask first");
     expect(fullInputSchema("trigger")).toMatchObject({ properties: { timeout_minutes: { minimum: 5, maximum: 240 }, schedule: { properties: { every_minutes: { minimum: 5, maximum: 1_440 } } } } });
     expect(schedule.properties.weekdays.items.enum).toEqual([
       "monday",
@@ -962,6 +964,14 @@ describe("agents-proxy MCP surface", () => {
     expect(slow.result.isError).toBe(true);
     expect(slow.result.content[0].text).toContain("ran past its time limit");
     expect(slow.result.content[0].text).toContain("partial");
+
+    execResponse = { exitCode: 137, stdout: "", stderr: "npm warn deprecated\n", timedOut: false, stopped: "memory", memoryLimitBytes: 5.5 * 1024 ** 3 };
+    const oom = await callTool("vm_exec", { command: "npm install" });
+    expect(oom.result.isError).toBe(true);
+    expect(oom.result.content[0].text).toMatch(/^The command was killed: the computer ran out of memory \(5\.5 GB limit/);
+    expect(oom.result.content[0].text).toContain("npm install --maxsockets=2");
+    expect(oom.result.content[0].text).not.toContain("time limit");
+    expect(oom.result.content[0].text).toContain("npm warn deprecated");
 
     execStatus = 409;
     execResponse = { error: "You have no Local VM desktop in this turn, so there is nowhere to run a command." };
@@ -2469,7 +2479,7 @@ describe("tool bridge", () => {
   /** The main child's switches: a Chief with skills. */
   const CHIEF = { DUSK_SKILL_AUTHORING_ENABLED: "1", DUSK_CHIEF_OF_STAFF: "1", DUSK_COMPUTER_SELECTION: "1" };
   const CHIEF_ONLY = ["list_team_setup", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
-  const HOT = ["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger"];
+  const HOT = ["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger", "delete_trigger"];
   let chief: Rpc;
   let plain: Rpc;
   let off: Rpc;
@@ -2525,8 +2535,8 @@ describe("tool bridge", () => {
       expect(await describes(chief), name).toContain(name);
       expect(await describes(plain), name).not.toContain(name);
     }
-    expect(await describes(chief)).toContain("trigger");
-    expect(await describes(plain)).toContain("delete_trigger");
+    expect(await describes(chief)).toContain("wait_until");
+    expect(await describes(plain)).toContain("cancel_wait");
     // find_tool is a read and carries the marks the catalog's reads do; use_tool claims nothing
     const [findTool, useTool] = (await listed(chief)).slice(-2);
     expect(findTool.annotations).toEqual(unbridged.get("trigger_info").annotations);
@@ -2551,9 +2561,9 @@ describe("tool bridge", () => {
 
   it("find_tool finds a hidden tool from a natural request, with the description and schema the unbridged turn lists", async () => {
     const unbridged = new Map((await listed(rpc)).map((tool) => [tool.name, tool]));
-    const matches = matchesOf(await find(chief, "delete one of my routines for good"));
+    const matches = matchesOf(await find(chief, "cancel a wait I set earlier"));
     expect(matches.length).toBeLessThanOrEqual(3);
-    const { name, description, inputSchema } = unbridged.get("delete_trigger");
+    const { name, description, inputSchema } = unbridged.get("cancel_wait");
     expect(matches[0]).toEqual({ name, description, inputSchema });
     expect(matchesOf(await find(chief, "create a new specialist bot"))[0]!.name).toBe("create_bot");
     // a search that could not be made is a failed call, told how to search

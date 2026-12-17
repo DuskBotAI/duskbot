@@ -54,7 +54,8 @@ export interface VersionRecord {
   createdAt: Date;
 }
 
-export interface SessionRecord { _id: string; tokenHash: string; accountId: string; createdAt: Date; checkedAt: Date; expiresAt: Date }
+/** `accountSession`: the dusk bot web sign-in this session was made from; it ends when that sign-in does */
+export interface SessionRecord { _id: string; tokenHash: string; accountId: string; createdAt: Date; checkedAt: Date; expiresAt: Date; accountSession?: string | null }
 
 /** what this service knows of an account, from the account service at sign-in and every re-check */
 export interface AccountRecord {
@@ -78,13 +79,17 @@ export interface ReportRecord {
   details: string;
   reporterId: string | null;
   ipHash: string;
+  /** the reporter's IPv4 /24 or IPv6 /48, hashed */
+  networkHash?: string;
+  /** Security: only a report from an account a day old counts toward the automatic hold, so fresh accounts cannot freeze an artifact */
+  countsToHold?: boolean;
   status: "open" | "actioned" | "dismissed";
   createdAt: Date;
   handledBy?: string;
 }
 
 export interface AuditRecord { at: Date; actor: string; action: string; artifactId: string | null; detail?: Record<string, string | number | boolean | null> }
-export type UsageField = "creates" | "versions" | "botWrites" | "dbWrites" | "samples" | "tokensIn" | "tokensOut";
+export type UsageField = "creates" | "versions" | "botWrites" | "dbWrites" | "samples" | "tokensIn" | "tokensOut" | "signupMails";
 
 export class DuplicateError extends Error {}
 
@@ -98,6 +103,8 @@ export interface ArtifactsRepo {
   /** moves head from `from` to `from + 1` while the artifact is in one of `states`; null when another write got there first */
   claimHead(id: string, from: number, states: ArtifactState[], set: { updatedAt: Date; lastEditedBy: Actor; title?: string }): Promise<ArtifactRecord | null>;
   updateArtifact(id: string, set: Partial<Omit<ArtifactRecord, "_id" | "ownerId" | "head" | "bytes" | "viewCount">>): Promise<ArtifactRecord | null>;
+  /** true when this call moved the artifact from `from` to `to`; false when it was not in `from` */
+  moveState(id: string, from: ArtifactState, to: ArtifactState): Promise<boolean>;
   addBytes(id: string, bytes: number): Promise<void>;
   incViews(id: string): Promise<void>;
   deleteArtifact(id: string): Promise<void>;
@@ -111,8 +118,8 @@ export interface ArtifactsRepo {
   getVersion(artifactId: string, n: number): Promise<VersionRecord | null>;
   latestVersion(artifactId: string, atMost: number): Promise<VersionRecord | null>;
   listVersions(artifactId: string, query: { before?: number; limit: number }): Promise<VersionRecord[]>;
-  /** unnamed versions beyond the newest `keep` */
-  versionsBeyond(artifactId: string, keep: number, limit: number): Promise<VersionRecord[]>;
+  /** unnamed versions beyond the newest `keep`, never one numbered in `spare` */
+  versionsBeyond(artifactId: string, keep: number, limit: number, spare?: number[]): Promise<VersionRecord[]>;
   deleteVersions(ids: string[]): Promise<void>;
   versionsOf(artifactId: string): Promise<VersionRecord[]>;
 
@@ -123,8 +130,8 @@ export interface ArtifactsRepo {
   deleteMember(id: string): Promise<void>;
   deleteMembersOf(artifactId: string): Promise<void>;
   membershipsOf(accountId: string, limit: number): Promise<MemberRecord[]>;
-  /** claims the invites to an address for the account that signed in with it */
-  matchInvites(email: string, accountId: string, at: Date): Promise<number>;
+  /** ties the invites to an address to the account that signed in with it; each still waits for that person to accept */
+  matchInvites(email: string, accountId: string): Promise<number>;
   deleteMembershipsOf(accountId: string, email: string | null): Promise<void>;
 
   insertSession(record: SessionRecord): Promise<void>;
@@ -142,9 +149,15 @@ export interface ArtifactsRepo {
   setReportsStatus(artifactId: string, status: ReportRecord["status"], by: string): Promise<void>;
 
   incUsage(accountId: string, day: string, field: UsageField, by?: number): Promise<void>;
+  /** counts one toward a day's field while it is under `max`; false, counting nothing, once it is there */
+  claimUsage(accountId: string, day: string, field: UsageField, max: number): Promise<boolean>;
   appendAudit(record: AuditRecord): Promise<void>;
+  /** adds one hit to a rate-limit window and answers its count; the window is forgotten after `windowEndsAt` */
+  hitRate(id: string, windowEndsAt: Date): Promise<number>;
   /** true the first time a visitor is seen on a day */
   markView(artifactId: string, day: string, visitorHash: string, expiresAt: Date): Promise<boolean>;
   deleteDocState(artifactId: string): Promise<void>;
+  /** rejects when the database does not answer */
+  ping(): Promise<void>;
   close(): Promise<void>;
 }

@@ -20,10 +20,9 @@ function normalise(system: string, dataDir: string, scratch: string): string {
     .replace(/\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?/g, "<date>");
 }
 
-it("keeps the one-on-one system prompt as approved and under its cap", async () => {
+async function renderPrompt(artifacts: "0" | "1"): Promise<string> {
   const scratch = mkdtempSync(join(tmpdir(), "dusk-prompt-surface-"));
-  // a release's prompt: Artifacts off whatever the shell says
-  const fixture = await launchVerificationServer({ ...process.env, TZ: "Asia/Kolkata", DUSK_ARTIFACTS: "0" },undefined, undefined, undefined, { scripted: true });
+  const fixture = await launchVerificationServer({ ...process.env, TZ: "Asia/Kolkata", DUSK_ARTIFACTS: artifacts },undefined, undefined, undefined, { scripted: true });
   const planPath = join(fixture.info.dataDir, "room-plan.json");
   const evidence = () => existsSync(`${planPath}.evidence.jsonl`)
     ? readFileSync(`${planPath}.evidence.jsonl`, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line))
@@ -34,13 +33,24 @@ it("keeps the one-on-one system prompt as approved and under its cap", async () 
     writeFileSync(planPath, JSON.stringify({ [bot.id]: { steps: [], reply: "Sure." } }));
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Every weekday at 8am send me my top 3 priorities.");
     await expect.poll(() => evidence().length, { timeout: 30_000 }).toBeGreaterThan(0);
-    const rendered = normalise(String(evidence().at(-1).system), fixture.info.dataDir, scratch);
-    if (process.env.UPDATE_PROMPT_SURFACE === "1") writeFileSync(SNAPSHOT, rendered);
-    expect(rendered.length, "the prompt grew past its cap: cut something before adding").toBeLessThanOrEqual(BUDGET_CHARS);
-    expect(rendered.length, `the prompt is ${rendered.length} characters: lower BUDGET_CHARS to keep the saving`).toBeGreaterThan(BUDGET_CHARS - RATCHET_SLACK);
-    expect(rendered, "the prompt changed: review the diff and rerun with UPDATE_PROMPT_SURFACE=1").toBe(readFileSync(SNAPSHOT, "utf8"));
+    return normalise(String(evidence().at(-1).system), fixture.info.dataDir, scratch);
   } finally {
     await fixture.close();
     rmSync(scratch, { recursive: true, force: true });
   }
+}
+
+it("keeps the one-on-one system prompt as approved and under its cap", async () => {
+  // a release's prompt: Artifacts off whatever the shell says
+  const rendered = await renderPrompt("0");
+  if (process.env.UPDATE_PROMPT_SURFACE === "1") writeFileSync(SNAPSHOT, rendered);
+  expect(rendered.length, "the prompt grew past its cap: cut something before adding").toBeLessThanOrEqual(BUDGET_CHARS);
+  expect(rendered.length, `the prompt is ${rendered.length} characters: lower BUDGET_CHARS to keep the saving`).toBeGreaterThan(BUDGET_CHARS - RATCHET_SLACK);
+  expect(rendered, "the prompt changed: review the diff and rerun with UPDATE_PROMPT_SURFACE=1").toBe(readFileSync(SNAPSHOT, "utf8"));
+}, 120_000);
+
+it("keeps the prompt under its cap with Artifacts on too", async () => {
+  const rendered = await renderPrompt("1");
+  expect(rendered).toContain("goes in an artifact (create_artifact) unasked");
+  expect(rendered.length, "the prompt with Artifacts on grew past its cap: cut something before adding").toBeLessThanOrEqual(BUDGET_CHARS);
 }, 120_000);

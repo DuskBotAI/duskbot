@@ -208,3 +208,32 @@ export function publishReviewedRevision(
   }
   return revision;
 }
+
+/** Checks each app-created level without following symlinks before scanning or creating below it. */
+export function nativeLinkDirectory(root: string, relative: string, create: boolean): string | null {
+  const [family, leaf] = relative.split("/");
+  if (!family || !leaf) return null;
+  const familyDir = join(root, family);
+  let familyState = directoryEntryState(familyDir);
+  if (familyState === "missing" && create) {
+    try {
+      mkdirSync(familyDir, { mode: 0o700 });
+    } catch {
+      return null;
+    }
+    familyState = directoryEntryState(familyDir);
+  }
+  if (familyState !== "directory") return null;
+
+  const linkDir = join(familyDir, leaf);
+  let linkState = directoryEntryState(linkDir);
+  if (linkState === "missing" && create) {
+    try {
+      mkdirSync(linkDir, { mode: 0o700 });
+    } catch {
+      return null;
+    }
+    linkState = directoryEntryState(linkDir);
+  }
+  return linkState === "directory" ? linkDir : null;
+}

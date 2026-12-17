@@ -84,4 +84,13 @@ describe("Ask about this", () => {
     });
     expect(onAsk).not.toHaveBeenCalled();
   });
+  it("keeps its own solid colour on hover and carries no tooltip that repeats its label", async () => {
+    const text = page.querySelector("p")!.firstChild!;
+    await select(text, 0, text, 7);
+    const classes = pill()!.className.split(/\s+/);
+    expect(classes).toContain("bg-menu");
+    // the hover tint is see-through: it may only be laid over the pill's colour, never replace it
+    expect(classes.filter((name) => name.startsWith("hover:bg-"))).toEqual(["hover:bg-[linear-gradient(var(--color-menu-hover),var(--color-menu-hover))]"]);
+    expect(pill()!.hasAttribute("title")).toBe(false);
+  });
 });

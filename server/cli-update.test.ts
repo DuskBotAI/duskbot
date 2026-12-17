@@ -1,11 +1,12 @@
 import { createHash, generateKeyPairSync } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { signRelease } from "../apps/cloud-service/src/release-signing.ts";
-import { detectInstall, EXIT_UPDATE_AVAILABLE, npmInstallOf, parseUpdateArgs, runUpdate, serverChanges, type UpdateArgs, type UpdateProbes } from "./cli-update.ts";
+import { detectInstall, EXIT_UPDATE_AVAILABLE, npmInstallOf, parseUpdateArgs, progressText, rollbackNpm, runUpdate, serverChanges, type UpdateArgs, type UpdateProbes } from "./cli-update.ts";
+import { readSelfUpdate } from "./self-update-state.ts";
 
 const pair = generateKeyPairSync("ed25519");
 const kid = "rel-test";
@@ -63,17 +64,24 @@ function npmRoot() {
 }
 
 function probes(patch: Partial<UpdateProbes> & { markers?: string[] } = {}) {
-  const out: string[] = [], err: string[] = [];
+  const out: string[] = [], err: string[] = [], progress: string[] = [];
   const markers = new Set(patch.markers ?? []);
   const run = vi.fn(async (_file: string, args: string[]) => {
-    // a stand-in npm: installs the tarball's version over the old one
+    // a stand-in npm: installs the tarball's version under the prefix it is given; the staged copy answers --version
     const at = args.indexOf("--prefix");
-    if (at >= 0) writeFileSync(join(args[at + 1]!, "lib", "node_modules", "duskbot", "package.json"), JSON.stringify({ name: "duskbot", version: "0.2.33" }));
-    return { code: 0, stdout: "", stderr: "" };
+    if (at >= 0) {
+      const dir = join(args[at + 1]!, "lib", "node_modules", "duskbot");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "duskbot", version: "0.2.33" }));
+    }
+    return { code: 0, stdout: args.at(-1) === "--version" ? "0.2.33\n" : "", stderr: "" };
   });
+  const dataDir = mkdtempSync(join(tmpdir(), "dusk-cli-data-"));
+  dirs.push(dataDir);
   const value: UpdateProbes = {
     current: "0.2.31",
     serverRoot: ["", "srv", "duskbot", "dist-server"].join(sep),
+    dataDir,
     env: { DUSK_RELEASE_FEED: FEED, DUSK_RELEASE_PUBLIC_KEYS: `${kid}:${x}` },
     platform: "linux", home: "/home/me", isRoot: false, isTTY: false,
     fetch: feed() as unknown as typeof fetch,
@@ -84,9 +92,10 @@ function probes(patch: Partial<UpdateProbes> & { markers?: string[] } = {}) {
     tmpDir: () => { const dir = mkdtempSync(join(tmpdir(), "dusk-cli-dl-")); dirs.push(dir); return dir; },
     log: (line) => out.push(line),
     error: (line) => err.push(line),
+    progress: (line, done) => progress.push(`${line}${done ? " [end]" : ""}`),
     ...patch,
   };
-  return { value, out, err, run };
+  return { value, out, err, run, progress };
 }
 
 const args = (patch: Partial<UpdateArgs> = {}): UpdateArgs => ({ command: "update", check: false, yes: false, json: false, verbose: false, ...patch });
@@ -147,19 +156,75 @@ describe("duskbot update for each install", () => {
       "  - faster startup",
       "Full changelog: https://dusk.bot/changelog",
       "",
-      `duskbot update downloads 0.2.33, checks it against the signed release and installs it into ${root.prefix}.`,
+      `duskbot update downloads 0.2.33, checks it against the signed release and installs it into ${root.prefix}. Automatic updates are on: a server started with duskbot serve (or its service) installs new versions itself while no bot is working. duskbot update --no-auto turns them off.`,
     ].join("\n"));
     expect(p.run).not.toHaveBeenCalled();
     expect((p.value.fetch as ReturnType<typeof vi.fn>).mock.calls.map(call => String(call[0]))).toEqual([`${FEED}/latest.json`, `${FEED}/changelog.json`]);
   });
 
-  it("npm --yes: downloads, checks and installs into the prefix it runs from", async () => {
+  it("npm --yes: downloads, checks, installs beside the live copy, test-starts it and swaps it in", async () => {
     const root = npmRoot();
     const p = probes({ serverRoot: root.serverRoot });
     expect(await runUpdate(args({ yes: true }), p.value)).toBe(0);
-    expect(p.run).toHaveBeenCalledExactlyOnceWith("npm", ["install", "--global", "--no-fund", "--no-audit", "--prefix", root.prefix, expect.stringMatching(/duskbot-0\.2\.33\.tgz$/)]);
+    const next = join(root.prefix, "lib", "node_modules", ".duskbot-next");
+    expect(p.run.mock.calls).toEqual([
+      ["npm", ["install", "--global", "--no-fund", "--no-audit", "--prefix", next, expect.stringMatching(/duskbot-0\.2\.33\.tgz$/)]],
+      [process.execPath, [join(next, "lib", "node_modules", "duskbot", "cli.js"), "--version"]],
+    ]);
     expect(JSON.parse(readFileSync(join(root.packageDir, "package.json"), "utf8")).version).toBe("0.2.33");
+    expect(JSON.parse(readFileSync(join(root.prefix, "lib", "node_modules", ".duskbot-previous", "package.json"), "utf8")).version).toBe("0.2.31");
+    expect(existsSync(next)).toBe(false);
+    expect(existsSync(join(root.prefix, "lib", "node_modules", ".duskbot-update.lock"))).toBe(false);
     expect(p.out.slice(-2)).toEqual(["Installed dusk bot 0.2.33.", "If the server is running, stop it and start it again to use the new version."]);
+  });
+
+  it("npm on a terminal: one progress line in MB and percent while it downloads", async () => {
+    const root = npmRoot();
+    const p = probes({ serverRoot: root.serverRoot, isTTY: true });
+    expect(await runUpdate(args({ yes: true }), p.value)).toBe(0);
+    expect(p.progress[0]).toBe("Downloading dusk bot 0.2.33...");
+    expect(p.progress.at(-1)).toBe("Downloading dusk bot 0.2.33  done [end]");
+    expect(p.out.join("\n")).not.toContain("Downloading");
+    expect(progressText(12.3 * 1024 * 1024, 85 * 1024 * 1024)).toBe("12.3 of 85.0 MB (14%)");
+    expect(progressText(5 * 1024 * 1024, 0)).toBe("5.0 MB");
+  });
+
+  it("npm: a new version that does not start in its test run leaves the live copy alone", async () => {
+    const root = npmRoot();
+    const p = probes({ serverRoot: root.serverRoot });
+    const npm = p.run.getMockImplementation()!;
+    p.run.mockImplementation(async (file, list) => (list.at(-1) === "--version" ? { code: 1, stdout: "", stderr: "SyntaxError" } : npm(file, list)));
+    expect(await runUpdate(args({ yes: true }), p.value)).toBe(1);
+    expect(p.err).toEqual(["The new version didn't start in a test run, so nothing was changed."]);
+    expect(JSON.parse(readFileSync(join(root.packageDir, "package.json"), "utf8")).version).toBe("0.2.31");
+    expect(existsSync(join(root.prefix, "lib", "node_modules", ".duskbot-next"))).toBe(false);
+  });
+
+  it("npm: the copy a swap replaced goes back in place", async () => {
+    const root = npmRoot();
+    expect(rollbackNpm({ packageDir: root.packageDir, modules: join(root.prefix, "lib", "node_modules") })).toBe(false);
+    expect(await runUpdate(args({ yes: true }), probes({ serverRoot: root.serverRoot }).value)).toBe(0);
+    expect(rollbackNpm({ packageDir: root.packageDir, modules: join(root.prefix, "lib", "node_modules") })).toBe(true);
+    expect(JSON.parse(readFileSync(join(root.packageDir, "package.json"), "utf8")).version).toBe("0.2.31");
+  });
+
+  it("npm: --no-auto and --auto switch automatic updates without the network", async () => {
+    const root = npmRoot();
+    const p = probes({ serverRoot: root.serverRoot, fetch: vi.fn() as unknown as typeof fetch });
+    expect(parseUpdateArgs(["update", "--no-auto"])).toMatchObject({ auto: false });
+    expect(parseUpdateArgs(["update", "--auto", "--yes"])).toHaveProperty("error");
+    expect(parseUpdateArgs(["version", "--auto"])).toHaveProperty("error");
+    expect(await runUpdate({ ...args(), auto: false }, p.value)).toBe(0);
+    expect(readSelfUpdate(p.value.dataDir).automatic).toBe(false);
+    expect(p.out.at(-1)).toBe("Automatic updates are off. duskbot update --auto turns them back on.");
+    expect(await runUpdate({ ...args(), auto: true }, p.value)).toBe(0);
+    expect(readSelfUpdate(p.value.dataDir).automatic).toBe(true);
+    const env = probes({ serverRoot: root.serverRoot, env: { DUSK_AUTO_UPDATE: "0" } });
+    expect(await runUpdate(args({ command: "version" }), env.value)).toBe(0);
+    expect(env.out).toEqual([`dusk bot 0.2.31 (npm, ${root.prefix}, automatic updates off)`]);
+    const docker = probes({ markers: ["/.dockerenv"] });
+    expect(await runUpdate({ ...args(), auto: false }, docker.value)).toBe(1);
+    expect(p.value.fetch).not.toHaveBeenCalled();
   });
 
   it("npm: names the service restart when duskbot service install made one", async () => {
@@ -285,7 +350,7 @@ describe("duskbot update for each install", () => {
     const root = npmRoot();
     const p = probes({ serverRoot: root.serverRoot, fetch: vi.fn() as unknown as typeof fetch });
     expect(await runUpdate(args({ command: "version" }), p.value)).toBe(0);
-    expect(p.out).toEqual([`dusk bot 0.2.31 (npm, ${root.prefix})`]);
+    expect(p.out).toEqual([`dusk bot 0.2.31 (npm, ${root.prefix}, updates itself)`]);
     expect(p.value.fetch).not.toHaveBeenCalled();
   });
 });

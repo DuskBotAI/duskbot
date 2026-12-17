@@ -179,6 +179,38 @@ describe("OpenAICompatDriver", () => {
     }
   });
 
+  it("says why a provider lists no models: its region, its key, or no answer, and forgets it once it lists some", async () => {
+    let answer: () => Response | Promise<Response> = () => new Response(JSON.stringify({ error: { code: "location_blocked", message: "Dagon Inference is not available in your location" } }), { status: 451 });
+    vi.stubGlobal("fetch", vi.fn(async () => answer()));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const inst = await OpenAICompatDriver.create({
+      instanceId: "dagon", displayName: "Dagon", enabled: true,
+      config: OpenAICompatDriver.decodeConfig({ url: "https://inference.dagon.so/v1", apiKeyEnv: "DAGON_KEY" }),
+      environment: { DAGON_KEY: "sk-fixture" },
+    });
+    await vi.waitFor(() => expect(inst.modelsProblem).toBe("region"));
+    expect(inst.models.options).toEqual([]);
+    expect(warn.mock.calls.flat().join(" ")).toContain("location_blocked");
+    for (const [status, body, problem] of [
+      [403, "unsupported_country_region_territory", "region"], [401, "bad key", "auth"], [403, "forbidden", "auth"], [502, "", "unreachable"],
+    ] as const) {
+      answer = () => new Response(body, { status });
+      await inst.refreshModels!();
+      expect(inst.modelsProblem).toBe(problem);
+    }
+    answer = () => { throw new TypeError("fetch failed"); };
+    await inst.refreshModels!();
+    expect(inst.modelsProblem).toBe("unreachable");
+    answer = () => new Response(JSON.stringify({ data: [] }), { status: 200 });
+    await inst.refreshModels!();
+    expect(inst.modelsProblem).toBeUndefined();
+    answer = () => new Response(JSON.stringify({ data: [{ id: "dagon-1" }] }), { status: 200 });
+    await inst.refreshModels!();
+    expect(inst.models.options.map((option) => option.id)).toEqual(["dagon-1"]);
+    expect(inst.modelsProblem).toBeUndefined();
+    await inst.dispose();
+  });
+
   it("lists only OpenAI's chat models, newest first", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ data: [
       { id: "gpt-4.1", created: 1 },

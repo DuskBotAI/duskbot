@@ -5,6 +5,8 @@ import { createConnectedReads, READ_APPS, type ConnectedReadDeps, type ReadApp }
 import { createUpdateState, type FinishedRun } from "../update-state.ts";
 import { browserPageCheck } from "../update-selftest.ts";
 import { COMPUTER_UNREACHABLE, isRawComputerTransportError } from "../../shared/computer-unreachable.ts";
+import { taskFailure } from "../../shared/update-guard.ts";
+import type { RunFailure } from "../../shared/usage-signals.ts";
 
 const computerUnreachable = (error: string | undefined) => !!error && (error.includes(COMPUTER_UNREACHABLE) || isRawComputerTransportError(error));
 
@@ -17,7 +19,7 @@ export interface UpdateHostDeps {
   /** which Google apps are connected (null: connected apps are not set up) and the relay their reads go through */
   connected(): Promise<Record<ReadApp, boolean> | null>;
   relay: ConnectedReadDeps["relay"];
-  runs(): ReadonlyArray<{ id: string; status: string; finishedAt?: number; error?: string }>;
+  runs(): ReadonlyArray<RunFailure & { id: string; finishedAt?: number }>;
   log(line: string): void;
 }
 
@@ -39,7 +41,7 @@ export function createUpdateHost(deps: UpdateHostDeps) {
     },
     runs: (since): FinishedRun[] => deps.runs()
       .filter(r => (r.status === "completed" || r.status === "failed") && (r.finishedAt ?? 0) >= since)
-      .map(r => ({ id: r.id, ok: r.status === "completed", at: r.finishedAt!, ...(r.status === "failed" && computerUnreachable(r.error) ? { infra: true as const } : {}) }))
+      .map(r => ({ id: r.id, ok: r.status === "completed", at: r.finishedAt!, ...(r.status === "failed" && computerUnreachable(r.error) ? { infra: true as const } : r.status === "failed" && taskFailure(r) ? { task: true as const } : {}) }))
       .sort((a, b) => a.at - b.at),
   });
 }

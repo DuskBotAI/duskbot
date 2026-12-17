@@ -6,8 +6,9 @@ import { fail, route, send, type Route } from "../http.ts";
 const BODY_MAX = ARTIFACT_LIMITS.appSourceBytes + 64 * 1024;
 
 /**
- * The harness's routes, for bots acting for the account their token names. Security: a bot never changes sharing,
- * membership or trash; these routes read only the bearer token and send no CORS headers.
+ * The harness's routes, for bots acting for the account their token names. Security: a bot never changes membership
+ * or trash, and changes sharing only through botShare (see service.botSetShare); these routes read only the bearer
+ * token and send no CORS headers.
  */
 export function botRoutes(deps: Deps): Route<Ctx>[] {
   const { service } = deps;
@@ -25,9 +26,15 @@ export function botRoutes(deps: Deps): Route<Ctx>[] {
       const { record, version, role, member } = await service.save(id!, viewer, body);
       send(ctx.res, 200, { artifact: await service.meta(record, role, member), version: version ? version.n : record.head });
     }),
+    route<Ctx>("PUT", R.botShare, async (ctx, { id }) => {
+      const viewer = await ctx.bot();
+      const record = await service.botSetShare(id!, viewer, await ctx.body());
+      send(ctx.res, 200, { artifact: await service.meta(record, "owner", null), share: record.share });
+    }),
     route<Ctx>("GET", R.botCreate, async ctx => {
       const viewer = await ctx.bot();
-      send(ctx.res, 200, await service.list(viewer, { tab: "all", cursor: ctx.url.searchParams.get("cursor"), limit: 50 }));
+      // security: only this account's own artifacts; shared ones a bot reads when the person hands it the link
+      send(ctx.res, 200, await service.list(viewer, { tab: "mine", cursor: ctx.url.searchParams.get("cursor"), limit: 50 }));
     }),
     route<Ctx>("GET", R.botOne, async (ctx, { id }) => {
       const viewer = await ctx.bot();

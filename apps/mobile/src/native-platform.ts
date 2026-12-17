@@ -25,12 +25,13 @@ import { BarcodeScanner, BarcodeFormat, GoogleBarcodeScannerModuleInstallState, 
 import { keychainSecrets } from "@/mobile/keychain";
 import { guardCleartext } from "@/mobile/cleartext";
 import { friendlyError } from "@/lib/plain-error";
+import type { FlightGlide, FlightTarget } from "@/lib/composer-words";
 import { handleBack, type AppleCredential, type BackGestureEvent, type BarConfig, type CameraPermission, type CameraScanner, type DeliveredNotification, type MobileChrome, type NotificationAvatar, type MobilePlatform, type OrientationBridge, type ScanOverlay, type SystemMenuAction, type TurnActivityBridge } from "@/mobile/platform";
 import type { ControlPlace, SystemControl } from "@/lib/system-control";
 import type { SystemAlertOptions, SystemAlertOutcome, SystemDialogs, SystemFormOptions, SystemFormResult } from "@/lib/system-dialog";
 import type { NativeAction } from "@/mobile/phone-actions";
 import { shortcutAction, type ShortcutBot, type ShortcutsBridge } from "@/mobile/shortcuts";
-import { createNotificationTaps } from "@/mobile/notification-taps";
+import { createNotificationTaps, pushedChat } from "@/mobile/notification-taps";
 import type { TurnActivityAttributes, TurnActivityState } from "../../../shared/phone-activity";
 import type { FloatingPillGlassState, GlassBridge, GlassEvent, GlassGlyphs, GlassState, PullRefreshGlassState, SwipeReplyGlassState, TakeoverGlassState, ViewerGlassState } from "@/mobile/native-glass";
 import type { HomeGlassState } from "@/mobile/native-home-glass";
@@ -220,7 +221,7 @@ export interface SpeechPlugin {
   checkPermissions(): Promise<SpeechPermissions>;
   requestPermissions(): Promise<SpeechPermissions>;
   openSettings(): Promise<void>;
-  start(options: { locale?: string; session: number }): Promise<void>;
+  start(options: { locale?: string; session: number; vocabulary?: string[] }): Promise<void>;
   finish(): Promise<void>;
   stop(): Promise<void>;
   addListener(event: "transcript", listener: (event: { text?: string; partial?: boolean; session?: number }) => void): Promise<PluginListenerHandle>;
@@ -248,6 +249,8 @@ interface GlassCapabilities {
   pullRefresh?: boolean;
   viewer?: boolean;
   pill?: boolean;
+  flight?: boolean;
+  answers?: boolean;
 }
 
 /** The app's own Liquid Glass chat chrome (ios/App/App/GlassChromePlugin.swift), iOS 26 and later. */
@@ -262,6 +265,12 @@ interface GlassPlugin {
   clear(): Promise<void>;
   slide(options: { path: SlidePath | null; at?: number }): Promise<void>;
   glyphs(): Promise<GlassGlyphs>;
+  flight(target: FlightTarget): Promise<{ id?: number }>;
+  endFlight(options: { id: number }): Promise<void>;
+  shiftFlight(options: { id: number; dx: number; dy: number } & FlightGlide): Promise<void>;
+  planFlight(options: { target: FlightTarget | null }): Promise<void>;
+  dropFlight(): Promise<void>;
+  answerSend(options: { flight: number; took: boolean }): Promise<void>;
   home(options: { state: HomeGlassState | null }): Promise<void>;
   takeover(options: { state: TakeoverGlassState | null }): Promise<void>;
   swipeReply(options: { state: SwipeReplyGlassState | null; instant?: boolean }): Promise<void>;
@@ -386,6 +395,14 @@ export function glassBridge(plugin: GlassPlugin, caps: GlassCapabilities = {}): 
     clear: () => quiet(plugin.clear()),
     slide: (path, at) => quiet(plugin.slide({ path, at })),
     glyphs: () => plugin.glyphs().catch(() => ({})),
+    ...(caps.flight ? {
+      flight: (target: FlightTarget) => plugin.flight(target).then((done) => done.id ?? null, () => null),
+      endFlight: (id: number) => quiet(plugin.endFlight({ id })),
+      shiftFlight: (id: number, dx: number, dy: number, glide: FlightGlide) => quiet(plugin.shiftFlight({ id, dx, dy, ...glide })),
+      planFlight: (target: FlightTarget | null) => quiet(plugin.planFlight({ target })),
+      dropFlight: () => quiet(plugin.dropFlight()),
+    } : {}),
+    ...(caps.answers ? { answerSend: (flight: number, took: boolean) => quiet(plugin.answerSend({ flight, took })) } : {}),
     home: (state) => quiet(plugin.home({ state })),
     ...(caps.takeover ? { takeover: (state: TakeoverGlassState | null) => quiet(plugin.takeover({ state })) } : {}),
     ...(caps.swipeReply ? { swipeReply: (state: SwipeReplyGlassState | null, instant?: boolean) => quiet(plugin.swipeReply({ state, instant })) } : {}),
@@ -794,7 +811,7 @@ export function phoneSpeech(plugin: SpeechPlugin): VoiceBridge {
       }
       live = true;
       try {
-        await plugin.start({ locale: options?.locale, session: mine });
+        await plugin.start({ locale: options?.locale, session: mine, ...(options?.vocabulary?.length ? { vocabulary: options.vocabulary.slice(0, 100) } : {}) });
       } catch (error) {
         if (mine !== session || !live) return;
         const code = (error as { code?: unknown } | null)?.code;
@@ -1100,6 +1117,7 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     speech: speech ? phoneSpeech(DuskSpeech) : undefined,
     voice: voice ? phoneVoiceOut(DuskVoice) : undefined,
     secrets,
+    prefs,
     openSettings: speech ? () => DuskSpeech.openSettings() : undefined,
   });
 
@@ -1343,6 +1361,11 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     pushDraws: notificationsOn && kind === "android",
     cacheNotificationAvatars: notificationsOn ? async (avatars) => { try { await DuskNotifications.cacheAvatars({ avatars: [...avatars] }); } catch {} } : undefined,
     onNotificationOpen: (listener) => taps.onOpen(listener),
+    onPushReceived: pushOn ? (listener) => unsubscribe([PushNotifications.addListener("pushNotificationReceived", ({ data }) => {
+      const target = pushedChat(data ?? {});
+      if (target) listener(target);
+    })]) : undefined,
+    launchOpens: () => taps.waiting() || Boolean(pendingLaunchUrl),
     onPhoneAction(listener) {
       const stops = [taps.onAction(listener)];
       if (kind === "ios" && Capacitor.isPluginAvailable("DuskTurnActivity")) stops.push(unsubscribe([DuskTurnActivity.addListener("action", listener)]));

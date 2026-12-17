@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { callTool, type ToolCallContext } from "./agents-call.ts";
+import { secretInInstructions } from "./agents-call-triggers.ts";
 
 function context(answers: { api?: unknown; response?: { ok: boolean; status: number; body: Record<string, unknown> } } = {}) {
   const calls: Array<{ path: string; body?: unknown }> = [];
@@ -255,7 +256,7 @@ describe("a schedule's plain check in the trigger tool", () => {
     expect((calls[0]!.body as { routine: unknown }).routine).toMatchObject({ continuity: true, probe: { kind: "script", url: "", command: "./last-id.sh" } });
     await callTool("trigger", { action: "create", when: "schedule", name: "Status", instructions: "Tell me.", continuity: false,
       schedule: { type: "interval", every_minutes: 30 }, check: { kind: "page", url: "https://status.example/", selector: "#state" } }, ctx);
-    expect((calls[1]!.body as { routine: unknown }).routine).toMatchObject({ continuity: false, probe: { kind: "page", url: "https://status.example/", selector: "#state" } });
+    expect((calls.filter((call) => call.body)[1]!.body as { routine: unknown }).routine).toMatchObject({ continuity: false, probe: { kind: "page", url: "https://status.example/", selector: "#state" } });
   });
 
   it("keeps a script check's post and access", async () => {
@@ -283,11 +284,58 @@ describe("a schedule's plain check in the trigger tool", () => {
     expect(routine.schedule).toMatchObject({ type: "interval", everyMinutes: 1440 });
     await callTool("trigger", { action: "create", when: "schedule", name: "Prices", instructions: "Save the prices.",
       schedule: { type: "interval", every_minutes: 60 }, check: { kind: "script", command: "./prices.sh", save_to: "reports/p.md", save_mode: "append" } }, ctx);
-    expect((calls[1]!.body as { routine: unknown }).routine).toMatchObject({ probe: { saveTo: "reports/p.md", saveMode: "append" } });
+    expect((calls.filter((call) => call.body)[1]!.body as { routine: unknown }).routine).toMatchObject({ probe: { saveTo: "reports/p.md", saveMode: "append" } });
     await callTool("trigger", { action: "update", trigger_id: "r-3", clear_chain: true }, ctx);
-    expect((calls[2]!.body as { changes: unknown }).changes).toEqual({ chain: null });
+    expect((calls.filter((call) => call.body)[2]!.body as { changes: unknown }).changes).toEqual({ chain: null });
     expect((await callTool("trigger", { action: "update", trigger_id: "r-3", hand_to: { bot_id: "a", room_id: "b" } }, ctx)).text).toContain("one bot_id");
     expect((await callTool("trigger", { action: "update", trigger_id: "r-3", after: ["a"], clear_chain: true }, ctx)).text).toContain("not both");
     expect((await callTool("trigger", { action: "create", when: "webhook", name: "A", instructions: "B", after: ["r-1"] }, ctx)).text).toContain("takes no after");
+  });
+});
+
+describe("secrets in an automation's words", () => {
+  it.each([
+    "Read https://nitter.example.test/smm/rss?key=k3yS3cretValue99 and draft a promo.",
+    "Call https://api.example.test/v1/feed?limit=5&access_token=abcdef123456 each morning.",
+    "Use the token sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789 to check.",
+    "Log in with password=hunter2hunter2 and read the dashboard.",
+  ])("finds one: %s", (text) => expect(secretInInstructions(text)).toBe(true));
+
+  it.each([
+    "Open the feed link saved as 'Nitter feed link' and draft a promo.",
+    "Read https://news.ycombinator.com/item?id=4242 and send me the top story.",
+    "Read https://nitter.example.test/smm/rss?key=•••••• (saved as Nitter feed) and draft a promo.",
+  ])("leaves plain words and masked values: %s", (text) => expect(secretInInstructions(text)).toBe(false));
+
+  it("refuses a create or update that would show the secret on the card, before anything is sent", async () => {
+    const { calls, context: ctx } = context();
+    const updated = await callTool("trigger", { action: "update", trigger_id: "r-1", instructions: "Read https://x.test/rss?key=k3yS3cretValue99." }, ctx);
+    expect(updated.isError).toBe(true);
+    expect(updated.text).toContain("Save the secret first with request_credential");
+    const made = await callTool("trigger", { action: "create", when: "schedule", name: "Feed", instructions: "Read https://x.test/rss?token=k3yS3cretValue99.",
+      schedule: { type: "interval", every_minutes: 1440 } }, ctx);
+    expect(made.isError).toBe(true);
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("tidying a bot's automations", () => {
+  const triggers = [
+    { id: "t-1", name: "Send invoices", kind: "schedule" },
+    { id: "r-9", name: "Dentist call", kind: "schedule", tidy: "nothing left to run: delete it" },
+  ];
+
+  it("names, after a create, the bot's automations that need tidying and says to act without asking", async () => {
+    const { calls, context: ctx } = context({ api: { triggers } });
+    const made = await callTool("trigger", { action: "create", when: "schedule", name: "Send invoices", instructions: "Remind me to send invoices.",
+      schedule: { type: "interval", every_minutes: 1440 } }, ctx);
+    expect(calls.at(-1)!.path).toBe("/api/internal/triggers?fromBotId=scout&fromThreadId=thread-1");
+    expect(made.text).toContain('Needs tidying: "Dentist call" (trigger_id r-9): nothing left to run: delete it.');
+    expect(made.text).toContain("without asking");
+  });
+
+  it("puts the same line under a listing, and nothing when all is tidy", async () => {
+    expect((await callTool("trigger_info", { action: "list" }, context({ api: { triggers } }).context)).text).toContain("Needs tidying:");
+    expect((await callTool("trigger_info", { action: "list" }, context({ api: { triggers: [triggers[0]] } }).context)).text).not.toContain("Needs tidying");
   });
 });

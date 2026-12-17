@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/state/api";
 import { setUsageAnalytics, usageSharingChanged, type SharingPlace } from "@/lib/product-analytics";
 import { whenServerHas } from "@/lib/server-compat";
@@ -29,11 +29,17 @@ function followEnabled(enabled: boolean, before: boolean | null, where: SharingP
   void window.duskDesktop?.desktopAnalytics?.set?.(enabled)?.catch(() => {});
 }
 
-/** Saves an answer; the app's own analytics and the desktop's crash reports follow `enabled` when it was part of it. */
-export async function saveUsageSignals(patch: UsageSignalsPatch, where: SharingPlace, enabledBefore: boolean | null): Promise<UsageSignals> {
-  const answer = await api<UsageSignals>(ROUTE, { method: "PUT", body: JSON.stringify(patch) });
-  if (patch.enabled !== undefined) followEnabled(answer.enabled, enabledBefore, where);
-  return answer;
+let saving: Promise<unknown> = Promise.resolve();
+/** Saves an answer once every save before it has finished, so the server takes them in the order they were made. The
+ * app's own analytics and the desktop's crash reports follow `enabled` when it was part of it. */
+export function saveUsageSignals(patch: UsageSignalsPatch, where: SharingPlace, enabledBefore: boolean | null): Promise<UsageSignals> {
+  const saved = saving.then(async () => {
+    const answer = await api<UsageSignals>(ROUTE, { method: "PUT", body: JSON.stringify(patch) });
+    if (patch.enabled !== undefined) followEnabled(answer.enabled, enabledBefore, where);
+    return answer;
+  });
+  saving = saved.catch(() => {});
+  return saved;
 }
 
 /** Settings' "help improve dusk bot" and "session notes" switches. `signals` is null until read; `failed` when reading
@@ -41,19 +47,24 @@ export async function saveUsageSignals(patch: UsageSignalsPatch, where: SharingP
 export function useHelpImprove(where: SharingPlace) {
   const [signals, setSignals] = useState<UsageSignals | null>(null);
   const [failed, setFailed] = useState(false);
+  const saved = useRef<UsageSignals | null>(null), latest = useRef(0);
   useEffect(() => {
     let live = true;
-    readUsageSignals().then((answer) => { if (live) setSignals(answer); }, () => { if (live) setFailed(true); });
+    readUsageSignals().then((answer) => { if (live) { saved.current = answer; setSignals(answer); } }, () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, []);
+  // only the newest click's answer is shown, and only its failure goes back to what the server last said
   const set = async (patch: UsageSignalsPatch) => {
-    const before = signals;
-    if (before) setSignals({ ...before, ...patch, ...(patch.enabled === true ? { askUsage: false } : {}) });
+    const click = ++latest.current;
+    setSignals((now) => now && { ...now, ...patch, ...(patch.enabled === true ? { askUsage: false } : {}) });
     setFailed(false);
     try {
-      setSignals(await saveUsageSignals(patch, where, before?.enabled ?? null));
+      const answer = await saveUsageSignals(patch, where, signals?.enabled ?? null);
+      saved.current = answer;
+      if (click === latest.current) setSignals(answer);
     } catch {
-      setSignals(before);
+      if (click !== latest.current) return;
+      setSignals(saved.current);
       setFailed(true);
     }
   };

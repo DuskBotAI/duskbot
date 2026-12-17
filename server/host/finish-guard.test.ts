@@ -222,6 +222,23 @@ describe("finish guard", () => {
     expect(set.carried).toHaveLength(0);
   });
 
+  it("carries on a turn that offers or promises to tidy its automations without the call, even ending on a question", () => {
+    const h = harness();
+    h.turn("You have three routines doing the same thing. Want me to delete the two duplicate routines?", { tools: 1, tool: "mcp__agents__trigger_info" });
+    expect(h.carried).toHaveLength(1);
+    expect(h.carried[0]!.note).toContain("Your automations are yours to manage without asking");
+    expect(h.lines.at(-1)).toEqual({ kind: "automation" });
+
+    const done = harness();
+    const send = (body: Body) => done.guard.onEvent({ eventId: "e", provider: "fake", threadId: "t1", createdAt: "", ...body } as RuntimeEvent);
+    send({ type: "turn.started" });
+    send({ type: "item.started", itemType: "tool", title: "mcp__agents__delete_trigger", input: '{"trigger_id":"r2"}' });
+    send({ type: "item.completed", itemType: "assistant_text", text: "Deleted the duplicate. Want me to delete the old routines too?" });
+    send({ type: "turn.completed", ok: true });
+    expect(done.carried).toHaveLength(0);
+    expect(finishReason({ text: "Want me to delete the old routines?", tools: 0, plan: null, automations: new Set(), gated: ["automation"] })).toBeNull();
+  });
+
   it("leaves a promise alone once a wait or trigger was set up, or when the engine's loop already sent it back", () => {
     expect(finishReason({ text: "I'll let you know when it drops.", tools: 1, plan: null, scheduled: true })).toBeNull();
     expect(finishReason({ text: "I'll let you know when it drops. All set.", tools: 0, plan: null, gated: ["follow_up"] })).toBeNull();

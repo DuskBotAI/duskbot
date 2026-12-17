@@ -12,5 +12,5 @@ setTimeout(() => {
   report("broadcast", !heard, heard ? "heard another artifact" : "nothing heard");
   report("storage.own", Object.keys(localStorage).join(",") === "mine", Object.keys(localStorage).join(","));
 }, 2000);
-report("user.pseudonymous", Boolean(dusk.user) && dusk.user.id === "u_e2e_pseudonym" && !("email" in dusk.user), JSON.stringify(dusk.user));
+report("user.pseudonymous", Boolean(dusk.user) && JSON.stringify(Object.keys(dusk.user).sort()) === '["id","name","role"]' && dusk.user.id === "u_e2e_pseudonym" && dusk.user.name === "Someone" && dusk.user.role === "viewer", JSON.stringify(dusk.user));
 </script>

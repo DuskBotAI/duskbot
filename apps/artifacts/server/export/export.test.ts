@@ -3,6 +3,7 @@ import type { JSONContent as PmNode } from "@tiptap/core";
 import { markdownToDoc } from "../../../../shared/artifacts-doc-markdown.ts";
 import { pmToDocx } from "./docx.ts";
 import { standaloneHtml } from "./html.ts";
+import { rtcGuardScript } from "../../../../shared/app-frame/rtc-guard.ts";
 import { unzip } from "../test-harness.ts";
 
 const t = (text: string, marks?: string[]): PmNode => ({ type: "text", text, ...(marks ? { marks: marks.map(type => ({ type })) } : {}) });
@@ -77,5 +78,19 @@ describe("app export", () => {
     const html = standaloneHtml({ format: "jsx", source: "export default function A() { return <p>ok</p>; }", title: "A" });
     expect(html).toContain("window.__duskPage=function(require,module,exports)");
     expect(() => standaloneHtml({ format: "jsx", source: "export default () => <p>", title: "A" })).toThrow(/jsx: line/);
+  });
+  it("runs the WebRTC guard before any other script, and parses no declarative shadow root", () => {
+    const guard = rtcGuardScript("an artifact");
+    for (const format of ["html", "jsx"] as const) {
+      const source = format === "html" ? "<script>new RTCPeerConnection()</script><template shadowrootmode=\"open\"><iframe></iframe></template>" : "export default function A() { return <p>ok</p>; }";
+      const html = standaloneHtml({ format, source, title: "A" });
+      const first = html.search(/<script/i);
+      expect(html.indexOf("Content-Security-Policy")).toBeLessThan(first);
+      expect(html.slice(first, first + guard.length), format).toBe(guard);
+      if (format === "html") {
+        expect(html).not.toContain("<template shadowrootmode");
+        expect(html).toContain("<template data-blocked-shadowrootmode=\"open\">");
+      }
+    }
   });
 });

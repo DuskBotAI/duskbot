@@ -5,13 +5,12 @@
 // - createAwayCompaction: the sweep, given which conversations qualify and how one is folded.
 import { randomUUID } from "node:crypto";
 import { apartThread } from "../../shared/wire.ts";
-import type { BotRecord, Message, Store, TaskRecord } from "../store.ts";
+import type { BotRecord, Message, Store } from "../store.ts";
 import { writeGreeting, type GreetingFacts } from "../new-chat-greeting.ts";
 import type { UsageTrigger } from "../usage-ledger.ts";
 import { conversationHold, type QuietDeps } from "./warm-summary-host.ts";
 import { startsSideConversation } from "../side-conversations.ts";
 import { createIdleCompaction, IDLE_COMPACT_MIN_TOKENS, idleCompactHours } from "../idle-compaction.ts";
-import { UNTITLED_TASK, UNTITLED_THREAD } from "../thread-title.ts";
 
 type ChatStore = Pick<Store, "bot" | "taskByThread" | "groupByThread" | "activePath" | "createTask" | "tasks">;
 
@@ -24,60 +23,39 @@ export function createNewChat(deps: {
   notes(botId: string, threadId: string): string;
   language(threadId: string): string | undefined;
   /** False where the bot's other conversations may be other people's (a Team Cloud): the greeting reads none of them. */
-  readsOtherChats: boolean;
   /** The bot's one-shot writer, booked to the usage ledger; null when it has none. */
   writer(botId: string): ((prompt: string, options: { signal: AbortSignal; timeoutMs: number }) => Promise<string>) | null;
-  /** The plain line written when no greeting comes back in time, naming `topic` when there is one. */
-  fallback(threadId: string, topic: string | null): string;
+  /** The plain line written when no greeting comes back in time. */
+  fallback(threadId: string): string;
   /** Writes it as the bot's own message. */
   post(threadId: string, text: string): void;
   log?(line: string): void;
 }) {
   const said = (threadId: string) => deps.store().activePath(threadId).some((m) => m.role === "user");
-  const titled = (title: string | undefined) => title && title !== UNTITLED_TASK && title !== UNTITLED_THREAD ? title : null;
   const greeting = new Set<string>();
-  /** The bot's other conversations with the person, the one they left first, then the most recently moved. */
-  function recentChats(botId: string, threadId: string, fromThreadId?: string): TaskRecord[] {
-    const tasks = deps.store().tasks(botId)
-      .filter((task) => task.threadId !== threadId && !apartThread(task) && task.archivedAt === undefined && !task.openedBy && titled(task.title) && said(task.threadId))
-      .sort((a, b) => Number(b.threadId === fromThreadId) - Number(a.threadId === fromThreadId) || (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0));
-    return tasks.slice(0, 2);
-  }
-  function facts(botId: string, threadId: string, recent: TaskRecord[]): GreetingFacts | null {
+  function facts(botId: string, threadId: string): GreetingFacts | null {
     const bot = deps.store().bot(botId);
     if (!bot) return null;
-    return {
-      botName: bot.name,
-      ...(deps.language(threadId) ? { language: deps.language(threadId) } : {}),
-      notes: deps.notes(botId, threadId),
-      recent: recent.map((task) => ({
-        title: task.title,
-        lines: deps.store().activePath(task.threadId)
-          .filter((m) => m.kind === "text" && m.text && !m.aside && !m.queued && !m.peerAsk && !m.newChatGreeting)
-          .slice(-4).map((m) => ({ who: m.role === "user" ? "person" as const : "bot" as const, text: m.text! })),
-      })),
-    };
+    return { botName: bot.name, ...(deps.language(threadId) ? { language: deps.language(threadId) } : {}), notes: deps.notes(botId, threadId) };
   }
   /** The same line for a chat app's /new, which opens its next conversation only once the person writes again. */
   async function greetingFor(botId: string, fromThreadId?: string): Promise<string> {
-    const recent = deps.readsOtherChats ? recentChats(botId, "", fromThreadId) : [];
-    let text = deps.fallback(fromThreadId ?? "", recent[0]?.title ?? null);
+    let text = deps.fallback(fromThreadId ?? "");
     await writeGreeting({
-      facts: facts(botId, fromThreadId ?? "", recent), generate: deps.writer(botId), fallback: text,
+      facts: facts(botId, fromThreadId ?? ""), generate: deps.writer(botId), fallback: text,
       stillEmpty: () => true, post: (line) => { text = line; }, ...(deps.log ? { log: deps.log } : {}),
     }).catch(() => undefined);
     return text;
   }
   /** A chat the person opened (/new, New chat) starts with the bot's own short line for them, once. */
-  function greetNewChat(botId: string, threadId: string, fromThreadId?: string): void {
+  function greetNewChat(botId: string, threadId: string): void {
     const store = deps.store();
     if (greeting.has(threadId) || !store.taskByThread(botId, threadId) || store.groupByThread(threadId) || store.activePath(threadId).length) return;
     greeting.add(threadId);
-    const recent = deps.readsOtherChats ? recentChats(botId, threadId, fromThreadId) : [];
     void writeGreeting({
-      facts: facts(botId, threadId, recent),
+      facts: facts(botId, threadId),
       generate: deps.writer(botId),
-      fallback: deps.fallback(threadId, recent[0]?.title ?? null),
+      fallback: deps.fallback(threadId),
       stillEmpty: () => Boolean(deps.store().taskByThread(botId, threadId)) && deps.store().activePath(threadId).length === 0,
       post: (text) => deps.post(threadId, text),
       ...(deps.log ? { log: deps.log } : {}),
@@ -89,7 +67,7 @@ export function createNewChat(deps: {
     const store = deps.store();
     if (fromThreadId === newThreadId || !store.taskByThread(botId, fromThreadId) || store.groupByThread(fromThreadId)) return;
     deps.flushMemory(fromThreadId);
-    if (newThreadId) greetNewChat(botId, newThreadId, fromThreadId);
+    if (newThreadId) greetNewChat(botId, newThreadId);
   }
   /** `/new` sent as a message (the API, an older app): a fresh conversation for the bot, selected. A chat with nothing
    * said in it yet is already fresh and is kept. `starter`: who opened it, as for New chat on a shared workspace. */

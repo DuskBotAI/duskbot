@@ -21,7 +21,8 @@ export function signInRefusedHere(instance: Pick<InstanceInfo, "snapshot">, here
 export function configuredModelInstances(instances: readonly InstanceInfo[], selectedInstanceId?: string): InstanceInfo[] {
   return instances.filter((instance) =>
     instance.instanceId === selectedInstanceId
-      || (instance.snapshot.state === "available" && (instance.models.options.length > 0 || instance.snapshot.chatgptPlan === true)));
+      || (instance.snapshot.state === "available"
+        && (instance.models.options.length > 0 || instance.snapshot.chatgptPlan === true || instance.modelsProblem !== undefined)));
 }
 
 export function isCustomOnly(instance: { access?: InstanceInfo["access"] } | undefined): boolean {

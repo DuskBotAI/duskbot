@@ -1,5 +1,6 @@
-import { useRef, useState, type DragEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type DragEvent, type RefObject } from "react";
 import { FOLDER_DRAG_TYPE } from "@/lib/folder-order";
+import { pushSyncedPrefsSoon } from "@/lib/synced-prefs";
 import { t } from "@/lib/i18n";
 import {
   mergeSectionOrder,
@@ -18,6 +19,8 @@ import {
   loadSectionOrder,
   loadSimpleSectionOrder,
   saveCollapsedSections,
+  SIDEBAR_SECTION_ORDER_KEY,
+  SIMPLE_SIDEBAR_SECTION_ORDER_KEY,
   saveSectionOrder,
   saveSimpleSectionOrder,
   toggleCollapsedSection,
@@ -44,6 +47,14 @@ export function useSidebarSections({ simple, rail, density, query, label, sideba
   const [announcement, setAnnouncement] = useState("");
   const drag = useRef<{ from: string | null; over: { id: string; place: SectionDropPlace } | null }>({ from: null, over: null });
   const interactive = sidebarLayoutInteractive(density, query);
+  useEffect(() => {
+    const changed = (event: StorageEvent) => {
+      if (event.key === null || event.key === SIDEBAR_SECTION_ORDER_KEY) setSavedOrder(loadSectionOrder());
+      if (event.key === null || event.key === SIMPLE_SIDEBAR_SECTION_ORDER_KEY) setSimpleOrder(loadSimpleSectionOrder());
+    };
+    window.addEventListener("storage", changed);
+    return () => window.removeEventListener("storage", changed);
+  }, []);
 
   const focusHeader = (name: string) => requestAnimationFrame(() => {
     const header = [...(sidebarRef.current?.querySelectorAll<HTMLElement>("[data-section]") ?? [])].find((element) => element.dataset.section === name);
@@ -84,6 +95,7 @@ export function useSidebarSections({ simple, rail, density, query, label, sideba
         if (interactive && !sameSectionOrder(merged, saved)) {
           (ownOrder ? setSimpleOrder : setSavedOrder)(merged);
           (ownOrder ? saveSimpleSectionOrder : saveSectionOrder)(merged);
+          pushSyncedPrefsSoon([ownOrder ? SIMPLE_SIDEBAR_SECTION_ORDER_KEY : SIDEBAR_SECTION_ORDER_KEY]);
         }
         const position = next.indexOf(id);
         if (position >= 0) setAnnouncement(t("sidebar.section.moved", { name: label(id), position: position + 1, count: next.length }));

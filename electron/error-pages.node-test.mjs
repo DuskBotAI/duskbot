@@ -40,3 +40,12 @@ test("the report opens a new issue with the reason, version and platform, and no
   assert.ok(body.includes("0.2.18") && body.includes("darwin arm64"));
   assert.doesNotMatch(body, /\/Users\//);
 });
+
+test("a report about a server that stopped names its exit code and the line it failed on, scrubbed (#521)", () => {
+  const body = (exit, reason = "stopped") => new URL(serverProblemReportUrl({ reason, version: "0.2.40", platform: "win32", arch: "x64", exit })).searchParams.get("body");
+  const stopped = body({ code: 1, problem: "TypeError: Cannot read properties of undefined (reading [text])" });
+  assert.ok(stopped.includes("- Exit: 1: TypeError: Cannot read properties of undefined (reading [text])"));
+  assert.ok(body({ code: -1073741819, problem: null }).includes("- Exit: 0xC0000005 access violation\n"));
+  assert.doesNotMatch(body(null), /Exit:/);
+  assert.doesNotMatch(body({ code: 1, problem: "Error: x" }, "timeout"), /Exit:/, "a server that never answered was stopped by the app, so its exit says nothing");
+});

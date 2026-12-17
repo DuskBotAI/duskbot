@@ -1,6 +1,7 @@
 // Runs one agents tool: check arguments, call the harness, render the model's text. Stateless;
 // per-turn limits are the harness's, since one proxy can serve many turns of a warm engine.
 import { peerBrief } from "../peer-brief.ts";
+import { execStopText, type ExecStop } from "../exec-outcome.ts";
 import { otherChatMessage, otherChatsText } from "./other-chats-text.ts";
 import { listChatsCall, readChatCall } from "./past-chats-text.ts";
 import { RUNS_NOTHING_NOTE } from "../bot-reach.ts";
@@ -36,7 +37,9 @@ import { callPageTool, PAGE_TOOL_NAMES } from "./agents-pages-tools.ts";
 import { callSlackTool, SLACK_TOOL_NAMES } from "./agents-slack-tools.ts";
 import { callPersonTool, PERSON_TOOL_NAMES } from "./agents-person-tools.ts";
 import { APP_SETTINGS_TOOL_NAMES, callAppSettingsTool } from "./agents-app-settings-tool.ts";
+import { BOT_SETUP_TOOL_NAMES, callBotSetupTool } from "./agents-skill-tools.ts";
 import { AI_KEY_TOOL_NAMES, callAiKeyTool } from "./agents-ai-key-tool.ts";
+import { MANAGE_TOOL_NAMES, callManageTool } from "./agents-manage-tool.ts";
 import { callMessengerTool, MESSENGER_TOOL } from "./agents-messenger-tool.ts";
 import { callDevsTool, DEVS_TOOL_NAMES } from "./agents-devs-tools.ts";
 import { STATUS_TOOL } from "../../shared/turn-progress.ts";
@@ -209,11 +212,13 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     const exitCode = Number(body.exitCode ?? 0);
     const stdout = String(body.stdout ?? "");
     const stderr = String(body.stderr ?? "");
-    const lines = [body.timedOut ? "The command was stopped: it ran past its time limit." : `exit code ${exitCode}`];
+    const stop: ExecStop | null = body.stopped === "memory" || body.stopped === "killed" ? body.stopped : body.timedOut ? "timeout" : null;
+    const limit = typeof body.memoryLimitBytes === "number" ? body.memoryLimitBytes : null;
+    const lines = [stop ? execStopText(stop, limit) : `exit code ${exitCode}`];
     if (stdout) lines.push("--- stdout ---", stdout.replace(/\s+$/, ""));
     if (stderr) lines.push("--- stderr ---", stderr.replace(/\s+$/, ""));
-    if (!stdout && !stderr && !body.timedOut) lines.push("(no output)");
-    return { text: lines.join("\n"), ...(exitCode !== 0 || body.timedOut ? { isError: true } : {}) };
+    if (!stdout && !stderr && !stop) lines.push("(no output)");
+    return { text: lines.join("\n"), ...(exitCode !== 0 || stop ? { isError: true } : {}) };
   }
   if (name === "attach_file") {
     const { ok, body } = await apiResponse("/api/internal/attach-file", {
@@ -234,7 +239,9 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
   if (PERSON_TOOL_NAMES.has(name)) return callPersonTool(name, args, context);
   if (DEVS_TOOL_NAMES.has(name)) return callDevsTool(name, args, context);
   if (APP_SETTINGS_TOOL_NAMES.has(name)) return callAppSettingsTool(name, args, context);
+  if (BOT_SETUP_TOOL_NAMES.has(name)) return callBotSetupTool(name, args, context);
   if (AI_KEY_TOOL_NAMES.has(name)) return callAiKeyTool(name, args, context);
+  if (MANAGE_TOOL_NAMES.has(name)) return callManageTool(name, args, context);
   if (name === MESSENGER_TOOL) return callMessengerTool(name, args, context);
   if (TRIGGER_TOOL_NAMES.has(name)) return callTriggerTool(name, args, context);
   if (WAIT_TOOL_NAMES.has(name)) return callWaitTool(name, args, context);

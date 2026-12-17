@@ -32,6 +32,7 @@ import type { Json } from "./agents-client.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
+import { thrownCode } from "../../shared/usage-signals.ts";
 import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
 
 export interface ChatToolDefinition {
@@ -50,8 +51,9 @@ export class ChatToolMountError extends Error {
   readonly code: string;
   constructor(message: string, code: string) { super(message); this.code = code; }
 }
-/** `builtIn`: one of dusk bot's own servers, which the person did not configure by name. */
-export interface SkippedChatMcpServer { server: string; reason: string; builtIn?: true }
+/** `builtIn`: one of dusk bot's own servers, which the person did not configure by name; `overLimit`: left out because
+ * the turn already mounts SERVERS_MAX servers. */
+export interface SkippedChatMcpServer { server: string; reason: string; builtIn?: true; overLimit?: true }
 /** A built-in server that listed only its first `listed` of `of` tools, so the turn fits the model's tool limit. */
 export interface TrimmedChatMcpServer { server: string; listed: number; of: number }
 export interface ChatToolSession {
@@ -91,6 +93,10 @@ export const APP_TOOLS_LISTED_MAX = 16;
 const DIRECTORY_SERVER = "mcp";
 const DIRECTORY_TOOL_COUNT = 3;
 const MAX_PAGES = 100;
+export const SERVERS_MAX = 32;
+/** What the person reads when a turn's tools could not be set up at all; the cause goes to the log. */
+export const TOOLS_MOUNT_FAILED = "Its tools couldn't be set up for this reply. Send your message again.";
+export const SERVERS_OVER_LIMIT = `More tool servers are on than one reply can use (${SERVERS_MAX}), so some of yours were left out this time.`;
 const SCHEMA_BYTES = 64 * 1024;
 const CATALOG_BYTES = 1024 * 1024;
 const MAX_FRAMES = 10_000;
@@ -406,6 +412,7 @@ export function chatToolNotices(session: Pick<ChatToolSession, "skipped" | "trim
     // the reason stays in the log; searched servers and the person's own MCP servers say nothing
     ...session.skipped.flatMap(({ server, builtIn }) => !builtIn ? []
       : [server === "agents" ? TEAM_TOOLS_FAILED : `Couldn't start ${BUILT_IN_NAMES[server] ?? "some of its tools"} this time, so the bot went on without it.`]),
+    ...(session.skipped.some(({ overLimit }) => overLimit) ? [SERVERS_OVER_LIMIT] : []),
     trimmedToolsNotice(session.trimmed),
   ].filter((line): line is string => line !== undefined);
 }
@@ -565,18 +572,25 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   for (const [name, server] of Object.entries(integrations?.custom ?? {})) {
     if (!eligible(name)) continue;
     const remote = remoteMcpSpec(server) !== undefined;
-    const apps = appMountFor(name, { integrations });
-    if (apps && !remote) observers.set(name, new AppObserver(apps));
-    const stdio = mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(remote ? { directory: { name, ...(scope ? { toolScope: scope } : {}) } } : {}), ...(apps && remote ? { apps } : {}) });
+    let stdio: ReturnType<typeof mcpStdioServer>;
+    try {
+      const apps = appMountFor(name, { integrations });
+      stdio = mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(remote ? { directory: { name, ...(scope ? { toolScope: scope } : {}) } } : {}), ...(apps && remote ? { apps } : {}) });
+      if (stdio && apps && !remote) observers.set(name, new AppObserver(apps));
+    } catch (error) { stdio = null; console.warn(`chat-mcp: MCP server "${name}" could not be prepared: ${error instanceof Error ? error.message : String(error)}`); }
     if (!stdio) {
       skipped.push({ server: name, reason: "MCP server configuration is invalid" });
       console.warn(`chat-mcp: skipping MCP server "${name}" for this turn: MCP server configuration is invalid`);
       continue;
     }
+    if (servers.length >= SERVERS_MAX) {
+      skipped.push({ server: name, reason: `More than ${SERVERS_MAX} MCP servers`, overLimit: true });
+      console.warn(`chat-mcp: skipping MCP server "${name}" for this turn: the turn already mounts ${SERVERS_MAX} servers`);
+      continue;
+    }
     if (remote) searchable.add(name);
     servers.push([name, { command: stdio.command, args: stdio.args ?? [], env: stdio.env ?? {} }]);
   }
-  if (servers.length > 32) throw new Error("MCP server count exceeds the 32-server limit");
   const clients: McpPeer[] = [];
   const retired = new Set<McpPeer>();
   const trimmed: TrimmedChatMcpServer[] = [];
@@ -725,7 +739,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     }
     budget.listed = definitions.length;
     if (signal.aborted || closed) throw aborted();
-  } catch (error) { await close(); throw error; }
+  } catch (error) {
+    await close();
+    if (signal.aborted || error instanceof ChatToolMountError || thrownCode(error)) throw error;
+    console.warn(`chat-mcp: this turn's tools could not be mounted: ${error instanceof Error ? error.message : String(error)}`);
+    throw new ChatToolMountError(TOOLS_MOUNT_FAILED, "tool_catalog_failed");
+  }
   const target = (tool: { name: string; searched: boolean }, args: unknown) => tool.searched ? directoryCallTarget(tool.name, args) : tool.name;
   const excludes = (server: string, runs: string | undefined, runArgs: unknown) => scope !== undefined && runs !== undefined
     && !allowsTool(scope, { kind: "mcp", server, name: runs }, runArgs);

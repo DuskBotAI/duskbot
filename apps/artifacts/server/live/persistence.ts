@@ -5,7 +5,7 @@ import { Binary, type Db } from "mongodb";
 import * as Y from "yjs";
 import { ARTIFACT_LIMITS } from "../../../../shared/artifacts.ts";
 import { docToMarkdown } from "../../../../shared/artifacts-doc-markdown.ts";
-import { cleanDoc, DOC_FRAGMENT, EMPTY_DOC } from "../../../../shared/artifacts-doc-schema.ts";
+import { cleanDoc, DOC_FRAGMENT, EMPTY_DOC, isSafeImageSrc } from "../../../../shared/artifacts-doc-schema.ts";
 import type { DocAuthor, DocVersionInput, DocVersionSink, LiveDocRepo, LiveNote } from "./types.ts";
 import type { LiveContext } from "./hocuspocus.ts";
 
@@ -60,6 +60,43 @@ export function memoryVersionSink(): DocVersionSink & { versions: Map<string, Do
 export function docJson(doc: Y.Doc): JSONContent {
   const json = yXmlFragmentToProsemirrorJSON(doc.getXmlFragment(DOC_FRAGMENT)) as JSONContent;
   return json.content?.length ? cleanDoc(json) : EMPTY_DOC;
+}
+
+const SERVER_CLEAN = "dusk-clean";
+
+/** Security: an editor's socket writes Yjs updates straight into the document, past cleanDoc, so every image it adds
+ * or changes is checked here and one cleanDoc would refuse is removed, for everyone, in the next transaction. */
+export function guardImages(doc: Y.Doc): void {
+  const fragment = doc.getXmlFragment(DOC_FRAGMENT);
+  const unsafe = (nodes: Iterable<unknown>) => {
+    const found: Y.XmlElement[] = [];
+    const visit = (node: unknown) => {
+      if (!(node instanceof Y.XmlElement)) return;
+      if (node.nodeName === "image" && !isSafeImageSrc(node.getAttribute("src"))) found.push(node);
+      else for (const child of node.toArray()) visit(child);
+    };
+    for (const node of nodes) visit(node);
+    return found;
+  };
+  const drop = (nodes: Y.XmlElement[]) => {
+    if (!nodes.length) return;
+    doc.transact(() => {
+      for (const node of nodes) {
+        const parent = node.parent as Y.XmlElement | Y.XmlFragment | null;
+        const at = parent ? parent.toArray().indexOf(node) : -1;
+        if (parent && at >= 0) parent.delete(at, 1);
+      }
+    }, SERVER_CLEAN);
+  };
+  drop(unsafe(fragment.toArray()));
+  fragment.observeDeep((events) => {
+    const touched: unknown[] = [];
+    for (const event of events) {
+      if (event.target instanceof Y.XmlElement && (event as Y.YXmlEvent).attributesChanged?.size) touched.push(event.target);
+      for (const item of event.changes.added) touched.push(...item.content.getContent());
+    }
+    drop(unsafe(touched));
+  });
 }
 
 export function artifactOf(name: string): { kind: "doc" | "room"; id: string } | null {
@@ -122,6 +159,7 @@ export class LivePersistence implements Extension {
     if (this.purged.has(documentName)) return;
     const state = await this.repo.load(documentName);
     if (state) Y.applyUpdate(document, state);
+    if (artifactOf(documentName)?.kind === "doc") guardImages(document);
     const t = this.track(documentName);
     t.full = (state?.byteLength ?? 0) > this.maxBytes;
   }

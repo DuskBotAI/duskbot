@@ -1,7 +1,7 @@
 export type Answer = { ok: boolean; status: number; body: any };
 export type Call = (method: string, route: string, body?: unknown) => Promise<Answer>;
 
-export interface SyncSignIn { role: "holder" | "lent" | "needs-sign-in" | "none"; digest?: string; expiresAt?: number; signedInAt?: number }
+export interface SyncSignIn { role: "holder" | "lent" | "needs-sign-in" | "none"; digest?: string; expiresAt?: number; signedInAt?: number; madeHere?: true }
 export interface Listing {
   place: { id: string; label: string };
   servers: Array<{ name: string; url: string; enabled: boolean; addedAt: number; editedAt: number; settings: string; signIn: SyncSignIn }>;
@@ -19,7 +19,7 @@ export interface PlaceWrites {
   remove(name: string, at: number): Promise<any>;
   signOut(name: string, at: number): Promise<any>;
   borrow(name: string, lent: { access: string; expiresAt?: number; from: string; grantAt: number }): Promise<any>;
-  adopt(name: string, taken: { record: unknown; signedInAt: number }, replaces?: string | null): Promise<any>;
+  adopt(name: string, taken: { record: unknown; signedInAt: number; newer?: true }, replaces?: string | null): Promise<any>;
 }
 export interface PlaceClient extends PlaceWrites {
   definition(name: string): Promise<any>;

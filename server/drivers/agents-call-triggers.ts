@@ -5,6 +5,7 @@ import { normalizeCronSchedule } from "../../shared/routine-schedule.ts";
 import { MAX_CATCH_UP_MINUTES } from "../../shared/routines.ts";
 import { plainTimeZone } from "../../shared/plain-time-zone.ts";
 import { plainWhen } from "../plain-time.ts";
+import { redactSecretsInText } from "../redact.ts";
 
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import { WEEKDAYS } from "./agents-catalog.ts";
@@ -366,9 +367,23 @@ function appFilter(raw: unknown): { filter?: Json; error?: string } {
 
 /** Schedule fields plus the webhook's event types and the app event's filter and settings, normalized once; which apply
  *  is checked against the trigger's kind. */
+// a secret in a link's query (?key=, &token=), which the shared redaction leaves alone because "key" alone is a common word
+const LINK_SECRET = /[?&#](?:key|apikey|api_key|token|access_token|auth|secret|password|sig|signature)=[^\s&#'"<>•]{6,}/i;
+
+/** Security invariant: an automation's name and instructions show on its card and in every run's prompt, so they never
+ * hold a secret; the bot saves it in the Vault and names it by its label. */
+export function secretInInstructions(text: string): boolean {
+  return LINK_SECRET.test(text) || redactSecretsInText(text) !== text;
+}
+
+const SECRET_REFUSED = "Not saved: the name or instructions hold a secret (a key or token in a link, a password, an API key), and they show on the automation's card. " +
+  "Save the secret first with request_credential (a label saying what it is, pasted_as, delivery file), then write the instructions naming only that label " +
+  "(\"open the feed link saved as 'Nitter feed link'\"; a run gets it back with request_credential by that label), and call again.";
+
 function triggerFields(args: Json): { fields: Json; error?: string } {
   const { fields, error } = routineFields(args);
   if (error) return { fields, error };
+  if ([fields.name, fields.instructions].some((text) => typeof text === "string" && secretInInstructions(text))) return { fields, error: SECRET_REFUSED };
   const { filter, error: filterError } = appFilter(args.filter);
   if (filterError) return { fields, error: filterError };
   if (filter) fields.filter = filter;
@@ -507,7 +522,24 @@ async function listTriggers(args: Json, forBotId: string | undefined, context: T
   if (r.trigger) return { text: `Trigger (${clock}):\n${JSON.stringify(r.trigger, null, 2)}` };
   const triggers = Array.isArray(r.triggers) ? r.triggers : [];
   if (!triggers.length) return { text: `This bot has no triggers. Current time: ${now}. Timezone: ${timeZone}.${others}` };
-  return { text: `This bot's triggers (${clock}):\n${JSON.stringify(triggers, null, 2)}${others}` };
+  return { text: `This bot's triggers (${clock}):\n${JSON.stringify(triggers, null, 2)}${tidyText(triggers)}${others}` };
+}
+
+/** The bot's automations that need tidying, as a line to act on: they are its own, so it acts without asking. */
+function tidyText(triggers: readonly unknown[]): string {
+  const due = triggers.filter((one): one is Json => jsonRecord(one) && typeof one.tidy === "string");
+  if (!due.length) return "";
+  const list = due.slice(0, 8).map((one) => `"${String(one.name)}" (trigger_id ${String(one.id)}): ${String(one.tidy)}`).join("; ");
+  return `\n\nNeeds tidying: ${list}. These are yours: fix or delete them now with trigger action=update or delete_trigger, without asking, and say what you tidied in one line.`;
+}
+
+/** After a create, what of the bot's automations needs tidying, the new one included when it repeats an older one. */
+async function tidyAfterCreate(result: ToolCallResult, forBotId: string | undefined, context: ToolCallContext): Promise<ToolCallResult> {
+  if (result.isError) return result;
+  const query = new URLSearchParams({ fromBotId: context.botId, fromThreadId: context.threadId, ...(forBotId ? { forBotId } : {}) });
+  const listed = await context.client.api(`${LIST_ROUTE}?${query.toString()}`).catch(() => null);
+  const extra = listed && Array.isArray(listed.triggers) ? tidyText(listed.triggers) : "";
+  return extra ? { ...result, text: result.text + extra } : result;
 }
 
 /** The rest of what runs on its own for this bot, so "what's running for me" is one call: its background jobs and its
@@ -604,7 +636,7 @@ async function createTrigger(args: Json, forBotId: string | undefined, context: 
     if (fields.eventTypes) return { text: "webhook_event_types applies only to when=webhook.", isError: true };
     const { eventTypes: _unused, ...asked } = fields;
     const routine = typeof asked.continuity === "boolean" ? asked : { ...asked, continuity: true };
-    return withRepeatHint(await request({ action: "create", kind: "schedule", routine, ...(forBotId ? { forBotId } : {}) }, context, `Created ${label}`), fields);
+    return tidyAfterCreate(withRepeatHint(await request({ action: "create", kind: "schedule", routine, ...(forBotId ? { forBotId } : {}) }, context, `Created ${label}`), fields), forBotId, context);
   }
   const misplaced = SCHEDULE_ONLY.find((key) => args[key] !== undefined && args[key] !== null);
   if (misplaced) return { text: `A webhook trigger fires when its link is called, so it takes no ${misplaced}.`, isError: true };

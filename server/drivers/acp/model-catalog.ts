@@ -37,10 +37,15 @@ export function acpModelCatalog(input: {
         models = resolved;
         readFromEngine = true;
         accountModels = idsOf(resolved);
-      } else unconfirmedModelCatalog(models);
+      } else {
+        unconfirmedModelCatalog(models);
+        accountModels = null;
+      }
     } catch {
       if (generation !== started) return;
       unconfirmedModelCatalog(models);
+      // a saved list the engine could not confirm may name a model the account lost since (Gemini 3.8 Flash)
+      accountModels = null;
     }
     try { writeStartupModelCache(instanceId, models); } catch {}
   };

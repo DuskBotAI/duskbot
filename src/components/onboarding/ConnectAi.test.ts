@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -302,5 +304,19 @@ describe("connecting an AI on the first screen", () => {
     expect(onClose).toHaveBeenCalledOnce();
     await act(async () => { dialog.parentElement!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); });
     expect(onClose, "a click outside stays").toHaveBeenCalledOnce();
+  });
+
+  // a phone opens it from the model picker's Connect: a card 680px tall left a strip of app under it that took no taps,
+  // and its close sat under the status bar, so the app looked frozen
+  it("takes the whole phone screen with its close below the status bar, and stays a card in a window", async () => {
+    await act(async () => { root.render(createElement(ConnectAiDialog, { tested: null, onClose: () => {} })); });
+    const dialog = document.body.querySelector<HTMLElement>("[data-connect-ai]")!;
+    expect(dialog.style.width, "no inline size the phone layout can't undo").toBe("");
+    expect(dialog.style.maxHeight).toBe("");
+    const css = readFileSync(join(import.meta.dirname, "../../styles/settings.css"), "utf8");
+    const phone = css.slice(css.indexOf("@media (max-width: 639.98px)"));
+    expect(css.slice(0, css.indexOf("@media (max-width: 639.98px)"))).toMatch(/\.settings-dialog\[data-connect-ai\] \{ width: min\(520px, 100vw - 32px\); max-height: min\(680px, 100vh - 32px\); \}/);
+    expect(phone).toMatch(/\.settings-dialog\[data-connect-ai\] \{ width: 100%; max-height: none; \}/);
+    expect(phone).toMatch(/\.settings-dialog\[data-connect-ai\] \.settings-close \{ top: calc\(var\(--m-safe-top, env\(safe-area-inset-top\)\)/);
   });
 });

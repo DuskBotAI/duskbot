@@ -699,12 +699,12 @@ describe("the Computer tab", () => {
   const cta = (bot: Bot, stage: Parameters<typeof CloudCtaCard>[0]["stage"], cloudDesktop: Parameters<typeof CloudCtaCard>[0]["cloudDesktop"] = null) =>
     capture(() => CloudCtaCard({ bot, stage, cloudDesktop }));
 
-  it("renders the original grey sleeping mascot and caption before the live panel module or status resolves", () => {
+  it("opening the tab wakes the computer: the grey waking mascot shows before the live panel module or status resolves", () => {
     const rendered = computer(cloudBot());
-    expect(rendered.html).toContain('data-asleep-mascot=""');
-    expect(rendered.html).toContain('computer-asleep-breathe');
-    expect(rendered.html).toContain('var(--color-ink) 56%');
-    expect(rendered.html).toContain(">Computer is asleep<");
+    expect(rendered.html).toContain('data-computer-waking=""');
+    expect(rendered.html).toContain('data-waking-mascot=""');
+    expect(rendered.html).not.toContain(">Computer is asleep<");
+    expect(rendered.html).not.toContain('data-panel-action="open-computer"');
     expect(rendered.html).toContain("Scout&#x27;s screen");
     expect(rendered.html).not.toContain('animate-spin');
     expect(has(rendered, "data-panel-page", "browser")).toBe(false);
@@ -719,13 +719,13 @@ describe("the Computer tab", () => {
     expect(rendered.html).not.toContain(">take control<");
   });
 
-  it("keeps Off truthful and shows the old asleep placeholder while Auto resolves", () => {
+  it("keeps Off truthful and wakes an Auto bot's computer while Auto resolves", () => {
     const off = computer(makeBot({ computer: "off" }));
     expect(has(off, "data-panel-action", "open-computer")).toBe(false);
     expect(off.html).toContain(">No screen<");
+    expect(off.html).not.toContain('data-computer-waking=""');
     const auto = computer(makeBot());
-    expect(auto.html).toContain('data-asleep-mascot=""');
-    expect(auto.html).toContain(">Computer is asleep<");
+    expect(auto.html).toContain('data-computer-waking=""');
   });
 
   it("keeps the panel and dropdown in place while its inline viewer owns opening and control", () => {
@@ -754,7 +754,7 @@ describe("the Computer tab", () => {
 
   it("on a server leads with the screen, then the move to dusk cloud, with no screen picker, Advanced fold or move back", () => {
     const rendered = computer(cloudBot());
-    const screen = rendered.html.indexOf('data-asleep-mascot=""'), card = rendered.html.indexOf('data-panel-card="cloud-desktop"');
+    const screen = rendered.html.indexOf('data-panel-screen=""'), card = rendered.html.indexOf('data-panel-card="cloud-desktop"');
     expect(screen).toBeGreaterThan(-1);
     expect(card).toBeGreaterThan(screen);
     expect(rendered.html).toContain(">Scout&#x27;s screen<");
@@ -841,9 +841,9 @@ describe("the Computer tab", () => {
     fixture.otherServer = null;
     const rendered = computer(makeBot({ computer: "vm" }));
     expect(rendered.nodes.find((node) => node.props.inline === true)?.props.bot).toMatchObject({ id: "scout" });
-    expect(rendered.html).toContain('data-asleep-mascot=""');
+    expect(rendered.html).toContain('data-computer-waking=""');
     expect(rendered.html).toContain(">Scout&#x27;s screen<");
-    const screen = rendered.html.indexOf('data-asleep-mascot=""'), card = rendered.html.indexOf('data-panel-card="dusk-cloud"');
+    const screen = rendered.html.indexOf('data-panel-screen=""'), card = rendered.html.indexOf('data-panel-card="dusk-cloud"');
     expect(card).toBeGreaterThan(screen);
     expect(has(rendered, "data-local-browser-first")).toBe(false);
   });
@@ -1040,6 +1040,20 @@ describe("the Where it works page", () => {
     (warning.props.onConfirm as () => void)();
     expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "updateBot", botId: "scout", patch: { computer: "local", acknowledgeLocalAuto: true } });
   });
+
+  it("on Windows offers the bot's own server field even when no default server is set up", () => {
+    fixture.capabilities = { host: { platform: "win32" } };
+    fixture.storeState = { ...fixture.storeState, config: { vps: { configured: false, sshAlias: "" } } };
+    try {
+      const rendered = where(makeBot({ computer: "local" }));
+      expect(rendered.html).toContain('aria-label="Server (SSH alias)"');
+      expect(rendered.html).toContain('placeholder="My-vps"');
+      expect(rendered.html).toContain("Type an SSH alias from your SSH config. Only this bot uses it.");
+      expect(where(makeBot({ vpsAlias: "studio-vps" })).html).toContain('value="studio-vps"');
+    } finally {
+      fixture.capabilities = undefined;
+    }
+  });
 });
 
 
@@ -1056,6 +1070,14 @@ describe("the Where it works sheet", () => {
     click(find(sheet(makeBot()), "data-panel-choice", "vm"));
     expect(patch).toHaveBeenLastCalledWith({ computer: "vm" });
     expect(find(sheet(makeBot({ computer: "vm" })), "data-panel-choice", "vm").props.checked).toBe(true);
+  });
+
+  it("carries the same per-bot server field on the bot panel's Computer tab", () => {
+    fixture.storeState = { ...fixture.storeState, config: { vps: { configured: false, sshAlias: "" } } };
+    const rendered = sheet(makeBot({ computer: "local", vpsAlias: "studio-vps" }));
+    expect(rendered.html).toContain('aria-label="Server (SSH alias)"');
+    expect(rendered.html).toContain('value="studio-vps"');
+    expect(rendered.html).toContain("Type an SSH alias from your SSH config. Only this bot uses it.");
   });
 });
 describe("the drill-in pages", () => {

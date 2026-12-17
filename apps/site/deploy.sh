@@ -37,6 +37,8 @@ stage=$(mktemp -d "${TMPDIR:-/tmp}/dusk-sites.XXXXXX")
 # the committed build stays the full site; it is put back once a waitlist build has been staged
 trap 'rm -rf "$stage"; if [ "${RESTORE:-0}" = 1 ]; then node "$HERE/build-pages.mjs" "$DUSK_REPO" > /dev/null; fi' EXIT
 [ -f "$INSTALLER" ] || { echo "error: installer not found at $INSTALLER" >&2; exit 1; }
+# never ship an older release than dusk.bot or the downloads repo already announce (DUSK_RELEASE_SYNC=0 skips)
+node "$DUSK_REPO/scripts/site-release-files.ts" "$HERE"
 
 ran=0
 for row in "${SITES[@]}"; do

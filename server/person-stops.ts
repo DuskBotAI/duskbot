@@ -6,12 +6,20 @@ import type { Message } from "./store.ts";
 
 export class PersonStops {
   readonly #byThread = new Map<string, string | undefined>();
+  readonly #holding = new Set<string>();
 
   /** The person pressed Stop on the thread's live turn; `turnId` is undefined while that turn is still being
    * dispatched. A Stop that found nothing running or dispatching is no stop of anything. */
   stop(threadId: string, turnId: string | undefined, dispatching: boolean): void {
+    this.#holding.add(threadId);
     if (turnId === undefined && !dispatching) return;
     this.#byThread.set(threadId, turnId);
+  }
+
+  /** The person pressed Stop, even on a turn that had just ended, and no turn has started here since: nothing may
+   * carry the work on by itself. */
+  holds(threadId: string): boolean {
+    return this.#holding.has(threadId);
   }
 
   stopped(threadId: string, turnId: string | undefined): boolean {
@@ -23,6 +31,7 @@ export class PersonStops {
   /** A turn started: a mark for any other turn on the thread is over (even if that turn's end was lost), and a mark
    * made during a dispatch is dropped at this start too, since it named no turn. */
   turnStarted(threadId: string, turnId: string | undefined): void {
+    this.#holding.delete(threadId);
     if (this.#byThread.has(threadId) && this.#byThread.get(threadId) !== turnId) this.#byThread.delete(threadId);
   }
 

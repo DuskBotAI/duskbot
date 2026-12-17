@@ -59,6 +59,14 @@ export async function probe(target, fetcher = fetch) {
   }
 }
 
+/** a network error (timeout, reset) is tried once more after a pause: the direct route to a box drops for seconds at a time, an http error does not */
+export async function check(target, fetcher = fetch, pause = 5_000) {
+  const first = await probe(target, fetcher);
+  if (first.ok || first.detail.startsWith("http")) return first;
+  await new Promise(resolve => setTimeout(resolve, pause));
+  return probe(target, fetcher);
+}
+
 export function certificateExpiry(host) {
   return new Promise(resolve => {
     const socket = connect({ host, port: 443, servername: host, timeout: 15_000 }, () => {
@@ -142,7 +150,7 @@ export async function deliver(cfg, message, fetcher = fetch) {
   return false;
 }
 
-export async function run(cfg = settings(), { fetcher = fetch, now = Date.now, expiry = certificateExpiry } = {}) {
+export async function run(cfg = settings(), { fetcher = fetch, now = Date.now, expiry = certificateExpiry, pause = 5_000 } = {}) {
   mkdirSync(cfg.state, { recursive: true });
   const file = `${cfg.state}/state.json`;
   let state;
@@ -150,7 +158,7 @@ export async function run(cfg = settings(), { fetcher = fetch, now = Date.now, e
   state.targets ??= {}; state.tls ??= {}; state.outbox ??= [];
   const time = now();
 
-  const results = await Promise.all(cfg.targets.map(async target => ({ ...target, ...await probe(target, fetcher) })));
+  const results = await Promise.all(cfg.targets.map(async target => ({ ...target, ...await check(target, fetcher, pause) })));
   const failing = results.filter(result => !result.ok);
   let decisions = { down: [], recovered: [] };
   if (failing.length && !(await probe({ url: cfg.control, expect: null }, fetcher)).ok) console.log(`skipped: this box is offline too (${failing.map(item => item.name).join(", ")} failed)`);

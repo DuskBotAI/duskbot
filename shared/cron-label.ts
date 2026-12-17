@@ -5,6 +5,28 @@ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 const DAY_NAMES = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+export type CronCadence = { everyMinutes: number; atMinute: number; weekdays: boolean };
+
+/** A cron that is really a repeat (every minute, every N minutes or hours, hourly at a minute, optionally on weekdays):
+ * how often, at which minute past the hour, and whether only on weekdays. null for anything tied to a clock time or a date. */
+export function cronCadence(expression: string): CronCadence | null {
+  const [minute, hour, day, month, weekday, ...rest] = expression.trim().split(/\s+/);
+  if (rest.length || day !== "*" || month !== "*" || (weekday !== "*" && weekday !== "1-5" && weekday?.toUpperCase() !== "MON-FRI")) return null;
+  const weekdays = weekday !== "*";
+  const step = (field: string | undefined, max: number) => {
+    if (field === "*") return 1;
+    const n = /^(?:\*|0)\/(\d{1,2})$/.exec(field ?? "")?.[1];
+    return n && Number(n) >= 1 && Number(n) <= max ? Number(n) : null;
+  };
+  const hours = step(hour, 23);
+  const atMinute = /^\d{1,2}$/.test(minute ?? "") && Number(minute) <= 59 ? Number(minute) : null;
+  if (hours === 1 && atMinute === null) {
+    const minutes = step(minute, 59);
+    return minutes === null ? null : { everyMinutes: minutes, atMinute: 0, weekdays };
+  }
+  return hours !== null && atMinute !== null ? { everyMinutes: hours * 60, atMinute, weekdays } : null;
+}
+
 /** Describe familiar presets; retain the exact expression for everything else.
  * This is presentation only, never a second parser or source of scheduling truth. */
 export function cronScheduleLabel(schedule: RoutineCronSchedule): string {

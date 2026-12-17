@@ -10,7 +10,7 @@ import type { ModelPicker } from "./ModelPicker";
 import { STATUS_EXIT_MS, STATUS_HOLD_MS, STATUS_QUIET_MS } from "./TurnPresence";
 import { STATUS_MOUNT_MS } from "@/hooks/use-reached";
 import { TYPING_MIN_MS } from "@/hooks/use-typing-hold";
-import { LINE_BACK_AFTER_REPLY_MS } from "@/lib/turn-tail";
+import { LINE_BACK_AFTER_REPLY_MS, PHONE_LINE_BACK_AFTER_REPLY_MS } from "@/lib/turn-tail";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -105,7 +105,7 @@ describe("the working line", () => {
     expect(slot().classList, "under the bot's own bubble it sits close, as one more part of the reply").toContain("-mt-3");
     expect(line(), "the bubble takes the line's place as it lands").toBeNull();
     engine({ type: "turn.progress", activity: "write", itemId: "toolu_write", file: "index.html", bytes: 14 * 1024 + 300 } as Partial<RuntimeEvent>);
-    expect(statusLine(), "a named step brings the line back under it at once").toBe("Writing code");
+    expect(statusLine(), "a named step brings the line back under it at once, saying what it is").toBe("Writing index.html");
   });
 
   it("gives way to a landing reply, is back under it while the turn goes on, and leaves when it ends, its words fading in 140ms", () => {
@@ -205,6 +205,22 @@ describe("the working line", () => {
     render(busyBot([ask], false));
     expect(host.querySelector(".turn-status-out"), "It leaves").not.toBeNull();
     expect(statusLine(), "with the bot's own words, not a stock phrase").toBe("Drafting the summary");
+  });
+
+  it("says each real step as it comes, holding each one long enough to read when steps race", () => {
+    engine({ type: "turn.started" });
+    render(busyBot([ask]));
+    act(() => void vi.advanceTimersByTime(STATUS_HOLD_MS));
+    engine({ type: "turn.progress", activity: "web", itemId: "s1", target: "standing desks under 300" } as Partial<RuntimeEvent>);
+    expect(statusLine()).toBe("Searching the web");
+    engine({ type: "turn.progress", activity: "fetch", itemId: "f1", target: "wirecutter.com" } as Partial<RuntimeEvent>);
+    engine({ type: "turn.progress", activity: "command", itemId: "c1", target: "pnpm test" } as Partial<RuntimeEvent>);
+    expect(statusLine(), "a step that came and went fast is never flashed").toBe("Searching the web");
+    act(() => void vi.advanceTimersByTime(STATUS_HOLD_MS));
+    expect(statusLine(), "the newest step once the last has been read").toBe("Running tests");
+    act(() => void vi.advanceTimersByTime(STATUS_HOLD_MS));
+    engine({ type: "turn.progress", activity: "edit", itemId: "e1", target: "App.tsx" } as Partial<RuntimeEvent>);
+    expect(statusLine()).toBe("Editing App.tsx");
   });
 
   it("opens the next turn with its own words, never the step the last turn ended on", () => {
@@ -316,10 +332,89 @@ describe.each(["desktop", "phone"] as const)("the reply landing where the line w
     render(busyBot([ask, ack]));
     act(() => void vi.advanceTimersByTime(TYPING_MIN_MS));
     act(() => void vi.advanceTimersByTime(LINE_BACK_AFTER_REPLY_MS));
+    if (layout === "phone") engine({ type: "turn.progress", activity: "write", itemId: "toolu_write", file: "index.html", bytes: 2048 } as Partial<RuntimeEvent>);
     expect(order()).toEqual(["ask", "ack", "line"]);
     engine({ type: "turn.completed", ok: true } as Partial<RuntimeEvent>);
     render(busyBot([ask, ack], false));
     expect(host.querySelector(".turn-status-out"), "it leaves as on the desktop, not cut in one frame").not.toBeNull();
+  });
+});
+
+describe("the line after a reply has taken its place, on the phone", () => {
+  const fresh = (id: string, text: string): Message => ({ id, role: "bot", kind: "text", at: Date.now(), text, turnId: "t1" });
+  const order = () => [...host.querySelectorAll("[data-mid], .turn-status-slot")].map((el) =>
+    el.classList.contains("turn-status-slot") ? (el.querySelector("[data-turn-status]") ? "line" : "slot") : el.getAttribute("data-mid"));
+  beforeEach(() => { document.documentElement.dataset.mobileApp = "ios"; });
+  afterEach(() => { delete document.documentElement.dataset.mobileApp; });
+
+  it("stays away through the turn's quiet tail, so the settled list never rises and sinks back as the turn ends", () => {
+    engine({ type: "turn.started" });
+    render(busyBot([ask]));
+    const reply = fresh("reply", "Three flats are under budget.");
+    render(busyBot([ask, reply]));
+    act(() => void vi.advanceTimersByTime(TYPING_MIN_MS));
+    expect(order()).toEqual(["ask", "reply", "slot"]);
+    // the reply's last words and the engine wrapping up arrive after it landed, while the turn has not ended here yet
+    engine({ type: "content.delta", streamKind: "assistant_text", itemId: "m1", delta: "." } as Partial<RuntimeEvent>);
+    for (let since = TYPING_MIN_MS + LINE_BACK_AFTER_REPLY_MS; since < PHONE_LINE_BACK_AFTER_REPLY_MS; since += LINE_BACK_AFTER_REPLY_MS) {
+      act(() => void vi.advanceTimersByTime(LINE_BACK_AFTER_REPLY_MS));
+      render(busyBot([ask, reply]));
+      expect(order(), `${since}ms on, the reply still holds the line's place`).toEqual(["ask", "reply", "slot"]);
+    }
+    expect(host.querySelector(".turn-status-out"), "nothing of the line folding away under it").toBeNull();
+    engine({ type: "turn.completed", ok: true } as Partial<RuntimeEvent>);
+    render(busyBot([ask, reply], false));
+    expect(order()).toEqual(["ask", "reply", "slot"]);
+    expect(host.querySelector(".turn-status-out")).toBeNull();
+  });
+
+  it("waits for a send to reach the server before it says the bot is at work", () => {
+    vi.setSystemTime(started);
+    const sending: Message = { ...ask, id: "optimistic-s1", sendId: "s1" };
+    act(() => noteSentTurn(THREAD, "s1", started));
+    render(busyBot([sending], false));
+    act(() => void vi.advanceTimersByTime(3_000));
+    expect(line(), "the bubble still says Sending…: nothing has reached the bot").toBeNull();
+    expect(host.querySelector(".turn-status-slot [data-send-room]"), "the line's room opened with the send, as before").not.toBeNull();
+    render(busyBot([{ ...sending, id: "m-s1" }], false));
+    act(() => void vi.advanceTimersByTime(100));
+    expect(line(), "the server has the message: the bot picks it up").not.toBeNull();
+    expect(host.querySelector("[data-send-room]")).toBeNull();
+  });
+
+  it("shows the line at once when the server starts the turn before the send's answer arrives", () => {
+    vi.setSystemTime(started);
+    const sending: Message = { ...ask, id: "optimistic-s1", sendId: "s1" };
+    act(() => noteSentTurn(THREAD, "s1", started));
+    render(busyBot([sending], false));
+    expect(line()).toBeNull();
+    engine({ type: "turn.started" });
+    render(busyBot([sending]));
+    act(() => void vi.advanceTimersByTime(100));
+    expect(line()).not.toBeNull();
+  });
+
+  it("comes back quietly for a bot still thinking long after its first words", () => {
+    engine({ type: "turn.started" });
+    render(busyBot([ask]));
+    const reply = fresh("reply", "Let me think this through.");
+    render(busyBot([ask, reply]));
+    act(() => void vi.advanceTimersByTime(TYPING_MIN_MS));
+    render(busyBot([ask, reply]));
+    act(() => void vi.advanceTimersByTime(PHONE_LINE_BACK_AFTER_REPLY_MS - 1));
+    expect(order()).toEqual(["ask", "reply", "slot"]);
+    act(() => void vi.advanceTimersByTime(1));
+    expect(order(), "still at work well past a wrap-up").toEqual(["ask", "reply", "line"]);
+  });
+
+  it("comes back for real work: a named step after the reply", () => {
+    engine({ type: "turn.started" });
+    render(busyBot([ask]));
+    render(busyBot([ask, fresh("reply", "Checking the listings now.")]));
+    act(() => void vi.advanceTimersByTime(TYPING_MIN_MS + 3 * LINE_BACK_AFTER_REPLY_MS));
+    expect(order()).toEqual(["ask", "reply", "slot"]);
+    engine({ type: "turn.progress", activity: "web", itemId: "toolu_web", target: "flats under 2k" } as Partial<RuntimeEvent>);
+    expect(order(), "the step is real work resuming").toEqual(["ask", "reply", "line"]);
   });
 });
 
@@ -359,7 +454,7 @@ describe("what the bot is doing right now", () => {
     engine({ type: "item.started", itemType: "tool", itemId: "b1", title: "Bash" } as Partial<RuntimeEvent>);
     engine({ type: "turn.progress", activity: "command", itemId: "b1", target: "scrape.py", quiet: { kind: "idle" } } as Partial<RuntimeEvent>);
     render(busyBot([ask, search, bash]));
-    expect(statusLine(), "a chat opened mid-turn says the step at once").toBe("Running a command · Idle, no output yet");
+    expect(statusLine(), "a chat opened mid-turn says the step at once").toBe("Running scrape.py · Idle, no output yet");
     expect(toggle(), "the step list unfolds only with tool calls shown").toBeNull();
     expect(steps()).toEqual([]);
   });

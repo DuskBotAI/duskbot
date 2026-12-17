@@ -129,4 +129,28 @@ describe("picking the session model before the setter runs", () => {
     expect(pick(support, "retired", session)).toMatchObject({ turn: { model: "one" }, notice: null });
     expect(pick({ displayName: "Agent" }, "retired", session)).toMatchObject({ turn: { model: "retired" }, notice: null });
   });
+
+  // a saved list still naming Gemini 3.8 Flash after Google retired it made every pooled turn ask for it (-32602)
+  it("respawns a pooled process only for a catalog model the account's latest list offers, else falls back", () => {
+    const listed = { default: "one", options: [{ id: "one", label: "One" }, { id: "gone", label: "Gone" }] };
+    const pooled = (accountModels: ReadonlySet<string> | null) => pickSessionModel({ displayName: "Agent", fallbackModel: () => "one" }, {
+      configId: "model", session: { sessionConfigResult: modern("one") }, requested: { threadId: "t", text: "hi", model: "gone" },
+      turn: { threadId: "t", text: "hi", model: "gone" }, variant: undefined, reportedModel: "gone", catalog: listed, accountModels, launchedThisTurn: false,
+    });
+    expect(pooled(null)).toMatchObject({ staleProcess: true, turn: { model: "gone" } });
+    expect(pooled(new Set(["one", "gone"]))).toMatchObject({ staleProcess: true, turn: { model: "gone" } });
+    expect(pooled(new Set(["one", "two"]))).toMatchObject({ staleProcess: false, turn: { model: "one" }, notice: expect.stringContaining("gone isn't available anymore") });
+  });
+
+  it("learns the account's models only from a process started for this turn whose default it did not take unchecked", () => {
+    const support = { displayName: "Agent", sessionModelEnv: "AGENT_DEFAULT_MODEL" };
+    const learn = (launchedThisTurn: boolean, launchModel?: string) => pickSessionModel(support, {
+      configId: "model", session: { sessionConfigResult: modern("one"), ...(launchModel ? { launchModel } : {}) }, requested: { threadId: "t", text: "hi", model: "one" },
+      turn: { threadId: "t", text: "hi", model: "one" }, variant: undefined, reportedModel: "one", catalog, launchedThisTurn,
+    }).accountModels;
+    expect(learn(true)).toEqual(new Set(["one", "two"]));
+    expect(learn(false)).toBeNull();
+    expect(learn(true, "one")).toBeNull();
+    expect(learn(true, "gone")).toEqual(new Set(["one", "two"]));
+  });
 });

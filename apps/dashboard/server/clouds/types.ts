@@ -92,7 +92,7 @@ export interface HomeClient {
   /** the home's own report after an update (server/update-state.ts): the version it runs, its self-test, its finished runs */
   update?(origin: string, secret: string): Promise<HomeUpdateReport>;
 }
-export interface HomeUpdateReport { version: string | null; selfTest: "running" | "passed" | "failed" | null; runs: Array<{ id: string; ok: boolean; at: number; infra?: boolean }> }
+export interface HomeUpdateReport { version: string | null; selfTest: "running" | "passed" | "failed" | null; runs: Array<{ id: string; ok: boolean; at: number; infra?: boolean; task?: boolean }> }
 export interface HomePower {
   idle: boolean; busy: string[]; lastActivityAt: number | null; nextDueAt: number | null; wokeAt: number | null;
   /** the last time work ran on the home (absent from an older home) */
@@ -116,6 +116,8 @@ export interface StoredCloud {
   spec: MachineSpec;
   /** the spec the plan pays for; differs from spec while a resize waits */
   desiredSpec: MachineSpec;
+  /** the disk its plan sold, in GB: a plan change grows the disk only to a bigger one; absent on clouds made before it was kept */
+  soldDiskGb?: number;
   region: string;
   botComputers: number | null;
   status: CloudStatus;

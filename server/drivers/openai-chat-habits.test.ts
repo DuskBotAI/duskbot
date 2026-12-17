@@ -10,6 +10,11 @@ describe("announcesAction before anything ran", () => {
     "I’m setting up your weekday list of top three priorities.",
     "I'm putting together the content plan.",
     "On it.",
+    "One sec.",
+    "Give me a moment.",
+    "Hang on, pulling the fares.",
+    "Taking a look.",
+    "Let me look.",
   ])("an ack that only names the work is an announcement: %s", text => {
     expect(announcesAction(text, false)).toBe(true);
   });

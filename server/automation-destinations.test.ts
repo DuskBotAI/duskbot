@@ -61,9 +61,11 @@ describe("where a bot's routine works and reports", () => {
   const chats = [{ threadId: "set-here", title: "Planning" }, { threadId: "last-written", title: "Later" },
     { threadId: "archived", title: "Old", archivedAt: 5 }, { threadId: "a-run", title: "Run", routineRunId: "x" }];
 
-  it("reports to the open chat it was set in, never keeping it as a chat of its own, else to the starred chat", () => {
-    expect(home(chats).routine(made, false)).toEqual({ threadId: "set-here", main: true });
-    expect(home(chats).routine({ ...made, resultsThreadId: "last-written" }, false)).toEqual({ threadId: "set-here", main: true });
+  it("reports to the starred chat, whatever chat it was set in or reported to before, never keeping one as its own", () => {
+    expect(home(chats).routine(made, false)).toEqual({ threadId: "last-written", main: true });
+    expect(home(chats).routine({ ...made, resultsThreadId: "a-run" }, false)).toEqual({ threadId: "last-written", main: true });
+    // a routine from before, whose runs reported to a chat of their own, moves to the starred chat
+    expect(home(chats).routine({ ...made, resultsThreadId: "set-here" }, false)).toEqual({ threadId: "last-written", main: true });
     for (const gone of ["archived", "a-run", "deleted"]) expect(home(chats).routine({ ...made, sourceThreadId: gone }, false)).toEqual({ threadId: "last-written", main: true });
     expect(home(chats).routine({ ...made, sourceThreadId: undefined }, false)).toEqual({ threadId: "last-written", main: true });
     expect(home(chats).routine(made, true)).toEqual({ threadId: "last-written", main: true });
@@ -79,12 +81,12 @@ describe("where a bot's routine works and reports", () => {
     const store = { bot: () => ({ id: "bot" }), taskByThread: (_botId: string, threadId: string) => byThread.get(threadId), groupByThread: () => undefined } as unknown as AutomationDestinationDeps["store"];
     const shared = createAutomationDestinations({ store, mainThread: () => "last-written", cloud: null, onePerson: () => false });
     expect(shared.routine({ ...made, resultsThreadId: "last-written" }, false)).toEqual({ threadId: "last-written" });
-    expect(shared.routine(made, false)).toEqual({ threadId: "set-here", main: true });
+    expect(shared.routine(made, false)).toEqual({ threadId: "last-written", main: true });
   });
 
-  it("on a Cloud, reports to the chat the owner's routine was made in, else the starred chat, and to the writer's own chat for anyone else's", () => {
+  it("on a Cloud, reports to the starred chat for the owner's routine, and to the writer's own chat for anyone else's", () => {
     const owners = { ...made, sourceThreadId: "person-chat", resultsThreadId: undefined } as Routine;
-    expect(world("owner").destinations.routine(owners, false)).toEqual({ threadId: "person-chat", main: true });
+    expect(world("owner").destinations.routine(owners, false)).toEqual({ threadId: "main", main: true });
     expect(world("owner").destinations.routine({ ...owners, sourceThreadId: "guest-chat" }, false)).toEqual({ threadId: "main", main: true });
     expect(world("p_someone").destinations.routine(owners, false)).toEqual({ threadId: "guest-chat" });
     expect(world("p_someone").destinations.routine({ ...owners, sourceThreadId: "guest-older" }, false)).toEqual({ threadId: "guest-older" });
@@ -116,21 +118,23 @@ describe("where a bot's run works", () => {
     expect(owned(true, true).runChat(run)).toBeUndefined();
   });
 
-  it("works in the open chat its routine was made in, else the starred chat", () => {
+  it("works in the starred chat, else the open chat its routine was made in", () => {
     const chats = new Map<string, { threadId: string; archivedAt?: number; background?: true }>([["set-here", { threadId: "set-here" }],
       ["archived", { threadId: "archived", archivedAt: 5 }], ["apart", { threadId: "apart", background: true }]]);
     const store = { bot: () => ({ id: "bot" }), taskByThread: (_botId: string, threadId: string) => chats.get(threadId), groupByThread: () => undefined } as unknown as AutomationDestinationDeps["store"];
     const mine = (onePerson: boolean, team = false) => createAutomationDestinations({ store, mainThread: () => "starred", cloud: null, team, onePerson: () => onePerson });
-    expect(mine(true).runChat({ ...run, sourceThreadId: "set-here" })).toBe("set-here");
-    expect(mine(true).runChat({ ...run, triggerSource: "manual", sourceThreadId: "set-here" })).toBe("set-here");
+    expect(mine(true).runChat({ ...run, sourceThreadId: "set-here" })).toBe("starred");
+    expect(mine(true).runChat({ ...run, triggerSource: "manual", sourceThreadId: "set-here" })).toBe("starred");
+    const unstarred = createAutomationDestinations({ store, mainThread: () => undefined, cloud: null, onePerson: () => true });
+    expect(unstarred.runChat({ ...run, sourceThreadId: "set-here" })).toBe("set-here");
     for (const gone of ["archived", "apart", "deleted"]) expect(mine(true).runChat({ ...run, sourceThreadId: gone })).toBe("starred");
     expect(mine(true).runChat({ ...run, triggerSource: "webhook", sourceThreadId: "set-here" })).toBeUndefined();
     expect(mine(false).runChat({ ...run, sourceThreadId: "set-here" })).toBeUndefined();
     expect(mine(true, true).runChat({ ...run, sourceThreadId: "set-here" })).toBeUndefined();
   });
 
-  it("on a Cloud, joins the chat the owner's routine was made in only while no guest wrote there", () => {
-    expect(world("owner").destinations.runChat({ ...run, sourceThreadId: "person-chat" })).toBe("person-chat");
+  it("on a Cloud, joins the starred chat for the owner's routine wherever it was made, never for anyone else's", () => {
+    expect(world("owner").destinations.runChat({ ...run, sourceThreadId: "person-chat" })).toBe("main");
     expect(world("owner").destinations.runChat({ ...run, sourceThreadId: "guest-chat" })).toBe("main");
     expect(world("p_someone").destinations.runChat({ ...run, sourceThreadId: "person-chat" })).toBeUndefined();
   });
@@ -141,10 +145,10 @@ describe("where a bot's run works", () => {
     expect(world("owner").destinations.runChat({ ...run, triggerSource: "webhook" })).toBeUndefined();
   });
 
-  it("on a Cloud, a wait's follow-up or a routine's hand-on joins the owner's chat that set it, else works apart", () => {
+  it("on a Cloud, a wait's follow-up or a routine's hand-on set in the owner's chat joins the starred chat, else works apart", () => {
     expect(world("owner").destinations.runChat({ ...run, triggerSource: "webhook", eventSource: "job", resultsThreadId: "person-chat" })).toBeUndefined();
     for (const eventSource of ["wait", "routine"] as const) {
-      expect(world("owner").destinations.runChat({ ...run, triggerSource: "webhook", eventSource, resultsThreadId: "person-chat" })).toBe("person-chat");
+      expect(world("owner").destinations.runChat({ ...run, triggerSource: "webhook", eventSource, resultsThreadId: "person-chat" })).toBe("main");
       expect(world("owner").destinations.runChat({ ...run, triggerSource: "webhook", eventSource, resultsThreadId: "guest-chat" })).toBeUndefined();
       expect(world("owner").destinations.runChat({ ...run, triggerSource: "webhook", eventSource })).toBeUndefined();
     }

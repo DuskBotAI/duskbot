@@ -126,17 +126,15 @@ describe("check parts", () => {
     expect(await runCheckScript("exit 3", { env: { PATH: process.env.PATH, HOME: "/tmp" }, sandbox: false })).toMatchObject({ ok: false, error: expect.stringMatching(/exit code 3/) });
   });
 
-  it("lets only the owner's own request set a script check, through a card after outside content or at an ask-first level", () => {
+  it("lets only the owner's own request set a script check, applying a fenced one even after outside content, through a card at an ask-first level or for an unfenced one", () => {
     const turn = { owned: true, room: false, guest: false, depth: 0, handedOff: false, outsideDriven: false, routineRun: false, personStarted: true, asksFirst: false };
-    const clean = { readOutside: false, fullAccess: false, unfenced: false };
+    const clean = { unfenced: false };
     expect(scriptCheckGate(turn, false, clean)).toEqual({ apply: true });
     expect(scriptCheckGate(turn, true, clean)).toEqual({ apply: true });
     expect(scriptCheckGate(turn, true, { ...clean, unfenced: true })).toEqual({ refused: expect.stringMatching(/dusk cloud/) });
     expect(scriptCheckGate({ ...turn, routineRun: true }, false, clean)).toEqual({ refused: expect.stringMatching(/Only the person/) });
     expect(scriptCheckGate({ ...turn, outsideDriven: true }, false, clean)).toEqual({ refused: expect.stringMatching(/Only the person/) });
-    expect(scriptCheckGate(turn, false, { ...clean, readOutside: true })).toEqual({ card: true });
-    expect(scriptCheckGate(turn, false, { ...clean, readOutside: true, fullAccess: true })).toEqual({ apply: true });
-    expect(scriptCheckGate(turn, false, { ...clean, fullAccess: true, unfenced: true })).toEqual({ card: true });
+    expect(scriptCheckGate(turn, false, { unfenced: true })).toEqual({ card: true });
     expect(scriptCheckGate({ ...turn, asksFirst: true }, false, clean)).toEqual({ card: true });
     expect(setsScript({ action: "create", routine: { probe: { kind: "script" } } })).toBe(true);
     expect(setsScript({ action: "update", changes: { probe: { kind: "page" } } })).toBe(false);

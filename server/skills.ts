@@ -28,8 +28,9 @@ import { skillCurator, withUsage, type ListedUsage } from "./skill-curator.ts"; 
 import { LEARN_SOURCE_PREFIX } from "./skill-learn.ts";
 import { libraryDescriptionsAt, librarySkillFilePath, listLibrarySkills, type LibrarySkillListing } from "./skill-library.ts";
 import { readManagedLinks, writeManagedLinks } from "./skill-link-registry.ts";
+import { FOLDER_SKILL_SOURCE, folderSkills } from "./skill-folder.ts";
 import {
-  directoryEntryState, entryExistsWithoutFollowing, formatKb, isSkillReferencePath, learnedSkillDirectoryMatches, publishReviewedRevision,
+  directoryEntryState, entryExistsWithoutFollowing, formatKb, isSkillReferencePath, learnedSkillDirectoryMatches, nativeLinkDirectory, publishReviewedRevision,
   readReferenceFiles, referenceLimitError, referencePathError, REFERENCES_ADVICE, skillReferencesSha256, STAGED_SKILL_FILE_MAX_BYTES,
 } from "./skill-storage.ts";
 import { workspaceDir } from "./workspace.ts";
@@ -149,35 +150,6 @@ function skillTarget(root: string, name: string, entry: SkillManifestEntry): str
   return entry.storageRevision
     ? join(root, "skills", ".revisions", entry.storageRevision)
     : join(root, "skills", name);
-}
-
-/** Checks each app-created level without following symlinks before scanning or creating below it. */
-function nativeLinkDirectory(root: string, relative: string, create: boolean): string | null {
-  const [family, leaf] = relative.split("/");
-  if (!family || !leaf) return null;
-  const familyDir = join(root, family);
-  let familyState = directoryEntryState(familyDir);
-  if (familyState === "missing" && create) {
-    try {
-      mkdirSync(familyDir, { mode: 0o700 });
-    } catch {
-      return null;
-    }
-    familyState = directoryEntryState(familyDir);
-  }
-  if (familyState !== "directory") return null;
-
-  const linkDir = join(familyDir, leaf);
-  let linkState = directoryEntryState(linkDir);
-  if (linkState === "missing" && create) {
-    try {
-      mkdirSync(linkDir, { mode: 0o700 });
-    } catch {
-      return null;
-    }
-    linkState = directoryEntryState(linkDir);
-  }
-  return linkState === "directory" ? linkDir : null;
 }
 
 /** Approval and enablement state stays outside the bot's working directory. */
@@ -483,7 +455,33 @@ function skillListing(botId: string, name: string, entry: SkillManifestEntry): S
   };
 }
 
+const loggedAdoptionFailures = new Set<string>();
+
+/** Lands switched off, as a SKILL.md-only revision the app owns; the folder stays as it was until the skill is removed. */
+function adoptFolderSkills(botId: string): void {
+  const root = existingSkillsRoot(botId);
+  // a corrupt manifest reads as empty: writing one now would drop every skill it still names
+  if (!root || (existsSync(manifestPath(botId)) && !manifestFromFile(manifestPath(botId)))) return;
+  const manifest = readManifest(botId);
+  const found = folderSkills(root, new Set(Object.keys(manifest)));
+  for (const { name, text, otherFiles } of found) {
+    const prepared = preparedSkillFiles([{ path: "SKILL.md", content: text }, ...otherFiles.map((path) => ({ path, content: "" }))]);
+    if ("error" in prepared) continue;
+    const sha256 = createHash("sha256").update(text).digest("hex");
+    try {
+      const storageRevision = publishReviewedRevision({ state: skillStateDir(botId), ensureSkillsRoot: () => ensureSkillsRoot(botId) }, `folder:${name}:${sha256}`, prepared.files, sha256, undefined);
+      manifest[name] = { description: prepared.parsed.description, enabled: false, source: FOLDER_SKILL_SOURCE, sha256, importedAt: new Date().toISOString(), license: prepared.parsed.license,
+        compatibility: prepared.parsed.compatibility, warnings: prepared.warnings, skippedFiles: prepared.skippedFiles, storageRevision };
+    } catch (error) {
+      if (!loggedAdoptionFailures.has(`${botId}/${name}`)) console.warn(`skills: could not add ${name} from ${botId}'s skills folder: ${error instanceof Error ? error.message : String(error)}`);
+      loggedAdoptionFailures.add(`${botId}/${name}`);
+    }
+  }
+  if (found.length) writeManifest(botId, manifest);
+}
+
 export function listSkills(botId: string): SkillListing[] {
+  adoptFolderSkills(botId);
   const manifest = readManifest(botId);
   const usage = skillCurator.usage(botId);
   return Object.entries(manifest)
@@ -628,17 +626,15 @@ export function removeSkill(botId: string, name: string): { removed: true } | { 
   if (directoryEntryState(root) === "unsafe") {
     return { error: "the workspace skills path is a symlink or file; refusing to remove through it" };
   }
-  const target = entry.storageRevision ? null : join(root, name);
+  // A folder skill's own folder goes too, or the next listing would add it back.
+  const target = entry.storageRevision && entry.source !== FOLDER_SKILL_SOURCE ? null : join(root, name);
   const targetState = target ? directoryEntryState(target) : "missing";
   delete manifest[name];
   writeManifest(botId, manifest);
   // While the target still exists, so ownership can be proven without deleting a user-replaced path.
   syncSkillLinks(botId);
-  if (entry.storageRevision) {
-    removeReviewedRevision(botId, entry.storageRevision, entry.sha256, entry.referencesSha256);
-  } else if (target && targetState === "directory") {
-    rmSync(target, { recursive: true, force: true });
-  }
+  if (entry.storageRevision) removeReviewedRevision(botId, entry.storageRevision, entry.sha256, entry.referencesSha256);
+  if (target && targetState === "directory") rmSync(target, { recursive: true, force: true });
   removeReviewedRevisionsNamed(botId, name);
   return { removed: true };
 }

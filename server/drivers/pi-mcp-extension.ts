@@ -102,6 +102,7 @@ export class StdioMcp {
     this.child = spawn(def.command, def.args ?? [], {
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, ...def.env },
+      windowsHide: true,
     });
     this.child.stderr.on("data", () => {
       /* best-effort drain so a chatty server never blocks */
@@ -527,7 +528,7 @@ function askUserTool(allowed: () => boolean): PiToolDefinition {
     name: ASK_USER_TOOL,
     label: "Ask the person",
     description:
-      "Ask the person questions when the decision is theirs. Offer concrete options where they exist; they can always answer in their own words. Ask up to six questions in one call rather than one at a time. Each question takes one answer.",
+      "Ask the person only what you cannot settle yourself: something only they know, or before you delete something for good, spend money or send something to other people. Decide everything else yourself and say what you chose. Offer concrete options; they can always answer in their own words. Ask up to six questions in one call rather than one at a time. Each question takes one answer.",
     parameters: Type.Object({
       questions: Type.Array(Type.Object({
         question: Type.String({ description: "The question to show the person." }),

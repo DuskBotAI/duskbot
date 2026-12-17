@@ -185,6 +185,36 @@ describe("createNativeStreamFetch", () => {
     expect(fake.close).toHaveBeenCalledWith({ id: "s1" });
   });
 
+  it("returns a binary response body byte for byte, including bytes a text decode would replace", async () => {
+    const fake = fakeStreamPlugin();
+    const bytes = Uint8Array.of(
+      0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0xff, 0xd8, 0xff, 0xe0, 0x80, 0xc3, 0x28, 0x00,
+      0xde, 0xad, 0xbe, 0xef, 0x00, 0x00, 0x00, 0x00,
+    );
+    fake.open.mockResolvedValue({
+      status: 200,
+      headers: { "content-type": "video/mp4", "content-length": "999" },
+      body: Buffer.from(bytes).toString("base64"),
+    });
+    const nativeFetch = createNativeStreamFetch(fake.plugin);
+
+    const response = await nativeFetch("https://companion.test/api/threads/t1/messages/m1/file", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ path: "clip.mp4" }),
+    });
+
+    expect(response.headers.get("content-type")).toBe("video/mp4");
+    expect(response.headers.get("content-length")).toBe("999");
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+    expect(fake.open).toHaveBeenCalledWith(expect.objectContaining({
+      url: "https://companion.test/api/threads/t1/messages/m1/file",
+      method: "POST",
+      stream: false,
+    }));
+    expect(fake.close).not.toHaveBeenCalled();
+  });
+
   it("returns inline responses and closes native stream on reader cancel", async () => {
     const fake = fakeStreamPlugin();
     fake.open

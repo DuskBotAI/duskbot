@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { listenLiveFrames } from "@/lib/live-events";
 import { effectivePlace } from "@/lib/place";
 import { writeComputerPanelView } from "@/lib/computer-panel-view";
+import { artifactPanelState } from "@/components/artifacts/panel-state";
 import { api, type Action, type Bot } from "@/state/store";
 
 export function useComputerPanelActivity({ bot, active, settingsOpen, targetKey, dispatch }: {
@@ -23,6 +24,7 @@ export function useComputerPanelActivity({ bot, active, settingsOpen, targetKey,
     const state = activity.current.get(selected.id);
     if (!state || state.opened || (state.state !== "starting" && state.state !== "ready")) return;
     state.opened = true;
+    if (artifactPanelState().open) return;
     writeComputerPanelView(selected.id, "computer");
     dispatch({ type: "toggleComputer", open: true });
   };

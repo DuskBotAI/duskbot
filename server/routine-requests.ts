@@ -116,7 +116,7 @@ export interface RoutineRequestServiceOptions {
     opensCard: boolean,
   ) => { ok: true } | { ok: false; status: number; error: string };
   /** Re-authorizes a cross-bot target at propose and confirm time: the card can outlive the target's section. */
-  validateTarget?: (proposerBotId: string, target: { botId: string; name: string }) => string | null;
+  validateTarget?: (proposerBotId: string, target: { botId: string; name: string }, threadId: string) => string | null;
   engines?: LimitResetEngines;
 }
 
@@ -973,7 +973,7 @@ export class RoutineRequestService {
     }
     const operation = normalizedOperation(this.routines, botId, threadId, parsedProposal.data, at, this.engines);
     if (operation.forBot && this.validateTarget) {
-      const refusal = this.validateTarget(botId, operation.forBot);
+      const refusal = this.validateTarget(botId, operation.forBot, threadId);
       if (refusal) throw new RoutineRequestError(refusal, 403);
     }
     await this.requireCloudReadiness(operation, botId);
@@ -1295,7 +1295,7 @@ export class RoutineRequestService {
       }
       revalidateOperation(payload.operation, this.routines, payload.botId, this.now());
       if (payload.operation.forBot && this.validateTarget) {
-        const refusal = this.validateTarget(payload.botId, payload.operation.forBot);
+        const refusal = this.validateTarget(payload.botId, payload.operation.forBot, args.threadId);
         if (refusal) throw new RoutineRequestError(refusal, 404, { terminal: true });
       }
       const resultId = this.apply(payload, message.id, fingerprint);

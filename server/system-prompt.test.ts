@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ARTIFACT_PROMPT } from "./artifact-prompt.ts";
 import { availableTools } from "./drivers/agents-catalog.ts";
 
 import { soulSystemPrompt } from "./bot-folder.ts";
@@ -325,7 +326,9 @@ describe("shared sentences", () => {
   it("configuration prompts follow actual applied or pending results without elevating another bot", () => {
     expect(PROFILE_PROMPT).toContain("propose_profile");
     // said once, after the profile part, for skills and profile alike
-    expect(PROFILE_PROMPT).toContain("an applied change (your skills, profile or model, or as a Chief a teammate's) is done, with an Undo for the person, so carry on without asking again");
+    expect(PROFILE_PROMPT).toContain("an applied change (yours or another bot's) is done, with an Undo for the person, so carry on without asking again");
+    expect(PROFILE_PROMPT).toContain("any of their bots' setup (model, backups, memory, voice) or the app's settings, manage_dusk");
+    expect(PROFILE_PROMPT).not.toContain("ask a reachable Chief");
     expect(PROFILE_PROMPT).toContain("a pending one, or a card waiting for their OK, is proposed, never done: say it waits for them and end the turn. Never claim one before it applied");
     expect(PROFILE_PROMPT).toContain("Full Access never widens another bot's permissions");
     expect(LEARN_PROMPT).not.toContain("Follow the tool result");
@@ -512,10 +515,13 @@ describe("how every bot replies", () => {
   });
 
   it("asks one thing with tap-to-answer choices, keeps forms for real edits, and confirms a routine in plain words", () => {
-    expect(widgetPrompt(false)).toContain("A pick from a few options goes as tap-to-answer buttons (show_widget)");
+    expect(widgetPrompt(false)).toContain("A pick that is theirs to make goes as tap-to-answer buttons (show_widget)");
     expect(JSON.stringify(availableTools({} as never).find((tool) => tool.name === "show_widget"))).toContain("a Card with a Row of Buttons, one per option (onClickAction sends it in one tap)");
     expect(widgetPrompt(false)).not.toContain("never end a turn with a question in text that a form could ask");
-    expect(widgetPrompt(true)).toContain("a plan, report or table over about 15 rows in a document (create_document); only a big piece to keep, share or co-edit, or a site or app, as an artifact (create_artifact). Before any purchase");
+    expect(widgetPrompt(true)).toContain(`Data and comparisons go in a markdown table; ${ARTIFACT_PROMPT}. Before any purchase`);
+    for (const rule of ["changes in update_artifact", "goes in an artifact (create_artifact) unasked, not a file"]) expect(ARTIFACT_PROMPT).toContain(rule);
+    for (const big of ["plan", "itinerary", "schedule", "budget", "report", "page", "app", "game", "tracker"]) expect(ARTIFACT_PROMPT).toMatch(new RegExp(`^long or many-part work to keep or share \\([^)]*\\b${big}\\b`));
+    for (const small of ["post", "short email", "names", "fix", "cover letter", "a short weekly plan"]) expect(ARTIFACT_PROMPT).toMatch(new RegExp(`Short asks stay inline: [^.]*\\b${small}\\b`));
     expect(widgetPrompt(false)).toContain("a plan, report or table over about 15 rows in a document (create_document). Before any purchase");
     expect(widgetPrompt(false)).not.toMatch(/artifact/);
     expect(TRIGGER_PROMPT).toContain("weekdays at 9:00 AM India time\", never a zone id");
@@ -538,6 +544,7 @@ describe("workspacePrompt", () => {
     const text = workspacePrompt(false);
     expect(text).toContain("create_bot");
     expect(text).not.toContain("propose_bot_deletion");
+    expect(text).toContain("change any of their bots or the app (manage_dusk)");
     for (const name of named(text)) expect(listed(false).has(name), name).toBe(true);
   });
 });

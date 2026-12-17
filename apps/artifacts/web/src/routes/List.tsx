@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AppWindow, Atom, FileText, Globe, Link2, Lock, Moon, Plus, Search, Sun, Users, X } from "lucide-react";
 
+import { PendingInvites } from "../components/PendingInvites";
 import { PeerStack } from "../components/Presence";
 import { SHARE_LABEL } from "../components/ShareBadge";
 import { VersionRun } from "../components/VersionRun";
@@ -8,6 +9,7 @@ import { Button, Dialog, DuskMark, IconButton, Kbd, Menu, cn } from "../componen
 import { api } from "../lib/client";
 import type { ArtifactFormat, ArtifactListItem, ListTab, ShareLevel } from "../lib/contract";
 import { agoShort } from "../lib/format";
+import { joinAccepted } from "../lib/invites";
 import { navigate } from "../lib/router";
 import { BLANKS, STARTERS, type Starter } from "../lib/templates";
 import { setThemeChoice, useTheme } from "../lib/theme";
@@ -59,10 +61,10 @@ function arrive(index: number, animate: boolean) {
   return animate && index < ARRIVE_ROWS ? { className: "animate-row-in", style: { animationDelay: `${index * ARRIVE_STAGGER_MS}ms` } } : { className: "", style: undefined };
 }
 
-function ArtifactRow({ a, index, animate }: { a: ArtifactListItem; index: number; animate: boolean }) {
+function ArtifactRow({ a, index, animate, fresh }: { a: ArtifactListItem; index: number; animate: boolean; fresh?: boolean }) {
   const peers = usePresence(a.id).filter((p) => !p.self);
   const Share = SHARE_ICON[a.share.level] ?? Lock;
-  const enter = arrive(index, animate);
+  const enter = fresh ? { className: "animate-row-in", style: undefined } : arrive(index, animate);
   return (
     <a
       href={a.url}
@@ -163,6 +165,7 @@ export function List() {
   const [failed, setFailed] = useState(false);
   const [creating, setCreating] = useState(false);
   const [trashing, setTrashing] = useState<ArtifactListItem | null>(null);
+  const [joined, setJoined] = useState<string | null>(null);
   const firstKey = useRef<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -279,8 +282,8 @@ export function List() {
               width={208}
               items={newItems}
               trigger={({ ref, toggle, ...aria }) => (
-                <Button ref={ref} tone="primary" size="sm" onClick={toggle} disabled={creating} {...aria} className="ps-2.5">
-                  <Plus size={15} aria-hidden="true" />New
+                <Button ref={ref} tone="primary" size="sm" onClick={toggle} disabled={creating} {...aria} className="ps-2.5 max-[359px]:px-2">
+                  <Plus size={15} aria-hidden="true" /><span className="max-[359px]:sr-only">New</span>
                 </Button>
               )}
             />
@@ -290,6 +293,9 @@ export function List() {
 
       <main className="mx-auto max-w-[760px] px-3 pb-24 sm:px-4">
         <div className="px-1 pb-2 pt-2"><Tabs value={tab} onChange={pickTab} /></div>
+        {tab === "all" && !query.trim() && !failed && (
+          <PendingInvites onAccepted={(a) => { setJoined(a.id); setItems((list) => joinAccepted(list, a)); }} />
+        )}
 
         {failed ? (
           <div role="alert">
@@ -313,7 +319,7 @@ export function List() {
             aria-busy={items === null || stale}
             className={cn("flex flex-col", stale ? "list-stale" : shownKey !== firstKey.current && "animate-list-in")}
           >
-            {items === null ? Array.from({ length: 6 }, (_, i) => <SkeletonRow key={i} />) : items.map((a, i) => <ArtifactRow key={a.id} a={a} index={i} animate={shownKey === firstKey.current} />)}
+            {items === null ? Array.from({ length: 6 }, (_, i) => <SkeletonRow key={i} />) : items.map((a, i) => <ArtifactRow key={a.id} a={a} index={i} animate={shownKey === firstKey.current} fresh={a.id === joined} />)}
           </div>
         )}
       </main>

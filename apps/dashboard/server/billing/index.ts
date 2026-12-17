@@ -171,8 +171,9 @@ export function createBilling(options: BillingOptions) {
     clouds.managed.operatorDelete(cloud, reason);
     void clouds.reconcile().catch(() => {});
   }
-  /** the operator's reopen of an ended cloud for `days` at no charge, so its owner can move their bots off: nothing is
-   *  billed or granted, and at its end the cloud ends again with the plan's usual days of data */
+  /** the operator's reopen of an ended cloud for `days` at no charge, so its owner can move their bots off (or of a
+   *  reopened one, to a later end): nothing is billed or changed in billing, the app opens it with an active entitlement
+   *  until then, and at its end the cloud ends again with the plan's usual days of data */
   function operatorReopen(cloud: StoredCloud, days: number) {
     if (!Number.isInteger(days) || days < 1 || days > REOPEN_MAX_DAYS) throw new BillingError(400, "invalid_request");
     const until = now() + days * 86_400_000, destroyAt = until + config.graceDays * 86_400_000;

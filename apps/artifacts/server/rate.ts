@@ -1,12 +1,14 @@
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
-/** Per-action limits (section 4.6 of the artifacts plan): a sliding window per account or per IP hash. */
+/** Per-action limits (section 4.6 of the artifacts plan): a fixed window per account or per IP hash. */
 export const RATE_LIMITS = {
   creates: { max: 60, windowMs: HOUR },
   versions: { max: 600, windowMs: HOUR },
   botWrites: { max: 120, windowMs: HOUR },
   shareChanges: { max: 60, windowMs: HOUR },
+  /** a bot's sharing changes, apart from the person's own Share button */
+  botShareChanges: { max: 20, windowMs: HOUR },
   invites: { max: 50, windowMs: DAY },
   /** Security: each answer says whether an address has a dusk bot account, so asking is capped per account */
   lookups: { max: 60, windowMs: HOUR },
@@ -26,30 +28,38 @@ export interface Limiter {
   clear(): void;
 }
 
-export function createLimiter(now: () => number = Date.now): Limiter {
-  const hits = new Map<string, number[]>();
+/** Where the counts outlive the process (MongoDB in production): one hit added to a window, answering its count. */
+export type RateStore = (id: string, windowEndsAt: Date) => Promise<number>;
+
+/**
+ * Fixed windows counted in memory and, with a store, in the store too, so a restart or deploy does not hand out fresh
+ * limits. `hit` answers at once from memory; each counted hit also goes to the store, and the store's count, when it
+ * is higher, replaces the memory's. Known open risk: right after a restart, the hits that arrive before the store's
+ * first answer for a key are let through on the memory's count.
+ */
+export function createLimiter(now: () => number = Date.now, store?: RateStore | null, log: (line: string) => void = () => {}): Limiter {
+  const counts = new Map<string, { n: number; endsAt: number }>();
   let swept = now();
-  function sweep() {
-    const time = now();
+  function sweep(time: number) {
     if (time - swept < 60_000) return;
     swept = time;
-    for (const [key, list] of hits) {
-      const action = key.slice(0, key.indexOf("|")) as RateAction;
-      const windowMs = RATE_LIMITS[action]?.windowMs ?? DAY;
-      if (!list.length || list[list.length - 1]! <= time - windowMs) hits.delete(key);
-    }
+    for (const [id, window] of counts) if (window.endsAt <= time) counts.delete(id);
   }
   return {
     hit(action, key) {
-      sweep();
+      const time = now();
+      sweep(time);
       const { max, windowMs } = RATE_LIMITS[action];
-      const id = `${action}|${key}`, time = now();
-      const list = (hits.get(id) ?? []).filter(at => at > time - windowMs);
-      if (list.length >= max) { hits.set(id, list); return false; }
-      list.push(time);
-      hits.set(id, list);
+      const startsAt = Math.floor(time / windowMs) * windowMs;
+      const id = `${action}|${key}|${startsAt}`;
+      const window = counts.get(id) ?? { n: 0, endsAt: startsAt + windowMs };
+      counts.set(id, window);
+      if (window.n >= max) return false;
+      window.n++;
+      store?.(id, new Date(window.endsAt)).then(stored => { if (stored > window.n) window.n = stored; },
+        error => log(`rate: counting a hit in the store failed (${(error as Error).message})`));
       return true;
     },
-    clear() { hits.clear(); },
+    clear() { counts.clear(); },
   };
 }

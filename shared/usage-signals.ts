@@ -271,7 +271,7 @@ const CODE_REASONS: ReadonlyArray<[RegExp, UsageReason]> = [
   [/^(?:model_not_found|model_not_set|ProviderModelNotFoundError|unknown_model|provider_not_configured)$/, "model_not_found"],
   [/^(?:badRequest|invalid_request_error|invalid_request|rpc_32700|rpc_32600|rpc_32601|rpc_32602|legacy_function_call|stream_frame_too_large|responses_route_unavailable)$/, "bad_request"],
   [/^(?:announced_no_action|max_steps|repeat_stopped|no_choice|no_completion|no_body)$/, "no_reply"],
-  [/^(?:tool_args_malformed|reused_call_id|tool_call_refused|tools_mount|computer_mount|tool_scope_invalid|tool_cleanup|ChatToolSessionError)$/, "tool"],
+  [/^(?:tool_args_malformed|reused_call_id|tool_call_refused|tools_mount|computer_mount|tool_scope_invalid|tool_catalog_failed|tool_cleanup|ChatToolSessionError)$/, "tool"],
   [/^(?:server_unresponsive|internalServerError|serverOverloaded|responseTooManyFailedAttempts|overloaded_error|api_error|server_error|upstream_outage|free_busy)$/, "provider_down"],
   [/^(?:httpConnectionFailed|responseStreamConnectionFailed|responseStreamDisconnected)$/, "network"],
   [/^(?:free_timeout)$/, "timeout"],

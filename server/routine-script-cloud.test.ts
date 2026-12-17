@@ -11,7 +11,7 @@ const tempDir = () => { const dir = mkdtempSync(join(tmpdir(), "dusk-cloud-scrip
 
 describe("script checks on dusk cloud", () => {
   const turn = { owned: true, room: false, guest: false, depth: 0, handedOff: false, outsideDriven: false, routineRun: false, personStarted: true, asksFirst: false };
-  const clean = { readOutside: false, fullAccess: false, unfenced: false };
+  const clean = { unfenced: false };
 
   it("may be set up by the owner in the box, never with full access", () => {
     expect(scriptCheckGate(turn, true, clean)).toEqual({ apply: true });

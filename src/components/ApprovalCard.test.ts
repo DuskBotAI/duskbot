@@ -673,6 +673,16 @@ describe("ApprovalCard for a change that applied on its own", () => {
     expect(markup).not.toContain("schedule_routine");
   });
 
+  it("offers Undo on a routine the bot deleted by itself, and Undone once it is", () => {
+    const deleted = routineCard({ action: "delete", routineId: "routine-1", expectedUpdatedAt: 1 }, { name: "Broken fetch", before });
+    const markup = render(deleted);
+    expect(markup).toContain(">Deleted routine<");
+    expect(markup).toContain(">Broken fetch<");
+    expect(markup).toContain(">Undo<");
+    expect(render({ ...deleted, card: { ...deleted.card!, undone: true } })).not.toContain(">Undo<");
+    expect(render(routineCard({ action: "delete", routineId: "routine-1", expectedUpdatedAt: 1 }, { name: "Broken fetch" }))).not.toContain(">Undo<");
+  });
+
   it("never shows a cron expression that has no plain name", () => {
     const markup = render(routineCard(
       { ...update, changes: { schedule: { type: "cron", expression: "*/7 3-5 * * 1", timeZone: "UTC" } } },

@@ -31,31 +31,33 @@ const fs = require("node:fs");
 const stopped = ${JSON.stringify(join(scratch, "stopped"))};
 let args = process.argv.slice(2);
 if (args[0] === "-H") args = args.slice(2);
-const labels = ${JSON.stringify({ "bot.dusk.local-vm": "1", "bot.dusk.cua-driver": CUA_DRIVER_VERSION, "bot.dusk.cua-base": BASE_IMAGE_DIGEST, "bot.dusk.image-layer": IMAGE_LAYER_VERSION, "bot.dusk.workspace": "1" })};
+const labels = ${JSON.stringify({ "com.openmausbot.local-vm": "1", "com.openmausbot.cua-driver": CUA_DRIVER_VERSION, "com.openmausbot.cua-base": BASE_IMAGE_DIGEST, "com.openmausbot.image-layer": IMAGE_LAYER_VERSION, "com.openmausbot.workspace": "1" })};
 let result;
 const imageId = 'sha256:' + 'a'.repeat(64);
-if (args[0] === 'inspect' && /^duskbot-vps-/.test(args[1])) result = [{
+if (args[0] === 'inspect' && /^(duskbot|openmausbot)-vps-/.test(args[1])) result = [{
   Id:'b'.repeat(64), Image:imageId, State:{Running:!fs.existsSync(stopped)}, Mounts:[],
   Config:{Image:${JSON.stringify(IMAGE)}, Env:['VNC_PW=fixture-password'], Labels:{...labels,
-    'bot.dusk.vps':'1', 'bot.dusk.container':args[1], 'bot.dusk.vps-viewer':'1'}},
+    'com.openmausbot.vps':'1', 'com.openmausbot.container':args[1], 'com.openmausbot.vps-viewer':'1'}},
   HostConfig:{Privileged:false,NetworkMode:'bridge',PortBindings:{},Memory:4294967296,MemorySwap:4294967296,NanoCpus:2000000000,
     PidsLimit:4096,CapDrop:['ALL'],CapAdd:['CAP_SETUID','CAP_SETGID'],IpcMode:'private',ShmSize:536870912,
     CgroupnsMode:'private',SecurityOpt:[],RestartPolicy:{Name:'unless-stopped',MaximumRetryCount:0}},
   NetworkSettings:{Networks:{bridge:{IPAddress:'172.17.0.5'}}}
 }];
-else if (['start','stop'].includes(args[0]) && (/^duskbot-vps-/.test(args[1]) || args[1] === 'b'.repeat(64))) { if(args[0]==='start') fs.rmSync(stopped,{force:true}); else fs.writeFileSync(stopped,'stopped'); result = args[1]; }
+else if (['start','stop'].includes(args[0]) && (/^(duskbot|openmausbot)-vps-/.test(args[1]) || args[1] === 'b'.repeat(64))) { if(args[0]==='start') fs.rmSync(stopped,{force:true}); else fs.writeFileSync(stopped,'stopped'); result = args[1]; }
+else if (args[0] === 'inspect' && args[1] === '--format' && args[3] === 'b'.repeat(64)) result = (fs.existsSync(stopped) ? 'false 0 ' : 'true 4242 ') + imageId;
+else if (args[0] === 'run' && args.includes('dusk.role=sandbox-reaper')) { fs.writeFileSync(stopped, 'stopped'); result = ''; }
 else if (args[0] === 'exec') result = args.includes('--version') ? 'cua-driver ${CUA_DRIVER_VERSION}'
   : (args.includes('dusk-desktop-probe') || args.includes('health_report')) ? {schema_version:'1',overall:'ok',checks:[]} : {};
 else if (args[0] === 'info') result = 'fixture';
 else if (args[0] === 'image' && args[1] === 'inspect') result = [{Id:imageId,Config:{Labels:labels}}];
-else if (args[0] === 'inspect' && args[1] === 'duskbot-computer') result = [{
+else if (args[0] === 'inspect' && args[1] === 'openmausbot-computer') result = [{
   Config:{Image:${JSON.stringify(IMAGE)},Labels:labels,Env:['VNC_PW=fixture-password']},
   State:{Running:true},Image:imageId,
   HostConfig:{PortBindings:{'6901/tcp':[{HostIp:'127.0.0.1',HostPort:'${desktop.port}'}]}},
   NetworkSettings:{Ports:{'6901/tcp':[{HostIp:'127.0.0.1',HostPort:'${desktop.port}'}]}}
 }];
 else if (args[0] === 'ps') result = '';
-else process.exit(1);
+else { process.stderr.write("fixture docker refused " + JSON.stringify(args)); process.exit(1); }
 process.stdout.write(typeof result === 'string' ? result : JSON.stringify(result));
 `, { mode: 0o700 });
   // Stand in for SSH with an owned loopback TCP forward. It cannot dial a VPS.
@@ -105,21 +107,20 @@ process.on('SIGTERM',()=>{fs.appendFileSync(log,'close ');process.exit(0)});
     await command("set", "viewport", "1100", "850");
     desktop.pauseFrames();
     if (wake) await api("POST", `/api/bots/${botId}/computer/sleep`, {});
-    await command("open", `${preview.previewUrl}?bot=${botId}&inline=1`);
+    await command("open", `${preview.previewUrl}?bot=${botId}&inline=1&home=cloud`);
     await command("wait", "[data-panel-tab=computer]");
     await command("click", "[data-panel-tab=computer]");
     await command("wait", "--fn", "document.querySelector('[data-panel-tab=computer]').getAttribute('aria-selected') === 'true'");
     console.log(JSON.stringify({ step: "inline-open", botId, wake }));
     if (wake) {
-      await command("wait", "--fn", "document.querySelector('[data-inline-computer][data-stage=asleep] button[aria-label=\"Wake computer\"]:not(:disabled)') !== null && window.liveComputerFixture.status.configured === true && window.liveComputerFixture.status.container === 'stopped'");
-      assert.equal(desktop.connections(), connectedBeforeWatch);
-      await snapshot("asleep");
+      // opening the tab wakes the computer: the waking card shows with no click
+      await command("wait", "--fn", "document.querySelector('[data-computer-waking]') !== null");
+      await snapshot("waking-on-open");
       console.log(JSON.stringify({ step: "inline-wake", botId }));
-      await command("click", "[data-panel-screen] button");
     }
     await command("wait", "--fn", "document.querySelector('[data-live-desktop] canvas') !== null");
     assert.equal(await evaluate("document.querySelector('[data-inline-computer]').dataset.stage"), "loading");
-    assert.equal(await evaluate("document.querySelector('[data-computer-waking] [data-asleep-mascot]') !== null"), true);
+    assert.equal(await evaluate("document.querySelector('[data-computer-waking] [data-waking-mascot]') !== null"), true);
     assert.equal(await evaluate("document.querySelector('[data-live-desktop][data-expanded]') === null"), true);
     assert.equal(await evaluate("(() => { const buttons = Array.from(document.querySelectorAll('button')).filter(button => button.getAttribute('aria-label') === 'Take control' || button.textContent.trim() === 'Take control'); return buttons.every(button => button.disabled); })()"), true);
     assert.equal((await api("GET", `/api/bots/${botId}/computer/control`)).held, false);
@@ -233,7 +234,44 @@ process.on('SIGTERM',()=>{fs.appendFileSync(log,'close ');process.exit(0)});
     assert.equal(await evaluate("window.liveComputerFixture.requests.filter(request => request.method === 'POST' && request.url.includes('/computer/join')).length"), 1);
     assert.equal(await evaluate("window.liveComputerFixture.requests.filter(request => request.method === 'GET' && request.url.includes('/desktop-viewer/')).length"), 0);
   };
-  if (process.argv.includes("--live-only")) {
+  if (process.argv.includes("--linger-only")) {
+    // Computer, Advanced and back: the live screen stays connected and shows again with no waking card between
+    await runControlDusk(["new-bot", "--name", "Linger fixture", "--url", fixture.info.url]);
+    const { bots } = await api("GET", "/api/bots?messages=0");
+    const bot = bots.find((candidate: { name: string }) => candidate.name === "Linger fixture");
+    await api("PATCH", "/api/config", { vps: { sshAlias: "viewer-fixture", independentScreens: false } });
+    await api("PATCH", `/api/bots/${bot.id}`, { computer: "cloud", cloudBackend: "vps" });
+    await api("POST", `/api/bots/${bot.id}/computer/join?viewer=proxy`, {});
+    preview = await mountPreview(fixture, { entry: "/scripts/testing/live-computer-preview.tsx", route: "/__live-computer.html", title: "Isolated live computer", logLevel: "silent", hmr: false });
+    const evidence = process.env.DUSK_UI_EVIDENCE_DIR ?? dirname(fixture.info.logPath);
+    mkdirSync(evidence, { recursive: true });
+    const label = process.env.DUSK_LINGER_LABEL ?? "run";
+    const shot = async (name: string) => { const path = join(evidence, `${label}-${name}.png`); await command("screenshot", path); return path; };
+    await command("set", "viewport", "1100", "850");
+    if (process.argv.includes("--asleep")) await api("POST", `/api/bots/${bot.id}/computer/sleep`, {});
+    await command("open", `${preview.previewUrl}?bot=${bot.id}&inline=1&home=cloud`);
+    await command("wait", "[data-panel-tab=computer]");
+    await evaluate(`(() => { window.entryStages = []; new MutationObserver(() => { const s = document.querySelector("[data-inline-computer]")?.dataset.stage ?? (document.querySelector("[data-panel-screen]")?.dataset.stage ? "fallback-" + document.querySelector("[data-panel-screen]").dataset.stage : "none"); if (window.entryStages.at(-1) !== s) window.entryStages.push(s); }).observe(document.body, { subtree: true, childList: true, attributes: true }); })()`);
+    await command("click", "[data-panel-tab=computer]");
+    const entry = await shot("1-entered");
+    await command("wait", "--fn", "document.querySelector('[data-live-desktop][data-state=connected] canvas') !== null && document.querySelector('[data-computer-waking]') === null");
+    const live = await shot("2-live");
+    const connections = desktop.connections();
+    await command("click", "[data-panel-tab=advanced]");
+    await command("wait", "--fn", "document.querySelector('[data-panel-tab=advanced]').getAttribute('aria-selected') === 'true'");
+    const away = await shot("3-advanced");
+    // anything but the live screen showing on the way back is a flash
+    await evaluate(`(() => { window.lingerFlash = []; const note = () => { const stage = document.querySelector('[data-inline-computer]')?.dataset.stage; if (document.querySelector('[data-computer-waking]') || (stage && stage !== 'screen')) window.lingerFlash.push(stage ?? 'none'); }; new MutationObserver(note).observe(document.body, { subtree: true, childList: true, attributes: true }); })()`);
+    await command("click", "[data-panel-tab=computer]");
+    const back = await shot("4-back");
+    await evaluate("new Promise(done => setTimeout(done, 1500))");
+    const settled = await shot("5-back-settled");
+    const stages = await evaluate<string[]>("window.entryStages");
+    assert.ok(!stages.includes("asleep"), `opening the tab woke the computer with no click: ${stages.join(" > ")}`);
+    assert.deepEqual(await evaluate<string[]>("window.lingerFlash"), []);
+    assert.equal(desktop.connections(), connections);
+    console.log(JSON.stringify({ ok: true, entry: stages, checks: ["the tab wakes its computer on open", "back from Advanced: same RFB connection, no waking card"], screenshots: [entry, live, away, back, settled] }));
+  } else if (process.argv.includes("--live-only")) {
     await runControlDusk(["new-bot", "--name", "Live watch fixture", "--url", fixture.info.url]);
     const { bots } = await api("GET", "/api/bots?messages=0");
     const bot = bots.find((candidate: { name: string }) => candidate.name === "Live watch fixture");

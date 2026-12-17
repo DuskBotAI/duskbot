@@ -54,13 +54,15 @@ const HUES = ["#d9653b", "#2f8f5b", "#3f6fd1", "#a6508f", "#b0861f", "#2b8a92"];
 export const hueFor = (key: string) => HUES[[...key].reduce((s, c) => s + c.charCodeAt(0), 0) % HUES.length];
 
 export function Avatar({ name, src, size = 24, ring, className }: { name: string; src?: string; size?: number; ring?: string; className?: string }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const photo = src && src !== broken ? src : null;
   return (
     <span
       className={cn("relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium text-white", className)}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: hueFor(name), boxShadow: ring ? `0 0 0 2px var(--color-app), 0 0 0 3.5px ${ring}` : undefined }}
       aria-hidden="true"
     >
-      {src ? <img src={src} alt="" className="size-full object-cover" /> : initials(name)}
+      {photo ? <img src={photo} alt="" onError={() => setBroken(photo)} className="size-full object-cover" /> : initials(name)}
     </span>
   );
 }

@@ -9,7 +9,7 @@ import type { ProactiveRule } from "./host/proactive-prefs.ts";
 import { factIdentity, foldForMatch, parseMemoryEntries, passageMatcher, RULE_PREFIX, traceMatcher } from "./memory-entries.ts";
 import { noteForget } from "./forget-traces.ts";
 import { ABOUT_FILE, annotateFact, factById, factsOf, syncAboutFacts, syncWorkspaceFacts, type FactRow, type FactSource } from "./memory-facts.ts";
-import { keyedLink, looksLikeInstruction, saidByPerson } from "./memory-trust.ts";
+import { keyedLink, looksLikeInstruction, personAskedToSave, saidByPerson } from "./memory-trust.ts";
 import { recordStandingRule } from "./standing-rule-store.ts";
 import { clearForgotten, rememberForgotten } from "./profile-learned.ts";
 import { compactMemoryTopic, isMemorySeed, listMemoryLogs, listMemoryTopics, memoryEntry, readMemoryLog, readMemoryText, readMemoryTopic, removeMemoryTopic, updateMemory, workspaceDir, writeMemoryFile, writeMemoryLog, writeMemoryTopic, type MemoryUpdate, type MemoryUpdateResult } from "./workspace.ts";
@@ -246,7 +246,7 @@ export function botMemoryUpdate(
     elsewhere?: ReadonlyArray<{ layer: string; name: string }> },
 ): BotMemoryResult {
   const theirs = opts.trust?.from === "outside" && (body.action === "append" || body.action === "replace" || body.action === "supersede" || body.action === "prefer" || body.action === "notify" || body.action === "commit" || body.action === "rule")
-    && typeof body.text === "string" && saidByPerson(body.text, opts.trust.personSaid ?? []);
+    && typeof body.text === "string" && (saidByPerson(body.text, opts.trust.personSaid ?? []) || (body.action === "append" && personAskedToSave(opts.trust.personSaid ?? [])));
   const outside = opts.trust?.from === "outside" && !theirs ? opts.trust : null;
   if (typeof body.text === "string" && body.action !== "remove" && body.action !== "forget" && looksLikeInstruction(body.text, { ownRule: body.action === "rule" })) {
     return { ok: false, code: "invalid", error: NOT_AN_INSTRUCTION };

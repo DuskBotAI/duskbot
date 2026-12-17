@@ -14,13 +14,19 @@ export const SHIM_HELLO = "dusk.shim.hello";
 export const SHIM_PORT = "dusk.shim.port";
 
 /** Sandbox flags. Security: the inner frame is never same-origin with anything, so it cannot reach the shim's
- * globals or its MessagePort; neither frame may navigate the top, open windows, download or show modals. */
+ * globals or its MessagePort; neither frame may navigate the top, open windows, download or show modals.
+ * A frame's flags are its own attribute plus its parent document's (HTML "sandboxing flag set"), so the inner
+ * `allow-forms` needs the outer one too. `allow-forms` only lets the `submit` event and the app's handler run: every
+ * frame that holds it is bound by `form-action 'none'` (the shim's header CSP, which the srcdoc inherits, and the
+ * srcdoc's own policy), so a submission never navigates or sends anything. */
 export const ARTIFACT_SANDBOX = {
-  outerSite: "allow-scripts allow-same-origin",
-  outerOpaque: "allow-scripts",
+  outerSite: "allow-scripts allow-same-origin allow-forms",
+  outerOpaque: "allow-scripts allow-forms",
   inner: "allow-scripts allow-forms",
 } as const;
 export const ARTIFACT_FRAME_ALLOW = "fullscreen; clipboard-write";
+/** Security: the artifact itself gets neither; nothing of ours needs them inside the frame */
+export const ARTIFACT_INNER_ALLOW = "fullscreen 'none'; clipboard-write 'none'";
 
 export type UsercontentMode = "site" | "opaque";
 

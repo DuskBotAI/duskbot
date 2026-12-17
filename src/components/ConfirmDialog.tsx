@@ -235,11 +235,11 @@ export function ConfirmDialogCard({
     >
       <div className="flex flex-col gap-1 px-6 pb-1 pt-5">
         {art && <div aria-hidden="true" data-confirm-art="" className="mb-2 flex pt-1">{art}</div>}
-        <h2 id="confirm-dialog-title" className="m-0 min-w-0 pl-2.5 text-[15px] font-medium leading-[22px] tracking-[-0.006em] text-ink">
+        <h2 id="confirm-dialog-title" className="m-0 min-w-0 text-[15px] font-medium leading-[22px] tracking-[-0.006em] text-ink">
           {title}
         </h2>
         {body && (
-          <div id="confirm-dialog-body" className={`${rowHintCls} pl-2.5 text-pretty`}>
+          <div id="confirm-dialog-body" className={`${rowHintCls} text-pretty`}>
             {body}
           </div>
         )}

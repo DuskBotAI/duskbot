@@ -151,6 +151,16 @@ export function watchExpired(routine: WatchFacts, now: number): boolean {
   return endsOnReport(routine) && now - routine.createdAt >= WATCH_MAX_DAYS * DAY_MS;
 }
 
+/** Two automations' names and instructions that read as one job: the same name apart from a place in a series, or
+ * at least half their words in common. */
+export function similarJob(a: { name: string; prompt: string }, b: { name: string; prompt: string }): boolean {
+  const stem = nameStem(a.name);
+  if (stem !== "" && stem === nameStem(b.name)) return true;
+  const left = significant(`${a.name} ${a.prompt}`), right = significant(`${b.name} ${b.prompt}`);
+  const shared = [...left].filter((word) => right.has(word)).length;
+  return shared / (left.size + right.size - shared || 1) >= 0.5;
+}
+
 const SEQUENCE_WORDS = new Set(["run", "runs", "part", "batch", "round", "step", "wave", "pass", "phase", "no", "of", "first", "second", "third", "fourth", "fifth", "next", "last", "final", "one", "two", "three", "four", "five"]);
 const tokens = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((word) => word && !/^\d+(?:st|nd|rd|th)?$/.test(word));
 /** A name without its place in a series: "Cooked video tweet, trickle run 2" and "... run 3" share one. */
@@ -163,10 +173,13 @@ function sameSteps(a: string, b: string): boolean {
 
 export interface OnceSibling { id: string; name: string; prompt: string; botId: string; enabled: boolean; schedule: { type: string; at?: number | null }; nextRunAt: number | null; sourceThreadId?: string }
 
-/** How many one-time routines one bot may have waiting to run; past that a job is one repeating routine. */
+/** How many one-time routines one bot may have due within `PENDING_ONCE_DAYS`; past that a job is one repeating routine. */
 export const MAX_PENDING_ONCE = 5;
+/** Reminders further out than this (a renewal in six months) never hold one of those places. */
+export const PENDING_ONCE_DAYS = 7;
 const waitingOnce = (routine: OnceSibling, botId: string, now: number) =>
   routine.botId === botId && routine.schedule.type === "once" && (routine.schedule.at ?? 0) > now;
+const dueSoon = (routine: OnceSibling, now: number) => (routine.schedule.at ?? 0) <= now + PENDING_ONCE_DAYS * DAY_MS;
 
 /** A one-time routine of this bot still to run that a new one-time routine would split one job with: one named the same
  * apart from its place in a series ("trickle run 2"), or with the same steps. */
@@ -186,20 +199,21 @@ export function onceSiblingRefusal(existing: Pick<OnceSibling, "id" | "name">): 
   return `Nothing new was set up: "${existing.name}" (trigger_id ${existing.id}) is already waiting to run for this, and one job is one automation. ${ONE_ROUTINE}`;
 }
 
-/** What the bot reads when it already has as many one-time routines waiting as it may. */
+/** What the bot reads when it already has as many one-time routines due within PENDING_ONCE_DAYS as it may. */
 export function onceCapRefusal(waiting: ReadonlyArray<Pick<OnceSibling, "id" | "name">>): string {
   const names = waiting.map((routine) => `"${routine.name}" (trigger_id ${routine.id})`).join(", ");
-  return `Nothing new was set up: this bot already has ${waiting.length} one-time routines waiting to run (${names}), the most it may have. ` +
+  return `Nothing new was set up: this bot already has ${waiting.length} one-time routines waiting to run in the next ${PENDING_ONCE_DAYS} days (${names}), the most it may have. ` +
     `Fold this into one of them, or replace them with one repeating routine. ${ONE_ROUTINE}`;
 }
 
 /** Why a bot's new routine from `threadId` is one it already has, or null: the same check of the same thing, one more
- * one-time run of a job it already set up, or a one-time routine past the most it may have waiting. */
+ * one-time run of a job it already set up, or a one-time routine due within PENDING_ONCE_DAYS past the most it may have waiting. */
 export function repeatRefusal(routines: readonly (ExistingRoutine & OnceSibling)[], botId: string, threadId: string, definition: RoutineRequestDefinition, now: number): string | null {
   const twin = duplicateOf(routines, botId, definition);
   if (twin) return duplicateRefusal(twin);
   const sibling = onceSiblingOf(routines, botId, threadId, definition, now);
   if (sibling) return onceSiblingRefusal(sibling);
-  const waiting = definition.schedule.type === "once" ? routines.filter((routine) => waitingOnce(routine, botId, now)) : [];
+  if (definition.schedule.type !== "once" || (definition.schedule.at ?? 0) > now + PENDING_ONCE_DAYS * DAY_MS) return null;
+  const waiting = routines.filter((routine) => waitingOnce(routine, botId, now) && dueSoon(routine, now));
   return waiting.length >= MAX_PENDING_ONCE ? onceCapRefusal(waiting) : null;
 }

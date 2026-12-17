@@ -288,7 +288,7 @@ export function CopyButton({ text, className }: { text: string; className?: stri
 
 /** The copy glyph turns away as the check (or the cross) pops in on the pop spring; coming back, the copy glyph fades
  * up from a little smaller. Reduced motion keeps only the crossfade. */
-function CopyGlyph({ state }: { state: "idle" | "copied" | "failed" }) {
+export function CopyGlyph({ state }: { state: "idle" | "copied" | "failed" }) {
   const reduced = useMotionReduced();
   const still = { opacity: 0 };
   return (

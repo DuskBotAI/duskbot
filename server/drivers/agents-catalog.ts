@@ -7,7 +7,7 @@ import { MAX_CATCH_UP_MINUTES } from "../../shared/routines.ts";
 import { MAUS_COLOR_NAMES } from "../../shared/wire.ts";
 import { agentToolAnnotations } from "../agent-tool-policy.ts";
 import { CHAT_CARD_TOOL_DEFINITIONS } from "./agents-chat-card-tools.ts";
-import { APP_SETTINGS_TOOL_DEFINITIONS } from "./agents-app-settings-tool.ts"; import { AI_KEY_TOOL_DEFINITIONS } from "./agents-ai-key-tool.ts";
+import { APP_SETTINGS_TOOL_DEFINITIONS } from "./agents-app-settings-tool.ts"; import { AI_KEY_TOOL_DEFINITIONS } from "./agents-ai-key-tool.ts"; import { BOT_SETUP_TOOL_DEFINITIONS, BOT_SETUP_TOOL_NAMES } from "./agents-skill-tools.ts"; import { MANAGE_TOOL_DEFINITIONS } from "./agents-manage-tool.ts";
 import { MESSENGER_TOOL_DEFINITION } from "./agents-messenger-tool.ts";
 import { DEVS_TOOL_DEFINITIONS } from "./agents-devs-tools.ts";
 import { HELPER_TOOL_DEFINITIONS } from "./agents-helper-tools.ts";
@@ -15,7 +15,7 @@ import { USAGE_LIMITS_TOOL_DEFINITION } from "./agents-usage-tool.ts";
 import { CHECKLIST_TOOL_DEFINITION } from "./agents-checklist-tool.ts";
 import { REACT_TOOL, REACT_TOOL_DEFINITION } from "./agents-react-tool.ts";
 import { PURCHASE_TOOL_DEFINITIONS } from "./agents-purchase-tools.ts";
-import { DOCUMENT_TOOL_DEFINITIONS } from "./agents-document-tools.ts"; import { ARTIFACT_TOOL_DEFINITIONS, ARTIFACT_TOOL_NAMES } from "./agents-artifact-tools.ts";
+import { DOCUMENT_TOOL_DEFINITIONS } from "./agents-document-tools.ts"; import { ARTIFACT_TOOL_DEFINITIONS, ARTIFACT_TOOL_NAMES, withArtifactPointers } from "./agents-artifact-tools.ts";
 import { WAIT_TOOL_DEFINITIONS, WAIT_TOOL_NAMES } from "./agents-wait-tools.ts";
 import { JOB_TOOL, JOB_TOOL_DEFINITION } from "./agents-job-tools.ts";
 import { DUSK_TOOL_DEFINITIONS } from "./agents-dusk-tools.ts";
@@ -578,7 +578,7 @@ const TOOL_DEFINITIONS = [
       required: ["text"],
     },
   },
-  ...SLACK_TOOL_DEFINITIONS, ...RESEARCH_TOOL_DEFINITIONS, READ_PAGES_DEFINITION, ...HELPER_TOOL_DEFINITIONS, ...PERSON_TOOL_DEFINITIONS, ...DEVS_TOOL_DEFINITIONS, ...APP_SETTINGS_TOOL_DEFINITIONS, ...AI_KEY_TOOL_DEFINITIONS, MESSENGER_TOOL_DEFINITION,
+  ...SLACK_TOOL_DEFINITIONS, ...RESEARCH_TOOL_DEFINITIONS, READ_PAGES_DEFINITION, ...HELPER_TOOL_DEFINITIONS, ...PERSON_TOOL_DEFINITIONS, ...DEVS_TOOL_DEFINITIONS, ...APP_SETTINGS_TOOL_DEFINITIONS, ...MANAGE_TOOL_DEFINITIONS, ...BOT_SETUP_TOOL_DEFINITIONS, ...AI_KEY_TOOL_DEFINITIONS, MESSENGER_TOOL_DEFINITION,
   {
     name: "memory_update",
     description:
@@ -659,7 +659,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "trigger_info",
     description:
-      "Read this bot's triggers (was list_triggers / list_trigger_events). list: its routines (schedules), app events and webhooks: ids, when they fire, on or paused, next run or last fire, problems, and the computer's authoritative current time and timezone, then its jobs and waits; trigger_id gives one trigger with its last 10 fires, and with include_address a webhook's or routine's private address (a post runs it: beats a frequent schedule), to paste into the setup of the app that sends to it. Before reporting completion, inspect related monitors and verify enabled=false and nextRunAt=null after stopping them with trigger. events: before a when=app_event trigger, the connected apps you may use, with their accounts and events, and popular apps not connected yet. usage: each automation's 7- and 30-day use.",
+      "Read this bot's triggers (was list_triggers / list_trigger_events). list: its routines (schedules), app events and webhooks: ids, when they fire, on or paused, next run or last fire, problems, and the computer's authoritative current time and timezone, then its jobs and waits; trigger_id gives one trigger with its last 10 fires, and with include_address a webhook's or routine's private address (a post runs it: beats a frequent schedule), to paste into the setup of the app that sends to it. events: before a when=app_event trigger, the connected apps you may use, with their accounts and events, and popular apps not connected yet. usage: each automation's 7- and 30-day use.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -677,7 +677,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "trigger",
     description:
-      "Set up or change work that happens on its own (was create_trigger / manage_trigger): when <something happens>, a bot does <instructions>. create in this turn whenever the person describes recurring or event-based work (\"every morning send me…\", \"whenever I get an email from…\", \"when another app calls…\"); never ask for confirmation first. when=schedule runs on a time rule, cron included (for relative dates, the person's message carries the current time and timezone in its \"Current time when this message was sent\" line); when=app_event runs when something happens in a connected app (trigger_info action=events first; prefer it to a schedule that keeps checking); when=webhook gives an address another app sends to: paste it into that app's setup yourself, never into chat (the person copies it from the automation's card). when=limit_reset runs when an AI's usage limit resets (\"run this when my limit resets\", or to finish work your own limit stopped). A schedule watching for something new (page, feed, price, chat, build) gets check, so it costs nothing until something changed; never make the AI poll; a follow-up days later is a wait_until kind=time per item or a daily check. To come back to this chat later (\"check back in 20 min\"), use wait_until kind=time with follow_up. One goal is at most one automation: a series of runs for it (\"trickle 8 likes over 10 hours\", \"post 4 times today\") is ONE schedule, type interval with ends_at (and window_start/window_end if useful), or one once whose run sets itself to run again (action=again); never several once routines (\"run 1\", \"run 2\"). More runs for a goal that has one: update it. To the person these are automations: write name and instructions as they would say them. Something to do once, now, is not a trigger. update (only the fields to change), pause, resume and run_now (a webhook or app event runs its real steps on payload, a sample event; test one so before calling it live) act on one of the bot's routines, app events or webhooks, by its trigger_id from trigger_info. Before reporting a task finished, inspect related automations with trigger_info; pause a temporary monitor whose goal is met, then read its state back. Keep standing automations; delete_trigger deletes one only at the person's explicit request. Each applies at once; the person sees it with Edit, Pause and Undo. for_bot_id: a trigger of ANOTHER bot in your section, which keeps that bot's engine and permissions. email: your mail address; with trigger_id and email_from, their mail (to +email_alias) runs it. Ask one short question only for something required you cannot infer, such as which of two Gmail accounts. An app event puts who or what it is about in filter and judgement in instructions. An app not connected yet gets its Connect card first, and an automation whose steps need it is made paused until it is (say so), while one another app calls by link stays on; meanwhile do the same job now on what they paste. Name it so the name stays true after today: a date (\"Calculus midterm, Nov 26\") or none, never today, tomorrow or next week. Nag at most 3 times about one thing, at most once a day, unless they ask for more; a watch for something that may never happen ends within 90 days. A one-time reminder for something that obviously repeats (a standup, rent) is set as asked, plus one short line offering to make it repeat. A calendar rule (the last day of each month, the second Monday) is a cron schedule, never a daily AI date check.",
+      "Set up, change or tidy work that happens on its own: when <something happens>, a bot does <instructions>. Act in this turn, never ask first, even before its app is connected: create for recurring, later or event-based work; one job is one automation, so update the one trigger_info shows instead of adding another. For example \"every morning send me…\" or \"when I get an email from…\" (was create_trigger / manage_trigger). when=schedule runs on a time rule, cron included (for relative dates, the person's message carries the current time and timezone in its \"Current time when this message was sent\" line); when=app_event runs when something happens in a connected app (trigger_info action=events first; prefer it to a schedule that keeps checking); when=webhook gives an address another app sends to: paste it into that app's setup yourself, never into chat (the person copies it from the automation's card). when=limit_reset runs when an AI's usage limit resets (\"run this when my limit resets\", or to finish work your own limit stopped). A schedule watching for something new (page, feed, price, chat, build) gets check, so it costs nothing until something changed; never make the AI poll; a follow-up days later is a wait_until kind=time per item or a daily check. To come back to this chat later (\"check back in 20 min\"), use wait_until kind=time with follow_up. A series of runs for one goal (\"trickle 8 likes over 10 hours\", \"post these 4 today\") is ONE schedule, type interval with ends_at (and window_start/window_end if useful), its instructions saying what each run does and how it knows which is next, or one once whose run sets itself to run again (action=again); never several once routines (\"run 1\", \"run 2\"). To the person these are automations: write name and instructions as they would say them. Something to do once, now, is not a trigger. update (only the fields to change), pause, resume and run_now (a webhook or app event runs its real steps on payload, a sample event; test one so before calling it live) act on one of the bot's routines, app events or webhooks, by its trigger_id from trigger_info. Tidy as you go, without asking: before a create, read trigger_info; delete_trigger what is finished, superseded or a duplicate (its tidy field says so), fix with update or delete one that keeps failing the same way, pause a temporary monitor whose goal is met, keep standing ones the person still wants, and say what you tidied in one line. Each applies at once; the person sees it with Edit, Pause and Undo. for_bot_id: a trigger of ANOTHER bot in your section, which keeps that bot's engine and permissions. email: your mail address; with trigger_id and email_from, their mail (to +email_alias) runs it. Ask one short question only for something required you cannot infer, such as which of two Gmail accounts. An app event puts who or what it is about in filter and judgement in instructions. An app not connected yet gets its Connect card first, and an automation whose steps need it is made paused until it is (say so), while one another app calls by link stays on; meanwhile do the same job now on what they paste. Name it so the name stays true after today: a date (\"Calculus midterm, Nov 26\") or none, never today, tomorrow or next week. Nag at most 3 times about one thing, at most once a day, unless they ask for more; a watch for something that may never happen ends within 90 days. A one-time reminder for something that obviously repeats (a standup, rent) is set as asked, plus one short line offering to make it repeat. A calendar rule (the last day of each month, the second Monday) is a cron schedule, never a daily AI date check.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -709,12 +709,12 @@ const TOOL_DEFINITIONS = [
   {
     name: "delete_trigger",
     description:
-      "Delete a trigger for good, only when the person asks (was manage_trigger delete); to stop it for now, pause it with trigger. It applies at once, with an Undo. for_bot_id: ANOTHER bot's trigger.",
+      "Delete a trigger for good: one the person wants gone, or your own finished, broken or duplicate one (never ask; say so). Pause one to stop it for now. Has Undo.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        trigger_id: { type: "string", minLength: 1, description: "From trigger_info." },
+        trigger_id: { type: "string", minLength: 1 },
         for_bot_id: { type: "string", description: "That bot's id, from list_bots." },
       },
       required: ["trigger_id"],
@@ -946,7 +946,7 @@ const WATCHER_TOOL_NAMES = new Set(["create_options_card"]);
 
 const LOCAL_VM_TOOL_NAMES = new Set(["vm_exec"]);
 /** Refused in a room's thread (chat-widgets.ts, chat-apps.ts, routes/waits.ts), and list_waits, since a room holds no wait. */
-const ROOM_REFUSED_TOOL_NAMES = new Set(["connect_ai_key", "show_widget", "show_html", "show_products", REACT_TOOL, ...WAIT_TOOL_NAMES, JOB_TOOL]);
+const ROOM_REFUSED_TOOL_NAMES = new Set(["connect_ai_key", "manage_dusk", "show_widget", "show_html", "show_products", REACT_TOOL, ...WAIT_TOOL_NAMES, JOB_TOOL]);
 const CLOUD_HOME_SURFACE = {
   type: "string", enum: ["auto", "cloud", "browser"],
   description: "auto = suitable configured computer, cloud = the bot's sandboxed computer on your own VPS, browser = built-in browser. Omit to list. This server runs in the cloud: the user's own computer and a Local VM are not places here.",
@@ -976,7 +976,7 @@ function catalogTools(profile: CatalogProfile) {
     (profile.computerSelection === true || tool.name !== "select_computer") &&
     (profile.screenAccess === true || tool.name !== "request_screen_access") &&
     (profile.slack === true || !SLACK_TOOL_NAMES.has(tool.name)) &&
-    (profile.room !== true || !ROOM_REFUSED_TOOL_NAMES.has(tool.name)) && (profile.room === true || tool.name !== "start_thread") &&
+    (profile.room !== true || !ROOM_REFUSED_TOOL_NAMES.has(tool.name)) && (profile.room !== true || !BOT_SETUP_TOOL_NAMES.has(tool.name)) && (profile.room === true || tool.name !== "start_thread") &&
     (profile.pageReader === true || tool.name !== READ_PAGES_TOOL) &&
     (profile.skillReader === true || tool.name !== "read_skill") && (profile.artifacts === true || !ARTIFACT_TOOL_NAMES.has(tool.name)) &&
     (profile.nativeWeb !== true || tool.name !== "web_search_many"));
@@ -996,5 +996,5 @@ function catalogTools(profile: CatalogProfile) {
       return { ...tool, description: tool.description.replace(CHIEF_PROFILE_TARGET, ""), inputSchema: { ...tool.inputSchema, properties } };
     });
   const READ_TOOLS = profile.readsOtherChats === true ? ROLE_TOOLS : ROLE_TOOLS.map((tool) => tool.name === "session_search" ? withoutOtherChats(tool) : tool);
-  return [...READ_TOOLS, ...(profile.dusk === true ? DUSK_TOOL_DEFINITIONS : [])];
+  return [...(profile.artifacts === true ? withArtifactPointers(READ_TOOLS) : READ_TOOLS), ...(profile.dusk === true ? DUSK_TOOL_DEFINITIONS : [])];
 }

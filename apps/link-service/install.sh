@@ -575,7 +575,8 @@ failure_words() {
     node) say "Couldn't install Node. Check this server's internet connection and paste the line again." ;;
     app) say "Couldn't install dusk bot. Paste the line again; it picks up where it stopped." ;;
     engines) say "Couldn't install the Claude and ChatGPT tools. Paste the line again; it picks up where it stopped." ;;
-    service) if grep -q "^port $PORT here is taken" "$LOG" 2>/dev/null; then say "Another program has the port dusk bot needs ($PORT). Stop it, then paste the line again."; else say "The dusk bot server didn't start. The app shows the last lines of its log."; fi ;;
+    service) if grep -q "^port $PORT here is taken by the dusk bot app" "$LOG" 2>/dev/null; then say "The dusk bot app on this computer is using the port the server needs ($PORT). Quit the dusk bot app, then paste the line again.";
+      elif grep -q "^port $PORT here is taken" "$LOG" 2>/dev/null; then say "Another program has the port dusk bot needs ($PORT). Stop it, then paste the line again."; else say "The dusk bot server didn't start. The app shows the last lines of its log."; fi ;;
     address) say "Couldn't set up this server's address. Paste the line again." ;;
     desktop|sandbox|fence) say "Couldn't get the bot computer ready." ;;
     link) say "Couldn't link this server to your app. Make a new line in the app and paste it here." ;;
@@ -1548,6 +1549,15 @@ port_owner() {
   echo "port $PORT here is taken by ${owner% *} (pid ${owner#* }), not dusk bot: stop it, then paste the line again"
   return 1
 }
+# the dusk bot app on this computer (a Chromebook's Linux, a desktop) answers health on the same port while this server
+# cannot start, and refuses the link: the server answering has to be this install's
+foreign_server() {
+  if curl -fsS -m 3 "http://127.0.0.1:$PORT/.well-known/duskbot/environment" 2>/dev/null | grep -q '"selfUpdate":"desktop-managed"'; then
+    echo "port $PORT here is taken by the dusk bot app on this computer, not this server: quit the dusk bot app, then paste the line again"
+    return 0
+  fi
+  ! port_owner
+}
 do_service() {
   reload=1
   get_gate || true
@@ -1565,6 +1575,7 @@ do_service() {
   if [ "$reload" = 0 ] || [ "$(state_get running-package)" != "$(state_get package)" ]; then x systemctl restart duskbot.service; else x systemctl start duskbot.service; fi
   show curl "http://127.0.0.1:$PORT/api/health"
   if wait_health "http://127.0.0.1:$PORT/api/health" 120; then
+    if foreign_server; then journalctl -u duskbot.service -n 30 --no-pager 2>/dev/null || true; return 1; fi
     echo "server answers on 127.0.0.1:$PORT"
     update_settle 1 || return 1
     state_set running-package "$(state_get package)"

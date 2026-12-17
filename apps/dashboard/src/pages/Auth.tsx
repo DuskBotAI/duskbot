@@ -11,6 +11,7 @@ import { cleanEmail } from "../../../../shared/email-address.ts";
 import { SplitFrame } from "../ui/Frame";
 import { Button, cx } from "../ui/kit";
 import { Mascot, useReducedMotion } from "../ui/Mascot";
+import { SkyEmpty } from "../ui/Sky";
 import type { SceneHandle, SceneMood } from "../ui/Scene";
 
 const REASON: Record<string, string> = {
@@ -327,5 +328,25 @@ export function AuthScreen({ mode, note, forApp = false }: { mode: Mode; note?: 
         </form>
       )}
     </SplitFrame>
+  );
+}
+
+/** `/sign-in?switch=1` while signed in: artifacts.dusk.bot sent someone here whose account can't open a link. signing out
+ * shows the sign-in form on this same address, so its `next` carries them back to the artifact */
+export function SwitchAccountScreen() {
+  const { account, setAccount } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const signOut = () => {
+    setBusy(true); setFailed(false);
+    api.signOut().then(() => setAccount(null), () => { setBusy(false); setFailed(true); });
+  };
+  return (
+    <SkyEmpty title="use another account?" className="w-full max-w-[520px]" action={<>
+      <Button variant="primary" onClick={signOut} disabled={busy}>{busy ? <Busy>signing out</Busy> : "use another account"}</Button>
+      <Button onClick={() => history.back()} disabled={busy}>go back</Button>
+    </>}>
+      {failed ? "couldn't sign out just now. check your connection and try again." : <>this browser is signed in as <span className="text-ink [overflow-wrap:anywhere]">{account?.email}</span>.</>}
+    </SkyEmpty>
   );
 }

@@ -17,7 +17,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function setup(options: { team?: boolean; driver?: string; configured?: () => boolean; cloud?: boolean; busy?: () => boolean } = {}) {
+function setup(options: { team?: boolean; driver?: string; configured?: () => boolean; cloud?: boolean; busy?: () => boolean; botState?: (botId: string) => "ready" | "busy" | "missing" } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "dusk-proactive-"));
   dirs.push(dir);
   const store = new Store(() => ({ instanceId: "claude", model: "claude-sonnet-5" }));
@@ -39,7 +39,7 @@ function setup(options: { team?: boolean; driver?: string; configured?: () => bo
     ...(options.cloud !== undefined ? { cloud: options.cloud } : {}),
   });
   const proactive = make();
-  routines = new RoutineManager({ file: join(dir, "routines.json"), botState: () => "ready", createTask: () => ({ threadId: "t" }), startTurn: async () => {}, checks: proactive.checks });
+  routines = new RoutineManager({ file: join(dir, "routines.json"), botState: options.botState ?? (() => "ready"), createTask: () => ({ threadId: "t" }), startTurn: async () => {}, checks: proactive.checks });
   return { dir, store, chief, proactive, make, reads, routines: () => routines! };
 }
 
@@ -172,6 +172,18 @@ describe("the Chief's watch, on by default", () => {
     const edited = make(`${first}\n- Also my gym classes.`);
     s.make().ensureWatch();
     expect(s.routines().listRoutines().find((routine) => routine.id === edited.id)?.prompt).toBe(`${first}\n- Also my gym classes.`);
+  });
+
+  it("never throws for a watch still worded as first made whose bot was deleted, so the server still starts", () => {
+    let gone = "";
+    const s = setup({ botState: (botId) => (botId === gone ? "missing" : "ready") });
+    const scout = s.store.createBot({ name: "Scout" });
+    const first = WATCH_INSTRUCTIONS.split("\n").slice(0, 3).join("\n");
+    const orphan = s.routines().create({ name: WATCH_NAME, prompt: first, botId: scout.id, enabled: true, timeoutMinutes: 15,
+      schedule: { type: "daily", time: "08:00", weekdays: [0, 1, 2, 3, 4, 5, 6] }, checks: ["calendar", "mail", "runs"], access: "read-and-draft", deliver: "brief" });
+    gone = scout.id;
+    expect(() => s.make().ensureWatch()).not.toThrow();
+    expect(s.routines().listRoutines().find((routine) => routine.id === orphan.id)).toMatchObject({ prompt: WATCH_INSTRUCTIONS, botId: scout.id });
   });
 
   it("leaves a 15-minute watch the server made earlier as it is, and still counts it as made", () => {

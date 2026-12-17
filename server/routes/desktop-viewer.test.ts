@@ -320,6 +320,16 @@ it("closes viewers whose target disappears, and keeps active viewers from idle r
   await closed;
 }, 15_000);
 
+it("keeps the computer awake only while a viewer is open: the app letting its screen go ends the keepalive", async () => {
+  const socket = (await open()).socket!;
+  await expect.poll(() => touched.length, { timeout: 7000 }).toBeGreaterThan(1);
+  socket.destroy();
+  await new Promise(resolve => setTimeout(resolve, 200));
+  const afterClose = touched.length;
+  await new Promise(resolve => setTimeout(resolve, 6_000));
+  expect(touched.length).toBe(afterClose);
+}, 20_000);
+
 it("returns a bounded error when the viewer refuses an upgrade", async () => {
   desktop.removeAllListeners("upgrade");
   desktop.on("upgrade", (_req, socket) => socket.end("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n"));

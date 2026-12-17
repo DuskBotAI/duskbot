@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { byteRange } from './release-mirror.js';
+import { byteRange, MIRRORED } from './release-mirror.js';
 
 test('byteRange reads one range, and refuses one past the end', () => {
   assert.equal(byteRange(undefined, 10), null);
@@ -16,6 +16,11 @@ test('byteRange reads one range, and refuses one past the end', () => {
   assert.deepEqual(byteRange('bytes=8-100', 10), { start: 8, end: 9 });
   assert.equal(byteRange('bytes=10-', 10), false);
   assert.equal(byteRange('bytes=0-1,4-5', 10), null, 'more than one range: the whole file');
+});
+
+test('a release folder serves its versioned installers and their block maps, nothing else', () => {
+  for (const name of ['DuskBot-1.2.3-setup.exe', 'DuskBot-1.2.3-arm64.zip', 'DuskBot-1.2.3-setup.exe.blocks', 'DuskBot-1.2.3-x86_64.AppImage.blocks']) assert.ok(MIRRORED.test(`/releases/1.2.3/${name}`), name);
+  for (const name of ['DuskBot-1.2.4-setup.exe.blocks', 'DuskBot-1.2.3-setup.blocks', 'DuskBot-1.2.3-notes.txt.blocks', 'DuskBot-1.2.3-setup.exe.blocks.json']) assert.equal(MIRRORED.test(`/releases/1.2.3/${name}`), false, name);
 });
 
 test('the site server streams a mirrored release file, whole or from a byte, and nothing else from the mirror', async (t) => {

@@ -13,7 +13,7 @@ describe("session_search and other bots' chats", () => {
     expect(off.description).not.toContain("read other bots' chats");
     const on = sessionSearch({ DUSK_READS_OTHER_CHATS: "1" });
     expect(Object.keys(on.inputSchema.properties ?? {})).toContain("bot");
-    expect(on.description).toContain("You may also read other bots' chats, read-only");
+    expect(on.description).toContain("You may also read other bots' chats and the rooms they are in, read-only");
   });
 
   it("holds every call to the full schema, so the server, not the list, refuses a read that is off", () => {

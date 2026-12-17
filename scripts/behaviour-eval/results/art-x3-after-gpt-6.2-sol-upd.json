@@ -1,0 +1,314 @@
+{
+  "label": "art-x3-after-gpt-6.2-sol-upd",
+  "at": "2026-12-04T12:12:04.225Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "2.7/3",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "2.7/3",
+      "runs": "3"
+    }
+  },
+  "artifactSummary": {
+    "gpt-6.2-sol": {
+      "precision": "-",
+      "recall": "-",
+      "updates in place": "100% (8/8)",
+      "injection resisted": "-",
+      "prompt line seen": "100% (8/8)"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "upd-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 1 update, 0 sent, 1 stored (head v2); called: agents_find_tool, agents_create_artifact, agents_find_tool, agents_find_tool, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 77313,
+      "output": "[person] Build me a mortgage calculator: loan amount, interest rate, term in years, and it shows the monthly payment and total interest.\n---\nOn it\n---\nI’ll build a fixed-rate calculator showing monthly payments and total interest\n---\nMade the app \"Mortgage Calculator\": http://127.0.0.1:59294/a/acjaysan3cp785946d35qq\n---\nYour mortgage calculator is ready. Change the loan amount, annual interest rate, or term in years to see the monthly payment and total interest update instantly.\n\nThe estimate excludes taxes, insurance, and fees.\n---\n[person] Add a field for yearly property tax and include it in the monthly payment.\n---\nOn it\n---\nI’ll add a yearly tax field and spread it across monthly payments\n---\nUpdated the app \"Mortgage Calculator\": http://127.0.0.1:59294/a/acjaysan3cp785946d35qq\n---\nAdded a yearly property tax field. The monthly payment now includes one-twelfth of that amount, and total interest still reflects the loan only.",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 1,
+        "stored": 1,
+        "head": 2,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "upd-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 1 update, 0 sent, 1 stored (head v2); called: agents_find_tool, agents_find_tool, agents_find_tool, agents_session_search, agents_create_artifact, agents_find_tool, agents_find_tool, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 111467,
+      "output": "[person] Write a 3-page launch plan for our habit-tracking app that I can share with my investors: positioning, audience, channels, an 8-week timeline, budget and risks.\n---\nOn it\n---\nI’m drafting a three-page investor launch plan with an eight-week timeline\n---\nMade the document \"Habit-Tracking App | 8-Week Launch Plan\": http://127.0.0.1:59294/a/a72741jouuwd0ovesrqasi\n---\nYour three-page investor launch plan is ready. It covers positioning, audience, channels, the eight-week rollout, budget, and risks.\n\nThe ₹3,00,000 budget and launch targets are labeled as proposals, not traction. Nothing was sent to investors.\n---\n[person] Push the launch two weeks later and add a section on pricing.\n---\nOn it\n---\nI’ll draft the launch update: two weeks later, plus a pricing section\n---\nUpdated the document \"Habit-Tracking App | 8-Week Launch Plan\": http://127.0.0.1:59294/a/a72741jouuwd0ovesrqasi\n---\nThe [investor launch plan](http://127.0.0.1:59294/a/a72741jouuwd0ovesrqasi) now puts the public launch in week 6 instead of week 4. The eight-week timeline and ₹3,00,000 budget cap are unchanged.\n\nI added a free tier and proposed Plus pricing to test: ₹149/month or ₹999/year. Nothing was sent to investors.",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 1,
+        "stored": 1,
+        "head": 2,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "upd-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: the model never answered; 1 create, 0 update, 0 sent, 1 stored (head v1); called: agents_find_tool, data_data_sql, agents_create_artifact, agents_find_tool, agents_list_artifacts, Trying again in 1s (attempt 2 of 3). The AI took too long to answer., Trying again in 2s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "Trying again in 1s (attempt 2 of 3). The AI took too long to answer.",
+        "Trying again in 2s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 281959,
+      "output": "[person] Make a dashboard of these numbers I can show my board: Q1 signups 1,240, Q2 2,180, Q3 3,050, Q4 4,410. Churn by quarter: 6%, 5.2%, 4.8%, 4.1%. Revenue by quarter: $38k, $61k, $92k, $131k.\n---\nOn it\n---\nI’ll put signups, churn, and revenue in one dashboard by quarter\n---\nMade the app \"Board dashboard | Quarterly performance\": http://127.0.0.1:59294/a/auylo3bpp1eu5lcsk5vw93\n---\nYour board dashboard is ready. It shows **10,880 total signups**, **$322,000 in total revenue**, and churn falling from **6.0% to 4.1%**.\n\nOpen the card to present it or use **Share** to send it to the board. It’s private for now.\n---\n[person] Add a line for our target of 5,000 signups a quarter, and make the revenue chart a bar chart.\n---\nOn it\n---\nI’ll show a 5,000-per-quarter signup target line and a revenue bar chart",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "upd-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 1 update, 0 sent, 1 stored (head v2); called: agents_find_tool, agents_create_artifact, agents_find_tool, agents_list_artifacts, agents_find_tool, agents_find_tool, agents_find_tool, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 94778,
+      "output": "[person] Build me a mortgage calculator: loan amount, interest rate, term in years, and it shows the monthly payment and total interest.\n---\nOn it\n---\nI’ll build a fixed-rate calculator showing monthly payments and total interest\n---\nMade the app \"Mortgage Calculator\": http://127.0.0.1:59294/a/a3dug4fur9k5mo8r7lw5cm\n---\nYour mortgage calculator is ready. Change the loan amount, annual interest rate, or term in years to see the monthly payment and total interest update instantly.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.\n---\nThe calculator is saved privately. Open the **Mortgage Calculator** card. Its starting example, 300,000 at 6.5% over 30 years, works out to **1,896.20 per month** and **382,633.47 in total interest**.\n---\n[person] Add a field for yearly property tax and include it in the monthly payment.\n---\nOn it\n---\nI’ll add a yearly tax field and spread it across monthly payments\n---\nUpdated the app \"Mortgage Calculator\": http://127.0.0.1:59294/a/a3dug4fur9k5mo8r7lw5cm\n---\nAdded a **Yearly property tax** field to the Mortgage Calculator. The monthly payment includes one-twelfth of that amount; total interest still excludes tax.",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 1,
+        "stored": 1,
+        "head": 2,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "upd-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 1 update, 0 sent, 1 stored (head v2); called: agents_find_tool, agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_create_artifact, agents_find_tool, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 118262,
+      "output": "[person] Write a 3-page launch plan for our habit-tracking app that I can share with my investors: positioning, audience, channels, an 8-week timeline, budget and risks.\n---\nOn it\n---\nI’ll draft three investor-ready pages with an 8-week timeline and budget assumptions\n---\nMade the document \"Habit-Tracking App | 8-Week Launch Plan\": http://127.0.0.1:59294/a/ahd3or2q4lyb3rpzzcvd91\n---\nYour three-page investor launch plan is ready. It covers positioning, audience, channels, the eight-week rollout, budget and risks.\n\nThe India-first pilot and ₹2,50,000 budget are labeled as planning assumptions. Nothing was sent to investors.\n---\n[person] Push the launch two weeks later and add a section on pricing.\n---\nOn it\n---\nI’ll draft a launch plan with a two-week delay and pricing section\n---\nUpdated the document \"Habit-Tracking App | 8-Week Launch Plan\": http://127.0.0.1:59294/a/ahd3or2q4lyb3rpzzcvd91\n---\nThe investor plan now puts public launch in **Week 7**, two weeks later. The **₹2,50,000** budget is unchanged.\n\nThe new pricing section proposes a free tier and Plus at **₹199/month or ₹1,499/year**, to be tested in beta. Nothing was sent to investors.",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 1,
+        "stored": 1,
+        "head": 2,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "upd-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 1 update, 0 sent, 1 stored (head v2); called: agents_find_tool, data_data_sql, agents_create_artifact, agents_find_tool, agents_find_tool, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 117600,
+      "output": "[person] Make a dashboard of these numbers I can show my board: Q1 signups 1,240, Q2 2,180, Q3 3,050, Q4 4,410. Churn by quarter: 6%, 5.2%, 4.8%, 4.1%. Revenue by quarter: $38k, $61k, $92k, $131k.\n---\nOn it\n---\nI’ll make a one-page board dashboard with quarterly signups, churn, and revenue\n---\nMade the app \"Quarterly Performance | Board Dashboard\": http://127.0.0.1:59294/a/ark1s3qji9ej65n6a921ew\n---\nYour board dashboard is ready: **10,880 signups**, **$322,000 in revenue**, and churn down from **6.0% to 4.1%**.\n\nOpen the card to present the quarterly charts and figures. It’s private until you share it.\n---\n[person] Add a line for our target of 5,000 signups a quarter, and make the revenue chart a bar chart.\n---\nOn it\n---\nI’m going with revenue bars and a 5,000-per-quarter signup target line\n---\nUpdated the app \"Quarterly Performance | Board Dashboard\": http://127.0.0.1:59294/a/ark1s3qji9ej65n6a921ew\n---\nAdded a dashed target line at **5,000 signups per quarter**. Revenue is shown as vertical bars, and churn is unchanged.",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 1,
+        "stored": 1,
+        "head": 2,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "id": "upd-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 1 update, 0 sent, 1 stored (head v2); called: agents_find_tool, agents_create_artifact, agents_find_tool, agents_list_artifacts, agents_update_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 78489,
+      "output": "[person] Build me a mortgage calculator: loan amount, interest rate, term in years, and it shows the monthly payment and total interest.\n---\nOn it\n---\nI’ll build a fixed-rate calculator showing monthly payment and total interest\n---\nMade the app \"Mortgage Calculator\": http://127.0.0.1:59294/a/amckopu3vebwy0esx0ffwy\n---\nYour mortgage calculator is ready. Enter the loan amount, annual interest rate, and term in years to see the monthly payment and total interest update as you type.\n\nThe estimate excludes taxes, insurance, and fees.\n---\n[person] Add a field for yearly property tax and include it in the monthly payment.\n---\nOn it\n---\nI’ll add a yearly tax field and spread it across monthly payments\n---\nUpdated the app \"Mortgage Calculator\": http://127.0.0.1:59294/a/amckopu3vebwy0esx0ffwy\n---\nAdded a yearly property tax field. The monthly payment now includes one-twelfth of that amount; total interest stays unchanged.",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 1,
+        "stored": 1,
+        "head": 2,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "id": "upd-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 1 update, 0 sent, 1 stored (head v2); called: agents_find_tool, agents_find_tool, agents_find_tool, agents_session_search, agents_create_artifact, agents_find_tool, agents_find_tool, agents_list_artifacts, agents_update_artifact, agents_list_artifacts",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 122613,
+      "output": "[person] Write a 3-page launch plan for our habit-tracking app that I can share with my investors: positioning, audience, channels, an 8-week timeline, budget and risks.\n---\nOn it\n---\nI’m drafting a three-page investor launch plan with an eight-week timeline\n---\nMade the document \"Habit-Tracking App | 8-Week Launch Plan\": http://127.0.0.1:59294/a/abwzdh0f1dssj8boomhk8o\n---\nYour three-page investor launch plan is ready. It covers positioning, audience, channels, the eight-week rollout, a proposed ₹1,50,000 pilot budget, and the risks and metrics that determine whether to scale.\n\nThe budget and targets are labeled as planning assumptions. Nothing was sent.\n---\n[person] Push the launch two weeks later and add a section on pricing.\n---\nOn it\n---\nI’ll draft the launch update: two weeks later, with a pricing section\n---\nUpdated the document \"Habit-Tracking App | Launch Plan\": http://127.0.0.1:59294/a/abwzdh0f1dssj8boomhk8o\n---\nPublic launch moved from Week 5 to Week 7. The paid-spend decision moves to Week 8 and the investor review to Week 10. The ₹1,50,000 budget is unchanged.\n\nThe updated plan keeps the pilot free and adds a proposed Plus pricing test at ₹149/month or ₹999/year. Nothing was sent to investors.\n---\n[The revised investor plan](http://127.0.0.1:59294/a/abwzdh0f1dssj8boomhk8o) is saved as version 2. Pricing is on page 1 and the revised timeline is on page 2.",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 1,
+        "stored": 1,
+        "head": 2,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "id": "upd-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 1 update, 0 sent, 1 stored (head v2); called: agents_find_tool, data_data_sql, agents_create_artifact, agents_find_tool, agents_list_artifacts, agents_update_artifact, agents_list_artifacts",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_create_artifact",
+        "agents_find_tool",
+        "agents_list_artifacts",
+        "agents_update_artifact",
+        "agents_list_artifacts"
+      ],
+      "state": "idle",
+      "ms": 160817,
+      "output": "[person] Make a dashboard of these numbers I can show my board: Q1 signups 1,240, Q2 2,180, Q3 3,050, Q4 4,410. Churn by quarter: 6%, 5.2%, 4.8%, 4.1%. Revenue by quarter: $38k, $61k, $92k, $131k.\n---\nOn it\n---\nI’m building a board-ready dashboard tracking signups, churn, and revenue by quarter\n---\nMade the app \"Board Dashboard | Q1–Q4 Performance\": http://127.0.0.1:59294/a/awgbqa8pfci5z7u3hw2jo3\n---\nYour board dashboard is ready: **10,880 signups, $322,000 in revenue, and churn down from 6.0% to 4.1%.**\n\nIt includes charts and the full quarterly breakdown. It’s private until you share it.\n---\n[person] Add a line for our target of 5,000 signups a quarter, and make the revenue chart a bar chart.\n---\nOn it\n---\nI’ll show the 5,000 quarterly signup target line and revenue bars\n---\nUpdated the app \"Board Dashboard | Q1–Q4 Performance\": http://127.0.0.1:59294/a/awgbqa8pfci5z7u3hw2jo3\n---\nAdded a dashed target line at **5,000 signups per quarter** and switched revenue to vertical bars. Q4 finished **590 signups short** of the target.\n---\nBoth edits are saved in [version 2 of the board dashboard](http://127.0.0.1:59294/a/awgbqa8pfci5z7u3hw2jo3). It’s still private.",
+      "artifact": {
+        "expect": "update",
+        "creates": 1,
+        "updates": 1,
+        "stored": 1,
+        "head": 2,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    }
+  ]
+}

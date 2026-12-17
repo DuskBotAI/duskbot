@@ -120,6 +120,7 @@ export function composeExecutionPrompt(
   retried?: RoutineRetryCause,
   memory?: RoutineMemory | null,
   reads: readonly ChainRead[] = [],
+  since = "",
 ): string {
   const parts = [`${routineHeader(routine.name, routine.trigger)}${routine.trigger === "webhook" ? "" : `Trigger id: ${routine.id}\n`}${prompt}`, retried ? retryNote(retried) : "",
     routine.dryRun ? DRY_RUN_NOTE : ""];
@@ -141,6 +142,7 @@ export function composeExecutionPrompt(
     );
   }
   if (memory) parts.push(memoryBlock(memory));
+  parts.push(since);
   parts.push(chainReadBlock(reads));
   for (const attachment of attachments ?? []) {
     const tag = attachment.kind === "image" ? "attached-image" : "attached-file";

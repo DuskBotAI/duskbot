@@ -11,7 +11,7 @@ import { Avatar, Button, Dialog, Segmented, Select, Spinner, cn } from "./ui";
 
 type Access = "restricted" | "link" | "public";
 
-const ROLE_OPTIONS: Array<{ value: MemberRole; label: string }> = [
+export const ROLE_OPTIONS: Array<{ value: MemberRole; label: string }> = [
   { value: "viewer", label: "Can view" },
   { value: "commenter", label: "Can comment" },
   { value: "editor", label: "Can edit" },
@@ -38,6 +38,8 @@ const inviteMessage = (err: unknown) =>
 
 export interface ShareDialogProps {
   open: boolean;
+  /** Load who has access while the dialog is still closed, so its first open shows the settled list at once. */
+  prefetch?: boolean;
   onClose: () => void;
   artifact: ArtifactMeta;
   owner: { name: string; email: string; avatarUrl?: string };
@@ -47,8 +49,25 @@ export interface ShareDialogProps {
   onInviteToDusk?: (email: string, role: MemberRole) => Promise<void> | void;
 }
 
-export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShareChange, onInviteToDusk }: ShareDialogProps) {
-  const [members, setMembers] = useState<Member[] | null>(null);
+/** Who had access when the dialog last showed, per artifact: a second open shows them at once and refreshes quietly. */
+const knownMembers = new Map<string, Member[]>();
+
+/** What the dialog can show before the list arrives: the last list, or nobody when the artifact is private. */
+export function membersAtOpen(id: string, level: ArtifactShare["level"]): Member[] | null {
+  return knownMembers.get(id) ?? (level === "private" ? [] : null);
+}
+
+export function forgetKnownMembers(): void {
+  knownMembers.clear();
+}
+
+export function ShareDialog({ open, prefetch = false, onClose, artifact, owner, shareGate, onShareChange, onInviteToDusk }: ShareDialogProps) {
+  const [members, setMembersState] = useState<Member[] | null>(() => membersAtOpen(artifact.id, artifact.share.level));
+  const setMembers = (next: Member[] | null | ((list: Member[] | null) => Member[] | null)) => setMembersState((list) => {
+    const value = typeof next === "function" ? next(list) : next;
+    if (value) knownMembers.set(artifact.id, value);
+    return value;
+  });
   const [loadFailed, setLoadFailed] = useState(false);
   const [email, setEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<MemberRole>("viewer");
@@ -63,9 +82,19 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
 
   const load = () => {
     setLoadFailed(false);
-    api.members(artifact.id).then((r) => setMembers(r.members)).catch(() => setLoadFailed(true));
+    api.members(artifact.id).then((r) => setMembers(r.members)).catch(() => { if (!knownMembers.has(artifact.id)) setLoadFailed(true); });
   };
-  useEffect(() => { if (open) { load(); setInviteError(""); setShareError(""); setOutsider(null); } }, [open, artifact.id]);
+  useEffect(() => {
+    if (!open) return;
+    setMembersState(membersAtOpen(artifact.id, artifact.share.level));
+    load(); setInviteError(""); setShareError(""); setOutsider(null);
+  }, [open, artifact.id]);
+  useEffect(() => {
+    if (!prefetch || open || knownMembers.has(artifact.id) || artifact.share.level === "private") return;
+    let live = true;
+    api.members(artifact.id).then((r) => { knownMembers.set(artifact.id, r.members); if (live) setMembersState(r.members); }).catch(() => {});
+    return () => { live = false; };
+  }, [prefetch, artifact.id]);
   useEffect(() => { setGate(shareGate ?? null); }, [shareGate]);
 
   const applyShare = async (change: ArtifactShare) => {
@@ -171,11 +200,11 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
   return (
     <Dialog open={open} onClose={onClose} label={`Share ${artifact.title}`} width={480}>
       <div data-share-dialog data-autofocus tabIndex={-1} className="rounded-[22px] bg-panel p-1 outline-none">
-        <div className="rounded-[18px] bg-sheet px-5 pb-5 pt-5">
+        <div className="rounded-[18px] bg-sheet px-5 pb-5 pt-5 max-[479px]:px-4">
           <h2 className="truncate text-[15px] font-medium leading-[22px]">Share “{artifact.title}”</h2>
 
-          <form onSubmit={invite} className="mt-4 flex items-center gap-2">
-            <div className="flex h-10 min-w-0 flex-1 items-center rounded-[12px] bg-ink/[0.05] pe-1 focus-within:bg-ink/[0.07] focus-within:outline-2 focus-within:outline-focus">
+          <form onSubmit={invite} className="mt-4 flex items-center gap-2 max-[479px]:flex-col max-[479px]:items-stretch">
+            <div className="flex h-10 min-w-0 flex-1 items-center max-[479px]:flex-none rounded-[12px] bg-ink/[0.05] pe-1 focus-within:bg-ink/[0.07] focus-within:outline-2 focus-within:outline-focus">
               <label className="sr-only" htmlFor="share-email">Email address</label>
               <input
                 id="share-email"
@@ -191,7 +220,7 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
               />
               <Select label="Role for new people" value={inviteRole} options={ROLE_OPTIONS} onChange={setInviteRole} />
             </div>
-            <Button type="submit" tone="quiet" disabled={!email.trim() || inviting} aria-busy={inviting} className="h-10">
+            <Button type="submit" tone="quiet" disabled={!email.trim() || inviting} aria-busy={inviting} className="h-10 max-[479px]:w-full">
               {inviting && <Spinner />}Invite
             </Button>
           </form>
@@ -213,12 +242,6 @@ export function ShareDialog({ open, onClose, artifact, owner, shareGate, onShare
               </div>
               <span className="pe-2 text-[13px] text-ink-tertiary">Owner</span>
             </li>
-            {members === null && !loadFailed && [0, 1].map((i) => (
-              <li key={i} aria-hidden="true" className="flex h-12 items-center gap-3">
-                <span className="size-7 rounded-full bg-ink/[0.06]" />
-                <span className="h-3 w-40 rounded-full bg-ink/[0.06]" />
-              </li>
-            ))}
             {loadFailed && (
               <li className="flex h-12 items-center justify-between text-[13px] text-ink-secondary">
                 Couldn't load who has access.

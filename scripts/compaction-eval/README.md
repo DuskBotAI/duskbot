@@ -50,3 +50,20 @@ been measured. The old summary cut its 2,600-byte model part through the middle.
 zone map, so the bot asked "what is step 5?" or stopped for a file it could not read. The second fold also took
 20 to 24 s on the old prompt, past the product's 20 s helper timeout, against about 16 s on the new one. Raw replies and
 summaries are in `results/`.
+
+## Results, 2026-12-05 (gpt-6.2-sol, `--long`, 3 runs each)
+
+Before: dev at `c336806a6d`. After: the Corrections section, corrections kept from the middle of the person's words,
+open plan steps and waiting questions as a fixed part, a 700-word helper budget.
+
+| | before | after |
+| --- | --- | --- |
+| Early facts | 33/33 | 33/33 |
+| Facts from the middle of the task | 6/6 | 6/6 |
+| Facts the bot said in the middle | 12/12 | 12/12 |
+| Tool result held only in the archive | 3/3 | 3/3 |
+| Continuation (both asks) | 5/6 | 5/6 |
+
+No change: this chat is at the eval's ceiling for recall. Checkpoints grew from about 5.5 to 7 KB to about 6.6 to
+8.5 KB, inside the 11 KB cap. The behaviour eval's `ctx-compact-continue` (a correction and a rule in the middle,
+open items after a manual fold) went 1/2 to 2/2.

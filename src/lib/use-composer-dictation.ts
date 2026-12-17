@@ -21,6 +21,7 @@ import { setVoicePrefs, useVoicePrefs } from "./voice-input/prefs";
 import { dictationLocale } from "./voice-input/locale";
 import { joinDictation } from "./voice-input/preview";
 import { currentEngine, voiceBridgeFor } from "./voice-input/select";
+import { deviceKnownWord, mendTranscript, vocabularyHints, voiceVocabulary } from "./voice-input/vocabulary";
 
 /** How long a stopped session waits for the recognizer's final words after the heard ones already landed. */
 export const FINAL_GRACE_MS = 2_500;
@@ -108,7 +109,7 @@ export function useComposerDictation({ draftId, text, onText }: {
   // capabilities load after the first paint: re-read the device when they do, and when the phone registers itself
   useDesktopCapabilities();
   useSyncExternalStore(onPhoneVoice, phoneVoice, () => null);
-  const { state: { config, appSettingsOpen, appSettingsSection } } = useStore();
+  const { state: { config, appSettingsOpen, appSettingsSection, bots } } = useStore();
   const prefs = useVoicePrefs();
   const keys = useVoiceKeys();
   const engine = currentEngine(prefs, keys, serverListeningReady(config));
@@ -127,8 +128,9 @@ export function useComposerDictation({ draftId, text, onText }: {
   const session = useRef<Session | null>(null);
   const generation = useRef(0);
   const tidy = useRef<AbortController | null>(null);
-  const latest = useRef({ engine, where, prefs, onText });
-  latest.current = { engine, where, prefs, onText };
+  const latest = useRef({ engine, where, prefs, onText, bots, person: config?.profile?.name });
+  latest.current = { engine, where, prefs, onText, bots, person: config?.profile?.name };
+  const vocabulary = useRef(voiceVocabulary({}));
 
   const release = useCallback((s: Session) => {
     s.offs.forEach((off) => off());
@@ -185,7 +187,7 @@ export function useComposerDictation({ draftId, text, onText }: {
 
   const onLine = useCallback((s: Session, line: VoiceLine) => {
     if (session.current !== s || typeof line.text !== "string") return;
-    const heard = line.text.trim();
+    const heard = mendTranscript(line.text.trim(), vocabulary.current, deviceKnownWord());
     if (!heard) return;
     s.heard = heard;
     if (s.committed === null) {
@@ -235,7 +237,8 @@ export function useComposerDictation({ draftId, text, onText }: {
     s.offs.push(bridge.onSpeechEnd((info) => onEnd(s, info)));
     if (bridge.onSpeechLevel) s.offs.push(bridge.onSpeechLevel((level) => { if (session.current === s) levels.emit(level); }));
     const locale = latest.current.prefs.language || (phoneVoice() ? dictationLocale(activeLocale(), navigator.languages ?? []) : undefined);
-    void bridge.speechStart(locale ? { locale } : undefined).then(() => {
+    vocabulary.current = voiceVocabulary({ bots: latest.current.bots, person: latest.current.person });
+    void bridge.speechStart({ ...(locale ? { locale } : {}), vocabulary: vocabularyHints(vocabulary.current) }).then(() => {
       if (session.current === s) feature("voice_used");
     }).catch(() => {
       if (session.current !== s) return;

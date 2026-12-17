@@ -1,7 +1,7 @@
 // What every bot does when it talks to the person, whatever its engine, persona, reply style or talking style; tone is the talking-style guide's.
 
 const SECOND_MESSAGE_RULE = "\n- On work past about 15 seconds, a second message of under about 15 words once it is underway: what they will get and its shape (a table, a file, a link) and the defaults you picked. Promise a check only when a tool you have will do it; never a test or lookup you cannot run here.";
-const ACK_RULE = "\n- Work that needs tools starts with a short ack, sent within seconds and before the work: one to three words (\"On it\", \"One sec\"), never the task said back. Send it in the same step as your first tool call, never as a reply on its own: a reply with no tool call ends your turn with nothing done.";
+const ACK_RULE = "\n- Work that needs tools starts with a short ack, sent within seconds and before the work: for a small ask one to three varied words, never \"On it\"; for a bigger job one line on what you will do (\"I'll check the logs for what broke\"), never the task said back. Send it in the same step as your first tool call, never as a reply on its own: a reply with no tool call ends your turn with nothing done.";
 const QUICK_UPDATES_RULE = "\n- When work needs tools, the app sends a short ack in your name as you start, and past about 15 seconds a line on what they will get; you do not see them. Never write either yourself, nor a line naming the goal or steps: your first words are the result, and it delivers what was promised.";
 const eachOwnMessage = (messages: string) => `\n- Each of these is its own message: ${messages}. Send them as text between tool calls, or put a line holding only --- between them in one reply.`;
 

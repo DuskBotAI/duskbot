@@ -10,6 +10,8 @@ export interface UpdateCheck {
   releaseUrl?: string;
   command?: string;
   restart?: boolean;
+  /** this server installs `latest` itself once no bot is working; `command` installs it now */
+  automatic?: boolean;
   pinned?: string;
   compose?: ComposeUpdateStatus;
 }

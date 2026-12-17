@@ -43,6 +43,17 @@ export function channelDuplex(dc) {
 }
 // ---- end of the shared part ----
 
+/** the link's close, then node-datachannel's cleanup. the close gets `ms` at most, so every peer is closed before node tears
+ * down even when a proxy hangs (node-datachannel 0.33 deadlocks the exit on a peer still open); a second call shares the first */
+export function closeThenRelease(close, release, ms = 2000, setTimer = setTimeout) {
+  let closing = null;
+  return () => closing ??= new Promise((resolve) => {
+    const timer = setTimer(resolve, ms);
+    timer?.unref?.();
+    Promise.resolve().then(close).catch(() => {}).finally(() => { clearTimeout(timer); resolve(); });
+  }).finally(() => { try { release?.(); } catch { /* already gone */ } });
+}
+
 export const RTC_STUN = ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"];
 
 /** WebRTC's { urls, username, credential } as node-datachannel takes them; turns: only on 443 or 5349 with tls */

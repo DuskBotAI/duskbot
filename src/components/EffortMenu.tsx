@@ -39,7 +39,6 @@ export function EffortMenu({ levels, current, onPick, onReset }: EffortMenuProps
     (next) => {
       if (typeof next !== "string") return;
       const picked = choices.find((level) => (level ?? "") === next);
-      if (picked === current) return;
       if (picked) onPick(picked);
       else onReset();
     },
@@ -52,7 +51,6 @@ export function EffortMenu({ levels, current, onPick, onReset }: EffortMenuProps
   const choose = (index: number) => {
     const level = choices[index];
     close();
-    if (level === current) return;
     if (level) onPick(level);
     else onReset();
   };

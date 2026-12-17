@@ -397,3 +397,37 @@ it("slows a home that sends more than 15 GB within 6 hours at once, at any total
   await guard.step(c, true);
   expect(guard.view(c)!.state).toBe("slowed");
 });
+
+it("takes the limit off for a backup's read, never counts its bytes as the owner's upload, and puts it back at once", async () => {
+  const limits = { alert: 10, steps: [{ gb: 50, mbit: 0.256 }], pause: 100 };
+  const at = { t: Date.UTC(2026, 11, 10) };
+  const c = { id: "c1", kind: "shared_s", serverId: "m_1", powerSince: at.t, managed: {} } as unknown as StoredCloud;
+  let bytes = 60 * GB;
+  const commands: string[] = [], alerts: string[] = [], actions: string[] = [];
+  const guard = createEgressGuard({ provider: { run: async (_id, cmd) => { commands.push(cmd); return { ok: true, exitCode: 0, stdout: cmd === EGRESS_LIFT_COMMAND ? "lifted\n" : "limited eth0\n" }; },
+    usage: async () => ({ from: 0, to: 0, runningSeconds: 0, vcpuSeconds: 0, memGiBSeconds: 0, diskGiBSeconds: 0, egressBytes: bytes }) },
+    now: () => at.t, save: () => {}, log: (_c, action, reason) => actions.push(`${action}:${reason}`), alert: (_c, text) => alerts.push(text), limits: () => limits });
+  await guard.step(c, true);
+  for (let i = 0; i < 14; i++) { at.t += EGRESS_READ_MS; bytes += 0.001 * GB; await guard.step(c, true); }
+  expect(guard.view(c)).toMatchObject({ state: "slowed", limited: true });
+  commands.length = 0;
+  // the backup: the limit is lifted before the read and 45 GB leave in ten minutes, far past 0.256 Mbit/s
+  const done = await guard.backupWindow(c);
+  expect(commands).toEqual([EGRESS_LIFT_COMMAND]);
+  expect(guard.view(c)!.limited).toBe(false);
+  at.t += 10 * 60_000; bytes += 45 * GB;
+  await done(45 * GB);
+  expect(commands.at(-1)).toBe(egressLimitCommand(0.256));
+  expect(guard.view(c)).toMatchObject({ state: "slowed", limited: true });
+  // a month total under the 100 GB pause, and no tamper pause at the next readings
+  expect(guard.view(c)!.bytes).toBeLessThan(61 * GB);
+  for (let i = 0; i < 30; i++) { at.t += EGRESS_READ_MS; await guard.step(c, true); }
+  expect(guard.paused(c)).toBe(false);
+  expect(alerts.filter(text => text.includes("it is paused"))).toEqual([]);
+  expect(actions).toContain("egress_limit_removed:backup");
+  // a home under no limit: nothing to lift
+  const free = { id: "c2", kind: "shared_s", serverId: "m_2", powerSince: at.t, managed: {} } as unknown as StoredCloud;
+  commands.length = 0;
+  await (await guard.backupWindow(free))(1 * GB);
+  expect(commands).toEqual([]);
+});

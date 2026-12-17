@@ -16,10 +16,12 @@ import { callLanguage } from "@/lib/voice-call/language";
 import { voicePrefs as voiceInputPrefs } from "@/lib/voice-input/prefs";
 import { VoiceCallSession, type CallFacts, type CallSnapshot } from "@/lib/voice-call/session";
 import { useStore, visibleMessages, type Bot } from "@/state/store";
+import { spokenProgressOf, type SpokenProgress } from "../../shared/spoken-progress";
 import { BotAvatar } from "./Avatar";
 import { OpenSystemSettings } from "./OpenSystemSettings";
 import { pendingApprovals, spokenApprovalPrompt } from "./PendingApproval";
 import { VoiceCallWave, type WaveFrame, type WaveSource } from "./VoiceCallWave";
+import { voiceVocabulary } from "@/lib/voice-input/vocabulary";
 
 /** The sheet curve's exit (spec: sheetOut): accelerating, gone in 200 ms. */
 const LEAVE_MS = 200;
@@ -53,7 +55,7 @@ function useNarrow(): boolean {
   );
 }
 
-function factsFor(bot: Bot): CallFacts {
+function factsFor(bot: Bot, progress: SpokenProgress): CallFacts {
   const messages = visibleMessages(bot);
   const approval = pendingApprovals(messages)[0];
   const question = messages.find((m) => m.kind === "options" && m.card?.requestId && !m.card.tool && !m.card.answered && !m.card.dismissed);
@@ -73,7 +75,8 @@ function factsFor(bot: Bot): CallFacts {
           }),
         }
       : null,
-    step: step?.tool?.spoken ? { id: step.id, spoken: step.tool.spoken } : null,
+    step: step?.tool?.spoken ? { id: step.id, tool: step.tool.name } : null,
+    progress,
   };
 }
 
@@ -91,6 +94,8 @@ export function VoiceCall({ bot }: { bot: Bot }) {
   botRef.current = bot;
   const configRef = useRef(state.config);
   configRef.current = state.config;
+  const botsRef = useRef(state.bots);
+  botsRef.current = state.bots;
 
   useEffect(() => {
     const { id, threadId } = botRef.current;
@@ -106,6 +111,7 @@ export function VoiceCall({ bot }: { bot: Bot }) {
         language: callLanguage({ bot: callLanguageFor(voicePrefs(id)), voiceInput: voiceInputPrefs().language, app: languageChoice() ?? configRef.current?.language, device: globalThis.navigator?.language }),
         serverHears: voiceInputPrefs().engine !== "system" && serverListeningReady(configRef.current), accountVoice: configRef.current?.tts?.ready === true,
         accountService: voiceServiceSpeaks(configRef.current?.tts),
+        vocabulary: voiceVocabulary({ bots: botsRef.current, person: configRef.current?.profile?.name }),
       },
     );
     next.skipSteps(visibleMessages(botRef.current).filter((m) => m.kind === "activity").map((m) => m.id));
@@ -126,7 +132,8 @@ export function VoiceCall({ bot }: { bot: Bot }) {
   }, [bot.id]);
 
   useEffect(() => session?.setVoice(voice, speed), [session, voice, speed]);
-  useEffect(() => session?.update(factsFor(bot)), [session, bot]);
+  const progress = spokenProgressOf(state.config?.spokenProgress);
+  useEffect(() => session?.update(factsFor(bot, progress)), [session, bot, progress]);
 
   if (!session) return null;
   return <CallSurface bot={bot} session={session} transcript={prefs.transcript} voice={voice} speed={speed} account={account} onRetry={() => setAttempt((n) => n + 1)} />;

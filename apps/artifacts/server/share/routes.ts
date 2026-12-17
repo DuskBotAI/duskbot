@@ -41,6 +41,20 @@ export function shareRoutes(deps: Deps): Route<Ctx>[] {
       const members = await service.members(id!, viewer);
       send(ctx.res, 200, { member: members.find(item => item.email === memberId!.toLowerCase()), members });
     }),
+    route<Ctx>("GET", R.invites, async ctx => {
+      const viewer = await ctx.viewer();
+      send(ctx.res, 200, { invites: await service.pendingInvites(viewer) });
+    }),
+    route<Ctx>("POST", R.inviteAccept, async (ctx, { id }) => {
+      const { viewer } = await ctx.mutation();
+      const { record, role, member } = await service.acceptInvite(id!, viewer);
+      send(ctx.res, 200, { artifact: await service.meta(record, role, member) });
+    }),
+    route<Ctx>("POST", R.inviteDecline, async (ctx, { id }) => {
+      const { viewer } = await ctx.mutation();
+      await service.declineInvite(id!, viewer);
+      send(ctx.res, 200, { ok: true });
+    }),
     route<Ctx>("DELETE", R.member, async (ctx, { id, memberId }) => {
       const { viewer } = await ctx.mutation();
       await service.removeMember(id!, viewer, memberId!);

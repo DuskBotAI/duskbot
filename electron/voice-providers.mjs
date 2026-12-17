@@ -84,13 +84,31 @@ async function json(response, service) {
 
 const wavBlob = (wav) => new Blob([wav], { type: "audio/wav" });
 
-function openAiStyle(url, { wav, key, model, language }) {
+/** Names to listen for, as the services that take hints want them: plain words, the person's own first. */
+export function vocabularyList(vocabulary, maxChars = 600) {
+  if (!Array.isArray(vocabulary)) return [];
+  const out = [];
+  let used = 0;
+  for (const raw of vocabulary) {
+    const term = typeof raw === "string" ? raw.replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim() : "";
+    if (!term || term.length > 40 || out.includes(term)) continue;
+    if (used + term.length + 2 > maxChars) break;
+    out.push(term);
+    used += term.length + 2;
+  }
+  return out;
+}
+
+function openAiStyle(url, { wav, key, model, language, vocabulary }) {
   const form = new FormData();
   form.append("file", wavBlob(wav), "audio.wav");
   form.append("model", model);
   form.append("response_format", "json");
   const lang = languageOf(language);
   if (lang) form.append("language", lang);
+  // Whisper-style models read the prompt as earlier words of the same recording: the names come out spelled this way
+  const names = vocabularyList(vocabulary);
+  if (names.length) form.append("prompt", `${names.join(", ")}.`);
   return { url, init: { method: "POST", headers: key ? { authorization: `Bearer ${key}` } : {}, body: form } };
 }
 
@@ -212,7 +230,7 @@ export async function transcribeClip(request) {
   const doFetch = request.fetch ?? globalThis.fetch;
   const model = voiceProviderModel(provider, request.model);
   const service = info.name;
-  const parts = { wav, key, model, language: request.language, signal };
+  const parts = { wav, key, model, language: request.language, vocabulary: request.vocabulary, signal };
 
   if (provider === "assemblyai") return (await assemblyAi(parts, doFetch)).trim();
   if (provider === "soniox") return (await soniox(parts, doFetch)).trim();

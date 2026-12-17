@@ -2,6 +2,7 @@ import { cn } from "@/lib/cn";
 import { GROK_BOT_FILLS } from "@/lib/user-bubble-tone";
 import { failedTurnCause } from "@/lib/failed-turn";
 import { isStatusActivity } from "@/lib/activity-runs";
+import { isArtifactWriteFailure } from "./artifacts/artifact-live";
 import { peerLine, peerRequest } from "@/lib/peer-message";
 import { localDay } from "@/lib/transcript-derivations";
 import type { TranscriptItem } from "@/lib/activity-runs";
@@ -86,7 +87,7 @@ export function quietRow(message: Message, showToolCalls: boolean): boolean {
   if (message.kind !== "activity") return false;
   // a reply that never came is said in the card above the composer, not in the chat
   if (message.tool && failedTurnCause(message.tool.name) !== null) return !message.tool.partial;
-  if (showToolCalls) return false;
+  if (showToolCalls || isArtifactWriteFailure(message)) return false;
   if (message.dataResult || message.comm || message.threadRef || message.relay || isStatusActivity(message)) return false;
   return true;
 }

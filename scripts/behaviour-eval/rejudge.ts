@@ -6,11 +6,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { ARTIFACT_CASES, CAPABLE_CASES, CASES, KEY_CASES, toolsMatch } from "./cases.ts";
+import { DOIT_CASES } from "./doit-cases.ts";
 import { judge, rowText, toolsOf, type Message } from "./judge.ts";
 
 const { values } = parseArgs({ options: { dumps: { type: "string" }, label: { type: "string" }, judge: { type: "string", default: "gpt-6.2-sol" } } });
 const here = dirname(fileURLToPath(import.meta.url));
-const all = [...CASES, ...CAPABLE_CASES, ...ARTIFACT_CASES, ...KEY_CASES];
+const all = [...CASES, ...CAPABLE_CASES, ...ARTIFACT_CASES, ...KEY_CASES, ...DOIT_CASES];
 const rows: Array<{ model: string; id: string; run: number; pass: boolean; why: string; tools: string[]; output: string }> = [];
 const files = readdirSync(values.dumps!).filter((name) => name.endsWith(".json"));
 const one = async (name: string) => {

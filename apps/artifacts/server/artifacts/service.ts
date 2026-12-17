@@ -1,8 +1,8 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { ARTIFACT_ID, ARTIFACT_LIMITS, accessRole, type ArtifactLookupResult, type ArtifactFormat, type ArtifactKind, type ArtifactMeta, type ArtifactState, type ArtifactVersionMeta, type Role, type ShareLevel } from "../../../../shared/artifacts.ts";
+import { ARTIFACT_ID, ARTIFACT_LIMITS, BOT_SHARE_LEVELS, BOT_SHARE_SCOPE, accessRole, type ArtifactLookupResult, type ArtifactPendingInvite, type ArtifactFormat, type ArtifactKind, type ArtifactMeta, type ArtifactState, type ArtifactVersionMeta, type Role, type ShareLevel } from "../../../../shared/artifacts.ts";
 import type { ObjectStore } from "../../../dashboard/server/pages/object-store.ts";
 import { compileJsxPage } from "../../../../server/jsx-compile.ts";
-import type { AccountRecord, Actor, ArtifactRecord, ArtifactsRepo, MemberRecord, MemberRole, VersionRecord } from "../db/types.ts";
+import type { AccountRecord, Actor, ArtifactRecord, ArtifactsRepo, MemberRecord, MemberRole, ReportRecord, VersionRecord } from "../db/types.ts";
 import { DuplicateError } from "../db/types.ts";
 import type { JSONContent } from "@tiptap/core";
 import { docPeek, markdownToDoc } from "../../../../shared/artifacts-doc-markdown.ts";
@@ -12,15 +12,21 @@ import type { Limiter, RateAction } from "../rate.ts";
 import type { AccountClient, AccountProfile } from "../auth/account-client.ts";
 import { accountRecord } from "../auth/session.ts";
 import { cleanEmail } from "../../../../shared/email-address.ts";
+import { LIVE_MAX_MESSAGE_BYTES } from "../live/hocuspocus.ts";
 
 const DAY_MS = 86_400_000;
 /** storage per owner across every version kept; the artifact counts per plan are ARTIFACT_LIMITS */
 export const STORAGE_LIMITS = { free: 200 * 1024 * 1024, paid: 5 * 1024 * 1024 * 1024 } as const;
+/** the largest object a version writes: a doc's live state passes its limit by up to one live message before it is
+ * marked full, and its ProseMirror JSON can be longer than that state */
+export const OBJECT_MAX_BYTES = 2 * Math.max(ARTIFACT_LIMITS.docStateBytes + LIVE_MAX_MESSAGE_BYTES, ARTIFACT_LIMITS.appSourceBytes);
 export const SHARE_GATE_ACCOUNT_AGE_MS = DAY_MS;
 export const TAKEDOWN_KEEP_DAYS = 90;
 export const AUTO_HOLD = { reports: 3, windowMs: DAY_MS } as const;
 /** a waiting address gets the sign-up invite for one artifact at most this often */
 export const SIGNUP_MAIL_EVERY_MS = 7 * DAY_MS;
+/** Security: each one is an email in dusk bot's name to a stranger, so an account sends few a day */
+export const SIGNUP_MAILS_PER_DAY = 10;
 const LIVE_STATES: ArtifactState[] = ["active", "under_review"];
 const ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 
@@ -31,7 +37,10 @@ export function newArtifactId(): string {
 }
 
 /** who is asking: a signed-in person, a bot acting for its account, or nobody */
-export interface Viewer { accountId: string | null; email: string | null; kind: "person" | "bot" | "anon"; botName?: string; ipHash: string; account?: AccountRecord | null }
+/** `networkHash`: the caller's IPv4 /24 or IPv6 /48, hashed */
+export interface Viewer { accountId: string | null; email: string | null; kind: "person" | "bot" | "anon"; botName?: string; ipHash: string; networkHash?: string; account?: AccountRecord | null;
+  /** a bot's token scopes */
+  scope?: readonly string[] }
 
 export interface LiveHooks {
   closeArtifact(id: string): void;
@@ -53,6 +62,8 @@ export interface ServiceOptions {
   /** the account service: who has a dusk bot account, and the sign-up invite for who has not */
   accounts?: AccountClient | null;
   reportEmails?: string[];
+  /** a share level changed or a version was written: the automatic check queues a scan when the artifact is shared */
+  onChange?: (record: ArtifactRecord, why: "share" | "version", sharerIp?: string) => void;
   now?: () => number;
   log?: (line: string) => void;
 }
@@ -99,6 +110,19 @@ function checkMarkdown(content: unknown): string {
   return content;
 }
 
+/** Security: the reporters that count toward the automatic hold, each a day-old account on a network no other counted
+ * one used, so a few fresh accounts or one network cannot freeze someone's artifact */
+export function holdWeight(reports: ReportRecord[]): number {
+  const accounts = new Set<string>(), networks = new Set<string>();
+  for (const item of reports) {
+    const network = item.networkHash;
+    if (!item.countsToHold || !item.reporterId || !network || accounts.has(item.reporterId) || networks.has(network)) continue;
+    accounts.add(item.reporterId);
+    networks.add(network);
+  }
+  return accounts.size;
+}
+
 function parseMarkdown(content: string): JSONContent {
   try { return markdownToDoc(content); } catch { return fail(422, "invalid_source", "That Markdown could not be read. Send plain Markdown."); }
 }
@@ -137,7 +161,7 @@ export function createArtifactService(options: ServiceOptions) {
     if (!profile) return null;
     const at = new Date(now()), account = accountRecord(profile, at);
     await repo.upsertAccount(account);
-    await repo.matchInvites(account.email, account._id, at);
+    await repo.matchInvites(account.email, account._id);
     return account;
   }
 
@@ -147,6 +171,41 @@ export function createArtifactService(options: ServiceOptions) {
   function cleanRole(value: unknown): MemberRole {
     const role = (value ?? "viewer") as MemberRole;
     return ["viewer", "commenter", "editor"].includes(role) ? role : fail(400, "invalid", "Pick viewer, commenter or editor.");
+  }
+
+  /** Security: sharing that reaches strangers (a link, the public, an email to an address with no account) waits until
+   * the account is a day old, so a throwaway account cannot use dusk bot's name to phish. */
+  async function shareGate(viewer: Viewer, message: string) {
+    const account = viewer.account ?? await repo.getAccount(viewer.accountId!);
+    const createdAt = account?.createdAt?.getTime();
+    if (createdAt === undefined || now() - createdAt < SHARE_GATE_ACCOUNT_AGE_MS) {
+      fail(403, "share_gate", message, { until: createdAt === undefined ? null : createdAt + SHARE_GATE_ACCOUNT_AGE_MS });
+    }
+  }
+
+  async function changeShare(record: ArtifactRecord, viewer: Viewer, input: { level?: unknown; linkRole?: unknown; pinnedVersion?: unknown }, bot?: { chat: string | null; askHash: string | null }) {
+    const id = record._id;
+    if (record.state !== "active") fail(409, "not_editable", "Sharing cannot change while this artifact is in this state.");
+    const level = (input.level ?? record.share.level) as ShareLevel;
+    if (!["private", "invited", "link", "public"].includes(level)) fail(400, "invalid", "Pick private, invited, link or public.");
+    // anyone a link reaches only reads; an old "comment" link falls back to view on its next change
+    const linkRole = (input.linkRole ?? "view") as "view";
+    if (linkRole !== "view") fail(400, "invalid", "People with the link can only view. Invite people to let them comment or edit.");
+    let pinnedVersion = input.pinnedVersion === undefined ? record.share.pinnedVersion : input.pinnedVersion === null ? null : Number(input.pinnedVersion);
+    if (pinnedVersion !== null) {
+      if (record.kind !== "app") pinnedVersion = null;
+      else if (!Number.isInteger(pinnedVersion) || !(await repo.getVersion(id, pinnedVersion))) fail(400, "invalid", "That version does not exist.");
+    }
+    const opening = (level === "link" || level === "public") && level !== record.share.level;
+    if (opening) await shareGate(viewer, "Link and public sharing open 24 hours after you make your dusk bot account. You can invite people by email now.");
+    rate(bot ? "botShareChanges" : "shareChanges", viewer.accountId!);
+    const share = { level, linkRole, pinnedVersion };
+    const updated = await repo.updateArtifact(id, { share, updatedAt: new Date(now()) });
+    const rank = { private: 0, invited: 1, link: 2, public: 3 } as const;
+    if (rank[level] < rank[record.share.level] || (linkRole === "view" && record.share.linkRole === "comment")) closeLive(id);
+    await audit(viewer.accountId!, "share", id, { level, linkRole, pinned: pinnedVersion, ...(bot ? { bot: viewer.botName ?? true, chat: bot.chat, askHash: bot.askHash } : {}) });
+    options.onChange?.(updated!, "share", viewer.ipHash);
+    return updated!;
   }
 
   /** the owner, signed in on the web, about to change who has access to an active artifact */
@@ -164,13 +223,14 @@ export function createArtifactService(options: ServiceOptions) {
     return member;
   }
 
-  /** gives an address its role: a dusk bot account (`account`), or a place already held (`existing`) */
+  /** gives an address its role: a dusk bot account (`account`), or a place already held (`existing`). Security: a new place
+   * waits for its person to accept it, so nobody can put an artifact into someone else's account. */
   async function grant(record: ArtifactRecord, viewer: Viewer, email: string, role: MemberRole, existing: MemberRecord | null, account: AccountRecord | null) {
     if (!existing) rate("invites", viewer.accountId!);
     const at = new Date(now());
     const member: MemberRecord = existing
-      ? { ...existing, role, ...(account ? { accountId: account._id, acceptedAt: existing.acceptedAt ?? at } : {}) }
-      : { _id: `${record._id}:${email}`, artifactId: record._id, email, accountId: account?._id ?? null, role, invitedBy: viewer.accountId!, invitedAt: at, acceptedAt: account ? at : null };
+      ? { ...existing, role, ...(account ? { accountId: account._id } : {}) }
+      : { _id: `${record._id}:${email}`, artifactId: record._id, email, accountId: account?._id ?? null, role, invitedBy: viewer.accountId!, invitedAt: at, acceptedAt: null };
     await addMember(record, member, existing);
     await audit(viewer.accountId!, existing ? "member_role" : "invite", record._id, { role });
     return member;
@@ -178,7 +238,17 @@ export function createArtifactService(options: ServiceOptions) {
 
   async function memberOf(record: ArtifactRecord, viewer: Viewer): Promise<MemberRecord | null> {
     if (!viewer.email || record.share.level === "private") return null;
-    return repo.getMember(`${record._id}:${viewer.email}`);
+    const member = await repo.getMember(`${record._id}:${viewer.email}`);
+    return member?.acceptedAt ? member : null;
+  }
+
+  /** a place offered to this viewer that it has not accepted yet */
+  async function pendingFor(id: string, viewer: Viewer): Promise<MemberRecord> {
+    if (viewer.kind !== "person" || !viewer.email || !viewer.accountId) return fail(403, "forbidden", "Only people can answer an invite.");
+    if (!ARTIFACT_ID.test(id)) return fail(404, "not_found", "There is no such invite.");
+    const member = await repo.getMember(`${id}:${viewer.email}`);
+    if (!member || member.acceptedAt) return fail(404, "not_found", "There is no such invite.");
+    return member;
   }
 
   /** the viewer's role: members count once the artifact is shared beyond private; the kill switch closes every non-member view */
@@ -251,8 +321,7 @@ export function createArtifactService(options: ServiceOptions) {
   }
 
   /** a doc's state written as a version: the ProseMirror JSON, its Markdown and the Yjs state under one prefix */
-  async function storeDoc(id: string, n: number, doc: { pm: JSONContent; markdown: string; ydoc: Uint8Array }) {
-    const prefix = `art/${id}/v${n}-${randomBytes(6).toString("hex")}`;
+  async function storeDoc(prefix: string, doc: { pm: JSONContent; markdown: string; ydoc: Uint8Array }) {
     const pmText = JSON.stringify(doc.pm);
     await Promise.all([objects.put(`${prefix}/pm.json`, Buffer.from(pmText), { contentType: "application/json" }),
       objects.put(`${prefix}/doc.md`, Buffer.from(doc.markdown), { contentType: "text/markdown; charset=utf-8" }),
@@ -261,57 +330,69 @@ export function createArtifactService(options: ServiceOptions) {
   }
   const docKeys = (prefix: string) => [`${prefix}/pm.json`, `${prefix}/doc.md`, `${prefix}/ydoc.bin`];
 
-  async function prune(record: ArtifactRecord) {
-    const old = await repo.versionsBeyond(record._id, ARTIFACT_LIMITS.versionsKept, 50);
+  async function prune(id: string) {
+    // read fresh: a share pinned after this save's claim must keep its version too
+    const record = await repo.getArtifact(id);
+    if (!record) return;
+    const pinned = record.share.pinnedVersion;
+    const old = await repo.versionsBeyond(id, ARTIFACT_LIMITS.versionsKept, 50, pinned === null ? [] : [pinned]);
     if (!old.length) return;
     const keys = old.flatMap(version => record.kind === "doc" ? docKeys(version.contentKey) : [version.contentKey]);
     await objects.delete(keys);
     await repo.deleteVersions(old.map(version => version._id));
-    await repo.addBytes(record._id, -old.reduce((sum, version) => sum + version.bytes, 0));
+    await repo.addBytes(id, -old.reduce((sum, version) => sum + version.bytes, 0));
   }
 
   /**
-   * One new version. The head is claimed first, so two saves on the same base never both win; content is written after,
-   * under a key no other save uses. A save that dies after its claim leaves a gap the next save skips, and reads use the
-   * newest version that exists.
+   * One new version. Content is written first, under a key no other save uses, and the head is claimed only once it is
+   * stored, so a failed write leaves the head where it was. The claim keeps two saves on the same base from both winning.
+   * A save that dies between its claim and its version record leaves a gap the next save skips, and reads use the newest
+   * version that exists.
    */
   async function writeVersion(record: ArtifactRecord, input: { actor: Actor; via: VersionRecord["via"]; baseVersion?: number; content?: string; doc?: { pm: JSONContent; markdown: string; ydoc: Uint8Array };
     note?: string; name?: string; title?: string }): Promise<{ record: ArtifactRecord; version: VersionRecord }> {
+    if (input.baseVersion !== undefined && input.baseVersion !== record.head) fail(409, "conflict", "Someone saved a newer version first.", { head: record.head });
+    if (record.kind === "doc" && !input.doc) throw new Error("a doc version needs its content");
+    const contentKey = `art/${record._id}/v${record.head + 1}-${randomBytes(6).toString("hex")}`;
+    const keys = record.kind === "doc" ? docKeys(contentKey) : [contentKey];
+    const drop = () => objects.delete(keys).catch(error => log(`versions: unused content of ${record._id} not deleted (${(error as Error).message})`));
+    let stored: { contentKey: string; sha256: string; bytes: number };
+    try {
+      if (record.kind === "app") {
+        const body = Buffer.from(input.content ?? "");
+        await objects.put(contentKey, body, { contentType: record.format === "jsx" ? "text/plain; charset=utf-8" : "text/html; charset=utf-8" });
+        stored = { contentKey, sha256: sha256(body), bytes: body.length };
+      } else stored = await storeDoc(contentKey, input.doc!);
+    } catch (error) { await drop(); throw error; }
+
     let claimed: ArtifactRecord | null = null;
     let current = record;
-    for (let attempt = 0; attempt < 5 && !claimed; attempt++) {
-      if (input.baseVersion !== undefined && input.baseVersion !== current.head) fail(409, "conflict", "Someone saved a newer version first.", { head: current.head });
-      claimed = await repo.claimHead(current._id, current.head, LIVE_STATES, { updatedAt: new Date(now()), lastEditedBy: input.actor, ...(input.title ? { title: input.title } : {}) });
-      if (!claimed) {
-        const fresh = await repo.getArtifact(current._id);
-        if (!fresh || !LIVE_STATES.includes(fresh.state)) fail(404, "not_found", "This artifact does not exist or is not shared with you.");
-        current = fresh!;
+    try {
+      for (let attempt = 0; attempt < 5 && !claimed; attempt++) {
+        if (input.baseVersion !== undefined && input.baseVersion !== current.head) fail(409, "conflict", "Someone saved a newer version first.", { head: current.head });
+        claimed = await repo.claimHead(current._id, current.head, LIVE_STATES, { updatedAt: new Date(now()), lastEditedBy: input.actor, ...(input.title ? { title: input.title } : {}) });
+        if (!claimed) {
+          const fresh = await repo.getArtifact(current._id);
+          if (!fresh || !LIVE_STATES.includes(fresh.state)) fail(404, "not_found", "This artifact does not exist or is not shared with you.");
+          current = fresh!;
+        }
       }
-    }
-    if (!claimed) return fail(409, "conflict", "Someone saved a newer version first.", { head: current.head });
-    const n = claimed.head;
-    let stored: { contentKey: string; sha256: string; bytes: number };
-    if (record.kind === "app") {
-      const body = Buffer.from(input.content ?? "");
-      const contentKey = `art/${record._id}/v${n}-${randomBytes(6).toString("hex")}`;
-      await objects.put(contentKey, body, { contentType: record.format === "jsx" ? "text/plain; charset=utf-8" : "text/html; charset=utf-8" });
-      stored = { contentKey, sha256: sha256(body), bytes: body.length };
-    } else {
-      if (!input.doc) throw new Error("a doc version needs its content");
-      stored = await storeDoc(record._id, n, input.doc);
-      await repo.updateArtifact(record._id, { peek: docPeek(input.doc.pm) });
-    }
+      if (!claimed) fail(409, "conflict", "Someone saved a newer version first.", { head: current.head });
+    } catch (error) { await drop(); throw error; }
+    const n = claimed!.head;
+    if (input.doc) await repo.updateArtifact(record._id, { peek: docPeek(input.doc.pm) });
     const version: VersionRecord = { _id: `${record._id}:v${n}`, artifactId: record._id, n, via: input.via,
       author: { accountId: input.actor.accountId, ...(input.actor.botName ? { botName: input.actor.botName } : {}) },
       ...(input.note ? { note: input.note } : {}), ...(input.name ? { name: input.name } : {}), ...stored, createdAt: new Date(now()) };
     try { await repo.insertVersion(version); } catch (error) {
-      if (error instanceof DuplicateError) { await objects.delete(record.kind === "doc" ? docKeys(stored.contentKey) : [stored.contentKey]); fail(409, "conflict", "Someone saved a newer version first.", { head: n }); }
+      if (error instanceof DuplicateError) { await drop(); fail(409, "conflict", "Someone saved a newer version first.", { head: n }); }
       throw error;
     }
     await repo.addBytes(record._id, stored.bytes);
     await repo.incUsage(input.actor.accountId, day(now()), "versions");
-    await prune(claimed).catch(error => log(`versions: pruning ${record._id} failed (${(error as Error).message})`));
-    return { record: { ...claimed, bytes: claimed.bytes + stored.bytes }, version };
+    await prune(record._id).catch(error => log(`versions: pruning ${record._id} failed (${(error as Error).message})`));
+    options.onChange?.(claimed!, "version");
+    return { record: { ...claimed!, bytes: claimed!.bytes + stored.bytes }, version };
   }
 
   /**
@@ -324,8 +405,8 @@ export function createArtifactService(options: ServiceOptions) {
         const read = await docs.checkout(record._id, docAuthor(writer));
         return { version: read.version, content: read.markdown, pm: read.pm };
       }
-      const [pm, content] = await Promise.all([docs.readPm(record._id), docs.readMarkdown(record._id)]);
-      return { version: record.head, content, pm };
+      const [pm, content, latest] = await Promise.all([docs.readPm(record._id), docs.readMarkdown(record._id), repo.latestVersion(record._id, record.head)]);
+      return { version: latest?.n ?? 0, content, pm };
     }
     const version = n === undefined ? await repo.latestVersion(record._id, record.head) : await repo.getVersion(record._id, n);
     if (!version) {
@@ -377,6 +458,14 @@ export function createArtifactService(options: ServiceOptions) {
     return { record: (await repo.getArtifact(record._id))!, version: { n } };
   }
 
+  /** below editor: the one version a viewer may read (the pinned one, or the latest that exists; undefined when there is
+   * none); null for the owner and editors, who see the whole history */
+  async function shownVersion(record: ArtifactRecord, role: Role): Promise<number | undefined | null> {
+    if (role === "owner" || role === "editor") return null;
+    if (record.kind === "app" && record.share.pinnedVersion !== null) return record.share.pinnedVersion;
+    return (await repo.listVersions(record._id, { limit: 1 }))[0]?.n;
+  }
+
   return {
     pseudonym,
     roleOf,
@@ -407,16 +496,28 @@ export function createArtifactService(options: ServiceOptions) {
       await repo.incUsage(viewer.accountId, day(now()), "creates");
       if (viewer.kind === "bot") await repo.incUsage(viewer.accountId, day(now()), "botWrites");
       const via = viewer.kind === "bot" ? "bot" : "editor";
-      const written = pm ? await writeDoc(record, actor, pm, via, cleanNote(input.note)) : await writeVersion(record, { actor, via, content, note: cleanNote(input.note) });
+      let written: Awaited<ReturnType<typeof writeVersion>> | Awaited<ReturnType<typeof writeDoc>>;
+      try {
+        written = pm ? await writeDoc(record, actor, pm, via, cleanNote(input.note)) : await writeVersion(record, { actor, via, content, note: cleanNote(input.note) });
+      } catch (error) {
+        // an artifact whose first version failed has nothing to open, so it goes
+        await purge(record._id).catch(purgeError => log(`create: removing ${record._id} after a failed first version failed (${(purgeError as Error).message})`));
+        throw error;
+      }
       await audit(viewer.accountId, "create", record._id, { kind, format, via: viewer.kind });
       return { record: written.record, version: { n: written.version.n }, role: "owner" as Role };
     },
 
     /** a new version of an app's source or a doc's content, by its owner, an editor or a bot acting for either */
-    async save(id: string, viewer: Viewer, input: { content?: unknown; title?: unknown; baseVersion?: unknown; note?: unknown }) {
+    async save(id: string, viewer: Viewer, input: { content?: unknown; title?: unknown; baseVersion?: unknown; note?: unknown; personNamed?: unknown }) {
       if (!viewer.accountId) return fail(401, "sign_in_required", "Sign in to save.");
       const { record, role, member } = await open(id, viewer, "editor");
       if (record.state !== "active" && record.state !== "under_review") fail(409, "not_editable", "This artifact cannot be changed now.");
+      // security: a bot reads shared artifacts as untrusted text, so it writes only its own account's unless the person
+      // named this one in their message; the harness, never the model, sets personNamed
+      if (viewer.kind === "bot" && role !== "owner" && input.personNamed !== true) {
+        fail(403, "not_owner", "A bot can change only this account's own artifacts. Ask the person to name this artifact (its link or id) in their message if they want it changed.");
+      }
       const baseVersion = input.baseVersion === undefined || input.baseVersion === null ? undefined : Number(input.baseVersion);
       if (baseVersion !== undefined && (!Number.isInteger(baseVersion) || baseVersion < 0)) fail(400, "invalid", "baseVersion must be a version number.");
       const title = input.title === undefined ? undefined : cleanTitle(input.title, record.title);
@@ -476,6 +577,12 @@ export function createArtifactService(options: ServiceOptions) {
       if (record.kind !== "doc") fail(400, "invalid", "Only docs have live versions.");
       const accountId = input.author.accountId ?? record.ownerId;
       const actor: Actor = input.author.botName ? { kind: "bot", accountId, botName: input.author.botName } : { kind: "person", accountId };
+      // opening, reading or leaving a doc changes nothing: the same content as the latest version is that version, unless
+      // the person names a new one
+      if (!input.name) {
+        const latest = (await repo.listVersions(id, { limit: 1 }))[0];
+        if (latest && latest.sha256 === sha256(JSON.stringify(input.pm))) return latest.n;
+      }
       const { version } = await writeVersion(record, { actor, via: input.via, note: input.note, name: input.name, doc: { pm: input.pm, markdown: input.markdown, ydoc: input.ydoc } });
       return version.n;
     },
@@ -522,7 +629,7 @@ export function createArtifactService(options: ServiceOptions) {
       const query = { before, limit: limit + 1, q };
       let rows: ArtifactRecord[] = [];
       const shared = async () => {
-        const memberships = (await repo.membershipsOf(viewer.accountId!, 1000)).map(item => item.artifactId);
+        const memberships = (await repo.membershipsOf(viewer.accountId!, 1000)).filter(item => item.acceptedAt).map(item => item.artifactId);
         if (!memberships.length) return [];
         const found = await repo.listByIds(memberships, { ...query, states: LIVE_STATES });
         return found.filter(item => item.ownerId !== viewer.accountId && item.share.level !== "private");
@@ -552,10 +659,11 @@ export function createArtifactService(options: ServiceOptions) {
       const { record, role, member } = await open(id, viewer);
       const named = role === "owner" || !!member;
       const limit = Math.min(100, Math.max(1, input.limit ?? 50));
-      // people who only view a pinned app see no other versions
-      if (role !== "owner" && role !== "editor" && record.kind === "app" && record.share.pinnedVersion !== null) {
-        const pinned = await repo.getVersion(id, record.share.pinnedVersion);
-        return { versions: pinned ? [await versionMeta(pinned, record, named)] : [], next: null };
+      // security: anyone below editor sees one version, the pinned or the latest, never the history an edit removed
+      const shown = await shownVersion(record, role);
+      if (shown !== null) {
+        const version = shown === undefined ? null : await repo.getVersion(id, shown);
+        return { versions: version ? [await versionMeta(version, record, named)] : [], next: null };
       }
       const rows = await repo.listVersions(id, { before: input.before, limit: limit + 1 });
       const versions = await Promise.all(rows.slice(0, limit).map(version => versionMeta(version, record, named)));
@@ -567,37 +675,56 @@ export function createArtifactService(options: ServiceOptions) {
       if (record.kind === "app" && record.share.pinnedVersion !== null && role !== "owner" && role !== "editor") return record.share.pinnedVersion;
       return undefined;
     },
+    shownVersion,
+
+    /** the invites waiting for this person, newest first, with what they need to decide: never the content */
+    async pendingInvites(viewer: Viewer): Promise<ArtifactPendingInvite[]> {
+      if (viewer.kind !== "person" || !viewer.accountId) return fail(401, "sign_in_required", "Sign in to see your invites.");
+      const rows = (await repo.membershipsOf(viewer.accountId, 200)).filter(item => !item.acceptedAt);
+      const found = await Promise.all(rows.map(async row => {
+        const record = await repo.getArtifact(row.artifactId);
+        if (!record || !LIVE_STATES.includes(record.state) || record.share.level === "private" || record.ownerId === viewer.accountId) return null;
+        const [owner, inviter] = await Promise.all([repo.getAccount(record.ownerId), repo.getAccount(row.invitedBy)]);
+        const name = (account: AccountRecord | null) => account && !account.deletedAt ? account.name : "Someone";
+        return { id: record._id, title: record.title, kind: record.kind, role: row.role, owner: { name: name(owner), ...(owner?.avatarUrl && !owner.deletedAt ? { avatarUrl: owner.avatarUrl } : {}) },
+          invitedBy: { name: name(inviter) }, invitedAt: row.invitedAt.getTime() } satisfies ArtifactPendingInvite;
+      }));
+      return found.filter((item): item is ArtifactPendingInvite => item !== null);
+    },
+
+    async acceptInvite(id: string, viewer: Viewer) {
+      const member = await pendingFor(id, viewer);
+      await repo.upsertMember({ ...member, accountId: viewer.accountId, acceptedAt: new Date(now()) });
+      await audit(viewer.accountId!, "accept_invite", id, { role: member.role });
+      return open(id, viewer);
+    },
+
+    async declineInvite(id: string, viewer: Viewer) {
+      const member = await pendingFor(id, viewer);
+      await repo.deleteMember(member._id);
+      await audit(viewer.accountId!, "decline_invite", id);
+    },
 
     async setShare(id: string, viewer: Viewer, input: { level?: unknown; linkRole?: unknown; pinnedVersion?: unknown }) {
       if (viewer.kind !== "person") return fail(403, "forbidden", "Only people can change sharing.");
       const { record } = await open(id, viewer, "owner");
-      if (record.state !== "active") fail(409, "not_editable", "Sharing cannot change while this artifact is in this state.");
-      const level = (input.level ?? record.share.level) as ShareLevel;
-      if (!["private", "invited", "link", "public"].includes(level)) fail(400, "invalid", "Pick private, invited, link or public.");
-      // anyone a link reaches only reads; an old "comment" link falls back to view on its next change
-      const linkRole = (input.linkRole ?? "view") as "view";
-      if (linkRole !== "view") fail(400, "invalid", "People with the link can only view. Invite people to let them comment or edit.");
-      let pinnedVersion = input.pinnedVersion === undefined ? record.share.pinnedVersion : input.pinnedVersion === null ? null : Number(input.pinnedVersion);
-      if (pinnedVersion !== null) {
-        if (record.kind !== "app") pinnedVersion = null;
-        else if (!Number.isInteger(pinnedVersion) || !(await repo.getVersion(id, pinnedVersion))) fail(400, "invalid", "That version does not exist.");
-      }
-      const opening = (level === "link" || level === "public") && level !== record.share.level;
-      if (opening) {
-        const account = viewer.account ?? await repo.getAccount(viewer.accountId!);
-        const createdAt = account?.createdAt?.getTime();
-        if (createdAt === undefined || now() - createdAt < SHARE_GATE_ACCOUNT_AGE_MS) {
-          fail(403, "share_gate", "Link and public sharing open 24 hours after you make your dusk bot account. You can invite people by email now.",
-            { until: createdAt === undefined ? null : createdAt + SHARE_GATE_ACCOUNT_AGE_MS });
-        }
-      }
-      rate("shareChanges", viewer.accountId!);
-      const share = { level, linkRole, pinnedVersion };
-      const updated = await repo.updateArtifact(id, { share, updatedAt: new Date(now()) });
-      const rank = { private: 0, invited: 1, link: 2, public: 3 } as const;
-      if (rank[level] < rank[record.share.level] || (linkRole === "view" && record.share.linkRole === "comment")) closeLive(id);
-      await audit(viewer.accountId!, "share", id, { level, linkRole, pinned: pinnedVersion });
-      return updated!;
+      return changeShare(record, viewer, input);
+    },
+
+    /** Security: a bot changes sharing only with a bot:share token, only on its own account's artifacts and only to
+     * private, link or public. Whether the person asked is decided by the account's own harness
+     * (server/artifacts/share-ask.ts); `personAsked` is its statement, a hint this service cannot check. The day-old
+     * account gate and moderation apply as for the person, with a rate limit of the bots' own, and the audit keeps the
+     * chat and a hash of the line that asked. */
+    async botSetShare(id: string, viewer: Viewer, input: { level?: unknown; personAsked?: unknown; chat?: unknown; askHash?: unknown }) {
+      if (viewer.kind !== "bot" || !viewer.scope?.includes(BOT_SHARE_SCOPE)) return fail(403, "forbidden", "This bot can't change sharing. The person can, from the artifact's Share button.");
+      if (input.personAsked !== true) return fail(403, "not_asked", "A bot changes sharing only when the person asks for it.");
+      if (!(BOT_SHARE_LEVELS as readonly unknown[]).includes(input.level)) return fail(400, "invalid", "Pick private, link or public.");
+      const { record, role } = await open(id, viewer);
+      if (role !== "owner") fail(403, "not_owner", "A bot can change sharing only on this account's own artifacts.");
+      const chat = typeof input.chat === "string" && /^[\w-]{1,100}$/.test(input.chat) ? input.chat : null;
+      const askHash = typeof input.askHash === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(input.askHash) ? input.askHash : null;
+      return changeShare(record, viewer, { level: input.level }, { chat, askHash });
     },
 
     async members(id: string, viewer: Viewer) {
@@ -605,7 +732,7 @@ export function createArtifactService(options: ServiceOptions) {
       if (role !== "owner" && role !== "editor") fail(403, "forbidden", "Only the owner and editors can see who has access.");
       const rows = await repo.listMembers(record._id);
       const accounts = await Promise.all(rows.map(row => row.accountId ? repo.getAccount(row.accountId) : null));
-      return rows.map((row, i) => ({ id: row.email, email: row.email, role: row.role, accepted: !!row.accountId,
+      return rows.map((row, i) => ({ id: row.email, email: row.email, role: row.role, accepted: !!row.acceptedAt,
         ...(accounts[i] && !accounts[i]!.deletedAt ? { name: accounts[i]!.name } : {}), ...(accounts[i]?.avatarUrl ? { avatarUrl: accounts[i]!.avatarUrl } : {}),
         invitedAt: row.invitedAt.getTime() }));
     },
@@ -646,10 +773,14 @@ export function createArtifactService(options: ServiceOptions) {
       if (!existing && await repo.countMembers(id) >= ARTIFACT_LIMITS.membersPerArtifact) fail(403, "quota_exceeded", `An artifact can have ${ARTIFACT_LIMITS.membersPerArtifact} people at most.`);
       const account = await accountFor(email, viewer.accountId!);
       if (account) return { status: "added", member: await grant(record, viewer, email, role, existing, account) };
+      await shareGate(viewer, "Email invites to people without a dusk bot account open 24 hours after you make your account. You can add people who have one now.");
       if (!existing) rate("invites", viewer.accountId!);
-      const at = new Date(now());
+      const at = new Date(now()), today = day(now());
       const lastMailed = existing?.signupMailedAt ?? null;
       const mailNow = !!options.accounts && (lastMailed === null || now() - lastMailed.getTime() >= SIGNUP_MAIL_EVERY_MS);
+      if (mailNow && !(await repo.claimUsage(viewer.accountId!, today, "signupMails", SIGNUP_MAILS_PER_DAY))) {
+        fail(429, "rate_limited", `You can send ${SIGNUP_MAILS_PER_DAY} invite emails a day. Try again tomorrow, or add people who have a dusk bot account.`);
+      }
       const member: MemberRecord = { _id: key, artifactId: id, email, accountId: null, role, invitedBy: existing?.invitedBy ?? viewer.accountId!, invitedAt: existing?.invitedAt ?? at,
         acceptedAt: null, signupMailedAt: mailNow ? at : lastMailed };
       await addMember(record, member, existing);
@@ -661,8 +792,10 @@ export function createArtifactService(options: ServiceOptions) {
       } catch (error) {
         log(`share: the sign-up invite did not go out (${(error as Error).message})`);
         await repo.upsertMember({ ...member, signupMailedAt: lastMailed });
+        await repo.incUsage(viewer.accountId!, today, "signupMails", -1);
         return fail(503, "unavailable", "The invite email didn't go out. Try again in a moment.");
       }
+      if (sent !== "sent") await repo.incUsage(viewer.accountId!, today, "signupMails", -1);
       if (sent === "user") {
         const joined = await accountFor(email, viewer.accountId!);
         if (joined) return { status: "added", member: await grant(record, viewer, email, role, member, joined) };
@@ -698,20 +831,28 @@ export function createArtifactService(options: ServiceOptions) {
       rate("reportsIp", viewer.ipHash);
       if (viewer.accountId) rate("reportsAccount", viewer.accountId);
       const at = new Date(now());
+      const reporterAge = viewer.account?.createdAt ? now() - viewer.account.createdAt.getTime() : -1;
       await repo.insertReport({ _id: `rep_${randomBytes(12).toString("base64url")}`, artifactId: id, version: Number.isInteger(input.version) ? input.version as number : record.head,
-        reason: input.reason as "other", details, reporterId: viewer.accountId, ipHash: viewer.ipHash, status: "open", createdAt: at });
+        reason: input.reason as "other", details, reporterId: viewer.accountId, ipHash: viewer.ipHash, networkHash: viewer.networkHash ?? viewer.ipHash,
+        countsToHold: !!viewer.accountId && reporterAge >= SHARE_GATE_ACCOUNT_AGE_MS, status: "open", createdAt: at });
       await audit(viewer.accountId ?? "anon", "report", id, { reason: input.reason });
       const recent = await repo.reportsSince(id, new Date(now() - AUTO_HOLD.windowMs));
       const reporters = new Set(recent.map(item => item.reporterId ?? `ip:${item.ipHash}`));
+      const counted = holdWeight(recent);
       let held = false;
-      if (reporters.size >= AUTO_HOLD.reports && record.state === "active" && (record.share.level === "link" || record.share.level === "public")) {
-        await repo.updateArtifact(id, { state: "under_review" });
+      if (counted >= AUTO_HOLD.reports && (record.share.level === "link" || record.share.level === "public") && await repo.moveState(id, "active", "under_review")) {
         closeLive(id);
         held = true;
-        await audit("system", "auto_hold", id, { reports: reporters.size });
+        await audit("system", "auto_hold", id, { reports: counted });
+        const owner = await repo.getAccount(record.ownerId);
+        if (owner?.email && !owner.deletedAt) {
+          await mailTo([owner.email], "Your dusk bot artifact is hidden while it is reviewed", [`Several people reported your artifact "${record.title}", so it is hidden while the dusk bot team reviews it.`,
+            "You can still open it. Nobody else can until the review is done.", "Reply to this email if you think this was a mistake."]);
+        }
       }
       await mailTo(options.reportEmails ?? [], `Artifact reported: ${input.reason}${held ? " (held for review)" : ""}`,
-        [`Artifact ${id} was reported for ${input.reason}.`, details ? `Details: ${details}` : "No details given.", `Share: ${record.share.level}. Reports in the last day: ${reporters.size}.${held ? " It is now held for review." : ""}`,
+        [`Artifact ${id} was reported for ${input.reason}.`, details ? `Details: ${details}` : "No details given.",
+          `Share: ${record.share.level}. Reporters in the last day: ${reporters.size}, of them counted toward the hold (accounts a day old, different networks): ${counted}.${held ? " It is now held for review." : ""}`,
           `${options.publicUrl}/a/${id}`]);
     },
 

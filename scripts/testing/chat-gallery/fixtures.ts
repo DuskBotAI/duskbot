@@ -5,6 +5,7 @@ import { CUSTOM_SECRET_TARGET } from "../../../shared/credential-request";
 import { WIDGET_SAMPLES } from "../../../shared/widget-samples";
 import { parseWidgetInput, widgetToText, type WidgetPayload } from "../../../shared/widget";
 import { ADVANCED_SCENARIOS } from "./advanced-fixtures";
+import type { ChatArtifactCard } from "../../../shared/artifacts";
 
 export const GALLERY_IMAGE = "gallery-photo.png";
 export const GALLERY_WIDE_IMAGE = "gallery-wide.png";
@@ -307,4 +308,27 @@ const RAW_SCENARIOS: GalleryScenario[] = [
   },
 ];
 
-export const SCENARIOS: GalleryScenario[] = [...RAW_SCENARIOS, ...ADVANCED_SCENARIOS].map((scenario) => ({ ...scenario, messages: (botId, threadId) => chained(scenario.messages(botId, threadId)) }));
+const artifact = (card: Omit<ChatArtifactCard, "url" | "updatedAt">, text: string): Message =>
+  bot(`${text}\n\nhttps://artifacts.dusk.bot/a/${card.id}`, { artifact: { ...card, url: `https://artifacts.dusk.bot/a/${card.id}`, updatedAt: base + clock } });
+
+/** Artifact cards: a doc made, the same doc saved again, an app, and the worst cases (a long title, a long first line, a deep history). */
+const ARTIFACT_SCENARIO: GalleryScenario = {
+  id: "artifacts",
+  title: "Artifact cards: made, updated, an app, a long title and a deep history",
+  messages: () => [
+    user("Write the Q4 launch plan as a doc I can share with Priya."),
+    artifact({ id: "aq4launchplan000000001", title: "Q4 launch plan", kind: "doc", format: "pm", version: 1, change: "created", share: "private",
+      lines: ["Q4 launch plan", "The spring release goes out on March 14. This plan covers who does what in the six weeks before.", "What ships", "Shared artifacts, phone reorder and a faster first start"] }, "Here's the plan. It has owners and dates for each piece."),
+    user("Add a risks section and share it with Priya."),
+    artifact({ id: "aq4launchplan000000001", title: "Q4 launch plan", kind: "doc", format: "pm", version: 4, change: "updated", share: "invited",
+      lines: ["Q4 launch plan", "The spring release goes out on March 14. This plan covers who does what in the six weeks before.", "Risks", "The live editor needs a load test with 40 people in one doc."] }, "Added the risks and shared it with Priya; she can edit."),
+    user("Make a little pricing calculator for the garden plots."),
+    artifact({ id: "agardenpricing00000001", title: "Garden plot pricing", kind: "app", format: "html", version: 2, change: "updated", share: "link" }, "Done. Anyone with the link can try it."),
+    artifact({ id: "ahabittracker000000001", title: "Habit tracker", kind: "app", format: "jsx", version: 1, change: "created", share: "public" }, "And the habit tracker, as a React app."),
+    user("Now the long review."),
+    artifact({ id: "aquarterlyreview000001", title: "Quarterly operating review for the northern region garden cooperative, with every appendix and the 2027 budget", kind: "doc", format: "pm", version: 38, change: "updated", share: "invited",
+      lines: ["Quarterly operating review for the northern region garden cooperative, with every appendix and the 2027 budget", "Walked the north beds at 6:40. Soil moisture 23%, two rows of chard bolted, the drip line on bed 4 leaks at the third joint; reorder 40 m of 16 mm line.", "Appendix A", "Budget lines"] }, "Updated the review with the new budget."),
+  ],
+};
+
+export const SCENARIOS: GalleryScenario[] = [...RAW_SCENARIOS, ...ADVANCED_SCENARIOS, ARTIFACT_SCENARIO].map((scenario) => ({ ...scenario, messages: (botId, threadId) => chained(scenario.messages(botId, threadId)) }));

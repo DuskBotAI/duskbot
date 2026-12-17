@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import type { Bot } from "@/state/store";
-import { answeringModel, backupLine, threadBackup } from "./thread-backup";
+import { answeringModel, backupLine, ownModel, threadBackup } from "./thread-backup";
 
 const claude = { instanceId: "claude", model: "claude-sonnet-5" };
 const codex = { instanceId: "codex", model: "gpt-6" };
@@ -24,6 +24,13 @@ it("a provider's failure carried one reply only: the chosen model stays the curr
   const carried = bot({ until: null, why: "provider" });
   expect(threadBackup(carried, "t", now)).toBeNull();
   expect(answeringModel(carried, "t", codex, now)).toEqual(claude);
+});
+
+it("a backup stands in for the conversation's own model, which is its bot's when the backup took over from it", () => {
+  expect(ownModel(bot({ until: null, why: "provider" }), "t")).toEqual({ selection: claude, follows: true });
+  expect(ownModel(bot({ until: now + 60_000 }), "t")).toEqual({ selection: claude, follows: true });
+  const pinned = { ...bot(), tasks: [{ threadId: "t", title: "", createdAt: 0, modelSelection: codex, followsBotModel: false }] } as unknown as Bot;
+  expect(ownModel(pinned, "t")).toEqual({ selection: codex, follows: false });
 });
 
 it("keeps the shown model when the conversation has no takeover", () => {

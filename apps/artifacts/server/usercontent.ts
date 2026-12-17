@@ -6,7 +6,7 @@ import { webOrigin } from "../../../shared/app-frame/csp.ts";
 import { SHIM_PATH, type UsercontentMode } from "../usercontent/protocol.ts";
 import { plainHeaders, shimHeaders, shimHtml, USERCONTENT_ROBOTS } from "../usercontent/shim-page.ts";
 
-export const BUILT_IN_PARENT_ORIGINS = ["https://artifacts.dusk.bot", "https://artifacts-preview.dusk.bot"] as const;
+export const BUILT_IN_PARENT_ORIGINS = ["https://artifacts.dusk.bot"] as const;
 const DEV_PORT = 5410;
 
 export interface UsercontentConfig {

@@ -75,6 +75,13 @@ describe("TurnGates: claims", () => {
     expect(reminded.gate("Your Acme notes are ready for the 3:00 PM call.")).toContain("save it where they keep such things");
   });
 
+  it("takes an automation's update as the change a reply says it made", () => {
+    const moved = new TurnGates();
+    moved.mount(["trigger", "trigger_info"]);
+    moved.ran("trigger", '{"action":"update","trigger_id":"r1","schedule":{"type":"daily","time":"10:00"}}', true, "Applied update to trigger r1.");
+    expect(moved.gate("I moved your morning brief to 10 AM India time.")).toBeNull();
+  });
+
   it("does not let an unrelated change back a 'sent' claim", () => {
     const gates = new TurnGates();
     gates.mount(["sheets_create", "gmail_send"]);

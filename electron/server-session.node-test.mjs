@@ -18,12 +18,12 @@ function fakeSession() {
   };
 }
 
-function install(token = "a".repeat(43)) {
+function install(token = "a".repeat(43), wait = { tokenWaitMs: 0 }) {
   const listeners = [];
   const app = { on: (event, handler) => { if (event === "session-created") listeners.push(handler); } };
   const defaultSession = fakeSession();
   let current = token;
-  installServerSessions({ app, defaultSession, serverPort: () => SERVER_PORT, ownerToken: () => current });
+  installServerSessions({ app, defaultSession, serverPort: () => SERVER_PORT, ownerToken: () => current, ...wait });
   return {
     defaultSession,
     setToken: (value) => { current = value; },
@@ -44,6 +44,22 @@ test("the app window's own requests to the server carry the owner header on http
   }
   setToken(null);
   assert.equal((await sendHeaders(defaultSession, `http://127.0.0.1:${SERVER_PORT}/api/bots`))["X-Dusk-Desktop-Owner"], undefined);
+});
+
+test("a page request made before the server is confirmed waits for the owner header instead of going out without it", async () => {
+  const { defaultSession, setToken } = install(null, { tokenWaitMs: 2_000, pollMs: 5 });
+  const pending = sendHeaders(defaultSession, `http://127.0.0.1:${SERVER_PORT}/api/session`);
+  setTimeout(() => setToken("b".repeat(43)), 40);
+  assert.equal((await pending)["X-Dusk-Desktop-Owner"], "b".repeat(43));
+  // other hosts never wait
+  const started = Date.now();
+  assert.equal((await sendHeaders(install(null, { tokenWaitMs: 2_000, pollMs: 5 }).defaultSession, "https://example.com/"))["X-Dusk-Desktop-Owner"], undefined);
+  assert.ok(Date.now() - started < 500);
+});
+
+test("a server that is never confirmed lets the request go without the header once the wait is over", async () => {
+  const { defaultSession } = install(null, { tokenWaitMs: 60, pollMs: 5 });
+  assert.equal((await sendHeaders(defaultSession, `http://127.0.0.1:${SERVER_PORT}/api/session`))["X-Dusk-Desktop-Owner"], undefined);
 });
 
 test("in development the owner header also rides requests to the dev UI, which proxies /api to the server", async () => {

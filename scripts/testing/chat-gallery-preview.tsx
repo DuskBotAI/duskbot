@@ -40,7 +40,12 @@ function Gallery() {
     const timer = setTimeout(() => setRound((value) => value + 1), 400);
     return () => clearTimeout(timer);
   }, [churn, round]);
-  const all = useMemo(() => base ? scenario.messages(base.id, base.threadId) : [], [base?.id, round]);
+  // ?fresh=1: the transcript is dated from now, so with ?arrive=1 each row lands as a new one in an open chat does
+  const all = useMemo(() => {
+    const messages = base ? scenario.messages(base.id, base.threadId) : [];
+    const now = Date.now();
+    return params.has("fresh") ? messages.map((one, index) => ({ ...one, at: now + (index + 1) * 1000 })) : messages;
+  }, [base?.id, round]);
   // ?arrive=1: the chat opens on the first rows, then the rest land one by one while it follows, as a live turn's do
   const live = params.has("arrive") || Boolean(scenario.stream);
   const [count, setCount] = useState(live ? 2 : Infinity);

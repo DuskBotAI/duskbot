@@ -20,7 +20,7 @@ const SENDERS: Record<string, "customer" | "admin"> = {
   "apps/dashboard/server/auth/index.ts": "customer",
   // the desktop download link, only to the address the visitor typed, capped per network, address and day
   "apps/dashboard/server/email/desktop-link.ts": "customer",
-  // paid, spike, digest (ALERT_KINDS below)
+  // paid, spike, digest, health (ALERT_KINDS below); health is one email per cloud incident, one when it is over, one daily list
   "apps/dashboard/server/admin/alerts.ts": "admin",
   // outages: "something's wrong" once per incident, "back to normal" once, and the daily email of ones the caps held back
   "apps/dashboard/server/incidents/index.ts": "admin",
@@ -45,9 +45,9 @@ const sources = SOURCES.flatMap(dir => files(join(ROOT, dir))).map(path => ({ pa
 describe("admin and ops email triggers", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("only paid, spike and digest are admin alert kinds", () => {
-    expect([...ALERT_KINDS]).toEqual(["paid", "spike", "digest"]);
-    expect([...parseAlerts("all")]).toEqual(["paid", "spike", "digest"]);
+  it("only paid, spike, digest and health are admin alert kinds", () => {
+    expect([...ALERT_KINDS]).toEqual(["paid", "spike", "digest", "health"]);
+    expect([...parseAlerts("all")]).toEqual(["paid", "spike", "digest", "health"]);
     expect([...parseAlerts("signup,waitlist,digest")]).toEqual(["digest"]);
   });
 
@@ -72,7 +72,7 @@ describe("admin and ops email triggers", () => {
       totals: () => ({ signups: 0, paid: 0, waitlist: null, accounts: 3, clouds: { ready: 0, deleted: 0 } }) });
     await alerts.tick(); await alerts.tick();
     expect(mailer.outbox).toEqual([]);
-    expect(Object.keys(alerts).sort()).toEqual(["close", "money", "paid", "tick"]);
+    expect(Object.keys(alerts).sort()).toEqual(["close", "health", "money", "paid", "tick"]);
     alerts.close();
   });
 

@@ -1,6 +1,7 @@
 import { atLocalTime } from "@/lib/routine-calendar";
 import type { RoutineSchedule } from "@/lib/routines";
-import { cronScheduleLabel } from "../../shared/cron-label";
+import { cronCadence, cronScheduleLabel, type CronCadence } from "../../shared/cron-label";
+import { t } from "@/lib/i18n";
 import { limitResetWhen } from "@/lib/limit-resets";
 import { formatTime } from "@/lib/format-time";
 
@@ -48,8 +49,23 @@ function intervalRestrictions(schedule: Extract<RoutineSchedule, { type: "interv
   return details;
 }
 
+/** "Every minute", "Every 5 minutes", "Every hour at :15", "Every 3 hours on weekdays". */
+export function cadenceWhen({ everyMinutes, atMinute, weekdays }: CronCadence): string {
+  const when = everyMinutes === 1 ? t("automations.when.everyMinute")
+    : everyMinutes < 60 ? t("automations.when.everyMinutes", { count: everyMinutes })
+      : everyMinutes > 60 ? t("automations.when.everyHours", { count: everyMinutes / 60 })
+        : atMinute ? t("automations.when.everyHourAt", { minute: String(atMinute).padStart(2, "0") })
+          : t("automations.when.everyHour");
+  return weekdays ? t("automations.when.onWeekdays", { when }) : when;
+}
+
+function cronLabel(schedule: Extract<RoutineSchedule, { type: "cron" }>): string {
+  const cadence = cronCadence(schedule.expression);
+  return cadence ? cadenceWhen(cadence) : cronScheduleLabel(schedule);
+}
+
 export function scheduleLabel(schedule: RoutineSchedule | { type: "once"; at: number } | { type: "daily"; time: string; weekdays: number[] }): string {
-  if (schedule.type === "cron") return cronScheduleLabel(schedule);
+  if (schedule.type === "cron") return cronLabel(schedule);
   if (schedule.type === "limit_reset") return limitResetWhen(schedule);
   if (schedule.type === "once") return `${niceDate(schedule.at)}, ${niceTime(schedule.at)}`;
   if (schedule.type === "interval") {
@@ -67,7 +83,7 @@ export function scheduleLabel(schedule: RoutineSchedule | { type: "once"; at: nu
 }
 
 export function scheduleSentence(schedule: RoutineSchedule): string {
-  if (schedule.type === "cron") return cronScheduleLabel(schedule);
+  if (schedule.type === "cron") return cronLabel(schedule);
   if (schedule.type === "limit_reset") return limitResetWhen(schedule).toLocaleLowerCase();
   if (schedule.type === "interval") {
     const label = intervalLabel(schedule.everyMinutes);

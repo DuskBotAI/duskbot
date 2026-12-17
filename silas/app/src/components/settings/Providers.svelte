@@ -30,7 +30,7 @@
   function stateOf(id: ProviderId): { text: string; on: boolean } {
     const s = app.providerStatus(id);
     const kind = PROVIDERS.find((p) => p.id === id)?.kind;
-    if (kind === "local") return { text: "On this computer", on: true };
+    if (kind === "local") return s?.available ? { text: "Running", on: true } : { text: "Not running", on: false };
     if (kind === "plan") return { text: "Subscription", on: false };
     if (s?.sessionKey) return { text: "Session key", on: true };
     if (s?.keySaved) return { text: "Key saved", on: true };
@@ -89,6 +89,8 @@
       models = await api.modelsList(selected.id);
     } catch (error) {
       feedback = { text: errorText(error), ok: false };
+    } finally {
+      await app.refreshProviders();
     }
   }
 
@@ -103,6 +105,7 @@
       feedback = { text: errorText(error), ok: false };
     } finally {
       busy = false;
+      await app.refreshProviders();
     }
   }
 

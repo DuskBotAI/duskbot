@@ -15,6 +15,20 @@ pub async fn ollama_models() -> Result<Vec<String>> {
     ollama::models_at(ollama::OLLAMA_URL).await
 }
 
+/// Whether the local server of Ollama or LM Studio answers on this computer at its default address.
+pub async fn local_server_running(provider: Provider) -> bool {
+    let check = async {
+        match provider {
+            Provider::Ollama => ollama_models().await.is_ok(),
+            Provider::LmStudio => fetch(&format!("{}/models", crate::provider::LM_STUDIO_URL)).await.is_ok(),
+            _ => false,
+        }
+    };
+    tokio::time::timeout(LOCAL_CHECK, check).await.unwrap_or(false)
+}
+
+const LOCAL_CHECK: std::time::Duration = std::time::Duration::from_secs(3);
+
 /// Model IDs the OpenAI key can use. Without a session key, the saved key is used.
 pub async fn openai_models(key: Option<String>) -> Result<Vec<String>> {
     let key = match key {

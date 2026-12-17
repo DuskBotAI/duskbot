@@ -43,7 +43,8 @@ fn kind(provider: Provider) -> &'static str {
     }
 }
 
-async fn status(state: &AppState, provider: Provider) -> ProviderStatus {
+/// `running` is whether a local provider's server answers; other providers ignore it.
+async fn status(state: &AppState, provider: Provider, running: bool) -> ProviderStatus {
     let api = kind(provider) == "api";
     let key_saved = api && matches!(keys::read(provider).await, Ok(Some(_)));
     let (client, client_install_url) = match provider {
@@ -53,6 +54,7 @@ async fn status(state: &AppState, provider: Provider) -> ProviderStatus {
     };
     let available = match provider {
         p if p.is_plan() => matches!(subscription::cli_path(p), Ok(Some(_))),
+        p if p.is_local() => running,
         _ => true,
     };
     ProviderStatus {
@@ -72,9 +74,15 @@ async fn status(state: &AppState, provider: Provider) -> ProviderStatus {
 #[tauri::command]
 pub async fn providers_status(shared: State<'_, Shared>) -> Res<Vec<ProviderStatus>> {
     let state = shared.get()?;
+    let (ollama, lm_studio) = tokio::join!(models::local_server_running(Provider::Ollama), models::local_server_running(Provider::LmStudio));
     let mut out = Vec::with_capacity(ALL.len());
     for provider in ALL {
-        out.push(status(&state, provider).await);
+        let running = match provider {
+            Provider::Ollama => ollama,
+            Provider::LmStudio => lm_studio,
+            _ => false,
+        };
+        out.push(status(&state, provider, running).await);
     }
     Ok(out)
 }
@@ -98,7 +106,7 @@ pub async fn key_save(shared: State<'_, Shared>, provider: Provider, key: String
     } else {
         lock(&state.session_keys).insert(provider, key);
     }
-    Ok(status(&state, provider).await)
+    Ok(status(&state, provider, false).await)
 }
 
 #[tauri::command]
@@ -108,7 +116,7 @@ pub async fn key_remove(shared: State<'_, Shared>, provider: Provider) -> Res<Pr
     if lock(&state.session_keys).remove(&provider).is_none() {
         keys::remove(provider).await.map_err(text)?;
     }
-    Ok(status(&state, provider).await)
+    Ok(status(&state, provider, false).await)
 }
 
 #[tauri::command]

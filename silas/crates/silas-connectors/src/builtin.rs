@@ -193,12 +193,11 @@ impl Connector for SheetsConnector {
     }
 
     async fn status(&self) -> ConnectorStatus {
-        match (self.source)() {
-            Ok(Some(GmailAuth::OAuth(c))) if c.can_read_sheets() => ConnectorStatus::ok(format!("Reads sheets {} can open.", c.email)),
-            Ok(Some(GmailAuth::OAuth(_))) => ConnectorStatus::failed("Reconnect with Google to allow reading Google Sheets."),
-            Ok(Some(GmailAuth::AppPassword(_))) | Ok(None) => ConnectorStatus::failed("Connect with Google to read Google Sheets."),
-            Err(e) => ConnectorStatus::failed(e.to_string()),
-        }
+        let (auth, ready) = match signed_in(&self.source, gmail::SHEETS_SCOPE, "Google Sheets", |email| format!("Reads sheets {email} can open.")) {
+            Ok(signed_in) => signed_in,
+            Err(status) => return status,
+        };
+        answered(sheets::check(&auth, &self.endpoints).await, ready)
     }
 
     fn specs(&self) -> Vec<ToolSpec> {
@@ -234,11 +233,23 @@ impl Connector for SheetsConnector {
     }
 }
 
-fn google_status(source: &GmailSource, scope: &str, product: &str, ok: impl Fn(&str) -> String) -> ConnectorStatus {
+/// The saved Google sign-in and the line to show once its API answers, or the status that says
+/// what to connect first.
+fn signed_in(source: &GmailSource, scope: &str, product: &str, ready: impl Fn(&str) -> String) -> Result<(GmailAuth, String), ConnectorStatus> {
     match source() {
-        Ok(Some(GmailAuth::OAuth(c))) if c.allows(scope) => ConnectorStatus::ok(ok(&c.email)),
-        Ok(Some(GmailAuth::OAuth(_))) => ConnectorStatus::failed(format!("Reconnect with Google to allow {product}.")),
-        Ok(Some(GmailAuth::AppPassword(_))) | Ok(None) => ConnectorStatus::failed(format!("Connect with Google to use {product}.")),
+        Ok(Some(GmailAuth::OAuth(c))) if c.allows(scope) => {
+            let line = ready(&c.email);
+            Ok((GmailAuth::OAuth(c), line))
+        }
+        Ok(Some(GmailAuth::OAuth(_))) => Err(ConnectorStatus::failed(format!("Reconnect with Google to allow {product}."))),
+        Ok(Some(GmailAuth::AppPassword(_))) | Ok(None) => Err(ConnectorStatus::failed(format!("Connect with Google to use {product}."))),
+        Err(e) => Err(ConnectorStatus::failed(e.to_string())),
+    }
+}
+
+fn answered(check: Result<()>, ready: String) -> ConnectorStatus {
+    match check {
+        Ok(()) => ConnectorStatus::ok(ready),
         Err(e) => ConnectorStatus::failed(e.to_string()),
     }
 }
@@ -282,7 +293,11 @@ impl Connector for DriveConnector {
     }
 
     async fn status(&self) -> ConnectorStatus {
-        google_status(&self.source, gmail::DRIVE_SCOPE, "Google Drive", |email| format!("Reads Drive files and Docs {email} can open."))
+        let (auth, ready) = match signed_in(&self.source, gmail::DRIVE_SCOPE, "Google Drive", |email| format!("Reads Drive files and Docs {email} can open.")) {
+            Ok(signed_in) => signed_in,
+            Err(status) => return status,
+        };
+        answered(drive::check(&auth, &self.endpoints).await, ready)
     }
 
     fn specs(&self) -> Vec<ToolSpec> {
@@ -357,7 +372,11 @@ impl Connector for CalendarConnector {
     }
 
     async fn status(&self) -> ConnectorStatus {
-        google_status(&self.source, gmail::CALENDAR_SCOPE, "Google Calendar", |email| format!("Reads and adds events on {email}'s calendar."))
+        let (auth, ready) = match signed_in(&self.source, gmail::CALENDAR_SCOPE, "Google Calendar", |email| format!("Reads and adds events on {email}'s calendar.")) {
+            Ok(signed_in) => signed_in,
+            Err(status) => return status,
+        };
+        answered(calendar::check(&auth, &self.endpoints).await, ready)
     }
 
     fn specs(&self) -> Vec<ToolSpec> {
@@ -732,4 +751,30 @@ mod tests {
         let one: Vec<Value> = serde_json::from_str(&jobs.call(&call("shortlist", json!({"limit": 1}))).await.unwrap()).unwrap();
         assert_eq!(one.len(), 1);
     }
+
+    #[tokio::test]
+    async fn a_google_connector_is_green_only_when_its_api_answers() {
+        let base = crate::test_http::serve(|req| match req.target.as_str() {
+            "/token" => (200, json!({"access_token": "tok"}).to_string()),
+            t if t.starts_with("/on/") => (200, json!({"items": []}).to_string()),
+            _ => (403, json!({"error": {"message": "Google Calendar API has not been used in project 1 before or it is disabled."}}).to_string()),
+        })
+        .await;
+        let auth = GmailAuth::OAuth(gmail::OAuthCredential {
+            google_id: "id".into(),
+            google_secret: "secret".into(),
+            google_token: "refresh".into(),
+            email: "me@gmail.com".into(),
+            scope: gmail::CALENDAR_SCOPE.into(),
+        });
+        let calendar = |path: &str| {
+            let auth = auth.clone();
+            let google = gmail::Endpoints { authorize: String::new(), token: format!("{base}/token"), api: String::new() };
+            CalendarConnector::with(Arc::new(move || Ok(Some(auth.clone()))), CalendarEndpoints { google, api: format!("{base}/{path}/") })
+        };
+        assert_eq!(calendar("on").status().await, ConnectorStatus::ok("Reads and adds events on me@gmail.com's calendar."));
+        let off = calendar("off").status().await;
+        assert!(!off.ok && off.message.contains("apis/library/calendar-json.googleapis.com"), "{}", off.message);
+    }
+
 }

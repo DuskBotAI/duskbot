@@ -94,6 +94,13 @@ async fn open(auth: &GmailAuth, endpoints: &CalendarEndpoints) -> Result<Session
     google::session(auth, CALENDAR_SCOPE, API, &endpoints.google).await
 }
 
+/// Proves the Calendar API answers for this sign-in.
+pub async fn check(auth: &GmailAuth, endpoints: &CalendarEndpoints) -> Result<()> {
+    let session = open(auth, endpoints).await?;
+    let request = http_client().get(format!("{}calendars/primary/events", endpoints.api)).query(&[("maxResults", "1")]);
+    google::reachable(request, API, &session).await
+}
+
 /// Events on the primary calendar from `from` (default now) to `to` (default a week later).
 pub async fn list(auth: &GmailAuth, from: Option<&str>, to: Option<&str>, search: Option<&str>, max: usize, endpoints: &CalendarEndpoints) -> Result<Vec<Event>> {
     let start = from.map(When::parse).transpose()?.map(|w| w.start_of()).unwrap_or_else(|| Local::now().fixed_offset());

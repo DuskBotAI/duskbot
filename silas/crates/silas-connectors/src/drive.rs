@@ -99,6 +99,13 @@ pub async fn search(auth: &GmailAuth, search: &str, max: usize, endpoints: &Driv
     Ok(found.get("files").and_then(Value::as_array).map(|files| files.iter().map(file).collect()).unwrap_or_default())
 }
 
+/// Proves the Drive API answers for this sign-in.
+pub async fn check(auth: &GmailAuth, endpoints: &DriveEndpoints) -> Result<()> {
+    let session = open(auth, endpoints).await?;
+    let request = http_client().get(format!("{}files", endpoints.api)).query(&[("pageSize", "1"), ("fields", "files(id)")]);
+    google::reachable(request, API, &session).await
+}
+
 /// A file's text: Docs and Slides as plain text, Sheets as CSV of the first tab, and text files as they are.
 pub async fn read(auth: &GmailAuth, locator: &str, endpoints: &DriveEndpoints) -> Result<String> {
     let id = file_id(locator).ok_or_else(|| anyhow!("That is not a Google Drive or Docs link or file id."))?;

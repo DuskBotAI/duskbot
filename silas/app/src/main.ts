@@ -5,9 +5,22 @@ import { theme } from "./lib/theme.svelte";
 theme.init();
 
 async function start() {
-  if (__SILAS_MOCK__) await import("./mock/ipc");
+  const target = document.getElementById("app")!;
+  if (__SILAS_MOCK__) {
+    await import("./mock/ipc");
+  } else if (!("__TAURI_INTERNALS__" in window)) {
+    const { connect, storedToken } = await import("./lib/remote");
+    const token = storedToken();
+    if (!token) {
+      const { default: Pair } = await import("./components/Pair.svelte");
+      mount(Pair, { target });
+      return;
+    }
+    const { app } = await import("./lib/state.svelte");
+    connect(token, () => app.resync());
+  }
   const { default: App } = await import("./App.svelte");
-  mount(App, { target: document.getElementById("app")! });
+  mount(App, { target });
 }
 
 void start();

@@ -9,6 +9,7 @@ mod dto;
 mod host;
 mod local_settings;
 mod prompt;
+mod remote;
 mod state;
 mod vault_gate;
 mod rooms;
@@ -109,6 +110,10 @@ fn main() {
         commands::updates::update_status,
         commands::updates::update_dismiss,
         commands::updates::update_install,
+        remote::remote_status,
+        remote::remote_set_enabled,
+        remote::remote_new_code,
+        remote::remote_forget,
     ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -117,6 +122,11 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(routines::plugin())
         .manage(state::Shared::default())
+        .manage(remote::Remote::new())
+        .setup(|app| {
+            remote::setup(app.handle());
+            Ok(())
+        })
         .invoke_handler(move |invoke| {
             // Security invariant: bots' browser webviews load web pages and must never reach app commands.
             if invoke.message.webview_ref().label() != MAIN_WEBVIEW {

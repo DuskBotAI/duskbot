@@ -657,6 +657,25 @@ const roomMock = createRooms({
   },
 });
 
+const remote = {
+  enabled: false,
+  running: false,
+  port: 8740,
+  urls: ["http://192.168.1.24:8740"],
+  code: null as string | null,
+  codeExpiresAt: null as number | null,
+  qrSvg: null as string | null,
+  devices: [{ id: "dev-1", name: "iPhone", pairedAt: minutes(60 * 30), lastSeenAt: minutes(12) }],
+  error: null as string | null,
+};
+
+function remoteCode() {
+  const cells = Array.from({ length: 21 * 21 }, (_, i) => ((i * 7919) % 13 < 6 ? `<rect x="${i % 21}" y="${Math.floor(i / 21)}" width="1" height="1"/>` : "")).join("");
+  remote.code = "482913";
+  remote.codeExpiresAt = Date.now() + 10 * 60_000;
+  remote.qrSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21">${cells}</svg>`;
+}
+
 mockWindows("main");
 mockIPC(
   async (cmd, raw) => {
@@ -1016,6 +1035,19 @@ mockIPC(
         return "/home/me/Downloads/conversations.json";
       case "plugin:opener|open_url":
         return null;
+      case "remote_status":
+        return { ...remote };
+      case "remote_set_enabled":
+        remote.enabled = remote.running = Boolean(args.enabled);
+        if (remote.enabled) remoteCode();
+        else remote.code = remote.qrSvg = remote.codeExpiresAt = null;
+        return { ...remote };
+      case "remote_new_code":
+        remoteCode();
+        return { ...remote };
+      case "remote_forget":
+        remote.devices = remote.devices.filter((d) => d.id !== args.deviceId);
+        return { ...remote };
       case "update_status":
         return updateDismissed ? null : { version: "0.18.1", name: "Silas 0.18.1", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.18.1" };
       case "update_dismiss":

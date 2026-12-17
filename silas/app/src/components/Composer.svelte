@@ -2,6 +2,7 @@
   import { api, errorText } from "../lib/api";
   import { providerLabel } from "../lib/format";
   import { pickFile } from "../lib/links";
+  import { remote } from "../lib/remote";
   import { app } from "../lib/state.svelte";
   import type { AttachmentView, Bot } from "../lib/types";
   import AttachmentChip from "./AttachmentChip.svelte";
@@ -26,6 +27,7 @@
   } = $props();
 
   let field = $state<HTMLTextAreaElement>();
+  let upload = $state<HTMLInputElement>();
   let menuOpen = $state(false);
   let sending = $state(false);
   let adding = $state(0);
@@ -128,8 +130,17 @@
     if (event.key === "Escape") menuOpen = false;
   }
 
+  function uploaded(input: HTMLInputElement) {
+    for (const file of input.files ?? []) void addFile(base64(file).then((data) => api.attachmentPaste(file.name, data)));
+    input.value = "";
+  }
+
   async function attach() {
     menuOpen = false;
+    if (remote.active) {
+      upload?.click();
+      return;
+    }
     try {
       const path = await pickFile("Attach a file");
       if (!path) return;
@@ -186,13 +197,16 @@
         >
           <Icon name="plus" size={18} />
         </button>
+        <input bind:this={upload} type="file" multiple hidden onchange={(e) => uploaded(e.currentTarget)} />
         {#if menuOpen}
           <div class="menu" role="menu">
             <button role="menuitem" onclick={attach}><Icon name="paperclip" size={15} /> Attach file</button>
             <button role="menuitem" onclick={library}><Icon name="book" size={15} /> Add from library</button>
-            <button role="menuitem" onclick={browser} disabled={!chatId}>
-              <Icon name="globe" size={15} /> Open application browser
-            </button>
+            {#if !remote.active}
+              <button role="menuitem" onclick={browser} disabled={!chatId}>
+                <Icon name="globe" size={15} /> Open application browser
+              </button>
+            {/if}
           </div>
         {/if}
       </div>

@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { app } from "./lib/state.svelte";
   import { loadProgress } from "./lib/onboarding";
+  import { forgetToken, remote } from "./lib/remote";
   import Brand from "./components/Brand.svelte";
   import Onboarding from "./components/Onboarding.svelte";
   import Shell from "./components/Shell.svelte";
@@ -26,8 +27,14 @@
       <Brand size={56} />
       <h1>Couldn’t open your workspace</h1>
       <p class="selectable">{app.bootError}</p>
-      <p class="muted">Check the data folder and its permissions, then try again.</p>
-      <button class="btn primary" onclick={retry}>Try again</button>
+      {#if remote.active}
+        <p class="muted">Check that Silas is open on your computer and that this device is on the same Wi-Fi.</p>
+        <button class="btn primary" onclick={retry}>Try again</button>
+        <button class="btn ghost" onclick={() => { forgetToken(); location.reload(); }}>Pair again</button>
+      {:else}
+        <p class="muted">Check the data folder and its permissions, then try again.</p>
+        <button class="btn primary" onclick={retry}>Try again</button>
+      {/if}
     </div>
   {:else if !app.booted || onboarding === null}
     <div class="booting" role="status" aria-label="Opening your workspace">
@@ -96,6 +103,16 @@
     padding: 22px 16px;
     background: var(--rail);
     border-right: 1px solid var(--border);
+  }
+
+  @media (max-width: 719px) {
+    .booting {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .booting section {
+      display: none;
+    }
   }
 
   .bot-row {

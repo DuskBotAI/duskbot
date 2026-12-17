@@ -11,6 +11,7 @@
     type Starter,
   } from "../lib/format";
   import { app } from "../lib/state.svelte";
+  import { remote } from "../lib/remote";
   import type { AttachmentView, Bot, Chat } from "../lib/types";
   import BotAvatar from "./BotAvatar.svelte";
   import Composer from "./Composer.svelte";
@@ -190,16 +191,18 @@
     {/if}
     <span class="grow"></span>
     {#if bot}
-      <button
-        class="btn small ghost"
-        class:on={app.paneOpen}
-        aria-pressed={app.paneOpen}
-        title={app.paneOpen ? "Hide browser" : `Show ${bot.name}’s browser`}
-        onclick={() => (app.workspace.externalBrowser ? app.openPanel("computer") : app.togglePane())}
-      >
-        <Icon name="globe" size={15} /> <span class="label">Browser</span>
-        {#if paneDot}<i class="state {paneDot}"></i>{/if}
-      </button>
+      {#if !remote.active}
+        <button
+          class="btn small ghost"
+          class:on={app.paneOpen}
+          aria-pressed={app.paneOpen}
+          title={app.paneOpen ? "Hide browser" : `Show ${bot.name}’s browser`}
+          onclick={() => (app.workspace.externalBrowser ? app.openPanel("computer") : app.togglePane())}
+        >
+          <Icon name="globe" size={15} /> <span class="label">Browser</span>
+          {#if paneDot}<i class="state {paneDot}"></i>{/if}
+        </button>
+      {/if}
       <button
         class="icon-btn"
         class:on={app.panelOpen}

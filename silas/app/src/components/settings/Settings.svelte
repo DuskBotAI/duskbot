@@ -7,6 +7,8 @@
   import Connectors from "./Connectors.svelte";
   import MoveIn from "./MoveIn.svelte";
   import Appearance from "./Appearance.svelte";
+  import Phones from "./Phones.svelte";
+  import { remote } from "../../lib/remote";
 
   const tabs: { id: SettingsTab; label: string; icon: IconName }[] = [
     { id: "providers", label: "Providers", icon: "key" },
@@ -14,6 +16,7 @@
     { id: "vault", label: "Vault", icon: "lock" },
     { id: "connectors", label: "Connectors", icon: "plug" },
     { id: "move", label: "Move in", icon: "import" },
+    ...(remote.active ? [] : [{ id: "phones" as const, label: "Phones", icon: "phone" as const }]),
     { id: "appearance", label: "You", icon: "sliders" },
   ];
 </script>
@@ -45,6 +48,8 @@
         <Connectors />
       {:else if app.settingsTab === "move"}
         <MoveIn />
+      {:else if app.settingsTab === "phones" && !remote.active}
+        <Phones />
       {:else}
         <Appearance />
       {/if}

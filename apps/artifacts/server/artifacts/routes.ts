@@ -97,8 +97,8 @@ export function artifactRoutes(deps: Deps): Route<Ctx>[] {
       const viewer = await ctx.viewer();
       const { record, role, member } = await service.open(id!, viewer);
       const number = intParam(n, "version")!;
-      const pinned = service.viewVersion(record, role);
-      if (pinned !== undefined && pinned !== number) fail(404, "not_found", "That version does not exist.");
+      const shown = await service.shownVersion(record, role);
+      if (shown !== null && shown !== number) fail(404, "not_found", "That version does not exist.");
       const version = await deps.repo.getVersion(record._id, number);
       if (!version) fail(404, "not_found", "That version does not exist.");
       const { content, pm } = await service.contentOf(record, number);
@@ -130,8 +130,9 @@ export function artifactRoutes(deps: Deps): Route<Ctx>[] {
       const { record, role } = await service.open(id!, viewer);
       if (!deps.limiter.hit("exports", viewer.accountId ?? viewer.ipHash)) fail(429, "rate_limited", "Too many downloads. Try again in a little while.");
       const format = (ctx.url.searchParams.get("as") ?? ctx.url.searchParams.get("format") ?? (record.kind === "app" ? "html" : "md")) as ExportFormat;
-      const pinned = service.viewVersion(record, role);
-      const n = pinned ?? intParam(ctx.url.searchParams.get("n") ?? ctx.url.searchParams.get("version"), "version");
+      // anyone below editor downloads only the version they see; ?n= picks from the history only for editors
+      const shown = await service.shownVersion(record, role);
+      const n = shown !== null ? shown : intParam(ctx.url.searchParams.get("n") ?? ctx.url.searchParams.get("version"), "version");
       const file = await exportFile(deps, record, format, n);
       sendBytes(ctx.res, 200, file.body, { "content-type": file.mime, "content-disposition": disposition(file.name), "x-content-type-options": "nosniff",
         "content-security-policy": "default-src 'none'; sandbox" });

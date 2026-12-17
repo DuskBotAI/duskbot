@@ -1,7 +1,7 @@
 // What a person can do to an automation, the same from the page, its panel and the chat card.
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-import { runWaitingOnYou, type Automation } from "@/lib/automations";
+import { runUnderway, runWaitingOnYou, type Automation } from "@/lib/automations";
 import { t } from "@/lib/i18n";
 import { copyText } from "@/lib/copy-text";
 import { confirmWithSystem } from "@/lib/system-dialog";
@@ -20,14 +20,16 @@ export function useAutomationActions() {
   const [errorFor, setErrorFor] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
+  const inFlight = useRef(false);
   const attempt = async (key: string, work: () => Promise<unknown>) => {
-    if (busy) return;
+    if (busy || inFlight.current) return;
+    inFlight.current = true;
     setBusy(key);
     setError("");
     setErrorFor(null);
     try { await work(); }
     catch (failure) { setError(friendlyError(failure)); setErrorFor(key); }
-    finally { setBusy(null); }
+    finally { inFlight.current = false; setBusy(null); }
   };
 
   const toggle = (automation: Automation) => attempt(`toggle:${automation.id}`, async () => {
@@ -43,7 +45,7 @@ export function useAutomationActions() {
   const test = (automation: Automation) => attempt(`test:${automation.id}`, () =>
     new Promise<void>((resolve, reject) => dispatch({ type: "runRoutine", routineId: automation.id, test: true, onStarted: () => resolve(), onError: reject })));
 
-  const runNow = (automation: Automation) => attempt(`run:${automation.id}`, () => automation.kind === "schedule"
+  const runNow = (automation: Automation) => automation.kind === "schedule" && runUnderway(automation) ? Promise.resolve() : attempt(`run:${automation.id}`, () => automation.kind === "schedule"
     ? new Promise<void>((resolve, reject) => dispatch({ type: "runRoutine", routineId: automation.id, onStarted: () => resolve(), onError: reject }))
     : api(`/api/webhooks/${automation.id}/test`, { method: "POST", body: JSON.stringify({ event: "dusk.test", message: "A test run from Automations" }) }));
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { samples } from "./samples.ts";
-import { EMAIL_ASSETS, cloudNoticeEmail, emailConfig, promoEmail } from "./templates.ts";
+import { EMAIL_ASSETS, artifactInviteEmail, cloudNoticeEmail, emailConfig, promoEmail } from "./templates.ts";
 
 const cfg = emailConfig({}, { publicUrl: "https://preview.dusk.bot", pageBase: "/dashboard" });
 const all = samples(cfg);
@@ -93,6 +93,31 @@ describe("account emails", () => {
     expect(cloudNoticeEmail(cfg, { kind: "delete_requested", name: "night shift", at: null, link: "https://preview.dusk.bot/dashboard/clouds/c/delete#t" })!.html).toContain('href="https://preview.dusk.bot/dashboard/clouds/c/delete#t"');
     expect(cloudNoticeEmail(cfg, { kind: "deleted", name: "night shift", at: 0 })!.subject).toBe("night shift was deleted");
     expect(cloudNoticeEmail(cfg, { kind: "recovered", name: "night shift", at: null })!.subject).toBe("night shift is back");
+  });
+
+  it("drops every link-like word from the sender and title of an artifact invite", () => {
+    const invite = (from: string, title: string) => artifactInviteEmail(cfg, { from, title, link: "https://preview.dusk.bot/dashboard/sign-in" });
+    const cases: Array<[string, string]> = [
+      ["Verify at evil.com", "Verify at"],
+      ["Log in: https://evil.test/login now", "Log in: now"],
+      ["see www.evil.test", "see"],
+      ["open EVIL.COM/x?y=1 today", "open today"],
+      ["go to evil[.]com", "go to"],
+      ["paypal。com support", "support"],
+      ["paypal．com support", "support"],
+      ["hxxp://evil", ""],
+      ["ftp://files.evil", ""],
+      ["Q3 plan, v2 draft. Final", "Q3 plan, v2 draft. Final"],
+    ];
+    for (const [title, kept] of cases) {
+      const email = invite("Sam", title);
+      expect(email.subject, title).toBe(`Sam shared "${kept || "an artifact"}" with you on dusk bot`);
+      expect(email.text, title).not.toMatch(/evil|paypal/i);
+    }
+    const named = invite("support@paypal.com Team", "Plan");
+    expect(named.subject).toBe('Team shared "Plan" with you on dusk bot');
+    expect(invite("billing.paypal.com", "Plan").subject).toBe('someone shared "Plan" with you on dusk bot');
+    for (const href of hrefs(invite("evil.com", "evil.com").html)) expect(href).toMatch(/^https:\/\/preview\.dusk\.bot\//);
   });
 
   it("reads its asset base and site from the environment", () => {

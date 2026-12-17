@@ -2,7 +2,7 @@
 import { BOT_HTML_CDNS, BOT_HTML_CSP, WEBRTC_BLOCK } from "../../../shared/app-frame/csp.ts";
 import { buildSrcdoc, stripDocumentPreamble } from "../../../shared/app-frame/document.ts";
 import { jsxPageHtml } from "../../../shared/app-frame/jsx-page.ts";
-import { ARTIFACT_BRIDGE_LIMITS, ARTIFACT_FRAME_ALLOW, ARTIFACT_SANDBOX, bridgeKit, SHIM_HELLO, SHIM_PORT, type UsercontentMode } from "./protocol.ts";
+import { ARTIFACT_BRIDGE_LIMITS, ARTIFACT_INNER_ALLOW, ARTIFACT_SANDBOX, bridgeKit, SHIM_HELLO, SHIM_PORT, type UsercontentMode } from "./protocol.ts";
 import { sdkMain } from "./sdk.ts";
 import { fillSrcdoc, shimMain, type ShimConfig, type SrcdocPart, type SrcdocSlot } from "./shim.ts";
 
@@ -34,7 +34,7 @@ export function shimCsp(parents: readonly string[]): string {
 }
 
 export const USERCONTENT_PERMISSIONS = "camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=(), payment=(), " +
-  "display-capture=(), publickey-credentials-get=(), clipboard-read=()";
+  "display-capture=(), publickey-credentials-get=(), clipboard-read=(), clipboard-write=(), fullscreen=()";
 
 const COMMON_HEADERS = {
   "x-content-type-options": "nosniff",
@@ -95,7 +95,7 @@ export function shimConfig(input: { parents: readonly string[]; mode: Userconten
     limits: ARTIFACT_BRIDGE_LIMITS,
     templates: srcdocTemplates(),
     sandbox: ARTIFACT_SANDBOX.inner,
-    allow: ARTIFACT_FRAME_ALLOW,
+    allow: ARTIFACT_INNER_ALLOW,
     hello: SHIM_HELLO,
     portType: SHIM_PORT,
   };

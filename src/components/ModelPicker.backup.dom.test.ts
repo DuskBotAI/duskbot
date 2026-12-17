@@ -95,8 +95,8 @@ describe.each([
     expect(text(current)).toContain("DeepSeek V4.1 Flash Abliterated");
     expect(text(current)).not.toContain("GPT-6.2 Sol");
     expect(text(menu())).not.toMatch(/Backup until|Unavailable/);
-    const follow = menu().querySelector("[data-follow-bot-model]");
-    if (follow) expect(text(follow)).toContain("DeepSeek");
+    expect(text(current)).toContain("smm's model");
+    expect(menu().querySelector("[data-follow-bot-model]"), "no offer to switch to the model it is already on").toBeNull();
   });
 });
 
@@ -105,4 +105,5 @@ it("still shows a usage limit's backup as the model answering until its reset", 
   fixture.bots = [{ ...smm(), tasks: [{ ...smm().tasks![0]!, backup: { from: own, until } }] }];
   await open(currentTaskBot(fixture.bots[0]!));
   expect(text(menu().querySelector("[data-current-model]"))).toContain("GPT-6.2 Sol");
+  expect(text(menu().querySelector("[data-follow-bot-model]"))).toContain("DeepSeek V4.1 Flash Abliterated");
 });

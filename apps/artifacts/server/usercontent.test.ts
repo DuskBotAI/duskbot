@@ -9,11 +9,11 @@ describe("the user-content config", () => {
   it("reads the deploy's env: origin, mode, port, and parents added to the built-in list", () => {
     expect(usercontentConfig(PROD)).toEqual({ origin: "https://usercontent.dusk.bot", mode: "opaque", parents: [...BUILT_IN_PARENT_ORIGINS], host: "127.0.0.1", port: 4100 });
     const staging = usercontentConfig({
-      DUSK_ARTIFACTS_USERCONTENT_ORIGIN: "https://dusk-usercontent-preview.apps.siddz.com",
-      DUSK_ARTIFACTS_PARENT_ORIGINS: " https://dusk-artifacts-preview.apps.siddz.com , ",
+      DUSK_ARTIFACTS_USERCONTENT_ORIGIN: "https://usercontent-preview.dusk.bot",
+      DUSK_ARTIFACTS_PARENT_ORIGINS: " https://artifacts-preview.dusk.bot , ",
       DUSK_ARTIFACTS_USERCONTENT_PORT: "4101",
     });
-    expect(staging.parents).toEqual([...BUILT_IN_PARENT_ORIGINS, "https://dusk-artifacts-preview.apps.siddz.com"]);
+    expect(staging.parents).toEqual([...BUILT_IN_PARENT_ORIGINS, "https://artifacts-preview.dusk.bot"]);
     expect(staging.mode).toBe("opaque");
   });
 
@@ -56,7 +56,7 @@ describe("the user-content host", () => {
     const base = await serve(usercontentHandler(usercontentConfig(PROD)));
     const shim = await fetch(`${base}/shim/v1?parent=${encodeURIComponent("https://artifacts.dusk.bot")}`);
     expect(shim.status).toBe(200);
-    expect(shim.headers.get("content-security-policy")).toMatch(/^default-src 'none'; .*webrtc 'block'; frame-ancestors https:\/\/artifacts\.dusk\.bot https:\/\/artifacts-preview\.dusk\.bot$/);
+    expect(shim.headers.get("content-security-policy")).toMatch(/^default-src 'none'; .*webrtc 'block'; frame-ancestors https:\/\/artifacts\.dusk\.bot$/);
     expect(shim.headers.get("x-content-type-options")).toBe("nosniff");
     expect(shim.headers.get("referrer-policy")).toBe("no-referrer");
     expect(shim.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive");
@@ -86,6 +86,6 @@ describe("the user-content host", () => {
   it("mounts in the service with the service's origin and mode", async () => {
     const base = await serve(createUsercontentHandler({ env: { DUSK_ARTIFACTS_PARENT_ORIGINS: "https://shell.example.test" }, origin: "http://usercontent.localhost:5410", mode: "opaque" }));
     const csp = (await fetch(`${base}/shim/v1`)).headers.get("content-security-policy") ?? "";
-    expect(csp.endsWith("frame-ancestors https://artifacts.dusk.bot https://artifacts-preview.dusk.bot https://shell.example.test http://artifacts.localhost:5410")).toBe(true);
+    expect(csp.endsWith("frame-ancestors https://artifacts.dusk.bot https://shell.example.test http://artifacts.localhost:5410")).toBe(true);
   });
 });

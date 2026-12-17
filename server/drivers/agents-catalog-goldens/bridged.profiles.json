@@ -1,7 +1,7 @@
 {
   "default": {
-    "bytes": 28474,
-    "sha256": "24f654e0aac3f5d329acbc765bbac0b350ec4647a162fcb92b091ac49e39daee",
+    "bytes": 28703,
+    "sha256": "4b6a22ce3d6f6a1a2f4eb94e23d75f9833c065ab4289c0563725d42c21e8edaa",
     "tools": [
       "set_status",
       "send_message",
@@ -23,13 +23,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "voice": {
-    "bytes": 29252,
-    "sha256": "a6d2879a9b0f229e7e9217b3536de5652cde7db6217abe030abd10acd84c00e8",
+    "bytes": 29481,
+    "sha256": "d0ee37362f872a09eaadc8d2cb41f7f7ba95317deb06e4b9dba2948f9d18d414",
     "tools": [
       "set_status",
       "send_message",
@@ -52,13 +53,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "skills": {
-    "bytes": 28501,
-    "sha256": "c28e88b0773798949c3a00704bc20469419d53a663d8d0b289ebf2284099b0cb",
+    "bytes": 28730,
+    "sha256": "3a6768cfb3700cf70c494478b4d8c4c36850a3bce4765b4995fd0febfae6faa2",
     "tools": [
       "set_status",
       "send_message",
@@ -80,13 +82,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "skills+voice": {
-    "bytes": 29279,
-    "sha256": "95ddb654c592719fe37be8b02e42e9da6991564f62361144f1f921d297d02637",
+    "bytes": 29508,
+    "sha256": "e2b53522cb3f2e271ac911abb3c9d2f4a321f3c04cf31bce1252f218fa9b5529",
     "tools": [
       "set_status",
       "send_message",
@@ -109,13 +112,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "non-chief": {
-    "bytes": 28388,
-    "sha256": "2db1080aac5e67461b9c36cd6974e139372927524c9fa8a55859ab0ff510a18e",
+    "bytes": 28617,
+    "sha256": "41f94584f242650b1f801011ae5dc9bd9a07164e0ebfbfef3de9905b59b988a3",
     "tools": [
       "set_status",
       "send_message",
@@ -137,13 +141,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "voice+non-chief": {
-    "bytes": 29166,
-    "sha256": "7c32fd2b3340b95e9098fb340b0579b34f6a419ad6b060fdb459c4d5f76c70df",
+    "bytes": 29395,
+    "sha256": "2f54bb05d28ca7efc3789ad480d5708e639ab8e3c6d6f5d5b8e383a392d78d28",
     "tools": [
       "set_status",
       "send_message",
@@ -166,13 +171,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "skills+non-chief": {
-    "bytes": 28415,
-    "sha256": "a839b12ea85b0ec116e753ee82455827c3f2d05115caf4b44889d39211a46f50",
+    "bytes": 28644,
+    "sha256": "9a540627b69830f8f9da88d93eb5578483f2b505d8d46ddfa3563ede15877ed6",
     "tools": [
       "set_status",
       "send_message",
@@ -194,13 +200,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "skills+voice+non-chief": {
-    "bytes": 29193,
-    "sha256": "441c104f4e2ff8453edffdcf13a102d8750ef9bf03e76652603917f8a09956d6",
+    "bytes": 29422,
+    "sha256": "4f10bffe62847c26cdb4728861ae3e60c88feeadce170e9d0d1e31700c133d7b",
     "tools": [
       "set_status",
       "send_message",
@@ -223,13 +230,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "skills+voice+cloud-home": {
-    "bytes": 29296,
-    "sha256": "07a60c5e40c171d23b9c5bcc0d9df62c4d984eba9fd9d5d1ac6c5b93b24f4ce8",
+    "bytes": 29525,
+    "sha256": "c1fb45a7f541b1170485eb948af9be5ae58b91329b692ab0a2c0c4950f671350",
     "tools": [
       "set_status",
       "send_message",
@@ -252,13 +260,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "skills+voice+non-chief+cloud-home": {
-    "bytes": 29210,
-    "sha256": "180f046a4bb1b305d5cdabc812ef6f5b1f7b462418d4313b4aba135eda5bb2d9",
+    "bytes": 29439,
+    "sha256": "cc57d5f2762db74448eb6a44f471a7fd0f26cb62d957dd70bbd066fb11686e5e",
     "tools": [
       "set_status",
       "send_message",
@@ -281,13 +290,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "skills+voice+x": {
-    "bytes": 29407,
-    "sha256": "3af6765dd746ac2e947efa44da4e28466bda7b526e98c3abd7e237e5cfbe2aab",
+    "bytes": 30227,
+    "sha256": "2ecea5576d081f236147b213c49753592019daf00b92606b1cab64535446b08b",
     "tools": [
       "set_status",
       "send_message",
@@ -295,7 +305,8 @@
       "list_room_targets",
       "coordinate_bots",
       "list_bots",
-      "create_document",
+      "create_artifact",
+      "share_artifact",
       "list_rooms",
       "select_computer",
       "attach_file",
@@ -310,13 +321,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "skills+voice+x+team": {
-    "bytes": 29823,
-    "sha256": "31b515765dbc4d7c9fe5bf399487b7b7f0f8c0c22b0005100b360a03fd06d255",
+    "bytes": 30643,
+    "sha256": "9adaddf1159d634886f9223ad5999c989daf936cb4984e6f8667cda7a99101a1",
     "tools": [
       "set_status",
       "send_message",
@@ -324,7 +336,8 @@
       "list_room_targets",
       "coordinate_bots",
       "list_bots",
-      "create_document",
+      "create_artifact",
+      "share_artifact",
       "list_rooms",
       "select_computer",
       "attach_file",
@@ -339,14 +352,15 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "read_skill",
       "find_tool",
       "use_tool"
     ]
   },
   "skills+skill-reader": {
-    "bytes": 28917,
-    "sha256": "11c4dee24340a24b212d872af37a0f45b6b118a242fdfc5eaef5ba7226b8294f",
+    "bytes": 29146,
+    "sha256": "d7050fa22b66a628455abcf3ac6b84fd9f3a5d03279ddfd76b9d24881cc11cfb",
     "tools": [
       "set_status",
       "send_message",
@@ -368,14 +382,15 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "read_skill",
       "find_tool",
       "use_tool"
     ]
   },
   "default+legacy-switches": {
-    "bytes": 28474,
-    "sha256": "24f654e0aac3f5d329acbc765bbac0b350ec4647a162fcb92b091ac49e39daee",
+    "bytes": 28703,
+    "sha256": "4b6a22ce3d6f6a1a2f4eb94e23d75f9833c065ab4289c0563725d42c21e8edaa",
     "tools": [
       "set_status",
       "send_message",
@@ -397,13 +412,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "default+dusk": {
-    "bytes": 28526,
-    "sha256": "fcc10c1f449f32af3cbba63a047addf52e8e7ff300af36add6824201fa4dbbe2",
+    "bytes": 28755,
+    "sha256": "3e761cafc79210e73dbef3e2fd1b1ab6dc195dbd1af046c9a785bd531d421937",
     "tools": [
       "set_status",
       "send_message",
@@ -425,13 +441,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "skills+voice+dusk": {
-    "bytes": 29331,
-    "sha256": "8fd05fec7782b725533070c873308cd7ea568c6b8f3460d5efd44c2ab46d96e1",
+    "bytes": 29560,
+    "sha256": "85c33326003a6d677c3fbdcd8d6dad27a97e1cee14b5e7324b1d9734d7437aa2",
     "tools": [
       "set_status",
       "send_message",
@@ -454,13 +471,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "default+no-computer-pick": {
-    "bytes": 27079,
-    "sha256": "964cd2ad3498c37b6e5eedf56f122e99715fccd6c9198e0897cc0bd4313c68af",
+    "bytes": 27308,
+    "sha256": "daa762978a3e4e93b2378e2d31cab6975a523b5419323ebe264b9514747f439a",
     "tools": [
       "set_status",
       "send_message",
@@ -481,13 +499,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "default+room": {
-    "bytes": 26946,
-    "sha256": "61347fef8a219a65224e0a81970c933c1b1622b01984101ab2e654b49d58106f",
+    "bytes": 27175,
+    "sha256": "545a3e045be784d40707b8d3d5af9070d4a680924d87fc1a7f661b6d686667ee",
     "tools": [
       "set_status",
       "send_message",
@@ -508,13 +527,14 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]
   },
   "non-chief+room": {
-    "bytes": 26860,
-    "sha256": "3ffdd3e85cbbbff5f7beb51e3ca98c9944c4766321683a561a6393fcccf91838",
+    "bytes": 27089,
+    "sha256": "30620ac4328a579d7f148cd9625b4d5c4d752940b2d38b901441caf2c8ac9401",
     "tools": [
       "set_status",
       "send_message",
@@ -535,6 +555,7 @@
       "memory_update",
       "trigger_info",
       "trigger",
+      "delete_trigger",
       "find_tool",
       "use_tool"
     ]

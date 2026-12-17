@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { VoiceProviderError, createPieceSession, encodeWav16, transcribeClip } from "./voice-providers.mjs";
+import { VoiceProviderError, createPieceSession, encodeWav16, transcribeClip, vocabularyList } from "./voice-providers.mjs";
 
 const wav = encodeWav16(new Int16Array([1, -2, 3]));
 const ok = body => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
@@ -95,6 +95,24 @@ test("Deepgram: raw WAV to listen with Token auth, the model and language or det
   assert.equal(calls[0].init.body, wav);
   await transcribeClip({ provider: "deepgram", wav, key: "dg", fetch });
   assert.equal(new URL(calls[1].url).searchParams.get("detect_language"), "true");
+});
+
+test("names to listen for: OpenAI-style services get them as the prompt, Deepgram none (its key terms are billed extra)", async () => {
+  const vocabulary = ["Juno", "dusk bot", "GitHub", "Juno", "bad\nname", "x".repeat(41)];
+  assert.deepEqual(vocabularyList(vocabulary), ["Juno", "dusk bot", "GitHub", "bad name"]);
+  assert.deepEqual(vocabularyList(["aaaa", "bbbb", "cccc"], 12), ["aaaa", "bbbb"]);
+  assert.deepEqual(vocabularyList("Juno"), []);
+
+  const openai = fakeFetch([ok({ text: "hi" })]);
+  await transcribeClip({ provider: "openai", wav, key: "sk", vocabulary, fetch: openai.fetch });
+  assert.equal(openai.calls[0].init.body.get("prompt"), "Juno, dusk bot, GitHub, bad name.");
+  const bare = fakeFetch([ok({ text: "hi" })]);
+  await transcribeClip({ provider: "groq", wav, key: "gsk", fetch: bare.fetch });
+  assert.equal(bare.calls[0].init.body.get("prompt"), null);
+
+  const nova3 = fakeFetch([ok({ results: { channels: [{ alternatives: [{ transcript: "hi" }] }] } })]);
+  await transcribeClip({ provider: "deepgram", wav, key: "dg", vocabulary, fetch: nova3.fetch });
+  assert.deepEqual(new URL(nova3.calls[0].url).searchParams.getAll("keyterm"), []);
 });
 
 test("AssemblyAI: upload, create, poll until completed", async () => {

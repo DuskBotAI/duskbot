@@ -21,7 +21,7 @@ const REASONS: Array<{ value: ReportReason; label: string }> = [
 
 type Phase = "form" | "sending" | "failed" | "sent";
 
-export function ReportDialog({ open, onClose, id, version }: { open: boolean; onClose: () => void; id: string; version: number }) {
+export function ReportDialog({ open, onClose, id, version }: { open: boolean; onClose: () => void; id: string; version?: number }) {
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState("");
   const [phase, setPhase] = useState<Phase>("form");

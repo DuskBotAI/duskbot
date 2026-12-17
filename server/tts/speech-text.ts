@@ -1,3 +1,5 @@
+import { toolPhrase } from "../../shared/spoken-progress.ts";
+
 function describeCodeBlock(fence: string): string {
   const lang = fence.trim().split(/\s+/)[0]?.replace(/[^a-z0-9+#]/gi, "") ?? "";
   type SpokenLanguages = Record<string, string>;
@@ -157,27 +159,8 @@ export function narrateTool(toolName: string): string | null {
   if (!name) return null;
   if (/^(auto-approved|error):/i.test(name)) return null;
 
-  const bare = name.toLowerCase();
-  const verbs: Array<[RegExp, string]> = [
-    [/^(bash|powershell|shell|terminal|run_command|execute|computer_exec)$/, "running a command"],
-    [/^(read|read_file|view)$/, "reading a file"],
-    [/^(write|create_file)$/, "writing a file"],
-    [/^(edit|apply_patch|str_replace|multiedit)$/, "editing a file"],
-    [/^(grep|search|glob|find)$/, "searching"],
-    [/^(web_?search|websearch)$/, "searching the web"],
-    [/^(web_?fetch|fetch)$/, "reading a page"],
-    [/^screenshot$/, "looking at the screen"],
-    [/^(click|type_text|press_key|scroll|computer_batch)$/, "using the computer"],
-    [/^open_url$/, "opening a page"],
-    [/^list_bots$/, "checking who's around"],
-    [/^trigger$/, "working on an automation"],
-    [/^trigger_info$/, "checking automations"],
-    [/^delete_trigger$/, "deleting an automation"],
-    [/^ask_bot$/, "asking a teammate"],
-  ];
-  for (const [pattern, phrase] of verbs) {
-    if (pattern.test(bare)) return phrase;
-  }
+  const phrase = toolPhrase(name);
+  if (phrase) return phrase;
   const short = shortenPaths(name).slice(0, 40);
   return /^[\w .:/-]+$/.test(short) ? `running ${short}` : null;
 }

@@ -1,12 +1,13 @@
 // A finished sign-in step changes what an engine reports: the next engine list probes its CLI again.
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { instanceConfigs, type AppConfig } from "../config.ts";
 import type { ProviderAuthenticationStart, ProviderAuthenticationStatus } from "../contracts.ts";
 import { ENGINE_LIST_REUSE_MS, ProviderRegistry } from "../harness/registry.ts";
 import { json, readBody } from "../harness/http.ts";
+import { InstallFailure } from "../install-failure.ts";
 import { ProviderAuthSessions } from "../provider-auth-sessions.ts";
 import { makeFakeDriver } from "../testing/fake-driver.ts";
 import { createInstanceRoutes, type InstanceRouteDeps } from "./instances.ts";
@@ -275,6 +276,23 @@ describe("hiding a provider", () => {
     expect((await call("GET", "/api/instances/hidden")).instances).toEqual([]);
   });
 
+  it("marks a disconnected provider the person added as removable, and removes it", async () => {
+    const cfg = { instances: { a: { driver: "fake" }, hermes: { driver: "fake", displayName: "Hermes", hidden: true },
+      "openai-compat-lab": { driver: "openai-compat", displayName: "Lab", hidden: true, config: { url: "http://127.0.0.1:11434/v1" } } } };
+    const { call } = await serve({
+      cfg: cfg as unknown as AppConfig,
+      store: { bots: [{ id: "pen", modelSelection: { instanceId: "a", model: "m" } }], tasks: () => [] } as never,
+      persistProviderInstance: async (_id: string, instances: Record<string, unknown>) => { (cfg as { instances: unknown }).instances = instances; },
+    });
+    expect((await call("GET", "/api/instances/hidden")).instances).toEqual([
+      { instanceId: "hermes", driverKind: "fake", displayName: "Hermes" },
+      { instanceId: "openai-compat-lab", driverKind: "openai-compat", displayName: "Lab", removable: true },
+    ]);
+    await call("DELETE", "/api/instances/openai-compat-lab");
+    expect(cfg.instances).not.toHaveProperty("openai-compat-lab");
+    expect((await call("GET", "/api/instances/hidden")).instances).toEqual([{ instanceId: "hermes", driverKind: "fake", displayName: "Hermes" }]);
+  });
+
   it("disconnects a provider in use by moving what uses it off first, and Use it marks one chosen", async () => {
     const persisted: Array<Record<string, { driver: string; hidden?: boolean; chosen?: boolean }>> = [];
     const cfg = { instances: { a: { driver: "fake" }, grok: { driver: "fake", displayName: "Grok" } } };
@@ -320,5 +338,18 @@ describe("engine install route", () => {
     expect(await call("GET", "/api/instances/a/install")).toMatchObject({ installing: true });
     finish();
     await expect.poll(async () => (await call("GET", "/api/instances/a/install")).installing).toBe(false);
+  });
+
+  it("answers a failed install with its reason code, and reports only that code", async () => {
+    const reported: Array<[string, string]> = [];
+    const { base, registry } = await serve({ installFailed: (instanceId, reason) => reported.push([instanceId, reason]) });
+    registry.installRuntime = async () => { throw new InstallFailure("conflict", "Antigravity runtime verification failed (running beside it: gemini): timed out"); };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const response = await fetch(`${base}/api/instances/a/install`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ reason: "conflict" });
+    expect(reported).toEqual([["a", "conflict"]]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("install: a failed (conflict): Antigravity runtime verification failed"));
+    warn.mockRestore();
   });
 });

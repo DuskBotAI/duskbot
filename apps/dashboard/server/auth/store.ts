@@ -25,7 +25,8 @@ export interface Session extends Omit<SessionView, "current"> { accountId: strin
 export interface StoredCode { id: string; email: string; codeHash: string; pending?: string; device: { name: string; platform: string; appVersion: string | null } | null; expiresAt: number; tries: number }
 /** a desktop sign-in waiting for its approval, keyed by the device code's hash, kept so a restart between the app opening the
  *  approve page and the person approving it does not end it */
-export interface StoredDevice { id: string; userCode: string; device: { name: string; platform: string; appVersion: string | null }; expiresAt: number; interval: number; lastPollAt: number | null; accountId: string | null; denied: boolean; intent?: AccountIntent; createdAt?: number }
+export interface StoredDevice { id: string; userCode: string; device: { name: string; platform: string; appVersion: string | null }; expiresAt: number; interval: number; lastPollAt: number | null; accountId: string | null; denied: boolean; intent?: AccountIntent; createdAt?: number;
+  loopback?: number; emailed?: true; network?: string; v6?: true; hop?: { grantHash: string; accountId: string; expiresAt: number }; fallbackNoted?: true }
 /** a phone sign-in code a desktop session made: only its hmac. kept past its end (and once used) for a while, so the phone
  *  can say expired or used rather than wrong */
 export interface StoredPhoneCode { codeHash: string; accountId: string; sessionId: string; expiresAt: number; purgeAt: number; usedAt?: number }

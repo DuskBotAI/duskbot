@@ -162,17 +162,17 @@ export const SCRIPT_REFUSALS = {
 export type ScriptGate = { refused: string } | { card: true } | { apply: true };
 
 /** How this turn may give a routine a script check, which then runs a command with no AI: only on the owner's own
- * request; through the person's card (showing the command) at an ask-first level, for a script that runs outside the
- * fence (`unfenced`) at any level, or after the turn read anything from outside unless the bot has Full access, since
- * that text could have written the command. */
+ * request; through the person's card (showing the command) at an ask-first level or for a script that runs outside the
+ * fence (`unfenced`) at any level. Security: after an outside read a fenced script applies directly (the owner chose
+ * that routines set up after reading a page just work), so the fence is what confines a command that text wrote. */
 export function scriptCheckGate(
   turn: { owned: boolean; room: boolean; guest: boolean; depth: number; handedOff: boolean; outsideDriven: boolean; routineRun: boolean; personStarted: boolean; asksFirst: boolean },
   cloudHome: boolean,
-  trust: { readOutside: boolean; fullAccess: boolean; unfenced: boolean },
+  trust: { unfenced: boolean },
 ): ScriptGate {
   if (cloudHome && trust.unfenced) return { refused: SCRIPT_REFUSALS.cloud };
   if (!turn.owned || turn.room || turn.guest || turn.depth > 0 || turn.handedOff || turn.outsideDriven || turn.routineRun || !turn.personStarted) return { refused: SCRIPT_REFUSALS.notPerson };
-  return turn.asksFirst || trust.unfenced || (trust.readOutside && !trust.fullAccess) ? { card: true } : { apply: true };
+  return turn.asksFirst || trust.unfenced ? { card: true } : { apply: true };
 }
 
 type ProbeFields = { kind?: unknown; access?: unknown };

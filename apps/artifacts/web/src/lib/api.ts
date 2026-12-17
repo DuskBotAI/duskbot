@@ -1,8 +1,9 @@
 import {
   ARTIFACT_ROUTES, type ArtifactFormat, type ArtifactKind, type ArtifactListItem, type ArtifactMeta, type ArtifactShare,
   type ArtifactVersionMeta, type ListTab, type MeResponse, type Member, type MemberRole, type ReportReason,
-  type ArtifactInviteResult, type ArtifactLookupResult, type ArtifactSignupInviteResult,
+  type ArtifactInviteResult, type ArtifactLookupResult, type ArtifactSignupInviteResult, type PendingInvite,
 } from "./contract";
+import type { ArtifactViewer } from "./frame-user";
 
 export interface Reply { status: number; data: unknown }
 export type Transport = (method: string, path: string, body?: unknown, headers?: Record<string, string>) => Promise<Reply>;
@@ -37,15 +38,25 @@ export function route(template: string, params: Record<string, string | number>)
   return template.replace(/:(\w+)/g, (_, key: string) => encodeURIComponent(String(params[key])));
 }
 
-export interface ArtifactWithContent { artifact: ArtifactMeta; version: ArtifactVersionMeta; content: string }
+export interface ArtifactWithContent { artifact: ArtifactMeta; version: ArtifactVersionMeta | null; content: string; viewer?: ArtifactViewer }
 export interface SaveResult { artifact: ArtifactMeta; version: ArtifactVersionMeta }
 
 export function createApi(transport: Transport) {
   let csrf = "";
-  const call = async <T>(method: string, path: string, body?: unknown): Promise<T> => {
+  let refreshing: Promise<void> | null = null;
+  // another sign-in in the same browser (the desktop app's handoff for a window) replaces the session cookie, so the
+  // CSRF token this page read at load stops matching; the service then answers as if signed out
+  const refreshCsrf = () => (refreshing ??= call<MeResponse>("GET", ARTIFACT_ROUTES.me)
+    .then((me) => { csrf = me.csrf ?? ""; }, () => {})
+    .finally(() => { refreshing = null; }));
+  const call = async <T>(method: string, path: string, body?: unknown, retried = false): Promise<T> => {
     const headers = method === "GET" || !csrf ? undefined : { "x-dusk-art-csrf": csrf };
     const reply = await transport(method, path, body, headers);
-    if (reply.status >= 400) throw new ApiError(reply.status, reply.data);
+    if (reply.status >= 400) {
+      const error = new ApiError(reply.status, reply.data);
+      if (error.code === "csrf" && !retried) { await refreshCsrf(); return call<T>(method, path, body, true); }
+      throw error;
+    }
     return reply.data as T;
   };
   const one = (id: string) => route(ARTIFACT_ROUTES.one, { id });
@@ -81,11 +92,25 @@ export function createApi(transport: Transport) {
     setRole: (id: string, memberId: string, role: MemberRole) =>
       call<{ member: Member; members: Member[] }>("PATCH", route(ARTIFACT_ROUTES.member, { id, memberId }), { role }),
     removeMember: (id: string, memberId: string) => call<{ ok: true }>("DELETE", route(ARTIFACT_ROUTES.member, { id, memberId })),
-    report: (id: string, input: { reason: ReportReason; details?: string; version: number }) =>
+    report: (id: string, input: { reason: ReportReason; details?: string; version?: number }) =>
       call<{ ok: true }>("POST", route(ARTIFACT_ROUTES.report, { id }), input),
     /** Counts a non-owner view; only the owner ever sees the count. */
     view: (id: string) => call<{ ok: true }>("POST", route(ARTIFACT_ROUTES.view, { id })),
-    liveToken: (id: string) => call<{ token: string; expiresAt: number }>("POST", route(ARTIFACT_ROUTES.liveToken, { id }), {}),
+    /** A refusal may only mean the CSRF token went stale, so it reads a fresh one and asks once more before giving up. */
+    async liveToken(id: string) {
+      const ask = () => call<{ token: string; expiresAt: number }>("POST", route(ARTIFACT_ROUTES.liveToken, { id }), {}, true);
+      try {
+        return await ask();
+      } catch (error) {
+        if (!(error instanceof ApiError) || ![401, 403, 404].includes(error.status)) throw error;
+        await refreshCsrf();
+        return ask();
+      }
+    },
+    /** Offers that wait for this person's answer; an invite's `id` is its artifact's. */
+    pending: () => call<{ invites: PendingInvite[] }>("GET", ARTIFACT_ROUTES.invites),
+    acceptInvite: (id: string) => call<{ artifact: ArtifactListItem }>("POST", route(ARTIFACT_ROUTES.inviteAccept, { id }), {}),
+    declineInvite: (id: string) => call<{ ok: true }>("POST", route(ARTIFACT_ROUTES.inviteDecline, { id }), {}),
     exportUrl: (id: string, as: "md" | "docx" | "html", n?: number) =>
       `${route(ARTIFACT_ROUTES.exportFile, { id })}?as=${as}${n ? `&n=${n}` : ""}`,
   };

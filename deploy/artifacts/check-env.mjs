@@ -28,6 +28,7 @@ export function parseEnv(text) {
 }
 
 export const DATABASES = { preview: "dusk_artifacts_preview", production: "dusk_artifacts" };
+const BUILT_IN_PARENT = "artifacts.dusk.bot";
 // the account services' own databases (docs/mongodb.md): their writer lease and blast radius stay untouched
 const ACCOUNT_DATABASES = new Set(["dusk", "dusk_prod"]);
 const SECRET_NAMES = /^(MONGODB_URI|DUSK_ARTIFACTS_(INTERNAL_SECRET|SECRET|SIGNING_KEY|S3_SECRET_ACCESS_KEY|S3_ACCESS_KEY_ID)|DUSK_(BREVO|RESEND)_API_KEY)$/;
@@ -50,12 +51,22 @@ export function problems(app, stage, env, artifactsHost, usercontentHost) {
   if (mode === "site" && [artifactsHost, "dusk.bot"].some((h) => site(h) === site(usercontentHost))) out.push("DUSK_ARTIFACTS_USERCONTENT_MODE=site needs its own registrable domain, apart from the shell's and dusk.bot");
   const parents = env.DUSK_ARTIFACTS_PARENT_ORIGINS;
   if (parents && !parents.split(",").map((s) => s.trim()).includes(`https://${artifactsHost}`)) out.push(`DUSK_ARTIFACTS_PARENT_ORIGINS leaves out https://${artifactsHost}`);
+  // the shim's built-in parent list holds only the production shell, so any other shell host has to be named
+  if (!parents && artifactsHost !== BUILT_IN_PARENT) out.push(`DUSK_ARTIFACTS_PARENT_ORIGINS must name https://${artifactsHost}`);
   if (app === "artifacts") {
     if (!need("MONGODB_URI").startsWith("mongodb") && env.MONGODB_URI) out.push("MONGODB_URI is not a mongodb URI");
     const db = need("MONGODB_DB");
     if (ACCOUNT_DATABASES.has(db)) out.push(`MONGODB_DB is an account database; artifacts use ${DATABASES[stage]}`);
     else if (db && db !== DATABASES[stage]) out.push(`MONGODB_DB is not ${DATABASES[stage]}`);
     need("DUSK_ARTIFACTS_DATA");
+    need("DUSK_ARTIFACTS_ACCOUNT_URL");
+    need("DUSK_ARTIFACTS_VERIFY_KEYS");
+    if (env.DUSK_TRUST_PROXY !== "1") out.push("DUSK_TRUST_PROXY is not 1: behind nginx every visitor would share one address for per-IP limits");
+    for (const name of ["DUSK_ARTIFACTS_INTERNAL_SECRET", "DUSK_ARTIFACTS_SECRET"]) if (need(name) && env[name].trim().length < 32) out.push(`${name} is shorter than 32 characters`);
+    if (stage === "production") {
+      if (env.DUSK_ARTIFACTS_STORE !== "s3") out.push("DUSK_ARTIFACTS_STORE is not s3: production blobs live in R2");
+      else for (const name of ["ENDPOINT", "REGION", "BUCKET", "ACCESS_KEY_ID", "SECRET_ACCESS_KEY"]) need(`DUSK_ARTIFACTS_S3_${name}`);
+    }
   } else if (app === "usercontent") {
     for (const name of Object.keys(env)) if (SECRET_NAMES.test(name)) out.push(`${name} must not reach the usercontent host`);
   } else {

@@ -19,6 +19,8 @@ export interface PhoneVoice {
   voice?: DeviceSpeaker;
   /** Keychain or Keystore. */
   secrets: PhoneSecrets;
+  /** The app's own preferences, which outlast the web view's storage; absent in a build without them. */
+  prefs?: { get(key: string): Promise<string | null>; set(key: string, value: string): Promise<void> };
   /** Opens the app's page in the phone's Settings, for a refused microphone. */
   openSettings?(): Promise<void>;
 }

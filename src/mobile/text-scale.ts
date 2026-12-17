@@ -11,6 +11,9 @@ export type TextSize = "system" | "small" | "default" | "large" | "larger";
 export const TEXT_SIZES: readonly TextSize[] = ["system", "small", "default", "large", "larger"];
 const FIXED: Record<Exclude<TextSize, "system">, number> = { small: 0.88, default: 1, large: 1.12, larger: 1.25 };
 const KEY = "dusk.mobile.textSize";
+const REFERENCE_PX = 100;
+/** iOS hands a web view the new Larger Text size a moment after the app is back in front, so it is read again then. */
+export const RESUME_REMEASURE_MS = 600;
 const listeners = new Set<() => void>();
 
 /** The app's text zoom for a measured system body size. */
@@ -49,15 +52,24 @@ let current = 1;
 /** the zoom in effect, for the native composer to draw its text at the same size */
 export const appliedTextScale = () => current;
 
-/** WebKit resolves the `-apple-system-body` font to the size the Larger Text setting asks for. */
+/** WebKit resolves the `-apple-system-body` font to the size the Larger Text setting asks for. The page's own
+ * `-webkit-text-size-adjust` zoom reaches both probes alike, so their ratio is the setting alone, whatever zoom is in
+ * effect when it is read. */
 function systemBodyPx(): number {
-  const probe = document.createElement("span");
-  probe.style.cssText = "font:-apple-system-body;-webkit-text-size-adjust:100%;position:absolute;visibility:hidden;pointer-events:none";
-  probe.textContent = "M";
-  document.body.append(probe);
-  const size = Number.parseFloat(getComputedStyle(probe).fontSize);
-  probe.remove();
-  return size;
+  const probe = (font: string) => {
+    const el = document.createElement("span");
+    el.style.cssText = `font:${font};position:absolute;visibility:hidden;pointer-events:none`;
+    el.textContent = "M";
+    return el;
+  };
+  const body = probe("-apple-system-body");
+  const reference = probe(`${REFERENCE_PX}px sans-serif`);
+  document.body.append(body, reference);
+  const size = Number.parseFloat(getComputedStyle(body).fontSize);
+  const zoomed = Number.parseFloat(getComputedStyle(reference).fontSize);
+  body.remove();
+  reference.remove();
+  return Number.isFinite(zoomed) && zoomed > 0 ? (size * REFERENCE_PX) / zoomed : size;
 }
 
 function zoomPage(percent: number): void {
@@ -68,15 +80,23 @@ function zoomPage(percent: number): void {
  * picked in Settings, sets the page's text zoom. Read again each time the app comes back, since the system setting is
  * changed outside it, and whenever the picked size changes. Returns the stop. */
 export function followSystemTextSize(platform: Pick<MobilePlatform, "kind" | "onResume">, measure: () => number = systemBodyPx, zoom: (percent: number) => void = zoomPage): () => void {
+  let applied: number | null = null;
   const apply = () => {
-    // the page's own zoom inflates what the probe reads, so measure at 100% or each resume compounds the last zoom
-    if (platform.kind === "ios" && readTextSize() === "system") zoom(100);
     current = textScale(readTextSize(), platform.kind, measure);
-    zoom(Math.round(current * 100));
+    const percent = Math.round(current * 100);
+    if (percent === applied) return;
+    applied = percent;
+    zoom(percent);
     window.dispatchEvent(new Event("dusk:text-scale"));
   };
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  const resumed = () => {
+    apply();
+    clearTimeout(settle);
+    settle = setTimeout(apply, RESUME_REMEASURE_MS);
+  };
   apply();
-  const stopResume = platform.onResume?.(apply);
+  const stopResume = platform.onResume?.(resumed);
   const stopChoice = subscribeTextSize(apply);
-  return () => { stopResume?.(); stopChoice(); };
+  return () => { clearTimeout(settle); stopResume?.(); stopChoice(); };
 }

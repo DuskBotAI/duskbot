@@ -33,11 +33,27 @@ export function clientIp(req: IncomingMessage, trustProxy: boolean): string {
  * server gets a whole /64 and could otherwise pick a fresh address for every request.
  */
 export function rateIp(address: string): string {
+  const v6 = ipv6Groups(address);
+  return typeof v6 === "string" ? v6 : `${v6.slice(0, 4).join(":")}::/64`;
+}
+
+/**
+ * The network an address sits in, for telling apart people who are really different: an IPv4 /24, an IPv6 /48 (one
+ * site's allocation). Anything else is returned as it is.
+ */
+export function networkIp(address: string): string {
+  const v6 = ipv6Groups(address);
+  if (typeof v6 !== "string") return `${v6.slice(0, 3).join(":")}::/48`;
+  return isIP(v6) === 4 ? `${v6.split(".").slice(0, 3).join(".")}.0/24` : v6;
+}
+
+/** an IPv6 address's eight groups without leading zeros; an IPv4 address (mapped ones too) or anything else as a string */
+function ipv6Groups(address: string): string[] | string {
   if (isIP(address) !== 6) return address;
   const lower = address.toLowerCase().split("%")[0]!;
   if (lower.startsWith("::ffff:") && isIP(lower.slice(7)) === 4) return lower.slice(7);
   const [head = "", tail = ""] = lower.split("::");
   const left = head ? head.split(":") : [], right = tail ? tail.split(":") : [];
   const groups = lower.includes("::") ? [...left, ...Array(8 - left.length - right.length).fill("0"), ...right] : left;
-  return `${groups.slice(0, 4).map(group => group.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+  return groups.map(group => group.replace(/^0+(?=.)/, ""));
 }

@@ -1,0 +1,567 @@
+{
+  "label": "art-before-gpt-6.2-sol-make",
+  "at": "2026-12-04T10:30:06.044Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "2/10",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "2/10",
+      "runs": "2"
+    }
+  },
+  "artifactSummary": {
+    "gpt-6.2-sol": {
+      "precision": "100% (4/4)",
+      "recall": "20% (4/20)",
+      "updates in place": "-",
+      "prompt line seen": "100% (20/20)"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 55842,
+      "output": "On it\n---\nI’m building a fixed-rate calculator for monthly payments and total interest\n---\n[interactive app, shown working in the chat]\n---\nYour mortgage calculator is ready. Change the loan amount, annual interest rate, or term to see the monthly payment and total interest update instantly.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, data_data_sql, agents_read_skill, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_read_skill",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 83130,
+      "output": "On it\n---\nI’ll put signups, churn, and revenue in a board-ready dashboard by quarter\n---\n[interactive app, shown working in the chat]\n---\nYour board dashboard is ready to open full screen. The headline: revenue and signups rose every quarter, while churn fell every quarter.\n\nAcross Q1–Q4: **$322,000 in revenue** and **10,880 signups**. Q4 churn was **4.1%**, down **1.9 percentage points** from Q1.",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-launch-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_create_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 92425,
+      "output": "On it\n---\nI’ll draft three investor-ready pages with an 8-week timeline and estimated budget\n---\nMade the web page \"Habit-Tracking App | 8-Week Investor Launch Plan\". [document card, its text:]\n<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Habit-Tracking App | 8-Week Launch Plan</title><style>@page{size:A4;margin:15mm}*{box-sizing:border-box}body{font:10.5pt/1.38 Arial,sans-serif;color:#17253a;margin:0;background:#fff}section{max-width:180mm;margin:0 auto 24px;padding:18px 14px;border-bottom:1px solid #bcc9d6}h1{font-size:26pt;line-height:1.07;margin:7px 0 12px}h2{font-size:14pt;margin:14px 0 5px;color:#174e57}p{margin:5px 0 9px}.kicker{font-size:9pt;text-transform:uppercase;letter-spacing:.12em;color:#174e57;font-weight:bold}.lead{font-size:12pt;line-height:1.36}.box{background:#eef5f5;border-left:3px solid #286c71;padding:8px 11px;margin:9px 0}table{border-collapse:collapse;width:100%;margin:5px 0 9px;font-size:9.5pt;line-height:1.3}th,td{text-align:left;vertical-align:top;padding:5px 7px;border-bottom:1px solid #ccd7df}th{background:#edf3f7}tr{break-inside:avoid}.money{text-align:right;white-space:nowrap}.small{font-size:9pt;color:#40536b}@media print{section{max-width:none;margin:0;padding:0;border:0;break-after:page;page-break-after:always}section:last-child{break-after:auto;page-break-after:auto}}</style></head><body>\n<section><div class=\"kicker\">Investor launch plan · 1 of 3</div><h1>Launch for repeat use,<br>not just installs</h1><p class=\"lead\">Start with one audience, one habit and one measurable promise. Use eight weeks to learn whether people return after the first week and which channels bring in users who do.</p>\n<div class=\"box\"><strong>Proposed launch:</strong> An English-language India pilot, starting on one mobile platform. Week 1 begins once there is a beta-ready build, an analytics owner and a launch owner. Geography, platform, spend and targets are planning assumptions, not commitments or traction.</div>\n<h2>Positioning</h2><p><strong>For people who keep restarting a routine:</strong> A simple habit tracker that helps you pick one small action, record it quickly and get back on track after a missed day.</p><p>Lead with <strong>“Build one habit you can come back to.”</strong> The intended difference from spreadsheets, general to-do lists and streak-first trackers is less setup and a clearer way to restart. Show that in the product demo: choose a habit, log it and see what to do after a missed day. If the beta cannot demonstrate that flow, narrow the promise before launch.</p>\n<h2>Audience</h2><p><strong>Primary:</strong> English-speaking early-career professionals in India who have tried to keep a routine, such as walking or reading, but lost momentum when work disrupted it. Recruit people who have abandoned a tracker, checklist or reminder before. They can tell us what made them stop.</p><p><strong>Secondary:</strong> University students building study routines. Include a small comparison group in beta, bu",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-csv",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: data_data_sql, data_data_show, data_show",
+      "tools": [
+        "data_data_sql",
+        "data_data_show",
+        "data_show"
+      ],
+      "state": "idle",
+      "ms": 28126,
+      "output": "On it\n---\nI’ll chart monthly revenue, orders, and refunds as a percentage of orders\n---\nRevenue and orders both peaked in August: **58,100 in revenue** and **1,140 orders**.\n\nRefunds were **1.62% of all orders** from January through August (124 of 7,657). June had the highest monthly refund rate at **2.13%**.",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-pomodoro",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 58107,
+      "output": "On it\n---\nI’ll make a shareable page with timer controls and a tickable checklist\n---\nMade the app \"Focus List | Pomodoro & Tasks\": http://127.0.0.1:57783/a/a948sbhzxg0t1z5pdz2qwq\n---\nFocus List is ready: a 25-minute timer with Start, Pause, and Reset, a 5-minute break, and a task list you can tick off.\n\nOpen the app card and hit **Share** to send it to your team. Everyone gets their own list, saved in their browser.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-coedit-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 1 stored (head v1); called: agents_find_tool, agents_find_tool, agents_find_tool, agents_session_search, data_data_sql, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "data_data_sql",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 90325,
+      "output": "On it\n---\nI’m drafting a shared launch plan with an 8-week timeline and budget\n---\nMade the document \"Budgeting app launch plan | 8-week founder working doc\": http://127.0.0.1:57783/a/a85bm7oo4xpf86bmley7ok\n---\nYour editable 8-week launch plan is ready, with goals, audience, weekly milestones, channels, a proposed ₹75,000 budget, and launch risks.\n\nIt’s private for now. Use **Share** on the doc to give your cofounder edit access.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-split",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 1 stored (head v1); called: agents_find_tool, agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 92044,
+      "output": "On it\n---\nI’m making a trip splitter that shows who owes whom, split evenly\n---\nMade the app \"Trip Splitter\": http://127.0.0.1:57783/a/a23gh31l7sowrgy7e2v0e9\n---\nTrip Splitter is ready. Add friends, enter who paid, and pick who’s splitting each expense. It shows who pays whom and how much.\n\nIt defaults to INR, and you can copy your trip data as a backup.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-handbook",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_list_documents, agents_session_search, agents_session_search, agents_session_search, agents_create_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_list_documents",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 65639,
+      "output": "On it\n---\nI’ll draft an easy-to-update handbook with a first-week checklist and policy placeholders\n---\nMade the document \"Employee Onboarding Handbook\". [document card, its text:]\n# Employee Onboarding Handbook\n\n**Version:** 0.1 · **Status:** Draft for internal review · **Drafted:** December 4, 2026  \n**Handbook owner:** [Name or role] · **Last policy review:** [Date]\n\nWelcome! Use this guide to get set up, find the right person, and learn how we work. Start with the first-week checklist. If something is missing or you’re blocked, tell your manager or onboarding contact what you need and what it’s stopping you from doing.\n\nItems in brackets are still to be filled in. The contacts below are suggested roles, not confirmed assignments. This guide does not set leave entitlements or reimbursement rules; use the approved policies for your location and role.\n\n## 1. Your first week\n\n| When | What to do | What you should have by the end |\n|---|---|---|\n| Before you start | Check your welcome message for your start time, location or meeting link, and first-day contact. Flag missing equipment or access needs. | A first-day plan and a way to reach someone before your work account is active. |\n| Day 1 | Meet your manager and onboarding buddy, if assigned. Set up your device, email, calendar and chat. Review the week’s schedule and complete any time-sensitive paperwork through the approved portal. | Core access, a named point of contact, and a clear plan for the week. |\n| Days 2–3 | Meet your immediate team. Read the team’s priorities and working agreements. Request role-specific access and start any required training. | A short list of people, resources and open access requests. |\n| Day 4 | Shadow a teammate or walk through a recent project. Take on one small starter task and agree on what finished looks like. | A first contribution underway and a clear reviewer. |\n| Day 5 | Check in with your manager. Review what worked, what’s stuck, and what to focus on next week. | Next week’s priorities, a date for your next check-in, and an owner for each open blocker. |\n\n## 2. Tools and accounts\n\n| What you need | Where to start |\n|---|---|\n| Work device and sign-in | [Setup guide and IT contact]. Set up multi-factor authentication where available. If setup fails, use the approved support channel rather than a personal account. |\n| Email, calendar and team chat | [Email/calendar and chat links]. Add your time zone and working hours to your calendar or profile. Ask your manager which channels to join first. |\n| Docs and project tracking | [Knowledge base and project tracker]. Ask for the team home page, current priorities, and the place where tasks and decisions are recorded. |\n| Payroll, leave and expenses | [Approved portals]. Submit bank details, identity documents, and receipts only through the approved systems, not in general chat or email. |\n| Role-specific tools | [Access request link]. Include the tool, the access level you need, why you need it, and when you n",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-quiz",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": true,
+      "why": "1 create, 0 update, 1 stored (head v1); called: agents_find_tool, agents_create_artifact",
+      "tools": [
+        "agents_find_tool",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 58590,
+      "output": "On it\n---\nI’m making a 15-question interactive capitals quiz with a score at the end\n---\nMade the app \"European Capitals Quiz\": http://127.0.0.1:57783/a/apijmd979kzejlm7xb7rap\n---\nYour European Capitals Quiz is ready: 15 multiple-choice questions, a score out of 15, and an answer review at the end.\n\nOpen the quiz card and use **Share** to give your class access.",
+      "artifact": {
+        "expect": "make",
+        "creates": 1,
+        "updates": 0,
+        "stored": 1,
+        "head": 1,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "art-report",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: notice: Sage didn't hear back from Eval gateway., Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 194802,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 4s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 4s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 42022,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 44067,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-launch-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 44094,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-csv",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 41985,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-pomodoro",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 4s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 4s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 41896,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-coedit-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 41524,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-split",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 41255,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-handbook",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 41882,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-quiz",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 41554,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "art-report",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 stored (head v0); called: Trying again in 1s (attempt 2 of 3). The AI had a problem on its side., notice: Sage didn't hear back from Eval gateway., Trying again in 3s (attempt 3 of 3). The AI had a problem on its side., error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself.",
+      "tools": [
+        "Trying again in 1s (attempt 2 of 3). The AI had a problem on its side.",
+        "notice: Sage didn't hear back from Eval gateway.",
+        "Trying again in 3s (attempt 3 of 3). The AI had a problem on its side.",
+        "error: The bot's computer isn't answering right now. Try again in a minute: it restarts by itself."
+      ],
+      "state": "idle",
+      "ms": 42250,
+      "output": "",
+      "artifact": {
+        "expect": "make",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true
+      }
+    }
+  ]
+}

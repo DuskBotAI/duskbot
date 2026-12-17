@@ -89,3 +89,19 @@ test("a GPU process that keeps crashing in one launch is reported once", () => {
   for (let n = 0; n < 6; n++) app.emit("child-process-gone", {}, { type: "GPU", reason: "crashed", exitCode: 34 });
   assert.deepEqual(calls.map(call => call.body.message), ["GPU process crashed (exit 34)"]);
 });
+
+test("chromium restarting its audio service (exit 1) is not a crash; an audio service crash or another exit still is", () => {
+  const { errors, calls } = setup();
+  const app = new EventEmitter();
+  errors.watch(app, new EventEmitter(), { platform: "darwin" });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Audio Service", serviceName: "audio.mojom.AudioService", reason: "abnormal-exit", exitCode: 256 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Audio Service", reason: "abnormal-exit", exitCode: 1 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Audio Service", reason: "abnormal-exit", exitCode: 512 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Audio Service", reason: "crashed", exitCode: 11 });
+  app.emit("child-process-gone", {}, { type: "Utility", name: "Network Service", reason: "abnormal-exit", exitCode: 256 });
+  assert.deepEqual(calls.map(call => call.body.message), [
+    "Utility process Audio Service abnormal-exit (exit 2)",
+    "Utility process Audio Service crashed (exit 11)",
+    "Utility process Network Service abnormal-exit (exit 1)",
+  ]);
+});

@@ -39,7 +39,7 @@ const bodySchema = z.discriminatedUnion("action", [
 
 const line = (skill: SkillListing) => `${skill.name} (${skill.enabled ? "on" : "off"}): ${skill.description}`;
 
-export function createBotSkillManage<T extends RosterMember>(deps: { bots(): readonly T[]; refusal(botId: string, threadId: string): string | null }) {
+export function createBotSkillManage<T extends RosterMember>(deps: { bots(): readonly T[]; refusal(botId: string, threadId: string, writesInstructions?: boolean): string | null }) {
   return {
     async internal(ctx: {
       method: string; path: string; res: ServerResponse; json: typeof sendJson; botId: string; threadId: string; readBody: () => Promise<unknown>;
@@ -50,7 +50,7 @@ export function createBotSkillManage<T extends RosterMember>(deps: { bots(): rea
       if (!parsed.success) return ctx.json(ctx.res, 400, { error: "manage_bot_skills needs action and for_bot_id; install takes skill_md or own_skill, enable and disable take name." });
       const sender = deps.bots().find((bot) => bot.id === ctx.botId);
       if (!sender) return ctx.json(ctx.res, 404, { error: "No such bot: call list_bots and copy its id." });
-      const refused = deps.refusal(sender.id, ctx.threadId);
+      const refused = deps.refusal(sender.id, ctx.threadId, parsed.data.action === "install" || parsed.data.action === "enable");
       if (refused) return ctx.json(ctx.res, 403, { error: refused });
       const found = skillTarget(deps.bots(), sender, parsed.data.forBotId);
       if (!found.ok) return ctx.json(ctx.res, found.status, { error: found.error });

@@ -2,7 +2,7 @@
 export {
   ARTIFACT_ID, ARTIFACT_LIMITS, ARTIFACT_ROUTES,
   type ArtifactFormat, type ArtifactKind, type ArtifactMeta, type ArtifactState, type ArtifactVersionMeta, type Role, type ShareLevel,
-  type ArtifactInviteResult, type ArtifactLookupResult, type ArtifactSignupInviteResult,
+  type ArtifactInviteResult, type ArtifactLookupResult, type ArtifactPendingInvite as PendingInvite, type ArtifactSignupInviteResult,
 } from "../../../../../shared/artifacts";
 import type { ArtifactMeta, Role } from "../../../../../shared/artifacts";
 

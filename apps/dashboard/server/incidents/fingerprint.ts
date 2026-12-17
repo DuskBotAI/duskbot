@@ -11,12 +11,32 @@ export const isClientSource = (source: string): source is ClientSource => (CLIEN
 
 /** a browser extension's script (wallets above all), or an error the browser gives no detail of: never our page's bug */
 const FOREIGN_MESSAGE = /MetaMask|property:? ethereum|property ethereum|func sseError not found|Receiving end does not exist|^Script error\.?$|^ResizeObserver loop/i;
-const FOREIGN_FILE = /^(?:chrome|moz|safari(?:-web)?)-extension:|(?:^|\/)(?:inpage|evmAsk|contentscript|content_script|injected)[\w.-]*\.js$|^\d+\.js$/i;
+// extension pages keep their scheme here: the reporter's file name drops it when the path has an /assets/ or /src/ folder
+const FOREIGN_SCHEME = /^(?:chrome|moz|safari(?:-web)?|ms-browser)-extension:/i;
+// userscript managers (tampermonkey, violentmonkey, greasemonkey, scriptcat) name a script `<name>.user.js`
+const FOREIGN_FILE = /(?:^|\/)(?:inpage|evmAsk|contentscript|content_script|injected|scriptcat|tampermonkey|violentmonkey|greasemonkey|userscript)[\w.-]*\.(?:js|html)$|\.user\.js$|^\d+\.js$/i;
+// chromium's audio service ending itself (exit 1) to be started again: desktop builds up to 0.2.44 still report it
+const FOREIGN_DESKTOP = /^Utility process Audio Service abnormal-exit \(exit 1\)(?: while quitting)?$/;
 
-/** true for a client report that names only code a browser extension put on the page, or nothing at all */
-export function foreignClientError(input: { message: string; frames: ErrorFrame[] }): boolean {
-  if (FOREIGN_MESSAGE.test(input.message.trim())) return true;
-  return input.frames.length > 0 && input.frames.every(frame => FOREIGN_FILE.test(frame.filename));
+/** the file each stack line names, as the client sent it (v8 `at f (file:1:2)` and webkit `f@file:1:2`) */
+function stackFiles(stack: string): string[] {
+  const files: string[] = [];
+  for (const line of stack.split("\n")) {
+    const match = /^\s*at (?:.+? \()?(.+?):\d+:\d+\)?\s*$/.exec(line) ?? /^\s*.*?@(.+?):\d+:\d+\s*$/.exec(line);
+    if (match) files.push(match[1]!.replace(/[?#].*$/, ""));
+  }
+  return files;
+}
+const foreignFile = (file: string) => FOREIGN_SCHEME.test(file) || FOREIGN_FILE.test(file.split(/[/\\]/).pop() ?? "");
+
+/** true for a client report that names only code a browser extension or userscript put on the page, or nothing at all,
+ *  and for a desktop's report of something chromium does on purpose */
+export function foreignClientError(input: { source: string; message: string; stack: string }): boolean {
+  const message = input.message.trim();
+  if (FOREIGN_MESSAGE.test(message)) return true;
+  if (input.source === "desktop-main" && FOREIGN_DESKTOP.test(message)) return true;
+  const files = stackFiles(input.stack);
+  return files.length > 0 && files.every(foreignFile);
 }
 
 // the service's own lines may name a cloud or a route the owner needs, so they keep ids; only secrets and addresses go

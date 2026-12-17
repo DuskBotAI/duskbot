@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from "react";
 import { covered, cssHex, darkGround, restingFrame, type GlassFrame } from "./native-glass";
+import { launchScreenGone, whenLaunchScreenGone } from "./first-content";
 import type { MobilePlatform } from "./platform";
 
 export type HomeGlassKind = "search" | "newBot";
@@ -62,10 +63,14 @@ export function useNativeHomeGlass(platform: MobilePlatform, rootRef: RefObject<
       };
       const key = JSON.stringify(state);
       if (key === last) return;
-      last = key;
+      // under the launch screen the page's own buttons stay unseen and the glass waits: drawn over the page, it would
+      // show on top of the splash while it fades
       if (state) html.dataset.nativeGlassHome = ""; else delete html.dataset.nativeGlassHome;
+      if (!launchScreenGone()) return;
+      last = key;
       glass.home!(state);
     };
+    const stopLaunch = whenLaunchScreenGone(() => { fresh = FRESH_FRAMES; });
     const stop = glass.onEvent((event) => {
       if (event.type !== "tap" || (event.target !== "search" && event.target !== "newBot")) return;
       root.querySelector<HTMLElement>(`[data-home-bar] [data-home-glass="${event.target}"]`)?.click();
@@ -74,6 +79,7 @@ export function useNativeHomeGlass(platform: MobilePlatform, rootRef: RefObject<
     return () => {
       cancelAnimationFrame(frame);
       changed.disconnect();
+      stopLaunch();
       stop();
       delete html.dataset.nativeGlassHome;
       glass.home!(null);

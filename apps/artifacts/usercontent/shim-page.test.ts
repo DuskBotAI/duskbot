@@ -54,7 +54,7 @@ describe("the shim's policy", () => {
       "x-robots-tag": "noindex, nofollow, noarchive",
       "cache-control": "no-store",
       "content-type": "text/html; charset=utf-8",
-      "permissions-policy": "camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=(), payment=(), display-capture=(), publickey-credentials-get=(), clipboard-read=()",
+      "permissions-policy": "camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=(), payment=(), display-capture=(), publickey-credentials-get=(), clipboard-read=(), clipboard-write=(), fullscreen=()",
     });
   });
 });
@@ -114,7 +114,7 @@ describe("the shim page", () => {
     const config = shimConfig({ parents: PARENTS, mode: "opaque" });
     expect(config.parents).toEqual(PARENTS);
     expect(config.sandbox).toBe("allow-scripts allow-forms");
-    expect(config.allow).toBe("fullscreen; clipboard-write");
+    expect(config.allow).toBe("fullscreen 'none'; clipboard-write 'none'");
     expect(Object.keys(config).sort()).toEqual(["allow", "hello", "limits", "mode", "parents", "portType", "sandbox", "templates"]);
   });
 });

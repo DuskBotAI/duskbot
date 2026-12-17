@@ -10,7 +10,7 @@ import { useVpsCloudMove } from "@/lib/vps-cloud-move";
 import { Trash2 } from "../icons";
 import { CloudMoveRow } from "./CloudMoveSettings";
 import { askConfirm } from "./ConfirmDialog";
-import { useWorkspacePlace } from "./DesktopWorkspaceSwitcher";
+import { openServerMenu, useWorkspacePlace } from "./DesktopWorkspaceSwitcher";
 import { NavRow, NoteRow } from "./ListRows";
 import { Icon } from "./Icon";
 import { PixelIcon, type PixelIconName } from "./ui/PixelIcon";
@@ -47,6 +47,12 @@ export function kindWord(kind: RailPlace["kind"]): string {
   return t("settings.docs.ws.server");
 }
 
+/** A server that never got a name shows its machine id (a container's or a cloud host's hex hostname): it reads as
+ * what it is instead. */
+export function placeTitle(name: string, kind: string): string {
+  return /^[0-9a-f]{12,}$/i.test(name.trim()) ? kind : name;
+}
+
 export const KIND_ICON: Record<RailPlace["kind"], PixelIconName & SettingGlyphName> = { computer: "laptop", server: "server", cloud: "cloud", team: "team", account: "cloud" };
 
 /** What a place is, from the window's own word for it when there is no list of places to read: a Cloud that is home,
@@ -63,7 +69,8 @@ function WorkspaceRow({ place, onOpen, onRemove, busy }: { place: RailPlace; onO
   const health = placeHealth(place);
   const current = place.active === true;
   const kind = kindWord(place.kind);
-  const hint = place.name === kind ? t(HEALTH_WORD[health]) : `${kind} · ${t(HEALTH_WORD[health])}`;
+  const title = placeTitle(place.name, kind);
+  const hint = title === kind ? t(HEALTH_WORD[health]) : `${kind} · ${t(HEALTH_WORD[health])}`;
   const body = (
     <>
       <span aria-hidden="true" className="relative flex size-6 shrink-0 items-center justify-center">
@@ -71,19 +78,19 @@ function WorkspaceRow({ place, onOpen, onRemove, busy }: { place: RailPlace; onO
         <span data-workspace-dot={health} className={cn("absolute -bottom-0.5 -right-0.5 size-2 rounded-full ring-2 ring-app", DOT[health])} />
       </span>
       <span className="min-w-0 flex-1">
-        <span data-row-title="" className="block truncate text-[13px] leading-[18px] text-ink">{place.name}</span>
+        <span data-row-title="" className="block truncate text-[13px] leading-[18px] text-ink" title={title === place.name ? undefined : place.name}>{title}</span>
         <span data-row-hint="" className="block truncate text-[12px] leading-4 text-ink-secondary">{hint}</span>
       </span>
     </>
   );
   const status = current
-    ? <span data-workspace-current="" className="flex h-7 shrink-0 items-center gap-1 ps-2.5 text-[12px] leading-4 text-ink"><Icon name="check" size={12} />{t("connectedWorkspaces.current")}</span>
+    ? <span data-workspace-current="" className="flex h-7 shrink-0 items-center gap-1 px-2.5 text-[12px] leading-4 text-ink"><Icon name="check" size={12} />{t("connectedWorkspaces.current")}</span>
     : <span aria-hidden="true" className="flex h-7 shrink-0 items-center rounded-full bg-ink/[0.06] px-2.5 text-[12px] leading-4 text-ink">{t("connectedWorkspaces.switch")}</span>;
   return (
-    <div data-workspace={place.kind} data-workspace-health={health} className="relative flex min-w-0 items-center gap-4">
+    <div data-workspace={place.kind} data-workspace-health={health} className="relative flex min-h-12 min-w-0 items-center gap-4 px-2.5 py-[9px]">
       {current
         ? <div className="flex min-w-0 flex-1 items-center gap-4" aria-current="true">{body}</div>
-        : <button type="button" disabled={busy || !place.opens} onClick={onOpen} aria-label={t("settings.s2.servers.switchTo", { name: place.name })}
+        : <button type="button" disabled={busy || !place.opens} onClick={onOpen} aria-label={t("settings.s2.servers.switchTo", { name: title })}
             className="flex min-w-0 flex-1 cursor-pointer items-center gap-4 text-start outline-none after:absolute after:inset-0 after:rounded-[12px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus disabled:cursor-default disabled:opacity-60">
             {body}
           </button>}
@@ -98,6 +105,21 @@ function WorkspaceRow({ place, onOpen, onRemove, busy }: { place: RailPlace; onO
   );
 }
 
+const LOCAL_PLACE = "local";
+
+/** Whether this is the desktop app's window, which can always go back to This computer (never a browser, nor an app that
+ * is only a remote client of another computer's). */
+function desktopWindow(): boolean {
+  return typeof window !== "undefined" && Boolean(window.duskDesktop?.workspaces?.open) && window.duskDesktop?.remoteClient?.active !== true;
+}
+
+/** The list with This computer always in it on the desktop app: a server's or a Cloud's page gets no list from main, and
+ * without this row its Settings showed only that place, with no way back here. */
+export function withThisComputer(places: RailPlace[], desktop: boolean): RailPlace[] {
+  if (!desktop || places.some((place) => place.kind === "computer")) return places;
+  return [{ id: LOCAL_PLACE, name: kindWord("computer"), color: null, opens: true, kind: "computer" }, ...places];
+}
+
 /** Settings → Computer's first group: every workspace the bots can live in, with the current one marked and one click to
  * switch, then moving to dusk cloud (or getting one) and adding another (only on this computer's own page, never in a
  * dusk cloud or server window). */
@@ -109,10 +131,10 @@ export function WorkspacesGroup({ onAdd }: { onAdd: () => void }) {
   const [error, setError] = useState("");
   const mine = rail.places[0]?.group;
   const listed = rail.places.filter((place) => place.kind !== "account" && place.group === mine);
-  const places: RailPlace[] = listed.length ? listed : [{
-    id: "local", name: here.current?.name || kindWord(currentKind(here.current)), color: null, opens: true, active: true,
+  const places = withThisComputer(listed.length ? listed : [{
+    id: "current", name: here.current?.name || kindWord(currentKind(here.current)), color: null, opens: true, active: true,
     kind: currentKind(here.current),
-  }];
+  }], desktopWindow());
   const hasCloud = places.some((place) => place.kind === "cloud" || place.kind === "team");
   const canBuy = Boolean(window.duskDesktop?.cloudAccount) && window.duskDesktop?.remoteClient?.active !== true;
   // a server of the person's own on screen: main answers the move's view only there, so an answer means it can move
@@ -123,7 +145,9 @@ export function WorkspacesGroup({ onAdd }: { onAdd: () => void }) {
     const bridge = window.duskDesktop?.workspaces;
     if (!bridge?.open || busy) return;
     setBusy(true); setError("");
-    void bridge.open(place.id).catch(() => setError(t("connectedWorkspaces.switchError"))).finally(() => setBusy(false));
+    // an app from before any page could open This computer: its Server menu, which always lists it, instead
+    const fallback = () => (place.id === LOCAL_PLACE ? openServerMenu(bridge) : Promise.reject(new Error("unavailable")));
+    void bridge.open(place.id).catch(fallback).catch(() => setError(t("connectedWorkspaces.switchError"))).finally(() => setBusy(false));
   };
   const remove = async (place: RailPlace) => {
     if (busy || !await askConfirm({ art: <PixelIcon name={KIND_ICON[place.kind]} size={28} />, title: t("settings.docs.ws.removeTitle", { name: place.name }), body: t("settings.docs.ws.removeBody"), confirmLabel: t("confirm.remove"), tone: "neutral" })) return;

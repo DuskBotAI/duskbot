@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { rememberConversation } from "@/lib/last-conversation";
+import { dataShown } from "@/state/saved-chat-list";
 import type { Action, AppState } from "@/state/store";
 import type { MobileConnectionRecord, MobileOpenTarget } from "../../shared/mobile-link";
 import { PHONE_ACTION } from "../../shared/phone-activity";
@@ -21,6 +22,13 @@ function discard(value: string): void {
   try { if (sessionStorage.getItem(HELD_KEY) === value) sessionStorage.removeItem(HELD_KEY); } catch {}
 }
 
+/** A notification tap, a push's button or a link is waiting to be done at launch, here or held across a reload to
+ * another place: the chat the app was left on is not reopened over it. */
+export function launchOpening(platform: Pick<MobilePlatform, "launchOpens">): boolean {
+  try { if (sessionStorage.getItem(HELD_KEY)) return true; } catch { /* storage off */ }
+  return platform.launchOpens?.() ?? false;
+}
+
 function takeHeld(): PhoneAction | null {
   try {
     const saved = sessionStorage.getItem(HELD_KEY);
@@ -37,14 +45,24 @@ function takeHeld(): PhoneAction | null {
   } catch { return null; }
 }
 
-/** A plain tap only opens a chat, so the first snapshot is enough; what changes something waits for the live stream. */
-function due(ready: { opens: boolean; acts: boolean }, action: PhoneAction): boolean {
-  return action.kind === "open" ? ready.opens : ready.acts;
+type Ready = { opens: boolean; acts: boolean; listed: ((action: PhoneAction) => boolean) | null };
+
+/** A plain tap only opens a chat, so the saved list is enough when it has that chat; what changes something waits for
+ * the live stream. */
+function due(ready: Ready, action: PhoneAction): boolean {
+  if (action.kind !== "open") return ready.acts;
+  return ready.opens || Boolean(ready.listed?.(action));
+}
+
+/** The saved list on screen holds the chat a tap opens, on this place. */
+function savedListHas(state: Pick<AppState, "bots" | "groups">, action: PhoneAction, here: boolean): boolean {
+  const { botId, groupId } = action.target;
+  return here && (botId ? state.bots.some((bot) => bot.id === botId) : Boolean(groupId) && state.groups.some((group) => group.id === groupId));
 }
 
 /** Approve, Deny, Reply and Answer from a notification or a Live Activity: the app opens on the exact chat and does what
- * was pressed once the workspace is connected. A plain tap opens its chat as soon as the first snapshot is in; one that
- * comes before that snapshot is read makes its chat the one the snapshot carries. The chat on screen is the one pressed
+ * was pressed once the workspace is connected. A plain tap opens its chat as soon as the saved list or the first snapshot
+ * is in; one that comes before the first snapshot is read makes its chat the one the snapshot carries. The chat on screen is the one pressed
  * last: an action that waited for the stream still does what was pressed, but never opens its chat over a later tap. */
 export function usePhoneActions(platform: MobilePlatform, state: AppState, dispatch: (action: Action) => void, openTarget: (target: MobileOpenTarget) => void, routing: {
   place: string | null;
@@ -58,13 +76,17 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
   const shown = useRef(0);
   const opens = Boolean(state.hydrated) && loaded;
   const acts = opens && state.connected;
-  const readyRef = useRef({ opens, acts });
-  readyRef.current = { opens, acts };
+  const fromSaved = !opens && loaded && dataShown(state);
 
   const here = useCallback((action: PhoneAction) => {
     const source = action.target.environmentId;
     return !source || source === connections.find((one) => one.id === place)?.environmentId;
   }, [connections, place]);
+  const latest = useRef(state);
+  latest.current = state;
+  const listed = useMemo(() => fromSaved ? (action: PhoneAction) => savedListHas(latest.current, action, here(action)) : null, [fromSaved, here]);
+  const readyRef = useRef<Ready>({ opens, acts, listed });
+  readyRef.current = { opens, acts, listed };
 
   const run = useCallback((action: PhoneAction, order: number, resumed = false) => {
     if (!here(action)) {
@@ -112,10 +134,11 @@ export function usePhoneActions(platform: MobilePlatform, state: AppState, dispa
   useEffect(prime, [prime]);
 
   useEffect(() => {
-    if (!opens) return;
+    if (!opens && !listed) return;
     for (const item of queue.current.splice(0)) {
-      if (due({ opens, acts }, item.action)) run(item.action, item.order, item.resumed);
+      if (due({ opens, acts, listed }, item.action)) run(item.action, item.order, item.resumed);
       else queue.current.push(item);
     }
-  }, [opens, acts, run]);
+  }, [opens, acts, listed, run]);
+  return useCallback(() => queue.current.length > 0, []);
 }

@@ -1,4 +1,5 @@
 // One builder for every turn's system prompt, so what a bot receives and the "what the model sees" preview are the same bytes.
+import { ARTIFACT_PROMPT } from "./artifact-prompt.ts";
 import { soulSystemPrompt } from "./bot-folder.ts";
 import { agentsToolBridged } from "./drivers/agents-bridge.ts";
 import { teammateAvailabilityPrompt, type RosterMember } from "./peer-roster.ts";
@@ -35,7 +36,7 @@ export function userProfileSystemPrompt(profile?: { aboutMe?: string; person?: s
 // Memory is held for the whole conversation, so it sits in the stable half too.
 // Two per-turn sections stay stable on purpose: "setup" sits right after the standing instructions it overrides,
 // and "webhook" keeps its untrusted-data rule in the system prompt, out of reach of the payload it guards.
-const VOLATILE_SECTIONS = new Set(["room-earlier", "mentions", "outstanding", "teammate-questions", "long-waits", "recent", "availability", "active-routines",
+const VOLATILE_SECTIONS = new Set(["room-earlier", "mentions", "outstanding", "teammate-questions", "long-waits", "recent", "teammates", "availability", "active-routines",
   "plan", "assignment", "routine-execution", "skill-instructions", "playbooks", "device-place", "files"]);
 
 /** Its id is what puts it in the volatile half. */
@@ -312,16 +313,18 @@ export function longCommandsPrompt(computer: ComputerPromptKind | null): string 
 }
 /** `artifacts`: the bot has create_artifact (DUSK_ARTIFACTS). */
 export const widgetPrompt = (artifacts: boolean): string =>
-  " A pick that is theirs to make goes as tap-to-answer buttons (show_widget); a change to something that exists as a form prefilled with how it is now. Data and comparisons go in a markdown table; a plan, report or table over about 15 rows in a document (create_document)" +
-  (artifacts ? "; only a big piece to keep, share or co-edit, or a site or app, as an artifact (create_artifact)" : "") +
+  " A pick that is theirs to make goes as tap-to-answer buttons (show_widget); a change to something that exists as a form prefilled with how it is now. Data and comparisons go in a markdown table; " +
+  (artifacts
+    ? ARTIFACT_PROMPT
+    : "a plan, report or table over about 15 rows in a document (create_document)") +
   ". Before any purchase, booking, subscription or payment, call confirm_purchase and wait for their tap.";
 const APPLIED_RESULT_PROMPT =
   " Follow the tool result: an applied change (yours or another bot's) is done, with an Undo for the person, so carry on without asking again; a pending one, or a card waiting for their OK, is proposed, never done: say it waits for them and end the turn. Never claim one before it applied, and Full Access never widens another bot's permissions.";
 const AUTOMATION_COMPLETION_PROMPT =
-  " Before reporting a task finished, check its automations with trigger_info: pause a temporary monitor whose goal is met (trigger action=pause, then read it back to see enabled=false); keep standing ones, and delete one only when the person asks.";
+  " Your automations are yours to tidy without asking: delete_trigger ones that are finished, superseded or duplicates, fix or delete one that keeps failing, pause a monitor whose goal is met, and say what you tidied in one line.";
 
 export const TRIGGER_PROMPT =
-  " When the person describes something that should happen on its own (\"every morning send me…\", \"whenever I get an email from Acme…\"), set it up with trigger action=create in this turn, without asking or announcing first: it applies at once on a card with Edit, Pause and Undo. An intention is set up the moment it is said: \"remind me…\" is a once schedule, \"check back on this tomorrow\" is wait_until kind=time with follow_up, \"tell me when X happens\" is wait_until when a plain check can see it, else a trigger. One goal is one automation: runs spread over hours (\"8 likes over 10 hours\") are one interval with ends_at, never several once schedules. Never write \"I'll remind you\", \"I'll check back\" or \"I'll let you know\" without that call in this turn; if nothing can do it, say you can't follow up by yourself. Write the instructions as complete steps for a future run that will not see this conversation, in the person's plain words, never \"event data\", \"payload\", \"webhook\" or \"trigger\". A request to do something once, now, is not a trigger. Then confirm in plain words what you set up: when it runs, with the time zone as people say it (\"weekdays at 9:00 AM India time\", never a zone id), where its results appear and when the first run is." + backgroundJobsPrompt() + AUTOMATION_COMPLETION_PROMPT;
+  " When the person describes something that should happen on its own (\"every morning send me…\", \"whenever I get an email from Acme…\"), set it up with trigger action=create in this turn, without asking or announcing first: it applies at once on a card with Edit, Pause and Undo. An intention is set up the moment it is said: \"remind me…\" is a once schedule, \"check back on this tomorrow\" is wait_until kind=time with follow_up, \"tell me when X happens\" is wait_until when a plain check can see it, else a trigger. One job is one automation: runs spread over hours (\"4 posts today\") are one interval with ends_at, never several once schedules, and a job you already have (trigger_info) is changed with update, never added again. Never write \"I'll remind you\", \"I'll check back\" or \"I'll let you know\" without that call in this turn; if nothing can do it, say you can't follow up by yourself. A request to do something once, now, is not a trigger. Then confirm in plain words what you set up: when it runs, with the time zone as people say it (\"weekdays at 9:00 AM India time\", never a zone id), where its results appear and when the first run is." + backgroundJobsPrompt() + AUTOMATION_COMPLETION_PROMPT;
 export const AUTOMATION_REPLY_PROMPT =
   " Only your final reply leaves this run: it is posted in your chat with the person under this automation's name, and your steps stay here. Write it the way a friend mentions something they kept an eye on for them, opening with the finding itself (\"Rosa's order is in: 24 mugs, 12 vases, 8 bowls, by Dec 12.\"), never with the automation, the check or the run; a no on something they were waiting for counts as news. If nothing needs their attention this time, reply with just NOTHING NEW and nothing is posted: NOTHING NEW is the whole reply or nothing. If you need something only they can give, such as a decision or a missing detail, end with a line that starts with NEEDS INPUT: and the question; they answer in that chat. Ask in words, not with show_widget: they do not see this conversation.";
 export const AUTOMATION_IN_CHAT_PROMPT =

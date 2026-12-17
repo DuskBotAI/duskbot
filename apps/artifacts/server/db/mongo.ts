@@ -5,6 +5,7 @@ import { DuplicateError } from "./types.ts";
 type UsageRecord = { _id: string } & Document;
 interface ViewRecord { _id: string; expiresAt: Date }
 interface DocStateRecord { _id: string }
+interface RateRecord { _id: string; n: number; expiresAt: Date }
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const duplicate = (error: unknown) => error instanceof MongoServerError && error.code === 11000;
@@ -31,6 +32,7 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db.collection("artifact_accounts").createIndexes([{ key: { email: 1 } }]),
     db.collection("artifact_audit").createIndexes([{ key: { artifactId: 1, at: 1 } }, { key: { at: 1 } }]),
     db.collection("artifact_views").createIndexes([{ key: { expiresAt: 1 }, expireAfterSeconds: 0 }]),
+    db.collection("artifact_rate_limits").createIndexes([{ key: { expiresAt: 1 }, expireAfterSeconds: 0 }]),
   ]);
 }
 
@@ -49,6 +51,7 @@ export async function openMongoRepo(options: { uri: string; db: string; client?:
   const audit: Collection<AuditRecord> = db.collection("artifact_audit");
   const views: Collection<ViewRecord> = db.collection("artifact_views");
   const docs: Collection<DocStateRecord> = db.collection("artifact_docs");
+  const rates: Collection<RateRecord> = db.collection("artifact_rate_limits");
   const sort = { updatedAt: -1, _id: -1 } as const;
   return {
     db,
@@ -56,6 +59,7 @@ export async function openMongoRepo(options: { uri: string; db: string; client?:
     getArtifact: id => artifacts.findOne({ _id: id }),
     claimHead: (id, from, states, set) => artifacts.findOneAndUpdate({ _id: id, head: from, state: { $in: states } }, { $set: set, $inc: { head: 1 } }, { returnDocument: "after" }),
     updateArtifact: (id, set) => artifacts.findOneAndUpdate({ _id: id }, { $set: set }, { returnDocument: "after" }),
+    async moveState(id, from, to) { return (await artifacts.updateOne({ _id: id, state: from }, { $set: { state: to } })).modifiedCount === 1; },
     async addBytes(id, bytes) { await artifacts.updateOne({ _id: id }, [{ $set: { bytes: { $max: [0, { $add: ["$bytes", bytes] }] } } }]); },
     async incViews(id) { await artifacts.updateOne({ _id: id }, { $inc: { viewCount: 1 } }); },
     async deleteArtifact(id) { await artifacts.deleteOne({ _id: id }); },
@@ -78,10 +82,10 @@ export async function openMongoRepo(options: { uri: string; db: string; client?:
     getVersion: (artifactId, n) => versions.findOne({ _id: `${artifactId}:v${n}` }),
     latestVersion: (artifactId, atMost) => versions.findOne({ artifactId, n: { $lte: atMost } }, { sort: { n: -1 } }),
     listVersions: (artifactId, query) => versions.find({ artifactId, ...(query.before === undefined ? {} : { n: { $lt: query.before } }) }).sort({ n: -1 }).limit(query.limit).toArray(),
-    async versionsBeyond(artifactId, keep, limit) {
+    async versionsBeyond(artifactId, keep, limit, spare = []) {
       const cutoff = await versions.find({ artifactId }, { projection: { n: 1 } }).sort({ n: -1 }).skip(keep).limit(1).next();
       if (!cutoff) return [];
-      return versions.find({ artifactId, n: { $lte: cutoff.n }, name: { $exists: false } }).sort({ n: -1 }).limit(limit).toArray();
+      return versions.find({ artifactId, n: { $lte: cutoff.n, $nin: spare }, name: { $exists: false } }).sort({ n: -1 }).limit(limit).toArray();
     },
     async deleteVersions(ids) { if (ids.length) await versions.deleteMany({ _id: { $in: ids } }); },
     versionsOf: artifactId => versions.find({ artifactId }).toArray(),
@@ -93,8 +97,8 @@ export async function openMongoRepo(options: { uri: string; db: string; client?:
     async deleteMember(id) { await members.deleteOne({ _id: id }); },
     async deleteMembersOf(artifactId) { await members.deleteMany({ artifactId }); },
     membershipsOf: (accountId, limit) => members.find({ accountId }).sort({ invitedAt: -1 }).limit(limit).toArray(),
-    async matchInvites(email, accountId, at) {
-      const result = await members.updateMany({ email, accountId: { $ne: accountId } }, [{ $set: { accountId, acceptedAt: { $ifNull: ["$acceptedAt", at] } } }]);
+    async matchInvites(email, accountId) {
+      const result = await members.updateMany({ email, accountId: { $ne: accountId } }, { $set: { accountId } });
       return result.modifiedCount;
     },
     async deleteMembershipsOf(accountId, email) { await members.deleteMany(email ? { $or: [{ accountId }, { email }] } : { accountId }); },
@@ -114,11 +118,24 @@ export async function openMongoRepo(options: { uri: string; db: string; client?:
     async setReportsStatus(artifactId, status, by) { await reports.updateMany({ artifactId, status: "open" }, { $set: { status, handledBy: by } }); },
 
     async incUsage(accountId, day, field, by = 1) { await usage.updateOne({ _id: `${accountId}|${day}` }, { $inc: { [field]: by }, $setOnInsert: { accountId, day } }, { upsert: true }); },
+    async claimUsage(accountId, day, field, max) {
+      // at max the filter misses the day's record, so the upsert inserts its _id again: a duplicate, and nothing counted
+      try {
+        await usage.updateOne({ _id: `${accountId}|${day}`, $or: [{ [field]: { $lt: max } }, { [field]: { $exists: false } }] },
+          { $inc: { [field]: 1 }, $setOnInsert: { accountId, day } }, { upsert: true });
+        return true;
+      } catch (error) { if (duplicate(error)) return false; throw error; }
+    },
     async appendAudit(record) { await audit.insertOne({ ...record }); },
+    async hitRate(id, windowEndsAt) {
+      const window = await rates.findOneAndUpdate({ _id: id }, { $inc: { n: 1 }, $setOnInsert: { expiresAt: windowEndsAt } }, { upsert: true, returnDocument: "after" });
+      return window?.n ?? 1;
+    },
     async markView(artifactId, day, visitorHash, expiresAt) {
       try { await views.insertOne({ _id: `${artifactId}|${day}|${visitorHash}`, expiresAt }); return true; } catch (error) { if (duplicate(error)) return false; throw error; }
     },
     async deleteDocState(artifactId) { await docs.deleteMany({ _id: { $in: [`doc:${artifactId}`, `room:${artifactId}`] } }); },
+    async ping() { await db.command({ ping: 1 }); },
     async close() { if (!options.client) await client.close(); },
   };
 }

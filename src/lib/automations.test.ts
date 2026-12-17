@@ -62,6 +62,25 @@ describe("the plain sentence", () => {
     expect(plainWhen({ type: "cron", expression: "*/2 9-17 * * 1-5", timeZone: "UTC" })).not.toBe("Every 2 minutes");
   });
 
+  it.each([
+    ["* * * * *", "Every minute"],
+    ["*/1 * * * *", "Every minute"],
+    ["*/2 * * * *", "Every 2 minutes"],
+    ["0 * * * *", "Every hour"],
+    ["15 * * * *", "Every hour at :15"],
+    ["0 */1 * * *", "Every hour"],
+    ["0 */3 * * *", "Every 3 hours"],
+    ["*/10 * * * 1-5", "Every 10 minutes on weekdays"],
+    ["0 * * * MON-FRI", "Every hour on weekdays"],
+  ])("names the repeating cron %s plainly", (expression, label) => {
+    expect(plainWhen({ type: "cron", expression, timeZone: "Asia/Kolkata" })).toBe(label);
+  });
+
+  it("keeps a genuinely odd cron custom", () => {
+    expect(plainWhen({ type: "cron", expression: "*/15 9-17 * * 1-5", timeZone: "UTC" })).toBe("On a custom schedule");
+    expect(plainWhen({ type: "cron", expression: "* 9 * * *", timeZone: "UTC" })).toBe("On a custom schedule");
+  });
+
   it("puts schedules in everyday words", () => {
     expect(plainWhen({ type: "daily", time: "09:00", weekdays: [0, 1, 2, 3, 4, 5, 6] })).toBe("Every day at 9 AM");
     expect(plainWhen({ type: "daily", time: "17:30", weekdays: [5] })).toBe("Every Friday at 5:30 PM");

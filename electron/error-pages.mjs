@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import { handoffPage } from "./pixel-page.mjs";
+import { exitCodeText } from "./process-exit.mjs";
 
 const dataUrl = (html) => `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 
@@ -40,11 +41,14 @@ export function buildErrorPage({ reason = "timeout", logDir, starting = false })
   }));
 }
 
-/** A new GitHub issue about a server that couldn't start, filled in with what helps and nothing private. */
-export function serverProblemReportUrl({ reason, version, platform, arch }) {
+/** A new GitHub issue about a server that couldn't start, filled in with what helps and nothing private. `exit` is the
+ * server's own `{ code, problem }` (its stderr line, already scrubbed); only a server that stopped by itself has one. */
+export function serverProblemReportUrl({ reason, version, platform, arch, exit = null }) {
+  const stoppedItself = exit && (reason === "stopped" || reason === "crashed");
   const body = [
     "### What happened", "dusk bot showed \"dusk bot couldn't start\".", "",
-    `- Reason: ${SERVER_FAILURES[reason] ?? reason}`, `- Version: ${version}`, `- Platform: ${platform} ${arch}`, "",
+    `- Reason: ${SERVER_FAILURES[reason] ?? reason}`, `- Version: ${version}`, `- Platform: ${platform} ${arch}`,
+    ...(stoppedItself ? [`- Exit: ${exitCodeText(exit.code, platform)}${exit.problem ? `: ${exit.problem}` : ""}`] : []), "",
     "Attach server.log from the folder the page names if you can.",
   ].join("\n");
   const url = new URL("https://github.com/DuskBotAI/duskbot/issues/new");

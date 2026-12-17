@@ -48,9 +48,11 @@
   --dur-quick: 150ms;
   --dur-fast: 250ms;
   --dur-medium: 350ms;
+  --dur-slow: 400ms;
   /* the in-place change numbers: a label rolls in 220ms, old content leaves in 120ms, a pop overshoots on the small part only */
   --dur-roll: 220ms; /* taste-ok: label roll from the motion table (10px in 220ms) */
   --dur-leave: 120ms; /* taste-ok: old content out 0.09 to 0.16s before the new comes in */
+  --dur-wait: 60ms; /* taste-ok: new content waits 0.06 to 0.14s for the old to leave */
   --ease-pop: cubic-bezier(0.24, 1.34, 0.38, 1); /* taste-ok: the small-pop fallback curve for a part that can swell */
 }
 
@@ -121,6 +123,7 @@ p { text-wrap-style: pretty; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sink-out { to { opacity: 0; transform: translateY(8px); } }
 .animate-pop-in { animation: pop-in var(--dur-fast) var(--ease-out-soft) both; }
 .animate-pop-out { animation: pop-out var(--dur-quick) var(--ease-out-soft) both; }
 .animate-modal-in { animation: modal-in var(--dur-fast) var(--ease-out-soft) both; }
@@ -128,6 +131,7 @@ p { text-wrap-style: pretty; }
 .animate-fade-in { animation: fade-in var(--dur-fast) var(--ease-out-soft) both; }
 .animate-fade-out { animation: fade-out var(--dur-fast) var(--ease-out-soft) both; }
 .animate-rise-in { animation: rise-in var(--dur-medium) var(--ease-out-soft) both; }
+.animate-sink-out { animation: sink-out var(--dur-quick) var(--ease-out-soft) both; }
 /* a row arrives 6px low and settles; a label rolls 10px up into its line; a new save's mark pops up from the baseline */
 @keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes roll-in { from { opacity: 0; transform: translateY(10px); } }
@@ -139,8 +143,20 @@ p { text-wrap-style: pretty; }
 .list-stale { opacity: 0; transition: opacity var(--dur-leave) var(--ease-out-soft); }
 @media (prefers-reduced-motion: reduce) {
   .animate-pop-in, .animate-rise-in, .animate-modal-in, .animate-row-in, .animate-roll-in { animation-name: fade-in; }
-  .animate-pop-out, .animate-modal-out { animation-name: fade-out; }
+  .animate-pop-out, .animate-modal-out, .animate-sink-out { animation-name: fade-out; }
   .animate-mark-pop { animation: none; }
+}
+
+/* two icons in one slot: the shown one sharp and whole, the other faded, blurred and small */
+.icon-swap { position: relative; display: inline-grid; place-items: center; }
+.icon-swap-icon {
+  grid-area: 1 / 1;
+  transition: opacity var(--dur-fast) ease-in-out, filter var(--dur-fast) ease-in-out, transform var(--dur-fast) ease-in-out;
+}
+.icon-swap[data-state="a"] [data-icon="a"], .icon-swap[data-state="b"] [data-icon="b"] { opacity: 1; filter: blur(0); transform: scale(1); }
+.icon-swap[data-state="a"] [data-icon="b"], .icon-swap[data-state="b"] [data-icon="a"] { opacity: 0; filter: blur(2px); transform: scale(0.25); }
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap-icon { transition: none; }
 }
 
 dialog::backdrop { background: var(--color-scrim); animation: fade-in var(--dur-fast) var(--ease-out-soft) both; }

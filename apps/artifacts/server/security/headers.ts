@@ -18,7 +18,7 @@ export function shellCsp(input: { publicUrl: string; usercontentOrigin: string }
   const ws = `${url.protocol === "https:" ? "wss:" : "ws:"}//${url.host}`;
   const https = url.protocol === "https:";
   return [
-    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://dusk.bot",
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://dusk.bot https://lh3.googleusercontent.com",
     "font-src 'self'", `connect-src 'self' ${ws}`, `frame-src ${input.usercontentOrigin}`, "worker-src 'self' blob:",
     "object-src 'none'", "base-uri 'none'", "form-action 'self' https://dusk.bot", "frame-ancestors 'none'",
     ...(https ? ["upgrade-insecure-requests"] : []),

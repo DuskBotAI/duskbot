@@ -518,7 +518,7 @@ export function relayFetch({ tls: tlsOptions = {}, maxSockets = 8, dial = null, 
       check(one);
     }, checkMs);
     quiet.unref?.();
-    const stop = () => { stream.close(h2Constants.NGHTTP2_CANCEL); if (!answered) reject(signal.reason); };
+    const stop = () => { stream.close(h2Constants.NGHTTP2_CANCEL); if (answered) return; reject(signal.reason); if (body && signal.reason?.name === "TimeoutError" && session === one) { session = null; one.destroy(); } }; // a timed-out post's connection may still pass pings: it goes, so the retry takes a new one
     signal?.addEventListener("abort", stop, { once: true });
     const unanswered = (error) => {
       if (answered) return;
@@ -1072,6 +1072,18 @@ async function probe() {
   return server && answer.status === 200 && answer.body?.reachable === true ? 0 : 3;
 }
 
+/**
+ * why this machine gave no pairing code, as the words the app shows. the dusk bot app on the same computer (a
+ * Chromebook's Linux) holds the server's port and refuses every code that is not its own window's, so the link reached
+ * it instead of this server
+ */
+export function pairingRefusal(environment, { place, retry }) {
+  if (environment?.capabilities?.selfUpdate === "desktop-managed") {
+    return `The dusk bot app on ${place} is using the port the server needs, so the server cannot start. Quit the dusk bot app on ${place}, then ${retry}.`;
+  }
+  return `The dusk bot server on ${place} would not make a pairing code. Restart it with: sudo systemctl restart duskbot, then ${retry}.`;
+}
+
 async function link() {
   const base = env("LINK_BASE"), id = env("LINK_ID"), token = env("LINK_TOKEN");
   const mode = process.env.LINK_MODE === "direct" ? "direct" : "relay";
@@ -1086,7 +1098,10 @@ async function link() {
     local("POST", "/api/auth/pairing", { label: claimed.body.label || "dusk bot app" }),
     local("GET", "/.well-known/duskbot/environment"),
   ]);
-  if (pairing.status !== 200 || typeof pairing.body?.code !== "string") throw new Error(`The dusk bot server here would not make a pairing code (${pairing.status})`);
+  if (pairing.status !== 200 || typeof pairing.body?.code !== "string") {
+    console.error(`the server on 127.0.0.1:${SERVER.port} answered the pairing request with ${pairing.status}`);
+    throw new Error(pairingRefusal(environment.body, { place: "this computer", retry: "paste the line again" }));
+  }
   const via = ADDRESS_VIAS.has(process.env.LINK_VIA ?? "") ? process.env.LINK_VIA : mode;
   const origin = mode === "direct" ? `https://${env("LINK_HOST")}` : null;
   // tailscale and cloudflare hold their own certificates and change their keys, so those addresses go unpinned
@@ -1488,8 +1503,14 @@ export async function control(op, data, context = {}) {
   if (op === "direct-off") { if (context.id) setDirectKey(context.id, null); return { ok: true }; }
   if (op === "pair") {
     // a fresh one-time code for the app's own sign-in here, when its session lapsed (sessions end after 180 days)
-    const answer = await local("POST", "/api/auth/pairing", { label: typeof data?.label === "string" ? data.label.slice(0, 60) : "dusk bot app" });
-    if (answer.status !== 200 || typeof answer.body?.code !== "string") throw new Error("The dusk bot server here would not make a pairing code");
+    const [answer, environment] = await Promise.all([
+      local("POST", "/api/auth/pairing", { label: typeof data?.label === "string" ? data.label.slice(0, 60) : "dusk bot app" }),
+      local("GET", "/.well-known/duskbot/environment").catch(() => ({ body: null })),
+    ]);
+    if (answer.status !== 200 || typeof answer.body?.code !== "string") {
+      console.error(`the server on 127.0.0.1:${SERVER.port} answered the pairing request with ${answer.status}`);
+      throw new Error(pairingRefusal(environment.body, { place: "that computer", retry: "try again" }));
+    }
     return { code: answer.body.code };
   }
   if (op === "claude-token") {
@@ -2283,6 +2304,16 @@ export function envProxy(env = process.env) {
   return (target) => (skip.some((item) => item === "*" || target.hostname === item.replace(/^\./, "") || target.hostname.endsWith(item.startsWith(".") ? item : `.${item}`)) ? null : proxy);
 }
 
+/**
+ * the relay stopped waiting for this post and delivered the later ones: sending it again cannot put its frames back in
+ * order. the app tells a reply that lost bytes by its counts and fails it
+ */
+function lateAfterSkip(status, said, at, log) {
+  if (status !== 409 || !/"code":"gap_skipped"/.test(said)) return false;
+  log(`link: post ${at} reached the relay after it had moved past it; what it carried is lost`);
+  return true;
+}
+
 /** the agent's standby read on the relay: as long as the node allows (55 s), the next one 4 s before it ends */
 export const STANDBY_WAIT_S = 55;
 const STANDBY_AHEAD_MS = 51_000;
@@ -2324,11 +2355,12 @@ export function createTunnelAgent({ base, id, key: keyText, token, origin = null
     let fullSince = null;
     for (let attempt = 0; !stopped; attempt += 1) {
       try {
-        const response = await fetchImpl(`${base}/v1/tunnels/${id}/to-app`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(lane ? { frames, lane: true } : { frames, epoch, seq: at }), signal: AbortSignal.any([abort.signal, AbortSignal.timeout(60_000)]) });
+        const response = await fetchImpl(`${base}/v1/tunnels/${id}/to-app`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(lane ? { frames, lane: true } : { frames, epoch, seq: at, tellLate: true }), signal: AbortSignal.any([abort.signal, AbortSignal.timeout(60_000)]) });
         // read, not cancelled: a cancelled body closes the socket the next post would reuse
         const said = await response.text().catch(() => "");
         if (response.ok && !ordered && !lane) ordered = /"ordered":true/.test(said);
         if (response.ok) { successfulPosts += 1; lastOkAt = Date.now(); pollRetry?.abort(); return true; }
+        if (lateAfterSkip(response.status, said, at, log)) { lastOkAt = Date.now(); return true; }
         if (response.status === 404) { stop("unlinked"); return false; }
         if (response.status === 503 && /"relay_busy"/.test(said)) busyAt = Date.now();
         // the relay holds later posts for this one, or the app reads a moment behind: soon, not after a growing backoff
@@ -2530,10 +2562,11 @@ export function createPhoneHub({ base, id, token, keys, server = SERVER, sync = 
     const post = async (frames, at) => {
       for (let attempt = 0; !closed.signal.aborted; attempt += 1) {
         try {
-          const response = await fetchImpl(`${route}/${cid}/to-app`, { method: "POST", headers, body: JSON.stringify({ frames, epoch, seq: at }), signal: AbortSignal.any([closed.signal, AbortSignal.timeout(60_000)]) });
+          const response = await fetchImpl(`${route}/${cid}/to-app`, { method: "POST", headers, body: JSON.stringify({ frames, epoch, seq: at, tellLate: true }), signal: AbortSignal.any([closed.signal, AbortSignal.timeout(60_000)]) });
           const said = await response.text().catch(() => "");
           if (response.ok && !ordered) ordered = /"ordered":true/.test(said);
           if (response.ok) { successfulPosts += 1; pollRetry?.abort(); return true; }
+          if (lateAfterSkip(response.status, said, at, log)) return true;
           if (response.status === 404) { if (channels.get(cid) === channel) drop(cid); return false; }
         } catch { if (closed.signal.aborted) return false; }
         if (closed.signal.aborted) break;

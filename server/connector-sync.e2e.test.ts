@@ -4,7 +4,7 @@
 // one side is connected and usable on the other, through the move to My Cloud and the way home, and a sign-out or a
 // removal on one side reaches the other.
 import { randomBytes } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -65,7 +65,7 @@ function connectorService() {
       res.end(JSON.stringify({ jsonrpc: "2.0", id: message.id, result }));
     });
   });
-  return { server, mint, apps, seen };
+  return { server, mint, endAll, apps, seen };
 }
 
 let fx: CloudSendFixture;
@@ -209,4 +209,48 @@ it("a computer whose bots moved to My Cloud is not written to, with nothing fail
     expect((await fx.local("DELETE", "/api/move/freeze", {})).body.frozen).toBe(false);
   }
   expect((await syncConnectors(places())).added).toEqual([{ name: "memory", place: "This computer" }]);
+}, hostTimeout(60_000));
+
+it("reconnected on this computer after My Cloud took the sign-in, then closed: My Cloud holds the new one and keeps working", async () => {
+  // connected here first: My Cloud takes the sign-in and this computer borrows, as above
+  expect((await fx.local("POST", "/api/mcp/servers", { name: "crm", type: "http", url: `http://${host}/crm/mcp` })).status).toBe(201);
+  expect((await fx.local("PATCH", "/api/mcp/servers/crm", { enabled: true })).status).toBe(200);
+  const desktop = join(fx.root, "desktop", ".duskbot");
+  /** A sign-in the person finished here just now, as the app stores it and stamps its time. */
+  const signInHere = (pair: { access_token: string; refresh_token: string }) => {
+    const oauth = openMcpOAuthFile(join(desktop, "mcp-oauth.json"));
+    oauth.servers.crm = { url: `http://${host}/crm/mcp`, state: "signed-in", clientId: "fake-public-client", tokenEndpoint: `http://${host}/token`,
+      tokens: { access: pair.access_token, refresh: pair.refresh_token, expiresAt: Date.now() + 9 * 60_000 } };
+    writeFileSync(join(desktop, "mcp-oauth.json"), JSON.stringify(oauth));
+    const times = JSON.parse(readFileSync(join(desktop, "connector-sync.json"), "utf8"));
+    times.signedIn[`http://${host}/crm/mcp`] = Date.now();
+    times.madeHere = { ...times.madeHere, [`http://${host}/crm/mcp`]: true };
+    writeFileSync(join(desktop, "connector-sync.json"), JSON.stringify(times));
+  };
+  service.apps.add("salesforce");
+  signInHere(service.mint());
+  expect((await syncConnectors(places())).moved).toEqual([{ name: "crm", from: "This computer", to: "My Cloud" }]);
+  expect((await signIn(fx.onCloud, "crm")).role).toBe("holder");
+  expect(await tools(fx.onCloud, "crm")).toContain("salesforce_send");
+
+  // connected again on this computer: the provider ends the sign-in My Cloud holds
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  service.endAll();
+  signInHere(service.mint());
+  expect((await signIn(fx.local, "crm")).role).toBe("holder");
+  expect(await tools(fx.onCloud, "crm")).toMatch(/^not usable/u);
+
+  const after = await syncConnectors(places());
+  expect(after.failed).toEqual([]);
+  expect(after.moved).toEqual([{ name: "crm", from: "This computer", to: "My Cloud" }]);
+  expect((await signIn(fx.local, "crm")).role).toBe("lent");
+  expect(await tools(fx.onCloud, "crm")).toContain("salesforce_send");
+  expect(await tools(fx.local, "crm")).toContain("salesforce_send");
+
+  // this computer closes: My Cloud refreshes the new sign-in by itself, and its bots keep their apps
+  const refreshed = service.seen.refreshes;
+  expect((await fx.onCloud("POST", "/api/connector-sync/servers/crm/lend", {})).status).toBe(200);
+  expect(service.seen.refreshes).toBe(refreshed + 1);
+  expect(await tools(fx.onCloud, "crm")).toContain("salesforce_send");
+  expect(service.seen.reused).toBe(false);
 }, hostTimeout(60_000));

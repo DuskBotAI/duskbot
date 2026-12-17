@@ -21,6 +21,15 @@ describe("admission golden tables", () => {
     expect(admit("direct-busy", { ...plain, engineCanSteer: false, followUp: "restart" })).toEqual({ action: "queue", chose: "restart" });
   });
 
+  it("direct-busy: nothing steers into a routine's or an outside event's turn; it runs next, and a chosen restart still restarts", () => {
+    const automation = { carriesImages: false, pendingComputerSelection: false, engineCanSteer: true, automationTurn: true };
+    expect(admit("direct-busy", automation)).toEqual({ action: "queue" });
+    expect(admit("direct-busy", { ...automation, followUp: "steer" })).toEqual({ action: "queue" });
+    expect(admit("direct-busy", { ...automation, carriesImages: true, engineCanSteerImages: true })).toEqual({ action: "queue" });
+    expect(admit("direct-busy", { ...automation, followUp: "queue" })).toEqual({ action: "queue", chose: "queue" });
+    expect(admit("direct-busy", { ...automation, followUp: "restart" })).toEqual({ action: "queue", chose: "restart" });
+  });
+
   it("direct-busy: attachments steer into an engine that takes images mid-turn", () => {
     const images = { carriesImages: true, engineCanSteerImages: true, pendingComputerSelection: false, engineCanSteer: true };
     expect(admit("direct-busy", images)).toEqual({ action: "steer" });

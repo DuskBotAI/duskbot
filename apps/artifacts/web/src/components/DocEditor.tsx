@@ -21,6 +21,10 @@ export interface DocEditorProps {
   title?: string;
 }
 
+/** How long a live document may take to sync before the page says it isn't connecting. */
+const CONNECT_WAIT_MS = 10_000;
+const SHAPE = [56, 100, 94, 72, null, 38, 100, 88];
+
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
 const IMAGE_NOTICE = "Images can be PNG, JPEG, GIF or WebP up to 1 MB";
 
@@ -112,6 +116,27 @@ export function DocEditor({ id, role, title }: DocEditorProps) {
     return () => clearTimeout(t);
   }, [editor, live.synced]);
 
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (live.synced) { setLate(false); return; }
+    const t = setTimeout(() => setLate(true), CONNECT_WAIT_MS);
+    return () => clearTimeout(t);
+  }, [live.synced]);
+
+  if (live.status === "denied" && live.denial === "busy") {
+    return (
+      <div className="de-root">
+        <div className="de-notice" role="alert">
+          <h2>Too many people have this open right now</h2>
+          <p>Try again in a minute.</p>
+          <button type="button" className="de-primary" onClick={() => session.retry()}>
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (live.status === "denied") {
     return (
       <div className="de-root">
@@ -135,7 +160,20 @@ export function DocEditor({ id, role, title }: DocEditorProps) {
           <div className="de-page" data-ready={live.synced}>
             <EditorContent editor={editor} />
           </div>
-          {editor ? <DocEditorStatus editor={editor} live={live} canEdit={canEdit} notice={notice} /> : null}
+          {late && !live.synced ? (
+            <div className="de-notice de-shape-notice" role="alert">
+              <h2>This document isn't connecting</h2>
+              <p>Check your connection, then try again.</p>
+              <button type="button" className="de-primary" onClick={() => location.reload()}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            <div className="de-shape" data-gone={live.synced || undefined} aria-hidden={live.synced || undefined} aria-busy={!live.synced || undefined}>
+              {SHAPE.map((w, i) => (w === null ? <i key={i} /> : <span key={i} style={{ width: `${w}%` }} />))}
+            </div>
+          )}
+          {editor && live.synced ? <DocEditorStatus editor={editor} live={live} canEdit={canEdit} notice={notice} /> : null}
         </div>
         <aside className="de-rail" aria-label="Outline">
           {editor ? <DocEditorOutline editor={editor} /> : null}

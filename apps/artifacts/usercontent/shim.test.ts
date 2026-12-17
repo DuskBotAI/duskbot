@@ -142,7 +142,7 @@ describe("the artifact frame", () => {
   it("is an opaque srcdoc frame with the exact sandbox and permissions", async () => {
     const shim = await loaded();
     expect(shim.frames).toHaveLength(1);
-    expect(shim.frames[0]!.attrs).toEqual({ sandbox: "allow-scripts allow-forms", allow: "fullscreen; clipboard-write", referrerpolicy: "no-referrer", title: "Hi" });
+    expect(shim.frames[0]!.attrs).toEqual({ sandbox: "allow-scripts allow-forms", allow: "fullscreen 'none'; clipboard-write 'none'", referrerpolicy: "no-referrer", title: "Hi" });
     expect(shim.frames[0]!.srcdoc).toBe("srcdoc for Hi");
   });
 

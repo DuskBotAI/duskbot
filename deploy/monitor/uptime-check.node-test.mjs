@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { decide, duration, run, settings } from "./uptime-check.mjs";
+import { check, decide, duration, run, settings } from "./uptime-check.mjs";
 
 const MINUTE = 60_000;
 const cfg = { fails: 2 };
@@ -41,7 +41,7 @@ test("a run mails once, keeps a failed mail for the next run, and stays quiet wh
     };
     const config = { ...settings({ DUSK_UPTIME_TARGETS: "api=https://x.test/v1/health=\"ok\":true", DUSK_UPTIME_TLS: "", DUSK_ALERT_TO: "owner@example.test", DUSK_BREVO_API_KEY: "k", DUSK_UPTIME_STATE: dir }) };
     let t = Date.parse("2026-11-12T10:00:00Z");
-    const go = () => run(config, { fetcher, now: () => (t += MINUTE) });
+    const go = () => run(config, { fetcher, now: () => (t += MINUTE), pause: 0 });
     await go(); await go();
     assert.equal(sent.length, 1);
     assert.match(sent[0].subject, /^something's wrong: api is down$/);
@@ -61,4 +61,21 @@ test("a run mails once, keeps a failed mail for the next run, and stays quiet wh
     const refusedAttempts = 1;
     assert.equal(sent.length, 10 + refusedAttempts);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a network error gets one more try, an http error does not", async () => {
+  const timeout = () => { throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ETIMEDOUT" } }); };
+  const replies = (...steps) => { let n = 0; const fetcher = async () => steps[n++](); return { fetcher, calls: () => n }; };
+  const target = { name: "link", url: "https://link.example/healthz", expect: null };
+
+  const blip = replies(timeout, () => new Response("ok"));
+  assert.deepEqual(await check(target, blip.fetcher, 0), { ok: true, detail: "http 200" });
+  assert.equal(blip.calls(), 2);
+
+  const down = replies(timeout, timeout);
+  assert.deepEqual(await check(target, down.fetcher, 0), { ok: false, detail: "etimedout" });
+
+  const broken = replies(() => new Response("bad", { status: 502 }));
+  assert.deepEqual(await check(target, broken.fetcher, 0), { ok: false, detail: "http 502" });
+  assert.equal(broken.calls(), 1);
 });

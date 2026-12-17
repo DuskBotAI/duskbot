@@ -7,6 +7,7 @@ import { friendlyNowPhrases } from "@/lib/friendly-activity";
 import { t } from "@/lib/i18n";
 import { turnNowPhrases } from "@/lib/live-activity";
 import { nowSteps, type NowStep, type NowStepState } from "@/lib/now-steps";
+import { turnCalls } from "@/lib/live-step-words";
 
 const MARK: Record<NowStepState, string> = { done: "✓", failed: "✕", now: "●" };
 const STATE: Record<NowStepState, LocaleKey> = { done: "chat.now.stateDone", failed: "chat.now.stateFailed", now: "chat.now.stateNow" };
@@ -40,7 +41,8 @@ export function NowCard({ steps, tail }: { steps: readonly NowStep[]; tail?: rea
 export function useTurnNow(bot: Pick<Bot, "id" | "name" | "threadId">, messages: readonly Message[], lastMessage: Message | undefined, live: TurnLive) {
   const status = live.status;
   const exact = turnNowPhrases(status, lastMessage);
-  const shown = friendlyNowPhrases(status, lastMessage);
+  const calls = useMemo(() => turnCalls(messages), [messages]);
+  const shown = friendlyNowPhrases(status, lastMessage, calls);
   const steps = useMemo(() => nowSteps(messages, status), [messages, status]);
   const quiet = status && "quiet" in status ? status.quiet : undefined;
   const tail = status?.activity === "command" && "tail" in status ? status.tail : undefined;

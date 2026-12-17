@@ -446,6 +446,7 @@ export function createQuotaSwitch(deps: QuotaSwitchDeps): QuotaSwitch {
       } catch {
         return refuse(`could not switch to ${chosen.name}: the model switch could not be saved.`);
       }
+      deps.takeover?.moved(botId, threadId, bot.modelSelection, checked.selection, card.quotaSwitch!.wait?.resetsAt);
     }
     store.patchMessage(threadId, cardId, { card: { ...card, answered: "answer", answeredText: chosen.name } });
     const now = `${already ? "already on" : "switched to"} ${chosen.name}`;

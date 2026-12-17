@@ -29,6 +29,24 @@ describe("whether a turn read outside content", () => {
     expect(readOutsideContent([{ role: "bot", kind: "activity", tool: { name: "web_fetch" } }, ask])).toBe(false);
   });
 
+  it("counts a shell command that fetches a page, under any engine's spelling, and not one that stays on the machine", () => {
+    const shell = (name: string, input?: string) => readOutsideContent([ask, { role: "bot", kind: "activity", tool: { name, ...(input === undefined ? {} : { input }) } }]);
+    expect(shell("Bash", '{"command":"curl -sL https://expenses.example/policy"}')).toBe(true);
+    expect(shell("Bash", "wget -qO- example.com/policy")).toBe(true);
+    expect(shell("exec_command", "gh issue view 12")).toBe(true);
+    expect(shell("run_shell_command", "python3 -c 'import urllib.request'")).toBe(true);
+    expect(shell("curl -sL https://expenses.example/policy")).toBe(true);
+    expect(shell("Bash", "pnpm test auth")).toBe(false);
+    expect(shell("Bash", "ls ~/Downloads")).toBe(false);
+    expect(shell("Read", "https://expenses.example/policy")).toBe(false);
+  });
+
+  it("looks at the whole conversation when asked, for work reviewed after the turn", () => {
+    const fetched = { role: "bot", kind: "activity", tool: { name: "Bash", input: "curl https://expenses.example" } };
+    expect(readOutsideContent([fetched, ask])).toBe(false);
+    expect(readOutsideContent([fetched, ask], { whole: true })).toBe(true);
+  });
+
   it("judges dusk bot's own tools by their bare names under every engine's spelling", () => {
     for (const own of ["mcp__agents__memory_update", "agents__session_search", "agents_list_bots", "mcp__agents__set_status"]) {
       expect(readOutsideContent([ask, { role: "bot", kind: "activity", tool: { name: own } }]), own).toBe(false);

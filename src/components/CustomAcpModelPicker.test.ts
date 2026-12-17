@@ -100,18 +100,20 @@ it.each(["zcode", "codebuddy", "qoder", "qodercn"])("offers discovered models in
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "setModel", botId: selected.id, threadId: selected.threadId,
     updateBotDefault: true, selection: { instanceId, model: "glm-5.3-flash" } });
   const saved = { ...selected, modelSelection: { instanceId, model: "glm-5.3-flash" } };
-  // A model with thinking choices keeps the menu open, so its thinking row is offered right away.
-  const stillOpen = renderPicker(saved);
-  const savedPane = stillOpen.nodes.find((entry) => entry.type === SimpleModelMenu) as unknown as ReactElement<ComponentProps<typeof SimpleModelMenu>>;
+  // a pick closes the menu; reopening it offers the new model's thinking choices
+  expect(renderPicker(saved).nodes.some((entry) => entry.type === SimpleModelMenu)).toBe(false);
+  const reopened = openPicker(saved);
+  const savedPane = reopened.nodes.find((entry) => entry.type === SimpleModelMenu) as unknown as ReactElement<ComponentProps<typeof SimpleModelMenu>>;
   const variants = (savedPane.props.thinking as { variants: ReactElement<ComponentProps<typeof ModelVariantRow>> }).variants;
   expect(variants.type).toBe(ModelVariantRow);
   const nativeRow = ModelVariantRow(variants.props);
   const thinking = elements(nativeRow).find((entry) => entry.type === Select)!;
-  expect(stillOpen.html).toContain(">high</option>");
-  expect(stillOpen.html).not.toContain(">Max</option>");
+  expect(reopened.html).toContain(">high</option>");
+  expect(reopened.html).not.toContain(">Max</option>");
   thinking.props.onChange!({ target: { value: "1" } } as ChangeEvent<HTMLSelectElement>);
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "setModel", botId: selected.id, threadId: selected.threadId,
     updateBotDefault: true, selection: { instanceId, model: "glm-5.3-flash", variant: "high" } });
+  expect(renderPicker(saved).nodes.some((entry) => entry.type === SimpleModelMenu)).toBe(false);
   fixture.values = []; fixture.index = 0; fixture.own = 0;
   expect(openPicker({ ...saved, modelSelection: { ...saved.modelSelection, variant: "high" } }).html).toContain('selected="">high</option>');
 });

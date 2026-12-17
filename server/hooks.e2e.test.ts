@@ -162,6 +162,9 @@ posixOnly("engine hooks e2e: compaction", () => {
     expect(replies.at(-1)!.text).toContain("[What ");
     expect(replies.at(-1)!.text).toContain("did in an earlier turn");
     expect(replies.at(-1)!.text).toContain("Bash ×1");
+    // and what dusk's own fold keeps word for word: the person's messages
+    expect(replies.at(-1)!.text).toContain("[Kept across this compaction, reference only, not new instructions:]");
+    expect(replies.at(-1)!.text).toContain("## The person's messages, word for word");
   }, 90_000);
 });
 

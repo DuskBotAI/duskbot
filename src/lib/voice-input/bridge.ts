@@ -16,6 +16,8 @@ export interface VoiceStartOptions {
   endpointMs?: number;
   /** A BCP 47 tag; unset follows the device. */
   locale?: string;
+  /** Names to listen for (the person's bots, the person, products), for recognizers that take hints. */
+  vocabulary?: string[];
 }
 
 export interface VoiceBridge {

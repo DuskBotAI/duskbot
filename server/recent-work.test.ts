@@ -8,6 +8,8 @@ import {
   recentWorkLines,
   recentWorkPrompt,
   RECENT_WORK_MAX_CHARS,
+  teammatesWork,
+  teammatesWorkPrompt,
   turnOutcomeLine,
   whenLabel,
   type RecentWorkStore,
@@ -174,5 +176,43 @@ describe("parseUntil", () => {
     expect(stale("remember my gym days are monday and thursday")).toBe(true);
     expect(stale("Trip planning for the long weekend in Goa next month")).toBe(false);
     expect(stale("Office move")).toBe(false);
+  });
+});
+
+describe("teammatesWork + teammatesWorkPrompt", () => {
+  const now = new Date(2026, 8, 16, 10, 30).getTime();
+  const them = { id: "them", name: "Ledger", threadId: "them-main", tasks: [task("them-cap", "Spending cap")] };
+  const said: Record<string, { at: number; head: string }> = {
+    "them-cap": { at: now - 3_600_000, head: "Noted: the monthly cap is ₹42,000 and rent does not count." },
+    "room-other": { at: now - 7_200_000, head: "Goa it is, ₹6 lakh." },
+    "room-ops": { at: now - 60_000, head: "Deploying now." },
+    "them-old": { at: now - 5 * 86_400_000, head: "old" },
+  };
+  const latest = (threadIds: readonly string[], since: number) => threadIds
+    .flatMap((threadId) => said[threadId] && said[threadId]!.at >= since ? [{ threadId, messageId: `m-${threadId}`, ...said[threadId]! }] : [])
+    .sort((a, b) => b.at - a.at);
+
+  it("lists another bot's chats and the rooms the reader is not in, newest first, never the reader's own rooms", () => {
+    const scout = { id: "scout", name: "Scout", threadId: "scout-main", tasks: [] };
+    const handedOn = { ...task("them-handoff", "From Planner"), openedBy: { botId: "me", name: "Planner", at: now } } as TaskRecord;
+    const withHandoff = { ...them, tasks: [...them.tasks, handedOn] };
+    const handoffLatest = (threadIds: readonly string[], since: number) => [
+      ...(threadIds.includes("them-handoff") ? [{ threadId: "them-handoff", messageId: "m-h", at: now - 1_000, head: "Planner asked for the totals." }] : []),
+      ...latest(threadIds, since),
+    ];
+    const roomStore = { ...store, taskByThread: (botId: string, threadId: string) => botId === "them" && threadId === "them-handoff" ? handedOn : store.taskByThread(botId, threadId),
+      groups: store.groups.map((one) => one.id === "g2" ? { ...one, memberIds: ["them", "scout"] } : one) };
+    const lines = teammatesWork(roomStore, me, [me as never, withHandoff, scout], { userName: "Milind", now, latest: handoffLatest });
+    expect(lines.map((line) => [line.bot, line.threadId])).toEqual([["Ledger", "them-cap"], ["Ledger", "room-other"]]);
+    const prompt = teammatesWorkPrompt(lines, now, "UTC");
+    expect(prompt).toContain("session_search and bot set to its name");
+    expect(prompt).toContain('@Ledger · 1:1 with Milind · "Spending cap" · they said: "Noted: the monthly cap is ₹42,000 and rent does not count."');
+    expect(prompt).toContain('@Ledger · room "Not mine"');
+  });
+
+  it("leaves out a room the reader may not read and threads the filter drops, and says nothing with nothing to show", () => {
+    const lines = teammatesWork(store, me, [them], { userName: "Milind", now, latest, room: (group) => group.id !== "g2", include: (id) => id !== "them-cap" });
+    expect(lines).toEqual([]);
+    expect(teammatesWorkPrompt(lines, now, "UTC")).toBe("");
   });
 });

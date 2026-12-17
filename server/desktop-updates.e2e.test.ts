@@ -278,6 +278,11 @@ describe.skipIf(process.platform === "win32")("a bot's old desktop after an app 
     { server: "the default VPS", name: "Old VPS Bot", defaultAlias: "old-vps", botAlias: undefined },
     { server: "its own VPS", name: "Own VPS Bot", defaultAlias: "new-vps", botAlias: "old-vps" },
   ])("never lands an Auto chat on this computer while its desktop on $server runs an older version", async ({ name, defaultAlias, botAlias }) => {
+    // a bot an earlier case left behind would meet this case's default VPS and start updating its desktop there
+    const config = readFileSync(join(data, "config.json"));
+    data = join(home, `data-${defaultAlias}-${botAlias ?? "default"}`);
+    mkdirSync(data);
+    writeFileSync(join(data, "config.json"), config);
     // No Local VM can be made either, so without the rule the turn would fall through to this computer.
     vm({ noContainers: true });
     rmSync(join(fakeBin, "docker.log"), { force: true });

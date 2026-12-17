@@ -14,6 +14,7 @@ import type { RemoteMcpSpec } from "./contracts.ts";
 export const CLOUD_COMPOSIO_CONNECT_NAME = "composio-connect";
 /** a Composio sign-in this old no longer sends its tab on to the app */
 const CONTINUE_MS = 15 * 60_000;
+const CONNECTED_READ_MS = 15_000;
 /** apps connected this way, so the dashboard's apps report can ask Composio about them */
 const APPS_FILE = "composio-connect-apps.json";
 
@@ -75,11 +76,14 @@ export function createCloudComposioConnect(deps: CloudComposioConnectDeps) {
   const tracked = (): string[] => {
     try { const list = JSON.parse(readFileSync(file, "utf8")) as unknown; return Array.isArray(list) ? list.flatMap((s) => appSlug(s) ?? []) : []; } catch { return []; }
   };
+  let connectedRead: { at: number; slugs: Promise<string[]> } | null = null;
   const untrack = (slug: string) => {
+    connectedRead = null;
     const list = tracked();
     if (list.includes(slug)) try { writeFileAtomic(file, JSON.stringify(list.filter((s) => s !== slug)), { mode: 0o600 }); } catch {}
   };
   const track = (slug: string) => {
+    connectedRead = null;
     const list = tracked();
     if (!list.includes(slug)) try { writeFileAtomic(file, JSON.stringify([...list, slug].slice(-200)), { mode: 0o600 }); } catch {}
   };
@@ -103,6 +107,15 @@ export function createCloudComposioConnect(deps: CloudComposioConnectDeps) {
       const failure = composioCallFailure(error);
       throw new CloudConnectError(failure.body.error, failure.status);
     }
+  }
+
+  async function apps(): Promise<Array<{ slug: string; connected: boolean; pending: boolean }> | null> {
+    const found = composioConnectServer(deps.servers());
+    const spec = found ? await signedInSpec(found).catch(() => null) : null;
+    if (!spec) return null;
+    const answers = await Promise.all(tracked().slice(-40).map(async (slug) => ({ slug, answer: await ask(spec, slug, "list").catch(() => null) })));
+    return answers.filter(({ answer }) => answer?.status === "connected" || answer?.status === "waiting")
+      .map(({ slug, answer }) => ({ slug, connected: answer!.status === "connected", pending: answer!.status === "waiting" }));
   }
 
   return {
@@ -177,16 +190,13 @@ export function createCloudComposioConnect(deps: CloudComposioConnectDeps) {
       return { removed: 1 };
     },
     /** apps connected (or being connected) this way, for the dashboard's apps report; null when Composio Connect is not signed in */
-    async apps(): Promise<Array<{ slug: string; connected: boolean; pending: boolean }> | null> {
-      const found = composioConnectServer(deps.servers());
-      const spec = found ? await signedInSpec(found).catch(() => null) : null;
-      if (!spec) return null;
-      const out: Array<{ slug: string; connected: boolean; pending: boolean }> = [];
-      for (const slug of tracked().slice(-40)) {
-        const answer = await ask(spec, slug, "list").catch(() => null);
-        if (answer?.status === "connected" || answer?.status === "waiting") out.push({ slug, connected: answer.status === "connected", pending: answer.status === "waiting" });
+    apps,
+    /** the apps connected this way, for the connected-apps list on every device; none when Composio Connect is not signed in */
+    connectedSlugs(): Promise<string[]> {
+      if (!connectedRead || now() - connectedRead.at >= CONNECTED_READ_MS) {
+        connectedRead = { at: now(), slugs: apps().catch(() => null).then((listed) => (listed ?? []).filter((app) => app.connected).map((app) => app.slug)) };
       }
-      return out;
+      return connectedRead.slugs;
     },
   };
 }

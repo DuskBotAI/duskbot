@@ -1,6 +1,7 @@
 import { Fragment, useContext, type CSSProperties, type ReactNode } from "react";
 import { mentionClassName, mentionRanges, type MentionBot, type MentionPeer, type MentionPerson } from "@/lib/mentions";
 import { linkRanges } from "@/lib/link-ranges";
+import { WebLink } from "./ChatLinks";
 import { openBot } from "@/state/thread-navigation";
 import { StoreRefContext } from "@/state/store-ref-context";
 import { BotAvatar } from "./Avatar";
@@ -34,7 +35,7 @@ function MentionAt({ bot }: { bot: MentionBot }) {
 
 /**
  * `links` marks web addresses as link pills: "highlight" paints them only (the composer's mirror, which sits under the
- * real field and must never change the text's layout), "open" makes each one a link that opens outside the app.
+ * real field and must never change the text's layout), "open" makes each one a link with its site's mark and hover card.
  * `hoverStart` is where the address under the pointer starts, so the composer can show its box.
  */
 export function MentionText({ text, peers, everyone = false, person, links, hoverStart, command, chips = true }: {
@@ -63,7 +64,7 @@ export function MentionText({ text, peers, everyone = false, person, links, hove
       node = <span className="slash-command" data-text={value} style={{ "--slash-color": range.command } as CSSProperties}>{value}</span>;
     } else if ("link" in range) {
       node = links === "open"
-        ? <a href={range.href} target="_blank" rel="noreferrer" dir="ltr" className="link-pill">{value}</a>
+        ? <WebLink href={range.href}>{value}</WebLink>
         : <span className="link-pill" data-link-start={range.start} data-link-end={range.end} data-href={range.href}
           data-hover={hoverStart === range.start ? "" : undefined}>{value}</span>;
     } else {

@@ -20,7 +20,7 @@ export const MANAGED_BOT_FIELDS = [
 
 /** Security: app settings with no key, sign-in, safety, audit, computer or billing in them. */
 export const MANAGED_APP_FIELDS = [
-  "defaultModelSelection", "newBots", "automaticRecovery", "cacheKeepWarm", "language", "computerName", "talkingStyle", "rooms", "context", "memory", "features",
+  "defaultModelSelection", "newBots", "automaticRecovery", "cacheKeepWarm", "language", "computerName", "talkingStyle", "spokenProgress", "rooms", "context", "memory", "features",
 ] as const;
 const FEATURE_FIELDS: ReadonlySet<string> = new Set([
   "skillAuthoring", "showToolCalls", "browser", "llmThreadTitles", "quickUpdates", "smartSetupChoices", "autoRecall", "skillsLibrary",
@@ -40,8 +40,8 @@ export interface Engine { instanceId: string; displayName: string; snapshot: { s
 export interface DuskManageDeps {
   bot(id: string): BotRecord | undefined;
   bots(): readonly BotRecord[];
-  /** owner-control.ts's answer for this turn. */
-  refusal(botId: string, threadId: string): string | null;
+  /** owner-control.ts's answer for this turn; `writesInstructions` for a change to a SOUL. */
+  refusal(botId: string, threadId: string, writesInstructions?: boolean): string | null;
   /** A workspace move or restore holds every change. */
   frozen(): boolean;
   route(path: string, method: "PATCH", body: Record<string, unknown>): Promise<RouteAnswer>;
@@ -122,10 +122,10 @@ export function createDuskManage(deps: DuskManageDeps) {
         const target = named(from, body.bot);
         return typeof target === "string" ? ctx.json(ctx.res, 404, { error: target }) : ctx.json(ctx.res, 200, { text: await describe(target) });
       }
-      const refused = deps.refusal(from.id, ctx.threadId);
+      const keys = Object.keys(body.changes);
+      const refused = deps.refusal(from.id, ctx.threadId, body.action === "set_bot" && keys.includes("soul"));
       if (refused) return ctx.json(ctx.res, 403, { error: refused });
       if (deps.frozen()) return ctx.json(ctx.res, 409, { error: "dusk bot is moving or restoring this workspace; try again when it is done." });
-      const keys = Object.keys(body.changes);
       if (!keys.length) return ctx.json(ctx.res, 400, { error: "changes is empty: name the settings to change." });
       if (body.action === "set_app") {
         const off = keys.filter((key) => !(MANAGED_APP_FIELDS as readonly string[]).includes(key));

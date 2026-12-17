@@ -88,8 +88,8 @@ const BUDGET_BASELINE: Record<string, number> = {
   "skills+voice+non-chief": 28978,
   "skills+voice+cloud-home": 29081,
   "skills+voice+non-chief+cloud-home": 28995,
-  "skills+voice+x": 29192,
-  "skills+voice+x+team": 29608,
+  "skills+voice+x": 30227,
+  "skills+voice+x+team": 30643,
   "skills+skill-reader": 28702,
   "default+legacy-switches": 28259,
   "default+dusk": 28311,
@@ -189,7 +189,7 @@ const namedHidden = (wire: string) => {
 /** A bridged conversation that needs no harness: a search, a call that is not
  * the shape of one, and a name outside a non-Chief's profile. */
 const BRIDGE_REQUESTS = [
-  { method: "tools/call", params: { name: FIND_TOOL, arguments: { query: "delete one of my routines for good" } } },
+  { method: "tools/call", params: { name: FIND_TOOL, arguments: { query: "cancel a wait I set earlier" } } },
   { method: "tools/call", params: { name: USE_TOOL, arguments: { arguments: { thread_id: 7 } } } },
   { method: "tools/call", params: { name: USE_TOOL, arguments: { name: "propose_team_setup", arguments: {} } } },
 ];
@@ -265,10 +265,16 @@ describe("agents proxy tools/list golden with the tool bridge on", () => {
   it("keeps the same hot tools whatever the role and features, except the ones a profile does not have", () => {
     const hotOf = (name: string) => toolsOf(wires[name]!).slice(0, -2).map((tool) => tool.name);
     const base = hotOf("default");
-    expect(base).toEqual(["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger"]);
+    expect(base).toEqual(["set_status", "send_message", "tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "create_document", "list_rooms", "select_computer", "attach_file", "publish_page", "confirm_purchase", "post_to_room", "request_credential", "request_sign_in", "fill_login", "message_person", "memory_update", "trigger_info", "trigger", "delete_trigger"]);
     for (const name of Object.keys(PROFILES)) {
       const selects = PROFILES[name]!.DUSK_COMPUTER_SELECTION === "1";
-      expect(hotOf(name).filter((tool) => tool !== "send_voice_note" && tool !== "read_skill"), name).toEqual(selects ? base : base.filter((tool) => tool !== "select_computer"));
+      // with artifacts on, create_artifact is listed in create_document's place
+      const artifacts = PROFILES[name]!.DUSK_ARTIFACTS === "1";
+      expect(hotOf(name).includes("create_artifact"), name).toBe(artifacts);
+      // share_artifact changes who can open an artifact: the host counts it as outbound, so it is always listed
+      expect(hotOf(name).includes("share_artifact"), name).toBe(artifacts);
+      expect(hotOf(name).filter((tool) => tool !== "send_voice_note" && tool !== "read_skill" && tool !== "share_artifact").map((tool) => tool === "create_artifact" ? "create_document" : tool), name)
+        .toEqual(selects ? base : base.filter((tool) => tool !== "select_computer"));
       expect(hotOf(name).includes("send_voice_note"), name).toBe(PROFILES[name]!.DUSK_VOICE_NOTES === "1");
       expect(hotOf(name).includes("read_skill"), name).toBe(PROFILES[name]!.DUSK_SKILL_READER === "1");
     }
@@ -337,7 +343,7 @@ describe("agents proxy with the tool bridge on, from the packaged bundle", () =>
     const env = { ...PROFILES["non-chief"]!, ...BRIDGE_ON };
     const fromSource = await proxyAnswers(PROXY_SOURCE, env, BRIDGE_REQUESTS);
     const [found, shapeless, outside] = await proxyAnswers(bundled, env, BRIDGE_REQUESTS);
-    expect((JSON.parse(found!.result!.content![0]!.text) as { matches: Tool[] }).matches[0]!.name).toBe("delete_trigger");
+    expect((JSON.parse(found!.result!.content![0]!.text) as { matches: Tool[] }).matches[0]!.name).toBe("cancel_wait");
     expect(shapeless!.result!.isError).toBe(true);
     expect(shapeless!.result!.content![0]!.text).toContain('use_tool needs { "name": ');
     // a bot that is not a Chief: propose_team_setup is not one of its tools

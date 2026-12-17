@@ -103,3 +103,21 @@ it("bounds S3 bodies, rejects malformed listings, and scrubs upstream errors", a
   await expect(createS3ObjectStore({ ...base, fetch: broken }).get("key")).rejects.toThrow(/^S3 request failed\.$/);
   await expect(createS3ObjectStore({ ...base, fetch: fake(() => new Response(base.secretAccessKey, { status: 500 })) }).get("key")).rejects.toThrow(/^S3 request failed\.$/);
 });
+
+it("stores objects past a page's limit only for a store opened with a larger maxBytes", async () => {
+  const base = { endpoint: "https://s3.test", bucket: "bucket", region: "region", accessKeyId: "key", secretAccessKey: "private-test-secret" };
+  const objects = new Map<string, Buffer>();
+  const fake: typeof fetch = async (input, init) => {
+    const path = new URL(String(input)).pathname;
+    if (init?.method === "PUT") { objects.set(path, Buffer.from(init.body as Uint8Array)); return new Response(""); }
+    const body = objects.get(path);
+    return body ? new Response(new Uint8Array(body)) : new Response("", { status: 404 });
+  };
+  const big = Buffer.alloc(PAGE_MAX_BYTES * 2, 7);
+  await expect(createS3ObjectStore({ ...base, fetch: fake }).put("art/big", big, { contentType: "application/json" })).rejects.toThrow("too large");
+  const wide = createS3ObjectStore({ ...base, fetch: fake, maxBytes: PAGE_MAX_BYTES * 3 });
+  await wide.put("art/big", big, { contentType: "application/json" });
+  expect((await wide.get("art/big"))?.body.equals(big)).toBe(true);
+  await expect(createS3ObjectStore({ ...base, fetch: fake }).get("art/big")).rejects.toThrow("too large");
+  expect(() => createS3ObjectStore({ ...base, maxBytes: 0 })).toThrow("Invalid S3 configuration.");
+});

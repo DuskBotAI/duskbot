@@ -34,6 +34,13 @@ export function serviceWord(name) {
 }
 
 const PROBLEM = /\b(error|fatal|abort(ed)?|panic|exception|assert(ion)?|segmentation|terminat(e|ing)|mutex|out of memory|oom)\b/i;
+// the header Node prints for an uncaught throw or rejection: TypeError, RangeError, DataDirLeaseError, with or without a
+// [code]; the words above miss them
+const THROWN = /^\s*(?:Uncaught\s+)?[A-Z][\w$]*(?:Error|Exception)(?:\s*\[[\w-]+\])?:/;
+// the server's own lines when it cannot open its port, after which it exits 1
+const NO_LISTEN = /\b(?:cannot|failed to) listen\b|\bE(?:ADDRINUSE|ACCES)\b/;
+// a stack frame names a function, not the failure
+const FRAME = /^\s+at\s/;
 // the crashpad client's own line on Windows when a process crashes with no crash handler; it says only that, and would
 // hide the line that named the failure
 const CRASHPAD_NOISE = /crashpad[\\/]client[\\/]crashpad_client_win\.cc:\d+\] not connected\s*$/;
@@ -47,7 +54,7 @@ export function createStderrTail(limit = 40) {
       if (lines.length > limit) lines.splice(0, lines.length - limit);
     },
     problem() {
-      for (let i = lines.length - 1; i >= 0; i--) if (PROBLEM.test(lines[i]) && !CRASHPAD_NOISE.test(lines[i])) return scrubText(lines[i]).slice(0, 160);
+      for (let i = lines.length - 1; i >= 0; i--) if (!FRAME.test(lines[i]) && (PROBLEM.test(lines[i]) || THROWN.test(lines[i]) || NO_LISTEN.test(lines[i])) && !CRASHPAD_NOISE.test(lines[i])) return scrubText(lines[i]).slice(0, 160);
       return null;
     },
   };

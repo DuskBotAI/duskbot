@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { artifactPanelState } from "@/components/artifacts/panel-state";
 import { writeComputerPanelView } from "@/lib/computer-panel-view";
 import { listenLiveFrames } from "@/lib/live-events";
 import type { Action, Bot } from "@/state/store";
@@ -14,8 +15,8 @@ export function browserCallStart(frame: BrowserStart): { threadId: string; turnI
 }
 
 /** The bot starting to browse in a turn opens the panel's Computer tab on its browser, once per turn, so the person sees
- * it without looking for it. Another panel tab the person has open is left as it is. Desktop app only: it shows that
- * browser. */
+ * it without looking for it. Another panel tab the person has open is left as it is, and so is an artifact docked beside
+ * the chat: the bot's own browsing never takes its room. Desktop app only: it shows that browser. */
 export function useBrowserPanelReveal({ bot, active, panel, dispatch }: {
   bot: Pick<Bot, "id" | "threadId" | "browser"> | undefined;
   active: boolean;
@@ -38,6 +39,7 @@ export function useBrowserPanelReveal({ bot, active, panel, dispatch }: {
       revealed.current.add(turn);
       if (revealed.current.size > 200) revealed.current.delete(revealed.current.values().next().value!);
       if (tab !== null && tab !== "computer") return;
+      if (artifactPanelState().open) return;
       writeComputerPanelView(selected.id, "browser");
       dispatch({ type: "toggleComputer", open: true });
     },

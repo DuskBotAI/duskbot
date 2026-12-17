@@ -1,4 +1,4 @@
-import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
+import { HocuspocusProvider, HocuspocusProviderWebsocket, WebSocketStatus } from "@hocuspocus/provider";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import * as Y from "yjs";
 import { ARTIFACT_ROUTES } from "../../../../../shared/artifacts.ts";
@@ -19,8 +19,54 @@ export interface PresencePeer extends LivePeer {
 
 export type LiveStatus = "connecting" | "saving" | "saved" | "offline" | "denied";
 
+/** Why the live service turned this person away: no access, or a refusal worth trying again (a full room). */
+export type LiveDenial = "access" | "busy";
+
+/** The live service's refusal reasons; a reason not listed here is treated as "busy", so the page offers Try again. */
+export const LIVE_REFUSALS: Record<string, LiveDenial> = {
+  "permission-denied": "access",
+  forbidden: "access",
+  "unknown document": "access",
+  "room-full": "busy",
+  room_full: "busy",
+  full: "busy",
+};
+
+export function liveDenial(reason: string): LiveDenial {
+  return Object.hasOwn(LIVE_REFUSALS, reason) ? LIVE_REFUSALS[reason]! : "busy";
+}
+
+/** Only these answers to a token request mean no; a 429, a 5xx or a dropped connection is retried. */
+const TOKEN_REFUSED = new Set([401, 403, 404, 410]);
+
+export function tokenRefused(error: unknown): boolean {
+  const status = (error as { status?: unknown } | null)?.status;
+  return typeof status === "number" && TOKEN_REFUSED.has(status);
+}
+
+export function tokenBackoff(attempt: number, random = Math.random): number {
+  const base = Math.min(15_000, 500 * 2 ** attempt);
+  return Math.round(base * (0.75 + random() * 0.5));
+}
+
+export class TokenSuperseded extends Error {}
+
+/** Fetches a token, retrying with backoff until it arrives, the server refuses, or a newer attempt replaces this one. */
+export async function fetchToken(get: () => Promise<string>, current: () => boolean, sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await get();
+    } catch (error) {
+      if (tokenRefused(error)) throw error;
+    }
+    await sleep(tokenBackoff(attempt));
+    if (!current()) throw new TokenSuperseded("live token superseded");
+  }
+}
+
 export interface LiveSnapshot {
   status: LiveStatus;
+  denial: LiveDenial | null;
   synced: boolean;
   writable: boolean;
   full: boolean;
@@ -51,7 +97,7 @@ let config: LiveConfig = {
       headers: { "content-type": "application/json", "x-dusk-art-csrf": csrfToken() },
       body: "{}",
     });
-    if (!res.ok) throw new Error(`live token ${res.status}`);
+    if (!res.ok) throw Object.assign(new Error(`live token ${res.status}`), { status: res.status });
     const body = (await res.json()) as { token?: unknown };
     if (typeof body.token !== "string") throw new Error("live token missing");
     return body.token;
@@ -70,7 +116,9 @@ export class LiveSession {
   readonly doc = new Y.Doc();
   readonly provider: HocuspocusProvider;
   private readonly socket: HocuspocusProviderWebsocket;
-  private snapshot: LiveSnapshot = { status: "connecting", synced: false, writable: false, full: false, me: null, lastVersion: null };
+  private snapshot: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, full: false, me: null, lastVersion: null };
+  private tokenRun = 0;
+  private tokenFailure: "refused" | "superseded" | null = null;
   private readonly listeners = new Set<() => void>();
   private online = typeof navigator === "undefined" ? true : navigator.onLine;
   refs = 0;
@@ -82,11 +130,11 @@ export class LiveSession {
       websocketProvider: this.socket,
       name: liveDocName("doc", artifactId),
       document: this.doc,
-      token: () => config.getToken(artifactId),
+      token: () => this.token(),
       onSynced: () => this.patch({ synced: true }),
       onStatus: () => this.refresh(),
       onUnsyncedChanges: () => this.refresh(),
-      onAuthenticationFailed: () => this.patch({ status: "denied" }),
+      onAuthenticationFailed: ({ reason }) => this.denied(reason),
       onStateless: ({ payload }) => this.note(payload),
     });
     this.provider.attach();
@@ -94,6 +142,41 @@ export class LiveSession {
       window.addEventListener("online", this.onNetwork);
       window.addEventListener("offline", this.onNetwork);
     }
+  }
+
+  /** Hocuspocus reports a token fetch that throws as an authentication failure, so only a real refusal may throw. */
+  private async token(): Promise<string> {
+    const run = ++this.tokenRun;
+    try {
+      return await fetchToken(() => config.getToken(this.artifactId), () => run === this.tokenRun);
+    } catch (error) {
+      this.tokenFailure = error instanceof TokenSuperseded ? "superseded" : "refused";
+      throw error;
+    }
+  }
+
+  private denied(reason: string): void {
+    const failure = this.tokenFailure;
+    this.tokenFailure = null;
+    if (failure === "superseded") return;
+    this.patch({ status: "denied", denial: failure === "refused" ? "access" : liveDenial(reason) });
+  }
+
+  /** Connects again in place, keeping any typing not yet sent. */
+  retry(): void {
+    this.snapshot = { ...this.snapshot, status: "connecting", denial: null };
+    for (const fn of this.listeners) fn();
+    if (this.socket.status !== WebSocketStatus.Connected) {
+      void this.socket.connect();
+      return;
+    }
+    // @hocuspocus/provider 4.8: connect() is a no-op until the old socket has finished closing
+    const again = () => {
+      this.socket.off("disconnect", again);
+      void this.socket.connect();
+    };
+    this.socket.on("disconnect", again);
+    this.socket.disconnect();
   }
 
   private onNetwork = () => {
@@ -146,6 +229,7 @@ export class LiveSession {
   };
 
   destroy(): void {
+    this.tokenRun++;
     if (typeof window !== "undefined") {
       window.removeEventListener("online", this.onNetwork);
       window.removeEventListener("offline", this.onNetwork);
@@ -199,7 +283,7 @@ export function useLiveSession(artifactId: string): LiveSession {
   return session;
 }
 
-const NOT_LIVE: LiveSnapshot = { status: "connecting", synced: false, writable: false, full: false, me: null, lastVersion: null };
+const NOT_LIVE: LiveSnapshot = { status: "connecting", denial: null, synced: false, writable: false, full: false, me: null, lastVersion: null };
 
 export function useLiveState(artifactId: string): LiveSnapshot {
   const session = useSessionFor(artifactId);

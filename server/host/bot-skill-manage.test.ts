@@ -17,10 +17,11 @@ const id = (name: string) => `${name}-${process.pid}-${Date.now()}-${counter++}`
 const OWNER_TURN: ControlTurn = {
   owned: true, team: false, cloudHome: false, cloudOwners: false, room: false, chatApp: false, guest: false, botApi: false,
   outsideDriven: false, fenced: false, handedOn: false, personStarted: true, routineRun: null, readOutside: false,
+  writesInstructions: false,
 };
 
 function call(sender: RosterMember, bots: RosterMember[], body: unknown, turn: ControlTurn = OWNER_TURN) {
-  const manage = createBotSkillManage({ bots: () => bots, refusal: () => ownerControlRefusal(turn) });
+  const manage = createBotSkillManage({ bots: () => bots, refusal: (_bot, _thread, writesInstructions) => ownerControlRefusal({ ...turn, writesInstructions: Boolean(writesInstructions) }) });
   let answer: { status: number; body: Record<string, unknown> } | null = null;
   const json = ((_res: ServerResponse, status: number, payload: unknown) => {
     answer = { status, body: payload as Record<string, unknown> };
@@ -99,6 +100,11 @@ describe("manage_bot_skills: the internal route", () => {
       const { answer } = await call(chief, [chief, writer], { action: "install", forBotId: writer.id, skillMd: SKILL("blog-writer") }, turn);
       expect(answer.status).toBe(403);
     }
+    expect(listSkills(writer.id)).toEqual([]);
+
+    const afterPage = { ...OWNER_TURN, readOutside: true };
+    expect((await call(chief, [chief, writer], { action: "install", forBotId: writer.id, skillMd: SKILL("blog-writer") }, afterPage)).answer).toMatchObject({ status: 403, body: { error: CONTROL_REFUSALS.readOutside } });
+    expect((await call(chief, [chief, writer], { action: "list", forBotId: writer.id }, afterPage)).answer.status).toBe(200);
     expect(listSkills(writer.id)).toEqual([]);
 
     const mine = { id: id("mine"), name: "Mine", createdBy: "a@example.test" };

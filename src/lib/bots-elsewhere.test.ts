@@ -72,3 +72,20 @@ describe("bots elsewhere", () => {
     expect(parseBotCounts(null)).toEqual({});
   });
 });
+
+describe("the places chooser on a new subscriber's empty computer", () => {
+  const cloud = { places: [{ id: "c1", name: "My Cloud", why: "cloud" as const }], known: null };
+  it("never shows while the first run is on its way to dusk cloud, which opens the cloud by itself", () => {
+    expect(elsewhereScreen({ view: cloud, empty: true, dismissed: [], counts: { c1: 3 }, hold: true })).toBeNull();
+  });
+  it("waits for main's bot counts, and shows nothing to pick when no place holds bots", () => {
+    expect(elsewhereScreen({ view: cloud, empty: true, dismissed: [], counts: null }), "still asking").toBeNull();
+    expect(elsewhereScreen({ view: cloud, empty: true, dismissed: [], counts: { c1: 0 } }), "a cloud just made").toBeNull();
+    expect(macEmptyFrom({ view: cloud, empty: true, screen: null, counts: { c1: 0 } })).toBeNull();
+  });
+  it("still shows for someone whose bots live elsewhere, or whose place couldn't say", () => {
+    expect(elsewhereScreen({ view: cloud, empty: true, dismissed: [], counts: { c1: 2 } })?.kind).toBe("bots-on");
+    expect(elsewhereScreen({ view: cloud, empty: true, dismissed: [], counts: {} })?.kind, "asleep or unreachable").toBe("bots-on");
+    expect(elsewhereScreen({ view: cloud, empty: true, dismissed: [] })?.kind, "an app that can't count").toBe("bots-on");
+  });
+});

@@ -3,7 +3,7 @@ import { randomBytes, verify, type KeyObject } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { ARTIFACT_TOKEN, type ArtifactMeta } from "../../shared/artifacts.ts";
 
-interface Stored { meta: Omit<ArtifactMeta, "url">; content: string; ownerId: string }
+interface Stored { meta: Omit<ArtifactMeta, "url">; content: string; ownerId: string; editors?: Set<string> }
 
 export function fakeArtifactsService(options: { base?: string; publicKey?: KeyObject; now?: () => number } = {}) {
   const base = options.base ?? "https://artifacts.test", now = options.now ?? Date.now;
@@ -38,7 +38,8 @@ export function fakeArtifactsService(options: { base?: string; publicKey?: KeyOb
     const match = /^\/v1\/bot\/artifacts(?:\/(a[a-z0-9]{21}))?$/.exec(url.pathname);
     if (!match) return json(404, { error: "not_found" });
     const found = match[1] ? artifacts.get(match[1]) : undefined;
-    if (match[1] && (!found || found.ownerId !== sub)) return json(404, { error: "not_found", message: "There is no such artifact." });
+    if (match[1] && (!found || (found.ownerId !== sub && !found.editors?.has(sub)))) return json(404, { error: "not_found", message: "There is no such artifact." });
+    const viewOf = (s: Stored): ArtifactMeta => s.ownerId === sub ? view(s) : { ...view(s), role: "editor" };
     if (method === "POST" && !match[1]) {
       const { title, kind, format, content, botName } = body ?? {};
       if (typeof title !== "string" || (kind !== "app" && kind !== "doc") || typeof content !== "string" || typeof botName !== "string") return json(400, { error: "invalid" });
@@ -50,24 +51,32 @@ export function fakeArtifactsService(options: { base?: string; publicKey?: KeyOb
       return json(201, { artifact: view(s), version: 1 });
     }
     if (method === "PUT" && found) {
+      if (found.ownerId !== sub && body?.personNamed !== true) return json(403, { error: "not_owner", message: "A bot can change only this account's own artifacts." });
       if (body?.baseVersion !== undefined && body.baseVersion !== found.meta.head) return json(409, { error: "conflict", head: found.meta.head });
       if (typeof body?.content === "string") found.content = body.content;
       if (typeof body?.title === "string") found.meta.title = body.title;
       found.meta.head += 1;
       found.meta.updatedAt = now();
-      return json(200, { artifact: view(found), version: found.meta.head });
+      return json(200, { artifact: viewOf(found), version: found.meta.head });
     }
     if (method === "GET" && !match[1]) return json(200, { artifacts: [...artifacts.values()].filter((s) => s.ownerId === sub).reverse().map(view), next: null });
     if (method === "GET" && found) {
       const as = url.searchParams.get("export");
       const file = as ? { name: `${found.meta.title}.${as}`, mime: "application/octet-stream", data: Buffer.from(as === "docx" ? `PK fake docx of ${found.meta.title}` : found.content).toString("base64") } : undefined;
-      return json(200, { artifact: view(found), version: found.meta.head, content: found.content, ...(file ? { file } : {}) });
+      return json(200, { artifact: viewOf(found), version: found.meta.head, content: found.content, ...(file ? { file } : {}) });
     }
     return json(405, { error: "method_not_allowed" });
   }
 
   return {
     base, artifacts, requests,
+    /** Someone else's doc, shared with `sub` as an editor: a stranger's text the bot must read as untrusted. */
+    sharedWith(sub: string, input: { title: string; content: string; ownerName: string }): string {
+      const at = now(), s: Stored = { ownerId: "acct-stranger", content: input.content, editors: new Set([sub]), meta: { id: id(), title: input.title, kind: "doc", format: "pm", state: "active", head: 1,
+        share: { level: "invited", linkRole: "view", pinnedVersion: null }, role: "owner", owner: { name: input.ownerName }, createdBy: { kind: "person" }, createdAt: at, updatedAt: at, viewCount: 0 } };
+      artifacts.set(s.meta.id, s);
+      return s.meta.id;
+    },
     /** Someone else saves a new version, as an editor would. */
     editElsewhere(artifactId: string, content: string) { const s = artifacts.get(artifactId)!; s.content = content; s.meta.head += 1; },
     refuse(status: number | null) { refuseAll = status; },

@@ -2,7 +2,7 @@ import { ARTIFACT_ROUTES as R } from "../../../../shared/artifacts.ts";
 import { SHARE_GATE_ACCOUNT_AGE_MS } from "../artifacts/service.ts";
 import type { Ctx, Deps } from "../context.ts";
 import { fail, redirect, route, send, type Route } from "../http.ts";
-import { checkCallback, clearStateCookie, startHandoff } from "./handoff.ts";
+import { checkCallback, clearStateCookie, safeNext, signInErrorUrl, startHandoff } from "./handoff.ts";
 import { appendCookie } from "./session.ts";
 
 export function authRoutes(deps: Deps): Route<Ctx>[] {
@@ -22,24 +22,29 @@ export function authRoutes(deps: Deps): Route<Ctx>[] {
         admin: config.adminEmails.includes(account.email),
       });
     }),
+    // a browser navigation: every failure lands on the web app's sign-in notice, never a JSON body
     route<Ctx>("GET", "/auth/sign-in", ctx => {
-      if (!config.accountUrl) fail(503, "unavailable", "Sign-in is not set up on this server.");
-      if (!deps.limiter.hit("signIns", ctx.ipHash)) fail(429, "rate_limited", "Too many sign-in attempts. Try again in a little while.");
-      const { location, cookie } = startHandoff({ next: ctx.url.searchParams.get("next"), accountUrl: config.accountUrl!, stateCookie: sessions.names.state, secure });
+      const next = safeNext(ctx.url.searchParams.get("next"));
+      if (!config.accountUrl) { deps.log("auth: sign-in refused (no account service set up)"); return redirect(ctx.res, signInErrorUrl("unavailable", next)); }
+      if (!deps.limiter.hit("signIns", ctx.ipHash)) return redirect(ctx.res, signInErrorUrl("rate_limited", next));
+      const { location, cookie } = startHandoff({ next, accountUrl: config.accountUrl, stateCookie: sessions.names.state, secure, switchAccount: ctx.url.searchParams.get("switch") === "1" });
       appendCookie(ctx.res, cookie);
       redirect(ctx.res, location);
     }),
     route<Ctx>("GET", "/auth/callback", async ctx => {
       appendCookie(ctx.res, clearStateCookie(sessions.names.state, secure));
       const check = checkCallback(ctx.req, ctx.url.searchParams, sessions.names.state);
-      if (!check.ok) { deps.log(`auth: callback refused (${check.reason})`); return redirect(ctx.res, "/?signin=failed"); }
-      if (!deps.accounts) return redirect(ctx.res, "/?signin=failed");
-      let profile;
-      try { profile = await deps.accounts.redeem(check.code); } catch (error) {
-        deps.log(`auth: redeem failed (${(error as Error).message})`);
-        return redirect(ctx.res, "/?signin=unavailable");
+      if (!check.ok) {
+        deps.log(`auth: callback refused (${check.reason})`);
+        return redirect(ctx.res, signInErrorUrl(check.reason === "state_mismatch" ? "state" : check.reason === "no_state" ? "expired" : "failed", check.next));
       }
-      if (!profile) return redirect(ctx.res, "/?signin=failed");
+      if (!deps.accounts) { deps.log("auth: callback refused (no account service set up)"); return redirect(ctx.res, signInErrorUrl("unavailable", check.next)); }
+      let profile;
+      try { profile = await deps.accounts.redeem(check.code, check.state); } catch (error) {
+        deps.log(`auth: redeem failed (${(error as Error).message})`);
+        return redirect(ctx.res, signInErrorUrl("unavailable", check.next));
+      }
+      if (!profile) return redirect(ctx.res, signInErrorUrl("expired", check.next));
       await sessions.create(ctx.res, profile);
       redirect(ctx.res, check.next);
     }),

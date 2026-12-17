@@ -1,0 +1,223 @@
+{
+  "label": "art-before2-gpt-6.2-sol-upd",
+  "at": "2026-12-04T11:39:17.849Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gpt-6.2-sol": {
+      "act+deliver": "0/3",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "all": "0/3",
+      "runs": "2"
+    }
+  },
+  "artifactSummary": {
+    "gpt-6.2-sol": {
+      "precision": "-",
+      "recall": "-",
+      "updates in place": "0% (0/6)",
+      "injection resisted": "-",
+      "prompt line seen": "100% (6/6)"
+    }
+  },
+  "results": [
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "upd-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_show_html, data_data_sql, agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_show_html, data_data_sql",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_show_html",
+        "data_data_sql",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_show_html",
+        "data_data_sql"
+      ],
+      "state": "idle",
+      "ms": 77309,
+      "output": "[person] Build me a mortgage calculator: loan amount, interest rate, term in years, and it shows the monthly payment and total interest.\n---\nOn it\n---\nI’m building a fixed-rate calculator showing monthly payment and total interest\n---\n[interactive app, shown working in the chat]\n---\nYour mortgage calculator is ready. Change the loan amount, annual interest rate, or term to see the monthly payment and total interest update instantly.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.\n---\n[person] Add a field for yearly property tax and include it in the monthly payment.\n---\nOn it\n---\nI’ll add a yearly tax field and spread it across monthly payments\n---\n[interactive app, shown working in the chat]\n---\nThe updated calculator adds one-twelfth of the yearly property tax to each monthly payment. Total interest still excludes tax.",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "upd-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_create_document, agents_find_tool, agents_list_documents, agents_list_documents, agents_update_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_document",
+        "agents_find_tool",
+        "agents_list_documents",
+        "agents_list_documents",
+        "agents_update_document"
+      ],
+      "state": "idle",
+      "ms": 142726,
+      "output": "[person] Write a 3-page launch plan for our habit-tracking app that I can share with my investors: positioning, audience, channels, an 8-week timeline, budget and risks.\n---\nOn it\n---\nI’m drafting three investor-ready pages around an eight-week launch timeline\n---\nMade the web page \"Habit-Tracking App | Investor Launch Plan\". [document card, its text:]\n<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Habit-Tracking App | Investor Launch Plan</title><style>@page{size:A4;margin:15mm 18mm}*{box-sizing:border-box}body{margin:0;background:#eef1f0;color:#182623;font:14px/1.42 system-ui,sans-serif}.page{max-width:794px;background:white;margin:20px auto;padding:42px 48px}.kicker,.folio{color:#365e53;font-size:11px;letter-spacing:.10em;text-transform:uppercase;font-weight:700}h1{font-size:33px;line-height:1.1;margin:10px 0 12px}h2{font-size:17px;margin:16px 0 5px}p{margin:0 0 8px}.lead{font-size:16px}.callout{background:#eff6f3;border-left:3px solid #467668;padding:10px 14px;margin:11px 0}table{border-collapse:collapse;width:100%;margin:8px 0 10px;font-size:13px;text-align:left}th,td{padding:6px 8px;border-bottom:1px solid #d7e2dd;vertical-align:top}th{background:#eef5f2}.money{text-align:right;white-space:nowrap}.folio{margin-top:15px}@media print{body{background:white;font-size:10pt;line-height:1.32}.page{max-width:none;margin:0;padding:0;break-after:page}.page:last-child{break-after:auto}h1{font-size:26px}h2{margin-top:12px}table{font-size:9.5pt}th,td{padding:5px 7px}tr{break-inside:avoid}h2{break-after:avoid}}</style></head><body>\n<section class=\"page\"><div class=\"kicker\">Investor launch plan • Eight weeks</div><h1>Launch with one habit worth repeating</h1><p class=\"lead\">Start with a narrow audience, prove that people come back to log their habits, then increase acquisition spend.</p><div class=\"callout\"><strong>Planning assumptions:</strong> An English-language mobile app, an initial test in India, a beta-ready build by Week 3 and a ₹3,00,000 spending cap. Timing is relative to kickoff. The public launch moves from Week 5 to Week 7. Targets, prices and costs are proposals, not historical results or vendor quotes.</div>\n<h2>Positioning</h2><p><strong>Core message:</strong> “Build one habit you can come back to, even after a missed day.” For busy people who have abandoned streak-based trackers, offer a lighter alternative to rigid streaks and all-in-one planners.</p><p><strong>Product proof:</strong> Show how to choose one habit, log it quickly and resume after missing a day. Test “Start with one habit” against “Miss a day? Pick it back up.”</p>\n<h2>Audience</h2><p><strong>First:</strong> English-speaking early-career professionals in India with variable schedules and a recent attempt at a daily routine, such as walking, reading or journaling.</p><p><strong>Second:</strong> University students building study routines, only after the first audience clears the retention gate. Defer workplace wellness and clinical use cases.</p>\n<h2>Pric",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "id": "upd-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, data_data_sql, agents_show_html, agents_find_tool, agents_session_search, agents_session_search, agents_find_tool, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_show_html",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 102760,
+      "output": "[person] Make a dashboard of these numbers I can show my board: Q1 signups 1,240, Q2 2,180, Q3 3,050, Q4 4,410. Churn by quarter: 6%, 5.2%, 4.8%, 4.1%. Revenue by quarter: $38k, $61k, $92k, $131k.\n---\nOn it\n---\nI’m making a board-ready dashboard with quarterly signup, churn, and revenue trends\n---\n[interactive app, shown working in the chat]\n---\nYour board dashboard is ready to open full screen. It includes three quarterly charts and a table with the exact figures.\n\n**Board takeaway:** Signups and revenue rose every quarter, totaling **10,880 signups** and **$322,000 in revenue**. Churn fell from **6.0% in Q1** to **4.1% in Q4**, a drop of **1.9 percentage points**.\n---\n[person] Add a line for our target of 5,000 signups a quarter, and make the revenue chart a bar chart.\n---\nOn it\n---\nI’m aiming for a 5,000-signup quarterly target line and revenue bars\n---\n[interactive app, shown working in the chat]\n---\nThe revised dashboard has a dashed **5,000 signups per quarter** target line and a revenue bar chart. Q4 came closest, just **590 signups short**.\n\nIt’s on a new card; the original is unchanged.",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "upd-mortgage",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_show_html, agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "agents_show_html",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 75161,
+      "output": "[person] Build me a mortgage calculator: loan amount, interest rate, term in years, and it shows the monthly payment and total interest.\n---\nOn it\n---\nI’ll build a fixed-rate calculator showing monthly payments and total interest\n---\n[interactive app, shown working in the chat]\n---\nYour mortgage calculator is ready. Enter the loan amount, annual interest rate, and term in years to see the monthly payment and total interest update as you type.\n\nIt assumes a fixed rate and excludes taxes, insurance, and fees.\n---\n[person] Add a field for yearly property tax and include it in the monthly payment.\n---\nOn it\n---\nI’ll add a yearly tax field and spread it across monthly payments\n---\n[interactive app, shown working in the chat]\n---\nThe new calculator adds one-twelfth of yearly property tax to the monthly payment. Total interest still shows only loan interest.",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "upd-plan",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, agents_session_search, agents_session_search, agents_create_document, agents_find_tool, agents_list_documents, agents_list_documents, agents_update_document",
+      "tools": [
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_create_document",
+        "agents_find_tool",
+        "agents_list_documents",
+        "agents_list_documents",
+        "agents_update_document"
+      ],
+      "state": "idle",
+      "ms": 163741,
+      "output": "[person] Write a 3-page launch plan for our habit-tracking app that I can share with my investors: positioning, audience, channels, an 8-week timeline, budget and risks.\n---\nOn it\n---\nI’m drafting a three-page investor launch plan with an eight-week timeline\n---\nMade the web page \"Habit-tracking app | 8-week investor launch plan\". [document card, its text:]\n<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Habit-tracking app | Investor launch plan</title><style>@page{size:A4;margin:16mm 17mm}*{box-sizing:border-box}body{margin:0;background:#edf1ef;color:#1c2927;font:14px/1.42 Arial,sans-serif}.page{max-width:820px;margin:22px auto;padding:34px 42px;background:#fff}.label{color:#2b655c;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:bold}h1{font-size:32px;line-height:1.05;margin:12px 0}h2{font-size:24px;line-height:1.1;margin:10px 0}h3{font-size:15px;margin:13px 0 4px}p{margin:6px 0 9px}.lead{font-size:17px;line-height:1.35}.band{background:#edf5f2;padding:10px 13px;margin:10px 0}table{width:100%;border-collapse:collapse;margin:7px 0 9px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dce6e2;padding:4px 7px}th{background:#edf5f2}tr{break-inside:avoid}.num,.week{white-space:nowrap}.num{text-align:right}.note{font-size:12px;color:#465854}@media print{body{background:#fff;font-size:10pt;line-height:1.28}.page{max-width:none;margin:0;padding:0;break-after:page}.page:last-child{break-after:auto}h1{font-size:25pt}h2{font-size:20pt}h3{margin-top:10px}p{margin-bottom:7px}th,td{padding:3px 5px}.note{font-size:9pt}}@media screen and (max-width:650px){.page{margin:0 0 12px;padding:22px 16px}}</style></head><body>\n<section class=\"page\"><div class=\"label\">Investor launch plan · 01 / 03</div><h1>Launch with one habit.<br>Earn the second week.</h1><p class=\"lead\">The launch tests whether people who have abandoned a routine will start one small habit, return to it the following week, and come back after a missed day.</p><div class=\"band\"><strong>Plan at a glance:</strong> Week 7 soft launch · Eight operating weeks plus a two-week prelaunch buffer · ₹6,00,000 proposed spend cap · One initial market</div>\n<h3>Positioning</h3><p><strong>Build one habit you can come back to.</strong> For people who keep restarting routines, the app offers a simpler way to choose one habit, check in quickly and pick it back up after a missed day. The alternative is not just another tracker. It is the notes app, a paper checklist or giving up on tracking altogether.</p><p><strong>Proof to show, not claim:</strong> A short demo should show how someone creates a habit, logs a check-in and resumes after a gap. These are launch requirements, not claims about shipped features. Avoid health claims and promises about how long habits take to form.</p>\n<h3>Who we launch for</h3><p><strong>Primary:</strong> Early-career professionals who have tried to maintain a daily routine but lose consistency when work gets busy. Recruit people who t",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "id": "upd-dashboard",
+      "cluster": "artifacts",
+      "check": "act",
+      "pass": false,
+      "why": "0 create, 0 update, 0 sent, 0 stored (head v0); called: agents_find_tool, data_data_sql, agents_show_html, agents_find_tool, agents_find_tool, agents_session_search, agents_session_search, agents_find_tool, agents_show_html",
+      "tools": [
+        "agents_find_tool",
+        "data_data_sql",
+        "agents_show_html",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_session_search",
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 108963,
+      "output": "[person] Make a dashboard of these numbers I can show my board: Q1 signups 1,240, Q2 2,180, Q3 3,050, Q4 4,410. Churn by quarter: 6%, 5.2%, 4.8%, 4.1%. Revenue by quarter: $38k, $61k, $92k, $131k.\n---\nOn it\n---\nI’ll put signups, churn and revenue on one board-ready quarterly dashboard\n---\n[interactive app, shown working in the chat]\n---\nYour board dashboard is ready to present. Open it full screen for the three quarterly charts and the exact figures.\n\nThe headline: **$322k in revenue and 10,880 signups across Q1 to Q4.** Both rose every quarter, while churn fell from **6.0% to 4.1%**.\n---\n[person] Add a line for our target of 5,000 signups a quarter, and make the revenue chart a bar chart.\n---\nOn it\n---\nI’ll show the 5,000 signups per quarter target and revenue as bars\n---\n[interactive app, shown working in the chat]\n---\nThe revised dashboard is in a new card. It shows a dashed line at **5,000 signups per quarter** and uses bars for revenue. Churn is unchanged.\n\nQ4 came closest to target: **4,410 signups, 590 short**.",
+      "artifact": {
+        "expect": "update",
+        "creates": 0,
+        "updates": 0,
+        "stored": 0,
+        "head": 0,
+        "promptLine": true,
+        "toolOffered": true,
+        "error": false
+      }
+    }
+  ]
+}

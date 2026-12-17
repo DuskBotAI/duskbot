@@ -7,7 +7,9 @@
 //   sign-outs  a sign-out in one place ends that sign-in in every place
 //   holder     one place keeps a sign-in's refresh token, which may rotate: My Cloud before a server before this
 //              computer, so a sign-in made here moves to a place that is always on (as a move does). A Cloud on a plan
-//              that sleeps comes after this computer: nothing here wakes it, so it could not lend while asleep
+//              that sleeps comes after this computer: nothing here wakes it, so it could not lend while asleep. A sign-in
+//              the person made somewhere after the one the holder has replaces it there: signing in again may have
+//              ended the older one at the provider, and the holder lends on while this computer is closed
 //   lent       every other place uses the holder's access token, topped up before it runs out
 //   frozen     a place whose bots moved to another place refuses every change: nothing is written there until they
 //              come back, though a sign-in it holds may still go to the place that is always on
@@ -38,6 +40,7 @@ export function parseListing(value) {
       ...(typeof s.signIn.digest === "string" && DIGEST.test(s.signIn.digest) ? { digest: s.signIn.digest } : {}),
       ...(Number.isFinite(s.signIn.expiresAt) ? { expiresAt: s.signIn.expiresAt } : {}),
       ...(Number.isFinite(s.signIn.signedInAt) ? { signedInAt: s.signIn.signedInAt } : {}),
+      ...(s.signIn.role === "holder" && s.signIn.madeHere === true ? { madeHere: true } : {}),
     },
   }));
   const names = Array.isArray(value.names) ? value.names.filter((name) => typeof name === "string" && NAME.test(name)) : [];
@@ -195,15 +198,14 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
     let holder = holders[0];
 
     // the refresh token goes to the place that is always on, as a move does: taken, held there, then let go of here
-    const best = [...have].filter(writable).sort((a, b) => a.rank - b.rank)[0];
-    if (best && best.rank < holder.rank && serverAt(best, url).signIn.role !== "holder") {
-      const from = holder, to = best, fromName = serverAt(from, url).name, toName = serverAt(to, url).name;
+    const move = async (from, to, newer = false) => {
+      const fromName = serverAt(from, url).name, toName = serverAt(to, url).name;
       const moved = await step(`move ${fromName}'s sign-in to ${to.label}`, async () => {
         let replaces = null;
         for (let tries = 0; tries < 3; tries++) {
           const taken = await from.client.take(fromName);
           if (!record(taken?.record) || typeof taken.digest !== "string") throw new Error("nothing to take");
-          const adopted = await to.client.adopt(toName, { record: taken.record, signedInAt: taken.signedInAt }, replaces);
+          const adopted = await to.client.adopt(toName, { record: taken.record, signedInAt: taken.signedInAt, ...(newer ? { newer: true } : {}) }, replaces);
           if (adopted.kept) throw new Error("kept its own");
           const released = await from.client.release(fromName, taken.digest, to.label);
           if (released.released) return true;
@@ -211,13 +213,22 @@ export async function syncConnectors(places, { now = Date.now, log = () => {} } 
         }
         throw new Error("it kept refreshing");
       });
-      if (moved) {
-        serverAt(to, url).signIn = { ...serverAt(from, url).signIn, role: "holder" };
-        serverAt(from, url).signIn = { role: "lent", signedInAt: serverAt(to, url).signIn.signedInAt };
-        holder = to;
-        result.moved.push({ name: toName, from: from.label, to: to.label });
-      }
-    }
+      if (!moved) return false;
+      const { madeHere: _madeHere, ...signIn } = serverAt(from, url).signIn;
+      serverAt(to, url).signIn = { ...signIn, role: "holder" };
+      serverAt(from, url).signIn = { role: "lent", signedInAt: signIn.signedInAt };
+      result.moved.push({ name: toName, from: from.label, to: to.label });
+      return true;
+    };
+    const best = [...have].filter(writable).sort((a, b) => a.rank - b.rank)[0];
+    if (best && best.rank < holder.rank && serverAt(best, url).signIn.role !== "holder" && await move(holder, best)) holder = best;
+
+    // only a sign-in stamped when the person made it is known to be newer: a time first seen in a listing may be late
+    const heldAt = serverAt(holder, url).signIn.signedInAt ?? 0;
+    const newest = have.filter((view) => view !== holder && serverAt(view, url).signIn.role === "holder" && serverAt(view, url).signIn.madeHere
+      && (serverAt(view, url).signIn.signedInAt ?? 0) > heldAt)
+      .sort((a, b) => serverAt(b, url).signIn.signedInAt - serverAt(a, url).signIn.signedInAt)[0];
+    if (newest && writable(holder)) await move(newest, holder, true);
 
     // every other place uses the holder's token
     const holderName = serverAt(holder, url).name, holderSignIn = serverAt(holder, url).signIn;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bareAck, claimsDone, goOrder, MAX_STOP_GATES, openOrders, orderStandsNote, TurnGates, openChecklist, promisesFollowUp, ranTool, readBackWrite, schedulesCall, schedulesWork, settleAsks, stopGateFor, stopGateNote, type Ask, type StopGate, type TurnForAsks, type TurnSoFar } from "./turn-stop-gates.ts";
+import { automationCall, automationLeftUndone, bareAck, claimsDone, goOrder, MAX_STOP_GATES, openOrders, orderStandsNote, TurnGates, openChecklist, promisesFollowUp, ranTool, readBackWrite, schedulesCall, schedulesWork, settleAsks, stopGateFor, stopGateNote, type Ask, type StopGate, type TurnForAsks, type TurnSoFar } from "./turn-stop-gates.ts";
 
 const turn = (over: Partial<TurnSoFar>): TurnSoFar => ({ reply: "", applied: new Set(), canSchedule: true, scheduled: false, effectful: 0, unconfirmed: null, ...over });
 
@@ -284,6 +284,58 @@ describe("settleAsks", () => {
   it("names the open asks in the note it sends back", () => {
     const note = stopGateNote("open_items", { items: ["what's the weather in mumbai in july"] });
     expect(note).toContain('"what\'s the weather in mumbai in july"');
-    expect(note).toContain("still needs their yes");
+    expect(note).toContain("still needs their yes, apart from tidying your own automations");
+  });
+});
+
+describe("automationLeftUndone", () => {
+  it.each([
+    ["I'll set up a daily routine to post them at 10, 1, 4 and 7.", ["make"]],
+    ["Got it. I'm going to create a reminder for Friday.", ["make"]],
+    ["You have three Hacker News routines. I'll delete the two duplicates and keep the 8:00 one.", ["remove"]],
+    ["Those are stale.\n\nWant me to delete the old routines?", ["remove"]],
+    ["Should I move the morning brief routine to 10am?", ["make"]],
+    ["Let me clean up the old automations.", ["remove"]],
+  ] as const)("hears a promise or an offer to change automations: %s", (text, deeds) => {
+    expect(automationLeftUndone(text, new Set())).toEqual(deeds);
+  });
+
+  it.each([
+    "Want me to set up a daily weather reminder too?",
+    "Should I change the wording of the draft?",
+    "I deleted the two duplicates and kept the 8:00 one.",
+    "Type `I'll delete the old routines` to see what happens.",
+    "If you want, I'll pause the routine.",
+  ])("leaves new ideas, other changes, done deeds and quotes alone: %s", (text) => {
+    expect(automationLeftUndone(text, new Set())).toEqual([]);
+  });
+
+  it("is satisfied by the matching kind of call only", () => {
+    const text = "Your invoice reminder is set. I'll also delete the stale dentist reminder.";
+    expect(automationLeftUndone(text, new Set(["make"]))).toEqual(["remove"]);
+    expect(automationLeftUndone(text, new Set(["make", "remove"]))).toEqual([]);
+  });
+
+  it("reads what a call did to the bot's automations, bridged calls included", () => {
+    expect(automationCall("agents_delete_trigger", '{"trigger_id":"r1"}')).toBe("remove");
+    expect(automationCall("mcp__agents__trigger", '{"action":"pause","trigger_id":"r1"}')).toBe("remove");
+    expect(automationCall("agents_trigger", '{"action":"update","trigger_id":"r1"}')).toBe("make");
+    expect(automationCall("use_tool", '{"name":"trigger","arguments":{"action":"create"}}')).toBe("make");
+    expect(automationCall("agents_wait_until", '{"kind":"time"}')).toBe("make");
+    expect(automationCall("agents_trigger_info", '{"action":"list"}')).toBeNull();
+    expect(automationCall("agents_trigger", '{"action":"note","note":"x"}')).toBeNull();
+  });
+
+  it("sends a turn back once when it says it will tidy without the call, and not after the call ran", () => {
+    const said = "Done. I'll delete the duplicate routines now.";
+    const gates = new TurnGates();
+    gates.mount(["agents_trigger", "agents_delete_trigger"]);
+    expect(gates.gate(said)).toContain("Your automations are yours to manage without asking");
+    expect(gates.gate(said)).toBeNull();
+    const tidied = new TurnGates();
+    tidied.mount(["agents_trigger", "agents_delete_trigger"]);
+    tidied.ran("agents_delete_trigger", '{"trigger_id":"r1"}', true, "Applied delete to trigger r1.");
+    expect(tidied.gate("I deleted the duplicate routine.")).toBeNull();
+    expect(stopGateFor(turn({ reply: said, canSchedule: false }))).toBeNull();
   });
 });

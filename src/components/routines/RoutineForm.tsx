@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 
 import { isDone, plainWhen } from "@/lib/automations";
 import { cn } from "@/lib/cn";
@@ -96,11 +96,13 @@ const WAKING = { start: "07:00", end: "23:00" };
 /** One routine's name, when and what, edited in place: a new one for `bot`, or `routine` as it is saved, with how exact
  * its time is, the hours an hourly one keeps, and an optional page, feed or price it checks before waking the bot.
  * Everything else a routine carries (where it runs, where results go, files) is kept as it is. */
-export function RoutineForm({ bot, routine, defaultRunOn, onDone }: {
+export function RoutineForm({ bot, routine, defaultRunOn, onDone, more, footerStart }: {
   bot: Bot;
   routine?: Routine;
   defaultRunOn?: RoutineRunOn;
   onDone: (saved?: Routine) => void;
+  more?: ReactNode;
+  footerStart?: ReactNode;
 }) {
   const { state, dispatch } = useStore();
   const { request } = useBotEditor();
@@ -300,8 +302,10 @@ export function RoutineForm({ bot, routine, defaultRunOn, onDone }: {
         </div>
       )}
       {!routine && <AlwaysOnNote />}
+      {more}
       {error && <p role="alert" className="m-0 text-[12px] leading-4 text-danger">{error}</p>}
       <div className="flex justify-end gap-1.5">
+        {footerStart && <div className="me-auto flex gap-1.5">{footerStart}</div>}
         <button type="button" onClick={() => onDone()} className={buttonCls}>{upperFirst(t("common.cancel"))}</button>
         <button type="submit" disabled={saving || !prompt.trim()} className={primaryCls}>{upperFirst(t("common.save"))}</button>
       </div>

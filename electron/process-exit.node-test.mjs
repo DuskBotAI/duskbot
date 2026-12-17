@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { createStderrTail, exitCodeText, serviceWord, stoppedText } from "./process-exit.mjs";
 
@@ -51,4 +52,24 @@ test("a crash with no crash handler names the line before crashpad's own", () =>
   assert.equal(stoppedText("server process stopped while starting", { code: -36861, problem: bare.problem() }, "win32"),
     "server process stopped while starting (exit 0xFFFF7003 native crash, no crash handler)");
   assert.equal(stoppedText("server process stopped", { code: 1, problem: "Error: boom" }, "win32"), "server process stopped (exit 1): Error: boom");
+});
+
+test("a server that throws while starting is named by the error Node printed, not left as a bare exit 1 (#521)", () => {
+  const thrown = (source) => {
+    const run = spawnSync(process.execPath, ["-e", source], { encoding: "utf8" });
+    assert.equal(run.status, 1);
+    const tail = createStderrTail();
+    tail.push(run.stderr);
+    return tail.problem();
+  };
+  assert.equal(thrown("class DataDirLeaseError extends Error { name = 'DataDirLeaseError' }; function leaseError(m) { return new DataDirLeaseError(m) }; throw leaseError('The dusk bot desktop lease delegation is invalid; refusing to start to protect its state.')"),
+    "DataDirLeaseError: The dusk bot desktop lease delegation is invalid; refusing to start to protect its state.");
+  assert.equal(thrown("const store = {}; store.bots.map(String)"), "TypeError: Cannot read properties of undefined (reading [text])");
+  assert.equal(thrown("Promise.reject(new RangeError('Invalid time value'))"), "RangeError: Invalid time value");
+  const listen = createStderrTail();
+  listen.push("dusk bot cannot listen on 127.0.0.1:18799: the port is already in use, often by another dusk bot server on the same host. Stop that program, or set DUSK_PORT to another port.\n");
+  assert.match(listen.problem() ?? "", /^dusk bot cannot listen on \[ip\]:18799: the port is already in use/);
+  const denied = createStderrTail();
+  denied.push("dusk bot's server failed to listen on 127.0.0.1:8799: listen EACCES: permission denied 127.0.0.1:8799\n");
+  assert.equal(denied.problem(), "dusk bot's server failed to listen on [ip]:8799: listen EACCES: permission denied [ip]:8799");
 });

@@ -190,19 +190,24 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     expect((await send(botId, threads[0], "HOLD_ONE_SLOT")).body.queued).toBeUndefined();
     await dump(threads[0]);
     expect(await busyThreads(botId)).toEqual([threads[0]]);
-    const created = await api("POST", "/api/routines", {
-      name: "Slot dispatch probe",
-      // delivered to the brief, a run works in a thread of its own and takes a slot like any task thread
-      deliver: "brief",
-      prompt: "Write the scheduled digest.",
-      target: "bot",
-      botId,
-      runOn: "maus",
-      enabled: true,
-      schedule: { type: "daily", time: "23:00" },
-    });
-    expect(created.status).toBe(201);
-    const routineId = created.body.routine.id;
+    // Run now on a routine with a run under way answers with that run, so the second run is another routine's
+    const routineIds: string[] = [];
+    for (const name of ["Slot dispatch probe", "Second slot dispatch probe"]) {
+      const created = await api("POST", "/api/routines", {
+        name,
+        // delivered to the brief, a run works in a thread of its own and takes a slot like any task thread
+        deliver: "brief",
+        prompt: "Write the scheduled digest.",
+        target: "bot",
+        botId,
+        runOn: "maus",
+        enabled: true,
+        schedule: { type: "daily", time: "23:00" },
+      });
+      expect(created.status).toBe(201);
+      routineIds.push(created.body.routine.id);
+    }
+    const [routineId, otherRoutineId] = routineIds;
     const runState = async (id: string) =>
       (await api("GET", "/api/routines")).body.runs.find((run: any) => run.id === id);
     try {
@@ -214,7 +219,8 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
       await dump(firstRun.threadId);
       expect(await busyThreads(botId)).toHaveLength(2);
       expect((await botState(botId)).busy).toBe(true);
-      const second = (await api("POST", `/api/routines/${routineId}/run`)).body.run;
+      expect((await api("POST", `/api/routines/${routineId}/run`)).body.run.id).toBe(first.id);
+      const second = (await api("POST", `/api/routines/${otherRoutineId}/run`)).body.run;
       await new Promise((resolve) => setTimeout(resolve, 1_500));
       expect((await runState(second.id))?.status).toBe("queued");
       finish(threads[0]);
@@ -225,7 +231,7 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     } finally {
       for (const threadId of await busyThreads(botId)) finish(threadId);
       await expect.poll(async () => (await busyThreads(botId)).length, { timeout: 15_000 }).toBe(0);
-      await api("DELETE", `/api/routines/${routineId}`).catch(() => undefined);
+      for (const id of routineIds) await api("DELETE", `/api/routines/${id}`).catch(() => undefined);
       await api("DELETE", `/api/bots/${botId}`).catch(() => undefined);
     }
   }, 90_000);
@@ -461,21 +467,23 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     await limit(2);
     const target = await botWithThreads(2);
     const source = await botWithThreads(1);
-    const created = await api("POST", "/api/routines", {
-      name: "Delegated slot probe",
-      deliver: "brief",
-      prompt: "Hold the delegator turn.",
-      target: "bot",
-      botId: source.botId,
-      runOn: "maus",
-      enabled: true,
-      schedule: { type: "daily", time: "23:00" },
-    });
-    expect(created.status).toBe(201);
-    const routineId = created.body.routine.id;
+    // each delegator turn is its own routine: Run now on a routine with a run under way answers with that run
+    const routineIds: string[] = [];
     const runState = async (id: string) => (await api("GET", "/api/routines")).body.runs.find((run: any) => run.id === id);
     const delegatorTurn = async () => {
-      const run = (await api("POST", `/api/routines/${routineId}/run`)).body.run;
+      const created = await api("POST", "/api/routines", {
+        name: `Delegated slot probe ${routineIds.length + 1}`,
+        deliver: "brief",
+        prompt: "Hold the delegator turn.",
+        target: "bot",
+        botId: source.botId,
+        runOn: "maus",
+        enabled: true,
+        schedule: { type: "daily", time: "23:00" },
+      });
+      expect(created.status).toBe(201);
+      routineIds.push(created.body.routine.id);
+      const run = (await api("POST", `/api/routines/${routineIds.at(-1)}/run`)).body.run;
       await expect.poll(async () => (await runState(run.id))?.status, { timeout: 15_000 }).toBe("running");
       const started = await runState(run.id);
       const launched = await dump(started.threadId);
@@ -549,7 +557,7 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
         for (const threadId of await busyThreads(bot.botId)) finish(threadId);
       }
       await expect.poll(async () => (await busyThreads(target.botId)).length + (await busyThreads(source.botId)).length, { timeout: 15_000 }).toBe(0);
-      await api("DELETE", `/api/routines/${routineId}`).catch(() => undefined);
+      for (const id of routineIds) await api("DELETE", `/api/routines/${id}`).catch(() => undefined);
       await api("DELETE", `/api/bots/${target.botId}`).catch(() => undefined);
       await api("DELETE", `/api/bots/${source.botId}`).catch(() => undefined);
     }

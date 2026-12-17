@@ -6,12 +6,13 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { COMPUTER_CHECK_MARK, DESKTOP_IMAGE_STATUS, SELF_TEST_CHECKS_MARK, SELF_TEST_CHECKS_COMMAND, homeControlScript, homeSetupScript, HOME_CONTROL, HOME_SCREEN_DIRECT_PORTS } from "./home.ts";
-import { createReleaseFile, DUE_RUN_GUARD_MS, FORCE_UPDATE_MAX_MS, SELF_TEST_WAIT_MS, MISBLAMED, PERSON_HOLD_MAX_MS, WORK_HOLD_MAX_MS, type HomeRelease } from "./home-update.ts";
+import { COMPUTER_CHECK_MARK, DESKTOP_IMAGE_STATUS, HOME_NODE_BIN, RUN_FAILURES_MARK, runFailuresCommand, SELF_TEST_CHECKS_MARK, SELF_TEST_CHECKS_COMMAND, homeControlScript, homeSetupScript, HOME_CONTROL, HOME_SCREEN_DIRECT_PORTS } from "./home.ts";
+import { createReleaseFile, DUE_RUN_GUARD_MS, FORCE_UPDATE_MAX_MS, SELF_TEST_WAIT_MS, MISBLAMED, PERSON_HOLD_MAX_MS, QUIET_TRIAL_MS, WAKE_START_WAIT_MS, WORK_HOLD_MAX_MS, type HomeRelease } from "./home-update.ts";
 import { COMPUTER_CHECK_MS } from "./computer-health.ts";
 import { signRelease, type ReleaseKey } from "./release-signing.ts";
 import { createPolicySource, signPolicy, verifyPolicy } from "./update-policy.ts";
 import { homeFixture, cleanup } from "./test-fixture.ts";
+import { shellQuote } from "../../dashboard/server/clouds/bootstrap.ts";
 import type { StoredCloud } from "../../dashboard/server/clouds/types.ts";
 
 const { privateKey } = generateKeyPairSync("ed25519");
@@ -475,6 +476,93 @@ describe("staged home updates", () => {
     expect(t.actions()).toEqual(["update_applied:idle", "update_runs_excused:computer_unreachable"]);
   });
 
+  const savedRuns = (runs: Array<Record<string, unknown>>, exitCode = 0) => ({ cmd }: { cmd: string }) =>
+    cmd.includes(RUN_FAILURES_MARK) ? { exitCode, stdout: exitCode ? "" : `${runs.filter(r => cmd.includes(`'${r.id as string}'`)).map(r => JSON.stringify(r)).join("\n")}\n` }
+      : cmd.includes("omb-home rollback") ? { exitCode: 0, stdout: "rolled back\n" } : null;
+
+  it("a run its bot ended as failed (trigger action=fail) never counts against the release; a broken run still does", async () => {
+    const t = await updating();
+    t.f.api.onExec(savedRuns([
+      { id: "a", status: "failed", failedFor: "bot_failed", error: "Fresh Nitter metrics remain unavailable through the cloud browser." },
+      { id: "b", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403, so current post metrics could not be reconciled." },
+      { id: "c", status: "failed", error: "The assigned bot no longer exists" },
+      { id: "d", status: "failed", error: "Claude Code exited before it answered (code 1)." },
+      { id: "e", status: "failed", failedFor: "restarted", error: "dusk bot restarted twice while this ran" },
+    ]));
+    t.offer(release("1.1.0"));
+    await t.pass();
+    const at = t.f.now();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [{ id: "a", ok: false, at: at + 1 }, { id: "b", ok: false, at: at + 2 }, { id: "c", ok: false, at: at + 3 }] });
+    t.f.power.busy = [];
+    await t.pass(); await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ runs: [], excused: ["a", "b", "c"] });
+    expect(t.actions()).toEqual(["update_applied:idle", "update_runs_excused:task_failed"]);
+    t.f.update.runs.push({ id: "d", ok: false, at: at + 4 }, { id: "e", ok: false, at: at + 5 });
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    expect(t.actions().at(-1)).toBe("update_rolled_back:runs_failed");
+  });
+
+  it("a run the home itself reports as failed for its task never counts, with no read of the machine", async () => {
+    const t = await updating();
+    t.offer(release("1.1.0"));
+    await t.pass();
+    const at = t.f.now();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [{ id: "a", ok: false, at: at + 1, task: true }, { id: "b", ok: false, at: at + 2, task: true }] });
+    t.f.power.busy = [];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    expect(t.commands().filter(x => x.includes(RUN_FAILURES_MARK))).toHaveLength(0);
+    expect(t.actions()).toEqual(["update_applied:idle", "update_runs_excused:task_failed"]);
+  });
+
+  it("failed runs a trial already counted are read once, and a rollback they alone called for is called off", async () => {
+    const t = await updating();
+    t.f.api.onExec(savedRuns([{ id: "a", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403." }, { id: "b", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403." }]));
+    t.offer(release("1.1.0"));
+    await t.pass();
+    const at = t.f.now();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [] });
+    await t.pass();
+    // as a reconciler that counted them left it: a runs_failed rollback held while its person is on the home
+    t.c.managed!.update!.guard.trial!.runs = [{ id: "a", ok: false }, { id: "b", ok: false }];
+    Object.assign(t.f.update, { runs: [{ id: "a", ok: false, at: at + 1 }, { id: "b", ok: false, at: at + 2 }] });
+    await t.pass(); await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ runs: [], excused: ["a", "b"] });
+    expect(t.commands().filter(x => x.includes(RUN_FAILURES_MARK))).toHaveLength(1);
+    expect(t.actions()).toEqual(["update_applied:idle", "update_runs_excused:task_failed"]);
+  });
+
+  it("failed runs whose cause cannot be read count against the release", async () => {
+    const t = await updating();
+    t.f.api.onExec(savedRuns([], 1));
+    t.offer(release("1.1.0"));
+    await t.pass();
+    const at = t.f.now();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [{ id: "a", ok: false, at: at + 1 }, { id: "b", ok: false, at: at + 2 }] });
+    t.f.power.busy = [];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    expect(t.actions().at(-1)).toBe("update_rolled_back:runs_failed");
+  });
+
+  it("the machine's read of failed runs prints each asked run's saved cause, and nothing for runs it was not asked about", () => {
+    const dir = mkdtempSync(join(tmpdir(), "dusk-runs-")); cleanup.push(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "routines.json");
+    writeFileSync(file, JSON.stringify({ version: 1, routines: [], runs: [
+      { id: "a", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403.", output: "secret-ish output" },
+      { id: "b", status: "completed" }, { id: "c", status: "failed", error: "x".repeat(900) } ] }));
+    const cmd = runFailuresCommand(["a", "c", "bad id;rm", "missing"]);
+    expect(cmd).not.toContain("bad id");
+    const local = cmd.replace(`sudo -n ${HOME_NODE_BIN}`, shellQuote(process.execPath)).replace(`${CLOUD_HOME.data}/routines.json`, shellQuote(file));
+    const lines = execFileSync("sh", ["-c", local], { encoding: "utf8" }).trim().split("\n").map(line => JSON.parse(line) as Record<string, unknown>);
+    expect(lines).toEqual([{ id: "a", status: "failed", failedFor: "bot_failed", error: "Nitter returned 403." }, { id: "c", status: "failed", error: "x".repeat(500) }]);
+    writeFileSync(file, "{not json");
+    expect(execFileSync("sh", ["-c", local], { encoding: "utf8" }).trim()).toBe("none");
+  });
+
   it("installs nothing just before or just after a scheduled run is due, as the install restarts the home under it", async () => {
     const t = await updating();
     t.f.power.busy = [];
@@ -758,6 +846,152 @@ describe.skipIf(process.platform === "win32")("omb-home on the machine", () => {
     const v1 = m.pkg("1.0.0", true);
     expect(m.run("install", v1.file, v1.sum, v1.sig)).toBe("installed");
     expect(m.asked()).not.toContain("omb-desktop-image");
+  });
+});
+
+describe("updates reach homes that sleep and homes in use", () => {
+  /** a home on 1.1.0 whose self-test passed, its trial open with no runs */
+  async function onTrial() {
+    const t = await updating();
+    t.offer(release("1.1.0"));
+    await t.pass();
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [] });
+    await t.pass();
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ to: { version: "1.1.0" }, selfTest: "passed", runs: [] });
+    return t;
+  }
+  async function sleepIt(t: Awaited<ReturnType<typeof updating>>) {
+    await t.f.asleep(t.c);
+    await t.f.service.reconcile();
+    expect(t.c.status).toBe("sleeping");
+  }
+  /** the person opens their sleeping home: reconciled until it serves them */
+  async function wakeIt(t: Awaited<ReturnType<typeof updating>>) {
+    t.f.power.idle = false; t.f.power.busy = ["just-woke"];
+    t.c.wantPower = "on"; t.c.wakeRequestedAt = t.f.now();
+    await t.f.settle(t.c, x => x.status === "running", 30, 30_000);
+  }
+  const installsOf = (t: Awaited<ReturnType<typeof updating>>, v: string) => t.commands().filter(x => x.includes("omb-home install") && x.includes(sha(v)));
+
+  it("a passed trial on a home that sleeps settles on its own clock, without waking it; a failed counted run keeps it open", async () => {
+    const t = await onTrial();
+    // the policy can hold the home awake for hours: the trial is put back to just before it went to sleep
+    await sleepIt(t);
+    t.c.managed!.update!.guard.trial = { to: { version: "1.1.0", sha256: sha("1.1.0") }, from: { version: "1.0.0", sha256: sha("1.0.0") }, at: t.f.now(), selfTest: "passed", runs: [] };
+    const execs = t.commands().length;
+    t.f.advance(QUIET_TRIAL_MS - 2 * 60_000);
+    await t.pass();
+    expect(t.c.managed!.update!.guard.trial).not.toBeNull();
+    await t.pass(); await t.pass();
+    expect(t.c.managed!.update!.guard.trial).toBeNull();
+    expect(t.c.managed!.update!.guard.last).toMatchObject({ kind: "updated", version: "1.1.0" });
+    expect(t.c.status).toBe("sleeping");
+    expect(t.commands().length).toBe(execs);
+    expect(t.f.audit.entries(t.c.id).filter(e => e.action === "update_settled").at(-1)).toMatchObject({ reason: "trial_passed", detail: { version: "1.1.0", asleep: true } });
+
+    const failed = await onTrial();
+    await sleepIt(failed);
+    failed.c.managed!.update!.guard.trial = { to: { version: "1.1.0", sha256: sha("1.1.0") }, from: { version: "1.0.0", sha256: sha("1.0.0") }, at: failed.f.now(), selfTest: "passed", runs: [{ id: "r1", ok: false }] };
+    failed.f.advance(QUIET_TRIAL_MS + 60_000);
+    await failed.pass();
+    expect(failed.c.managed!.update!.guard.trial).not.toBeNull();
+  });
+
+  it("a trial stuck open for a week on a sleeping home clears on the first pass, so update now and the next wake can install", async () => {
+    const t = await onTrial();
+    await sleepIt(t);
+    t.c.managed!.update!.guard.trial!.at = t.f.now() - 178 * 3_600_000;
+    t.offer(release("1.2.0"));
+    // the admin's read is answered before any pass ran on the new code
+    expect(t.f.service.managed!.pendingUpdate!(t.c)).toBe("1.2.0");
+    await t.pass();
+    expect(t.c.managed!.update!.guard.trial).toBeNull();
+    expect(t.c.managed!.update!.guard.current?.version).toBe("1.1.0");
+    expect(t.f.service.managed!.updateNow!(t.c, "test")).toEqual({ queued: "1.2.0" });
+  });
+
+  it("a sleeping home woken with a release pending installs it before it serves its person, then self-tests it", async () => {
+    const t = await updating();
+    await sleepIt(t);
+    t.offer(release("1.1.0"));
+    const before = t.commands().length;
+    await wakeIt(t);
+    const woke = t.commands().slice(before);
+    const install = woke.findIndex(x => x.includes("omb-home install") && x.includes(sha("1.1.0")));
+    expect(install).toBeGreaterThanOrEqual(0);
+    expect(woke.slice(install + 1).some(x => x.includes("omb-home start"))).toBe(true);
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ to: { version: "1.1.0" }, selfTest: "pending" });
+    const audit = t.f.audit.entries(t.c.id).map(e => `${e.action}:${e.reason}`);
+    expect(audit.indexOf("update_applied:wake")).toBeGreaterThanOrEqual(0);
+    expect(audit.indexOf("update_applied:wake")).toBeLessThan(audit.lastIndexOf("awake:healthy"));
+    // once up, the self-test and trial go on as after any install
+    Object.assign(t.f.update, { version: "1.1.0", selfTest: "passed", runs: [] });
+    await t.pass();
+    expect(t.c.managed!.update!.guard.trial).toMatchObject({ selfTest: "passed" });
+    // the next wake installs nothing more
+    await sleepIt(t);
+    await wakeIt(t);
+    expect(installsOf(t, "1.1.0")).toHaveLength(1);
+  });
+
+  it("a wake whose install fails wakes the home on the version it had, and tries again only after the retry wait", async () => {
+    const t = await updating();
+    await sleepIt(t);
+    t.offer(release("1.1.0"));
+    t.f.api.onExec(({ cmd }) => cmd.includes("omb-home install") && cmd.includes(sha("1.1.0")) ? { exitCode: 2, stdout: "bad signature\n" } : null);
+    await wakeIt(t);
+    expect(t.c.status).toBe("running");
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    expect(t.c.managed!.update!.guard.trial).toBeNull();
+    expect(t.f.audit.entries(t.c.id).find(e => e.action === "update_install_failed")).toMatchObject({ reason: "install", detail: { version: "1.1.0", wake: true } });
+    expect(installsOf(t, "1.1.0")).toHaveLength(1);
+    expect(t.f.audit.entries(t.c.id).some(e => e.action === "awake")).toBe(true);
+    t.f.power.busy = [];
+    await t.pass();
+    expect(installsOf(t, "1.1.0")).toHaveLength(1);
+    t.f.advance(60 * 60_000);
+    await t.pass();
+    expect(installsOf(t, "1.1.0")).toHaveLength(2);
+  });
+
+  it("a release installed on wake that never comes up is rolled back within WAKE_START_WAIT_MS and the home wakes on the version before", async () => {
+    const t = await updating();
+    await sleepIt(t);
+    t.offer(release("1.1.0"));
+    let broken = false;
+    t.f.api.onExec(({ cmd }) => {
+      if (cmd.includes("omb-home install") && cmd.includes(sha("1.1.0"))) broken = true;
+      if (cmd.includes("omb-home rollback")) { broken = false; return { exitCode: 0, stdout: "rolled back\n" }; }
+      return broken && cmd.includes("omb-home start") ? { exitCode: 3, stdout: "not answering\n" } : null;
+    });
+    t.f.home.healthy.mockImplementation(async () => !broken);
+    const woken = t.f.now();
+    await wakeIt(t);
+    expect(t.c.status).toBe("running");
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    expect(t.c.managed!.update!.guard.failed).toContain("1.1.0");
+    expect(t.f.audit.entries(t.c.id).find(e => e.action === "update_rolled_back")).toMatchObject({ reason: "self_test", detail: { from: "1.1.0", to: "1.0.0", why: "wake_start_failed" } });
+    expect(t.f.now() - woken).toBeLessThan(WAKE_START_WAIT_MS + 5 * 60_000);
+  });
+
+  it("a home in use takes a release within half an hour, at a moment no turn or run is in flight", async () => {
+    expect(PERSON_HOLD_MAX_MS).toBeLessThanOrEqual(30 * 60_000);
+    expect(WORK_HOLD_MAX_MS).toBeLessThanOrEqual(6 * 3_600_000);
+    const t = await updating();
+    t.offer(release("1.1.0"));
+    t.f.power.busy = ["focus", "recent-activity"];
+    await t.pass();
+    t.f.advance(20 * 60_000);
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    t.f.advance(10 * 60_000);
+    t.f.power.busy = ["focus", "recent-activity", "turn"];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.0.0"));
+    t.f.power.busy = ["focus", "recent-activity"];
+    await t.pass();
+    expect(t.c.managed!.installed).toBe(sha("1.1.0"));
   });
 });
 

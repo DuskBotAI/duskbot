@@ -6,6 +6,8 @@ import type { AccountClient, AccountProfile } from "./account-client.ts";
 export const CSRF_HEADER = "x-dusk-art-csrf";
 const SESSION_DAYS = 30;
 const RECHECK_MS = 10 * 60_000;
+/** after a re-check fails, how long sessions are trusted without asking the account service again */
+export const RECHECK_HOLD_MS = 60_000;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 /** `__Host-` cookies need Secure, so a plain-http loopback run uses the same names without the prefix. */
@@ -44,12 +46,33 @@ export function createSessions(options: { repo: ArtifactsRepo; secret: string; s
   const names = cookieNames(options.secure);
   const csrfFor = (session: SessionRecord) => createHmac("sha256", options.secret).update(`csrf:${session.tokenHash}`).digest("base64url");
   const flags = `Path=/; HttpOnly; SameSite=Lax${options.secure ? "; Secure" : ""}`;
+  let heldUntil = 0;
+  const checking = new Map<string, Promise<AccountRecord | "ended" | "unconfirmed">>();
 
   /** stores what the account service said, and claims the invites sent to its address */
   async function remember(profile: AccountProfile) {
     const at = new Date(now());
     await repo.upsertAccount(accountRecord(profile, at));
-    await repo.matchInvites(profile.email, profile.id, at);
+    await repo.matchInvites(profile.email, profile.id);
+  }
+
+  /** the account as the account service has it now, or whether the session ended. The account service being away (an
+   * error, a hang, a 404 while its artifacts link is off) must not sign everyone out, nor make every request wait on it:
+   * the session stays, and no session is re-checked for a minute. */
+  async function recheck(accounts: AccountClient, session: SessionRecord): Promise<AccountRecord | "ended" | "unconfirmed"> {
+    let fresh: AccountProfile;
+    try {
+      fresh = await accounts.account(session.accountId, session.accountSession ?? undefined);
+    } catch (error) {
+      heldUntil = now() + RECHECK_HOLD_MS;
+      options.log?.(`session: account re-check failed (${(error as Error).message}); trusting sessions for ${RECHECK_HOLD_MS / 1000}s`);
+      return "unconfirmed";
+    }
+    // security: signing out of dusk bot ends the artifacts session made from that sign-in, by this re-check
+    if (fresh.signedOut) { await repo.deleteSession(session._id); return "ended"; }
+    await remember(fresh);
+    await repo.touchSession(session._id, new Date(now()));
+    return accountRecord(fresh, new Date(now()));
   }
 
   return {
@@ -61,7 +84,7 @@ export function createSessions(options: { repo: ArtifactsRepo; secret: string; s
       const token = randomBytes(32).toString("base64url");
       const at = new Date(now());
       const session: SessionRecord = { _id: `ses_${randomBytes(12).toString("base64url")}`, tokenHash: sha256(token), accountId: profile.id, createdAt: at, checkedAt: at,
-        expiresAt: new Date(at.getTime() + SESSION_DAYS * 86_400_000) };
+        expiresAt: new Date(at.getTime() + SESSION_DAYS * 86_400_000), accountSession: profile.session ?? null };
       await repo.insertSession(session);
       appendCookie(res, `${names.session}=${token}; ${flags}; Max-Age=${SESSION_DAYS * 86_400}`);
       return { csrf: csrfFor(session) };
@@ -73,17 +96,15 @@ export function createSessions(options: { repo: ArtifactsRepo; secret: string; s
       if (!session || session.expiresAt.getTime() <= now()) return null;
       let account = await repo.getAccount(session.accountId);
       if (!account || account.deletedAt) { await repo.deleteSession(session._id); return null; }
-      if (options.accounts && now() - session.checkedAt.getTime() > RECHECK_MS) {
-        try {
-          const fresh = await options.accounts.account(session.accountId);
-          if (!fresh) { await repo.deleteSessionsOf(session.accountId); return null; }
-          await remember(fresh);
-          await repo.touchSession(session._id, new Date(now()));
-          account = accountRecord(fresh, new Date(now()));
-        } catch (error) {
-          // the account service being away must not sign everyone out; the next request checks again
-          options.log?.(`session: account re-check failed (${(error as Error).message})`);
+      if (options.accounts && now() - session.checkedAt.getTime() > RECHECK_MS && now() >= heldUntil) {
+        let pending = checking.get(session._id);
+        if (!pending) {
+          pending = recheck(options.accounts, session).finally(() => checking.delete(session._id));
+          checking.set(session._id, pending);
         }
+        const fresh = await pending;
+        if (fresh === "ended") return null;
+        if (fresh !== "unconfirmed") account = fresh;
       }
       return { session, account };
     },

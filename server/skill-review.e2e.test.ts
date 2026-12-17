@@ -84,7 +84,7 @@ it("reviews a Codex bot's conversation through Codex's own background call", asy
   writeFileSync(routes, JSON.stringify({
     [SKILL_REVIEW_MARKER]: JSON.stringify({ changes: [{ action: "create", skill_md: SKILL_MD, gist: "Five-bullet weekly report." }], note: "one lesson" }),
   }));
-  const fixture = await launchVerificationServer({ ...process.env, FAKE_CODEX_TEXT_ROUTES: routes, FAKE_CODEX_TEXT_LOG: textLog },
+  const fixture = await launchVerificationServer({ ...process.env, FAKE_CODEX_TEXT_ROUTES: routes, FAKE_CODEX_TEXT_LOG: textLog, FAKE_CODEX_COMMAND: "ls -la" },
     undefined, undefined, undefined, undefined, ["codex"]);
   const { url } = fixture.info;
   const api = async <T = any>(path: string, method = "GET", body?: unknown, status = 200): Promise<T> => {
@@ -108,8 +108,9 @@ it("reviews a Codex bot's conversation through Codex's own background call", asy
     const model = instances.find((instance) => instance.instanceId === "codex")!.models.default;
     const { bot } = await api<{ bot: WireBot }>("/api/bots", "POST", { name: "Reporter", modelSelection: { instanceId: "codex", model } }, 201);
 
-    // Each fake Codex turn runs a command and a web search: two tool steps.
+    // Each fake Codex turn runs one command and no web search, whose results would hold the skill for a card.
     await turn(bot, "Write the weekly report from the notes.");
+    await turn(bot, "Use this week's notes.");
     await turn(bot, "Shorter please, five bullets at most, and save this as a skill.");
     await expect.poll(async () => (await messages(bot)).find((message) => message.card?.skillRequest)?.card, { timeout: 20_000 })
       .toMatchObject({ answered: "allow", autoApplied: true, title: 'Skill "weekly-report" enabled' });

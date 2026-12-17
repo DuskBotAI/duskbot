@@ -31,8 +31,9 @@ describe("crossReadRefusal", () => {
 });
 
 describe("crossReadThreads", () => {
-  it("keeps the other bot's own chats and leaves its rooms out", () => {
+  it("keeps the other bot's own chats and leaves its rooms out unless the reader shares them", () => {
     expect(crossReadThreads(["th_main", "th_room", "th_task"], new Set(["th_room"]))).toEqual(["th_main", "th_task"]);
+    expect(crossReadThreads(["th_main", "th_room", "th_task"], new Set(["th_room"]), () => true, (id) => id === "th_room")).toEqual(["th_main", "th_room", "th_task"]);
   });
 
   it("leaves out a chat a dusk cloud guest drove", () => {
@@ -47,10 +48,10 @@ describe("crossReadTarget", () => {
   const hidden: Bot = { id: "b-hid", name: "Hidden", hidden: true };
   const bots: Bot[] = [planner, scout, hidden];
   const deps = { bots, bot: (id: string) => bots.find((bot) => bot.id === id), team: false, turn: own,
-    threads: () => ({ ownThreads: ["th_main", "th_room"], roomByThread: new Map([["th_room", {}]]) }) };
+    threads: () => ({ ownThreads: ["th_main", "th_room", "th_hidden_room"], roomByThread: new Map([["th_room", { memberIds: ["b-scout", "b-plan"] }], ["th_hidden_room", { memberIds: ["b-scout", "b-hid"] }]]) }) };
 
-  it("finds a teammate by name and keeps its own chats", () => {
-    expect(crossReadTarget("Scout", planner, deps)).toEqual({ bot: scout, threads: ["th_main"] });
+  it("finds a teammate by name and keeps its own chats and the rooms whose every member the reader can reach", () => {
+    expect(crossReadTarget("Scout", planner, deps)).toEqual({ bot: scout, threads: ["th_main", "th_room"] });
     expect(crossReadTarget(null, planner, deps)).toBeNull();
   });
 

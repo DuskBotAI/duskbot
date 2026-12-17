@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { REPLY_HABITS_PROMPT, replyHabitsPrompt, TOOL_HABITS_PROMPT } from "./reply-habits.ts";
 import { CHARACTER_PROMPT } from "./character.ts";
 
@@ -160,4 +160,12 @@ it("turns a longer answer into a point, then short lines in plain words, whichev
     expect(habits).toContain("A short or yes/no one gets a sentence or two");
   }
   expect(CHARACTER_PROMPT).toContain("Longer answers, lists, drafts and schedules are exempt");
+});
+
+describe("acks and greetings", () => {
+  it("asks for varied acks and a specific line for bigger work; a mid-chat time-of-day greeting is removed in code, not asked for in the prompt", () => {
+    expect(REPLY_HABITS_PROMPT).toContain("never \"On it\"");
+    expect(REPLY_HABITS_PROMPT).toContain("for a bigger job one line on what you will do");
+    expect(REPLY_HABITS_PROMPT).not.toContain("Good morning");
+  });
 });

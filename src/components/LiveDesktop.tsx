@@ -133,6 +133,11 @@ export function LiveDesktop({ target, threadId, botId, bot, name, poster, expand
           reportReady?.(true);
           setConnection("connected");
         },
+        resize: (width, height) => {
+          if (controller.signal.aborted) return;
+          setAspect(width / height);
+          sized.current?.(width, height);
+        },
         disconnected: lost,
         // in control, what the person copies on the desktop reaches their own clipboard, so pasting it back works too
         clipboard: (copied) => {

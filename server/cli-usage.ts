@@ -31,7 +31,7 @@ export const USAGE = `duskbot: your team of AI bots, ready in a few steps
   duskbot push [test]
   duskbot sessions [revoke ID]
   duskbot status
-  duskbot update [--check] [--yes] [--json]
+  duskbot update [--check] [--yes] [--json] | --auto | --no-auto
   duskbot version [--check] [--json]   (duskbot --version: the number only)
   duskbot vps status|doctor [--port N] [--data-dir DIR] [--json]
   duskbot vps logs [--service server|link|fence] [--lines 100] [--json]
@@ -67,6 +67,8 @@ update  whether a newer dusk bot is out, what changed for the server, and
         checks it against the signed release and installs it (asks first;
         --yes skips the question); Docker, the desktop app, a linked server
         and a git checkout get the exact step instead. --check only looks.
+        A server run by duskbot serve installs new versions itself while no
+        bot is working; --no-auto turns that off, --auto back on.
         Exit code: 0 up to date or updated, 10 an update is available and
         was not installed, 1 the check failed
 version the version and how this copy was installed (--check: as update --check)

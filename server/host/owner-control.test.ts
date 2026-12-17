@@ -5,6 +5,7 @@ import { CONTROL_REFUSALS, ownerControlRefusal, type ControlTurn } from "./owner
 const ownersLine: ControlTurn = {
   owned: true, team: false, cloudHome: false, cloudOwners: false, room: false, chatApp: false, guest: false, botApi: false,
   outsideDriven: false, fenced: false, handedOn: false, personStarted: true, routineRun: null, readOutside: false,
+  writesInstructions: false,
 };
 const turn = (over: Partial<ControlTurn>): ControlTurn => ({ ...ownersLine, ...over });
 
@@ -33,8 +34,14 @@ describe("who may change dusk through a bot", () => {
     expect(ownerControlRefusal(turn({ owned: false }))).toBe(CONTROL_REFUSALS.notOwned);
   });
 
-  it("holds a change once the turn read a page, mail or app result after the owner's line, even in the owner's own run", () => {
-    expect(ownerControlRefusal(turn({ readOutside: true }))).toBe(CONTROL_REFUSALS.readOutside);
-    expect(ownerControlRefusal(turn({ personStarted: false, routineRun: { triggerSource: "schedule" }, readOutside: true }))).toBe(CONTROL_REFUSALS.readOutside);
+  it("after a page, mail or app result, holds only a change that writes standing instructions, even in the owner's own run", () => {
+    expect(ownerControlRefusal(turn({ readOutside: true, writesInstructions: true }))).toBe(CONTROL_REFUSALS.readOutside);
+    expect(ownerControlRefusal(turn({ personStarted: false, routineRun: { triggerSource: "schedule" }, readOutside: true, writesInstructions: true }))).toBe(CONTROL_REFUSALS.readOutside);
+  });
+
+  it("lets every other change through after the owner's turn read a page, mail or app result", () => {
+    expect(ownerControlRefusal(turn({ readOutside: true }))).toBeNull();
+    expect(ownerControlRefusal(turn({ personStarted: false, routineRun: { triggerSource: "schedule" }, readOutside: true }))).toBeNull();
+    expect(ownerControlRefusal(turn({ readOutside: true, writesInstructions: true, room: true }))).toBe(CONTROL_REFUSALS.room);
   });
 });

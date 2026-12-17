@@ -35,6 +35,9 @@ const timesSchema = z.object({
   added: z.record(z.string(), z.number()).default({}),
   removed: z.record(z.string(), z.number()).default({}),
   signedIn: z.record(z.string(), z.number()).default({}),
+  /** The sign-ins the person finished at this place, at their signedIn time exactly. Any other signedIn time is when
+   * one was first seen here, which may be later than it was made. */
+  madeHere: z.record(z.string(), z.literal(true)).default({}),
   signedOut: z.record(z.string(), z.number()).default({}),
   /** When the person last changed an app's own settings (on or off, its apps in chat, its address or account). */
   edited: z.record(z.string(), z.number()).default({}),
@@ -48,6 +51,9 @@ export interface SyncSignIn {
   expiresAt?: number;
   /** When the sign-in this place uses was made, here or at its holder. */
   signedInAt?: number;
+  /** A holder's sign-in the person finished at this place, made at signedInAt exactly: only such a one is known to be
+   * newer than another place's. */
+  madeHere?: true;
   /** A lent token: the place that lent it. */
   from?: string;
 }
@@ -123,6 +129,11 @@ export function createConnectorSync(deps: ConnectorSyncDeps) {
     return times.signedIn[url]!;
   }
 
+  function forget(times: Times, url: string): void {
+    delete times.signedIn[url];
+    delete times.madeHere[url];
+  }
+
   function list(): SyncListing {
     const times = read();
     const before = JSON.stringify(times);
@@ -134,9 +145,11 @@ export function createConnectorSync(deps: ConnectorSyncDeps) {
       times.added[url] ??= now();
       const role = deps.mcpOAuth.syncRole(name, url);
       let signIn: SyncSignIn = { role: role.role };
-      if (role.role === "holder") signIn = { role: "holder", digest: tokenDigest(role.access!), ...(role.expiresAt ? { expiresAt: role.expiresAt } : {}), signedInAt: signedInAt(times, url) };
-      else {
-        delete times.signedIn[url];
+      if (role.role === "holder") {
+        signIn = { role: "holder", digest: tokenDigest(role.access!), ...(role.expiresAt ? { expiresAt: role.expiresAt } : {}), signedInAt: signedInAt(times, url),
+          ...(times.madeHere[url] ? { madeHere: true as const } : {}) };
+      } else {
+        forget(times, url);
         if (role.role === "lent") signIn = { role: "lent", digest: tokenDigest(role.access!), ...(role.expiresAt ? { expiresAt: role.expiresAt } : {}), signedInAt: role.grantAt!, from: role.from! };
       }
       servers.push({ name, url, enabled, addedAt: times.added[url]!, signIn, editedAt: times.edited[url] ?? 0, settings: settingsDigest(parsed.server) });
@@ -158,13 +171,13 @@ export function createConnectorSync(deps: ConnectorSyncDeps) {
     /** Someone added or edited a server here by hand. */
     added(url: string): void { change((times) => { times.added[url] = now(); }); },
     /** Someone removed a server here by hand. */
-    removed(url: string): void { change((times) => { times.removed[url] = now(); delete times.added[url]; delete times.signedIn[url]; delete times.edited[url]; }); },
+    removed(url: string): void { change((times) => { times.removed[url] = now(); delete times.added[url]; forget(times, url); delete times.edited[url]; }); },
     /** Someone changed a server's own settings here by hand. */
     edited(url: string): void { change((times) => { times.edited[url] = now(); }); },
     /** Someone signed out of a server here by hand. */
-    signedOut(url: string): void { change((times) => { times.signedOut[url] = now(); delete times.signedIn[url]; }); },
+    signedOut(url: string): void { change((times) => { times.signedOut[url] = now(); forget(times, url); }); },
     /** A sign-in was made here just now. */
-    signedIn(url: string): void { change((times) => { times.signedIn[url] = now(); }); },
+    signedIn(url: string): void { change((times) => { times.signedIn[url] = now(); times.madeHere[url] = true; }); },
 
     /** Adds (or updates) a server another place has, as it is there; `editedAt`: when its settings changed there. */
     put(name: string, body: unknown, addedAt: number, editedAt = 0): Done {
@@ -198,7 +211,7 @@ export function createConnectorSync(deps: ConnectorSyncDeps) {
       if (!here) return okay({ gone: true });
       const bad = failed(deps.mcpConfig.remove(name));
       if (bad) return bad;
-      change((times) => { times.removed[here.url] = Math.max(at, times.removed[here.url] ?? 0); delete times.added[here.url]; delete times.signedIn[here.url]; delete times.edited[here.url]; });
+      change((times) => { times.removed[here.url] = Math.max(at, times.removed[here.url] ?? 0); delete times.added[here.url]; forget(times, here.url); delete times.edited[here.url]; });
       return okay();
     },
 
@@ -207,7 +220,7 @@ export function createConnectorSync(deps: ConnectorSyncDeps) {
       const here = remote(name);
       if (!here) return okay({ gone: true });
       await deps.mcpOAuth.signOut(name, here.url);
-      change((times) => { times.signedOut[here.url] = Math.max(at, times.signedOut[here.url] ?? 0); delete times.signedIn[here.url]; });
+      change((times) => { times.signedOut[here.url] = Math.max(at, times.signedOut[here.url] ?? 0); forget(times, here.url); });
       return okay();
     },
 
@@ -221,16 +234,21 @@ export function createConnectorSync(deps: ConnectorSyncDeps) {
       return okay({ [deps.mcpOAuth.borrow(name, here.url, parsed.data)]: true });
     },
 
-    /** Holds a sign-in another place gave up for this one. `replaces`: the digest of one this place took before. */
+    /** Holds a sign-in another place gave up for this one. `replaces`: the digest of one this place took before.
+     * `newer`: the person made it after the one this place holds, which it replaces when it is newer than that one. */
     adopt(name: string, body: unknown, replaces: string | null): Done {
-      const input = z.object({ record: z.unknown(), signedInAt: z.number() }).safeParse(body);
+      const input = z.object({ record: z.unknown(), signedInAt: z.number(), newer: z.literal(true).optional() }).safeParse(body);
       const record = input.success ? parseMcpOAuthRecord(input.data.record) : null;
       if (!input.success || !record) return refuse(400, "send {record, signedInAt}");
       const here = remote(name);
       if (!here || here.url !== record.url) return refuse(404, "This server is not here.");
       const { lent: _lent, ...own } = record;
-      const outcome = deps.mcpOAuth.adopt(name, here.url, own, replaces ? (current) => signInDigest(current.tokens) === replaces : undefined);
-      if (outcome === "adopted") change((times) => { times.signedIn[here.url] = input.data.signedInAt; });
+      const times = read();
+      const newer = input.data.newer === true && input.data.signedInAt > signedInAt(times, here.url);
+      const outcome = deps.mcpOAuth.adopt(name, here.url, own, replaces || newer
+        ? (current) => newer || signInDigest(current.tokens) === replaces : undefined);
+      if (outcome === "adopted") change((times) => { times.signedIn[here.url] = input.data.signedInAt; delete times.madeHere[here.url]; });
+      else write(times);
       return okay({ [outcome]: true });
     },
 
@@ -277,7 +295,7 @@ export function createConnectorSync(deps: ConnectorSyncDeps) {
       if (signInDigest(record.tokens) !== digest) return okay({ changed: true });
       const times = read();
       const grantAt = signedInAt(times, here.url);
-      delete times.signedIn[here.url];
+      forget(times, here.url);
       write(times);
       deps.mcpOAuth.keepAsLent(name, here.url, to, grantAt);
       return okay({ released: true });

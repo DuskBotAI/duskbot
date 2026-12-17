@@ -4,6 +4,7 @@ import { Check, Loader2 } from "../icons";
 
 import { api, useStore, type InstanceInfo } from "@/state/store";
 import { EngineCard, EngineSections, RefreshEngines, engineReady } from "./EngineLibrary";
+import { disconnectedAi, useConnectedBefore } from "@/lib/ai-connected-before";
 import { cn } from "@/lib/cn";
 import { inAiOrder, useAiOrder } from "@/lib/ai-order";
 import { t } from "@/lib/i18n";
@@ -391,12 +392,12 @@ function EngineRow({ instance, bare = false, autoSignIn = false, onAutoSignIn, o
   );
 }
 
-function simpleStatus(instance: InstanceInfo, ready: boolean): string {
+function simpleStatus(instance: InstanceInfo, ready: boolean, disconnected: boolean): string {
   const email = instance.snapshot.authenticated === true ? instance.snapshot.account?.email : undefined;
   if (instance.unknownDriver) return t("settings.simple.ai.unknownDriver");
   if (ready && instance.found) return t("engines.found.status");
   if (ready) return email ? t("settings.simple.ai.connectedAs", { email }) : t("settings.simple.ai.connected");
-  return t("settings.simple.ai.connect");
+  return t(disconnected ? "model.picker.disconnectedStatus" : "settings.simple.ai.connect");
 }
 
 const CUSTOM_PROVIDER_PAGE = "custom-provider";
@@ -408,7 +409,9 @@ function SimpleEngines({ rows, isReady, renderEngine, more }: {
   more: { id: string; open: boolean; onToggle: () => void };
 }) {
   const { at, open, back } = useSubPage();
-  const featured = rows.filter((instance) => isReady(instance) || instance.authentication !== undefined);
+  const connectedBefore = useConnectedBefore();
+  const disconnected = (instance: InstanceInfo) => !isReady(instance) && disconnectedAi(instance, connectedBefore);
+  const featured = rows.filter((instance) => isReady(instance) || instance.authentication !== undefined || disconnected(instance));
   const others = rows.filter((instance) => !featured.includes(instance));
   const shown = at?.startsWith("engine:") ? rows.find((instance) => `engine:${instance.instanceId}` === at) : undefined;
   const gone = Boolean(at?.startsWith("engine:")) && !shown;
@@ -427,7 +430,7 @@ function SimpleEngines({ rows, isReady, renderEngine, more }: {
       key={instance.instanceId}
       data-panel-page={`engine:${instance.instanceId}`}
       title={<span className="flex min-w-0 items-center gap-2.5"><span aria-hidden="true" className="flex shrink-0"><InstanceProviderMark instance={instance} size={16} /></span><span className="truncate">{instance.displayName}</span></span>}
-      value={simpleStatus(instance, isReady(instance))}
+      value={simpleStatus(instance, isReady(instance), disconnected(instance))}
       onClick={() => open(`engine:${instance.instanceId}`, instance.displayName)}
     />
   );
@@ -449,16 +452,19 @@ function SimpleEngines({ rows, isReady, renderEngine, more }: {
   );
 }
 
-/** Providers someone disconnected: listed apart, each one click from coming back. */
+type HiddenEngine = { instanceId: string; displayName: string; removable?: boolean };
+
+/** Providers someone disconnected: listed apart, each one click from coming back, and one they added can be removed. */
 export function HiddenEngines() {
   const { state, refreshInstances } = useStore();
-  const [hidden, setHidden] = useState<Array<{ instanceId: string; displayName: string }>>([]);
+  const [hidden, setHidden] = useState<HiddenEngine[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<HiddenEngine | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     // An older server has no such route: nothing is hidden there.
-    api<{ instances?: Array<{ instanceId: string; displayName: string }> } | undefined>("/api/instances/hidden")
+    api<{ instances?: HiddenEngine[] } | undefined>("/api/instances/hidden")
       .then((result) => { if (alive) setHidden(Array.isArray(result?.instances) ? result.instances : []); })
       .catch(() => {});
     return () => { alive = false; };
@@ -472,17 +478,39 @@ export function HiddenEngines() {
       .catch((e: unknown) => setError(friendlyError(e)))
       .finally(() => setBusy(null));
   };
+  const remove = (entry: HiddenEngine) => {
+    setRemoving(null);
+    setBusy(entry.instanceId);
+    setError(null);
+    api(`/api/instances/${encodeURIComponent(entry.instanceId)}`, { method: "DELETE" })
+      .then(() => {
+        setHidden((rows) => rows.filter((row) => row.instanceId !== entry.instanceId));
+        return Promise.resolve(refreshInstances()).catch(() => {});
+      })
+      .catch((e: unknown) => setError(friendlyError(e)))
+      .finally(() => setBusy(null));
+  };
   return (
     <div data-hidden-engines="" className="contents"><Card label={t("engines.disconnected.title", { count: String(hidden.length) })} footnote={t("engines.disconnected.hint")}>
       {hidden.map((entry) => (
         <ItemRow key={entry.instanceId} title={entry.displayName}>
-          <button type="button" className="ui-button" data-unhide-engine={entry.instanceId} disabled={busy !== null} onClick={() => unhide(entry.instanceId)}>
-            {busy === entry.instanceId ? t("engines.reconnecting") : t("engines.reconnect")}
-          </button>
+          <div className="flex items-center gap-2">
+            {entry.removable && (
+              <button type="button" className="ui-button ui-button-danger" data-remove-engine={entry.instanceId} disabled={busy !== null} onClick={() => setRemoving(entry)}>
+                {t("accounts.remove")}
+              </button>
+            )}
+            <button type="button" className="ui-button" data-unhide-engine={entry.instanceId} disabled={busy !== null} onClick={() => unhide(entry.instanceId)}>
+              {busy === entry.instanceId ? t("engines.reconnecting") : t("engines.reconnect")}
+            </button>
+          </div>
         </ItemRow>
       ))}
       {error && <NoteRow tone="danger">{error}</NoteRow>}
-    </Card></div>
+    </Card>
+    <ConfirmDialog open={removing !== null} art={<PixelIcon name="key" size={28} />} title={t("accounts.removeTitle", { name: removing?.displayName ?? "" })}
+      body={t("confirm.accountRemove")} confirmLabel={t("accounts.remove")} tone="neutral" pending={false}
+      onCancel={() => setRemoving(null)} onConfirm={() => { if (removing) remove(removing); }} /></div>
   );
 }
 

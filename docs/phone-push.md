@@ -28,7 +28,8 @@ stack together, one notification per conversation on Android with its lines in i
 
 - The preview line travels sealed to the phone's own key (`previewKey` in `PUT /api/mobile/push`, X25519, the Live
   Activity line's seal with the salt in `PUSH_PREVIEW_SEAL`), so only that phone can read it. Without a key (Android
-  before 12, an older app) the line is "New message".
+  before 12, an older app) the line is "New message". `GET /api/mobile/device` answers `previewKey: true` or `false`
+  (null with no registration), never the key; an app that has a key registers again when the workspace says `false`.
 - iPhone: an APNs alert with `mutable-content`, `thread-id` the conversation, `badge` the unread count and no collapse
   id; the app's Notification Service Extension opens the preview and attaches the bot's picture. When notifications
   are read on any device and the count changes, each iPhone gets a push with only its new count (no alert, no sound,

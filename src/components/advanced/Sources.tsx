@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ExternalLink, Globe } from "../../icons";
 import { siteIconUrl } from "@/lib/site-icon";
 import type { WebSource } from "@/lib/tool-call-view";
-import { faviconHost } from "../ChatMarkdown";
+import { faviconHost } from "../ChatLinks";
 import "./advanced.css";
 
 /** A site's own icon (asked of the site by the app's server, never an icon service), a globe when it has none. */

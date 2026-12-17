@@ -6,7 +6,8 @@ import type { MobileConnectionRecord, MobileOpenTarget } from "../../shared/mobi
 import type { Action, AppState } from "@/state/store";
 import { LAST_CONVERSATION_KEY } from "@/lib/last-conversation";
 import type { MobilePlatform } from "./platform";
-import { usePhoneActions } from "./use-phone-actions";
+import { launchOpening, usePhoneActions } from "./use-phone-actions";
+import { createNotificationTaps } from "./notification-taps";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -19,14 +20,26 @@ let root: Root;
 let host: HTMLDivElement;
 let fire: (action: { actionId: string; inputValue?: string; data: Record<string, unknown> }) => void;
 
+// Node 25+ defines its own localStorage global, undefined without --localstorage-file, which hides happy-dom's
+function memoryStorage(): Storage {
+  const items = new Map<string, string>();
+  return {
+    get length() { return items.size; },
+    clear: () => items.clear(),
+    getItem: key => items.get(key) ?? null,
+    key: index => [...items.keys()][index] ?? null,
+    removeItem: key => { items.delete(key); },
+    setItem: (key, value) => { items.set(key, String(value)); },
+  };
+}
 beforeEach(() => {
   sessionStorage.clear();
-  localStorage.clear();
+  vi.stubGlobal("localStorage", memoryStorage());
   host = document.createElement("div");
   root = createRoot(host);
   fire = () => {};
 });
-afterEach(() => { act(() => root.unmount()); });
+afterEach(() => { act(() => root.unmount()); vi.unstubAllGlobals(); });
 
 function mount(place: string, initial: AppState = state) {
   const dispatch = vi.fn<(action: Action) => void>();
@@ -133,5 +146,43 @@ describe("notification actions before the live stream is open", () => {
     mount("home", { connected: false } as AppState);
     act(() => fire({ ...tap, data: { ...tap.data, environmentId: "env-cloud", botId: "cloud-bot" } }));
     expect(localStorage.getItem(LAST_CONVERSATION_KEY)).toBe("older-bot");
+  });
+});
+
+describe("a tap before the server answers", () => {
+  const saved = { source: "saved", connected: false, bots: [{ id: "nova", threadId: "nova-thread" }], groups: [] } as unknown as AppState;
+
+  it("opens its chat straight from the saved list, and a reply pressed with it still waits for the live stream", () => {
+    const app = mount("home", saved);
+    act(() => fire({ actionId: "tap", data: { kind: "done", environmentId: "env-home", botId: "nova", threadId: "nova-thread", id: "n-1" } }));
+    expect(app.openTarget).toHaveBeenCalledWith({ environmentId: "env-home", botId: "nova", threadId: "nova-thread" });
+    act(() => fire({ actionId: "dusk.reply", inputValue: "on it", data: { kind: "done", environmentId: "env-home", botId: "nova", threadId: "nova-thread", id: "n-2" } }));
+    expect(app.dispatch).not.toHaveBeenCalled();
+    app.render({ ...saved, hydrated: true, source: "fresh", connected: true } as AppState);
+    expect(app.dispatch).toHaveBeenCalledWith({ type: "send", botId: "nova", text: "on it", threadId: "nova-thread" });
+  });
+
+  it("waits for the snapshot when the saved list does not have the chat, and names it for that snapshot", () => {
+    const app = mount("home", saved);
+    act(() => fire({ actionId: "tap", data: { kind: "done", environmentId: "env-home", botId: "new-bot", threadId: "new-thread", id: "n-3" } }));
+    expect(app.openTarget).not.toHaveBeenCalled();
+    expect(localStorage.getItem(LAST_CONVERSATION_KEY)).toBe("new-bot");
+    app.render({ ...saved, hydrated: true, source: "fresh", connected: true, bots: [{ id: "new-bot", threadId: "new-thread" }] } as unknown as AppState);
+    expect(app.openTarget).toHaveBeenCalledWith({ environmentId: "env-home", botId: "new-bot", threadId: "new-thread" });
+  });
+});
+
+describe("what opened the app", () => {
+  it("says a tap or a link is waiting, or an action held across a reload, so the chat left open is not reopened over it", () => {
+    const taps = createNotificationTaps();
+    expect(launchOpening({ launchOpens: () => taps.waiting() })).toBe(false);
+    taps.feed({ actionId: "tap", data: { kind: "done", botId: "nova", threadId: "t", id: "n" } });
+    expect(launchOpening({ launchOpens: () => taps.waiting() })).toBe(true);
+    taps.onAction(() => {});
+    expect(taps.waiting(), "taken by the page").toBe(false);
+    sessionStorage.setItem("dusk.mobile.phoneAction.held", "{}");
+    expect(launchOpening({})).toBe(true);
+    sessionStorage.removeItem("dusk.mobile.phoneAction.held");
+    expect(launchOpening({})).toBe(false);
   });
 });

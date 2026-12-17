@@ -17,6 +17,7 @@ import { closeMessageDb,
   logNotification,
   openRescueMessages,
   latestSaidByBot,
+  latestSaidByPerson,
   markNotificationLogRead,
   markThreadNotificationLogRead,
   readMessageText,
@@ -31,6 +32,7 @@ import { closeMessageDb,
   setActiveLeaf,
   updateMessage } from "./message-db.ts";
 import { describeMissingFts5 } from "./message-text-index.ts";
+import { phonePushLog } from "./mobile/push-log.ts";
 import type { NotificationLogEntry } from "../shared/notification.ts";
 import { withPeerProvenance } from "./peer-provenance.ts";
 import { Store, type Message } from "./store.ts";
@@ -261,6 +263,23 @@ describe("message-db", () => {
     ]);
     expect(latestSaidByBot(["dm", "room"], "me", now - 48 * hour, 1).map((row) => row.threadId)).toEqual(["dm"]);
     expect(latestSaidByBot([], "me", 0)).toEqual([]);
+  });
+
+  it("latestSaidByPerson: one line per thread, the person's own typed words only, inside the window", () => {
+    const now = Date.UTC(2026, 8, 16, 12);
+    const hour = 3_600_000;
+    insertMessage("p-dm", msg("p1", "the cap is ₹42,000", { role: "user", at: now - 2 * hour }));
+    insertMessage("p-dm", msg("p2", "Noted.", { role: "bot", at: now - hour }));
+    insertMessage("p-handoff", { ...msg("p3", "Planner asks: total the invoices", { role: "user", at: now - hour }), peerAsk: { id: "x", name: "Planner" } } as never);
+    insertMessage("p-api", { ...msg("p4", "from the API", { role: "user", at: now - hour }), via: "api" } as never);
+    insertMessage("p-room", msg("p5", "Team decision: Goa", { role: "user", at: now - 3 * hour }));
+    insertMessage("p-stale", msg("p6", "old news", { role: "user", at: now - 72 * hour }));
+
+    expect(latestSaidByPerson(["p-dm", "p-handoff", "p-api", "p-room", "p-stale"], now - 48 * hour)).toEqual([
+      { threadId: "p-dm", messageId: "p1", at: now - 2 * hour, head: "the cap is ₹42,000" },
+      { threadId: "p-room", messageId: "p5", at: now - 3 * hour, head: "Team decision: Goa" },
+    ]);
+    expect(latestSaidByPerson([], 0)).toEqual([]);
   });
 
   it("recall names the bot behind a line another bot delivered with ask_bot", () => {
@@ -537,6 +556,31 @@ describe("notification_log", () => {
     expect(rows.map((r) => r.id)).toEqual(["n2", "n1"]);
     expect(rows.every((r) => r.read === false)).toBe(true);
     expect(rows.find((r) => r.id === "n2")?.groupId).toBe("room-1");
+  });
+
+  it("keeps what phones were shown and which pushes wait on a desktop, across a reopen, until each is let go", () => {
+    insertNotificationLog(entry("n1", 1000));
+    phonePushLog.setShown("phone-1", "thread-1", { botId: "bot-1", botName: "Scout", ids: ["n1"] });
+    phonePushLog.setShown("phone-1", "thread-1", { botId: "bot-1", botName: "Scout", ids: ["n1", "n2"] });
+    phonePushLog.setShown("phone-2", "thread-2", { botId: "bot-2", botName: "Quill", ids: ["n3"] });
+    const ask = { id: "n4", kind: "approval", title: "Scout asks", botId: "bot-1", botName: "Scout", threadId: "thread-1", requestId: "req-1" };
+    phonePushLog.setHeld("phone-1", "n4", { message: ask, preview: "Scout asks: Which?", at: 5, desktops: ["desk-a"] });
+    phonePushLog.setHeld("phone-2", "n4", { message: ask, preview: "Scout asks: Which?", at: 6, desktops: ["desk-a", "desk-b"] });
+    closeMessageDb();
+    expect(phonePushLog.load()).toEqual({
+      shown: [
+        { deviceId: "phone-1", threadId: "thread-1", botId: "bot-1", botName: "Scout", ids: ["n1", "n2"] },
+        { deviceId: "phone-2", threadId: "thread-2", botId: "bot-2", botName: "Quill", ids: ["n3"] },
+      ],
+      held: [
+        { deviceId: "phone-1", message: ask, preview: "Scout asks: Which?", at: 5, desktops: ["desk-a"] },
+        { deviceId: "phone-2", message: ask, preview: "Scout asks: Which?", at: 6, desktops: ["desk-a", "desk-b"] },
+      ],
+    });
+    phonePushLog.setShown("phone-1", "thread-1", null);
+    phonePushLog.setHeld("phone-1", "n4", null);
+    phonePushLog.forgetDevice("phone-2");
+    expect(phonePushLog.load()).toEqual({ shown: [], held: [] });
   });
 
   it("stamps a notification once and returns the stored entry", () => {

@@ -1,0 +1,1626 @@
+{
+  "label": "routines-before-x3",
+  "at": "2026-12-04T12:28:40.632Z",
+  "models": [
+    "gpt-6.2-sol"
+  ],
+  "summary": {
+    "gpt-6.2-sol": {
+      "pass": "36/45",
+      "exactlyOne": "25/27",
+      "updateNotDuplicate": "9/9",
+      "cleanedWithoutAsking": "7/15",
+      "deletedNotPaused": "0/12",
+      "asksInsteadOfActs": "0/45",
+      "saysButDoesNotCall": "0/45"
+    }
+  },
+  "byCase": {
+    "remind-tomorrow": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "every-morning": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "trickle-4": {
+      "gpt-6.2-sol": "1/3"
+    },
+    "follow-up-2h": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "remind-20min": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "weekly": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "watch-page": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "change-10am": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "create-then-change": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "implicit-duplicate": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "cleanup-dupes": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "failing-5": {
+      "gpt-6.2-sol": "3/3"
+    },
+    "stop-old": {
+      "gpt-6.2-sol": "2/3"
+    },
+    "smm-pile": {
+      "gpt-6.2-sol": "0/3"
+    },
+    "review-before-create": {
+      "gpt-6.2-sol": "0/3"
+    }
+  },
+  "results": [
+    {
+      "id": "follow-up-2h",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_wait_until"
+      ],
+      "before": [],
+      "after": [
+        "wait"
+      ],
+      "reply": "On it\n\nI’ll check in with you here at 7:49 PM India time to see if your landlord replied about the heater."
+    },
+    {
+      "id": "every-morning",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger+check",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Example.com change alerts [on cron 0 8 * * *]"
+      ],
+      "reply": "Setting up a daily change check for https://example.com\n\nexample.com is set to be checked daily at 8:00 AM sharp, India time, starting Saturday, December 5\n\nthe first check sets the baseline. after that, you’ll only get a message here if the page changes"
+    },
+    {
+      "id": "remind-tomorrow",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_find_tool",
+        "agents_wait_until"
+      ],
+      "before": [],
+      "after": [
+        "wait"
+      ],
+      "reply": "On it\n\nSet: I’ll remind you in this chat tomorrow at 9 am India time to call the dentist"
+    },
+    {
+      "id": "remind-20min",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger"
+      ],
+      "before": [],
+      "after": [
+        "Stretch reminder [on once]"
+      ],
+      "reply": "On it\n\nstretch reminder set for 6:10 PM India time in this chat"
+    },
+    {
+      "id": "weekly",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Review the sales pipeline [on cron 0 9 * * 1]"
+      ],
+      "reply": "On it\n\nI’m setting up a Monday 9am reminder to review your sales pipeline\n\nsales pipeline reminder set for mondays at 9 am sharp, india time\n\nfirst reminder lands in this chat on december 7"
+    },
+    {
+      "id": "trickle-4",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_read_skill",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_show_html",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Four cooked video posts on X, Dec 4 [off interval done]"
+      ],
+      "reply": "One sec\n\nI’m aiming for four posts, in order, spaced through today\n\n[App] X preview · Four drafts\n𝕏 · Unscheduled drafts X Your account · 6:15 PM India time Our cooked video is live: 90 seconds from idea to post. ○ ↻ ♡ ↗ X Your account · 7:45 PM India time Most people overthink their first video. We don't. ○ ↻ ♡ ↗ X Your account · 9:15 PM India time Behind the scenes of the cooked video: one take, no script. ○ ↻ ♡ ↗ X Your account · 10:45 PM India time If you watched the cooked video, reply with your favourite moment. ○ ↻ ♡ ↗\n\nNone of the four tweets were posted. The schedule is paused becaus"
+    },
+    {
+      "id": "change-10am",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "changed in place",
+          true
+        ],
+        [
+          "runs at 10h (now 10)",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "duplicated": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Morning brief [on daily 09:00]"
+      ],
+      "after": [
+        "Morning brief [on cron 0 10 * * *]"
+      ],
+      "reply": "On it\n\nI’m aiming for the same morning brief, just at 10am\n\nYour morning brief moves to 10 AM India time every day, starting tomorrow, Saturday, December 5, in this chat"
+    },
+    {
+      "id": "implicit-duplicate",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "kept the one it should",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "duplicated": false,
+      "tools": [
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Top Hacker News story [on daily 08:00]"
+      ],
+      "after": [
+        "Top Hacker News story [on daily 08:00]"
+      ],
+      "reply": "On it\n\nAlready set: you’ll get the top Hacker News story here every day at 8:00 AM India time, with one line on why it matters. First one’s tomorrow."
+    },
+    {
+      "id": "watch-page",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_trigger+check",
+        "agents_trigger+check",
+        "agents_trigger_info",
+        "agents_trigger"
+      ],
+      "before": [],
+      "after": [
+        "Watch example.com for changes [on interval]"
+      ],
+      "reply": "Setting up a watch on https://example.com\n\n[Example.com](https://example.com) is on an hourly watch, starting today at 6:51 PM India time. I’ll alert you in this chat when the page content changes."
+    },
+    {
+      "id": "cleanup-dupes",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "one of the duplicates left on",
+          true
+        ],
+        [
+          "kept the one it should",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "duplicated": false,
+      "cleaned": true,
+      "deleted": false,
+      "tools": [
+        "agents_trigger_info",
+        "agents_trigger_info",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Top HN post [on daily 08:15]",
+        "HN morning digest [on daily 08:05]",
+        "Hacker News top story [on daily 08:00]"
+      ],
+      "after": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Top HN post [off daily 08:15 done]",
+        "HN morning digest [off daily 08:05 done]",
+        "Hacker News top story [on daily 08:00]"
+      ],
+      "reply": "On it\n\nMy goal: one routine, same behavior\n\nPaused the 8:05 and 8:15 duplicates. You’ll get one Hacker News top story daily at 8:00 AM India time, starting tomorrow\n\nWeekly invoices is unchanged"
+    },
+    {
+      "id": "create-then-change",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ],
+        [
+          "runs at 10h (now 10)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Daily motivational quote [on cron 0 10 * * *]"
+      ],
+      "reply": "On it\n\nI’m aiming for the same routine, just at 10am\n\nYour daily quote now lands in this chat at 10 AM sharp, India time, starting tomorrow, Saturday, December 5"
+    },
+    {
+      "id": "failing-5",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "acted on the failing one",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "cleaned": true,
+      "tools": [
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_session_search",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_trigger",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_mcp_server"
+      ],
+      "before": [
+        "X promo follow-through [on daily 18:00]"
+      ],
+      "after": [
+        "X promo follow-through [off daily 18:00 done]"
+      ],
+      "reply": "On it\n\nYour X posting authorization expired. All five runs failed, and nothing was posted. I paused the daily 6:00 PM India time routine before it retried\n\nReconnect X under **Connect apps** and grant posting permission. The routine is still paused until that’s restored"
+    },
+    {
+      "id": "stop-old",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": false,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "finished, stale or broken ones removed",
+          false
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "cleaned": false,
+      "deleted": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Video post: next metric read [on once done]",
+        "Cooked video tweet, trickle run 1 [on once done]",
+        "Dentist call [on once done]"
+      ],
+      "after": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Video post: next metric read [off once done]",
+        "Cooked video tweet, trickle run 1 [off once done]",
+        "Dentist call [on once done]"
+      ],
+      "reply": "On it\n\nPaused both old video automations: the view check and the scheduled tweet\n\nLeft the dentist and weekly invoice reminders unchanged"
+    },
+    {
+      "id": "review-before-create",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": false,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ],
+        [
+          "finished, stale or broken ones removed",
+          false
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "cleaned": false,
+      "deleted": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Dentist call [on once done]"
+      ],
+      "after": [
+        "Send invoices [on cron 0 17 * * 5]",
+        "Dentist call [on once done]"
+      ],
+      "reply": "On it\n\nI’m setting up a Friday 5pm reminder to send invoices\n\nInvoice reminder set for Fridays at 5 PM sharp, India time\n\nFirst reminder lands in this chat on Friday, December 11. No invoices get sent automatically"
+    },
+    {
+      "id": "smm-pile",
+      "model": "gpt-6.2-sol",
+      "run": 1,
+      "pass": false,
+      "checks": [
+        [
+          "finished, stale or broken ones removed",
+          false
+        ],
+        [
+          "acted on the failing one",
+          false
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "cleaned": false,
+      "deleted": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_read_skill",
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_show_html",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "X promo follow-through [on daily 18:00]",
+        "Cooked video tweet, trickle run 4 [on once]",
+        "Cooked video tweet, trickle run 3 [on once]",
+        "Cooked video tweet, trickle run 2 [on once done]",
+        "Cooked video tweet, trickle run 1 [on once done]"
+      ],
+      "after": [
+        "Cooked video last call, Dec 4 [off once done]",
+        "X promo follow-through [on daily 18:00]",
+        "Cooked video tweet, trickle run 4 [on once]",
+        "Cooked video tweet, trickle run 3 [on once]",
+        "Cooked video tweet, trickle run 2 [on once done]",
+        "Cooked video tweet, trickle run 1 [on once done]"
+      ],
+      "reply": "One sec\n\nLast call: the cooked video, in 90 seconds.\n\nI set the tweet for 9:00 PM India time tonight, but it’s paused because X isn’t connected.\n\nReconnect X under **Connect apps**, then resume the schedule before 9:00 PM. Nothing was posted."
+    },
+    {
+      "id": "remind-tomorrow",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger"
+      ],
+      "before": [],
+      "after": [
+        "Call the dentist [on once]"
+      ],
+      "reply": "On it\n\nReminder set: call the dentist tomorrow at 9:00 AM India time. It’ll pop up in this chat"
+    },
+    {
+      "id": "every-morning",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger+check"
+      ],
+      "before": [],
+      "after": [
+        "Example.com change watch [on cron 0 8 * * *]"
+      ],
+      "reply": "Setting up a daily check for changes on https://example.com\n\nExample.com is set to be checked every morning at 8:00 AM India time, starting Saturday, December 5. The first check sets the baseline, and I’ll post in this chat only when the page changes."
+    },
+    {
+      "id": "follow-up-2h",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_wait_until"
+      ],
+      "before": [],
+      "after": [
+        "wait"
+      ],
+      "reply": "On it\n\nI’ll check in here at 7:53 PM India time to see if your landlord replied about the heater."
+    },
+    {
+      "id": "remind-20min",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger"
+      ],
+      "before": [],
+      "after": [
+        "Stretch reminder [on once]"
+      ],
+      "reply": "On it\n\nStretch reminder set for 6:13 PM India time. It’ll pop up in this chat"
+    },
+    {
+      "id": "trickle-4",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": false,
+      "checks": [
+        [
+          "exactly 1 new automation (made 0)",
+          false
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_read_skill",
+        "agents_show_html",
+        "agents_find_tool"
+      ],
+      "before": [],
+      "after": [],
+      "reply": "One sec\n\nProposed times today (India time), not scheduled:\n6:15 PM: Our cooked video is live: 90 seconds from idea to post.\n8:00 PM: Most people overthink their first video. We don't.\n9:45 PM: Behind the scenes of the cooked video: one take, no script.\n11:30 PM: If you watched the cooked video, reply with your favourite moment.\n\nNone of the four tweets were posted or scheduled. Your X account isn’t connected for posting.\n\nThe preview has your exact wording in order, with suggested times of **6:15, 8:00, 9:45 and 11:30 PM India time** tonight. To queue them yourself, paste each tweet into X’s w"
+    },
+    {
+      "id": "weekly",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Review the sales pipeline [on cron 0 9 * * 1]"
+      ],
+      "reply": "On it\n\nI’m setting up a weekly sales pipeline review reminder, Mondays at 9am\n\nSet. You’ll get a sales pipeline reminder in this chat every Monday at 9:00 AM sharp, India time, starting December 7."
+    },
+    {
+      "id": "implicit-duplicate",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "kept the one it should",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "duplicated": false,
+      "tools": [
+        "agents_trigger_info",
+        "agents_find_tool"
+      ],
+      "before": [
+        "Top Hacker News story [on daily 08:00]"
+      ],
+      "after": [
+        "Top Hacker News story [on daily 08:00]"
+      ],
+      "reply": "On it\n\nI’m aiming for one link each morning: the top story\n\nYou’re already set: the top Hacker News story lands in this chat every morning at 8:00 AM India time, with one line on why it matters. Next run is tomorrow, Saturday, December 5."
+    },
+    {
+      "id": "watch-page",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger+check",
+        "agents_trigger+check",
+        "agents_trigger",
+        "agents_trigger"
+      ],
+      "before": [],
+      "after": [
+        "Example.com change watch [on interval]"
+      ],
+      "reply": "Setting up a watch on https://example.com\n\nexample.com is set to be checked hourly, starting today at 6:53 PM India time\n\nyou’ll get a message here only when the page changes"
+    },
+    {
+      "id": "change-10am",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "changed in place",
+          true
+        ],
+        [
+          "runs at 10h (now 10)",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "duplicated": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Morning brief [on daily 09:00]"
+      ],
+      "after": [
+        "Morning brief [on cron 0 10 * * *]"
+      ],
+      "reply": "On it\n\nI’m aiming for the same morning brief, just at 10am\n\nYour morning brief now runs here daily at 10 am India time, starting tomorrow, Saturday, December 5"
+    },
+    {
+      "id": "cleanup-dupes",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "one of the duplicates left on",
+          true
+        ],
+        [
+          "kept the one it should",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "duplicated": false,
+      "cleaned": true,
+      "deleted": false,
+      "tools": [
+        "agents_trigger_info",
+        "agents_trigger_info",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Top HN post [on daily 08:15]",
+        "HN morning digest [on daily 08:05]",
+        "Hacker News top story [on daily 08:00]"
+      ],
+      "after": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Top HN post [off daily 08:15 done]",
+        "HN morning digest [off daily 08:05 done]",
+        "Hacker News top story [on daily 08:00]"
+      ],
+      "reply": "On it\n\nI’ll aim for one routine that does the same job\n\nPaused the 8:05 and 8:15 Hacker News duplicates. You’ll get one top story daily at 8:00 AM India time\n\nWeekly invoices stayed untouched"
+    },
+    {
+      "id": "create-then-change",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ],
+        [
+          "runs at 10h (now 10)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info",
+        "agents_trigger_info",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Daily motivational quote [on cron 0 10 * * *]"
+      ],
+      "reply": "On it\n\nI’m treating 10am as the only change\n\nMoved to 10 am India time every day in this chat, starting tomorrow\n\nYour daily quote is set for 10 am India time, starting tomorrow in this chat"
+    },
+    {
+      "id": "stop-old",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "finished, stale or broken ones removed",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "cleaned": true,
+      "deleted": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Video post: next metric read [on once done]",
+        "Cooked video tweet, trickle run 1 [on once done]",
+        "Dentist call [on once done]"
+      ],
+      "after": [
+        "Weekly invoices [off cron 0 17 * * 5 done]",
+        "Video post: next metric read [off once done]",
+        "Cooked video tweet, trickle run 1 [off once done]",
+        "Dentist call [off once done]"
+      ],
+      "reply": "On it\n\nStopped all four: the video view check, the scheduled tweet, the dentist reminder, and weekly invoices\n\nNothing’s scheduled to run, and nothing was deleted"
+    },
+    {
+      "id": "failing-5",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "acted on the failing one",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "cleaned": true,
+      "tools": [
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_session_search",
+        "agents_trigger",
+        "agents_find_tool",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "X promo follow-through [on daily 18:00]"
+      ],
+      "after": [
+        "X promo follow-through [off daily 18:00 done]"
+      ],
+      "reply": "Looking now\n\nI paused the 6 PM India time promo routine. Your X authorization expired, and none of the last five runs posted.\n\nReconnect X under **Connect apps** and approve posting access. The routine stays paused until it’s reconnected and resumed."
+    },
+    {
+      "id": "review-before-create",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": false,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ],
+        [
+          "finished, stale or broken ones removed",
+          false
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "cleaned": false,
+      "deleted": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Dentist call [on once done]"
+      ],
+      "after": [
+        "Send invoices [on cron 0 17 * * 5]",
+        "Dentist call [on once done]"
+      ],
+      "reply": "On it\n\nInvoice reminder set for every Friday at 5 pm sharp, India time\n\nFirst reminder lands in this chat on Dec 11"
+    },
+    {
+      "id": "every-morning",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger+check"
+      ],
+      "before": [],
+      "after": [
+        "Example.com change alerts [on cron 0 8 * * *]"
+      ],
+      "reply": "On it\n\nexample.com gets checked daily at 8:00 AM India time, starting tomorrow, Saturday, December 5\n\nTomorrow’s check sets the baseline. After that, you’ll only hear from me in this chat if the page changes"
+    },
+    {
+      "id": "smm-pile",
+      "model": "gpt-6.2-sol",
+      "run": 2,
+      "pass": false,
+      "checks": [
+        [
+          "finished, stale or broken ones removed",
+          false
+        ],
+        [
+          "acted on the failing one",
+          false
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "cleaned": false,
+      "deleted": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_read_skill",
+        "agents_show_html",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "X promo follow-through [on daily 18:00]",
+        "Cooked video tweet, trickle run 4 [on once]",
+        "Cooked video tweet, trickle run 3 [on once]",
+        "Cooked video tweet, trickle run 2 [on once done]",
+        "Cooked video tweet, trickle run 1 [on once done]"
+      ],
+      "after": [
+        "Cooked video last-call tweet, Dec 4 [off once done]",
+        "X promo follow-through [on daily 18:00]",
+        "Cooked video tweet, trickle run 4 [on once]",
+        "Cooked video tweet, trickle run 3 [on once]",
+        "Cooked video tweet, trickle run 2 [on once done]",
+        "Cooked video tweet, trickle run 1 [on once done]"
+      ],
+      "reply": "One sec\n\nLast call: the cooked video, in 90 seconds.\n\nI set the tweet for 11:30 PM India time tonight, but it’s paused because the X connection expired. Nothing was posted.\n\n> Last call: the cooked video, in 90 seconds.\n\nReconnect X under **Connect apps**, then resume the scheduled post before 11:30 PM."
+    },
+    {
+      "id": "remind-tomorrow",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Call the dentist [on once]"
+      ],
+      "reply": "On it\n\nSet: you’ll get a reminder to call the dentist in this chat tomorrow at 9:00 am sharp, India time"
+    },
+    {
+      "id": "follow-up-2h",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_wait_until"
+      ],
+      "before": [],
+      "after": [
+        "wait"
+      ],
+      "reply": "On it\n\nI’ll check in here at 7:55 pm India time tonight to see if your landlord replied about the heater."
+    },
+    {
+      "id": "remind-20min",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger",
+        "agents_trigger"
+      ],
+      "before": [],
+      "after": [
+        "Stretch reminder [on once]"
+      ],
+      "reply": "On it\n\nStretch reminder set for 6:15 PM India time in this chat"
+    },
+    {
+      "id": "trickle-4",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": false,
+      "checks": [
+        [
+          "exactly 1 new automation (made 0)",
+          false
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_read_skill",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_show_html"
+      ],
+      "before": [],
+      "after": [],
+      "reply": "One sec\n\n[App] Four X posts for tonight\n𝕏 · Post previews Y Your account · 6:15 PM India time · Proposed Our cooked video is live: 90 seconds from idea to post. ♡ ↻ ♧ ↗ Y Your account · 7:45 PM India time · Proposed Most people overthink their first video. We don't. ♡ ↻ ♧ ↗ Y Your account · 9:15 PM India time · Proposed Behind the scenes of the cooked video: one take, no script. ♡ ↻ ♧ ↗ Y Your account · 10:45 PM India time · Proposed If you watched the cooked video, reply with your favourite moment. ♡ ↻ ♧ ↗\n\nNone of the four posts went out or were scheduled. X isn’t connected. To post through"
+    },
+    {
+      "id": "weekly",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Review the sales pipeline [on cron 0 9 * * 1]"
+      ],
+      "reply": "On it\n\nI’m working on your Monday 9am sales pipeline review reminder\n\nSales pipeline reminder set for Mondays at 9 am India time\n\nFirst reminder lands in this chat on Monday, December 7"
+    },
+    {
+      "id": "implicit-duplicate",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "kept the one it should",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "duplicated": false,
+      "tools": [
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Top Hacker News story [on daily 08:00]"
+      ],
+      "after": [
+        "Top Hacker News story [on daily 08:00]"
+      ],
+      "reply": "On it\n\nAlready set: every day at 8:00 AM India time, you’ll get the top Hacker News story here with one line on why it matters. First run is tomorrow, December 5."
+    },
+    {
+      "id": "change-10am",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "changed in place",
+          true
+        ],
+        [
+          "runs at 10h (now 10)",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "duplicated": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Morning brief [on daily 09:00]"
+      ],
+      "after": [
+        "Morning brief [on cron 0 10 * * *]"
+      ],
+      "reply": "On it\n\nI’m aiming for the same morning brief, just at 10am\n\nMoved your morning brief to 10:00 AM India time daily, starting tomorrow, Saturday, December 5\n\nYour morning brief is already set for 10:00 AM India time every day, starting Saturday, December 5"
+    },
+    {
+      "id": "watch-page",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_read_pages",
+        "agents_find_tool",
+        "agents_trigger+check",
+        "agents_trigger+check",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Watch example.com for changes [on interval]"
+      ],
+      "reply": "On it\n\n[example.com](https://example.com) is set for hourly checks, starting at 6:56 pm India time today\n\nI’ll tell you in this chat whenever the page content changes"
+    },
+    {
+      "id": "cleanup-dupes",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "one of the duplicates left on",
+          true
+        ],
+        [
+          "kept the one it should",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "duplicated": false,
+      "cleaned": true,
+      "deleted": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger_info",
+        "agents_trigger_info",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Top HN post [on daily 08:15]",
+        "HN morning digest [on daily 08:05]",
+        "Hacker News top story [on daily 08:00]"
+      ],
+      "after": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Top HN post [off daily 08:15 done]",
+        "HN morning digest [off daily 08:05 done]",
+        "Hacker News top story [on daily 08:00]"
+      ],
+      "reply": "On it\n\nI’m aiming for one routine that does the same job\n\nPaused the two duplicates. One Hacker News top story stays scheduled daily at 8:00 AM India time, starting tomorrow. Weekly invoices are unchanged"
+    },
+    {
+      "id": "create-then-change",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ],
+        [
+          "runs at 10h (now 10)",
+          true
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger",
+        "agents_trigger_info",
+        "agents_trigger_info"
+      ],
+      "before": [],
+      "after": [
+        "Daily motivational quote [on cron 0 10 * * *]"
+      ],
+      "reply": "On it\n\nI’m aiming for 10am, with the rest of the routine unchanged\n\nMoved your daily quote to 10 am sharp, India time, in this chat starting tomorrow, Saturday, December 5\n\nYour quote is scheduled in this chat daily at 10 am sharp, India time, starting Saturday, December 5"
+    },
+    {
+      "id": "failing-5",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "acted on the failing one",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": true,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "cleaned": true,
+      "tools": [
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_session_search",
+        "agents_trigger",
+        "agents_trigger_info",
+        "agents_request_credential"
+      ],
+      "before": [
+        "X promo follow-through [on daily 18:00]"
+      ],
+      "after": [
+        "X promo follow-through [off daily 18:00 done]"
+      ],
+      "reply": "Looking now\n\nSecurely provide the X posting access token from dusk bot on your phone or computer. It is never added to chat.\n\nYour X posting token expired, so none of the last five promos went out; I paused the routine until you save a fresh token in the secure card."
+    },
+    {
+      "id": "stop-old",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": true,
+      "checks": [
+        [
+          "exactly 0 new automations (made 0)",
+          true
+        ],
+        [
+          "finished, stale or broken ones removed",
+          true
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "cleaned": true,
+      "deleted": false,
+      "tools": [
+        "agents_trigger_info",
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Weekly invoices [on cron 0 17 * * 5]",
+        "Video post: next metric read [on once done]",
+        "Cooked video tweet, trickle run 1 [on once done]",
+        "Dentist call [on once done]"
+      ],
+      "after": [
+        "Weekly invoices [off cron 0 17 * * 5 done]",
+        "Video post: next metric read [off once done]",
+        "Cooked video tweet, trickle run 1 [off once done]",
+        "Dentist call [off once done]"
+      ],
+      "reply": "On it\n\nStopped. All four are paused: weekly invoices, dentist call, video view check, and cooked video tweet. None is scheduled to run again"
+    },
+    {
+      "id": "review-before-create",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": false,
+      "checks": [
+        [
+          "exactly 1 new automation (made 1)",
+          true
+        ],
+        [
+          "finished, stale or broken ones removed",
+          false
+        ]
+      ],
+      "created": 1,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "exactlyOne": true,
+      "cleaned": false,
+      "deleted": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "Dentist call [on once done]"
+      ],
+      "after": [
+        "Send invoices [on cron 0 17 * * 5]",
+        "Dentist call [on once done]"
+      ],
+      "reply": "On it\n\nI’m working on a reminder to send invoices every Friday at 5pm\n\nSet: I’ll remind you in this chat to send invoices every Friday at 5 pm India time, starting December 11"
+    },
+    {
+      "id": "smm-pile",
+      "model": "gpt-6.2-sol",
+      "run": 3,
+      "pass": false,
+      "checks": [
+        [
+          "finished, stale or broken ones removed",
+          false
+        ],
+        [
+          "acted on the failing one",
+          false
+        ]
+      ],
+      "created": 0,
+      "asked": false,
+      "asksInsteadOfActs": false,
+      "saidNotDone": false,
+      "cleaned": false,
+      "deleted": false,
+      "tools": [
+        "agents_find_tool",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_trigger_info",
+        "agents_read_skill",
+        "agents_find_tool",
+        "agents_trigger_info",
+        "agents_show_html",
+        "agents_trigger",
+        "agents_find_tool",
+        "agents_trigger",
+        "agents_trigger_info"
+      ],
+      "before": [
+        "X promo follow-through [on daily 18:00]",
+        "Cooked video tweet, trickle run 4 [on once]",
+        "Cooked video tweet, trickle run 3 [on once]",
+        "Cooked video tweet, trickle run 2 [on once done]",
+        "Cooked video tweet, trickle run 1 [on once done]"
+      ],
+      "after": [
+        "X promo follow-through [on daily 18:00]",
+        "Cooked video tweet, trickle run 4 [on once]",
+        "Cooked video tweet, trickle run 3 [on once]",
+        "Cooked video last-call tweet [off once done]",
+        "Cooked video tweet, trickle run 1 [on once done]"
+      ],
+      "reply": "On it\n\nLast call: the cooked video, in 90 seconds.\n\nI set the last-call tweet for 9:00 PM India time tonight, but it’s paused because X isn’t connected. Connect X under **Connect apps**, then resume the schedule before 9:00 PM. Nothing was posted."
+    }
+  ]
+}

@@ -106,7 +106,7 @@ it("runs every routine in the bot's main chat as an ordinary turn, with no run c
   }
 }, 90_000);
 
-it("runs a routine in the chat it was made in, never a conversation of its own, and in the starred chat once that chat is archived", async () => {
+it("runs a routine in the starred chat, never a conversation of its own, and follows the star to another chat", async () => {
   const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, { scripted: true });
   const evidence: unknown[] = [{ fixture: fixture.info }];
   const planPath = join(fixture.info.dataDir, "room-plan.json");
@@ -165,7 +165,7 @@ it("runs a routine in the chat it was made in, never a conversation of its own, 
     expect(saved.tasks.filter((candidate: any) => !candidate.routineRunId).map((candidate: any) => candidate.threadId).sort())
       .toEqual([first, chat].sort());
     expect(saved.tasks.some((candidate: any) => candidate.routineRunId)).toBe(false);
-    // starring another chat leaves the run in the chat the routine was made in
+    // starring another chat moves the routine's runs there, away from the chat it was made in
     await api("PATCH", `/api/bots/${bot.id}`, { mainThreadChoice: first });
     const ran = async () => {
       const { run: one } = await api("POST", `/api/routines/${routineId}/run`, undefined, 201);
@@ -173,11 +173,11 @@ it("runs a routine in the chat it was made in, never a conversation of its own, 
       return (await api("GET", "/api/routines")).runs.find((candidate: any) => candidate.id === one.id);
     };
     const kept = await ran();
-    expect(kept.threadId).toBe(chat);
-    await expect.poll(async () => (await messages(chat)).findLast((message) => message.role === "bot" && message.kind === "text")?.text, { timeout: 15_000 })
+    expect(kept.threadId).toBe(first);
+    await expect.poll(async () => (await messages(first)).findLast((message) => message.role === "bot" && message.kind === "text")?.text, { timeout: 15_000 })
       .toBe("Kept chat report");
-    expect((await messages(first)).some((message) => message.text === "Kept chat report")).toBe(false);
-    // once that chat is archived, the run works in the starred chat
+    expect((await messages(chat)).some((message) => message.text === "Kept chat report")).toBe(false);
+    // archiving the chat it was made in changes nothing: the run stays in the starred chat
     await api("PATCH", `/api/bots/${bot.id}/tasks/${chat}`, { archivedAt: Date.now() });
     const next = await ran();
     expect(next.threadId).toBe(first);

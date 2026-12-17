@@ -25,6 +25,8 @@ import { mdPrimaryCls } from "../ui/GrokDialog";
 import { CloudDesktopListRow, useCloudDesktop, type CloudDesktopRow } from "./CloudDesktop";
 import { AsleepMascot, COMPUTER_FRAME_CLASS, COMPUTER_SCREEN_ASPECT, COMPUTER_WAKE_BUTTON_CLASS, ComputerWaking } from "./ComputerScreenMascot";
 import { queueComputerWake } from "./computer-wake-queue";
+import { computerLingering, LingeringScreen } from "./computer-linger";
+import { TabBoundary } from "./TabBoundary";
 import { LocalBrowserSection } from "./LocalBrowser";
 import "./computer-tab.css";
 
@@ -167,8 +169,8 @@ export function useOnScreen(element: HTMLElement | null, leaveMs = 0) {
 const PHONE_LEAVE_MS = 1_000;
 
 /** The screen while the panel's code loads: already the wake button, and a click is kept for the panel to act on. */
-export function AsleepScreen({ bot, off }: { bot: Bot; off: boolean }) {
-  const [queued, setQueued] = useState(false);
+export function AsleepScreen({ bot, off, waking = false }: { bot: Bot; off: boolean; waking?: boolean }) {
+  const [queued, setQueued] = useState(waking);
   const label = t(off ? "botPanel.ui.placeViewOffShort" : "botPanel.screen.resting");
   return (
     <div data-panel-screen="" data-stage={off ? "off" : queued ? "loading" : "asleep"} aria-busy={queued || undefined} className={COMPUTER_FRAME_CLASS} style={{ aspectRatio: String(COMPUTER_SCREEN_ASPECT) }}>
@@ -309,6 +311,13 @@ export function ComputerTab({ bot, derived, cloudFor }: {
     wasHelpBrowser.current = helpBrowser;
   }, [helpBrowser]);
   const showBrowser = !ownScreen || helpBrowser || browserTakeover;
+  // opening the tab wakes the bot's own computer; one still lingering from a moment ago is already awake
+  const wakesOnOpen = ownScreen && current !== "off";
+  const wakeAsked = useRef<string | null>(null);
+  if (wakesOnOpen && wakeAsked.current !== bot.id) {
+    wakeAsked.current = bot.id;
+    if (!computerLingering(bot.id)) queueComputerWake(bot.id);
+  }
   const browserOnly = !showBrowser && !addComputer && shown?.noComputer === true;
   const browserAfter = local ? cloudOffer : toCloud && <CloudDesktopCta bots={cloudBots} stage={stage} label={cloudLabel} />;
 
@@ -320,9 +329,13 @@ export function ComputerTab({ bot, derived, cloudFor }: {
         {browserOnly && <LocalBrowserSection bot={bot} after={browserAfter} />}
         {/* stays mounted with nothing drawn while browser-only, so a computer the bot gets later shows here */}
         <div ref={setScreenBox}>
-          <Suspense fallback={<AsleepScreen bot={bot} off={current === "off"} />}>
-            <ComputerPanel bot={bot} inline visible={onScreen} addComputer={addComputer} onReport={onReport} />
-          </Suspense>
+          <LingeringScreen botId={bot.id} releaseNow={state.computerControl[bot.id]?.held === true}>
+            <TabBoundary name={bot.name}>
+              <Suspense fallback={<AsleepScreen bot={bot} off={current === "off"} waking={wakesOnOpen} />}>
+                <ComputerPanel bot={bot} inline visible={onScreen} addComputer={addComputer} onReport={onReport} />
+              </Suspense>
+            </TabBoundary>
+          </LingeringScreen>
         </div>
         {!browserOnly && <>
           <div className="mt-[5px] flex min-h-6 items-center justify-center">

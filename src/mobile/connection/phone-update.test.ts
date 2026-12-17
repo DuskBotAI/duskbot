@@ -21,3 +21,15 @@ describe("phone and server versions", () => {
     expect(storeUrl("web")).toBe("https://dusk.bot/download");
   });
 });
+
+describe("how this phone and its place fit", () => {
+  it("is the phone that is old when the place serves only newer phones, the place when it speaks an older API, and fine when it says nothing", async () => {
+    const { placeCompat } = await import("./phone-update");
+    const { MIN_SERVER_API_LEVEL } = await import("../../../shared/server-api");
+    expect(placeCompat({ capabilities: { api: MIN_SERVER_API_LEVEL, minMobile: MOBILE_APP_LEVEL + 1 } })).toBe("phone_old");
+    expect(placeCompat({ capabilities: { api: MIN_SERVER_API_LEVEL - 1, minMobile: 1 } })).toBe("place_old");
+    expect(placeCompat({ capabilities: { api: MIN_SERVER_API_LEVEL, minMobile: 1 } })).toBe("ok");
+    // a server from before levels, or one that didn't answer, never locks anyone out
+    for (const said of [null, {}, { capabilities: {} }]) expect(placeCompat(said)).toBe("ok");
+  });
+});

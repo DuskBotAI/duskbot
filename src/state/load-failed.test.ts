@@ -147,3 +147,74 @@ it("says the load failed at once for a cloud the edge will not wake", async () =
   expect(app.state().loadFailed).toBe(true);
   expect(app.seen.waking).toBe(false);
 });
+
+it.each([
+  ["comes back online", () => window.dispatchEvent(new Event("online"))],
+  ["is brought back to the front", () => document.dispatchEvent(new Event("visibilitychange"))],
+])("loads the chats at once when the device %s after a failed first load, without waiting out the retry timer", async (_, wake) => {
+  let failing = true;
+  vi.stubGlobal("EventSource", FixtureEventSource);
+  vi.stubGlobal("fetch", vi.fn(async (path: string) => {
+    if (path.startsWith("/api/bots?")) return failing ? json({ error: "internal" }, 500) : json({ bots: [bot], groups: [] });
+    if (path === "/api/instances") return json({ instances: [] });
+    return json({});
+  }));
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  let state!: AppState;
+  function Probe() { state = useStore().state; return null; }
+  root = createRoot(document.createElement("div"));
+  await act(async () => root!.render(createElement(StoreProvider, null, createElement(Probe))));
+  await act(async () => { FixtureEventSource.opened[0]!.send({ kind: "hello", resumed: false, cursor: "fixture:0" }); });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+  expect(state.loadFailed).toBe(true);
+
+  failing = false;
+  await act(async () => { wake(); await new Promise((resolve) => setTimeout(resolve, 20)); });
+  expect(state.hydrated).toBe(true);
+  expect(state.loadFailed).toBeUndefined();
+});
+
+it("leaves a first load that has not failed alone when the device comes back, so the fast first-chat start is never cut", async () => {
+  const fetcher = vi.fn(async (path: string) => {
+    if (path.startsWith("/api/bots?")) return json({ bots: [bot], groups: [] });
+    if (path === "/api/instances") return json({ instances: [] });
+    return json({});
+  });
+  vi.stubGlobal("EventSource", FixtureEventSource);
+  vi.stubGlobal("fetch", fetcher);
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  root = createRoot(document.createElement("div"));
+  await act(async () => root!.render(createElement(StoreProvider, null)));
+  const snapshotReads = () => fetcher.mock.calls.filter(([path]) => String(path).startsWith("/api/bots?")).length;
+  const before = snapshotReads();
+  await act(async () => { window.dispatchEvent(new Event("online")); document.dispatchEvent(new Event("visibilitychange")); await new Promise((resolve) => setTimeout(resolve, 20)); });
+  expect(snapshotReads()).toBe(before);
+});
+
+it("reads the snapshot once on a start that did not fail, however often the device comes back while it loads and after", async () => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  const fetcher = vi.fn(async (path: string) => {
+    if (path.startsWith("/api/bots?")) { await held; return json({ bots: [bot], groups: [] }); }
+    if (path === "/api/instances") return json({ instances: [] });
+    return json({});
+  });
+  vi.stubGlobal("EventSource", FixtureEventSource);
+  vi.stubGlobal("fetch", fetcher);
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  let state!: AppState;
+  function Probe() { state = useStore().state; return null; }
+  root = createRoot(document.createElement("div"));
+  await act(async () => root!.render(createElement(StoreProvider, null, createElement(Probe))));
+  await act(async () => { FixtureEventSource.opened[0]!.send({ kind: "hello", resumed: false, cursor: "fixture:0" }); });
+  const snapshotReads = () => fetcher.mock.calls.filter(([path]) => String(path).startsWith("/api/bots?")).length;
+  expect(snapshotReads()).toBe(1);
+  const back = () => act(async () => { window.dispatchEvent(new Event("online")); document.dispatchEvent(new Event("visibilitychange")); await new Promise((resolve) => setTimeout(resolve, 10)); });
+  await back();
+  expect(snapshotReads()).toBe(1);
+  release();
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+  expect(state.hydrated).toBe(true);
+  await back();
+  expect(snapshotReads()).toBe(1);
+});

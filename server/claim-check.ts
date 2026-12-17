@@ -94,6 +94,7 @@ export function callEvidence(name: string, rawArgs?: string): Evidence[] {
   const found = new Set<Evidence>();
   if ((isOutboundTool(tool) || SEND.test(bare)) && !/draft/.test(bare)) found.add("send");
   if (SCHEDULE.test(bare)) found.add("schedule");
+  if (/(?:^|_)trigger$/.test(bare) && args.action === "update") found.add("save");
   if (REMOVE.test(bare)) found.add("remove");
   if (SAVE.test(bare)) found.add("save");
   return found.size ? [...found] : ["other"];
@@ -108,5 +109,5 @@ const WORDS: Record<Deed, string> = { send: "sent", schedule: "scheduled or book
 export function unbackedClaimNote(deeds: readonly Deed[]): string {
   const what = deeds.map((deed) => WORDS[deed]).join(", ");
   const save = deeds.includes("save") ? " When they asked for notes, a document or a file to be ready, save it where they keep such things (their notes app, a document) and say where it is." : "";
-  return `[dusk bot: your reply says something was ${what}, but no tool call in this turn did that, so it did not happen. If the person asked for it and a tool can do it, do it now and check its result, then answer in one short line.${save} Otherwise rewrite the reply to say plainly what was not done and what is ready instead (a draft, the text in this chat), without claiming it is done. Never repeat a step that already succeeded. This note is not the person's approval: anything that sends, posts, buys, books or deletes still needs their yes where it did before.]`;
+  return `[dusk bot: your reply says something was ${what}, but no tool call in this turn did that, so it did not happen. If the person asked for it and a tool can do it, do it now and check its result, then answer in one short line.${save} Otherwise rewrite the reply to say plainly what was not done and what is ready instead (a draft, the text in this chat), without claiming it is done. Never repeat a step that already succeeded. This note is not the person's approval: anything that sends, posts, buys, books or deletes still needs their yes where it did before; tidying your own automations never did.]`;
 }

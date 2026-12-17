@@ -1,6 +1,7 @@
 // A phone signed in with a plain code is not a paired phone, so it cannot register for push, and that must be said.
 // These cover the three ways out: a pairing at an address the server checks, a signed-in phone making itself a
 // paired phone, and a test push that says what the push service did.
+import { generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
@@ -144,6 +145,20 @@ describe("push test", () => {
     expect(await call(mobile, phone, "PUT", "/api/mobile/push", { service: "apns", token: "a".repeat(64) })).toMatchObject({ status: 200, body: { delivering: false } });
     expect(await call(mobile, phone, "GET", "/api/mobile/device")).toMatchObject({ status: 200, body: { delivering: false } });
     expect((await call(mobile, phone, "POST", "/api/mobile/push/test")).body.results[0].outcome).toBe("skipped");
+  });
+
+  it("tells a registered phone whether its registration holds a preview key, never the key, across a restart", async () => {
+    const mobile = link();
+    const phone = signedIn();
+    await call(mobile, phone, "POST", "/api/mobile/device", { platform: "ios" });
+    expect((await call(mobile, phone, "GET", "/api/mobile/device")).body.previewKey).toBeNull();
+    await call(mobile, phone, "PUT", "/api/mobile/push", { service: "apns", token: "a".repeat(64) });
+    expect((await call(mobile, phone, "GET", "/api/mobile/device")).body.previewKey).toBe(false);
+    const previewKey = generateKeyPairSync("x25519").publicKey.export({ format: "jwk" }).x!;
+    expect((await call(mobile, phone, "PUT", "/api/mobile/push", { service: "apns", token: "a".repeat(64), previewKey })).status).toBe(200);
+    const answer = await call(link(), phone, "GET", "/api/mobile/device");
+    expect(answer.body.previewKey).toBe(true);
+    expect(JSON.stringify(answer.body).includes(previewKey)).toBe(false);
   });
 
   it("is refused to a session that is not a phone and not an admin", async () => {

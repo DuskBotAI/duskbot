@@ -157,6 +157,9 @@ export type RuntimeEvent = RuntimeEventBase &
          * set of questions, each with its own options, so the card can offer
          * them instead of an Allow/Deny a person cannot answer. */
         questions?: AskQuestion[];
+        /** Raised by dusk bot's own ask_user tool (the bot chose to ask), never by the engine's native question, plan,
+         * permission or sign-in prompt. Only these may be answered with "decide it yourself" at Full access. */
+        ownAsk?: true;
         /** "tool" (or absent): a harness tool call; "output": a block parsed
          * from model-authored final output. Untrusted-input rules apply either
          * way. */
@@ -208,7 +211,10 @@ export type RuntimeEvent = RuntimeEventBase &
         /** with `partial`: the reply the person already saw says what failed */
         owned?: boolean;
         /** the engine's own error code or class when the driver has one (codex's codexErrorInfo, a free model's failure), for usage reasons only */
-        errorCode?: string }
+        errorCode?: string;
+        /** Google holds the account until its owner verifies it; `url` is Google's page for it when the engine named one
+         * (https accounts.google.com, without its query) */
+        accountCheck?: { url?: string } }
     /** Something the person should know that did not fail the turn, for
      * example, a saved model the engine no longer offers was replaced. */
     | { type: "runtime.notice"; message: string }

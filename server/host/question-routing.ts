@@ -10,7 +10,7 @@ import { peerDeliveryReceipt, type PeerDeliveryReceipt } from "../peer-delivery.
 import { escapeNotes } from "../peer-provenance.ts";
 import { AUTHORITY } from "../provenance-label.ts";
 import { composeAddition } from "../runtime/envelope.ts";
-import { asksThePerson, personOnly, withDefault } from "../runtime/questions.ts";
+import { asksThePerson, ownChoice, personOnly, withDefault } from "../runtime/questions.ts";
 import type { Answerer } from "../runtime/types.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
@@ -60,10 +60,10 @@ export function createQuestionRouting(deps: QuestionRoutingDeps) {
   /** At Full access a question asked with an ask tool in work handed on, which the person started, is answered at once
    * with this instead of a card; undefined shows the card. What only the person can give still reaches them, and so
    * does every question in work an outside event started or in work that runs in their private chat. */
-  function notAsked(input: { botId: string; threadId: string; level: ApprovalMode; question: string }): string | undefined {
+  function notAsked(input: { botId: string; threadId: string; level: ApprovalMode; question: string; asked?: Parameters<typeof ownChoice>[0] }): string | undefined {
     if (input.level !== "full" || personOnly(input.question)) return undefined;
     const node = deps.active().find((n) => n.threadId === input.threadId && n.botId === input.botId && n.status === "running" && n.parentId !== undefined);
-    if (!node) return ownersChoice(input);
+    if (!node) return ownChoice(input.asked) ? ownersChoice(input) : undefined;
     const requester = node?.parentId ? deps.node(node.parentId) : undefined;
     if (!node || !requester || node.origin?.kind === "outside" || deps.keptPrivate(node, requester)) return undefined;
     return `Not asked: at this level nobody is interrupted. Take the sensible default yourself, carry on, and say in one plain line what you chose. If you truly cannot choose, end your turn with NEEDS INPUT:, the question and Default: your pick, and @${store.bot(requester.botId)?.name ?? "your requester"} decides.`;

@@ -57,6 +57,8 @@
 //     then the prompt never answers (opencode retrying on its own)
 //   FAKE_ACP_REJECT_MODELS  JSON map model -> message session/prompt is refused with
 //   FAKE_ACP_MODEL_STICKS  set_config_option succeeds but keeps the old model
+//   FAKE_ACP_RETIRED_MODELS  comma-separated ids Google retired: never listed, yet a session still starts on one named by
+//     AGY_ACP_DEFAULT_MODEL, and set_config_option or session/prompt on one answers -32602 Invalid params
 //   FAKE_ACP_OMIT_MODEL_VALUE  when the live model equals this id, the model option has no currentValue
 //     (Copilot CLI 1.0.105 does this for auto)
 //   FAKE_ACP_EXIT_ON_MODEL  the process exits when set_config_option selects this model
@@ -112,7 +114,8 @@ try {
   }
 } catch {}
 const defaultModelEnv = process.env.AGY_ACP_DEFAULT_MODEL;
-if (models.length && defaultModelEnv && !models.includes(defaultModelEnv)) models.push(defaultModelEnv);
+const retiredModels = (process.env.FAKE_ACP_RETIRED_MODELS ?? "").split(",").map((id) => id.trim()).filter(Boolean);
+if (models.length && defaultModelEnv && !models.includes(defaultModelEnv) && !retiredModels.includes(defaultModelEnv)) models.push(defaultModelEnv);
 let currentModel: string | null = models.length && defaultModelEnv ? defaultModelEnv : models[0] ?? null;
 const variantConfigs: Record<string, { id?: string; currentValue?: string; options: any[] }> =
   JSON.parse(process.env.FAKE_ACP_VARIANTS ?? "{}");
@@ -1045,6 +1048,10 @@ function handle(msg: any) {
         writeFileSync(`${process.env.FAKE_ACP_DUMP}.prompt.json`, JSON.stringify(msg.params?.prompt ?? null, null, 2));
       }
       if (failRpc(msg)) return;
+      if (retiredModels.includes(String(currentModel))) {
+        out({ jsonrpc: "2.0", id: msg.id, error: { code: -32602, message: `Invalid params: model not found: ${currentModel}` } });
+        return;
+      }
       const errorModels: Record<string, string> = JSON.parse(process.env.FAKE_ACP_ERROR_MODELS ?? "{}");
       const rejectModels: Record<string, string> = JSON.parse(process.env.FAKE_ACP_REJECT_MODELS ?? "{}");
       const hangModels = [...(process.env.FAKE_ACP_HANG_MODELS ?? "").split(",").filter(Boolean), ...Object.keys(errorModels)];
@@ -1238,7 +1245,8 @@ function handle(msg: any) {
         complete();
         return;
       }
-      const promptText = String(msg.params?.prompt?.[0]?.text ?? "");
+      // the teammates' work list quotes what the person said to other bots; their test keywords are not this turn's
+      const promptText = String(msg.params?.prompt?.[0]?.text ?? "").replace(/^- [^\n]* · they said: [^\n]*$/gm, "");
       // A hand-off result wake is synthesized: the mode's usual flow would loop on an unprompted turn.
       const runtimeReport = /\[From @[^\]\n·]* \(bot\) · report on assignment [^\]\n·]*?: ([a-z_]+)/.exec(promptText);
       const wokeFromDelegation = promptText.includes("[A delegated task just completed]")

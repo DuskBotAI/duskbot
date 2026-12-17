@@ -12,7 +12,7 @@ import { watchNetwork } from "./network-change.mjs";
 import { createLinkAwake } from "./vps-link-awake.mjs";
 import { createMacExecutor, servesMacJobs } from "./mac-control-tools.mjs";
 import { cloudConnector, cloudRegister, cloudRelayUrl, newDirectKey, sshConnector, wssConnector } from "./vps-link-direct.mjs";
-import { loadDataChannel, rtcConnector } from "./vps-link-rtc.mjs";
+import { closeThenRelease, loadDataChannel, rtcConnector } from "./vps-link-rtc.mjs";
 
 /** webrtc for the whole link where this app carries node-datachannel; turn servers from the signed-in account */
 function rtcWay(screenIce) {
@@ -308,6 +308,6 @@ export function installVpsLink(deps) {
     log,
   }) : null;
   const closeLink = link.close;
-  link.close = () => { closedLink = true; stopNetwork(); macHost?.close(); homeEgress?.close(); awake?.close(); return Promise.resolve(closeLink()).finally(() => rtc?.release()); };
+  link.close = closeThenRelease(() => { closedLink = true; stopNetwork(); macHost?.close(); homeEgress?.close(); awake?.close(); return closeLink(); }, () => rtc?.release());
   return link;
 }

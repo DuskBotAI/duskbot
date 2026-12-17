@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { Check, Copy } from "../../icons";
 
 import { useBotFollowUps, type FollowUp } from "@/lib/bot-follow-ups";
-import { automationSentence, automationsFrom, automationStatus, AUTOMATION_FIX_LABEL, lastWhen, nextWhen, plainWhen, runLine, type Automation, type AutomationFix } from "@/lib/automations";
+import { automationSentence, automationsFrom, automationStatus, AUTOMATION_FIX_LABEL, lastWhen, nextWhen, plainWhen, runLine, runUnderway, type Automation, type AutomationFix } from "@/lib/automations";
 import { appWhen } from "@/lib/app-automations";
 import { useAppTriggers } from "@/lib/app-triggers";
 import { botAccentScope } from "@/lib/bot-accent";
@@ -13,11 +13,11 @@ import { friendlyError } from "@/lib/plain-error";
 import { t } from "@/lib/i18n";
 import { lowerFirst, upperFirst } from "@/lib/lower-first";
 import { routineRunsOn } from "@/lib/routine-display";
-import { fetchForecast, forecastLine, forecastWarning, lessOften, pauseLine, periodLine, useLoaded } from "@/lib/spend";
+import { fetchForecast, forecastLine, forecastWarning, lessOften, pauseLine, periodLine, useLoaded, useLoadedState } from "@/lib/spend";
 import { phoneApp } from "@/lib/store-app";
 import { formatCost } from "@/lib/usage-trace";
 import { isRoutineProblemRun, isPassedOnceRoutine, type Routine, type RoutineRun, type RoutineRunOn } from "@/lib/routines";
-import { hoursLine, liveStrip, probeLine } from "@/lib/routine-display";
+import { hoursLine, probeLine } from "@/lib/routine-display";
 import { saveWebhookCredential, webhookCredentialStore } from "@/lib/webhook-credentials";
 import { recentDeliveries } from "@/lib/webhooks";
 import { SheetPush } from "@/mobile/SheetPush";
@@ -28,7 +28,6 @@ import { AppEventEditor } from "../automations/AppEventEditor";
 import { WebhookEditor } from "../WebhookTrigger";
 import { BotSwitch, buttonCls, Card, PanelEmpty, rowCls, RowText } from "../bot-panel/rows";
 import { RoutineForm } from "./RoutineForm";
-import { RunStrip } from "./RunStrip";
 import { SpendCap } from "../usage/SpendCap";
 import { GrokDialog } from "../ui/GrokDialog";
 
@@ -55,8 +54,8 @@ function Fact({ term, children }: { term: string; children: ReactNode }) {
 }
 
 /** A bot's routines and app automations as Grok's Details tab lists them: a short row with the name and when (or Paused)
- * and its switch. Clicking one opens a small sheet with what the bot knows about it and the run, test, edit and delete
- * actions; the list itself never grows. "Add a routine" opens the same small form at the end of the card. */
+ * and its switch. Clicking one opens a small sheet with when, what it does and its recent runs, and the run, edit and
+ * delete actions; the address, weekly cap and test run live in its edit form. The list itself never grows. "Add a routine" opens the same small form at the end of the card. */
 export function BotRoutines({ bot, defaultRunOn, label = true }: { bot: Bot; defaultRunOn?: RoutineRunOn; label?: boolean }) {
   const { state } = useStore();
   const appTriggers = useAppTriggers();
@@ -122,7 +121,7 @@ export function BotRoutines({ bot, defaultRunOn, label = true }: { bot: Bot; def
           pageId="routine-edit"
         >
           <div {...botAccentScope(bot.color)} className="px-4 pb-8 pt-2">
-            <RoutineForm bot={bot} routine={shown.routine} onDone={() => setEditing(null)} />
+            <RoutineForm bot={bot} routine={shown.routine} onDone={() => setEditing(null)} {...routineFormMore(shown.automation, shown.routine, actions)} />
           </div>
         </SheetPush>
       )}
@@ -268,7 +267,7 @@ function AutomationRow({ bot, automation, routine, open, editing, phone, onOpen,
           <AnimatePresence>{open && !(editing && automation.kind !== "schedule") && (
             <GrokDialog key="routine" data-panel-modal="routine" title={name} onClose={() => { setBackFromForm(false); onClose(); }}>
               {editing && routine
-                ? <RoutineForm bot={bot} routine={routine} onDone={() => { setBackFromForm(true); onEdit(false); }} />
+                ? <RoutineForm bot={bot} routine={routine} onDone={() => { setBackFromForm(true); onEdit(false); }} {...routineFormMore(automation, routine, actions)} />
                 : <AutomationDetail id={detailId} bot={bot} automation={automation} routine={routine} actions={actions} focusEdit={backFromForm} onEdit={() => onEdit(true)} />}
             </GrokDialog>
           )}</AnimatePresence>
@@ -321,17 +320,12 @@ function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, on
       setSlowing(false);
     }
   };
-  const addressCopied = actions.copied === automation.id || (automation.addressId !== undefined && actions.copied === automation.addressId);
   const status = automationStatus(automation);
   const runs = automation.runs.filter((run) => run.status !== "queued" || Boolean(run.attention?.trim())).slice(0, RECENT_RUNS);
   const deliveries = useMemo(() => automation.kind === "webhook" ? recentDeliveries(state.webhookAttempts, automation.id) : null, [automation.kind, automation.id, state.webhookAttempts]);
   const roomGoal = routine?.target === "room-goal";
   const worksOn = routineRunsOn({ roomGoal, runOn: routine?.runOn ?? automation.appTrigger?.runOn, computer: bot.computer, cloudHome: state.config?.cloudHome === true });
-  const resultsTo = roomGoal
-    ? state.groups.find((group) => group.id === routine?.groupId)?.name ?? t("routines.results.main")
-    : routine?.resultsThreadId
-      ? bot.tasks?.find((task) => task.threadId === routine.resultsThreadId)?.title ?? t("routines.results.main")
-      : t("routines.results.main");
+  const resultsTo = roomGoal ? state.groups.find((group) => group.id === routine?.groupId)?.name : undefined;
   const notes = [
     status.state === "needs-you" ? status.reason : null,
     routine?.warning,
@@ -339,7 +333,6 @@ function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, on
   ].filter((note): note is string => Boolean(note));
   const looksAt = routine?.checks?.map((check) => (check === "probe" && routine.probe ? probeLine(routine.probe) : t(`routines.inline.check.${check}`)));
   const hours = routine ? hoursLine(routine.schedule) : null;
-  const strip = routine ? liveStrip(routine, state.routineRuns) : [];
   const busy = Boolean(actions.busy);
   const fix = (kind: AutomationFix) => {
     if (kind === "usage") dispatch({ type: "toggleAppSettings", open: true, section: "usage" });
@@ -357,10 +350,9 @@ function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, on
           {automation.enabled && automation.nextRunAt != null && <span className="text-ink-secondary"> · {t("automations.next", { when: nextWhen(automation.nextRunAt) })}</span>}
         </Fact>
         {hours && <Fact term={t("routines.hours.term")}><span data-routine-hours="">{hours}</span></Fact>}
-        {strip.length ? <Fact term={t("routines.strip.term")}><RunStrip strip={strip} /></Fact> : null}
         {automation.instructions.trim() && <Fact term={t("routines.inline.what")}><span className="whitespace-pre-wrap">{automation.instructions.trim()}</span></Fact>}
-        <Fact term={t("routines.inline.worksOn")}>{upperFirst(worksOn.label)}</Fact>
-        {automation.kind === "schedule" && <Fact term={t("routines.inline.resultsTo")}>{upperFirst(resultsTo)}</Fact>}
+        {worksOn.label !== t("routines.runsOn.local") && <Fact term={t("routines.inline.worksOn")}>{upperFirst(worksOn.label)}</Fact>}
+        {resultsTo && <Fact term={t("routines.inline.resultsTo")}>{upperFirst(resultsTo)}</Fact>}
         {routine && forecast?.warnings && (
           <Fact term={t("routines.usage.term")}>
             {forecast.usage && (forecast.usage.month.runs > 0 || !forecast.warnings.length) ? (
@@ -377,15 +369,7 @@ function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, on
             )}
           </Fact>
         )}
-        {routine && (
-          <Fact term={t("routines.address.term")}>
-            <span className="block text-ink-secondary">{upperFirst(t("routines.address.hint"))}</span>
-            <button type="button" data-routine-action="address" disabled={busy} onClick={() => void actions.copyRoutineAddress(automation)} className={cn(buttonCls, "mt-1.5")}>
-              {addressCopied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-              {upperFirst(addressCopied ? t("automations.address.copied") : automation.addressId ? t("automations.address.copy") : t("routines.address.get"))}
-            </button>
-          </Fact>
-        )}
+        {routine && automation.addressId && <AddressFact automation={automation} actions={actions} />}
         {mailRoutes.length > 0 && (
           <Fact term={t("routines.email.term")}>
             {mailRoutes.map((route) => (
@@ -397,7 +381,7 @@ function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, on
             {mail?.problem && <span className="block text-[12px] leading-4 text-warning">{mail.problem}</span>}
           </Fact>
         )}
-        {routine && <Fact term={t("usage.cap.label")}><SpendCap kind="routine" id={routine.id} capUsd={forecast?.capUsd} onSaved={() => setCapSaved((n) => n + 1)} className="mt-0.5" sentence /></Fact>}
+        {routine && forecast?.capUsd ? <CapFact routine={routine} capUsd={forecast.capUsd} onSaved={() => setCapSaved((n) => n + 1)} /> : null}
         {(looksAt?.length || automation.readsAndDrafts) && (
           <Fact term={t("routines.inline.uses")}>{[looksAt?.join(", "), automation.readsAndDrafts ? t("automations.readsAndDrafts") : null].filter(Boolean).join(" · ")}</Fact>
         )}
@@ -468,14 +452,9 @@ function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, on
           </>
         ) : (
           <>
-            <button type="button" data-routine-action="run" disabled={busy} onClick={() => void actions.runNow(automation)} className={buttonCls}>
+            <button type="button" data-routine-action="run" disabled={busy || (automation.kind === "schedule" && runUnderway(automation))} onClick={() => void actions.runNow(automation)} className={buttonCls}>
               {upperFirst(actions.busy === `run:${automation.id}` ? t("automations.starting") : t("automations.runNow"))}
             </button>
-            {automation.kind === "schedule" && (
-              <button type="button" data-routine-action="test" disabled={busy} onClick={() => void actions.test(automation)} title={t("automations.testHint")} className={buttonCls}>
-                {upperFirst(actions.busy === `test:${automation.id}` ? t("automations.starting") : t("automations.test"))}
-              </button>
-            )}
             <button type="button" data-routine-action="edit" autoFocus={focusEdit} onClick={onEdit} className={buttonCls}>{upperFirst(t("automations.edit"))}</button>
             <button type="button" data-routine-action="delete" disabled={busy} onClick={() => setConfirming(true)} className={buttonCls}>{upperFirst(t("common.delete"))}</button>
           </>
@@ -483,4 +462,46 @@ function AutomationDetail({ id, bot, automation, routine, actions, focusEdit, on
       </div>
     </div>
   );
+}
+
+type Actions = ReturnType<typeof useAllAutomationActions>;
+
+function AddressFact({ automation, actions }: { automation: Automation; actions: Actions }) {
+  const copied = actions.copied === automation.id || (automation.addressId !== undefined && actions.copied === automation.addressId);
+  return (
+    <Fact term={t("routines.address.term")}>
+      <span className="block text-ink-secondary">{upperFirst(t("routines.address.hint"))}</span>
+      <button type="button" data-routine-action="address" disabled={Boolean(actions.busy)} onClick={() => void actions.copyRoutineAddress(automation)} className={cn(buttonCls, "mt-1.5")}>
+        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+        {upperFirst(copied ? t("automations.address.copied") : automation.addressId ? t("automations.address.copy") : t("routines.address.get"))}
+      </button>
+    </Fact>
+  );
+}
+
+function CapFact({ routine, capUsd, onSaved }: { routine: Routine; capUsd?: number; onSaved: () => void }) {
+  return <Fact term={t("usage.cap.label")}><SpendCap kind="routine" id={routine.id} capUsd={capUsd} onSaved={onSaved} className="mt-0.5" sentence /></Fact>;
+}
+
+/** The edit form's address, weekly cap and test run: set up once, so they stay out of the routine's sheet. */
+function RoutineSetup({ automation, routine, actions }: { automation: Automation; routine: Routine; actions: Actions }) {
+  const [capSaved, setCapSaved] = useState(0);
+  const forecast = useLoadedState(() => fetchForecast(routine.id), `${routine.id}:${routine.updatedAt}:${capSaved}`);
+  return (
+    <dl className="m-0 flex flex-col gap-2.5">
+      <AddressFact automation={automation} actions={actions} />
+      {(forecast.value || forecast.failed) && <CapFact routine={routine} capUsd={forecast.value?.capUsd} onSaved={() => setCapSaved((n) => n + 1)} />}
+    </dl>
+  );
+}
+
+function routineFormMore(automation: Automation, routine: Routine, actions: Actions) {
+  return {
+    more: <RoutineSetup automation={automation} routine={routine} actions={actions} />,
+    footerStart: (
+      <button type="button" data-routine-action="test" disabled={Boolean(actions.busy)} onClick={() => void actions.test(automation)} title={t("automations.testHint")} className={buttonCls}>
+        {upperFirst(actions.busy === `test:${automation.id}` ? t("automations.starting") : t("automations.test"))}
+      </button>
+    ),
+  };
 }

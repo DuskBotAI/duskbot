@@ -1,69 +1,94 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft, Code2, Copy, Download, Eye, FileDown, Flag, History, Maximize2, Minimize2, MoreHorizontal, RotateCcw, Trash2,
+  AppWindow, ArrowLeft, Code2, Copy, Download, Eye, FileDown, Flag, History, Maximize2, Minimize2, MoreHorizontal, RotateCcw, Trash2,
 } from "lucide-react";
 
 import { CodeView } from "../components/CodeView";
-import { ConsoleDrawer, type FrameError } from "../components/ConsoleDrawer";
+import { ConsoleDrawer, copyErrorsForBot, errorsForBot, type FrameError } from "../components/ConsoleDrawer";
+import { Crossfade } from "../components/Crossfade";
 import { Notice } from "../components/Notice";
 import { Presence } from "../components/Presence";
 import { ReportDialog } from "../components/ReportDialog";
 import { ShareDialog } from "../components/ShareDialog";
 import { DocPage } from "../components/DocPage";
 import { printDocument } from "../components/DocEditor";
-import { Button, Dialog, IconButton, Menu, Segmented, Spinner, buttonClass, cn, type MenuEntry } from "../components/ui";
-import { VersionSwitcher } from "../components/VersionSwitcher";
-import { ApiError } from "../lib/api";
+import { PreviewWell } from "../components/PreviewWell";
+import { Button, Dialog, IconButton, Menu, Segmented, Spinner, buttonClass, cn, usePresenceState, type MenuEntry } from "../components/ui";
+import { RollingLabel } from "../components/VersionRun";
+import { VersionSwitcher, showsVersions } from "../components/VersionSwitcher";
+import { CopyButton, LeaveButton, OpenInBrowser, PanelClose, panelBarMenu } from "../components/ViewerBar";
+import { ApiError, type ArtifactWithContent } from "../lib/api";
+import { loadFailure, type LoadFailure } from "../lib/load-state";
 import { api } from "../lib/client";
 import type { ArtifactMeta, ArtifactVersionMeta } from "../lib/contract";
 import { lineDiff } from "../lib/diff";
 import { countLabel } from "../lib/format";
-import { navigate, signInUrl } from "../lib/router";
+import { headBehind, pinFor, viewedVersion } from "../lib/follow";
+import { frameUser } from "../lib/frame-user";
+import { askPanelToFix, openPanelWindow, panelMode, usePanelHash, writePanelVersion } from "../lib/panel";
+import { navigate, signInUrl, switchAccountUrl } from "../lib/router";
 import { useSession } from "../lib/session";
 import { useTheme } from "../lib/theme";
 import { toast } from "../lib/toast";
 import { useFrameDialogs } from "../components/FrameDialogs";
-import { DocEditor, PreviewFrame, type PreviewFrameHandle } from "../seams";
+import { DocEditor, type PreviewFrameHandle } from "../seams";
 import { PublicView } from "./PublicView";
 
 type Load =
   | { state: "loading" }
-  | { state: "missing" }
-  | { state: "signin" }
-  | { state: "failed" }
-  | { state: "ready"; artifact: ArtifactMeta; version: ArtifactVersionMeta; content: string };
+  | { state: LoadFailure }
+  | ({ state: "ready" } & ArtifactWithContent);
 
 export function useArtifact(id: string | null) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const fetchIt = useCallback(() => {
     if (!id) return;
+    let live = true;
     setLoad({ state: "loading" });
     api.get(id)
-      .then((r) => setLoad({ state: "ready", ...r }))
-      .catch((e) => setLoad(e instanceof ApiError && e.status === 404 ? { state: "missing" } : e instanceof ApiError && e.status === 401 ? { state: "signin" } : { state: "failed" }));
+      .then((r) => { if (live) setLoad({ state: "ready", ...r }); })
+      .catch((e) => { if (live) setLoad({ state: loadFailure(e) }); });
+    return () => { live = false; };
   }, [id]);
   useEffect(fetchIt, [fetchIt]);
   return { load, setLoad, reload: fetchIt };
 }
 
 export function StatePage({ load, onRetry, signedIn }: { load: Exclude<Load, { state: "ready" }>; onRetry: () => void; signedIn: boolean }) {
+  const session = useSession();
+  const email = session.state === "ready" ? session.account?.email : undefined;
   if (load.state === "loading") return <EditorSkeleton />;
+  if (load.state === "review") return <ReviewNotice />;
+  if (load.state === "removed") return <RemovedNotice owner={false} />;
   if (load.state === "failed") return <Notice title="This artifact didn't load" body="Check your connection, then try again." action={<Button tone="primary" onClick={onRetry}>Try again</Button>} />;
   if (load.state === "signin" || (load.state === "missing" && !signedIn)) {
-    return <Notice title="Sign in to open this" body="It's only shared with certain people. Sign in with the account it was shared with." action={<a href={signInUrl()} className={buttonClass("primary")}>Sign in</a>} />;
+    return <Notice title="Sign in to open this" body="If it was shared with you, sign in with that account to open it." action={<a href={signInUrl()} className={buttonClass("primary")}>Sign in</a>} />;
   }
-  return <Notice title="This artifact isn't here" body="It was deleted, or the link is wrong, or it isn't shared with you." action={signedIn ? <Button tone="primary" onClick={() => navigate("/")}>Go to your artifacts</Button> : undefined} />;
+  if (signedIn && email && !panelMode) {
+    return (
+      <Notice
+        title="This artifact isn't here"
+        body={<>You're signed in as <span className="text-ink [overflow-wrap:anywhere]">{email}</span>, and this link doesn't open for that account.</>}
+        action={<><a href={switchAccountUrl()} className={buttonClass("primary")}>Use another account</a><Button tone="quiet" onClick={() => navigate("/")}>Go to your artifacts</Button></>}
+      />
+    );
+  }
+  return <Notice title="This artifact isn't here" body="It was deleted, or the link is wrong, or it isn't shared with you." action={signedIn || panelMode ? <LeaveButton /> : undefined} />;
+}
+
+function RemovedNotice({ owner }: { owner: boolean }) {
+  return <Notice title="This artifact was removed" body={owner ? "It broke the dusk bot terms, so nobody can open it. We emailed you the reason." : "It was removed for breaking the dusk bot terms."} />;
+}
+
+function ReviewNotice() {
+  return <Notice title="This artifact is being reviewed" body="Someone reported it. It's hidden until we've looked at it." />;
 }
 
 export function GatePage({ artifact }: { artifact: ArtifactMeta }) {
-  if (artifact.state === "taken_down") {
-    return <Notice title="This artifact was removed" body={artifact.role === "owner" ? "It broke the dusk bot terms, so nobody can open it. We emailed you the reason." : "It was removed for breaking the dusk bot terms."} />;
-  }
-  if (artifact.state === "under_review" && artifact.role !== "owner" && artifact.role !== "editor") {
-    return <Notice title="This artifact is being reviewed" body="Someone reported it. It's hidden until we've looked at it." />;
-  }
+  if (artifact.state === "taken_down") return <RemovedNotice owner={artifact.role === "owner"} />;
+  if (artifact.state === "under_review" && artifact.role !== "owner" && artifact.role !== "editor") return <ReviewNotice />;
   if (artifact.state === "trashed") {
-    return <Notice title="This artifact is in the trash" body="Its link doesn't work for anyone else. It's deleted for good 30 days after it was trashed." action={<Button tone="primary" onClick={() => navigate("/")}>Go to your artifacts</Button>} />;
+    return <Notice title="This artifact is in the trash" body="Its link doesn't work for anyone else. It's deleted for good 30 days after it was trashed." action={<LeaveButton />} />;
   }
   return null;
 }
@@ -71,14 +96,14 @@ export function GatePage({ artifact }: { artifact: ArtifactMeta }) {
 function EditorSkeleton() {
   return (
     <div aria-busy="true" className="flex h-[100dvh] flex-col">
-      <div className="flex h-14 items-center gap-3 px-3">
-        <span className="size-8 rounded-full bg-ink/[0.05]" />
+      <div className={cn("flex items-center gap-3 px-3", panelMode ? "h-12 ps-2" : "h-14")}>
+        {panelMode ? <PanelClose /> : <span className="size-8 rounded-full bg-ink/[0.05]" />}
         <span className="h-3 w-40 rounded-full bg-ink/[0.06]" />
         <span className="h-3 w-24 rounded-full bg-ink/[0.04] max-sm:hidden" />
         <span className="ms-auto h-8 w-32 rounded-full bg-ink/[0.05] max-sm:hidden" />
         <span className="h-8 w-16 rounded-full bg-ink/[0.08]" />
       </div>
-      <div className="flex-1 px-3 pb-3"><div className="size-full rounded-[14px] bg-panel" /></div>
+      <div className={cn("flex-1", !panelMode && "px-3 pb-3")}><div className={cn("size-full bg-panel", !panelMode && "rounded-[14px]")} /></div>
     </div>
   );
 }
@@ -149,8 +174,9 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
   const isApp = artifact.kind === "app";
   const [headContent, setHeadContent] = useState(initial.content);
   const [draft, setDraft] = useState(initial.content);
-  const [versions, setVersions] = useState<ArtifactVersionMeta[]>([initial.version]);
-  const [viewing, setViewing] = useState(artifact.head);
+  const [versions, setVersions] = useState<ArtifactVersionMeta[]>(initial.version ? [initial.version] : []);
+  const hash = usePanelHash();
+  const [pinned, setPinned] = useState<number | null>(() => (hash.v === null ? null : pinFor(hash.v, artifact.head)));
   const [oldContent, setOldContent] = useState<{ n: number; content: string } | null>(null);
   const [mode, setMode] = useState<Mode>("preview");
   const [saving, setSaving] = useState(false);
@@ -166,12 +192,44 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
   const wide = useWide(1200);
   const phone = !useWide(640);
   const dirty = isApp && draft !== headContent;
-  const atHead = viewing === artifact.head;
+  const { viewing, atHead } = viewedVersion(pinned, artifact.head);
+  const setViewing = (n: number) => setPinned(pinFor(n, artifact.head));
+  useEffect(() => { writePanelVersion(viewing); }, [viewing]);
+  const dirtyNow = useRef(dirty);
+  dirtyNow.current = dirty;
   const account = session.state === "ready" ? session.account : null;
+  const artifactNow = useRef(artifact);
+  artifactNow.current = artifact;
 
+  const catchUp = useCallback(() => {
+    const known = artifactNow.current;
+    api.versions(known.id).then((r) => {
+      setVersions(r.versions);
+      if (!headBehind(artifactNow.current.head, r.versions)) return;
+      if (!isApp) { onArtifact({ ...artifactNow.current, head: r.versions[0]!.n }); return; }
+      api.get(known.id).then((latest) => {
+        onArtifact(latest.artifact);
+        if (!dirtyNow.current) { setHeadContent(latest.content); setDraft(latest.content); }
+      }).catch(() => {});
+    }).catch(() => {});
+  }, [isApp, onArtifact]);
+  useEffect(catchUp, [artifact.id]);
+
+  const hashV = useRef(hash.v);
   useEffect(() => {
-    api.versions(artifact.id).then((r) => setVersions(r.versions)).catch(() => {});
-  }, [artifact.id]);
+    if (hash.v === hashV.current) return;
+    hashV.current = hash.v;
+    if (hash.v !== null && hash.v > artifactNow.current.head) catchUp();
+    setPinned(hash.v === null ? null : pinFor(hash.v, artifactNow.current.head));
+  }, [hash.v, catchUp]);
+
+  const listedHead = versions[0]?.n ?? 0;
+  useEffect(() => {
+    if (artifact.head <= listedHead) return;
+    let live = true;
+    api.versions(artifact.id).then((r) => { if (live) setVersions(r.versions); }).catch(() => {});
+    return () => { live = false; };
+  }, [artifact.id, artifact.head, listedHead]);
 
   useEffect(() => {
     if (atHead) { setOldContent(null); return; }
@@ -211,7 +269,7 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
     setVersions((list) => [v, ...list.filter((x) => x.n !== v.n)]);
     setHeadContent(content);
     setDraft(content);
-    setViewing(a.head);
+    setPinned(null);
   };
 
   const save = async (base = artifact.head, content = draft) => {
@@ -227,10 +285,11 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
         try {
           const latest = await api.get(artifact.id);
           onArtifact(latest.artifact);
-          setVersions((list) => [latest.version, ...list.filter((x) => x.n !== latest.version.n)]);
+          const head = latest.version;
+          if (head) setVersions((list) => [head, ...list.filter((x) => x.n !== head.n)]);
           setHeadContent(latest.content);
-          setViewing(latest.artifact.head);
-          setConflict({ theirs: latest.content, head: latest.artifact.head, by: latest.version.author.bot ?? latest.version.author.name });
+          setPinned(null);
+          setConflict({ theirs: latest.content, head: latest.artifact.head, by: head ? head.author.bot ?? head.author.name : "Someone" });
         } catch {
           toast("Someone saved first, and their version didn't load. Try saving again.");
         }
@@ -285,6 +344,7 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
 
   const owner = artifact.role === "owner";
   const menu: MenuEntry[] = [
+    ...(panelMode ? [...panelBarMenu({ isApp, code: mode === "code", onCode: (on) => setMode(on ? "code" : "preview"), read: () => copySource() }), { key: "window", label: "Open in a window", icon: <AppWindow size={15} />, onSelect: openPanelWindow }, "divider" as const] : []),
     ...(isApp
       ? [{ key: "html", label: "Download as HTML", icon: <Download size={15} />, onSelect: () => download("html") }]
       : [
@@ -302,13 +362,15 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
 
   const shown = atHead ? (isApp ? draft : headContent) : oldContent?.content ?? null;
   const previewSource = atHead && isApp ? draft : shown;
-  const user = account ? { id: account.id, name: account.name, avatar: account.avatarUrl, role: owner ? "owner" as const : "editor" as const } : null;
+  const user = frameUser(initial.viewer);
   const showCode = isApp && mode === "code";
   const split = showCode && wide && atHead;
   const shared = artifact.share.level === "link" || artifact.share.level === "public";
 
+  const stageKey = atHead ? "head" : `v${viewing}`;
+  const stagePending = !atHead && oldContent?.n !== viewing;
   const preview = previewSource === null ? <div className="size-full bg-panel" /> : isApp ? (
-    <PreviewFrame
+    <PreviewWell
       source={previewSource}
       format={artifact.format === "jsx" ? "jsx" : "html"}
       title={artifact.title}
@@ -319,17 +381,28 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
       confirmDownload={asks.confirmDownload}
       confirmLink={asks.confirmLink}
       notice={asks.notice}
+      failAction={panelMode
+        ? <Button tone="primary" size="sm" onClick={() => askPanelToFix(viewing, errorsForBot(artifact.title, viewing, errors))}>Ask to fix it</Button>
+        : <Button tone="primary" size="sm" onClick={() => void copyErrorsForBot(artifact.title, viewing, errors)}>Copy for your bot</Button>}
+      failSecondary={!panelMode}
     />
   ) : atHead ? <DocEditor id={artifact.id} role={artifact.role} title={artifact.title} /> : <div className="h-full overflow-y-auto"><DocPage markdown={shown} /></div>;
 
+  const copySource = async () => {
+    if (isApp || !atHead) return shown ?? "";
+    try { return (await api.get(artifact.id)).content; } catch { return headContent; }
+  };
+
   return (
     <div className="flex h-[100dvh] flex-col">
-      <header className="no-print relative z-30 flex h-14 shrink-0 items-center gap-1 px-2 sm:px-3">
+      <header className={cn("no-print relative z-30 flex shrink-0 items-center gap-1", panelMode ? "h-12 px-2" : "h-14 px-2 sm:px-3")}>
         <div className="flex min-w-0 flex-1 items-center gap-1">
-          <IconButton label="Back to artifacts" onClick={() => navigate("/")}><ArrowLeft size={17} aria-hidden="true" /></IconButton>
+          {panelMode
+            ? <PanelClose />
+            : <IconButton label="Back to artifacts" onClick={() => navigate("/")}><ArrowLeft size={17} aria-hidden="true" /></IconButton>}
           <TitleField value={artifact.title} onSave={(t) => void rename(t)} />
           <span aria-hidden="true" className="mx-1 hidden h-4 w-px shrink-0 bg-ink/10 sm:block" />
-          <VersionSwitcher versions={versions} head={artifact.head} viewing={viewing} onView={setViewing} onRestore={(n) => void restore(n)} openSignal={historySignal} compact={phone} />
+          {showsVersions(versions.length, panelMode) && <VersionSwitcher versions={versions} head={artifact.head} viewing={viewing} onView={setViewing} onRestore={(n) => void restore(n)} openSignal={historySignal} compact={phone || panelMode} steps={panelMode || !phone} short={panelMode} />}
           {dirty && <span className="hidden shrink-0 ps-1 text-[12.5px] text-ink-tertiary animate-fade-in min-[860px]:inline" aria-live="polite">Unsaved</span>}
         </div>
 
@@ -340,7 +413,7 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
               <Eye size={13} aria-hidden="true" />{countLabel(artifact.viewCount, "view")}
             </span>
           )}
-          {isApp && (phone ? (
+          {isApp && !panelMode && (phone ? (
             <IconButton label={mode === "code" ? "Show preview" : "Show code"} onClick={() => setMode(mode === "code" ? "preview" : "code")}>
               {mode === "code" ? <Eye size={16} aria-hidden="true" /> : <Code2 size={16} aria-hidden="true" />}
             </IconButton>
@@ -352,9 +425,12 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
               {saving && <Spinner size={12} />}Save
             </Button>
           )}
-          <IconButton label={full ? "Exit full screen" : "Full screen (F)"} onClick={() => void toggleFull()} className="max-sm:hidden">
-            {full ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
-          </IconButton>
+          {panelMode ? <OpenInBrowser /> : <CopyButton label={isApp ? "Copy code" : "Copy as Markdown"} read={copySource} />}
+          {!panelMode && (
+            <IconButton label={full ? "Exit full screen" : "Full screen (F)"} onClick={() => void toggleFull()} className="max-sm:hidden">
+              {full ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
+            </IconButton>
+          )}
           {owner ? (
             <Button tone="primary" size="sm" onClick={() => setShareOpen(true)} className="px-3.5">Share</Button>
           ) : null}
@@ -364,8 +440,8 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
         </div>
       </header>
 
-      <div ref={stage} data-stage className={cn("relative min-h-0 flex-1 bg-app", isApp && !full && "px-3 pb-3 max-sm:px-2 max-sm:pb-2")}>
-        <div className={cn("grid size-full overflow-hidden", isApp && !full && "rounded-[14px] bg-panel", split ? "grid-cols-2" : "grid-cols-1")}>
+      <div ref={stage} data-stage className={cn("relative min-h-0 flex-1 bg-app", isApp && !full && !panelMode && "px-3 pb-3 max-sm:px-2 max-sm:pb-2")}>
+        <Crossfade k={stageKey} pending={stagePending} className={cn("grid size-full overflow-hidden", isApp && !full && "bg-panel", isApp && !full && !panelMode && "rounded-[14px]", split ? "grid-cols-2" : "grid-cols-1")}>
           {showCode && (
             <div className="min-h-0 min-w-0">
               <CodeView
@@ -379,28 +455,22 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
             </div>
           )}
           {(!showCode || split) && <div className="relative min-h-0 min-w-0">{preview}</div>}
-        </div>
+        </Crossfade>
 
-        {!atHead && (
-          <div className="no-print pointer-events-none absolute inset-x-0 bottom-5 z-20 flex justify-center px-3">
-            <div data-viewing-pill className="pop-surface pointer-events-auto flex animate-rise-in items-center gap-1 rounded-full py-1 pe-1 ps-4 text-[13px]">
-              <span className="pe-1 tabular-nums text-ink-secondary">Viewing <span className="font-medium text-ink">v{viewing}</span></span>
-              {owner || artifact.role === "editor" ? (
-                <button type="button" onClick={() => void restore(viewing)} className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 font-medium hover:bg-ink/[0.06]">
-                  <RotateCcw size={13} aria-hidden="true" />Restore
-                </button>
-              ) : null}
-              <button type="button" onClick={() => setViewing(artifact.head)} className="inline-flex h-7 items-center rounded-full bg-ink px-3 font-medium text-app hover:bg-ink/[0.885]">Back to latest</button>
-            </div>
-          </div>
-        )}
+        <OldVersionBar
+          viewing={atHead ? null : viewing}
+          canRestore={owner || artifact.role === "editor"}
+          onRestore={(n) => void restore(n)}
+          onLatest={() => setPinned(null)}
+        />
 
-        <ConsoleDrawer errors={errors} title={artifact.title} version={viewing} onClear={() => setErrors([])} />
+        <ConsoleDrawer errors={errors} title={artifact.title} version={viewing} onClear={() => setErrors([])} onFix={panelMode ? () => askPanelToFix(viewing, errorsForBot(artifact.title, viewing, errors)) : undefined} />
       </div>
 
       {account && (
         <ShareDialog
           open={shareOpen}
+          prefetch={owner}
           onClose={() => setShareOpen(false)}
           artifact={artifact}
           owner={account}
@@ -423,6 +493,28 @@ function Editor({ initial, onArtifact }: { initial: Extract<Load, { state: "read
           </div>
         </div>
       </Dialog>
+    </div>
+  );
+}
+
+/** "Viewing v12 · Restore · Back to latest", only while the person has chosen an older version. */
+function OldVersionBar({ viewing, canRestore, onRestore, onLatest }: { viewing: number | null; canRestore: boolean; onRestore: (n: number) => void; onLatest: () => void }) {
+  const { mounted, leaving } = usePresenceState(viewing !== null, 150);
+  const last = useRef(viewing);
+  if (viewing !== null) last.current = viewing;
+  const n = last.current;
+  if (!mounted || n === null) return null;
+  return (
+    <div className="no-print pointer-events-none absolute inset-x-0 bottom-5 z-20 flex justify-center px-3">
+      <div data-viewing-pill className={cn("pop-surface pointer-events-auto flex items-center gap-1 rounded-full py-1 pe-1 ps-4 text-[13px]", leaving ? "animate-sink-out" : "animate-rise-in")}>
+        <span className="inline-flex items-baseline gap-1 pe-1 tabular-nums text-ink-secondary">Viewing <RollingLabel text={`v${n}`} reserve={`v${n}`} className="font-medium text-ink" /></span>
+        {canRestore ? (
+          <button type="button" onClick={() => onRestore(n)} className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 font-medium transition-[background-color,transform] duration-(--dur-quick) hover:bg-ink/[0.06] active:scale-[0.96]">
+            <RotateCcw size={13} aria-hidden="true" />Restore
+          </button>
+        ) : null}
+        <button type="button" onClick={onLatest} className="inline-flex h-7 items-center rounded-full bg-ink px-3 font-medium text-app transition-[background-color,transform] duration-(--dur-quick) hover:bg-ink/[0.885] active:scale-[0.96]">Back to latest</button>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// the mac app installs its own updates. dusk.bot's signed latest.json names the version and the sha256 of that
+// the mac app installs its own updates. a signed latest.json names the version and the sha256 of that
 // release's SHA256SUMS; the zip for this mac's arch is downloaded from the public downloads repo (or dusk.bot's copy,
 // app-update-download.mjs), checked against those sums, and handed to Electron's autoUpdater (Squirrel.Mac) through a
 // feed on 127.0.0.1 that only this process knows.
@@ -17,13 +17,15 @@ import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 
-import { failReason, resumableDownload, UpdateError } from "./app-update-download.mjs";
+import { blocksName } from "./app-update-blocks.mjs";
+import { updateDownload } from "./app-update-delta.mjs";
+import { failReason, UpdateError } from "./app-update-download.mjs";
 
 export const DESKTOP_MANIFEST_URL = "https://dusk.bot/releases/latest.json";
 export const sumsUrl = (version) => `https://dusk.bot/releases/${version}/SHA256SUMS`;
 export const zipUrl = (version, name) => `https://github.com/DuskBotAI/duskbot-releases/releases/download/v${version}/${name}`;
-/** where the signed manifest can come from, in the order they are tried: dusk.bot, then the downloads repo's latest
- * release (scripts/publish-downloads.sh uploads the same signed file there) */
+/** where a signed latest.json can come from: dusk.bot, and the downloads repo's latest release
+ * (scripts/publish-downloads.sh uploads the same signed file there). the newer one a pinned key signed is used */
 export const MANIFEST_SOURCES = Object.freeze([DESKTOP_MANIFEST_URL, "https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/latest.json"]);
 /** where a release's SHA256SUMS can come from; either copy must hash to the signed manifest's sha256 */
 export const sumsSources = (version) => [sumsUrl(version), zipUrl(version, "SHA256SUMS")];
@@ -302,6 +304,30 @@ export const DOWNLOAD_PAGE = "https://dusk.bot/download";
 export const mirrorUrl = (version, name) => `https://dusk.bot/releases/${version}/${name}`;
 /** where a release's update zip can come from, in the order they are tried */
 export const zipSources = (version, name) => [zipUrl(version, name), mirrorUrl(version, name)];
+/** where a release file's block map can come from: dusk.bot's copy, then the downloads repo's */
+export const blocksSources = (version, name) => [mirrorUrl(version, name), zipUrl(version, name)];
+
+/**
+ * the file a delta update of `name` (`version`'s asset) starts from: the newest other version of the same asset left in
+ * `dir` (the update this app installed itself), else the first of `others` that is a file; null when there is none
+ */
+export function deltaBase(dir, name, version, others = [], list = readdirSync) {
+  const at = name.indexOf(version);
+  if (at < 0) return null;
+  const family = new RegExp(`^${literal(name.slice(0, at))}(\\d+\\.\\d+\\.\\d+)${literal(name.slice(at + version.length))}$`);
+  let best = null, bestVersion = null;
+  try {
+    for (const entry of list(dir)) {
+      const found = family.exec(entry)?.[1];
+      if (!found || found === version || (bestVersion && !newer(found, bestVersion))) continue;
+      best = entry; bestVersion = found;
+    }
+  } catch { /* no folder yet */ }
+  if (best) return join(dir, best);
+  return others.find((file) => { try { return statSync(file).isFile(); } catch { return false; } }) ?? null;
+}
+const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 /** where a release's windows installer can come from: dusk.bot's copy, then the downloads repo's stable name (the same
  * bytes, checked against the same sha256) */
 export const setupSources = (version, name) => [mirrorUrl(version, name), zipUrl(version, "DuskBot-setup.exe")];
@@ -341,7 +367,7 @@ export async function installerUrl(version, name, fetchImpl = fetch) {
  * of App Nap, which throttles its disk and timers, while it downloads and installs, and returns the release.
  */
 export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys = RELEASE_KEYS, installs = true, platform = "darwin", appImage = false, signed, blocked = async () => null,
-  asset = (sums, version) => zipIn(sums, version, arch), sources = zipSources, keep = [], installer, quiet, fallback, onState = () => {}, onFailed = () => {}, log = () => {}, firstDelayMs = 20_000, intervalMs = CHECK_EVERY_MS, jitterMs = JITTER_MS, random = Math.random,
+  asset = (sums, version) => zipIn(sums, version, arch), sources = zipSources, keep = [], bases = () => [], installer, quiet, fallback, onState = () => {}, onFailed = () => {}, log = () => {}, firstDelayMs = 20_000, intervalMs = CHECK_EVERY_MS, jitterMs = JITTER_MS, random = Math.random,
   quietEveryMs = 60_000, timers = globalThis, download = {}, awake = () => () => {}, policySources = POLICY_SOURCES, bucket = () => storedBucket(join(dirname(dir), "update-bucket.json")), serverRuns = () => null }) {
   let ready = null, available = null, progress = null, timer = null, quietTimer = null, checking = null, installing = false, failed = false, retrying = false, stuck = null, manual = null, kick = null, again = false;
   const toldBlocked = new Set();
@@ -365,17 +391,17 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
     return body;
   }
 
+  const retryable = (error) => { const reason = failReason(error); return unreachable(reason) || /^http_(5\d\d|429)$/.test(reason); };
+
   /** what `accept` makes of the first of `urls` it takes. every source is tried each round, and another round follows
-   * (after a wait) only while every failure looks like the network: unreachable, a 5xx or a 429. throws the last
-   * round's first failure that is not the network, else its first */
+   * (after a wait) only while every failure is retryable. throws the last round's first failure that is not, else its first */
   async function firstOf(urls, limit, accept) {
     for (let round = 0; ; round += 1) {
       let first = null, telling = null;
       for (const url of urls) {
         try { return accept(await textFrom(url, limit)); } catch (error) {
           first ??= error;
-          const reason = failReason(error);
-          if (!unreachable(reason) && !/^http_(5\d\d|429)$/.test(reason)) telling ??= error;
+          if (!retryable(error)) telling ??= error;
         }
       }
       if (telling || round >= LOOKUP_BACKOFF_MS.length) throw telling ?? first;
@@ -390,6 +416,28 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
     if (!release) throw new UpdateError("manifest", "not_signed", "the release manifest is not signed by a pinned key");
     return release;
   };
+
+  /** the newer signed release from `urls`, fetched together. a source that fails or does not verify is skipped when
+   * another verifies; when none verifies, the rounds and the thrown failure are the same as firstOf */
+  async function newestRelease(urls, limit) {
+    for (let round = 0; ; round += 1) {
+      const outcomes = await Promise.all(urls.map(async (url) => {
+        try { return { release: signedRelease(await textFrom(url, limit)) }; } catch (error) { return { error }; }
+      }));
+      let best = null, first = null, telling = null;
+      for (const outcome of outcomes) {
+        if (outcome.release) {
+          if (!best || newer(outcome.release.version, best.version)) best = outcome.release;
+          continue;
+        }
+        first ??= outcome.error;
+        if (!retryable(outcome.error)) telling ??= outcome.error;
+      }
+      if (best) return best;
+      if (telling || round >= LOOKUP_BACKOFF_MS.length) throw telling ?? first;
+      await wait(LOOKUP_BACKOFF_MS[round]);
+    }
+  }
   const matchingSums = (release) => (text) => {
     if (createHash("sha256").update(text).digest("hex") !== release.sums) throw new UpdateError("checksum", "sums_mismatch", "SHA256SUMS does not match the signed manifest");
     return text;
@@ -397,7 +445,7 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
 
   /** the newest signed release when it is newer than this app: `{ version, sums }` (the verified SHA256SUMS text) */
   async function lookup() {
-    const release = await firstOf(MANIFEST_SOURCES, 64 * 1024, signedRelease);
+    const release = await newestRelease(MANIFEST_SOURCES, 64 * 1024);
     if (!newer(release.version, current)) return null;
     const sums = await firstOf(sumsSources(release.version), 64 * 1024, matchingSums(release));
     return { version: release.version, sums };
@@ -431,12 +479,17 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
     const zip = asset(sums, version);
     if (!zip) throw new UpdateError("manifest", "no_zip", `release ${version} has no update for ${platform} ${arch}`);
     mkdirSync(dir, { recursive: true });
-    for (const name of readdirSync(dir)) if (name !== zip.name && name !== `${zip.name}.part` && !keep.includes(name)) rmSync(join(dir, name), { recursive: true, force: true });
+    const blocks = assetIn(sums, blocksName(zip.name));
+    const base = blocks ? deltaBase(dir, zip.name, version, bases()) : null;
+    const own = base && dirname(base) === dir ? base : null;
+    for (const name of readdirSync(dir)) if (name !== zip.name && name !== `${zip.name}.part` && !keep.includes(name) && join(dir, name) !== own) rmSync(join(dir, name), { recursive: true, force: true });
     const file = join(dir, zip.name);
+    const dropBase = () => { if (own) rmSync(own, { force: true }); };
     progress = 0; retrying = false; tell();
     const asleepAgain = awake();
     try {
-      await resumableDownload({ sources: sources(version, zip.name), file, sha256: zip.sha256, fetchImpl, ...download,
+      await updateDownload({ sources: sources(version, zip.name), file, sha256: zip.sha256, fetchImpl, ...download, log, dropBase,
+        base, map: blocks && { sha256: blocks.sha256, sources: blocksSources(version, blocks.name) },
         setKick: (fn) => { kick = fn; },
         onProgress: (fraction) => {
           // whole percents, so the window hears at most a hundred changes
@@ -444,6 +497,7 @@ export function createAppUpdater({ current, arch, dir, fetchImpl = fetch, keys =
           if (now !== progress || retrying) { progress = now; retrying = false; tell(); }
         },
         onRetry: (error, tries) => { retrying = true; log(`app update: download try ${tries} failed (${failReason(error)}), trying again`); tell(); } });
+      dropBase();
       try { await installer.prepare(file, version); } catch (error) { throw new UpdateError("install", `install_${failReason(error)}`.slice(0, 40).replace(/_+$/, ""), `the update could not install: ${error instanceof Error ? error.message : String(error)}`); }
     } finally { progress = null; retrying = false; kick = null; try { asleepAgain(); } catch { /* the hold is gone */ } }
     ready = version;

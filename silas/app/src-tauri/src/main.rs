@@ -11,6 +11,7 @@ mod local_settings;
 mod prompt;
 mod remote;
 mod state;
+mod tool_lessons;
 mod vault_gate;
 mod rooms;
 mod routines;

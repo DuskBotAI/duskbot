@@ -15,6 +15,7 @@ use crate::dto::{message_view, ReplyDelta, ReplyDone, ReplyError, ToolEvent};
 use crate::host::{AppToolHost, ApplicationBrowser};
 use crate::prompt::{system_prompt, SkillAccess};
 use crate::state::{lock, new_id, new_message, now_ms, AppState};
+use crate::tool_lessons::with_note;
 
 const HISTORY: usize = 30;
 const SUMMARY_CHARS: usize = 280;
@@ -288,7 +289,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     };
     let request = AgentRequest {
         connection: bot.connection.clone(),
-        instructions,
+        instructions: with_note(&instructions, &state.tool_lessons.note(&bot.id)),
         history,
         session_key,
         openai_default_model,
@@ -302,6 +303,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let host = AppToolHost { app: app.clone(), state: state.clone(), chat_id: chat_id.to_owned(), bot: bot.clone(), own_chat: true, browser, application, connectors };
     let (emitter, id, bot_id) = (app.clone(), chat_id.to_owned(), bot.id.clone());
     let outcome = agent::run(request, &host, &approver, move |event| emit_event(&emitter, &id, &bot_id, event)).await?;
+    state.tool_lessons.learn(&bot.id, &outcome.steps);
     Ok(outcome.text)
 }
 

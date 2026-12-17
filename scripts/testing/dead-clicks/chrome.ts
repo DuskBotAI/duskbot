@@ -70,7 +70,10 @@ export async function openChrome(binary: string, home: string): Promise<ChromeTa
       await request("Page.navigate", { url });
       const until = Date.now() + timeoutMs;
       while (!(await evaluate<boolean>(`Boolean(document.querySelector(${JSON.stringify(ready)}))`).catch(() => false))) {
-        if (Date.now() > until) throw new Error(`${url} never showed ${ready}`);
+        if (Date.now() > until) {
+          const shown = await evaluate<string>(`(document.body?.innerText ?? "").replace(/\\s+/g, " ").slice(0, 300)`).catch((error: Error) => `unreadable: ${error.message}`);
+          throw new Error(`${url} never showed ${ready}; the page showed: ${shown || "nothing"}`);
+        }
         await new Promise((done) => setTimeout(done, 200));
       }
       await evaluate("document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 300)))");

@@ -17,7 +17,7 @@ import { encodePng } from "./png.ts";
 import { fixtureApi, mountPreview, REPO_ROOT, type MountedPreview } from "./preview-fixture.ts";
 import { GALLERY_IMAGE, GALLERY_WIDE_IMAGE, SCENARIOS } from "./chat-gallery/fixtures.ts";
 import { crawlDeadClicks, type CrawlPage, type CrawlReport, type DeadClick } from "./dead-clicks/crawl.ts";
-import { runLanes, uiLanes } from "./ui-lanes.ts";
+import { lanePool, uiLanes } from "./ui-lanes.ts";
 import { openChrome, type ChromeTab } from "./dead-clicks/chrome.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 
@@ -84,21 +84,20 @@ const crawlPage = (tab: ChromeTab, url: string, ready: string): CrawlPage => ({
     await Promise.all(Array.from({ length: uiLanes() }, (_, n) => openLane(tools.chrome!, n, lanes)));
     log(`${lanes.length} lanes ready`);
 
-    if (!ONLY || ONLY === "gallery") {
-      const only = process.env.DUSK_DEAD_CLICKS_SCENARIOS?.split(",");
-      const scenarios = SCENARIOS.filter((one) => !only || only.includes(one.id));
-      const found: CrawlReport[] = [];
-      await runLanes(scenarios, lanes, async (lane, scenario, index) => {
-        const url = `${lane.gallery!.previewUrl}?scenario=${scenario.id}&skin=grok`;
-        found[index] = await crawlDeadClicks(crawlPage(lane.tab!, url, `[data-gallery-ready="${scenario.id}"] [data-simple-rows]`),
-          { name: `gallery ${scenario.id}`, scope: "[data-gallery-ready]", budget: 6, depth: 1, states: false, log });
-      });
-      reports.push(...found);
-    }
-
-    if (!ONLY || ONLY === "app") {
-      reports.push(await crawlDeadClicks(lanes.map((lane) => crawlPage(lane.tab!, lane.app!.previewUrl, "[data-tour=composer] textarea")),
-        { name: "app", budget: Number(process.env.DUSK_DEAD_CLICKS_BUDGET) || 25, log }));
+    // the app's crawl and every card's share the lanes, each screen on whichever lane is free
+    const pool = lanePool(lanes);
+    const only = process.env.DUSK_DEAD_CLICKS_SCENARIOS?.split(",");
+    const scenarios = !ONLY || ONLY === "gallery" ? SCENARIOS.filter((one) => !only || only.includes(one.id)) : [];
+    const crawls = await Promise.allSettled([
+      ...(!ONLY || ONLY === "app" ? [crawlDeadClicks(pool, (lane) => crawlPage(lane.tab!, lane.app!.previewUrl, "[data-tour=composer] textarea"),
+        { name: "app", budget: Number(process.env.DUSK_DEAD_CLICKS_BUDGET) || 25, log })] : []),
+      ...scenarios.map((scenario) => crawlDeadClicks(pool,
+        (lane) => crawlPage(lane.tab!, `${lane.gallery!.previewUrl}?scenario=${scenario.id}&skin=grok`, `[data-gallery-ready="${scenario.id}"] [data-simple-rows]`),
+        { name: `gallery ${scenario.id}`, scope: "[data-gallery-ready]", budget: 6, depth: 1, states: false, log })),
+    ]);
+    for (const crawl of crawls) {
+      if (crawl.status === "rejected") throw crawl.reason;
+      reports.push(crawl.value);
     }
 
     writeFileSync(join(evidence, "report.json"), JSON.stringify(reports, null, 2));

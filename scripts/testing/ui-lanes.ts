@@ -27,3 +27,21 @@ export async function runLanes<Lane, Item>(items: readonly Item[], lanes: readon
   }));
   if (failed) throw failed.error;
 }
+
+export interface LanePool<Lane> {
+  take(): Promise<Lane>;
+  give(lane: Lane): void;
+}
+
+/** Lanes lent one at a time, first asked first served, to work that is found while it runs (a crawl's next screen). */
+export function lanePool<Lane>(lanes: readonly Lane[]): LanePool<Lane> {
+  const free = [...lanes];
+  const asking: Array<(lane: Lane) => void> = [];
+  return {
+    take: () => free.length ? Promise.resolve(free.shift()!) : new Promise((done) => asking.push(done)),
+    give(lane) {
+      const next = asking.shift();
+      if (next) next(lane); else free.push(lane);
+    },
+  };
+}

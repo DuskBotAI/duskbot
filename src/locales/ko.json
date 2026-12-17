@@ -6656,5 +6656,7 @@
   "botPanel.closePanel": "패널 닫기",
   "giveFeedback.history": "보낸 피드백",
   "giveFeedback.historyOneImage": "이미지 1개",
-  "giveFeedback.historyImages": "이미지 {n}개"
+  "giveFeedback.historyImages": "이미지 {n}개",
+  "settings.docs.ws.showThisMac": "서버 메뉴에 이 Mac 표시",
+  "settings.docs.ws.showThisComputer": "서버 메뉴에 이 컴퓨터 표시"
 }

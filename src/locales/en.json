@@ -9539,6 +9539,8 @@
   "settings.docs.ws.settingUp": "Setting up",
   "settings.docs.ws.thisMac": "This mac",
   "settings.docs.ws.thisComputer": "This computer",
+  "settings.docs.ws.showThisMac": "Show this Mac in the server menu",
+  "settings.docs.ws.showThisComputer": "Show this computer in the server menu",
   "settings.docs.ws.cloud": "dusk cloud",
   "settings.docs.ws.team": "Team cloud",
   "settings.docs.ws.server": "Your server",

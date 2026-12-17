@@ -429,3 +429,17 @@ test("crash reports follow the one help-improve switch once the app signed in: o
   prefs.setAnalytics(true);
   assert.equal(prefs.errorReports(), true);
 });
+
+test("This computer stays in the Server menu until the person hides it, and the choice survives a restart", () => {
+  let disk = null;
+  const store = () => createDesktopPrefs({ read: () => disk, write: value => { disk = value; } });
+  const prefs = store();
+  assert.equal(prefs.hideLocal(), false);
+  prefs.setHideLocal(true);
+  assert.equal(store().hideLocal(), true);
+  prefs.setHideLocal(false);
+  assert.equal(store().hideLocal(), false);
+  assert.equal(Object.hasOwn(disk, "hideLocal"), false);
+  disk = { hideLocal: "yes" };
+  assert.equal(store().hideLocal(), false);
+});

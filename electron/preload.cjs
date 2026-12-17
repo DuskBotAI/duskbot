@@ -189,6 +189,10 @@ const bridge = {
     // Open a server of the person's own with its move to dusk cloud sheet, from a click on the rail's own page.
     cloudMove: (id) => isLocalPage || navigator.userActivation?.isActive === true
       ? ipcRenderer.invoke("workspaces:cloud-move", String(id)) : Promise.reject(new Error("Choose Move to dusk cloud.")),
+    // Whether the Server menu lists This computer while another place is on screen: read, and changed only from the person's click.
+    localInMenu: () => ipcRenderer.invoke("workspaces:local-in-menu"),
+    hideLocal: (hidden) => isLocalPage || navigator.userActivation?.isActive === true
+      ? ipcRenderer.invoke("workspaces:hide-local", hidden === true) : Promise.reject(new Error("Choose to show or hide this computer.")),
     onChanged: (cb) => {
       const handler = () => cb();
       ipcRenderer.on("workspaces:changed", handler);

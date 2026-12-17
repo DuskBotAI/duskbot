@@ -3218,7 +3218,7 @@ async function workspaceMenuRows(from, kindIcon) { // the native menu's rows; th
   await cloudOffersReady(); return workspaceMenuTemplate(environmentsState, {
     onSwitch: (id) => void workspaceMenuAction(() => switchEnvironment(id)), onConnect: () => void workspaceMenuAction(openWorkspaceSettings), onForget: (id) => void workspaceMenuAction(() => forgetEnvironment(id)),
     ...(serverCanMove(environmentsState.activeId) ? { onCloudMove: (id) => void askServerCloudMove(id).catch(error => slog(`cloud move menu: ${error?.message ?? error}`)) } : {}),
-    ...cloudMenuOptions(from === "howto" ? "app_howto" : "app_menu"), kindIcon, onLocal: () => void openThisComputer(), localShown: localShown(),
+    ...cloudMenuOptions(from === "howto" ? "app_howto" : "app_menu"), kindIcon, onLocal: () => void openThisComputer(), localShown: localShown(), hideLocal: localHideOffered() && desktopPrefs?.hideLocal() === true,
     ...(await placesMenuOptions({ homeOrigin: homeWindow.cloudOrigin(), cloud: cloudHomeEntry(), home: oneHome.away() || ownHome?.away() === true, platform: process.platform, port: SERVER_PORT })),
   });
 }
@@ -3238,6 +3238,11 @@ ipcMain.handle("workspaces:menu", workspaceOnly(async (_event, from) => {
   }
 }));
 registerWorkspacePageMenu(ipcMain, localWorkspaceOnly, (from) => workspaceMenuRows(from, (kind) => kind));
+// This computer can leave the Server menu only while another place is there to list; Settings always keeps it.
+function localHideOffered() { return environmentsState.environments.length > 0 || Boolean(homeWindow.cloudOrigin()); }
+const localInMenu = () => ({ offered: localHideOffered(), hidden: desktopPrefs?.hideLocal() === true });
+ipcMain.handle("workspaces:local-in-menu", workspaceOnly(() => localInMenu()));
+ipcMain.handle("workspaces:hide-local", workspaceOnly((_event, hidden) => { desktopPrefs?.setHideLocal(hidden === true); return localInMenu(); }));
 
 ipcMain.handle("desktop:capabilities", async (event) =>
   desktopCapabilities({

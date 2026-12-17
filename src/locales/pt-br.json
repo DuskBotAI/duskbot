@@ -6122,5 +6122,7 @@
   "botPanel.closePanel": "Fechar painel",
   "giveFeedback.history": "Feedback enviado",
   "giveFeedback.historyOneImage": "1 imagem",
-  "giveFeedback.historyImages": "{n} imagens"
+  "giveFeedback.historyImages": "{n} imagens",
+  "settings.docs.ws.showThisMac": "Mostrar este Mac no menu de servidores",
+  "settings.docs.ws.showThisComputer": "Mostrar este computador no menu de servidores"
 }

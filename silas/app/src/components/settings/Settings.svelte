@@ -8,6 +8,8 @@
   import MoveIn from "./MoveIn.svelte";
   import Appearance from "./Appearance.svelte";
   import Phones from "./Phones.svelte";
+  import Updates from "./Updates.svelte";
+  import { updates } from "../../lib/updates.svelte";
   import { remote } from "../../lib/remote";
 
   const tabs: { id: SettingsTab; label: string; icon: IconName }[] = [
@@ -18,6 +20,7 @@
     { id: "move", label: "Move in", icon: "import" },
     ...(remote.active ? [] : [{ id: "phones" as const, label: "Phones", icon: "phone" as const }]),
     { id: "appearance", label: "You", icon: "sliders" },
+    { id: "updates", label: "Updates", icon: "refresh" },
   ];
 </script>
 
@@ -33,6 +36,7 @@
       <button role="tab" aria-selected={app.settingsTab === tab.id} class:on={app.settingsTab === tab.id} onclick={() => (app.settingsTab = tab.id)}>
         <Icon name={tab.icon} size={15} />
         {tab.label}
+        {#if tab.id === "updates" && updates.overview?.latest}<span class="dot" aria-label="Update available"></span>{/if}
       </button>
     {/each}
   </div>
@@ -50,6 +54,8 @@
         <MoveIn />
       {:else if app.settingsTab === "phones" && !remote.active}
         <Phones />
+      {:else if app.settingsTab === "updates"}
+        <Updates />
       {:else}
         <Appearance />
       {/if}
@@ -129,6 +135,13 @@
 
   .tabs button.on :global(svg) {
     color: var(--accent);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
   }
 
   .content {

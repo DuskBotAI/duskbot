@@ -121,8 +121,76 @@ fn configured_repository(app: &AppHandle) -> Option<String> {
     config.get("repository")?.as_str().map(str::to_owned)
 }
 
-static FOUND: Mutex<Option<Update>> = Mutex::new(None);
+#[derive(Clone, Default)]
+struct LastCheck {
+    found: Option<Update>,
+    checked_at: Option<i64>,
+    error: Option<String>,
+}
+
+static LAST: Mutex<LastCheck> = Mutex::new(LastCheck { found: None, checked_at: None, error: None });
+static CHECKING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 static STARTED: OnceLock<()> = OnceLock::new();
+
+/// What Settings shows about this copy of Silas and the newest release.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Overview {
+    pub current: String,
+    /// The newest release above `current`, dismissed or not.
+    pub latest: Option<Update>,
+    /// When GitHub last answered or failed, epoch milliseconds; null before the first check.
+    pub checked_at: Option<i64>,
+    pub error: Option<String>,
+    pub disabled: bool,
+}
+
+fn built_in_repository(app: &AppHandle) -> String {
+    configured_repository(app).unwrap_or_else(|| DEFAULT_REPOSITORY.to_owned())
+}
+
+/// Asks GitHub now, records the answer and tells the window about a release it has not dismissed.
+async fn refresh(app: &AppHandle, client: &reqwest::Client, data_dir: &Path) {
+    let _one_at_a_time = CHECKING.lock().await;
+    let settings = UpdateSettings::load(data_dir);
+    if settings.disabled {
+        return;
+    }
+    let repository = settings.repository.clone().unwrap_or_else(|| built_in_repository(app));
+    let result = check(client, GITHUB_API, &repository, &current_version()).await;
+    let found = {
+        let mut last = lock(&LAST);
+        last.checked_at = Some(crate::state::now_ms());
+        match result {
+            Ok(found) => {
+                last.found = found;
+                last.error = None;
+            }
+            Err(error) => last.error = Some(format!("{error:#}")),
+        }
+        last.found.clone()
+    };
+    if let Some(update) = shown(found, &settings) {
+        let _ = app.emit_to(crate::MAIN_WEBVIEW, EVENT, update);
+    }
+}
+
+pub fn overview(data_dir: &Path) -> Overview {
+    let last = lock(&LAST).clone();
+    Overview {
+        current: current_version().to_string(),
+        latest: last.found,
+        checked_at: last.checked_at,
+        error: last.error,
+        disabled: UpdateSettings::load(data_dir).disabled,
+    }
+}
+
+/// Checks GitHub right away, whatever the daily timer says.
+pub async fn check_now(app: &AppHandle, data_dir: &Path) -> Overview {
+    refresh(app, &reqwest::Client::new(), data_dir).await;
+    overview(data_dir)
+}
 
 fn shown(found: Option<Update>, settings: &UpdateSettings) -> Option<Update> {
     found.filter(|u| settings.dismissed.as_deref() != Some(u.version.as_str()))
@@ -134,29 +202,18 @@ pub fn start(app: &AppHandle, data_dir: PathBuf) {
         return;
     }
     let app = app.clone();
-    let built_in = configured_repository(&app).unwrap_or_else(|| DEFAULT_REPOSITORY.to_owned());
     tauri::async_runtime::spawn(async move {
         let client = reqwest::Client::new();
-        let current = current_version();
         tokio::time::sleep(FIRST_CHECK_AFTER).await;
         loop {
-            let settings = UpdateSettings::load(&data_dir);
-            if !settings.disabled {
-                let repository = settings.repository.clone().unwrap_or_else(|| built_in.clone());
-                if let Ok(found) = check(&client, GITHUB_API, &repository, &current).await {
-                    *lock(&FOUND) = found.clone();
-                    if let Some(update) = shown(found, &settings) {
-                        let _ = app.emit_to(crate::MAIN_WEBVIEW, EVENT, update);
-                    }
-                }
-            }
+            refresh(&app, &client, &data_dir).await;
             tokio::time::sleep(CHECK_EVERY).await;
         }
     });
 }
 
 pub fn available(data_dir: &Path) -> Option<Update> {
-    shown(lock(&FOUND).clone(), &UpdateSettings::load(data_dir))
+    shown(lock(&LAST).found.clone(), &UpdateSettings::load(data_dir))
 }
 
 pub fn dismiss(data_dir: &Path, version: &str) -> Result<()> {
@@ -182,8 +239,7 @@ fn manifest_url(repository: &str, version: &str) -> String {
 /// Downloads `version`, checks its signature against the key in `tauri.conf.json`, installs it and restarts Silas.
 pub async fn install(app: &AppHandle, data_dir: &Path, version: &str) -> Result<()> {
     use tauri_plugin_updater::UpdaterExt;
-    let built_in = configured_repository(app).unwrap_or_else(|| DEFAULT_REPOSITORY.to_owned());
-    let repository = UpdateSettings::load(data_dir).repository.unwrap_or(built_in);
+    let repository = UpdateSettings::load(data_dir).repository.unwrap_or_else(|| built_in_repository(app));
     if !valid_repository(&repository) {
         bail!("The update repository must look like owner/name.");
     }

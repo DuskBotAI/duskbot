@@ -1457,10 +1457,9 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           approvalParams = customApprovalParams(effectiveConfig);
         } else {
           const cwd = turn.cwd ?? homedir();
-          const boxed = botBox.enabled();
-          approvalParams = namedApprovalParams(approvalMode, approvalMode === "full" || boxed ? undefined : engineReadScope({
-            dataDir: DATA_DIR, home: homedir(), cwd, botId: turn.botId, threadId, boxed, extraReadable: [...botBox.readOnlyFor(cwd), ...botBox.lentFor(cwd)],
-          }), effectiveConfig, boxed);
+          approvalParams = namedApprovalParams(approvalMode, approvalMode === "full" || botBox.enabled() ? undefined : engineReadScope({
+            dataDir: DATA_DIR, home: homedir(), cwd, botId: turn.botId, threadId, boxed: false, extraReadable: [...botBox.readOnlyFor(cwd), ...botBox.lentFor(cwd)],
+          }), effectiveConfig, botBox.enabled());
         }
         const threadConfig = () => approvalParams.config
           ? { config: { ...selectionConfig.config, ...approvalParams.config } }

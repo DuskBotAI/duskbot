@@ -19,6 +19,8 @@ export const CACHED_BYTES = 32 * 1024 * 1024;
 export const CACHED_THREAD_BYTES = 512 * 1024;
 export const CACHED_MESSAGES = 200;
 export const SAVED_LIST_BYTES = 2 * 1024 * 1024;
+/** Conversations held only because a notification read them ahead, never opened since. */
+export const PREFETCHED_KEPT = 50;
 const CACHED_TOOL_OUTPUT = 1_000;
 
 const sameMessage = (a: Message, b: Message) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -298,6 +300,8 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
   const memory = new Map<string, CachedTranscript>();
   // conversations this device has followed since the server last confirmed them: what is here is what the server has
   const fresh = new Set<string>();
+  // read ahead and not opened since, least recently read first
+  const prefetchedOnly = new Set<string>();
   const saved = new Map<string, CachedTranscript>();
   const sized = new WeakMap<CachedTranscript, CachedTranscript & { bytes: number }>();
   const dirty = new Set<string>();
@@ -386,6 +390,12 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
     schedule(wait);
   };
 
+  const confirm = (threadId: string, messages: Message[], hasMore: boolean | undefined, activeLeafId: string | null | undefined, heldAtStart?: readonly Message[]) => {
+    const before = memory.get(threadId);
+    put(threadId, before ? reconcileTranscript(before.messages, new Set(heldAtStart ?? before.messages), messages, Boolean(hasMore), before.hasMore).messages : messages, hasMore, activeLeafId);
+    fresh.add(threadId);
+  };
+
   return {
     /** The saved list and the transcript of the chat it opens on, or null when none is saved. */
     started,
@@ -410,10 +420,23 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
       return fresh.has(threadId) ? memory.get(threadId) : undefined;
     },
     /** The newest page of a conversation, straight from the server. */
-    confirm(threadId: string, messages: Message[], hasMore: boolean | undefined, activeLeafId: string | null | undefined, heldAtStart?: readonly Message[]) {
-      const before = memory.get(threadId);
-      put(threadId, before ? reconcileTranscript(before.messages, new Set(heldAtStart ?? before.messages), messages, Boolean(hasMore), before.hasMore).messages : messages, hasMore, activeLeafId);
-      fresh.add(threadId);
+    confirm,
+    /** A page read ahead for a notification. What came in only this way is held for the newest {@link PREFETCHED_KEPT}
+     * of them; `keep` names those that stay past that (the open chat, one with a turn running). */
+    prefetched(threadId: string, page: { messages: Message[]; hasMore?: boolean; activeLeafId?: string | null }, heldAtStart: readonly Message[], keep: (threadId: string) => boolean) {
+      if (!memory.has(threadId) || prefetchedOnly.has(threadId)) {
+        prefetchedOnly.delete(threadId);
+        prefetchedOnly.add(threadId);
+      }
+      confirm(threadId, page.messages, page.hasMore, page.activeLeafId, heldAtStart);
+      for (const old of prefetchedOnly) {
+        if (prefetchedOnly.size <= PREFETCHED_KEPT) break;
+        if (old === threadId || keep(old)) continue;
+        prefetchedOnly.delete(old);
+        memory.delete(old);
+        fresh.delete(old);
+        dirty.delete(old);
+      }
     },
     /** What a conversation switched to shows at once: the server's copy, or before the server has answered (`savedOnly`)
      * this device's saved one, for the switch's own page to confirm. */
@@ -439,11 +462,13 @@ export function createTranscriptCache(shelf: TranscriptShelf | null, { delayMs =
     },
     /** A conversation's current messages. The same array again changes nothing. */
     remember(threadId: string, messages: Message[], hasMore: boolean | undefined, activeLeafId: string | null | undefined) {
+      prefetchedOnly.delete(threadId);
       fresh.add(threadId);
       put(threadId, messages, hasMore, activeLeafId);
     },
     /** Marks a conversation as just opened, so it is among the last to leave the shelf. */
     touch(threadId: string) {
+      prefetchedOnly.delete(threadId);
       const entry = memory.get(threadId);
       if (!entry) return;
       memory.set(threadId, { ...entry, savedAt: now() });

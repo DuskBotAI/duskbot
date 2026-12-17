@@ -13,6 +13,10 @@ export interface WatchedTurn {
   waitingOnHuman: boolean;
   waitingOnComputer: boolean;
   runningTools: Set<string>;
+  /** Stop was pressed: past this the turn is over, whatever its engine still says or waits on. */
+  stopAt?: number;
+  /** that Stop was the person's own, not the app's (a bot removed, every turn stopped at once) */
+  stopByPerson?: boolean;
 }
 
 // Number() also reads "Infinity" and "1e309" as numbers, and an endless limit would switch the watchdog off.
@@ -23,12 +27,15 @@ export function stallLimitMs(raw: string | undefined, fallback: number): number 
 
 const parked = (turn: WatchedTurn): boolean => turn.waitingOnHuman || turn.waitingOnComputer;
 
+/** Why the watchdog ended a turn: it went silent, or the person's Stop never reached its end. */
+export type StallReason = "silent" | "stopped";
+
 export interface TurnWatchdogOptions {
   stallMs: number;
   toolStallMs: number;
   checkMs: number;
   /** silentMs: the silence that stopped the turn, stallMs or toolStallMs. */
-  onStall: (turn: WatchedTurn, silentMs: number) => void;
+  onStall: (turn: WatchedTurn, silentMs: number, reason: StallReason) => void;
   /** How long since a running tool of the thread last printed or used the CPU; null when it never has. */
   toolQuietMs?: (threadId: string) => number | null;
   now?: () => number;
@@ -98,7 +105,20 @@ export class TurnWatchdog {
   /** A Stop that discards the turn's later events leaves no way for a tool or a wait to report its end: watch the teardown as a fresh silent turn. */
   eventsDiscarded(threadId: string): void {
     const turn = this.turns.get(threadId);
-    if (turn) this.watch(threadId, turn.botId);
+    if (!turn) return;
+    this.watch(threadId, turn.botId);
+    if (turn.stopAt !== undefined) Object.assign(this.turns.get(threadId)!, { stopAt: turn.stopAt, stopByPerson: turn.stopByPerson });
+  }
+
+  /** A person's Stop frees the bot within graceMs even when the engine never reports the turn's end: an engine that
+   * cannot be stopped must not keep the chat busy until the silence limit. */
+  stopRequested(threadId: string, graceMs: number, byPerson = true): void {
+    const turn = this.turns.get(threadId);
+    if (!turn || turn.stopAt !== undefined) return;
+    turn.stopAt = this.now() + graceMs;
+    turn.stopByPerson = byPerson;
+    const timer = setTimeout(() => this.sweep(), graceMs + 50);
+    timer.unref?.();
   }
 
   watching(threadId: string): boolean {
@@ -126,6 +146,11 @@ export class TurnWatchdog {
   sweep(): void {
     const at = this.now();
     for (const turn of this.turns.values()) {
+      if (turn.stopAt !== undefined && at >= turn.stopAt) {
+        this.turns.delete(turn.threadId);
+        this.opts.onStall(turn, at - turn.lastEventAt, "stopped");
+        continue;
+      }
       if (parked(turn)) continue;
       const silentMs = turn.runningTools.size > 0 ? Math.max(this.opts.stallMs, this.opts.toolStallMs) : this.opts.stallMs;
       if (at - turn.lastEventAt < silentMs) continue;
@@ -136,7 +161,7 @@ export class TurnWatchdog {
         continue;
       }
       this.turns.delete(turn.threadId);
-      this.opts.onStall(turn, silentMs);
+      this.opts.onStall(turn, silentMs, "silent");
     }
   }
 }

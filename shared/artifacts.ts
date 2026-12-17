@@ -5,6 +5,19 @@ export const ARTIFACT_ID = /^a[a-z0-9]{21}$/;
 export type ArtifactKind = "app" | "doc";
 export type ArtifactFormat = "html" | "jsx" | "pm";
 export type ShareLevel = "private" | "invited" | "link" | "public";
+/** The levels a bot may set, and only when the person asked for it in their own words (see BOT_SHARE_SCOPE). */
+export const BOT_SHARE_LEVELS = ["private", "link", "public"] as const;
+export type BotShareLevel = typeof BOT_SHARE_LEVELS[number];
+/** The bot token scope that lets a bot change its own account's artifacts' sharing; every bot token also needs bot:write. */
+export const BOT_SHARE_SCOPE = "bot:share";
+/** The token request body a harness that has share_artifact sends (the desktop's and a Cloud home's): its token then
+ * carries BOT_SHARE_SCOPE. A request without it, from an older build, gets bot:write alone. */
+export const ARTIFACT_TOKEN_REQUEST = { capabilities: ["share"] } as const;
+/** Whether a token request body declares share_artifact. */
+export function requestsShare(body: unknown): boolean {
+  const capabilities = body && typeof body === "object" ? (body as { capabilities?: unknown }).capabilities : undefined;
+  return Array.isArray(capabilities) && capabilities.includes("share");
+}
 export type Role = "none" | "viewer" | "commenter" | "editor" | "owner";
 export type ArtifactState = "active" | "trashed" | "under_review" | "taken_down";
 
@@ -60,9 +73,37 @@ export interface ChatArtifactCard {
   version: number;
   url: string;
   change: "created" | "updated";
+  /** An update's what-changed line, the bot's own `note` (at most 200 characters). */
+  note?: string;
   lines?: string[];
   share: ShareLevel;
   updatedAt: number;
+}
+
+/**
+ * An artifact the bot is writing right now, read from its create_artifact or update_artifact call while the engine
+ * streams the call's input (turn.progress `artifact`). Live only: never stored. Every field is the model's own words
+ * so far, cut to fit; the card it becomes says what was saved.
+ */
+export interface ArtifactDraft {
+  action: "create" | "update";
+  /** The id an update names, once the input has said it. */
+  id?: string;
+  title?: string;
+  kind?: ArtifactKind;
+  /** Lines of content written so far. */
+  lines?: number;
+  /** A doc's heading the content has reached, at most 60 characters. */
+  section?: string;
+  /** An update's what-changed line, at most 120 characters. */
+  note?: string;
+}
+
+const ARTIFACT_TOOL = /(?:^|__|_|:|\.)(create|update)_artifact$/;
+/** "create" or "update" for an engine's name of the artifact write tools ("mcp__agents__create_artifact"), else null. */
+export function artifactWriteAction(toolName: string | undefined): ArtifactDraft["action"] | null {
+  const match = toolName ? ARTIFACT_TOOL.exec(toolName) : null;
+  return match ? (match[1] as ArtifactDraft["action"]) : null;
 }
 
 export const ARTIFACT_ROUTES = {
@@ -91,6 +132,9 @@ export const ARTIFACT_ROUTES = {
   view: "/v1/artifacts/:id/view",
   botCreate: "/v1/bot/artifacts",
   botOne: "/v1/bot/artifacts/:id",
+  /** PUT (bot token with bot:share, the artifact's owner account) `{ level: BotShareLevel, personAsked: true, botName? }`:
+   * `{ artifact: ArtifactMeta, share }`. The harness sends it only for the person's own request in that conversation. */
+  botShare: "/v1/bot/artifacts/:id/share",
   internalDeleted: "/v1/internal/accounts/:id/deleted",
   takedown: "/v1/admin/artifacts/:id/takedown",
 } as const;

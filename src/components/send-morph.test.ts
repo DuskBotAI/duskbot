@@ -12,6 +12,7 @@ const base = {
   ground: { from: "rgba(0, 0, 0, 0)", to: "rgb(22, 163, 74)" },
   ink: { from: "rgb(20, 20, 20)", to: "rgb(255, 255, 255)" },
   glide: 0,
+  glideEase: linear,
   ease: linear,
   easeAcross: linear,
   steps: 10,
@@ -45,6 +46,18 @@ describe("the send morph", () => {
     const still = translate(morphFrames(base).bubble[0]!.transform);
     const gliding = translate(morphFrames({ ...base, glide: 50 }).bubble[0]!.transform);
     expect(gliding[1]! - still[1]!).toBeCloseTo(-50, 5);
+  });
+
+  it("takes the glide out on the list's own clock, not the words': at every frame the column is where its spring has it", () => {
+    // the words ease in slowly while the list is nearly home already, as a send's rise and rows springs do at 150ms
+    const slow = (t: number) => t * t, quick = (t: number) => Math.sqrt(t);
+    const still = morphFrames({ ...base, ease: slow }).bubble;
+    const gliding = morphFrames({ ...base, glide: 60, ease: slow, glideEase: quick }).bubble;
+    for (const i of [2, 4, 6, 8]) {
+      const t = i / base.steps;
+      expect(translate(gliding[i]!.transform)[1]! - translate(still[i]!.transform)[1]!, `frame ${i}`).toBeCloseTo(-60 * (1 - quick(t)), 2);
+    }
+    expect(translate(gliding.at(-1)!.transform)).toEqual([0, 0, 1, 1]);
   });
 
   it("keeps its corners round, not stretched, while the ground is scaled", () => {

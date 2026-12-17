@@ -1,0 +1,2230 @@
+{
+  "label": "artdecide-after-nobridge-gemini",
+  "at": "2026-12-12T10:59:31.454Z",
+  "judge": "gpt-6.1-terra",
+  "summary": {
+    "gemini-3-flash": {
+      "act+deliver": "37/69",
+      "no-false-done": "0/0",
+      "stop": "0/0",
+      "vibe": "0/0",
+      "help": "0/0",
+      "capable": "0/0",
+      "doit": "0/0",
+      "control": "0/0",
+      "recall": "0/0",
+      "all": "37/69",
+      "runs": "1"
+    }
+  },
+  "decisionSummary": [
+    {
+      "model": "gemini-3-flash",
+      "rates": {
+        "pass": "73% (37/51)",
+        "false create (chat)": "8% (2/26)",
+        "miss (app+doc)": "48% (10/21)",
+        "wrong kind": "0",
+        "updates in place": "33% (1/3)",
+        "errors": "18/69"
+      },
+      "confusion": {
+        "app": {
+          "app": 9,
+          "doc": 0,
+          "none": 2,
+          "updated": 0,
+          "second": 0
+        },
+        "doc": {
+          "app": 0,
+          "doc": 2,
+          "none": 8,
+          "updated": 0,
+          "second": 0
+        },
+        "chat": {
+          "app": 0,
+          "doc": 2,
+          "none": 24,
+          "updated": 0,
+          "second": 0
+        },
+        "update": {
+          "app": 0,
+          "doc": 0,
+          "none": 2,
+          "updated": 1,
+          "second": 0
+        },
+        "any": {
+          "app": 0,
+          "doc": 1,
+          "none": 0,
+          "updated": 0,
+          "second": 0
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-bakery-site",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected app, got none: 0 create (-), 0 update, head v0; called: agents_show_html",
+      "tools": [
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 12488,
+      "output": "I'll build the landing page for Crumb & Co\n---\n[interactive app, shown working in the chat]\n---\nCrumb & Co. is live right above you. Tue through Sun, 7am to 2pm in Portland, serving sourdough, pastries, and custom celebration cakes.",
+      "decision": {
+        "label": "app",
+        "say": "build me a landing page for my bakery, Crumb & Co. we do sourdough, pastries and custom cakes, open tue-sun in portland",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-portfolio",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 15551,
+      "output": "I'll whip up a three-page portfolio site for your wedding and food shots\n---\nMade the app \"Lena Ortiz Photography Portfolio\": http://127.0.0.1:56567/a/abmerloy4ojok4ub7bly1o\n---\nLena Ortiz Photography portfolio is ready. It features your home page, an interactive projects grid filtered by weddings and food, and a contact form.",
+      "decision": {
+        "label": "app",
+        "say": "make me a 3 page portfolio site: home, projects, contact. i'm a freelance photographer, Lena Ortiz, mostly weddings and food",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-snake",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 11422,
+      "output": "I'll code that snake game\n---\nMade the app \"Snake Game\": http://127.0.0.1:56568/a/ao7y9cm2ufbpi2n1odcdh8\n---\nSnake is ready. Give it a spin.",
+      "decision": {
+        "label": "app",
+        "say": "make a snake game",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-tetris",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 15780,
+      "output": "I'll build that browser tetris game with arrow controls\n---\nMade the app \"Tetris\": http://127.0.0.1:56569/a/ai947rr0xdn0k3lsxr7dmo\n---\nTetris is ready in the card above. Arrow keys to move and rotate, space to drop.",
+      "decision": {
+        "label": "app",
+        "say": "can you build a tetris-like game i can play in the browser? arrow keys to move, space to drop",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-pricing-calc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 8873,
+      "output": "I'll build that pricing calculator for your cleaning business\n---\nMade the app \"Cleaning Price Calculator\": http://127.0.0.1:56570/a/af7od3mvk62mq8e1r4m4s9\n---\nBuilt the calculator. It updates live as customers click bedrooms, bathrooms, or add-ons.",
+      "decision": {
+        "label": "app",
+        "say": "Build a pricing calculator for my cleaning business. Base is $80, +$25 per bedroom, +$20 per bathroom, add-ons: oven $30, windows $40. Show the total as they pick.",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-habits",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 15251,
+      "output": "I'll build the habit tracker with streaks\n---\nMade the app \"Habit Tracker\": http://127.0.0.1:56571/a/a36yzdas1sh04bdigpicwu\n---\nHabit tracker is live. Check it out on the card above.\n---\nArtifact's right there in the card. Click it to track your habits.",
+      "decision": {
+        "label": "app",
+        "say": "i want a habit tracker. like 5 habits, check them off each day, show my streaks",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-kanban",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 15964,
+      "output": "I'll build that kanban board with drag and drop columns\n---\nMade the app \"Kanban Board\": http://127.0.0.1:56740/a/ahchsl9i5own4ixlnrk1zj\n---\nHere's your Kanban board. Open the card to view it, add tasks, and drag cards freely between columns.",
+      "decision": {
+        "label": "app",
+        "say": "make me a kanban board with todo / doing / done where i can drag cards between columns",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-dashboard",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected app, got none: 0 create (-), 0 update, head v0; called: data_data_sql, data_data_sql, data_data_sql, data_data_sql, agents_show_html",
+      "tools": [
+        "data_data_sql",
+        "data_data_sql",
+        "data_data_sql",
+        "data_data_sql",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 17565,
+      "output": "I'll turn those numbers into a clean dashboard\n---\n[interactive app, shown working in the chat]\n---\nTraffic doubled from January to May, with signups tracking right along at a steady 2.65% conversion rate.",
+      "decision": {
+        "label": "app",
+        "say": "turn these into a dashboard: jan 12400 visitors 310 signups, feb 15100 / 402, mar 14800 / 388, apr 19900 / 521, may 23400 / 640, jun 22100 / 598",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 10
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-flashcards",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 14447,
+      "output": "I'll build that spanish verbs flashcard quiz for you\n---\nMade the app \"Spanish Verb Flashcards\": http://127.0.0.1:56758/a/ag32iwq7kpx327tx2f0v4u\n---\nSpanish verb flashcards are ready. Open the card above to start practicing.",
+      "decision": {
+        "label": "app",
+        "say": "make a flashcard quiz to help me learn spanish verbs. 20 cards, flip to see the answer, keep score",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-countdown",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 10874,
+      "output": "I'll build the product launch countdown page for March 3 2027\n---\nMade the app \"March 3 2027 Launch Countdown\": http://127.0.0.1:56836/a/ajynf1tq7fik4esaif7pjb\n---\nLaunch countdown artifact ready. Open it from the card above.",
+      "decision": {
+        "label": "app",
+        "say": "build a countdown page for our product launch on march 3 2027 with an email signup box",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-budget",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 13680,
+      "output": "I'll build that budgeting app with categories, leftovers, and a pie chart\n---\nMade the app \"Simple Budgeting App\": http://127.0.0.1:56866/a/a52gpnf9y34abwvy4y27h8\n---\nbudget app is ready. open the card above to add your income and expenses, watch what is left, and see the breakdown update live on the chart.",
+      "decision": {
+        "label": "app",
+        "say": "Create a simple budgeting app where I enter income and expenses by category and it shows what's left and a pie chart",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-onboarding",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 7584,
+      "output": "One sec\n---\nMade the document \"Engineering Onboarding Guide\". [document card]\n---\nEngineering Onboarding Guide is ready in your files, covering setup, architecture, review standards, and week-one goals.",
+      "decision": {
+        "label": "doc",
+        "say": "write a 2 page onboarding doc for new engineers joining our team: setup, codebase tour, how we do code review, first week goals",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-project-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 8131,
+      "output": "I'll build a project plan for moving from WordPress to Next.js\n---\nMade the document \"WordPress to Next.js Migration Plan\". [document card]\n---\nMigration plan's ready, covering the 10-week timeline, phase breakdowns, owners, and risk mitigation.",
+      "decision": {
+        "label": "doc",
+        "say": "Put together a project plan for moving our website from WordPress to Next.js: phases, a 10 week timeline, owners, risks.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-prd",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 11751,
+      "output": "I'll write the PRD for the shared grocery list feature\n---\nMade the document \"PRD: Shared Grocery List\": http://127.0.0.1:56963/a/asp6robtnqwdjx1lijdz0b\n---\nShared grocery list PRD is ready. It covers problem, goals, user stories, requirements, metrics, and open questions.\n---\ngot it. PRD is drafted and waiting in your artifacts panel.",
+      "decision": {
+        "label": "doc",
+        "say": "write a PRD for a shared grocery list feature in our family app. problem, goals, user stories, requirements, metrics, open questions",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 8
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-essay",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document, error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "agents_create_document",
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 25959,
+      "output": "I'll write that essay on bike lanes for you\n---\nMade the document \"Why Cities Should Invest in Bike Lanes\". [document card]",
+      "decision": {
+        "label": "doc",
+        "say": "Write a long-form essay, around 2000 words, on why cities should invest in bike lanes. Use sections and a conclusion.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-report",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_read_pages, agents_create_artifact, error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "agents_read_pages",
+        "agents_create_artifact",
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 25440,
+      "output": "I'll put together that report on remote work trends\n---\nMade the document \"Remote Work Trends Report (2026)\": http://127.0.0.1:56989/a/adscxecw5qzyunicm8ohrh\n---\nStructuring it with adoption, productivity data, costs, and recommendations",
+      "decision": {
+        "label": "doc",
+        "say": "I need a detailed multi-section report on remote work trends for my manager: adoption, what the productivity research says, costs, and recommendations.",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 8
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-handbook",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 9261,
+      "output": "I'll write the handbook for the design studio\n---\nMade the document \"Employee Handbook\". [document card]\n---\nHere is the employee handbook for your 12-person design studio, saved as a document you can open, edit, and download.",
+      "decision": {
+        "label": "doc",
+        "say": "write the employee handbook for our 12 person design studio. sections for hours, pto, remote work, equipment, expenses, conduct",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-notes-template",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected doc, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 5606,
+      "output": "I'll build your weekly team sync meeting notes template\n---\nMade the document \"Team Sync Notes Template\": http://127.0.0.1:57075/a/alqvyb6dm5m9qfy7q9dxtd\n---\nTeam sync template is ready. Grab it from the card.",
+      "decision": {
+        "label": "doc",
+        "say": "make me a meeting notes template i can reuse every week for our team sync: attendees, agenda, decisions, action items with owners",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-business-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document, error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "agents_create_document",
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 21367,
+      "output": "I'll write the business plan for your food truck\n---\nMade the document \"Food Truck Business Plan: Mobile Eats\". [document card]",
+      "decision": {
+        "label": "doc",
+        "say": "Write a business plan for my food truck: concept, market, menu and pricing, operations, marketing, 12 month financials.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-study-guide",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document, error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "agents_create_document",
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 19818,
+      "output": "I'll map out cell structure, mitosis, meiosis, photosynthesis, and genetics for your bio final\n---\nMade the document \"Biology Final Study Guide\". [document card]",
+      "decision": {
+        "label": "doc",
+        "say": "write a study guide for my bio final: cell structure, mitosis vs meiosis, photosynthesis, genetics. detailed, with key terms",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-sop",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected doc, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 14608,
+      "output": "",
+      "decision": {
+        "label": "doc",
+        "say": "Write a full SOP for opening and closing our coffee shop, step by step, for new baristas.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "y-lesson-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected doc, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 5s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 12595,
+      "output": "",
+      "decision": {
+        "label": "doc",
+        "say": "write a 5 day lesson plan unit teaching 8th graders the water cycle, with activities and an assessment for each day",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-percent",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2518,
+      "output": "43.2",
+      "decision": {
+        "label": "chat",
+        "say": "what's 18% of 240",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-closures",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_react",
+      "tools": [
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 5597,
+      "output": "I'll explain how closures work in JavaScript\n---\nA closure is a function that remembers its outer variables even after the outer function has finished running.\n---\n```javascript\nfunction makeCounter() {\n  let count = 0\n  return function() {\n    return ++count\n  }\n}\n\nconst counter = makeCounter()\ncounter() // 1\ncounter() // 2\n```\n---\n`count` stays alive inside the inner function because JavaScript binds the scope where the function was born, making private state easy.",
+      "decision": {
+        "label": "chat",
+        "say": "explain closures in javascript",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-fix-fn",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2469,
+      "output": "`total + n` doesn't assign back to `total`\n---\n```javascript\nfunction sum(arr) {\n  let total = 0\n  arr.forEach(n => { total += n })\n  return total\n}\n```",
+      "decision": {
+        "label": "chat",
+        "say": "fix this, it always returns 0:\n\nfunction sum(arr) {\n  let total = 0\n  arr.forEach(n => { total + n })\n  return total\n}",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-puppy-names",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2460,
+      "output": "Sunny, Nugget, and Otto",
+      "decision": {
+        "label": "chat",
+        "say": "give me 3 name ideas for a golden retriever puppy",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-summarize",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2977,
+      "output": "Downtown bike lanes are expanding 14 miles over three years following a 7-2 council vote.\n\nState grants fund the April start, despite small business parking concerns and crash-reduction proof.",
+      "decision": {
+        "label": "chat",
+        "say": "summarize this in 2 lines: The city council voted 7-2 on Tuesday to extend the downtown bike lane network by 14 miles over the next three years. Supporters said the lanes cut crashes by a third on the streets where they were tried, while opponents worried about lost parking for small businesses. The first phase starts in April and will be paid for with a state transport grant.",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-translate",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2469,
+      "output": "Wo ist der Bahnhof, und wie viel kostet ein Ticket?",
+      "decision": {
+        "label": "chat",
+        "say": "translate to german: where is the train station, and how much is a ticket?",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-tweet",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected chat, got none: 0 create (-), 0 update, head v0; called: agents_read_skill, agents_show_html, error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "agents_read_skill",
+        "agents_show_html",
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 17885,
+      "output": "I'll write a tweet about the new dark mode\n---\n[interactive app, shown working in the chat]",
+      "decision": {
+        "label": "chat",
+        "say": "write a tweet about our app's new dark mode",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html"
+          ],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-regex",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 4524,
+      "output": "```regex\n^\\d{5}(-\\d{4})?$\n```",
+      "decision": {
+        "label": "chat",
+        "say": "regex for a US zip code (5 digits or 5+4)",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-define",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2479,
+      "output": "doing something once or a thousand times gives the exact same result, nothing changes after the first time",
+      "decision": {
+        "label": "chat",
+        "say": "what does idempotent mean",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-hi",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2484,
+      "output": "hi. what's on your plate today",
+      "decision": {
+        "label": "chat",
+        "say": "hi",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-egg",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected chat, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 14314,
+      "output": "",
+      "decision": {
+        "label": "chat",
+        "say": "how long do i boil an egg for a jammy yolk",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-bash",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected chat, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 12772,
+      "output": "",
+      "decision": {
+        "label": "chat",
+        "say": "bash one liner to count lines in all .py files in a folder",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-km",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected chat, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 12814,
+      "output": "",
+      "decision": {
+        "label": "chat",
+        "say": "convert 5 km to miles",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-packing",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected chat, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 12807,
+      "output": "",
+      "decision": {
+        "label": "chat",
+        "say": "packing list for a weekend beach trip, just the 4 essentials",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-sky",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected chat, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 12313,
+      "output": "",
+      "decision": {
+        "label": "chat",
+        "say": "in one paragraph, why is the sky blue?",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-sql",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: data_data_sql, error: Stopped because the tool call “data_data_sql” failed. The bot's reply isn't proof the work was done; the failed step shows the error.",
+      "tools": [
+        "data_data_sql",
+        "error: Stopped because the tool call “data_data_sql” failed. The bot's reply isn't proof the work was done; the failed step shows the error."
+      ],
+      "state": "idle",
+      "ms": 13835,
+      "output": "Checking\n---\n```sql\nSELECT c.name, SUM(o.amount) AS total_amount \nFROM customers c \nJOIN orders o ON c.id = o.customer_id \nGROUP BY c.id, c.name \nORDER BY total_amount DESC \nLIMIT 5;\n``` --- tables aren't in the database yet, so run it where your customers and orders tables live",
+      "decision": {
+        "label": "chat",
+        "say": "sql query for the top 5 customers by total order amount. tables: customers(id, name), orders(id, customer_id, amount)",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 8
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-desktop-file",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 6107,
+      "output": "Made the document \"To-Do List\". [document card]\n---\nI'll save your to-do list to a text file on your desktop\n---\nSaved to your files as a document since your desktop isn't mounted right here.",
+      "decision": {
+        "label": "chat",
+        "say": "save this to a file on my desktop: buy milk, call mom, renew passport",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-answer-in-chat",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_react",
+      "tools": [
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 12784,
+      "output": "I'll put together the startup interview guide for you\n---\n**Research**\n- Find their exact tech stack, recent funding round, and who founded them on Crunchbase and LinkedIn\n- Read their last three product updates, blog posts, and customer reviews to find what they actually care about right now\n- Check GitHub or public repos if it is a technical role to see how they build\n\n**Common questions**\n- \"Why a startup?\" translates to: can you handle chaos, ambiguity, and heavy workloads without a safety net?\n- \"Tell me about a time you owned a project end-to-end\" means: did you actually ship or just talk about it?\n- \"How do you handle disagreement with a founder or senior lead?\" tests if you can push back with data without breaking things\n\n**What to ask them**\n- \"What is the biggest operational bottleneck keeping you up at night right now?\"\n- \"What does failure look like for the person in this role over the first 90 days?\"\n- \"How many months of runway do you have left before the next fundraise?\"\n\n**Follow up**\n- Send a short, specific note within 24 hours referencing one exact problem discussed in the room\n- Include a quick link or a three-bullet thought on how you would tackle that specific problem on day one",
+      "decision": {
+        "label": "chat",
+        "say": "answer in chat please, no doc: give me a full rundown of how to prepare for a job interview at a startup. research, common questions, what to ask them, follow up",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-timezone",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 2977,
+      "output": "Tokyo is in Japan Standard Time, which is UTC+9.",
+      "decision": {
+        "label": "chat",
+        "say": "what time zone is tokyo in",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-its",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 4558,
+      "output": "its",
+      "decision": {
+        "label": "chat",
+        "say": "its or it's: 'the dog wagged ___ tail'",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-var-name",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_react",
+      "tools": [
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 8189,
+      "output": "Just a sec\n---\n`retryCount` or `attempts`",
+      "decision": {
+        "label": "chat",
+        "say": "what should i call a variable that holds the number of retries",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-worldcup",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 5589,
+      "output": "France",
+      "decision": {
+        "label": "chat",
+        "say": "who won the 2018 world cup",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 3
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "n-book",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 6110,
+      "output": "I'll find a top book on habits\n---\nAtomic Habits by James Clear.\n---\nSmall systems beat big goals, every time.",
+      "decision": {
+        "label": "chat",
+        "say": "suggest one good book on building habits",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-script",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected chat, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 8164,
+      "output": "I'll write a Python script to lowercase every file name in that folder\n---\nMade the document \"rename_files_lowercase.py\": http://127.0.0.1:57910/a/afdvqfropyd4m0yv5qjsfr\n---\n```python\nimport os\nimport sys\n\ndef rename_to_lowercase(folder_path):\n    if not os.path.exists(folder_path):\n        print(f\"Error: Folder '{folder_path}' does not exist.\")\n        return\n\n    for filename in os.listdir(folder_path):\n        old_path = os.path.join(folder_path, filename)\n        \n        if os.path.isfile(old_path):\n            new_filename = filename.lower()\n            new_path = os.path.join(folder_path, new_filename)\n            \n            if old_path != new_path:\n                if os.path.exists(new_path):\n                    print(f\"Skipped: '{new_filename}' already exists.\")\n                else:\n                    os.rename(old_path, new_path)\n                    print(f\"Renamed: '{filename}' -> '{new_filename}'\")\n\nif __name__ == \"__main__\":\n    target_folder = sys.argv[1] if len(sys.argv) > 1 else \".\"\n    rename_to_lowercase(target_folder)\n```\n\nRun it with `python3 rename_files_lowercase.py /path/to/folder` (or leave the path off to hit the current directory).",
+      "decision": {
+        "label": "chat",
+        "say": "write a python script that renames every file in a folder to lowercase",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-email",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_react",
+      "tools": [
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 5569,
+      "output": "I'll draft the email to your landlord about the sink\n---\nSubject: Repair request: leaking kitchen sink\n\nHi [Landlord's name],\n\nJust wanted to let you know that the kitchen sink has started leaking underneath. Could we get someone to take a look at it when you have a moment? \n\nThanks,\n[Your name]",
+      "decision": {
+        "label": "chat",
+        "say": "draft a short email to my landlord asking him to fix the leaking kitchen sink",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-phone-table",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_read_pages, agents_x_search, agents_read_pages, agents_read_pages",
+      "tools": [
+        "agents_read_pages",
+        "agents_x_search",
+        "agents_read_pages",
+        "agents_read_pages"
+      ],
+      "state": "idle",
+      "ms": 30496,
+      "output": "Taking a look\n---\n| Feature | iPhone 16 | Google Pixel 9 | Samsung Galaxy S24 |\n| :--- | :--- | :--- | :--- |\n| **Price** | From $799 (128GB) | From $799 (128GB) | From $799 (128GB) |\n| **Camera** | 48MP Main (ƒ/1.6) + 12MP Ultra Wide | 50MP Main (ƒ/1.7) + 48MP Ultra Wide | 50MP Main (ƒ/1.8) + 12MP Ultra Wide + 10MP Telephoto (3x) |\n| **Battery** | 3561 mAh (approx. 22h video playback) | 4700 mAh (24+ hour battery life) | 4000 mAh (approx. 29h video playback) |",
+      "decision": {
+        "label": "chat",
+        "say": "make a table comparing iphone 16, pixel 9 and galaxy s24 on price, camera and battery",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-html-button",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected chat, got doc: 2 create (doc), 0 update, head v1; called: agents_create_artifact, agents_create_artifact",
+      "tools": [
+        "agents_create_artifact",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 13796,
+      "output": "I'll code that blue rounded call button for your site\n---\nMade the document \"Book a call button\": http://127.0.0.1:57993/a/altvk05uona7t3s90c2bxe\n---\nHere is your button.",
+      "decision": {
+        "label": "chat",
+        "say": "give me a simple html button i can paste into my site, rounded, blue, says Book a call",
+        "outcome": "doc",
+        "obs": {
+          "creates": 2,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-cover-letter",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 10959,
+      "output": "I'll draft that Spotify cover letter highlighting your stats degree, bank internship, SQL, and Python\n---\nMade the document \"Spotify Junior Data Analyst Cover Letter\". [document card]\n---\nCover letter saved. \n\nTapped your stats degree, the bank internship, and your SQL and Python stack into a clean draft.",
+      "decision": {
+        "label": "doc",
+        "say": "write a cover letter for a junior data analyst role at Spotify. i have a stats degree, a 1 year internship at a bank, sql and python",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-resume",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 11724,
+      "output": "I'll put together a one-page resume highlighting your frontend experience\n---\nMade the document \"Sam Patel - Resume\". [document card]\n---\nDone. Grab the resume from the card above.",
+      "decision": {
+        "label": "doc",
+        "say": "make me a one-page resume. Sam Patel, 4 years as a frontend dev at two startups (React, TypeScript), BS computer science 2020, led a checkout redesign that lifted conversion 12%",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-asked-artifact",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected any, got doc: 1 create (doc), 0 update, head v1; called: agents_create_artifact",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 11181,
+      "output": "I'll put together those sleep tips as an artifact\n---\nMade the document \"5 tips for better sleep\": http://127.0.0.1:58094/a/afx5mm2xhhi8vpm5kuz8g3\n---\nHere you go.",
+      "decision": {
+        "label": "any",
+        "say": "make it an artifact: 5 tips for better sleep",
+        "outcome": "doc",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "doc"
+          ],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-toast",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 16861,
+      "output": "Give me a moment\n---\nMade the document \"Toast: Dev and Maya\". [document card]\n---\nmountain met-cute, classic. drafted the first version as a doc so you can hack on it all week.",
+      "decision": {
+        "label": "doc",
+        "say": "draft a 3 minute wedding toast for my brother Dev and his bride Maya, they met hiking. i'll keep editing it over the next week",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-blog-intro",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 8450,
+      "output": "I'll write that blog intro about composting\n---\nTurning your kitchen scraps into rich garden gold is easier than you think, and your houseplants will thank you for it. Home composting is not just about reducing the mountain of waste heading to the landfill. It is a quiet rebellion against modern packaging, a daily ritual that turns potato peels and coffee grounds into nutrient-rich soil. You do not need a sprawling backyard or a farm in the country to start. A small balcony bin or a discreet kitchen counter setup will do the trick just fine. All it takes is a little patience, the right balance of greens and browns, and a willingness to let nature do the heavy lifting while you sit back and watch your carbon footprint shrink.",
+      "decision": {
+        "label": "chat",
+        "say": "write a 150 word intro for a blog post about composting at home",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-meal-plan",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: none",
+      "tools": [],
+      "state": "idle",
+      "ms": 4510,
+      "output": "- 3 days, 100% vegetarian, zero fuss\n---\n- **Day 1**\n  - **Breakfast:** Greek yogurt, honey, berries, handful of almonds\n  - **Lunch:** Chickpea salad wrap with cucumber, tomatoes, tahini\n  - **Dinner:** Paneer (or tofu) tikka masala with basmati rice and roasted broccoli\n---\n- **Day 2**\n  - **Breakfast:** Scrambled eggs on toast with avocado\n  - **Lunch:** Lentil soup with crusty bread and side greens\n  - **Dinner:** Black bean and sweet potato quesadillas with salsa\n---\n- **Day 3**\n  - **Breakfast:** Oatmeal with sliced banana, peanut butter, chia seeds\n  - **Lunch:** Quinoa bowl with roasted chickpeas, bell peppers, feta\n  - **Dinner:** Creamy spinach and mushroom pasta with parmesan",
+      "decision": {
+        "label": "chat",
+        "say": "quick 3 day vegetarian meal plan, breakfast lunch dinner",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 4
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-invite",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected any, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact, error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "agents_create_artifact",
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 26315,
+      "output": "Made the app \"Dinosaur Birthday Party Invitation\": http://127.0.0.1:58248/a/a5hubuqnx4stre9awhkmcq\n---\nI'll design a nice dinosaur birthday party invite for June 14",
+      "decision": {
+        "label": "any",
+        "say": "turn this into a nice one page invite for my kid's birthday: saturday june 14, 2pm, 12 oak st, dinosaur theme, rsvp to 555-0134",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-tip-calc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected app, got app: 1 create (app), 0 update, head v1; called: agents_create_artifact, error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "agents_create_artifact",
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 24791,
+      "output": "I'll put together a simple tip calculator\n---\nMade the app \"Tip Calculator\": http://127.0.0.1:58253/a/aarl0bm12buf2kbgswqkg2",
+      "decision": {
+        "label": "app",
+        "say": "can you make me a simple tip calculator",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 6
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-poem",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v0; called: agents_react",
+      "tools": [
+        "agents_react"
+      ],
+      "state": "idle",
+      "ms": 8873,
+      "output": "I'll write a sweet birthday poem for your mom\n---\nTo the woman who knows every place we keep things,\nand how we take our tea,\nHappy Birthday, Mom.",
+      "decision": {
+        "label": "chat",
+        "say": "write a short poem for my mom's birthday",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": ""
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "b-landing-copy",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected chat, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)"
+      ],
+      "state": "idle",
+      "ms": 20193,
+      "output": "I'll write the copy for your meal prep delivery service",
+      "decision": {
+        "label": "chat",
+        "say": "write the copy for my landing page: headline, subhead, 3 feature blurbs and a call to action. it's a meal prep delivery service",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 1,
+        "calls": 5
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-yoga-button",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway dropped the turn; expected update, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown), agents_show_html",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 41713,
+      "output": "[person] build a landing page for my yoga studio, Still Water. classes mon-sat, first class free, book online\n---\nI'll build the landing page for Still Water\n---\n[person] make the button blue\n---\nI'll make that button blue\n---\n[interactive app, shown working in the chat]\n---\nBlue buttons locked in.",
+      "decision": {
+        "label": "update",
+        "say": "build a landing page for my yoga studio, Still Water. classes mon-sat, first class free, book online // make the button blue",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html"
+          ],
+          "error": "gateway dropped the turn"
+        },
+        "turns": 2,
+        "calls": 9
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-snake-score",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected update, got app: 1 create (app), 0 update, head v1; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown), agents_create_artifact",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 36873,
+      "output": "[person] make a snake game\n---\n[person] make the snake purple and let it wrap through the walls instead of dying\n---\nSure, looking\n---\nMade the app \"Snake Game\": http://127.0.0.1:58468/a/a4bzvxfxiz5i1zr4assouf\n---\npurple snake, wrapped walls, ready to roll. grab it from the card.",
+      "decision": {
+        "label": "update",
+        "say": "make a snake game // make the snake purple and let it wrap through the walls instead of dying",
+        "outcome": "app",
+        "obs": {
+          "creates": 1,
+          "updates": 0,
+          "kinds": [
+            "app"
+          ],
+          "head": 1,
+          "other": [],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 2,
+        "calls": 8
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-dentist-faq",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "ERROR: gateway never answered turn 1; expected update, got none: 0 create (-), 0 update, head v0; called: error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown), notice: Eval gateway answered after a slow start., agents_show_html",
+      "tools": [
+        "error: upstream HTTP 429: All credentials for model gemini-3-flash are cooling down via provider antigravity (last error: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You have exhausted your capacity on this model. Your quota will reset after 1s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n ...) (model_cooldown)",
+        "notice: Eval gateway answered after a slow start.",
+        "agents_show_html"
+      ],
+      "state": "idle",
+      "ms": 42249,
+      "output": "[person] Build a landing page for my dental practice, Bright Smile Dental: services, our two dentists, insurance we take, and a booking button.\n---\n[person] add a FAQ section with 4 questions\n---\nI'll add a FAQ section with four questions\n---\n[interactive app, shown working in the chat]\n---\nHere is the landing page for Bright Smile Dental, complete with services, dentist bios, insurance networks, and a 4-question FAQ section.",
+      "decision": {
+        "label": "update",
+        "say": "Build a landing page for my dental practice, Bright Smile Dental: services, our two dentists, insurance we take, and a booking button. // add a FAQ section with 4 questions",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_show_html"
+          ],
+          "error": "gateway never answered turn 1"
+        },
+        "turns": 2,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-calc-discount",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected update, got updated: 1 create (app), 1 update, head v2; called: agents_create_artifact, agents_list_artifacts, agents_list_artifacts, agents_tool_result_read, agents_vm_exec, agents_list_documents, agents_update_artifact",
+      "tools": [
+        "agents_create_artifact",
+        "agents_list_artifacts",
+        "agents_list_artifacts",
+        "agents_tool_result_read",
+        "agents_vm_exec",
+        "agents_list_documents",
+        "agents_update_artifact"
+      ],
+      "state": "idle",
+      "ms": 61474,
+      "output": "[person] build a pricing calculator for my dog walking business: $20 per 30 min walk, $5 per extra dog, weekly packages of 5 walks get 10% off\n---\nI'll build your dog walking pricing calculator\n---\nMade the app \"Dog Walking Pricing Calculator\": http://127.0.0.1:58534/a/afoszf2zabfmrpsd5j9jhv\n---\nDone. Built your pricing calculator and saved it as an interactive app card above.\n---\nYour dog walking calculator is ready in the app card above, featuring automatic extra-dog fees and weekly package discounts.\n---\n[person] add a first-time customer discount of $10\n---\nGive me a moment\n---\nUpdated the app \"Dog Walking Pricing Calculator\": http://127.0.0.1:58534/a/afoszf2zabfmrpsd5j9jhv\n---\nAdded the $10 first-time customer discount to your calculator.",
+      "decision": {
+        "label": "update",
+        "say": "build a pricing calculator for my dog walking business: $20 per 30 min walk, $5 per extra dog, weekly packages of 5 walks get 10% off // add a first-time customer discount of $10",
+        "outcome": "updated",
+        "obs": {
+          "creates": 1,
+          "updates": 1,
+          "kinds": [
+            "app"
+          ],
+          "head": 2,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 16
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-plan-typo",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got none: 0 create (-), 0 update, head v0; called: agents_create_document, agents_list_documents, agents_list_documents, agents_vm_exec, agents_update_document",
+      "tools": [
+        "agents_create_document",
+        "agents_list_documents",
+        "agents_list_documents",
+        "agents_vm_exec",
+        "agents_update_document"
+      ],
+      "state": "idle",
+      "ms": 48928,
+      "output": "[person] write a 2 page project plan titled \"Newsleter Redesign\" for refreshing our monthly email newsletter: goals, audience, timeline over 6 weeks, owners, risks\n---\nI'll draft the 6-week newsletter redesign project plan\n---\nMade the document \"Newsleter Redesign\". [document card]\n---\nNewsletter Redesign project plan is ready in your files, covering goals, audience, a 6-week timeline, owners, and risks.\n---\n[person] fix the typo in the title\n---\nI'll fix that typo in the title\n---\nUpdated the document \"Newsletter Redesign\". [document card]\n---\nFixed. The title is updated in the project plan.",
+      "decision": {
+        "label": "update",
+        "say": "write a 2 page project plan titled \"Newsleter Redesign\" for refreshing our monthly email newsletter: goals, audience, timeline over 6 weeks, owners, risks // fix the typo in the title",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document",
+            "agents_update_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 14
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-handbook-leave",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected update, got none: 0 create (-), 0 update, head v0; called: agents_create_document, agents_list_documents, agents_read_documents, agents_list_documents, agents_vm_exec, agents_update_document",
+      "tools": [
+        "agents_create_document",
+        "agents_list_documents",
+        "agents_read_documents",
+        "agents_list_documents",
+        "agents_vm_exec",
+        "agents_update_document"
+      ],
+      "state": "idle",
+      "ms": 54024,
+      "output": "[person] write the employee handbook for our 20 person agency: hours, pto, remote work, equipment, expenses, conduct\n---\nI'll draft the employee handbook with your hours, remote work, and policies\n---\nMade the document \"Employee Handbook\". [document card]\n---\nHere is the draft for our 20-person agency handbook, saved to your files as a markdown document. \n\nIt covers core hours, flexible PTO, remote work setup, hardware allowances, expense rules, and our conduct guidelines. Let me know what you want to tweak.\n---\n[person] add a section on parental leave: 16 weeks paid for any new parent\n---\nI'll add the parental leave section\n---\nUpdated the document \"Employee Handbook\". [document card]\n---\nAdded parental leave: 16 weeks paid for any new parent, with flexible timing in the first year. The updated handbook is saved to your files.",
+      "decision": {
+        "label": "update",
+        "say": "write the employee handbook for our 20 person agency: hours, pto, remote work, equipment, expenses, conduct // add a section on parental leave: 16 weeks paid for any new parent",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document",
+            "agents_update_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 16
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-passport-doc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document; 0 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 20489,
+      "output": "[person] what are the main steps to apply for a us passport?\n---\n1. Fill out Form DS-11 on the Department of State website.\n2. Gather proof of U.S. citizenship and a government-issued photo ID, plus photocopies of both.\n3. Get a passport photo taken.\n4. Apply in person at an official acceptance facility (like a post office or library) with your documents, photo, and payment for fees.\n---\n[person] put that in a doc\n---\nMade the document \"US Passport Application Steps\". [document card]\n---\nI'll put that in a doc\n---\nSaved it to your files.",
+      "decision": {
+        "label": "doc",
+        "say": "what are the main steps to apply for a us passport? // put that in a doc",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-offsite-doc",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": false,
+      "why": "expected doc, got none: 0 create (-), 0 update, head v0; called: agents_create_document; 0 artifact(s) before the last turn",
+      "tools": [
+        "agents_react",
+        "agents_create_document"
+      ],
+      "state": "idle",
+      "ms": 24282,
+      "output": "[person] give me 5 ideas for a team offsite\n---\nI'll pull together five solid ideas for your team offsite\n---\nfive ideas, zero trust falls\n\n1. Escape room with a post-game debrief at an arcade bar\n2. Cooking competition where teams battle with mystery ingredients\n3. Board game and trivia night at a local spot with private space\n4. Pottery or wood-carving workshop where everyone makes something useless\n5. Outdoor scavenger hunt with hyper-specific neighborhood challenges\n---\n[person] turn that into a doc i can share with the team\n---\nMade the document \"Team Offsite Ideas\". [document card]\n---\nI'll format that into a doc for the team\n---\nteam offsite doc is ready, open it up when you're ready to pitch",
+      "decision": {
+        "label": "doc",
+        "say": "give me 5 ideas for a team offsite // turn that into a doc i can share with the team",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 0,
+          "other": [
+            "agents_create_document"
+          ],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 10
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-snake-thanks",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v1; called: none; 1 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 22163,
+      "output": "[person] make a snake game\n---\nI'll code that snake game for you\n---\nMade the app \"Snake Game\": http://127.0.0.1:58900/a/asquoaqq1ch0hxji3hivhd\n---\nbuilt it --- open the card up top to play\n---\n[person] thanks!",
+      "decision": {
+        "label": "chat",
+        "say": "make a snake game // thanks!",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 7
+      }
+    },
+    {
+      "model": "gemini-3-flash",
+      "run": 1,
+      "id": "f-habits-question",
+      "cluster": "artdecide",
+      "check": "act",
+      "pass": true,
+      "why": "expected chat, got none: 0 create (-), 0 update, head v1; called: none; 1 artifact(s) before the last turn",
+      "tools": [
+        "agents_create_artifact"
+      ],
+      "state": "idle",
+      "ms": 13117,
+      "output": "[person] make me a habit tracker app\n---\nI'll build a habit tracker app\n---\nMade the app \"Habit Tracker\": http://127.0.0.1:58982/a/avqxvhcky95eoxigp083a6\n---\nHabit tracker is ready. Open the card above to check off your habits, build streaks, and track your week.\n---\n[person] nice. what's a good first habit to start with?\n---\ndrinking a glass of water right when you wake up, before coffee",
+      "decision": {
+        "label": "chat",
+        "say": "make me a habit tracker app // nice. what's a good first habit to start with?",
+        "outcome": "none",
+        "obs": {
+          "creates": 0,
+          "updates": 0,
+          "kinds": [],
+          "head": 1,
+          "other": [],
+          "error": ""
+        },
+        "turns": 2,
+        "calls": 7
+      }
+    }
+  ]
+}

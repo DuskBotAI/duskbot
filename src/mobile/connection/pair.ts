@@ -3,7 +3,7 @@ import { appLinkFromUniversal, parseSignInLink, DEFAULT_MOBILE_RELAY, MOBILE_LOO
 import { randomUuid } from "@/lib/random-uuid";
 import { cleanPhoneSignInCode } from "../../../shared/account-api";
 import type { MobilePlatform } from "../platform";
-import { createRelaySecrets, hex, hkdf, sha256hex, subtle, unbase64, unseal, UnsupportedCryptoError, utf8, type RelaySecrets } from "../transport/link-crypto";
+import { createRelaySecrets, hex, parseRelaySecrets, hkdf, sha256hex, subtle, unbase64, unseal, UnsupportedCryptoError, utf8, type RelaySecrets } from "../transport/link-crypto";
 import { open as openRelay } from "../transport/relay";
 import { raceRoutes, routeHeadStart, routeOrder, routeTimeout, type RouteOutcome } from "./route-order";
 
@@ -249,7 +249,8 @@ export async function relaySecrets(platform: MobilePlatform, id: string): Promis
   if (existing) return existing;
   const request = (async () => {
     const saved = await platform.secrets.get(`relay.${id}`);
-    if (saved) return JSON.parse(saved) as RelaySecrets;
+    const kept = saved ? parseRelaySecrets(saved) : null;
+    if (kept) return kept;
     const keys = await createRelaySecrets();
     await platform.secrets.set(`relay.${id}`, JSON.stringify(keys));
     return keys;

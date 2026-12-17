@@ -2,6 +2,7 @@
 // call's input as it is generated (stream-json with --include-partial-messages); Codex streams an apply_patch as
 // item/fileChange/patchUpdated; ACP agents describe a call in tool_call and tool_call_update. Engines that report none
 // of these leave the chat on its elapsed timer.
+import { artifactWriteAction, type ArtifactDraft } from "../../shared/artifacts.ts";
 import { progressFile, type TurnProgressActivity, type TurnProgressFields } from "../../shared/turn-progress.ts";
 
 const CLAUDE_TOOLS: Record<string, TurnProgressActivity> = {
@@ -25,6 +26,46 @@ interface ClaudeDraft {
   bytes: number;
   head: string;
   file?: string;
+  artifact?: ArtifactWriting;
+}
+
+/** An artifact write's input read as it streams: its fields from the opening, the content's lines and latest heading. */
+interface ArtifactWriting {
+  draft: ArtifactDraft;
+  head: string;
+  /** The end of what streamed so far, so a heading split across two chunks is still read. */
+  tail: string;
+}
+
+const ARTIFACT_HEAD_MAX = 2048, ARTIFACT_TAIL = 240;
+const FIELD = (name: string) => new RegExp(`"${name}"\\s*:\\s*"((?:[^"\\\\]|\\\\.){1,400})"`);
+const FIELDS = { title: FIELD("title"), kind: FIELD("kind"), id: FIELD("id"), note: FIELD("note") };
+// a markdown heading as it sits inside a JSON string: after an escaped newline, up to the next one
+const HEADING = /\\n#{1,3} ((?:[^\\"]|\\[^n]){1,120})\\n/g;
+
+const unescape = (value: string): string | undefined => {
+  try { return (JSON.parse(`"${value}"`) as string).replace(/\p{Cc}/gu, " ").trim() || undefined; } catch { return undefined; }
+};
+const cut = (value: string | undefined, max: number) => value && value.length > max ? `${value.slice(0, max - 1)}…` : value;
+
+function readArtifact(writing: ArtifactWriting, json: string): void {
+  const { draft } = writing;
+  if (writing.head.length < ARTIFACT_HEAD_MAX) {
+    writing.head += json;
+    const field = (name: keyof typeof FIELDS) => { const match = FIELDS[name].exec(writing.head); return match ? unescape(match[1]!) : undefined; };
+    const title = draft.title ?? cut(field("title"), 120), note = draft.note ?? cut(field("note"), 120), kind = field("kind"), id = field("id");
+    if (title) draft.title = title;
+    if (note) draft.note = note;
+    if (!draft.kind && (kind === "app" || kind === "doc")) draft.kind = kind;
+    if (!draft.id && id && /^a[a-z0-9]{21}$/.test(id)) draft.id = id;
+  }
+  const lines = (writing.tail.slice(-1) + json).split("\\n").length - 1;
+  if (lines) draft.lines = (draft.lines ?? 0) + lines;
+  const seen = writing.tail + json;
+  let heading: string | undefined;
+  for (const match of seen.matchAll(HEADING)) heading = unescape(match[1]!);
+  if (heading) draft.section = cut(heading, 60);
+  writing.tail = seen.slice(-ARTIFACT_TAIL);
 }
 
 /** Only the start of a call's input is searched for its path: Write and Edit name the file first. */
@@ -38,7 +79,8 @@ function report(activity: TurnProgressActivity, tool: string, fields: Omit<TurnP
 }
 
 function claudeReport(draft: ClaudeDraft): TurnProgressFields {
-  return report(CLAUDE_TOOLS[draft.name] ?? "tool", draft.name, { itemId: draft.id, bytes: draft.bytes, ...(draft.file ? { file: draft.file } : {}) });
+  return report(CLAUDE_TOOLS[draft.name] ?? "tool", draft.name, { itemId: draft.id, bytes: draft.bytes, ...(draft.file ? { file: draft.file } : {}),
+    ...(draft.artifact ? { artifact: { ...draft.artifact.draft } } : {}) });
 }
 
 /** One Claude stream event: a tool_use block opening, or more of its input JSON. `owner` keys the open blocks (one CLI
@@ -56,7 +98,8 @@ export function claudeToolDraft(owner: object, event: unknown): TurnProgressFiel
     const block = ev.content_block;
     if (block?.type !== "tool_use" || typeof block.id !== "string" || typeof block.name !== "string") return null;
     if (!open) claudeDrafts.set(owner, (open = new Map()));
-    const draft: ClaudeDraft = { id: block.id, name: block.name, bytes: 0, head: "" };
+    const action = artifactWriteAction(block.name);
+    const draft: ClaudeDraft = { id: block.id, name: block.name, bytes: 0, head: "", ...(action ? { artifact: { draft: { action }, head: "", tail: "" } } : {}) };
     open.set(ev.index, draft);
     return claudeReport(draft);
   }
@@ -69,6 +112,10 @@ export function claudeToolDraft(owner: object, event: unknown): TurnProgressFiel
   const json = ev.type === "content_block_delta" && ev.delta?.type === "input_json_delta" ? ev.delta.partial_json : undefined;
   if (typeof json !== "string" || !json) return null;
   draft.bytes += Buffer.byteLength(json);
+  if (draft.artifact) {
+    readArtifact(draft.artifact, json);
+    return claudeReport(draft);
+  }
   if (draft.file === undefined && draft.head.length < HEAD_MAX) {
     draft.head += json;
     const match = PATH_FIELD.exec(draft.head);

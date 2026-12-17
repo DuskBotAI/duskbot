@@ -91,6 +91,13 @@ describe("sign-in handoff", () => {
     const ok = checkCallback(fakeReq(`__Host-dusk_art_state=${value}`), new URLSearchParams({ state, code: "c".repeat(43) }), "__Host-dusk_art_state");
     expect(ok).toEqual({ ok: true, code: "c".repeat(43), state, next: "/a/abbbbbbbbbbbbbbbbbbbbb" });
   });
+  it("asks the account service to show the signed-in account only when switching", () => {
+    const base = { next: "/a/abbbbbbbbbbbbbbbbbbbbb", accountUrl: "https://dusk.bot", stateCookie: "s", secure: true };
+    expect(new URL(startHandoff(base).location).searchParams.has("switch")).toBe(false);
+    const url = new URL(startHandoff({ ...base, switchAccount: true }).location);
+    expect(url.searchParams.get("switch")).toBe("1");
+    expect(url.searchParams.get("next")).toBe("/a/abbbbbbbbbbbbbbbbbbbbb");
+  });
   it("refuses a callback whose state does not match this browser, or that has no state cookie or code", () => {
     const { location, cookie } = startHandoff({ next: "/", accountUrl: "https://dusk.bot", stateCookie: "s", secure: false });
     const state = new URL(location).searchParams.get("state")!;

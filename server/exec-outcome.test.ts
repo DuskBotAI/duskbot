@@ -36,7 +36,9 @@ describe("why a bot's command stopped", () => {
     expect(execStopText("timeout")).toBe("The command was stopped: it ran past its time limit.");
   });
 
-  it.runIf(process.platform !== "win32")("the wrapper reports a SIGKILLed command's code and runs where no cgroup can be read", () => {
+  // the wrapper runs inside a bot's linux box, which has coreutils' timeout; a macos runner has none (sh exits 127)
+  const hasTimeout = process.platform !== "win32" && spawnSync("sh", ["-c", "command -v timeout"]).status === 0;
+  it.runIf(hasTimeout)("the wrapper reports a SIGKILLed command's code and runs where no cgroup can be read", () => {
     const { stderr } = spawnSync("sh", ["-c", EXEC_WRAPPER, "dusk-exec", "30", "echo out; kill -9 $$", "M:"], { encoding: "utf8" });
     const at = stderr.lastIndexOf("M:");
     expect(at).toBeGreaterThanOrEqual(0);

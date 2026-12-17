@@ -53,6 +53,22 @@ it("`serve` stops after five restarts in a row, and passes any other exit straig
   } finally { log.mockRestore(); }
 });
 
+it("`serve` starts the server again once on the version before when a self-updated one dies, and never on its own exits", async () => {
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  try {
+    const codes = [1, 0];
+    const launches: CliOptions[] = [];
+    const rollBack = vi.fn(async () => launches.length === 1);
+    expect(await serveUntilStopped(options, async (next) => { launches.push(next); return codes.shift()!; }, Date.now, rollBack)).toBe(0);
+    expect(launches).toHaveLength(2);
+    expect(launches[1]).toMatchObject({ pair: false, open: false });
+    expect(rollBack).toHaveBeenCalledExactlyOnceWith("/tmp/omb");
+    const never = vi.fn(async () => true);
+    expect(await serveUntilStopped(options, async () => 0, Date.now, never)).toBe(0);
+    expect(never).not.toHaveBeenCalled();
+  } finally { log.mockRestore(); }
+});
+
 function fakeChild(pid: number) {
   const child = Object.assign(new EventEmitter(), { pid, killed: [] as string[], exitCode: null as number | null,
     kill(signal: string) { child.killed.push(signal); return true; } });

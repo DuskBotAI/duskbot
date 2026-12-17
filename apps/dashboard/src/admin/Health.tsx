@@ -61,6 +61,12 @@ export function HealthPage() {
             <Row label="errors" state={data.errors.service.hour > 0 ? "error" : "ok"}>
               service {n(data.errors.service.hour)} this hour, {n(data.errors.service.day)} today · pages {n(data.errors.page.hour)} this hour, {n(data.errors.page.day)} today · {n(data.errors.spooled)} waiting in the error spool
             </Row>
+            {data.artifacts && (
+              <Row label="artifacts" state={data.artifacts.ok ? "ok" : "error"}>
+                {data.artifacts.problems.length ? data.artifacts.problems.join(" · ")
+                  : `automatic check ${data.artifacts.scanning ? `on${data.artifacts.autoHold ? "" : ", auto-hold off"}` : "off"} · ${n(data.artifacts.queue?.pending ?? 0)} waiting · last scan ${data.artifacts.lastScanAt ? ago(data.artifacts.lastScanAt, now) : "never"} · open flags ${n(data.artifacts.flags?.open.high ?? 0)} high, ${n(data.artifacts.flags?.open.medium ?? 0)} medium, ${n(data.artifacts.flags?.open.low ?? 0)} low · ${n(data.artifacts.underReview ?? 0)} under review`}
+              </Row>
+            )}
             {data.checks.map((check) => (
               <Row key={check.name} label={check.name} state={check.ok ? "ok" : "error"}>
                 <span className="font-mono !text-[12.5px]">{check.url}</span> · {check.status === null ? "no answer" : `status ${check.status}`}{check.latencyMs !== null ? ` in ${check.latencyMs} ms` : ""}

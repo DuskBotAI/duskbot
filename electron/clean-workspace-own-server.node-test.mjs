@@ -7,7 +7,7 @@ import test from "node:test";
 
 import { cleanWorkspaceDir, createCleanWorkspace } from "./clean-workspace.mjs";
 import { createDevServerChild } from "./dev-server-child.mjs";
-import { world } from "./fixtures/home-window-world.mjs";
+import { LOCAL, connected, world } from "./fixtures/home-window-world.mjs";
 import { installOwnHome } from "./own-home-main.mjs";
 
 // A computer whose bots moved to a server of the person's own: its own view is a clean workspace with a fresh dusk bot, the
@@ -57,6 +57,31 @@ test("a finished move to a server of the person's own opens the clean workspace 
   assert.deepEqual(w.home.current(), { kind: "computer", clean: true, place: PLACE });
   assert.deepEqual(w.local, [false], "the server stays on screen");
   assert.deepEqual([w.went, w.fetched], [[], []]);
+});
+
+test("choosing this computer while viewing a personal server opens the local workspace, or throws when it fails to start", async () => {
+  const clean = cleanSide(), w = world({ clean, journal: null, marker: ownFreeze, state: null, url: `${SERVER}/`, deps: { ownAway: () => true } });
+  await w.home.show();
+  await w.home.openHere();
+  assert.deepEqual(w.local, [false, true]);
+  assert.equal(w.home.here(), true);
+
+  const broken = world({ clean: cleanSide({ fails: true }), journal: null, marker: ownFreeze, state: null, url: `${SERVER}/`, deps: { ownAway: () => true } });
+  await assert.rejects(() => broken.home.openHere(), /fresh workspace/);
+  assert.equal(broken.home.here(), false);
+});
+
+test("signed in on that server, choosing this computer opens the clean workspace and keeps it until the server is chosen again", async () => {
+  const garage = { id: PLACE, name: "Garage", role: "owner", teamId: null, status: "ready", origin: SERVER, primary: false };
+  const clean = cleanSide(), w = world({ clean, journal: null, marker: ownFreeze, state: { ...connected(), clouds: [garage] }, remembered: { cloud: PLACE }, deps: { ownAway: () => true } });
+  await w.home.show();
+  assert.equal(w.url, SERVER);
+  await w.home.openHere();
+  assert.deepEqual([w.local, w.url, w.home.shown()], [[true], `${LOCAL}/`, null]);
+  await w.home.retry();
+  assert.equal(w.url, `${LOCAL}/`, "a retry or focus stays on this computer");
+  await w.home.show({ place: { cloud: PLACE } });
+  assert.deepEqual([w.home.here(), w.url, w.home.shown()?.id], [false, SERVER, PLACE]);
 });
 
 test("while that move is still under way, this computer's own copy stays the one that runs", async () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { flightFrames, type FlightInput } from "./web-send-flight";
+import { PHONE_SEND_FLOW, SEND_FLIGHT_MS, sendRowsEase } from "@/hooks/use-arrival-flow";
+import { INK, flightFrames, followShift, type FlightInput } from "./web-send-flight";
 
 const linear = (t: number) => t;
 const base: FlightInput = {
@@ -90,5 +91,29 @@ describe("flightFrames", () => {
     const first = parse(frames.ground[0]!.transform);
     const radius = Number(/^([\d.]+)px/.exec(String(frames.ground[0]!.borderRadius))![1]) * first.sx;
     expect(radius).toBeCloseTo(20);
+  });
+});
+
+describe("the flight following its bubble", () => {
+  it("adds nothing for a bubble that only rides the column's glide home, at any frame: the glide runs on the list's clock", () => {
+    const to = { x: 250, y: 500 };
+    for (const ms of [50, 150, 190, 250, 400, 600]) {
+      // the column is drawn where its own spring has it now, the bubble with it
+      const glide = 60 * (1 - sendRowsEase(ms / PHONE_SEND_FLOW.duration));
+      const shift = followShift({ left: to.x, top: to.y + glide }, to, ms / SEND_FLIGHT_MS, glide, 0);
+      expect(Math.abs(shift.top), `${ms}ms`).toBeLessThan(0.01);
+      expect(shift.left).toBe(0);
+    }
+  });
+
+  it("follows a bubble that really moved (a row arriving under it), weighed by the flight's progress", () => {
+    const to = { x: 250, y: 500 };
+    expect(followShift({ left: 250, top: 480 }, to, 1, 0, 0).top).toBeCloseTo(-20, 5);
+    expect(followShift({ left: 250, top: 480 }, to, 0, 0, 0).top).toBeCloseTo(0, 5);
+  });
+
+  it("swaps the inks on the native flight's own clock, 25ms in for 62.5ms, whatever the flight's length", () => {
+    expect(INK.start * SEND_FLIGHT_MS).toBeCloseTo(25, 5);
+    expect(INK.share * SEND_FLIGHT_MS).toBeCloseTo(62.5, 5);
   });
 });

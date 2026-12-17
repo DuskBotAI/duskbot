@@ -1,3 +1,4 @@
+import type { ArtifactsHealth } from "../artifacts-link/service.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -78,6 +79,8 @@ export interface AdminOptions {
   ops?: { answer(): Promise<unknown>; collect(): Promise<unknown>; accounts(relays: readonly OpsRelayCard[], query?: { range?: OpsAccountsRange; limit?: number }): Promise<OpsAccountsAnswer> };
   /** the customer health watch's open incidents (customer-health.ts), for the health page's at-risk list */
   atRisk?: () => Promise<AtRiskRow[]>;
+  /** dusk Artifacts' health: the service, its user-content host and its automatic check (artifacts-link/service.ts) */
+  artifacts?: () => Promise<ArtifactsHealth>;
   /** how long an analytics answer is kept for the panel's refreshes (default 30 s); 0 keeps none, only joins identical reads in flight */
   readCacheMs?: number;
   /** keeps the overview's default /web ranges computed ahead (web-warm.ts), every `everyMs` (default 10 minutes) */
@@ -614,8 +617,9 @@ export function createAdmin(options: AdminOptions) {
 
   async function health() {
     const time = now(), backup = newestBackup(options.service.backupDir);
-    const [sink, checks, atRisk] = await Promise.all([analytics.sink.health(), Promise.all(targets.map(target => probe(target, options.fetch))),
-      options.atRisk ? options.atRisk().catch((error: unknown) => { console.warn(`admin: the at-risk list could not be read (${error instanceof Error ? error.name : "error"})`); return null; }) : Promise.resolve(null)]);
+    const [sink, checks, atRisk, artifacts] = await Promise.all([analytics.sink.health(), Promise.all(targets.map(target => probe(target, options.fetch))),
+      options.atRisk ? options.atRisk().catch((error: unknown) => { console.warn(`admin: the at-risk list could not be read (${error instanceof Error ? error.name : "error"})`); return null; }) : Promise.resolve(null),
+      options.artifacts ? options.artifacts() : Promise.resolve(null)]);
     const database = options.service.database();
     return {
       now: time,
@@ -627,6 +631,7 @@ export function createAdmin(options: AdminOptions) {
       errors: { ...options.errors.counts(), spooled: spoolCount(join(options.service.dataDir, "error-spool")) },
       checks,
       atRisk,
+      artifacts,
     };
   }
 

@@ -32,12 +32,17 @@ interface ChannelQueueEntry {
 
 const queues = new Map<string, ChannelQueueEntry>();
 
-export function restoreChannelMessages(): void {
+/** `owns`: whether the room owns that chat now. A row it does not, or one for a chat already queueing for another room,
+ * is skipped and kept as it is: boot never throws on it and never drops it. */
+export function restoreChannelMessages(owns: (groupId: string, threadId: string) => boolean = () => true): void {
   queues.clear();
   for (const row of chatFollowups("channel")) {
     if (row.status !== "pending") continue;
     const entry = queues.get(row.threadId) ?? { groupId: row.ownerId, items: [] };
-    if (entry.groupId !== row.ownerId) throw new Error("queued task belongs to another channel");
+    if (entry.groupId !== row.ownerId || !owns(row.ownerId, row.threadId)) {
+      console.warn(`[channel-queue] skipped queued row ${row.id.slice(0, 8)}: its room does not own that chat now`);
+      continue;
+    }
     // a channel line is only ever stamped "api"; "call" belongs to 1:1 rows
     const { via, ...payload } = row.payload;
     entry.items.push({

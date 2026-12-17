@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { shownTranscript } from "./snapshot-navigation";
-import { CACHED_THREAD_BYTES, CACHED_THREADS, SAVED_LIST_BYTES, cacheEntry, createTranscriptCache, dropSavedStart, preloadSavedStart, reconcileTranscript, reuseMessages, settledOrLate, takeSavedStart, type CachedTranscript, type TranscriptShelf } from "./transcript-cache";
+import { CACHED_THREAD_BYTES, CACHED_THREADS, PREFETCHED_KEPT, SAVED_LIST_BYTES, cacheEntry, createTranscriptCache, dropSavedStart, preloadSavedStart, reconcileTranscript, reuseMessages, settledOrLate, takeSavedStart, type CachedTranscript, type TranscriptShelf } from "./transcript-cache";
 import type { SavedChatList } from "./saved-chat-list";
 import type { Message } from "./store";
 
@@ -289,4 +289,29 @@ it("chats kept before the settings said shared, with the app closed before they 
   await next.flush();
   expect(stored.size).toBe(0);
   expect(box.list).toBeUndefined();
+});
+
+it("holds only the newest chats a notification read ahead and nobody opened, never the open one or one mid-turn", () => {
+  const cache = createTranscriptCache(null);
+  const text = (id: string): Message => ({ id, role: "bot", kind: "text", text: id, at: 1 });
+  const page = (id: string) => ({ messages: [text(`${id}-m`)], hasMore: false, activeLeafId: `${id}-m` });
+  cache.remember("opened", [text("opened-m")], false, "opened-m");
+  cache.prefetched("opened", page("opened"), [], () => false);
+  const kept = (id: string) => id === "p-0";
+  for (let index = 0; index < PREFETCHED_KEPT + 10; index += 1) cache.prefetched(`p-${index}`, page(`p-${index}`), [], kept);
+  const held = (id: string) => cache.get(id) !== undefined;
+  expect(held("p-0"), "the open chat or one mid-turn stays").toBe(true);
+  expect(Array.from({ length: 10 }, (_, index) => held(`p-${index + 1}`))).toEqual(Array(10).fill(false));
+  expect(cache.current("p-5")).toBeUndefined();
+  expect(Array.from({ length: PREFETCHED_KEPT - 1 }, (_, index) => held(`p-${index + 11}`))).toEqual(Array(PREFETCHED_KEPT - 1).fill(true));
+  expect(held("opened"), "a chat that was opened is never one of them").toBe(true);
+
+  // opening one takes it out of the read-ahead set (freeing its place); past the cap again the oldest left goes
+  cache.touch("p-11");
+  cache.prefetched("p-new", page("p-new"), [], kept);
+  expect(held("p-12")).toBe(true);
+  cache.prefetched("p-newer", page("p-newer"), [], kept);
+  expect(held("p-11")).toBe(true);
+  expect(held("p-12")).toBe(false);
+  expect(held("p-new") && held("p-newer")).toBe(true);
 });

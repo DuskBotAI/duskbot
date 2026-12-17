@@ -152,9 +152,12 @@ jobs:
           includeUpdaterJson: true
 
   # Silas reads latest.json from the release, which GitHub serves only once the release is published.
+  # GitHub's hosted macOS runners are sometimes never assigned, so a missing macOS build alone does not
+  # hold back the Windows update.
   publish:
     name: Publish release
     needs: [draft, build]
+    if: ${{ always() && needs.draft.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -162,4 +165,19 @@ jobs:
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_ID: ${{ needs.draft.outputs.release-id }}
-        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false --jq .html_url
+        run: |
+          asset="$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" --paginate --jq '.[] | select(.name == "latest.json") | .id' | head -n 1)"
+          if [ -z "$asset" ]; then
+            echo "::error::The draft has no latest.json, so no build finished."
+            exit 1
+          fi
+          platforms="$(gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$asset" | jq -r '.platforms | keys[]')"
+          echo "Platforms in latest.json:" $platforms
+          if ! grep -qx "windows-x86_64" <<<"$platforms"; then
+            echo "::error::latest.json has no Windows build, so the release stays a draft."
+            exit 1
+          fi
+          for platform in linux-x86_64; do
+            grep -qx "$platform" <<<"$platforms" || echo "::warning::No $platform build in this release."
+          done
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false --jq .html_url

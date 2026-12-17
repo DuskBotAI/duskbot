@@ -76,6 +76,11 @@ describe("opensBrowserTakeoverDirectly", () => {
     expect(opensBrowserTakeoverDirectly({ id: "b1", computer: "off" }, {})).toBe(false);
     expect(opensBrowserTakeoverDirectly({ id: "b1", computer: "vm" }, {})).toBe(false);
     expect(opensBrowserTakeoverDirectly({ id: "b1", computer: "cloud" }, { config: { cloudHome: true } })).toBe(false);
+    // #620: a ready NAS desktop picked on a Mac or PC host opens that desktop, not the browser
+    expect(opensBrowserTakeoverDirectly({ id: "b1", computer: "cloud" }, { config: { cloudHome: false, vps: { configured: true } } })).toBe(false);
+    expect(opensBrowserTakeoverDirectly({ id: "b1", computer: "cloud", vpsAlias: "nas" }, { config: { cloudHome: false } })).toBe(false);
+    // with no desktop of its own yet, "cloud" on this computer still opens the browser
+    expect(opensBrowserTakeoverDirectly({ id: "b1", computer: "cloud" }, { config: { cloudHome: false } })).toBe(true);
     expect(opensBrowserTakeoverDirectly({ id: "b1", computer: undefined }, { config: { cloudHome: true } })).toBe(false);
     expect(opensBrowserTakeoverDirectly({ id: "b1", computer: "browser" }, { config: { cloudHome: true } })).toBe(true);
     expect(opensBrowserTakeoverDirectly(

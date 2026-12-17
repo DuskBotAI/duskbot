@@ -74,6 +74,11 @@
 
 <section class="view">
   <header class="head">
+    {#if app.compact}
+      <button class="icon-btn back" aria-label="Back to chat list" title="Back to chat list" onclick={() => (app.listOpen = true)}>
+        <Icon name="chevron-left" size={20} />
+      </button>
+    {/if}
     <GroupAvatar memberIds={chat.memberIds} size={36} />
     <div class="who">
       {#if renaming !== null}
@@ -298,6 +303,20 @@
   @media (max-width: 1000px) {
     .dock {
       padding: 0 16px 14px;
+    }
+  }
+  @media (max-width: 719px) {
+    .head {
+      gap: 8px;
+      padding: 0 6px 0 4px;
+    }
+
+    .back {
+      margin-right: -4px;
+    }
+
+    .title {
+      max-width: none;
     }
   }
 </style>

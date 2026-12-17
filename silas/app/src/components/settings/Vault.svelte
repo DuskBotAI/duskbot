@@ -472,4 +472,18 @@
     font-size: 12.5px;
     color: var(--muted);
   }
+
+  @media (max-width: 719px) {
+    .toolbar {
+      flex-wrap: wrap;
+    }
+
+    .search {
+      flex-basis: 100%;
+    }
+
+    .who {
+      display: none;
+    }
+  }
 </style>

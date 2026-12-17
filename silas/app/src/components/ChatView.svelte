@@ -136,6 +136,11 @@
 
 <section class="view">
   <header class="head">
+    {#if app.compact}
+      <button class="icon-btn back" aria-label="Back to chat list" title="Back to chat list" onclick={() => (app.listOpen = true)}>
+        <Icon name="chevron-left" size={20} />
+      </button>
+    {/if}
     {#if bot}
       <BotAvatar index={avatar} size={36} motion={busy ? "working" : "idle"} />
       <div class="who">
@@ -192,7 +197,7 @@
         title={app.paneOpen ? "Hide browser" : `Show ${bot.name}’s browser`}
         onclick={() => (app.workspace.externalBrowser ? app.openPanel("computer") : app.togglePane())}
       >
-        <Icon name="globe" size={15} /> Browser
+        <Icon name="globe" size={15} /> <span class="label">Browser</span>
         {#if paneDot}<i class="state {paneDot}"></i>{/if}
       </button>
       <button
@@ -617,6 +622,25 @@
 
     .head :global(.btn.ghost) {
       padding: 0 8px;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .head {
+      gap: 8px;
+      padding: 0 6px 0 4px;
+    }
+
+    .back {
+      margin-right: -4px;
+    }
+
+    .head .label {
+      display: none;
+    }
+
+    h2 {
+      max-width: none;
     }
   }
 </style>

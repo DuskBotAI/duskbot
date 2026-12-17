@@ -1,7 +1,5 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { onThisNetwork } from "./openai-compat.ts";
-
-afterEach(() => vi.unstubAllEnvs());
 
 it("treats fd00::/8 ULA as this network", () => {
   expect(onThisNetwork("http://[fd00::1]/v1")).toBe(true);

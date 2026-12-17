@@ -39,8 +39,7 @@ export function onThisNetwork(url: string): boolean {
     const [a, b] = host.split(".").map(Number);
     return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
   }
-  // Only fd00::/8 (unique local addresses) count as "this network". fc00::/8 is reserved
-  // and must not be treated as local — keys must travel over https there.
+  // security: only fd00::/8 is assigned unique-local space (rfc 4193); fc00::/8 is unassigned, so it needs https
   return /^fd[0-9a-f]{2}:/i.test(host);
 }
 

@@ -103,6 +103,18 @@ impl GoogleClient {
     pub fn from_file(path: &Path) -> Result<Self> {
         Self::from_json(&std::fs::read_to_string(path).context("Read the Google client file")?)
     }
+
+    /// Silas's own Google desktop client, set at build time from `SILAS_GOOGLE_CLIENT_ID` and
+    /// `SILAS_GOOGLE_CLIENT_SECRET`, so people sign in without a client file. Google treats a desktop
+    /// client's secret as public: PKCE and the loopback redirect protect the sign-in.
+    pub fn built_in() -> Option<Self> {
+        Self::from_parts(option_env!("SILAS_GOOGLE_CLIENT_ID"), option_env!("SILAS_GOOGLE_CLIENT_SECRET"))
+    }
+
+    fn from_parts(id: Option<&str>, secret: Option<&str>) -> Option<Self> {
+        let (id, secret) = (id?.trim(), secret?.trim());
+        (!id.is_empty() && !secret.is_empty()).then(|| Self { client_id: id.to_owned(), client_secret: secret.to_owned() })
+    }
 }
 
 /// The Google client file Silas can use without asking: `google-desktop-client.json` beside the app,
@@ -552,6 +564,9 @@ mod tests {
 
     #[test]
     fn client_files_and_saved_credentials_keep_their_shape() {
+        assert_eq!(GoogleClient::from_parts(Some(" id "), Some("s")).unwrap().client_id, "id");
+        assert!(GoogleClient::from_parts(Some("id"), Some(" ")).is_none());
+        assert!(GoogleClient::from_parts(None, Some("s")).is_none());
         let client = GoogleClient::from_json(r#"{"installed":{"client_id":"id","client_secret":"s"}}"#).unwrap();
         assert_eq!(client.client_id, "id");
         assert!(GoogleClient::from_json(r#"{"web":{"client_id":"id","client_secret":"s"}}"#).is_err());

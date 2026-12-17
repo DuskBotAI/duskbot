@@ -348,11 +348,7 @@ async fn views(state: &AppState) -> Res<Vec<ConnectorView>> {
     let configs = configs(&state.store).map_err(text)?;
     let folder = state.ws().job_folder.clone();
     let instances = state.connections.instances(&configs, &folder);
-    let mut out = Vec::new();
-    for config in &configs {
-        out.push(view(state, config, instances.iter().find(|c| c.id() == config.id)).await);
-    }
-    Ok(out)
+    Ok(futures_util::future::join_all(configs.iter().map(|config| view(state, config, instances.iter().find(|c| c.id() == config.id)))).await)
 }
 
 #[tauri::command]

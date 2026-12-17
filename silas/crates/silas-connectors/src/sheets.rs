@@ -6,7 +6,8 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::{
-    gmail::{self, Endpoints, GmailAuth},
+    gmail::{self, Endpoints, GmailAuth, SHEETS_SCOPE},
+    google::{self, Api},
     jobs::http_client,
     tracker::spreadsheet_id,
 };
@@ -93,6 +94,16 @@ async fn get(url: &str, query: &[(&str, &str)], token: &str, account: &str) -> R
         400 if !message.is_empty() => bail!("Google Sheets: {message}"),
         _ => bail!("Google Sheets returned HTTP {status}."),
     }
+}
+
+const API: Api = Api { product: "Google Sheets", library: "sheets.googleapis.com" };
+
+/// Proves the Sheets API answers for this sign-in. Sheets has no call that needs no sheet, so this
+/// asks for one that does not exist and takes Google's "not found" as the answer.
+pub async fn check(auth: &GmailAuth, endpoints: &SheetsEndpoints) -> Result<()> {
+    let session = google::session(auth, SHEETS_SCOPE, API, &endpoints.google).await?;
+    let request = http_client().get(format!("{}silas-connection-check", endpoints.api)).query(&[("fields", "spreadsheetId")]);
+    google::reachable(request, API, &session).await
 }
 
 /// Reads rows from a Google Sheet with the person's Google sign-in.
@@ -242,4 +253,23 @@ mod tests {
         assert!(error(auth.clone(), "private").await.contains("share the sheet with me@gmail.com"));
         assert!(error(auth, "off").await.contains("sheets.googleapis.com"));
     }
+
+    async fn sheets_api(turned_on: bool) -> SheetsEndpoints {
+        let base = test_http::serve(move |req| match req.target.as_str() {
+            "/token" => (200, json!({"access_token": "tok"}).to_string()),
+            _ if turned_on => (404, json!({"error": {"message": "Requested entity was not found."}}).to_string()),
+            _ => (403, json!({"error": {"message": "Google Sheets API has not been used in project 1 before or it is disabled."}}).to_string()),
+        })
+        .await;
+        SheetsEndpoints { google: Endpoints { authorize: String::new(), token: format!("{base}/token"), api: String::new() }, api: format!("{base}/sheets/") }
+    }
+
+    #[tokio::test]
+    async fn the_check_passes_only_when_the_api_is_turned_on() {
+        let auth = signed_in(gmail::SHEETS_SCOPE);
+        assert!(check(&auth, &sheets_api(true).await).await.is_ok());
+        let off = check(&auth, &sheets_api(false).await).await.unwrap_err().to_string();
+        assert!(off.contains("turned off") && off.contains("apis/library/sheets.googleapis.com"), "{off}");
+    }
+
 }

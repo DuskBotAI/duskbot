@@ -70,6 +70,18 @@ pub async fn send(request: reqwest::RequestBuilder, api: Api, session: &Session,
     Ok(serde_json::from_str(&text)?)
 }
 
+/// Makes one small call to prove the API answers for this project. A 400 or 404 still proves it:
+/// Google refuses a turned-off API before it looks at the request.
+pub async fn reachable(request: reqwest::RequestBuilder, api: Api, session: &Session) -> Result<()> {
+    let response = request.bearer_auth(&session.token).timeout(Duration::from_secs(20)).send().await?;
+    let status = response.status().as_u16();
+    if (200..300).contains(&status) || matches!(status, 400 | 404) {
+        return Ok(());
+    }
+    let body: Value = response.json().await.unwrap_or(Value::Null);
+    Err(explain(api, status, &body, &session.account, "cannot use this API."))
+}
+
 /// Cuts text to `max` bytes on a character boundary, saying so.
 pub fn clip(mut text: String, max: usize) -> String {
     if text.len() > max {

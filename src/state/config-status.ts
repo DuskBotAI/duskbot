@@ -145,6 +145,8 @@ export interface ConfigStatus {
   talkingStyle?: import("../../shared/talking-style").TalkingStyle;
   /** What a voice call says while a bot works. Absent from older servers, which means human. */
   spokenProgress?: import("../../shared/spoken-progress").SpokenProgress;
+  /** Dictation choices that follow the person; null while none were shared, absent from older servers. */
+  voiceInput?: import("../../shared/voice-input-sync").SyncedVoiceInput | null;
   /** Opt-in flags. Absent means off. */
   features?: { skillAuthoring: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; advancedMode?: boolean; browser?: boolean; acpPlanLines?: boolean; advancedSteps?: boolean; advancedContext?: boolean; advancedCompactions?: boolean; replySources?: boolean; advancedStopStep?: boolean; advancedStopInComposer?: boolean; advancedTrace?: boolean; advancedModelName?: boolean; advancedTurnUsage?: boolean; advancedTurnTiming?: boolean; claudeUserMcp?: boolean; llmThreadTitles?: boolean; quickUpdates?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; suggestions?: boolean; artifacts?: boolean;
     /** A self-hosted server with no working link to its owner's dusk account: artifacts wait for the owner's app to link it. */

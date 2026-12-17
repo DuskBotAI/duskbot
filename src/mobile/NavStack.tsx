@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { TranscriptStaging } from "@/components/transcript-staging";
 import { wakeSystemControls } from "@/lib/system-control";
@@ -57,13 +57,16 @@ function whenPainted(el: HTMLElement, signal: { cancelled: boolean }): Promise<v
   });
 }
 
-function useWidth(): number {
+function useWidth(ref: RefObject<HTMLElement | null>): number {
   const [width, setWidth] = useState(() => (typeof window === "undefined" ? 390 : window.innerWidth));
-  useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+  useLayoutEffect(() => {
+    const measure = () => setWidth(ref.current?.clientWidth || window.innerWidth);
+    measure();
+    window.addEventListener("resize", measure);
+    const observer = typeof ResizeObserver === "function" && ref.current ? new ResizeObserver(measure) : null;
+    if (observer && ref.current) observer.observe(ref.current);
+    return () => { window.removeEventListener("resize", measure); observer?.disconnect(); };
+  }, [ref]);
   return width;
 }
 
@@ -101,7 +104,7 @@ function slideLayers(layers: { page: HTMLElement; base: HTMLElement | null; dim:
 
 /** Two layers: the list, and a page pushed over it. The page follows the finger back to the list from anywhere on it
  * (a horizontal scroller inside keeps its own drag), and a release finishes or returns by where the flick would land. */
-export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSettled, onSlide, onLeave, snappy = false }: {
+export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKeep, onSettled, onSlide, onLeave, snappy = false }: {
   base: ReactNode;
   /** The pushed page, or null for the list alone. */
   page: ReactNode | null;
@@ -110,6 +113,8 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
    * transcript: for a chat a notification tap opened or the app restored. Read when `pageKey` changes. */
   entrance?: "slide" | "instant";
   onBack: () => void;
+  /** A finger took hold of a page on its way back to the list: the app shows that page again, so a later back leaves. */
+  onKeep?: (key: string) => void;
   /** The pushed page is fully in (true) or gone (false). */
   onSettled?: (shown: boolean) => void;
   /** Each slide the page starts, with the path it plays, so native layers riding on the page play the same one in the
@@ -120,7 +125,8 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
   /** Use UIKit's unscaled navigation push spring (for sheet sub-pages on non-native platforms). */
   snappy?: boolean;
 }) {
-  const width = useWidth();
+  const navRef = useRef<HTMLDivElement>(null);
+  const width = useWidth(navRef);
   const x = useMotionValue(width);
   const baseX = useTransform(x, (value) => -UNDER_SHIFT * (width - value));
   const dim = useTransform(x, [0, width], [1, 0]);
@@ -139,6 +145,10 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
   slid.current = onSlide;
   const leaving = useRef(onLeave);
   leaving.current = onLeave;
+  const kept = useRef(onKeep);
+  kept.current = onKeep;
+  const shownNow = useRef(shownKey);
+  shownNow.current = shownKey;
   if (page) lastPage.current = page;
 
   // the page's older rows wait while it moves: they mount once it lands, and never for a page on its way out
@@ -303,6 +313,7 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
 
   const takeHold = useCallback(() => {
     run.current?.stop();
+    if (popping.current && shownNow.current) kept.current?.(shownNow.current);
     popping.current = false;
     setLeavingPage(false);
     lockSafeTop();
@@ -320,8 +331,6 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
   const platform = useContext(PlatformContext);
   const backed = useRef(onBack);
   backed.current = onBack;
-  const shownNow = useRef(shownKey);
-  shownNow.current = shownKey;
   const gesture = useRef(false);
   useEffect(() => platform?.onBackGesture?.((event) => {
     if (event.phase === "start") {
@@ -375,11 +384,11 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onSe
   const pageShown = Boolean(shownKey);
   const still = prefersReducedMotion();
   return (
-    <div className="mobile-nav relative h-full w-full overflow-hidden bg-app">
+    <div ref={navRef} className="mobile-nav relative h-full w-full overflow-hidden bg-app">
       <motion.div
         ref={baseRef}
         className="absolute inset-0"
-        style={{ x: pageShown && !still ? baseX : 0, willChange: moving ? "transform" : undefined }}
+        style={{ x: pageShown && !still ? baseX : 0, willChange: moving ? "transform" : undefined, isolation: pageShown ? "isolate" : undefined }}
         inert={pageShown && covered ? true : undefined}
         aria-hidden={pageShown && covered ? true : undefined}
       >

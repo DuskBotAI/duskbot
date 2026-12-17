@@ -58,3 +58,18 @@ node --experimental-strip-types scripts/mobile-two-client-e2e.ts
 It starts its own fixture and two dev servers on free ports. The phone page reaches the fixture as a same-origin client,
 so the bearer, relay and companion routes stay with the script above and the tests beside `src/mobile/transport`.
 Permission asks, group chats, attachments, a workspace restart and push are not driven here.
+
+## A notification seen on one device
+
+A phone paired and registered for iPhone push against a push relay stub, a desktop that reports where the person is
+(`PUT /api/mobile/desktop`) and real turns whose "done" is the notification: with nobody at a desktop the phone is pushed
+after the grace; shown on a desktop where the person is, the phone stays quiet until they leave it, and gets it then only
+if still unread; a read sends the iPhone a read for that conversation; the notify frame says `phone: "open"` or
+`"viewing"` while the phone app is open.
+
+```sh
+node --experimental-strip-types scripts/notification-seen-once-e2e.ts
+```
+
+A harness restart between the push and the read, the desktop's banners and the phone apps themselves are covered by
+`server/mobile/link.test.ts`, `electron/desktop-notifications.node-test.mjs` and `src/lib/notify.test.ts`, not here.

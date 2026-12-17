@@ -19,7 +19,7 @@ import { PlansPageSkeleton, PlansSkeleton } from "./ui/plans-skeleton";
 import { ClaimPage, hasClaim, stashClaim } from "./pages/Connect";
 import { deletePageId, deleteSignInNote, deleteToken, stashDeleteToken } from "./data/delete-data";
 import { HomePage } from "./pages/Home";
-import { AuthScreen } from "./pages/Auth";
+import { AuthScreen, SwitchAccountScreen } from "./pages/Auth";
 import { HANDOFF_PATH, handoffArrived, stashHandoff } from "./data/handoff";
 import { appReturn, stashAppReturn } from "./data/app-return";
 import { APP_LANDING_PATH } from "../../../shared/account-api.ts";
@@ -129,12 +129,14 @@ function SignedIn() {
   const intent = planIntent(query);
   const welcome = path === "/welcome";
   const admin = path === "/admin" || path.startsWith("/admin/");
-  const exempt = path === "/claim" || path === "/cloud/desktop" || path === TEAM_JOIN_PATH || deletePageId(path) !== null;
+  // artifacts.dusk.bot asks to sign in with another account: show this one first instead of moving on to `next`
+  const switching = path === "/sign-in" && query.get("switch") === "1";
+  const exempt = switching || path === "/claim" || path === "/cloud/desktop" || path === TEAM_JOIN_PATH || deletePageId(path) !== null;
   // until onboarding is done every dashboard page leads back into it; the account page (sign out, delete) stays open
   const unfinished = account !== null && !account.profile.onboarded && !welcome && !exempt && !admin && path !== "/account";
   const search = query.toString();
   // a plan picked on the site: someone signed in already goes to the plan step, or straight to plans once onboarded
-  const moved = MOVED[path]
+  const moved = switching ? null : MOVED[path]
     ? (intent && SIGN_IN_PATHS.includes(path) ? `/welcome?${planQuery(intent)}` : path === "/sign-in" && next?.startsWith("/") && !next.startsWith("//") ? next : MOVED[path])
     : welcome && intent && account?.profile.onboarded ? `/billing?${planQuery(intent)}`
     : unfinished ? `/welcome${search ? `?${search}` : ""}` : null;
@@ -146,6 +148,7 @@ function SignedIn() {
   if (!welcome && !exempt && account === null && !error) return path === "/billing" ? <PlansPageSkeleton /> : blank;
   if (welcome && intent && account === null && !error) return blank;
   if (welcome) return <Suspense fallback={blank}><Onboarding /></Suspense>;
+  if (switching) return <main className="flex min-h-[100dvh] items-center justify-center bg-bg px-6"><SwitchAccountScreen /></main>;
   // the desktop app's sign-in: its own clean page, not the dashboard around it
   if (path === "/cloud/desktop") return <main className="min-h-[100dvh] bg-bg px-6 py-10"><Suspense fallback={<LoadingPage />}>{route(path)}</Suspense></main>;
   return <Shell><Suspense fallback={path === "/billing" ? <PlansSkeleton /> : <LoadingPage />}>{route(path)}</Suspense></Shell>;

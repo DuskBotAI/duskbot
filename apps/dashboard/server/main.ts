@@ -4,17 +4,18 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { existsSync, readFileSync } from "node:fs";
 import { createErrorReporter, reportProcessErrors } from "../../../electron/error-report.mjs";
 import { fileSpool } from "../../../electron/error-report-spool.mjs";
-import { TRAIL_HEADER, configureTrail, createStdoutWriter, createTrailWriter, trail, validTrailId } from "../../../electron/trail.mjs";
+import { configureTrail, createStdoutWriter, createTrailWriter } from "../../../electron/trail.mjs";
 import { createDashboardApp } from "./app.ts";
 import { providersFromEnv } from "./auth/providers.ts";
 import { createTestMailbox, mailerFromEnv } from "./auth/mail.ts";
 import { mongoMailUsage } from "./auth/mail-router.ts";
-import { createDropLog, inRequest, persisted, useStateBackend } from "./persistence/backend.ts";
+import { answerWhenWritten, createDropLog, useStateBackend } from "./persistence/backend.ts";
 import { openMongoBackend } from "./persistence/mongo.ts";
 import { mongoSink } from "./analytics/sink.ts";
 import { mongoUsageStore } from "./analytics/usage.ts";
 import { mongoInfraStore } from "./admin/infra.ts";
 import { mongoOpsStore } from "./admin/ops/store.ts";
+import { mongoHealthStore } from "./admin/customer-health.ts";
 import { mongoWaitlist } from "./admin/waitlist.ts";
 import { openLiveData } from "./admin/live.ts";
 import { mongoWarmStore } from "./admin/web-warm.ts";
@@ -26,7 +27,7 @@ import { mongoBugReportStore } from "./bug-reports/store.ts";
 import { tapConsole, watchDatabase, watchProcess } from "./incidents/process.ts";
 import { stateBackend } from "./persistence/backend.ts";
 import { gracefulStop, listenWhenFree, readyGate } from "./serve.ts";
-import { traceWorthy } from "./request-trail.ts";
+import { traced } from "./request-trail.ts";
 
 const port = Number(process.env.DUSK_DASHBOARD_PORT ?? 7480);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid dashboard port.");
@@ -75,7 +76,7 @@ const waitlistDb = process.env.DUSK_WAITLIST_DB?.trim();
 const trackOrigins = (process.env.DUSK_TRACK_ORIGINS ?? "").split(",").map(item => item.trim()).filter(Boolean);
 // DUSK_NOTES_CARRY_OVER names a file of account ids, one per line, whose session notes setting carries over as on
 const notesCarryOver = readCarryOver(process.env.DUSK_NOTES_CARRY_OVER?.trim());
-const analytics = { notesCarryOver, ...(database ? { sink: await mongoSink(database.db), usage: await mongoUsageStore(database.db), infra: await mongoInfraStore(database.db), ops: await mongoOpsStore(database.db), db: database.db, waitlist: waitlistDb === "off" ? null : mongoWaitlist(waitlistDb ? database.sibling(waitlistDb) : database.db) } : {}), trackOrigins };
+const analytics = { notesCarryOver, ...(database ? { sink: await mongoSink(database.db), usage: await mongoUsageStore(database.db), infra: await mongoInfraStore(database.db), ops: await mongoOpsStore(database.db), health: await mongoHealthStore(database.db), db: database.db, waitlist: waitlistDb === "off" ? null : mongoWaitlist(waitlistDb ? database.sibling(waitlistDb) : database.db) } : {}), trackOrigins };
 // preview's admin shows dusk.bot's analytics: DUSK_ADMIN_ANALYTICS_URI is a user with only read on DUSK_ADMIN_ANALYTICS_DB (dusk_prod)
 const liveUri = process.env.DUSK_ADMIN_ANALYTICS_URI?.trim(), liveDb = process.env.DUSK_ADMIN_ANALYTICS_DB?.trim();
 const live = liveUri && liveDb ? await openLiveData(liveUri, liveDb, "dusk.bot")
@@ -113,34 +114,16 @@ const app = createDashboardApp({ errors: { service, page }, incidents, bugReport
   pageBase: process.env.DUSK_DASHBOARD_PAGE_BASE || "", waitlistOnly: process.env.DUSK_PRELAUNCH_WAITLIST_ONLY === "1", mailPerHour: process.env.DUSK_AUTH_MAIL_PER_HOUR ? Number(process.env.DUSK_AUTH_MAIL_PER_HOUR) : undefined, mailPerDay: process.env.DUSK_AUTH_MAIL_PER_DAY ? Number(process.env.DUSK_AUTH_MAIL_PER_DAY) : undefined, siteUpstream: process.env.DUSK_SITE_UPSTREAM || null, linkUpstream: process.env.DUSK_LINK_UPSTREAM || null,
   analytics, admin: { emails: adminEmails, environment, live, readCacheMs: 30_000, warm: database ? { store: await mongoWarmStore(database.db) } : null, backupDir: process.env.DUSK_BACKUP_DIR || (database ? "/root/backups/mongo-dusk" : null) } });
 
-/** a client hears an answer only once what the request changed is written; when that fails it gets a dropped
- *  connection, never a success that was not kept */
 // the debug trail (electron/trail.mjs): a request the app named with x-dusk-trail is one line here, in the same format as
 // the app's own, so one action can be followed across machines. DUSK_TRAIL_DIR writes a file; otherwise the service's output.
 configureTrail({ src: "cloud", writer: process.env.DUSK_TRAIL_DIR ? createTrailWriter({ dir: process.env.DUSK_TRAIL_DIR, prefix: "trail-cloud", capBytes: 50 * 1024 * 1024 }) : createStdoutWriter() });
-function traced(req: IncomingMessage, res: ServerResponse) {
-  const cid = req.headers[TRAIL_HEADER];
-  if (validTrailId(cid)) {
-    const startedAt = Date.now();
-    res.once("close", () => {
-      const ms = Date.now() - startedAt;
-      if (traceWorthy(req.url, res.statusCode, ms)) trail("cloud.req", { cid, method: req.method, path: req.url, status: res.statusCode, ms });
-    });
-  }
-  return durable(req, res);
-}
-const dropped = createDropLog(line => console.error(`persistence: ${line}`));
+const written = answerWhenWritten(app.handle, createDropLog(line => console.error(`persistence: ${line}`)));
 function durable(req: IncomingMessage, res: ServerResponse) {
   if (!database || req.url?.split("?")[0] === "/v1/health") return app.handle(req, res);
-  const end = res.end.bind(res) as (...args: unknown[]) => ServerResponse;
-  res.end = ((...args: unknown[]) => {
-    persisted().then(() => end(...args), error => { dropped(error); res.destroy(); });
-    return res;
-  }) as ServerResponse["end"];
-  return inRequest(() => app.handle(req, res));
+  return written(req, res);
 }
 closers.push(() => app.close(), () => void incidents.close());
-gate.open(traced);
+gate.open(traced(durable));
 await listening;
 console.log(`dashboard service listening on http://${host}:${port}`);
 

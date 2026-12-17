@@ -6,7 +6,7 @@ import { useStore, visibleMessages, type Bot, type Message } from "@/state/store
 import { AppWindow, Atom, FileText } from "../../icons";
 import { ActionRow, shortAge } from "../bot-panel/LibraryTab";
 import { Card, LabelAction } from "../ListRows";
-import { openArtifact, type ChatArtifactCard } from "./artifact-data";
+import { openArtifactFromChat, type ChatArtifactCard } from "./artifact-data";
 
 const PREVIEW = 3;
 const KIND_ICON = { pm: FileText, html: AppWindow, jsx: Atom } as const;
@@ -40,7 +40,7 @@ export function ArtifactsSection({ bot }: { bot: Bot }) {
         const Icon = KIND_ICON[card.format] ?? FileText;
         return (
           <div key={card.id} className="flex min-w-0 flex-col justify-center">
-            <ActionRow data-panel-row="artifact" name={card.title} lead={<Icon size={16} aria-hidden="true" />} age={shortAge(at, now)} onClick={() => void openArtifact(card)} />
+            <ActionRow data-panel-row="artifact" name={card.title} lead={<Icon size={16} aria-hidden="true" />} age={shortAge(at, now)} onClick={() => void openArtifactFromChat(card, { botId: bot.id, threadId: bot.threadId })} />
           </div>
         );
       })}

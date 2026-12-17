@@ -497,6 +497,18 @@ describe("a run left waiting for the person", () => {
     });
   });
 
+  it("counts a run waiting on the person as active but not live, so a backup can go ahead", async () => {
+    const h = harness(monday);
+    const routine = h.manager.create({ ...daily, enabled: false });
+    h.manager.runNow(routine.id);
+    await h.manager.tick();
+    expect(h.manager.activeRunForBot("maus-1", { waiting: false })).not.toBeNull();
+    ask(h, "thread-1");
+    expect(h.manager.listRuns()[0]).toMatchObject({ status: "waiting" });
+    expect(h.manager.activeRunForBot("maus-1")).not.toBeNull();
+    expect(h.manager.activeRunForBot("maus-1", { waiting: false })).toBeNull();
+  });
+
   it("stops a run whose question nobody answered for a day, and wakes the scheduler for it", async () => {
     const h = harness(monday);
     const routine = h.manager.create({ ...daily, enabled: false });
@@ -4372,6 +4384,18 @@ describe("turning a schedule back on, and a deleted bot's schedules", () => {
     expect(JSON.parse(readFileSync(h.options.file!, "utf8")).routines.map((routine: { id: string }) => routine.id)).toEqual([kept.id]);
   });
 
+  it("still pauses or rewords a routine whose bot is gone, and refuses only pointing it at a missing bot or turning it on", () => {
+    const h = harness();
+    const routine = h.manager.create({ name: "Brief", prompt: "Old words", botId: "maus-1", enabled: true,
+      schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3_600_000 } });
+    h.setBot("missing");
+    expect(h.manager.update(routine.id, { prompt: "New words" })?.prompt).toBe("New words");
+    expect(h.manager.update(routine.id, { enabled: false })?.enabled).toBe(false);
+    expect(() => h.manager.update(routine.id, { enabled: true })).toThrow("The assigned bot no longer exists");
+    expect(() => h.manager.update(routine.id, { botId: "maus-2" })).toThrow("The assigned bot no longer exists");
+    expect(h.manager.listRoutines()[0]).toMatchObject({ botId: "maus-1", enabled: false, prompt: "New words" });
+  });
+
   it("never starts a due schedule whose bot no longer exists", async () => {
     const s = start();
     const h = harness(s);
@@ -4597,5 +4621,22 @@ describe("a one-time routine is cleaned up after it runs and can be switched off
     expect(h.started).toEqual([]);
     expect(h.manager.listRuns()).toEqual([]);
     expect(h.manager.listRoutines()).toEqual([]);
+  });
+});
+
+describe("a restart that clears stuck work", () => {
+  it("fails a running run for good, so the next start never runs it a second time", async () => {
+    const h = harness();
+    h.manager.create({ name: "Send the digest", prompt: "Email the digest", botId: "maus-1", enabled: false, schedule: { type: "daily", time: "09:00", weekdays: [1] } });
+    h.manager.runNow(h.manager.listRoutines()[0].id);
+    await h.manager.tick();
+    expect(h.manager.listRuns()[0]).toMatchObject({ status: "running" });
+    expect(h.manager.failRunningForRestart("stopped after no progress")).toBe(1);
+    expect(h.manager.listRuns()[0]).toMatchObject({ status: "failed", failedFor: "stalled", error: "stopped after no progress" });
+    // what the restarted server reads back: still failed, never queued again
+    const after = new RoutineManager({ ...h.options, emit: () => {} });
+    expect(after.listRuns()[0]).toMatchObject({ status: "failed", failedFor: "stalled" });
+    expect(after.listRuns()[0].retried).toBeUndefined();
+    expect(h.manager.failRunningForRestart("again")).toBe(0);
   });
 });

@@ -434,6 +434,8 @@ function Renewals({ report }: { report: SubscriptionReport }) {
 }
 
 const REASON: Record<RiskRow["reason"], { label: string; wash: string }> = {
+  refunded: { label: "refunded, plan still active", wash: "bg-wash-pink" },
+  paid_after_end: { label: "paid after the plan ended", wash: "bg-wash-pink" },
   payment_failed: { label: "payment failed", wash: "bg-wash-pink" },
   cancel_scheduled: { label: "set to cancel", wash: "bg-wash-lilac" },
   low_usage: { label: "barely using it", wash: "bg-wash-lemon" },

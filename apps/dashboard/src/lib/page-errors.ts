@@ -13,14 +13,33 @@ function osFamily(agent: string): string {
   return "other";
 }
 
+/** the script each stack line names (v8 `at f (url:1:2)`, webkit `f@url:1:2`) */
+function stackFiles(stack: string): string[] {
+  const files: string[] = [];
+  for (const line of stack.split("\n")) {
+    const match = /^\s*at (?:.+? \()?(.+?):\d+:\d+\)?\s*$/.exec(line) ?? /^\s*.*?@(.+?):\d+:\d+\s*$/.exec(line);
+    if (match) files.push(match[1]!);
+  }
+  return files;
+}
+
+/** every script the stack names came from somewhere else: an extension, a userscript, an injected wallet. our page's
+ *  own code is always served from its origin */
+export function foreignStack(stack: string, origin: string): boolean {
+  if (!origin || origin === "null") return false;
+  const files = stackFiles(stack);
+  return files.length > 0 && files.every(file => !file.startsWith(`${origin}/`));
+}
+
 /** uncaught errors and rejections (a React render error with no boundary arrives as one) go to POST /v1/errors */
 export function reportPageErrors(target: Pick<Window, "addEventListener"> = window, send: typeof fetch = fetch, path = () => location.pathname,
-  agent = () => (typeof navigator === "undefined" ? "" : navigator.userAgent)) {
+  agent = () => (typeof navigator === "undefined" ? "" : navigator.userAgent), origin = () => (typeof location === "undefined" ? "" : location.origin)) {
   let left = MAX_PER_LOAD;
   const seen = new Set<string>();
   const report = (error: unknown) => {
     const err = error instanceof Error ? error : new Error(typeof error === "string" ? error : "non-error rejection");
     const stack = (err.stack ?? "").split("\n").slice(1, 31).join("\n");
+    if (foreignStack(stack, origin())) return;
     const key = `${err.name}|${err.message}|${stack.split("\n")[0] ?? ""}`;
     if (seen.has(key) || left <= 0) return;
     seen.add(key);

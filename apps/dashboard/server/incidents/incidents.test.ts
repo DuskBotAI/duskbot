@@ -328,6 +328,24 @@ describe("error endpoints", () => {
     expect(await alerts.incidents.list({ limit: 5 })).toHaveLength(1);
   });
 
+  it("drops what only a userscript ran, an extension page with an assets folder, and chromium's audio service restart", async () => {
+    const foreign = [
+      { type: "TypeError", message: "Cannot read properties of undefined (reading 'text')", path: "/dashboard",
+        stack: "    at Object.run (https://example.com/grab-text.user.js:40:12)\n    at window.__sc (chrome-extension://ndcooe/src/scriptcat-inject.js:1:900)" },
+      { type: "TypeError", message: "Cannot read properties of null (reading 'x')", path: "/dashboard",
+        stack: "    at a (chrome-extension://abc/assets/content-1a2b3c4d.js:1:5)" },
+      { type: "TypeError", message: "x is not a function", path: "/dashboard", stack: "f@moz-extension://9f/src/page.js:3:4" },
+      { source: "desktop-main", type: "Error", message: "Utility process Audio Service abnormal-exit (exit 1)", stack: "    at gone (electron/account-errors.mjs:64:47)", path: "" },
+    ];
+    for (const report of foreign) expect((await post("/v1/errors", report)).status).toBe(204);
+    expect(await alerts.incidents.list({ limit: 5 })).toEqual([]);
+    await post("/v1/errors", { type: "TypeError", message: "Cannot read properties of undefined (reading 'text')", path: "/dashboard",
+      stack: "    at Object.run (https://example.com/grab-text.user.js:40:12)\n    at h (https://dusk.bot/dashboard/assets/index-a1b2c3d4.js:1:5)" });
+    await post("/v1/errors", { source: "desktop-main", type: "Error", message: "Utility process Audio Service crashed (exit 11)", stack: "", path: "" });
+    await post("/v1/errors", { source: "desktop-main", type: "Error", message: "Utility process Network Service abnormal-exit (exit 1)", stack: "", path: "" });
+    expect(await alerts.incidents.list({ limit: 5 })).toHaveLength(3);
+  });
+
   it("lists incidents and fires a test alert only for an admin", async () => {
     alerts.incidents.report({ source: "server", name: "Boom", message: "x", key: "a" });
     expect((await fetch(`${url}/v1/admin/incidents`)).status).toBe(401);

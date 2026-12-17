@@ -16,6 +16,7 @@ import { callLanguage } from "@/lib/voice-call/language";
 import { voicePrefs as voiceInputPrefs } from "@/lib/voice-input/prefs";
 import { VoiceCallSession, type CallFacts, type CallSnapshot } from "@/lib/voice-call/session";
 import { useStore, visibleMessages, type Bot } from "@/state/store";
+import { spokenProgressOf, type SpokenProgress } from "../../shared/spoken-progress";
 import { BotAvatar } from "./Avatar";
 import { OpenSystemSettings } from "./OpenSystemSettings";
 import { pendingApprovals, spokenApprovalPrompt } from "./PendingApproval";
@@ -54,7 +55,7 @@ function useNarrow(): boolean {
   );
 }
 
-function factsFor(bot: Bot): CallFacts {
+function factsFor(bot: Bot, progress: SpokenProgress): CallFacts {
   const messages = visibleMessages(bot);
   const approval = pendingApprovals(messages)[0];
   const question = messages.find((m) => m.kind === "options" && m.card?.requestId && !m.card.tool && !m.card.answered && !m.card.dismissed);
@@ -74,7 +75,8 @@ function factsFor(bot: Bot): CallFacts {
           }),
         }
       : null,
-    step: step?.tool?.spoken ? { id: step.id, spoken: step.tool.spoken } : null,
+    step: step?.tool?.spoken ? { id: step.id, tool: step.tool.name } : null,
+    progress,
   };
 }
 
@@ -130,7 +132,8 @@ export function VoiceCall({ bot }: { bot: Bot }) {
   }, [bot.id]);
 
   useEffect(() => session?.setVoice(voice, speed), [session, voice, speed]);
-  useEffect(() => session?.update(factsFor(bot)), [session, bot]);
+  const progress = spokenProgressOf(state.config?.spokenProgress);
+  useEffect(() => session?.update(factsFor(bot, progress)), [session, bot, progress]);
 
   if (!session) return null;
   return <CallSurface bot={bot} session={session} transcript={prefs.transcript} voice={voice} speed={speed} account={account} onRetry={() => setAttempt((n) => n + 1)} />;

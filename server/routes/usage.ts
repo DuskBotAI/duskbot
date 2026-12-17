@@ -10,6 +10,8 @@ import {
   USAGE_GROUPINGS,
   type UsageGroupBy,
 } from "../usage-ledger.ts";
+import { clampOffset } from "../usage-daily.ts";
+import { buildUsageMonitorReport, monitorDateRange, parseMonitorWindow } from "../usage-monitor.ts";
 import { DETAIL_MAX, ERROR_MAX } from "../usage-trace/detail.ts";
 import type { ToolReceipt, TraceRecorder } from "../usage-trace/recorder.ts";
 import { createTraceService, PAGE_MAX, type TraceServiceDeps } from "../usage-trace/service.ts";
@@ -36,6 +38,18 @@ const whole = (raw: string | null, fallback: number, max: number): number | null
 export function createUsageRoutes(deps: UsageRouteDeps): RouteHandler {
   const traces = createTraceService({ dataDir: deps.dataDir, recorder: deps.recorder, messages: deps.messages, liveBot: deps.liveBot });
   return async ({ res, url, path, method, auth, json }) => {
+    if (method === "GET" && path === "/api/usage/monitor") {
+      const days = parseMonitorWindow(url.searchParams.get("days") ?? 30);
+      const offsetMinutes = clampOffset(url.searchParams.get("tz") ?? 0);
+      const rawProvider = url.searchParams.get("provider");
+      const provider = rawProvider && rawProvider.trim() && rawProvider.length <= 80 ? rawProvider.trim() : null;
+      const now = Date.now();
+      const range = monitorDateRange({ now, days, offsetMinutes });
+      await flushUsageLedger(deps.dataDir);
+      const rows = readUsage(deps.dataDir, { from: range.from, to: range.to });
+      res.setHeader("cache-control", "no-store");
+      return json(res, 200, buildUsageMonitorReport(rows, { now, days, offsetMinutes, provider, prices: deps.prices() }));
+    }
     if (method === "GET" && path === "/api/usage/traces") {
       const range = parseUsageRange(url.searchParams.get("from"), url.searchParams.get("to"));
       if (!range) return json(res, 400, { error: "from and to must be YYYY-MM-DD, from no later than to, at most a year apart" });

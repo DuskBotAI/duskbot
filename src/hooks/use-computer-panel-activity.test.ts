@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Bot } from "@/state/store";
 import { publishLiveFrame } from "@/lib/live-events";
 import { useComputerPanelActivity } from "./use-computer-panel-activity";
+import { resetArtifactPanelForTests, showInPanel } from "@/components/artifacts/panel-state";
 
 const remote = vi.hoisted(() => ({ status: {} as Record<string, unknown> }));
 vi.mock("@/state/store", () => ({ api: vi.fn(async () => remote.status) }));
@@ -22,7 +23,7 @@ function state(botId: string, state: "starting" | "ready" | "stopped", resourceK
   flushSync(() => publishLiveFrame({ kind: "computer-state", botId, resourceKey, state }));
 }
 beforeEach(() => { remote.status = {}; vi.stubGlobal("localStorage", { getItem: () => null, setItem: vi.fn(), clear: vi.fn() }); });
-afterEach(() => { flushSync(() => root.unmount()); root = createRoot(host); dispatch.mockClear(); localStorage.clear(); });
+afterEach(() => { flushSync(() => root.unmount()); root = createRoot(host); dispatch.mockClear(); localStorage.clear(); resetArtifactPanelForTests(); });
 
 it("opens the selected bot's active desktop once per wake cycle without reopening after a manual close", () => {
   draw();
@@ -76,4 +77,12 @@ it("rechecks an already-awake selection when its configured target changes", asy
   remote.status = { surface: "cloud", ready: true, resourceKey: "new-resource" };
   draw({ target: "new" });
   await vi.waitFor(() => expect(dispatch).toHaveBeenCalledTimes(1));
+});
+
+it("leaves an artifact docked beside the chat where it is while the desktop wakes", () => {
+  showInPanel({ id: "a0123456789abcdefghijk", title: "Focus Dial", kind: "app", version: 2, botId: "one", threadId: "thread" });
+  draw();
+  state("one", "starting");
+  state("one", "ready");
+  expect(dispatch).not.toHaveBeenCalled();
 });

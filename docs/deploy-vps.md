@@ -288,9 +288,11 @@ If both are set, `TZ` wins and the app's zone is ignored.
   ```
 
   Check that installation succeeded before starting. A service restart by itself
-  does not update the installed package. `duskbot update --check` says whether a
-  newer release is out and what changed; `duskbot update` installs it (verified against
-  the signed release) for a server you started by hand.
+  does not update the installed package. From a release with automatic updates on,
+  this server installs new releases itself while no bot is working
+  ([self-hosting](self-hosting.md#a-server-installed-from-the-release-package-updates-itself));
+  `duskbot update --check` says whether a newer release is out and what changed, and
+  `duskbot update` installs it now (verified against the signed release).
 - **Path B:** `cd duskbot/deploy && docker compose pull dusk && docker compose up -d`.
 
 Routines and queued work survive a restart. A teammate turn running at that moment runs again once at the next start, told to check what it already did, and the bot that asked for it is told. A person's own turn and a running routine are not run again: the conversation says it was interrupted. Update between runs where you can.

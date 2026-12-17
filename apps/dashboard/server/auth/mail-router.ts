@@ -137,10 +137,11 @@ export function createMailRouter(options: {
       why = `${first} failed (${refused.reason})`;
     }
     await quiet(options.usage.fallback(first!, day), undefined);
-    const subject = message.subject.replace(/\d{6,}/g, "<code>");
-    const outcome = await attempt(second, message, day).catch((error: unknown) => { log(`mail: ${why}, and ${second} failed too for "${subject}"`); throw error; });
-    if (outcome === "sent") { log(`mail: ${why}, so "${subject}" went through ${second}`); return; }
-    log(`mail: ${why}, and ${second} is at its cap for "${subject}"`);
+    // the subject can carry what a person wrote (a bug report, an artifact title): the log says which kind of mail only
+    const subject = message.transactional ? "a transactional mail" : "a notice";
+    const outcome = await attempt(second, message, day).catch((error: unknown) => { log(`mail: ${why}, and ${second} failed too for ${subject}`); throw error; });
+    if (outcome === "sent") { log(`mail: ${why}, so ${subject} went through ${second}`); return; }
+    log(`mail: ${why}, and ${second} is at its cap for ${subject}`);
     // the first refusal says more than the second one's cap: a rejected address still answers as one
     throw refused ?? new MailDeliveryError(null, `${first} and ${second} at their caps`);
   }

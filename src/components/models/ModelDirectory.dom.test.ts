@@ -81,6 +81,41 @@ describe("Settings > Models", () => {
     expect(document.querySelector('[data-panel-modal="connect-provider"]')?.textContent).toContain("Connect Groq");
   });
 
+  it("a search that names a provider shows that provider on top, to open and connect", async () => {
+    serve("computer");
+    flushSync(() => root.render(createElement(ModelDirectory)));
+    await settle();
+    const input = host.querySelector<HTMLInputElement>("[data-model-directory-search]")!;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "groq");
+    flushSync(() => input.dispatchEvent(new Event("input", { bubbles: true })));
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await settle();
+    const providers = host.querySelector("[data-model-directory-providers]")!;
+    expect(providers.querySelectorAll("[data-provider-row]")).toHaveLength(1);
+    expect(providers.querySelector('[data-provider-row="groq"]')?.textContent).toContain("Connect");
+    // one from the long list is found too
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "venice");
+    flushSync(() => input.dispatchEvent(new Event("input", { bubbles: true })));
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await settle();
+    expect(host.querySelector('[data-model-directory-providers] [data-provider-row="catalog:venice"]')).not.toBeNull();
+    flushSync(() => host.querySelector<HTMLElement>('[data-provider-row="catalog:venice"]')!.click());
+    await settle();
+    expect(document.querySelector('[data-panel-modal="connect-provider"]')?.textContent).toContain("Connect Venice");
+  });
+
+  it("a search for a model name shows no provider rows", async () => {
+    serve("computer");
+    flushSync(() => root.render(createElement(ModelDirectory)));
+    await settle();
+    const input = host.querySelector<HTMLInputElement>("[data-model-directory-search]")!;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "llama");
+    flushSync(() => input.dispatchEvent(new Event("input", { bubbles: true })));
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await settle();
+    expect(host.querySelector("[data-model-directory-providers]")).toBeNull();
+  });
+
   it("shows the last known list on the first frame, before the server answers, and keeps it across restarts", async () => {
     const kept = new Map<string, string>();
     vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => { kept.set(key, value); } });

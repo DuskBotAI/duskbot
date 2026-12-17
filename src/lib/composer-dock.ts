@@ -27,6 +27,14 @@ export const DOCK_VAR = "--composer-dock";
 /** Marks an element inside the scroller whose own styles read DOCK_VAR. */
 export const DOCK_PAD_ATTR = "data-dock-pad";
 
+const docks = new WeakMap<HTMLElement, () => void>();
+
+/** Brings the transcript's end inset to the composer's height now rather than at the observer's call later in the frame:
+ * rows measured meanwhile (a send arriving as the field empties) see the end where it will be drawn. */
+export function settleDockPad(scroller: HTMLElement): void {
+  docks.get(scroller)?.();
+}
+
 /** transcriptEndPad that reads the live height from DOCK_VAR, falling back to the measured one. */
 export function followedEndPad(composerHeightPx: number): string {
   return transcriptEndPad(composerHeightPx).replace(/^calc\((\d+px)/, `calc(var(${DOCK_VAR}, $1)`);
@@ -66,6 +74,8 @@ export function useComposerDockPad(ref: RefObject<HTMLElement | null>, scroller?
       setHeight(Math.max(live, el.getBoundingClientRect().height + (Number.isFinite(settling) ? settling : 0)));
     };
     apply(true);
+    const view = scrollerRef.current?.();
+    if (view) docks.set(view, () => apply(true));
     const observer = new ResizeObserver(() => apply());
     observer.observe(el);
     // a call's bar comes and goes beside the dock: watched while it is there, and measured as it arrives and leaves
@@ -82,7 +92,7 @@ export function useComposerDockPad(ref: RefObject<HTMLElement | null>, scroller?
     watchCall();
     const calls = main ? new MutationObserver(watchCall) : null;
     calls?.observe(main!, { childList: true });
-    return () => { observer.disconnect(); calls?.disconnect(); };
+    return () => { observer.disconnect(); calls?.disconnect(); if (view) docks.delete(view); };
   }, [ref]);
   const measured = height > 0 ? height : FALLBACK_COMPOSER_PX;
   return { pad: follows ? followedEndPad(measured) : transcriptEndPad(measured), height: measured };

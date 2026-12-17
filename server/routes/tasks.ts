@@ -68,7 +68,7 @@ export interface TaskRouteDeps {
   /** A new chat was started from this one (`from`, the composer's /new): its memory is captured. */
   leftForNewChat?(botId: string, fromThreadId: string, newThreadId: string): void;
   /** The bot's first message in a chat the person opened. */
-  greetNewChat?(botId: string, threadId: string, fromThreadId?: string): void;
+  greetNewChat?(botId: string, threadId: string): void;
   /** The conversation the bot opens to when threads are hidden. */
   mainThread?(botId: string): string | undefined;
   /** A conversation the person just started (/new, New conversation) becomes the bot's starred chat, where its automations

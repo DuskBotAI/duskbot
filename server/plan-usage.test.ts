@@ -811,7 +811,7 @@ describe("plan usage fetcher", () => {
     expect(parsed.weekly).toMatchObject({ available: true, usedPercent: 0, remainingPercent: 100, resetsAt: "2026-10-08T00:00:00.000Z" });
   });
 
-  it("reads Antigravity limits only through agy usage --json, never Google's internal endpoints, and holds a reading for 5 minutes unless refreshed", async () => {
+  it("reads Antigravity limits only through agy usage --json, never Google's internal endpoints, and holds a reading for 30 minutes unless refreshed", async () => {
     const fetchImpl = vi.fn<PlanFetch>(async () => jsonResponse({}, 404));
     let next: AntigravityUsageRead = { kind: "ok", body: AGY_USAGE_PRO };
     const antigravityUsage = vi.fn<AntigravityUsageReader>(async () => next);
@@ -836,7 +836,9 @@ describe("plan usage fetcher", () => {
     const refreshed = await loadPlanUsage({ accounts, refresh: true, now: NOW + 61_000, fetch: fetchImpl, credentials, antigravityUsage });
     expect(antigravityUsage).toHaveBeenCalledTimes(2);
     expect(refreshed.providers[0]?.weekly).toMatchObject({ usedPercent: 0 });
-    await loadPlanUsage({ accounts, now: NOW + 61_000 + 5 * 60_000, fetch: fetchImpl, credentials, antigravityUsage });
+    await loadPlanUsage({ accounts, now: NOW + 61_000 + 10 * 60_000, fetch: fetchImpl, credentials, antigravityUsage });
+    expect(antigravityUsage).toHaveBeenCalledTimes(2);
+    await loadPlanUsage({ accounts, now: NOW + 61_000 + 30 * 60_000, fetch: fetchImpl, credentials, antigravityUsage });
     expect(antigravityUsage).toHaveBeenCalledTimes(3);
     expect(fetchImpl).not.toHaveBeenCalled();
   });

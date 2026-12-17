@@ -22,6 +22,8 @@ export const REPORT_MS = 2000;
 export const REPORT_MIN_BYTES = 256 * 1024;
 export const REPORT_BYTES = 8 * 1024 * 1024;
 
+export const RELAY_ROBOTS = "User-agent: *\nDisallow: /\n";
+
 /** close codes the relay sends */
 export const CLOSE = Object.freeze({ replaced: 4000, reRegistered: 4001, unpaired: 4002, tooFast: 4003, forgotten: 4004, peerGone: 4005 });
 

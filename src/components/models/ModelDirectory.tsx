@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { Loader2, Search, X } from "../../icons";
 import { PROVIDER_SECTIONS, type ProviderSection } from "../../../shared/model-providers";
-import type { SearchHit } from "../../../shared/model-search";
+import { searchTokens, type SearchHit } from "../../../shared/model-search";
 import { useStore } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
@@ -80,7 +80,7 @@ export function ModelDirectory() {
           <p data-model-directory-place className="m-0 text-[12px] leading-4 text-ink-tertiary">{placeLine(answer.place)}</p>
         </div>
         {query.trim()
-          ? <SearchResults hits={hits} query={query} onConnect={open} />
+          ? <SearchResults hits={hits} query={query} onConnect={open} providers={matchingProviders([...offered, ...answer.more.map(moreProvider)], query)} />
           : (
             <>
               {PROVIDER_SECTIONS.filter((section) => section !== "more").map((section) => (
@@ -123,7 +123,39 @@ function ProviderSectionRows({ section, providers, onOpen }: { section: Provider
   );
 }
 
-function SearchResults({ hits, query, onConnect }: { hits: SearchHit[] | null; query: string; onConnect: (providerId: string, model?: string) => void }) {
+/** Providers whose name or id has every word of the search, connected first: "minimax" finds MiniMax itself, not only
+ *  its models through a router. */
+export function matchingProviders(providers: readonly ProviderInfo[], query: string): ProviderInfo[] {
+  const tokens = searchTokens(query);
+  if (!tokens.length) return [];
+  const seen = new Set<string>();
+  return providers
+    .filter((provider) => {
+      if (seen.has(provider.id)) return false;
+      seen.add(provider.id);
+      // a word has to start with each search word: "llama" is a model family, not Ollama
+      const words = `${provider.label} ${provider.id}`.toLowerCase().replace(/[-_./:()[\]]+/gu, " ").split(/\s+/u);
+      return tokens.every((token) => words.some((word) => word.startsWith(token)));
+    })
+    .sort((a, b) => Number(b.connected.length > 0) - Number(a.connected.length > 0))
+    .slice(0, 6);
+}
+
+function SearchResults({ hits, query, onConnect, providers }: { hits: SearchHit[] | null; query: string; onConnect: (providerId: string, model?: string) => void; providers: ProviderInfo[] }) {
+  const providerRows = providers.length > 0 && (
+    <div role="group" aria-label={t("models.directory.providers")} data-model-directory-providers className="mt-1 flex flex-col">
+      <div className="px-2 pb-0.5 pt-1.5 text-[11px] font-medium leading-4 text-ink-tertiary">{t("models.directory.providers")}</div>
+      {providers.map((provider) => {
+        const status = providerStatus(provider);
+        return (
+          <NavRow key={provider.id} data-provider-row={provider.id} title={provider.label}
+            hint={provider.note ?? (provider.modelCount ? t("models.directory.modelCount", { count: provider.modelCount }) : undefined)}
+            value={<span className={cn(status.tone === "warn" && "text-warning")}>{status.text}</span>}
+            onClick={() => onConnect(provider.id)} />
+        );
+      })}
+    </div>
+  );
   if (hits === null) {
     return (
       <div role="status" className="flex items-center gap-2 px-3 py-2 text-[13px] text-ink-tertiary">
@@ -131,9 +163,10 @@ function SearchResults({ hits, query, onConnect }: { hits: SearchHit[] | null; q
       </div>
     );
   }
-  if (!hits.length) return <p role="status" className="m-0 px-3 py-3 text-[13px] text-ink-secondary">{t("model.noMatch", { query: query.trim() })}</p>;
+  if (!hits.length) return providerRows || <p role="status" className="m-0 px-3 py-3 text-[13px] text-ink-secondary">{t("model.noMatch", { query: query.trim() })}</p>;
   return (
     <div data-model-directory-results className="flex flex-col">
+      {providerRows}
       {hits.map((hit) => (
         <div key={`${hit.group.providerId}:${hit.group.instanceId ?? ""}`} role="group" aria-label={hit.group.label} className="mt-1 flex flex-col">
           <div className="flex items-center gap-2 px-2 pb-0.5 pt-1.5">

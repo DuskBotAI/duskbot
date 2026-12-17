@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { launchVerificationServer, runControlDusk } from "../scripts/control-dusk.ts";
 import { agentsToolList } from "./drivers/agents-mcp.ts";
 
-const ARTIFACT_TOOLS = ["create_artifact", "update_artifact", "list_artifacts"];
+const ARTIFACT_TOOLS = ["create_artifact", "update_artifact", "list_artifacts", "share_artifact"];
 
 async function observe(artifacts: "0" | undefined) {
   const { DUSK_ARTIFACTS: _inherited, ...env } = process.env;
@@ -25,7 +25,7 @@ async function observe(artifacts: "0" | undefined) {
       listStatus: list.status,
       agentsSwitch: agentsEnv.DUSK_ARTIFACTS,
       tools: agentsToolList(agentsEnv).available.map((tool) => tool.name).filter((name) => ARTIFACT_TOOLS.includes(name)),
-      promptLine: String(dump.systemPrompt ?? "").includes("as an artifact (create_artifact)"),
+      promptLine: String(dump.systemPrompt ?? "").includes("goes in an artifact (create_artifact) unasked"),
       prompted: String(dump.systemPrompt ?? "").length > 0,
     };
   } finally {

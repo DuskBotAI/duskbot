@@ -38,14 +38,17 @@ describe("a reply growing while the transcript follows its end", () => {
     expect(growthHold(scroller, transcript)).toBe(660);
   });
 
-  it("on the iPhone with the keyboard up, rests the reply's top under the header on screen, not in the part lifted above it", () => {
-    // inherited from the phone shell in the app; happy-dom computes no custom properties
-    const vars: Record<string, string> = { "--glass-top": "61px", "--m-lift": "302px" };
-    vi.spyOn(window, "getComputedStyle").mockReturnValue({ getPropertyValue: (name: string) => vars[name] ?? "" } as CSSStyleDeclaration);
-    row(1200, "start");
-    height = 2400;
-    scroller.scrollTop = 400;
-    expect(growthHold(scroller, transcript)).toBe(1200 - 61 - 302 - 40);
+  it("on the phone never stops: the view stays pinned to the newest line, keyboard up or not", () => {
+    document.documentElement.dataset.mobileApp = "ios";
+    try {
+      const vars: Record<string, string> = { "--glass-top": "61px", "--m-lift": "302px" };
+      vi.spyOn(window, "getComputedStyle").mockReturnValue({ getPropertyValue: (name: string) => vars[name] ?? "" } as CSSStyleDeclaration);
+      row(1200, "start");
+      height = 2400;
+      expect(growthHold(scroller, transcript)).toBeNull();
+    } finally {
+      delete document.documentElement.dataset.mobileApp;
+    }
   });
 
   it("leaves growth after the person's own message to the usual follow", () => {

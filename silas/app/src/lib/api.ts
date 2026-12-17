@@ -167,6 +167,7 @@ export const api = {
   browserTakeOver: (botId: string) => invoke<PaneState>("browser_take_over", { botId }),
   browserHandBack: (botId: string) => invoke<PaneState>("browser_hand_back", { botId }),
   gmailConnect: (request: GmailConnect) => invoke<CheckOutcome>("gmail_connect", { request }),
+  googleClientSource: () => invoke<string | null>("google_client_source"),
   jobsScan: (chatId: string | null) => invoke<CheckOutcome>("jobs_scan", { chatId }),
 
   /** Every routine, or only one bot's. */

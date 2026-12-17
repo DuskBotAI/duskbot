@@ -81,6 +81,7 @@ fn main() {
         connectors::browser_apply,
         connectors::browser_read_jobs,
         connectors::gmail_connect,
+        connectors::google_client_source,
         connectors::connectors_list,
         connectors::connector_save,
         connectors::connector_delete,

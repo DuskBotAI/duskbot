@@ -16,17 +16,26 @@
   let password = $state("");
   let busy = $state(false);
   let gmail = $state<{ text: string; ok: boolean } | null>(null);
+  /** "saved" once Silas has the Google client, a found client file's path, or null when it must ask. */
+  let clientSource = $state<string | null>(null);
 
-  /** Reconnecting reuses the client file Silas already has; a first connection asks for it. */
-  async function connectOauth(reuse = false) {
+  $effect(() => {
+    api.googleClientSource().then((source) => (clientSource = source), () => (clientSource = null));
+  });
+
+  /** Asks for the client file only when Silas has none saved and found none in Downloads, Desktop or Documents. */
+  async function connectOauth(chooseFile = false) {
     busy = true;
     gmail = null;
     try {
-      const clientFile = reuse ? undefined : await pickFile("Google desktop client file", ["json"]);
-      if (!reuse && !clientFile) return;
+      const clientFile = chooseFile || !clientSource ? await pickFile("Google desktop client file", ["json"]) : null;
+      if ((chooseFile || !clientSource) && !clientFile) return;
       const outcome = await api.gmailConnect({ mode: "oauth", clientFile: clientFile ?? undefined });
       gmail = { text: outcome.message, ok: outcome.ok };
-      if (outcome.ok) onConnected();
+      if (outcome.ok) {
+        clientSource = "saved";
+        onConnected();
+      }
     } catch (error) {
       gmail = { text: errorText(error), ok: false };
     } finally {
@@ -56,7 +65,7 @@
 {#if upgrade}
   <div class="upgrade">
     <p class="note warn-text">{upgrade}</p>
-    <button class="btn small" onclick={() => connectOauth(true)} disabled={busy}>Reconnect with Google</button>
+    <button class="btn small" onclick={() => connectOauth()} disabled={busy}>Reconnect with Google</button>
   </div>
 {/if}
 <div class="seg" role="tablist">
@@ -80,9 +89,19 @@
       <button class="link" onclick={() => openExternal("https://console.cloud.google.com/auth/audience")}>OAuth audience page</button>,
       choose <em>Publish app</em>. While it stays in testing, Google signs Silas out every 7 days.
     </li>
-    <li>Choose Connect and pick that file. One Google sign-in opens Gmail, Drive, Docs, Sheets and Calendar; tick every box.</li>
+    <li>Choose Connect. One Google sign-in opens Gmail, Drive, Docs, Sheets and Calendar; tick every box.</li>
   </ol>
-  <div class="row"><button class="btn primary" onclick={() => connectOauth()} disabled={busy}>Connect with Google</button></div>
+  {#if clientSource === "saved"}
+    <p class="note ok-text">Silas already has your Google client, so Connect goes straight to Google’s sign-in.</p>
+  {:else if clientSource}
+    <p class="note ok-text">Found your Google client file: {clientSource.split(/[\\/]/).pop()}. Connect uses it and remembers it.</p>
+  {:else}
+    <p class="note">Connect asks for the downloaded JSON file once. Silas remembers it after that.</p>
+  {/if}
+  <div class="row">
+    <button class="btn primary" onclick={() => connectOauth()} disabled={busy}>Connect with Google</button>
+    {#if clientSource}<button class="btn ghost" onclick={() => connectOauth(true)} disabled={busy}>Use a different client file</button>{/if}
+  </div>
 {:else}
   <form class="form" onsubmit={connectPassword}>
     <p class="note">

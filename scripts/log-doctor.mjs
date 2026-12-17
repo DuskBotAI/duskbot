@@ -114,10 +114,25 @@ export function parseBracketed(line) {
   return match ? { at: Date.parse(match[1]), text: match[2] } : null;
 }
 
-/** "iso OUT|ERR message" (prozessor's per-project logs) */
+/** a service's own trail event, printed as one JSON line; null for any other text */
+function trailEvent(text) {
+  if (!text.startsWith('{"ts":"')) return null;
+  try {
+    const event = JSON.parse(text);
+    return typeof event?.ev === "string" ? event : null;
+  } catch { return null; }
+}
+
+/** "iso OUT|ERR message" (prozessor's per-project logs); a trail event in it counts as on this computer: only what went wrong or slowly */
 export function parseProzessor(line) {
   const match = /^(\d{4}-\d\d-\d\dT[\d:.]+Z)\s+(OUT|ERR)\s?(.*)$/.exec(line);
-  return match ? { at: Date.parse(match[1]), text: match[3], hint: match[2] === "ERR" ? "error" : null } : null;
+  if (!match) return null;
+  const at = Date.parse(match[1]), event = trailEvent(match[3]);
+  if (event) {
+    const said = trailLine(event);
+    return said ? { ...said, at } : null;
+  }
+  return { at, text: match[3], hint: match[2] === "ERR" ? "error" : null };
 }
 
 /** nginx's error.log: "2026/11/14 00:18:24 [error] pid#tid: *conn message, client: ..., server: host, ..." */

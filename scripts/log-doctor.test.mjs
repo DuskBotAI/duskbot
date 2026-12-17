@@ -45,6 +45,11 @@ describe("scripts/log-doctor.mjs", () => {
   it("reads each log's own format, with its time", () => {
     expect(parseBracketed("[2026-11-13T21:13:45.365Z] two places: x")).toEqual({ at: Date.parse("2026-11-13T21:13:45.365Z"), text: "two places: x" });
     expect(parseProzessor("2026-11-12T04:03:22.644Z ERR persistence: waiting")).toMatchObject({ text: "persistence: waiting", hint: "error" });
+    const request = (fields) => `2026-12-11T15:07:00.125Z OUT ${JSON.stringify({ ts: "2026-12-11T15:07:00.124Z", ev: "cloud.req", src: "cloud", cid: "eb7829201d8dfc06", method: "POST", path: "/api/cloud/desktop/pairing", run: "5ad39baf", ...fields })}`;
+    expect(parseProzessor(request({ status: 200, ms: 520 }))).toBeNull();
+    expect(parseProzessor(request({ status: 503, ms: 12 }))).toMatchObject({ at: Date.parse("2026-12-11T15:07:00.125Z"), text: "trail cloud.req: POST /api/cloud/desktop/pairing answered 503", hint: "error" });
+    expect(parseProzessor(request({ status: 200, ms: 5200 })).text).toBe("trail cloud.req: slow POST /api/cloud/desktop/pairing (over 3 s, via ?)");
+    expect(parseProzessor('2026-12-11T15:07:00.125Z OUT {"ts":"cut off')).toMatchObject({ text: '{"ts":"cut off' });
     const nginx = parseNginxError('2026/11/14 05:49:55 [error] 994496#994496: *376478 connect() failed (111: Connection refused) while connecting to upstream, client: 1.2.3.4, server: link.apps.siddz.com, request: "GET /v1/tunnels/wd7bya4ia4/to-app?x=1 HTTP/2.0", upstream: "http://127.0.0.1:3101/"');
     expect(nginx.text).toBe("nginx error: connect() failed (111: Connection refused) while connecting to upstream, server: link.apps.siddz.com GET /v1/tunnels/wd7bya4ia4/to-app");
     expect(nginx.at).toBe(Date.parse("2026-11-14T05:49:55Z"));

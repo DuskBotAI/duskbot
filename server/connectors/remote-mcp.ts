@@ -85,6 +85,7 @@ const OPEN: readonly Row[] = [
   ["deepwiki", "DeepWiki", "https://mcp.deepwiki.com/mcp", "deepwiki.com", "developer research", "Ask about any public GitHub repository"],
   ["microsoftlearn", "Microsoft Learn", "https://learn.microsoft.com/api/mcp", "learn.microsoft.com", "developer research", "Search Microsoft's official docs and code samples"],
   ["cloudflaredocs", "Cloudflare Docs", "https://docs.mcp.cloudflare.com/mcp", "developers.cloudflare.com", "developer", "Search Cloudflare's developer docs"],
+  ["keenable", "Keenable", "https://api.keenable.ai/mcp-public", "keenable.ai", "search", "Web search and any page as clean markdown"],
 ];
 
 const app = (auth: "oauth" | "none") => ([id, label, url, domain, category, description]: Row): DirectoryApp => ({

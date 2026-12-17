@@ -12,7 +12,7 @@ function page(items: ArtifactRecord[], query: ListQuery) {
     .sort(newestFirst).slice(0, query.limit).map(copy);
 }
 
-export function createMemoryRepo(): ArtifactsRepo & { audit: AuditRecord[] } {
+export function createMemoryRepo(): ArtifactsRepo & { audit: AuditRecord[]; all(): ArtifactRecord[] } {
   const artifacts = new Map<string, ArtifactRecord>();
   const versions = new Map<string, VersionRecord>();
   const members = new Map<string, MemberRecord>();
@@ -25,6 +25,7 @@ export function createMemoryRepo(): ArtifactsRepo & { audit: AuditRecord[] } {
   const audit: AuditRecord[] = [];
   return {
     audit,
+    all: () => [...artifacts.values()].map(copy),
     async insertArtifact(record) { if (artifacts.has(record._id)) throw new DuplicateError(); artifacts.set(record._id, copy(record)); },
     async getArtifact(id) { const found = artifacts.get(id); return found ? copy(found) : null; },
     async claimHead(id, from, states, set) {

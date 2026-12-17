@@ -197,6 +197,9 @@ const __APP_VERSION__: string;
       organization?: import("../../electron/managed-desktop.mjs").ManagedDesktopBridge;
       accountGate?: import("../components/account-gate/bridge").AccountGateBridge;
       cloudAccount?: import("../../electron/cloud-account.mjs").CloudAccountBridge;
+      /** Links each of the person's own servers to the app's dusk account for artifacts now, instead of at the next pass.
+       * Absent in desktop builds before it. */
+      artifactsLink?: { now(): Promise<{ linked: number }> };
       accounts?: import("../../electron/cloud-account.mjs").AccountsBridge;
       accountSheet?: import("../../electron/cloud-account.mjs").AccountSheetBridge;
       /** Either page in this app: the one-time move's line (on its way, what arrived, coming home). */

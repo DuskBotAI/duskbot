@@ -41,7 +41,8 @@ export {
 export interface GlassFrame { x: number; y: number; w: number; h: number }
 
 export interface GlassHeader {
-  back: GlassFrame;
+  /** null beside the chat list, where there is nowhere to go back to */
+  back: GlassFrame | null;
   title: GlassFrame;
   right: GlassFrame | null;
   name: string;
@@ -121,6 +122,8 @@ export interface GlassState {
   jump?: GlassJump | null;
   /** the button is mounted but covered by a sheet or menu, so the page's own stands in at once */
   jumpHandoff?: boolean;
+  /** the chat shows beside the list: the list's bar stays and the composer keeps its own width while typing */
+  split?: boolean;
   /** a call's bar has the composer's place: the composer fades out under it as it comes, and back in as it goes, instead
    * of swapping at once (apps before 1.4 ignore it) */
   call?: boolean;
@@ -482,14 +485,14 @@ function readHeader(nav: Element, dx: number): GlassHeader | null {
   const back = nav.querySelector("[data-glass=back]");
   const title = nav.querySelector("[data-glass=title]");
   const right = nav.querySelector<HTMLElement>("[data-glass=right]");
-  if (!back || !title) return null;
+  if (!title) return null;
   return {
-    back: restingFrame(back, dx),
+    back: back ? restingFrame(back, dx) : null,
     title: restingFrame(title, dx),
     right: right ? restingFrame(right, dx) : null,
     name: title.querySelector("[data-glass-name]")?.textContent ?? "",
     live: Boolean(right?.querySelector("[data-glass-live]")),
-    backLabel: back.getAttribute("aria-label") ?? "",
+    backLabel: back?.getAttribute("aria-label") ?? "",
     titleLabel: title.getAttribute("aria-label") ?? "",
     rightLabel: right?.getAttribute("aria-label") ?? "",
   };
@@ -710,6 +713,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     let sentAt = 0;
     let composerShown = false;
     let flying = false;
+    let jumpNative = false;
     const handoff = composerHandoff();
     const sends = sendClearing((flight, took) => glass.answerSend?.(flight, took));
     const thumbCache: ThumbCache = { src: "", data: null };
@@ -722,7 +726,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
     const chat = () => root.querySelector<HTMLElement>("[data-mobile-chat]");
     const nav = () => chat()?.querySelector<HTMLElement>("[data-glass-nav]") ?? null;
     const shell = () => chat()?.querySelector<HTMLElement>('[data-tour="composer"]') ?? null;
-    const jump = () => chat()?.querySelector<HTMLElement>(".chat-jump") ?? null;
+    const jump = () => chat()?.querySelector<HTMLElement>(".chat-jump:not([data-leaving])") ?? null;
 
     // the page is measured each frame only while something outside the transcript changed in the last half second or a
     // page slides; otherwise four times a second, so a resting or streaming chat does not restyle every frame for it
@@ -781,7 +785,9 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
       const chatEl = chat();
       const navEl = nav();
       const shellEl = shell();
-      const left = chatEl?.closest(".mobile-page")?.getBoundingClientRect().left ?? 0;
+      // the page's slide offset inside its stack, which sits off the screen's edge on a wide screen
+      const page = chatEl?.closest(".mobile-page");
+      const left = page ? page.getBoundingClientRect().left - (page.parentElement?.getBoundingClientRect().left ?? 0) : 0;
       const title = navEl?.querySelector("[data-glass=title]");
       const header = chatEl && navEl && title && !covered(title, chatEl) ? readHeader(navEl, left) : null;
       // the line the page's composer rests on, read live: a bottom inset that settles after the chat opened (a cold start
@@ -811,6 +817,7 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         handoff: Boolean(chatEl) && (!header || !nativeComposer),
         ...(glass.jump ? { jump: nativeJump, ...(jumpHidden ? { jumpHandoff: true } : {}) } : {}),
         ...(calling ? { call: true } : {}),
+        ...(html.dataset.split !== undefined ? { split: true } : {}),
       };
       // the pill's picture goes before the update that shows it: a chat's header never arrives with the last chat's
       // avatar, and a new name brings its avatar along. A drawn one is checked again once a second, never mid-slide;
@@ -831,7 +838,8 @@ export function useNativeGlass(platform: MobilePlatform, rootRef: RefObject<HTML
         flying = flies;
         setSendFlyer(flies ? { fly: glass.flight!, shift: glass.shiftFlight!, end: glass.endFlight!, plan: glass.planFlight!, drop: glass.dropFlight! } : null);
       }
-      flag("nativeGlassJump", Boolean(nativeJump));
+      jumpNative = Boolean(nativeJump) || (jumpNative && Boolean(chatEl?.querySelector(".chat-jump[data-leaving]")));
+      flag("nativeGlassJump", jumpNative);
       if (nativeOwns !== composerShown) {
         composerShown = nativeOwns;
         kbTrace(composerShown ? "native composer" : "page composer", { why: composerShown ? "shown" : handoff.refusal() ?? (chatEl ? handoffReason(shellEl, chatEl, allowReply, allowAttachments) : "chat closed") });

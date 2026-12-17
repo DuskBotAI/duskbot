@@ -28,11 +28,13 @@ it("carries on a turn that announced a step it never took, once, and the person 
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Compare the three best-selling budget keyboards.");
     await expect.poll(async () => (await texts(bot.activeTaskId)).some((row) => row.text === "The cheapest is the Redragon K552 at 2,289."), { timeout: 30_000 }).toBe(true);
     const rows = await texts(bot.activeTaskId);
-    expect(rows.filter((row) => row.kind === "activity" && row.tool?.name === "recovery: Continuing: finishing the job")).toHaveLength(1);
-    expect(readFileSync(prompts, "utf8")).toContain(JSON.stringify(continueNote({ kind: "next" })).slice(1, -1));
+    const note = JSON.stringify(continueNote({ kind: "next" })).slice(1, -1);
+    expect(readFileSync(prompts, "utf8").split(note).length - 1).toBe(1);
+    // carrying on adds no "Continuing:" row to the chat: the bot's next message is the sign
+    expect(rows.filter((row) => row.kind === "activity" && row.tool?.name?.startsWith("recovery: "))).toEqual([]);
     // the result is not an announcement, so nothing carries on a second time
     await new Promise((resolve) => setTimeout(resolve, 1_500));
-    expect((await texts(bot.activeTaskId)).filter((row) => row.kind === "activity" && row.tool?.name?.startsWith("recovery: "))).toHaveLength(1);
+    expect(readFileSync(prompts, "utf8").split(note).length - 1).toBe(1);
   } finally {
     await fixture.close();
     rmSync(scratch, { recursive: true, force: true });

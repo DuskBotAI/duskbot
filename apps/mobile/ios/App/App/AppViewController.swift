@@ -128,6 +128,20 @@ class AppViewController: CAPBridgeViewController {
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         root.addSubview(web)
         view = root
+        watchHinge()
+    }
+
+    /// Marks the page on a phone with a hinge (iPhone Duo). Apple asks that layout follow size and safe areas, never the
+    /// hinge's state, so the page only learns that one exists.
+    private func watchHinge() {
+        guard #available(iOS 27.1, *) else { return }
+        view.addInteraction(UIHingeInteraction { [weak self] interaction, update in
+            guard update.hinge != nil, let self, let web = self.webView else { return }
+            self.view.removeInteraction(interaction)
+            let flag = "document.documentElement.dataset.foldable = '';"
+            web.configuration.userContentController.addUserScript(WKUserScript(source: flag, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            web.evaluateJavaScript(flag)
+        })
     }
 }
 

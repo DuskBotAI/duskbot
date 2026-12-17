@@ -1,4 +1,4 @@
-import { PHONE_SEND_FLOW, glideOffset } from "@/hooks/use-arrival-flow";
+import { SEND_FLIGHT_MS, SEND_MOTION, glideOffset } from "@/hooks/use-arrival-flow";
 import { sendFlyer, type FlightTarget } from "@/lib/composer-words";
 
 type Rect = FlightTarget["bubble"];
@@ -44,11 +44,20 @@ export function noteRestingBubble(bubble: Rect): void {
 }
 
 /** How far the list holding `log` still has to scroll to show its end. Its own scroller, never the wrapper that clips the
- * column while it glides: that one counts the glide's offset as overflow, and a long send read as a list scrolled up. */
+ * column while it glides: that one counts the glide's offset as overflow, and a long send read as a list scrolled up.
+ * A list too short to scroll is at its end: what lies around it (the chat's own frame) is never its overflow. */
 export function distanceToEnd(log: HTMLElement): number {
-  let scroller: HTMLElement | null = log.closest<HTMLElement>(".glass-scroller") ?? log;
-  while (scroller && scroller.scrollHeight <= scroller.clientHeight + 1) scroller = scroller.parentElement;
+  const scroller = log.closest<HTMLElement>(".glass-scroller") ?? scrollContainer(log);
   return scroller ? Math.max(0, scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight) : 0;
+}
+
+/** The nearest box that scrolls its content, overflowing now or not. */
+function scrollContainer(el: HTMLElement): HTMLElement | null {
+  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+    const overflow = getComputedStyle(node).overflowY;
+    if (overflow === "auto" || overflow === "scroll") return node;
+  }
+  return null;
 }
 
 /** The gap the list leaves above the composer's bottom when it rests at its end: the last row's bottom, once the list is
@@ -126,7 +135,7 @@ export function planFlight(text: string, duration: number, reduced: boolean): Fl
     radii: ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"].map(n),
     ground: probeStyle.backgroundColor, ink: probeStyle.color,
     fontSize: parseFloat(probeStyle.fontSize) || 17, lineHeight: parseFloat(probeStyle.lineHeight) || 24,
-    duration, reduced,
+    duration, spring: SEND_MOTION.rise, across: SEND_MOTION.across, reduced,
   };
   if (box.width > 0 && box.height > 0) noteShape(probe, probeStyle);
   host.replaceChildren();
@@ -183,7 +192,7 @@ function planLatest(): void {
   const flyer = sendFlyer();
   if (!flyer || planned?.text === latest) return;
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  flyer.plan(reduced ? null : planFlight(latest, PHONE_SEND_FLOW.duration, false));
+  flyer.plan(reduced ? null : planFlight(latest, SEND_FLIGHT_MS, false));
   planned = { text: latest, shape: wordsShape(latest) };
 }
 

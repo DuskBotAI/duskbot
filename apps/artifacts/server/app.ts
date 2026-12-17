@@ -16,7 +16,7 @@ import { verifyBotToken } from "./auth/tokens.ts";
 import { botRoutes } from "./bot/routes.ts";
 import type { ArtifactsConfig } from "./config.ts";
 import type { Ctx, Deps } from "./context.ts";
-import type { ArtifactsRepo } from "./db/types.ts";
+import type { ArtifactRecord, ArtifactsRepo } from "./db/types.ts";
 import type { Role } from "../../../shared/artifacts.ts";
 import type { DocStore, DocVersionSink } from "./doc-store.ts";
 import { HttpError, fail, match, readJson, send, sendBytes, type Route } from "./http.ts";
@@ -24,6 +24,9 @@ import { createLimiter, type Limiter } from "./rate.ts";
 import { reportRoutes } from "./reports/routes.ts";
 import { ROBOTS_TAG, SHELL_ROBOTS_TXT, setBaseHeaders, setShellHeaders, shellCsp } from "./security/headers.ts";
 import { shareRoutes } from "./share/routes.ts";
+import { createModeration, type Moderation } from "./moderation/moderation.ts";
+import type { ScanRunner } from "./moderation/runner.ts";
+import { createMemoryModerationStore, type ModerationStore } from "./moderation/store.ts";
 
 /** an IPv6 address's /56, from the /64 the REST limits key on; anything else as it is */
 export function liveIp(address: string): string {
@@ -55,6 +58,8 @@ export interface AppOptions {
   log?: (line: string) => void;
   /** a request that failed unexpectedly, for the error reporter */
   onError?: (error: unknown) => void;
+  /** the automatic check's state (MongoDB in production, memory otherwise), its scan runner and the user-content probe */
+  moderation?: { store?: ModerationStore; runner?: ScanRunner; probeUsercontent?: () => Promise<{ ok: boolean; status: number | null }> };
 }
 
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -72,8 +77,13 @@ export function createArtifactsApp(options: AppOptions) {
   const sessions = createSessions({ repo, secret: config.sessionSecret, secure: config.publicUrl.startsWith("https:"), accounts: options.accounts, now, log });
   const liveTokens = createLiveTokens(config.sessionSecret, now);
   const service = createArtifactService({ repo, objects: options.objects, docs: options.docs({ cutDocVersion: (id, version) => service.cutDocVersion(id, version) }), limiter, publicUrl: config.publicUrl, secret: config.sessionSecret,
-    publicViewing: config.publicViewing, linkEdit: config.linkEdit, live: options.live, mail: options.mail, accounts: options.accounts, reportEmails: config.reportEmails, now, log });
-  const deps: Deps = { config, repo, service, sessions, liveTokens, limiter, accounts: options.accounts, log };
+    publicViewing: config.publicViewing, linkEdit: config.linkEdit, live: options.live, mail: options.mail, accounts: options.accounts, reportEmails: config.reportEmails, now, log,
+    onChange: (record, why, sharerIp) => moderation.changed(record, why, sharerIp) });
+  const moderation: Moderation = createModeration({ repo, service, store: options.moderation?.store ?? createMemoryModerationStore(() => "all" in repo ? (repo as { all(): ArtifactRecord[] }).all() : []),
+    scanning: config.moderation, autoHold: config.autoHold, publicUrl: config.publicUrl, usercontentOrigin: config.usercontentOrigin, reportEmails: config.reportEmails, mail: options.mail ?? null,
+    closeLive: id => { try { options.live?.closeArtifact(id); } catch (error) { log(`live: closing ${id} failed (${(error as Error).message})`); } },
+    runner: options.moderation?.runner, probeUsercontent: options.moderation?.probeUsercontent, now, log });
+  const deps: Deps = { config, repo, service, sessions, liveTokens, limiter, accounts: options.accounts, log, moderation };
   /** an account whose bot reaches this service before its person ever signed in here: what was shared with its address waits for it */
   async function firstSeen(accountId: string) {
     if (!options.accounts) return null;
@@ -87,7 +97,7 @@ export function createArtifactsApp(options: AppOptions) {
       return null;
     }
   }
-  const routes: Route<Ctx>[] = [...authRoutes(deps), ...artifactRoutes(deps), ...shareRoutes(deps), ...reportRoutes(deps), ...adminRoutes(deps), ...botRoutes(deps)];
+  const routes: Route<Ctx>[] = [...authRoutes(deps), ...artifactRoutes(deps), ...shareRoutes(deps), ...reportRoutes(deps), ...adminRoutes(deps, databaseAnswers), ...botRoutes(deps)];
   const csp = shellCsp({ publicUrl: config.publicUrl, usercontentOrigin: config.usercontentOrigin });
   const shellHost = new URL(config.publicUrl).host;
   const usercontentHost = new URL(config.usercontentOrigin).host;
@@ -136,7 +146,7 @@ export function createArtifactsApp(options: AppOptions) {
           const body = await ctx.body(BOT_BODY_PREVIEW);
           if (typeof body.botName === "string") botName = body.botName.replace(/\s+/g, " ").trim().slice(0, 60) || undefined;
         }
-        return { accountId: check.payload.sub, email: account?.email || null, kind: "bot", ipHash, networkHash, account, ...(botName ? { botName } : {}) };
+        return { accountId: check.payload.sub, email: account?.email || null, kind: "bot", ipHash, networkHash, account, scope: check.payload.scope, ...(botName ? { botName } : {}) };
       },
       body: (maxBytes = 64 * 1024) => (parsed ??= Number(req.headers["content-length"] ?? 0) > 0 || req.headers["transfer-encoding"] !== undefined ? readJson(req, maxBytes) : Promise.resolve({})),
     };
@@ -232,6 +242,6 @@ export function createArtifactsApp(options: AppOptions) {
   const liveClientKey = (req: IncomingMessage) => createHmac("sha256", config.sessionSecret).update(`live:${liveIp(clientIp(req, config.trustProxy))}`).digest("base64url").slice(0, 22);
   const liveSignedIn = async (req: IncomingMessage) => !!(await sessions.read(req));
 
-  return { handle, upgrade, service, sessions, liveTokens, verifyLiveToken: liveTokens.verify, liveAccess, liveClientKey, liveSignedIn, limiter, sweep: () => service.sweep() };
+  return { handle, upgrade, service, sessions, liveTokens, verifyLiveToken: liveTokens.verify, liveAccess, liveClientKey, liveSignedIn, limiter, sweep: () => service.sweep(), moderation };
 }
 export type ArtifactsApp = ReturnType<typeof createArtifactsApp>;

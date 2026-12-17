@@ -49,13 +49,13 @@ async function connected(over: Partial<ArtifactFrameOptions> = {}, mode: "site" 
 
 describe("the shim frame", () => {
   it("has the exact sandbox for each mode, and no referrer", () => {
-    expect(outerSandbox("site")).toBe("allow-scripts allow-same-origin");
-    expect(outerSandbox("opaque")).toBe("allow-scripts");
+    expect(outerSandbox("site")).toBe("allow-scripts allow-same-origin allow-forms");
+    expect(outerSandbox("opaque")).toBe("allow-scripts allow-forms");
     const { frame } = mount();
-    expect(frame.frame.getAttribute("sandbox")).toBe("allow-scripts");
+    expect(frame.frame.getAttribute("sandbox")).toBe("allow-scripts allow-forms");
     expect(frame.frame.getAttribute("allow")).toBe("fullscreen; clipboard-write");
     expect(frame.frame.getAttribute("referrerpolicy")).toBe("no-referrer");
-    expect(mount({}, "site").frame.frame.getAttribute("sandbox")).toBe("allow-scripts allow-same-origin");
+    expect(mount({}, "site").frame.frame.getAttribute("sandbox")).toBe("allow-scripts allow-same-origin allow-forms");
   });
 
   it("names its parent in the query and a fresh 128-bit nonce in the fragment, nothing else", () => {

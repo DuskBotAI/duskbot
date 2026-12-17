@@ -13,6 +13,7 @@ import { openMongoRepo } from "./db/mongo.ts";
 import type { ArtifactsRepo } from "./db/types.ts";
 import { SHELL_ROBOTS_TXT, shellCsp } from "./security/headers.ts";
 import { client, startFixture, unzip, type Fixture, PUBLIC_URL } from "./test-harness.ts";
+import { RATE_LIMITS } from "./rate.ts";
 
 const DAY = 86_400_000;
 const HTML = "<!doctype html><h1>One</h1>";
@@ -445,6 +446,51 @@ describe.each(stores)("the artifacts service on %s", (_name, makeRepo) => {
     expect((await bot.call("PUT", `/v1/bot/artifacts/${id}`, { body: { content: "x" }, headers: { authorization: `Bearer ${f.keys.token("acct_owner", { exp: 1 })}` } })).status).toBe(401);
     expect((await bot.call("PUT", `/v1/bot/artifacts/${id}`, { body: { content: "x" }, headers: { authorization: `Bearer ${f.keys.token("acct_stranger")}` } })).status).toBe(404);
     expect((await bot.call("GET", `/v1/artifacts/${id}`, { headers: auth })).status).toBe(404);
+  });
+
+  it("lets a bot change sharing only with bot:share, on its own account's artifact, to private, link or public, when the person asked", async () => {
+    const person = await owner("acct_owner", { createdAt: Date.now() - 2 * DAY });
+    const id = await makeApp(person);
+    const bot = client(f);
+    const as = (sub: string, scope = ["bot:write", "bot:share"]) => ({ authorization: `Bearer ${f.keys.token(sub, { scope })}` });
+    const share = (body: unknown, headers = as("acct_owner")) => bot.call("PUT", `/v1/bot/artifacts/${id}/share`, { body, headers, origin: null });
+    expect((await share({ level: "public", personAsked: true }, as("acct_owner", ["bot:write"]))).status).toBe(403);
+    expect((await share({ level: "public" })).body.error).toBe("not_asked");
+    expect((await share({ level: "invited", personAsked: true })).status).toBe(400);
+    expect((await share({ level: "public", personAsked: true }, as("acct_stranger"))).status).toBe(404);
+    expect((await f.repo.getArtifact(id))!.share.level).toBe("private");
+
+    const opened = await share({ level: "public", personAsked: true, botName: "Nova", chat: "thread-1", askHash: "h".repeat(32) });
+    expect(opened.status).toBe(200);
+    if ("audit" in f.repo) expect((f.repo.audit as Array<{ action: string; detail?: Record<string, unknown> }>).filter((row) => row.action === "share").at(-1)!.detail)
+      .toMatchObject({ level: "public", bot: "Nova", chat: "thread-1", askHash: "h".repeat(32) });
+    expect(opened.body.artifact).toMatchObject({ id, share: { level: "public" }, url: `${PUBLIC_URL}/a/${id}` });
+    expect((await client(f).call("GET", `/v1/artifacts/${id}`)).status).toBe(200);
+    expect((await share({ level: "private", personAsked: true })).body.artifact.share.level).toBe("private");
+    expect((await client(f).call("GET", `/v1/artifacts/${id}`)).status).toBe(404);
+
+    // another account's artifact the bot can open by its link stays theirs
+    await person.call("PUT", `/v1/artifacts/${id}/share`, { body: { level: "link" } });
+    const theirs = await share({ level: "public", personAsked: true }, as("acct_reader"));
+    expect(theirs).toMatchObject({ status: 403, body: { error: "not_owner" } });
+    expect((await f.repo.getArtifact(id))!.share.level).toBe("link");
+
+    const young = await owner("acct_young", { createdAt: Date.now() - 3_600_000 });
+    const youngId = await makeApp(young);
+    const gated = await bot.call("PUT", `/v1/bot/artifacts/${youngId}/share`, { body: { level: "link", personAsked: true }, headers: as("acct_young"), origin: null });
+    expect(gated).toMatchObject({ status: 403, body: { error: "share_gate" } });
+  });
+
+  it("counts a bot's sharing changes in a bucket of their own, so they never use up the person's Share button", async () => {
+    const person = await owner("acct_owner", { createdAt: Date.now() - 2 * DAY });
+    const id = await makeApp(person);
+    const headers = { authorization: `Bearer ${f.keys.token("acct_owner", { scope: ["bot:write", "bot:share"] })}` };
+    const bot = client(f);
+    for (let i = 0; i < RATE_LIMITS.botShareChanges.max; i++) {
+      expect((await bot.call("PUT", `/v1/bot/artifacts/${id}/share`, { body: { level: i % 2 ? "private" : "link", personAsked: true }, headers, origin: null })).status).toBe(200);
+    }
+    expect((await bot.call("PUT", `/v1/bot/artifacts/${id}/share`, { body: { level: "public", personAsked: true }, headers, origin: null })).status).toBe(429);
+    expect((await person.call("PUT", `/v1/artifacts/${id}/share`, { body: { level: "public" } })).status).toBe(200);
   });
 
   it("shows people who only view a pinned app that version alone", async () => {

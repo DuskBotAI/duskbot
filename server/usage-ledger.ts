@@ -1,8 +1,9 @@
 // Append-only usage rows under <data>/usage/ (0600): bookkeeping never fails the turn, and rows never carry message text.
 import { personOf } from "./usage-attribution.ts";
 import { readFileSync } from "node:fs";
-import { appendFile, mkdir } from "node:fs/promises";
+import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import type { TraceParent, TraceStatus, TraceUsageStatus } from "../shared/usage-trace.ts";
 import type { UsageFailure } from "../shared/usage-signals.ts";
 import type { ResolvedSender } from "../shared/wire.ts";
@@ -78,6 +79,7 @@ export interface UsageSummary {
 const DIR = "usage";
 const MAX_RANGE_DAYS = 366;
 const DAY_MS = 24 * 60 * 60_000;
+const LINES_PER_TURN = 2_000;
 const writeQueues = new Map<string, Promise<void>>();
 
 const clean = (value: unknown): number =>
@@ -165,6 +167,18 @@ export function monthsBetween(from: Date, to: Date): string[] {
   return keys;
 }
 
+function usageRowIn(line: string, from: number, to: number): UsageRow | null {
+  if (!line) return null;
+  try {
+    const value: unknown = JSON.parse(line);
+    if (!isUsageRow(value)) return null;
+    const at = Date.parse(value.at);
+    return at >= from && at <= to ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 export function readUsage(dataDir: string, range: { from: Date; to: Date }): UsageRow[] {
   const rows: UsageRow[] = [];
   const from = range.from.getTime();
@@ -177,14 +191,29 @@ export function readUsage(dataDir: string, range: { from: Date; to: Date }): Usa
       continue;
     }
     for (const line of text.split("\n")) {
-      if (!line) continue;
-      try {
-        const value: unknown = JSON.parse(line);
-        if (!isUsageRow(value)) continue;
-        const at = Date.parse(value.at);
-        if (at >= from && at <= to) rows.push(value);
-      } catch {
-      }
+      const row = usageRowIn(line, from, to);
+      if (row) rows.push(row);
+    }
+  }
+  return rows;
+}
+
+export async function readUsageAsync(dataDir: string, range: { from: Date; to: Date }): Promise<UsageRow[]> {
+  const rows: UsageRow[] = [];
+  const from = range.from.getTime();
+  const to = range.to.getTime();
+  for (const key of monthsBetween(range.from, range.to)) {
+    let text: string;
+    try {
+      text = await readFile(join(dataDir, DIR, `${key}.jsonl`), "utf8");
+    } catch {
+      continue;
+    }
+    const lines = text.split("\n");
+    for (let index = 0; index < lines.length; index += 1) {
+      if (index > 0 && index % LINES_PER_TURN === 0) await nextTurn();
+      const row = usageRowIn(lines[index]!, from, to);
+      if (row) rows.push(row);
     }
   }
   return rows;

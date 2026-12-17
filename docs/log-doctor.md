@@ -19,7 +19,7 @@ node scripts/log-doctor.mjs --remote --json > /tmp/groups.json
 | `--oracle` | `journalctl` for `duskbot`, `duskbot-link`, `omb-docker-gate`, `dusk-link-node` (`ssh oracle`) |
 | `--contabo` | prozessor's logs for `dusk-account`, `dusk-account-prod`, `omb-link`, `dusk-preview`, `dusk-landing`, nginx `error.log`, and nginx's 5xx answers (`ssh contabo`) |
 
-From the trail it keeps only what went wrong: answers of 400 and up, requests slower than 3 s (except streams and long
+From the trail, on this computer and in a service's own log (the account service prints its requests as trail lines), it keeps only what went wrong: answers of 400 and up, requests slower than 3 s (except streams and long
 polls), and retry, lost and failed events. Load-test traffic (`dusk-loadtest`, `stress` user agents) is left out of
 nginx's 5xx. A source it cannot reach is named in the header and skipped.
 

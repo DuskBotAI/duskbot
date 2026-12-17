@@ -76,7 +76,7 @@ const reasonLabel = (reason: string) => REASON_LABELS[reason as UsageReason] ?? 
 
 /** the fields of a managed cloud's record this watch reads (apps/cloud-service/src/state.ts) */
 interface ManagedLike {
-  busy?: string[]; stuckAlert?: string | null; wakeStartedAt?: number | null; backupProblem?: string | null;
+  busy?: string[]; stuckAlert?: string | null; wakeStartedAt?: number | null; endedAt?: number | null; backupProblem?: string | null;
   backups?: Array<{ at: number }>; power?: { failures?: number[]; breaker?: { openUntil: number } | null };
   update?: { guard?: { current?: { version?: string } | null } };
 }
@@ -196,7 +196,8 @@ export function assess(facts: HealthFacts): HealthReading[] {
         : `newest backup ${age === null ? "not made yet" : `${minutes(age)} old`}.` });
 
     const failures = (m.power?.failures ?? []).filter(at => now - at < DAY).length;
-    const pendingFor = !running && m.wakeStartedAt ? now - m.wakeStartedAt : 0;
+    const planEnded = m.endedAt != null;
+    const pendingFor = !running && !planEnded && m.wakeStartedAt ? now - m.wakeStartedAt : 0;
     const breaker = !!m.power?.breaker && m.power.breaker.openUntil > now;
     const slow = pendingFor > HEALTH_RULES.wakes.slowMs;
     const asked = cloud.wantPower === "on" && !!cloud.wakeRequestedAt;

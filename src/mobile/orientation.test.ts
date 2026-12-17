@@ -10,4 +10,12 @@ describe("the phone app's orientation", () => {
     expect([...orientations.matchAll(/<string>(\w+)<\/string>/g)].map((match) => match[1])).toEqual(["UIInterfaceOrientationPortrait"]);
     expect(read("android/app/src/main/AndroidManifest.xml")).toContain('android:screenOrientation="portrait"');
   });
+
+  // #621: the plist alone held the remote screen viewer upright too; the app delegate lets that one viewer turn
+  it("lets only the remote screen viewer turn sideways on the iPhone", () => {
+    const delegate = read("ios/App/App/AppDelegate.swift");
+    expect(delegate).toContain("supportedInterfaceOrientationsFor window: UIWindow?");
+    expect(delegate).toContain(".app.supportedInterfaceOrientations ?? .portrait");
+    expect(read("ios/App/App/AppViewController.swift")).toContain("landscapeAllowed ? .allButUpsideDown : .portrait");
+  });
 });

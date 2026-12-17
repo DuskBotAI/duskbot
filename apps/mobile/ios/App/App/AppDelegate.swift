@@ -12,6 +12,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return true
     }
 
+    /// Info.plist keeps the app portrait at launch and everywhere else; a plist alone would also hold the remote screen
+    /// viewer upright, so the app's orientations come from here: sideways only while that viewer allows it.
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        (window?.rootViewController as? RootViewController)?.app.supportedInterfaceOrientations ?? .portrait
+    }
+
     /// The buttons a push from the bot host offers, by its category. Each opens the app, which does what was pressed:
     /// talking to the bot host needs the page's own connection. Approve and Deny ask for Face ID first.
     private func registerNotificationActions() {

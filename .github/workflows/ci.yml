@@ -105,6 +105,11 @@ jobs:
       - name: phone app production build
         if: steps.scope.outputs.build == 'true'
         run: pnpm mobile:build
+      # The phone bundle's own gate: it fails a bundle that carries material copied from another product, which the
+      # packaging workflows only notice once a release is being cut.
+      - name: phone app release gate
+        if: steps.scope.outputs.build == 'true'
+        run: pnpm mobile:gate
 
   vitest:
     # Admit the expensive runner fan-out only after the quick checks pass.

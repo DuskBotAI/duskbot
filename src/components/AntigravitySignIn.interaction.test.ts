@@ -137,3 +137,13 @@ it("opening Google in the browser keeps what was typed; cancelling and starting 
   await signIn();
   expect(fixture.values[CODE]).toBe("");
 });
+
+it("says so when the browser did not open, and keeps the link to copy", async () => {
+  fixture.api.mockResolvedValueOnce({ auth: { phase: "waiting", flowId: "one", authorizationUrl: link("one"), expiresAt: null } });
+  await signIn();
+  fixture.openExternal.mockRejectedValueOnce(new Error("no handler for https"));
+  await openInBrowser();
+  expect(fixture.values[ERROR]).toMatchObject({ from: "signin", text: "Couldn't open your browser. Copy the link and open it there." });
+  expect(fixture.values[FLOW]).toMatchObject({ flowId: "one" });
+  expect(render().some((node) => node.props["data-antigravity-copy-link"] !== undefined)).toBe(true);
+});

@@ -355,7 +355,8 @@ export function ManagedEngineSetup({ instance, signInOnly, autoStart = false, on
 
   const openInBrowser = () => {
     if (!flow) return;
-    void openExternalLink(flow.authorizationUrl).catch(() => {});
+    setError(null);
+    void openExternalLink(flow.authorizationUrl).catch(() => setError({ from: "signin", text: t("engineSetup.openFailed") }));
   };
 
   const copyLink = async () => {

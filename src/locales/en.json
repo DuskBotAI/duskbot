@@ -3557,6 +3557,7 @@
   "engineSetup.openGoogleAgain": "Open Google sign-in again",
   "engineSetup.openInBrowser": "Open in browser",
   "engineSetup.copyLink": "Copy link",
+  "engineSetup.openFailed": "Couldn't open your browser. Copy the link and open it there.",
   "engineSetup.signInGoogle": "Sign in with Google",
   "engineSetup.antigravitySlow": "Starting Antigravity can take up to 90 seconds. Your browser will open when it’s ready.",
   "engineSetup.antigravityStarting": "Starting Antigravity can take up to 90 seconds. Your sign-in link will appear when it’s ready.",

@@ -6,12 +6,13 @@ import { afterEach, expect, test, vi } from "vitest";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const state = vi.hoisted(() => ({
-  session: { setAccount: (_account: unknown) => {} },
+  session: { account: { id: "acct-a", email: "a@qa.dusk.test" } as unknown, setAccount: (_account: unknown) => {} },
   api: {
     authProviders: async () => ({ providers: [{ id: "google", enabled: true }, { id: "apple", enabled: true }] }),
     start: async (_email: string, _intent?: string, _pending?: string, _recover?: boolean) => ({ attempt: "a".repeat(43), resendAfter: 30, expiresIn: 600, codeLength: 8 }),
     verify: async (_attempt: string, _code: string) => ({ account: { id: "acct", email: "sid@duskbot.test" }, created: false }),
     oauthUrl: () => "/v1/auth/oauth/google/start",
+    signOut: async () => ({ ok: true }),
   },
 }));
 vi.mock("../data/session", () => ({ useSession: () => state.session }));
@@ -106,4 +107,33 @@ test("the sent code reads with the right article for its length", async () => {
     await act(async () => roots.pop()!.unmount());
     host.remove();
   }
+});
+
+test("switching accounts names the signed-in one and signs out only on the click", async () => {
+  const { SwitchAccountScreen } = await import("./Auth");
+  const signOut = vi.spyOn(state.api, "signOut");
+  const setAccount = vi.spyOn(state.session, "setAccount");
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  roots.push(root);
+  await act(async () => root.render(createElement(SwitchAccountScreen)));
+  expect(host.textContent).toContain("this browser is signed in as a@qa.dusk.test.");
+  expect(signOut).not.toHaveBeenCalled();
+  await act(async () => button(host, "use another account")!.click());
+  expect(signOut).toHaveBeenCalledOnce();
+  expect(setAccount).toHaveBeenCalledWith(null);
+});
+
+test("a failed sign-out keeps the account and says so", async () => {
+  const { SwitchAccountScreen } = await import("./Auth");
+  vi.spyOn(state.api, "signOut").mockRejectedValueOnce(new Error("offline"));
+  const setAccount = vi.spyOn(state.session, "setAccount");
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  roots.push(root);
+  await act(async () => root.render(createElement(SwitchAccountScreen)));
+  await act(async () => button(host, "use another account")!.click());
+  expect(setAccount).not.toHaveBeenCalled();
+  expect(host.textContent).toContain("couldn't sign out just now.");
+  expect(button(host, "use another account")?.disabled).toBe(false);
 });

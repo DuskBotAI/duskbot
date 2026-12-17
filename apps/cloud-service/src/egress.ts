@@ -9,8 +9,7 @@
 // its owner's export (one wake at full speed, bounded by size and time, then paused again). Everything lifts on the
 // 1st. The limit runs inside a VM whose owner has root, so it is put back at every read and after every wake, and a
 // limited machine whose meter shows more than its step lets through is paused at once; the pause is the bound it cannot
-// undo. The meter also counts what this service's own backups read from the machine through InstaBox's files API (seen
-// 2026-12-11: 5 to 7 GB a try on the meter): those bytes are recorded as they are read and are never the owner's upload, so no backup alone alerts, slows or pauses a home.
+// undo.
 import { BILLING_CONFIG } from "../../dashboard/server/billing/plans.ts";
 import type { StoredCloud } from "../../dashboard/server/clouds/types.ts";
 import { monthOf } from "./power/ceiling.ts";
@@ -22,7 +21,7 @@ export const EGRESS_READ_MS = 5 * 60_000;
 /** a limit that would not go in is tried again this often */
 const RETRY_MS = 5 * 60_000;
 const HOUR = 3_600_000;
-export const bytesPerSecond = (mbit: number) => Math.round(mbit * 1e6 / 8);
+const bytesPerSecond = (mbit: number) => Math.round(mbit * 1e6 / 8);
 /** upload a machine limited to `mbit` may show past what the limit lets through: half again the rate, plus two minutes
  *  for the meter, which InstaBox updates within about 30 seconds */
 export function egressTampered(sent: number, ms: number, mbit: number): boolean { return sent > bytesPerSecond(mbit) * (1.5 * ms / 1000 + 120); }
@@ -40,8 +39,6 @@ export interface EgressState {
   serverId: string | null;
   /** the current machine's upload this month, as last read */
   bytes: number;
-  /** of `bytes`, what this service's own backup reads pulled from the machine: never the owner's upload */
-  own?: number;
   /** earlier machines' upload this month (a recovery, a revived archive) */
   carried: number;
   readAt: number | null;
@@ -67,6 +64,8 @@ export interface EgressState {
   routinesHeld?: boolean;
   /** [time, month total], at most one per half hour over the burst window */
   marks?: Array<[number, number]>;
+  /** this month's backup reads: they leave through the machine's own link but are never its owner's upload */
+  backupBytes?: number;
 }
 
 /** a plan's thresholds in GB (billing/plans.ts), the smallest plan's for a kind it does not name */
@@ -84,9 +83,7 @@ export function egressMbit(bytes: number, limits: EgressLimits): number | null {
   for (const step of limits.steps) if (bytes >= step.gb * GB) mbit = step.mbit;
   return mbit;
 }
-/** the owner's own upload from the current machine this month */
-const ownerSent = (e: Pick<EgressState, "bytes" | "own">) => Math.max(0, e.bytes - (e.own ?? 0));
-export const egressTotal = (e: Pick<EgressState, "bytes" | "carried" | "own">) => e.carried + ownerSent(e);
+export const egressTotal = (e: Pick<EgressState, "bytes" | "carried" | "backupBytes">) => Math.max(0, e.carried + e.bytes - (e.backupBytes ?? 0));
 /** when this month's limits lift: the 1st, 00:00 UTC */
 export const egressUntil = (t: number) => monthOf(t).end;
 /** an export pass: the last backup's size and half again, at least 5 GB, for at most two hours, three a month */
@@ -158,7 +155,7 @@ export function createEgressGuard(deps: EgressGuardDeps) {
       e = b.egress = freshEgress(month, c.serverId, lift); changed = true;
       if (held) e.routinesHeld = true;
     }
-    if (e.serverId !== c.serverId) { e.carried += ownerSent(e); e.bytes = 0; e.own = 0; e.serverId = c.serverId; e.readAt = null; changed = true; }
+    if (e.serverId !== c.serverId) { e.carried += e.bytes; e.bytes = 0; e.serverId = c.serverId; e.readAt = null; changed = true; }
     return { e, changed };
   }
 
@@ -216,11 +213,11 @@ export function createEgressGuard(deps: EgressGuardDeps) {
       // the limit runs where the owner has root: upload faster than it allows means it was taken off, and that pauses
       const on = e.limited?.serverId === serverId ? e.limited : null;
       if (usage && on && e.pausedAt === null && Number.isFinite(on.mbit)) {
-        if (e.watch?.serverId !== serverId) { if (t - on.since >= HOUR) e.watch = { serverId, bytes: ownerSent(e), at: t }; }
-        else if (t - e.watch.at >= 30 * 60_000 && egressTampered(ownerSent(e) - e.watch.bytes, t - e.watch.at, on.mbit)) {
+        if (e.watch?.serverId !== serverId) { if (t - on.since >= HOUR) e.watch = { serverId, bytes: e.bytes, at: t }; }
+        else if (t - e.watch.at >= 30 * 60_000 && egressTampered(e.bytes - e.watch.bytes, t - e.watch.at, on.mbit)) {
           e.pausedAt = t; e.pauseReason = "limit_removed";
           deps.log(c, "egress_paused", "limit_removed", { gb: gb(egressTotal(e)) });
-          deps.alert(c, `cloud ${c.id} sent ${gb(ownerSent(e) - e.watch.bytes)} GB to the internet in ${Math.round((t - e.watch.at) / 60_000)} minutes while limited to ${on.mbit} Mbit/s (the limit was removed); it is paused until ${new Date(egressUntil(t)).toISOString().slice(0, 10)}`);
+          deps.alert(c, `cloud ${c.id} sent ${gb(e.bytes - e.watch.bytes)} GB to the internet in ${Math.round((t - e.watch.at) / 60_000)} minutes while limited to ${on.mbit} Mbit/s (the limit was removed); it is paused until ${new Date(egressUntil(t)).toISOString().slice(0, 10)}`);
         }
       }
       const limits = limitsOf(c), total = egressTotal(e), level = egressLevel(total, limits);
@@ -258,17 +255,27 @@ export function createEgressGuard(deps: EgressGuardDeps) {
 
   return {
     step,
-    /** `bytes` this service's backup read from the home's machine: kept off the owner's upload, the steps and the burst */
-    ownRead(c: StoredCloud, bytes: number) {
-      if (!c.managed || !c.serverId || !(bytes > 0)) return;
-      const { e } = current(c);
-      e.own = (e.own ?? 0) + bytes;
-    },
-    /** the upload limit in place on the home's machine now, in Mbit/s; null at full speed */
-    limitMbit(c: StoredCloud): number | null {
-      const e = c.managed?.egress, t = now();
-      if (!e || e.month !== monthOf(t).key || passOf(e, t)) return null;
-      return e.limited?.serverId === c.serverId ? e.limited.mbit : null;
+    /** A backup's read leaves through the machine's own link, so the limit comes off for it: a home slowed to 0.256
+     *  Mbit/s moved 34 MB of its backup in 17 minutes, would need 36 hours for 4 GiB, and every read timed out
+     *  (2026-12-10). The bytes it moved never count as the owner's upload. The returned `done` puts the limit back at
+     *  once and starts the tamper watch over, so the backup is never taken for a removed limit */
+    async backupWindow(c: StoredCloud): Promise<(moved: number) => Promise<void>> {
+      if (!c.managed || !c.serverId) return async () => {};
+      const serverId = c.serverId, { e } = current(c), wasLimited = e.limited?.serverId === serverId;
+      if (wasLimited) {
+        const lifted = await deps.provider.run(serverId, EGRESS_LIFT_COMMAND, 30).catch(() => null);
+        if (lifted?.ok) { e.limited = null; e.watch = null; deps.log(c, "egress_limit_removed", "backup"); }
+      }
+      deps.save(c);
+      let closed = false;
+      return async (moved: number) => {
+        if (closed) return;
+        closed = true;
+        const { e: after } = current(c);
+        after.backupBytes = (after.backupBytes ?? 0) + Math.max(0, moved); after.watch = null; after.limitTryAt = null;
+        deps.save(c);
+        if (wasLimited && c.serverId === serverId) await step(c, true).catch(() => {});
+      };
     },
     /** paused for its upload: kept asleep until the month ends, but through an export pass */
     paused(c: StoredCloud): boolean {

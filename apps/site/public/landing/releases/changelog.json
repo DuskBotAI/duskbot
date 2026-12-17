@@ -2,6 +2,230 @@
   "v": 1,
   "releases": [
     {
+      "version": "0.2.46",
+      "date": "2026-12-14",
+      "title": "A finished phone app, steadier artifacts, and fixes",
+      "items": [
+        {
+          "text": "The phone app feels finished: replies arrive smoothly, the working line shows only once the bot has your message, long thinking stays in view, and the first keyboard opens without a jump.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        },
+        {
+          "text": "A desktop sign-in link only works from the network that started it, so a link someone else opens can't sign in to your computer.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "key"
+        },
+        {
+          "text": "A docked artifact stays open while the bot checks its own work, and the panel no longer jumps between widths.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The note line under an artifact card is gone, so the chat stays clean.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "Prompt box text keeps its size after you switch bots.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On Windows, no console windows flash open while the app runs.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A routine left behind by a deleted bot no longer stops your computer's server from starting.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The phone companion keeps running on a computer whose network adapters can't be listed.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On iPhone and iPad, trackpad clicks land where the pointer is.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "The Android back button works again after you leave a chat.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone"
+        },
+        {
+          "text": "On the phone, Open and download on a document card work.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "file"
+        },
+        {
+          "text": "In a call you can keep talking while a reply waits for you to finish.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "The model menu keeps a signed-in provider when a related one is signed out.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Choosing This Mac while you're on a personal server opens this computer.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On Linux, dusk bot shows its icon in the system tray.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "The app finds a new version even when one of its update feeds is behind.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "bolt"
+        },
+        {
+          "text": "One-time routines set more than a week ahead are no longer refused.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Charts keep impossible dates as written instead of rolling them into the next month.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Fewer noisy log lines and error reports, so real problems stand out.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eraser"
+        }
+      ]
+    },
+    {
+      "version": "0.2.45",
+      "date": "2026-12-12",
+      "title": "Artifacts beside the chat, notifications that know where you are",
+      "items": [
+        {
+          "text": "Artifacts open on the right beside the chat on your computer, even at the default window size, with Open in browser one click away, so the conversation keeps going while you look.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "spark"
+        },
+        {
+          "text": "Bots make an artifact for long plans, itineraries, documents, pages, games and apps, and keep short answers in the chat.",
+          "area": "all",
+          "kind": "better",
+          "icon": "chat"
+        },
+        {
+          "text": "Forms inside an artifact respond when you submit them, and still send nothing anywhere.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Sharing an artifact opens without a flash.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Replies never show a file path from the bot's computer in place of an artifact.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "While a bot writes or edits an artifact you see it take shape in the chat, an edit updates its card, and a save that fails says so.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "Type @ to point a bot at a document or artifact from this chat, another chat, or a file on its computer.",
+          "area": "all",
+          "kind": "new",
+          "icon": "chat"
+        },
+        {
+          "text": "A notification you saw on one device stays quiet on the others, and reading a chat anywhere clears it everywhere.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bell"
+        },
+        {
+          "text": "Opening a chat from a notification shows the reply at once.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bell"
+        },
+        {
+          "text": "Updates download only what changed since your last version, so they finish much faster.",
+          "area": "desktop",
+          "kind": "better",
+          "icon": "bolt"
+        },
+        {
+          "text": "Stop always frees the bot within seconds, and the app retries instead of leaving you on a dead screen.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "Bots wait out a busy AI provider instead of failing replies and routines.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "On iPhone, sent messages rise smoothly from the composer, quick sends are never lost and the chat holds your place.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        },
+        {
+          "text": "The phone opens straight into your list or the chat you left, and stays connected on a weak network.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone"
+        },
+        {
+          "text": "Ten reported bugs fixed, including usage limits that stuck, Take over in the browser, previews, providers, skills and backups.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check"
+        },
+        {
+          "text": "A dusk cloud with a full disk never locks you out.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "check"
+        }
+      ]
+    },
+    {
       "version": "0.2.44",
       "date": "2026-12-07",
       "title": "Smoother first run, bots that say what they're doing",

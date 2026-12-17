@@ -398,45 +398,36 @@ it("slows a home that sends more than 15 GB within 6 hours at once, at any total
   expect(guard.view(c)!.state).toBe("slowed");
 });
 
-it("never counts the service's own backup reads: eight a day neither bursts, slows nor pauses a home, nor trips the tamper rule once limited", async () => {
-  const at = { t: Date.UTC(2026, 10, 9) };
+it("takes the limit off for a backup's read, never counts its bytes as the owner's upload, and puts it back at once", async () => {
+  const limits = { alert: 10, steps: [{ gb: 50, mbit: 0.256 }], pause: 100 };
+  const at = { t: Date.UTC(2026, 11, 10) };
   const c = { id: "c1", kind: "shared_s", serverId: "m_1", powerSince: at.t, managed: {} } as unknown as StoredCloud;
-  let bytes = 0;
-  const run = vi.fn(async (_id: string, _cmd: string) => ({ ok: true, exitCode: 0, stdout: "limited eth0\n" }));
-  const alerts: string[] = [];
-  const guard = createEgressGuard({ provider: { run, usage: async () => ({ from: 0, to: 0, runningSeconds: 0, vcpuSeconds: 0, memGiBSeconds: 0, diskGiBSeconds: 0, egressBytes: bytes }) },
-    now: () => at.t, save: () => {}, log: () => {}, alert: (_c, text) => alerts.push(text) });
-  // 0.2 GB of the owner's own a day, and a 6.5 GB backup read every three hours: 52 GB a day on the meter
-  for (let i = 0; i < 24 * 12; i++) {
-    at.t += EGRESS_READ_MS; bytes += 0.2 * GB / (24 * 12);
-    if (i % 36 === 0) { guard.ownRead(c, 6.5 * GB); bytes += 6.5 * GB; }
-    await guard.step(c, true);
-  }
-  expect(guard.view(c)).toMatchObject({ state: "ok" });
-  expect(guard.view(c)!.bytes).toBeCloseTo(0.2 * GB, -6);
-  expect(run).not.toHaveBeenCalled();
-  expect(alerts).toEqual([]);
-
-  // the owner's real upload still slows it, and their total is what the steps see
-  bytes += 45 * GB;
-  at.t += EGRESS_READ_MS; await guard.step(c, true);
-  expect(guard.view(c)).toMatchObject({ state: "slowed" });
-  expect(run.mock.calls.at(-1)![1]).toBe(egressLimitCommand(2));
-  expect(guard.limitMbit(c)).toBe(2);
-  // limited, a backup read on top of the limited upload is not a removed limit
-  for (let i = 0; i < 36; i++) {
-    at.t += EGRESS_READ_MS; bytes += 2e6 / 8 * EGRESS_READ_MS / 1000;
-    if (i % 12 === 0) { guard.ownRead(c, 3 * GB); bytes += 3 * GB; }
-    await guard.step(c, true);
-  }
-  expect(guard.view(c)!.state).toBe("slowed");
-  expect(guard.paused(c)).toBe(false);
-
-  // a new machine carries only the owner's upload; the read on the old one stays behind
-  const before = guard.view(c)!.bytes;
-  c.serverId = "m_2"; bytes = 0; at.t += EGRESS_READ_MS;
+  let bytes = 60 * GB;
+  const commands: string[] = [], alerts: string[] = [], actions: string[] = [];
+  const guard = createEgressGuard({ provider: { run: async (_id, cmd) => { commands.push(cmd); return { ok: true, exitCode: 0, stdout: cmd === EGRESS_LIFT_COMMAND ? "lifted\n" : "limited eth0\n" }; },
+    usage: async () => ({ from: 0, to: 0, runningSeconds: 0, vcpuSeconds: 0, memGiBSeconds: 0, diskGiBSeconds: 0, egressBytes: bytes }) },
+    now: () => at.t, save: () => {}, log: (_c, action, reason) => actions.push(`${action}:${reason}`), alert: (_c, text) => alerts.push(text), limits: () => limits });
   await guard.step(c, true);
-  expect(guard.view(c)!.bytes).toBe(before);
-  expect(c.managed!.egress!.own).toBe(0);
-  expect(guard.limitMbit(c)).toBe(2);
+  for (let i = 0; i < 14; i++) { at.t += EGRESS_READ_MS; bytes += 0.001 * GB; await guard.step(c, true); }
+  expect(guard.view(c)).toMatchObject({ state: "slowed", limited: true });
+  commands.length = 0;
+  // the backup: the limit is lifted before the read and 45 GB leave in ten minutes, far past 0.256 Mbit/s
+  const done = await guard.backupWindow(c);
+  expect(commands).toEqual([EGRESS_LIFT_COMMAND]);
+  expect(guard.view(c)!.limited).toBe(false);
+  at.t += 10 * 60_000; bytes += 45 * GB;
+  await done(45 * GB);
+  expect(commands.at(-1)).toBe(egressLimitCommand(0.256));
+  expect(guard.view(c)).toMatchObject({ state: "slowed", limited: true });
+  // a month total under the 100 GB pause, and no tamper pause at the next readings
+  expect(guard.view(c)!.bytes).toBeLessThan(61 * GB);
+  for (let i = 0; i < 30; i++) { at.t += EGRESS_READ_MS; await guard.step(c, true); }
+  expect(guard.paused(c)).toBe(false);
+  expect(alerts.filter(text => text.includes("it is paused"))).toEqual([]);
+  expect(actions).toContain("egress_limit_removed:backup");
+  // a home under no limit: nothing to lift
+  const free = { id: "c2", kind: "shared_s", serverId: "m_2", powerSince: at.t, managed: {} } as unknown as StoredCloud;
+  commands.length = 0;
+  await (await guard.backupWindow(free))(1 * GB);
+  expect(commands).toEqual([]);
 });

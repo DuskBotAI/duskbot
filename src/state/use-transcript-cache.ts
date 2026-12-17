@@ -26,7 +26,18 @@ export function useTranscriptCache(state: AppState, dispatch: Dispatch<Action>, 
   useEffect(() => {
     if (known) own.setEnabled(!shared);
   }, [own, known, shared]);
-  useEffect(() => () => void own.flush(), [own]);
+  useEffect(() => {
+    // a phone app sent to the background may never run again: what it holds is saved on the way out
+    const away = () => { if (document.visibilityState === "hidden") void own.flush(); };
+    const leave = () => void own.flush();
+    document.addEventListener("visibilitychange", away);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      document.removeEventListener("visibilitychange", away);
+      window.removeEventListener("pagehide", leave);
+      void own.flush();
+    };
+  }, [own]);
   const { source, bots, groups, sections } = state;
   useEffect(() => {
     if (source === "fresh") own.keepChatList(() => savedChatListOf({ bots, groups, sections }, Date.now()));
@@ -40,10 +51,21 @@ export function useTranscriptCache(state: AppState, dispatch: Dispatch<Action>, 
     }
   }, [own, state.bots, state.groups]);
 
-  const selected = [...state.bots, ...state.groups].find((owner) => owner.id === state.selectedId)?.threadId;
+  const opened = [...state.bots, ...state.groups].find((owner) => owner.id === state.selectedId);
+  const selected = opened?.threadId;
   useEffect(() => {
     if (selected) own.touch(selected);
   }, [own, selected]);
+
+  // a chat opened from the saved list before the server answers (a notification, a chat open when the app was closed)
+  // draws its saved transcript at once, read alone ahead of the rest of the shelf
+  const unread = source === "saved" && opened?.transcriptLoaded === false ? selected : undefined;
+  useEffect(() => {
+    if (!unread) return;
+    let alive = true;
+    void own.read(unread).then((entry) => { if (alive && entry) dispatch({ type: "transcriptsCached", transcripts: [entry] }); });
+    return () => { alive = false; };
+  }, [own, unread, dispatch]);
 
   const usable = (source === "saved" || (state.hydrated && known)) && !shared && shelfRead;
   const missing = usable

@@ -59,3 +59,10 @@ export function rememberBotPanelOpen(open: boolean): void {
   } catch {
   }
 }
+
+/** The bot panel as it was left: open or not, on the section last shown. */
+export function withLastBotSection<State extends { settingsOpen: boolean; botSettingsSection: BotSettingsSection; botSettingsSectionStored: boolean }>(state: State): State {
+  const section = readLastBotSection();
+  const restored = readBotPanelOpen() ? { ...state, settingsOpen: true } : state;
+  return section ? { ...restored, botSettingsSection: section, botSettingsSectionStored: true } : restored;
+}

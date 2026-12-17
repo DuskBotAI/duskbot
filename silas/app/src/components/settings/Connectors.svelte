@@ -403,4 +403,18 @@
     width: auto;
     min-width: 220px;
   }
+
+  @media (max-width: 719px) {
+    .head {
+      flex-wrap: wrap;
+    }
+
+    .catalog {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .meta {
+      display: none;
+    }
+  }
 </style>

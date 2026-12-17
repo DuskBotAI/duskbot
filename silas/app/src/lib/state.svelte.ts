@@ -79,6 +79,9 @@ class AppStore {
   providers = $state<ProviderStatus[]>([]);
 
   view = $state<"chats" | "settings" | "routines">("chats");
+  /** A phone-sized window shows one screen at a time: the chat list, or what was picked in it. */
+  compact = $state(false);
+  listOpen = $state(true);
   settingsTab = $state<SettingsTab>("providers");
   settingsProvider = $state<ProviderId>("chat_gpt_plan");
   settingsBotId = $state<string | null>(null);
@@ -344,10 +347,12 @@ class AppStore {
     this.selectedBotId = botId;
     this.scope = "bots";
     this.view = "chats";
+    this.listOpen = false;
   }
 
   openChat(chat: Chat) {
     this.view = "chats";
+    this.listOpen = false;
     if (this.scope === "bots" && chat.botId && !chat.isGroup) this.selectedBotId = chat.botId;
     if (this.scope === "bots" && chat.isGroup) this.scope = "groups";
     this.chatBySlot[this.slot()] = chat.id;
@@ -360,6 +365,11 @@ class AppStore {
   openSettings(tab: SettingsTab) {
     this.view = "settings";
     this.settingsTab = tab;
+  }
+
+  backToChats() {
+    this.view = "chats";
+    this.listOpen = true;
   }
 
   openPanel(tab: PanelTab) {

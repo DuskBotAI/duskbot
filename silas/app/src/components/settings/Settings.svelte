@@ -20,7 +20,7 @@
 
 <section class="settings">
   <header>
-    <button class="icon-btn" aria-label="Back to chats" title="Back to chats" onclick={() => (app.view = "chats")}>
+    <button class="icon-btn" aria-label="Back to chats" title="Back to chats" onclick={() => app.backToChats()}>
       <Icon name="chevron-left" size={18} />
     </button>
     <h1>Settings</h1>

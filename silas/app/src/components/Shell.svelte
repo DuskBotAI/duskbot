@@ -16,17 +16,29 @@
   let width = $state(window.innerWidth);
   const docked = $derived(width >= 1100);
   const chat = $derived(app.activeChat);
+  const hasScreen = $derived(app.view !== "chats" || !!chat || (app.scope === "bots" && !!app.selectedBot));
+  const listOnly = $derived(app.compact && app.view === "chats" && (app.listOpen || !hasScreen));
   const showPanel = $derived(app.view === "chats" && app.panelOpen && !!app.panelBot && !chat?.isGroup);
   const showPane = $derived(app.view === "chats" && app.paneOpen && !!app.panelBot && !chat?.isGroup);
 
   $effect(() => {
     if (!docked) app.panelOpen = false;
   });
+
+  $effect(() => {
+    app.compact = width < 720;
+  });
 </script>
 
 <svelte:window bind:innerWidth={width} />
 
-<div class="shell" class:docked={docked && showPanel} class:with-pane={docked && showPane}>
+<div
+  class="shell"
+  class:docked={docked && showPanel}
+  class:with-pane={docked && showPane}
+  class:compact={app.compact}
+  class:list-only={listOnly}
+>
   <Sidebar />
   <main class="main">
     {#if app.view === "settings"}
@@ -143,5 +155,17 @@
     .shell {
       --sidebar-w: 244px;
     }
+  }
+
+  .shell.compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell.compact:not(.list-only) > :global(.sidebar) {
+    display: none;
+  }
+
+  .shell.compact.list-only .main {
+    display: none;
   }
 </style>

@@ -24,6 +24,11 @@
   );
   const selected = $derived(routines.selected);
 
+  function backToList() {
+    routines.creating = null;
+    routines.selectedId = null;
+  }
+
   function select(routine: RoutineView) {
     routines.creating = null;
     routines.selectedId = routine.id;
@@ -41,7 +46,7 @@
 
 <section class="screen">
   <header class="head">
-    <button class="icon-btn" aria-label="Back to chats" title="Back to chats" onclick={() => (app.view = "chats")}>
+    <button class="icon-btn" aria-label="Back to chats" title="Back to chats" onclick={() => app.backToChats()}>
       <Icon name="chevron-left" size={18} />
     </button>
     <div class="titles">
@@ -53,7 +58,7 @@
     </button>
   </header>
 
-  <div class="split">
+  <div class="split" class:picked={!!routines.creating || !!selected}>
     <div class="list-col">
       {#if bots.length > 1}
         <div class="chips" role="tablist" aria-label="Filter by bot">
@@ -98,6 +103,11 @@
     <div class="detail">
       {#if routines.creating}
         <div class="detail-head">
+          {#if app.compact}
+            <button class="icon-btn" aria-label="Back to routines" title="Back to routines" onclick={backToList}>
+              <Icon name="chevron-left" size={18} />
+            </button>
+          {/if}
           <div class="titles">
             <span class="eyebrow">New routine</span>
             <h2>{routines.creating.name.trim() || "Untitled routine"}</h2>
@@ -109,6 +119,11 @@
       {:else if selected}
         {@const state = status(selected)}
         <div class="detail-head">
+          {#if app.compact}
+            <button class="icon-btn" aria-label="Back to routines" title="Back to routines" onclick={backToList}>
+              <Icon name="chevron-left" size={18} />
+            </button>
+          {/if}
           <BotAvatar index={app.avatars.get(selected.botId ?? "") ?? 0} size={38} motion={selected.running ? "working" : "idle"} />
           <div class="titles">
             <h2>{selected.name}</h2>
@@ -403,6 +418,31 @@
   @media (max-width: 980px) {
     .split {
       grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 719px) {
+    .head .note {
+      display: none;
+    }
+
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .detail-head {
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 12px 8px;
+    }
+
+    .detail-head .titles {
+      flex: 1 1 200px;
+    }
+
+    .split:not(.picked) .detail,
+    .split.picked .list-col {
+      display: none;
     }
   }
 </style>

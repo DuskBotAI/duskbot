@@ -30,8 +30,8 @@ export function isLoopback(hostname: string): boolean {
   return host === "localhost" || host === "127.0.0.1" || host === "::1" || host.startsWith("127.");
 }
 
-/** A provider key travels in an Authorization header on every turn, so it goes over https, or over plain http to this
- * machine only. Every driver that takes a key answers this question the same way. */
+/** Security: a provider key travels in an Authorization header on every turn, so it goes over https, or over plain
+ * http to this machine only. */
 export function requireHttpsOrLoopback(url: string, label: string): void {
   let parsed: URL;
   try { parsed = new URL(url); } catch { throw new Error(`${label} needs a full web address, starting with https://.`); }

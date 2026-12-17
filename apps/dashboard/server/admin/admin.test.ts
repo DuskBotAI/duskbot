@@ -538,7 +538,7 @@ describe("admin panel api", () => {
   it("reports health without failing when backups and probes are not configured", async () => {
     const admin = await login(ADMIN);
     const health = await (await call("/v1/admin/health", { cookie: admin })).json() as { backup: { configured: boolean }; errors: { service: { day: number } }; analytics: { ok: boolean }; checks: unknown[] };
-    expect(health).toMatchObject({ backup: { configured: false }, errors: { service: { day: 0 } }, analytics: { ok: true }, checks: [], atRisk: [] });
+    expect(health).toMatchObject({ backup: { configured: false }, errors: { service: { day: 0 } }, analytics: { ok: true }, checks: [], atRisk: [], artifacts: null });
   });
 
   it("lists the customer health watch's open incidents under at risk", async () => {

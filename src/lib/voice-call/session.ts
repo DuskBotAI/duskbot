@@ -1,4 +1,5 @@
 import { NO, YES } from "../../../shared/call-consent";
+import { DEFAULT_SPOKEN_PROGRESS, spokenProgressLine, type ProgressLineKey, type SpokenProgress } from "../../../shared/spoken-progress";
 import { t } from "../i18n";
 import { claimCallReplies } from "../spoken-reply-stream";
 import type { SpeechStream } from "../tts";
@@ -41,9 +42,13 @@ export interface CallFacts {
   busy: boolean;
   approval: { requestId: string; prompt: string } | null;
   question: { requestId: string; messageId: string; prompt: string } | null;
-  /** A step the bot just started, with what to say about it. */
-  step: { id: string; spoken: string } | null;
+  /** A step the bot just started: its message and its tool's name. */
+  step: { id: string; tool: string } | null;
+  /** What to say while the bot works; absent is human. */
+  progress?: SpokenProgress;
 }
+
+export const progressWords = (key: ProgressLineKey) => t(`call.progress.${key}`);
 
 export interface CallActions {
   send(text: string, callId: string): void;
@@ -121,6 +126,7 @@ export class VoiceCallSession {
   private facts: CallFacts = { busy: false, approval: null, question: null, step: null };
   private asked: { kind: "approval"; requestId: string } | { kind: "question"; requestId: string; messageId: string } | null = null;
   private lastStepAt = Number.NEGATIVE_INFINITY;
+  private lastStepLine: string | null = null;
   private spokenSteps = new Set<string>();
   private pendingTiming: { stoppedAt: number; timing: TurnTiming } | null = null;
   readonly timings: TurnTiming[] = [];
@@ -247,7 +253,7 @@ export class VoiceCallSession {
   private syncListener(): void {
     const listener = this.listener;
     if (!listener) return;
-    const want = this.ready && !this.closed && !this.pageHears() && !listener.failed && !this.snapshot.muted && !this.player.speaking;
+    const want = this.ready && !this.closed && !this.pageHears() && !listener.failed && !this.snapshot.muted && (!this.player.speaking || this.replyUnheard);
     if (want && !listener.active) listener.start();
     else if (!want && listener.active) listener.stop();
   }
@@ -419,11 +425,12 @@ export class VoiceCallSession {
     await this.chimed;
     if (index === 0 && !this.floorFree()) await new Promise<void>((resolve) => this.floorWaiters.push(resolve));
     this.replyUnheard = false;
+    this.syncListener();
   }
 
   private replyStream(): SpeechStream {
-    const stream = this.player.begin((_text, index) => this.replyGate(index));
     this.replyUnheard = true;
+    const stream = this.player.begin((_text, index) => this.replyGate(index));
     this.refresh();
     return stream;
   }
@@ -608,9 +615,13 @@ export class VoiceCallSession {
     } else if (facts.step && facts.busy && !this.spokenSteps.has(facts.step.id)) {
       this.spokenSteps.add(facts.step.id);
       const now = this.io.now();
-      if (!this.player.speaking && !this.utterance && now - this.lastStepAt > STEP_GAP_MS) {
+      const line = !this.player.speaking && !this.utterance && now - this.lastStepAt > STEP_GAP_MS
+        ? spokenProgressLine(facts.step.tool, facts.progress ?? DEFAULT_SPOKEN_PROGRESS, this.lastStepLine, progressWords)
+        : null;
+      if (line) {
         this.lastStepAt = now;
-        void this.say(facts.step.spoken);
+        this.lastStepLine = line;
+        void this.say(line);
       }
     }
     this.refresh();

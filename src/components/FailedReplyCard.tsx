@@ -195,7 +195,8 @@ export function FailedReplyCard({ rows, group = false, botId: ownBotId, threadId
   const engineName = lead.engine?.displayName ?? t("failedReply.yourAi");
   const cause = failedTurnCause(tool.name) ?? "";
   const ownKeys = ownKeyCommand(lead.engine);
-  let detail: string | null = failedReplyDetail(lead.kind, engineName, onServer, ownKeys);
+  // a failure the server could not name, beside its AI's sign-out: being signed out is the reason
+  let detail: string | null = failedReplyDetail(lead.kind === "other" && signInNotice ? "signed_out" : lead.kind, engineName, onServer, ownKeys);
   let did: string | null = null;
   const actions: CardAction[] = [];
   const retry = onRetry;

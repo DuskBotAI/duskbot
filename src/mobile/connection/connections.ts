@@ -2,7 +2,7 @@ import { feature } from "@/lib/product-analytics";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { MobileConnectionRecord, MobileRelayChannel, MobileTransport } from "../../../shared/mobile-link";
 import { usePlatform, type MobilePlatform } from "../platform";
-import { deviceChannelKey, type RelaySecrets } from "../transport/link-crypto";
+import { deviceChannelKey, parseRelaySecrets } from "../transport/link-crypto";
 import { DIAL_AFTER_START_MS, withDirect } from "../transport/direct";
 import { frameGuard, open as openRelay, RelayGoneError } from "../transport/relay";
 import type { PhoneTransport } from "../transport/transport";
@@ -41,8 +41,8 @@ async function openRoute(record: MobileConnectionRecord, token: string, platform
   if (route.kind === "relay") {
     const relay = record.relay;
     const saved = await platform.secrets.get(`relay.${record.id}`);
-    if (!relay?.agentPub || !saved) return null;
-    const keys = JSON.parse(saved) as RelaySecrets;
+    const keys = saved ? parseRelaySecrets(saved) : null;
+    if (!relay?.agentPub || !keys) return null;
     const key = await deviceChannelKey(keys.priv, relay.agentPub, relay.channel);
     // direct first: a webrtc link to the server takes requests once it is up, the relay stays underneath
     const guard = frameGuard();

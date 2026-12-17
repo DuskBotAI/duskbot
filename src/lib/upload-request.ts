@@ -54,13 +54,31 @@ function pageXhr(): XhrConstructor | null {
   return nativeFunction(scope.XMLHttpRequest) && nativeFunction(scope.fetch) ? scope.XMLHttpRequest as XhrConstructor : null;
 }
 
+/** An upload with no bytes moving and no answer for this long has stalled: it fails as timed out, so the attachment
+ * shows retry and remove instead of holding Send for ever. */
+export const UPLOAD_STALL_MS = 60_000;
+/** A path that reports no progress gets at least this rate before it counts as stalled. */
+const SLOWEST_BYTES_PER_MS = 16;
+
 /** fetch for an upload body, reporting bytes sent where the path can see them; one that cannot never calls onProgress. */
 export function sendUpload(url: string, init: UploadInit, onProgress: UploadProgress = () => {}): Promise<Response> {
-  const routed = route?.(url, init, onProgress);
-  if (routed) return routed;
-  const Request = pageXhr();
-  if (!Request) return fetch(url, { method: init.method, headers: init.headers, body: init.body as NonNullable<RequestInit["body"]>, signal: init.signal });
-  return xhrUpload(Request, url, init, onProgress);
+  const stall = new AbortController();
+  const outer = init.signal;
+  const forward = () => stall.abort(outer?.reason);
+  if (outer?.aborted) forward(); else outer?.addEventListener("abort", forward, { once: true });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const arm = (ms: number) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => stall.abort(new DOMException("The upload stalled.", "TimeoutError")), ms);
+  };
+  arm(Math.max(UPLOAD_STALL_MS, bodySize(init.body) / SLOWEST_BYTES_PER_MS));
+  const watched: UploadInit = { ...init, signal: stall.signal };
+  const moved: UploadProgress = (loaded, total) => { arm(UPLOAD_STALL_MS); onProgress(loaded, total); };
+  const routed = route?.(url, watched, moved);
+  const Request = routed ? null : pageXhr();
+  const sent = routed ?? (Request ? xhrUpload(Request, url, watched, moved)
+    : fetch(url, { method: init.method, headers: init.headers, body: init.body as NonNullable<RequestInit["body"]>, signal: stall.signal }));
+  return sent.finally(() => { clearTimeout(timer); outer?.removeEventListener("abort", forward); });
 }
 
 const NULL_BODY = new Set([101, 103, 204, 205, 304]);

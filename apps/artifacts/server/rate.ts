@@ -7,6 +7,8 @@ export const RATE_LIMITS = {
   versions: { max: 600, windowMs: HOUR },
   botWrites: { max: 120, windowMs: HOUR },
   shareChanges: { max: 60, windowMs: HOUR },
+  /** a bot's sharing changes, apart from the person's own Share button */
+  botShareChanges: { max: 20, windowMs: HOUR },
   invites: { max: 50, windowMs: DAY },
   /** Security: each answer says whether an address has a dusk bot account, so asking is capped per account */
   lookups: { max: 60, windowMs: HOUR },

@@ -1,5 +1,6 @@
 // Settings > Voice: which recognizer hears the person on this device, its key or program, the language, the microphone,
-// a short test, and the optional clean-up. Everything here is this device's own (prefs.ts, keys.ts); the desktop and web
+// a short test, and the optional clean-up. Everything here is this device's own (prefs.ts, keys.ts), but for the rows
+// about the bots' server (VoiceServerRows.tsx); the desktop and web
 // Settings pane and the phone's settings sheet both draw this.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Check, CircleAlert, ExternalLink } from "../icons";
@@ -23,6 +24,7 @@ import { OpenSystemSettings } from "./OpenSystemSettings";
 import { SettingRow, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
 import { SettingsSelect } from "./SettingsSelect";
 import { hearModelLabel, VoiceLocalModelRow } from "./VoiceLocalModelRow";
+import { BotVoiceNotice, SpokenProgressRow } from "./VoiceServerRows";
 
 type Engine = VoicePrefs["engine"];
 
@@ -528,6 +530,11 @@ export function VoiceInputSettings() {
 
   return (
     <>
+      <SettingsGroup block="voice-bots">
+        <SettingsRows>
+          <BotVoiceNotice />
+        </SettingsRows>
+      </SettingsGroup>
       <SettingsGroup label={t("settings.voice.group.input")} block="voice">
         <SettingsRows>
           <SettingRow title={t("settings.voice.engine")} subtitle={engineHint}>
@@ -570,6 +577,11 @@ export function VoiceInputSettings() {
       <SettingsGroup label={t("settings.voice.group.cleanup")} block="voice-cleanup">
         <SettingsRows>
           <CleanupRows prefs={prefs} />
+        </SettingsRows>
+      </SettingsGroup>
+      <SettingsGroup label={t("settings.voice.group.calls")} block="voice-calls">
+        <SettingsRows>
+          <SpokenProgressRow />
         </SettingsRows>
       </SettingsGroup>
     </>

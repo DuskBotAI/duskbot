@@ -1,4 +1,4 @@
-import { createPrivateKey, sign, type KeyObject } from "node:crypto";
+import { createHash, createPrivateKey, sign, type KeyObject } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { connect, constants, type ClientHttp2Session } from "node:http2";
 import type { PushService } from "../../shared/mobile-link.ts";
@@ -21,6 +21,8 @@ export interface PushMessage {
   sealed?: string;
   /** the app icon's count: unread notifications */
   badge?: number;
+  /** a read: every notification of the conversation it takes away, `id` the newest */
+  ids?: string[];
 }
 
 /** One Live Activity push: an update, the end, or (push-to-start) the start of one. Never carries `line`. */
@@ -108,6 +110,7 @@ function messageData(message: PushMessage): Record<string, string> {
     ...(message.groupId !== undefined ? { groupId: message.groupId } : {}),
     ...(message.requestId !== undefined ? { requestId: message.requestId } : {}),
     ...(message.sealed !== undefined ? { sealed: message.sealed } : {}),
+    ...(message.ids?.length ? { ids: message.ids.join(",") } : {}),
   };
 }
 
@@ -127,8 +130,21 @@ export function apnsAlertBody(message: PushMessage): object {
   };
 }
 
-/** A data-only push to an Android app that draws its own notifications: this conversation was read, up to `id`. */
+/** This conversation was read, up to `id`: a data-only push to an Android app that draws its own notifications, and a
+ * background push to an iPhone, whose app takes the conversation's notifications away. */
 export const READ_KIND = "read";
+
+/** Apple wakes the app for it in the background (content-available), shows nothing, and may hold or drop it: an iPhone
+ * also clears what was read each time the app runs. */
+export function apnsReadBody(message: PushMessage): object {
+  return { aps: { "content-available": 1 }, dusk: messageData(message) };
+}
+
+/** APNs makes it the notification's identifier: a retried push replaces itself, and a read takes away exactly the ones it
+ * names (the app matches this or the message's own id). APNs takes 64 bytes, so a longer id goes hashed, as the relay does. */
+export function apnsCollapseId(id: string): string {
+  return id.length <= 64 ? id : createHash("sha256").update(id).digest("hex");
+}
 
 /** An iPhone's count only. The relay is sent it as a message of this kind, with placeholder ids, only when it says it
  * draws one (`badges` in GET /v1/push): an older relay would show it as a "New message" alert. */
@@ -216,7 +232,7 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
     return current;
   }
 
-  async function sendApns(target: PushTarget, kind: { type: "alert"; priority?: 5 } | { type: "liveactivity"; priority: 5 | 10 }, payload: object, again = true): Promise<PushOutcome> {
+  async function sendApns(target: PushTarget, kind: { type: "alert"; priority?: 5; collapse?: string } | { type: "background" } | { type: "liveactivity"; priority: 5 | 10 }, payload: object, again = true): Promise<PushOutcome> {
     const credentials = apns!;
     const timestamp = now();
     if (!providerToken || timestamp - providerToken.createdAt >= 50 * 60_000) {
@@ -232,8 +248,10 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
         ":method": "POST", ":path": `/3/device/${target.token}`,
         authorization: `bearer ${providerToken!.value}`,
         ...(kind.type === "alert"
-          ? { "apns-topic": credentials.topic, "apns-push-type": "alert", "apns-priority": String(kind.priority ?? 10) }
-          : { "apns-topic": `${credentials.topic}.push-type.liveactivity`, "apns-push-type": "liveactivity", "apns-priority": String(kind.priority) }),
+          ? { "apns-topic": credentials.topic, "apns-push-type": "alert", "apns-priority": String(kind.priority ?? 10), ...(kind.collapse ? { "apns-collapse-id": kind.collapse } : {}) }
+          : kind.type === "background"
+            ? { "apns-topic": credentials.topic, "apns-push-type": "background", "apns-priority": "5" }
+            : { "apns-topic": `${credentials.topic}.push-type.liveactivity`, "apns-push-type": "liveactivity", "apns-priority": String(kind.priority) }),
       });
       let status = 0;
       let body = "";
@@ -307,7 +325,7 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
   }
 
   /** the relay sees the device token, the bot's name and the ids a tap opens; never a title or message text */
-  async function sendRelay(base: string, target: PushTarget, what: { message: Omit<PushMessage, "title"> } | { activity: ActivityPush }): Promise<PushOutcome> {
+  async function sendRelay(base: string, target: PushTarget, what: { message: Omit<PushMessage, "title" | "ids"> & { ids?: string } } | { activity: ActivityPush }): Promise<PushOutcome> {
     const response = await fetch(`${base}/v1/push`, {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ service: target.service, token: target.token, ...(target.environment ? { environment: target.environment } : {}), ...(target.draws ? { draws: true } : {}), ...what }),
@@ -340,15 +358,18 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
     const base = deps.relay?.() ?? null;
     return base && !relayLacks(base, service) ? base : null;
   };
-  /** whether each relay draws a badge-only push, and when it was asked: asked again after RELAY_RECHECK_MS */
-  const badgeRelays = new Map<string, { draws: Promise<boolean>; at: number }>();
-  const relayDrawsBadges = (base: string): Promise<boolean> => {
-    const known = badgeRelays.get(base);
-    if (known && now() - known.at < RELAY_RECHECK_MS) return known.draws;
-    const draws = fetch(`${base}/v1/push`, { signal: AbortSignal.timeout(5_000) })
-      .then(async (response) => response.ok && (await response.json().catch(() => null) as { badges?: unknown } | null)?.badges === true, () => false);
-    badgeRelays.set(base, { draws, at: now() });
-    return draws;
+  /** what each relay says it sends besides alerts (`badges`, `reads`: an older one would show either as an alert), and
+   * when it was asked: asked again after RELAY_RECHECK_MS */
+  const relayKinds = new Map<string, { kinds: Promise<{ badges?: unknown; reads?: unknown } | null>; at: number }>();
+  const relayDraws = async (base: string, kind: "badges" | "reads"): Promise<boolean> => {
+    let known = relayKinds.get(base);
+    if (!known || now() - known.at >= RELAY_RECHECK_MS) {
+      const kinds = fetch(`${base}/v1/push`, { signal: AbortSignal.timeout(5_000) })
+        .then(async (response) => response.ok ? await response.json().catch(() => null) as { badges?: unknown; reads?: unknown } | null : null, () => null);
+      known = { kinds, at: now() };
+      relayKinds.set(base, known);
+    }
+    return (await known.kinds)?.[kind] === true;
   };
   let warned = false;
   return {
@@ -360,7 +381,7 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
       const relay = relayFor("apns");
       try {
         if (configured.includes("apns")) return await sendApns(target, { type: "alert", priority: 5 }, badgeApnsBody(count));
-        if (!relay || !await relayDrawsBadges(relay)) return "skipped";
+        if (!relay || !await relayDraws(relay, "badges")) return "skipped";
         return await sendRelay(relay, target, { message: { id: BADGE_KIND, kind: BADGE_KIND, botId: BADGE_KIND, botName: "dusk bot", threadId: BADGE_KIND, badge: count } });
       } catch {
         return "failed";
@@ -376,9 +397,12 @@ export function createPushSender(env: NodeJS.ProcessEnv = process.env, deps: {
       }
       if (!configured.includes(target.service) && !relay) return "skipped";
       try {
-        const { title: _title, ...shown } = message;
-        if (relay) return await sendRelay(relay, target, { message: shown });
-        return await (target.service === "apns" ? sendApns(target, { type: "alert" }, apnsAlertBody(message)) : sendFcm(target, message));
+        const { title: _title, ids, ...rest } = message;
+        const shown = { ...rest, ...(ids?.length ? { ids: ids.join(",") } : {}) };
+        const iphoneRead = target.service === "apns" && message.kind === READ_KIND;
+        if (relay) return iphoneRead && !await relayDraws(relay, "reads") ? "skipped" : await sendRelay(relay, target, { message: shown });
+        if (iphoneRead) return await sendApns(target, { type: "background" }, apnsReadBody(message));
+        return await (target.service === "apns" ? sendApns(target, { type: "alert", collapse: apnsCollapseId(message.id) }, apnsAlertBody(message)) : sendFcm(target, message));
       } catch {
         return "failed";
       }

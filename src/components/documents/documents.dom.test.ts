@@ -15,7 +15,8 @@ class ApiError extends Error {
   constructor(message: string, status: number) { super(message); this.status = status; }
 }
 
-vi.mock("@/state/store", () => ({ useStore: () => ({ dispatch }), visibleMessages: () => [] }));
+const storeState = { bots: [{ id: "b1", name: "Ada" }] };
+vi.mock("@/state/store", () => ({ useStore: () => ({ state: storeState, dispatch }), visibleMessages: () => [] }));
 vi.mock("@/state/api", () => ({
   ApiError,
   api: async (path: string, init?: RequestInit) => { calls.push({ path, init }); return answer(path, init); },
@@ -27,6 +28,7 @@ const { DocumentCard } = await import("./DocumentCard");
 const { DocumentPage } = await import("./DocumentPage");
 const { SheetGrid } = await import("./SheetGrid");
 const { setOpenDocument } = await import("./document-data");
+const { setPhoneBridge } = await import("@/lib/phone-bridge");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -94,6 +96,48 @@ describe("the chat's file card download", () => {
     expect(download.getAttribute("aria-label")).toBe("Couldn't open this file.");
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe("the chat's file card in the phone app", () => {
+  const card = () => mount(createElement(DocumentCard, { message: { id: "m1", role: "bot", kind: "text", text: "", at: 1, document: sheetCard } as never }));
+
+  it("opens the file full screen, since the phone has no bot panel", () => {
+    const view = vi.fn();
+    const release = setPhoneBridge({ haptic: vi.fn(), openLink: vi.fn(), view });
+    const host = card();
+    act(() => host.querySelector<HTMLButtonElement>("button[data-document-card]")!.click());
+    expect(view).toHaveBeenCalledWith(expect.objectContaining({ kind: "page", title: "Leads" }));
+    expect(openPage).not.toHaveBeenCalled();
+    release();
+  });
+
+  it("hands the download to the share sheet, since the web view ignores a link download", async () => {
+    answer = () => ({ ...sheetCard, content: "Name,Email\nAda,ada@x.io", versions: [] });
+    const shared: File[] = [];
+    const release = setPhoneBridge({ haptic: vi.fn(), openLink: vi.fn(), view: vi.fn(), shareFile: async (file) => { shared.push(file); } });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click");
+    const host = card();
+    act(() => host.querySelector<HTMLButtonElement>("button[data-document-download]")!.click());
+    await flush();
+    expect(shared.map((file) => [file.name, file.type])).toEqual([["Leads.csv", "text/csv;charset=utf-8"]]);
+    expect(click).not.toHaveBeenCalled();
+    click.mockRestore();
+    release();
+  });
+
+  it("says the phone can't save it when there is no share sheet", async () => {
+    answer = () => ({ ...sheetCard, content: "Name,Email", versions: [] });
+    const release = setPhoneBridge({ haptic: vi.fn(), openLink: vi.fn(), view: vi.fn() });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const host = card();
+    const download = host.querySelector<HTMLButtonElement>("button[data-document-download]")!;
+    act(() => download.click());
+    await flush();
+    expect(warn).toHaveBeenCalled();
+    expect(download.getAttribute("aria-label")).toBe("Couldn't open this file.");
+    warn.mockRestore();
+    release();
   });
 });
 

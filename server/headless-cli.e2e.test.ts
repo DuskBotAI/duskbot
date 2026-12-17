@@ -218,7 +218,9 @@ rooms:
       [lead.id]: { turns: [{}, {}, { steps: [{ arguments: { bot_ids: [priya.id], message: "Hold the line until told." } }], reply: "Asked Priya to hold." }] },
       [priya.id]: { turns: [{}, { readyFile: join(dir, "priya-holding"), gateFile: never, reply: "Released." }] },
     }));
-    const run = await cli(["run", "Room Lead", "Hold the line.", "--timeout", "4s", "--on-timeout", "stop", "--json"]);
+    // the lead's three turns and Priya's hand-off must all happen before the clock runs out; 4 s left no room for a
+    // loaded runner, which hit it while Priya was still starting and never wrote her ready file
+    const run = await cli(["run", "Room Lead", "Hold the line.", "--timeout", "15s", "--on-timeout", "stop", "--json"]);
     expect(run.code, `${run.stderr}\n${run.stdout}`).toBe(4);
     const result = json(run);
     expect(existsSync(join(dir, "priya-holding"))).toBe(true);

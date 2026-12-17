@@ -76,6 +76,44 @@ describe("Claude: a tool call's input as it streams", () => {
   });
 });
 
+describe("Claude: an artifact write as it streams", () => {
+  const stream = (name: string, input: Record<string, unknown>, size = 29) => {
+    const session = {};
+    return claudeMessage([{ id: "toolu_art", name, json: chunks(JSON.stringify(input), size) }])
+      .map((event) => claudeToolDraft(session, event)).filter((report) => report !== null);
+  };
+
+  it("reads an app's title and kind from the call's opening, then counts its lines as they arrive", () => {
+    const content = "<section class=\"row\"><label>Bill</label></section>\n".repeat(120);
+    const reports = stream("mcp__agents__create_artifact", { title: "Tip calculator", kind: "app", format: "html", content });
+    expect(reports[0]).toMatchObject({ activity: "tool", tool: "mcp__agents__create_artifact", itemId: "toolu_art", artifact: { action: "create" } });
+    const titled = reports.findIndex((report) => report.artifact?.title === "Tip calculator");
+    expect(titled, "the title shows before the content streams").toBeGreaterThan(0);
+    expect(titled).toBeLessThan(3);
+    const last = reports.at(-1)!.artifact!;
+    expect(last).toMatchObject({ action: "create", title: "Tip calculator", kind: "app", lines: 120 });
+    const lines = reports.map((report) => report.artifact?.lines ?? 0);
+    expect(lines).toEqual([...lines].sort((a, b) => a - b));
+  });
+
+  it("follows a doc's headings as it writes them, a heading split across chunks included", () => {
+    const content = "# Offsite plan\n\n## Day one\nArrive by ten.\n\n## Day two\nThe lake walk, then lunch.\n\n## Getting there\nTrains from the city.\n";
+    const reports = stream("mcp__agents__create_artifact", { title: "Offsite plan", kind: "doc", format: "markdown", content }, 7);
+    const sections = [...new Set(reports.map((report) => report.artifact?.section).filter(Boolean))];
+    expect(sections).toEqual(["Day one", "Day two", "Getting there"]);
+  });
+
+  it("names the artifact an update writes and its what-changed line", () => {
+    const reports = stream("update_artifact", { id: "a0123456789abcdefghijk", note: "Totals split by person", content: "x\n".repeat(40) });
+    expect(reports.at(-1)!.artifact).toEqual({ action: "update", id: "a0123456789abcdefghijk", note: "Totals split by person", lines: 40 });
+  });
+
+  it("leaves other tools without an artifact", () => {
+    const reports = stream("mcp__agents__list_artifacts", { id: "a0123456789abcdefghijk" });
+    expect(reports.every((report) => report.artifact === undefined)).toBe(true);
+  });
+});
+
 describe("Codex: an apply_patch as it streams (item/fileChange/patchUpdated, app-server 0.160)", () => {
   it("reports a new file as a write and a change as an edit, with the patch's size", () => {
     const add = codexPatchProgress({ threadId: "t", turnId: "u", itemId: "call_1", changes: [{ path: "/repo/web/index.html", kind: { type: "add" }, diff: "x".repeat(3000) }] });

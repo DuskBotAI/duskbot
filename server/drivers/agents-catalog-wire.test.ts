@@ -73,7 +73,7 @@ const TEAMWORK_TOOLS = ["list_room_targets", "coordinate_bots", "assignment_stat
 const DUSK_TOOLS = ["list_unread_notifications", "mark_notifications_read"];
 /** Dusk's tools may make its list at most this much longer than the same Chief's without them. */
 const DUSK_ADDS = 0.02;
-const ARTIFACT_TOOLS = ["create_artifact", "update_artifact", "list_artifacts"];
+const ARTIFACT_TOOLS = ["create_artifact", "update_artifact", "list_artifacts", "share_artifact"];
 const RESEARCH_TOOLS = ["web_search_many", "x_search", "research_search", "research_endpoint", "research_call"];
 /** The fullest profile, checked in whole; every other one is pinned by tool names, bytes and sha256. */
 const FULL = "skills+voice+x+team";
@@ -90,8 +90,8 @@ const BUDGET_BASELINE: Record<string, number> = {
   "skills+voice+non-chief": 74775,
   "skills+voice+cloud-home": 82032,
   "skills+voice+non-chief+cloud-home": 73751,
-  "skills+voice+x": 89714,
-  "skills+voice+x+team": 90130,
+  "skills+voice+x": 91977,
+  "skills+voice+x+team": 92393,
   "skills+skill-reader": 82694,
   "default+legacy-switches": 79042,
   "default+dusk": 79693,

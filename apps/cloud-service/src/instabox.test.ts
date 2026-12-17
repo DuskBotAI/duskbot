@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { closeSync, existsSync, fstatSync, mkdtempSync, openSync, readFileSync, readSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, mkdtempSync, openSync, readFileSync, readSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
@@ -136,7 +136,7 @@ it("removes the live backup from the machine when its read fails or stops part w
 });
 
 it("empties the tar before removing it only when it is a plain file, never through a link put in its place", () => {
-  const dir = mkdtempSync(join(tmpdir(), "dusk-snapdone-"));
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "dusk-snapdone-")));
   try {
     const target = join(dir, "precious"), file = join(dir, ".omb-snapshot.tar");
     writeFileSync(target, "keep me");
@@ -272,19 +272,25 @@ it("gives a large upload time in step with its size", () => {
   expect(uploadTimeoutMs(18 * 1024 ** 3)).toBe(Math.ceil(18 * 1024 / 2) * 1000);
 });
 
+// git bash is handed C:/Users/..., and the 20 KB command goes in a file rather than through a Windows command line
+const forBash = (path: string) => (process.platform === "win32" ? path.replaceAll("\\", "/") : path);
+
 it("replaces an older omb-home in place, checked by its sha256, and leaves a run of the old one reading the old file", () => {
-  const dir = mkdtempSync(join(tmpdir(), "dusk-control-"));
+  // the native realpath: the JS one keeps Windows 8.3 short names (RUNNER~1)
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "dusk-control-")));
   try {
-    const path = join(dir, "omb-home"), options = { releaseKeys: [], requireSigned: false };
+    const path = forBash(join(dir, "omb-home")), options = { releaseKeys: [], requireSigned: false };
     writeFileSync(path, "#!/bin/bash\necho old\n");
     const running = openSync(path, "r");
     const { command, sha256 } = controlRefresh(options, { path, sudo: "", owner: "" });
-    expect(execFileSync("bash", ["-c", command], { encoding: "utf8" })).toBe("control updated\n");
+    const script = join(dir, "refresh.sh"); writeFileSync(script, command);
+    const refresh = () => execFileSync("bash", [forBash(script)], { encoding: "utf8" });
+    expect(refresh()).toBe("control updated\n");
     expect(readFileSync(path, "utf8")).toBe(homeControlScript(options));
     expect(execFileSync("sha256sum", [path], { encoding: "utf8" }).slice(0, 64)).toBe(sha256);
     const old = Buffer.alloc(20); readSync(running, old, 0, 20, 0); closeSync(running);
     expect(old.toString()).toContain("echo old");
-    expect(execFileSync("bash", ["-c", command], { encoding: "utf8" })).toBe("control current\n");
+    expect(refresh()).toBe("control current\n");
     expect(existsSync(`${path}.new`)).toBe(false);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

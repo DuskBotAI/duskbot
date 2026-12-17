@@ -43,7 +43,7 @@ afterEach(async () => { if (server) await new Promise((resolve) => server.close(
 describe("push relay", () => {
   it("says which services it delivers and refuses one it has no keys for", async () => {
     await start(createPushRelay({ env: {}, fetch: fakeFetch(), readFile }));
-    expect(await (await fetch(`${base}/v1/push`)).json()).toEqual({ services: [], badges: true });
+    expect(await (await fetch(`${base}/v1/push`)).json()).toEqual({ services: [], badges: true, reads: true });
     const answer = await post({ service: "fcm", token: "fixture-token", message });
     expect(answer.status).toBe(503);
     expect((await answer.json()).code).toBe("not_configured");
@@ -124,6 +124,28 @@ describe("push relay", () => {
     const { badge: _count, ...noCount } = badge;
     expect((await post({ service: "apns", token: "abcdef0123456789", message: noCount })).status).toBe(400);
     expect(requests).toHaveLength(1);
+  });
+
+  it("sends an iPhone a read as a background push that shows nothing, and an Android read only to an app that draws its own", async () => {
+    const requests = [];
+    const http2Connect = (origin) => {
+      const session = Object.assign(new EventEmitter(), { closed: false, destroyed: false, unref() {}, close() {}, destroy() {} });
+      session.request = (headers) => {
+        const stream = Object.assign(new EventEmitter(), { setEncoding() {}, close() {} });
+        stream.end = (body) => { requests.push({ origin, headers, body: JSON.parse(body) }); queueMicrotask(() => { stream.emit("response", { ":status": 200 }); stream.emit("end"); }); };
+        return stream;
+      };
+      return session;
+    };
+    await start(createPushRelay({ env: { DUSK_APNS_KEY_FILE: "/keys/apns.p8", DUSK_APNS_KEY_ID: "key", DUSK_APNS_TEAM_ID: "team", DUSK_APNS_TOPIC: "com.example.omb", DUSK_FCM_SERVICE_ACCOUNT_FILE: "/keys/account.json" }, http2Connect, readFile, fetch: fakeFetch() }));
+    const read = { ...message, kind: "read", badge: 1, ids: "n0,n1" };
+    expect(await (await post({ service: "apns", token: "abcdef0123456789", message: read })).json()).toEqual({ outcome: "sent" });
+    expect(requests[0].headers).toMatchObject({ "apns-push-type": "background", "apns-priority": "5", "apns-topic": "com.example.omb" });
+    expect(requests[0].headers["apns-collapse-id"]).toBeUndefined();
+    expect(requests[0].body).toEqual({ aps: { "content-available": 1 }, dusk: { id: "n1", kind: "read", botId: "b1", threadId: "t1", ids: "n0,n1" } });
+    expect((await post({ service: "apns", token: "abcdef0123456789", message: { ...read, ids: "n0,bad id" } })).status).toBe(400);
+    expect((await post({ service: "fcm", token: "fixture-token", message: read })).status).toBe(400);
+    expect(await (await post({ service: "fcm", token: "fixture-token", draws: true, message: read })).json()).toEqual({ outcome: "sent" });
   });
 
   it("drops an APNs connection that stopped answering and sends on a new one, so later pushes do not wait on it", async () => {

@@ -26,6 +26,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         ])
     }
 
+    /// A conversation read on another device: the notifications the read names leave Notification Center. Apple wakes the
+    /// app for a background push when it chooses, and never once the person has swiped the app away; the app also clears
+    /// what was read whenever it runs.
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+                     fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        guard NotificationPresentation.field("kind", of: userInfo) == "read" else { return completionHandler(.noData) }
+        let center = UNUserNotificationCenter.current()
+        center.getDeliveredNotifications { delivered in
+            let read = NotificationPresentation.readIdentifiers(delivered.map { one in
+                (identifier: one.request.identifier, threadId: NotificationPresentation.threadId(of: one.request.content),
+                 id: NotificationPresentation.field("id", of: one.request.content.userInfo))
+            }, read: userInfo)
+            if !read.isEmpty { center.removeDeliveredNotifications(withIdentifiers: read) }
+            completionHandler(read.isEmpty ? .noData : .newData)
+        }
+    }
+
     // the push plugin hears the device token only through these
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)

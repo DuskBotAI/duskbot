@@ -27,7 +27,7 @@ export function authRoutes(deps: Deps): Route<Ctx>[] {
       const next = safeNext(ctx.url.searchParams.get("next"));
       if (!config.accountUrl) { deps.log("auth: sign-in refused (no account service set up)"); return redirect(ctx.res, signInErrorUrl("unavailable", next)); }
       if (!deps.limiter.hit("signIns", ctx.ipHash)) return redirect(ctx.res, signInErrorUrl("rate_limited", next));
-      const { location, cookie } = startHandoff({ next, accountUrl: config.accountUrl, stateCookie: sessions.names.state, secure });
+      const { location, cookie } = startHandoff({ next, accountUrl: config.accountUrl, stateCookie: sessions.names.state, secure, switchAccount: ctx.url.searchParams.get("switch") === "1" });
       appendCookie(ctx.res, cookie);
       redirect(ctx.res, location);
     }),

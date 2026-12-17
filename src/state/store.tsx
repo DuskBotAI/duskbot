@@ -4,7 +4,7 @@ import { storeApp } from "@/lib/store-app";
 import { aiSendAllowed } from "@/lib/ai-consent-gate";
 import { trailAction } from "@/lib/trail-actions";
 import { cloudAsleep, onCloudPower } from "../lib/cloud-power";
-import { cloudWakingLoad, WAKING_LOAD_MS } from "./waking-load";
+import { cloudWakingLoad, WAKING_LOAD_MS } from "./waking-load"; import { onDeviceBack } from "./device-back";
 import { awayFromChat, chatInFront, noteChatInFront } from "@/lib/chat-in-front";
 import { api, ApiError, snapshotArrays } from "./api";
 import { QueuedBehindError, sendOutbox } from "./send-outbox"; import { inThreadOrder } from "./send-order";
@@ -21,8 +21,9 @@ import { DATA_ROUTES, type DataSheet, type DataTable } from "../../shared/data-s
 import type { NotificationLogEntry } from "../../shared/notification";
 import { isNotificationFeedAction, reduceNotificationFeed, type NotificationFeedAction } from "./notification-feed";
 import { bumpThreadUpdatedAt, mergeTaskStamps, previewOtherThread, rewindThreadUpdatedAt } from "./thread-stamps";
-import { botOpensTo, openBot, openThread, visibleNotificationThread } from "./thread-navigation";
+import { botOpensTo, openBot } from "./thread-navigation";
 import { patchGroupTask } from "./thread-edits";
+import { afterSendMotion, releaseSendHold } from "./send-hold"; import { noteSentHere } from "./optimistic-id";
 import { optimisticMessageId, optimisticUserMessage, sendAnswerLost, sendArrived, sendNotDelivered, sendReconciled } from "./optimistic-send";
 import { dropSentTurn, followSendReceipt, noteSentTurn } from "./sent-turn";
 import { applySendReceipt } from "./send-receipt";
@@ -72,7 +73,8 @@ import { answerResponse, dismissResponse } from "@/lib/card-answer";
 import { forgetLiveTurns, forgetStopPress, noteRuntimeTurn, sendStop } from "@/lib/stop-turn"; import { forgetTurnStatuses } from "@/state/turn-status"; import { forgetLiveReplies } from "@/state/live-reply";
 import { readLastConversation, rememberConversation } from "@/lib/last-conversation";
 import { rememberBotPanelOpen, rememberBotSection, withLastBotSection } from "@/lib/last-bot-section";
-import { readOnArrival, showNotification } from "@/lib/notify";
+import { hasUnreadNotification, withdrawNotifications } from "@/lib/notify";
+import { receiveNotification } from "./notify-frame";
 import { randomUuid } from "@/lib/random-uuid";
 import { callReplyEvent, callReplyOwner, callReplyStream, speechOwner, spokenReplyStream } from "@/lib/spoken-reply-stream";
 import { t } from "@/lib/i18n";
@@ -439,7 +441,7 @@ export type { BrowserEngineSummary, BrowserProfile, ConfigStatus, ManagedPolicyS
 // A section left out here is wiped from state.config whenever a config frame lands.
 export type ConfigStatusFrame = Pick<
   ConfigStatus,
-  "configFile" | "xai" | "mistral" | "cerebras" | "groq" | "greenference" | "meta" | "deepseek" | "xResearch" | "treg" | "anthropic" | "openai" | "openrouter" | "openaiCompat" | "composio" | "box" | "vps" | "rooms" | "mcp" | "threads" | "automaticRecovery" | "cacheKeepWarm" | "localVm" | "opencodeGo" | "tts" | "decider" | "helpers" | "imageGen" | "live" | "savedKeys" | "profile" | "language" | "talkingStyle" | "computerName" | "newBots" | "features" | "onboarding" | "browserEngine" | "browserProfiles" | "managedPolicy" | "cloudHome" | "team" | "workspaceBanner"
+  "configFile" | "xai" | "mistral" | "cerebras" | "groq" | "greenference" | "meta" | "deepseek" | "xResearch" | "treg" | "anthropic" | "openai" | "openrouter" | "openaiCompat" | "composio" | "box" | "vps" | "rooms" | "mcp" | "threads" | "automaticRecovery" | "cacheKeepWarm" | "localVm" | "opencodeGo" | "tts" | "decider" | "helpers" | "imageGen" | "live" | "savedKeys" | "profile" | "language" | "talkingStyle" | "spokenProgress" | "computerName" | "newBots" | "features" | "onboarding" | "browserEngine" | "browserProfiles" | "managedPolicy" | "cloudHome" | "team" | "workspaceBanner"
 >;
 
 export function configStatusFromFrame(frame: ConfigStatusFrame): ConfigStatus {
@@ -469,7 +471,7 @@ export function configStatusFromFrame(frame: ConfigStatusFrame): ConfigStatus {
     live: frame.live, savedKeys: frame.savedKeys,
     profile: frame.profile,
     language: frame.language,
-    talkingStyle: frame.talkingStyle, computerName: frame.computerName, newBots: frame.newBots,
+    talkingStyle: frame.talkingStyle, spokenProgress: frame.spokenProgress, computerName: frame.computerName, newBots: frame.newBots,
     features: frame.features,
     onboarding: frame.onboarding,
     browserEngine: frame.browserEngine,
@@ -2113,8 +2115,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (now.activeView !== "chat") return;
       const bot = now.bots.find((candidate) => candidate.id === now.selectedId && candidate.threadId === back.threadId);
       const room = now.groups.find((candidate) => candidate.id === now.selectedId && candidate.threadId === back.threadId);
-      if (bot && threadOpensUnread(bot)) api(`/api/bots/${bot.id}/read`, { method: "POST", body: JSON.stringify({ threadId: bot.threadId }) }).catch(() => {});
-      else if (room?.unread) api(`/api/groups/${room.id}/read`, { method: "POST" }).catch(() => {});
+      const notified = hasUnreadNotification(now.notifications, back.threadId);
+      if (bot && (threadOpensUnread(bot) || notified)) api(`/api/bots/${bot.id}/read`, { method: "POST", body: JSON.stringify({ threadId: bot.threadId }) }).catch(() => {});
+      else if (room && (room.unread || notified)) api(`/api/groups/${room.id}/read`, { method: "POST" }).catch(() => {});
       else return;
       rawDispatch({ type: "chatBackInFront", ...back });
     };
@@ -2472,7 +2475,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const threadId =
             action.threadId ?? stateRef.current.bots.find((bot) => bot.id === action.botId)?.threadId;
           const sendId = action.sendId ?? randomUuid();
-          noteMessageSent(sendId);
+          noteMessageSent(sendId); if (threadId) noteSentHere(threadId);
           const arrived = () => sendArrived(stateRef.current.bots.find((bot) => bot.id === action.botId && bot.threadId === threadId)?.messages, sendId);
           const outbox = threadId && !action.dataContext && !action.pointed?.length && !action.refs?.length && !action.followUp ? sendOutbox() : null;
           // the bot's working row shows with the bubble, not when the server answers the send
@@ -2485,9 +2488,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               }).catch((error: unknown) => { if (threadId && sendNotDelivered(error)) dropSentTurn(threadId, sendId); throw error; }), arrived, undefined, threadId ? { threadId, sendId, text: action.text, replyToId: action.replyToId, channelMode: action.mode } : undefined)))
             .then((sent) => {
               outbox?.release(sendId);
-              if (threadId) followSendReceipt(sent, threadId, sendId);
-              applySendReceipt(sent, sendId, action.text, rawDispatch);
-              action.onSettled?.();
+              afterSendMotion(() => { if (threadId) followSendReceipt(sent, threadId, sendId); applySendReceipt(sent, sendId, action.text, rawDispatch); action.onSettled?.(); });
             })
             .catch((error) => {
               action.onSettled?.();
@@ -2714,7 +2715,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const threadId =
             action.threadId ?? stateRef.current.groups.find((group) => group.id === action.groupId)?.threadId;
           const sendId = action.sendId ?? randomUuid();
-          noteMessageSent(sendId);
+          noteMessageSent(sendId); if (threadId) noteSentHere(threadId);
           const arrived = () => sendArrived(stateRef.current.groups.find((group) => group.id === action.groupId && group.threadId === threadId)?.messages, sendId);
           const outbox = threadId && !action.refs?.length ? sendOutbox() : null;
           if (threadId) outbox?.hold({ kind: "group", ownerId: action.groupId, threadId, sendId, text: action.text, at: Date.now(), ...(action.replyToId ? { replyToId: action.replyToId } : {}), ...(action.mode ? { mode: action.mode } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}) });
@@ -3122,7 +3123,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         rehydrateRequested = true;
         return hydrationPromise;
       }
-      hydrated = false;
+      releaseSendHold(); hydrated = false;
       hydrationPromise = (async () => {
         let loaded = false;
         do {
@@ -3227,23 +3228,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           rawDispatch({ type: "groupPatched", group });
           break;
         }
-        case "notify": {
-          const shown = visibleNotificationThread(stateRef.current);
-          // The wrapped dispatch: only it PATCHes unread:false back to the server.
-          showNotification(
-            frame.notification,
-            (target) => openThread(dispatch, target, stateRef.current),
-            stateRef.current.bots.find((bot) => bot.id === frame.notification.botId)?.avatarUrl,
-            shown,
-          );
-          const seen = readOnArrival(frame.notification, shown, chatInFront());
-          rawDispatch({ type: "notificationReceived", entry: seen ? { ...frame.notification, read: true } : frame.notification });
-          if (seen) fetch(`/api/notifications/${encodeURIComponent(frame.notification.id)}/read`, { method: "POST" }).catch(() => {});
+        case "notify":
+          receiveNotification(frame.notification, frame.phones, () => stateRef.current, dispatch, rawDispatch);
           break;
-        }
         case "notifications.read":
           bumpPeripheralVersion("notifications");
           rawDispatch({ type: "notificationsRead", ids: frame.ids });
+          withdrawNotifications(frame.ids);
           break;
         case "group.deleted":
           rawDispatch({ type: "groupDeleted", groupId: frame.groupId });
@@ -3336,7 +3327,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       onOpen: () => rawDispatch({ type: "connected", value: true }),
       onError: () => rawDispatch({ type: "connected", value: false }),
       onSnapshotRequired: () => {
-        clearTimeout(hydrationFallback);
+        releaseSendHold(); clearTimeout(hydrationFallback);
         publishMissedFrames();
         // Frames buffered before a non-resumable stream belong to an abandoned generation, and so do the turns they named.
         pendingFrames.splice(0);
@@ -3345,11 +3336,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       onFrame: (frame) => {
         publishLiveFrame(frame as ServerFrame);
-        if (hydrated) handleFrame(frame as ServerFrame);
+        if (hydrated) afterSendMotion(() => handleFrame(frame as ServerFrame));
         else pendingFrames.push(withoutScreenPixels(frame as ServerFrame));
       },
     }); };
-    retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); wakeGaveUp = false; void hydrate(); } };
+    retryHydrate = () => { if (!hydrated) { clearTimeout(loadRetry); wakeGaveUp = false; void hydrate(); } }; const stopBackRetry = onDeviceBack(() => { if (!hydrationPromise && (loadAttempts > 0 || wakeGaveUp)) retryHydrate?.(); });
     rereadSnapshot = () => { if (!hydrationPromise) void hydrate(); };
     const navigationBeforeFirstRead = { navigationAtStart: selectionRevision.current, navigationSince: stateRef.current.transcriptGeneration };
     void readOnCurrentRoute((signal) => readFirstChat<ChatSnapshot>(selectedChat(), <T,>(path: string) => readSnapshot<T>(path, signal)), lifecycle.signal).then((first) => {
@@ -3375,7 +3366,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       lifecycle.abort();
       clearTimeout(hydrationFallback);
       clearTimeout(loadRetry);
-      retryHydrate = null;
+      retryHydrate = null; stopBackRetry();
       rereadSnapshot = null;
       for (const refresh of peripheralRefresh.values()) {
         if (refresh.timer) clearTimeout(refresh.timer);

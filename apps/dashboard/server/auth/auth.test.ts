@@ -1065,7 +1065,7 @@ describe("local account service", () => {
       expect((await body<AppGrant>(poll(mine))).account.id).toBe(browser.account.id);
     });
 
-    it("falls back to the approve page for an older app, a phone, a failed hop and an emailed link opened on another network, and says why", async () => {
+    it("falls back to the approve page for an older app, a phone, a failed hop and a link opened on another network, and says why", async () => {
       const log = vi.spyOn(console, "log").mockImplementation(() => {});
       const browser = await login();
       const old = await authorize();
@@ -1083,11 +1083,17 @@ describe("local account service", () => {
       expect(await body(call(`/v1/auth/device?code=${mailed.userCode}`, undefined, at("203.0.113.5")))).toMatchObject({ hop: true });
       // an IPv6 browser against an IPv4 app proves nothing either way: it tries the hop
       expect(await body(call(`/v1/auth/device?code=${mailed.userCode}`, undefined, at("2001:db8::1")))).toMatchObject({ hop: true });
+      // a link someone sent (not mailed by us) is held to the same network too: it never sends a grant to a stranger's computer
+      const sent = await body<Authorization>(call("/api/cloud/desktop/authorize", { ...device, loopbackPort: 40_004 }, { "x-forwarded-for": "203.0.113.9" }));
+      expect(await body(call(`/v1/auth/device?code=${sent.userCode}`, undefined, at("198.51.100.8")))).not.toHaveProperty("hop");
+      expect((await call("/v1/auth/device/hop", { userCode: sent.userCode }, at("198.51.100.8"))).status).toBe(404);
+      expect(await body(call(`/v1/auth/device?code=${sent.userCode}`, undefined, at("203.0.113.9")))).toMatchObject({ hop: true });
       const lines = log.mock.calls.flat().filter(line => String(line).startsWith("desktop sign-in: approve page shown"));
       expect(lines).toEqual([
         "desktop sign-in: approve page shown (the app has no listener, darwin 1.2.3)",
         "desktop sign-in: approve page shown (a phone opened the link, darwin 1.2.3)",
         "desktop sign-in: approve page shown (the emailed link opened on another network, darwin 1.2.3)",
+        "desktop sign-in: approve page shown (the link opened on another network, darwin 1.2.3)",
       ]);
     });
 

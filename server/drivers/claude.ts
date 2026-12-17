@@ -2074,7 +2074,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
           return behavior === "allow" ? "allowed-once" : behavior === "answer" ? "answered" : "rejected";
         },
         hasSession: (threadId) => active.has(threadId),
-        enginePid: (threadId) => (active.has(threadId) ? sessions.get(threadId)?.child.pid : undefined),
+        enginePid: (threadId) => (active.has(threadId) ? sessions.get(threadId)?.child.pid : undefined), forceStop: (threadId) => { const session = sessions.get(threadId); if (session) stopSession(session); },
         cacheKeepWarm: forks.adapter,
         stopAll: async () => {
           for (const { stop } of active.values()) stop();

@@ -71,10 +71,12 @@ function watch(socket: globalThis.WebSocket) {
   return seen;
 }
 
+// a window of whole frames: over 2 s a loaded machine's one late tick moved the rate by a whole frame in ten
+const WINDOW_S = 5;
 async function rate(read: () => number) {
   const before = read();
-  await new Promise((resolve) => setTimeout(resolve, 2_000));
-  return Math.round((read() - before) / 2);
+  await new Promise((resolve) => setTimeout(resolve, WINDOW_S * 1_000));
+  return Math.round((read() - before) / WINDOW_S);
 }
 
 it("carries the bot browser's stream peer to peer, whole messages and close codes kept", async () => {

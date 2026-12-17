@@ -802,7 +802,7 @@ describe("the Computer tab", () => {
     expect(rendered.nodes.some((node) => node.type === LocalBrowserSection)).toBe(false);
   });
 
-  it("on this computer shows the screen of a cloud desktop the person already has, not the browser (#620)", () => {
+  it("on this computer shows the screen of a cloud desktop the person already has, not the browser", () => {
     fixture.otherServer = null;
     fixture.storeState = { ...fixture.storeState, config: { ...(fixture.storeState.config as object), vps: { configured: true, sshAlias: "nas" } } };
     const rendered = computer(cloudBot());

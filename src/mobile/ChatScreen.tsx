@@ -10,6 +10,7 @@ import { ConversationSwitcher } from "@/components/ConversationSwitcher";
 import { t } from "@/lib/i18n";
 import { BackGlyph, RoundButton } from "./RoundButton";
 import { ConnectionPill, useLiveConnection } from "./connection/ConnectionProblem";
+import { useSteadyNotice } from "./connection/connection-notice";
 import { PhoneChatMenu } from "./PhoneChatMenu";
 import { usePlatform } from "./platform";
 import { installMessageTimes } from "./message-times";
@@ -21,13 +22,15 @@ const PRESS_CLICK_MS = 1000;
 
 /** The shared chat, with floating glass nav in place of its header row: back, the bot's pill (its profile) centred,
  * and the computer. The shared header keeps its height under the nav, so the transcript starts where it always does. */
-export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer }: {
+export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer, split = false }: {
   bot?: Bot;
   group?: Group;
   members: Bot[];
   onBack: () => void;
   onProfile: () => void;
   onComputer: () => void;
+  /** Beside the chat list: no way back, and the list's bar stays on screen. */
+  split?: boolean;
 }) {
   const { state } = useStore();
   const name = group?.name ?? bot?.name ?? "";
@@ -43,8 +46,9 @@ export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer 
   }, []);
   const live = Boolean(bot && (bot.busy || state.computerControl[bot.id]?.held));
   const link = useLiveConnection();
+  const linkNotice = useSteadyNotice(link.notice === "reconnecting" ? null : link.notice);
   const leaving = useNavLeaving();
-  useNativeBar(BAR_RANK.chat, leaving ? null : "none", {});
+  useNativeBar(BAR_RANK.chat, leaving || split ? null : "none", {});
   const pressedAt = useRef(-Infinity);
   // the native glass header draws back, title and computer only, from where these sit on the page
   const glass = usePlatform().glass;
@@ -66,9 +70,11 @@ export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer 
         data-glass-nav=""
         className={`pointer-events-none absolute inset-x-0 top-0 z-30 grid items-center gap-2 px-4 pt-[var(--m-safe-top)] ${more ? "grid-cols-[minmax(44px,1fr)_minmax(0,auto)_minmax(96px,1fr)]" : "grid-cols-[1fr_auto_1fr]"}`}
       >
-        <RoundButton floating glass data-glass="back" label={t("mobile.chat.back")} onClick={onBack} className="pointer-events-auto">
-          <BackGlyph size={22} strokeWidth={2} />
-        </RoundButton>
+        {split ? <span aria-hidden /> : (
+          <RoundButton floating glass data-glass="back" label={t("mobile.chat.back")} onClick={onBack} className="pointer-events-auto">
+            <BackGlyph size={22} strokeWidth={2} />
+          </RoundButton>
+        )}
         <div ref={pillAnchor} className="relative flex min-w-0 justify-center">
           {crumb && !glass && bot ? (
             <div data-glass="title" data-phone-crumb-pill="" className="m-glass pointer-events-auto flex h-11 min-w-0 max-w-[calc(100vw-136px)] items-center rounded-full text-ink">
@@ -116,7 +122,7 @@ export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer 
           </button>
           )}
           {bot && crumb && !glass && <ConversationSwitcher bot={bot} open={switching} onClose={closeSwitcher} anchor={pillAnchor} />}
-          <ConnectionPill notice={link.notice === "reconnecting" ? null : link.notice} trying={link.trying} onRetry={link.retry} testId="mobile-chat-cloud-status" className="absolute top-[calc(100%+8px)] h-8 px-3" />
+          <ConnectionPill notice={linkNotice} trying={link.trying} onRetry={link.retry} testId="mobile-chat-cloud-status" className="absolute top-[calc(100%+8px)] h-8 px-3" />
         </div>
         <div className="flex justify-end gap-2">
           {more && bot && <PhoneChatMenu bot={bot} />}

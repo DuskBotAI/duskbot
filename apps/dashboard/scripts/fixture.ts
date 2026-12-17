@@ -18,7 +18,7 @@ import { startFakeProviders } from "../server/auth/fake-providers.ts";
 import { isTestAddress, memoryMailer } from "../server/auth/mail.ts";
 import { CSRF_HEADER } from "../../../shared/account-api.ts";
 import { memorySink } from "../server/analytics/sink.ts";
-import { assertFixtureStore, seedAdminAuth, seedAdminData, seedWaitlist } from "./fixture-admin.ts";
+import { assertFixtureStore, seedAdminAuth, seedAdminData, seedHealth, seedWaitlist } from "./fixture-admin.ts";
 
 // a fixture is local and made up: it never starts with a real database in its environment
 assertFixtureStore();
@@ -43,7 +43,7 @@ const testMail = { readable: true, latest: () => null, keep(message: { to: strin
   console.log(`test mail for ${message.to}: ${message.subject}${[message.text.match(/\b\d{8}\b/)?.[0], message.text.match(/https?:\/\/[^\s"'<>)]+/)?.[0]].filter(Boolean).map(v => ` | ${v}`).join("")}`);
 } };
 const app = createDashboardApp({ dataDir, publicUrl: url, mailer, testMail, oauth: providers.config, staticDir: decodeURIComponent(new URL("../dist", import.meta.url).pathname),
-  analytics: { sink: memorySink(), waitlist: values.demo ? seedWaitlist(Date.now()) : null }, admin: { emails: values.demo ? [values.email] : [], env: {}, opsFixture: values.demo },
+  analytics: { sink: memorySink(), waitlist: values.demo ? seedWaitlist(Date.now()) : null, ...(values.demo ? { health: await seedHealth(Date.now()) } : {}) }, admin: { emails: values.demo ? [values.email] : [], env: {}, opsFixture: values.demo },
   bugReports: values.alerts ? { mail: { on: true, to: () => [values.alerts!], mailers: [mailer] } } : undefined });
 const server = createServer(app.handle);
 await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));

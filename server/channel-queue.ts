@@ -1,6 +1,7 @@
 // Follow-ups sent while a channel works stay off the transcript until it settles, so the current responder cannot appear
 // to answer words it never saw.
 
+import type { MessageRef } from "../shared/references.ts";
 import { newId } from "./contracts.ts";
 import { chatFollowups, saveChatFollowup, settleChatFollowups } from "./message-db.ts";
 import { drainCoalesceHead, DRAIN_COALESCE_MAX_ITEMS } from "./admission.ts";
@@ -19,6 +20,8 @@ export interface ChannelQueueItem {
   reaction?: string;
   /** Bot ids picked from the @ list; the turn that drains this line reads its @names with them. */
   mentions?: string[];
+  /** What it points at with @, checked when it was sent. */
+  refs?: MessageRef[];
   queuedAt: number;
 }
 
@@ -29,12 +32,17 @@ interface ChannelQueueEntry {
 
 const queues = new Map<string, ChannelQueueEntry>();
 
-export function restoreChannelMessages(): void {
+/** `owns`: whether the room owns that chat now. A row it does not, or one for a chat already queueing for another room,
+ * is skipped and kept as it is: boot never throws on it and never drops it. */
+export function restoreChannelMessages(owns: (groupId: string, threadId: string) => boolean = () => true): void {
   queues.clear();
   for (const row of chatFollowups("channel")) {
     if (row.status !== "pending") continue;
     const entry = queues.get(row.threadId) ?? { groupId: row.ownerId, items: [] };
-    if (entry.groupId !== row.ownerId) throw new Error("queued task belongs to another channel");
+    if (entry.groupId !== row.ownerId || !owns(row.ownerId, row.threadId)) {
+      console.warn(`[channel-queue] skipped queued row ${row.id.slice(0, 8)}: its room does not own that chat now`);
+      continue;
+    }
     // a channel line is only ever stamped "api"; "call" belongs to 1:1 rows
     const { via, ...payload } = row.payload;
     entry.items.push({
@@ -65,6 +73,7 @@ export function queueChannelMessage(
     trigger?: UsageTrigger;
     reaction?: string;
     mentions?: string[];
+    refs?: MessageRef[];
   } = {},
 ): QueuedChannelMessage {
   const entry = queues.get(threadId) ?? { groupId, items: [] };
@@ -80,6 +89,7 @@ export function queueChannelMessage(
     trigger: options.trigger,
     ...(options.reaction ? { reaction: options.reaction } : {}),
     ...(options.mentions?.length ? { mentions: options.mentions } : {}),
+    ...(options.refs?.length ? { refs: options.refs } : {}),
     queuedAt: Date.now(),
   };
   saveChatFollowup({ id: item.id, kind: "channel", ownerId: groupId, threadId, payload: item });

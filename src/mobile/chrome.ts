@@ -71,7 +71,10 @@ function isCovered(): boolean {
     const hit = document.elementFromPoint(x, 30);
     return Boolean(hit?.closest("[data-bar-screen], .mobile-page[data-leaving]"));
   };
-  return !owned(4) && !owned(window.innerWidth - 4);
+  const shell = document.querySelector(".dusk-mobile")?.getBoundingClientRect();
+  const left = shell?.width ? shell.left : 0;
+  const right = shell?.width ? shell.right : window.innerWidth;
+  return !owned(left + 4) && !owned(right - 4);
 }
 
 function publish(): void {

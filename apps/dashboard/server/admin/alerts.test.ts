@@ -15,7 +15,7 @@ describe("admin alerts", () => {
     return { mailer, sink, alerts };
   }
   it("reads which alerts are on", () => {
-    expect([...parseAlerts("all")]).toEqual(["paid", "spike", "digest"]);
+    expect([...parseAlerts("all")]).toEqual(["paid", "spike", "digest", "health"]);
     expect([...parseAlerts("signup, digest, nonsense")]).toEqual(["digest"]);
     expect(parseAlerts(undefined).size).toBe(0);
   });
@@ -64,6 +64,9 @@ describe("admin alerts", () => {
     alerts.money(row("subscription.cancelled", { mrrCents: 1000, subscriptionId: "small" }), facts);
     alerts.money(row("subscription.cancelled", { mrrCents: 9000, subscriptionId: "big" }), facts); alerts.money(row("subscription.expired", { mrrCents: 9000, subscriptionId: "big" }), facts);
     alerts.money(row("payment.succeeded"), { ...facts, mrr: 60_000 }); alerts.money(row("payment.succeeded"), { ...facts, mrr: 60_000 });
+    // a trial whose first charge failed never paid: no "customer lost" email, it is in the digest's trials lost
+    alerts.money(row("subscription.cancelled", { mrrCents: 9000, subscriptionId: "trial" }), { ...facts, paidBefore: false, email: "trial@example.test" });
+    alerts.money(row("subscription.expired", { mrrCents: 9000, subscriptionId: "trial2" }), { ...facts, paidBefore: false, email: "trial2@example.test" });
     await settle(); await settle();
     expect(mailer.outbox.map(mail => mail.subject).sort()).toEqual(["customer lost: pay@example.test ($90.00/mo)", "dispute opened: pay@example.test", "mrr passed $500 a month",
       "payment failed: pay@example.test", "refund: $5.00 to pay@example.test"]);
@@ -75,11 +78,12 @@ describe("admin alerts", () => {
     const time = { now: Date.parse("2026-11-12T08:05:00Z") };
     const mailer = memoryMailer(), sink = memorySink(() => time.now);
     const alerts = createAlerts({ kinds: parseAlerts("digest"), emails: () => ["owner@example.test"], mailer, sink, now: () => time.now, panelUrl: "https://preview.dusk.bot/app/admin",
-      totals: () => ({ signups: 3, paid: 2, waitlist: null, accounts: 40, money: { newCustomers: [{ email: "a@example.test", cents: 2000 }, { email: null, cents: 900 }], mrr: 12_000, netNew: 2900, failed: 1, recovered: 0, churned: 0, refunds: 0 } }) });
+      totals: () => ({ signups: 3, paid: 2, waitlist: null, accounts: 40, money: { newCustomers: [{ email: "a@example.test", cents: 2000 }, { email: null, cents: 900 }], mrr: 12_000, netNew: 2900, failed: 1, recovered: 0, churned: 3, refunds: 0, trialsLost: 2 } }) });
     await alerts.tick();
     expect(mailer.outbox[0]!.text).toContain("new paying customers: 2:\n\na@example.test: $20.00\nan account: $9.00");
     expect(mailer.outbox[0]!.text).toContain("mrr: $120.00 (+$29.00 yesterday)");
     expect(mailer.outbox[0]!.text).toContain("failed: 1");
+    expect(mailer.outbox[0]!.text).toContain("cancelled: 3\nof them trials that never paid: 2");
     expect(mailer.outbox[0]!.html).toContain("here&#39;s yesterday");
     alerts.close();
   });

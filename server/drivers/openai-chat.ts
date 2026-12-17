@@ -1,7 +1,6 @@
-import { completionImages, MAX_STREAM_FRAME_CHARS } from "./openai-chat-images.ts";
+import { carriesImages, completionImages, dropImages, MAX_STREAM_FRAME_CHARS, TEXT_ONLY_ATTACHMENT_NOTE, TEXT_ONLY_SCREENSHOT_NOTE } from "./openai-chat-images.ts";
+import { FETCH_LIMIT_MS, fetchPastLimit, LIVENESS_MISSES, type RuntimeOptions } from "./openai-chat-options.ts";
 import type {
-  DriverCreateInput,
-  ModelCatalog,
   ProviderInstance,
   RuntimeEvent,
   RuntimeEventListener,
@@ -16,7 +15,7 @@ import { toolDetailPreview } from "../tool-summary.ts";
 import { ChatToolMountError, ChatToolSessionError, chatToolNotices, mountChatTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
 import { noteToolBudget } from "../tool-budgets.ts";
 import { assertImageTransport, chatImageBudget, chatToolImages, chatUserContent, type ChatContentPart } from "./chat-images.ts";
-import { trimBrowserContext } from "./chat-context-trim.ts"; import { boundTurnResults } from "./chat-turn-budget.ts"; import { withoutTurnHints } from "../habit-reminder.ts";
+import { trimBrowserContext } from "./chat-context-trim.ts"; import { engineRefusedImage } from "../turn-images.ts"; import { boundTurnResults } from "./chat-turn-budget.ts"; import { withoutTurnHints } from "../habit-reminder.ts";
 import { promptHalves, volatileContextNote, withContextNote } from "./prompt-split.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
 import { chatToolBatches } from "./chat-tool-batches.ts";
@@ -29,16 +28,16 @@ import { appendNative } from "./native.ts"; import { backupNotice, movesToBackup
 import { classifyError, interruptibleDelay, RETRY_MAX_ATTEMPTS } from "./retry.ts";
 import { carriedSteps, carriedWorkFile, chatLimitFacts, sharedCarriedWork } from "./openai-chat-carry.ts";
 import { CORRECTIVE_ROUND, CORRECTIVE_ROUNDS, announcesAction, ownsFailure, withoutRepeats, claimsUnmadeChange, effectfulCall, leakedReasoning, leakedToolSyntax, LeakHoldback, NUDGE_ANNOUNCED_ACTION, REASONING_AGAIN, NUDGE_CLAIMED_CHANGE, retryAttempts, retryDelay, withRetryAfter } from "./openai-chat-habits.ts";
-import { plainFailureMessage } from "./engine-errors.ts"; import { toolFailureMessage } from "./tool-failure.ts"; import { chosenEffort, withModelEfforts, type ModelEffort } from "./api-effort.ts";
+import { plainFailureMessage } from "./engine-errors.ts"; import { toolFailureMessage } from "./tool-failure.ts"; import { chosenEffort, withModelEfforts } from "./api-effort.ts";
 import { refusesRequestSize, RequestTooLargeError, sizeChange, smallerResend } from "./chat-size-limit.ts";
-import { requestTooLargeMessage } from "../../shared/request-too-large.ts"; import { thrownCode, toolErrorClass } from "../../shared/usage-signals.ts"; import { continuesCut, CUT_OFF_NOTE, failureCodeOf, inPlainWords, noReplyError, nudgeOnce, unfinishedReply } from "./openai-chat-final.ts";
+import { requestTooLargeMessage } from "../../shared/request-too-large.ts"; import { thrownCode, toolErrorClass } from "../../shared/usage-signals.ts"; import { continuesCut, CUT_OFF_NOTE, failureCodeOf, inPlainWords, noReplyError, nudgeOnce, STEP_LIMIT_NOTE, stepLimitSummary, unfinishedReply } from "./openai-chat-final.ts";
 import { toolSchemaProfileFor } from "../tool-schema-profile.ts";
 import { adaptToolWire, answeredWithoutTools, messagesOnWire, refusedToolName, refusesToolSchema, refusesToolsInWords, STRICT_RESEND, ToolSchemaRefusedError, TOOLS_REFUSED, toolsOnWire, toolWiresFor, wantsStrictToolSchemas } from "./chat-tool-wire.ts";
 import { classifyContinuable, writeTurnHandoff } from "../turn-continuation.ts";
 import { repairToolArguments } from "../tool-argument-repair.ts"; import { TurnGates } from "../turn-stop-gates.ts"; import { outboundSendKey } from "../../shared/declined-sends.ts";
 import { KEY_REJECTED_REASON, keyRejected, noteKeyAccepted, noteKeyRejected, rejectsKey } from "../key-rejections.ts";
 import { cancelChatTool, interruptChatTurn, TOOL_CANCELLED, TOOL_INTERRUPTED, type ActiveChatTurn } from "./openai-chat-tool-cancel.ts";
-import type { Agent } from "undici"; import { conversationSession, opencodeSessionHeaders } from "./opencode-session.ts";
+import { conversationSession, opencodeSessionHeaders } from "./opencode-session.ts";
 
 export interface OpenAIChatMessage {
   role: "system" | "user" | "assistant" | "tool";
@@ -83,65 +82,6 @@ interface CompletionJson extends ProviderBody {
   x_groq?: { usage?: CompletionJson["usage"] };
 }
 
-interface NativeLog {
-  source: string;
-  outgoing(turn: SendTurnInput, messages: OpenAIChatMessage[], model: string, tools: ChatToolDefinition[]): unknown;
-  incoming(completion: Completion): unknown;
-}
-
-// Node's fetch (undici 7.29 in Electron 43, 8.9 in Node 26) fails a request after 300 s without response headers or body bytes, whatever its signal allows. A local model sends nothing until its first token.
-const FETCH_LIMIT_MS = 300_000;
-const LIVENESS_MISSES = 3;
-let unlimitedAgent: Agent | undefined;
-async function fetchPastLimit(url: string, init: RequestInit): Promise<Response> {
-  const { Agent: UndiciAgent, fetch: fetchWithoutLimits } = await import("undici");
-  unlimitedAgent ??= new UndiciAgent({ headersTimeout: 0, bodyTimeout: 0 });
-  return fetchWithoutLimits(url, { ...init, dispatcher: unlimitedAgent } as Parameters<typeof fetchWithoutLimits>[1]) as unknown as Promise<Response>;
-}
-
-interface RuntimeOptions<Config> {
-  input: DriverCreateInput<Config>;
-  driverKind: string;
-  apiKey: string;
-  apiUrl: string;
-  models: () => ModelCatalog;
-  requestBody(model: string, messages: OpenAIChatMessage[], stream: boolean): Record<string, unknown>;
-  httpErrorLabel: string;
-  missingKeyError: string;
-  unavailableReason: string;
-  timeoutMs: number;
-  /** Ask a server on this machine or network for its models this often while a reply is pending, and stop the reply
-   * when it misses LIVENESS_MISSES checks in a row: it crashed, froze or left the network. */
-  livenessEveryMs?: number;
-  nativeLog: NativeLog;
-  refreshModels?: () => Promise<void>;
-  generateModel?: () => string;
-  reasoning?: boolean;
-  /** Cerebras rejects `reasoning_content` and takes `reasoning`. */
-  reasoningReplayField?: "reasoning_content" | "reasoning";
-  contentText?: (content: unknown) => string;
-  billing?: "metered";
-  includeUsageInCompleted?: boolean;
-  noBodyError?: string;
-  retryScale?: number;
-  tools?: boolean;
-  computerUse?: boolean;
-  /** A text-only model keeps the computer and browser tools but never receives a screenshot or attachment. */
-  imageInput?: (model: string) => boolean;
-  /** The name to send for a model, when its server knows it by another. */
-  servedModel?: (model: string) => Promise<string>;
-  /** A reply that announces a step without calling a tool gets a nudge, at most three per turn and each only after tool
-   * progress since the last, and one that claims a change no tool made gets one; on unless false. */
-  nudgeAnnouncedAction?: boolean;
-  /** A model on this machine or network: read a tool call it wrote as text, stop it repeating itself, and send it back
-   * to fix a failed call instead of ending the turn on it. */
-  localModel?: boolean;
-  /** Which models take a reasoning effort, and at which levels; any other model is sent none. */
-  effort?: ModelEffort;
-  /** The models the server lists now, and the one of them a model it refused clearly means; null when it lists none. */
-  resolveModel?: (model: string) => Promise<{ use?: string; listed: string[] } | null>;
-}
-
 const usageFrom = (usage: CompletionJson["usage"]): Usage | null =>
   usage
     ? { input: usage.prompt_tokens ?? 0, output: usage.completion_tokens ?? 0 }
@@ -155,13 +95,9 @@ const asError = (value: unknown): Error =>
 const MAX_CHAT_ROUNDS = 64;
 const MAX_TURN_TOOL_CALLS = 200;
 const MAX_ANNOUNCEMENT_NUDGES = 8;
-const stoppedAfter = (count: string) =>
-  new ChatProtocolError(`Stopped after ${count} without a final answer. The steps so far already ran, so ask only for what's left.`, "max_steps");
+const STEP_LIMIT_ANSWER_MS = 90_000;
 
 const UNREADABLE_CALL = "[dusk bot: your last tool call could not be read, so nothing ran. Call the tool again using only the tools you were given, with valid JSON arguments.]";
-
-const TEXT_ONLY_ATTACHMENT_NOTE = "[The person attached image(s), but this model cannot see images. Say so if the request depends on them.]";
-const TEXT_ONLY_SCREENSHOT_NOTE = "[Screenshot not shown: this model cannot see images. Read the page with a snapshot or a text tool instead.]";
 
 export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>): ProviderInstance {
   const { input } = options;
@@ -447,8 +383,12 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     }
   };
 
-  const seesImages = (turn: SendTurnInput) =>
-    options.imageInput?.(turn.model || options.models().default) ?? true;
+  // models that refused a picture, per run: the next run asks again (a provider's refusal can be passing, a model can gain sight)
+  const imagesRefused = new WeakMap<SendTurnInput, Set<string>>();
+  const seesImages = (turn: SendTurnInput) => {
+    const model = turn.model || options.models().default;
+    return !imagesRefused.get(turn)?.has(model) && (options.imageInput?.(model) ?? true);
+  };
   const messagesFor = (turn: SendTurnInput): OpenAIChatMessage[] => {
     const halves = promptHalves(turn);
     const transcript = turn.transcript ?? [];
@@ -569,6 +509,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       const seenCalls = new Set<string>();
       let nudges = 0, effectful = 0, toolsRan = 0, toolFailedEver = false, claimNudged = false, lastReply = "", cutContinues = 0;
       const said: string[] = []; let unread: string[] = [];
+      const steps: { title: string; ok: boolean }[] = []; let spent = `${MAX_CHAT_ROUNDS} steps`;
       let callsAtNudge = -1; const gates = new TurnGates(priorSteps); gates.recap = turn.asksAboutChat === true; const repeats = new ChatRepeatGuard({ stops: Boolean(options.localModel) });
       let unreadable: false | "call" | "reasoning" = false, askedAgain = false, nudged = false, forceTool = false, forced: "required" | undefined;
       const gatewaySession = conversationSession(turn.threadId), backups = new TurnBackups(turn.chatBackups); let carrier: ChatBackup | undefined, modelChecked = false, serverModels: string[] | undefined;
@@ -661,6 +602,14 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 for (const message of messages) delete message.reasoning_content;
                 continue;
               }
+              // A model that takes no pictures refused the request before running anything: it goes again in words, with a
+              // note in place of each picture, and this model gets none for the rest of this run.
+              if (!streamed && !abort.signal.aborted && engineRefusedImage(error.message) && carriesImages(messages)) {
+                imagesRefused.set(turn, (imagesRefused.get(turn) ?? new Set<string>()).add(carrier?.model ?? model));
+                retainImages.release(dropImages(messages, request));
+                console.warn(`${options.driverKind}: ${carrier?.model ?? model} takes no images; resending in words`);
+                continue;
+              }
               // A provider refuses an oversized request before running anything, so one smaller copy may go again.
               if (error instanceof RequestTooLargeError && !abort.signal.aborted) {
                 const resend = resized ? null : smallerResend(messages, request, error.bytes);
@@ -745,9 +694,10 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               }
             }
             if (options.nudgeAnnouncedAction !== false && tools.definitions.length && announcesAction(completion.text, effectful > 0)) {
-              if (nudges >= MAX_ANNOUNCEMENT_NUDGES || turnEntry.ending) {
+              if (turnEntry.ending) break;
+              if (nudges >= MAX_ANNOUNCEMENT_NUDGES) {
                 stopReason = "incomplete_action";
-                throw new ChatProtocolError(`Stopped after ${turnEntry.ending ? `${MAX_CHAT_ROUNDS} steps` : `${MAX_ANNOUNCEMENT_NUDGES} announcement nudges`} without a final answer. Anything it already did stays done; ask again for what's left, or switch this bot to another model.`, "announced_no_action");
+                throw new ChatProtocolError(`Stopped after ${MAX_ANNOUNCEMENT_NUDGES} announcement nudges without a final answer. Anything it already did stays done; ask again for what's left, or switch this bot to another model.`, "announced_no_action");
               }
               if (callsAtNudge === seenCalls.size) {
                 stopReason = "incomplete_action";
@@ -760,6 +710,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               continue;
             }
             if (turnEntry.asides.length || (!claimNudged && !turn.asksAboutChat && tools.definitions.some((tool) => tool.function.name !== ASK_USER_TOOL) && options.nudgeAnnouncedAction !== false && claimsUnmadeChange(completion.text, effectful))) {
+              if (turnEntry.ending) break;
               messages.push(assistantReply(carrier?.model ?? model, completion, reply), ...(turnEntry.asides.length ? [] : [{ role: "user" as const, content: NUDGE_CLAIMED_CHANGE }]));
               claimNudged ||= !turnEntry.asides.length; if (claimNudged) gates.applied.add("unbacked_claim");
               continue;
@@ -773,7 +724,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             if (seenCalls.has(call.id)) throw new ChatProtocolError("provider reused a tool-call ID; refusing to repeat an operation", "reused_call_id");
             seenCalls.add(call.id);
           }
-          if (seenCalls.size > MAX_TURN_TOOL_CALLS) throw stoppedAfter(`${MAX_TURN_TOOL_CALLS} tool calls`);
+          if (seenCalls.size > MAX_TURN_TOOL_CALLS) { spent = `${MAX_TURN_TOOL_CALLS} tool calls`; break; }
           messages.push(assistantReply(carrier?.model ?? model, completion, completion.text || null, completion.toolCalls));
           toolFailed = denials.length > 0; failedCalls.length = 0; failedChange = false;
           const screenshotParts: ChatContentPart[] = [];
@@ -870,7 +821,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             full: () => (turn.approvalModeNow?.() ?? turn.approvalMode) === "full", covered: approval.covered, execute: executeCall })) {
             for (const { call, result, text, title, skipRepeatCount, cancelled } of results) {
               const repeatNote = skipRepeatCount ? undefined : repeats.noteAfter(call.function.name, call.function.arguments, result), shown = skipRepeatCount ? text : repeats.shown({ id: call.id, name: call.function.name, args: call.function.arguments }, result, text, messages);
-              toolsRan += 1; if (!result.ok && toolErrorClass(text) !== "exit_code" && !cancelled) { toolFailed = true; toolFailedEver = true; failedCalls.push(title); failedChange ||= call.function.name === ASK_USER_TOOL || effectfulCall(call.function.name, call.function.arguments); } else { okCalls += 1; if (result.ok && effectfulCall(call.function.name, call.function.arguments)) effectful += 1; } gates.ran(call.function.name, call.function.arguments, result.ok, text, title);
+              toolsRan += 1; steps.push({ title, ok: result.ok }); if (!result.ok && toolErrorClass(text) !== "exit_code" && !cancelled) { toolFailed = true; toolFailedEver = true; failedCalls.push(title); failedChange ||= call.function.name === ASK_USER_TOOL || effectfulCall(call.function.name, call.function.arguments); } else { okCalls += 1; if (result.ok && effectfulCall(call.function.name, call.function.arguments)) effectful += 1; } gates.ran(call.function.name, call.function.arguments, result.ok, text, title);
               messages.push({ role: "tool", tool_call_id: call.id, content: repeats.record(call.id, JSON.stringify({ ok: result.ok, result: repeatNote ? `${shown}\n\n${repeatNote}` : shown })) });
               screenshotParts.push(...chatToolImages(call.id, result.images));
             }
@@ -881,7 +832,32 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           }
           if (screenshotParts.length) messages.push({ role: "user", content: screenshotParts });
         }
-        if (!ok) throw stoppedAfter(`${MAX_CHAT_ROUNDS} steps`);
+        if (!ok) {
+          // out of steps: one more request, tools refused in words, so the turn still ends on an answer
+          messages.push({ role: "user", content: STEP_LIMIT_NOTE });
+          native("out", options.nativeLog.outgoing(turn, messages, model, tools.definitions));
+          let answer = "", why = "";
+          try {
+            const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(STEP_LIMIT_ANSWER_MS)]);
+            const last = await (carrier ? carrier.complete({ messages, model: carrier.model, signal, tools: tools.definitions, effort: turn.effort, onDelta: () => {}, session: gatewaySession })
+              : complete(messages, model, true, signal, undefined, tools.definitions, undefined, turn.effort, undefined, gatewaySession));
+            native("in", options.nativeLog.incoming(last));
+            if (last.usage) { usage.input += last.usage.input; usage.output += last.usage.output; hasUsage = true; }
+            const text = last.text.trim();
+            why = last.toolCalls.length ? "tool_calls" : !text ? "empty" : unfinishedReply(text, last.finishReason) ? `finish_${last.finishReason}` : leakedToolSyntax(text) || leakedReasoning(text) ? "leaked" : "";
+            if (!why) answer = last.text;
+          } catch (error) {
+            abort.signal.throwIfAborted();
+            why = classifyError(asError(error)).reason;
+          }
+          if (why) console.warn(`${options.driverKind}: ${carrier?.model ?? model} wrote no answer at the step limit (${why}); sending the plain summary`);
+          answer ||= stepLimitSummary(steps);
+          messages.push({ role: "assistant", content: answer });
+          emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "assistant_text", text: safeText(answer) });
+          const handoffPath = writeTurnHandoff({ threadId: turn.threadId, turnId, model, usage, hasUsage, failure: `Stopped after ${spent} without a final answer`, toolCalls: seenCalls.size, messages });
+          if (handoffPath) emit({ ...base(turn.threadId, turnId), type: "cap.exhausted", handoffPath, reason: "cap" });
+          ok = true; stopReason = "max_turns";
+        }
       } catch (value) {
         stopReason = abort.signal.aborted ? "interrupted" : stopReason ?? "error";
         failure = safeText(asError(inPlainWords(value)).message).slice(0, 2_000); failureCode = failureCodeOf(value) ?? (value instanceof ChatToolMountError ? value.code : undefined) ?? thrownCode(value) ?? (tools ? "chat_loop" : mounting ? "tools_mount" : "turn_setup");

@@ -56,8 +56,9 @@ export function createRoutineMailHost(deps: RoutineMailHostDeps) {
     },
     /** Starts registering mailboxes, and retries the ones that could not be reached every 10 minutes. */
     start(): void {
-      void botMail.sync();
-      setInterval(() => void botMail.sync(), 10 * 60_000).unref();
+      const sync = () => void botMail.sync().catch((error) => console.warn(`bot-mail: could not save the mailboxes: ${error instanceof Error ? error.message : String(error)}`));
+      sync();
+      setInterval(sync, 10 * 60_000).unref();
     },
     routineDeleted(routineId: string): void {
       const linked = deps.webhooks.forRoutine(routineId);

@@ -268,7 +268,7 @@ describe("useNativeGlass", () => {
     place($("back"), 100, 59, 44, 44);
     runFrame();
     expect(glass.update).toHaveBeenCalledTimes(2);
-    expect(glass.update.mock.calls[1]![0].header?.back.x).toBe(100);
+    expect(glass.update.mock.calls[1]![0].header?.back?.x).toBe(100);
   });
 
   it("measures a resting chat a few times a second, and every frame once something outside its transcript changes", async () => {
@@ -290,7 +290,7 @@ describe("useNativeGlass", () => {
     await new Promise((done) => setTimeout(done, 0));
     runFrame();
     expect(glass.update).toHaveBeenCalledTimes(sent + 1);
-    expect(glass.update.mock.lastCall![0].header?.back.x).toBe(100);
+    expect(glass.update.mock.lastCall![0].header?.back?.x).toBe(100);
   });
 
   it("sends frames where they rest on the page and the page's offset, and nothing while the native side plays a slide", () => {
@@ -443,7 +443,10 @@ describe("useNativeGlass", () => {
 
   /** the page's Send: what a tap on the native one presses, and what the page then does with its field */
   function pageSends($: (id: string) => HTMLElement, takes = true) {
-    $("mic").addEventListener("click", () => { if (takes) typeInto($("field") as HTMLTextAreaElement, ""); });
+    const sendButton = document.createElement("button");
+    sendButton.dataset.composerSend = "";
+    sendButton.addEventListener("click", () => { if (takes) typeInto($("field") as HTMLTextAreaElement, ""); });
+    $("mic").after(sendButton);
   }
 
   it("clears the native field outright once the page takes a long send, and never types its old text back", () => {
@@ -531,6 +534,23 @@ describe("useNativeGlass", () => {
     for (let i = 0; i < 3; i += 1) runFrame();
     expect(glass.clearText).not.toHaveBeenCalled();
     expect(($("field") as HTMLTextAreaElement).value).toBe(LONG);
+  });
+
+  it("never presses the mic or a call for a Send the page has not drawn yet, and presses Send once it has", () => {
+    const { send, $ } = mount();
+    runFrame();
+    const mic = vi.fn();
+    $("mic").addEventListener("click", mic);
+    send({ type: "button", index: 0, kind: "send" });
+    expect(mic).not.toHaveBeenCalled();
+    const sent = vi.fn();
+    const sendButton = document.createElement("button");
+    sendButton.dataset.composerSend = "";
+    sendButton.addEventListener("click", sent);
+    $("mic").after(sendButton);
+    runFrame();
+    expect(sent).toHaveBeenCalledOnce();
+    expect(mic).not.toHaveBeenCalled();
   });
 
   it("puts a failed send's text back in the native field after clearing it", () => {
@@ -729,6 +749,25 @@ describe("useNativeGlass", () => {
     runFrame();
     expect(glass.update.mock.lastCall![0].jump).toBeNull();
     expect(glass.update.mock.lastCall![0].jumpHandoff).toBeUndefined();
+  });
+
+  it("keeps the page's jump button unseen while it leaves after the native one stood in for it", () => {
+    const { $ } = mount({ jump: true });
+    const jump = document.createElement("button");
+    jump.className = "chat-jump";
+    $("dock").prepend(jump);
+    place(jump, 173, 714, 44, 44);
+    document.elementFromPoint = (_x, y) => (y >= 700 && y <= 758 ? jump : y > 758 ? $("field") : $("title"));
+    runFrame();
+    expect(document.documentElement.dataset.nativeGlassJump).toBe("");
+
+    jump.setAttribute("data-leaving", "");
+    runFrame();
+    expect(document.documentElement.dataset.nativeGlassJump).toBe("");
+
+    jump.remove();
+    runFrame();
+    expect(document.documentElement.dataset.nativeGlassJump).toBeUndefined();
   });
 
   it("leaves the page's jump button visible when the native binary does not support native jump", () => {

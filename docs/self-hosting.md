@@ -1256,12 +1256,34 @@ What `duskbot update` does, by how the server was installed:
 
 | Install | What `duskbot update` does |
 |---|---|
-| npm (`npm install --global --prefix …`) | Downloads the release's `duskbot-X.Y.Z.tgz`, checks its sha256 against the release's `SHA256SUMS`, whose own hash the signed `latest.json` vouches for, and installs it into the same prefix. Asks first; `--yes` skips the question, and without a terminal it only looks. Then restart the server (`sudo systemctl restart duskbot` for a `duskbot service install` unit). |
+| npm (`npm install --global --prefix …`) | Downloads the release's `duskbot-X.Y.Z.tgz`, checks its sha256 against the release's `SHA256SUMS`, whose own hash the signed `latest.json` vouches for, installs it beside the running copy, starts it once (`--version`) and swaps it in, keeping the copy before as `.duskbot-previous`. A download on a terminal shows one progress line. Asks first; `--yes` skips the question, and without a terminal it only looks. Then restart the server (`sudo systemctl restart duskbot` for a `duskbot service install` unit). A server started with `duskbot serve` or its service does all of this by itself (below). |
 | Linked from the app (the one line) | Nothing to do: the server installs new versions itself while no bot is working, looking every 15 minutes. `sudo duskbot update --yes` (or `sudo systemctl start duskbot-server-update.service`) looks now. |
 | Docker or Podman | Prints the host step: `docker compose pull dusk && docker compose up -d` in the deploy folder, or the tag to set when `DUSK_IMAGE` is pinned. |
 | Desktop app | The app runs and updates its server. |
 | git checkout | Prints `git pull && pnpm install && pnpm build:server`, then restart. |
 | dusk cloud | Kept up to date for you. |
+
+### A server installed from the release package updates itself
+
+A server installed with `npm install --global --prefix …` and started with `duskbot serve` (directly, or by the
+`duskbot service install` unit, which runs `serve`) installs new releases by itself. Three to five minutes after it
+starts, and then every 30 to 40 minutes, it reads the signed `latest.json`. When a newer release is out and no bot is
+working (no turn, routine run, call, computer in use or maintenance), it does what `duskbot update` does: downloads the
+package, checks it against the signed release, installs it beside the running copy and starts it once. Once the server
+is still idle it holds new work for a moment, swaps the new copy in and starts again on it; `duskbot serve` stays up
+and starts the new server at the same address. The new version runs its self-test on boot. If the test fails, or the
+new server dies before it settles, the copy before goes back and that release is not tried again by itself.
+
+```sh
+duskbot version                 # "updates itself", or why not
+duskbot update --no-auto        # stop updating by itself (this data folder); --auto turns it back on
+DUSK_AUTO_UPDATE=0              # in the service's environment: off for this machine
+```
+
+It does not run, and says why in the server log (`update: automatic updates are not running: …`), when the server was
+not started by `duskbot serve`, when the account running it cannot write the npm prefix (a root-owned global install:
+run `sudo duskbot update` instead), for a linked server (its own updater does it) and for an `npx` copy. A server
+installed before this release gets it after one `duskbot update` and a restart.
 
 ### A server set up with the app's one line updates itself
 
@@ -1314,7 +1336,7 @@ The **Update now** action supports a single-owner workspace on a Linux Docker ho
 1. In the existing `deploy` directory, create the socket directory with `install -d -m 700 .dusk-updater && install -d -m 755 .dusk-updater/socket`. Add the volume in [the updater override](../deploy/compose-updater/override.yml) to the existing `dusk` service's overrides. If you have no override yet, copy that file to `docker-compose.override.yml`. Keep the override in every subsequent Compose invocation.
 2. At an idle moment, run `docker compose up -d --no-build dusk caddy` to mount the directory. The server gets a read-only mount containing one narrow control socket. Docker credentials and the Docker socket stay on the host.
 3. From the same directory, run `python3 compose-updater/updater.py`, or install [the example user service](../deploy/compose-updater/dusk-compose-updater.service) in `~/.config/systemd/user/`. Set its `WorkingDirectory` to this deployment and supply any project environment your normal Compose commands need. Run `systemctl --user daemon-reload && systemctl --user enable --now dusk-compose-updater.service`. For unattended operation the user service manager must run after logout and at boot.
-4. Sign in as the server owner and check again. Select **Update now**, or enable **Automatically update this server when idle**. Automatic updates start off. The server checks the helper every five minutes and caches successful release lookups for one hour. After a failed install, inspect the message and retry manually.
+4. Sign in as the server owner and check again. Select **Update now**, or turn off **Automatically update this server when idle**. A helper started for the first time has automatic updates on; one installed before keeps the setting it had. The server checks the helper every five minutes and caches successful release lookups for one hour. After a failed install, inspect the message and retry manually.
 
 The updater pulls the official version tag and the configured `latest` image and checks that their image IDs match. Just before replacement the server reserves an idle window. New turns and workspace writes wait or receive a retry response. Compose replaces the server and reconnects Caddy with the project's existing volumes. The helper checks the resulting image ID, running version, health response and Caddy network namespace before reporting success.
 

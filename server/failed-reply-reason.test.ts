@@ -41,6 +41,11 @@ describe("failed reply reason", () => {
     expect(failedReplyReason("upstream HTTP 403: Forbidden", {})).toBe("signed_out");
   });
 
+  it("reads Google's verify-your-account hold only from the Antigravity driver's flag, never from any engine's words", () => {
+    expect(failedReplyReason("Google needs you to verify this account before Antigravity can answer.", { setup: true, accountCheck: {} })).toBe("account_check");
+    expect(failedReplyReason("Please verify your account in your browser to continue", {})).not.toBe("account_check");
+  });
+
   it("leaves a failure it can't place to the app", () => {
     expect(failedReplyReason("something odd", {})).toBeUndefined();
   });

@@ -16,7 +16,7 @@
         "title": "Silas",
         "width": 1210,
         "height": 790,
-        "minWidth": 820,
+        "minWidth": 380,
         "minHeight": 570,
         "backgroundColor": "#0b0c0f",
         "center": true

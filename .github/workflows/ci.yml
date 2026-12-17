@@ -429,7 +429,8 @@ jobs:
     # <App/> against the isolated fake-engine fixture, and keeps the screenshot.
     name: renderer smoke (control-dusk ui, Ubuntu 24.04)
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    # each step below has its own cap, so a hang fails that step and frees the runner
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -446,10 +447,17 @@ jobs:
         # This is Chrome's own documented fix for 23.10+; a developer machine
         # needs nothing, and the sandbox itself stays on.
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Install the pinned agent-browser and its Chrome for Testing once
+        # the steps below start several browsers at once; each would otherwise download into the same folder
+        timeout-minutes: 5
+        run: node --input-type=module -e "const { ensureUiBrowser } = await import('./scripts/testing/control-dusk-ui.ts'); const tools = await ensureUiBrowser(process.env, console.log); if (!tools.chrome) throw new Error('no Chrome for Testing was installed'); console.log(tools.chrome); process.exit(0)"
       - name: Drive the real renderer through control-dusk ui
         env:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
+          # four recipe files at once, as the Linux vitest shards run; each has its own fixture and Chrome
+          DUSK_VITEST_WORKERS: "4"
+        timeout-minutes: 10
         run: pnpm exec vitest run scripts/testing/control-dusk-ui.e2e.test.ts scripts/testing/bot-tools-ui.e2e.test.ts scripts/testing/thinking-timer-ui.e2e.test.ts scripts/testing/team-share-ui.e2e.test.ts scripts/testing/org-library-ui.e2e.test.ts scripts/testing/presets-ui.e2e.test.ts scripts/testing/browser-evidence.e2e.test.ts scripts/testing/browser-fill.e2e.test.ts scripts/testing/rich-table-composer-ui.e2e.test.ts scripts/testing/computer-panel-focus-ui.e2e.test.ts scripts/testing/mobile-code-blocks-ui.e2e.test.ts scripts/testing/panel-startup.e2e.test.ts
       - name: Draw every chat card in the gallery and check its layout
         # its own verdict even when a recipe above failed
@@ -461,7 +469,8 @@ jobs:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
           DUSK_GALLERY_SKINS: grok,grok-dark,midnight
-        timeout-minutes: 20
+          DUSK_UI_LANES: "4"
+        timeout-minutes: 10
         run: pnpm exec vitest run scripts/testing/chat-gallery.e2e.test.ts
       - name: Open every settings page, panel tab, dialog and first-run step and check its layout
         # scripts/testing/surface-gallery.e2e.test.ts: the same layout check over the real app's other surfaces
@@ -469,7 +478,8 @@ jobs:
         env:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
-        timeout-minutes: 30
+          DUSK_UI_LANES: "4"
+        timeout-minutes: 10
         run: pnpm exec vitest run scripts/testing/surface-gallery.e2e.test.ts
       - name: Press every control in the chat cards and the app, and fail on one that does nothing
         # its own verdict even when a step above failed
@@ -480,8 +490,9 @@ jobs:
         env:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
-        # it ran past 30 minutes on a hosted runner once advanced mode added its cards and settings
-        timeout-minutes: 40
+          # each lane has its own fixture, so one lane's presses never count as another's effect
+          DUSK_UI_LANES: "4"
+        timeout-minutes: 15
         run: pnpm exec vitest run scripts/testing/dead-clicks.e2e.test.ts
       - name: Check the phone app's layout as the browser draws it
         # its own verdict even when a step above failed

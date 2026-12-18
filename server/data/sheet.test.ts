@@ -79,9 +79,26 @@ describe("DataSheetStore", () => {
     expect(dropped).toEqual(["c_2"]);
     sheet.updateCard("c_3", { pinned: true });
     sheet.updateCard("c_4", { pinned: true });
+    // c_1, c_3, c_4 are all pinned, so nothing is pruned when c_5 is added.
     await sheet.addCard({ kind: "table", title: "e", by: "bot", status: "ready", result: "c_5" });
-    expect(sheet.cards().map((card) => card.id)).toEqual(["c_3", "c_4", "c_5"]);
-    expect(dropped).toEqual(["c_2", "c_1"]);
+    expect(sheet.cards().map((card) => card.id)).toEqual(["c_1", "c_3", "c_4", "c_5"]);
+    expect(dropped).toEqual(["c_2"]);
+  });
+
+  it("never prunes a pinned card when every card except the last is pinned", async () => {
+    const dir = freshDir();
+    const { sheet, dropped } = store(dir, { cardsMax: 3 });
+    await sheet.addCard({ kind: "table", title: "a", by: "bot", status: "ready", result: "c_1", pinned: true });
+    await sheet.addCard({ kind: "table", title: "b", by: "bot", status: "ready", result: "c_2", pinned: true });
+    await sheet.addCard({ kind: "table", title: "c", by: "bot", status: "ready", result: "c_3", pinned: true });
+    await sheet.addCard({ kind: "table", title: "d", by: "bot", status: "ready", result: "c_4" });
+    expect(sheet.cards().map((card) => card.id)).toEqual(["c_1", "c_2", "c_3", "c_4"]);
+    expect(dropped).toEqual([]);
+
+    // adding a fifth unpinned card still prunes c_4 (the only unpinned card)
+    await sheet.addCard({ kind: "table", title: "e", by: "bot", status: "ready", result: "c_5" });
+    expect(sheet.cards().map((card) => card.id)).toEqual(["c_1", "c_2", "c_3", "c_5"]);
+    expect(dropped).toEqual(["c_4"]);
   });
 
   it("starts empty from an unreadable or foreign file instead of failing the turn", () => {

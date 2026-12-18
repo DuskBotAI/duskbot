@@ -60,7 +60,8 @@ export class BotDocuments {
     try {
       const stored = JSON.parse(readFileSync(join(folder, `${id}.json`), "utf8")) as StoredDocument;
       return stored.id === id && stored.botId === botId && isDocumentKind(stored.kind) ? stored : null;
-    } catch {
+    } catch (error) {
+      console.warn(`bot document ${id} for ${botId} is unreadable and is treated as missing: ${error instanceof Error ? error.message : String(error)}`);
       return null;
     }
   }

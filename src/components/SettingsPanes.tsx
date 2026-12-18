@@ -58,6 +58,7 @@ import { BatteryCard } from "./usage/BatteryCard";
 import { ProviderSummary } from "./usage/ProviderSummary";
 import { UsageDisplayRow } from "./usage/UsageDisplayRow";
 import { UsageGraph } from "./usage/UsageGraph";
+import { UsageMonitor } from "./usage/UsageMonitor";
 import { ProfileAvatar, ProfileFields } from "./ProfileSettings";
 import { SettingRow, SettingsGroup, SettingsRows } from "./SettingsPrimitives";
 import { PixelIcon } from "./ui/PixelIcon";
@@ -435,6 +436,7 @@ const ADVANCED_TITLES: Record<AdvancedPage, LocaleKey> = {
   apps: "settings.w6.apps.title",
   team: "settings.w6.team.title",
   data: "settings.w6.data.title",
+  usageMonitor: "settings.usage.monitor",
 };
 
 export const advancedTitle = (page: AdvancedPage) => t(ADVANCED_TITLES[page]);
@@ -443,6 +445,7 @@ const ADVANCED_HINTS: Record<AdvancedPage, LocaleKey> = {
   apps: "settings.hint.appsPage",
   team: "settings.hint.team",
   data: "settings.hint.data",
+  usageMonitor: "settings.hint.usageMonitor",
 };
 
 /** The first screen of Advanced: its switches (off is normal mode), then the rarer pages and the archived bots while
@@ -505,6 +508,13 @@ export function UsagePane({ has, cloudAccount }: { has: Has; cloudAccount: React
       </div>
     );
   }
+  if (at === "monitor") {
+    return (
+      <div className="flex flex-col gap-5">
+        {has("usage") && <AdminOnly note="settings.adminOnly.usage"><UsageMonitor /></AdminOnly>}
+      </div>
+    );
+  }
   if (at === "plan") return <div data-settings-block="cloudAccount" className="flex flex-col gap-5">{cloudAccount}</div>;
   return (
     <>
@@ -513,6 +523,7 @@ export function UsagePane({ has, cloudAccount }: { has: Has; cloudAccount: React
       {/* no limits yet: one quiet line in the same card as the breakdown, never a greyed-out row */}
       <RowsCard label={t("settings.docs.usageMore")} data-settings-block={showsFigures ? undefined : "usage"}>
         {showsFigures ? <UsageDisplayRow /> : <ItemRow title={t("settings.usage.empty.title")} hint={t("settings.s2.usage.emptyHint")} />}
+        {has("usage") && <PageRow page="monitor" title={t("settings.usage.monitor")} hint={t("settings.hint.usageMonitor")} />}
         {(usage || has("usage")) && <PageRow page="breakdown" title={t("settings.usage.breakdown")} hint={t("settings.hint.breakdown")} />}
       </RowsCard>
       {usage && <div data-settings-block="cloudUsage" className="scroll-mt-4"><CloudUsageSummaryView usage={usage} upgrade={upgrade}>{dialog}</CloudUsageSummaryView></div>}
@@ -606,5 +617,6 @@ export function AdvancedPageView({ page, has }: {
     case "apps": return <AppsPage has={has} />;
     case "team": return <TeamPage has={has} />;
     case "data": return <DataPage has={has} />;
+    case "usageMonitor": return <AdminOnly note="settings.adminOnly.usage"><UsageMonitor /></AdminOnly>;
   }
 }

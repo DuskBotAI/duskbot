@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_chat"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_new_chat"
+        android:shortcutShortLabel="@string/shortcut_new_chat"
+        android:shortcutLongLabel="@string/shortcut_new_chat">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="duskbot://new"
+            android:targetPackage="bot.dusk.mobile"
+            android:targetClass="bot.dusk.mobile.MainActivity" />
+    </shortcut>
+    <share-target android:targetClass="bot.dusk.mobile.MainActivity">
+        <data android:mimeType="text/*" />
+        <data android:mimeType="image/*" />
+        <data android:mimeType="application/pdf" />
+        <category android:name="bot.dusk.mobile.category.SEND_TO_BOT" />
+    </share-target>
+</shortcuts>

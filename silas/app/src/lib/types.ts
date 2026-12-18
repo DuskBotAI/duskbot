@@ -258,13 +258,13 @@ export interface ImportSummary {
   routines: number;
 }
 
-export type MigrationSource = "chatgpt" | "claude" | "paste";
+export type MigrationSource = "chatgpt" | "claude" | "paste" | "prompt";
 
 export interface MigrationPreview {
   id: string;
   source: string;
   chats: { title: string; messages: number }[];
-  bots: { name: string; title: string }[];
+  bots: { name: string; title: string; instructions: string }[];
   detectedApps: string[];
   redactedSecrets: number;
   warnings: string[];

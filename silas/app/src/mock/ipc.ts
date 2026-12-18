@@ -881,6 +881,18 @@ mockIPC(
       case "import_dusk":
         return { workspace, bots: 0, chats: 0, routines: 0 };
       case "migration_preview":
+        if (args.source === "prompt") {
+          const name = String(args.title ?? "").trim() || "Chef";
+          return {
+            id: "prev-prompt",
+            source: "Prompt",
+            chats: [{ title: `Chat with ${name}`, messages: 0 }],
+            bots: [{ name, title: "Weekly meal planner", instructions: `You are ${name}, a friendly meal planner.\n\nPlan a week of dinners for two on a budget, with one shopping list grouped by aisle.` }],
+            detectedApps: [],
+            redactedSecrets: 0,
+            warnings: [],
+          };
+        }
         return { id: "prev-1", source: "ChatGPT export", chats: [{ title: "Trip to Lisbon", messages: 14 }, { title: "Regex help", messages: 6 }], bots: [], detectedApps: ["Gmail"], redactedSecrets: 1, warnings: [] };
       case "migration_apply":
         return { workspace, record: migrations[0] };

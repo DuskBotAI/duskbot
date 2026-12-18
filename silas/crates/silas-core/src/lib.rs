@@ -5,6 +5,7 @@ pub mod migration;
 pub mod model;
 pub mod paths;
 pub mod profile;
+pub mod prompt_import;
 pub mod routines;
 pub mod skills;
 pub mod store;

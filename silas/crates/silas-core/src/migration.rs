@@ -14,6 +14,7 @@ pub enum SourceKind {
     ChatGpt,
     Claude,
     Paste,
+    Prompt,
 }
 
 impl SourceKind {
@@ -22,6 +23,7 @@ impl SourceKind {
             Self::ChatGpt => "ChatGPT export",
             Self::Claude => "Claude export",
             Self::Paste => "Other apps / paste",
+            Self::Prompt => "Prompt",
         }
     }
 }
@@ -98,6 +100,7 @@ pub fn parse_export(source: SourceKind, raw: &str, paste_title: &str) -> anyhow:
                 .map_err(|e| anyhow::anyhow!("Could not parse Claude JSON export: {e}"))?;
             parse_claude_value(&value, &mut preview, &mut combined_text);
         }
+        SourceKind::Prompt => anyhow::bail!("Prompt imports are built by the AI, not parsed."),
         SourceKind::Paste => {
             let trimmed = raw.trim();
             anyhow::ensure!(!trimmed.is_empty(), "Paste notes or instructions first.");

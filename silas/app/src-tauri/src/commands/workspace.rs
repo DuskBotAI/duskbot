@@ -1,14 +1,18 @@
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
+use silas_ai::ReplyRequest;
 use silas_core::migration::{self, SourceKind};
-use silas_core::model::Workspace;
+use silas_core::model::{BotConnection, Message, Workspace};
+use silas_core::prompt_import;
 use silas_core::{import, paths, profile};
 use tauri::State;
 
 use crate::dto::{MigrationView, ProfileView, WorkspaceView};
 use crate::local_settings::SiteBrowser;
-use crate::state::{lock, new_id, text, Res, Shared};
+use crate::state::{lock, new_id, text, AppState, Res, Shared};
 
 #[tauri::command]
 pub async fn workspace_load(shared: State<'_, Shared>) -> Res<WorkspaceView> {
@@ -221,6 +225,7 @@ pub struct PreviewChat {
 pub struct PreviewBot {
     name: String,
     title: String,
+    instructions: String,
 }
 
 #[derive(Serialize)]
@@ -248,6 +253,7 @@ pub async fn migration_preview(
         "chatgpt" => SourceKind::ChatGpt,
         "claude" => SourceKind::Claude,
         "paste" => SourceKind::Paste,
+        "prompt" => return prompt_preview(&state, text.unwrap_or_default(), title.unwrap_or_default()).await,
         other => return Err(format!("Unknown export source {other}.")),
     };
     let raw = match (path, text) {
@@ -261,18 +267,54 @@ pub async fn migration_preview(
         (None, None) => return Err("Choose an export file or paste some text.".into()),
     };
     let preview = migration::parse_export(kind, &raw, title.as_deref().unwrap_or("")).map_err(crate::state::text)?;
+    Ok(remember_preview(&state, preview))
+}
+
+const BUILDER_TIMEOUT: Duration = Duration::from_secs(180);
+
+async fn prompt_preview(state: &Arc<AppState>, text: String, name: String) -> Res<PreviewView> {
+    let (clean, redacted) = prompt_import::prepare(&text).map_err(crate::state::text)?;
+    let (connection, openai_default_model) = {
+        let ws = state.ws();
+        (ws.bots.first().map(|b| b.connection.clone()).unwrap_or_default(), ws.openai_default_model.clone())
+    };
+    let request = ReplyRequest {
+        connection: BotConnection { workspace_actions: false, ..connection.clone() },
+        instructions: prompt_import::BOT_BUILDER_INSTRUCTIONS.to_owned(),
+        history: vec![Message { id: new_id(), role: "user".into(), kind: "text".into(), text: clean.clone(), ..Message::default() }],
+        session_key: state.session_key(connection.provider),
+        openai_default_model,
+    };
+    let answer = match tokio::time::timeout(BUILDER_TIMEOUT, silas_ai::reply(request, |_| {})).await {
+        Ok(Ok(reply)) => Ok(reply.text),
+        Ok(Err(error)) => Err(first_line(&format!("{error:#}"))),
+        Err(_) => Err("it took too long to answer".to_owned()),
+    };
+    let preview = prompt_import::build_preview(&clean, redacted, &name, answer.as_deref().map_err(Clone::clone), connection);
+    Ok(remember_preview(state, preview))
+}
+
+fn first_line(text: &str) -> String {
+    text.lines().next().unwrap_or("").chars().take(160).collect()
+}
+
+fn remember_preview(state: &AppState, preview: migration::Preview) -> PreviewView {
     let id = new_id();
     let view = PreviewView {
         id: id.clone(),
         source: preview.source.label().to_owned(),
         chats: preview.chats.iter().map(|c| PreviewChat { title: c.title.clone(), messages: c.messages.len() }).collect(),
-        bots: preview.bots.iter().map(|b| PreviewBot { name: b.name.clone(), title: b.title.clone() }).collect(),
+        bots: preview
+            .bots
+            .iter()
+            .map(|b| PreviewBot { name: b.name.clone(), title: b.title.clone(), instructions: b.instructions.clone() })
+            .collect(),
         detected_apps: preview.detected_apps.clone(),
         redacted_secrets: preview.redacted_secrets,
         warnings: preview.warnings.clone(),
     };
     lock(&state.previews).insert(id, preview);
-    Ok(view)
+    view
 }
 
 #[derive(Serialize)]

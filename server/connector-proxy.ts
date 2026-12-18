@@ -36,9 +36,18 @@ const TOOL_LIMIT = toolLimitFromEnv(process.env);
 const APP_TOOLS = parseAppToolsEnv(process.env[APP_TOOLS_ENV]);
 const CHOSEN_ACCOUNTS = parseConnectorAccountsEnv(process.env[CONNECTOR_ACCOUNTS_ENV]);
 const APP_TOOL_NAMES = process.env[APP_TOOL_NAMES_ENV] === "dotted" ? "dotted" : "plain";
-const MAX_RESPONSE_BYTES = 20 * 1024 * 1024;
-const INITIALIZE_RELAY_TIMEOUT_MS = 1_000;
-const RELAY_TIMEOUT_MS = 10 * 60_000;
+export function maxResponseBytes(): number {
+  const raw = Number(process.env.DUSK_CONNECTOR_MAX_RESPONSE_BYTES ?? "");
+  return Number.isFinite(raw) && raw > 0 ? raw : 20 * 1024 * 1024;
+}
+export function initializeRelayTimeoutMs(): number {
+  const raw = Number(process.env.DUSK_CONNECTOR_INITIALIZE_RELAY_TIMEOUT_MS ?? "");
+  return Number.isFinite(raw) && raw > 0 ? raw : 1_000;
+}
+export function relayTimeoutMs(): number {
+  const raw = Number(process.env.DUSK_CONNECTOR_RELAY_TIMEOUT_MS ?? "");
+  return Number.isFinite(raw) && raw > 0 ? raw : 10 * 60_000;
+}
 const TOOLS_LIST_RETRY_MS = 500;
 
 function parsedHeaders(): Record<string, string> {
@@ -83,7 +92,7 @@ function initializeResult(id: unknown, protocolVersion: unknown): Json {
 
 async function readBounded(response: Response): Promise<string> {
   const declared = Number(response.headers.get("content-length") ?? "0");
-  if (declared > MAX_RESPONSE_BYTES) throw new Error("connector response exceeded 20 MB");
+  if (declared > maxResponseBytes()) throw new Error("connector response exceeded max response bytes");
   if (!response.body) return "";
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -93,7 +102,7 @@ async function readBounded(response: Response): Promise<string> {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_RESPONSE_BYTES) {
+    if (size > maxResponseBytes()) {
       await reader.cancel();
       throw new Error("connector response exceeded 20 MB");
     }
@@ -121,7 +130,7 @@ function parseUpstream(text: string, id: unknown): Json | null {
   return frames.findLast((frame) => frame.id === id) ?? frames.at(-1) ?? null;
 }
 
-async function relay(message: Json, timeoutMs = RELAY_TIMEOUT_MS): Promise<Json | null> {
+async function relay(message: Json, timeoutMs = relayTimeoutMs()): Promise<Json | null> {
   if (!UPSTREAM) throw new Error("connected apps are unavailable");
   const response = await fetch(UPSTREAM, {
     method: "POST",
@@ -271,7 +280,7 @@ async function handle(received: Json): Promise<void> {
     if (UPSTREAM) {
       try {
         // A stalled provider must never keep the local MCP client from mounting the connector tools.
-        await relay(message, INITIALIZE_RELAY_TIMEOUT_MS);
+        await relay(message, initializeRelayTimeoutMs());
       } catch {
       }
     }

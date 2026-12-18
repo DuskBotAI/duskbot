@@ -284,8 +284,8 @@ describe("CI concurrency", () => {
     expect(runGate({ ...gateNeeds([]), static: { result: "success", outputs: {} } }).status).toBe(1);
   });
 
-  it("always starts the workflow and validates selection and docs before fanout", () => {
-    expect(workflow.on.pull_request).toBeNull();
+  it("starts the workflow for every change outside Silas and validates selection and docs before fanout", () => {
+    expect(workflow.on.pull_request).toEqual({ "paths-ignore": ["silas/**", "Huskbot/**", ".github/workflows/silas-*.yml"] });
     expect(workflow.jobs.static.if).toBeUndefined();
     expect(workflow.jobs.static.steps[0].with["fetch-depth"]).toBe(0);
     expect(workflow.jobs.static.steps.find((step: { id?: string }) => step.id === "scope").run).toBe("node scripts/ci-scope.mjs");

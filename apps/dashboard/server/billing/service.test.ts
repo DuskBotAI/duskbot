@@ -866,6 +866,77 @@ describe("free trial", () => {
     const again = store.state.checkouts.find(row => row.id === retry.checkoutId)!;
     expect(again.trialDays).toBe(3); expect(provider.sessions.get(again.providerSessionId!)?.trialDays).toBe(3);
   });
+  describe("trial abuse", () => {
+    const visa = { network: "visa", last4: "4242", type: "credit", country: "US" };
+    const dedicated = (): Cart => structuredClone(config.bundles[3].cart) as Cart;
+    it("a dedicated machine is paid from day one: no trial on its checkout or its plan in the offer", async () => {
+      const { checkout, sub } = await buy({ ...dedicated(), interval: "month" });
+      expect(checkout.trialDays).toBeUndefined(); expect(sub.trialEndsAt).toBeUndefined(); expect(store.state.invoices[0].amountCents).toBeGreaterThan(0);
+    });
+    it("one trial per mailbox: gmail dots, a +tag and case are the same address", async () => {
+      await buy(desktopOnly(), { id: "a", email: "Jane.Doe+dusk@gmail.com" });
+      expect(service.trialDays({ id: "b", email: "janedoe@googlemail.com" })).toBeNull();
+      expect(service.trialDays({ id: "c", email: "jane.doe2@gmail.com" })).toBe(3);
+      expect(service.trialDays({ id: "d", email: "jane.doe@example.com" })).toBe(3);
+    });
+    it("a normal card starts the trial and records only a hash of the card", async () => {
+      provider.card = visa;
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day, trialFlags: [] });
+      expect(checkout.card).toMatchObject({ type: "credit", country: "US" }); expect(JSON.stringify(checkout.card)).not.toContain("4242");
+      expect(checkout.trialRefused).toBeUndefined(); expect(service.trialRefusal(owner)).toBeNull();
+    });
+    for (const activeFirst of [false, true]) it(`a prepaid card ends the trial before it runs, nothing is charged, and another card may still start one (${activeFirst ? "subscription first" : "payment first"})`, async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      provider.card = { ...visa, type: "prepaid" }; provider.activeFirst = activeFirst;
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(checkout.trialRefused).toBe("prepaid"); expect(sub).toMatchObject({ status: "ended", trialRefused: "prepaid", currentPeriodStart: null, currentPeriodEnd: null });
+      expect(sub.trialEndsAt).toBeUndefined();
+      expect(store.state.providerCancels).toContainEqual(expect.objectContaining({ id: sub.providerSubscriptionId, immediately: true }));
+      const cloud = clouds.get(sub.cloudId ?? checkout.cloudId!)!;
+      expect(cloud.status === "destroyed" || cloud.ended).toBe(true);
+      expect(store.state.invoices.filter(row => row.amountCents > 0)).toEqual([]);
+      expect(service.licenses(owner.id).filter(row => row.status === "active")).toEqual([]);
+      expect(service.trialRefusal(owner)).toBe("prepaid"); expect(service.trialDays(owner)).toBe(3);
+      provider.card = visa;
+      const next = await buy(desktopOnly());
+      expect(next.sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day });
+    });
+    it("a card that already ran a trial on another account ends this one's trial; that account then buys without one", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      provider.card = visa;
+      await buy(desktopOnly(), stranger);
+      provider.activeFirst = true;
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(checkout.trialRefused).toBe("card_used"); expect(sub.status).toBe("ended");
+      expect(clouds.end).toHaveBeenCalledWith(sub.cloudId, expect.any(Number));
+      expect(service.trialRefusal(owner)).toBe("card_used"); expect(service.trialDays(owner)).toBeNull();
+      const paid = await buy(desktopOnly());
+      expect(paid.checkout.trialDays).toBeUndefined(); expect(paid.sub).toMatchObject({ status: "active" }); expect(paid.sub.trialEndsAt).toBeUndefined();
+      expect(store.state.subscriptions.find(row => row.accountId === stranger.id)).toMatchObject({ status: "active", trialEndsAt: expect.any(Number) });
+    });
+    it("the same last four on another card (another expiry) is another card", async () => {
+      provider.card = visa; await buy(desktopOnly(), stranger);
+      provider.card = { ...visa, expYear: "2031" };
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(checkout.trialRefused).toBeUndefined(); expect(sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day });
+    });
+    it("a card whose trial never ran (the card check failed) has had no trial", async () => {
+      provider.card = { ...visa, type: "prepaid" }; vi.spyOn(console, "warn").mockImplementation(() => {});
+      await buy(desktopOnly(), stranger);
+      provider.card = visa; const first = await buy(desktopOnly(), { id: "third", email: "third@example.com" });
+      provider.card = visa; const { checkout } = await buy(desktopOnly());
+      expect(first.sub.trialEndsAt).toBeDefined(); expect(checkout.trialRefused).toBe("card_used");
+    });
+    it("flags a trial that looks like a repeat for the owner and still lets it run", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      provider.card = visa; await buy(desktopOnly(), { id: "leo1", email: "leo.calderon02@gmail.com" });
+      provider.card = { network: "mastercard", last4: "3744", type: "credit", country: "MX", billingCountry: "US" };
+      const { sub } = await buy(desktopOnly(), { id: "leo2", email: "leo.calderon08@gmail.com" });
+      expect(sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day, trialFlags: ["email_sibling"] });
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("email_sibling"));
+    });
+  });
   it("a trial that ran and ended unpaid is still the account's one trial", async () => {
     const { sub } = await buy(desktopOnly());
     time += 3 * day; deliver(provider.fail(sub.providerSubscriptionId!));
@@ -976,6 +1047,15 @@ describe("plan switching", () => {
     expect(sub.trialEndsAt).toBe(trialEnd); expect(service.subscriptions(owner.id)[0]!.trialEndsAt).toBe(trialEnd);
     time = trialEnd; deliver(provider.renew(sub.providerSubscriptionId!));
     expect(store.state.invoices.at(-1)!.amountCents).toBe(5000); expect(sub.currentPeriodEnd).toBeGreaterThan(trialEnd);
+  });
+  it("trial plus to team: a dedicated machine ends the trial, its full price is charged now and a new cycle starts", async () => {
+    trialFirst();
+    const { sub } = await buy(plus()); time += day;
+    const { preview } = await switchTo(sub, team());
+    expect(preview).toMatchObject({ timing: "now", chargeNowCents: quote(team(), config).totalCents, nextChargeAt: expect.any(Number) });
+    expect(provider.changeCalls.at(-1)?.mode).toBe("end_trial"); expect(provider.charges.at(-1)?.cents).toBe(quote(team(), config).totalCents);
+    expect(sub.cart).toEqual(team()); expect(sub.trialEndsAt).toBe(time); expect(sub.currentPeriodStart).toBe(time); expect(sub.currentPeriodEnd).toBeGreaterThan(time + 27 * day);
+    expect(service.subscriptions(owner.id)[0]!.trialEndsAt).toBeUndefined();
   });
   it("trial pro to plus: nothing today, plus from the trial's end, the work license goes and the machine shrinks", async () => {
     trialFirst();

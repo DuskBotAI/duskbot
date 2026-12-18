@@ -35,6 +35,7 @@ export function createFakeBillingProvider(options: { secret?: string; now?: () =
     const interval = sub.input.billing?.interval ?? "month", start = previous(sub.nextBillingAt, interval);
     const left = Math.max(0, Math.min(1, (sub.nextBillingAt - now()) / (sub.nextBillingAt - start)));
     const from = sub.input.billing?.amountCents ?? 0, to = input.billing?.amountCents ?? 0;
+    if (input.mode === "end_trial") return { chargeCents: to, taxCents: 0 };
     const cents = input.mode === "keep_cycle" ? Math.round((to - from) * left) : Math.round(to - from * left);
     return { chargeCents: Math.max(0, cents), taxCents: 0 };
   }
@@ -47,13 +48,19 @@ export function createFakeBillingProvider(options: { secret?: string; now?: () =
   function payment(input: CreateCheckoutInput, customerId: string, subscriptionId: string | null, free = false) {
     const paymentId = id("pay_"), amount = free ? 0 : input.billing?.amountCents ?? 0, currency = input.billing?.currency ?? "USD";
     payments.set(paymentId, { amount, currency });
-    return delivery("payment.succeeded", { payment_id: paymentId, subscription_id: subscriptionId, customer: { customer_id: customerId }, metadata: { checkoutId: input.checkoutId, accountId: input.accountId }, total_amount: amount, currency });
+    return delivery("payment.succeeded", { payment_id: paymentId, subscription_id: subscriptionId, customer: { customer_id: customerId }, metadata: { checkoutId: input.checkoutId, accountId: input.accountId }, total_amount: amount, currency,
+      ...(provider.card ? { card_network: provider.card.network, card_last_four: provider.card.last4, card_type: provider.card.type, card_issuing_country: provider.card.country,
+        card_exp_month: provider.card.expMonth ?? "08", card_exp_year: provider.card.expYear ?? "2029", billing: { country: provider.card.billingCountry ?? provider.card.country } } : {}) });
   }
   /** a subscription's status as the provider reads it back (active when unset); an outright cancel of one in refuseCancel is refused */
   const statusOf = new Map<string, string>(), refuseCancel = new Set<string>();
   const provider = {
     name: "fake" as const, secret, sessions, subscriptions, payments, cancelCalls, changeCalls, cancelNowCalls, refundCalls, discountCalls, charges, cancelScheduledCalls,
     failChangePlan: false as boolean | "refused", failDiscount: false, paymentUrl: null as string | null,
+    /** the card the next payments are made with; dodo's card_* fields */
+    card: null as null | { network: string; last4: string; type: string; country: string; expMonth?: string; expYear?: string; billingCountry?: string },
+    /** dodo sends subscription.active before the checkout's first payment.succeeded (seen 2026-12); off: the payment first */
+    activeFirst: false,
     statusOf, refuseCancel,
     retryCalls, retryAnswer: "sent" as RetryAnswer,
     async retryPayment(this: { retryAnswer: RetryAnswer }, paymentId: string): Promise<RetryAnswer> { retryCalls.push(paymentId); return this.retryAnswer; },
@@ -75,7 +82,8 @@ export function createFakeBillingProvider(options: { secret?: string; now?: () =
       const cents = quoteChange(input).chargeCents;
       if (cents > 0) charges.push({ subscriptionId: input.subscriptionId, cents });
       sub.input.cart = cart; if (input.billing) sub.input.billing = structuredClone(input.billing);
-      if (input.mode === "new_cycle") sub.nextBillingAt = next(now(), sub.input.billing?.interval ?? "month");
+      if (input.mode === "new_cycle" || input.mode === "end_trial") sub.nextBillingAt = next(now(), sub.input.billing?.interval ?? "month");
+      if (input.mode === "end_trial") sub.trialEndsAt = null;
       return { paymentUrl: provider.paymentUrl };
     },
     async cancelScheduledChange(subscriptionId: string) { cancelScheduledCalls.push(subscriptionId); const sub = subscriptions.get(subscriptionId); if (sub) sub.scheduled = null; },
@@ -98,7 +106,8 @@ export function createFakeBillingProvider(options: { secret?: string; now?: () =
       const trial = input.trialDays ?? 0, result = [payment(input, customerId, subscriptionId, trial > 0)];
       const interval = input.billing?.interval ?? (input.cart[0].productId.endsWith(":year") ? "year" : "month");
       subscriptions.set(subscriptionId, { input: structuredClone(input), customerId, nextBillingAt: trial ? now() + trial * 86_400_000 : next(now(), interval), cancel: false, trialEndsAt: trial ? now() + trial * 86_400_000 : null, scheduled: null });
-      result.push(delivery("subscription.active", subscriptionData(subscriptionId)));
+      const active = delivery("subscription.active", subscriptionData(subscriptionId));
+      if (provider.activeFirst) result.unshift(active); else result.push(active);
       completed.set(sessionId, result); return result;
     },
     renew(subscriptionId: string) {

@@ -33,7 +33,11 @@ export interface ProviderDetails {
   /** a subscription's recurring price before tax and how often it bills */
   recurringCents?: number | null; interval?: "month" | "year" | null;
   cancelledAt?: number | null;
+  /** the card a payment used, as far as the provider tells it; never the full number */
+  card?: ProviderCard | null;
 }
+/** dodo's card_* fields of a payment; `exp` is the wallet token's expiry for Apple Pay and Google Pay */
+export interface ProviderCard { network: string | null; last4: string | null; type: "credit" | "debit" | "prepaid" | null; country: string | null; exp: string | null }
 export type BillingEvent =
   | ({ kind: "subscription"; type: "active" | "renewed" | "on_hold" | "failed" | "cancelled" | "expired" | "plan_changed" | "updated";
       subscriptionId: string; customerId: string | null; checkoutId: string | null; accountId: string | null; productId: string | null;
@@ -53,8 +57,9 @@ export interface ApplyDiscountInput { subscriptionId: string; productId: string;
 /** how a plan change bills (dodo change-plan, 2026-11):
  *  trial: do_not_bill, the trial keeps its end date; keep_cycle: prorated_immediately_keep_cycle, the price difference for the
  *  time left, billing date kept; new_cycle: prorated_immediately, unused time credited against a full new cycle starting now
- *  (dodo refuses keep_cycle across intervals); scheduled: at next_billing_date, where dodo only takes full_immediately */
-export type ChangeMode = "trial" | "keep_cycle" | "new_cycle" | "scheduled";
+ *  (dodo refuses keep_cycle across intervals); scheduled: at next_billing_date, where dodo only takes full_immediately;
+ *  end_trial: full_immediately during a trial, which ends the trial and charges the new plan's full price now */
+export type ChangeMode = "trial" | "keep_cycle" | "new_cycle" | "scheduled" | "end_trial";
 export interface ChangePlanInput { subscriptionId: string; productId: string; addons: Array<{ addonId: string; quantity: number }>; mode: ChangeMode; billing?: CreateCheckoutInput["billing"] }
 /** what the provider would charge for a change now, tax included */
 export interface ChangeQuote { chargeCents: number; taxCents: number }

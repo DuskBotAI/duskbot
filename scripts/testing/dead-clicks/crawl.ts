@@ -119,7 +119,7 @@ export async function crawlDeadClicks<Lane>(lanes: LanePool<Lane>, pageOf: (lane
     const surface = queue.splice(shallowest, 1)[0]!;
     claimed += 1;
     const task: Promise<void> = sweep(pageOf(lane), surface)
-      .catch((error: unknown) => { failed ??= { error }; })
+      .catch((error: unknown) => { failed ??= { error: new Error(`${surface.name}: ${error instanceof Error ? error.message : String(error)}`, { cause: error }) }; })
       .finally(() => { lanes.give(lane); running.delete(task); wake(); });
     running.add(task);
   }

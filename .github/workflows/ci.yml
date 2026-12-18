@@ -427,13 +427,13 @@ jobs:
     # docs/verification/chat-ui.md run by a machine. It downloads the pinned
     # agent-browser release (digest verified) and its Chrome, drives the real
     # <App/> against the isolated fake-engine fixture, and keeps the screenshot.
-    # Three legs of about the same length run side by side; the galleries and the
-    # dead-click guard each spread their work over several Chromes (DUSK_UI_LANES).
+    # Four legs run side by side; the galleries and the dead-click guard each
+    # spread their work over several Chromes (DUSK_UI_LANES).
     name: renderer smoke (control-dusk ui, Ubuntu 24.04, ${{ matrix.part }})
     strategy:
       fail-fast: false
       matrix:
-        part: [recipes, galleries, dead-clicks]
+        part: [recipes, galleries, dead-clicks-cards, dead-clicks-app]
     runs-on: ubuntu-24.04
     # each step has its own cap, so a hang fails that step and frees the runner
     timeout-minutes: 25
@@ -495,15 +495,16 @@ jobs:
         timeout-minutes: 10
         run: pnpm exec vitest run scripts/testing/surface-gallery.e2e.test.ts
       - name: Press every control in the chat cards and the app, and fail on one that does nothing
-        if: matrix.part == 'dead-clicks'
+        if: startsWith(matrix.part, 'dead-clicks')
         # scripts/testing/dead-clicks.e2e.test.ts: every button, link, tab and menu item in each gallery card and across
         # the real app (the bot panel, menus, sheets, settings sections and dialogs a press opens) is pressed once; one
         # with no page change, navigation, request, desktop message, focus move, scroll or copy within a second fails it.
         env:
           DUSK_UI_E2E: "1"
           DUSK_UI_EVIDENCE_DIR: .dusk-scratch/verify-evidence
-          # a lane per core but one: a press must show its effect within a second, so the runner keeps headroom
-          DUSK_UI_LANES: "3"
+          DUSK_DEAD_CLICKS_ONLY: ${{ matrix.part == 'dead-clicks-app' && 'app' || 'gallery' }}
+          # a press must show its effect within a second, so the heavier app leaves the runner a core of headroom
+          DUSK_UI_LANES: ${{ matrix.part == 'dead-clicks-app' && '3' || '4' }}
         timeout-minutes: 15
         run: pnpm exec vitest run scripts/testing/dead-clicks.e2e.test.ts
       - name: Upload the renderer screenshot

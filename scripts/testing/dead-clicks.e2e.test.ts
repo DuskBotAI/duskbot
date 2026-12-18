@@ -100,6 +100,8 @@ const crawlPage = (tab: ChromeTab, url: string, ready: string): CrawlPage => ({
       reports.push(crawl.value);
     }
 
+    const dialogs = lanes.flatMap((lane) => lane.tab?.dialogs ?? []);
+    if (dialogs.length) log(`native dialogs cancelled: ${dialogs.join(" | ")}`);
     writeFileSync(join(evidence, "report.json"), JSON.stringify(reports, null, 2));
     const dead = reports.flatMap((report) => report.dead).filter((one) => !allowed(one)).map((one) => `${one.surface}: ${one.key} ${one.html}`);
     expect(reports.reduce((sum, report) => sum + report.pressed, 0)).toBeGreaterThan(0);

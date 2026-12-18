@@ -583,6 +583,18 @@ export interface UpdateInfo {
   url: string;
 }
 
+/** This copy's version and what the last check of GitHub found. */
+export interface UpdateOverview {
+  current: string;
+  /** The newest release above `current`, even one whose banner was dismissed. */
+  latest: UpdateInfo | null;
+  /** Epoch milliseconds of the last check; null before the first one. */
+  checkedAt: number | null;
+  /** Why the last check failed; null when it worked. */
+  error: string | null;
+  disabled: boolean;
+}
+
 /** Bytes of an update downloaded so far; `total` is null when the server does not say. */
 export interface UpdateProgress {
   downloaded: number;

@@ -1,88 +1,38 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { api, events } from "../lib/api";
   import { openExternal } from "../lib/links";
-  import type { UpdateInfo, UpdateProgress } from "../lib/types";
+  import { app } from "../lib/state.svelte";
+  import { updates } from "../lib/updates.svelte";
   import Icon from "./Icon.svelte";
 
-  let update = $state<UpdateInfo | null>(null);
-  let installing = $state(false);
-  let progress = $state<UpdateProgress | null>(null);
-  let failure = $state<string | null>(null);
+  onMount(() => updates.start());
 
-  const percent = $derived(
-    progress?.total ? Math.min(100, Math.round((progress.downloaded / progress.total) * 100)) : null,
-  );
-
-  onMount(() => {
-    let unlisten: (() => void) | undefined;
-    let closed = false;
-    let unlistenProgress: (() => void) | undefined;
-    void events.onUpdateAvailable((found) => (update = found)).then((stop) => {
-      if (closed) stop();
-      else unlisten = stop;
-    });
-    void events.onUpdateProgress((next) => (progress = next)).then((stop) => {
-      if (closed) stop();
-      else unlistenProgress = stop;
-    });
-    api
-      .updateStatus()
-      .then((found) => {
-        if (found) update = found;
-      })
-      .catch(() => {});
-    return () => {
-      closed = true;
-      unlisten?.();
-      unlistenProgress?.();
-    };
-  });
-
-  async function install() {
-    if (!update || installing) return;
-    installing = true;
-    failure = null;
-    progress = null;
-    try {
-      await api.updateInstall(update.version);
-    } catch (error) {
-      failure = String(error);
-    } finally {
-      installing = false;
-    }
-  }
-
-  async function dismiss() {
-    if (!update) return;
-    const version = update.version;
-    update = null;
-    await api.updateDismiss(version).catch(() => {});
-  }
+  const update = $derived(updates.banner);
+  const installing = $derived(update !== null && updates.installing === update.version);
 </script>
 
 {#if update}
   <div class="banner" role="status" aria-live="polite">
     <Icon name="spark" size={15} />
-    <div class="text">
+    <button class="text" title="Open version and updates in Settings" onclick={() => app.openSettings("updates")}>
       {#if installing}
-        <span>Installing Silas {update.version}{percent === null ? "…" : ` · ${percent}%`}</span>
-        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent ?? undefined}>
-          <div class="fill" class:indeterminate={percent === null} style:width={percent === null ? null : `${percent}%`}></div>
-        </div>
+        <span>Installing Silas {update.version}{updates.percent === null ? "…" : ` · ${updates.percent}%`}</span>
+        <span class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={updates.percent ?? undefined}>
+          <span class="fill" class:indeterminate={updates.percent === null} style:width={updates.percent === null ? null : `${updates.percent}%`}></span>
+        </span>
       {:else}
-        <span>Silas {update.version} is available</span>
-        {#if failure}
-          <span class="failure" title={failure}>{failure}</span>
+        <span class="title">Silas {update.version} is available</span>
+        {#if updates.failure}
+          <span class="failure" title={updates.failure}>{updates.failure}</span>
         {/if}
       {/if}
-    </div>
+    </button>
     {#if !installing}
-      <button class="link" onclick={install}>{failure ? "Try again" : "Install"}</button>
+      <button class="link" onclick={() => update && updates.install(update.version)}>{updates.failure ? "Try again" : "Install"}</button>
       <button class="link" aria-label="What's new" title="What's new" onclick={() => update && openExternal(update.url)}>
         <Icon name="external" size={12} />
       </button>
-      <button class="close" aria-label="Dismiss update notice" onclick={dismiss}>
+      <button class="close" aria-label="Dismiss update notice" onclick={() => updates.dismiss()}>
         <Icon name="x" size={13} />
       </button>
     {/if}
@@ -115,8 +65,16 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 4px;
+    padding: 0;
     line-height: 1.3;
+    text-align: left;
+  }
+
+  .text:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   .failure {
@@ -128,6 +86,7 @@
   }
 
   .bar {
+    display: block;
     height: 3px;
     border-radius: 2px;
     background: var(--border);
@@ -135,6 +94,7 @@
   }
 
   .fill {
+    display: block;
     height: 100%;
     background: var(--accent);
     transition: width 0.2s var(--ease);

@@ -109,6 +109,8 @@ fn main() {
         commands::routines::routine_approvals,
         commands::routines::routine_save_approve,
         commands::updates::update_status,
+        commands::updates::update_overview,
+        commands::updates::update_check,
         commands::updates::update_dismiss,
         commands::updates::update_install,
         remote::remote_status,

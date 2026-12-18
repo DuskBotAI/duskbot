@@ -1049,7 +1049,16 @@ mockIPC(
         remote.devices = remote.devices.filter((d) => d.id !== args.deviceId);
         return { ...remote };
       case "update_status":
-        return updateDismissed ? null : { version: "0.18.1", name: "Silas 0.18.1", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.18.1" };
+        return updateDismissed ? null : { version: "0.20.0", name: "Silas 0.20.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.20.0" };
+      case "update_overview":
+      case "update_check":
+        return {
+          current: "0.19.5",
+          latest: { version: "0.20.0", name: "Silas 0.20.0", url: "https://github.com/Hrithik028/Silas/releases/tag/silas-v0.20.0" },
+          checkedAt: Date.now() - (cmd === "update_check" ? 0 : 3_600_000),
+          error: null,
+          disabled: false,
+        };
       case "update_dismiss":
         updateDismissed = true;
         return null;

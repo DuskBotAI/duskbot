@@ -119,6 +119,8 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         }
 
         "update_status" => out(updates::update_status(app, s()).await),
+        "update_overview" => out(updates::update_overview(app, s()).await),
+        "update_check" => out(updates::update_check(app, s()).await),
         "update_dismiss" => out(updates::update_dismiss(s(), arg(a, "version")?).await),
 
         _ => Err(ON_COMPUTER.into()),

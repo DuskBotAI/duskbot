@@ -24,7 +24,7 @@ import type {
 
 export type Scope = "bots" | "all" | "groups";
 export type PanelTab = "model" | "memory" | "skills" | "computer" | "library" | "activity" | "routines";
-export type SettingsTab = "providers" | "bots" | "vault" | "connectors" | "move" | "phones" | "appearance";
+export type SettingsTab = "providers" | "bots" | "vault" | "connectors" | "move" | "phones" | "appearance" | "updates";
 
 export interface ReplyState {
   botId: string | null;

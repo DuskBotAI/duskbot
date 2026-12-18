@@ -53,6 +53,7 @@ import type {
   VaultUse,
   Workspace,
   UpdateInfo,
+  UpdateOverview,
   VaultSaved,
   UpdateProgress,
 } from "./types";
@@ -189,6 +190,9 @@ export const api = {
     invoke<void>("routine_save_approve", { requestId, callId, enable }),
   /** Starts the startup and daily update checks; the newer release found so far, unless dismissed. */
   updateStatus: () => invoke<UpdateInfo | null>("update_status"),
+  updateOverview: () => invoke<UpdateOverview>("update_overview"),
+  /** Asks GitHub now instead of waiting for the daily check. */
+  updateCheck: () => invoke<UpdateOverview>("update_check"),
   updateDismiss: (version: string) => invoke<void>("update_dismiss", { version }),
   /** Downloads and verifies `version`, installs it and restarts Silas; it resolves only on failure. */
   updateInstall: (version: string) => invoke<void>("update_install", { version }),

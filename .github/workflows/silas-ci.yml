@@ -1,17 +1,24 @@
 name: Silas CI
 
+# Pull requests test on Windows, where Silas is used; a release tests every platform it ships.
 on:
   pull_request:
     paths:
       - "silas/**"
       - ".github/workflows/silas-ci.yml"
-  push:
-    branches: ["**"]
-    paths:
-      - "silas/**"
-      - ".github/workflows/silas-ci.yml"
   workflow_dispatch:
+    inputs:
+      platforms:
+        description: "Runners to test on, as a JSON list"
+        required: false
+        type: string
+        default: '["windows-latest"]'
   workflow_call:
+    inputs:
+      platforms:
+        required: false
+        type: string
+        default: '["ubuntu-latest", "windows-latest"]'
 
 permissions:
   contents: read
@@ -30,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(inputs.platforms || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     defaults:

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Silas</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15402b"/><stop offset="1" stop-color="#04100a"/></linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0fab3"/><stop offset="1" stop-color="#8ee37c"/></linearGradient>
+    <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffc0"/><stop offset="1" stop-color="#38c97f"/></linearGradient>
+  </defs>
+  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#tile)"/>
+  <g transform="translate(0 22)">
+  <path d="M507 342 V176" stroke="#b6f39b" stroke-width="32" stroke-linecap="round"/>
+  <path d="M531 160 C600 196 650 250 672 318 L531 318 Z" fill="#5be49b"/>
+  <rect x="214" y="478" width="78" height="184" rx="39" fill="#5fc985"/>
+  <rect x="732" y="478" width="78" height="184" rx="39" fill="#5fc985"/>
+  <rect x="262" y="330" width="500" height="470" rx="160" fill="url(#head)"/>
+  <rect x="318" y="448" width="388" height="208" rx="104" fill="#071a10"/>
+  <rect x="392" y="498" width="70" height="108" rx="35" fill="url(#eye)"/>
+  <rect x="562" y="498" width="70" height="108" rx="35" fill="url(#eye)"/>
+  <path d="M454 718 Q512 748 570 718" stroke="#0b2618" stroke-width="24" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

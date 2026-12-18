@@ -68,6 +68,12 @@ export function serverBehind(compat: ServerCompat): boolean {
   return compat.missing.length > 0 || (compat.level !== null && compat.level < SERVER_API_LEVEL);
 }
 
+/** Newer than this page knows: it said a level above SERVER_API_LEVEL. This page must not guess what a newer server
+ * answers (docs/development.md, "Changing a shared version constant"), so the app says so instead of asking. */
+export function serverAhead(compat: ServerCompat): boolean {
+  return compat.level !== null && compat.level > SERVER_API_LEVEL;
+}
+
 export function useServerCompat(): ServerCompat {
   const [compat, setCompat] = useState(currentServerCompat);
   useEffect(() => {

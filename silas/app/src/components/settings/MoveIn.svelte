@@ -4,8 +4,9 @@
   import { app } from "../../lib/state.svelte";
   import type { MigrationPreview, MigrationSource } from "../../lib/types";
   import Icon from "../Icon.svelte";
+  import PromptImport from "./PromptImport.svelte";
 
-  let source = $state<MigrationSource>("chatgpt");
+  let source = $state<Exclude<MigrationSource, "prompt">>("chatgpt");
   let pasteTitle = $state("");
   let pasteText = $state("");
   let preview = $state<MigrationPreview | null>(null);
@@ -15,7 +16,7 @@
   let feedback = $state<{ text: string; ok: boolean } | null>(null);
   let dusk = $state<{ text: string; ok: boolean } | null>(null);
 
-  const sources: { id: MigrationSource; label: string; hint: string }[] = [
+  const sources: { id: Exclude<MigrationSource, "prompt">; label: string; hint: string }[] = [
     { id: "chatgpt", label: "ChatGPT export", hint: "conversations.json from Settings → Data controls → Export" },
     { id: "claude", label: "Claude export", hint: "conversations.json from Settings → Privacy → Export data" },
     { id: "paste", label: "Paste", hint: "Any conversation or notes, pasted as text" },
@@ -102,6 +103,8 @@
   </div>
   {#if dusk}<p class="note" class:ok-text={dusk.ok} class:warn-text={!dusk.ok}>{dusk.text}</p>{/if}
 </section>
+
+<PromptImport />
 
 <section class="panel">
   <h3>ChatGPT, Claude or anything else</h3>

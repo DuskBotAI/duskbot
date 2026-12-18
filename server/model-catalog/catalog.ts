@@ -246,6 +246,13 @@ export class ModelCatalogStore {
       const stats = catalogStats(providers);
       this.log(`updated from models.dev: ${stats.providers} providers, ${stats.models} models` +
         (drops ? `; left out ${drops} entries that were malformed or contained { or }` : ""));
+      const previous = this.getPreviousCatalog();
+      if (previous) {
+        const current: ModelCatalog = { origin: "current", updatedAt: new Date(this.now).toISOString(), providers };
+        const d = catalogDiff(current, previous);
+        const total = d.reduce((sum, x) => sum + x.added.length + x.removed.length + x.changed.length, 0);
+        if (total) this.log(`catalog diff vs previous: ${total} model change(s) across ${d.length} provider(s)`);
+      }
       return "updated";
     } catch (error) {
       this.log(`could not refresh from models.dev (${message(error)}); keeping the current catalog`);
@@ -253,9 +260,36 @@ export class ModelCatalogStore {
     }
   }
 
+  private previousPath(): string {
+    return this.cachePath + ".previous";
+  }
+
+  /** Keeps the last successfully written catalog beside the cache so a diff can show what changed. */
   private write(doc: ModelCatalogDocument): void {
     mkdirSync(dirname(this.cachePath), { recursive: true });
+    try {
+      const existing = readFileSync(this.cachePath, "utf8");
+      writeFileAtomic(this.previousPath(), existing);
+    } catch {
+      // No previous cache yet; nothing to keep.
+    }
     writeFileAtomic(this.cachePath, JSON.stringify(doc));
+  }
+
+  /** The catalog that was active before the current one, or undefined if there was none. */
+  getPreviousCatalog(): ModelCatalog | undefined {
+    try {
+      const text = readFileSync(this.previousPath(), "utf8");
+      const doc = JSON.parse(text) as ModelCatalogDocument;
+      if (doc?.schema !== MODEL_CATALOG_SCHEMA) return undefined;
+      return {
+        origin: "previous",
+        updatedAt: doc.updatedAt,
+        providers: unpackCatalog(doc.providers),
+      };
+    } catch {
+      return undefined;
+    }
   }
 
   private async download(etag: string | undefined): Promise<{ status: 200; text: string; etag?: string } | { status: 304 }> {
@@ -368,4 +402,33 @@ export function catalogEntries(catalog: ModelCatalog, presets: readonly Provider
     (a.recommended ?? Infinity) - (b.recommended ?? Infinity) ||
     a.label.localeCompare(b.label, "en", { sensitivity: "base" }) ||
     a.id.localeCompare(b.id));
+}
+
+/** What changed between two catalogs: model IDs added, removed, or changed per provider. */
+export interface CatalogDiff {
+  provider: string;
+  added: string[];
+  removed: string[];
+  changed: string[];
+}
+
+/** Diff two trimmed catalogs by model id per provider. */
+export function catalogDiff(current: ModelCatalog, previous: ModelCatalog): CatalogDiff[] {
+  const cur = current.providers;
+  const prev = previous.providers;
+  const providers = new Set([...Object.keys(cur), ...Object.keys(prev)]);
+  const diffs: CatalogDiff[] = [];
+  for (const providerId of providers) {
+    const c = cur[providerId]?.models ?? {};
+    const p = prev[providerId]?.models ?? {};
+    const added = Object.keys(c).filter((id) => !(id in p));
+    const removed = Object.keys(p).filter((id) => !(id in c));
+    const changed = Object.keys(c).filter(
+      (id) => id in p && JSON.stringify(c[id]) !== JSON.stringify(p[id]),
+    );
+    if (added.length || removed.length || changed.length) {
+      diffs.push({ provider: providerId, added, removed, changed });
+    }
+  }
+  return diffs.sort((a, b) => a.provider.localeCompare(b.provider));
 }

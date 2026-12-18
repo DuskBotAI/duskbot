@@ -9093,6 +9093,8 @@
   "settings.docs.ws.settingUp": "Configurando",
   "settings.docs.ws.thisMac": "Este mac",
   "settings.docs.ws.thisComputer": "Este ordenador",
+  "settings.docs.ws.showThisMac": "Mostrar este Mac en el menú de servidores",
+  "settings.docs.ws.showThisComputer": "Mostrar este ordenador en el menú de servidores",
   "settings.docs.ws.cloud": "dusk cloud",
   "settings.docs.ws.team": "Nube del equipo",
   "settings.docs.ws.server": "Tu servidor",

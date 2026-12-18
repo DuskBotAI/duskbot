@@ -5237,5 +5237,7 @@
   "chat.setupCard.close": "Soruyu kapat",
   "giveFeedback.history": "Gönderilen geri bildirim",
   "giveFeedback.historyOneImage": "1 görsel",
-  "giveFeedback.historyImages": "{n} görsel"
+  "giveFeedback.historyImages": "{n} görsel",
+  "settings.docs.ws.showThisMac": "Bu Mac'i sunucu menüsünde göster",
+  "settings.docs.ws.showThisComputer": "Bu bilgisayarı sunucu menüsünde göster"
 }

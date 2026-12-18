@@ -6004,6 +6004,8 @@
   "settings.docs.ws.settingUp": "正在設定",
   "settings.docs.ws.thisMac": "這台 Mac",
   "settings.docs.ws.thisComputer": "這台電腦",
+  "settings.docs.ws.showThisMac": "在伺服器選單中顯示這台 Mac",
+  "settings.docs.ws.showThisComputer": "在伺服器選單中顯示這台電腦",
   "settings.docs.ws.cloud": "dusk cloud",
   "settings.docs.ws.team": "團隊 Cloud",
   "settings.docs.ws.server": "你的伺服器",

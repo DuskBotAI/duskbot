@@ -6271,5 +6271,7 @@
   "chat.setupCard.close": "質問を閉じる",
   "giveFeedback.history": "送信したフィードバック",
   "giveFeedback.historyOneImage": "画像 1 枚",
-  "giveFeedback.historyImages": "画像 {n} 枚"
+  "giveFeedback.historyImages": "画像 {n} 枚",
+  "settings.docs.ws.showThisMac": "サーバーメニューにこの Mac を表示",
+  "settings.docs.ws.showThisComputer": "サーバーメニューにこのコンピュータを表示"
 }

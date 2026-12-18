@@ -95,6 +95,34 @@ describe("a webhook's address for the person", () => {
     expect(hidden.webhooks.authorize(theirs.webhook.endpointId, theirs.secret)).toBe(true);
   });
 
+  it("refuses to make a webhook for a bot or room the viewer cannot see, as for a missing one", async () => {
+    const hidden = await serve((botId) => botId !== "bot-hidden", undefined, (groupId) => groupId !== "room-private");
+
+    expect(await hidden.call("POST", "/api/webhooks", { name: "Sneaky", prompt: "", botId: "bot-hidden" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("POST", "/api/webhooks", { name: "Sneaky", prompt: "", botId: " bot-hidden " })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("POST", "/api/webhooks", { name: "Sneaky", prompt: "", botId: "bot-a", delivery: "post", groupId: "room-private" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(hidden.webhooks.list()).toEqual([]);
+
+    // A bot and room the viewer sees still work.
+    expect((await hidden.call("POST", "/api/webhooks", { name: "Mine", prompt: "", botId: "bot-a", delivery: "post", groupId: "room-open" })).status).toBe(201);
+    expect(hidden.webhooks.list().map((hook) => hook.name)).toEqual(["Mine"]);
+  });
+
+  it("refuses to move a webhook to a bot or room the viewer cannot see, and leaves it where it was", async () => {
+    const hidden = await serve((botId) => botId !== "bot-hidden", undefined, (groupId) => groupId !== "room-private");
+    const mine = hidden.webhooks.create({ name: "Mine", prompt: "", botId: "bot-a", delivery: "post", groupId: "room-open" });
+
+    expect(await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { botId: "bot-hidden" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { groupId: "room-private" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { botId: "bot-b", groupId: "room-private" })).toEqual({ status: 404, body: { error: "no such webhook" } });
+    expect(hidden.webhooks.list().find((hook) => hook.id === mine.webhook.id)).toMatchObject({ botId: "bot-a", groupId: "room-open" });
+
+    // A seen bot, a seen room, or leaving the room altogether are still allowed.
+    expect((await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { botId: "bot-b" })).body.webhook).toMatchObject({ botId: "bot-b", groupId: "room-open" });
+    expect((await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { groupId: null })).body.webhook.groupId).toBeUndefined();
+    expect((await hidden.call("PATCH", `/api/webhooks/${mine.webhook.id}`, { name: "Renamed" })).body.webhook.name).toBe("Renamed");
+  });
+
   it("shows a room webhook, and what it posted, only to someone who sees the room as well as the bot", async () => {
     const member = await serve(() => true, undefined, (groupId) => groupId !== "room-private");
     member.webhooks.create({ name: "Open room", prompt: "", botId: "bot-a", delivery: "post", groupId: "room-open" });

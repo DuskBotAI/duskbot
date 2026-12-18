@@ -29,6 +29,15 @@ export function publicHookOrigin(value: unknown): string | null | undefined {
   }
 }
 
+const fields = (body: unknown): Record<string, unknown> => body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
+
+/** True when a named bot, or the room it would post in, is one the viewer cannot see. A missing or malformed bot id is
+ *  left to the manager, which answers it with its own 400. */
+function hiddenTarget(botId: unknown, groupId: unknown, seen: Parameters<typeof webhookVisible>[1]): boolean {
+  if (typeof botId !== "string" || !botId.trim()) return false;
+  return !webhookVisible({ botId: botId.trim(), groupId: typeof groupId === "string" ? groupId.trim() : null }, seen);
+}
+
 export function createWebhookRoutes({ webhooks, ingress, visible, publicOrigin, mail }: WebhookRouteDeps): RouteHandler {
   const withCredential = (webhook: { endpointId: string }, secret: string) => {
     const status = ingress();
@@ -55,7 +64,12 @@ export function createWebhookRoutes({ webhooks, ingress, visible, publicOrigin, 
       return json(res, 200, { ingress: ingress() });
     }
     if (path === "/api/webhooks" && method === "POST") {
-      const created = webhooks.create(await readBody(req));
+      const body = await readBody(req);
+      // A new webhook may only be made for a bot, and posted into a room, the viewer can see; an unseen one answers as
+      // a missing one does.
+      const asked = fields(body);
+      if (hiddenTarget(asked.botId, asked.groupId, visible(auth))) return json(res, 404, { error: "no such webhook" });
+      const created = webhooks.create(body);
       return json(res, 201, { webhook: created.webhook, ...withCredential(created.webhook, created.secret) });
     }
     const match = path.match(/^\/api\/webhooks\/([\w-]+)(?:\/(rotate|test|address|signing))?$/);
@@ -91,7 +105,13 @@ export function createWebhookRoutes({ webhooks, ingress, visible, publicOrigin, 
       return json(res, 200, { webhook: current.webhook, ...withCredential(current.webhook, current.secret) });
     }
     if (!match[2] && method === "PATCH") {
-      const webhook = webhooks.update(id, await readBody(req));
+      const body = await readBody(req);
+      // Moving it to another bot or room asks the same question of where it is going.
+      const asked = fields(body);
+      const botId = asked.botId === undefined ? shown.botId : asked.botId;
+      const groupId = asked.groupId === undefined ? shown.groupId : asked.groupId;
+      if (hiddenTarget(botId, groupId, visible(auth))) return json(res, 404, { error: "no such webhook" });
+      const webhook = webhooks.update(id, body);
       return webhook ? json(res, 200, { webhook }) : json(res, 404, { error: "no such webhook" });
     }
     if (!match[2] && method === "DELETE") {

@@ -1,6 +1,8 @@
-## Huskbot for Windows
+## Silas
 
-The native Rust desktop app on this branch includes bot chats, model selection, Dusk workspace import and the Computer panel. [Build and use Huskbot](Huskbot/README.md).
+This repository is home to **Silas**, a desktop app for your own bots built on dusk bot's ideas: chats, rooms, a browser per bot, a vault, one Google sign-in for Gmail, Drive, Docs, Sheets and Calendar, routines, phone pairing, and updates installed from inside the app. [Install, use and build Silas](silas/README.md).
+
+The rest of this page describes dusk bot, the upstream app this repository started from.
 
 <div align="center">
 

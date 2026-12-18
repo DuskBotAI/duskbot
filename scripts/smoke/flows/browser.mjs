@@ -82,10 +82,13 @@ export async function launchBrowser({ dir = null, width = BROWSER_SIZE.width, he
     })()`), { timeout, what: `"${label}" in the browser` }).then((said) => { walkthrough.did(`clicks "${typeof said === "string" ? said : label}"`, "browser"); return true; }),
     /** a child frame whose host contains `part` (same-site frames share the page's process), driven in an isolated
      *  world: { evaluate, send }; keyboard input goes to whatever the frame focused */
-    async frame(part, timeout = 30_000) {
-      const find = (node) => { if (node.frame.parentId && new URL(node.frame.url).host.includes(part)) return node.frame; for (const child of node.childFrames ?? []) { const hit = find(child); if (hit) return hit; } return null; };
-      const frame = await until(async () => find((await cdp.send("Page.getFrameTree")).frameTree), { timeout, what: `a frame from ${part}` });
-      const { executionContextId } = await cdp.send("Page.createIsolatedWorld", { frameId: frame.id, worldName: "dusk-smoke" });
+    /** `has`: an expression true only inside the wanted frame, when several frames come from `part` */
+    async frame(part, timeout = 30_000, has = null) {
+      const all = (node, out = []) => { if (node.frame.parentId && new URL(node.frame.url).host.includes(part)) out.push(node.frame); for (const child of node.childFrames ?? []) all(child, out); return out; };
+      const world = async (frame) => (await cdp.send("Page.createIsolatedWorld", { frameId: frame.id, worldName: "dusk-smoke" })).executionContextId;
+      const matches = async (frame) => !has || (await cdp.send("Runtime.evaluate", { expression: has, contextId: await world(frame), returnByValue: true })).result?.value === true;
+      const frame = await until(async () => { for (const candidate of all((await cdp.send("Page.getFrameTree")).frameTree)) if (await matches(candidate)) return candidate; return null; }, { timeout, what: `a frame from ${part}` });
+      const executionContextId = await world(frame);
       return {
         send: cdp.send, close: () => {},
         async evaluate(expression) {

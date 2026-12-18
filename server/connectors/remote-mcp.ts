@@ -87,6 +87,7 @@ const OPEN: readonly Row[] = [
   ["microsoftlearn", "Microsoft Learn", "https://learn.microsoft.com/api/mcp", "learn.microsoft.com", "developer research", "Search Microsoft's official docs and code samples"],
   ["cloudflaredocs", "Cloudflare Docs", "https://docs.mcp.cloudflare.com/mcp", "developers.cloudflare.com", "developer", "Search Cloudflare's developer docs"],
   ["keenable", "Keenable", "https://api.keenable.ai/mcp-public", "keenable.ai", "search", "Web search and any page as clean markdown"],
+  ["healthvietnam", "Health Vietnam", "https://healthvietnam.com/mcp", "healthvietnam.com", "research", "Browse WHO Asia-Pacific health calculators, clinical methodology, and multilingual medical guides"],
 ];
 
 const app = (auth: "oauth" | "none") => ([id, label, url, domain, category, description]: Row): DirectoryApp => ({

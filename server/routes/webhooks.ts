@@ -1,6 +1,6 @@
 // The person's side of webhook automations. Deliveries land on a separate webhook-only loopback listener, so a relay never
 // exposes the rest of the control surface. Only the list is a client route; the rest, the address included, needs admin.
-import { webhookVisible } from "../bot-visibility.ts";
+import { routineVisible, webhookVisible } from "../bot-visibility.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { webhookCredential } from "../webhook-ingress.ts";
 import type { WebhookManager } from "../webhooks.ts";
@@ -15,6 +15,8 @@ export interface WebhookRouteDeps {
   publicOrigin?: (origin: string | null) => void;
   /** A bot's mail address and its routes, or null before it has one. */
   mail?: (botId: string) => unknown;
+  /** Where a routine runs, or null when there is no routine with that id. */
+  routine: (routineId: string) => { botId?: unknown; groupId?: unknown } | null;
 }
 
 /** A complete https origin, nothing more: it becomes the start of every address the app and bots hand out. */
@@ -38,7 +40,15 @@ function hiddenTarget(botId: unknown, groupId: unknown, seen: Parameters<typeof 
   return !webhookVisible({ botId: botId.trim(), groupId: typeof groupId === "string" ? groupId.trim() : null }, seen);
 }
 
-export function createWebhookRoutes({ webhooks, ingress, visible, publicOrigin, mail }: WebhookRouteDeps): RouteHandler {
+/** True when a named routine is missing or one the viewer cannot see, so the two answer alike. A malformed id is left to
+ *  the manager's own 400. */
+function hiddenRoutine(routineId: unknown, routine: WebhookRouteDeps["routine"], seen: Parameters<typeof routineVisible>[1]): boolean {
+  if (typeof routineId !== "string" || !routineId) return false;
+  const found = routine(routineId);
+  return !found || !routineVisible(found, seen);
+}
+
+export function createWebhookRoutes({ webhooks, ingress, visible, publicOrigin, mail, routine }: WebhookRouteDeps): RouteHandler {
   const withCredential = (webhook: { endpointId: string }, secret: string) => {
     const status = ingress();
     return { ingress: status, credential: webhookCredential(status.baseUrl, webhook.endpointId, secret) };
@@ -65,10 +75,11 @@ export function createWebhookRoutes({ webhooks, ingress, visible, publicOrigin, 
     }
     if (path === "/api/webhooks" && method === "POST") {
       const body = await readBody(req);
-      // A new webhook may only be made for a bot, and posted into a room, the viewer can see; an unseen one answers as
-      // a missing one does.
+      // A new webhook may only be made for a bot, posted into a room, or run a routine the viewer can see; an unseen one
+      // answers as a missing one does.
       const asked = fields(body);
-      if (hiddenTarget(asked.botId, asked.groupId, visible(auth))) return json(res, 404, { error: "no such webhook" });
+      const seen = visible(auth);
+      if (hiddenTarget(asked.botId, asked.groupId, seen) || hiddenRoutine(asked.routineId, routine, seen)) return json(res, 404, { error: "no such webhook" });
       const created = webhooks.create(body);
       return json(res, 201, { webhook: created.webhook, ...withCredential(created.webhook, created.secret) });
     }

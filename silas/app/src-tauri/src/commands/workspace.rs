@@ -274,24 +274,38 @@ const BUILDER_TIMEOUT: Duration = Duration::from_secs(180);
 
 async fn prompt_preview(state: &Arc<AppState>, text: String, name: String) -> Res<PreviewView> {
     let (clean, redacted) = prompt_import::prepare(&text).map_err(crate::state::text)?;
-    let (connection, openai_default_model) = {
-        let ws = state.ws();
-        (ws.bots.first().map(|b| b.connection.clone()).unwrap_or_default(), ws.openai_default_model.clone())
-    };
+    let (connection, openai_default_model) = helper_connection(state);
+    let answer = ask_without_tools(state, &connection, openai_default_model, prompt_import::BOT_BUILDER_INSTRUCTIONS, &clean).await;
+    let preview = prompt_import::build_preview(&clean, redacted, &name, answer.as_deref().map_err(Clone::clone), connection);
+    Ok(remember_preview(state, preview))
+}
+
+/// The first bot's connection, which one-off helpers such as the importers use.
+pub(crate) fn helper_connection(state: &AppState) -> (BotConnection, String) {
+    let ws = state.ws();
+    (ws.bots.first().map(|b| b.connection.clone()).unwrap_or_default(), ws.openai_default_model.clone())
+}
+
+/// One answer from the model with these instructions and no tools, or a short reason it failed.
+pub(crate) async fn ask_without_tools(
+    state: &AppState,
+    connection: &BotConnection,
+    openai_default_model: String,
+    instructions: &str,
+    text: &str,
+) -> Result<String, String> {
     let request = ReplyRequest {
         connection: BotConnection { workspace_actions: false, ..connection.clone() },
-        instructions: prompt_import::BOT_BUILDER_INSTRUCTIONS.to_owned(),
-        history: vec![Message { id: new_id(), role: "user".into(), kind: "text".into(), text: clean.clone(), ..Message::default() }],
+        instructions: instructions.to_owned(),
+        history: vec![Message { id: new_id(), role: "user".into(), kind: "text".into(), text: text.to_owned(), ..Message::default() }],
         session_key: state.session_key(connection.provider),
         openai_default_model,
     };
-    let answer = match tokio::time::timeout(BUILDER_TIMEOUT, silas_ai::reply(request, |_| {})).await {
+    match tokio::time::timeout(BUILDER_TIMEOUT, silas_ai::reply(request, |_| {})).await {
         Ok(Ok(reply)) => Ok(reply.text),
         Ok(Err(error)) => Err(first_line(&format!("{error:#}"))),
         Err(_) => Err("it took too long to answer".to_owned()),
-    };
-    let preview = prompt_import::build_preview(&clean, redacted, &name, answer.as_deref().map_err(Clone::clone), connection);
-    Ok(remember_preview(state, preview))
+    }
 }
 
 fn first_line(text: &str) -> String {

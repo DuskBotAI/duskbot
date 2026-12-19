@@ -5,6 +5,7 @@
   import type { MigrationPreview, MigrationSource } from "../../lib/types";
   import Icon from "../Icon.svelte";
   import PromptImport from "./PromptImport.svelte";
+  import AboutImport from "./AboutImport.svelte";
 
   let source = $state<Exclude<MigrationSource, "prompt">>("chatgpt");
   let pasteTitle = $state("");
@@ -87,7 +88,7 @@
 </script>
 
 <h2>Move in</h2>
-<p class="lede">Bring your bots and conversations with you. Secrets in imported text are redacted.</p>
+<p class="lede">Bring your bots, your conversations and what other bots know about you. Secrets in imported text are redacted.</p>
 
 <section class="panel">
   <div class="head">
@@ -103,6 +104,8 @@
   </div>
   {#if dusk}<p class="note" class:ok-text={dusk.ok} class:warn-text={!dusk.ok}>{dusk.text}</p>{/if}
 </section>
+
+<AboutImport />
 
 <PromptImport />
 

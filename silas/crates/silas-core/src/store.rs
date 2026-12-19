@@ -9,6 +9,7 @@ use anyhow::{anyhow, bail, ensure, Context, Result};
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{de::DeserializeOwned, Serialize};
 
+use crate::about_you::AboutYou;
 use crate::model::{
     Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Workspace, SCHEMA_VERSION,
 };
@@ -22,6 +23,7 @@ const KEY_JOB_FOLDER: &str = "job_folder";
 const KEY_REDUCED_MOTION: &str = "reduced_motion";
 const KEY_SEEN_HINTS: &str = "seen_hints";
 const KEY_LEGACY_IMPORT: &str = "legacy_import";
+const KEY_ABOUT_YOU: &str = "about_you";
 
 const SCHEMA_V1: &str = "
 CREATE TABLE settings (
@@ -262,6 +264,20 @@ impl Store {
         set_setting(&transaction, KEY_LEGACY_IMPORT, &path.display().to_string())?;
         transaction.commit()?;
         Ok(true)
+    }
+
+    /// What the person told Silas about themselves; empty until they add something.
+    pub fn about_you(&self) -> Result<AboutYou> {
+        let connection = self.lock()?;
+        setting(&connection, KEY_ABOUT_YOU)
+    }
+
+    /// Stores the profile cleaned (see `AboutYou::cleaned`) and returns it as stored.
+    pub fn set_about_you(&self, about: &AboutYou) -> Result<AboutYou> {
+        let clean = about.cleaned();
+        let connection = self.lock()?;
+        set_setting(&connection, KEY_ABOUT_YOU, &to_json(&clean)?)?;
+        Ok(clean)
     }
 
     pub(crate) fn lock(&self) -> Result<MutexGuard<'_, Connection>> {
@@ -706,6 +722,23 @@ mod tests {
         assert_eq!(store.load()?, workspace);
         store.save(&Workspace::default())?;
         assert_eq!(store.load()?, Workspace::default());
+        Ok(())
+    }
+
+    #[test]
+    fn about_you_is_stored_cleaned_and_survives_workspace_saves() -> Result<()> {
+        use crate::about_you::AboutSection;
+        let dir = tempfile::tempdir()?;
+        let store = Store::open(&dir.path().join(DB_FILE))?;
+        assert_eq!(store.about_you()?, AboutYou::default());
+        let about = AboutYou {
+            sections: vec![AboutSection { title: " Basics ".into(), facts: vec!["Name: Hrithik".into(), " ".into()] }],
+        };
+        let stored = store.set_about_you(&about)?;
+        assert_eq!(stored.sections[0].title, "Basics");
+        assert_eq!(stored.sections[0].facts, ["Name: Hrithik"]);
+        store.save(&full_workspace())?;
+        assert_eq!(store.about_you()?, stored);
         Ok(())
     }
 

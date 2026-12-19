@@ -29,7 +29,7 @@ repository (outside `silas/`). Its README is in [DUSKBOT.md](DUSKBOT.md).
 | **Approvals** | Real questions and risky steps come to you as a card; you choose how much each bot may do alone. |
 | **Phones and tablets** | Pair a phone over your Wi-Fi and use Silas on it while the work runs on your computer. |
 | **Updates** | Silas installs new versions itself from inside the app. |
-| **Move in** | Brings over bots and chats from Dusk bot and the earlier Silas app, and ChatGPT and Claude exports. |
+| **Move in** | Brings over bots and chats from Dusk bot and the earlier Silas app, and ChatGPT and Claude exports; builds a bot from a pasted prompt; and brings what other bots (ChatGPT, Claude, Grok, Gemini…) know about you into **About you**, which every bot reads. |
 
 ## Install
 

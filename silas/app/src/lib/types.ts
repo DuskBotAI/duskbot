@@ -260,6 +260,28 @@ export interface ImportSummary {
 
 export type MigrationSource = "chatgpt" | "claude" | "paste" | "prompt";
 
+/** What the person told Silas about themselves; every bot reads it. */
+export interface AboutSection {
+  title: string;
+  facts: string[];
+}
+
+export interface AboutYou {
+  sections: AboutSection[];
+}
+
+export interface AboutPreview {
+  sections: { title: string; facts: { text: string; known: boolean }[] }[];
+  redactedSecrets: number;
+  warnings: string[];
+}
+
+export interface AboutAdded {
+  about: AboutYou;
+  before: AboutYou;
+  added: number;
+}
+
 export interface MigrationPreview {
   id: string;
   source: string;

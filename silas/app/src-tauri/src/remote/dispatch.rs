@@ -3,7 +3,7 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-use crate::commands::{chats, connectors, knowledge, providers, replies, rooms, routines, updates, vault, workspace};
+use crate::commands::{about, chats, connectors, knowledge, providers, replies, rooms, routines, updates, vault, workspace};
 use crate::state::{Res, Shared};
 
 /// Events a paired phone or tablet receives, the same ones the Silas window listens to.
@@ -51,6 +51,16 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         }
         "migration_apply" => out(workspace::migration_apply(s(), arg(a, "previewId")?, arg(a, "includeChats")?, arg(a, "includeBots")?).await),
         "migration_undo" => out(workspace::migration_undo(s(), arg(a, "migrationId")?).await),
+        "about_you_get" => out(about::about_you_get(s()).await),
+        "about_you_save" => out(about::about_you_save(s(), arg(a, "about")?).await),
+        "about_you_export_prompt" => out(about::about_you_export_prompt().await),
+        "about_you_preview" => {
+            if !a.get("path").is_none_or(Value::is_null) {
+                return Err(ON_COMPUTER.into());
+            }
+            out(about::about_you_preview(s(), arg(a, "pasted")?, None).await)
+        }
+        "about_you_add" => out(about::about_you_add(s(), arg(a, "facts")?).await),
 
         "bot_create" => out(chats::bot_create(s(), arg(a, "draft")?).await),
         "bot_update" => out(chats::bot_update(s(), arg(a, "patch")?).await),

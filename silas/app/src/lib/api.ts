@@ -25,6 +25,10 @@ import type {
   Message,
   MigrationApplied,
   MigrationPreview,
+  AboutYou,
+  AboutPreview,
+  AboutAdded,
+  AboutSection,
   MigrationSource,
   MigrationUndone,
   PaneBounds,
@@ -124,6 +128,12 @@ export const api = {
   search: (query: string) => invoke<SearchHit[]>("search", { query }),
 
   importDusk: (path: string | null) => invoke<ImportSummary>("import_dusk", { path }),
+  aboutYouGet: () => invoke<AboutYou>("about_you_get"),
+  aboutYouSave: (about: AboutYou) => invoke<AboutYou>("about_you_save", { about }),
+  aboutYouExportPrompt: () => invoke<string>("about_you_export_prompt"),
+  /** Pasted text, or a file on the computer by its path. Saves nothing. */
+  aboutYouPreview: (pasted: string | null, path: string | null) => invoke<AboutPreview>("about_you_preview", { pasted, path }),
+  aboutYouAdd: (sections: AboutSection[]) => invoke<AboutAdded>("about_you_add", { facts: { sections } }),
   migrationPreview: (source: MigrationSource, path: string | null, text: string | null, title: string | null) =>
     invoke<MigrationPreview>("migration_preview", { source, path, text, title }),
   migrationApply: (previewId: string, includeChats: boolean, includeBots: boolean) =>

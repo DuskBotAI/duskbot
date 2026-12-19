@@ -17,7 +17,7 @@ mod rooms;
 mod routines;
 mod updates;
 
-use commands::{browser as pane, chats, connectors, knowledge, providers, replies, vault, workspace};
+use commands::{about, browser as pane, chats, connectors, knowledge, providers, replies, vault, workspace};
 
 const MAIN_WEBVIEW: &str = "main";
 
@@ -32,6 +32,11 @@ fn main() {
         workspace::migration_preview,
         workspace::migration_apply,
         workspace::migration_undo,
+        about::about_you_get,
+        about::about_you_save,
+        about::about_you_export_prompt,
+        about::about_you_preview,
+        about::about_you_add,
         chats::bot_create,
         chats::bot_update,
         chats::bot_rename,

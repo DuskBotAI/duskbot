@@ -2,6 +2,7 @@
   import { app } from "../../lib/state.svelte";
   import { restartOnboarding } from "../../lib/onboarding";
   import { theme, type ThemeChoice } from "../../lib/theme.svelte";
+  import AboutYouEditor from "./AboutYouEditor.svelte";
 
   const themes: { id: ThemeChoice; label: string }[] = [
     { id: "system", label: "System" },
@@ -11,7 +12,7 @@
 </script>
 
 <h2>You</h2>
-<p class="lede">This device’s profile and how Silas looks and moves.</p>
+<p class="lede">This device’s profile, what your bots know about you, and how Silas looks and moves.</p>
 
 <section class="panel">
   <div class="me">
@@ -22,6 +23,8 @@
     </div>
   </div>
 </section>
+
+<AboutYouEditor />
 
 <section class="panel">
   <div class="toggle">

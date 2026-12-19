@@ -1,6 +1,8 @@
 import { emit } from "@tauri-apps/api/event";
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type {
+  AboutSection,
+  AboutYou,
   ApprovalRequest,
   AttachmentView,
   Bot,
@@ -30,6 +32,63 @@ import { routinesMock } from "./routines";
 import { createRooms, seedRoom } from "./rooms";
 
 const params = new URLSearchParams(location.search);
+
+let aboutYou: AboutYou = {
+  sections: [{ title: "Basics", facts: ["Name: Sam", "Lives in Pune"] }],
+};
+const factKey = (fact: string) => fact.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const knownFact = (fact: string) => aboutYou.sections.some((s) => s.facts.some((f) => factKey(f) === factKey(fact)));
+
+function mockAboutSections(text: string): AboutSection[] {
+  const sections: AboutSection[] = [];
+  let current: AboutSection | null = null;
+  const lines = text.split("\n");
+  const start = lines.findIndex((l) => /^[\s`*]*SILAS-PROFILE/i.test(l));
+  for (const raw of lines.slice(start + 1)) {
+    const line = raw.trim();
+    if (/^END SILAS-PROFILE/i.test(line)) break;
+    const heading = /^#+\s*(.+)$/.exec(line);
+    if (heading) {
+      current = { title: heading[1].trim(), facts: [] };
+      sections.push(current);
+      continue;
+    }
+    const fact = /^[-*•]\s+(.+)$/.exec(line)?.[1]?.trim() ?? (/^[`#]|SILAS-PROFILE/.test(line) ? "" : line);
+    if (!fact) continue;
+    if (!current) {
+      current = { title: "Other", facts: [] };
+      sections.push(current);
+    }
+    current.facts.push(fact);
+  }
+  return sections.filter((s) => s.facts.length);
+}
+
+function mergeAbout(incoming: AboutSection[]): number {
+  let added = 0;
+  for (const section of incoming) {
+    for (const fact of section.facts) {
+      if (knownFact(fact)) continue;
+      let target = aboutYou.sections.find((s) => factKey(s.title) === factKey(section.title));
+      if (!target) {
+        target = { title: section.title, facts: [] };
+        aboutYou.sections.push(target);
+      }
+      target.facts.push(fact);
+      added++;
+    }
+  }
+  return added;
+}
+
+const MOCK_EXPORT_PROMPT = `I'm moving to a new assistant called Silas and want to bring what you know about me. Please write down everything you know or remember about me.
+
+Reply with only this, in one code block so I can copy it:
+
+SILAS-PROFILE v1
+## Basics
+- 
+END SILAS-PROFILE`;
 const now = Date.now();
 const minutes = (n: number) => now - n * 60_000;
 let seq = 0;
@@ -880,6 +939,31 @@ mockIPC(
         return search(String(args.query));
       case "import_dusk":
         return { workspace, bots: 0, chats: 0, routines: 0 };
+      case "about_you_get":
+        return structuredClone(aboutYou);
+      case "about_you_save":
+        aboutYou = {
+          sections: (args.about as AboutYou).sections
+            .map((s) => ({ title: s.title.trim() || "Other", facts: s.facts.map((f) => f.trim()).filter(Boolean) }))
+            .filter((s) => s.facts.length),
+        };
+        return structuredClone(aboutYou);
+      case "about_you_export_prompt":
+        return MOCK_EXPORT_PROMPT;
+      case "about_you_preview": {
+        const sections = mockAboutSections(String(args.pasted ?? ""));
+        if (!sections.length) throw "No facts about you were found in that text.";
+        return {
+          sections: sections.map((s) => ({ title: s.title, facts: s.facts.map((text) => ({ text, known: knownFact(text) })) })),
+          redactedSecrets: 0,
+          warnings: [],
+        };
+      }
+      case "about_you_add": {
+        const before = structuredClone(aboutYou);
+        const added = mergeAbout((args.facts as { sections: AboutSection[] }).sections);
+        return { about: structuredClone(aboutYou), before, added };
+      }
       case "migration_preview":
         if (args.source === "prompt") {
           const name = String(args.title ?? "").trim() || "Chef";

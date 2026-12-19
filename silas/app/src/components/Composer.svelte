@@ -7,6 +7,8 @@
   import type { AttachmentView, Bot } from "../lib/types";
   import AttachmentChip from "./AttachmentChip.svelte";
   import Icon from "./Icon.svelte";
+  import Modal from "./Modal.svelte";
+  import AboutImport from "./settings/AboutImport.svelte";
 
   let {
     draftKey,
@@ -31,9 +33,11 @@
   let menuOpen = $state(false);
   let sending = $state(false);
   let adding = $state(0);
+  let aboutOpen = $state(false);
 
   const draft = $derived(app.drafts[draftKey] ?? "");
   const files = $derived(app.draftFiles[draftKey] ?? []);
+  const profileExport = $derived(/^[\s`*]*SILAS-PROFILE/im.test(draft));
   const canSend = $derived((!!draft.trim() || files.length > 0) && !busy && !sending && adding === 0);
   const modelLabel = $derived.by(() => {
     if (!bot) return "";
@@ -164,7 +168,27 @@
 
 <svelte:window onclick={() => (menuOpen = false)} />
 
+{#if aboutOpen}
+  <Modal title="Save what you pasted about yourself" width={600} onClose={() => (aboutOpen = false)}>
+    <AboutImport
+      initial={draft}
+      inChat
+      onSaved={() => {
+        setDraft("");
+        setTimeout(() => (aboutOpen = false), 1800);
+      }}
+    />
+  </Modal>
+{/if}
+
 <div class="composer">
+  {#if profileExport}
+    <div class="profile-hint">
+      <Icon name="users" size={14} />
+      <span>This looks like what another bot knows about you. Save it so every bot knows it, instead of sending it to one chat.</span>
+      <button class="btn small primary" onclick={() => (aboutOpen = true)}>Review and save</button>
+    </div>
+  {/if}
   {#if files.length || adding}
     <div class="files">
       {#each files as file (file.id)}
@@ -277,6 +301,20 @@
 
   textarea::placeholder {
     color: var(--faint);
+  }
+
+  .profile-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    font-size: 12.5px;
+  }
+
+  .profile-hint span {
+    flex: 1;
   }
 
   .files {

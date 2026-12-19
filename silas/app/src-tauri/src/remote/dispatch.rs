@@ -51,6 +51,9 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         }
         "migration_apply" => out(workspace::migration_apply(s(), arg(a, "previewId")?, arg(a, "includeChats")?, arg(a, "includeBots")?).await),
         "migration_undo" => out(workspace::migration_undo(s(), arg(a, "migrationId")?).await),
+        "bot_move_prompt" => out(workspace::bot_move_prompt().await),
+        "user_name_get" => out(workspace::user_name_get(s()).await),
+        "user_name_set" => out(workspace::user_name_set(s(), arg(a, "name")?).await),
 
         "bot_create" => out(chats::bot_create(s(), arg(a, "draft")?).await),
         "bot_update" => out(chats::bot_update(s(), arg(a, "patch")?).await),

@@ -1,3 +1,4 @@
+pub mod bot_move;
 pub mod connectors;
 pub mod import;
 pub mod memory;

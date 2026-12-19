@@ -101,6 +101,14 @@ impl AppState {
         }
     }
 
+    /// The name bots call the person by: the one set in Settings > You, else this device's profile name.
+    pub fn user_name(&self) -> String {
+        match self.store.user_name().unwrap_or_default() {
+            name if !name.is_empty() => name,
+            _ => silas_core::profile::read(&self.data_dir).ok().flatten().map(|p| p.display_name).unwrap_or_default(),
+        }
+    }
+
     pub fn session_key(&self, provider: Provider) -> Option<String> {
         lock(&self.session_keys).get(&provider).cloned()
     }

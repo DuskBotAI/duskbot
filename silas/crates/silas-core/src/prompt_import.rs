@@ -102,6 +102,7 @@ pub fn build_preview(
         bots: vec![bot],
         redacted_secrets: redacted + more,
         warnings,
+        ..Preview::default()
     }
 }
 

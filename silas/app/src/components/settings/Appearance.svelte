@@ -2,16 +2,43 @@
   import { app } from "../../lib/state.svelte";
   import { restartOnboarding } from "../../lib/onboarding";
   import { theme, type ThemeChoice } from "../../lib/theme.svelte";
+  import { onMount } from "svelte";
+  import { api, errorText } from "../../lib/api";
 
   const themes: { id: ThemeChoice; label: string }[] = [
     { id: "system", label: "System" },
     { id: "dark", label: "Dark" },
     { id: "light", label: "Light" },
   ];
+
+  let userName = $state("");
+  let savedName = $state("");
+  let savingName = $state(false);
+  let nameNote = $state<{ text: string; ok: boolean } | null>(null);
+
+  onMount(async () => {
+    try {
+      userName = savedName = await api.userNameGet();
+    } catch (error) {
+      nameNote = { text: errorText(error), ok: false };
+    }
+  });
+
+  async function saveName() {
+    savingName = true;
+    try {
+      userName = savedName = await api.userNameSet(userName);
+      nameNote = { text: "Saved. Bots use it from their next message.", ok: true };
+    } catch (error) {
+      nameNote = { text: errorText(error), ok: false };
+    } finally {
+      savingName = false;
+    }
+  }
 </script>
 
 <h2>You</h2>
-<p class="lede">This device’s profile and how Silas looks and moves.</p>
+<p class="lede">This device’s profile, what your bots call you, and how Silas looks and moves.</p>
 
 <section class="panel">
   <div class="me">
@@ -21,6 +48,20 @@
       <span class="note">Local profile on this device · no account</span>
     </div>
   </div>
+</section>
+
+<section class="panel">
+  <div class="toggle">
+    <span>
+      <strong>What bots call you</strong>
+      <small>Your first name, which every bot knows. Silas keeps no other personal details for them.</small>
+    </span>
+    <div class="name-row">
+      <input class="input" bind:value={userName} maxlength="60" placeholder="Your first name" aria-label="What bots call you" />
+      <button class="btn small" onclick={saveName} disabled={savingName || userName.trim() === savedName}>Save</button>
+    </div>
+  </div>
+  {#if nameNote}<p class="note" class:warn-text={!nameNote.ok} class:ok-text={nameNote.ok}>{nameNote.text}</p>{/if}
 </section>
 
 <section class="panel">
@@ -65,6 +106,17 @@
 </section>
 
 <style>
+  .name-row {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .name-row .input {
+    width: 200px;
+  }
+
   .segmented {
     display: inline-flex;
     flex: none;

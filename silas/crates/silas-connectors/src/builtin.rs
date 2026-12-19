@@ -15,7 +15,7 @@ use crate::{
     mail::{self, Draft, MailEndpoints},
     calendar::{self, CalendarEndpoints, NewEvent},
     drive::{self, DriveEndpoints},
-    sheets::{self, SheetRequest, SheetsEndpoints},
+    sheets::{self, SheetRequest, SheetWrite, SheetsEndpoints, WriteMode},
     tracker,
 };
 
@@ -61,7 +61,7 @@ impl GmailConnector {
     }
 
     fn auth(&self) -> Result<GmailAuth> {
-        (self.source)()?.ok_or_else(|| anyhow!("Gmail is not connected. Connect it in Connectors."))
+        (self.source)()?.ok_or_else(|| anyhow!("Gmail is not connected. In Settings > Connectors, open Google and choose Connect with Google."))
     }
 
     fn draft(call: &ToolCall) -> Result<Draft> {
@@ -158,7 +158,7 @@ impl Connector for GmailConnector {
     }
 }
 
-/// Google Sheets the person can open, read with the Google sign-in saved for Gmail.
+/// Google Sheets the person can open or edit, with the saved Google sign-in.
 pub struct SheetsConnector {
     source: GmailSource,
     endpoints: SheetsEndpoints,
@@ -201,7 +201,8 @@ impl Connector for SheetsConnector {
     }
 
     fn specs(&self) -> Vec<ToolSpec> {
-        vec![spec(
+        vec![
+        spec(
             "read",
             "Read rows from a Google Sheet the person can open, given its docs.google.com/spreadsheets link. Reads the tab in the link (or the first tab) unless a tab is named. Returns the sheet title, its tab names and the rows as arrays of cell text.",
             json!({
@@ -215,21 +216,48 @@ impl Connector for SheetsConnector {
                 "required": ["link"]
             }),
             Risk::Safe,
+        ),
+        spec(
+            "write",
+            "Write rows to a Google Sheet the person can edit. mode \"append\" adds the rows after the last row of the tab's table; mode \"overwrite\" replaces the cells of a range, such as C2 or A2:D5. Cells are entered as if typed, so =formulas and dates work.",
+            json!({
+                "type": "object",
+                "properties": {
+                    "link": {"type": "string", "description": "The Google Sheets link or spreadsheet id."},
+                    "tab": {"type": "string", "description": "Tab name; defaults to the tab in the link, or the first tab."},
+                    "range": {"type": "string", "description": "A1 range inside the tab. Required to overwrite."},
+                    "rows": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}, "description": "Rows of cell text, top to bottom."},
+                    "mode": {"type": "string", "enum": ["append", "overwrite"], "description": "Default append."}
+                },
+                "required": ["link", "rows"]
+            }),
+            Risk::Risky,
         )]
     }
 
     async fn call(&self, call: &ToolCall) -> Result<String> {
-        if call.name != "read" {
-            return Err(unknown(call));
+        let auth = google_auth(&self.source)?;
+        match call.name.as_str() {
+            "read" => {
+                let request = SheetRequest {
+                    link: text_arg(call, "link")?,
+                    tab: optional_text(call, "tab"),
+                    range: optional_text(call, "range"),
+                    max_rows: call.arguments.get("max_rows").and_then(Value::as_u64).unwrap_or(300).clamp(1, 1000) as usize,
+                };
+                Ok(serde_json::to_string(&sheets::read(&auth, &request, &self.endpoints).await?)?)
+            }
+            "write" => {
+                let mode = match optional_text(call, "mode").unwrap_or("append") {
+                    "append" => WriteMode::Append,
+                    "overwrite" => WriteMode::Overwrite,
+                    other => bail!("mode must be \"append\" or \"overwrite\", not \"{other}\"."),
+                };
+                let request = SheetWrite { link: text_arg(call, "link")?, tab: optional_text(call, "tab"), range: optional_text(call, "range"), rows: rows_arg(call)?, mode };
+                sheets::write(&auth, &request, &self.endpoints).await
+            }
+            _ => Err(unknown(call)),
         }
-        let auth = (self.source)()?.ok_or_else(|| anyhow!("Google is not connected. Connect Gmail with Google sign-in in Connectors."))?;
-        let request = SheetRequest {
-            link: text_arg(call, "link")?,
-            tab: optional_text(call, "tab"),
-            range: optional_text(call, "range"),
-            max_rows: call.arguments.get("max_rows").and_then(Value::as_u64).unwrap_or(300).clamp(1, 1000) as usize,
-        };
-        Ok(serde_json::to_string(&sheets::read(&auth, &request, &self.endpoints).await?)?)
     }
 }
 
@@ -255,7 +283,24 @@ fn answered(check: Result<()>, ready: String) -> ConnectorStatus {
 }
 
 fn google_auth(source: &GmailSource) -> Result<GmailAuth> {
-    source()?.ok_or_else(|| anyhow!("Google is not connected. Connect with Google in Connectors."))
+    source()?.ok_or_else(|| anyhow!("Google is not connected. In Settings > Connectors, open Google and choose Connect with Google."))
+}
+
+fn rows_arg(call: &ToolCall) -> Result<Vec<Vec<String>>> {
+    let rows = call.arguments.get("rows").and_then(Value::as_array).ok_or_else(|| anyhow!("{} needs the \"rows\" argument.", call.name))?;
+    rows.iter()
+        .map(|row| {
+            let cells = row.as_array().ok_or_else(|| anyhow!("Each row must be a list of cells."))?;
+            Ok(cells
+                .iter()
+                .map(|cell| match cell {
+                    Value::String(text) => text.clone(),
+                    Value::Null => String::new(),
+                    other => other.to_string(),
+                })
+                .collect())
+        })
+        .collect()
 }
 
 /// Google Drive files the person can open, including Docs, Sheets and Slides as text.
@@ -317,7 +362,7 @@ impl Connector for DriveConnector {
             ),
             spec(
                 "read",
-                "Read a Drive file's text by its link or id: Google Docs and Slides as plain text, Google Sheets as CSV of the first tab (use sheets__read for other tabs), and text files as they are.",
+                "Read a Drive file's text by its link or id: Google Docs and Slides as plain text, Google Sheets as CSV of the first tab (use google__sheets_read for other tabs), and text files as they are.",
                 json!({"type": "object", "properties": {"file": {"type": "string", "description": "A docs.google.com or drive.google.com link, or a file id from search."}}, "required": ["file"]}),
                 Risk::Safe,
             ),
@@ -444,6 +489,110 @@ impl Connector for CalendarConnector {
             }
             _ => Err(unknown(call)),
         }
+    }
+}
+
+/// Every Google product Silas reaches, behind the one Google sign-in: Gmail, Drive and Docs,
+/// Sheets and Calendar. Each product's tools are named `<product>_<tool>`, such as `gmail_send`.
+pub struct GoogleConnector {
+    source: GmailSource,
+    products: Vec<Arc<dyn Connector>>,
+}
+
+impl Default for GoogleConnector {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// The endpoints of every Google product, replaceable in tests.
+#[derive(Clone, Debug, Default)]
+pub struct GoogleEndpoints {
+    pub mail: MailEndpoints,
+    pub drive: DriveEndpoints,
+    pub sheets: SheetsEndpoints,
+    pub calendar: CalendarEndpoints,
+}
+
+impl GoogleConnector {
+    pub const ID: &'static str = "google";
+    /// The products, by the prefix their tools carry.
+    pub const PRODUCTS: [&'static str; 4] = [GmailConnector::ID, DriveConnector::ID, SheetsConnector::ID, CalendarConnector::ID];
+    pub const SUMMARY: &'static str = "Gmail, Drive, Docs, Sheets and Calendar";
+
+    pub fn new() -> Self {
+        Self::with(keychain_gmail(), GoogleEndpoints::default())
+    }
+
+    pub fn with(source: GmailSource, endpoints: GoogleEndpoints) -> Self {
+        let products: Vec<Arc<dyn Connector>> = vec![
+            Arc::new(GmailConnector::with(source.clone(), endpoints.mail)),
+            Arc::new(DriveConnector::with(source.clone(), endpoints.drive)),
+            Arc::new(SheetsConnector::with(source.clone(), endpoints.sheets)),
+            Arc::new(CalendarConnector::with(source.clone(), endpoints.calendar)),
+        ];
+        Self { source, products }
+    }
+
+    /// The tool name a product's own tool has here.
+    pub fn tool(product: &str, tool: &str) -> String {
+        format!("{product}_{tool}")
+    }
+}
+
+#[async_trait]
+impl Connector for GoogleConnector {
+    fn id(&self) -> &str {
+        Self::ID
+    }
+
+    fn name(&self) -> &str {
+        "Google"
+    }
+
+    async fn status(&self) -> ConnectorStatus {
+        let credential = match (self.source)() {
+            Ok(Some(GmailAuth::OAuth(credential))) => credential,
+            Ok(Some(GmailAuth::AppPassword(a))) => {
+                return ConnectorStatus::ok(format!(
+                    "Gmail connected as {} with an app password. Connect with Google to add Drive, Docs, Sheets and Calendar.",
+                    a.email
+                ))
+            }
+            Ok(None) => return ConnectorStatus::failed(format!("Not connected. Connect with Google to use {}.", Self::SUMMARY)),
+            Err(e) => return ConnectorStatus::failed(e.to_string()),
+        };
+        let checks = self.products.iter().filter(|p| p.id() != GmailConnector::ID).map(|p| async move { (p.name().to_owned(), p.status().await) });
+        let broken: Vec<String> = futures_util::future::join_all(checks)
+            .await
+            .into_iter()
+            .filter(|(_, status)| !status.ok)
+            .map(|(product, status)| format!("{product}: {}", status.message))
+            .collect();
+        let missing = credential.missing();
+        if !broken.is_empty() {
+            ConnectorStatus::failed(format!("Connected as {}, but {}", credential.email, broken.join(" ")))
+        } else if !missing.is_empty() {
+            ConnectorStatus::ok(format!("Connected as {}; reconnect with Google to add {}.", credential.email, missing.join(", ")))
+        } else {
+            ConnectorStatus::ok(format!("Connected as {} for {}.", credential.email, Self::SUMMARY))
+        }
+    }
+
+    fn specs(&self) -> Vec<ToolSpec> {
+        self.products
+            .iter()
+            .flat_map(|product| product.specs().into_iter().map(move |spec| ToolSpec { name: Self::tool(product.id(), &spec.name), ..spec }))
+            .collect()
+    }
+
+    async fn call(&self, call: &ToolCall) -> Result<String> {
+        for product in &self.products {
+            if let Some(tool) = call.name.strip_prefix(product.id()).and_then(|rest| rest.strip_prefix('_')) {
+                return product.call(&ToolCall { name: tool.to_owned(), ..call.clone() }).await;
+            }
+        }
+        Err(unknown(call))
     }
 }
 
@@ -777,4 +926,62 @@ mod tests {
         assert!(!off.ok && off.message.contains("apis/library/calendar-json.googleapis.com"), "{}", off.message);
     }
 
+
+    #[tokio::test]
+    async fn one_google_connector_carries_every_product_and_routes_each_tool() {
+        let base = crate::test_http::serve(|req| match req.target.as_str() {
+            "/token" => (200, json!({"access_token": "tok"}).to_string()),
+            t if t.starts_with("/calendar-off/") => {
+                (403, json!({"error": {"message": "Google Calendar API has not been used in project 1 before or it is disabled."}}).to_string())
+            }
+            _ => (404, json!({"error": {"message": "Requested entity was not found."}}).to_string()),
+        })
+        .await;
+        let credential = |scope: &str| {
+            GmailAuth::OAuth(gmail::OAuthCredential {
+                google_id: "id".into(),
+                google_secret: "secret".into(),
+                google_token: "refresh".into(),
+                email: "me@gmail.com".into(),
+                scope: scope.into(),
+            })
+        };
+        let all_scopes = gmail::GOOGLE_SCOPES.map(|(scope, _)| scope).join(" ");
+        let google = |auth: Option<GmailAuth>, calendar: &str| {
+            let token = gmail::Endpoints { authorize: String::new(), token: format!("{base}/token"), api: String::new() };
+            let endpoints = GoogleEndpoints {
+                mail: MailEndpoints::default(),
+                drive: DriveEndpoints { google: token.clone(), api: format!("{base}/drive/") },
+                sheets: SheetsEndpoints { google: token.clone(), api: format!("{base}/sheets/") },
+                calendar: CalendarEndpoints { google: token, api: format!("{base}/{calendar}/") },
+            };
+            GoogleConnector::with(Arc::new(move || Ok(auth.clone())), endpoints)
+        };
+
+        let connected = google(Some(credential(&all_scopes)), "calendar");
+        assert_eq!(connected.status().await, ConnectorStatus::ok("Connected as me@gmail.com for Gmail, Drive, Docs, Sheets and Calendar."));
+        let names: Vec<String> = connected.specs().into_iter().map(|s| s.name).collect();
+        for expected in ["gmail_search", "gmail_send", "drive_search", "drive_read", "sheets_read", "sheets_write", "calendar_list_events", "calendar_create_event"] {
+            assert!(names.iter().any(|n| n == expected), "{expected} missing from {names:?}");
+        }
+        let hub = ConnectorHub::new(vec![Arc::new(connected)]);
+        let risky: Vec<String> = hub.specs().into_iter().filter(|s| s.risk == Risk::Risky).map(|s| s.name).collect();
+        assert_eq!(risky, ["google__gmail_send", "google__sheets_write", "google__calendar_create_event"]);
+        let routed = hub.call(&call("google__sheets_write", json!({"link": "abc", "rows": [["x"]], "mode": "overwrite"}))).await.unwrap_err();
+        assert!(routed.to_string().contains("which cells"), "{routed}");
+        assert!(hub.call(&call("google__photos_list", json!({}))).await.is_err());
+
+        let calendar_off = google(Some(credential(&all_scopes)), "calendar-off").status().await;
+        assert!(!calendar_off.ok && calendar_off.message.contains("Google Calendar: The Google Calendar API is turned off"), "{}", calendar_off.message);
+
+        let old_sheets = all_scopes.replace(gmail::SHEETS_EDIT_SCOPE, gmail::SHEETS_SCOPE);
+        let reconnect = google(Some(credential(&old_sheets)), "calendar").status().await;
+        assert_eq!(reconnect, ConnectorStatus::ok("Connected as me@gmail.com; reconnect with Google to add Google Sheets editing."));
+
+        let none = google(None, "calendar").status().await;
+        assert!(!none.ok && none.message.contains("Connect with Google"));
+        let password = GmailAuth::AppPassword(AppPassword { email: "me@gmail.com".into(), app_password: "pw".into() });
+        let password = google(Some(password), "calendar").status().await;
+        assert!(password.ok && password.message.contains("Connect with Google to add Drive"));
+    }
 }

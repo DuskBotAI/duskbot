@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use anyhow::{bail, ensure, Context, Result};
 use serde_json::{json, Value};
-use silas_connectors::builtin::{CalendarConnector, DriveConnector, GmailConnector, JobsConnector, SheetsConnector, TrackerConnector};
+use silas_connectors::builtin::{GoogleConnector, JobsConnector, TrackerConnector};
 use silas_connectors::catalog::{self, Preset};
 use silas_connectors::framework::{Connector, ConnectorHub, ConnectorStatus};
 use silas_connectors::mcp::{McpConfig, McpConnector, McpTransport};
@@ -25,11 +25,12 @@ pub struct Builtin {
     pub description: &'static str,
 }
 
-pub const BUILTINS: [Builtin; 6] = [
-    Builtin { id: GmailConnector::ID, name: "Gmail", description: "Search and read your mail, write drafts, and send with your approval." },
-    Builtin { id: DriveConnector::ID, name: "Google Drive", description: "Find Drive files and read Docs, Slides and text files, with your Google sign-in." },
-    Builtin { id: CalendarConnector::ID, name: "Google Calendar", description: "See your events and add new ones with your approval, with your Google sign-in." },
-    Builtin { id: SheetsConnector::ID, name: "Google Sheets", description: "Read Google Sheets you can open, with your Gmail Google sign-in." },
+pub const BUILTINS: [Builtin; 3] = [
+    Builtin {
+        id: GoogleConnector::ID,
+        name: "Google",
+        description: "One Google sign-in for Gmail, Drive, Docs, Sheets and Calendar: search, read and draft mail, find and read Drive files and Docs, read and edit Sheets, and see and add events. Sending, sheet edits and new events ask for your approval.",
+    },
     Builtin { id: JobsConnector::ID, name: "Job boards", description: "Scan Ashby, Greenhouse and Lever boards from your tracker folder." },
     Builtin { id: TrackerConnector::ID, name: "Application tracker", description: "Read the application tracker in your job-search folder." },
 ];
@@ -50,9 +51,58 @@ pub fn mcp_config(config: &ConnectorConfig) -> Option<McpConfig> {
     (config.kind == ConnectorKind::Mcp).then(|| McpConfig::from_value(&config.config).ok()).flatten()
 }
 
+/// One Google row from the separate Gmail, Drive, Sheets and Calendar rows: on when any was on,
+/// for every bot any of them allowed, with each product's tool choices under its new tool name.
+pub fn merged_google(parts: &[ConnectorConfig]) -> Option<ConnectorConfig> {
+    if parts.is_empty() {
+        return None;
+    }
+    let mut bot_ids: Vec<String> = Vec::new();
+    if !parts.iter().any(|p| p.bot_ids.is_empty()) {
+        for id in parts.iter().flat_map(|p| &p.bot_ids) {
+            if !bot_ids.contains(id) {
+                bot_ids.push(id.clone());
+            }
+        }
+    }
+    let tool_overrides = parts
+        .iter()
+        .flat_map(|p| p.tool_overrides.iter().map(|(tool, choice)| (GoogleConnector::tool(&p.id, tool), *choice)))
+        .collect();
+    Some(ConnectorConfig {
+        id: GoogleConnector::ID.into(),
+        kind: ConnectorKind::Builtin,
+        name: "Google".into(),
+        enabled: parts.iter().any(|p| p.enabled),
+        bot_ids,
+        tool_overrides,
+        config: json!({}),
+        ..ConnectorConfig::default()
+    })
+}
+
+fn merge_google_rows(store: &Store, configs: &mut Vec<ConnectorConfig>) -> Result<()> {
+    let is_part = |c: &ConnectorConfig| c.kind == ConnectorKind::Builtin && GoogleConnector::PRODUCTS.contains(&c.id.as_str());
+    let parts: Vec<ConnectorConfig> = configs.iter().filter(|c| is_part(c)).cloned().collect();
+    if parts.is_empty() {
+        return Ok(());
+    }
+    if !configs.iter().any(|c| c.id == GoogleConnector::ID) {
+        if let Some(google) = merged_google(&parts) {
+            configs.push(store.connector_upsert(&google)?);
+        }
+    }
+    for part in &parts {
+        store.connector_delete(&part.id)?;
+    }
+    configs.retain(|c| !is_part(c));
+    Ok(())
+}
+
 /// Stored connectors, with a row for each built-in connector the person has not configured yet.
 pub fn configs(store: &Store) -> Result<Vec<ConnectorConfig>> {
     let mut configs = store.connector_list()?;
+    merge_google_rows(store, &mut configs)?;
     for builtin in &BUILTINS {
         if !configs.iter().any(|c| c.id == builtin.id) {
             let row = ConnectorConfig {
@@ -66,6 +116,10 @@ pub fn configs(store: &Store) -> Result<Vec<ConnectorConfig>> {
             configs.push(store.connector_upsert(&row)?);
         }
     }
+    configs.sort_by_key(|c| match c.kind {
+        ConnectorKind::Builtin => BUILTINS.iter().position(|b| b.id == c.id).unwrap_or(BUILTINS.len()),
+        ConnectorKind::Mcp => usize::MAX,
+    });
     Ok(configs)
 }
 
@@ -96,10 +150,7 @@ fn build(config: &ConnectorConfig, job_folder: &str) -> Option<Built> {
     match config.kind {
         ConnectorKind::Builtin => {
             let connector: Arc<dyn Connector> = match config.id.as_str() {
-                GmailConnector::ID => Arc::new(GmailConnector::new()),
-                SheetsConnector::ID => Arc::new(SheetsConnector::new()),
-                DriveConnector::ID => Arc::new(DriveConnector::new()),
-                CalendarConnector::ID => Arc::new(CalendarConnector::new()),
+                GoogleConnector::ID => Arc::new(GoogleConnector::new()),
                 JobsConnector::ID => Arc::new(JobsConnector::new(folder, true)),
                 TrackerConnector::ID => Arc::new(TrackerConnector::new(folder)),
                 _ => return None,
@@ -422,14 +473,14 @@ mod tests {
 
     #[test]
     fn built_in_connectors_cannot_be_invented_or_given_keys() {
-        let stored = [ConnectorConfig { id: "gmail".into(), name: "Gmail".into(), ..ConnectorConfig::default() }];
-        let gmail = ConnectorDraft { id: "gmail".into(), kind: ConnectorKind::Builtin, name: "Gmail".into(), ..ConnectorDraft::default() };
-        assert!(check_draft(gmail, &stored, &[], &[]).is_ok());
+        let stored = [ConnectorConfig { id: "google".into(), name: "Google".into(), ..ConnectorConfig::default() }];
+        let google = ConnectorDraft { id: "google".into(), kind: ConnectorKind::Builtin, name: "Google".into(), ..ConnectorDraft::default() };
+        assert!(check_draft(google, &stored, &[], &[]).is_ok());
         let fake = ConnectorDraft { id: "".into(), kind: ConnectorKind::Builtin, name: "Fake".into(), ..ConnectorDraft::default() };
         assert!(check_draft(fake, &stored, &[], &[]).is_err());
-        let keyed = ConnectorDraft { id: "gmail".into(), kind: ConnectorKind::Builtin, name: "Gmail".into(), secrets: BTreeMap::from([("x".into(), "y".into())]), ..ConnectorDraft::default() };
+        let keyed = ConnectorDraft { id: "google".into(), kind: ConnectorKind::Builtin, name: "Google".into(), secrets: BTreeMap::from([("x".into(), "y".into())]), ..ConnectorDraft::default() };
         assert!(check_draft(keyed, &stored, &[], &[]).is_err());
-        let retyped = ConnectorDraft { id: "gmail".into(), kind: ConnectorKind::Mcp, name: "Gmail".into(), transport: Some(stdio("npx", &[])), ..ConnectorDraft::default() };
+        let retyped = ConnectorDraft { id: "google".into(), kind: ConnectorKind::Mcp, name: "Google".into(), transport: Some(stdio("npx", &[])), ..ConnectorDraft::default() };
         assert!(check_draft(retyped, &stored, &[], &[]).is_err());
     }
 
@@ -438,7 +489,39 @@ mod tests {
         let taken = vec!["github".to_owned(), "github-2".to_owned()];
         assert_eq!(new_id("GitHub", &taken), "github-3");
         assert_eq!(new_id("Home Assistant!", &taken), "home-assistant");
-        assert_eq!(new_id("Gmail", &taken), "mcp-gmail");
+        assert_eq!(new_id("Google", &taken), "mcp-google");
         assert_eq!(new_id("???", &taken), "mcp");
+    }
+
+    #[test]
+    fn the_separate_google_rows_become_one_that_keeps_their_choices() {
+        let builtin = |id: &str, enabled: bool, bots: &[&str]| ConnectorConfig { kind: ConnectorKind::Builtin, ..config(id, enabled, bots) };
+        let mut gmail = builtin("gmail", true, &[]);
+        gmail.tool_overrides.insert("send".into(), ToolOverride { enabled: true, risk: Some(silas_core::connectors::ToolRisk::Safe) });
+        let mut sheets = builtin("sheets", false, &[]);
+        sheets.tool_overrides.insert("read".into(), ToolOverride { enabled: false, risk: None });
+        let google = merged_google(&[gmail, sheets, builtin("drive", true, &[]), builtin("calendar", true, &[])]).unwrap();
+        assert_eq!((google.id.as_str(), google.kind, google.enabled), ("google", ConnectorKind::Builtin, true));
+        assert!(google.bot_ids.is_empty(), "a row that allowed every bot keeps every bot");
+        assert_eq!(google.tool_overrides.keys().collect::<Vec<_>>(), ["gmail_send", "sheets_read"]);
+        assert_eq!(google.tool_overrides["gmail_send"].risk, Some(silas_core::connectors::ToolRisk::Safe));
+
+        let narrow = merged_google(&[builtin("gmail", false, &["nova"]), builtin("drive", false, &["echo", "nova"])]).unwrap();
+        assert_eq!(narrow.bot_ids, ["nova", "echo"]);
+        assert!(!narrow.enabled);
+        assert!(merged_google(&[]).is_none());
+    }
+
+    #[test]
+    fn stored_google_rows_are_folded_once_and_the_rest_stay() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(&dir.path().join("silas.db")).unwrap();
+        for id in ["gmail", "jobs", "tracker", "sheets", "drive", "calendar"] {
+            store.connector_upsert(&ConnectorConfig { kind: ConnectorKind::Builtin, config: json!({}), ..config(id, true, &[]) }).unwrap();
+        }
+        let ids = |list: Vec<ConnectorConfig>| list.into_iter().map(|c| c.id).collect::<Vec<_>>();
+        assert_eq!(ids(configs(&store).unwrap()), ["google", "jobs", "tracker"]);
+        assert_eq!(ids(store.connector_list().unwrap()).len(), 3);
+        assert_eq!(ids(configs(&store).unwrap()), ["google", "jobs", "tracker"]);
     }
 }

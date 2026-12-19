@@ -7,7 +7,7 @@
   import Icon from "../Icon.svelte";
   import BotAccess from "./BotAccess.svelte";
   import ConnectorLogo from "./ConnectorLogo.svelte";
-  import GmailSetup from "./GmailSetup.svelte";
+  import GoogleSetup from "./GoogleSetup.svelte";
   import JobsSetup from "./JobsSetup.svelte";
   import McpDialog from "./McpDialog.svelte";
   import StatusDot from "./StatusDot.svelte";
@@ -100,11 +100,8 @@
   const off = $derived(tools.filter((t) => !t.enabled).length);
   const keys = $derived(transportKeys(connector.transport));
 
-  const GOOGLE_PRESETS = ["gmail", "sheets", "drive", "calendar"];
-
   function upgradeReason(status: string): string | null {
-    if (status.includes("reading only")) return "Gmail was connected for reading only, so bots cannot write drafts or send.";
-    if (/reconnect with google/i.test(status)) return "Connect with Google again so bots can use every Google product.";
+    if (/reconnect with google|signed silas out|sign-in expired/i.test(status)) return "Connect with Google again so bots can use every Google product.";
     return null;
   }
 </script>
@@ -126,8 +123,8 @@
 
 <section class="panel">
   <h3>Connection</h3>
-  {#if GOOGLE_PRESETS.includes(connector.preset)}
-    <GmailSetup onConnected={runTest} upgrade={upgradeReason(connector.status.message)} />
+  {#if connector.preset === "google"}
+    <GoogleSetup onConnected={runTest} upgrade={upgradeReason(connector.status.message)} />
   {:else if connector.preset === "jobs" || connector.preset === "tracker"}
     <JobsSetup />
   {:else if connector.transport}

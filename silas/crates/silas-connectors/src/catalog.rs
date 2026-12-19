@@ -128,25 +128,6 @@ pub fn presets() -> Vec<Preset> {
             docs_url: "https://github.com/brave/brave-search-mcp-server".into(),
             requires: NODE.into(),
         },
-        Preset {
-            id: "google-drive".into(),
-            name: "Google Drive".into(),
-            description: "Search and read Google Drive files and Google Sheets. Signs in with your own Google Desktop OAuth client on first start.".into(),
-            config: {
-                let mut config = npx("@isaacphi/mcp-gdrive", &[], &["CLIENT_ID", "CLIENT_SECRET"]);
-                if let McpTransport::Stdio { env, .. } = &mut config.transport {
-                    env.insert("GDRIVE_CREDS_DIR".into(), "{credentials_folder}".into());
-                }
-                config
-            },
-            keys: vec![
-                key("CLIENT_ID", "OAuth client ID (Desktop app)", "https://console.cloud.google.com/apis/credentials/oauthclient"),
-                key("CLIENT_SECRET", "OAuth client secret", "https://console.cloud.google.com/apis/credentials"),
-            ],
-            placeholders: vec!["credentials_folder".into()],
-            docs_url: "https://github.com/isaacphi/mcp-gdrive".into(),
-            requires: NODE.into(),
-        },
     ]
 }
 
@@ -175,7 +156,8 @@ mod tests {
     #[test]
     fn presets_are_complete_and_distinct() {
         let all = presets();
-        assert_eq!(all.len(), 9);
+        assert_eq!(all.len(), 8);
+        assert!(all.iter().all(|p| !p.name.contains("Google")), "Google products come with the built-in Google connector");
         assert_eq!(all.iter().map(|p| p.id.as_str()).collect::<HashSet<_>>().len(), all.len());
         for preset in &all {
             let needed: HashSet<&str> = preset.config.secret_keys().iter().map(String::as_str).collect();
@@ -193,9 +175,5 @@ mod tests {
         let filled = fill(&files, &BTreeMap::from([("folder".to_string(), "/home/me/notes".to_string())])).unwrap();
         let McpTransport::Stdio { args, .. } = filled.transport else { panic!() };
         assert_eq!(args, ["-y", "@modelcontextprotocol/server-filesystem", "/home/me/notes"]);
-        let drive = presets().into_iter().find(|p| p.id == "google-drive").unwrap();
-        let filled = fill(&drive, &BTreeMap::from([("credentials_folder".to_string(), "/c".to_string())])).unwrap();
-        let McpTransport::Stdio { env, .. } = filled.transport else { panic!() };
-        assert_eq!(env["GDRIVE_CREDS_DIR"], "/c");
     }
 }

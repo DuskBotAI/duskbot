@@ -5,9 +5,9 @@
   import type { MigrationPreview, MigrationSource } from "../../lib/types";
   import Icon from "../Icon.svelte";
   import PromptImport from "./PromptImport.svelte";
-  import AboutImport from "./AboutImport.svelte";
+  import BotMove from "./BotMove.svelte";
 
-  let source = $state<Exclude<MigrationSource, "prompt">>("chatgpt");
+  let source = $state<Exclude<MigrationSource, "prompt" | "bot_move">>("chatgpt");
   let pasteTitle = $state("");
   let pasteText = $state("");
   let preview = $state<MigrationPreview | null>(null);
@@ -17,7 +17,7 @@
   let feedback = $state<{ text: string; ok: boolean } | null>(null);
   let dusk = $state<{ text: string; ok: boolean } | null>(null);
 
-  const sources: { id: Exclude<MigrationSource, "prompt">; label: string; hint: string }[] = [
+  const sources: { id: Exclude<MigrationSource, "prompt" | "bot_move">; label: string; hint: string }[] = [
     { id: "chatgpt", label: "ChatGPT export", hint: "conversations.json from Settings → Data controls → Export" },
     { id: "claude", label: "Claude export", hint: "conversations.json from Settings → Privacy → Export data" },
     { id: "paste", label: "Paste", hint: "Any conversation or notes, pasted as text" },
@@ -88,7 +88,7 @@
 </script>
 
 <h2>Move in</h2>
-<p class="lede">Bring your bots, your conversations and what other bots know about you. Secrets in imported text are redacted.</p>
+<p class="lede">Bring your bots and conversations with you. Secrets in imported text are redacted.</p>
 
 <section class="panel">
   <div class="head">
@@ -105,7 +105,7 @@
   {#if dusk}<p class="note" class:ok-text={dusk.ok} class:warn-text={!dusk.ok}>{dusk.text}</p>{/if}
 </section>
 
-<AboutImport />
+<BotMove />
 
 <PromptImport />
 

@@ -256,10 +256,10 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     let _ = app.emit("reply:delta", ReplyDelta { chat_id, bot_id: &bot.id, text: "" });
 
     let notes = state.store.memory_list(&bot.id).unwrap_or_default();
-    let about = state.store.about_you().unwrap_or_default();
+    let user_name = state.user_name();
     let skills = skills::list(&state.data_dir, &bot.id).unwrap_or_default();
     let plan = bot.connection.provider.is_plan();
-    let instructions = system_prompt(&bot.instructions, &about, &notes, &skills, if plan { SkillAccess::Inline } else { SkillAccess::Tools });
+    let instructions = system_prompt(&bot.instructions, &user_name, &notes, &skills, if plan { SkillAccess::Inline } else { SkillAccess::Tools });
     let history = history(state, chat_id, routine);
     let openai_default_model = state.ws().openai_default_model.clone();
     let session_key = state.session_key(bot.connection.provider);

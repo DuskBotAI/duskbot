@@ -258,29 +258,7 @@ export interface ImportSummary {
   routines: number;
 }
 
-export type MigrationSource = "chatgpt" | "claude" | "paste" | "prompt";
-
-/** What the person told Silas about themselves; every bot reads it. */
-export interface AboutSection {
-  title: string;
-  facts: string[];
-}
-
-export interface AboutYou {
-  sections: AboutSection[];
-}
-
-export interface AboutPreview {
-  sections: { title: string; facts: { text: string; known: boolean }[] }[];
-  redactedSecrets: number;
-  warnings: string[];
-}
-
-export interface AboutAdded {
-  about: AboutYou;
-  before: AboutYou;
-  added: number;
-}
+export type MigrationSource = "chatgpt" | "claude" | "paste" | "prompt" | "bot_move";
 
 export interface MigrationPreview {
   id: string;
@@ -290,6 +268,12 @@ export interface MigrationPreview {
   detectedApps: string[];
   redactedSecrets: number;
   warnings: string[];
+  /** A moved bot's memory notes, skills and routines (routines arrive paused). */
+  notes: number;
+  skills: number;
+  routines: number;
+  /** The person's first name from a moved bot; no other personal detail is kept. */
+  userName: string | null;
 }
 
 export interface MigrationApplied {

@@ -1,4 +1,3 @@
-pub mod about;
 pub mod browser;
 pub mod chats;
 pub mod connectors;

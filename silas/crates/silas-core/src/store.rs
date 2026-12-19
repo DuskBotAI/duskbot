@@ -9,7 +9,6 @@ use anyhow::{anyhow, bail, ensure, Context, Result};
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{de::DeserializeOwned, Serialize};
 
-use crate::about_you::AboutYou;
 use crate::model::{
     Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Workspace, SCHEMA_VERSION,
 };
@@ -23,7 +22,7 @@ const KEY_JOB_FOLDER: &str = "job_folder";
 const KEY_REDUCED_MOTION: &str = "reduced_motion";
 const KEY_SEEN_HINTS: &str = "seen_hints";
 const KEY_LEGACY_IMPORT: &str = "legacy_import";
-const KEY_ABOUT_YOU: &str = "about_you";
+const KEY_USER_NAME: &str = "user_name";
 
 const SCHEMA_V1: &str = "
 CREATE TABLE settings (
@@ -266,18 +265,19 @@ impl Store {
         Ok(true)
     }
 
-    /// What the person told Silas about themselves; empty until they add something.
-    pub fn about_you(&self) -> Result<AboutYou> {
+    /// The name bots call the person by; empty until it is set.
+    pub fn user_name(&self) -> Result<String> {
         let connection = self.lock()?;
-        setting(&connection, KEY_ABOUT_YOU)
+        setting(&connection, KEY_USER_NAME)
     }
 
-    /// Stores the profile cleaned (see `AboutYou::cleaned`) and returns it as stored.
-    pub fn set_about_you(&self, about: &AboutYou) -> Result<AboutYou> {
-        let clean = about.cleaned();
+    /// Stores the name trimmed, at most 60 characters without control characters.
+    pub fn set_user_name(&self, name: &str) -> Result<String> {
+        let name: String = name.trim().chars().filter(|c| !c.is_control()).take(60).collect();
+        let name = name.trim().to_owned();
         let connection = self.lock()?;
-        set_setting(&connection, KEY_ABOUT_YOU, &to_json(&clean)?)?;
-        Ok(clean)
+        set_setting(&connection, KEY_USER_NAME, &to_json(&name)?)?;
+        Ok(name)
     }
 
     pub(crate) fn lock(&self) -> Result<MutexGuard<'_, Connection>> {
@@ -726,19 +726,13 @@ mod tests {
     }
 
     #[test]
-    fn about_you_is_stored_cleaned_and_survives_workspace_saves() -> Result<()> {
-        use crate::about_you::AboutSection;
+    fn the_user_name_is_trimmed_and_survives_workspace_saves() -> Result<()> {
         let dir = tempfile::tempdir()?;
         let store = Store::open(&dir.path().join(DB_FILE))?;
-        assert_eq!(store.about_you()?, AboutYou::default());
-        let about = AboutYou {
-            sections: vec![AboutSection { title: " Basics ".into(), facts: vec!["Name: Hrithik".into(), " ".into()] }],
-        };
-        let stored = store.set_about_you(&about)?;
-        assert_eq!(stored.sections[0].title, "Basics");
-        assert_eq!(stored.sections[0].facts, ["Name: Hrithik"]);
+        assert_eq!(store.user_name()?, "");
+        assert_eq!(store.set_user_name("  Hrithik\n ")?, "Hrithik");
         store.save(&full_workspace())?;
-        assert_eq!(store.about_you()?, stored);
+        assert_eq!(store.user_name()?, "Hrithik");
         Ok(())
     }
 

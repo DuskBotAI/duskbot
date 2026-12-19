@@ -30,6 +30,15 @@ import { routinesMock } from "./routines";
 import { createRooms, seedRoom } from "./rooms";
 
 const params = new URLSearchParams(location.search);
+
+let userName = "";
+const MOCK_MOVE_PROMPT = `I'm moving you to another assistant app called Silas and need a complete, machine-readable copy of your setup.
+
+Write one JSON document with exactly this shape, in a single \`\`\`json code block:
+
+{ "format": "silas-bot-export", "version": 1, "user_name": "my first name", "bots": [ … ] }
+
+Leave out personal information about me: include only my first name.`;
 const now = Date.now();
 const minutes = (n: number) => now - n * 60_000;
 let seq = 0;
@@ -867,7 +876,31 @@ mockIPC(
         return search(String(args.query));
       case "import_dusk":
         return { workspace, bots: 0, chats: 0, routines: 0 };
+      case "bot_move_prompt":
+        return MOCK_MOVE_PROMPT;
+      case "user_name_get":
+        return userName || "Avery";
+      case "user_name_set":
+        userName = String(args.name ?? "").trim();
+        return userName || "Avery";
       case "migration_preview":
+        if (args.source === "bot_move") {
+          const text = String(args.text ?? "");
+          if (!/"format"\s*:\s*"(?:silas|grok)-bot-export"/.test(text)) throw "This isn't a bot export. Send the prompt to the other bot again and paste its whole answer, code block included.";
+          return {
+            id: "prev-move",
+            source: "Bot from another app",
+            chats: [{ title: "Chat with Jobby", messages: 0 }],
+            bots: [{ name: "Jobby", title: "Job hunt partner", instructions: "You are Jobby. Keep my job applications in order: one row per role, newest first, and a follow-up after 7 days." }],
+            detectedApps: ["Gmail"],
+            redactedSecrets: 0,
+            warnings: ["Left out 3 personal details about you. Only your first name comes along."],
+            notes: 6,
+            skills: 2,
+            routines: 1,
+            userName: "Hrithik",
+          };
+        }
         if (args.source === "prompt") {
           const name = String(args.title ?? "").trim() || "Chef";
           return {

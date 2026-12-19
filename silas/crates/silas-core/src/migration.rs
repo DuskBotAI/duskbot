@@ -5,7 +5,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use uuid::Uuid;
 
-use crate::model::{Bot, Chat, Message, MigrationRecord, Workspace};
+use crate::memory::MemoryNote;
+use crate::model::{Bot, Chat, Message, MigrationRecord, Routine, Workspace};
+use crate::skills::Skill;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -15,6 +17,7 @@ pub enum SourceKind {
     Claude,
     Paste,
     Prompt,
+    BotMove,
 }
 
 impl SourceKind {
@@ -24,6 +27,7 @@ impl SourceKind {
             Self::Claude => "Claude export",
             Self::Paste => "Other apps / paste",
             Self::Prompt => "Prompt",
+            Self::BotMove => "Bot from another app",
         }
     }
 }
@@ -36,6 +40,17 @@ pub struct Preview {
     pub detected_apps: Vec<String>,
     pub redacted_secrets: usize,
     pub warnings: Vec<String>,
+    /// Routines of the bots in `bots`; they arrive paused.
+    #[serde(default)]
+    pub routines: Vec<Routine>,
+    /// Memory notes and skills of the bots in `bots`, written once the bots are stored.
+    #[serde(default)]
+    pub notes: Vec<MemoryNote>,
+    #[serde(default)]
+    pub skills: Vec<(String, Skill)>,
+    /// The person's name, when the import carried it. No other personal detail is kept.
+    #[serde(default)]
+    pub user_name: Option<String>,
 }
 
 pub fn redact_secrets(input: &str) -> (String, usize) {
@@ -100,7 +115,7 @@ pub fn parse_export(source: SourceKind, raw: &str, paste_title: &str) -> anyhow:
                 .map_err(|e| anyhow::anyhow!("Could not parse Claude JSON export: {e}"))?;
             parse_claude_value(&value, &mut preview, &mut combined_text);
         }
-        SourceKind::Prompt => anyhow::bail!("Prompt imports are built by the AI, not parsed."),
+        SourceKind::Prompt | SourceKind::BotMove => anyhow::bail!("This kind of import is read elsewhere."),
         SourceKind::Paste => {
             let trimmed = raw.trim();
             anyhow::ensure!(!trimmed.is_empty(), "Paste notes or instructions first.");
@@ -373,6 +388,7 @@ pub fn apply_preview(
             bot_ids.push(bot.id.clone());
             workspace.bots.push(bot.clone());
         }
+        workspace.routines.extend(preview.routines.iter().cloned());
     }
     if include_chats {
         for chat in &preview.chats {
@@ -408,6 +424,9 @@ pub fn undo_migration(workspace: &mut Workspace, migration_id: &str) -> Option<(
     let bots_before = workspace.bots.len();
     let chats_before = workspace.chats.len();
     workspace.bots.retain(|b| !bot_set.contains(&b.id));
+    workspace
+        .routines
+        .retain(|r| !r.bot_id.as_ref().is_some_and(|id| bot_set.contains(id)));
     workspace.chats.retain(|c| !chat_set.contains(&c.id));
     record.undone = true;
     Some((

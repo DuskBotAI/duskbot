@@ -12,18 +12,30 @@ pub enum SkillAccess {
     Inline,
 }
 
-/// The bot's instructions, then its memory notes, then its skills.
-pub fn system_prompt(instructions: &str, notes: &[MemoryNote], skills: &[Skill], access: SkillAccess) -> String {
+/// The bot's instructions, then the person's name, then the bot's memory notes, then its skills.
+pub fn system_prompt(instructions: &str, user_name: &str, notes: &[MemoryNote], skills: &[Skill], access: SkillAccess) -> String {
     let skills_block = match access {
         SkillAccess::Tools => skills::catalog(skills),
         SkillAccess::Inline => inline_skills(skills, INLINE_SKILL_BYTES),
     };
-    [instructions.trim().to_owned(), memory::prompt_block(notes, MEMORY_BYTES), skills_block]
+    [
+        instructions.trim().to_owned(),
+        name_line(user_name),
+        memory::prompt_block(notes, MEMORY_BYTES),
+        skills_block,
+    ]
         .into_iter()
         .map(|part| part.trim().to_owned())
         .filter(|part| !part.is_empty())
         .collect::<Vec<_>>()
         .join("\n\n")
+}
+
+fn name_line(user_name: &str) -> String {
+    match user_name.trim() {
+        "" => String::new(),
+        name => format!("The person you're helping is called {name}."),
+    }
 }
 
 fn inline_skills(skills: &[Skill], max_bytes: usize) -> String {
@@ -62,7 +74,7 @@ mod tests {
     fn tool_bots_get_instructions_memory_and_a_skill_catalog_in_that_order() {
         let notes = [note("Home", "Lives in Winnipeg")];
         let skills = [skill("Weekly review", "SECRET STEPS")];
-        let prompt = system_prompt("  Be brief.  ", &notes, &skills, SkillAccess::Tools);
+        let prompt = system_prompt("  Be brief.  ", "", &notes, &skills, SkillAccess::Tools);
         let instructions = prompt.find("Be brief.").unwrap();
         let memory = prompt.find("Lives in Winnipeg").unwrap();
         let catalog = prompt.find("Weekly review").unwrap();
@@ -74,7 +86,7 @@ mod tests {
     #[test]
     fn bots_without_tools_get_skill_bodies_within_the_budget() {
         let skills = [skill("Short", "Do the short thing."), skill("Huge", &"x".repeat(INLINE_SKILL_BYTES))];
-        let prompt = system_prompt("Hi", &[], &skills, SkillAccess::Inline);
+        let prompt = system_prompt("Hi", "", &[], &skills, SkillAccess::Inline);
         assert!(prompt.contains("Do the short thing."));
         assert!(!prompt.contains("xxxx"));
         assert!(prompt.contains("left out for length: Huge"));
@@ -82,8 +94,17 @@ mod tests {
     }
 
     #[test]
+    fn the_persons_name_comes_between_instructions_and_memory() {
+        let prompt = system_prompt("Be brief.", " Hrithik ", &[note("Home", "Tracker sheet")], &[], SkillAccess::Tools);
+        let instructions = prompt.find("Be brief.").unwrap();
+        let name = prompt.find("called Hrithik.").unwrap();
+        let memory = prompt.find("Tracker sheet").unwrap();
+        assert!(instructions < name && name < memory);
+    }
+
+    #[test]
     fn empty_parts_leave_no_gaps() {
-        assert_eq!(system_prompt("Only this.", &[], &[], SkillAccess::Tools), "Only this.");
-        assert_eq!(system_prompt("", &[], &[], SkillAccess::Inline), "");
+        assert_eq!(system_prompt("Only this.", "", &[], &[], SkillAccess::Tools), "Only this.");
+        assert_eq!(system_prompt("", "", &[], &[], SkillAccess::Inline), "");
     }
 }

@@ -400,6 +400,7 @@ const TOOLS = {
     sign_up: fillSignUp,
     code_field: () => ({otp: codeFields().length > 0}),
     fill_code: fillCode,
+    list_jobs: () => ({jobs: listJobs(location.origin)}),
     state: () => ({}),
 };
 

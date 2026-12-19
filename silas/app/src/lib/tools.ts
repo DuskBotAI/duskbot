@@ -139,6 +139,29 @@ export function toolCopy(name: string, args: Args): ToolCopy {
         note: "It may sign in with your saved login for that site and fill your name and email. It never submits an application.",
       };
     }
+    case "browser_open": {
+      const url = str(args, "url");
+      return {
+        icon: "globe",
+        ask: url ? `Open ${host(url)} in the bot’s browser` : "Open a page in the bot’s browser",
+        running: url ? `Opening ${host(url)}` : "Opening a page",
+        done: url ? `Opened ${host(url)}` : "Opened a page",
+      };
+    }
+    case "browser_type": {
+      const text = str(args, "text");
+      return {
+        icon: "globe",
+        ask: text ? `Type ${quoted(text)} in the browser` : "Type in the browser",
+        running: text ? `Typing ${quoted(text)}` : "Typing",
+        done: text ? `Typed ${quoted(text)}` : "Typed in the browser",
+      };
+    }
+    case "browser_list_jobs":
+      return { icon: "globe", ask: "Read the jobs on the browser page", running: "Reading the jobs on the page", done: "Read the jobs on the page" };
+    case "browser_snapshot":
+    case "browser_read":
+      return { icon: "globe", ask: "Read the browser page", running: "Reading the page", done: "Read the page" };
     case "browser_read_jobs":
       return {
         icon: "globe",

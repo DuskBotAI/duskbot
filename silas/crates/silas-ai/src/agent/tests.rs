@@ -160,11 +160,16 @@ fn model_turn(proto: Proto, text: &str, calls: &[Call]) -> (u16, String, Vec<u8>
 struct Host {
     calls: Mutex<Vec<ToolCall>>,
     output: String,
+    browser: bool,
 }
 
 impl Host {
     fn new() -> Self {
-        Self { calls: Mutex::new(Vec::new()), output: String::new() }
+        Self { calls: Mutex::new(Vec::new()), output: String::new(), browser: false }
+    }
+
+    fn with_browser() -> Self {
+        Self { browser: true, ..Self::new() }
     }
 
     fn called(&self) -> Vec<String> {
@@ -176,10 +181,14 @@ impl Host {
 impl ToolHost for Host {
     fn specs(&self) -> Vec<ToolSpec> {
         let parameters = json!({"type": "object", "properties": {"q": {"type": "string"}}});
-        vec![
+        let mut specs = vec![
             ToolSpec { name: "lookup".into(), description: "Looks something up.".into(), parameters: parameters.clone(), risk: Risk::Safe },
-            ToolSpec { name: "delete_file".into(), description: "Deletes a file.".into(), parameters, risk: Risk::Risky },
-        ]
+            ToolSpec { name: "delete_file".into(), description: "Deletes a file.".into(), parameters: parameters.clone(), risk: Risk::Risky },
+        ];
+        if self.browser {
+            specs.push(ToolSpec { name: BROWSER_OPEN.into(), description: "Opens a page.".into(), parameters, risk: Risk::Safe });
+        }
+        specs
     }
 
     async fn call(&self, call: &ToolCall) -> Result<String> {
@@ -476,6 +485,37 @@ async fn use_connector_and_the_marker_become_the_connected_task() {
     let raw = server.await.unwrap();
     assert!(raw.starts_with("POST /v1/chat/completions") && raw.contains("[[connector:job_scan]]"));
     assert!(raw.to_ascii_lowercase().contains("authorization: bearer sk-session"));
+}
+
+#[tokio::test]
+async fn a_bot_with_its_own_browser_searches_job_sites_itself() {
+    let host = Host::with_browser();
+    let turns = vec![
+        model_turn(Proto::Compatible, "", &[call("c1", "use_connector", r#"{"task":"seek_jobs"}"#)]),
+        model_turn(Proto::Compatible, "Searching.\n[[connector:linked_in_jobs]]", &[]),
+    ];
+    let ran = run_with(Proto::Compatible, turns, Autonomy::AskEveryTime, 12, &host, &Answer::new(true)).await;
+    let outcome = ran.outcome.unwrap();
+    assert_eq!(outcome.connected_task, None);
+    assert_eq!(outcome.text, "Searching.");
+    assert_eq!(outcome.steps[0].status, StepStatus::Failed);
+    assert!(outcome.steps[0].output.contains("open https://www.seek.com.au/ with browser_open"), "{}", outcome.steps[0].output);
+    assert!(!ran.requests[0].contains("seek_jobs") && ran.requests[0].contains("job_scan"));
+
+    let sse = "data: {\"choices\":[{\"delta\":{\"content\":\"Done.\"}}]}\n\ndata: [DONE]\n\n";
+    for (host, note) in [(Host::with_browser(), BROWSER_NOTE), (Host::new(), DEVICE_NOTE)] {
+        let (base, server) = mock::serve(200, "text/event-stream", sse).await;
+        let request = AgentRequest {
+            connection: BotConnection { provider: Provider::OpenAiCompatible, model: "m".into(), workspace_actions: false, base_url: format!("{base}/v1") },
+            history: history(),
+            session_key: Some("sk-session".into()),
+            ..AgentRequest::default()
+        };
+        run(request, &host, &Answer::new(true), |_| {}).await.unwrap();
+        let raw = server.await.unwrap();
+        let first_words = serde_json::to_string(&note[..60]).unwrap();
+        assert!(raw.contains(first_words.trim_matches('"')), "{raw}");
+    }
 }
 
 #[tokio::test]

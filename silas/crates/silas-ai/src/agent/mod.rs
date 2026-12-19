@@ -13,7 +13,7 @@ use silas_core::model::{Autonomy, BotConnection, Message, Provider};
 use crate::{
     engine::{self, ReplyRequest},
     ollama,
-    provider::{self, connector_request, ConnectedTask, DEVICE_NOTE},
+    provider::{self, connector_request, ConnectedTask, BROWSER_NOTE, DEVICE_NOTE},
     tools::{needs_approval, Approver, Risk, ToolCall, ToolHost, ToolSpec},
 };
 use wire::{Conversation, ModelCall, ToolResult};
@@ -25,6 +25,7 @@ const MAX_CALLS_PER_STEP: usize = 16;
 const PREVIEW_BYTES: usize = 300;
 const CLIPPED_NOTE: &str = "\n[Output clipped at 16 KiB.]";
 const CONNECTOR_TOOL: &str = "use_connector";
+const BROWSER_OPEN: &str = "browser_open";
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(default)]
@@ -106,9 +107,10 @@ pub async fn run(
         let reply = engine::reply(request, |delta| on_event(AgentEvent::Delta(delta.to_owned()))).await?;
         return Ok(AgentOutcome { text: reply.text, steps: Vec::new(), connected_task: reply.connected_task });
     }
-    let instructions = format!("{}\n\n{}", instructions.trim(), DEVICE_NOTE);
-    let model = connection.effective_model(&openai_default_model).clone();
     let specs = with_connector_tool(host.specs());
+    let browser = drives_browser(&specs);
+    let instructions = format!("{}\n\n{}", instructions.trim(), if browser { BROWSER_NOTE } else { DEVICE_NOTE });
+    let model = connection.effective_model(&openai_default_model).clone();
     let conversation = if connection.provider == Provider::Ollama {
         Conversation::ollama(ollama::OLLAMA_URL, &model, &instructions, &history, &specs).await?
     } else {
@@ -119,22 +121,33 @@ pub async fn run(
     drive(conversation, Policy::new(autonomy, max_steps, specs), host, approver, &mut on_event).await
 }
 
+fn drives_browser(specs: &[ToolSpec]) -> bool {
+    specs.iter().any(|spec| spec.name == BROWSER_OPEN)
+}
+
 fn with_connector_tool(mut specs: Vec<ToolSpec>) -> Vec<ToolSpec> {
     if !specs.iter().any(|spec| spec.name == CONNECTOR_TOOL) {
-        specs.push(connector_spec());
+        specs.push(connector_spec(drives_browser(&specs)));
     }
     specs
 }
 
-fn connector_spec() -> ToolSpec {
+/// With a browser of its own the bot searches LinkedIn and SEEK there, so those two are not offered.
+fn connector_spec(browser: bool) -> ToolSpec {
+    let (description, tasks) = if browser {
+        ("Use for requests needing Gmail application confirmations or a job scan. The app asks the user and starts it after your reply.", json!(["gmail_confirmations", "job_scan"]))
+    } else {
+        (
+            "Use for requests needing Gmail application confirmations, a job scan, LinkedIn Jobs, or SEEK Jobs. The app asks the user and starts it after your reply.",
+            json!(["gmail_confirmations", "job_scan", "linked_in_jobs", "seek_jobs"]),
+        )
+    };
     ToolSpec {
         name: CONNECTOR_TOOL.into(),
-        description: "Use for requests needing Gmail application confirmations, a job scan, LinkedIn Jobs, or SEEK Jobs. \
-            The app asks the user and starts it after your reply."
-            .into(),
+        description: description.into(),
         parameters: json!({
             "type": "object",
-            "properties": {"task": {"type": "string", "enum": ["gmail_confirmations", "job_scan", "linked_in_jobs", "seek_jobs"]}},
+            "properties": {"task": {"type": "string", "enum": tasks}},
             "required": ["task"],
             "additionalProperties": false
         }),
@@ -147,12 +160,14 @@ struct Policy {
     max_steps: usize,
     specs: Vec<ToolSpec>,
     builtin_connector: bool,
+    browser: bool,
 }
 
 impl Policy {
     fn new(autonomy: Autonomy, max_steps: usize, specs: Vec<ToolSpec>) -> Self {
-        let builtin_connector = specs.iter().any(|spec| *spec == connector_spec());
-        Self { autonomy, max_steps: max_steps.max(1), specs, builtin_connector }
+        let browser = drives_browser(&specs);
+        let builtin_connector = specs.iter().any(|spec| *spec == connector_spec(browser));
+        Self { autonomy, max_steps: max_steps.max(1), specs, builtin_connector, browser }
     }
 }
 
@@ -227,7 +242,7 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
         conversation.record(&turn, &results);
     }
     let mut text = transcript.text;
-    let marker = connector_request(&mut text);
+    let marker = connector_request(&mut text).filter(|task| !(policy.browser && task.is_job_site()));
     let connected_task = connected_task.or(marker);
     if text.trim().is_empty() && steps.is_empty() && connected_task.is_none() {
         bail!("The provider returned an empty reply.");
@@ -313,7 +328,7 @@ async fn run_call<F: FnMut(AgentEvent) + Send>(
     }
     if policy.builtin_connector && call.name == CONNECTOR_TOOL {
         started(transcript, &call);
-        let (status, output) = request_connection(&call.arguments, connected_task);
+        let (status, output) = request_connection(&call.arguments, policy.browser, connected_task);
         return finished(transcript, call, status, output);
     }
     if needs_approval(policy.autonomy, spec.risk) && !approver.approve(&call, spec).await {
@@ -326,10 +341,13 @@ async fn run_call<F: FnMut(AgentEvent) + Send>(
     }
 }
 
-fn request_connection(arguments: &Value, connected_task: &mut Option<ConnectedTask>) -> (StepStatus, String) {
+fn request_connection(arguments: &Value, browser: bool, connected_task: &mut Option<ConnectedTask>) -> (StepStatus, String) {
     let Ok(task) = serde_json::from_value::<ConnectedTask>(arguments["task"].clone()) else {
         return (StepStatus::Failed, "Unknown connection task.".into());
     };
+    if browser && task.is_job_site() {
+        return (StepStatus::Failed, format!("You have your own browser: open {} with browser_open and search there yourself.", task.site_url().unwrap_or_default()));
+    }
     match connected_task {
         Some(existing) if *existing != task => (StepStatus::Failed, "Only one connection can start per reply.".into()),
         _ => {

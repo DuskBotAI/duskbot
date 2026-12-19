@@ -20,7 +20,7 @@ repository (outside `silas/`). Its README is in [DUSKBOT.md](DUSKBOT.md).
 | --- | --- |
 | **Chats and rooms** | Every bot is a chat. Put several bots in a room and they hand work to each other with @mentions. |
 | **Any AI** | Local models through Ollama or LM Studio, API keys for the big providers, or the ChatGPT (Codex) or Claude Code subscription you already pay for. |
-| **Its own browser** | Each bot drives a browser inside the Silas window with its own saved sign-ins. Watch it, take over for a captcha, hand it back. |
+| **Its own browser** | Each bot drives a browser inside the Silas window: it opens SEEK or LinkedIn, types the searches, reads the results and reuses one page. Sign in once and every bot stays signed in. Watch it, take over for a sign-in or captcha, hand it back. |
 | **Vault** | Logins and one-time codes live in the system keychain. A bot signs in with them without seeing them, saves the ones you type, and can make a new account with your sign-up email when you ask. |
 | **Google in one sign-in** | One Connect with Google button opens Gmail, Drive, Docs, Sheets and Calendar. |
 | **Other connectors** | Job boards, an application tracker, and any MCP server. |
@@ -157,7 +157,7 @@ In that folder:
 - `silas.db`: the SQLite database with bots, chats, memory notes, routines and their runs,
   connector settings, vault access grants and the vault usage log
 - `bots/<bot id>/skills/*.md`: each bot's skills as Markdown files
-- `browser/<bot id>/`: each bot's own browser profile, so its sign-ins persist
+- `browser/shared/`: the browser profile every bot's pane shares, so a site signed in once stays signed in for all bots
 - `app-settings.json`: this device's settings: using external Chrome for applications, the
   sign-up email, whether logins typed in a bot's browser are saved to the vault, and where
   LinkedIn and SEEK open (`siteBrowser`: `silas`, `chrome`, `edge` or `system`)

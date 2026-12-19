@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use silas_ai::ReplyRequest;
 use silas_core::migration::{self, SourceKind};
 use silas_core::model::{BotConnection, Message, Workspace};
-use silas_core::prompt_import;
+use silas_core::{bot_move, prompt_import, skills};
 use silas_core::{import, paths, profile};
 use tauri::State;
 
@@ -33,6 +33,24 @@ pub async fn profile_create(shared: State<'_, Shared>, name: String) -> Res<Prof
     let state = shared.get()?;
     let created = profile::create(&state.data_dir, &name).map_err(text)?;
     Ok(ProfileView { display_name: created.display_name })
+}
+
+#[tauri::command]
+pub async fn bot_move_prompt() -> Res<String> {
+    Ok(bot_move::MOVE_PROMPT.to_owned())
+}
+
+/// The name bots call the person by, falling back to this device's profile name.
+#[tauri::command]
+pub async fn user_name_get(shared: State<'_, Shared>) -> Res<String> {
+    Ok(shared.get()?.user_name())
+}
+
+#[tauri::command]
+pub async fn user_name_set(shared: State<'_, Shared>, name: String) -> Res<String> {
+    let state = shared.get()?;
+    state.store.set_user_name(&name).map_err(text)?;
+    Ok(state.user_name())
 }
 
 #[derive(Deserialize)]
@@ -238,6 +256,10 @@ pub struct PreviewView {
     detected_apps: Vec<String>,
     redacted_secrets: usize,
     warnings: Vec<String>,
+    notes: usize,
+    skills: usize,
+    routines: usize,
+    user_name: Option<String>,
 }
 
 #[tauri::command]
@@ -253,6 +275,7 @@ pub async fn migration_preview(
         "chatgpt" => SourceKind::ChatGpt,
         "claude" => SourceKind::Claude,
         "paste" => SourceKind::Paste,
+        "bot_move" => return bot_move_preview(&state, path, text).await,
         "prompt" => return prompt_preview(&state, text.unwrap_or_default(), title.unwrap_or_default()).await,
         other => return Err(format!("Unknown export source {other}.")),
     };
@@ -270,28 +293,61 @@ pub async fn migration_preview(
     Ok(remember_preview(&state, preview))
 }
 
+const MAX_EXPORT_BYTES: u64 = 8 * 1024 * 1024;
+
+async fn bot_move_preview(state: &Arc<AppState>, path: Option<String>, pasted: Option<String>) -> Res<PreviewView> {
+    let raw = match (path, pasted) {
+        (Some(path), _) => {
+            let size = tokio::fs::metadata(&path).await.map_err(|e| format!("Could not read {path}: {e}"))?.len();
+            if size > MAX_EXPORT_BYTES {
+                return Err("That file is over 8 MB. Choose the export the bot wrote, or paste it.".into());
+            }
+            tokio::fs::read_to_string(&path).await.map_err(|e| format!("Could not read {path}: {e}"))?
+        }
+        (None, Some(pasted)) => pasted,
+        (None, None) => return Err("Paste what the other bot wrote, or choose its file.".into()),
+    };
+    let (connection, _) = helper_connection(state);
+    let preview = bot_move::read(&raw, &connection).map_err(crate::state::text)?;
+    Ok(remember_preview(state, preview))
+}
+
 const BUILDER_TIMEOUT: Duration = Duration::from_secs(180);
 
 async fn prompt_preview(state: &Arc<AppState>, text: String, name: String) -> Res<PreviewView> {
     let (clean, redacted) = prompt_import::prepare(&text).map_err(crate::state::text)?;
-    let (connection, openai_default_model) = {
-        let ws = state.ws();
-        (ws.bots.first().map(|b| b.connection.clone()).unwrap_or_default(), ws.openai_default_model.clone())
-    };
+    let (connection, openai_default_model) = helper_connection(state);
+    let answer = ask_without_tools(state, &connection, openai_default_model, prompt_import::BOT_BUILDER_INSTRUCTIONS, &clean).await;
+    let preview = prompt_import::build_preview(&clean, redacted, &name, answer.as_deref().map_err(Clone::clone), connection);
+    Ok(remember_preview(state, preview))
+}
+
+/// The first bot's connection, which one-off helpers such as the importers use.
+fn helper_connection(state: &AppState) -> (BotConnection, String) {
+    let ws = state.ws();
+    (ws.bots.first().map(|b| b.connection.clone()).unwrap_or_default(), ws.openai_default_model.clone())
+}
+
+/// One answer from the model with these instructions and no tools, or a short reason it failed.
+async fn ask_without_tools(
+    state: &AppState,
+    connection: &BotConnection,
+    openai_default_model: String,
+    instructions: &str,
+    text: &str,
+) -> Result<String, String> {
     let request = ReplyRequest {
         connection: BotConnection { workspace_actions: false, ..connection.clone() },
-        instructions: prompt_import::BOT_BUILDER_INSTRUCTIONS.to_owned(),
-        history: vec![Message { id: new_id(), role: "user".into(), kind: "text".into(), text: clean.clone(), ..Message::default() }],
+        instructions: instructions.to_owned(),
+        history: vec![Message { id: new_id(), role: "user".into(), kind: "text".into(), text: text.to_owned(), ..Message::default() }],
         session_key: state.session_key(connection.provider),
         openai_default_model,
     };
-    let answer = match tokio::time::timeout(BUILDER_TIMEOUT, silas_ai::reply(request, |_| {})).await {
+    match tokio::time::timeout(BUILDER_TIMEOUT, silas_ai::reply(request, |_| {})).await {
         Ok(Ok(reply)) => Ok(reply.text),
         Ok(Err(error)) => Err(first_line(&format!("{error:#}"))),
         Err(_) => Err("it took too long to answer".to_owned()),
-    };
-    let preview = prompt_import::build_preview(&clean, redacted, &name, answer.as_deref().map_err(Clone::clone), connection);
-    Ok(remember_preview(state, preview))
+    }
 }
 
 fn first_line(text: &str) -> String {
@@ -312,6 +368,10 @@ fn remember_preview(state: &AppState, preview: migration::Preview) -> PreviewVie
         detected_apps: preview.detected_apps.clone(),
         redacted_secrets: preview.redacted_secrets,
         warnings: preview.warnings.clone(),
+        notes: preview.notes.len(),
+        skills: preview.skills.len(),
+        routines: preview.routines.len(),
+        user_name: preview.user_name.clone(),
     };
     lock(&state.previews).insert(id, preview);
     view
@@ -340,7 +400,26 @@ pub async fn migration_apply(
         *ws = before;
         return Err(text(error));
     }
+    if include_bots {
+        write_moved_extras(&state, &preview);
+    }
     Ok(Applied { workspace: state.view(&ws), record: MigrationView::from(&record) })
+}
+
+/// The moved bots' memory notes and skills, and the person's name when Silas has none yet.
+/// The bots are already stored; a note or skill that fails to save is left out.
+fn write_moved_extras(state: &AppState, preview: &migration::Preview) {
+    for note in &preview.notes {
+        let _ = state.store.memory_upsert(note);
+    }
+    for (bot_id, skill) in &preview.skills {
+        let _ = skills::save(&state.data_dir, bot_id, skill);
+    }
+    if let Some(name) = &preview.user_name {
+        if state.store.user_name().unwrap_or_default().is_empty() {
+            let _ = state.store.set_user_name(name);
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -356,10 +435,14 @@ pub async fn migration_undo(shared: State<'_, Shared>, migration_id: String) -> 
     let state = shared.get()?;
     let mut ws = state.ws();
     let before = ws.clone();
+    let removed: Vec<String> = ws.migrations.iter().find(|m| m.id == migration_id).map(|m| m.bot_ids.clone()).unwrap_or_default();
     let (bots, chats) = migration::undo_migration(&mut ws, &migration_id).ok_or("This move-in was already undone.")?;
     if let Err(error) = state.store.save(&ws) {
         *ws = before;
         return Err(text(error));
+    }
+    for bot_id in &removed {
+        let _ = skills::delete_all(&state.data_dir, bot_id);
     }
     Ok(Undone { workspace: state.view(&ws), bots, chats })
 }

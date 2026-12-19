@@ -22,6 +22,7 @@ const KEY_JOB_FOLDER: &str = "job_folder";
 const KEY_REDUCED_MOTION: &str = "reduced_motion";
 const KEY_SEEN_HINTS: &str = "seen_hints";
 const KEY_LEGACY_IMPORT: &str = "legacy_import";
+const KEY_USER_NAME: &str = "user_name";
 
 const SCHEMA_V1: &str = "
 CREATE TABLE settings (
@@ -262,6 +263,21 @@ impl Store {
         set_setting(&transaction, KEY_LEGACY_IMPORT, &path.display().to_string())?;
         transaction.commit()?;
         Ok(true)
+    }
+
+    /// The name bots call the person by; empty until it is set.
+    pub fn user_name(&self) -> Result<String> {
+        let connection = self.lock()?;
+        setting(&connection, KEY_USER_NAME)
+    }
+
+    /// Stores the name trimmed, at most 60 characters without control characters.
+    pub fn set_user_name(&self, name: &str) -> Result<String> {
+        let name: String = name.trim().chars().filter(|c| !c.is_control()).take(60).collect();
+        let name = name.trim().to_owned();
+        let connection = self.lock()?;
+        set_setting(&connection, KEY_USER_NAME, &to_json(&name)?)?;
+        Ok(name)
     }
 
     pub(crate) fn lock(&self) -> Result<MutexGuard<'_, Connection>> {
@@ -706,6 +722,17 @@ mod tests {
         assert_eq!(store.load()?, workspace);
         store.save(&Workspace::default())?;
         assert_eq!(store.load()?, Workspace::default());
+        Ok(())
+    }
+
+    #[test]
+    fn the_user_name_is_trimmed_and_survives_workspace_saves() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let store = Store::open(&dir.path().join(DB_FILE))?;
+        assert_eq!(store.user_name()?, "");
+        assert_eq!(store.set_user_name("  Hrithik\n ")?, "Hrithik");
+        store.save(&full_workspace())?;
+        assert_eq!(store.user_name()?, "Hrithik");
         Ok(())
     }
 

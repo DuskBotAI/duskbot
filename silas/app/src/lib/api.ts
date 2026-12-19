@@ -124,6 +124,9 @@ export const api = {
   search: (query: string) => invoke<SearchHit[]>("search", { query }),
 
   importDusk: (path: string | null) => invoke<ImportSummary>("import_dusk", { path }),
+  botMovePrompt: () => invoke<string>("bot_move_prompt"),
+  userNameGet: () => invoke<string>("user_name_get"),
+  userNameSet: (name: string) => invoke<string>("user_name_set", { name }),
   migrationPreview: (source: MigrationSource, path: string | null, text: string | null, title: string | null) =>
     invoke<MigrationPreview>("migration_preview", { source, path, text, title }),
   migrationApply: (previewId: string, includeChats: boolean, includeBots: boolean) =>

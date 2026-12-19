@@ -7,6 +7,8 @@
   import type { AttachmentView, Bot } from "../lib/types";
   import AttachmentChip from "./AttachmentChip.svelte";
   import Icon from "./Icon.svelte";
+  import Modal from "./Modal.svelte";
+  import BotMove from "./settings/BotMove.svelte";
 
   let {
     draftKey,
@@ -31,9 +33,11 @@
   let menuOpen = $state(false);
   let sending = $state(false);
   let adding = $state(0);
+  let moveOpen = $state(false);
 
   const draft = $derived(app.drafts[draftKey] ?? "");
   const files = $derived(app.draftFiles[draftKey] ?? []);
+  const botExport = $derived(/"format"\s*:\s*"(?:silas|grok)-bot-export"/.test(draft));
   const canSend = $derived((!!draft.trim() || files.length > 0) && !busy && !sending && adding === 0);
   const modelLabel = $derived.by(() => {
     if (!bot) return "";
@@ -164,7 +168,27 @@
 
 <svelte:window onclick={() => (menuOpen = false)} />
 
+{#if moveOpen}
+  <Modal title="Move this bot in" width={600} onClose={() => (moveOpen = false)}>
+    <BotMove
+      initial={draft}
+      inChat
+      onMoved={() => {
+        setDraft("");
+        setTimeout(() => (moveOpen = false), 1800);
+      }}
+    />
+  </Modal>
+{/if}
+
 <div class="composer">
+  {#if botExport}
+    <div class="move-hint">
+      <Icon name="bot" size={14} />
+      <span>This looks like a bot's export from another app. Move that bot into Silas instead of sending this as a message.</span>
+      <button class="btn small primary" onclick={() => (moveOpen = true)}>Review and move in</button>
+    </div>
+  {/if}
   {#if files.length || adding}
     <div class="files">
       {#each files as file (file.id)}
@@ -277,6 +301,20 @@
 
   textarea::placeholder {
     color: var(--faint);
+  }
+
+  .move-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    font-size: 12.5px;
+  }
+
+  .move-hint span {
+    flex: 1;
   }
 
   .files {

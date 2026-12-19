@@ -203,6 +203,7 @@ pub(crate) struct TurnReply {
 
 pub(crate) fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &str) -> Turn {
     let notes = state.store.memory_list(&bot.id).unwrap_or_default();
+    let user_name = state.user_name();
     let skills = skills::list(&state.data_dir, &bot.id).unwrap_or_default();
     let access = if bot.connection.provider.is_plan() { SkillAccess::Inline } else { SkillAccess::Tools };
     Turn {
@@ -211,7 +212,7 @@ pub(crate) fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &st
         own_chat: !chat.is_group && chat.bot_id.as_deref() == Some(&bot.id),
         request: AgentRequest {
             connection: bot.connection.clone(),
-            instructions: system_prompt(&bot.instructions, &notes, &skills, access),
+            instructions: system_prompt(&bot.instructions, &user_name, &notes, &skills, access),
             history: history(chat),
             session_key: state.session_key(bot.connection.provider),
             openai_default_model: openai_default.to_owned(),

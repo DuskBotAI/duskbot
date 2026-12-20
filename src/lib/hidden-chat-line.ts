@@ -12,7 +12,7 @@ import { showsSettledChange } from "@/components/ApprovalCard";
 export function hiddenChatLine(message: Message): boolean {
   if (message.reaction || message.quietRun || isAutoSummaryRow(message) || isCancelledTranscriptRow(message) || message.tool?.newSession) return true;
   if (message.kind === "digest" || (message.kind === "activity" && message.peerResume)) return true;
-  if (message.kind === "options" && !message.helperFollowup) return settledCardGoes(message) && !showsSettledChange(message.card);
+  if (message.kind === "options" && !message.helperFollowup && !message.card?.tool) return settledCardGoes(message) && !showsSettledChange(message.card);
   if (message.role === "bot" && message.kind === "text" && !message.attachments?.length) return SILENT_LINE.test(message.text ?? "") || isPureLeakedBotText(message.text);
   return message.role === "user" && message.kind === "text" && routineStartName(message) !== null;
 }

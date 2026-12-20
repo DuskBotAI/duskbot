@@ -421,7 +421,9 @@ describe("a call the browser never answers", () => {
     await expect(service.restart("bot-a", "local-owner")).rejects.toThrow(/busy/);
     await slow;
     backend.chrome.delay = () => 0;
-    expect(text(await call("restart_browser"))).toContain("Browser restarted.");
+    const restarted = text(await call("restart_browser"));
+    expect(restarted).toContain("Browser restarted.");
+    expect(restarted).toContain("anything typed into their forms is gone");
     expect(backend.opened.at(-1)?.fresh).toBe(false);
     const after = JSON.parse(text(await call("agent_browser_status"))) as { tabs: unknown[] };
     expect(backend.opened.at(-1)?.fresh).toBe(true);

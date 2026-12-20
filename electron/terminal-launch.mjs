@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
 
-function launch(executable, args, options, run = execFile) {
+function launch(executable, args, run = execFile) {
   return new Promise((resolve) => {
     let child;
     try {
-      child = run(executable, args, options);
+      child = run(executable, args, { windowsHide: true });
     } catch {
       resolve(false);
       return;
@@ -28,7 +28,6 @@ export async function openBlankTerminal(platform = process.platform, run = execF
     return launch(
       "osascript",
       ["-e", 'tell application "Terminal" to activate'],
-      undefined,
       run,
     );
   }
@@ -38,13 +37,12 @@ export async function openBlankTerminal(platform = process.platform, run = execF
     return launch(
       "powershell.exe",
       ["-NoProfile", "-NonInteractive", "-Command", "Start-Process powershell.exe"],
-      { windowsHide: true },
       run,
     );
   }
   if (platform === "linux") {
     for (const terminal of ["x-terminal-emulator", "gnome-terminal", "konsole", "xterm"]) {
-      if (await launch(terminal, [], undefined, run)) return true;
+      if (await launch(terminal, [], run)) return true;
     }
   }
   return false;

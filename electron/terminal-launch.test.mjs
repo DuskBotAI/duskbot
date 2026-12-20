@@ -27,7 +27,7 @@ describe("blank terminal launcher", () => {
       {
         executable: "osascript",
         args: ["-e", 'tell application "Terminal" to activate'],
-        options: undefined,
+        options: { windowsHide: true },
       },
     ]);
   });

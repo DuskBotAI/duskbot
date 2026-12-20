@@ -30,7 +30,7 @@ export function parseNotches(text) {
 }
 
 const osascript = () => new Promise((resolve, reject) => {
-  execFile("/usr/bin/osascript", ["-l", "JavaScript", "-e", SCRIPT], { timeout: TIMEOUT_MS }, (error, stdout) => (error ? reject(error) : resolve(stdout)));
+  execFile("/usr/bin/osascript", ["-l", "JavaScript", "-e", SCRIPT], { timeout: TIMEOUT_MS, windowsHide: true }, (error, stdout) => (error ? reject(error) : resolve(stdout)));
 });
 
 /** Never throws: anywhere but macOS, or when AppKit cannot be asked, there are no measured notches. */

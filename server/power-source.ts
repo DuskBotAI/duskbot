@@ -31,7 +31,7 @@ export function onBatteryPower(now = Date.now(), platform: NodeJS.Platform = pro
     checkedAt = now;
     if (platform === "darwin") {
       checking = true;
-      execFile("/usr/bin/pmset", ["-g", "ps"], { timeout: 5_000 }, (error, stdout) => {
+      execFile("/usr/bin/pmset", ["-g", "ps"], { timeout: 5_000, windowsHide: true }, (error, stdout) => {
         checking = false;
         known = !error && batteryFromPmset(String(stdout));
       });

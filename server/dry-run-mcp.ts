@@ -37,7 +37,7 @@ function main(): void {
   const env: NodeJS.ProcessEnv = { ...process.env, ...upstream.env };
   delete env[DRY_RUN_UPSTREAM_ENV];
   delete env[DRY_RUN_NAME_ENV];
-  const child = spawn(upstream.command, upstream.args, { env, stdio: ["pipe", "pipe", "inherit"] });
+  const child = spawn(upstream.command, upstream.args, { env, stdio: ["pipe", "pipe", "inherit"], windowsHide: true });
   const hints = new Map<string, McpToolHint>();
   const listing = new Set<string>();
   const key = (id: unknown) => JSON.stringify(id);

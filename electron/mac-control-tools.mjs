@@ -58,7 +58,7 @@ export function runShell(command, { cwd, timeoutMs, shell = "/bin/zsh", spawnImp
   return new Promise((resolve) => {
     const output = tail();
     let timedOut = false, stopped = false, killer = null;
-    const child = spawnImpl(shell, ["-l", "-c", command], { cwd, env: { ...process.env, TERM: "dumb" }, stdio: ["ignore", "pipe", "pipe"], detached: true });
+    const child = spawnImpl(shell, ["-l", "-c", command], { cwd, env: { ...process.env, TERM: "dumb" }, stdio: ["ignore", "pipe", "pipe"], detached: true, windowsHide: true });
     const stop = (signal) => { try { process.kill(-child.pid, signal); } catch { try { child.kill(signal); } catch { /* gone */ } } };
     const end = () => { stop("SIGTERM"); killer = setTimeout(() => stop("SIGKILL"), KILL_GRACE_MS); };
     const timer = setTimeout(() => { timedOut = true; end(); }, timeoutMs);
@@ -87,7 +87,7 @@ export function downloadName(url, disposition) {
 }
 
 const run = (file, args, timeout = 20_000) => new Promise((resolve, reject) => {
-  execFile(file, args, { timeout }, (error, stdout, stderr) => (error ? reject(Object.assign(error, { stderr: String(stderr ?? "") })) : resolve(String(stdout ?? ""))));
+  execFile(file, args, { timeout, windowsHide: true }, (error, stdout, stderr) => (error ? reject(Object.assign(error, { stderr: String(stderr ?? "") })) : resolve(String(stdout ?? ""))));
 });
 
 async function exists(file) {

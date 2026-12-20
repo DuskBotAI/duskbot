@@ -29,7 +29,7 @@ function processList(platform: NodeJS.Platform): Promise<string[]> {
   if (platform === "win32") return Promise.resolve([]);
   return new Promise((resolveList) => {
     try {
-      execFile("ps", ["-A", "-o", "command="], { timeout: 5_000, maxBuffer: 8 * 1024 * 1024 }, (error, stdout) => {
+      execFile("ps", ["-A", "-o", "command="], { timeout: 5_000, maxBuffer: 8 * 1024 * 1024, windowsHide: true }, (error, stdout) => {
         resolveList(error ? [] : String(stdout).split("\n").map((line) => line.trim()).filter(Boolean));
       });
     } catch {

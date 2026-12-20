@@ -1,5 +1,6 @@
 import type { Notification, NotifyKind } from "../shared/notification.ts";
 import { personMentionExcerpt } from "../shared/person-mention.ts";
+import { SILENT_LINE } from "../shared/routine-run.ts";
 import { plainPreviewText } from "../src/lib/plain-preview.ts";
 import { conversationLanguage, serverLine, type ServerLineKey } from "./server-lines.ts";
 
@@ -59,7 +60,7 @@ export function buildNotification(
         : extra?.site ? serverLine(language, "server.notify.signIn", { who, site: extra.site }) : serverLine(language, "server.notify.signInWebsite", { who })
       : serverLine(language, TITLE[kind] ?? "server.notify.done", { who });
 
-  if ((kind === "done" || kind === "mention") && !body) return null;
+  if ((kind === "done" || kind === "mention") && (!body || SILENT_LINE.test(body))) return null;
   if (kind === "done" && bot.hidden) return null;
 
   const notification: Notification = { kind, botId: bot.id, botName: bot.name, threadId, title, body };

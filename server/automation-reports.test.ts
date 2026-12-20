@@ -21,6 +21,11 @@ describe("readRunReply", () => {
     expect(readRunReply(text)).toEqual({ quiet: true });
   });
 
+  it("reads a reply that opens on NOTHING NEW like one that ends on it", () => {
+    expect(readRunReply("NOTHING NEW\n\nChecked the inbox: no new invoices since this morning.")).toEqual({ quiet: true });
+    expect(readRunReply("NOTHING NEW\nAcme's invoice #4411 is 3 days overdue.")).toEqual({ quiet: false, text: "Acme's invoice #4411 is 3 days overdue." });
+  });
+
   it("reports anything else, including a sentence that only mentions nothing new", () => {
     expect(readRunReply("Acme replied about the order.")).toEqual({ quiet: false, text: "Acme replied about the order." });
     expect(readRunReply("There is nothing new from Acme, but Bob wrote twice.")).toMatchObject({ quiet: false });

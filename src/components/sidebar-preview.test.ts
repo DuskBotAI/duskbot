@@ -15,6 +15,16 @@ describe("sidebar previews", () => {
     expect(lastPreviewable([said, message({ text: "(pass)" })])?.id).toBe(said.id);
   });
 
+  it("never previews a settled card the chat drops", () => {
+    const said = message({ text: "I'll push once you pick a branch." });
+    const card = (fields: Record<string, unknown>) => message({ kind: "options", card: { title: "Which branch?", options: ["main", "dev"], requestId: "q", requestType: "question", ...fields } } as unknown as Partial<Message>);
+    expect(botPreview(bot, [said, card({ stopped: true, answered: "stopped" })], [])).toBe(said.text);
+    expect(botPreview(bot, [said, card({ expired: true, dismissed: true })], [])).toBe(said.text);
+    expect(botPreview(bot, [said, card({ answered: "answer", answeredText: "dev" })], [])).toBe("Which branch?");
+    const denied = message({ kind: "options", card: { title: "Run rm -rf build?", options: ["Allow", "Deny"], requestId: "p", tool: "Bash", dismissed: true, answered: "deny" } } as unknown as Partial<Message>);
+    expect(botPreview(bot, [said, denied], [])).toBe(said.text);
+  });
+
   it("keeps partial bot and room previews meaningful and overlays streamed updates", () => {
     const person = message({ role: "user", text: "Tidy my inbox" });
     const question = message({ kind: "options", card: { title: "question", subtitle: "Which folder?", options: [], requestId: "q" } } as Partial<Message>);

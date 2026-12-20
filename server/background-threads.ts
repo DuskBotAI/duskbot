@@ -17,6 +17,8 @@ export interface BackgroundReportDeps {
   /** After a line this conversation's session did not write: it reaches the next turn. */
   wrote(bot: BotRecord, threadId: string): void;
   notify(kind: "done" | "question", bot: BotRecord, threadId: string, detail: string): void;
+  /** What a turn's last line tells the person, or null when it says nothing to them (a NOTHING NEW reply). */
+  reportText(message: Message): string | null;
   /** Security invariant: false where the line would bring words from outside, or from a guest, into the starred chat of a
    * Cloud home, which must stay the owner's alone; the thread then keeps its result to itself. */
   mayReport(threadId: string): boolean;
@@ -83,14 +85,16 @@ export function createBackgroundReports(deps: BackgroundReportDeps) {
       deps.notify("question", target.bot, target.threadId, named ?? source.card!.title);
       return true;
     }
+    const text = deps.reportText(source);
+    if (text === null) return true;
     store.appendMessage(target.threadId, {
-      role: "bot", kind: "text", text: source.text?.trim() ?? "", ...speaker,
+      role: "bot", kind: "text", text, ...speaker,
       ...(source.attachments?.length ? { attachments: source.attachments } : {}),
       automation: lineOf(owner.bot, owner.task, source),
     });
     deps.wrote(target.bot, target.threadId);
     if (!target.room) store.patchTask(target.bot.id, target.threadId, { unread: true });
-    deps.notify("done", target.bot, target.threadId, source.text?.trim() ?? "");
+    deps.notify("done", target.bot, target.threadId, text);
     return true;
   };
 

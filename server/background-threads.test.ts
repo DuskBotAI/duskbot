@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { readRunReply } from "./automation-reports.ts";
 import { botMadeChat, createBackgroundReports, hideBotMadeChats, type BackgroundReportDeps } from "./background-threads.ts";
 import type { BotRecord, Message, StoreChange, TaskRecord } from "./store.ts";
 
@@ -35,6 +36,7 @@ function fixture(tasks: Array<Partial<TaskRecord> & { threadId: string }>, optio
     mainThread: () => "main",
     busy: (_botId: string, threadId: string) => options.busy?.has(threadId) ?? false,
     wrote: vi.fn(), notify: vi.fn(),
+    reportText: (message: Message) => { const reply = readRunReply(message.text ?? "", Boolean(message.attachments?.length)); return reply.quiet ? null : reply.text; },
     mayReport: () => options.mayReport ?? true,
     waitingCardText: (message: Message) => message.kind === "signin" ? "I need you to sign in to example.com." : null,
   } satisfies BackgroundReportDeps;
@@ -66,6 +68,19 @@ describe("a thread a bot works in apart", () => {
     f.reply("work", "  ");
     f.reply("side", "Hello");
     expect(f.lines("main")).toEqual([]);
+  });
+
+  it("never copies a quiet NOTHING NEW reply into the starred chat, nor tells anyone about it", () => {
+    const f = fixture([{ threadId: "main" }, teammateWork]);
+    f.reply("work", "NOTHING NEW");
+    f.reply("work", "Checked the inbox.\nNOTHING NEW");
+    f.reply("work", "NOTHING NEW\n\nNo new invoices since this morning.");
+    expect(f.lines("main")).toEqual([]);
+    expect(f.deps.notify).not.toHaveBeenCalled();
+    expect(f.store.patchTask).not.toHaveBeenCalled();
+    f.reply("work", "NOTHING NEW\nAcme's invoice #4411 is 3 days overdue.");
+    expect(f.lines("main").map((line) => line.text)).toEqual(["Acme's invoice #4411 is 3 days overdue."]);
+    expect(f.deps.notify).toHaveBeenCalledWith("done", expect.anything(), "main", "Acme's invoice #4411 is 3 days overdue.");
   });
 
   it("holds the line while a turn runs in the starred chat, and writes it on the next flush", () => {

@@ -4,6 +4,7 @@
 // Nothing is written into a chat while a turn runs or settles there: a line waits for the next flush.
 // Security invariant: the line is an automation line, so the chat's session reads it as information only
 // (automationContextText) and nothing counts it as the person's words; it never marks the chat it lands in as outside.
+import { liveCardKind } from "../shared/live-approval.ts";
 import type { AutomationLine } from "../shared/routine-run.ts";
 import type { BotRecord, Message, Store, TaskRecord } from "./store.ts";
 
@@ -101,9 +102,21 @@ export function createBackgroundReports(deps: BackgroundReportDeps) {
   const flush = () => { for (const [key, line] of held) if (write(line)) held.delete(key); };
   const hold = (line: Held) => { held.set(`${line.kind}:${line.messageId}`, line); flush(); };
 
+  /** The person dropped a card's copy (wrote past it, or it closed) once the thread that asked had stopped working: the
+   * card it copies is dropped too, so that thread no longer waits on them where they can't see it. */
+  const dropSource = (copy: Message) => {
+    const sourceThread = copy.automation?.executionThreadId, copyOf = copy.automation?.copyOf;
+    if (!sourceThread || !copyOf || !copy.card?.dismissed || liveCardKind(copy.card) !== null) return;
+    const owner = apart(sourceThread);
+    const source = owner && store.messagesFor(sourceThread).find((line) => line.id === copyOf);
+    if (!owner || !source?.card || liveCardKind(source.card) === null || deps.busy(owner.bot.id, sourceThread)) return;
+    store.patchMessage(sourceThread, source.id, { card: { ...copy.card } });
+  };
+
   store.onChange((change) => {
     if (change.type !== "message" && change.type !== "message.patch") return;
     const { message, threadId } = change;
+    if (change.type === "message.patch" && message.kind === "options") dropSource(message);
     if (message.automation) return;
     const owner = apart(threadId);
     if (!owner) return;

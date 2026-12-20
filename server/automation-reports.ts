@@ -23,8 +23,16 @@ const NEEDS_INPUT = /^\s*needs input:\s*/i;
 
 export type RunReply = { quiet: true } | { quiet: false; text: string; question?: string };
 
-// "Checked 14 emails." or "No new invoices." above the token narrates the check; any other line is a finding.
-const CHECK_NARRATION = /^(?:[-*>\d.)\s]*)(?:i\s+)?(?:checked|looked|scanned|reviewed|went through|searched|read|ran)\b|^(?:[-*>\s]*)(?:no|nothing|none|all quiet|still|same as|everything)\b/i;
+// "Checked 14 emails." or "No new invoices." above the token narrates the check; any other line is a finding. A "no" or
+// "still" line with a figure or a date ("No payment for invoice 1042", "Still waiting since Dec 12") is a finding, and so is
+// a "still" line naming someone ("Still no reply from Priya").
+const CHECKED = /^(?:[-*>\d.)\s]*)(?:i\s+)?(?:checked|looked|scanned|reviewed|went through|searched|read|ran)\b/i;
+const QUIET = /^(?:[-*>\s]*)(?:no|nothing|none|all quiet|still|same as|everything)\b/i;
+const STILL = /^(?:[-*>\s]*)still\b/i;
+const FIGURE_OR_DATE = /\d|[$€£¥₹]|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i;
+const NAMES_SOMEONE = /\s(?!I\b)\p{Lu}\p{Ll}/u;
+const narratesCheck = (line: string) => CHECKED.test(line)
+  || (QUIET.test(line) && !FIGURE_OR_DATE.test(line) && !(STILL.test(line) && NAMES_SOMEONE.test(line)));
 
 const silentEdge = (lines: readonly string[]) => SILENT_LINE.test(lines[0] ?? "") || SILENT_LINE.test(lines.at(-1) ?? "");
 
@@ -33,7 +41,7 @@ const silentEdge = (lines: readonly string[]) => SILENT_LINE.test(lines[0] ?? ""
 export function findingBesideSilence(lines: readonly string[]): string | null {
   const rest = lines.filter((line, at) => !((at === 0 || at === lines.length - 1) && SILENT_LINE.test(line)));
   const said = rest.map((line) => line.trim()).filter((line) => line && !SILENT_LINE.test(line));
-  return said.some((line) => !CHECK_NARRATION.test(line)) ? rest.join("\n").trim() : null;
+  return said.some((line) => !narratesCheck(line)) ? rest.join("\n").trim() : null;
 }
 
 /** What a run's last reply says to the person. Its first or last line being NOTHING NEW keeps the run quiet, unless a

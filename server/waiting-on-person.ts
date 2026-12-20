@@ -3,6 +3,7 @@ import type { PersonWaitKind } from "../shared/person-wait.ts";
 import type { RuntimeEvent } from "./contracts.ts";
 import { redactSecretsInText } from "./redact.ts";
 import { serverLine } from "./server-lines.ts";
+import type { Store } from "./store.ts";
 
 type Resolved = Extract<RuntimeEvent, { type: "request.resolved" }>;
 
@@ -28,6 +29,12 @@ export function settledWaitingChip(name: string, kind: string, behavior: Resolve
  * and keeps waiting. */
 export const turnWaitedOnPerson = <T extends { activity?: string; busy?: boolean }>(waiting: T | null | undefined): waiting is T =>
   waiting?.activity === "waiting-on-you" && waiting.busy === true;
+
+/** A card opened in a conversation: the turn running there now waits on the person. With no turn running nothing is
+ * marked busy here; the conversation rests on the card (host/person-waits.ts) and nothing would ever mark it idle again. */
+export function turnAsksPerson(store: Pick<Store, "taskByThread" | "setTaskActivity">, botId: string, threadId: string): void {
+  if (store.taskByThread(botId, threadId)?.busy) store.setTaskActivity(botId, threadId, "waiting-on-you");
+}
 
 export function queuedBehindPersonText(name: string, kind: PersonWaitKind, title: string, language?: string): string {
   return serverLine(language, kind === "question" ? "server.teammates.queuedBehind.answer" : kind === "approval" ? "server.teammates.queuedBehind.approval"

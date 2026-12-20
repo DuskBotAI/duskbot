@@ -86,7 +86,7 @@ export async function rescueInstalledApps(runtime: string, target: LocalVmTarget
     if (!copied.isDirectory()) return "none";
     if (existing && !(existing.isDirectory() && await isEmptyDirectory(durable))) {
       try {
-        await run("/usr/bin/diff", ["-qr", staging, durable], { timeout: 5 * 60_000, maxBuffer: 1024 * 1024 });
+        await run("/usr/bin/diff", ["-qr", staging, durable], { timeout: 5 * 60_000, maxBuffer: 1024 * 1024, windowsHide: true });
       } catch {
         throw new Error("could not preserve installed desktop apps because the durable app area differs from the old desktop");
       }

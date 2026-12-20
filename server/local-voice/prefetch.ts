@@ -68,8 +68,8 @@ export async function onBattery(platform: NodeJS.Platform = process.platform): P
   try {
     if (platform === "darwin") {
       const [battery, settings] = await Promise.all([
-        run("/usr/bin/pmset", ["-g", "batt"], { timeout: 3_000 }),
-        run("/usr/bin/pmset", ["-g"], { timeout: 3_000 }),
+        run("/usr/bin/pmset", ["-g", "batt"], { timeout: 3_000, windowsHide: true }),
+        run("/usr/bin/pmset", ["-g"], { timeout: 3_000, windowsHide: true }),
       ]);
       return /'Battery Power'/.test(battery.stdout) || /lowpowermode\s+1/.test(settings.stdout);
     }

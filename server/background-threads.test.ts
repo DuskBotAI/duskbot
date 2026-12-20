@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { readRunReply } from "./automation-reports.ts";
 import { botMadeChat, createBackgroundReports, hideBotMadeChats, type BackgroundReportDeps } from "./background-threads.ts";
 import type { BotRecord, Message, StoreChange, TaskRecord } from "./store.ts";
 
@@ -35,6 +36,7 @@ function fixture(tasks: Array<Partial<TaskRecord> & { threadId: string }>, optio
     mainThread: () => "main",
     busy: (_botId: string, threadId: string) => options.busy?.has(threadId) ?? false,
     wrote: vi.fn(), notify: vi.fn(),
+    reportText: (message: Message) => { const reply = readRunReply(message.text ?? "", Boolean(message.attachments?.length)); return reply.quiet ? null : reply.text; },
     mayReport: () => options.mayReport ?? true,
     waitingCardText: (message: Message) => message.kind === "signin" ? "I need you to sign in to example.com." : null,
   } satisfies BackgroundReportDeps;
@@ -68,6 +70,19 @@ describe("a thread a bot works in apart", () => {
     expect(f.lines("main")).toEqual([]);
   });
 
+  it("never copies a quiet NOTHING NEW reply into the starred chat, nor tells anyone about it", () => {
+    const f = fixture([{ threadId: "main" }, teammateWork]);
+    f.reply("work", "NOTHING NEW");
+    f.reply("work", "Checked the inbox.\nNOTHING NEW");
+    f.reply("work", "NOTHING NEW\n\nNo new invoices since this morning.");
+    expect(f.lines("main")).toEqual([]);
+    expect(f.deps.notify).not.toHaveBeenCalled();
+    expect(f.store.patchTask).not.toHaveBeenCalled();
+    f.reply("work", "NOTHING NEW\nAcme's invoice #4411 is 3 days overdue.");
+    expect(f.lines("main").map((line) => line.text)).toEqual(["Acme's invoice #4411 is 3 days overdue."]);
+    expect(f.deps.notify).toHaveBeenCalledWith("done", expect.anything(), "main", "Acme's invoice #4411 is 3 days overdue.");
+  });
+
   it("holds the line while a turn runs in the starred chat, and writes it on the next flush", () => {
     const busy = new Set(["main"]);
     const f = fixture([{ threadId: "main" }, teammateWork], { busy });
@@ -88,6 +103,36 @@ describe("a thread a bot works in apart", () => {
     expect(f.lines("main")[0]!.card?.answered).toBe("Allow");
     f.store.appendMessage("api", { role: "bot", kind: "signin" } as Omit<Message, "id" | "at">);
     expect(f.lines("main")[1]).toMatchObject({ kind: "text", text: "I need you to sign in to example.com.", automation: { needsYou: true } });
+  });
+
+  it("drops the card a dropped copy stands for once its thread stopped working, so the bot no longer waits on it", () => {
+    const busy = new Set(["work"]);
+    const f = fixture([{ threadId: "main" }, teammateWork], { busy });
+    const question = { title: "Your bot has a question", subtitle: "Which repo?", options: ["web", "api"], requestId: "q1", requestType: "question" as const };
+    const asked = f.store.appendMessage("work", { role: "bot", kind: "options", card: question } as Omit<Message, "id" | "at">);
+    const copy = f.lines("main")[0]!;
+    const source = () => f.lines("work").find((line) => line.id === asked.id)!.card;
+    f.store.patchMessage("main", copy.id, { card: { ...copy.card!, answered: "unavailable", dismissed: true } });
+    expect(source()).toEqual(question);
+    busy.clear();
+    f.store.patchMessage("main", copy.id, { card: { ...copy.card!, answered: "unavailable", dismissed: true } });
+    expect(source()).toMatchObject({ answered: "unavailable", dismissed: true });
+  });
+
+  it("drops the card once the thread that asked settles, when its copy was dropped mid-turn", () => {
+    const busy = new Set(["work"]);
+    const f = fixture([{ threadId: "main" }, teammateWork], { busy });
+    const question = { title: "Your bot has a question", subtitle: "Which repo?", options: ["web", "api"], requestId: "q2", requestType: "question" as const };
+    const asked = f.store.appendMessage("work", { role: "bot", kind: "options", card: question } as Omit<Message, "id" | "at">);
+    const copy = f.lines("main")[0]!;
+    f.store.patchMessage("main", copy.id, { card: { ...copy.card!, answered: "unavailable", dismissed: true } });
+    const source = () => f.lines("work").find((line) => line.id === asked.id)!.card;
+    expect(source()).toEqual(question);
+    f.reports.flush();
+    expect(source()).toEqual(question);
+    busy.clear();
+    f.reports.flush();
+    expect(source()).toMatchObject({ answered: "unavailable", dismissed: true });
   });
 
   it("lands a webhook's post as it arrives", () => {

@@ -53,5 +53,5 @@ function isEntry(): boolean {
 
 if (isEntry()) {
   const server = serverCommand(dirname(fileURLToPath(import.meta.url)), process.env);
-  void superviseServer(() => spawn(process.execPath, server.args, { stdio: "inherit", env: server.env })).then((code) => { process.exitCode = code; });
+  void superviseServer(() => spawn(process.execPath, server.args, { stdio: "inherit", env: server.env, windowsHide: true })).then((code) => { process.exitCode = code; });
 }

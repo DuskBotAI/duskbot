@@ -76,7 +76,7 @@ export function createPins() {
 /** `claude setup-token` on this mac: it opens the browser itself and prints a long-lived token for headless use */
 export function claudeSetupToken(cli, signal, { spawnImpl = spawn, timeoutMs = 10 * 60_000 } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawnImpl(cli, ["setup-token"], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, FORCE_COLOR: "0" } });
+    const child = spawnImpl(cli, ["setup-token"], { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, FORCE_COLOR: "0" }, windowsHide: true });
     let output = "";
     const done = (error, token) => { clearTimeout(timer); signal.removeEventListener("abort", stop); if (error) reject(error); else resolve(token); };
     const stop = () => { child.kill(); done(new Error("cancelled")); };

@@ -40,4 +40,16 @@ describe("page error reports", () => {
     listeners.error!({ error: thrown("no stack", "") });
     expect(send).toHaveBeenCalledTimes(2);
   });
+  // prod: "signal is aborted without reason" from polls stopped when a page closed, and bare rejections with no kind
+  it("never sends an abort, and names the kind of a rejection that is not an error", () => {
+    const { listeners, send } = setup("/dashboard/cloud");
+    listeners.unhandledrejection!({ reason: ours(new DOMException("signal is aborted without reason", "AbortError") as unknown as Error) });
+    listeners.unhandledrejection!({ reason: { name: "AbortError", message: "The operation was aborted." } });
+    expect(send).not.toHaveBeenCalled();
+    listeners.unhandledrejection!({ reason: ours(new DOMException("signal timed out", "TimeoutError") as unknown as Error) });
+    listeners.unhandledrejection!({ reason: undefined });
+    listeners.unhandledrejection!({ reason: new Event("error") });
+    const sent = send.mock.calls.map((call) => JSON.parse((call as unknown as [string, RequestInit])[1].body as string) as { type: string; message: string });
+    expect(sent.map((r) => `${r.type}: ${r.message}`)).toEqual(["TimeoutError: signal timed out", "Error: non-error rejection (undefined)", "Error: non-error rejection (Event)"]);
+  });
 });

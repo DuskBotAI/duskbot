@@ -20,6 +20,7 @@ import {
   ANTIGRAVITY_BOX_ALLOW_ENV,
   antigravityAcpArgs,
   antigravityProfileAuthenticated,
+  antigravityTokenPaths,
   logoutAntigravity,
   prepareAntigravityProfile,
   probeAntigravityModels,
@@ -29,6 +30,7 @@ import {
   antigravityManagedInstallAvailable,
   installAntigravityRuntime,
   resolveAntigravityRuntime,
+  resolveAntigravityRuntimeAfterUpdate,
 } from "./antigravity-runtime.ts";
 import { resolveAntigravityReleaseAsset } from "./antigravity-release.ts";
 import { VERIFICATION_TEMP_KEY, scheduleAntigravityTempSweep } from "./antigravity-temp.ts";
@@ -310,7 +312,7 @@ const support: AcpSupport = {
   sanitizePromptText: neutralizeAntigravitySlashCommands,
 
   resolveCommand: async (env, config, instanceId) => {
-    const runtime = await resolveAntigravityRuntime(config.cli, env);
+    const runtime = await resolveAntigravityRuntimeAfterUpdate(config.cli, env);
     const profile = await prepareAntigravityProfile({ instanceId, runtime, baseEnv: env });
     await ensureAntigravitySignIn(profile).catch(() => {});
     if (profile.tempDirectory) scheduleAntigravityTempSweep(instanceId);
@@ -353,15 +355,7 @@ const support: AcpSupport = {
   describeAccountError: (code, _model, message) => code === "invalid_credentials" ? support.loginNote
     : code === "quota_or_region_restriction" ? (antigravityAccountCheck(message ?? "") ? ANTIGRAVITY_VERIFY_ACCOUNT : ANTIGRAVITY_INELIGIBLE_ACCOUNT)
       : undefined,
-  isAuthenticated: async (env, config, instanceId) => {
-    try {
-      const runtime = await resolveAntigravityRuntime(config.cli, env);
-      const profile = await prepareAntigravityProfile({ instanceId, runtime, baseEnv: env });
-      return antigravityProfileAuthenticated(profile);
-    } catch {
-      return false;
-    }
-  },
+  isAuthenticated: (_env, _config, instanceId) => antigravityProfileAuthenticated(antigravityTokenPaths(instanceId)),
   snapshot: async (env, config, instanceId): Promise<ProviderSnapshot> => {
     try {
       const runtime = await resolveAntigravityRuntime(config.cli, env);

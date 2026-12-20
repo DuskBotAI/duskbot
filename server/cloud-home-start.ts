@@ -84,7 +84,7 @@ const heldVolumes = new Set<string>();
 type VolumeLock = (fd: number) => { status: number | null; error?: Error; stderr?: string };
 
 const flockVolume: VolumeLock = (fd) => spawnSync("/usr/bin/flock", ["--exclusive", "--nonblock", "--conflict-exit-code", String(VOLUME_HELD), "3"],
-  { stdio: ["ignore", "ignore", "pipe", fd], encoding: "utf8", timeout: 10_000 });
+  { stdio: ["ignore", "ignore", "pipe", fd], encoding: "utf8", timeout: 10_000, windowsHide: true });
 
 /**
  * Locks the volume for as long as this process lives, or refuses: a second home on the same volume must never start.
@@ -159,7 +159,7 @@ export function cloudHomeChildEnvironments(config: CloudHomeConfig, env: NodeJS.
  * other users' processes (`hidepid=invisible`), so no `maus` process lists root's, and Fly's local API socket folder is
  * root's alone. Each step is one command; a failure is logged, never fatal, and DUSK_CLOUD_HARDEN=0 skips them all. */
 export function hardenHost(env: NodeJS.ProcessEnv, run: { exec: (command: string, args: string[]) => { status: number | null; stderr?: string }; chmod: (path: string, mode: number) => void; exists: (path: string) => boolean } = {
-  exec: (command, args) => spawnSync(command, args, { stdio: ["ignore", "ignore", "pipe"], encoding: "utf8", timeout: 10_000 }), chmod: chmodSync, exists: existsSync,
+  exec: (command, args) => spawnSync(command, args, { stdio: ["ignore", "ignore", "pipe"], encoding: "utf8", timeout: 10_000, windowsHide: true }), chmod: chmodSync, exists: existsSync,
 }): string[] {
   if (env.DUSK_CLOUD_HARDEN === "0") return ["hardening skipped (DUSK_CLOUD_HARDEN=0)"];
   const notes: string[] = [];
@@ -194,7 +194,8 @@ export function spawnWithSecrets(command: string, args: string[], env: NodeJS.Pr
   ids?: { uid: number; gid: number } | null, capture = false): ChildProcess {
   const child = spawn(command, args, { env,
     stdio: capture ? ["inherit", "pipe", "pipe", "pipe"] : ["inherit", "inherit", "inherit", "pipe"],
-    ...(ids ? { uid: ids.uid, gid: ids.gid } : {}) });
+    ...(ids ? { uid: ids.uid, gid: ids.gid } : {}),
+    windowsHide: true });
   const pipe = child.stdio[SECRETS_FD] as NodeJS.WritableStream | null;
   pipe?.on("error", () => {});
   pipe?.end(JSON.stringify(secrets));
@@ -270,7 +271,7 @@ export function startCloudHome(env: NodeJS.ProcessEnv = process.env) {
   };
   runServer();
   watch(spawnWithOomScore(OOM_SCORE.edge, () => spawn(edgeBin, ["run", "--config", edgeConfig, "--adapter", "caddyfile"],
-    { env: edge, stdio: "inherit", ...(ids ? { uid: ids.uid, gid: ids.gid } : {}) })));
+    { env: edge, stdio: "inherit", ...(ids ? { uid: ids.uid, gid: ids.gid } : {}), windowsHide: true })));
   process.once("SIGTERM", () => stop(false));
   process.once("SIGINT", () => stop(false));
 }

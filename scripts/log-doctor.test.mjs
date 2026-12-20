@@ -82,6 +82,13 @@ describe("scripts/log-doctor.mjs", () => {
     expect(signature(trailLine({ ...end, stop: "auth_required" }).text)).not.toBe(signature(trailLine({ ...end, stop: "quota" }).text));
   });
 
+  it("names the cause of the account service's dropped answers and leaves its other persistence lines unexplained", () => {
+    const known = (text) => rank(group([{ at: 1, source: "contabo:dusk-account-prod", text }], { samples: 1 }))[0].known;
+    expect(known("persistence: a response was dropped because its changes were not written (a write has run 10838 ms; waiting on state, clouds, auth)")).toMatch(/cacheSizeGB/);
+    expect(known("persistence: 32 more responses were dropped in the 30 s after (a write has run 9427 ms; waiting on state, clouds, auth, slack-edge)")).toMatch(/cacheSizeGB/);
+    expect(known("persistence: a response was dropped because its changes were not written (cannot write auth: MongoServerError code 11000; waiting on auth)")).toBeNull();
+  });
+
   it("groups by source and signature, ranks errors and counts first, says what is known, and marks what is new", () => {
     const at = (minute) => Date.parse("2026-11-13T00:00:00Z") + minute * 60_000;
     const lines = [

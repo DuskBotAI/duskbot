@@ -27,6 +27,15 @@ describe("Fish Audio transcribe", () => {
     expect(audio.size).toBe(3);
   });
 
+  it("sends the spoken language as a hint only when it has a two-letter code", async () => {
+    const fetchMock = stubFetch(200, { text: "こんにちは" });
+    await transcribe(new Uint8Array([1]), "audio/wav", "k", "ja-JP");
+    await transcribe(new Uint8Array([1]), "audio/wav", "k", "yue");
+    await transcribe(new Uint8Array([1]), "audio/wav", "k");
+    const sent = fetchMock.mock.calls.map(c => ((c as unknown as [string, RequestInit])[1].body as FormData).get("language"));
+    expect(sent).toEqual(["ja", null, null]);
+  });
+
   it("returns empty text when Fish heard nothing", async () => {
     stubFetch(200, {});
     expect(await transcribe(new Uint8Array(4), "audio/wav", "k")).toBe("");

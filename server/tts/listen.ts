@@ -39,7 +39,7 @@ export function describeListen(cfg: AppConfig): { ready: boolean; provider?: str
 
 /** `language` is a BCP 47 tag the person speaks; without one the service detects it. */
 export async function transcribe(found: Listener, audio: Uint8Array, mime: string, language?: string): Promise<string> {
-  if (found.provider === "fish") return fish.transcribe(audio, mime, found.key);
-  if (found.provider === "cartesia") return cartesia.transcribe(audio, mime, found.key);
+  if (found.provider === "fish") return fish.transcribe(audio, mime, found.key, language);
+  if (found.provider === "cartesia") return cartesia.transcribe(audio, mime, found.key, language);
   return transcribeClip({ provider: found.provider, wav: audio, key: found.key, language, signal: AbortSignal.timeout(90_000) });
 }

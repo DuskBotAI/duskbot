@@ -1,3 +1,4 @@
+import { languageOf } from "../../electron/voice-providers.mjs";
 // Cartesia Sonic voices and Ink speech-to-text; DUSK_CARTESIA_API overrides the base URL in tests.
 import { z } from "zod";
 import type { Audio, Voice } from "./elevenlabs.ts";
@@ -69,10 +70,16 @@ export async function synthesize(text: string, voiceId: string, key: string): Pr
   return readAudio(response, "Cartesia");
 }
 
-export async function transcribe(audio: Uint8Array, mime: string, key: string): Promise<string> {
+/** Ink's language list (2026-08-14); without one it hears English and translates other speech into it */
+const INK_LANGUAGES = new Set(("en zh de es ru ko fr ja pt tr pl ca nl ar sv it id hi fi vi he uk el ms cs ro da hu ta no th ur hr bg lt la mi ml cy sk te fa lv bn sr az sl kn "
+  + "et mk br eu is hy ne mn bs kk sq sw gl mr pa si km sn yo so af oc ka be tg sd gu am yi lo uz fo ht ps tk nn mt sa lb my bo tl mg as tt haw ln ha ba jw su yue").split(" "));
+
+export async function transcribe(audio: Uint8Array, mime: string, key: string, language?: string): Promise<string> {
   const form = new FormData();
   form.append("file", new Blob([audio as Uint8Array<ArrayBuffer>], { type: mime }), "speech.wav");
   form.append("model", CARTESIA_STT_MODEL);
+  const spoken = languageOf(language);
+  if (spoken && INK_LANGUAGES.has(spoken)) form.append("language", spoken);
   let response: Response;
   try {
     response = await fetch(`${api()}/stt`, { method: "POST", headers: headers(key), body: form, redirect: "error", signal: AbortSignal.timeout(60_000) });
